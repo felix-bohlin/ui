@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import {
   MODES,
   PROPERTIES,
+  confirmed,
   diffStyles,
   modeName,
   pageHtml,
@@ -47,6 +48,25 @@ describe("diffStyles", () => {
         property: "element",
       },
     ])
+  })
+})
+
+describe("confirmed", () => {
+  test("keeps only the differences a second measurement repeats", () => {
+    const stable = {
+      after: "2px",
+      before: "1px",
+      element: "a:1",
+      property: "outline-offset",
+    }
+    const flaky = {
+      after: "256px",
+      before: "0px",
+      element: "div:1",
+      property: "margin-inline-start",
+    }
+    expect(confirmed([flaky, stable], [stable])).toEqual([stable])
+    expect(confirmed([stable], [])).toEqual([])
   })
 })
 

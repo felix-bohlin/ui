@@ -34,6 +34,12 @@ Revised on 2026-11-28 against the branch after the token tiers became primitive,
 
 **Line heights get no new token.** The rule allows only tight, compact and body, so a theme can't pair 20px with 14px text globally. Instead, step 1 measures one existing value: brutalist sets `--ui-line-height-compact: calc(20 / 14)`, and the computed-style comparison (step 0) shows which texts move. It stays only if the 14px texts reach 20px and no 12px or 16px text gets further from the reference. Otherwise the 1px difference stays, except in fields, which get `--ui-field-line-height` (step 2). The caret color needs no token either: Field sets `caret-color` from its own accent, as OneTimeCode already does, so `--ui-field-accent` (step 2) colors both; `normalize.css` keeps `--ui-primary` for other editable text.
 
+**Done (2026-11-28).**
+
+- `--ui-surface-overlay` and `--ui-surface-overlay-image` landed as plain optional tokens: they fall back to the raised surface in every reader, so they aren't optional globals, whose fallback differs per component. The audit against the commit before shows 0 differences in every theme but brutalist, where only the overlay backgrounds change.
+- The selection colors wait: only Chromium runs here, and the browser's own selection colors when the token is unset have to be checked in Firefox and WebKit first (the `Engines` workflow).
+- The line-height measurement failed its rule: `--ui-line-height-compact: calc(20 / 14)` brings 9,780 texts at 14px to 20px and 2,816 at 12px closer, but moves 5,944 texts at 16px, such as field labels, from 24px to 22.9px, further from the reference. The value stays 1.5; fields get `--ui-field-line-height` in step 2.
+
 ## Step 2: component tokens
 
 ### Shared by several components or themes (do first)

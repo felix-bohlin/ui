@@ -190,7 +190,11 @@ ${themeLink}
 `
 }
 
-const collect = (properties) => {
+const collect = async (properties) => {
+  await document.fonts.ready
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  )
   const pseudo = ["::before", "::after"]
   const keyOf = (element) => {
     const parts = []
@@ -267,6 +271,18 @@ export const diffStyles = (before, after) => {
       a.element.localeCompare(b.element) ||
       a.property.localeCompare(b.property),
   )
+}
+
+export const confirmed = (first, second) => {
+  const key = (difference) =>
+    JSON.stringify([
+      difference.element,
+      difference.property,
+      difference.before,
+      difference.after,
+    ])
+  const repeated = new Set(second.map(key))
+  return first.filter((difference) => repeated.has(key(difference)))
 }
 
 export const summarize = (results, { expect = [], limit = 10 } = {}) => {
@@ -363,11 +379,21 @@ const compare = async ({
         Array.from({ length: workers }, async () => {
           const tab = await context.newPage()
           for (let job = queue.shift(); job; job = queue.shift()) {
-            await tab.goto(job.before)
-            const before = await tab.evaluate(collect, PROPERTIES)
-            await tab.goto(job.after)
-            const after = await tab.evaluate(collect, PROPERTIES)
-            const differences = diffStyles(before, after)
+            const measure = async (url) => {
+              await tab.goto(url)
+              return tab.evaluate(collect, PROPERTIES)
+            }
+            let differences = diffStyles(
+              await measure(job.before),
+              await measure(job.after),
+            )
+            if (differences.length > 0) {
+              const again = diffStyles(
+                await measure(job.before),
+                await measure(job.after),
+              )
+              differences = confirmed(differences, again)
+            }
             results.push({
               differences,
               mode: modeName(mode),

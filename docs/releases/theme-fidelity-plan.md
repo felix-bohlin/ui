@@ -79,12 +79,16 @@ A mode switches a behavior with `@container style()`, like `--ui-button-hover` d
 
 Layout, not tokens: separate ToggleGroup items, joined OneTimeCode cells, boxed List items, Accordion items apart, Message header and footer outside the bubble, the Toast stack, Menu check glyphs, a Skeleton component. The Carousel arrow color needs its own icon layer (the button is a `::scroll-button`, which has no child to color).
 
-## Proving no regressions
+## Regression audit: every theme, every step
 
-1. **Record computed styles** of every element on the stress pages and in every HTML example, for every example theme, in both schemes and both contrast modes, before each step. `token-plan.md` (Order of work) calls for this check for the renames; it doesn't exist yet, so build it once as a script (`scripts/`, with the test `tests/unit/scripts.test.ts` asks for, fed a sample difference it must report) and use it for both.
-2. **After each step, compare.** Every theme except brutalist must compute identical styles. brutalist may only change the properties the step names.
-3. **Then the visual baselines**, in CI with the `update-snapshots` label, for brutalist only.
-4. **Close the scaling gap.** Extend `scaledOverrideProblem` in `tests/unit/theme-tokens.test.ts` to optional tokens whose default reads a scaled token, by what the token sizes rather than by what it reads (`--ui-tabs-selected-radius` reads a padding but is a radius, which no primitive token scales), and fix the ten theme lines it then reports, so every token a step adds is held to rule 4 from the start.
+No step is done until every theme is checked, not only brutalist: the default theme and bootstrap, brutalist, govuk, m3, shadcn and vice-city. A token that only brutalist sets can still move another theme through a changed default, a shared selector or a fallback, and finding that one theme at a time later is the whack-a-mole this audit prevents.
+
+1. **Record computed styles** of every element on every stress page (`src/stress-tests/`) and in every HTML example and block, for every theme, in light and dark, and at normal and more contrast, before each step. `token-plan.md` (Order of work) calls for this check for the renames; it doesn't exist yet, so build it once as a script (`scripts/`, with the test `tests/unit/scripts.test.ts` asks for, fed a sample difference it must report) and use it for both.
+2. **After each step, compare every theme.** A theme that doesn't set the step's tokens must compute identical styles. A theme that sets them may only change the properties the step names. Every other difference is a regression, fixed before the step lands, never accepted as drift.
+3. **Run the per-theme e2e suites** for every theme: `tests/e2e/themes.spec.ts` (axe, control sizes and visual snapshots on every stress page), `tests/e2e/icons.spec.ts` (every icon set) and `tests/e2e/stress.spec.ts` (one control size per row). The visual baselines are regenerated in CI with the `update-snapshots` label, and only for the differences step 2 named as intended.
+4. **Catch up on what already landed.** The changes made before the script exists get the same audit once it does, compared with a build without them: the Tabs tokens and `stretch`, the inline code tokens, `--ui-focus-ring-inset`, the ToggleGroup outline, the Callout icon size, Stat sizes and the filled Tabs border. Expected differences outside brutalist: a selected first or last ToggleGroup item keeps the group's outline in every theme, toast icons are icon-sized in every theme, and the small Stat follows `--ui-font-size-h5` (18px instead of 20px in the default theme, 1.5rem instead of 1.25rem in m3). Anything else is a regression.
+5. **A final audit after step 4**, across every theme, before 6.0.0.
+6. **Close the scaling gap.** Extend `scaledOverrideProblem` in `tests/unit/theme-tokens.test.ts` to optional tokens whose default reads a scaled token, by what the token sizes rather than by what it reads (`--ui-tabs-selected-radius` reads a padding but is a radius, which no primitive token scales), and fix the ten theme lines it then reports, so every token a step adds is held to rule 4 from the start.
 
 ## Step 4: other themes adopt
 
@@ -92,11 +96,11 @@ Once a step lands, measure shadcn, m3, bootstrap and govuk against their referen
 
 ## Order and cost
 
-| Step                                           | New tokens                                 | Files                                                         | Notes                                             |
-| ---------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------- |
-| 0. Computed-style script and the scaling check | none                                       | 1 script and its test, `theme-tokens.test.ts`, 10 theme lines | reused by the token plan                          |
-| 1. Optional global tokens                      | 4, and the line-height measurement         | about 8                                                       | biggest effect per token                          |
-| 2a. Shared component tokens                    | about 50, and the `filled` Callout variant | about 18 component files                                      | Table, List items, Select and Card sections first |
-| 2b. brutalist-only component tokens            | about 25                                   | about 12                                                      | by visibility; can wait for 6.x                   |
-| 3. Modes                                       | 3, and two new values of existing modes    | about 6                                                       | each with stress-page cases                       |
-| 4. Other themes                                | none                                       | 4 theme files                                                 | one audit per theme                               |
+| Step                                                               | New tokens                                 | Files                                                         | Notes                                             |
+| ------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------- |
+| 0. Computed-style script, the catch-up audit and the scaling check | none                                       | 1 script and its test, `theme-tokens.test.ts`, 10 theme lines | reused by the token plan                          |
+| 1. Optional global tokens                                          | 4, and the line-height measurement         | about 8                                                       | biggest effect per token                          |
+| 2a. Shared component tokens                                        | about 50, and the `filled` Callout variant | about 18 component files                                      | Table, List items, Select and Card sections first |
+| 2b. brutalist-only component tokens                                | about 25                                   | about 12                                                      | by visibility; can wait for 6.x                   |
+| 3. Modes                                                           | 3, and two new values of existing modes    | about 6                                                       | each with stress-page cases                       |
+| 4. Other themes                                                    | none                                       | 4 theme files                                                 | one audit per theme                               |

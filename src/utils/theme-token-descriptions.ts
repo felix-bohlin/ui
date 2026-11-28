@@ -97,7 +97,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-code-block-text-color":
     "Text color of `pre.ui-code-block` and `pre` in rich text. `--ui-on-inverse` in light mode and `--ui-text-strong` in dark mode, on `--ui-code-block-bg-color`.",
   "--ui-code-border-color":
-    "Border of inline `code` in rich text, drawn inside it at `--ui-border-width` so it takes no space. When unset, `transparent`.",
+    "Border of inline `code` in rich text, drawn inside it at `--ui-border-width` so it takes no space. When unset, inline code has no border.",
   "--ui-color-scheme":
     "The color scheme in force: `light`, or `dark` under `prefers-color-scheme: dark`. In print it is `light`, also under `.ui-dark`. `html` reads it as its `color-scheme`, `.ui-light` and `.ui-dark` set it on a part of the page, and `Typography` reads it in a style query. Set the classes, not the token.",
   "--ui-contrast":

@@ -361,7 +361,7 @@
       var(--ui-on-inverse),
       var(--ui-text-strong)
     );
-    /* --ui-code-border-color: transparent; */
+    /* --ui-code-border-color: var(--ui-border-color); */
 
     /* Spacing - gaps, padding and margins inside and between components. */
     --ui-space-1: calc(0.25rem * var(--ui-space-scale));

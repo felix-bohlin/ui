@@ -85,6 +85,7 @@
     "@types/nunjucks": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@vue/compiler-dom": "catalog:",
     "css-declaration-sorter": "^7.4.0",
     "diff": "^9.0.0",
     "hast-util-select": "^6.0.5",

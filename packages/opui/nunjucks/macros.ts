@@ -2270,7 +2270,7 @@ export const templates = {
   "opui/SelectAll.njk":
     '{% macro SelectAll(props = {}) %}\n  {%- set props = props | opuiProps("SelectAll") -%}\n  {%- set rest = props | opuiRest("SelectAll") -%}\n  {%- set classes = ["ui-select-all", props.class] | opuiClass -%}\n  <opui-select-all{{ opui.merge({ class: classes }, rest) | opuiAttributes("opui-select-all") }}>\n    {{- caller() if caller -}}\n  </opui-select-all>\n{%- endmacro %}\n',
   "opui/SelectButton.njk":
-    '{% macro SelectButton(props = {}) %}\n  {%- set props = props | opuiProps("SelectButton") -%}\n  {%- set rest = props | opuiRest("SelectButton") -%}\n  {%- set selectedContent = "selectedcontent" -%}\n  <button{{ rest | opuiAttributes }}>\n    <{{ selectedContent | opuiTag }}></{{ selectedContent | opuiTag }}>\n  </button>\n{%- endmacro %}\n',
+    '{% macro SelectButton(props = {}) %}\n  {%- set props = props | opuiProps("SelectButton") -%}\n  {%- set rest = props | opuiRest("SelectButton") -%}\n  <button{{ rest | opuiAttributes }}>\n    <selectedcontent></selectedcontent>\n  </button>\n{%- endmacro %}\n',
   "opui/SortableTable.njk":
     '{% macro SortableTable(props = {}) %}\n  {%- set props = props | opuiProps("SortableTable") -%}\n  {%- set rest = props | opuiRest("SortableTable") -%}\n  {%- set classes = ["ui-sortable-table", props.class] | opuiClass -%}\n  <opui-sortable-table{{ opui.merge(\n    {\n      "ascending-label": props.ascendingLabel,\n      class: classes,\n      "descending-label": props.descendingLabel\n    },\n    opui.defined(rest)\n  ) | opuiAttributes("opui-sortable-table") }}>\n    {{- caller() if caller }}\n    <span class="ui-sr-only" role="status"></span>\n  </opui-sortable-table>\n{%- endmacro %}\n',
   "opui/Stat.njk":

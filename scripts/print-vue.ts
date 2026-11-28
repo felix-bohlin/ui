@@ -1,3 +1,4 @@
+import { parserOptions } from "@vue/compiler-dom"
 import {
   asFragment,
   code,
@@ -72,7 +73,10 @@ export const vueFor = ({ index, item, key, list }: LoopHead) =>
 export const vueTemplate = (clause: Part, content: Part) =>
   code`<template ${clause}>${content}</template>`
 
-const VUE_UNKNOWN_TAGS = new Set(["search"])
+const { isNativeTag } = parserOptions
+if (!isNativeTag) {
+  throw new Error("@vue/compiler-dom no longer sets parserOptions.isNativeTag")
+}
 
 export const slotInputs = (children: readonly MarkupNode[]): Set<ElementNode> =>
   new Set(
@@ -97,8 +101,7 @@ export const vueElement = (
     is = node.tag,
   }: ElementParts & { is?: Part },
 ) => {
-  const named =
-    node.custom || (!node.component && VUE_UNKNOWN_TAGS.has(node.tag))
+  const named = !node.component && !isNativeTag(node.tag)
   const tag = node.variable || named ? "component" : node.tag
   const listed = asFragment(attributes)
   const open = code`<${tag}${node.variable ? code` ${vueBinding(":is", is)}` : named ? ` is="${node.tag}"` : ""}${listed.code ? code` ${listed}` : ""}`

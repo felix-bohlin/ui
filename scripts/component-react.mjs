@@ -464,7 +464,7 @@ export const toReact = (component) => {
     model.props.added.length > 0
   return `${client ? '"use client"\n\n' : ""}${importLines.join("\n")}\n\n${componentFunction(
     component.name,
-    `{ ${destructured.join(", ")} }: Props`,
+    `${destructured.length === 1 && rest ? rest : `{ ${destructured.join(", ")} }`}: Props`,
     body.map((line) => line.code),
     returned.code,
   )}`

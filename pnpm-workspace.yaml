@@ -15,6 +15,7 @@ catalog:
   "@types/nunjucks": ^3.2.6
   "@types/react": ^19.3.2
   "@types/react-dom": ^19.3.0
+  "@vue/compiler-dom": ^3.5.45
   astro: ^7.4.13
   nunjucks: ^3.2.4
   open-props: ^1.7.23

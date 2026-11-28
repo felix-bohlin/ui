@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
+import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { experimental_AstroContainer as AstroContainer } from "astro/container"
 import nunjucks from "nunjucks"
@@ -63,18 +64,20 @@ describe("tooling bugs the generator and the components work around", () => {
     ).toBe(">")
   })
 
-  test("Vue takes <search> for a component it can't resolve", () => {
-    const { code } = compileTemplate({
-      filename: "Search.vue",
-      id: "search",
-      source: "<search><form></form></search>",
-    })
-    expect(
-      code,
-      fixed(
-        'VUE_UNKNOWN_TAGS in scripts/print-vue.ts, which writes <search> as <component is="search"> in Vue',
+  test("@types/react doesn't type <selectedcontent>", () => {
+    const types = readFileSync(
+      join(
+        dirname(
+          createRequire(import.meta.url).resolve("@types/react/package.json"),
+        ),
+        "index.d.ts",
       ),
-    ).toContain("resolveComponent")
+      "utf8",
+    )
+    expect(
+      types,
+      fixed("the selectedcontent entry in packages/opui/react/elements.ts"),
+    ).not.toMatch(/\bselectedcontent\??:/)
   })
 
   test("Vue keeps the attributes a component passed through to a component root once they are all removed", async () => {

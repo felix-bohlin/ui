@@ -106,6 +106,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Background of `pre.ui-code-block` and `pre` in rich text. `--ui-surface-inverse` in light mode and `--ui-surface-filled` in dark mode, so the block is dark in both.",
   "--ui-code-block-text-color":
     "Text color of `pre.ui-code-block` and `pre` in rich text. `--ui-on-inverse` in light mode and `--ui-text-strong` in dark mode, on `--ui-code-block-bg-color`.",
+  "--ui-code-border-color":
+    "Border of inline `code` in rich text, drawn inside it at `--ui-border-width` so it takes no space. When unset, `transparent`.",
   "--ui-color-scheme":
     "The color scheme in force: `light`, or `dark` under `prefers-color-scheme: dark`. In print it is `light`, also under `.ui-dark`. `html` reads it as its `color-scheme`, `.ui-light` and `.ui-dark` set it on a part of the page, and `Typography` reads it in a style query. Set the classes, not the token.",
   "--ui-contrast":
@@ -204,6 +206,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Font family for body text, fields and buttons. `system-ui, sans-serif` by default.",
   "--ui-font-code":
     "Font family for `code`, `kbd`, `samp` and `pre` in rich text, `.ui-kbd`, `.ui-samp`, `.ui-var`, code blocks and `kbd` in buttons and lists. A monospace stack by default.",
+  "--ui-font-code-inline":
+    "Font family of inline `code` in rich text. When unset, `--ui-font-code`. Code blocks keep `--ui-font-code`.",
   "--ui-font-heading":
     "Font family for `h1`–`h6` and the `.ui-h1`–`.ui-h6` classes. When unset, headings follow `--ui-font-body`.",
   "--ui-font-size-100":
@@ -518,6 +522,28 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Width of the `Switch` track with `.ui-x-small`. Twice `--ui-switch-track-block-size-x-small` until a theme sets it.",
   "--ui-tabs-accent":
     "Color of the selected `Tabs` label, and of the indicator with `.ui-line`. When unset, `--ui-text-strong`. Filled tabs keep `--ui-on-selected-strong`.",
+  "--ui-tabs-font-weight":
+    "Font weight of the `Tabs` labels. When unset, `--ui-font-weight-medium`.",
+  "--ui-tabs-indicator-bg-color":
+    "Color of the line under the selected tab of `.ui-line` `Tabs`. When unset, `--ui-tabs-accent`, then `--ui-text-strong`.",
+  "--ui-tabs-indicator-size":
+    "Thickness of the line under the selected tab of `.ui-line` `Tabs`. When unset, `--ui-border-width-thick`.",
+  "--ui-tabs-padding":
+    "Space between the edge of the `Tabs` track, its border included, and the selected pill. When unset, `--ui-space-1`. Line tabs have no track and ignore it.",
+  "--ui-tabs-padding-inline":
+    "Inline padding of a `Tabs` label. When unset, `--ui-space-3`.",
+  "--ui-tabs-selected-bg-color":
+    "Background of the selected pill of the default `Tabs`. When unset, `--ui-surface`, and in dark mode `--ui-text-strong` at `--ui-state-selected-alpha-accent`. Filled, line and outlined tabs set their own.",
+  "--ui-tabs-selected-radius":
+    "Corner radius of the selected `Tabs` pill. When unset, the track radius less `--ui-tabs-padding`, so the corners nest.",
+  "--ui-tabs-selected-text-color":
+    "Text color of the selected label of the default `Tabs`, for a pill that `--ui-tabs-selected-bg-color` fills. When unset, `--ui-tabs-accent`, then `--ui-text-strong`. Line and outlined tabs keep `--ui-tabs-accent`, and filled tabs `--ui-on-selected-strong`.",
+  "--ui-tabs-size":
+    "Least height of horizontal `Tabs` with a track, its border included. When unset, `auto`: the labels set the height. Line and vertical tabs ignore it.",
+  "--ui-tabs-track-bg-color":
+    "Background of the `Tabs` track. When unset, `--ui-surface-tonal`. Line and outlined tabs have none.",
+  "--ui-tabs-track-border-color":
+    "Border color of the `Tabs` track, drawn at `--ui-border-width`. When unset, `transparent`. Outlined tabs use `--ui-control-border-color`, and line tabs have no border.",
   "--ui-target-min-size":
     "The least width and height of a control that has no text of its own: a `Button` in a field's `.ui-start` or `.ui-end`, a `Checkbox`, `Radio` or `Switch` whose label is hidden, the `Carousel` markers and the stars of an input `Rating`. `24px`, the WCAG 2.5.8 minimum target size. It follows neither `--ui-density` nor `--ui-space-scale`, so a compact density or a small spacing scale doesn't shrink it. A theme that copies a design system with smaller targets sets it lower, as `bootstrap.css`, `shadcn.css` and `brutalist.css` set `0px`. See [Density](/guide/theming#density).",
   "--ui-text":

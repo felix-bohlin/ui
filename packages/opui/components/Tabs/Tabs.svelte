@@ -10,6 +10,7 @@
     orientation,
     overflow,
     role,
+    stretch,
     value = $bindable(),
     variant,
 
@@ -41,6 +42,7 @@
     "ui-tabs",
     orientation === "vertical" && "ui-vertical",
     overflow && overflow !== "scroll" && `ui-overflow-${overflow}`,
+    stretch && "ui-stretch",
     variant && variant !== "tonal" && `ui-${variant}`,
     className,
   ]}

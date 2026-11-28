@@ -78,6 +78,14 @@ export default {
       type: "string",
     },
     {
+      class: ".ui-stretch",
+      default: "false",
+      description:
+        "Shares the width of the tabs between the labels, so they fill the row in equal columns, or wider ones where a label needs more. Vertical tabs ignore it.",
+      group: "Stretch",
+      prop: "stretch",
+    },
+    {
       default: '"tonal"',
       description:
         "The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.",

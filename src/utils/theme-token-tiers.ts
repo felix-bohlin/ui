@@ -129,6 +129,17 @@ const componentTokens = [
   "--ui-switch-track-inline-size-small",
   "--ui-switch-track-inline-size-x-small",
   "--ui-tabs-accent",
+  "--ui-tabs-font-weight",
+  "--ui-tabs-indicator-bg-color",
+  "--ui-tabs-indicator-size",
+  "--ui-tabs-padding",
+  "--ui-tabs-padding-inline",
+  "--ui-tabs-selected-bg-color",
+  "--ui-tabs-selected-radius",
+  "--ui-tabs-selected-text-color",
+  "--ui-tabs-size",
+  "--ui-tabs-track-bg-color",
+  "--ui-tabs-track-border-color",
 ]
 
 export const themeTokenTiers: Record<string, TokenTier> = Object.fromEntries([

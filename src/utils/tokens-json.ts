@@ -7,7 +7,7 @@ const TYPES: [RegExp, string][] = [
     /-(alpha-accent|alpha-dark|alpha-light|chroma|hue|hue-rotate-by|lightness|opacity|scale|strength|strength-dark|strength-light)$|^--ui-(density|fluid-progress|motion)$|line-height/,
     "number",
   ],
-  [/^--ui-font-(body|code|heading)$/, "fontFamily"],
+  [/^--ui-font-(body|code|code-inline|heading)$/, "fontFamily"],
   [/font-weight/, "fontWeight"],
   [/^--ui-duration/, "duration"],
   [/^--ui-ease(?!-move$)/, "cubicBezier"],

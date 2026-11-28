@@ -13,6 +13,7 @@ import Ratchets from "../../components/Release/Ratchets.astro"
 import SolidLogo from "../../components/SolidLogo.astro"
 import SvelteLogo from "../../components/SvelteLogo.astro"
 import TokenTiers from "../../components/TokenTiers.astro"
+import ButtonBuild from "../../components/UnderTheHood/ButtonBuild.astro"
 import VueLogo from "../../components/VueLogo.astro"
 import { allBlocks, blockGroups, blockPreviewHref } from "../../utils/blocks"
 import { posts } from "../../utils/blog-posts"
@@ -153,6 +154,7 @@ const stats = {
   doneTodos: itemCount(todo.done),
   e2e: filesIn("tests/e2e", /\.spec\.ts$/).length,
   elements: filesIn("packages/opui/elements", /\.js$/).length,
+  builds: filesIn("src/components/UnderTheHood", /Build\.astro$/).length,
   guides: readdirSync(".", { recursive: true })
     .map(String)
     .filter(
@@ -1222,16 +1224,18 @@ and run pnpm build-components</pre>
         <div class="stage">
           <div class="frame">
             <h2>Things I could only do now</h2>
-            <ul class="words">
+            <ul class="words words-five">
               <li>Compiler</li>
               <li>Blocks</li>
               <li>Theme builder</li>
+              <li>Blog</li>
+              <li>Under the hood</li>
             </ul>
           </div>
         </div>
         <aside class="notes">
           <p>
-            21:15. Three things I'd never have attempted on a hobby budget
+            21:15. Five things I'd never have attempted on a hobby budget
             before.
           </p>
         </aside>
@@ -1379,6 +1383,71 @@ and run pnpm build-components</pre>
         </aside>
       </section>
 
+      <section class="slide" aria-label="Blog">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Blog</p>
+            <h2>A post per technique</h2>
+            <ol class="flow flow-small">
+              <li>Claude drafts the bullet points</li>
+              <li>I write it out</li>
+            </ol>
+            <div class="shot shot-builder shot-short">
+              <iframe
+                inert
+                loading="lazy"
+                src="/blog/"
+                tabindex="-1"
+                title="The blog"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            25:30. {stats.posts} posts: one per technique behind a component,
+            like the carousel without JavaScript, menus with popover and anchor
+            positioning, or tick marks on a range.
+          </p>
+          <p>
+            The workflow: Claude drafts each post as bullet points, and I write
+            it out later in my own words. The blog reviewer keeps checking the
+            posts against the CSS when it changes.
+          </p>
+          <p>
+            I know very few people will read them. But maybe someone will point
+            their LLM at them and it'll find them useful, and I'd like to move
+            the needle, however little. If nothing else, I'm having a lot of fun
+            writing them.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Under the hood">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Under the hood</p>
+            <h2>{stats.builds} components, one rule at a time</h2>
+            <div class="embed embed-build" style="--zoom: 0.8">
+              <ButtonBuild />
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            26:15. The build-ups are my answer to the less readable CSS. Here's
+            the Button, live: pick a step and the demo runs only the CSS up to
+            that step. The sliders write custom properties on the demo, and each
+            step shows browser support for the features it adds.
+          </p>
+          <p>
+            The stepper itself is radio inputs and :has(); only Previous, Next
+            and the sliders run a small script. All {stats.builds} build-ups are
+            on one page.
+          </p>
+        </aside>
+      </section>
+
       <section class="slide" aria-label="Takeaways">
         <div class="stage">
           <div class="frame">
@@ -1395,7 +1464,7 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            25:30. If you take one thing: put the plan somewhere both you and
+            27:15. If you take one thing: put the plan somewhere both you and
             the agent can read, and fence the agent in with checks that tell it
             what to do next. Then spend your own attention on the new things,
             because that's where the fun is.
@@ -1419,7 +1488,7 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            26:30. The release post has the full story, and the repo has
+            28:00. The release post has the full story, and the repo has
             everything from the talk: the guides, hooks, agents and TODO.md.
           </p>
         </aside>
@@ -2177,6 +2246,24 @@ and run pnpm build-components</pre>
   .shots-blocks {
     grid-template-columns: repeat(2, 25rem);
     justify-content: center;
+  }
+
+  .shot-short {
+    aspect-ratio: 16 / 5.5;
+  }
+
+  .words-five {
+    grid-template-columns: repeat(5, 1fr);
+
+    li {
+      font-size: 1.2em;
+      padding-inline: 0.5em;
+    }
+  }
+
+  .embed-build {
+    max-block-size: 32rem;
+    overflow: hidden;
   }
 
   .shot-wide {

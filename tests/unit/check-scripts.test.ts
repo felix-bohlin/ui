@@ -1299,6 +1299,18 @@ describe("check-components", () => {
         "export default function A({ href, ...rest }: Props) {\n  const attrs = useMemo(() => ({ ...rest, href }), [rest, href])\n  return <a href={href} />\n}\n",
       ),
     ).toEqual(unspread)
+    expect(
+      checkRest(
+        "A.react.tsx",
+        "export default function A(rest: Props) {\n  return <a {...defined(rest)} />\n}\n",
+      ),
+    ).toEqual([])
+    expect(
+      checkRest(
+        "A.react.tsx",
+        "export default function A(rest: Props) {\n  return <a href={defined(rest).href} />\n}\n",
+      ),
+    ).toEqual(["does not spread rest onto the root element"])
   })
 
   test("Vue binds the attributes it stops inheriting", () => {

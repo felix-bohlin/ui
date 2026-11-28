@@ -15,6 +15,7 @@ export default function Tabs({
   orientation,
   overflow,
   role,
+  stretch,
   value,
   variant,
   children,
@@ -41,6 +42,7 @@ export default function Tabs({
           "ui-tabs",
           orientation === "vertical" && "ui-vertical",
           overflow && overflow !== "scroll" && `ui-overflow-${overflow}`,
+          stretch && "ui-stretch",
           variant && variant !== "tonal" && `ui-${variant}`,
           className,
         ])}

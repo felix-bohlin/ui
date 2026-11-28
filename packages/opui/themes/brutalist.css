@@ -29,6 +29,8 @@
     --ui-choice-on-accent: var(--ui-on-primary);
     --ui-choice-ripple-bg-color: transparent;
     --ui-choice-size: calc(16px * var(--ui-density));
+    --ui-code-bg-color: var(--ui-surface-raised);
+    --ui-code-border-color: var(--ui-border-color);
     --ui-state-disabled-opacity: 0.5;
     --ui-duration-fast: 0.15s;
     --ui-field-bg-color: var(--ui-surface-raised);
@@ -45,7 +47,14 @@
     --ui-font-family-body:
       "DM Sans", Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro,
       sans-serif;
+    --ui-font-family-code-inline: var(--ui-font-family-body);
     --ui-font-size-control: 0.875rem;
+    --ui-font-size-h1: 1.875rem;
+    --ui-font-size-h2: 1.5rem;
+    --ui-font-size-h3: 1.25rem;
+    --ui-font-size-h4: 1rem;
+    --ui-font-size-h5: 1rem;
+    --ui-font-size-h6: 1rem;
     --ui-font-weight-heading: 700;
     --ui-font-weight-body: 500;
     --ui-font-weight-label: 700;
@@ -71,7 +80,7 @@
     --ui-shadow-surface: var(--ui-shadow-control);
     --ui-shadow-selected: none;
     --ui-surface: light-dark(
-      oklch(from var(--ui-palette-source) 0.92 0.019 calc(h + 6.5)),
+      oklch(from var(--ui-palette-source) 0.935 0.0305 calc(h - 4.3)),
       oklch(from var(--ui-palette-source) 0.283 0.019 calc(h + 16.5))
     );
     --ui-surface-raised: light-dark(oklch(1 0 0), oklch(0.248 0 0));
@@ -82,6 +91,17 @@
       oklch(from var(--ui-palette-source) 0.34 0.04 calc(h + 10.5))
     );
     --ui-switch-thumb-bg-color: var(--ui-text);
+    --ui-tabs-font-weight: var(--ui-font-weight-heading);
+    --ui-tabs-indicator-bg-color: var(--ui-primary);
+    --ui-tabs-indicator-size: 4px;
+    --ui-tabs-padding: 6px;
+    --ui-tabs-padding-inline: 10px;
+    --ui-tabs-selected-bg-color: var(--ui-primary);
+    --ui-tabs-selected-radius: var(--ui-radius);
+    --ui-tabs-selected-text-color: var(--ui-on-primary);
+    --ui-tabs-size: calc(48px * var(--ui-density));
+    --ui-tabs-track-bg-color: var(--ui-surface);
+    --ui-tabs-track-border-color: var(--ui-border-color);
     --ui-target-min-size: 0px;
     --ui-text: light-dark(oklch(0 0 0), oklch(0.925 0 0));
     --ui-text-strong: var(--ui-text);

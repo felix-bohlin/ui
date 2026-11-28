@@ -64,6 +64,10 @@ const SLOT_RENDER = /^Astro\.slots\.render\("([^"]+)"\)$/
 const ID_BASE = "base"
 const ID_FACTORIES = new Set(["createId", "createIds"])
 
+const BROWSER_FILLED = new Set(["selectedcontent"])
+
+const STATIC_TAG = /^"([a-z][a-z0-9-]*)"$/
+
 const idFactoryOf = (initializer, sourceFile) => {
   if (
     !ts.isCallExpression(initializer) ||
@@ -781,14 +785,17 @@ const expressionNode = (node, context) => {
       )
     }
     if (!returned) throw describe("map callback returns nothing")
+    const declared = new Set([
+      ...bindingNames(parameter.name),
+      ...(indexParameter ? [index] : []),
+      ...consts.map(({ name }) => name),
+    ])
     const scope = {
       ...context,
-      locals: new Set([
-        ...context.locals,
-        ...bindingNames(parameter.name),
-        ...(indexParameter ? [index] : []),
-        ...consts.map(({ name }) => name),
-      ]),
+      locals: new Set([...context.locals, ...declared]),
+      staticTags: new Map(
+        [...context.staticTags].filter(([name]) => !declared.has(name)),
+      ),
     }
     const children = nodesOf(returned, scope)
     const roots = children.filter((child) => !isBlank(child))
@@ -961,17 +968,21 @@ const toTree = (nodes, context) =>
       const component = context.components.find(
         (entry) => entry.local === node.name,
       )
-      const variable =
-        node.type === "component" && !component && context.locals.has(node.name)
-      if (node.type === "component" && !component && !variable) {
+      const unimported = node.type === "component" && !component
+      const staticTag = unimported
+        ? context.staticTags.get(node.name)
+        : undefined
+      const variable = unimported && !staticTag && context.locals.has(node.name)
+      if (unimported && !staticTag && !variable) {
         throw unsupported(
           "BC206",
           at(context.file, startOf(node, context)),
           `<${node.name}>`,
         )
       }
+      const tag = staticTag ?? node.name
       const inner =
-        node.type === "element" && /^(math|svg)$/.test(node.name)
+        (node.type === "element" || staticTag) && /^(math|svg)$/.test(tag)
           ? { ...context, foreign: true }
           : context
       const html = node.attributes.find((item) => item.name === "set:html")
@@ -979,6 +990,14 @@ const toTree = (nodes, context) =>
         html?.kind === "quoted" &&
         html.value === "" &&
         node.children.length === 0
+      if (BROWSER_FILLED.has(tag) && !external) {
+        throw unsupported(
+          "BC212",
+          at(context.file, startOf(node, context)),
+          `a <${tag}> without set:html=""`,
+          `write <${node.name} set:html="" /> with no children`,
+        )
+      }
       const htmlSlot =
         html && node.children.length === 0 && html.kind === "expression"
           ? slotOfHtml(html.value, context)
@@ -998,10 +1017,10 @@ const toTree = (nodes, context) =>
             .map((item) => attributeOf(item, context, node.type === "element")),
           children,
           component,
-          custom: node.type === "custom-element",
+          custom: node.type === "custom-element" || !!staticTag?.includes("-"),
           external,
           foreign: context.foreign === true,
-          tag: node.name,
+          tag,
           type: "element",
           variable,
         },
@@ -1053,6 +1072,12 @@ export const readComponent = async (source, file, api) => {
     }
     return statements.map((statement) => statement.moduleSpecifier.text)
   })
+  const staticTags = new Map(
+    frontmatter.derived.flatMap(({ code, name }) => {
+      const tag = STATIC_TAG.exec(code.trim())?.[1]
+      return tag ? [[name, tag]] : []
+    }),
+  )
   const context = {
     components: frontmatter.components,
     file,
@@ -1065,6 +1090,7 @@ export const readComponent = async (source, file, api) => {
     ),
     provide: frontmatter.provide,
     source,
+    staticTags,
     trimmedSlots: new Map(
       frontmatter.trimmedSlots.map(({ local, slot }) => [local, slot]),
     ),
@@ -1162,8 +1188,16 @@ export const readComponent = async (source, file, api) => {
     bases: new Map(frontmatter.idBases),
     prefixes: new Set(frontmatter.idPrefixes),
   }
+  const sourceCodes = allValues({ ...frontmatter, tree: roots }).map(
+    ({ code }) => code,
+  )
   const component = analyse({
     ...frontmatter,
+    derived: frontmatter.derived.filter(
+      ({ name }) =>
+        !staticTags.has(name) ||
+        sourceCodes.some((code) => identifiersIn(code).has(name)),
+    ),
     file,
     item,
     warnings: item

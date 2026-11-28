@@ -685,7 +685,7 @@ export const checkRest = (file, source) => {
   const script = parseScript(file, source)
   const node = propsNode(script)
   if (node && ts.isIdentifier(node.name)) {
-    return source.includes(`{...${node.name.text}}`)
+    return spreadsRest(source, [node.name.text])
       ? []
       : [`does not spread ${node.name.text} onto the root element`]
   }

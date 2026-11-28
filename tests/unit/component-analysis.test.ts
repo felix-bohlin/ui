@@ -130,13 +130,13 @@ describe("what a value reads", () => {
     ])
   })
 
-  test("a const that is one tag name is a static tag", async () => {
+  test("a const that is one tag name is read as the element, and a tag that can differ stays a variable tag", async () => {
     const component = await read(
       'const { class: className, href, ...rest } = Astro.props\n\nconst Content = "selectedcontent"\nconst Tag = href ? "a" : "span"',
-      '<Tag class:list={["ui-sample", className]} {...rest}>\n  <Content />\n</Tag>',
+      '<Tag class:list={["ui-sample", className]} {...rest}>\n  <Content set:html="" />\n</Tag>',
     )
-    expect(derivedNamed(component, "Content").staticTag).toBe("selectedcontent")
-    expect(derivedNamed(component, "Tag").staticTag).toBe(undefined)
+    expect(component.derived.map(({ name }: Value) => name)).toEqual(["Tag"])
+    expect(component.variableTags).toEqual(["Tag"])
   })
 
   test("a loop declares its item's names, its index and its consts, and its list, consts and content read the names of the loops around them", async () => {

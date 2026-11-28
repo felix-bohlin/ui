@@ -1914,7 +1914,7 @@ export const components = {
     slots: [],
   },
   Tabs: {
-    added: ["name", "orientation", "overflow", "value", "variant"],
+    added: ["name", "orientation", "overflow", "stretch", "value", "variant"],
     depths: {},
     folder: "Tabs",
     keepsNone: ["class"],
@@ -1924,6 +1924,7 @@ export const components = {
       "orientation",
       "overflow",
       "role",
+      "stretch",
       "value",
       "variant",
     ],
@@ -2269,7 +2270,7 @@ export const templates = {
   "opui/SelectAll.njk":
     '{% macro SelectAll(props = {}) %}\n  {%- set props = props | opuiProps("SelectAll") -%}\n  {%- set rest = props | opuiRest("SelectAll") -%}\n  {%- set classes = ["ui-select-all", props.class] | opuiClass -%}\n  <opui-select-all{{ opui.merge({ class: classes }, rest) | opuiAttributes("opui-select-all") }}>\n    {{- caller() if caller -}}\n  </opui-select-all>\n{%- endmacro %}\n',
   "opui/SelectButton.njk":
-    '{% macro SelectButton(props = {}) %}\n  {%- set props = props | opuiProps("SelectButton") -%}\n  {%- set rest = props | opuiRest("SelectButton") -%}\n  {%- set selectedContent = "selectedcontent" -%}\n  <button{{ rest | opuiAttributes }}>\n    <{{ selectedContent | opuiTag }}></{{ selectedContent | opuiTag }}>\n  </button>\n{%- endmacro %}\n',
+    '{% macro SelectButton(props = {}) %}\n  {%- set props = props | opuiProps("SelectButton") -%}\n  {%- set rest = props | opuiRest("SelectButton") -%}\n  <button{{ rest | opuiAttributes }}>\n    <selectedcontent></selectedcontent>\n  </button>\n{%- endmacro %}\n',
   "opui/SortableTable.njk":
     '{% macro SortableTable(props = {}) %}\n  {%- set props = props | opuiProps("SortableTable") -%}\n  {%- set rest = props | opuiRest("SortableTable") -%}\n  {%- set classes = ["ui-sortable-table", props.class] | opuiClass -%}\n  <opui-sortable-table{{ opui.merge(\n    {\n      "ascending-label": props.ascendingLabel,\n      class: classes,\n      "descending-label": props.descendingLabel\n    },\n    opui.defined(rest)\n  ) | opuiAttributes("opui-sortable-table") }}>\n    {{- caller() if caller }}\n    <span class="ui-sr-only" role="status"></span>\n  </opui-sortable-table>\n{%- endmacro %}\n',
   "opui/Stat.njk":
@@ -2305,7 +2306,7 @@ export const templates = {
   "opui/TableRow.njk":
     '{% macro TableRow(props = {}) %}\n  {%- set props = props | opuiProps("TableRow") -%}\n  {%- set rest = props | opuiRest("TableRow") -%}\n  <tr{{ rest | opuiAttributes }}>\n    {{- caller() if caller -}}\n  </tr>\n{%- endmacro %}\n',
   "opui/Tabs.njk":
-    '{% macro Tabs(props = {}) %}\n  {%- set props = props | opuiProps("Tabs") -%}\n  {%- set rest = props | opuiRest("Tabs") -%}\n  {%- set groupName = props.name or opui.id("tabs") -%}\n  {{- opui.warnUnnamedGroup("Tabs", rest) if props.role == "radiogroup" -}}\n  <div\n    class="ui-tabs\n      {%- if props.orientation == \'vertical\' %} ui-vertical{% endif %}\n      {%- if props.overflow and props.overflow != \'scroll\' %} ui-overflow-{{ props.overflow }}\n      {%- endif %}\n      {%- if props.variant and props.variant != \'tonal\' %} ui-{{ props.variant }}{% endif %}\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    {%- if props.role != none %} role="{{ props.role }}"{% endif %}\n    {{- rest | opuiAttributes }}>\n    {{- opui.provide("Tabs", { groupName: groupName, value: props.value }, caller) -}}\n  </div>\n{%- endmacro %}\n',
+    '{% macro Tabs(props = {}) %}\n  {%- set props = props | opuiProps("Tabs") -%}\n  {%- set rest = props | opuiRest("Tabs") -%}\n  {%- set groupName = props.name or opui.id("tabs") -%}\n  {{- opui.warnUnnamedGroup("Tabs", rest) if props.role == "radiogroup" -}}\n  <div\n    class="ui-tabs\n      {%- if props.orientation == \'vertical\' %} ui-vertical{% endif %}\n      {%- if props.overflow and props.overflow != \'scroll\' %} ui-overflow-{{ props.overflow }}\n      {%- endif %}\n      {%- if props.stretch %} ui-stretch{% endif %}\n      {%- if props.variant and props.variant != \'tonal\' %} ui-{{ props.variant }}{% endif %}\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    {%- if props.role != none %} role="{{ props.role }}"{% endif %}\n    {{- rest | opuiAttributes }}>\n    {{- opui.provide("Tabs", { groupName: groupName, value: props.value }, caller) -}}\n  </div>\n{%- endmacro %}\n',
   "opui/TabsItem.njk":
     '{% macro TabsItem(props = {}) %}\n  {%- set props = props | opuiProps("TabsItem") -%}\n  {%- set rest = props | opuiRest("TabsItem") -%}\n  {%- set parent = opui.context("Tabs") -%}\n  {%- set groupName = props.name or parent.groupName or opui.id("tabs") -%}\n  {%- set tabId = props.id or opui.id("tab") -%}\n  {%- set grouped = opui.isSelected(parent.value, props.value) -%}\n  {{- opui.warnGroupedChecked("TabsItem", grouped, props.checked, "Tabs") -}}\n  {%- set checked = grouped if grouped != none else props.checked -%}\n  <input\n    {%- if checked %} checked{% endif %}\n    class="ui-input\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    id="{{ tabId }}"\n    name="{{ groupName }}"\n    type="radio"\n    {%- if props.value != none %} value="{{ props.value }}"{% endif %}\n    {{- rest | opuiAttributes }}>\n  {{- opui.provide("Tabs", { groupName: groupName, tabId: tabId }, caller) }}\n{%- endmacro %}\n',
   "opui/TabsLabel.njk":

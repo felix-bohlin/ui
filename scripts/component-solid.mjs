@@ -31,7 +31,7 @@ import {
   tagNamer,
 } from "./component-jsx.mjs"
 import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
-import { allValues, valuesIn } from "./component-analysis.mjs"
+import { valuesIn } from "./component-analysis.mjs"
 import {
   byName,
   capitalize,
@@ -191,14 +191,7 @@ const solidFile = (component, resolvedSlots) => {
     ({ local }) => !stringSlots.some((entry) => entry.local === local),
   )
   const tagProps = props.filter(({ local }) => variableTags.includes(local))
-  const staticTags = new Map(
-    derived
-      .filter(({ name, staticTag }) => variableTags.includes(name) && staticTag)
-      .map(({ name, staticTag }) => [name, staticTag]),
-  )
-  const tagConsts = derived.filter(
-    ({ name }) => variableTags.includes(name) && !staticTags.has(name),
-  )
+  const tagConsts = derived.filter(({ name }) => variableTags.includes(name))
   const lowered = tagNamer(component)
   const defaulted = props.filter(
     (entry) => entry.default !== undefined && !tagProps.includes(entry),
@@ -386,13 +379,6 @@ const solidFile = (component, resolvedSlots) => {
     ]),
     ...derived.flatMap((value) => {
       const { code: source, fn, name } = value
-      if (staticTags.has(name)) {
-        return allValues(component).some(({ reads: other }) =>
-          other.names.has(name),
-        )
-          ? [declaration(name, `const ${name} = ${source}`)]
-          : []
-      }
       if (variableTags.includes(name)) {
         return [
           declaration(
@@ -717,7 +703,7 @@ const solidFile = (component, resolvedSlots) => {
       if (scope.loopTags?.has(node.tag)) {
         return uses("Dynamic", named("@solidjs/web", "Dynamic"))
       }
-      return staticTags.get(node.tag) ?? reads(node.tag, node.tag)
+      return reads(node.tag, node.tag)
     },
     lists: "reactive",
     narrow,

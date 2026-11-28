@@ -2894,6 +2894,13 @@
     "url": "/svelte/components/tabs/#overflow"
   },
   {
+    "id": "component-tabs-svelte-stretch",
+    "title": "Stretch",
+    "page": "Tabs",
+    "category": "Component",
+    "url": "/svelte/components/tabs/#stretch"
+  },
+  {
     "id": "component-tabs-svelte-vertical",
     "title": "Vertical",
     "page": "Tabs",
@@ -5228,7 +5235,7 @@
     "id": "api-tabs-svelte",
     "title": "Tabs API",
     "description": "Reference for Tabs Svelte component.",
-    "api": "Tabs Container element. A visually hidden radio input that holds a tab's state. The tab is its label. A tab. The panel of the selected tab. name The name shared by the tab inputs. Generated when omitted. orientation The orientation of the tabs. `vertical` stacks them in a column at the inline start, with the panel beside them. overflow What the tabs do when they don't fit. `scroll` keeps them on one row and scrolls it sideways, and `wrap` wraps them onto more rows. Vertical tabs ignore it: long labels wrap within the column. role Makes tabs without panels a radio group, which `aria-label` names. Tabs with panels take no role: the root holds the panels, and a radio group holds only radios. variant The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.",
+    "api": "Tabs Container element. A visually hidden radio input that holds a tab's state. The tab is its label. A tab. The panel of the selected tab. name The name shared by the tab inputs. Generated when omitted. orientation The orientation of the tabs. `vertical` stacks them in a column at the inline start, with the panel beside them. overflow What the tabs do when they don't fit. `scroll` keeps them on one row and scrolls it sideways, and `wrap` wraps them onto more rows. Vertical tabs ignore it: long labels wrap within the column. role Makes tabs without panels a radio group, which `aria-label` names. Tabs with panels take no role: the root holds the panels, and a radio group holds only radios. stretch Shares the width of the tabs between the labels, so they fill the row in equal columns, or wider ones where a label needs more. Vertical tabs ignore it. variant The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.",
     "category": "API",
     "url": "/svelte/api/#tabs"
   },

@@ -14,6 +14,7 @@ export default function Tabs(props: Props) {
     "orientation",
     "overflow",
     "role",
+    "stretch",
     "value",
     "variant",
     "children",
@@ -49,6 +50,7 @@ export default function Tabs(props: Props) {
           props.overflow &&
             props.overflow !== "scroll" &&
             `ui-overflow-${props.overflow}`,
+          props.stretch && "ui-stretch",
           props.variant && props.variant !== "tonal" && `ui-${props.variant}`,
           props.class,
         ]}

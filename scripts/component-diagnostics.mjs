@@ -275,6 +275,17 @@ export const DIAGNOSTICS = {
       ),
     },
   },
+  BC212: {
+    title: 'An element the browser fills without set:html=""',
+    explain:
+      'The browser writes the content of a `<selectedcontent>` (a copy of the selected option) before a framework hydrates. Mark it `set:html=""` with no children, which compiles to the guard that keeps React\'s hydration from removing that content.',
+    sample: {
+      astro: component(
+        `${PROPS}\nconst { ...rest } = Astro.props\n\nconst SelectedContent = "selectedcontent"\n`,
+        "<button {...rest}>\n  <SelectedContent />\n</button>",
+      ),
+    },
+  },
   BC301: {
     title: "A name a port also declares",
     explain:

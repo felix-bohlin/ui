@@ -5,8 +5,6 @@ import { scanCode } from "./component-shared.mjs"
 
 const CUSTOM_TAG_LITERAL = /(["'`])[a-z][\w.]*-[\w.-]*\1/
 
-const STATIC_TAG = /^"([a-z][a-z0-9-]*)"$/
-
 const LOGICAL_OPERATORS = [
   ts.SyntaxKind.AmpersandAmpersandToken,
   ts.SyntaxKind.BarBarToken,
@@ -186,7 +184,6 @@ export const analyse = (component) => {
       newEachRender: buildsAnew(expression, expressions, new Set([value.name])),
       reads: valueReads,
       readsSlot: readsSlot(valueReads),
-      staticTag: STATIC_TAG.exec(value.code.trim())?.[1],
     }
     if (facts.readsSlot) slotReaders.add(value.name)
     return facts

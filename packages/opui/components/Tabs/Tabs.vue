@@ -12,7 +12,8 @@ import { TabsKey } from "./context.vue"
 import { DEV, warnUnnamedGroup } from "../dev"
 import type { Props, Slots } from "./types.vue-props"
 
-const { name, orientation, overflow, role, variant } = defineProps<Props>()
+const { name, orientation, overflow, role, stretch, variant } =
+  defineProps<Props>()
 defineSlots<Slots>()
 
 const attrs = useAttrs() as HTMLAttributes
@@ -36,6 +37,7 @@ provide(TabsKey, reactive({ bound, groupName, value: model }))
       'ui-tabs',
       orientation === 'vertical' && 'ui-vertical',
       overflow && overflow !== 'scroll' && `ui-overflow-${overflow}`,
+      stretch && 'ui-stretch',
       variant && variant !== 'tonal' && `ui-${variant}`,
     ]"
     :role="role"

@@ -243,8 +243,8 @@ const frameworkId = Astro.locals.$id("shells-framework")
     </div>
     <div class="shells-verdict" hidden>
       <p class="shells-note">
-        Compared in your browser just now: the same markup in all
-        {FRAMEWORKS.length} versions, the way the test suite checks it.
+        Compared in your browser: the same markup in all {FRAMEWORKS.length}
+        versions, as the test suite checks it.
       </p>
       <details class="shells-diffs" hidden>
         <summary>Show the differences</summary>
@@ -793,7 +793,7 @@ const frameworkId = Astro.locals.$id("shells-framework")
     const note = root.querySelector<HTMLElement>(".shells-note")!
     const diffs = root.querySelector<HTMLElement>(".shells-diffs")!
     if (differing.length) {
-      note.textContent = `Compared in your browser just now: the markup differs in ${differing.length} of ${markup.size} versions, the way the test suite checks it.`
+      note.textContent = `Compared in your browser: the markup differs in ${differing.length} of ${markup.size} versions, as the test suite checks it.`
       for (const [framework, actual] of differing) {
         const label = document.createElement("p")
         label.textContent = `${labels.get(framework)} against ${labels.get("astro")}`

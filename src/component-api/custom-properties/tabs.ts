@@ -27,7 +27,8 @@ export default {
     kind: "output",
   },
   "--_indicator-size": {
-    description: "Thickness of the line under the selected tab.",
+    description:
+      "Thickness of the line under the selected tab. `--ui-tabs-indicator-size`, or `--ui-border-width-large` when a theme leaves it unset.",
     kind: "input",
   },
   "--_inset": {
@@ -37,6 +38,11 @@ export default {
   },
   "--_motion": {
     description: "Motion multiplier for the transitions. `0` turns them off.",
+    kind: "input",
+  },
+  "--_padding-inline": {
+    description:
+      "Inline padding of a tab. `--ui-tabs-padding-inline`, or `--ui-space-4` when a theme leaves it unset.",
     kind: "input",
   },
   "--_panel-gap": {
@@ -64,6 +70,11 @@ export default {
       "Border color of the selected tab. `--ui-control-border-color`, or `--ui-field-border-color` when the theme doesn't set it, so the pill reaches 3:1 against the track; the variant classes set it to `transparent`.",
     kind: "input",
   },
+  "--_selected-radius": {
+    description:
+      "Corner radius of the selected tab. `--ui-tabs-selected-radius`, or `--_radius` less `--_inset` and `--_track-border-width`, so the corners nest.",
+    kind: "input",
+  },
   "--_selected-shadow": {
     description:
       "Shadow of the selected tab. Defaults to `--ui-shadow-selected`. `.ui-line` and `.ui-outlined` remove it.",
@@ -74,6 +85,11 @@ export default {
       "Text color of the selected tab. Defaults to `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset. `.ui-filled` sets it to `--ui-on-selected-strong`.",
     kind: "input",
   },
+  "--_size": {
+    description:
+      "Least height of a tab. `--ui-tabs-size`, or `auto` when a theme leaves it unset. `auto` in `.ui-line` and `.ui-vertical`.",
+    kind: "input",
+  },
   "--_text-color": {
     description:
       "Text color of the unselected tabs. Defaults to `--ui-text-subtle`.",
@@ -81,7 +97,7 @@ export default {
   },
   "--_track-bg-color": {
     description:
-      "Background of the track behind the tabs. Defaults to `--ui-surface-tonal`.",
+      "Background of the track behind the tabs. `--ui-tabs-track-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.",
     kind: "input",
   },
   "--_track-border-color": {

@@ -1,38 +1,26 @@
 import { paletteSteps } from "./palette-steps"
 import type { TokenTier } from "./theme-tokens"
 
-const knobs = [
-  "--ui-accent-fill-max-lightness",
-  "--ui-accent-max-chroma",
-  "--ui-accent-max-lightness",
+const primitives = [
   "--ui-border-strength-dark",
   "--ui-border-strength-light",
-  "--ui-choice-fill-max-lightness",
   "--ui-code-bg-alpha-dark",
   "--ui-code-bg-alpha-light",
   "--ui-color-scheme",
   "--ui-contrast",
+  "--ui-control-accent-max-chroma-dark",
+  "--ui-control-accent-min-lightness-dark",
   "--ui-density",
   "--ui-field-border-strength",
   "--ui-fluid-max-inline-size",
   "--ui-fluid-min-inline-size",
   "--ui-gray-chroma",
   "--ui-gray-hue",
-  "--ui-invalid-min-lightness",
   "--ui-motion",
-  "--ui-palette-accent-min-lightness",
-  "--ui-palette-border-max-lightness",
-  "--ui-palette-border-min-lightness",
   "--ui-palette-chroma",
   "--ui-palette-hue",
   "--ui-palette-hue-rotate-by",
   "--ui-palette-source",
-  "--ui-palette-text-max-lightness",
-  "--ui-palette-text-min-lightness",
-  "--ui-palette-tint-max-lightness",
-  "--ui-palette-tint-min-lightness",
-  "--ui-primary-max-lightness",
-  "--ui-primary-min-lightness",
   "--ui-primary-source",
   "--ui-shadow-color",
   "--ui-space-scale",
@@ -45,14 +33,11 @@ const knobs = [
   "--ui-state-selected-alpha-accent",
   "--ui-target-min-size",
   "--ui-text-disabled-strength",
-  "--ui-text-max-chroma",
-  "--ui-text-max-lightness",
-  "--ui-text-min-lightness",
   "--ui-text-strength-dark",
   "--ui-text-strength-light",
 ]
 
-const primitives = [
+const scales = [
   "--ui-fluid-progress",
   "--ui-font-size-100",
   "--ui-font-size-200",
@@ -63,6 +48,8 @@ const primitives = [
   "--ui-font-size-700",
   "--ui-font-size-800",
   "--ui-font-size-900",
+  "--ui-icon-size-x-small",
+  "--ui-radius-large",
 ]
 
 const componentTokens = [
@@ -143,8 +130,8 @@ const componentTokens = [
 ]
 
 export const themeTokenTiers: Record<string, TokenTier> = Object.fromEntries([
-  ...knobs.map((name) => [name, "knob"]),
   ...primitives.map((name) => [name, "primitive"]),
-  ...paletteSteps().map(({ name }) => [name, "primitive"]),
+  ...scales.map((name) => [name, "scale"]),
+  ...paletteSteps().map(({ name }) => [name, "scale"]),
   ...componentTokens.map((name) => [name, "component"]),
 ])

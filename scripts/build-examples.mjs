@@ -8,26 +8,28 @@ import { parse, transform } from "@astrojs/compiler"
 import { parseFragment } from "parse5"
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { SOLID_PRAGMA } from "./component-shared.mjs"
-import { splitTopLevel } from "./example-display.mjs"
+import {
+  nunjucksKey,
+  nunjucksString,
+  nunjucksText,
+  nunjucksValue,
+} from "./component-nunjucks-expression.mjs"
+import { join as joinParts } from "./component-fragment.ts"
+import { boundComponents } from "./component-models.mjs"
+import { unwrap } from "./component-shared.mjs"
 import {
   attributeText,
   decodeText,
-  decodeTextarea,
   jsxAttribute,
   markupAttribute,
-  jsxText,
   markupText,
   templateLiteral,
 } from "./example-encoders.mjs"
 import {
-  BLANK_LINE_MARKER,
   cleanRender,
   declarations as styleDeclarations,
   meaningChange,
   meaningOf,
-  WHITESPACE_MARK,
-  whitespaceRoles,
 } from "./example-html.mjs"
 import {
   assignExampleIds,
@@ -36,13 +38,7 @@ import {
   ID_PLACEHOLDER,
   idBaseOf,
 } from "./example-ids.mjs"
-import {
-  propsOf,
-  reactBareAttribute,
-  reactKinds,
-  reactPropsOf,
-  resolveReactProp,
-} from "./example-react-props.mjs"
+import { reactPropsOf } from "./example-react-props.mjs"
 import {
   byAttributeName,
   EXAMPLES_DIR,
@@ -53,8 +49,35 @@ import {
   staleProblems,
   TARGETS,
 } from "./example-targets.mjs"
+import { BLANK_LINE, markWhitespace, RAW_TEXT } from "./example-whitespace.mjs"
 import { formatStably } from "./format.mjs"
 import { parseHtml, VOID_ELEMENTS } from "./html-tokens.mjs"
+import { attributeNode } from "./markup-nodes.ts"
+import {
+  JSX_DIALECTS,
+  jsxAttributeCode,
+  jsxName,
+  jsxPrinter,
+  renderedText as jsxRenderedText,
+} from "./print-jsx.mjs"
+import {
+  renderedText as svelteRenderedText,
+  svelteAttribute,
+  svelteEach,
+  svelteElement,
+  svelteExpression,
+  svelteRender,
+  svelteSnippet,
+} from "./print-svelte.ts"
+import {
+  renderedText as vueRenderedText,
+  slotInputs,
+  vueAttribute,
+  vueElement,
+  vueFor,
+  vueInterpolation,
+  vueTemplate,
+} from "./print-vue.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const componentsDir = join(root, "packages/opui/components")
@@ -69,23 +92,9 @@ export const REACT_FIXED_VALUE_TYPES = [
   "submit",
 ]
 
-export const REACT_DEFAULT_VALUE = ["Rating", "Tabs", "ToggleGroup"]
-
-const NUMERIC_ATTRIBUTES = [
-  "colspan",
-  "maxlength",
-  "minlength",
-  "rows",
-  "rowspan",
-  "span",
-  "tabindex",
-]
-
 const MAP_KEY_ORDER = ["id", "value", "name", "title"]
 
 const MARKUP = "__markup__"
-
-const BLANK_LINE = /\n[^\S\n]*\n/
 
 const unsupported = (file, what, target, hint) =>
   new Error(
@@ -94,27 +103,16 @@ const unsupported = (file, what, target, hint) =>
 
 const NOT_LITERAL = Symbol("not a literal")
 
-const unwrap = (node) => {
-  while (
-    ts.isParenthesizedExpression(node) ||
-    ts.isAsExpression(node) ||
-    ts.isSatisfiesExpression(node)
-  ) {
-    node = node.expression
-  }
-  return node
-}
-
 const isFunction = (node) =>
   ts.isArrowFunction(node) || ts.isFunctionExpression(node)
 
 const passesFunction = (value, seen = new WeakSet()) => {
   if (!value || typeof value !== "object" || seen.has(value)) return false
   seen.add(value)
-  if (value.kind === "expression" && typeof value.value === "string") {
+  if (value.kind === "expression" && typeof value.code === "string") {
     const sourceFile = ts.createSourceFile(
       "expression.ts",
-      `(${value.value})`,
+      `(${value.code})`,
       ts.ScriptTarget.Latest,
       true,
     )
@@ -126,7 +124,7 @@ const passesFunction = (value, seen = new WeakSet()) => {
 }
 
 const literalValue = (node) => {
-  node = unwrap(node)
+  node = unwrap(node, { casts: true })
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
     return node.text
   }
@@ -221,7 +219,7 @@ const readFrontmatter = (code, file) => {
       declarations.forEach((declaration, index) => {
         const fn =
           !!declaration.initializer &&
-          isFunction(unwrap(declaration.initializer))
+          isFunction(unwrap(declaration.initializer, { casts: true }))
         const items = fn
           ? undefined
           : declaration.initializer
@@ -354,31 +352,12 @@ const toTree = (nodes, context) =>
         throw unsupported(context.file, `a nested <${node.name}>`)
       }
       const attributes = node.attributes.map((item) => {
-        if (item.name.includes(":")) {
-          throw unsupported(context.file, `the directive ${item.name}`)
-        }
-        if (item.kind === "quoted") {
-          return {
-            kind: "string",
-            name: item.name,
-            value:
-              item.name === "style"
-                ? styleDeclarations(item.value)
-                : item.value,
-          }
-        }
-        if (item.kind === "empty") return { kind: "boolean", name: item.name }
-        if (item.kind === "expression" || item.kind === "template-literal") {
-          return {
-            kind: "expression",
-            name: item.name,
-            value:
-              item.kind === "template-literal"
-                ? `\`${item.value}\``
-                : item.value.trim(),
-          }
-        }
-        throw unsupported(context.file, `the attribute ${item.name}`)
+        const read = attributeNode(item, (what) =>
+          unsupported(context.file, what),
+        )
+        return read.kind === "static" && read.name === "style"
+          ? { ...read, value: styleDeclarations(read.value) }
+          : read
       })
       const slot = slotOf(node, context)
       const children = toTree(node.children, {
@@ -400,8 +379,8 @@ const toTree = (nodes, context) =>
               ? svgChildren(children)
               : children,
           component: node.type === "component",
-          name: node.name,
           slot,
+          tag: node.name,
           type: "element",
         },
       ]
@@ -424,7 +403,7 @@ const parseExpression = (code, file) => {
   ) {
     throw unsupported(file, `the expression {${code}}`)
   }
-  return unwrap(statement.expression)
+  return unwrap(statement.expression, { casts: true })
 }
 
 const isPropertyChain = (node) =>
@@ -545,7 +524,7 @@ const mapArrow = (call, context) => {
       `the ${array}.map callback parameter \`${param.getText()}\``,
     )
   }
-  const body = unwrap(arrow.body)
+  const body = unwrap(arrow.body, { casts: true })
   if (!ts.isIdentifier(body) || body.text !== MARKUP) {
     throw unsupported(
       context.file,
@@ -553,9 +532,9 @@ const mapArrow = (call, context) => {
     )
   }
   return {
-    array,
+    item: paramText(param.name),
     key: mapKey(array, items, param, context.file),
-    params: paramText(param.name),
+    list: array,
   }
 }
 
@@ -595,10 +574,12 @@ const expressionNode = (node, context) => {
       `a <${child.name ?? child.type}> as the body of array.map`,
     )
   }
+  const [row] = toTree([child], { ...context, slotHost: false })
   return {
     ...mapArrow(expression, context),
-    child: toTree([child], { ...context, slotHost: false })[0],
-    type: "map",
+    children: [row],
+    row,
+    type: "each",
   }
 }
 
@@ -702,92 +683,6 @@ export const readExample = async (source, file = "Example.astro") => {
     gap = ""
   }
   return { blankLines, body, frontmatter, scripts, styles }
-}
-
-const RAW_TEXT = new Set([
-  "listing",
-  "pre",
-  "script",
-  "style",
-  "textarea",
-  "title",
-  "xmp",
-])
-
-const markWhitespace = async (source) => {
-  const { ast } = await parse(source, { position: true })
-  const marks = []
-  const visit = (nodes, parent, raw) => {
-    for (const node of nodes) {
-      if (node.type === "text") {
-        if (raw || parent === "root" || parent === "expression") continue
-        for (const match of node.value.matchAll(/[\t\n\f\r ]+/g)) {
-          marks.push(
-            node.position.start.offset +
-              Buffer.byteLength(node.value.slice(0, match.index)),
-          )
-        }
-        continue
-      }
-      if (!node.children) continue
-      const setsContent = node.attributes?.some((item) =>
-        ["set:html", "set:text"].includes(item.name),
-      )
-      visit(
-        node.children,
-        node.type,
-        raw ||
-          setsContent ||
-          (node.type === "element" && RAW_TEXT.has(node.name)),
-      )
-    }
-  }
-  visit(ast.children, "root", false)
-  let bytes = Buffer.from(source)
-  for (const offset of marks.toReversed()) {
-    bytes = Buffer.concat([
-      bytes.subarray(0, offset),
-      Buffer.from(`<Fragment set:html="<!--${WHITESPACE_MARK}${offset}-->" />`),
-      bytes.subarray(offset),
-    ])
-  }
-  return bytes.toString()
-}
-
-export const markTopLevelBlankLines = async (source) => {
-  const { ast } = await parse(source, { position: true })
-  const nodes = ast.children.filter((node) => node.type !== "frontmatter")
-  const isBody = (node) =>
-    node &&
-    node.type !== "text" &&
-    !(node.type === "element" && /^(script|style)$/.test(node.name))
-  const neighbor = (index, step) => {
-    let at = index + step
-    while (nodes[at]?.type === "text") at += step
-    return nodes[at]
-  }
-  let bytes = Buffer.from(source)
-  for (const [index, node] of [...nodes.entries()].toReversed()) {
-    if (
-      node.type === "text" &&
-      BLANK_LINE.test(node.value) &&
-      isBody(neighbor(index, -1)) &&
-      isBody(neighbor(index, 1))
-    ) {
-      const { end, start } = node.position
-      bytes = Buffer.concat([
-        bytes.subarray(0, start.offset),
-        Buffer.from(
-          node.value.replace(
-            /[^\S\n]*\n[^\S\n]*\n\s*/g,
-            `\n<!--${BLANK_LINE_MARKER}-->\n`,
-          ),
-        ),
-        bytes.subarray(end.offset),
-      ])
-    }
-  }
-  return bytes.toString()
 }
 
 const setHtmlNames = (nodes, names = new Set()) => {
@@ -897,9 +792,8 @@ const usedComponents = (example) => {
   const names = new Set()
   const walk = (nodes) => {
     for (const node of nodes) {
-      if (node.type === "element" && node.component) names.add(node.name)
+      if (node.type === "element" && node.component) names.add(node.tag)
       if (node.children) walk(node.children)
-      if (node.type === "map") walk([node.child])
     }
   }
   walk(example.tree)
@@ -928,122 +822,81 @@ const importLine = (example, framework) => {
   return `import { ${names.join(", ")} } from "opui-css/${framework}"`
 }
 
-const markupAttributes = (node, expression, braces) =>
-  node.attributes
-    .map((item) => {
-      if (item.kind === "boolean") return item.name
-      if (braces && node.component && NUMERIC_ATTRIBUTES.includes(item.name)) {
-        if (item.kind === "string" && /^-?\d+$/.test(item.value)) {
-          return expression({ ...item, kind: "expression" })
-        }
-      }
-      if (item.kind !== "string") return expression(item)
-      return markupAttribute(item.name, item.value, braces)
-    })
-    .join(" ")
+const startingProps = (models, framework, node) =>
+  new Map(
+    node.component
+      ? (models.get(node.tag)?.[framework].props.initial ?? [])
+      : [],
+  )
 
-const openTag = (name, attributes) =>
-  attributes ? `<${name} ${attributes}` : `<${name}`
+const kebabCase = (name) =>
+  name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
 
-export const VUE_UNKNOWN_TAGS = new Set(["search"])
-
-export const VUE_MODEL_VALUE = ["Tabs", "ToggleGroup"]
-
-const markupTarget = (framework, roles) => {
+const markupTarget = (framework, textParts, models) => {
   const vue = framework === "vue"
   const isBlankText = (node) => node.type === "text" && !node.value.trim()
   const markupText = (node, index, nodes) => {
     const content = nodes.filter((item) => !item.slot)
     const at = content.indexOf(node)
-    const leading = content.slice(0, at).every(isBlankText)
-    const trailing = content.slice(at + 1).every(isBlankText)
-    const parts = textParts(node, roles)
-    const between =
-      isBlankText(node) &&
-      nodes[index - 1]?.type !== "text" &&
-      nodes[index + 1]?.type !== "text"
-    return parts
-      .map((part, position) => {
-        if (part.text !== undefined) return part.text
-        const run =
-          part.run === "\n\n" ? "\n\n" : part.run.includes("\n") ? "\n" : " "
-        if (part.role !== "space") return run
-        const edge =
-          (leading && position === 0) ||
-          (trailing && position === parts.length - 1)
-        if (vue)
-          return between || (edge && isBlankText(node)) ? '{{ " " }}' : " "
-        return edge ? '{" "}' : " "
-      })
-      .join("")
+    const blank = isBlankText(node)
+    return (vue ? vueRenderedText : svelteRenderedText)(textParts(node), {
+      between:
+        blank &&
+        nodes[index - 1]?.type !== "text" &&
+        nodes[index + 1]?.type !== "text",
+      blank,
+      leading: content.slice(0, at).every(isBlankText),
+      trailing: content.slice(at + 1).every(isBlankText),
+    })
   }
-  const emit = (nodes, html) =>
+  const emit = (nodes, html, slotted = new Set()) =>
     nodes
       .map((node, index) => {
         if (node.type === "text") return markupText(node, index, nodes)
         if (node.type === "comment") return `<!--${node.value}-->`
         if (node.type === "expression") {
-          return vue ? `{{ ${node.code} }}` : `{${node.code}}`
+          return (vue ? vueInterpolation : svelteExpression)(node.code).code
         }
         if (node.type === "html") {
           const item = html.get(node.name)
           return item.shared && !vue
-            ? `{@render ${node.name}()}`
+            ? svelteRender(node.name)
             : emit(item.tree, html)
         }
-        if (node.type === "map") {
-          if (vue) {
-            return element(
-              {
-                ...node.child,
-                attributes: [
-                  {
-                    kind: "string",
-                    name: "v-for",
-                    value: `${node.params} in ${node.array}`,
-                  },
-                  { kind: "expression", name: "key", value: node.key },
-                  ...node.child.attributes,
-                ],
-              },
-              html,
-            )
-          }
-          const params = node.params.startsWith("{")
-            ? node.params.replace(/^\{\s*/, "{ ").replace(/\s*\}$/, " }")
-            : node.params
-          return `{#each ${node.array} as ${params} (${node.key})}\n${element(node.child, html)}\n{/each}`
+        if (node.type === "each") {
+          return vue
+            ? element(node.row, html, { clause: vueFor(node) })
+            : svelteEach(node, `\n${element(node.row, html)}\n`).code
         }
         const block = (code) =>
           `${/\s$/.test(nodes[index - 1]?.value ?? "") ? "" : "\n"}${code}${/^\s/.test(nodes[index + 1]?.value ?? "") ? "" : "\n"}`
         if (node.type === "fragment") {
-          return block(slotWrapper(node.slot, emit(node.children, html)))
+          return block(
+            slotWrapper(node.slot, emit(node.children, html, slotted)),
+          )
         }
+        const options = { slotted: slotted.has(node) }
         return node.slot
           ? block(
               slotWrapper(
                 node.slot,
-                element({ ...node, slot: undefined }, html),
+                element({ ...node, slot: undefined }, html, options),
               ),
             )
-          : element(node, html)
+          : element(node, html, options)
       })
       .join("")
   const slotWrapper = (slot, content) => {
     const inner = `${content.startsWith("<") ? "\n" : ""}${content}${content.endsWith(">") ? "\n" : ""}`
-    return vue
-      ? `<template #${slot}>${inner}</template>`
-      : `{#snippet ${slotProp(slot)}()}${inner}{/snippet}`
+    return (
+      vue
+        ? vueTemplate(`#${slot}`, inner)
+        : svelteSnippet(slotProp(slot), inner)
+    ).code
   }
-  const expression = (item) =>
-    vue
-      ? item.name === "v-for"
-        ? `v-for="${item.value}"`
-        : `:${item.name}="${attributeText(item.value)}"`
-      : `${item.name}={${item.value}}`
   const svelteDefaults = (node) => {
     if (vue || !node.component) return node
-    const checked = reactPropsOf(node.name, node.component)?.has(
+    const checked = reactPropsOf(node.tag, node.component)?.has(
       "defaultChecked",
     )
     return checked
@@ -1057,56 +910,391 @@ const markupTarget = (framework, roles) => {
         }
       : node
   }
-  const vueModel = (node) =>
-    vue && node.component && VUE_MODEL_VALUE.includes(node.name)
+  const starting = (node) => {
+    const renamed = startingProps(models, framework, node)
+    return renamed.size
       ? {
           ...node,
           attributes: node.attributes.map((item) =>
-            item.name === "value" ? { ...item, name: "model-value" } : item,
-          ),
-        }
-      : node
-  const attributeValue = (child) =>
-    child.name === "input" &&
-    !child.component &&
-    !child.attributes.some((item) => item.name === "readonly")
-      ? {
-          ...child,
-          attributes: child.attributes.map((item) =>
-            item.kind === "string" && item.name === "value"
+            renamed.has(item.name)
               ? {
-                  kind: "expression",
-                  name: "value.attr",
-                  value: `'${item.value.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}'`,
+                  ...item,
+                  name: vue
+                    ? kebabCase(renamed.get(item.name))
+                    : renamed.get(item.name),
                 }
               : item,
           ),
         }
-      : child.type === "fragment"
-        ? { ...child, children: child.children.map(attributeValue) }
-        : child
-  const element = (node, html) => {
-    const attributes = markupAttributes(
-      vueModel(svelteDefaults(node)),
-      expression,
-      !vue,
+      : node
+  }
+  const element = (node, html, { clause, slotted = false } = {}) => {
+    const attributes = joinParts(
+      [
+        ...(clause ? [clause] : []),
+        ...starting(svelteDefaults(node)).attributes.map((item) =>
+          vue
+            ? vueAttribute(item, undefined, { slotted })
+            : svelteAttribute(node, item),
+        ),
+      ],
+      " ",
     )
     const children = emit(
-      vue && node.component ? node.children.map(attributeValue) : node.children,
+      node.children,
       html,
+      vue && node.component ? slotInputs(node.children) : undefined,
     )
-    if (VOID_ELEMENTS.has(node.name)) {
-      return `${openTag(node.name, attributes)} />`
-    }
-    if (!children && node.component) {
-      return `${openTag(node.name, attributes)} />`
-    }
-    if (vue && !node.component && VUE_UNKNOWN_TAGS.has(node.name)) {
-      return `${openTag("component", [`is="${node.name}"`, attributes].filter(Boolean).join(" "))}>${children}</component>`
-    }
-    return `${openTag(node.name, attributes)}>${children}</${node.name}>`
+    return (vue ? vueElement : svelteElement)(node, {
+      attributes,
+      content: children,
+      emptyElements: "components",
+    }).code
   }
   return emit
+}
+
+const NUNJUCKS_WIDTH = 80
+
+const NUNJUCKS_BOOLEANS = new Set([
+  "checked",
+  "disabled",
+  "hidden",
+  "inert",
+  "multiple",
+  "open",
+  "readonly",
+  "required",
+  "selected",
+])
+
+const spaces = (depth) => "  ".repeat(Math.max(depth, 0))
+
+const columnOf = (text) => text.length - text.lastIndexOf("\n") - 1
+
+const fits = (prefix, text) =>
+  !text.includes("\n") && columnOf(prefix) + text.length <= NUNJUCKS_WIDTH
+
+const nunjucksLiteral = (value, prefix, depth) => {
+  if (typeof value === "string") return nunjucksString(value)
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value)
+  }
+  if (value === null) return "none"
+  const array = Array.isArray(value)
+  const entries = array
+    ? value.map((item) => [undefined, item])
+    : Object.entries(value)
+  if (entries.length === 0) return array ? "[]" : "{}"
+  const [open, close] = array ? ["[", "]"] : ["{ ", " }"]
+  const entry = ([key, item], at, level) => {
+    const head = key === undefined ? "" : `${nunjucksKey(key)}: `
+    return `${head}${nunjucksLiteral(item, `${at}${head}`, level)}`
+  }
+  const flat = `${open}${entries.map((item) => entry(item, "", depth)).join(", ")}${close}`
+  if (fits(prefix, flat)) return flat
+  const inner = spaces(depth + 1)
+  return `${open.trim()}\n${entries
+    .map((item) => `${inner}${entry(item, inner, depth + 1)}`)
+    .join(",\n")}\n${spaces(depth)}${close.trim()}`
+}
+
+const nunjucksDict = (entries, prefix, depth) => {
+  if (entries.length === 0) return ""
+  const flat = `{ ${entries.map(([key, value]) => `${nunjucksKey(key)}: ${value}`).join(", ")} }`
+  if (
+    fits(prefix, flat) &&
+    !entries.some(([, value]) => value.includes("\n"))
+  ) {
+    return flat
+  }
+  const inner = spaces(depth + 1)
+  return `{\n${entries
+    .map(([key, value]) => `${inner}${nunjucksKey(key)}: ${value}`)
+    .join(",\n")}\n${spaces(depth)}}`
+}
+
+const singular = (name) =>
+  name.endsWith("ies")
+    ? `${name.slice(0, -3)}y`
+    : name.endsWith("s") && name.length > 1
+      ? name.slice(0, -1)
+      : `${name}Item`
+
+const toNunjucksExample = (example, file, modules) => {
+  const consts = new Map(example.consts.map((item) => [item.name, item]))
+  const literalOf = (code) => {
+    const node = parseExpression(code, file)
+    const value = literalValue(node)
+    return value === NOT_LITERAL ? undefined : { value }
+  }
+  const expression = (code, scope) => {
+    try {
+      return nunjucksValue(code, { file, ...scope })
+    } catch (error) {
+      throw unsupported(
+        file,
+        `the expression {${code}}`,
+        "Nunjucks",
+        error.message,
+      )
+    }
+  }
+  const attribute = (item, scope) => {
+    if (item.kind === "boolean") return { text: item.name }
+    if (item.kind === "static") {
+      return {
+        text: nunjucksText(markupAttribute(item.name, item.value, false)),
+      }
+    }
+    const literal = literalOf(item.code)
+    if (literal) {
+      const { value } = literal
+      if (value === true) return { text: item.name }
+      if (value === false || value === null) return undefined
+      if (typeof value === "string" || typeof value === "number") {
+        return {
+          text: nunjucksText(markupAttribute(item.name, String(value), false)),
+        }
+      }
+      throw unsupported(
+        file,
+        `the attribute ${item.name}={${item.code}}`,
+        "Nunjucks",
+      )
+    }
+    const node = parseExpression(item.code, file)
+    if (ts.isTemplateExpression(node)) {
+      const parts = [
+        attributeText(node.head.text),
+        ...node.templateSpans.flatMap((span) => [
+          `{{ ${expression(span.expression.getText(), scope).text} }}`,
+          attributeText(span.literal.text),
+        ]),
+      ]
+      return { text: `${item.name}="${parts.join("")}"` }
+    }
+    const value = expression(item.code, scope).text
+    if (NUNJUCKS_BOOLEANS.has(item.name)) {
+      return { condition: value, text: item.name }
+    }
+    return { text: `${item.name}="{{ ${value} }}"` }
+  }
+  const propValue = (item, scope, prefix, depth) => {
+    if (item.kind === "boolean") return "true"
+    if (item.kind === "static") return nunjucksString(item.value)
+    const literal = literalOf(item.code)
+    if (literal) return nunjucksLiteral(literal.value, prefix, depth)
+    return expression(item.code, scope).text
+  }
+  const isBlank = (node) => node?.type === "text" && !node.value.trim()
+  const print = (nodes, out, context) => {
+    nodes.forEach((node, index) => {
+      if (node.type === "text") {
+        if (context.raw) {
+          out.text += nunjucksText(node.value)
+          return
+        }
+        const last = index === nodes.length - 1
+        out.text += nunjucksText(node.value).replace(
+          /[\t\n\f\r ]*\n[\t\n\f\r ]*/g,
+          (run, offset, whole) =>
+            `${BLANK_LINE.test(run) ? "\n\n" : "\n"}${spaces(
+              last && offset + run.length === whole.length
+                ? context.depth - 1
+                : context.depth,
+            )}`,
+        )
+        return
+      }
+      if (node.type === "comment") {
+        out.text += `<!--${node.value}-->`
+        return
+      }
+      if (node.type === "expression") {
+        out.text += `{{ ${expression(node.code, context.scope).text} }}`
+        return
+      }
+      if (node.type === "html") {
+        const item = example.markup.get(node.name)
+        if (item.shared) out.text += `{{ ${node.name} | safe }}`
+        else print(item.tree, out, context)
+        return
+      }
+      if (node.type === "each") {
+        const taken = new Set([...consts.keys(), ...context.scope.locals])
+        const destructured = node.item.startsWith("{")
+        const name = destructured
+          ? ([singular(node.list), "entry"].find((item) => !taken.has(item)) ??
+            `${singular(node.list)}${taken.size}`)
+          : node.item
+        const renames = new Map(context.scope.renames)
+        if (destructured) {
+          for (const pair of node.item.slice(1, -1).split(",")) {
+            const [key, local = key] = pair
+              .split(":")
+              .map((part) => part.trim())
+            renames.set(local, { level: 0, text: `${name}.${key}` })
+          }
+        }
+        const scope = {
+          locals: new Set([
+            ...context.scope.locals,
+            ...(destructured ? [] : [name]),
+          ]),
+          renames,
+        }
+        out.text += `{% for ${name} in ${node.list} -%}\n${spaces(context.depth + 1)}`
+        print([node.row], out, {
+          ...context,
+          depth: context.depth + 1,
+          scope,
+        })
+        out.text += `\n${spaces(context.depth)}{%- endfor %}`
+        return
+      }
+      if (node.component) {
+        component(node, out, context)
+        return
+      }
+      element(node, out, context)
+    })
+  }
+  const element = (node, out, context) => {
+    const attributes = node.attributes
+      .map((item) => attribute(item, context.scope))
+      .filter(Boolean)
+    const piece = ({ condition, text }, before) =>
+      condition
+        ? `{% if ${condition} %}${before}${text}{% endif %}`
+        : `${before}${text}`
+    const flat = attributes.map((item) => piece(item, " ")).join("")
+    const end = VOID_ELEMENTS.has(node.tag) ? " />" : ">"
+    if (fits(out.text, `<${node.tag}${flat}${end}`)) {
+      out.text += `<${node.tag}${flat}${end}`
+    } else {
+      const inner = spaces(context.depth + 1)
+      out.text += `<${node.tag}${attributes
+        .map((item) => `\n${inner}${piece(item, "")}`)
+        .join("")}\n${spaces(context.depth)}${end.trim()}`
+    }
+    if (VOID_ELEMENTS.has(node.tag)) return
+    print(node.children, out, {
+      ...context,
+      depth: context.depth + 1,
+      raw: context.raw || RAW_TEXT.has(node.tag),
+    })
+    out.text += `</${node.tag}>`
+  }
+  const slotValue = (child, depth, context) => {
+    const content =
+      child.type === "fragment"
+        ? child.children
+        : [{ ...child, slot: undefined }]
+    if (
+      content.every((item) => item.type === "text") &&
+      !content.some((item) => item.value.includes("\n"))
+    ) {
+      return {
+        text: nunjucksString(content.map((item) => item.value).join("")),
+      }
+    }
+    const out = { text: "" }
+    print(content, out, {
+      ...context,
+      depth: isBlank(content[0]) ? depth + 1 : depth,
+    })
+    return { markup: out.text }
+  }
+  const component = (node, out, context) => {
+    const slotted = node.children.filter((child) => child.slot)
+    const children = []
+    for (const child of node.children) {
+      if (!child.slot) children.push(child)
+      else if (isBlank(children.at(-1))) children.pop()
+    }
+    const sets = []
+    const slots = slotted
+      .map((child) => {
+        const name = slotProp(child.slot)
+        const value = slotValue(child, context.depth, context)
+        if (value.text) return [name, value.text]
+        sets.push(`{% set ${name} %}${value.markup}{% endset %}`)
+        return [name, name]
+      })
+      .toSorted(([a], [b]) => byAttributeName(a, b))
+    for (const set of sets) {
+      out.text += `${set}\n${spaces(context.depth)}`
+    }
+    const props = node.attributes.map((item) => [item.name, item])
+    const prefix = (head) => `${out.text}${head}`
+    const call = children.length > 0 && !children.every(isBlank)
+    const head = call ? `{% call ${node.tag}(` : `{{ ${node.tag}(`
+    const entries = props.map(([name, item]) => [
+      name,
+      propValue(
+        item,
+        context.scope,
+        `${prefix(head)}${nunjucksKey(name)}: `,
+        context.depth + 1,
+      ),
+    ])
+    if (slots.length > 0) {
+      entries.push([
+        "slots",
+        nunjucksDict(slots, prefix(`${head}slots: `), context.depth + 1),
+      ])
+    }
+    entries.sort(([a], [b]) => byAttributeName(a, b))
+    const dict = nunjucksDict(entries, prefix(head), context.depth)
+    if (!call) {
+      out.text += `${head}${dict}) }}`
+      return
+    }
+    out.text += `${head}${dict}) %}`
+    print(children, out, { ...context, depth: context.depth + 1 })
+    out.text += "{% endcall %}"
+  }
+  const names = usedComponents(example)
+  const imports = `{% from "opui/index.njk" import ${names.join(", ")} %}`
+  const header = [
+    ...(names.length > 0
+      ? [
+          imports.length <= NUNJUCKS_WIDTH
+            ? imports
+            : `{% from "opui/index.njk" import\n${names.map((name) => `  ${name}`).join(",\n")}\n%}`,
+        ]
+      : []),
+    ...example.consts.map(({ items, name }) => {
+      const head = `{% set ${name} = `
+      return `${head}${nunjucksLiteral(items, head, 0)} %}`
+    }),
+    ...[...example.markup.values()]
+      .filter((item) => item.shared)
+      .map((item) => {
+        const out = { text: `{% set ${item.name} %}` }
+        print(item.tree, out, {
+          depth: isBlank(item.tree[0]) ? 1 : 0,
+          scope: { locals: new Set(), renames: new Map() },
+        })
+        return `${out.text}{% endset %}`
+      }),
+  ]
+  const out = { text: "" }
+  print(example.tree, out, {
+    depth: 0,
+    scope: { locals: new Set(consts.keys()), renames: new Map() },
+  })
+  return `${[
+    header.join("\n"),
+    out.text,
+    ...example.styles.map((css) => `<style>\n${indent(css, 2)}\n</style>`),
+    ...modules.map(
+      (code) => `<script type="module">\n${indent(code, 2)}\n</script>`,
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n\n")}\n`
 }
 
 const SVG_TEXT_CONTENT = new Set(["text", "textPath", "tspan"])
@@ -1115,7 +1303,7 @@ const mixedSvgText = (nodes) =>
   nodes.some(
     (node) =>
       node.type === "element" &&
-      ((SVG_TEXT_CONTENT.has(node.name) &&
+      ((SVG_TEXT_CONTENT.has(node.tag) &&
         node.children.some((child) => child.type === "element") &&
         node.children.some(
           (child) => child.type === "text" && child.value.trim(),
@@ -1123,13 +1311,13 @@ const mixedSvgText = (nodes) =>
         mixedSvgText(node.children)),
   )
 
-const toSvelte = (example) => {
-  const emit = markupTarget("svelte", example.roles)
+const toSvelte = (example, textParts, models) => {
+  const emit = markupTarget("svelte", textParts, models)
   const snippets = [...example.markup.values()]
     .filter((item) => item.shared)
     .map(
       (item) =>
-        `{#snippet ${item.name}()}\n${emit(item.tree, example.markup)}\n{/snippet}\n\n`,
+        `${svelteSnippet(item.name, `\n${emit(item.tree, example.markup)}\n`).code}\n\n`,
     )
     .join("")
   const script = [importLine(example, "svelte"), ...declarations(example)]
@@ -1141,8 +1329,8 @@ const toSvelte = (example) => {
   return `${script ? `<script lang="ts">\n${script}\n</script>\n\n` : ""}${snippets}${emit(example.tree, example.markup)}${styles}\n`
 }
 
-const toVue = (example) => {
-  const emit = markupTarget("vue", example.roles)
+const toVue = (example, textParts, models) => {
+  const emit = markupTarget("vue", textParts, models)
   const script = [importLine(example, "vue"), ...declarations(example)]
     .filter(Boolean)
     .join("\n\n")
@@ -1152,199 +1340,53 @@ const toVue = (example) => {
   return `${script ? `<script setup lang="ts">\n${script}\n</script>\n\n` : ""}<template>\n${emit(example.tree, example.markup)}\n</template>${styles}\n`
 }
 
-const styleObject = (css, file) =>
-  `{{ ${splitTopLevel(css, ";")
-    .map((declaration) => {
-      const colon = declaration.indexOf(":")
-      if (colon === -1) {
-        throw unsupported(
-          file,
-          `the style declaration ${JSON.stringify(declaration)} has no colon`,
-          "React",
-        )
-      }
-      const property = declaration.slice(0, colon).trim()
-      const key = property.startsWith("--")
-        ? JSON.stringify(property)
-        : property.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())
-      return `${key}: ${JSON.stringify(declaration.slice(colon + 1).trim())}`
-    })
-    .join(", ")} }}`
-
-const jsxExpression = (nodes, context, extra = "") => {
-  const inlined = nodes.flatMap((node) =>
-    node.type === "html" && !context.markup.get(node.name).shared
-      ? context.markup.get(node.name).tree
-      : [node],
-  )
-  const significant = inlined.filter(
-    (node) => !(node.type === "text" && !node.value.trim()),
-  )
-  return significant.length === 1 && significant[0].type === "element" && !extra
-    ? jsxNodes(significant, context)
-    : `<>${jsxNodes(inlined, context)}${extra}</>`
-}
-
-const ASCII_WHITESPACE = /[\t\n\f\r ]+/g
-
-const optionsOf = (nodes) =>
-  nodes.flatMap((child) => {
-    if (child.type !== "element" || child.component) return []
-    if (child.name === "option") return [child]
-    return child.name === "optgroup" ? optionsOf(child.children) : []
-  })
-
-const optionValue = (option) =>
-  option.attributes.find((item) => item.name === "value")?.value ??
-  decodeText(option.children.map((child) => child.value ?? "").join(""))
-    .replace(ASCII_WHITESPACE, " ")
-    .replace(/^ | $/g, "")
-
-const withoutSelected = (nodes) =>
-  nodes.map((child) => {
-    if (child.type !== "element" || child.component) return child
-    if (child.name === "option") {
-      return {
-        ...child,
-        attributes: child.attributes.filter((item) => item.name !== "selected"),
-      }
-    }
-    return child.name === "optgroup"
-      ? { ...child, children: withoutSelected(child.children) }
-      : child
-  })
-
-const stringProp = (name, value) =>
-  value.includes("\n")
-    ? `${name}={${JSON.stringify(value)}}`
-    : jsxAttribute(name, value)
-
-const valueIsState = (node, context) => {
+const valueIsState = (node, refuse) => {
   const attribute = (name) => node.attributes.find((item) => item.name === name)
   if (attribute("readonly")) return false
-  if (node.component) return REACT_DEFAULT_VALUE.includes(node.name)
-  if (node.name === "textarea") return true
-  if (node.name !== "input") return false
+  if (node.component) return false
+  if (node.tag === "textarea") return true
+  if (node.tag !== "input") return false
   const type = attribute("type")
-  if (type && type.kind !== "string") {
-    throw unsupported(
-      context.file,
-      "an <input> with a dynamic type",
-      context.dialect.framework,
-    )
+  if (type && type.kind !== "static") {
+    throw refuse("an <input> with a dynamic type")
   }
   return !REACT_FIXED_VALUE_TYPES.includes(type?.value)
 }
 
-const reactFormState = (node, table, context) => {
-  const attribute = (name) => node.attributes.find((item) => item.name === name)
-  const where = `<${node.name}>`
-  const state = { children: node.children, extra: [], valueIsState: false }
-  const selected = optionsOf(node.children).filter((option) =>
-    option.attributes.some((item) => item.name === "selected"),
-  )
-  if (selected.length > 0) {
-    if (!table.has("defaultValue")) {
-      throw unsupported(
-        context.file,
-        `a selected <option> inside ${where}, which has no defaultValue`,
-        "React",
-      )
-    }
-    if (attribute("value") || attribute("defaultValue")) {
-      throw unsupported(
-        context.file,
-        `a selected <option> next to a value on ${where}`,
-        "React",
-      )
-    }
-    const multiple = attribute("multiple")
-    if (!multiple && selected.length > 1) {
-      throw unsupported(
-        context.file,
-        `several selected options in ${where} without multiple`,
-        "React",
-      )
-    }
-    const values = selected.map(optionValue)
-    state.extra.push({
-      code: multiple
-        ? `defaultValue={${JSON.stringify(values)}}`
-        : jsxAttribute("defaultValue", values[0]),
-      name: "defaultValue",
-    })
-    state.children = withoutSelected(node.children)
-  }
-  if (!node.component && node.name === "textarea") {
-    if (node.children.some((child) => child.type !== "text")) {
-      throw unsupported(context.file, "a <textarea> with markup", "React")
-    }
-    const text = decodeTextarea(
-      node.children.map((child) => child.value).join(""),
-    )
-    if (text) {
-      state.extra.push({
-        code: stringProp("defaultValue", text),
-        name: "defaultValue",
-      })
-    }
-    state.children = []
-  }
-  state.valueIsState = valueIsState(node, context)
-  return state
-}
+const startingName = (item, table, state) =>
+  item.name === "checked" && table.has("defaultChecked")
+    ? "defaultChecked"
+    : table.has(state.initial.get(item.name))
+      ? state.initial.get(item.name)
+      : item.name === "value" && state.valueIsState && table.has("defaultValue")
+        ? "defaultValue"
+        : undefined
 
-const jsxPropCode = (name, item, kinds, where, context) => {
-  const { framework, styleObjects, stringCode } = context.dialect
-  const has = (...names) => names.some((kind) => kinds.has(kind))
-  const fail = (what) =>
-    unsupported(
-      context.file,
-      `${what} for the prop ${name} of ${where}, which ${framework} types as ${[...kinds].join(" or ") || "nothing"}`,
-      framework,
-    )
-  if (item.kind === "boolean") {
-    const bare = reactBareAttribute(name, kinds)
-    if (bare) return bare
-    throw fail("an attribute without a value")
-  }
-  if (item.kind === "string") {
-    if (name === "style" && styleObjects) {
-      return `${name}=${styleObject(item.value, context.file)}`
-    }
-    if (has("string", "any", "other")) return stringCode(name, item.value)
-    if (has("number") && /^-?\d+(\.\d+)?$/.test(item.value)) {
-      return `${name}={${item.value}}`
-    }
-    throw fail(`the string ${JSON.stringify(item.value)}`)
-  }
-  return `${name}={${item.value}}`
-}
-
-const jsxProps = (node, context) => {
-  const { dialect } = context
+const jsxProps = (node, { dialect, markup, models, printer, refuse }) => {
   const { framework } = dialect
-  const where = `<${node.name}>`
-  const table = dialect.propsOf(node.name, node.component)
-  if (!table) {
-    throw unsupported(
-      context.file,
-      `${where}, which ${framework}'s types don't have`,
-      framework,
-    )
+  const where = `<${node.tag}>`
+  const table = dialect.propsOf(node.tag, node.component)
+  if (!table) throw refuse(`${where}, which ${framework}'s types don't have`)
+  const state = {
+    ...dialect.formState(node, table, refuse),
+    initial: startingProps(models, dialect.id, node),
+    valueIsState: valueIsState(node, refuse),
   }
-  const state = dialect.formState(node, table, context)
   const props = node.attributes.map((item) => {
-    const name = dialect.propName(item, table, state)
+    const name =
+      startingName(item, table, state) ??
+      jsxName(dialect, table, item.name, "refuse")
     if (!name) {
-      throw unsupported(
-        context.file,
+      throw refuse(
         `the attribute ${item.name} on ${where}, which ${framework}'s types for it don't have`,
-        framework,
       )
     }
     return {
-      code: jsxPropCode(name, item, reactKinds(table, name), where, context),
+      code: jsxAttributeCode(
+        dialect,
+        { item, name, table, where },
+        { policy: "refuse", refuse },
+      ),
       name,
     }
   })
@@ -1353,10 +1395,8 @@ const jsxProps = (node, context) => {
     .map((child) => {
       const name = slotProp(child.slot)
       if (!table.has(name)) {
-        throw unsupported(
-          context.file,
+        throw refuse(
           `the slot ${child.slot} of ${where}, which has no ${name} prop in ${framework}`,
-          framework,
         )
       }
       const content =
@@ -1371,227 +1411,60 @@ const jsxProps = (node, context) => {
           .trim()
         return { code: jsxAttribute(name, decodeText(text)), name }
       }
-      return { code: `${name}={${jsxExpression(content, context)}}`, name }
+      return {
+        code: `${name}={${printer.branch(inlined(content, markup)).code}}`,
+        name,
+      }
     })
   const all = [...props, ...state.extra, ...slots]
   return {
-    children: state.children,
-    code: (node.component
+    attributes: (node.component
       ? all.toSorted((a, b) => byAttributeName(a.name, b.name))
       : all
-    )
-      .map(({ code }) => code)
-      .join(" "),
+    ).map(({ code }) => code),
+    children: state.children,
   }
 }
 
-const textParts = (node, roles) => {
-  const parts = []
-  let last = 0
-  for (const match of node.value.matchAll(/[\t\n\f\r ]+/g)) {
-    if (match.index > last)
-      parts.push({ text: node.value.slice(last, match.index) })
-    const offset =
-      node.start === undefined
-        ? undefined
-        : node.start + Buffer.byteLength(node.value.slice(0, match.index))
-    parts.push({
-      role: node.topLevel
-        ? "drop"
-        : (roles?.get(offset) ?? (match[0].includes("\n") ? "drop" : "space")),
-      run: node.topLevel && BLANK_LINE.test(match[0]) ? "\n\n" : match[0],
-    })
-    last = match.index + match[0].length
-  }
-  if (last < node.value.length) parts.push({ text: node.value.slice(last) })
-  return parts
-}
-
-const joinRuns = (parts) =>
-  parts.reduce((joined, part) => {
-    const previous = joined.at(-1)
-    if (part.run !== undefined && previous?.run !== undefined) {
-      joined[joined.length - 1] = {
-        role:
-          previous.role === "space" || part.role === "space" ? "space" : "drop",
-        run: previous.run === "\n\n" || part.run === "\n\n" ? "\n\n" : part.run,
-      }
-    } else {
-      joined.push(part)
-    }
-    return joined
-  }, [])
-
-const jsxChildren = (nodes) => {
-  const merged = []
-  for (const node of nodes) {
-    const previous = merged.at(-1)
-    if (node.type === "text" && previous?.type === "text") {
-      merged[merged.length - 1] = {
-        parts: [...previous.parts, ...node.parts],
-        type: "text",
-        value: previous.value + node.value,
-      }
-    } else {
-      merged.push(node)
-    }
-  }
-  return merged
-}
-
-const jsxNodes = (nodes, context) => {
-  const { dialect } = context
-  const children = jsxChildren(
-    nodes
-      .filter((node) => !node.slot)
-      .map((node) =>
-        node.type === "text"
-          ? { ...node, parts: textParts(node, context.roles) }
-          : node,
-      ),
+const inlined = (nodes, markup) =>
+  nodes.flatMap((node) =>
+    node.type === "html" && !markup.get(node.name).shared
+      ? markup.get(node.name).tree
+      : [node],
   )
-  return children
-    .map((node) => {
-      if (node.type === "text") {
-        return jsxText(
-          joinRuns(node.parts)
-            .map(
-              (part) =>
-                part.text ??
-                (part.role === "space"
-                  ? " "
-                  : part.run === "\n\n"
-                    ? "\n\n"
-                    : "\n"),
-            )
-            .join(""),
-        )
-      }
-      if (node.type === "comment") {
-        if (node.value.includes("*/")) {
-          throw unsupported(
-            context.file,
-            "a comment that contains */",
-            dialect.framework,
-          )
-        }
-        return `{/*${node.value}*/}`
-      }
-      if (node.type === "expression") return `{${node.code}}`
-      if (node.type === "html") {
-        const item = context.markup.get(node.name)
-        return item.shared
-          ? `{${dialect.sharedRead(node.name)}}`
-          : jsxNodes(item.tree, context)
-      }
-      if (node.type === "map") {
-        const child = jsxElement(
-          node.child,
-          context,
-          dialect.keyed ? node.key : undefined,
-        )
-        return `{${node.array}.map((${dialect.keyed ? node.params : readParam(node.params, child)}) => (${child}))}`
-      }
-      if (node.type === "fragment") {
-        throw unsupported(
-          context.file,
-          "a slot outside a component",
-          dialect.framework,
-        )
-      }
-      return jsxElement(node, context)
-    })
-    .join("")
-}
 
-const jsxElement = (node, context, key) => {
-  const { children, code } = jsxProps(node, context)
-  const attributes = key ? `key={${key}}${code ? ` ${code}` : ""}` : code
-  const content = jsxNodes(children, context)
-  if (VOID_ELEMENTS.has(node.name) || (!content.trim() && node.component)) {
-    return `${openTag(node.name, attributes)} />`
-  }
-  return `${openTag(node.name, attributes)}>${content}</${node.name}>`
-}
-
-const readParam = (param, code) =>
-  /^[A-Za-z_$][\w$]*$/.test(param) &&
-  !new RegExp(`(?<![\\w$.])${param.replaceAll("$", "\\$")}(?![\\w$])`).test(
-    code,
-  )
-    ? ""
-    : param
-
-const JSX_DIALECTS = {
-  react: {
-    formState: reactFormState,
-    framework: "React",
-    keyed: true,
-    pragma: "",
-    preamble: (example) =>
-      example.consts.some(({ fn }) => fn) ||
-      passesFunction(example.tree) ||
-      passesFunction([...example.markup.values()].map(({ tree }) => tree))
-        ? ['"use client"']
-        : [],
-    propName: (item, table, state) =>
-      item.name === "checked" && table.has("defaultChecked")
-        ? "defaultChecked"
-        : item.name === "value" && state.valueIsState
-          ? "defaultValue"
-          : resolveReactProp(table, item.name),
-    propsOf: reactPropsOf,
-    sharedMarkup: (code) => `(${code})`,
-    sharedRead: (name) => name,
-    stringCode: jsxAttribute,
-    styleObjects: true,
-  },
-  solid: {
-    formState: (node, _, context) => ({
-      children: node.children,
-      extra: [],
-      valueIsState: valueIsState(node, context),
-    }),
-    framework: "Solid",
-    keyed: false,
-    pragma: `${SOLID_PRAGMA}\n`,
-    preamble: () => [],
-    propName: (item, table, state) =>
-      item.name === "checked" && table.has("defaultChecked")
-        ? "defaultChecked"
-        : item.name === "value" &&
-            state.valueIsState &&
-            table.has("defaultValue")
-          ? "defaultValue"
-          : table.has(item.name) || item.name.startsWith("data-")
-            ? item.name
-            : undefined,
-    propsOf: (tag, component) => propsOf("solid", tag, component),
-    sharedMarkup: (code) => `() => (${code})`,
-    sharedRead: (name) => `${name}()`,
-    stringCode: stringProp,
-    styleObjects: false,
-  },
-}
-
-const toJsx = (framework, example, name, file = `${name}.astro`) => {
+const toJsx = (framework, example, textParts, name, file, models) => {
   const dialect = JSX_DIALECTS[framework]
-  const context = {
-    dialect,
-    file,
-    markup: example.markup,
-    roles: example.roles,
-  }
+  const { markup } = example
+  const refuse = (what) => unsupported(file, what, dialect.framework)
+  const printer = jsxPrinter(dialect, {
+    emptyElements: "components",
+    other: (node, scope, { emit }) => {
+      const item = markup.get(node.name)
+      return item.shared
+        ? `{${dialect.sharedRead(node.name)}}`
+        : emit(item.tree, scope)
+    },
+    props: (node) =>
+      jsxProps(node, { dialect, markup, models, printer, refuse }),
+    refuse,
+    text: jsxRenderedText(textParts),
+  })
   const components = usedComponents(example)
   const functionName = components.includes(name) ? `${name}Example` : name
-  const shared = [...example.markup.values()]
+  const shared = [...markup.values()]
     .filter((item) => item.shared)
     .map(
       (item) =>
-        `const ${item.name} = ${dialect.sharedMarkup(jsxExpression(item.tree, context))}`,
+        `const ${item.name} = ${dialect.sharedMarkup(printer.branch(inlined(item.tree, markup))).code}`,
     )
   const header = [
-    ...dialect.preamble(example),
+    ...(dialect.clientFunctions &&
+    (example.consts.some(({ fn }) => fn) ||
+      passesFunction(example.tree) ||
+      passesFunction([...markup.values()].map(({ tree }) => tree)))
+      ? ['"use client"']
+      : []),
     importLine(example, framework),
     ...declarations(example),
     ...shared,
@@ -1602,7 +1475,11 @@ const toJsx = (framework, example, name, file = `${name}.astro`) => {
     (css) =>
       `\n<style>{\`\n${indent(templateLiteral(css), 8)}\n      \`}</style>`,
   )
-  const body = jsxExpression(example.tree, context, styles.join(""))
+  const body = printer.branch(
+    inlined(example.tree, markup),
+    undefined,
+    styles.join(""),
+  ).code
   return `${dialect.pragma}${header ? `${header}\n\n` : ""}export default function ${functionName}() {\n  return (${body})\n}\n`
 }
 
@@ -1613,18 +1490,18 @@ const jsxStyleIndent = (code) =>
       `${spaces}<style>{\`\n${indent(dedent(css), spaces.length + 2)}\n${spaces}\`}</style>`,
   )
 
-/** @param {string} source @param {string} framework @param {string} file @param {{ read?: Awaited<ReturnType<typeof readExample>>, roles?: Map<number, string> }} [options] */
-export const convertExample = async (
-  source,
-  framework,
-  file,
-  { read, roles } = {},
-) => {
-  const name = file
-    .split("/")
-    .at(-1)
-    .replace(/\.astro$/, "")
-  const example = { ...(await parseExample(source, file, { read })), roles }
+const toFramework = async (framework, example, textParts, file, modules) => {
+  if (framework === "nunjucks") {
+    return toNunjucksExample(
+      example,
+      file,
+      await Promise.all(
+        modules.map(async (code) =>
+          (await formatStably(code, file.replace(/\.astro$/, ".js"))).trim(),
+        ),
+      ),
+    )
+  }
   if (example.scripts.length > 0) {
     throw unsupported(
       file,
@@ -1633,10 +1510,18 @@ export const convertExample = async (
       "write the React, Solid, Svelte and Vue files by hand and list them in scripts/hand-written-examples.json",
     )
   }
+  const name = file
+    .split("/")
+    .at(-1)
+    .replace(/\.astro$/, "")
   const target = file.replace(/\.astro$/, TARGETS[framework])
+  const models = await boundComponents()
   if (framework in JSX_DIALECTS) {
     return jsxStyleIndent(
-      await formatStably(toJsx(framework, example, name, file), target),
+      await formatStably(
+        toJsx(framework, example, textParts, name, file, models),
+        target,
+      ),
     )
   }
   if (mixedSvgText(example.tree)) {
@@ -1648,12 +1533,12 @@ export const convertExample = async (
     )
   }
   if (framework === "svelte") {
-    return formatStably(toSvelte(example), target)
+    return formatStably(toSvelte(example, textParts, models), target)
   }
   if (framework !== "vue") {
     throw unsupported(file, `the framework ${framework}`, framework)
   }
-  return formatStably(toVue(example), target)
+  return formatStably(toVue(example, textParts, models), target)
 }
 
 export const runtimeImports = (code, file) => {
@@ -1846,23 +1731,26 @@ const stripTypes = (code) => {
   }
 }
 
-/** @param {string} rendered @param {string} source @param {string} file @param {{ read?: Awaited<ReturnType<typeof readExample>> }} [options] */
-export const htmlFromRender = async (rendered, source, file, { read } = {}) => {
-  const example = read ?? (await readExample(source, file))
-  const { markup, nodes } = cleanRender(
-    assignExampleIds(rendered, exampleKeyOf(file), idBaseOf(file)),
-    { css: example.styles, file },
-  )
+const renderedMarkup = (rendered, example, file) =>
+  cleanRender(assignExampleIds(rendered, exampleKeyOf(file), idBaseOf(file)), {
+    css: example.styles,
+    file,
+  })
+
+const scriptModules = async (markup, example) => {
   const imported = new Set(
     example.scripts.flatMap((script) => importsOf(script).modules),
   )
   const imports = scriptImports(markup, await elementTags()).filter(
     (line) => !imported.has(/"([^"]+)"/.exec(line)?.[1]),
   )
-  const modules = [
+  return [
     imports.join("\n"),
     ...example.scripts.map((script) => stripTypes(script).trim()),
   ].filter(Boolean)
+}
+
+const toHtml = async (example, file, { markup, modules, nodes }) => {
   const parts = [
     markup,
     ...example.styles.map((css) => `<style>\n${indent(css, 2)}\n</style>`),
@@ -1907,22 +1795,13 @@ export const createRenderer = async () => {
         resolveId: (id) =>
           sources.has(join(root, id)) ? join(root, id) : undefined,
       },
-      {
-        enforce: "pre",
-        name: "opui-example-blank-lines",
-        transform: (code, id) =>
-          SOURCE_DIRS.some((dir) => id.startsWith(join(root, dir, "/"))) &&
-          id.endsWith(".astro")
-            ? markWhitespace(code).then(markTopLevelBlankLines)
-            : undefined,
-      },
       ...config.plugins,
     ],
     appType: "custom",
     configFile: false,
     logLevel: "error",
     optimizeDeps: { noDiscovery: true },
-    server: { hmr: false, middlewareMode: true, ws: false },
+    server: { hmr: false, middlewareMode: true, watch: null, ws: false },
   })
   const { experimental_AstroContainer } =
     await server.ssrLoadModule("astro/container")
@@ -1932,9 +1811,15 @@ export const createRenderer = async () => {
       locals: { $id: createExampleIdPlaceholders() },
       ...options,
     })
+  const versions = new Map()
   const addSource = (file, source) => {
-    sources.set(join(root, file), source)
-    return `/${file}`
+    const seen = versions.get(file) ?? []
+    if (!seen.includes(source)) seen.push(source)
+    versions.set(file, seen)
+    const version = seen.indexOf(source)
+    const id = version === 0 ? `/${file}` : `/${file}?source=${version}`
+    sources.set(join(root, id), source)
+    return id
   }
   return {
     close: () => server.close().catch(() => {}),
@@ -1942,15 +1827,83 @@ export const createRenderer = async () => {
     loadSource: (file, source) => server.ssrLoadModule(addSource(file, source)),
     renderSource: (file, source, options) =>
       renderModule(addSource(file, source), options),
-    render: async (file, source) => {
-      if (source.includes(ID_PLACEHOLDER)) {
-        throw new Error(
-          `${file} contains ${ID_PLACEHOLDER}, which the generator uses for ids from Astro.locals.$id`,
-        )
-      }
-      return renderModule(`/${file}`)
-    },
   }
+}
+
+/** @param {string} source @param {string} file @param {{ renderer: Awaited<ReturnType<typeof createRenderer>>, targets?: (keyof typeof TARGETS)[] }} options */
+export const compileExample = async (
+  source,
+  file,
+  { renderer, targets = Object.keys(TARGETS) },
+) => {
+  const outputs = new Map()
+  const targetFile = (target) => file.replace(/\.astro$/, TARGETS[target])
+  let read
+  try {
+    if (source.includes(ID_PLACEHOLDER)) {
+      throw new Error(
+        `${file} contains ${ID_PLACEHOLDER}, which the generator uses for ids from Astro.locals.$id`,
+      )
+    }
+    read = await readExample(source, file)
+  } catch (error) {
+    return { outputs, problems: [`${file}: ${error.message}`] }
+  }
+  let example
+  let refusal
+  if (targets.some((target) => target !== "html")) {
+    try {
+      example = await parseExample(source, file, { read })
+    } catch (error) {
+      refusal = error
+    }
+  }
+  if (!targets.includes("html") && !example) {
+    return {
+      outputs,
+      problems: targets.map(
+        (target) => `${targetFile(target)}: ${refusal.message}`,
+      ),
+    }
+  }
+  let rendered
+  let textParts
+  try {
+    const whitespace = await markWhitespace(source)
+    rendered = await renderer.renderSource(file, whitespace.source)
+    textParts = whitespace.read(rendered, read.styles)
+  } catch (error) {
+    return { outputs, problems: [`${file}: ${error.message}`] }
+  }
+  let page
+  const pageOf = () =>
+    (page ??= (async () => {
+      const { markup, nodes } = renderedMarkup(rendered, read, file)
+      return { markup, modules: await scriptModules(markup, read), nodes }
+    })())
+  const problems = []
+  for (const target of targets) {
+    try {
+      if (target === "html") {
+        outputs.set(target, await toHtml(read, file, await pageOf()))
+        continue
+      }
+      if (refusal) throw refusal
+      outputs.set(
+        target,
+        await toFramework(
+          target,
+          example,
+          textParts,
+          file,
+          target === "nunjucks" ? (await pageOf()).modules : [],
+        ),
+      )
+    } catch (error) {
+      problems.push(`${targetFile(target)}: ${error.message}`)
+    }
+  }
+  return { outputs, problems }
 }
 
 const exampleKeys = async (only) => {
@@ -2005,46 +1958,21 @@ export const generate = async ({
   )
   try {
     for (const { dir, key } of keys) {
-      const astroFile = `${dir}/${key}.astro`
-      const source = await readFile(join(root, astroFile), "utf8")
+      const file = `${dir}/${key}.astro`
       const targets = generatedTargets(
         key,
         dir === EXAMPLES_DIR ? handWritten : {},
       )
-      let read
-      let rendered
-      let roles
-      try {
-        if (targets.length > 0) {
-          rendered = await renderer.render(astroFile, source)
-          read = await readExample(source, astroFile)
-          roles = whitespaceRoles(rendered, read.styles)
-        }
-      } catch (error) {
-        problems.push(`${astroFile}: ${error.message}`)
-        continue
+      if (targets.length === 0) continue
+      const compiled = await compileExample(
+        await readFile(join(root, file), "utf8"),
+        file,
+        { renderer, targets },
+      )
+      for (const [target, code] of compiled.outputs) {
+        outputs.set(file.replace(/\.astro$/, TARGETS[target]), code)
       }
-      for (const framework of targets) {
-        const target = `${dir}/${key}${TARGETS[framework]}`
-        try {
-          if (framework === "html") {
-            outputs.set(
-              target,
-              await htmlFromRender(rendered, source, astroFile, { read }),
-            )
-          } else {
-            outputs.set(
-              target,
-              await convertExample(source, framework, astroFile, {
-                read,
-                roles,
-              }),
-            )
-          }
-        } catch (error) {
-          problems.push(`${target}: ${error.message}`)
-        }
-      }
+      problems.push(...compiled.problems)
     }
   } finally {
     await renderer.close()

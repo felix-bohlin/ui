@@ -16,8 +16,7 @@ export const keywords = ["install", "npm", "setup", "ssr"]
 <Guide overline="Guide">
   <Fragment slot="title">Getting started</Fragment>
   <Fragment slot="preamble">
-    OPUI ships first-class Solid 2 components. Install the package, import what
-    you need, and you're set.
+    OPUI ships Solid 2 components. Install the package and import what you need.
   </Fragment>
 
   <section id="quick-start">
@@ -145,6 +144,16 @@ import { defineConfig } from "vite"
 export default defineConfig({
   plugins: [solid({ ssr: true, start: true })],
 })`}
+      lang="ts"
+    />
+    <p>
+      With <code>start</code>, the plugin builds its entries from
+      <code>src/App.tsx</code> instead of <code>index.html</code> and
+      <code>src/index.tsx</code>, so import the CSS there:
+    </p>
+    <Code
+      code={`// src/App.tsx
+import "opui-css/css/imports.css"`}
       lang="ts"
     />
     <p>

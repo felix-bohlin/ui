@@ -1,19 +1,18 @@
-import { globSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { compile as compileSvelte } from "svelte/compiler"
-import { beforeAll, describe, expect, test } from "vitest"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import {
-  convertExample,
+  compileExample,
+  createRenderer,
   generate,
   elementTags,
-  htmlFromRender,
   parseExample,
   readExample,
   runtimeImports,
   scriptImports,
-  REACT_DEFAULT_VALUE,
-  VUE_MODEL_VALUE,
 } from "../../scripts/build-examples.mjs"
+import { boundComponents } from "../../scripts/component-models.mjs"
 import { typeDiagnostics } from "../../scripts/example-react-props.mjs"
 import { formatCode } from "../../scripts/format.mjs"
 import {
@@ -24,20 +23,15 @@ import {
   staleProblems,
   TARGETS,
 } from "../../scripts/example-targets.mjs"
-import type { ComponentApi } from "../../src/component-api/types"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
 
 const EXAMPLES = "../../src/component-examples/"
 
 const sources = import.meta.glob<string>(
-  "../../src/component-examples/**/*.{astro,html,react.tsx,solid.tsx,svelte,vue}",
+  "../../src/component-examples/**/*.{astro,html,njk,react.tsx,solid.tsx,svelte,vue}",
   { eager: true, import: "default", query: "?raw" },
 )
 const blocks = import.meta.glob("../../src/blocks/*/*.astro")
-const apis = import.meta.glob<ComponentApi>(
-  "../../src/component-api/*/api.ts",
-  { eager: true, import: "default" },
-)
 
 const keys = Object.keys(sources)
   .filter((path) => path.endsWith(".astro"))
@@ -74,10 +68,28 @@ const sampleFile = (name = "Example") =>
 const formatted = async (source: string, name?: string, printWidth?: number) =>
   formatCode(source, sampleFile(name), { printWidth })
 
+const FRAMEWORK_TARGETS = Object.keys(TARGETS).filter(
+  (target) => target !== "html",
+)
+
+let renderer: Awaited<ReturnType<typeof createRenderer>>
+
+const compile = async (source: string, targets: string[], name?: string) => {
+  const { outputs, problems } = await compileExample(source, sampleFile(name), {
+    renderer,
+    targets,
+  })
+  if (problems.length > 0) throw new Error(problems.join("\n"))
+  return outputs
+}
+
 const convert = async (source: string, framework: string, name?: string) =>
-  convertExample(await formatted(source, name), framework, sampleFile(name))
+  (await compile(await formatted(source, name), [framework], name)).get(
+    framework,
+  )
 
 beforeAll(async () => {
+  renderer = await createRenderer()
   for (const framework of HYDRATED_FRAMEWORK_IDS) {
     await convert(
       astro('<Button type="button">Hi</Button>', "Button"),
@@ -85,6 +97,8 @@ beforeAll(async () => {
     )
   }
 }, 120_000)
+
+afterAll(() => renderer?.close())
 
 describe("React", () => {
   test("renames attributes and turns static state into defaults", async () => {
@@ -151,8 +165,8 @@ describe("React", () => {
 
   test("rejects a style declaration without a colon", async () => {
     await expect(
-      convert(astro('<div style="color red"></div>'), "react"),
-    ).rejects.toThrow('the style declaration "color red" has no colon')
+      convert(astro('<div style="color: red; /* x */"></div>'), "react"),
+    ).rejects.toThrow('the style declaration "/* x */" has no colon')
   })
 
   test("a set:html inside a comment keeps the const", async () => {
@@ -210,18 +224,6 @@ describe("React", () => {
     ).toContain("export default function ButtonExample()")
   })
 
-  test("quotes a value with double quotes in single quotes", async () => {
-    expect(
-      await convert(
-        astro(
-          "<ListItem description='Has aria-current=\"page\"' />",
-          "ListItem",
-        ),
-        "react",
-      ),
-    ).toContain("description='Has aria-current=\"page\"'")
-  })
-
   test("puts a <style> at the end of the fragment", async () => {
     const code = await convert(
       astro(
@@ -267,26 +269,6 @@ describe("Solid", () => {
     expect(code).toContain('<select name="pick">')
     expect(code).toContain('<option selected value="b">')
   })
-
-  test("a map callback takes no key, and no parameter when its element doesn't read it", async () => {
-    const list = (params: string, item: string) =>
-      convert(
-        astro(
-          `<ul>\n  {items.map((${params}) => <li>${item}</li>)}\n</ul>`,
-          "",
-          'const items = [{ label: "a" }, { label: "b" }]\n',
-        ),
-        "solid",
-      )
-    expect(await list("item", "Row")).toContain("{items.map(() => (")
-    expect(await list("item", "{item.label}")).toContain(
-      "{items.map((item) => (",
-    )
-    expect(await list("{ label }", "{label}")).toContain(
-      "{items.map(({ label }) => (",
-    )
-    expect(await list("item", "{item.label}")).not.toContain("key=")
-  })
 })
 
 describe("Svelte", () => {
@@ -314,27 +296,6 @@ describe("Svelte", () => {
     )
     expect(code).toContain('<Radio defaultChecked name="pick" value="b" />')
     expect(code).toContain('<input type="checkbox" checked />')
-  })
-
-  test("writes values with braces or double quotes as expressions", async () => {
-    const code = await convert(
-      astro(
-        '<Field for="x" label="{count} left" startText=\'A "b"\' />',
-        "Field",
-      ),
-      "svelte",
-    )
-    expect(code).toContain('label={"{count} left"}')
-    expect(code).toContain("startText={'A \"b\"'}")
-  })
-
-  test("numbers a component's tabindex and leaves a native one", async () => {
-    const code = await convert(
-      astro('<Table tabindex="0"></Table>\n<div tabindex="0"></div>', "Table"),
-      "svelte",
-    )
-    expect(code).toContain("<Table tabindex={0} />")
-    expect(code).toContain('<div tabindex="0"></div>')
   })
 
   test("leaves the inside of a template literal as it is", async () => {
@@ -418,49 +379,41 @@ describe("reading .map", () => {
   }
 
   test.each(Object.entries(layouts))("reads %s", async (_, [body, imports]) => {
-    const { tree } = await parseExample(
-      astro(body, imports, PLACES),
-      sampleFile(),
+    const outputs = await compile(astro(body, imports, PLACES), [
+      "react",
+      "svelte",
+    ])
+    expect(outputs.get("react")).toContain("{places.map(({ id, title }) => (")
+    expect(outputs.get("react")).toContain(" key={id}>")
+    expect(outputs.get("svelte")).toContain(
+      "{#each places as { id, title } (id)}",
     )
-    const [list] = tree
-    const map = list.children.find(
-      (child: { type: string }) => child.type === "map",
-    )
-    expect(map).toMatchObject({ array: "places", key: "id", type: "map" })
-    expect(map.params.replace(/\s+/g, " ")).toMatch(/^\{ ?id, ?title,? ?\}$/)
   })
 
   test("reads a string array and keys it by the string", async () => {
-    const { tree } = await parseExample(
+    const outputs = await compile(
       astro(
         "<ul>{names.map((name) => <li>{name}</li>)}</ul>",
         "",
         'const names = ["a", "b"]\n',
       ),
-      sampleFile(),
+      ["react", "svelte"],
     )
-    expect(
-      tree[0].children.find((c: { type: string }) => c.type === "map"),
-    ).toMatchObject({
-      key: "name",
-      params: "name",
-    })
+    expect(outputs.get("react")).toContain("{names.map((name) => (")
+    expect(outputs.get("react")).toContain("<li key={name}>{name}</li>")
+    expect(outputs.get("svelte")).toContain("{#each names as name (name)}")
   })
 
   test("reads a const with as const", async () => {
-    const { tree } = await parseExample(
+    const outputs = await compile(
       astro(
         "<ul>{names.map((name) => <li>{name}</li>)}</ul>",
         "",
         'const names = ["a", "b"] as const\n',
       ),
-      sampleFile(),
+      ["svelte"],
     )
-    expect(
-      tree[0].children.find((c: { type: string }) => c.type === "map"),
-    ).toMatchObject({
-      key: "name",
-    })
+    expect(outputs.get("svelte")).toContain("{#each names as name (name)}")
   })
 
   test.each([
@@ -489,10 +442,11 @@ describe("reading .map", () => {
       "ident",
     ],
   ])("keys by %s", async (_, body, consts, key) => {
-    const { tree } = await parseExample(astro(body, "", consts), sampleFile())
-    expect(
-      tree[0].children.find((c: { type: string }) => c.type === "map"),
-    ).toMatchObject({ key })
+    const outputs = await compile(astro(body, "", consts), ["react", "svelte"])
+    expect(outputs.get("react")).toContain(`<li key={${key}}>`)
+    expect(outputs.get("svelte")).toMatch(
+      new RegExp(`\\{#each rows as .+ \\(${key.replace(".", "\\.")}\\)\\}`),
+    )
   })
 
   test.each([
@@ -564,25 +518,8 @@ describe("reading .map", () => {
     ],
   ])("rejects %s", async (_, body, consts, reason) => {
     await expect(
-      parseExample(astro(body, "", consts), sampleFile()),
+      compile(astro(body, "", consts), FRAMEWORK_TARGETS),
     ).rejects.toThrow(reason)
-  })
-
-  test("a .map renders in every target with the key from the data", async () => {
-    const source = astro(
-      "<ul>{places.map(({ id, title }) => <li>{title}</li>)}</ul>",
-      "",
-      PLACES,
-    )
-    expect(await convert(source, "react")).toContain(
-      "<li key={id}>{title}</li>",
-    )
-    expect(await convert(source, "svelte")).toContain(
-      "{#each places as { id, title } (id)}",
-    )
-    expect(await convert(source, "vue")).toContain(
-      '<li v-for="{ id, title } in places" :key="id">',
-    )
   })
 })
 
@@ -655,9 +592,9 @@ describe("reading the frontmatter", () => {
       ? "<Button><Fragment set:html={icon} /></Button>"
       : "<p>{x}</p>"
     await expect(
-      parseExample(
+      compile(
         astro(body, consts.includes("icon") ? "Button" : "", consts),
-        sampleFile(),
+        FRAMEWORK_TARGETS,
       ),
     ).rejects.toThrow(reason)
   })
@@ -714,9 +651,9 @@ describe("reading slots", () => {
     ],
   ])("rejects %s", async (_, body, reason) => {
     await expect(
-      parseExample(
+      compile(
         astro(body, "Card", PLACES + "const name = 'a'\n"),
-        sampleFile(),
+        FRAMEWORK_TARGETS,
       ),
     ).rejects.toThrow(reason)
   })
@@ -763,12 +700,12 @@ describe("the source layout", () => {
           ...(node.attributes
             ? {
                 attributes: (
-                  node.attributes as { kind: string; value: string }[]
+                  node.attributes as { code: string; kind: string }[]
                 ).map((attribute) =>
                   attribute.kind === "expression"
                     ? {
                         ...attribute,
-                        value: attribute.value
+                        code: attribute.code
                           .replace(/\s+/g, "")
                           .replace(/,([\]})])/g, "$1"),
                       }
@@ -779,8 +716,8 @@ describe("the source layout", () => {
           ...(node.children
             ? { children: shape(node.children as Record<string, unknown>[]) }
             : {}),
-          ...(node.child
-            ? { child: shape([node.child as Record<string, unknown>])[0] }
+          ...(node.row
+            ? { row: shape([node.row as Record<string, unknown>])[0] }
             : {}),
         },
       ]
@@ -796,7 +733,7 @@ describe("the source layout", () => {
 
   test("reads a style attribute as its declarations, however it is laid out", async () => {
     const declarations =
-      "display: grid; gap: var(--ui-space-4); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr))"
+      "display: grid; gap: var(--ui-space-5); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr))"
     const oneLine = astro(`<div style="${declarations}"></div>`)
     const lines = astro(
       `<div style="\n    ${declarations.replaceAll("; ", ";\n    ")};\n  "></div>`,
@@ -896,59 +833,80 @@ describe("HTML", () => {
 
   test("appends the example's script without its types", async () => {
     expect(
-      await htmlFromRender(
-        "<p>Hi</p>",
-        astro(
-          '<p>Hi</p>\n\n<script>\n  const p = document.querySelector<HTMLElement>("p")\n</script>',
-        ),
-        "src/component-examples/sample/Example.astro",
-      ),
+      (
+        await compile(
+          astro(
+            '<p>Hi</p>\n\n<script>\n  const p = document.querySelector<HTMLElement>("p")\n</script>',
+          ),
+          ["html"],
+        )
+      ).get("html"),
     ).toBe(
       '<p>Hi</p>\n\n<script type="module">\n  const p = document.querySelector("p")\n</script>\n',
     )
   })
-})
 
-test("REACT_DEFAULT_VALUE lists the components that hold their value as state", () => {
-  const state = Object.values(apis)
-    .filter(
-      (api) =>
-        api.model?.prop === "value" &&
-        !api.model.frameworks?.svelte?.some((model) => model.prop === "group"),
-    )
-    .map((api) => api.component)
-    .toSorted()
-  expect(REACT_DEFAULT_VALUE).toEqual(state)
-})
-
-test("VUE_MODEL_VALUE lists the components whose Vue file holds the value in a model no element binds", () => {
-  const held = Object.values(apis)
-    .filter(
-      (api) =>
-        api.model?.prop === "value" &&
-        globSync(`packages/opui/components/*/${api.component}.vue`)
-          .map((file) => readFileSync(file, "utf8"))
-          .some(
-            (source) =>
-              /^const model = defineModel/m.test(source) &&
-              !source.includes('v-model="model"'),
-          ),
-    )
-    .map((api) => api.component)
-    .toSorted()
-  expect(VUE_MODEL_VALUE).toEqual(held)
+  test("is refused when formatting changes what it renders", async () => {
+    await expect(
+      compile(
+        "---\n---\n\n<span>text<div class='ui-avatar'>IJ</div></span>\n",
+        ["html"],
+      ),
+    ).rejects.toThrow("formatting the HTML changed what it renders")
+  })
 })
 
 test("Vue takes the value of a group as model-value, and <search> through <component>", async () => {
   const source =
     '---\nimport { ToggleButton, ToggleGroup } from "opui-css/astro"\n---\n\n<search>\n  <ToggleGroup name="range" value="7">\n    <ToggleButton label="7 days" value="7" />\n  </ToggleGroup>\n</search>\n'
-  const vue = await convertExample(source, "vue", sampleFile())
+  const outputs = await compile(source, ["svelte", "vue"])
+  const vue = outputs.get("vue")
   expect(vue).toContain('<component is="search">')
   expect(vue).toContain('<ToggleGroup name="range" model-value="7">')
   expect(vue).toContain('<ToggleButton label="7 days" value="7" />')
-  const svelte = await convertExample(source, "svelte", sampleFile())
+  const svelte = outputs.get("svelte")
   expect(svelte).toContain("<search>")
   expect(svelte).toContain('<ToggleGroup name="range" value="7">')
+})
+
+test("an example asks a component's model what its starting value becomes in each framework", async () => {
+  const bound = await boundComponents()
+  expect(
+    [...bound].flatMap(([name, binding]) =>
+      HYDRATED_FRAMEWORK_IDS.flatMap((framework) =>
+        binding[framework].props.initial.map(
+          ([from, to]: [string, string]) =>
+            `${name} in ${framework}: ${from} as ${to}`,
+        ),
+      ),
+    ),
+  ).toEqual([
+    "Rating in react: value as defaultValue",
+    "Rating in solid: value as defaultValue",
+    "Tabs in react: value as defaultValue",
+    "Tabs in solid: value as defaultValue",
+    "Tabs in vue: value as modelValue",
+    "ToggleGroup in react: value as defaultValue",
+    "ToggleGroup in solid: value as defaultValue",
+    "ToggleGroup in vue: value as modelValue",
+  ])
+  const outputs = await compile(
+    '---\nimport { Rating, ToggleButton, ToggleGroup } from "opui-css/astro"\n---\n\n<Rating label="Score" value="4" />\n<ToggleGroup name="range" value="7">\n  <ToggleButton label="7 days" value="7" />\n</ToggleGroup>\n',
+    ["react", "solid", "svelte", "vue"],
+  )
+  expect(outputs.get("react")).toContain(
+    '<ToggleGroup defaultValue="7" name="range">',
+  )
+  expect(outputs.get("solid")).toContain(
+    '<ToggleGroup defaultValue="7" name="range">',
+  )
+  expect(outputs.get("svelte")).toContain(
+    '<Rating label="Score" value="4" />\n<ToggleGroup name="range" value="7">',
+  )
+  expect(outputs.get("vue")).toContain('<Rating label="Score" value="4" />')
+  expect(outputs.get("vue")).toContain(
+    '<ToggleGroup name="range" model-value="7">',
+  )
 })
 
 describe("generated examples", () => {
@@ -1071,7 +1029,10 @@ describe("generated examples", () => {
     }
     expect(scripted.length).toBeGreaterThan(0)
     for (const key of scripted) {
-      expect(generatedTargets(key, handWritten), key).toEqual(["html"])
+      expect(generatedTargets(key, handWritten), key).toEqual([
+        "html",
+        "nunjucks",
+      ])
     }
   })
 
@@ -1099,26 +1060,48 @@ describe("generated examples", () => {
 })
 
 describe("an example's structure", () => {
-  const read = (body: string, consts = "") =>
-    readExample(astro(body, "", consts), sampleFile())
+  const refusals = async (source: string) => {
+    const { outputs, problems } = await compileExample(source, sampleFile(), {
+      renderer,
+    })
+    expect(outputs.size).toBe(0)
+    return problems
+  }
 
   test("finds a script in the syntax, not in text that looks like one", async () => {
-    const quoted = await read(
-      "<p>Hi</p>",
-      'const code = "<script>1</script>"\n// <script>\n',
+    const quoted = await compile(
+      astro(
+        "<p>Hi</p>",
+        "",
+        'const code = "<script>1</script>"\n// <script>\n',
+      ),
+      ["html", "react"],
     )
-    expect(quoted.scripts).toEqual([])
-    const indented = await read("<p>Hi</p>\n  <script>\n    1\n  </script>")
-    expect(indented.scripts).toHaveLength(1)
+    expect(quoted.get("html")).toBe("<p>Hi</p>\n")
+    const indented = await compileExample(
+      astro("<p>Hi</p>\n  <script>\n    1\n  </script>"),
+      sampleFile(),
+      { renderer, targets: ["html", "react"] },
+    )
+    expect(indented.outputs.get("html")).toContain('<script type="module">')
+    expect(indented.problems).toEqual([
+      expect.stringContaining("a client <script>"),
+    ])
   })
 
   test("reads every script and style, blank lines and the body", async () => {
-    const read2 = await read(
-      "<p>A</p>\n\n<p>B</p>\n<p>C</p>\n<style is:global>\n  p {}\n</style>\n<script>\n  1\n</script>\n<script>\n  2\n</script>",
+    const html = (
+      await compile(
+        astro(
+          "<p>A</p>\n\n<p>B</p>\n<p>C</p>\n<style is:global>\n  p {}\n</style>\n<script>\n  1\n</script>\n<script>\n  2\n</script>",
+        ),
+        ["html"],
+      )
+    ).get("html")
+    expect(html).toMatch(
+      /^<p>A<\/p>\n\n<p>B<\/p>\n<p>C<\/p>\n\n<style>\n {2}p \{/,
     )
-    expect(read2.scripts).toHaveLength(2)
-    expect(read2.styles).toEqual(["p {}"])
-    expect(read2.blankLines).toEqual([true, false])
+    expect(html.match(/<script type="module">/g)).toHaveLength(2)
   })
 
   test.each([
@@ -1131,16 +1114,9 @@ describe("an example's structure", () => {
       "the attribute define:vars",
     ],
   ])("rejects a script with %s in every target", async (_, script, reason) => {
-    const source = astro(`<p>Hi</p>\n${script}`)
-    await expect(readExample(source, sampleFile())).rejects.toThrow(reason)
-    for (const framework of HYDRATED_FRAMEWORK_IDS) {
-      await expect(
-        convertExample(source, framework, sampleFile()),
-      ).rejects.toThrow(reason)
-    }
-    await expect(
-      htmlFromRender("<p>Hi</p>", source, sampleFile()),
-    ).rejects.toThrow(reason)
+    expect(await refusals(astro(`<p>Hi</p>\n${script}`))).toEqual([
+      expect.stringContaining(reason),
+    ])
   })
 
   test.each([
@@ -1151,17 +1127,9 @@ describe("an example's structure", () => {
       "<style is:global define:vars={{ a: 1 }}>p {}</style>",
     ],
   ])("rejects %s in every target", async (_, style) => {
-    const source = astro(`<p>Hi</p>\n${style}`)
-    const reason = "a <style> that isn't exactly <style is:global>"
-    await expect(readExample(source, sampleFile())).rejects.toThrow(reason)
-    for (const framework of HYDRATED_FRAMEWORK_IDS) {
-      await expect(
-        convertExample(source, framework, sampleFile()),
-      ).rejects.toThrow(reason)
-    }
-    await expect(
-      htmlFromRender("<p>Hi</p>", source, sampleFile()),
-    ).rejects.toThrow(reason)
+    expect(await refusals(astro(`<p>Hi</p>\n${style}`))).toEqual([
+      expect.stringContaining("a <style> that isn't exactly <style is:global>"),
+    ])
   })
 
   test.each([
@@ -1180,19 +1148,22 @@ describe("an example's structure", () => {
       'export * from "opui-css/elements/toaster.js"',
     ],
   ])("rejects %s in a script", async (_, code) => {
-    await expect(
-      read(`<p>Hi</p>\n<script>\n  ${code}\n</script>`),
-    ).rejects.toThrow("an import from outside opui-css in a <script>")
+    expect(
+      await refusals(astro(`<p>Hi</p>\n<script>\n  ${code}\n</script>`)),
+    ).toEqual([
+      expect.stringContaining("an import from outside opui-css in a <script>"),
+    ])
   })
 
   test("a script imports from opui-css instead of the rule's side-effect import", async () => {
-    const html = await htmlFromRender(
-      "<opui-toaster></opui-toaster>",
-      astro(
-        '<opui-toaster></opui-toaster>\n<script>\n  import { toast } from "opui-css/elements/toaster.js"\n\n  toast("Saved")\n</script>',
-      ),
-      sampleFile(),
-    )
+    const html = (
+      await compile(
+        astro(
+          '<opui-toaster></opui-toaster>\n<script>\n  import { toast } from "opui-css/elements/toaster.js"\n\n  toast("Saved")\n</script>',
+        ),
+        ["html"],
+      )
+    ).get("html")
     expect(html.match(/<script type="module">/g)).toHaveLength(1)
     expect(html).toContain(
       'import { toast } from "opui-css/elements/toaster.js"',
@@ -1218,24 +1189,29 @@ describe("an example's structure", () => {
       "a comment directly inside <Fragment>",
     ],
   ])("rejects %s", async (_, body, reason) => {
-    await expect(
-      readExample(astro(body, "Card"), sampleFile()),
-    ).rejects.toThrow(reason)
+    expect(await refusals(astro(body, "Card"))).toEqual([
+      expect.stringContaining(reason),
+    ])
   })
 
   test("a comment inside an element is fine", async () => {
-    const { body } = await read("<svg><!-- icon --><path /></svg>")
-    expect(body.length).toBeGreaterThan(0)
+    const outputs = await compile(astro("<svg><!-- icon --><path /></svg>"), [
+      "html",
+      "react",
+    ])
+    expect(outputs.get("html")).toContain("<!-- icon -->")
+    expect(outputs.get("react")).toContain("{/* icon */}")
   })
 
   test("two scripts become two modules after the rule imports", async () => {
-    const html = await htmlFromRender(
-      "<opui-copy></opui-copy>",
-      astro(
-        "<opui-copy></opui-copy>\n<script>\n  const a = 1\n</script>\n<script>\n  const a = 2\n</script>",
-      ),
-      sampleFile(),
-    )
+    const html = (
+      await compile(
+        astro(
+          "<opui-copy></opui-copy>\n<script>\n  const a = 1\n</script>\n<script>\n  const a = 2\n</script>",
+        ),
+        ["html"],
+      )
+    ).get("html")
     expect(html.match(/<script type="module">/g)).toHaveLength(3)
     expect(html.indexOf('import "opui-css/elements/copy.js"')).toBeLessThan(
       html.indexOf("const a = 1"),

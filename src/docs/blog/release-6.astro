@@ -5,7 +5,6 @@ import { Callout, CalloutContent, CalloutIcon } from "opui-css/astro"
 import DocLink from "../../components/DocLink.astro"
 import BlockShuffle from "../../components/Release/BlockShuffle.astro"
 import Blueprint from "../../components/Release/Blueprint.astro"
-import Compiler from "../../components/Release/Compiler.astro"
 import ContrastLab from "../../components/Release/ContrastLab.astro"
 import Hero from "../../components/Release/Hero.astro"
 import NewComponents from "../../components/Release/NewComponents.astro"
@@ -509,51 +508,17 @@ const openTodos = itemCount(todo.sections)
       every component, and keeping {frameworkCount} copies in sync by hand is
       exactly the kind of busywork I'd rather leave to a machine. So in 6.0
       every component is written once, as an Astro file, and a compiler writes
-      the {listOf(compiled)} versions and their types. The examples in the docs
-      work the same way.
+      the {listOf(compiled)} versions and their types. It refuses what it can't
+      translate instead of guessing, and the tests compare every version with
+      the Astro one, so you never have to trust the compiler itself. The
+      examples in the docs work the same way.
     </p>
-    <Compiler />
-    <ul>
-      <li>
-        <code>pnpm build-components</code> reads the Astro template and its
-        TypeScript frontmatter, the types and the value a component binds,
-        declared as its model in <code>api.ts</code>. It builds one tree of
-        elements, slots, conditions and loops, and writes the {listOf(compiled)}
-        files and a type file for each.
-      </li>
-      <li>
-        Two-way binding comes from that model: <code>bind:value</code> and
-        <code>bind:checked</code> in Svelte, <code>v-model</code> in Vue,
-        <code>value</code>, <code>defaultValue</code> and <code>onChange</code>
-        in React, a <code>value</code> read from a signal in Solid. Each one
-        hands the value to the native control and behaves like that framework's
-        own binding on a plain input, so the state stays yours.
-      </li>
-      <li>
-        It refuses rather than guesses. Anything outside its grammar fails with
-        the file and the construct named, and the fix is to teach it the
-        construct or to write that file by hand, listed in a ledger with the
-        reason. The ledger only grows on purpose, and the tests fail on an entry
-        the compiler could write itself.
-      </li>
-      <li>
-        The compiler isn't what you trust, the checks are. The contract test
-        renders every component with every prop value its types allow in all
-        {frameworkCount} frameworks and compares the markup with Astro, the
-        parity test does the same for every example, and in the browser each
-        example has to read the same and hold the same control state, also after
-        a form reset.
-      </li>
-      <li>
-        Examples go the same way: write the Astro example, and
-        <code>pnpm build-examples</code> writes its
-        {listOf(["HTML", ...compiled])} versions.
-      </li>
-      <li>
-        What it changed: a fix in the Astro file reaches every framework in one
-        commit, and a new component starts out in all five.
-      </li>
-    </ul>
+    <p>
+      <DocLink class="ui-link" href="/blog/inside-the-compiler"
+        >Inside the component compiler</DocLink
+      >
+      follows one component through every step, with the real code at each one.
+    </p>
   </section>
 
   <section id="one-naming-model">

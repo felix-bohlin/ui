@@ -5,6 +5,14 @@ export const blog = {
 
 export const posts = [
   {
+    category: "under-the-hood",
+    date: "2026-11-28",
+    description:
+      "How one Astro file becomes React, Solid, Svelte, Vue and Nunjucks, one step at a time, with every step in plain sight.",
+    slug: "inside-the-compiler",
+    title: "Inside the component compiler",
+  },
+  {
     category: "release",
     date: "2026-10-27",
     description: "What changed in 6.0 and why, with live demos.",

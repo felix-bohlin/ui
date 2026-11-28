@@ -1,0 +1,385 @@
+---
+import { ToggleButton, ToggleGroup } from "opui-css/astro"
+import { formatInline } from "../../utils/format-inline"
+import { linesOf, read, type Marker } from "./source"
+
+const owner = "ConstructMap.astro"
+const folder = "packages/opui/components/Timeline"
+
+const files = [
+  { file: "Timeline.astro", id: "astro", label: "Astro" },
+  { file: "Timeline.react.tsx", id: "react", label: "React" },
+  { file: "Timeline.solid.tsx", id: "solid", label: "Solid" },
+  { file: "Timeline.svelte", id: "svelte", label: "Svelte" },
+  { file: "Timeline.vue", id: "vue", label: "Vue" },
+  { file: "Timeline.njk", id: "nunjucks", label: "Nunjucks" },
+] as const
+
+type FileId = (typeof files)[number]["id"]
+
+const constructs: {
+  id: string
+  label: string
+  markers: Record<FileId, Marker[]>
+  note: string
+}[] = [
+  {
+    id: "props",
+    label: "Props",
+    markers: {
+      astro: [{ end: "Astro.props", start: "const { class: className" }],
+      nunjucks: [{ end: "opuiRest", start: "{% macro Timeline" }],
+      react: [{ end: "}: Props) {", start: "export default function" }],
+      solid: ["export default function Timeline(props: Props)"],
+      svelte: [{ end: "}: Props = $props()", start: "let {" }],
+      vue: ["= defineProps<Props>()"],
+    },
+    note: "React and Svelte destructure the props. Solid reads `props.items` where it uses it, so every read stays reactive. Vue declares the props it reads and leaves out `class`, which it passes to the root itself. The Nunjucks macro takes one `props` dict.",
+  },
+  {
+    id: "classes",
+    label: "Class list",
+    markers: {
+      astro: [{ end: "]}", start: "class:list={[" }],
+      nunjucks: [{ end: "{%- if props.class %}", start: 'class="ui-timeline' }],
+      react: [{ end: "])}", start: "className={cx([" }],
+      solid: [{ end: "]}", start: "class={[" }],
+      svelte: [{ end: "]}", start: "class={[" }],
+      vue: [{ end: ']"', start: ':class="[' }],
+    },
+    note: "The same array in every port but Nunjucks. React joins it with `cx()`, Solid, Svelte and Vue take an array as it is, and the Nunjucks macro writes one condition per class.",
+  },
+  {
+    id: "rest",
+    label: "Other attributes",
+    markers: {
+      astro: [{ all: true, start: "...rest" }],
+      nunjucks: [{ all: true, start: "rest" }],
+      react: [{ all: true, start: "...rest" }],
+      solid: ["const rest = omit(", "{...rest}"],
+      svelte: [{ all: true, start: "...rest" }],
+      vue: [],
+    },
+    note: "Whatever else the caller passes goes to the root: a spread in React, Solid and Svelte, and `opuiAttributes` in Nunjucks. Vue needs nothing, since it falls the attributes through to the root by itself.",
+  },
+  {
+    id: "loop",
+    label: "Loop",
+    markers: {
+      astro: [{ end: "</TimelineItem>)}", start: "{items?.map(" }],
+      nunjucks: [{ end: "{%- endfor %}", start: "{%- for entry" }],
+      react: [{ end: "))}", start: "{items?.map(" }],
+      solid: [{ end: "</For>", start: "<For each=" }],
+      svelte: [{ end: "{/each}", start: "{#each" }],
+      vue: [{ end: "</TimelineItem", start: "<TimelineItem" }],
+    },
+    note: "`.map()` stays `.map()` in React, keyed by the index. Solid gets `<For>`, which hands each row over as `entry()`, a function, so the row stays reactive. Svelte gets `{#each}`, Vue `v-for` and Nunjucks `{% for %}`.",
+  },
+  {
+    id: "condition",
+    label: "Condition",
+    markers: {
+      astro: ["{description && <p>"],
+      nunjucks: ["{% if entry.description %}"],
+      react: ["{description && <p>"],
+      solid: ["{entry().description &&"],
+      svelte: [{ end: "{/if}", start: "{#if description}" }],
+      vue: ['v-if="description"'],
+    },
+    note: "`description && <p>` stays as written in React and Solid, and becomes `{#if}` in Svelte, `v-if` in Vue and `{% if %}` in Nunjucks.",
+  },
+  {
+    id: "slot",
+    label: "Slot",
+    markers: {
+      astro: ["<slot />"],
+      nunjucks: ["caller()"],
+      react: [{ all: true, start: "children" }],
+      solid: ["{props.children}"],
+      svelte: [{ all: true, start: "children" }],
+      vue: ["<slot></slot>"],
+    },
+    note: "The default slot is `children` in React and Solid, a snippet that Svelte renders with `{@render}`, `<slot>` in Vue and `caller()` in Nunjucks.",
+  },
+  {
+    id: "space",
+    label: "The space",
+    markers: {
+      astro: [{ end: "<slot />", start: "</TimelineItem>)}" }],
+      nunjucks: [{ end: "caller()", start: "{%- endfor %}" }],
+      react: ['{" "}'],
+      solid: ['{" "}'],
+      svelte: [{ end: "{@render children?.()}", start: "{/each}" }],
+      vue: ['{{ " "'],
+    },
+    note: 'The line break between the rows and the slot can show as a space, so every port keeps one. JSX would drop it, so React and Solid get `{" "}`. Vue would condense it away, so it gets `{{ " " }}`. Svelte and Nunjucks keep the line break, which shows as a space just as it does in HTML.',
+  },
+  {
+    id: "imports",
+    label: "Imports",
+    markers: {
+      astro: [{ all: true, start: "import " }],
+      nunjucks: [{ all: true, start: "import " }],
+      react: [{ all: true, start: "import " }],
+      solid: [{ all: true, start: "import " }],
+      svelte: [{ all: true, start: "import " }],
+      vue: [{ all: true, start: "import " }],
+    },
+    note: "Each import comes from the code that needs it: `cx` from the class list, `For` from the loop, `omit` from the rest and the row's own rest, `TimelineItem` from the tag. The compiler writes the import lines from those needs, so none is missing and none is unused.",
+  },
+]
+
+const panels = files.map(({ file, id, label }) => {
+  const source = read(`${folder}/${file}`)
+  const marks = new Map<number, string[]>()
+  for (const construct of constructs) {
+    for (const marker of construct.markers[id]) {
+      for (const line of linesOf(owner, file, source, marker)) {
+        marks.set(line, [...(marks.get(line) ?? []), construct.id])
+      }
+    }
+  }
+  return {
+    file,
+    id,
+    label,
+    lines: source
+      .trimEnd()
+      .split("\n")
+      .map((text, index) => ({
+        constructs: (marks.get(index + 1) ?? []).join(" "),
+        text,
+      })),
+  }
+})
+
+const [astro, ...ports] = panels
+---
+
+<figure class="construct-map ui-not-rich-text">
+  <figcaption class="construct-map-caption">
+    Timeline.astro and the five files the compiler writes from it. Pick a piece
+    of the component to see where it went, and a framework to compare. Every
+    line is the file in the repo, read when this page was built.
+  </figcaption>
+  <div class="construct-map-controls">
+    <ToggleGroup
+      aria-label="Piece of the component"
+      name="construct-map-construct"
+      overflow="wrap"
+      size="small"
+    >
+      {constructs.map(({ id, label }) => <ToggleButton
+        checked={id === "loop"}
+        value={id}
+        >{label}</ToggleButton
+      >)}
+    </ToggleGroup>
+    <ToggleGroup
+      aria-label="Framework"
+      name="construct-map-framework"
+      overflow="wrap"
+      size="small"
+    >
+      {ports.map(({ id, label }) => <ToggleButton
+        checked={id === "react"}
+        value={id}
+        >{label}</ToggleButton
+      >)}
+    </ToggleGroup>
+  </div>
+  {constructs.map(({ id, note }) => (
+    <p
+      class="construct-map-note"
+      data-construct={id}
+      set:html={formatInline(note)}
+    />
+  ))}
+  <div class="construct-map-panels">
+    {[astro, ...ports].map(({ file, id, lines }) => <div
+      class="construct-map-panel"
+      data-framework={id}
+    >
+      <p class="construct-map-file"><code>{file}</code></p>
+      <pre
+        class="construct-map-code"
+      ><code>{lines.map(({ constructs: marked, text }) => (
+          <span class="construct-map-line" data-constructs={marked || undefined}>{text}</span>
+        ))}</code></pre>
+    </div>)}
+  </div>
+</figure>
+
+<style is:global>
+  .construct-map {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--ui-space-4);
+    justify-items: stretch;
+    margin: var(--ui-space-6) 0;
+  }
+
+  .construct-map-caption {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+  }
+
+  .construct-map-controls {
+    display: grid;
+    gap: var(--ui-space-3);
+  }
+
+  .construct-map-note {
+    color: var(--ui-text);
+    display: none;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    margin: 0;
+    max-inline-size: 70ch;
+  }
+
+  .construct-map-note code {
+    white-space: nowrap;
+  }
+
+  .construct-map-panels {
+    display: grid;
+    gap: var(--ui-space-3);
+
+    @container (inline-size >= 44rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .construct-map-panel {
+    background-color: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius-large);
+    display: none;
+    min-inline-size: 0;
+    overflow: hidden;
+
+    &[data-framework="astro"] {
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+  }
+
+  .construct-map-file {
+    border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+    font-size: var(--ui-font-size-small);
+    margin: 0;
+    padding: var(--ui-space-2) var(--ui-space-4);
+
+    & code {
+      background: none;
+      color: var(--ui-text-strong);
+      font-family: var(--ui-font-family-code);
+      padding: 0;
+    }
+  }
+
+  .construct-map-code {
+    color: var(--ui-text-subtle);
+    counter-reset: construct-map-line;
+    font-family: var(--ui-font-family-code);
+    font-size: var(--ui-font-size-caption);
+    line-height: 1.6;
+    margin: 0;
+    overflow-x: auto;
+    padding-block: var(--ui-space-3);
+    tab-size: 2;
+
+    & code {
+      background: none;
+      color: inherit;
+      display: grid;
+      font: inherit;
+      padding: 0;
+      white-space: pre;
+    }
+  }
+
+  .construct-map-line {
+    border-inline-start: 0.25rem solid transparent;
+    counter-increment: construct-map-line;
+    min-block-size: 1lh;
+    padding-inline-end: var(--ui-space-4);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease),
+        color var(--ui-duration-fast) var(--ui-ease);
+    }
+
+    &::before {
+      color: var(--ui-text-subtle);
+      content: counter(construct-map-line);
+      display: inline-block;
+      inline-size: 3ch;
+      margin-inline-end: var(--ui-space-3);
+      opacity: 0.6;
+      text-align: end;
+    }
+  }
+
+  .construct-map:has([name="construct-map-construct"][value="props"]:checked)
+    :is(
+      [data-constructs~="props"],
+      .construct-map-note[data-construct="props"]
+    ),
+  .construct-map:has([name="construct-map-construct"][value="classes"]:checked)
+    :is(
+      [data-constructs~="classes"],
+      .construct-map-note[data-construct="classes"]
+    ),
+  .construct-map:has([name="construct-map-construct"][value="rest"]:checked)
+    :is([data-constructs~="rest"], .construct-map-note[data-construct="rest"]),
+  .construct-map:has([name="construct-map-construct"][value="loop"]:checked)
+    :is([data-constructs~="loop"], .construct-map-note[data-construct="loop"]),
+  .construct-map:has(
+      [name="construct-map-construct"][value="condition"]:checked
+    )
+    :is(
+      [data-constructs~="condition"],
+      .construct-map-note[data-construct="condition"]
+    ),
+  .construct-map:has([name="construct-map-construct"][value="slot"]:checked)
+    :is([data-constructs~="slot"], .construct-map-note[data-construct="slot"]),
+  .construct-map:has([name="construct-map-construct"][value="space"]:checked)
+    :is(
+      [data-constructs~="space"],
+      .construct-map-note[data-construct="space"]
+    ),
+  .construct-map:has([name="construct-map-construct"][value="imports"]:checked)
+    :is(
+      [data-constructs~="imports"],
+      .construct-map-note[data-construct="imports"]
+    ) {
+    &.construct-map-note {
+      display: block;
+    }
+
+    &.construct-map-line {
+      background-color: oklch(from var(--ui-primary) l c h / 14%);
+      border-inline-start-color: var(--ui-primary);
+      color: var(--ui-text-strong);
+    }
+  }
+
+  .construct-map:has([name="construct-map-framework"][value="react"]:checked)
+    .construct-map-panel[data-framework="react"],
+  .construct-map:has([name="construct-map-framework"][value="solid"]:checked)
+    .construct-map-panel[data-framework="solid"],
+  .construct-map:has([name="construct-map-framework"][value="svelte"]:checked)
+    .construct-map-panel[data-framework="svelte"],
+  .construct-map:has([name="construct-map-framework"][value="vue"]:checked)
+    .construct-map-panel[data-framework="vue"],
+  .construct-map:has([name="construct-map-framework"][value="nunjucks"]:checked)
+    .construct-map-panel[data-framework="nunjucks"] {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+</style>

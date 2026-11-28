@@ -1,0 +1,237 @@
+---
+import { formatInline } from "../../utils/format-inline"
+import { linesOf, read, type Marker } from "./source"
+
+const owner = "Binding.astro"
+const folder = "packages/opui/components/Checkbox"
+const apiFile = "src/component-api/checkbox-input/api.ts"
+
+const api = read(apiFile)
+const modelStart = api.indexOf("  model: {")
+const modelEnd = api.indexOf("\n  },", modelStart)
+if (modelStart === -1 || modelEnd === -1) {
+  throw new Error(`${owner}: ${apiFile} no longer declares a model`)
+}
+const model = api
+  .slice(modelStart, modelEnd + "\n  },".length)
+  .split("\n")
+  .map((line) => line.slice(2))
+  .join("\n")
+
+const ports: {
+  file: string
+  id: string
+  label: string
+  markers: Marker[]
+  note: string
+}[] = [
+  {
+    file: "CheckboxInput.react.tsx",
+    id: "react",
+    label: "React",
+    markers: [],
+    note: "Nothing. A React input is controlled with `checked` and `onChange`, or left alone with `defaultChecked`, and those reach it through the rest, as on a plain input.",
+  },
+  {
+    file: "CheckboxInput.solid.tsx",
+    id: "solid",
+    label: "Solid",
+    markers: [
+      { all: true, start: "checkedControl" },
+      { all: true, start: "control }" },
+    ],
+    note: "`control()` sets `checked` as a property whenever the prop changes, the way a native input follows it, and puts the `checked` attribute in the server render.",
+  },
+  {
+    file: "CheckboxInput.svelte",
+    id: "svelte",
+    label: "Svelte",
+    markers: [
+      { all: true, start: "$bindable()" },
+      { all: true, start: "defaultChecked" },
+      { all: true, start: "untrack" },
+      { all: true, start: "toggleInGroup" },
+      { all: true, start: "relayChecked" },
+      { end: "</script>", start: "const initialChecked" },
+      { end: "{value}", start: "{@attach" },
+    ],
+    note: "`$bindable()` and a relay. The attachment keeps a box the user ticked before the page hydrated, writes each change back to `checked` or `group`, and `defaultChecked` holds the first state for a form reset.",
+  },
+  {
+    file: "CheckboxInput.vue",
+    id: "vue",
+    label: "Vue",
+    markers: [
+      { all: true, start: "modelValue" },
+      { all: true, start: "useBound" },
+      { all: true, start: 'v-if="bound"' },
+      { all: true, start: "v-else" },
+    ],
+    note: "`defineModel()` and `v-model`, on a second input that only renders when the parent binds a model, so a checkbox nobody binds stays a plain input.",
+  },
+]
+
+const panels = ports.map((port) => {
+  const source = read(`${folder}/${port.file}`)
+  const marked = new Set(
+    port.markers.flatMap((marker) => linesOf(owner, port.file, source, marker)),
+  )
+  return {
+    ...port,
+    added: marked.size,
+    lines: source
+      .trimEnd()
+      .split("\n")
+      .map((text, index) => ({ marked: marked.has(index + 1), text })),
+  }
+})
+
+const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
+---
+
+<figure class="binding ui-not-rich-text">
+  <figcaption class="binding-caption">
+    CheckboxInput declares one model in its <code>api.ts</code>. The highlighted
+    lines are what that model adds to each framework's file; the rest is the
+    Astro file, translated.
+  </figcaption>
+  <div class="binding-sources">
+    <div class="binding-panel">
+      <p class="binding-file"><code>checkbox-input/api.ts</code></p>
+      <pre class="binding-code"><code>{model}</code></pre>
+    </div>
+    <div class="binding-panel">
+      <p class="binding-file"><code>CheckboxInput.astro</code></p>
+      <pre class="binding-code"><code>{astro}</code></pre>
+    </div>
+  </div>
+  <div class="binding-ports">
+    {panels.map(({ added, file, label, lines, note }) => <div
+      class="binding-panel"
+    >
+      <p class="binding-file">
+        <code>{file}</code>
+        <span class="binding-count">
+          {added === 0 ? "no lines added" : `${added} lines from the model`}
+        </span>
+      </p>
+      <p class="binding-note">
+        <strong>{label}:</strong>
+        <Fragment set:html={formatInline(note)} />
+      </p>
+      <pre class="binding-code"><code>{lines.map(({ marked, text }) => (
+          <span class="binding-line" data-marked={marked || undefined}>{text}</span>
+        ))}</code></pre>
+    </div>)}
+  </div>
+</figure>
+
+<style is:global>
+  .binding {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--ui-space-4);
+    justify-items: stretch;
+    margin: var(--ui-space-6) 0;
+  }
+
+  .binding-caption {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+
+    & code {
+      font-weight: normal;
+    }
+  }
+
+  .binding-sources,
+  .binding-ports {
+    align-items: start;
+    display: grid;
+    gap: var(--ui-space-3);
+
+    @container (inline-size >= 44rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .binding-panel {
+    background-color: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius-large);
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  .binding-file {
+    align-items: baseline;
+    border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    gap: var(--ui-space-2);
+    margin: 0;
+    padding: var(--ui-space-2) var(--ui-space-4);
+
+    & code {
+      background: none;
+      color: var(--ui-text-strong);
+      font-family: var(--ui-font-family-code);
+      padding: 0;
+    }
+  }
+
+  .binding-count {
+    color: var(--ui-text-subtle);
+    font-size: var(--ui-font-size-caption);
+    margin-inline-start: auto;
+  }
+
+  .binding-note {
+    color: var(--ui-text);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-caption);
+    margin: 0;
+    padding: var(--ui-space-2) var(--ui-space-4) 0;
+
+    & strong {
+      color: var(--ui-text-strong);
+    }
+  }
+
+  .binding-code {
+    color: var(--ui-text-subtle);
+    font-family: var(--ui-font-family-code);
+    font-size: var(--ui-font-size-caption);
+    line-height: 1.6;
+    margin: 0;
+    overflow-x: auto;
+    padding: var(--ui-space-3) 0;
+
+    & > code {
+      background: none;
+      color: var(--ui-text);
+      display: grid;
+      font: inherit;
+      padding: 0 var(--ui-space-4);
+      white-space: pre;
+    }
+  }
+
+  .binding-line {
+    border-inline-start: 0.25rem solid transparent;
+    color: var(--ui-text-subtle);
+    margin-inline-start: calc(-1 * var(--ui-space-4));
+    min-block-size: 1lh;
+    padding-inline-start: calc(var(--ui-space-4) - 0.25rem);
+
+    &[data-marked] {
+      background-color: oklch(from var(--ui-primary) l c h / 14%);
+      border-inline-start-color: var(--ui-primary);
+      color: var(--ui-text-strong);
+    }
+  }
+</style>

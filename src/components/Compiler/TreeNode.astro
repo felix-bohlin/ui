@@ -1,0 +1,39 @@
+---
+export type Node = {
+  children: Node[]
+  detail?: string
+  kind: string
+  label: string
+  line?: number
+  reads: { name: string; type: string }[]
+  tone: "accent" | "critical" | "info" | "neutral" | "success" | "warning"
+}
+
+type Props = { node: Node }
+
+const { node } = Astro.props
+---
+
+<li class="source-tree-node" data-node-line={node.line}>
+  <span class="source-tree-row">
+    <span class="source-tree-kind" data-tone={node.tone}>{node.kind}</span>
+    <code class="source-tree-label">{node.label}</code>
+    {node.detail && <span class="source-tree-detail">{node.detail}</span>}
+    {node.line && <span class="source-tree-line">line {node.line}</span>}
+    {node.reads.length > 0 && <span class="source-tree-reads">
+      reads
+      {node.reads.map(({ name, type }) => <span
+        class="source-tree-read"
+        title={type}
+      >
+        <span class="source-tree-read-type">{type}</span>
+        {name}
+      </span>)}
+    </span>}
+  </span>
+  {node.children.length > 0 && <ul class="source-tree-children">
+    {node.children.map((child) => (
+      <Astro.self node={child} />
+    ))}
+  </ul>}
+</li>

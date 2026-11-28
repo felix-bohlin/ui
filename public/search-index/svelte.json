@@ -4065,6 +4065,14 @@
     "url": "/blog/form-fieldset-has/"
   },
   {
+    "id": "blog-inside-the-compiler",
+    "title": "Inside the component compiler",
+    "description": "How one Astro file becomes React, Solid, Svelte, Vue and Nunjucks, one step at a time, with every step in plain sight.",
+    "headings": "Why there is a compiler The map Step 1: read the file into a tree Step 2: work out what each value reads Which line breaks show Step 3: write each framework's file Two-way binding from one entry in api.ts The types come from the same two files Format, twice When it says no Trust the tests, not the compiler Look for yourself",
+    "category": "Blog",
+    "url": "/blog/inside-the-compiler/"
+  },
+  {
     "id": "blog-menu-popover-anchor",
     "title": "Menus with popover and anchor positioning",
     "description": "Popover, invoker commands and anchor positioning: a menu with no JavaScript.",

@@ -1,6 +1,8 @@
 ---
+import { diffLines } from "diff"
 import { formatInline } from "../../utils/format-inline"
-import { linesOf, read, type Marker } from "./source"
+import { compiler } from "./compiler"
+import { read } from "./source"
 
 const owner = "Binding.astro"
 const folder = "packages/opui/components/Checkbox"
@@ -22,60 +24,75 @@ const ports: {
   file: string
   id: string
   label: string
-  markers: Marker[]
   note: string
 }[] = [
   {
     file: "CheckboxInput.react.tsx",
     id: "react",
     label: "React",
-    markers: [],
     note: "Nothing. A React input is controlled with `checked` and `onChange`, or left alone with `defaultChecked`, and those reach it through the rest, as on a plain input.",
   },
   {
     file: "CheckboxInput.solid.tsx",
     id: "solid",
     label: "Solid",
-    markers: [
-      { all: true, start: "checkedControl" },
-      { all: true, start: "control }" },
-    ],
     note: "`control()` sets `checked` as a property whenever the prop changes, the way a native input follows it, and puts the `checked` attribute in the server render.",
   },
   {
     file: "CheckboxInput.svelte",
     id: "svelte",
     label: "Svelte",
-    markers: [
-      { all: true, start: "$bindable()" },
-      { all: true, start: "defaultChecked" },
-      { all: true, start: "untrack" },
-      { all: true, start: "toggleInGroup" },
-      { all: true, start: "relayChecked" },
-      { end: "</script>", start: "const initialChecked" },
-      { end: "{value}", start: "{@attach" },
-    ],
     note: "`$bindable()` and a relay. The attachment keeps a box the user ticked before the page hydrated, writes each change back to `checked` or `group`, and `defaultChecked` holds the first state for a form reset.",
   },
   {
     file: "CheckboxInput.vue",
     id: "vue",
     label: "Vue",
-    markers: [
-      { all: true, start: "modelValue" },
-      { all: true, start: "useBound" },
-      { all: true, start: 'v-if="bound"' },
-      { all: true, start: "v-else" },
-    ],
     note: "`defineModel()` and `v-model`, on a second input that only renders when the parent binds a model, so a checkbox nobody binds stays a plain input.",
   },
 ]
 
+const { compileComponent, loadApis } = await compiler()
+const declared = (await loadApis()).get("Checkbox/CheckboxInput")
+if (!declared?.model) {
+  throw new Error(`${owner}: ${apiFile} no longer declares a model`)
+}
+const sourceFile = `${folder}/CheckboxInput.astro`
+const { outputs: unbound } = await compileComponent(
+  read(sourceFile),
+  sourceFile,
+  {
+    api: Object.fromEntries(
+      Object.entries(declared).filter(([key]) => key !== "model"),
+    ),
+  },
+)
+
+const modelLines = (bound: string, plain: string) => {
+  const lines = new Set<number>()
+  let line = 0
+  for (const part of diffLines(plain, bound)) {
+    if (part.removed) continue
+    for (let index = 0; index < (part.count ?? 0); index += 1) {
+      line += 1
+      if (part.added) lines.add(line)
+    }
+  }
+  return lines
+}
+
 const panels = ports.map((port) => {
   const source = read(`${folder}/${port.file}`)
-  const marked = new Set(
-    port.markers.flatMap((marker) => linesOf(owner, port.file, source, marker)),
-  )
+  const plain = unbound.get(`${folder}/${port.file}`)
+  if (plain === undefined) {
+    throw new Error(`${owner}: no ${port.file} without the model`)
+  }
+  const marked = modelLines(source, plain)
+  if ((marked.size === 0) !== (port.id === "react")) {
+    throw new Error(
+      `${owner}: the post says the model adds lines to every port but React, and ${port.file} ${marked.size === 0 ? "has none" : "has some"}`,
+    )
+  }
   return {
     ...port,
     added: marked.size,
@@ -91,9 +108,9 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
 
 <figure class="binding ui-not-rich-text">
   <figcaption class="binding-caption">
-    CheckboxInput declares one model in its <code>api.ts</code>. The highlighted
-    lines are what that model adds to each framework's file; the rest is the
-    Astro file, translated.
+    CheckboxInput declares one model in its <code>api.ts</code>. To find what it
+    adds, this page compiles CheckboxInput again without the model and marks the
+    lines that differ; the rest is the Astro file, translated.
   </figcaption>
   <div class="binding-sources">
     <div class="binding-panel">

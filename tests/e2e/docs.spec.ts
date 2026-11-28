@@ -1019,6 +1019,20 @@ test("the blog feed lists every post", async ({ page }) => {
   expect(feed).toContain("<link>https://opui.dev/blog/release-6/</link>")
 })
 
+test("the blog index links every post", async ({ page }) => {
+  await page.goto("/blog/")
+  const linked = await page
+    .locator("main a[href*='/blog/']")
+    .evaluateAll((links) =>
+      links.map((link) =>
+        new URL((link as HTMLAnchorElement).href).pathname.replace(/\/?$/, "/"),
+      ),
+    )
+  const posts = pages("blog", "")
+  expect(posts.length).toBeGreaterThan(20)
+  expect(posts.filter((path) => !linked.includes(path))).toEqual([])
+})
+
 for (const path of DOCS_PAGES) {
   test(`${path} doesn't scroll sideways at 320px`, async ({ page }) => {
     await page.setViewportSize({ height: 640, width: 320 })

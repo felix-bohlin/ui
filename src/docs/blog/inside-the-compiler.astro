@@ -34,22 +34,18 @@ const examples = readdirSync("src/component-examples", { recursive: true })
   .filter((file) => file.endsWith(".astro")).length
 const ports = components * compiled.length
 
+const portOf = (file: string) =>
+  compiled.find((id) => file.endsWith(`.${EXAMPLE_EXTENSIONS[id]}`))
 const handWritten = Object.keys(
   JSON.parse(readFileSync("scripts/hand-written-components.json", "utf8")),
-)
+).filter((file) => portOf(file) !== undefined)
 const handWrittenFiles = listOf(
   [...new Set(handWritten.map((file) => file.split("/")[0]))].map(
     (folder) =>
       `${folder} in ${listOf(
-        compiled
-          .filter((id) =>
-            handWritten.some(
-              (file) =>
-                file.startsWith(`${folder}/`) &&
-                file.endsWith(`.${EXAMPLE_EXTENSIONS[id]}`),
-            ),
-          )
-          .map(labelOf),
+        handWritten
+          .filter((file) => file.startsWith(`${folder}/`))
+          .map((file) => labelOf(portOf(file)!)),
       )}`,
   ),
 )
@@ -58,6 +54,12 @@ const kinds = listOf(
   (await modelKinds()).toSorted().map((kind) => `<code>${kind}</code>`),
 )
 const codes = Object.keys(DIAGNOSTICS).length
+const explained = "BC203"
+if (!(explained in DIAGNOSTICS)) {
+  throw new Error(
+    `inside-the-compiler.astro: ${explained} is no longer a code, so the command at the end needs another`,
+  )
+}
 
 const typeFiles = [
   { file: "types.astro.ts", label: "Astro" },
@@ -115,33 +117,35 @@ const format = (value: number) => value.toLocaleString("en")
 
   <section id="reading">
     <h2>Step 1: read the file into a tree</h2>
-    <p>A component is four files:</p>
+    <p>
+      A component starts from four files, all written by hand. Everything else
+      in its folder is compiled from them:
+    </p>
     <ul>
       <li>
-        <code>Timeline.astro</code>: the template and its TypeScript
-        frontmatter, the only file written by hand
+        <code>Timeline.astro</code>: the template and its TypeScript frontmatter
       </li>
       <li>
         <code>types.ts</code>: the props, in plain TypeScript every framework
-        can read
+        can read, shared with TimelineItem
       </li>
       <li>
         <code>types.astro.ts</code>: the same props joined with the attributes
         of the element they land on
       </li>
       <li>
-        <code>api.ts</code>: the docs, and the value the component binds, if it
-        binds one
+        <code>src/component-api/timeline/api.ts</code>: the docs, and the value
+        the component binds, if it binds one
       </li>
     </ul>
     <p>
       The reader parses the template with <code>@astrojs/compiler</code> and the
-      frontmatter with TypeScript. From the frontmatter it keeps the imports it
-      knows how to map, the one <code>Astro.props</code> destructuring and plain
-      consts. The template becomes a tree with a handful of node kinds:
-      elements, text, values, conditions, loops and slots. That small vocabulary
-      is the whole contract between the reader and everything after it, and it
-      is typed in
+      frontmatter with TypeScript. From the frontmatter it reads the imports it
+      can map, the one <code>Astro.props</code> destructuring, consts, context
+      reads, dev warnings and ids, and it refuses any other statement. The
+      template becomes a tree with a handful of node kinds: elements, text,
+      values, conditions, loops and slots. That small vocabulary is the contract
+      for the template, and it is typed in
       <a href={`${repo}/scripts/markup-nodes.ts`}
         ><code>scripts/markup-nodes.ts</code></a
       >.
@@ -225,9 +229,9 @@ const format = (value: number) => value.toLocaleString("en")
     <p>
       The emitters write code in fragments: a piece of code together with what
       it needs, its imports, the names it reads and the slots it touches. A file
-      is put together from its fragments once, so its import lines come from the
-      code that is actually there. Pick <em>Imports</em> below to see where each
-      one came from.
+      is put together from its fragments once, so its helper imports come from
+      the code that is actually there. Pick <em>Imports</em> below to see where
+      each one came from.
     </p>
     <ConstructMap />
   </section>
@@ -239,14 +243,17 @@ const format = (value: number) => value.toLocaleString("en")
       in Svelte, <code>v-model</code> in Vue, <code>checked</code> and
       <code>onChange</code> in React. None of that is in the Astro file, which
       only renders an input. The value a component binds is declared as its
-      <em>model</em> in <code>api.ts</code>, and the reader finds the element it
-      binds and picks one of a few model kinds: <Fragment set:html={kinds} />.
+      <em>model</em> in <code>api.ts</code>, and the reader picks its kind from
+      the element the model reaches. Every component gets one of the kinds in
+      <code>MODEL_KINDS</code>: <Fragment set:html={kinds} />, with
+      <code>item</code> for a group item without a model of its own and
+      <code>none</code> for one that binds nothing.
     </p>
     <p>
-      Each kind hands every framework the same fixed set of hooks: attributes,
-      props, script and context, each empty where that framework needs nothing.
-      A new kind has to fill all four frameworks, or every port refuses the
-      component.
+      Each kind hands every framework the same fixed shape: attributes, props,
+      script and context, plus the renames of what reads the value and a group's
+      Vue type parameter, each empty where that framework needs nothing. A new
+      kind has to fill all four frameworks, or every port refuses the component.
     </p>
     <Binding />
   </section>
@@ -324,7 +331,8 @@ const format = (value: number) => value.toLocaleString("en")
         markup with Astro's.
       </li>
       <li>
-        The parity test does the same for all {format(examples)} examples.
+        The parity test compares the markup of all {format(examples)} examples
+        and every block the same way.
       </li>
       <li>
         In a browser, every example has to read the same, have the same
@@ -332,8 +340,9 @@ const format = (value: number) => value.toLocaleString("en")
         hydration has to claim every element the server rendered.
       </li>
       <li>
-        Every file is compiled and rendered in each framework's development
-        build, and a warning fails the test.
+        Every component, example and block renders in the development build of
+        React, Solid, Svelte and Vue, and a warning fails the test unless an
+        allowlist names it with the reason.
       </li>
     </ul>
   </section>
@@ -344,7 +353,7 @@ const format = (value: number) => value.toLocaleString("en")
     <Code
       code={`pnpm build-components --only Timeline
 pnpm build-components --check
-pnpm build-components --explain BC203
+pnpm build-components --explain ${explained}
 node scripts/component-nunjucks.mjs --print Timeline`}
       lang="shell"
     />

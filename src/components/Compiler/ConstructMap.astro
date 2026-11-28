@@ -47,7 +47,7 @@ const constructs: {
       svelte: [{ end: "]}", start: "class={[" }],
       vue: [{ end: ']"', start: ':class="[' }],
     },
-    note: "The same array in every port but Nunjucks. React joins it with `cx()`, Solid, Svelte and Vue take an array as it is, and the Nunjucks macro writes one condition per class.",
+    note: "The same array in React, Solid and Svelte, and in Vue without `className`, which Vue adds to the root itself. React joins it with `cx()`, the others take the array as it is, and the Nunjucks macro writes one condition per class.",
   },
   {
     id: "rest",
@@ -60,7 +60,7 @@ const constructs: {
       svelte: [{ all: true, start: "...rest" }],
       vue: [],
     },
-    note: "Whatever else the caller passes goes to the root: a spread in React, Solid and Svelte, and `opuiAttributes` in Nunjucks. Vue needs nothing, since it falls the attributes through to the root by itself.",
+    note: "Whatever else the caller passes goes to the root: a spread in React, Solid and Svelte, and `opuiAttributes` in Nunjucks. Vue needs nothing, since it passes the attributes on to the root by itself.",
   },
   {
     id: "loop",
@@ -125,7 +125,7 @@ const constructs: {
       svelte: [{ all: true, start: "import " }],
       vue: [{ all: true, start: "import " }],
     },
-    note: "Each import comes from the code that needs it: `cx` from the class list, `For` from the loop, `omit` from the rest and the row's own rest, `TimelineItem` from the tag. The compiler writes the import lines from those needs, so none is missing and none is unused.",
+    note: "Each helper import comes from the code that needs it: `cx` from the class list, `For` from the loop, `omit` from the rest and the row's own rest. `TimelineItem` comes from the Astro file's own import, and `Props` from the folder's type file.",
   },
 ]
 

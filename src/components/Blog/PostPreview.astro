@@ -304,6 +304,17 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     <span class="blog-preview-type-m">Aa</span>
     <span class="blog-preview-type-s">Aa</span>
   </div>}
+  {slug === "inside-the-compiler" && <div class="blog-preview-compiler">
+    <code>Timeline.astro</code>
+    <span aria-hidden="true">↓</span>
+    <span class="blog-preview-compiler-targets">
+      <code>.react.tsx</code>
+      <code>.solid.tsx</code>
+      <code>.svelte</code>
+      <code>.vue</code>
+      <code>.njk</code>
+    </span>
+  </div>}
   {slug === "vertical-rhythm-round" && <div class="blog-preview-rhythm">
     <strong>Heading on the grid</strong>
     <span>Every line lands on the same rhythm, headings too.</span>
@@ -327,6 +338,29 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     & > * {
       max-inline-size: 100%;
     }
+  }
+
+  .blog-preview-compiler {
+    align-items: center;
+    display: grid;
+    font-size: var(--ui-font-size-caption);
+    gap: var(--ui-space-1);
+    justify-items: center;
+
+    & code {
+      background-color: var(--ui-surface);
+      border: var(--ui-border-width) solid var(--ui-border-color);
+      border-radius: var(--ui-radius-small);
+      color: var(--ui-text-strong);
+      padding: 0 var(--ui-space-1);
+    }
+  }
+
+  .blog-preview-compiler-targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+    justify-content: center;
   }
 
   .blog-preview-row {

@@ -14,6 +14,7 @@ import {
   ToggleGroup,
 } from "opui-css/astro"
 import {
+  categories,
   componentName,
   levelOf,
   levels,
@@ -88,7 +89,14 @@ const release = entries
 
 const underTheHood = entries.find((post) => post.slug === "under-the-hood")
 
-const componentPosts = entries.filter((post) => post.component)
+const listedPosts = entries.filter(
+  (post) => post !== release && post !== underTheHood,
+)
+
+const rowLabel = (post: (typeof entries)[number]) =>
+  post.component
+    ? componentName(post.component)
+    : categories.find((category) => category.id === post.category)?.label
 
 const stars = (count: number, seed: number) => {
   let value = seed
@@ -289,13 +297,13 @@ const topicId = Astro.locals.$id("blog-topic")
     <p class="blog-empty">No post matches this level and topic.</p>
 
     <ul class="blog-posts">
-      {componentPosts.map((post) => <li
+      {listedPosts.map((post) => <li
         class="blog-post"
         data-level={post.level}
         data-topics={post.topics?.join(" ")}
       >
         <article class="blog-row">
-          <p class="blog-row-component">{componentName(post.component!)}</p>
+          <p class="blog-row-component">{rowLabel(post)}</p>
           <div class="blog-row-text">
             <hgroup>
               <h2>

@@ -25,16 +25,30 @@ const lineOf = (marker: string, from = cursor) => {
 }
 
 type Reads = {
+  contexts: string[]
+  derived: string[]
   loop: string[]
   props: string[]
   slots: string[]
 }
 
-const readsOf = (reads?: Reads) => [
-  ...(reads?.props ?? []).map((name) => ({ name, type: "prop" })),
-  ...(reads?.loop ?? []).map((name) => ({ name, type: "loop" })),
-  ...(reads?.slots ?? []).map((name) => ({ name, type: "slot" })),
-]
+const drawn = (reads?: Reads) => {
+  if (reads && reads.contexts.length + reads.derived.length > 0) {
+    throw new Error(
+      `${owner}: a value reads a context or a const, which the figure doesn't draw`,
+    )
+  }
+  return reads
+}
+
+const readsOf = (given?: Reads) => {
+  const reads = drawn(given)
+  return [
+    ...(reads?.props ?? []).map((name) => ({ name, type: "prop" })),
+    ...(reads?.loop ?? []).map((name) => ({ name, type: "loop" })),
+    ...(reads?.slots ?? []).map((name) => ({ name, type: "slot" })),
+  ]
+}
 
 type TreeItem = {
   attributes?: { code?: string; kind: string; name?: string; reads?: Reads }[]
@@ -128,6 +142,11 @@ const toNodes = (items: TreeItem[]): Node[] =>
       }
     }
     if (item.type === "text" && !item.value?.trim()) {
+      if (item.value !== "\n") {
+        throw new Error(
+          `${owner}: the figure draws a line break, not ${JSON.stringify(item.value)}`,
+        )
+      }
       return {
         children: [],
         detail: item.inline ? "kept as one space" : "dropped",
@@ -150,6 +169,35 @@ const toNodes = (items: TreeItem[]): Node[] =>
   })
 
 const tree = toNodes(component.tree as TreeItem[])
+
+const count = (nodes: Node[], detail: string): number =>
+  nodes.reduce(
+    (total, node) =>
+      total + (node.detail === detail ? 1 : 0) + count(node.children, detail),
+    0,
+  )
+const [root] = component.tree as TreeItem[]
+const loop = root?.children?.find((item) => item.type === "each")
+const condition = loop?.children?.[0]?.children?.find(
+  (item) => item.type === "if",
+)
+const claims = {
+  "exactly one line break is kept": count(tree, "kept as one space") === 1,
+  "the class list reads three props":
+    root?.attributes?.find((attribute) => attribute.kind === "class")?.reads
+      ?.props.length === 3,
+  "the condition reads description, a name the loop declares":
+    condition?.reads?.loop.join() === "description",
+  "the loop reads items": loop?.reads?.props.join() === "items",
+}
+const broken = Object.entries(claims).flatMap(([claim, holds]) =>
+  holds ? [] : [claim],
+)
+if (broken.length > 0) {
+  throw new Error(
+    `${owner}: inside-the-compiler.astro says ${broken.join(", ")}, which no longer holds`,
+  )
+}
 const lines = source.trimEnd().split("\n")
 ---
 

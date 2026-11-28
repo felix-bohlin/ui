@@ -14,15 +14,22 @@ import {
   type FrameworkId as Framework,
 } from "../../src/utils/framework"
 import { createIdGenerator, exampleIdBase } from "../../src/utils/id"
-import { idsOf, normalize } from "./normalize"
-import { render, type SolidComponent } from "./renderers"
+import { derivedExpectations, expectation, expectStill } from "../expectations"
+import { idsOf, normalize, type Without } from "./normalize"
+import { render, renderNunjucks, type SolidComponent } from "./renderers"
 
 const RECORD = !!process.env.PARITY_RECORD
+
+const DERIVED = await derivedExpectations()
 
 const astroModules = import.meta.glob<AstroInstance>([
   "../../src/blocks/**/*.astro",
   "../../src/component-examples/**/*.astro",
 ])
+const nunjucksModules = import.meta.glob<string>(
+  ["../../src/blocks/**/*.njk", "../../src/component-examples/**/*.njk"],
+  { import: "default", query: "?raw" },
+)
 const reactModules = import.meta.glob<{ default: ComponentType }>([
   "../../src/blocks/**/*.react.tsx",
   "../../src/component-examples/**/*.react.tsx",
@@ -41,8 +48,8 @@ const vueModules = import.meta.glob<{ default: VueComponent }>([
 ])
 const exampleSources = import.meta.glob<string>(
   [
-    "../../src/blocks/**/*.{astro,html,react.tsx,solid.tsx,svelte,vue}",
-    "../../src/component-examples/**/*.{astro,html,react.tsx,solid.tsx,svelte,vue}",
+    "../../src/blocks/**/*.{astro,html,njk,react.tsx,solid.tsx,svelte,vue}",
+    "../../src/component-examples/**/*.{astro,html,njk,react.tsx,solid.tsx,svelte,vue}",
   ],
   { eager: true, import: "default", query: "?raw" },
 )
@@ -59,11 +66,10 @@ const EXAMPLE_CLASSES = new Set(
   ),
 )
 
-const KNOWN_DIFFERENCES: Record<string, string> = {}
-
 const REFERENCES: Record<Framework, Framework[]> = {
   astro: ["html"],
   html: [],
+  nunjucks: ["astro", "html"],
   react: ["astro", "html"],
   solid: ["astro", "html"],
   svelte: ["astro", "html"],
@@ -73,6 +79,7 @@ const REFERENCES: Record<Framework, Framework[]> = {
 type Loaded = {
   astro: AstroInstance
   html: string
+  nunjucks: string
   react: { default: ComponentType }
   solid: { default: SolidComponent }
   svelte: { default: SvelteComponent }
@@ -112,6 +119,7 @@ const register = <F extends Framework>(
 }
 register("astro", astroModules)
 register("html", htmlSources)
+register("nunjucks", nunjucksModules)
 register("react", reactModules)
 register("solid", solidModules)
 register("svelte", svelteModules)
@@ -137,6 +145,7 @@ const renderers: {
       },
     ),
   html: async (loaded) => loaded,
+  nunjucks: async (loaded) => renderNunjucks(loaded),
   react: async (loaded, key) => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
@@ -156,7 +165,7 @@ const renderers: {
   vue: (loaded) => render.vue(loaded.default),
 }
 
-const SNAPSHOT_FILE = /\.(?:html|(?:react|solid|svelte|vue)\.diff)$/
+const SNAPSHOT_FILE = /\.(?:html|(?:nunjucks|react|solid|svelte|vue)\.diff)$/
 
 const orphanSnapshots = (files: string[], keys: Set<string>) =>
   files.filter((file) => !keys.has(file.replace(SNAPSHOT_FILE, "")))
@@ -179,6 +188,26 @@ test("the snapshot check flags a snapshot and a drift file whose example is gone
       new Set(["a/Kept"]),
     ),
   ).toEqual(["a/Gone.html", "a/Gone.react.diff"])
+})
+
+test("the data-hydrating check flags a marked root without the attribute, and only a marked one", () => {
+  const without = { attribute: "data-hydrating", on: ["opui-callout"] }
+  expect(
+    unmarked(
+      parseHtml(
+        "<opui-callout data-hydrating><p>Saved</p></opui-callout><opui-callout><div></div></opui-callout>",
+      ),
+      without,
+    ),
+  ).toEqual(["opui-callout"])
+  expect(
+    unmarked(
+      parseHtml(
+        "<opui-copy><opui-callout data-hydrating></opui-callout></opui-copy>",
+      ),
+      without,
+    ),
+  ).toEqual([])
 })
 
 test("the React renderer fails on a console.error", async () => {
@@ -224,20 +253,21 @@ const exampleCss = (example: Example) => {
   return styles.get(example.key)!
 }
 
-const COMMENTED: Framework[] = ["astro", "html"]
+const COMMENTED: Framework[] = ["astro", "html", "nunjucks"]
 
 const cache = new Map<string, Promise<string>>()
 const markup = (
   example: Example,
   framework: Framework,
   comments = COMMENTED.includes(framework),
+  without?: Without,
 ) => {
-  const cacheKey = `${example.key}.${framework}.${comments}`
+  const cacheKey = `${example.key}.${framework}.${comments}.${without?.attribute}.${without?.on.join(",")}`
   if (!cache.has(cacheKey)) {
     cache.set(
       cacheKey,
       Promise.all([rendered(example, framework), exampleCss(example)]).then(
-        ([html, css]) => normalize(html, { comments, css }),
+        ([html, css]) => normalize(html, { comments, css, without }),
       ),
     )
   }
@@ -255,6 +285,24 @@ const authoredIds = async (example: Example, framework: Framework) => {
     source.includes(`"${id}"`),
   )
 }
+
+const unmarked = (
+  nodes: ReturnType<typeof parseHtml>,
+  without: Without,
+): string[] =>
+  nodes.flatMap((node) =>
+    node.type === "element"
+      ? [
+          ...(without.on.includes(node.tag) &&
+          !node.attrs.some(
+            ({ name }: { name: string }) => name === without.attribute,
+          )
+            ? [node.tag]
+            : []),
+          ...unmarked(node.children, without),
+        ]
+      : [],
+  )
 
 const exposedSvgs = (
   nodes: ReturnType<typeof parseHtml>,
@@ -361,19 +409,38 @@ describe.each(cases)("$key", (example) => {
     const comments = [framework, reference].every((name) =>
       COMMENTED.includes(name),
     )
-    const [expected, actual] = await Promise.all([
+    const [expected, rendering] = await Promise.all([
       markup(example, reference, comments),
       markup(example, framework, comments),
     ])
-    const known = [framework, reference]
-      .map((name) => `${example.key}: ${name}`)
-      .find((name) => name in KNOWN_DIFFERENCES)
-    if (known) {
+    let actual = rendering
+    const late = {
+      aspect: "data-hydrating",
+      check: "parity",
+      example: example.key,
+      framework,
+    } as const
+    const derived = expectation(late, DERIVED)
+    if (derived) {
+      const marked = { attribute: late.aspect, on: derived.on ?? [] }
+      actual = await markup(example, framework, comments, marked)
+      expectStill(expect, actual !== rendering, derived, late)
       expect(
-        actual,
-        `${known} is in KNOWN_DIFFERENCES (${KNOWN_DIFFERENCES[known]}) but no longer differs; delete it`,
-      ).not.toBe(expected)
-      return
+        unmarked(parseHtml(await rendered(example, framework)), marked),
+        `${framework} leaves ${late.aspect} off a root that hydratingRoots() in scripts/component-emit.mjs marks`,
+      ).toEqual([])
+    }
+    for (const name of [framework, reference]) {
+      const where = {
+        check: "parity",
+        example: example.key,
+        framework: name,
+      } as const
+      const known = expectation(where)
+      if (known) {
+        expectStill(expect, actual !== expected, known, where)
+        return
+      }
     }
     const driftFile = `__snapshots__/${example.key}.${framework}.diff`
     const recorded = existsSync(new URL(driftFile, import.meta.url))

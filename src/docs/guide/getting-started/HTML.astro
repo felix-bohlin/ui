@@ -11,13 +11,15 @@ import {
 import Code from "../../../components/Code.astro"
 import DocLink from "../../../components/DocLink.astro"
 import ScriptTable from "../../../components/ScriptTable.astro"
+import Builds from "./partials/Builds.astro"
 import CssFiles from "./partials/CssFiles.astro"
 import InstallCommand from "./partials/InstallCommand.astro"
+import { npmTag } from "../../../utils/release"
 import NextSteps from "./partials/NextSteps.astro"
 import PickAndChoose from "./partials/PickAndChoose.astro"
 import QuickStart from "./partials/QuickStart.astro"
 
-const cdn = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@6/dist/opui.css" />`
+const cdn = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@${npmTag}/dist/opui.css" />`
 
 const installs = [
   {
@@ -97,15 +99,22 @@ export const keywords = ["cdn", "install", "npm", "setup"]
   <section id="manual-setup">
     <h2>Install manually</h2>
     <p>
-      No build step needed. Download the package (<code>npm pack opui-css</code
-      >, or browse it on
+      No build step needed. Download the package, or browse it on
       <a
         class="ui-link"
         target="_blank"
-        href="https://cdn.jsdelivr.net/npm/opui-css@6/"
+        href={`https://cdn.jsdelivr.net/npm/opui-css@${npmTag}/`}
         >jsDelivr</a
-      >) as <code>opui</code>, and import the files:
+      >. The tarball extracts to <code>package</code>, so rename it to
+      <code>opui</code>:
     </p>
+    <Code
+      code={`npm pack opui-css@${npmTag}
+tar -xzf opui-css-*.tgz
+mv package opui`}
+      lang="sh"
+    />
+    <p>Then import the files:</p>
     <Code
       code={`@import "./opui/css/layers.css";
 
@@ -157,8 +166,10 @@ export const keywords = ["cdn", "install", "npm", "setup"]
 ├─ themes
 │  ├─ bootstrap.css
 │  ├─ brutalist.css
+│  ├─ govuk.css
 │  ├─ m3.css
-│  └─ shadcn.css
+│  ├─ shadcn.css
+│  └─ vice-city.css
 ├─ open-props.css
 └─ tokens.json`}
           lang="text"
@@ -181,7 +192,15 @@ export const keywords = ["cdn", "install", "npm", "setup"]
     <h2>Install via NPM</h2>
     <p>
       For a bundler that resolves CSS <code>@import</code>s, like Vite, on Node
-      26.10 or later.
+      26.10 or later. Starting from an empty folder? Create the project first:
+    </p>
+    <Code
+      code="npm create vite@latest my-app -- --template vanilla-ts"
+      lang="sh"
+    />
+    <p>
+      The template's <code>src/style.css</code> is unlayered CSS, which beats
+      every OPUI layer: delete it, or its import.
     </p>
     <InstallCommand />
 
@@ -189,8 +208,11 @@ export const keywords = ["cdn", "install", "npm", "setup"]
     <p>Either import everything in your main CSS file:</p>
     <Code code={`@import "opui-css/css/imports.css";`} lang="css" />
 
-    <p>Or pick and choose the parts you want to include:</p>
+    <p>Or import only the parts you use:</p>
     <PickAndChoose />
+
+    <h3 id="builds">Builds</h3>
+    <Builds tools={["vite"]} />
   </section>
 
   <section id="scripts">
@@ -200,7 +222,7 @@ export const keywords = ["cdn", "install", "npm", "setup"]
     <p>Without a bundler, add this import map to the <code>head</code>:</p>
     <Code
       code={`<script type="importmap">
-  { "imports": { "opui-css/": "https://cdn.jsdelivr.net/npm/opui-css@6/" } }
+  { "imports": { "opui-css/": "https://cdn.jsdelivr.net/npm/opui-css@${npmTag}/" } }
 </script>`}
       lang="html"
     />

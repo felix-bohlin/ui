@@ -5,7 +5,7 @@ export default {
   options: [
     {
       description:
-        "The accessible name of a link or button avatar, instead of `label`. The Astro, React, Solid and Svelte types require one of `label`, `aria-label` and `aria-labelledby` on a link or button. In Vue it passes through as an attribute.",
+        "The accessible name of a link or button avatar, instead of `label`. A link or button needs one of `label`, `aria-label` and `aria-labelledby`.",
       inherited: true,
       prop: "aria-label",
       type: "string",
@@ -20,14 +20,28 @@ export default {
     {
       default: '"div"',
       description: 'The element to render. Defaults to `"a"` with `href`.',
-      frameworks: ["astro", "svelte"],
+      frameworks: ["astro", "nunjucks", "svelte"],
       prop: "as",
     },
     {
       default: '"div"',
       description:
-        'The element to render, or the link component of your router with `href`, such as Next\'s `Link`, Solid Router\'s `A` or Nuxt\'s `NuxtLink`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
-      frameworks: ["react", "solid", "vue"],
+        'The element to render, or the link component of your router with `href`, such as Next\'s `Link`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
+      frameworks: ["react"],
+      prop: "as",
+    },
+    {
+      default: '"div"',
+      description:
+        'The element to render, or the link component of your router with `href`, such as Solid Router\'s `A`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
+      frameworks: ["solid"],
+      prop: "as",
+    },
+    {
+      default: '"div"',
+      description:
+        'The element to render, or the link component of your router with `href`, such as Nuxt\'s `NuxtLink`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
+      frameworks: ["vue"],
       prop: "as",
     },
     {

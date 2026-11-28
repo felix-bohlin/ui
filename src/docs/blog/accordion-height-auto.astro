@@ -12,13 +12,13 @@ import Basics from "../../component-examples/accordion/Basics.astro"
     <h2>The problem</h2>
     <p>
       A <code>&lt;details&gt;</code> element gives you an accordion for free:
-      keyboard support, focus, open state and find-in-page. What it never gave
-      you is an animation. It snaps open, because the content's height is
-      <code>auto</code> and <code>auto</code> can't be interpolated.
+      keyboard support, focus, open state and find-in-page. It doesn't animate:
+      it snaps open, because the content's height is <code>auto</code> and
+      <code>auto</code> can't be interpolated.
     </p>
     <p>
       The usual fix is JavaScript that measures the content and animates a pixel
-      height. Not anymore.
+      height.
     </p>
   </section>
 
@@ -99,7 +99,6 @@ details[open]::details-content {
         open instantly, and browsers without <code>interpolate-size</code> (only
         Chromium has it) apply them but still snap
       </li>
-      <li>Nothing breaks, it just doesn't animate</li>
     </ul>
   </section>
 </TechniquePost>

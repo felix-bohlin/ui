@@ -8,26 +8,28 @@ import {
   HYDRATED_FRAMEWORK_IDS,
   TYPES_FILES,
 } from "../src/utils/framework.js"
-import { DIAGNOSTICS, explain } from "./component-diagnostics.mjs"
+import { DIAGNOSTICS, explain, SAMPLE_FILE } from "./component-diagnostics.mjs"
 import { toReact } from "./component-react.mjs"
 import { apiOf, loadApis, readComponent } from "./component-reader.mjs"
+import {
+  compileNunjucksComponent,
+  componentFiles,
+  NUNJUCKS_DIR,
+  nunjucksOutputs,
+} from "./component-nunjucks.mjs"
 import { root, unsupported } from "./component-shared.mjs"
 import { toSolid } from "./component-solid.mjs"
 import { toSvelte } from "./component-svelte.mjs"
 import {
-  astroTypesOf,
-  basePropsOf,
-  eventsOf,
-  hasSlotsType,
-  baseTypesOf,
-  propsElement,
-  stringTypedSlots,
+  folderTypes,
+  readTypes,
   toTypes,
+  typeFactsOf,
 } from "./component-types.mjs"
 import { toVue } from "./component-vue.mjs"
 import { formatStably } from "./format.mjs"
 
-export { loadApis, readComponent, toTypes }
+export { loadApis, readComponent, readTypes, toTypes }
 
 const componentsDir = join(root, "packages/opui/components")
 
@@ -52,28 +54,29 @@ export const EMITTERS = {
   vue: toVue,
 }
 
-export const compileComponent = async (source, file, options = {}) => {
-  const { api, base = baseTypesOf(file), types = astroTypesOf(file) } = options
+export const namedComponent = async (source, file, options = {}) => {
   const name = file
     .split("/")
     .at(-1)
     .replace(/\.astro$/, "")
   const folder = file.split("/").at(-2)
+  const { api, types = folderTypes(folder) } = options
   const component = await readComponent(
     source,
     file,
     "api" in options ? api : await apiOf(folder, name),
   )
-  const named = {
+  return {
     ...component,
-    element: propsElement(types, component.propsType),
     folder,
     name,
-    baseProps: basePropsOf(base, name, folder),
-    events: eventsOf(base, name, folder),
-    folderSlots: hasSlotsType(base),
-    stringTypedSlots: stringTypedSlots(base, name, folder, component.slots),
+    ...typeFactsOf(types, name, component),
   }
+}
+
+export const compileComponent = async (source, file, options = {}) => {
+  const named = await namedComponent(source, file, options)
+  const { folder, name } = named
   const outputs = new Map()
   const refused = new Map()
   const ports = Object.entries(PORTS)
@@ -112,11 +115,23 @@ export const handWrittenProblems = (handWritten, exists) => {
   ]
 }
 
+export const NUNJUCKS_EXTENSION = `.${exampleExtension("nunjucks")}`
+
 const COMPILED_FILE = new RegExp(
-  `^packages/opui/components/([^/]+)/(?:([^/]+)(${Object.values(PORTS)
+  `^packages/opui/components/([^/]+)/(?:([^/]+)(${[
+    ...Object.values(PORTS),
+    NUNJUCKS_EXTENSION,
+  ]
     .map((extension) => extension.replace(/\./g, "\\."))
     .join("|")})|(${Object.values(TYPE_FILES).join("|")}))$`,
 )
+
+const NUNJUCKS_FILES = new Set([
+  `${NUNJUCKS_DIR}/index.njk`,
+  `${NUNJUCKS_DIR}/macros.ts`,
+])
+
+export const isNunjucksLibrary = (file) => NUNJUCKS_FILES.has(file)
 
 export const astroSourceOf = (
   file,
@@ -133,6 +148,47 @@ export const astroSourceOf = (
     ? `packages/opui/components/${folder}/types.astro.ts`
     : `packages/opui/components/${folder}/${name}.astro`
   return exists(source) ? source : undefined
+}
+
+const folderTypeFiles = (types, components, allCompiled) => {
+  if (!allCompiled) {
+    throw unsupported(
+      "BC606",
+      types.file,
+      "a folder with a hand-written component",
+    )
+  }
+  return toTypes(types, components)
+}
+
+export const refusalsOf = async (sample) => {
+  const { api, astro, file = SAMPLE_FILE, types } = sample
+  const folder = file.split("/").at(-2)
+  const read = types ? readTypes(folder, types) : folderTypes(folder)
+  const refusals = []
+  const attempt = async (run) => {
+    try {
+      return await run()
+    } catch (error) {
+      if (!error.code) throw error
+      refusals.push(error)
+    }
+  }
+  const compiled = await attempt(() =>
+    compileComponent(astro, file, { ...(api && { api }), types: read }),
+  )
+  refusals.push(...(compiled?.refused.values() ?? []))
+  if (types) {
+    await attempt(() =>
+      folderTypeFiles(
+        read,
+        compiled ? [compiled.component] : [],
+        compiled?.refused.size === 0,
+      ),
+    )
+  }
+  await attempt(() => compileNunjucksComponent(astro, file))
+  return refusals
 }
 
 export const generate = async ({
@@ -155,10 +211,8 @@ export const generate = async ({
   for (const folder of folders) {
     if (only.length > 0 && !only.includes(folder)) continue
     const files = (await readdir(join(componentsDir, folder))).toSorted()
-    const slotsByComponent = {}
-    const modelsByComponent = {}
-    const propsByComponent = {}
-    const rootsByComponent = {}
+    const types = folderTypes(folder)
+    const components = []
     let allCompiled = true
     for (const file of files.filter((entry) => entry.endsWith(".astro"))) {
       const key = `${folder}/${file}`
@@ -171,6 +225,7 @@ export const generate = async ({
         } = await compileComponent(
           await readFile(join(componentsDir, key), "utf8"),
           relative,
+          { types },
         )
         for (const [target, error] of refused) {
           allCompiled = false
@@ -179,25 +234,7 @@ export const generate = async ({
           if (ledgerKey in handWritten) skipped.push(message)
           else problems.push(message)
         }
-        slotsByComponent[component.name] = component.slots
-        modelsByComponent[component.name] = component.model?.refusal
-          ? undefined
-          : component.model
-        propsByComponent[component.name] = component.props
-          .filter(
-            ({ prop }) =>
-              prop !== "class" && prop !== "style" && !prop.includes("-"),
-          )
-          .map(({ prop }) => prop)
-        rootsByComponent[component.name] = component.restOnRoot
-          ? [
-              ...new Set(
-                component.rootElements
-                  .filter((node) => node.custom)
-                  .map((node) => node.tag),
-              ),
-            ]
-          : []
+        components.push(component)
         for (const [target, code] of compiled) {
           const ledgerKey = target.replace("packages/opui/components/", "")
           if (ledgerKey in handWritten) continue
@@ -219,37 +256,16 @@ export const generate = async ({
       }
     }
     try {
-      if (!allCompiled) {
-        throw unsupported(
-          "BC606",
-          `packages/opui/components/${folder}/types.astro.ts`,
-          "a folder with a hand-written component",
-        )
-      }
-      const types = toTypes(
-        folder,
-        {
-          astro: await readFile(
-            join(componentsDir, folder, "types.astro.ts"),
-            "utf8",
-          ),
-          base: await readFile(join(componentsDir, folder, "types.ts"), "utf8"),
-        },
-        slotsByComponent,
-        propsByComponent,
-        rootsByComponent,
-        modelsByComponent,
-      )
+      const typeFiles = folderTypeFiles(types, components, allCompiled)
       for (const [framework, typeFile] of Object.entries(TYPE_FILES)) {
         const target = `packages/opui/components/${folder}/${typeFile}`
         if (`${folder}/${typeFile}` in handWritten) continue
-        outputs.set(target, await formatStably(types[framework], target))
+        outputs.set(target, await formatStably(typeFiles[framework], target))
       }
     } catch (error) {
-      const types = `packages/opui/components/${folder}/types.astro.ts`
-      const message = error.message.startsWith(types)
+      const message = error.message.startsWith(types.file)
         ? error.message
-        : `${types}: ${error.message}`
+        : `${types.file}: ${error.message}`
       if (
         Object.values(TYPE_FILES).every(
           (typeFile) => `${folder}/${typeFile}` in handWritten,
@@ -260,6 +276,20 @@ export const generate = async ({
         problems.push(message)
       }
     }
+  }
+  try {
+    for (const [target, code] of await nunjucksOutputs(
+      await componentFiles(),
+    )) {
+      const [, folder] = COMPILED_FILE.exec(target) ?? []
+      if (folder && only.length > 0 && !only.includes(folder)) continue
+      outputs.set(
+        target,
+        target.endsWith(".ts") ? await formatStably(code, target) : code,
+      )
+    }
+  } catch (error) {
+    problems.push(error.message)
   }
   return { outputs, problems, skipped }
 }
@@ -304,9 +334,10 @@ const main = async () => {
   }
   const stale = [...outputs]
     .filter(([file, code]) => read(file) !== code)
-    .map(
-      ([file]) =>
-        `${file} is stale: edit ${astroSourceOf(file, () => true, {})} and run pnpm build-components`,
+    .map(([file]) =>
+      isNunjucksLibrary(file)
+        ? `${file} is stale: run pnpm build-components`
+        : `${file} is stale: edit ${astroSourceOf(file, () => true, {})} and run pnpm build-components`,
     )
   if (values.check) {
     const errors = [...problems, ...stale]

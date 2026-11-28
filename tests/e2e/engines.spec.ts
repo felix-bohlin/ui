@@ -14,7 +14,7 @@ import {
   WEBKIT_TOP_LAYER_ANCHOR,
   failsIn,
   type EngineBug,
-} from "./engine-bugs"
+} from "../expectations"
 import { instantScrolling } from "./fixtures"
 
 const reproduced = new Set<EngineBug>()
@@ -57,7 +57,7 @@ test("every engine bug has a repro", () => {
     Object.values(ENGINE_BUGS)
       .flat()
       .filter((bug) => !reproduced.has(bug)),
-    "every reason in engine-bugs.ts needs a plain-HTML repro here, in a repro() block titled with it",
+    "every engine bug in tests/expectations.ts needs a plain-HTML repro here, in a repro() block titled with it",
   ).toEqual([])
 })
 
@@ -447,8 +447,8 @@ const READERS = {
     `<ol class="steps">  <li>  Account<span class="hidden">, completed</span> <span class="description"> Name and email  </span> </li>  </ol>`,
   ],
   "a list of grid items": [
-    `<ol class="messages">  <li> <div class="avatar" aria-label="Stella" role="img">SN</div> <div class="content"> <p>Stella</p>   <p>Did you get a chance to look?</p>  <p class="footer"> <time>14:02</time>  </p> </div>  </li> <li> <div class="avatar" aria-label="Stella" role="img">SN</div> <div class="content"> <p>Stella</p>   <p>No rush.</p>  <p class="footer"> <time>14:03</time>  </p> </div>  </li>  </ol>`,
-    `<ol class="messages"><!--[--><li><!--[--><div class="avatar" aria-label="Stella" role="img"><!--[-->SN<!--]--></div><!--]--><div class="content"><p>Stella</p><!--[--><p>Did you get a chance to look?</p><!--]--><p class="footer"><time>14:02</time><!----></p></div><!----></li><li><!--[--><div class="avatar" aria-label="Stella" role="img"><!--[-->SN<!--]--></div><!--]--><div class="content"><p>Stella</p><!--[--><p>No rush.</p><!--]--><p class="footer"><time>14:03</time><!----></p></div><!----></li><!--]--></ol>`,
+    `<ol class="messages">  <li> <div class="avatar" aria-label="Ellen" role="img">EN</div> <div class="content"> <p>Ellen</p>   <p>Did you get a chance to look?</p>  <p class="footer"> <time>14:02</time>  </p> </div>  </li> <li> <div class="avatar" aria-label="Ellen" role="img">EN</div> <div class="content"> <p>Ellen</p>   <p>No rush.</p>  <p class="footer"> <time>14:03</time>  </p> </div>  </li>  </ol>`,
+    `<ol class="messages"><!--[--><li><!--[--><div class="avatar" aria-label="Ellen" role="img"><!--[-->EN<!--]--></div><!--]--><div class="content"><p>Ellen</p><!--[--><p>Did you get a chance to look?</p><!--]--><p class="footer"><time>14:02</time><!----></p></div><!----></li><li><!--[--><div class="avatar" aria-label="Ellen" role="img"><!--[-->EN<!--]--></div><!--]--><div class="content"><p>Ellen</p><!--[--><p>No rush.</p><!--]--><p class="footer"><time>14:03</time><!----></p></div><!----></li><!--]--></ol>`,
   ],
   "a table with visually hidden labels": [
     `<table><thead>  <tr>  <th>  <label> <input type="checkbox"> <span class="hidden">Select all</span>  </label>  </th> <th> File </th> <th> Size </th>  </tr>  </thead> <tbody>  <tr>  <td>  <label> <input type="checkbox"> <span class="hidden">Select Invoice.pdf</span>  </label>  </td> <td> Invoice.pdf </td> <td> 120 kB </td>  </tr>  </tbody></table>`,

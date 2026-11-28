@@ -1,80 +1,59 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
+  chosenSpreadCode,
   componentImport,
-  contextImports,
-  groupWarning,
+  contextLines,
+  contextModule,
   hydratingRoots,
   propsImport,
-  rewriteExpression,
-  rewriteStatement,
+  rewriteFragment,
+  rewriteStatementFragment,
   scriptImports,
   slotOrder,
-  withImport,
 } from "./component-emit.mjs"
 import {
-  attrsImport,
+  arrowBody,
+  asFragment,
+  code,
+  declaration,
+  fragment,
+  importsOf,
+  join,
+  named,
+  reads,
+  slotReads,
+  uses,
+} from "./component-fragment.ts"
+import {
   componentFunction,
-  jsxEmitter,
+  componentPrinter,
   tagNamer,
 } from "./component-jsx.mjs"
+import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
+import { valuesIn } from "./component-analysis.mjs"
 import {
-  helpersCalled,
-  importLinesOf,
-  MODEL_KINDS,
-  modelHelpers,
-  namesFrom,
-} from "./component-models.mjs"
-import { jsxAttribute } from "./example-encoders.mjs"
-import {
-  SOLID_PRAGMA,
   byName,
   capitalize,
-  chosenSpreadCode,
   classMayBeEmpty,
-  codesIn,
   elementsIn,
   filtersSpread,
   identifierCounts,
   itemBinding,
-  identifiersIn,
   isIdentifierName,
   onlyClass,
-  slotsUsedIn,
   sourceFileOf,
   unsupported,
   unwrap,
 } from "./component-shared.mjs"
+import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.mjs"
 
-const PER_ITEM = "\u0000"
+const SOLID = JSX_DIALECTS.solid
+
+const CONTROL = named("../solid", "control")
 
 const propAccess = (prop) =>
   isIdentifierName(prop) ? `props.${prop}` : `props[${JSON.stringify(prop)}]`
-
-const parameterNames = (text) => {
-  const sourceFile = sourceFileOf(`(${text}) => 0`, "parameters.ts")
-  const names = []
-  const collect = (name) => {
-    if (ts.isIdentifier(name)) names.push(name.text)
-    else if (
-      ts.isObjectBindingPattern(name) ||
-      ts.isArrayBindingPattern(name)
-    ) {
-      name.elements.forEach(
-        (element) => ts.isBindingElement(element) && collect(element.name),
-      )
-    }
-  }
-  const [statement] = sourceFile.statements
-  const arrow =
-    statement && ts.isExpressionStatement(statement)
-      ? statement.expression
-      : undefined
-  if (arrow && ts.isArrowFunction(arrow)) {
-    arrow.parameters.forEach((parameter) => collect(parameter.name))
-  }
-  return names
-}
 
 const CONDITION_OPERATORS = [
   ts.SyntaxKind.AmpersandAmpersandToken,
@@ -155,21 +134,48 @@ const shortName = (attribute) =>
     .map((part, index) => (index ? capitalize(part) : part))
     .join("")
 
-const SPREAD_OF_PROPS =
-  /\{\s*\.\.\.rest,(\s*([A-Za-z_$][\w$]*): props\.\2,?)+\s*\}/g
+const DEFINED = named("../attrs", "defined")
+
+const FILLED = named("../attrs", "filled")
+
+const SOLID_JS = (name) => named("solid-js", name)
+
+const TOP = "top"
+
+const call = (name) => ({ ...reads(`${name}()`, name), accessor: name })
+
+const slotRead = (prop, scope = TOP) =>
+  fragment(propAccess(prop), { slots: [{ scope, slot: prop }] })
+
+const resolvedName = (prop) => `resolved${capitalize(prop)}`
+
+const resolvedRead = (prop) =>
+  fragment(`${resolvedName(prop)}()`, {
+    declarations: [resolvedName(prop)],
+    slots: [{ scope: TOP, slot: prop }],
+  })
 
 export const toSolid = (component) => {
+  const first = solidFile(component, new Set())
+  const counts = slotReads(first.parts, (scope) => scope === TOP)
+  const resolved = component.slots
+    .map((slot) => slotProp(slot))
+    .filter((name) => counts.get(name) > 1)
+  return resolved.length
+    ? solidFile(component, new Set(resolved)).text
+    : first.text
+}
+
+const solidFile = (component, resolvedSlots) => {
   const {
     components,
     derived,
     element,
     imports,
-    item,
-    model,
     multiRoot,
     propsType,
     provide,
-    reads,
+    reads: contextReads,
     rest,
     slots,
     stringSlots,
@@ -179,19 +185,10 @@ export const toSolid = (component) => {
     variableTags,
     warnings,
   } = component
-  if (model?.refusal) throw model.refusal
+  const model = bindingFor(component, "solid")
   const hydrating = hydratingRoots(component)
-  const kind = MODEL_KINDS[model?.kind]?.solid
-  if (model?.kind && !kind) {
-    throw unsupported(
-      "BC402",
-      component.file,
-      `the ${model.kind} model in Solid`,
-      "add a solid entry to MODEL_KINDS in scripts/component-models.mjs",
-    )
-  }
   const props = component.props.filter(
-    ({ local }) => !stringSlots.includes(local),
+    ({ local }) => !stringSlots.some((entry) => entry.local === local),
   )
   const tagProps = props.filter(({ local }) => variableTags.includes(local))
   const tagConsts = derived.filter(({ name }) => variableTags.includes(name))
@@ -201,71 +198,73 @@ export const toSolid = (component) => {
   )
   const reactive = new Set([
     ...component.props.map(({ local }) => local),
-    ...reads.map(({ name }) => name),
+    ...contextReads.map(({ name }) => name),
     ...trimmedSlots.map(({ local }) => local),
     ...(rest ? [rest] : []),
   ])
   const accessors = new Set()
-  for (const { code, fn, name } of derived) {
+  for (const { fn, name, reads: valueReads } of derived) {
     if (fn || variableTags.includes(name)) continue
-    const names = identifiersIn(code)
     if (
-      code.includes("Astro.slots") ||
-      [...names].some(
-        (identifier) =>
-          reactive.has(identifier) ||
-          reactive.has(component.ids.bases.get(identifier)),
-      )
+      valueReads.contexts.length > 0 ||
+      valueReads.props.length > 0 ||
+      valueReads.rest ||
+      valueReads.slots.length > 0 ||
+      valueReads.derived.some((read) => accessors.has(read))
     ) {
       reactive.add(name)
       accessors.add(name)
     }
   }
-  const rename = new Map([
-    ...component.props.map(({ local, prop }) => [
-      local,
-      defaulted.some((entry) => entry.local === local)
-        ? `${local}()`
-        : propAccess(prop),
-    ]),
-    ...tagProps.map(({ local }) => [local, `${lowered(local)}()`]),
-    ...tagConsts.map(({ name }) => [name, `${lowered(name)}()`]),
-    ...[...accessors].map((name) => [name, `${name}()`]),
-    ...trimmedSlots.map(({ local, slot }) => [
-      local,
-      propAccess(slotProp(slot)),
-    ]),
-    ...(kind?.rename?.(model) ?? []),
+  const stringSlotProps = new Set(stringSlots.map(({ prop }) => prop))
+  const slotAccess = (prop) =>
+    resolvedSlots.has(prop) ? resolvedRead(prop) : slotRead(prop)
+  const renameWith = (access) =>
+    new Map([
+      ...component.props.map(({ local, prop }) => [
+        local,
+        defaulted.some((entry) => entry.local === local)
+          ? call(local)
+          : stringSlotProps.has(prop)
+            ? access(prop)
+            : propAccess(prop),
+      ]),
+      ...tagProps.map(({ local }) => [local, call(lowered(local))]),
+      ...tagConsts.map(({ name }) => [name, call(lowered(name))]),
+      ...[...accessors].map((name) => [name, call(name)]),
+      ...trimmedSlots.map(({ local, slot }) => [local, access(slotProp(slot))]),
+      ...model.rename,
+    ])
+  const rename = renameWith(slotAccess)
+  const unresolved = renameWith(slotRead)
+  const declared = new Set([
+    ...(rest ? [rest] : []),
+    ...contextReads.map(({ name }) => name),
+    ...(uid ? ["uid"] : []),
+    ...model.declares,
+    ...derived.map(({ name }) => name),
   ])
-  const options = {
+  const optionsWith = (renames, access) => ({
+    declared,
     hoisted: [],
     ids: component.ids,
-    rename,
-    slotHas: (name) => `filled(${propAccess(slotProp(name))})`,
-  }
-  const rewrite = (code, scope = options) => rewriteExpression(code, scope)
-  const taken = new Set([
-    ...component.props.map(({ local }) => local),
-    ...derived.map(({ name }) => name),
-    ...reads.map(({ name }) => name),
-  ])
-  const local = (kind?.locals?.(model) ?? []).find((name) => taken.has(name))
-  if (local) {
-    throw unsupported(
-      "BC301",
-      component.file,
-      `the name \`${local}\`, which the Solid port also declares for its ${model.prop} model`,
-      "rename the prop or const in the Astro file",
-    )
-  }
-  const narrowed = (name, code) => {
-    const once = [...identifierCounts(code)]
-      .filter(([read, count]) => count > 1 && rename.get(read)?.endsWith("()"))
+    rename: renames,
+    slotHas: (name) => uses(code`filled(${access(slotProp(name))})`, FILLED),
+  })
+  const options = optionsWith(rename, slotAccess)
+  const providerOptions = optionsWith(unresolved, slotRead)
+  const rewrite = (source, scope = options) => rewriteFragment(source, scope)
+  const taken = component.declared
+  const script = model.script(rewrite)
+  const narrowed = (name, source, names, base = options) => {
+    const once = [...names]
+      .filter(
+        ([read, count]) =>
+          count > 1 && rename.get(read)?.accessor !== undefined,
+      )
       .map(([read]) => [read, read === "value" ? "current" : `${read}Value`])
-    if (once.length === 0) return { locals: [], value: rewrite(code) }
-    const clash = once.find(
-      ([, local]) => taken.has(local) || identifiersIn(code).has(local),
-    )
+    if (once.length === 0) return { locals: [], value: rewrite(source, base) }
+    const clash = once.find(([, local]) => taken.has(local) || names.has(local))
     if (clash) {
       throw unsupported(
         "BC301",
@@ -274,102 +273,153 @@ export const toSolid = (component) => {
         `rename it: the Solid port reads ${clash[0]}() once into ${clash[1]} where ${name} reads it twice`,
       )
     }
-    const scope = { ...options, rename: new Map([...rename, ...once]) }
+    const scope = {
+      ...base,
+      rename: new Map([...base.rename, ...once]),
+    }
     return {
       locals: once.map(
-        ([read, local]) => `const ${local} = ${rename.get(read)}`,
+        ([read, local]) => code`const ${local} = ${rename.get(read)}`,
       ),
-      value: rewrite(code, scope),
+      value: rewrite(source, scope),
     }
   }
   const functionBody = ({ locals, value }) =>
-    locals.length ? `{\n${locals.join("\n")}\nreturn ${value}\n}` : value
-  const accessorCode = (name, code) =>
-    `const ${name} = () => ${functionBody(narrowed(name, code))}`
-  const functionCode = (name, code) => {
-    const arrow = arrowOf(code)
-    const parts = arrow && narrowed(name, arrow.body)
-    return parts?.locals.length
-      ? `const ${name} = ${arrow.head} ${functionBody(parts)}`
-      : `const ${name} = ${rewrite(code)}`
-  }
-  const reactiveIn = (code, scope) =>
-    code.includes("Astro.slots") ||
-    [...identifiersIn(code)].some(
-      (name) => name === rest || (scope.rename.get(name) ?? name) !== name,
+    locals.length
+      ? code`{\n${join(locals, "\n")}\nreturn ${value}\n}`
+      : arrowBody(value)
+  const accessorCode = ({ code: source, name, reads: valueReads }) =>
+    declaration(
+      name,
+      code`const ${name} = () => ${functionBody(narrowed(name, source, valueReads.names))}`,
     )
-  const codesOf = (nodes) => [
-    ...codesIn(nodes),
+  const functionCode = (name, source) => {
+    const arrow = arrowOf(source)
+    const parts =
+      arrow && narrowed(name, arrow.body, identifierCounts(arrow.body))
+    return declaration(
+      name,
+      parts?.locals.length
+        ? code`const ${name} = ${arrow.head} ${functionBody(parts)}`
+        : code`const ${name} = ${rewrite(source)}`,
+    )
+  }
+  const reactiveIn = ({ reads: valueReads }, scope) =>
+    valueReads.slots.length > 0 ||
+    [...valueReads.names.keys()].some(
+      (name) =>
+        name === rest ||
+        asFragment(scope.rename.get(name) ?? name).code !== name,
+    )
+  const valuesOf = (nodes) => [
+    ...valuesIn(nodes),
     ...elementsIn(nodes).flatMap((element) =>
-      element.attributes.map((entry) => entry.code ?? ""),
+      element.attributes.filter((entry) => entry.code !== undefined),
     ),
   ]
-  let usesChildren = false
-  let usesFor = false
-  let usesOmit = false
-  let usesShow = false
-  let usesCx = false
-  let usesDefined = false
-  let usesDynamicComponent = false
   const omitted = [
     ...[
       ...props.map(({ prop }) => prop),
-      ...(kind?.entries?.() ?? []),
-      ...(kind?.omits?.(model) ?? []),
-      ...(item ? ["defaultChecked", "onChange", "ref"] : []),
+      ...model.props.added,
       ...(hydrating.size ? ["ref"] : []),
     ]
       .filter((key, index, keys) => keys.indexOf(key) === index)
       .toSorted(byName),
     ...slotOrder(slots).map((slot) => slotProp(slot)),
   ]
+  const accessorLines = new Map()
   const body = [
     ...(rest
       ? [
-          `const ${rest} = omit(props, ${omitted.map((key) => JSON.stringify(key)).join(", ")})`,
+          declaration(
+            rest,
+            uses(
+              `const ${rest} = omit(props, ${omitted.map((key) => JSON.stringify(key)).join(", ")})`,
+              SOLID_JS("omit"),
+            ),
+          ),
         ]
       : []),
-    ...reads.map(
-      ({ context, name }) => `const ${name} = use${context.name}Context()`,
+    ...contextReads.map(({ context, name }) =>
+      declaration(
+        name,
+        uses(
+          `const ${name} = use${context.name}Context()`,
+          named(contextModule(context, "solid"), `use${context.name}Context`),
+        ),
+      ),
     ),
-    ...(uid ? ["const uid = createUniqueId()"] : []),
-    ...(kind?.body?.(model, rewrite) ?? []),
-    ...defaulted.map(
-      ({ default: fallback, local, prop }) =>
+    ...(uid
+      ? [
+          declaration(
+            "uid",
+            uses("const uid = createUniqueId()", SOLID_JS("createUniqueId")),
+          ),
+        ]
+      : []),
+    ...script.before,
+    ...defaulted.map(({ default: fallback, local, prop }) =>
+      declaration(
+        local,
         `const ${local} = () =>\n  ${propAccess(prop)} === undefined ? (${fallback}) : ${propAccess(prop)}`,
+      ),
     ),
     ...tagProps.flatMap(({ default: fallback, local, prop }) => [
-      `const ${lowered(local)} = () => ${fallback ? `${propAccess(prop)} || ${fallback}` : propAccess(prop)}`,
-      `const ${local} = dynamic(${lowered(local)})`,
+      declaration(
+        lowered(local),
+        `const ${lowered(local)} = () => ${fallback ? `${propAccess(prop)} || ${fallback}` : propAccess(prop)}`,
+      ),
+      declaration(
+        local,
+        uses(
+          `const ${local} = dynamic(${lowered(local)})`,
+          named("@solidjs/web", "dynamic"),
+        ),
+      ),
     ]),
-    ...derived.flatMap(({ code, fn, name }) =>
-      variableTags.includes(name)
-        ? [
-            `const ${lowered(name)} = () => ${rewrite(code)}`,
-            `const ${name} = dynamic(${lowered(name)})`,
-          ]
-        : accessors.has(name)
-          ? [accessorCode(name, code)]
-          : [
-              fn
-                ? functionCode(name, code)
-                : `const ${name} = ${rewrite(code)}`,
-            ],
-    ),
-    ...warnings.map(
-      (code) =>
-        `untrack(() => {\n${rewriteStatement(code, options).replace(SPREAD_OF_PROPS, "props")}\n})`,
-    ),
-    ...(item
-      ? [
-          `untrack(() =>\n${groupWarning(
-            component,
-            item,
-            `${rewrite(item.checked ?? "undefined")} ?? props.defaultChecked`,
-            rewrite(item.grouped),
-          )}\n)`,
+    ...derived.flatMap((value) => {
+      const { code: source, fn, name } = value
+      if (variableTags.includes(name)) {
+        return [
+          declaration(
+            lowered(name),
+            code`const ${lowered(name)} = () => ${arrowBody(rewrite(source))}`,
+          ),
+          declaration(
+            name,
+            uses(
+              `const ${name} = dynamic(${lowered(name)})`,
+              named("@solidjs/web", "dynamic"),
+            ),
+          ),
         ]
-      : []),
+      }
+      if (accessors.has(name)) {
+        const line = accessorCode(value)
+        accessorLines.set(name, line)
+        return [line]
+      }
+      return [
+        fn
+          ? functionCode(name, source)
+          : declaration(name, code`const ${name} = ${rewrite(source)}`),
+      ]
+    }),
+    ...warnings.map(({ code: source }) =>
+      uses(
+        code`if (DEV) untrack(() => {\n${rewriteStatementFragment(source, {
+          ...options,
+          wholeProps: {
+            props: (name) =>
+              asFragment(unresolved.get(name)).code === `props.${name}`,
+            rest,
+          },
+        })}\n})`,
+        named("../dev", "DEV"),
+        SOLID_JS("untrack"),
+      ),
+    ),
+    ...script.after,
   ]
   const hoistedNames = new Set()
   const freeName = (scope, bases, used = []) => {
@@ -386,16 +436,16 @@ export const toSolid = (component) => {
     }
     return name
   }
-  const declare = (scope, bases, code, line) => {
-    const known = scope.hoisted.find((entry) => entry.code === code)
+  const declare = (scope, bases, key, line) => {
+    const known = scope.hoisted.find((entry) => entry.key === key)
     if (known) return known.name
     const name = freeName(scope, bases)
     const names = scope.names ?? hoistedNames
     names.add(name)
-    scope.hoisted.push({ code, line: line(name), name })
+    scope.hoisted.push({ key, line: declaration(name, line(name)), name })
     return name
   }
-  const hoist = (node, entry, code, scope) =>
+  const hoist = (node, entry, value, scope) =>
     declare(
       scope,
       [
@@ -403,26 +453,26 @@ export const toSolid = (component) => {
         `${node.tag[0].toLowerCase()}${node.tag.slice(1)}${capitalize(shortName(entry.name))}`,
         ...(scope.loop ? [`item${capitalize(shortName(entry.name))}`] : []),
       ],
-      code,
-      (name) => `const ${name} = () => ${code}`,
+      value.code,
+      (name) => code`const ${name} = () => ${arrowBody(value)}`,
     )
   const controlOf = (read, initial, scope) => {
-    const code = `control(${read}, untrack(() => ${initial}))`
-    return declare(
+    const control = uses(code`control(${read}, () => ${initial})`, CONTROL)
+    const name = declare(
       scope,
       [scope.loop ? "itemCheckedControl" : "checkedControl"],
-      code,
-      (name) => `const ${name} = ${code}`,
+      control.code,
+      (declared) => code`const ${declared} = ${control}`,
     )
+    return reads(name, name)
   }
   const attribute = (node, entry, scope) => {
     if (entry.kind === "class") {
       const only = onlyClass(entry.code)
-      if (only !== undefined) return `class={${rewrite(only, scope)}}`
-      const code = rewrite(entry.code, scope)
-      if (!classMayBeEmpty(entry.code)) return `class={${code}}`
-      usesCx = true
-      return `class={cx(${code})}`
+      if (only !== undefined) return code`class={${rewrite(only, scope)}}`
+      const value = rewrite(entry.code, scope)
+      if (!classMayBeEmpty(entry.code)) return code`class={${value}}`
+      return uses(code`class={cx(${value})}`, named("../cx", "cx"))
     }
     if (entry.kind === "spread") {
       const cast =
@@ -435,82 +485,97 @@ export const toSolid = (component) => {
             !!element &&
             node.tag !== element))
       const spread = cast
-        ? `(${entry.code} as object)`
+        ? reads(`(${entry.code} as object)`, entry.code)
         : rewrite(entry.code, scope)
       const filtered = filtersSpread(node, entry, component)
-      if (filtered) usesDefined = true
       if (entry.condition !== undefined) {
         const chosen = chosenSpreadCode(
           entry,
           spread,
           rewrite(entry.condition, scope),
         )
-        return filtered ? `{...defined(${chosen})}` : `{...(${chosen})}`
+        return filtered
+          ? uses(code`{...defined(${chosen})}`, DEFINED)
+          : code`{...(${chosen})}`
       }
-      if (!filtered) return `{...${spread}}`
-      return `{...defined(${cast ? `${entry.code} as object` : spread})}`
+      if (!filtered) return code`{...${spread}}`
+      return uses(
+        code`{...defined(${cast ? reads(`${entry.code} as object`, entry.code) : spread})}`,
+        DEFINED,
+      )
     }
-    if (entry.kind === "static") return jsxAttribute(entry.name, entry.value)
-    if (entry.kind === "boolean") return entry.name
-    const code = rewrite(entry.code, scope)
-    if (
-      (node.component || node.variable) &&
-      isCondition(code) &&
-      reactiveIn(entry.code, scope)
-    ) {
-      return `${entry.name}={${hoist(node, entry, code, scope)}()}`
-    }
-    return `${entry.name}={${code}}`
+    const value =
+      entry.kind === "expression" ? rewrite(entry.code, scope) : undefined
+    return jsxAttributeCode(
+      SOLID,
+      {
+        item: entry,
+        name: jsxName(SOLID, undefined, entry.name, "keep"),
+        value:
+          value &&
+          (node.component || node.variable) &&
+          isCondition(value.code) &&
+          reactiveIn(entry, scope)
+            ? call(hoist(node, entry, value, scope))
+            : value,
+        where: `<${node.tag}>`,
+      },
+      {
+        policy: "keep",
+        refuse: (what) => unsupported("BC201", component.file, what),
+      },
+    )
   }
-  const slotRead = (name, scope, rendered) => {
+  const slotCode = (name, scope, rendered) => {
     if (scope?.itemSlots?.has(name)) {
-      usesChildren = true
-      const read = `${PER_ITEM}${propAccess(name)}`
-      return `${declare(
-        scope,
-        [`resolved${capitalize(name)}`],
-        read,
-        (resolved) => `const ${resolved} = children(() => ${read})`,
-      )}()`
+      const read = slotRead(name, scope)
+      return call(
+        declare(
+          scope,
+          [resolvedName(name)],
+          `children(${read.code})`,
+          (resolved) =>
+            uses(
+              code`const ${resolved} = children(() => ${read})`,
+              SOLID_JS("children"),
+            ),
+        ),
+      )
     }
-    return rendered && scope?.loop
-      ? `${PER_ITEM}${propAccess(name)}`
-      : propAccess(name)
+    return rendered && scope?.loop ? slotRead(name, scope) : slotAccess(name)
   }
   const narrow = (node, scope, branch) => {
     const name = node.test.trim()
-    const accessor = /^([A-Za-z_$][\w$]*)\(\)$/.exec(
-      scope.rename.get(name) ?? "",
-    )?.[1]
+    const accessor = scope.rename.get(name)?.accessor
     if (
       !accessor ||
       !(
         elementsIn(node.consequent).some(
           (element) => element.variable && element.tag === name,
         ) ||
-        codesOf(node.consequent).some((code) => passesAsArgument(code, name))
+        valuesOf(node.consequent).some(({ code: source }) =>
+          passesAsArgument(source, name),
+        )
       )
     ) {
       return undefined
     }
-    usesShow = true
     const fallback = node.alternate
-      ? ` fallback={${branch(node.alternate, scope)}}`
+      ? code` fallback={${branch(node.alternate, scope)}}`
       : ""
     const shown = freeName(scope, [`shown${capitalize(accessor)}`])
     const inner = {
       ...scope,
-      rename: new Map([...scope.rename, [name, `${shown}()`]]),
+      rename: new Map([...scope.rename, [name, call(shown)]]),
       shadowed: [...(scope.shadowed ?? []), shown],
     }
-    return `<Show when={${rewrite(node.test, scope)}}${fallback}>{(${shown}) => (${branch(node.consequent, inner)})}</Show>`
+    return uses(
+      code`<Show when={${rewrite(node.test, scope)}}${fallback}>{(${shown}) => (${branch(node.consequent, inner)})}</Show>`,
+      SOLID_JS("Show"),
+    )
   }
   const each = (node, scope) => {
-    const declared = [
-      ...parameterNames(node.item),
-      ...(node.index ? parameterNames(node.index) : []),
-      ...node.consts.map(({ name }) => name),
-    ]
+    const declares = node.declares
     const binding = itemBinding(node.item)
     if (!binding) {
       throw unsupported(
@@ -521,21 +586,21 @@ export const toSolid = (component) => {
       )
     }
     const row =
-      binding.name ?? freeName(scope, ["item", "entry", "row"], declared)
-    const shadowed = [...declared, row]
+      binding.name ?? freeName(scope, ["item", "entry", "row"], declares)
+    const shadowed = [...declares, row]
     const inner = new Map(scope.rename)
     shadowed.forEach((name) => inner.delete(name))
-    inner.set(binding.name ?? row, `${row}()`)
+    inner.set(binding.name ?? row, call(row))
     binding.fields.forEach(({ key, local }) =>
       inner.set(local, `${row}().${key}`),
     )
-    if (binding.rest) {
-      usesOmit = true
-      inner.set(binding.rest, `${binding.rest}()`)
-    }
+    if (binding.rest) inner.set(binding.rest, call(binding.rest))
     const rowConsts = binding.rest
       ? [
-          `const ${binding.rest} = () => omit(${[`${row}()`, ...binding.fields.map(({ key }) => JSON.stringify(key))].join(", ")})`,
+          uses(
+            `const ${binding.rest} = () => omit(${[`${row}()`, ...binding.fields.map(({ key }) => JSON.stringify(key))].join(", ")})`,
+            SOLID_JS("omit"),
+          ),
         ]
       : []
     const loopTags = new Set(
@@ -544,24 +609,25 @@ export const toSolid = (component) => {
         .map((element) => element.tag),
     )
     const loopTag = tagNamer(component, shadowed)
-    const usesIndex = [
-      ...node.consts.map(({ code }) => code),
-      ...codesOf(node.children),
-    ].some((code) => identifiersIn(code).has(node.index))
-    const slotReads = [
+    const loopValues = [...node.consts, ...valuesOf(node.children)]
+    const usesIndex = loopValues.some(({ reads: valueReads }) =>
+      valueReads.names.has(node.index),
+    )
+    const slotsRead = [
       ...slotsIn(node.children),
-      ...[...node.consts.map(({ code }) => code), ...codesOf(node.children)]
-        .flatMap(slotsUsedIn)
-        .map(slotProp),
+      ...loopValues.flatMap(({ reads: valueReads }) =>
+        valueReads.slots.map(slotProp),
+      ),
     ]
     const eachScope = {
       ...scope,
       hoisted: [],
       itemSlots: new Set([
         ...(scope.itemSlots ?? []),
-        ...slotReads.filter(
+        ...slotsRead.filter(
           (name, index) =>
-            !stringSlots.includes(name) && slotReads.indexOf(name) !== index,
+            !stringSlots.some(({ prop }) => prop === name) &&
+            slotsRead.indexOf(name) !== index,
         ),
       ]),
       loop: true,
@@ -571,20 +637,21 @@ export const toSolid = (component) => {
       shadowed: [...(scope.shadowed ?? []), ...shadowed],
     }
     eachScope.slotHas = (name) =>
-      `filled(${slotRead(slotProp(name), eachScope)})`
-    const consts = node.consts.map(({ code, name }) => {
+      uses(code`filled(${slotCode(slotProp(name), eachScope)})`, FILLED)
+    const consts = node.consts.map((entry) => {
+      const { code: source, name } = entry
       const local = loopTags.has(name) ? loopTag(name) : name
-      const value = rewrite(code, eachScope)
-      if (reactiveIn(code, eachScope)) {
-        inner.set(name, `${local}()`)
+      const value = rewrite(source, eachScope)
+      if (reactiveIn(entry, eachScope)) {
+        inner.set(name, call(local))
         if (loopTags.has(name)) eachScope.loopTags.set(name, `${local}()`)
-        return `const ${local} = () => ${value}`
+        return code`const ${local} = () => ${arrowBody(value)}`
       }
       if (loopTags.has(name)) {
         inner.set(name, local)
         eachScope.loopTags.set(name, local)
       }
-      return `const ${local} = ${value}`
+      return code`const ${local} = ${value}`
     })
     return {
       get consts() {
@@ -594,156 +661,136 @@ export const toSolid = (component) => {
           ...eachScope.hoisted.map(({ line }) => line),
         ]
       },
-      keyed: "false",
       list: rewrite(node.list, scope),
       parameters: `${row}${usesIndex ? `, ${node.index}` : ""}`,
       scope: eachScope,
     }
   }
-  const { render } = jsxEmitter({
+  const { render } = componentPrinter(SOLID, {
     attributes: (node, scope) => {
       const restAt = node.attributes.findIndex(
         (entry) => entry.kind === "spread" && entry.code === rest,
       )
-      const modelAttributes = node.model
-        ? (kind?.attributes?.(model) ?? [])
-        : []
-      const checks = (entry) =>
-        entry.kind === "expression" && entry.name === "checked"
+      const modelAttributes = model.attributes(node, {
+        control: (read, initial) => controlOf(read, initial, scope),
+        rewrite: (source) => rewrite(source, scope),
+      })
       const loopTag = node.variable && scope.loopTags?.get(node.tag)
-      const checked = node.item && node.attributes.find(checks)
-      const itemControl =
-        checked &&
-        controlOf(
-          `() => ${rewrite(checked.code, scope)}`,
-          `${rewrite(item.defaultGrouped, scope)} ?? props.defaultChecked`,
-          scope,
-        )
       const guard = hydrating.has(node)
         ? [
-            `{...hydrating(${hydrating.get(node) ? `${rewrite(hydrating.get(node), scope)}.includes("-")` : ""})}`,
-            "ref={[props.ref, hydrated]}",
+            uses(
+              code`{...hydrating(${hydrating.get(node) ? code`${rewrite(hydrating.get(node), scope)}.includes("-")` : ""})}`,
+              named("../solid", "hydrating"),
+            ),
+            uses("ref={[props.ref, hydrated]}", named("../solid", "hydrated")),
           ]
         : []
       return [
         ...(loopTag ? [`component={${loopTag}}`] : []),
         ...node.attributes.flatMap((entry, index) => [
-          ...(index === restAt ? [...modelAttributes, ...guard] : []),
-          ...(node.groupRadio !== undefined && checks(entry)
-            ? kind.radioAttributes(
-                model,
-                rewrite(node.groupRadio, scope),
-                controlOf(
-                  `() => ${kind.radioChecked(model, rewrite(entry.code, scope))}`,
-                  rewrite(entry.code, scope),
-                  scope,
-                ),
-              )
-            : node.item && checks(entry)
-              ? [`{...${itemControl}.server}`]
-              : [attribute(node, entry, scope)]),
+          ...(index === restAt ? [...modelAttributes.rest, ...guard] : []),
+          ...(modelAttributes.checked && isCheckedAttribute(entry)
+            ? modelAttributes.checked
+            : [attribute(node, entry, scope)]),
         ]),
-        ...(restAt === -1 ? [...modelAttributes, ...guard] : []),
-        ...(node.item
-          ? [
-              itemControl
-                ? `ref={[props.ref, ${itemControl}.ref]}`
-                : "ref={props.ref}",
-              `onChange={(event) => {\n  ${item.parent}?.change?.(event.currentTarget)\n  callHandler(props.onChange, event)\n}}`,
-            ]
-          : []),
+        ...(restAt === -1 ? [...modelAttributes.rest, ...guard] : []),
+        ...modelAttributes.end,
       ]
     },
     each,
     tag: (node, scope) => {
       if (!node.variable) return node.tag
       if (scope.loopTags?.has(node.tag)) {
-        usesDynamicComponent = true
-        return "Dynamic"
+        return uses("Dynamic", named("@solidjs/web", "Dynamic"))
       }
-      return node.tag
+      return reads(node.tag, node.tag)
     },
-    loop: ({ keyed, list, parameters, returned }) => {
-      usesFor = true
-      return `<For each={${list}}${keyed ? ` keyed={${keyed}}` : ""}>{(${parameters}) => ${returned}}</For>`
-    },
+    lists: "reactive",
     narrow,
     rewrite,
-    slotCode: slotRead,
+    slotCode,
     stringSlots,
   })
   const [rootNode] = tree
   const rendered = render(tree, options)
   body.push(...options.hoisted.map(({ line }) => line))
-  const providedValue =
-    kind?.provided && provide ? kind.provided(model, provide) : provide?.value
+  const providedValue = model.context
   const inlined = new Map(
-    (providedValue ?? []).flatMap(({ code }) => {
-      const source = derived.find(({ name }) => name === code.trim())
-      if (!source || !accessors.has(source.name)) return []
-      const line = accessorCode(source.name, source.code)
-      const read = new RegExp(`(?<![\\w$.])${source.name}\\(`)
+    providedValue.flatMap(({ code: source }) => {
+      const value =
+        source === undefined
+          ? undefined
+          : derived.find(({ name }) => name === source.trim())
+      if (!value || !accessors.has(value.name)) return []
+      const line = accessorLines.get(value.name)
       const others = [...body.filter((other) => other !== line), rendered]
-      return others.some((other) => read.test(other))
+      return others.some((other) => other.declarations.includes(value.name))
         ? []
-        : [[source.name, { line, parts: narrowed(source.name, source.code) }]]
+        : [
+            [
+              value.name,
+              {
+                line,
+                parts: narrowed(
+                  value.name,
+                  value.code,
+                  value.reads.names,
+                  providerOptions,
+                ),
+              },
+            ],
+          ]
     }),
   )
   inlined.forEach(({ line }) => body.splice(body.indexOf(line), 1))
   const getters = (entries) =>
-    `{ ${entries
-      .map(({ code, key }) => {
-        const own = inlined.get(code.trim())
+    code`{ ${join(
+      entries.map(({ code: source, key, text }) => {
+        if (text !== undefined) return text
+        const own = inlined.get(source.trim())
         if (own) {
-          return `get ${key}() { ${[...own.parts.locals, `return ${own.parts.value}`].join("\n")} }`
+          return code`get ${key}() { ${join([...own.parts.locals, code`return ${own.parts.value}`], "\n")} }`
         }
-        const value = rewrite(code)
-        return value === key && !reactive.has(code)
-          ? key
-          : `get ${key}() { return ${value} }`
-      })
-      .join(", ")} }`
+        const value = rewrite(source, providerOptions)
+        return value.code === key && !reactive.has(source)
+          ? value
+          : code`get ${key}() { return ${value} }`
+      }),
+      ", ",
+    )} }`
   const provided = (content) =>
-    `<${provide.context.name}Context value={${getters(providedValue)}}>${content}</${provide.context.name}Context>`
-  const returned = provide
-    ? provided(rootNode.type === "if" ? `{${rendered}}` : rendered)
-    : multiRoot
-      ? `<>${rendered}</>`
-      : rootNode.type === "if"
-        ? `<>{${rendered}}</>`
-        : rendered
-  const slotPattern = (name, marker = `(?<![\\w$.${PER_ITEM}])`) =>
-    new RegExp(`${marker}props\\.${name}(?![\\w$])`, "g")
-  const emitted = [...body, returned].join("\n")
-  const resolvedSlots = slots
-    .map((slot) => slotProp(slot))
-    .filter((name) => emitted.match(slotPattern(name))?.length > 1)
-  const resolveSlots = (code) =>
-    resolvedSlots
-      .reduce(
-        (text, name) =>
-          text.replace(slotPattern(name), `resolved${capitalize(name)}()`),
-        code,
-      )
-      .replaceAll(PER_ITEM, "")
-  const resolvedLines = resolvedSlots.map(
-    (name) =>
-      `const resolved${capitalize(name)} = children(() => props.${name})`,
-  )
-  const lines = body.slice(rest ? 1 : 0).map(resolveSlots)
-  const underProvider = () => {
-    const moved = new Set(
-      resolvedSlots.map((name) => `resolved${capitalize(name)}`),
+    uses(
+      code`<${provide.context.name}Context value={${getters(providedValue)}}>${content}</${provide.context.name}Context>`,
+      named(
+        contextModule(provide.context, "solid"),
+        `${provide.context.name}Context`,
+      ),
     )
+  const returned = provide
+    ? provided(rootNode.type === "if" ? code`{${rendered}}` : rendered)
+    : multiRoot
+      ? code`<>${rendered}</>`
+      : rootNode.type === "if"
+        ? code`<>{${rendered}}</>`
+        : rendered
+  const resolvedLines = [...resolvedSlots].map((name) =>
+    declaration(
+      resolvedName(name),
+      uses(
+        code`const ${resolvedName(name)} = children(() => ${slotRead(name)})`,
+        SOLID_JS("children"),
+      ),
+    ),
+  )
+  const lines = body.slice(rest ? 1 : 0)
+  const underProvider = () => {
+    const moved = new Set(resolvedLines.map(({ declares }) => declares))
     const inner = lines.filter((line) => {
-      if (![...identifiersIn(line)].some((name) => moved.has(name))) {
-        return false
-      }
-      const declared = /^const ([A-Za-z_$][\w$]*) =/.exec(line)?.[1]
-      if (declared) moved.add(declared)
+      if (!line.declarations.some((name) => moved.has(name))) return false
+      if (line.declares !== undefined) moved.add(line.declares)
       return true
     })
-    const read = [...identifiersIn(getters(providedValue))].find((name) =>
+    const read = getters(providedValue).declarations.find((name) =>
       moved.has(name),
     )
     if (read) {
@@ -758,70 +805,43 @@ export const toSolid = (component) => {
     return {
       body: [
         ...lines.filter((line) => !inner.includes(line)),
-        `const ${content} = () => {\n${[...resolvedLines, ...inner].join("\n")}\nreturn (\n${resolveSlots(rendered)}\n)\n}`,
+        declaration(
+          content,
+          code`const ${content} = () => {\n${join([...resolvedLines, ...inner], "\n")}\nreturn (\n${rendered}\n)\n}`,
+        ),
       ],
-      returned: provided(`{${content}()}`),
+      returned: provided(code`{${call(content)}}`),
     }
   }
   const scoped =
-    provide && resolvedSlots.length > 0 ? underProvider() : undefined
+    provide && resolvedLines.length > 0 ? underProvider() : undefined
   const resolvedBody = [
     ...body.slice(0, rest ? 1 : 0),
     ...(scoped ? scoped.body : [...resolvedLines, ...lines]),
   ]
-  const resolvedReturn = scoped ? scoped.returned : resolveSlots(returned)
-  const used = helpersCalled(
-    [...resolvedBody, resolvedReturn].join("\n"),
-    modelHelpers("solid", component),
-  )
-  const solidValues = [
-    ...(usesFor ? ["For"] : []),
-    ...(usesShow ? ["Show"] : []),
-    ...(resolvedSlots.length || usesChildren ? ["children"] : []),
-    ...namesFrom(used, "solid-js"),
-    ...(rest || usesOmit ? ["omit"] : []),
-    ...(uid ? ["createUniqueId"] : []),
-  ].toSorted(byName)
-  const solidHelpers = [
-    ...namesFrom(used, "../solid"),
-    ...(item ? ["callHandler"] : []),
-    ...(hydrating.size ? ["hydrated", "hydrating"] : []),
-  ].toSorted(byName)
-  const webValues = [
-    ...(tagProps.length > 0 || tagConsts.length > 0 ? ["dynamic"] : []),
-    ...(usesDynamicComponent ? ["Dynamic"] : []),
-  ].toSorted(byName)
+  const resolvedReturn = scoped ? scoped.returned : returned
+  const needed = importsOf([...resolvedBody, resolvedReturn])
   const importLines = [
-    ...(webValues.length
-      ? [`import { ${webValues.join(", ")} } from "@solidjs/web"`]
-      : []),
-    ...(solidValues.length
-      ? [`import { ${[...new Set(solidValues)].join(", ")} } from "solid-js"`]
-      : []),
+    ...needed.line("@solidjs/web"),
+    ...needed.line("solid-js"),
     ...scriptImports(component),
-    ...attrsImport(
-      usesDefined,
-      [resolvedBody, resolvedReturn].flat().join("\n"),
-    ),
+    ...needed.line("../attrs"),
     ...components
       .map((entry) => componentImport(entry, ".solid"))
       .toSorted(byName),
-    ...contextImports(component, "solid", {
-      provide: (name) => `${name}Context`,
-      read: (name) => `use${name}Context`,
-    }),
-    ...importLinesOf(used, ["../solid", "solid-js"]),
-    ...[
-      ...(item ? [["../dev", "warnGroupedChecked"]] : []),
-      ...(usesCx ? [["../cx", "cx"]] : []),
-    ].reduce(
-      (lines, [module, name]) => withImport(lines, module, name),
-      imports,
-    ),
-    ...(solidHelpers.length
-      ? [`import { ${[...new Set(solidHelpers)].join(", ")} } from "../solid"`]
-      : []),
+    ...contextLines(component, "solid", needed),
+    ...needed.rest(["../cx", "../dev", "../solid"]),
+    ...needed.merged(imports, ["../dev", "../cx"]),
+    ...needed.line("../solid"),
     propsImport(propsType, "types.solid"),
   ]
-  return `${SOLID_PRAGMA}\n${importLines.join("\n")}\n\n${componentFunction(component.name, "props: Props", resolvedBody, resolvedReturn)}`
+  return {
+    parts: [...body, returned],
+    text: `${SOLID.pragma}${importLines.join("\n")}\n\n${componentFunction(
+      component.name,
+      "props: Props",
+      resolvedBody.map((line) => line.code),
+      resolvedReturn.code,
+    )}`,
+  }
 }

@@ -1,6 +1,6 @@
 ---
 import { Switch } from "opui-css/astro"
-import { loadApis, namedComponent } from "../../../scripts/build-components.mjs"
+import { compiler } from "./compiler"
 import { read } from "./source"
 import TreeNode, { type Node } from "./TreeNode.astro"
 
@@ -8,6 +8,7 @@ const owner = "SourceTree.astro"
 const file = "packages/opui/components/Timeline/Timeline.astro"
 const source = read(file)
 
+const { loadApis, namedComponent } = await compiler()
 await loadApis()
 const component = await namedComponent(source, file)
 

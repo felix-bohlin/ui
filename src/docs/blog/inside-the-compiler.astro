@@ -1,6 +1,5 @@
 ---
 import { readdirSync, readFileSync } from "node:fs"
-import { MODEL_KINDS } from "../../../scripts/component-models.mjs"
 import { DIAGNOSTICS } from "../../../scripts/component-diagnostics.mjs"
 import TechniquePost from "../../layouts/TechniquePost.astro"
 import Code from "../../components/Code.astro"
@@ -10,6 +9,7 @@ import CodeMap from "../../components/Compiler/CodeMap.astro"
 import ConstructMap from "../../components/Compiler/ConstructMap.astro"
 import Refusal from "../../components/Compiler/Refusal.astro"
 import SourceTree from "../../components/Compiler/SourceTree.astro"
+import { modelKinds } from "../../components/Compiler/compiler"
 import { listOf } from "../../utils/count-words"
 import {
   EXAMPLE_EXTENSIONS,
@@ -55,9 +55,7 @@ const handWrittenFiles = listOf(
 )
 
 const kinds = listOf(
-  Object.keys(MODEL_KINDS)
-    .toSorted()
-    .map((kind) => `<code>${kind}</code>`),
+  (await modelKinds()).toSorted().map((kind) => `<code>${kind}</code>`),
 )
 const codes = Object.keys(DIAGNOSTICS).length
 

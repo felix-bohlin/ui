@@ -1425,7 +1425,7 @@ export const whatsNew = {
     `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#under-the-hood">Under the hood</a>).`,
     `The selected tab's shadow reads <a href="#api"><code>--ui-shadow-selected</code></a>, so themes can change or remove it.`,
     `Labels read <a href="#api"><code>--ui-font-size-control</code></a> for their font size, like buttons.`,
-    `The selected tab of <a href="#filled">filled</a> tabs reads <code>--ui-selected-strong</code> and <code>--ui-on-selected-strong</code>.`,
+    `The selected tab of <a href="#filled">filled</a> tabs reads <code>--ui-selected-strong</code> and <code>--ui-on-selected-strong</code>, and <code>--ui-control-border-color-filled</code> for its border, like filled buttons.`,
     components(
       `<a href="#basics">Variants</a> name the default: <code>variant="tonal"</code>.`,
     ),

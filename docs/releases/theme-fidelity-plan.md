@@ -10,6 +10,8 @@ Revised on 2026-11-28 against the branch after the token tiers became primitive,
 
 - **Callout severities stay tinted.** They do more than the reference. To cover what the reference has, the default callout gets the reference's look from tokens, and a `filled` variant gives the solid alert their destructive one is (`variant="filled"` with `severity="critical"`).
 - **The Select trigger is solid primary**, like their Select, not their white NativeSelect.
+- **Filled tabs are the reference's tabs.** Their selected tab is what the library calls `filled` (the selected tab filled with `--ui-selected-strong`), so in brutalist `filled` matches the reference, bordered by `--ui-control-border-color-filled` like filled buttons, and the default tabs keep a white pill so the two variants stay apart.
+- **Headings follow the library's fluid model.** brutalist sets the `--ui-fluid-max-inline-size` window to its reference's 640px breakpoint and grows h1 to h3 between its own steps with `--ui-fluid-progress`, with the same `@supports not` fallback `theme.css` has.
 - **Open:** whether steps 1, 2a and 3 settle their names before 6.0.0.
 
 ## Rules

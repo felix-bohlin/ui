@@ -194,7 +194,10 @@
 
     &.ui-filled {
       --_selected-bg-color: var(--ui-selected-strong);
-      --_selected-border-color: transparent;
+      --_selected-border-color: var(
+        --ui-control-border-color-filled,
+        transparent
+      );
       --_selected-text-color: var(--ui-on-selected-strong);
     }
 

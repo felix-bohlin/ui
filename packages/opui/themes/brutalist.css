@@ -51,18 +51,30 @@
       transparent
     );
     --ui-field-label-font-weight: 700;
+    --ui-fluid-max-inline-size: 40rem;
     --ui-focus-ring-color: light-dark(oklch(0 0 0), oklch(1 0 0));
     --ui-font-family-body:
       "DM Sans", Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro,
       sans-serif;
     --ui-font-family-code-inline: var(--ui-font-family-body);
     --ui-font-size-control: 0.875rem;
-    --ui-font-size-h1: clamp(1.5rem, 1.125rem + 1.875vi, 1.875rem);
-    --ui-font-size-h2: clamp(1.25rem, 1rem + 1.25vi, 1.5rem);
-    --ui-font-size-h3: clamp(1.125rem, 1rem + 0.625vi, 1.25rem);
-    --ui-font-size-h4: 1.125rem;
-    --ui-font-size-h5: 1rem;
-    --ui-font-size-h6: 1rem;
+    --ui-font-size-h1: calc(
+      var(--ui-font-size-600) + (1.875rem - var(--ui-font-size-600)) *
+        var(--ui-fluid-progress)
+    );
+    --ui-font-size-h2: calc(
+      var(--ui-font-size-500) +
+        (var(--ui-font-size-600) - var(--ui-font-size-500)) *
+        var(--ui-fluid-progress)
+    );
+    --ui-font-size-h3: calc(
+      var(--ui-font-size-400) +
+        (var(--ui-font-size-500) - var(--ui-font-size-400)) *
+        var(--ui-fluid-progress)
+    );
+    --ui-font-size-h4: var(--ui-font-size-400);
+    --ui-font-size-h5: var(--ui-font-size-300);
+    --ui-font-size-h6: var(--ui-font-size-300);
     --ui-font-weight-heading: 700;
     --ui-font-weight-body: 500;
     --ui-font-weight-label: 700;
@@ -104,9 +116,8 @@
     --ui-tabs-indicator-bg-color: var(--ui-selected-strong);
     --ui-tabs-indicator-size: 4px;
     --ui-tabs-padding-inline: calc(10px * var(--ui-space-scale));
-    --ui-tabs-selected-bg-color: var(--ui-selected-strong);
+    --ui-tabs-selected-bg-color: var(--ui-surface-raised);
     --ui-tabs-selected-radius: var(--ui-radius);
-    --ui-tabs-selected-text-color: var(--ui-on-selected-strong);
     --ui-tabs-size: calc(48px * var(--ui-density));
     --ui-tabs-track-bg-color: var(--ui-surface);
     --ui-tabs-track-border-color: var(--ui-border-color);
@@ -133,6 +144,24 @@
     --ui-icon-sort: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --ui-icon-success: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
     --ui-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+
+    @supports not (font-size: calc(1rem * progress(1, 0, 1))) {
+      --ui-font-size-h1: clamp(
+        var(--ui-font-size-600),
+        1.125rem + 1.875vi,
+        1.875rem
+      );
+      --ui-font-size-h2: clamp(
+        var(--ui-font-size-500),
+        1rem + 1.25vi,
+        var(--ui-font-size-600)
+      );
+      --ui-font-size-h3: clamp(
+        var(--ui-font-size-400),
+        1rem + 0.625vi,
+        var(--ui-font-size-500)
+      );
+    }
   }
 
   :where(.ui-critical, .ui-info, .ui-neutral, .ui-success, .ui-warning) {

@@ -30,25 +30,25 @@ const ports: {
     file: "CheckboxInput.react.tsx",
     id: "react",
     label: "React",
-    note: "Nothing. A React input is controlled with `checked` and `onChange`, or left alone with `defaultChecked`, and those reach it through the rest, as on a plain input.",
+    note: "Nothing. You control a React input with `checked` and `onChange`, or `defaultChecked`, and those already pass through, like on a plain input.",
   },
   {
     file: "CheckboxInput.solid.tsx",
     id: "solid",
     label: "Solid",
-    note: "`control()` sets `checked` as a property whenever the prop changes, the way a native input follows it, and puts the `checked` attribute in the server render.",
+    note: "`control()` sets the `checked` property whenever the prop changes, and puts the `checked` attribute in the server HTML.",
   },
   {
     file: "CheckboxInput.svelte",
     id: "svelte",
     label: "Svelte",
-    note: "`$bindable()` and a relay. The attachment keeps a box the user ticked before the page hydrated, writes each change back to `checked` or `group`, and `defaultChecked` holds the first state for a form reset.",
+    note: "`$bindable()` plus a small attachment. It keeps a box the user ticked before hydration, writes each change back to `checked` or `group`, and `defaultChecked` remembers the starting state for a form reset.",
   },
   {
     file: "CheckboxInput.vue",
     id: "vue",
     label: "Vue",
-    note: "`defineModel()` and `v-model`, on a second input that only renders when the parent binds a model, so a checkbox nobody binds stays a plain input.",
+    note: "`defineModel()` and `v-model`, on a second input that only renders when you actually bind it. A checkbox nobody binds stays a plain input.",
   },
 ]
 
@@ -108,9 +108,9 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
 
 <figure class="binding ui-not-rich-text">
   <figcaption class="binding-caption">
-    CheckboxInput declares one model in its <code>api.ts</code>. To find what it
-    adds, this page compiles CheckboxInput again without the model and marks the
-    lines that differ; the rest is the Astro file, translated.
+    CheckboxInput declares one model in its <code>api.ts</code>. To show what
+    that adds, this page compiles CheckboxInput again without it and highlights
+    the difference. Everything else is just the Astro file, translated.
   </figcaption>
   <div class="binding-sources">
     <div class="binding-panel">

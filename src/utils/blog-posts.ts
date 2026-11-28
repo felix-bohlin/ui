@@ -8,7 +8,7 @@ export const posts = [
     category: "under-the-hood",
     date: "2026-11-28",
     description:
-      "How one Astro file becomes React, Solid, Svelte, Vue and Nunjucks, one step at a time, with every step in plain sight.",
+      "How one Astro file turns into React, Solid, Svelte, Vue and Nunjucks, step by step, with nothing hidden.",
     slug: "inside-the-compiler",
     title: "Inside the component compiler",
   },

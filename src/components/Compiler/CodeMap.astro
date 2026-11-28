@@ -119,9 +119,8 @@ const format = (value: number) => value.toLocaleString("en")
 
 <figure class="code-map ui-not-rich-text">
   <figcaption class="code-map-caption">
-    The {staged.length} files <code>{entry}</code> loads, {format(total)} lines
-    in all, by the step they belong to. The bars and numbers are counted when
-    this page is built.
+    All {staged.length} files behind <code>{entry}</code>, {format(total)} lines
+    in total, grouped by step. Counted fresh every time this page is built.
   </figcaption>
   <ol class="code-map-stages">
     {counted.map(({ files, lines, role, title }) => <li class="code-map-stage">

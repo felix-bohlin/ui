@@ -83,69 +83,63 @@ const format = (value: number) => value.toLocaleString("en")
 
 <TechniquePost slug="inside-the-compiler">
   <section id="why">
-    <h2>Why there is a compiler</h2>
+    <h2>Why a compiler?</h2>
     <p>
-      Every opui component ships in {formats}. Keeping that many copies of every
-      component in sync by hand means they drift apart, one fix at a time. So
-      each component is written once, as an Astro file, and
-      <code>pnpm build-components</code> writes the {targets} files, and type
-      files for the four that run JavaScript.
+      Every opui component ships in {formats}. Keep that many copies in sync by
+      hand and they drift apart, one fix at a time. So each component is written
+      once, in Astro, and <code>pnpm build-components</code> writes the
+      {targets} files for you, plus type files for the four that run JavaScript.
     </p>
     <p>
-      A tool like that is only worth trusting if you can see what it does. The
-      files it writes are committed to the repo and shipped as plain source, so
-      you can open any of them. This post follows one component,
-      <DocLink href="/components/timeline">Timeline</DocLink>, through every
-      step, with the real code at each one. Every figure reads the repo when
-      this page is built, and the build fails if a figure stops matching the
-      code.
+      But a tool that writes your code is only worth trusting if you can see
+      what it does. So here's the whole thing, step by step, following one
+      component: <DocLink href="/components/timeline">Timeline</DocLink>. Every
+      figure on this page is built from the real code, and the build breaks if
+      one stops matching it.
     </p>
   </section>
 
   <section id="the-map">
-    <h2>The map</h2>
+    <h2>The big picture</h2>
     <p>
-      The compiler lives in <a href={`${repo}/scripts`}><code>scripts/</code></a
-      >, as plain JavaScript and TypeScript that Node runs as it is. It reads
-      the Astro file into a tree, works out what every value in it reads, and
-      writes each framework's file through printers it shares with the example
-      generator. The Nunjucks macro has an emitter of its own, since a template
-      language has no JavaScript to lean on.
+      The compiler is a bunch of plain JavaScript and TypeScript files in
+      <a href={`${repo}/scripts`}><code>scripts/</code></a>, and Node runs them
+      as they are. It does three things: read the Astro file into a tree, figure
+      out what every value depends on, and write each framework's file. Nunjucks
+      gets a writer of its own, since a template language has no JavaScript to
+      lean on.
     </p>
     <CodeMap />
   </section>
 
   <section id="reading">
-    <h2>Step 1: read the file into a tree</h2>
+    <h2>Step 1: read the file</h2>
     <p>
-      A component starts from four files, all written by hand. Everything else
-      in its folder is compiled from them:
+      Each component starts from four files you write by hand. Everything else
+      in its folder is generated from them:
     </p>
     <ul>
+      <li><code>Timeline.astro</code>: the template</li>
+      <li><code>types.ts</code>: the props, in plain TypeScript</li>
       <li>
-        <code>Timeline.astro</code>: the template and its TypeScript frontmatter
-      </li>
-      <li>
-        <code>types.ts</code>: the props, in plain TypeScript every framework
-        can read, shared with TimelineItem
-      </li>
-      <li>
-        <code>types.astro.ts</code>: the same props joined with the attributes
-        of the element they land on
+        <code>types.astro.ts</code>: those props plus the attributes of the
+        element they end up on
       </li>
       <li>
         <code>src/component-api/timeline/api.ts</code>: the docs, and the value
-        the component binds, if it binds one
+        the component binds, if any
       </li>
     </ul>
     <p>
-      The reader parses the template with <code>@astrojs/compiler</code> and the
-      frontmatter with TypeScript. From the frontmatter it reads the imports it
-      can map, the one <code>Astro.props</code> destructuring, consts, context
-      reads, dev warnings and ids, and it refuses any other statement. The
-      template becomes a tree with a handful of node kinds: elements, text,
-      values, conditions, loops and slots. That small vocabulary is the contract
-      for the template, and it is typed in
+      The template is parsed with <code>@astrojs/compiler</code>, the
+      frontmatter with TypeScript. The frontmatter can hold imports, one
+      <code>Astro.props</code> destructure, consts, context reads, dev warnings
+      and ids. Anything else gets refused.
+    </p>
+    <p>
+      The template turns into a tree with just a few kinds of nodes: elements,
+      text, values, conditions, loops and slots. That's the whole vocabulary,
+      and it's typed in
       <a href={`${repo}/scripts/markup-nodes.ts`}
         ><code>scripts/markup-nodes.ts</code></a
       >.
@@ -153,85 +147,87 @@ const format = (value: number) => value.toLocaleString("en")
     <SourceTree />
     <ul>
       <li>
-        <code>items?.map(…)</code> becomes a loop with the list, the shape of
-        each item and a key, here the index.
+        <code>items?.map(…)</code> becomes a loop: the list, what each item
+        looks like, and a key (here, the index).
       </li>
       <li>
         <code>description &amp;&amp; &lt;p&gt;</code> becomes a condition with
         one branch.
       </li>
       <li>
-        <code>TimelineItem</code> is an element too, one that points at the
+        <code>TimelineItem</code> is just an element that points at the
         component it imports.
       </li>
       <li>
-        The line breaks stay in the tree as text. Step 2 decides which of them
-        can show.
+        Line breaks stay in the tree as text for now. Step 2 decides which ones
+        matter.
       </li>
     </ul>
   </section>
 
   <section id="analysis">
-    <h2>Step 2: work out what each value reads</h2>
+    <h2>Step 2: figure out what each value reads</h2>
     <p>
-      Turn on <em>Show what each value reads</em> in the figure above. The class
-      list reads three props, the loop reads <code>items</code>, and the
-      condition reads <code>description</code>, a name the loop declares. Every
-      value carries that record, worked out once, because each framework needs
-      something different from it:
+      Flip on <em>Show what each value reads</em> above. The class list reads
+      three props. The loop reads <code>items</code>. The condition reads
+      <code>description</code>, which comes from the loop. The compiler works
+      this out once per value, because every framework wants something different
+      from it:
     </p>
     <ul>
       <li>
-        Solid stays reactive only where a prop is read, so the Solid file reads
+        Solid only stays reactive where you read a prop. So the Solid file reads
         <code>props.size</code> right in the class list, and each row reads
         <code>entry().description</code>.
       </li>
       <li>
-        Vue adds the caller's class to the root by itself. The class list ends
-        in <code>className</code>, so the Vue file leaves that entry out, and
-        leaves <code>class</code> out of <code>defineProps</code>.
+        Vue adds the caller's class to the root on its own. So the Vue file
+        drops <code>className</code> from the class list, and <code>class</code>
+        from <code>defineProps</code>.
       </li>
       <li>
         A derived const becomes <code>$derived</code> in Svelte and
-        <code>computed</code> in Vue, and React memoizes a value it provides to
-        child components on exactly the names that value reads.
+        <code>computed</code> in Vue. When React passes a value down to child
+        components, it memoizes it on exactly the names it reads.
       </li>
     </ul>
 
-    <h3 id="whitespace">Which line breaks show</h3>
+    <h3 id="whitespace">Which line breaks show up</h3>
     <p>
-      The same step decides what happens to whitespace. JSX drops a line break
-      between two tags, Vue's compiler condenses it away, and Svelte and HTML
-      keep it as a space. Copy the template's line breaks as they are, and the
-      ports render different text.
+      Same step, different problem: whitespace. JSX drops a line break between
+      two tags. Vue squashes it. Svelte and HTML turn it into a space. Copy the
+      line breaks over as they are, and every framework renders different text.
     </p>
     <p>
-      So the compiler asks one question of every line break: can it show? One at
-      the edge of a block, like the first and last line inside the list, never
-      does, so it goes. The one between Timeline's rows and the slot sits
-      between two things that could be text: a component, and whatever you put
-      in the slot. It can show, so every port keeps exactly one space, written
-      the way its framework needs. The answer comes from a model of the
-      browser's default styles and the component CSS, and a browser test checks
-      that model against the real computed styles.
+      So for every line break, the compiler asks: can this ever show? One at the
+      edge of a block, like right inside the list, never does, so it goes. The
+      one between Timeline's rows and the slot is different. It sits between a
+      component and whatever you put in the slot, and both could be text. So it
+      can show, and every framework keeps exactly one space, written its own
+      way.
+    </p>
+    <p>
+      To answer that question, the compiler uses a model of the browser's
+      default styles plus the component CSS. A browser test checks the model
+      against the real computed styles.
     </p>
   </section>
 
   <section id="emitting">
-    <h2>Step 3: write each framework's file</h2>
+    <h2>Step 3: write the files</h2>
     <p>
-      Each framework has an emitter, and they share most of the work. React and
-      Solid print through one JSX printer and differ in a small table of
-      choices, such as whether a loop needs a key and whether a style is an
-      object. Svelte and Vue have printers of their own, and the example
-      generator prints through the same three.
+      Each framework has its own writer, but they share most of the work. React
+      and Solid both print through the same JSX printer, and the few ways they
+      differ, like whether a loop needs a key or a style is an object, fit in a
+      small table. Svelte and Vue have printers of their own. The example
+      generator uses the same three.
     </p>
     <p>
-      The emitters write code in fragments: a piece of code together with what
-      it needs, its imports, the names it reads and the slots it touches. A file
-      is put together from its fragments once, so its helper imports come from
-      the code that is actually there. Pick <em>Imports</em> below to see where
-      each one came from.
+      The writers build code out of fragments: a bit of code plus what it needs,
+      like its imports, the names it reads and the slots it uses. A file is put
+      together from its fragments in one go, so the imports at the top always
+      match the code below. Pick <em>Imports</em> to see where each one comes
+      from.
     </p>
     <ConstructMap />
   </section>
@@ -241,30 +237,31 @@ const format = (value: number) => value.toLocaleString("en")
     <p>
       Timeline has nothing to bind. A checkbox does: <code>bind:checked</code>
       in Svelte, <code>v-model</code> in Vue, <code>checked</code> and
-      <code>onChange</code> in React. None of that is in the Astro file, which
-      only renders an input. The value a component binds is declared as its
-      <em>model</em> in <code>api.ts</code>, and the reader picks its kind from
-      the element the model reaches. Every component gets one of the kinds in
-      <code>MODEL_KINDS</code>: <Fragment set:html={kinds} />, with
-      <code>item</code> for a group item without a model of its own and
-      <code>none</code> for one that binds nothing.
+      <code>onChange</code> in React. None of that is in the Astro file. It just
+      renders an input.
     </p>
     <p>
-      Each kind hands every framework the same fixed shape: attributes, props,
-      script and context, plus the renames of what reads the value and a group's
-      Vue type parameter, each empty where that framework needs nothing. A new
-      kind has to fill all four frameworks, or every port refuses the component.
+      Instead, <code>api.ts</code> names the bound value as the component's
+      <em>model</em>. The compiler looks at the element the model reaches and
+      picks a kind from <code>MODEL_KINDS</code>: <Fragment set:html={kinds} />.
+      <code>item</code> is for a group item without a model of its own, and
+      <code>none</code> for a component that binds nothing.
+    </p>
+    <p>
+      Every kind hands each framework the same set of pieces: attributes, props,
+      script, context, renames, and a type parameter for Vue groups. Where a
+      framework needs nothing, the piece is empty. A new kind has to cover all
+      four frameworks, or the compiler refuses the component.
     </p>
     <Binding />
   </section>
 
   <section id="types">
-    <h2>The types come from the same two files</h2>
+    <h2>Types come from the same files</h2>
     <p>
-      <code>types.ts</code> holds the props in plain TypeScript, and
-      <code>types.astro.ts</code> joins them with the attributes of the element
-      the rest lands on. The compiler writes the same join for each framework,
-      with that framework's own attribute types:
+      <code>types.ts</code> has the props. <code>types.astro.ts</code> adds the
+      attributes of the element the rest of the props land on. The compiler
+      writes that same combo for every framework, with its own attribute types:
     </p>
     <ul class="compiler-types">
       {typeFiles.map(({ file, label, props }) => <li>
@@ -274,55 +271,62 @@ const format = (value: number) => value.toLocaleString("en")
       </li>)}
     </ul>
     <p>
-      Vue is the odd one out: it passes the attributes on by itself, so its
-      props stay the component's own. A test pins every rule of the type
-      compiler with <code>expectTypeOf</code>, and the type check runs over
-      every file it writes.
+      Vue is the odd one out. It passes attributes on by itself, so its props
+      are just the component's own. A test checks every rule of the type
+      compiler with <code>expectTypeOf</code>, and the type check runs on every
+      file it writes.
     </p>
   </section>
 
   <section id="formatting">
-    <h2>Format, twice</h2>
+    <h2>Format, then format again</h2>
     <p>
-      Every React, Solid, Svelte, Vue and type file goes through oxfmt, the
-      formatter the rest of the repo uses, and then through it again. If the
-      second pass changes anything, the build stops, since output that doesn't
-      settle would flip back and forth between commits. Another test renders
-      every Astro, Svelte and Vue component from its source formatted at 40 and
-      at 200 columns and expects the same markup, so the way a source is wrapped
-      can never change what it renders.
+      Every React, Solid, Svelte, Vue and type file goes through oxfmt, the same
+      formatter the rest of the repo uses. Then it goes through again. If the
+      second pass changes anything, the build stops, because output that doesn't
+      settle would flip back and forth between commits.
+    </p>
+    <p>
+      Another test renders every Astro, Svelte and Vue component from its source
+      formatted at 40 columns and at 200, and expects the same markup. So how
+      the source is wrapped can never change what it renders.
     </p>
   </section>
 
   <section id="refusing">
     <h2>When it says no</h2>
     <p>
-      The grammar is small on purpose. When a component uses something outside
-      it, the compiler doesn't guess. It stops with the file, the line and
-      column where the reader knows them, what it found, a hint and a code.
-      There are {codes} codes, and <code>--explain</code> prints what each one
-      refuses, how to fix it and, for every code a source can reach, a sample
-      that triggers it. A test compiles every sample, so an explanation can't
-      drift away from what the compiler does.
+      The compiler only understands a small set of things, on purpose. When a
+      component uses something outside that set, it doesn't guess. It stops and
+      tells you the file, the line and column when it knows them, what it found,
+      a hint, and a code.
+    </p>
+    <p>
+      There are {codes} codes. <code>--explain</code> tells you what each one
+      means and how to fix it, and shows a sample that triggers it for every
+      code a component can actually hit. A test compiles every sample, so the
+      explanations can't drift from what the compiler actually does. Here's a
+      real one:
     </p>
     <Refusal code="BC103" />
     <p>
-      The way out is to teach the compiler the construct, or to write that one
-      file by hand and list it in
+      When you hit one, you have two ways out: teach the compiler the new thing,
+      or write that one file by hand and list it in
       <a href={`${repo}/scripts/hand-written-components.json`}
         ><code>scripts/hand-written-components.json</code></a
       >
-      with the reason. {format(handWritten.length)} of {format(ports)} component
-      files are written by hand today: {handWrittenFiles}. The list only grows
-      on purpose, and a test fails on an entry the compiler could write itself.
+      with the reason. Right now that's {format(handWritten.length)} of
+      {format(ports)} component files: {handWrittenFiles}. The list only grows
+      on purpose, and a test fails if the compiler could write one of them
+      itself.
     </p>
   </section>
 
   <section id="checks">
     <h2>Trust the tests, not the compiler</h2>
     <p>
-      None of this asks you to trust the compiler. The tests compare what it
-      writes with Astro's own render:
+      You don't have to take the compiler's word for any of this. The tests
+      check what it writes against what Astro renders:
     </p>
     <ul>
       <li>
@@ -331,25 +335,24 @@ const format = (value: number) => value.toLocaleString("en")
         markup with Astro's.
       </li>
       <li>
-        The parity test compares the markup of all {format(examples)} examples
-        and every block the same way.
+        The parity test does the same for all {format(examples)} examples and
+        every block.
       </li>
       <li>
-        In a browser, every example has to read the same, have the same
-        accessibility tree and hold the same form state after a form reset, and
-        hydration has to claim every element the server rendered.
+        In a real browser, every example has to read the same, have the same
+        accessibility tree and keep the same form state after a reset. Hydration
+        has to reuse every element the server rendered.
       </li>
       <li>
-        Every component, example and block renders in the development build of
-        React, Solid, Svelte and Vue, and a warning fails the test unless an
-        allowlist names it with the reason.
+        Everything renders in the dev builds of React, Solid, Svelte and Vue.
+        Any warning fails the test, unless an allowlist names it with a reason.
       </li>
     </ul>
   </section>
 
   <section id="look-for-yourself">
-    <h2>Look for yourself</h2>
-    <p>Everything in this post runs from the repo:</p>
+    <h2>Try it yourself</h2>
+    <p>Everything here runs from the repo:</p>
     <Code
       code={`pnpm build-components --only Timeline
 pnpm build-components --check
@@ -359,8 +362,8 @@ node scripts/component-nunjucks.mjs --print Timeline`}
     />
     <p>
       <a href={`${repo}/scripts/AGENTS.md`}><code>scripts/AGENTS.md</code></a>
-      lists every module of the compiler, the one rule it owns and the test that
-      holds it to that rule.
+      lists every part of the compiler, the one rule it owns, and the test that
+      keeps it honest.
     </p>
   </section>
 </TechniquePost>

@@ -8,7 +8,7 @@
     --ui-border-color: oklch(0 0 0);
     --ui-border-color-raised: var(--ui-border-color);
     --ui-radius: 5px;
-    --ui-radius-x-small: var(--ui-radius-small);
+    --ui-radius-x-small: 0px;
     --ui-border-width: 2px;
     --ui-control-border-color: var(--ui-border-color);
     --ui-control-border-color-filled: var(--ui-border-color);
@@ -23,23 +23,31 @@
     --ui-button-padding-inline: 1rem;
     --ui-button-padding-inline-large: 2rem;
     --ui-button-padding-inline-small: 0.75rem;
-    --ui-button-padding-inline-x-small: 0.5rem;
+    --ui-button-padding-inline-x-small: 0.625rem;
+    --ui-button-size-x-small: calc(32px * var(--ui-density));
     --ui-card-padding: 1.5rem;
     --ui-choice-accent: var(--ui-primary);
     --ui-choice-on-accent: var(--ui-on-primary);
+    --ui-chip-size: calc(24px * var(--ui-density));
+    --ui-chip-size-large: calc(32px * var(--ui-density));
+    --ui-chip-size-small: calc(22px * var(--ui-density));
+    --ui-chip-size-x-small: calc(20px * var(--ui-density));
     --ui-choice-ripple-bg-color: transparent;
     --ui-choice-size: calc(16px * var(--ui-density));
     --ui-code-bg-color: var(--ui-surface-raised);
     --ui-code-border-color: var(--ui-border-color);
     --ui-state-disabled-opacity: 0.5;
     --ui-duration-fast: 0.15s;
+    --ui-ease: cubic-bezier(0.4, 0, 0.2, 1);
     --ui-field-bg-color: var(--ui-surface-raised);
     --ui-field-border-color: var(--ui-border-color);
     --ui-field-border-width: 2px;
     --ui-field-padding-inline: 0.75rem;
+    --ui-field-helper-font-size: var(--ui-font-size-small);
+    --ui-field-helper-text-color: var(--ui-text);
     --ui-field-placeholder-text-color: color-mix(
       in oklch,
-      var(--ui-text) 60%,
+      var(--ui-text) 50%,
       transparent
     );
     --ui-field-label-font-weight: 700;
@@ -52,7 +60,7 @@
     --ui-font-size-h1: 1.875rem;
     --ui-font-size-h2: 1.5rem;
     --ui-font-size-h3: 1.25rem;
-    --ui-font-size-h4: 1rem;
+    --ui-font-size-h4: 1.125rem;
     --ui-font-size-h5: 1rem;
     --ui-font-size-h6: 1rem;
     --ui-font-weight-heading: 700;
@@ -91,6 +99,7 @@
       oklch(from var(--ui-palette-source) 0.34 0.04 calc(h + 10.5))
     );
     --ui-switch-thumb-bg-color: var(--ui-text);
+    --ui-switch-track-inline-size-small: calc(36px * var(--ui-density));
     --ui-tabs-font-weight: var(--ui-font-weight-heading);
     --ui-tabs-indicator-bg-color: var(--ui-primary);
     --ui-tabs-indicator-size: 4px;

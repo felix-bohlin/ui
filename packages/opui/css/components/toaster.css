@@ -76,6 +76,8 @@
           grid-template-columns: auto 1fr auto;
 
           & > svg {
+            block-size: var(--ui-icon-size);
+            inline-size: var(--ui-icon-size);
             margin-block-start: 0;
           }
         }

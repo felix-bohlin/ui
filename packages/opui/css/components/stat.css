@@ -25,7 +25,10 @@
     }
 
     &.ui-small {
-      --_value-font-size: var(--ui-font-size-large);
+      --_value-font-size: min(
+        var(--ui-font-size-large),
+        var(--ui-font-size-h5)
+      );
     }
 
     &.ui-large {

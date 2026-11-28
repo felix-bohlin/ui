@@ -14,7 +14,7 @@ import SolidLogo from "../../components/SolidLogo.astro"
 import SvelteLogo from "../../components/SvelteLogo.astro"
 import TokenTiers from "../../components/TokenTiers.astro"
 import VueLogo from "../../components/VueLogo.astro"
-import { allBlocks, blockGroups } from "../../utils/blocks"
+import { allBlocks, blockGroups, blockPreviewHref } from "../../utils/blocks"
 import { posts } from "../../utils/blog-posts"
 import { addedComponents, changelogSections } from "../../utils/changelog-file"
 import { parseChecklist } from "../../utils/checklist"
@@ -85,12 +85,6 @@ const newFrameworks = listOf(
 )
 const targets = inWords(FRAMEWORKS.length)
 const compiled = PACKAGE_FRAMEWORK_IDS.filter((id) => id !== "astro")
-
-const contrastKnobs = (
-  read("packages/opui/css/theme.css")
-    .match(/:where\(\.ui-contrast-more\) \{([^}]*)\}/)?.[1]
-    .match(/^\s*--ui-[\w-]+:/gm) ?? []
-).filter((line) => line.trim() !== "--ui-contrast:").length
 
 const todoSource = read("TODO.md")
 const todo = parseTodo(todoSource)
@@ -417,7 +411,26 @@ const outputs = PACKAGE_FRAMEWORK_IDS.map((id) => {
   return { ...row, label: labelOf(id) }
 })
 
-const appCount = appFolders.length
+const BLOCK_PICKS = [
+  "album-launch",
+  "analytics-dashboard",
+  "character-sheet",
+  "kanban-board",
+]
+const blockFrames = BLOCK_PICKS.map((slug) => {
+  const block = allBlocks.find((entry) => entry.slug === slug)
+  if (!block) throw new Error(`slides: no block ${slug}`)
+  return { label: block.name, src: blockPreviewHref(slug) }
+})
+
+const SCREENSHOT_FOLDER = "src/assets/slides"
+const screenshot = Object.entries(
+  import.meta.glob<{ default: ImageMetadata }>(
+    "../../assets/slides/adam-argyle-chat.{avif,jpeg,jpg,png,webp}",
+    { eager: true },
+  ),
+)[0]?.[1].default
+
 const compiledTargets = compiled.map((id) => ({
   Logo: LOGOS[id],
   label: labelOf(id),
@@ -461,22 +474,17 @@ const compiledTargets = compiled.map((id) => ({
             notes, D dark mode.
           </p>
           <p>
-            0:00. Hi. Two parts: a little background on what Open Props UI is,
-            then most of the time on 6.0, and on how I built it with Claude
-            Code.
-          </p>
-          <p>
-            Spoiler: {format(history.commits)} commits since the last release,
-            in {inWords(history.weeks)} weeks, almost all of them from Claude
-            Code sessions.
+            0:00. Hi. What Open Props UI is, why I made it and how, and then
+            most of the time on 6.0: the agentic coding workflow behind it, and
+            the things I could only build now.
           </p>
         </aside>
       </section>
 
-      <section class="slide" aria-label="What is Open Props UI">
+      <section class="slide" aria-label="What OPUI is">
         <div class="stage">
           <div class="frame">
-            <p class="eyebrow">Background</p>
+            <p class="eyebrow">What OPUI is</p>
             <h2>Design system. Components. Modern HTML &amp; CSS.</h2>
             <ul class="words">
               <li>CSS first</li>
@@ -488,7 +496,7 @@ const compiledTargets = compiled.map((id) => ({
         <aside class="notes">
           <p>
             0:30. Open Props UI is a component library and design system where
-            the CSS is the product. It started on top of Open Props.
+            the CSS is the product.
           </p>
           <p>
             CSS first: a component is its stylesheet and the native HTML it
@@ -496,30 +504,104 @@ const compiledTargets = compiled.map((id) => ({
             frameworks are bindings on top. Feature first: I use a new HTML or
             CSS feature as soon as one engine ships it.
           </p>
-          <p>
-            Like shadcn: I do the hard work, you take it and make it your own.
-          </p>
         </aside>
       </section>
 
-      <section class="slide" aria-label="Where it started">
+      <section class="slide" aria-label="Shown to the Chrome team">
         <div class="stage">
           <div class="frame">
-            <p class="eyebrow">Background</p>
-            <p class="quote">Learn all the cool tricks, and pass them on.</p>
-            <p class="kicker">That was then.</p>
+            <p class="eyebrow">What OPUI is</p>
+            <h2>Shown to the Chrome team</h2>
+            {screenshot ? (
+              <img
+                alt="Chat with Adam Argyle about showing Open Props UI to the Chrome engineering team"
+                class="screenshot"
+                height={screenshot.height}
+                src={screenshot.src}
+                width={screenshot.width}
+              />
+            ) : (
+              <p class="placeholder">
+                Screenshot:
+                <code>{SCREENSHOT_FOLDER}/adam-argyle-chat.png</code>
+              </p>
+            )}
           </div>
         </div>
         <aside class="notes">
           <p>
-            2:00. The library that uses modern CSS and HTML didn't seem to
-            exist, so I wanted to build it, learn the tricks on the way, and
-            pass them on.
+            1:30. Adam Argyle, who made Open Props, was at Google then. He
+            showed the library to the Chrome engineering team, and they
+            appreciated it.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Why I made it">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Why I made it</p>
+            <h2 class="statement">The library I wanted didn't exist yet</h2>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            2:30. I wanted the component library that uses modern CSS and HTML,
+            and it didn't seem to exist yet. So I wanted to build that library,
+            learn all the cool tricks and techniques on the way, and pass them
+            on.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Learn the tricks">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Why I made it</p>
+            <h2>Learn the tricks. Pass them on.</h2>
+            <ul class="words">
+              <li>Modern CSS</li>
+              <li>Readable</li>
+              <li>Make it yours</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            3:15. I liked the shadcn model: they do the hard work, you grab
+            everything and make it your own. So from the start the CSS had to be
+            pragmatic and readable, something any user at any level could grasp
+            and then change.
           </p>
           <p>
-            Everything was written by hand, and readability was a hard rule:
-            anyone at any level should be able to open a stylesheet, get it and
-            change it. Inspiring one person was a win.
+            I didn't count on a massive user base. Inspiring at least one person
+            was a win.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Made by hand">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What I made and how</p>
+            <h2>Made by hand</h2>
+            <ul class="words">
+              <li>The docs site</li>
+              <li>The components</li>
+              <li>On top of Open Props</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            4:00. Everything was written by hand: the docs site and every
+            component.
+          </p>
+          <p>
+            It's a side project, so I built it on top of Open Props, Adam's
+            design tokens. That let me focus on the important parts, the
+            components and the CSS techniques, instead of inventing a token
+            system.
           </p>
         </aside>
       </section>
@@ -527,7 +609,8 @@ const compiledTargets = compiled.map((id) => ({
       <section class="slide" aria-label="Commits per month">
         <div class="stage">
           <div class="frame">
-            <h2>Commits per month</h2>
+            <p class="eyebrow">What I made and how</p>
+            <h2>Two and a half years by hand. Then this.</h2>
             <figure class="chart">
               <ol class="bars" style={`--max: ${maxCommits}`}>
                 {bars.map((bar) => <li
@@ -554,13 +637,12 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            3:00. Two and a half years in one picture, releases under the axis.
-            The first bump is the road to 1.0 at the end of 2024, a couple of
-            hundred commits a month, by hand.
+            5:00. Commits per month, releases under the axis. The first bump is
+            the road to 1.0 at the end of 2024, a couple of hundred commits a
+            month. Then 2.0, 3.0, 4.0 and 5.0, all quiet months.
           </p>
           <p>
-            Then 2.0, 3.0, 4.0 and 5.0, all quiet months. And then the 6.0
-            cycle:
+            And then the 6.0 cycle:
             {listOf(
               cycle.map(
                 ([month, count]) => `${format(count)} in ${monthName(month)}`,
@@ -571,41 +653,39 @@ const compiledTargets = compiled.map((id) => ({
         </aside>
       </section>
 
-      <section class="slide" aria-label="The scope changed">
+      <section class="slide slide-divider" aria-label="6.0">
         <div class="stage">
           <div class="frame">
-            <p class="eyebrow">6.0</p>
-            <h2>The core stayed. The scope changed.</h2>
-            <p class="big">One CSS codebase, any design.</p>
+            <h2 class="huge">6.0</h2>
+            <p class="big">A clean-slate rethink, powered by agents</p>
           </div>
         </div>
         <aside class="notes">
           <p>
-            4:30. "Since AI has gotten so good that writing anything by hand has
-            become unnecessary, the core concepts stayed but the scope changed."
-          </p>
-          <p>
-            I always had the 6.0 architecture in mind, but it didn't feel
+            6:00. I always had the 6.0 architecture in mind, but it didn't feel
             approachable, and I didn't think I could maintain it as a hobby.
-            With agents doing the typing, I could go for it: one codebase that
-            can be shadcn, Material, Bootstrap or a brutalist experiment. If it
-            can be all of those, it can be your design too.
           </p>
           <p>
-            The CSS got less readable. The docs got a lot better to make up for
-            it.
+            Now AI has gotten so good that writing anything by hand is
+            unnecessary. The core concepts stayed, but I started from a clean
+            slate and the scope changed: one CSS codebase flexible enough for
+            shadcn, Material, Bootstrap or a brutalist experiment. The CSS got
+            less readable, so the docs got a lot better to make up for it.
           </p>
         </aside>
       </section>
 
-      <section class="slide" aria-label="6.0 at a glance">
+      <section class="slide" aria-label="Scope creep">
         <div class="stage">
           <div class="frame">
-            <h2>6.0 at a glance</h2>
-            <ul class="tiles tiles-three">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2>Scope creep fest deluxe</h2>
+            <ul class="tiles">
               <li><strong>{FRAMEWORKS.length}</strong> targets</li>
-              <li><strong>{newComponents.length}</strong> new components</li>
+              <li><strong>{stats.components}</strong> components</li>
+              <li><strong>{newComponents.length}</strong> of them new</li>
               <li><strong>{stats.themes}</strong> example themes</li>
+              <li><strong>{format(stats.tokens)}</strong> theme tokens</li>
               <li><strong>{stats.blocks}</strong> blocks</li>
               <li><strong>{stats.posts}</strong> blog posts</li>
               <li><strong>{stats.breaking}</strong> breaking changes</li>
@@ -614,37 +694,82 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            5:30. The headline numbers, computed from the repo when the page
-            builds.
+            6:30. Once the typing is free, everything is in scope.
+            {newFrameworks} are new targets, next to HTML, Astro and Vue. Every
+            page of the docs exists in all {targets}, with a Markdown twin for
+            agents.
           </p>
           <p>
-            {newFrameworks} are new targets, next to HTML, Astro and Vue.
-            {stats.components} components in all, {format(stats.tokens)} theme
-            tokens. It's the first major since 5.0, and a lot of the breaking
-            entries are plain renames.
+            It's the first major since 5.0, and a lot of the breaking entries
+            are plain renames.
           </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="New components">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2>{newComponents.length} new components</h2>
+            <ul class="names">
+              {newComponents.map((name) => <li>{name}</li>)}
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            7:15. Plus the Layout classes. Field replaces TextField, Textarea,
+            Select and Range: it's the label, hints and box around your own
+            control.
+          </p>
+          <p>
+            When HTML can't do the job, a tiny custom element does:
+            {stats.elements} of them, the same for every framework and for plain
+            HTML.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="No more Open Props">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2 class="statement">Ironically, no more Open Props</h2>
+            <p class="big">I kept the name, though. I asked Adam.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            8:00. 6.0 is its own design system, so the component CSS reads no
+            Open Props value any more. Open Props is still optional if you want
+            it, and the acknowledgments page credits it as where the tokens
+            started.
+          </p>
+          <p>I asked Adam Argyle if I could keep the name, and he said yes.</p>
         </aside>
       </section>
 
       <section class="slide" aria-label="Token tiers">
         <div class="stage">
           <div class="frame">
-            <h2>Token tiers</h2>
-            <div class="embed" style="--zoom: 0.72">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2>My own design system</h2>
+            <div class="embed" style="--zoom: 0.62">
               <TokenTiers />
             </div>
           </div>
         </div>
         <aside class="notes">
           <p>
-            6:30. Read a column top to bottom: a primitive token the theme sets,
-            the global token every component with that job reads, an optional
-            component token, the local token, and the CSS property it ends up
-            on.
+            8:45. Token tiers. Read a column top to bottom: a knob the theme
+            sets, the role every component with that job reads, an optional
+            component token, the private property, and the CSS property it ends
+            up on.
           </p>
           <p>
-            Every token has the --ui- prefix now, and there's a tokens.json in
-            the W3C design tokens format. Open Props itself is optional.
+            Every token has the --ui- prefix, there's a tokens.json in the W3C
+            design tokens format, and contrast is a promise: every -text role
+            promises 4.5:1 on every surface, and a test sweeps every hue.
           </p>
         </aside>
       </section>
@@ -652,6 +777,7 @@ const compiledTargets = compiled.map((id) => ({
       <section class="slide" aria-label="Example themes">
         <div class="stage">
           <div class="frame">
+            <p class="eyebrow">What 6.0 is</p>
             <h2>Same markup, {inWords(stats.themes)} themes</h2>
             <ul
               class="shots"
@@ -674,164 +800,21 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            7:45. The forms stress page, live, {inWords(themeFrames.length)}
+            9:30. The forms stress page, live, {inWords(themeFrames.length)}
             times. Only the tokens differ.
           </p>
           <p>
-            The themes are the stress test of the token model: if
+            The themes are the stress test of the design system: if
             {listOf(EXAMPLE_THEMES.map((theme) => theme.label))} all work, the
-            tokens are in the right places.
+            hooks are in the right places.
           </p>
         </aside>
       </section>
 
-      <section class="slide" aria-label="Contrast">
+      <section class="slide slide-divider" aria-label="Agentic coding workflow">
         <div class="stage">
           <div class="frame">
-            <h2>Contrast is a promise</h2>
-            <p class="number">1,036 <span>pairs tested</span></p>
-            <p class="number number-small">1 <span>miss</span></p>
-          </div>
-        </div>
-        <aside class="notes">
-          <p>
-            8:45. Every -text global token promises 4.5:1 on every surface,
-            recorded in tokens.json, and a test sweeps every hue in steps of 10,
-            light and dark, normal and more contrast.
-          </p>
-          <p>
-            --ui-contrast: more tightens {contrastKnobs} primitive tokens and
-            never sets a color directly. --ui-on-primary is picked from the
-            fill's luminance with relative color.
-          </p>
-          <p>
-            The one miss: primary text on the filled surface in light mode, at
-            hues 160 to 220, down to 4.24:1 at hue 190. The default hue keeps it
-            above 4.5.
-          </p>
-        </aside>
-      </section>
-
-      <section class="slide" aria-label="New components">
-        <div class="stage">
-          <div class="frame">
-            <h2>{newComponents.length} new components</h2>
-            <ul class="names">
-              {newComponents.map((name) => <li>{name}</li>)}
-            </ul>
-          </div>
-        </div>
-        <aside class="notes">
-          <p>
-            9:30. Plus the Layout classes. Field replaces TextField, Textarea,
-            Select and Range: it's the label, hints and box around your own
-            control.
-          </p>
-          <p>
-            When HTML can't do the job, a tiny custom element does:
-            {stats.elements} of them, the same for every framework and for plain
-            HTML.
-          </p>
-        </aside>
-      </section>
-
-      <section class="slide" aria-label="The platform does the work">
-        <div class="stage">
-          <div class="frame">
-            <h2>The platform does the work</h2>
-            <ul class="names names-code">
-              <li>popover</li>
-              <li>commandfor</li>
-              <li>interestfor</li>
-              <li>anchor()</li>
-              <li>::scroll-marker</li>
-              <li>base-select</li>
-              <li>scroll-state()</li>
-              <li>:has()</li>
-              <li>progress()</li>
-            </ul>
-          </div>
-        </div>
-        <aside class="notes">
-          <p>
-            10:30. The CSS is the component. Popovers and invoker commands for
-            Dialog, Drawer and Menu; interestfor for Tooltip and Anchor; scroll
-            buttons and markers for the Carousel; base-select for every select
-            in a Field; scroll-state queries for shadows; :has() for Message
-            runs and Field; progress() and round() for fluid type and rhythm.
-          </p>
-          <p>
-            A framework layer is only a binding: props to attributes and
-            classes, slots to parts, events to native events. That's why
-            {newFrameworks} could land in one release. Every one of these has a
-            blog post.
-          </p>
-        </aside>
-      </section>
-
-      <section class="slide" aria-label="Feature first">
-        <div class="stage">
-          <div class="frame">
-            <h2>Feature first, honestly</h2>
-            <ol class="flow">
-              <li>One engine ships it</li>
-              <li>The others fail a test</li>
-              <li>They catch up</li>
-              <li>The test says: delete</li>
-            </ol>
-          </div>
-        </div>
-        <aside class="notes">
-          <p>
-            11:30. The cost of the idea: some things only work in one engine for
-            a while. So it's tracked, not hidden.
-          </p>
-          <p>
-            A failure in one engine never gets a workaround in the component
-            CSS. It's an expected failure with a plain-HTML repro, and when the
-            browser catches up, the test fails with "expected to fail but
-            passed". Other fallbacks live in a compat layer behind @supports
-            not, and a test fails once the feature is Baseline. You pick a
-            bundle by audience: opui.css, no-compat, or a Baseline year.
-          </p>
-        </aside>
-      </section>
-
-      <section class="slide" aria-label="Docs">
-        <div class="stage">
-          <div class="frame">
-            <h2>Docs for people and agents</h2>
-            <ul class="tiles tiles-three">
-              <li><strong>{FRAMEWORKS.length}</strong> targets per page</li>
-              <li><strong>{stats.posts}</strong> technique posts</li>
-              <li><strong>.md</strong> of every page</li>
-            </ul>
-          </div>
-        </div>
-        <aside class="notes">
-          <p>
-            12:15. Anatomy diagrams and API tables built from tested data, and
-            every page in all {targets} targets.
-          </p>
-          <p>
-            The less readable CSS needed better docs: a blog post per technique,
-            and Under the hood posts that build a component one rule at a time.
-            Plus {stats.blocks} blocks in {stats.blockGroups} categories, and
-            the Theme builder.
-          </p>
-          <p>
-            I expect most readers to be agents, so every page has a Markdown
-            twin, there's llms.txt, and npx opui-css skill drops a skill into
-            your project.
-          </p>
-        </aside>
-      </section>
-
-      <section class="slide slide-divider" aria-label="Part two">
-        <div class="stage">
-          <div class="frame">
-            <p class="eyebrow">How it was built</p>
-            <h2>The new "by hand"</h2>
+            <h2>Agentic coding workflow</h2>
             <ul class="tiles">
               <li><strong>{format(history.commits)}</strong> commits</li>
               <li><strong>{history.weeks}</strong> weeks</li>
@@ -842,40 +825,70 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            13:00. Now the part I really want to talk about. Since
-            {previous.version} on {dayOf(previous.date)}:
+            10:15. Since {previous.version} on {dayOf(previous.date)}:
             {format(history.commits)} commits in {inWords(history.weeks)} weeks,
             from {history.sessions} Claude Code sessions.
-          </p>
-          <p>
             {format(history.byClaude)} by Claude, {history.byBots} by bots,
             {history.byMe} by me. The busiest day had {history.busiestDay}
             commits.
           </p>
           <p>
-            My job changed from writing code to deciding and directing. The rest
-            of the talk is the setup that makes that safe.
+            So how do you handle that much scope, and that much scope creep,
+            without the quality falling apart?
           </p>
         </aside>
       </section>
 
-      <section class="slide" aria-label="The problem">
+      <section class="slide" aria-label="Every agent starts from zero">
         <div class="stage">
           <div class="frame">
-            <h2 class="statement">A chat forgets. A repo doesn't.</h2>
+            <p class="eyebrow">Handling the scope</p>
+            <h2 class="statement">Every agent starts from zero</h2>
+            <p class="big">and still mustn't mess up</p>
           </div>
         </div>
         <aside class="notes">
           <p>
-            14:00. A chat is fine for one task. 6.0 was hundreds of them, and
-            every new session starts out knowing nothing about the last one. One
-            person, a hobby project, {targets} targets, {stats.components}
-            components.
+            11:15. I have to assume every new agent can do the work with no
+            previous knowledge, and not mess up. A chat forgets; a repo doesn't.
           </p>
           <p>
             So the repo is the memory, the checks are the reviewer, and I make
-            the decisions. Instead of keeping every detail in my head, I lean on
-            tools and scripts and spend the attention on architecture.
+            the decisions.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Build a fence">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Build a fence to run around in</h2>
+            <ul class="fence">
+              <li>Unit tests</li>
+              <li>Browser tests</li>
+              <li>Types</li>
+              <li>Linters</li>
+              <li>Knip</li>
+              <li>Scripts</li>
+              <li>Hooks</li>
+              <li>Ledgers</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            12:00. Code quality comes from a fence the agent can run around in,
+            not from watching it. {stats.unit} unit test files and {stats.e2e}
+            browser specs, in three engines. Type checks for every framework.
+            oxlint and Stylelint with custom rules. Knip for unused files,
+            exports and dependencies.
+          </p>
+          <p>
+            Scripts for everything a linter can't see: forbidden characters,
+            color syntax, CSS declaration order, custom property references.
+            Hooks that run them while Claude works, and ledgers that only
+            shrink. {stats.workflows} CI workflows run the lot.
           </p>
         </aside>
       </section>
@@ -883,6 +896,7 @@ const compiledTargets = compiled.map((id) => ({
       <section class="slide" aria-label="AGENTS.md">
         <div class="stage">
           <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
             <h2>Guides in the repo</h2>
             <ul class="files">
               {stats.guides.map((guide) => <li><code>{guide}</code></li>)}
@@ -891,16 +905,16 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            14:45. The root AGENTS.md has the workflows, the rules and a line
+            13:00. The root AGENTS.md has the workflows, the rules and a line
             for every test, and points at {inWords(stats.guides.length - 1)}
             area guides. They read like onboarding docs for a new contributor,
             because that's what every session is.
           </p>
           <p>
-            The key rule: a rule that a check enforces is written once, in the
-            check's error message. The guide keeps one line naming the check, so
-            the two can't drift apart. And the guides are tested too: a test
-            fails when one names a file, link or heading that doesn't exist.
+            A rule that a check enforces is written once, in the check's error
+            message. The guide keeps one line naming the check, so the two can't
+            drift apart. And the guides are tested too: a test fails when one
+            names a file, link or heading that doesn't exist.
           </p>
         </aside>
       </section>
@@ -908,6 +922,7 @@ const compiledTargets = compiled.map((id) => ({
       <section class="slide" aria-label="Hooks">
         <div class="stage">
           <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
             <h2>Catch it the moment it's made</h2>
             <ol class="flow">
               <li>Every edit</li>
@@ -919,8 +934,7 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            15:45. Claude Code hooks in .claude/settings.json. Session start
-            installs Node from .nvmrc and the dependencies. After every edit:
+            13:45. Claude Code hooks in .claude/settings.json. After every edit:
             forbidden characters, oklch colors, CSS declaration order, and it
             refuses edits to generated files.
           </p>
@@ -930,9 +944,8 @@ const compiledTargets = compiled.map((id) => ({
             problems back, so Claude can't end a turn until they're fixed.
           </p>
           <p>
-            Then the git hooks run the same checks on staged files and the
-            commit message rules, and CI runs pnpm check, e2e in three engines
-            and real apps. Most problems never get that far.
+            Then the git hooks run the same checks on staged files, and CI runs
+            everything. Most problems never get that far.
           </p>
         </aside>
       </section>
@@ -940,6 +953,7 @@ const compiledTargets = compiled.map((id) => ({
       <section class="slide" aria-label="Error messages">
         <div class="stage">
           <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
             <h2>Error messages are prompts</h2>
             <pre
               class="term"
@@ -950,14 +964,97 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            17:00. A real message from the post-edit hook. It's written for the
+            14:45. A real message from the post-edit hook. It's written for the
             agent reading it: what's wrong, and the exact next step.
           </p>
           <p>
-            Every failure in the repo works like that. The compiler says "run
-            pnpm build-components --explain with this code", the stop hook says
-            "fix them before you finish". That's why the rule lives in the
-            message: it's the most read documentation in the repo.
+            Every failure in the repo works like that. That's why the rule lives
+            in the message: it's the most read documentation in the repo.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide slide-ratchets" aria-label="Ratchets">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Ledgers that only shrink</h2>
+            <div class="embed" style="--zoom: 1.3">
+              <Ratchets />
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            15:30. Every accepted exception lives in a ledger: known
+            accessibility violations, accepted markup drift between frameworks,
+            allowlists. A ledger can shrink freely. CI fails when one grows,
+            unless a commit says Ledger-Change: intended. That happened
+            {history.ledgerChanges} times in 6.0.
+          </p>
+          <p>
+            Same idea for workarounds: each has a test that fails the day it's
+            no longer needed, when a browser catches up or a dependency fixes
+            its bug.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Plan before code">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Plan before any code</h2>
+            <ol class="flow">
+              <li>Plan with the big model</li>
+              <li>Get grilled</li>
+              <li>Execute with a cheaper one</li>
+            </ol>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            16:15. A lot of the work happens before any code is written. I plan
+            with the expensive model and execute with a cheaper one, or just run
+            Opus 5.5 Extra for both.
+          </p>
+          <p>
+            The planning step is where the quality comes from: by the time an
+            agent writes code, what's going to happen is already decided.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Grill me">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2><code>/grill-me</code></h2>
+            <div class="grill">
+              <p>
+                <strong>Q1. Nunjucks: compile it or write it by hand?</strong>
+              </p>
+              <p class="grill-answer">
+                Compile it from the Astro file, like the other four.
+              </p>
+              <p><strong>Q2. How do props reach a macro?</strong></p>
+              <p class="grill-answer">
+                One dict of props, named slots in slots.
+              </p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            17:15. Matt Pocock's /grill-me skill. It interviews me relentlessly
+            about a plan until we reach a shared understanding: every decision
+            branches into the ones that hang off it, and it asks each round of
+            open questions with its recommended answer.
+          </p>
+          <p>
+            It looks up facts itself; the decisions are mine. It's done when
+            nothing is left silently assumed. This is the shape of a round, not
+            a transcript.
           </p>
         </aside>
       </section>
@@ -965,6 +1062,7 @@ and run pnpm build-components</pre>
       <section class="slide" aria-label="Review agents">
         <div class="stage">
           <div class="frame">
+            <p class="eyebrow">The loop</p>
             <h2>
               {capitalized(inWords(stats.agents.length))} reviewers that never
               edit
@@ -976,16 +1074,15 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            17:45. Subagents in .claude/agents, each with a narrow job: what axe
+            18:00. Subagents in .claude/agents, each with a narrow job: what axe
             can't catch, the API docs against the props, the blog against the
             CSS it explains, browser support, the changelog, the CSS, the
             examples, framework idioms and parity.
           </p>
           <p>
             Read-only on purpose: a reviewer that fixes things hides what it
-            found. /audit runs them on the diff or sweeps an area, verifies
-            every finding against the current code, and merges them into
-            TODO.md.
+            found. /audit runs them, verifies every finding against the current
+            code, and merges them into TODO.md.
           </p>
         </aside>
       </section>
@@ -993,6 +1090,7 @@ and run pnpm build-components</pre>
       <section class="slide" aria-label="TODO.md">
         <div class="stage">
           <div class="frame">
+            <p class="eyebrow">The loop</p>
             <h2>Everything goes in <code>TODO.md</code></h2>
             <pre
               class="term term-md"
@@ -1012,7 +1110,7 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            18:30. One Markdown file for everything. Each item has a severity
+            18:45. One Markdown file for everything. Each item has a severity
             from 1 to 10, every file cited with its lines, a one-sentence
             summary, a recommended action, and options when there's more than
             one way to fix it.
@@ -1025,7 +1123,6 @@ and run pnpm build-components</pre>
                 ({ count, outcome }) => `${format(count)} ${outcome}`,
               ),
             )}.
-            A test checks the format like code.
           </p>
         </aside>
       </section>
@@ -1033,7 +1130,8 @@ and run pnpm build-components</pre>
       <section class="slide" aria-label="The TODO loop">
         <div class="stage">
           <div class="frame">
-            <h2>The loop</h2>
+            <p class="eyebrow">The loop</p>
+            <h2>Answers in seconds</h2>
             <ol class="flow flow-small">
               <li>Audit</li>
               <li>I answer</li>
@@ -1076,7 +1174,8 @@ and run pnpm build-components</pre>
       <section class="slide" aria-label="Release checklists">
         <div class="stage">
           <div class="frame">
-            <h2>The release has its own lists</h2>
+            <p class="eyebrow">The loop</p>
+            <h2>Checks and checklist, same loop</h2>
             <div class="meters">
               <div>
                 <p class="meter-name">Manual checks</p>
@@ -1103,10 +1202,10 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            20:45. /dev/checks holds what no test can see: real devices, screen
+            20:30. /dev/checks holds what no test can see: real devices, screen
             readers, touch. /dev/checklist holds the polish and launch work.
             Same loop: I copy the page with my comments, the agent sets the
-            boxes, does the work and notes the outcome.
+            boxes, does the work and notes Done, Fixed, Started or Skipped.
           </p>
           <p>
             Plus {stats.stress} stress pages, each opened with every example
@@ -1116,9 +1215,32 @@ and run pnpm build-components</pre>
         </aside>
       </section>
 
+      <section
+        class="slide slide-divider"
+        aria-label="Things I could only do now"
+      >
+        <div class="stage">
+          <div class="frame">
+            <h2>Things I could only do now</h2>
+            <ul class="words">
+              <li>Compiler</li>
+              <li>Blocks</li>
+              <li>Theme builder</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            21:15. Three things I'd never have attempted on a hobby budget
+            before.
+          </p>
+        </aside>
+      </section>
+
       <section class="slide" aria-label="The compiler">
         <div class="stage">
           <div class="frame">
+            <p class="eyebrow">Compiler</p>
             <h2>
               One Astro file, {inWords(PACKAGE_FRAMEWORK_IDS.length)} frameworks
             </h2>
@@ -1133,18 +1255,20 @@ and run pnpm build-components</pre>
               </ul>
             </div>
             <p class="big">
-              {stats.handWritten} of {format(stats.compiledFiles)} files by hand
+              {stats.handWritten
+                ? `${stats.handWritten} of ${format(stats.compiledFiles)} files by hand`
+                : `All ${format(stats.compiledFiles)} files compiled`}
             </p>
           </div>
         </div>
         <aside class="notes">
           <p>
-            21:30. {capitalized(inWords(PACKAGE_FRAMEWORK_IDS.length))} copies
+            21:45. {capitalized(inWords(PACKAGE_FRAMEWORK_IDS.length))} copies
             of every component, kept in sync by hand, is busywork. So every
             component is written once, in Astro, and a compiler of about
             {format(Math.round(stats.compilerLines / 1000) * 1000)} lines writes
             the {listOf(compiled.map(labelOf))} files and their types. Examples
-            work the same way.
+            and blocks work the same way.
           </p>
           <p>
             Two-way binding comes from the model in api.ts: bind:value in
@@ -1158,6 +1282,7 @@ and run pnpm build-components</pre>
       <section class="slide" aria-label="Compiler output">
         <div class="stage">
           <div class="frame">
+            <p class="eyebrow">Compiler</p>
             <h2>One slot, {inWords(outputs.length)} idioms</h2>
             <ul class="idioms">
               {outputs.map((output) => <li>
@@ -1176,155 +1301,80 @@ and run pnpm build-components</pre>
           <p>
             It refuses rather than guesses: anything outside its grammar fails
             with one of {stats.codes} codes, and --explain says how to fix it.
-            Then I either teach it the construct, or write that file by hand and
-            list it in a ledger with the reason.
-            {capitalized(inWords(stats.handWritten))} files are left.
+            {stats.handWritten
+              ? `${capitalized(inWords(stats.handWritten))} files are still written by hand.`
+              : "The ledger of hand-written files is empty now: every file is compiled."}
+          </p>
+          <p>
+            And the compiler isn't what I trust, the checks are: every component
+            with every prop value in every framework is compared with Astro,
+            every example is compared in the browser, and it all runs in {apps}.
           </p>
         </aside>
       </section>
 
-      <section class="slide" aria-label="Checks">
+      <section class="slide" aria-label="Blocks">
         <div class="stage">
           <div class="frame">
-            <h2>Trust the checks, not the compiler</h2>
-            <ul class="tiles tiles-three">
-              <li><strong>{stats.unit}</strong> unit test files</li>
-              <li><strong>{stats.e2e}</strong> browser specs</li>
-              <li><strong>{appCount}</strong> real apps</li>
+            <p class="eyebrow">Blocks</p>
+            <h2>{stats.blocks} blocks</h2>
+            <ul class="shots shots-blocks">
+              {blockFrames.map((frame) => <li>
+                <div class="shot shot-block">
+                  <iframe
+                    inert
+                    loading="lazy"
+                    src={frame.src}
+                    tabindex="-1"
+                    title={frame.label}
+                  ></iframe>
+                </div>
+              </li>)}
             </ul>
           </div>
         </div>
         <aside class="notes">
           <p>
-            23:30. The contract test renders every component with every prop
-            value in every framework and compares the markup with Astro; the
-            parity test does the same for every example.
+            23:30. {stats.blocks} blocks in {stats.blockGroups} categories,
+            plain HTML and CSS, the same in every framework. Live here:
+            {listOf(blockFrames.map((frame) => frame.label))}.
           </p>
           <p>
-            In the browser, every example has to read the same, have the same
-            accessibility tree and hold the same form state after a reset, and
-            hydration has to claim every element. Plus visual and axe tests, in
-            three engines.
-          </p>
-          <p>
-            Then real apps: {apps}. A reference app by hand in
-            {inWords(stats.referenceApps)} frameworks. And Fredahead, an app I
-            build on the prereleases, whose friction log feeds bugs back here.
+            I know AI will barf out blocks like these in five seconds. But they
+            show what the library can do, and every block I add finds something
+            to improve in the library itself.
           </p>
         </aside>
       </section>
 
-      <section class="slide slide-ratchets" aria-label="Ratchets">
+      <section class="slide" aria-label="Theme builder">
         <div class="stage">
           <div class="frame">
-            <h2>Ledgers that only shrink</h2>
-            <div class="embed" style="--zoom: 1.3">
-              <Ratchets />
+            <p class="eyebrow">Theme builder</p>
+            <div class="shot shot-builder">
+              <iframe
+                inert
+                loading="lazy"
+                src="/theme-builder/"
+                tabindex="-1"
+                title="The Theme builder"
+              ></iframe>
             </div>
           </div>
         </div>
         <aside class="notes">
           <p>
-            25:00. Every accepted exception lives in a ledger: known
-            accessibility violations, accepted markup drift between frameworks,
-            allowlists.
+            24:30. The Theme builder: customize a theme without learning every
+            token and how they interact. I really get to use OPUI here and
+            stretch its legs.
           </p>
           <p>
-            A ledger can shrink freely. The history job in CI fails when one
-            grows, unless a commit says Ledger-Change: intended. That happened
-            {history.ledgerChanges} times in 6.0: always a decision, never an
-            accident.
-          </p>
-        </aside>
-      </section>
-
-      <section class="slide" aria-label="Release safety nets">
-        <div class="stage">
-          <div class="frame">
-            <h2>You can't forget the changelog</h2>
-            <ol class="flow">
-              <li>Remove a prop</li>
-              <li>Tests fail</li>
-              <li>Until the changelog says so</li>
-            </ol>
-          </div>
-        </div>
-        <aside class="notes">
-          <p>
-            26:00. The release notes are tested like code. A token, prop or
-            class from the last release that disappears fails until a Breaking
-            or Removed entry names it.
-          </p>
-          <p>
-            An Added or Changed entry needs a What's new note on the component
-            page, and a Breaking one needs a section in the migration guide.
-            Visual baselines only come from CI, and only the bot may commit
-            them.
-          </p>
-        </aside>
-      </section>
-
-      <section class="slide" aria-label="Tests that delete code">
-        <div class="stage">
-          <div class="frame">
-            <h2>Tests that tell you to delete code</h2>
-            <ul class="tiles tiles-three tiles-words">
-              <li>The browser caught up</li>
-              <li>The dependency got fixed</li>
-              <li>The feature is Baseline</li>
-            </ul>
-          </div>
-        </div>
-        <aside class="notes">
-          <p>
-            26:45. Workarounds are debt with a timer. An engine bug fails with
-            "expected to fail but passed". The tooling-bugs test reproduces
-            every bug a workaround exists for, and fails when an update fixes
-            it. The compat test fails once a fallback's feature is Baseline. A
-            hand-written file fails once the compiler would write the same.
-          </p>
-          <p>
-            And every rule is fed a sample it must flag, since a broken rule
-            passes a clean repo too.
-          </p>
-        </aside>
-      </section>
-
-      <section class="slide" aria-label="Who does what">
-        <div class="stage">
-          <div class="frame">
-            <h2>Who does what</h2>
-            <div class="sides">
-              <div>
-                <h3>Me</h3>
-                <ul>
-                  <li>Direction</li>
-                  <li>New things</li>
-                  <li>Decisions</li>
-                </ul>
-              </div>
-              <div>
-                <h3>Claude</h3>
-                <ul>
-                  <li>Digging</li>
-                  <li>Fixes and ports</li>
-                  <li>Audits</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        <aside class="notes">
-          <p>
-            27:30. The split that worked for me. I own the architecture and the
-            direction, answer on /dev/todo in seconds per item, and do the
-            manual checks.
-          </p>
-          <p>
-            Claude does the digging and comes with options, the fixes, ports,
-            docs and changelog, the audits, and keeps the ledgers shrinking. The
-            exception is adding something new: there I micro-manage every
-            detail, because that's where the fun is.
+            Start from the default, an example theme or a gallery theme. Import
+            a theme's CSS, a list of colors, or an image to take the brand color
+            from. Moods, and a shuffle that leaves the settings you locked
+            alone. Preview on components, states, blocks or the whole site, in
+            light, dark and more contrast, with a contrast report. Export
+            theme.css or tokens.json, or share it as a link.
           </p>
         </aside>
       </section>
@@ -1334,19 +1384,21 @@ and run pnpm build-components</pre>
           <div class="frame">
             <h2>What I'd tell you</h2>
             <ol class="takeaways">
+              <li>Build a fence</li>
+              <li>Assume zero knowledge</li>
+              <li>Plan before code</li>
               <li>Plan in a file, not a chat</li>
-              <li>Fail at the edit</li>
-              <li>Rules live in checks</li>
-              <li>Refuse, don't guess</li>
+              <li>Make the errors talk</li>
               <li>Ledgers only shrink</li>
-              <li>Keep the fun part</li>
             </ol>
           </div>
         </div>
         <aside class="notes">
           <p>
-            28:30. If you take one thing: put the plan somewhere both you and
-            the agent can read, and make the checks talk.
+            25:30. If you take one thing: put the plan somewhere both you and
+            the agent can read, and fence the agent in with checks that tell it
+            what to do next. Then spend your own attention on the new things,
+            because that's where the fun is.
           </p>
         </aside>
       </section>
@@ -1367,7 +1419,7 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            29:30. The release post has the full story, and the repo has
+            26:30. The release post has the full story, and the repo has
             everything from the talk: the guides, hooks, agents and TODO.md.
           </p>
         </aside>
@@ -1688,22 +1740,6 @@ and run pnpm build-components</pre>
     line-height: 1.15;
   }
 
-  .kicker {
-    color: var(--ui-primary-text);
-    font-family: var(--font-bricolage-grotesque), sans-serif;
-    font-size: 2.6em;
-    font-weight: var(--ui-font-weight-heading);
-  }
-
-  .quote {
-    color: var(--ui-text-strong);
-    font-family: var(--font-bricolage-grotesque), sans-serif;
-    font-size: 2.6em;
-    font-weight: var(--ui-font-weight-label);
-    line-height: 1.1;
-    text-wrap: balance;
-  }
-
   .words {
     display: grid;
     gap: 1em;
@@ -1720,29 +1756,6 @@ and run pnpm build-components</pre>
       font-weight: var(--ui-font-weight-label);
       padding: 1.2em 1em;
       text-align: center;
-    }
-  }
-
-  .number {
-    color: var(--ui-primary-text);
-    font-family: var(--font-bricolage-grotesque), sans-serif;
-    font-size: 6em;
-    font-weight: var(--ui-font-weight-heading);
-    line-height: 1;
-
-    span {
-      color: var(--ui-text);
-      font-family: var(--ui-font-family-body);
-      font-size: 0.25em;
-      font-weight: var(--ui-font-weight-body);
-    }
-  }
-
-  .number-small {
-    font-size: 3.5em;
-
-    span {
-      font-size: 0.4em;
     }
   }
 
@@ -1773,17 +1786,6 @@ and run pnpm build-components</pre>
 
   .tiles-three {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .tiles-words li {
-    align-content: center;
-    color: var(--ui-text-strong);
-    font-family: var(--font-bricolage-grotesque), sans-serif;
-    font-size: 1.5em;
-    font-weight: var(--ui-font-weight-label);
-    line-height: 1.15;
-    min-block-size: 5em;
-    text-align: center;
   }
 
   .flow {
@@ -1974,31 +1976,6 @@ and run pnpm build-components</pre>
     }
   }
 
-  .sides {
-    display: grid;
-    gap: 2em;
-    grid-template-columns: repeat(2, 1fr);
-
-    > div {
-      background-color: var(--ui-surface-tonal);
-      border-radius: var(--ui-radius-large);
-      padding: 1.2em 1.5em;
-    }
-
-    h3 {
-      font-size: 1.8em;
-    }
-
-    ul {
-      display: grid;
-      font-size: 1.4em;
-      gap: 0.3em;
-      list-style: none;
-      margin: 0.6em 0 0;
-      padding: 0;
-    }
-  }
-
   .takeaways {
     counter-reset: step;
     display: grid;
@@ -2075,8 +2052,135 @@ and run pnpm build-components</pre>
     }
   }
 
+  .slide-divider .frame {
+    background-color: var(--ui-primary);
+    color: var(--ui-on-primary);
+
+    h2,
+    .big {
+      color: var(--ui-on-primary);
+    }
+
+    .tiles li,
+    .words li {
+      background-color: var(--ui-surface);
+    }
+
+    .tiles li {
+      color: var(--ui-text);
+    }
+  }
+
+  .screenshot {
+    block-size: auto;
+    border-radius: var(--ui-radius-large);
+    box-shadow: var(--ui-shadow-elevated);
+    inline-size: auto;
+    justify-self: center;
+    max-block-size: 30rem;
+    max-inline-size: 100%;
+    object-fit: contain;
+  }
+
+  .placeholder {
+    align-content: center;
+    border: 0.15em dashed var(--ui-border-color);
+    border-radius: var(--ui-radius-large);
+    color: var(--ui-text-subtle);
+    display: grid;
+    min-block-size: 26rem;
+    text-align: center;
+  }
+
+  .fence {
+    display: flex;
+    gap: 0.5em;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+    position: relative;
+
+    &::before,
+    &::after {
+      background-color: var(--ui-border-color);
+      block-size: 0.6em;
+      content: "";
+      inset-inline: 0;
+      position: absolute;
+    }
+
+    &::before {
+      inset-block-start: 35%;
+    }
+
+    &::after {
+      inset-block-start: 75%;
+    }
+
+    li {
+      align-content: end;
+      background-color: var(--ui-palette-tonal);
+      block-size: 9em;
+      clip-path: polygon(50% 0, 100% 1.4em, 100% 100%, 0 100%, 0 1.4em);
+      color: var(--ui-text-strong);
+      display: grid;
+      font-weight: var(--ui-font-weight-label);
+      inline-size: 5.2em;
+      line-height: 1.15;
+      padding: 0.6em 0.3em;
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+  }
+
+  .grill {
+    background-color: var(--ui-surface-tonal);
+    border-radius: var(--ui-radius-large);
+    display: grid;
+    font-size: 1.25em;
+    gap: 0.3em;
+    padding: 1.2em 1.4em;
+
+    p {
+      margin: 0;
+    }
+
+    strong {
+      color: var(--ui-text-strong);
+    }
+  }
+
+  .grill-answer {
+    margin-block-end: 0.8em;
+
+    &::before {
+      color: var(--ui-primary-text);
+      content: "→ ";
+    }
+
+    &:last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  .shot-block {
+    aspect-ratio: 16 / 9;
+  }
+
+  .shot-builder {
+    aspect-ratio: 16 / 9;
+    inline-size: 60rem;
+    justify-self: center;
+  }
+
+  .shots-blocks {
+    grid-template-columns: repeat(2, 25rem);
+    justify-content: center;
+  }
+
   .shot-wide {
-    aspect-ratio: 16 / 7;
+    aspect-ratio: 16 / 6;
   }
 
   .chart {
@@ -2089,7 +2193,7 @@ and run pnpm build-components</pre>
 
   .bars {
     align-items: end;
-    block-size: 15em;
+    block-size: 12em;
     display: grid;
     gap: 2px;
     grid-auto-columns: 1fr;

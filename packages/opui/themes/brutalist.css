@@ -25,7 +25,7 @@
     --ui-button-padding-inline-small: 0.75rem;
     --ui-button-padding-inline-x-small: 0.625rem;
     --ui-button-size-x-small: calc(32px * var(--ui-density));
-    --ui-card-padding: 1.5rem;
+    --ui-card-padding: calc(1.5rem * var(--ui-space-scale));
     --ui-choice-accent: var(--ui-primary);
     --ui-choice-on-accent: var(--ui-on-primary);
     --ui-chip-size: calc(24px * var(--ui-density));
@@ -42,7 +42,7 @@
     --ui-field-bg-color: var(--ui-surface-raised);
     --ui-field-border-color: var(--ui-border-color);
     --ui-field-border-width: 2px;
-    --ui-field-padding-inline: 0.75rem;
+    --ui-field-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-field-helper-font-size: var(--ui-font-size-small);
     --ui-field-helper-text-color: var(--ui-text);
     --ui-field-placeholder-text-color: color-mix(
@@ -84,7 +84,7 @@
     --ui-letter-spacing-heading: 0;
     --ui-line-height-compact: 1.5;
     --ui-line-height-body: 1.5;
-    --ui-list-item-padding-inline: 0.5rem;
+    --ui-list-item-padding-inline: calc(0.5rem * var(--ui-space-scale));
     --ui-on-inverse: var(--ui-on-primary);
     --ui-palette-source: oklch(0.675 0.1725 259.5);
     --ui-primary-source: var(--ui-palette-source);

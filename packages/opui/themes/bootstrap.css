@@ -42,7 +42,7 @@
     --ui-field-label-text-color: var(--ui-text);
     --ui-field-label-font-size: 1rem;
     --ui-field-label-font-weight: 400;
-    --ui-field-padding-inline: 0.75rem;
+    --ui-field-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-focus-ring-color: oklch(from var(--ui-palette-source) l c h / 0.25);
     --ui-focus-ring-offset: 0px;
     --ui-focus-ring-width: 0.25rem;

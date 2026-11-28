@@ -502,13 +502,13 @@ const scaledOverrideProblem = (
   value: string,
   scaled: Map<string, string>,
 ) => {
-  const knob = scaled.get(name)
-  if (!knob || value.trim() === "revert-layer") return undefined
-  return [knob, ...scaled.keys()].some((token) =>
+  const primitive = scaled.get(name)
+  if (!primitive || value.trim() === "revert-layer") return undefined
+  return [primitive, ...scaled.keys()].some((token) =>
     value.includes(`var(${token})`),
   )
     ? undefined
-    : `${name}: ${value} drops ${knob}, so the size stops following it. Write calc(<length> * var(${knob})), or calc(<length> * var(${knob}) / <your ${knob}>) for the length it has at a value your theme sets, or build it from another scaled token`
+    : `${name}: ${value} drops ${primitive}, so the size stops following it. Write calc(<length> * var(${primitive})), or calc(<length> * var(${primitive}) / <your ${primitive}>) for the length it has at a value your theme sets, or build it from another scaled token`
 }
 
 const overridesIn = (css: string) =>
@@ -526,6 +526,8 @@ describe("scaled tokens", () => {
     expect(scaled.get("--ui-button-size")).toBe("--ui-density")
     expect(scaled.get("--ui-space-4")).toBe("--ui-space-scale")
     expect(scaled.has("--ui-radius")).toBe(false)
+    expect(scaled.get("--ui-card-padding")).toBe("--ui-space-scale")
+    expect(scaled.has("--ui-tabs-selected-radius")).toBe(false)
     const controlSize = Object.values(tokensJson())
       .flatMap((section) => Object.entries(section))
       .find(([key]) => key === "ui-control-size")?.[1]
@@ -562,13 +564,24 @@ describe("scaled tokens", () => {
       "drops --ui-space-scale",
     )
     expect(
+      scaledOverrideProblem("--ui-card-padding", "1.5rem", scaled),
+    ).toContain("drops --ui-space-scale")
+    expect(
       [
         ["--ui-control-size-small", "calc(2rem * var(--ui-density))"],
         ["--ui-control-size-small", "calc(2rem * var(--ui-density) / 0.9)"],
         ["--ui-button-size", "var(--ui-control-size-large)"],
         ["--ui-control-size", "revert-layer"],
         ["--ui-radius", "4px"],
+        ["--ui-tabs-selected-radius", "var(--ui-radius)"],
       ].map(([name, value]) => scaledOverrideProblem(name, value, scaled)),
-    ).toEqual([undefined, undefined, undefined, undefined, undefined])
+    ).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
   })
 })

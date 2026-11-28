@@ -295,21 +295,22 @@ export const themeTokens = () =>
     (token) => tokenTier(token.name) !== "local",
   )
 
-const SCALE_KNOBS = ["--ui-density", "--ui-space-scale"]
+const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
+const EXTENT = /-(gap|margin|padding|size|space)(-|$)/
 
 export const scaledTokens = (tokens = themeTokens()) => {
   const scaled = new Map<string, string>()
-  const knobOf = (value: string) =>
-    SCALE_KNOBS.find((knob) => value.includes(`var(${knob})`)) ??
+  const primitiveOf = (value: string) =>
+    SCALE_PRIMITIVES.find((primitive) => value.includes(`var(${primitive})`)) ??
     [...scaled].find(([name]) => value.includes(`var(${name})`))?.[1]
   let grew = true
   while (grew) {
     grew = false
     for (const token of tokens) {
-      if (token.optional || scaled.has(token.name)) continue
-      const knob = knobOf(token.value)
-      if (knob) {
-        scaled.set(token.name, knob)
+      if (scaled.has(token.name) || !EXTENT.test(token.name)) continue
+      const primitive = primitiveOf(token.value)
+      if (primitive) {
+        scaled.set(token.name, primitive)
         grew = true
       }
     }

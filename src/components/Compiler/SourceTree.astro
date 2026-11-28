@@ -102,10 +102,10 @@ const toNodes = (items: TreeItem[]): Node[] =>
       const line = lineOf(`${item.list}?.map(`)
       return {
         children: toNodes(item.children ?? []),
-        detail: `as ${item.item}, keyed by ${item.key}`,
         kind: "loop",
         label: item.list ?? "",
         line,
+        note: `as ${item.item}, keyed by ${item.key}`,
         reads: readsOf(item.reads),
         tone: "success",
       }
@@ -169,6 +169,32 @@ const toNodes = (items: TreeItem[]): Node[] =>
   })
 
 const tree = toNodes(component.tree as TreeItem[])
+
+const rowBudget = 66
+const rows = (nodes: Node[], depth = 0): { size: number; text: string }[] =>
+  nodes.flatMap((node) => {
+    const text = [
+      node.kind,
+      node.label,
+      node.detail,
+      node.note,
+      node.line && `line ${node.line}`,
+    ]
+      .filter(Boolean)
+      .join(" ")
+    return [
+      { size: text.length + depth * 4, text },
+      ...rows(node.children, depth + 1),
+    ]
+  })
+const widest = rows(tree)
+  .toSorted((a, b) => a.size - b.size)
+  .at(-1)
+if (widest && widest.size > rowBudget) {
+  throw new Error(
+    `${owner}: the row ${JSON.stringify(widest.text)} takes ${widest.size} characters, more than the ${rowBudget} the 56ch container query in the style was measured for: measure the longest row in each theme, raise the query to the most it needs and the budget to the new row`,
+  )
+}
 
 const count = (nodes: Node[], detail: string): number =>
   nodes.reduce(
@@ -328,14 +354,22 @@ const lines = source.trimEnd().split("\n")
   }
 
   .source-tree-root {
+    container: source-tree / inline-size;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-caption);
     padding: var(--ui-space-3) var(--ui-space-4);
   }
 
   .source-tree-children {
     border-inline-start: var(--ui-border-width) solid var(--ui-border-color);
     margin-block-start: var(--ui-space-1);
-    margin-inline-start: var(--ui-space-3);
-    padding-inline-start: var(--ui-space-3);
+    margin-inline-start: var(--ui-space-2);
+    padding-inline-start: var(--ui-space-1);
+
+    @container source-tree (inline-size >= 56ch) {
+      margin-inline-start: var(--ui-space-3);
+      padding-inline-start: var(--ui-space-3);
+    }
   }
 
   .source-tree-row {
@@ -347,6 +381,10 @@ const lines = source.trimEnd().split("\n")
     gap: var(--ui-space-1) var(--ui-space-2);
     grid-template-columns: auto minmax(0, 1fr) auto;
     padding: var(--ui-space-1);
+
+    @container source-tree (inline-size >= 56ch) {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+    }
 
     &:hover {
       background-color: var(--ui-surface-tonal);
@@ -399,8 +437,19 @@ const lines = source.trimEnd().split("\n")
   }
 
   .source-tree-detail,
-  .source-tree-line {
+  .source-tree-line,
+  .source-tree-note {
     color: var(--ui-text-subtle);
+  }
+
+  .source-tree-note {
+    grid-column: 2 / -1;
+    grid-row: 2;
+
+    @container source-tree (inline-size >= 56ch) {
+      grid-column: 3;
+      grid-row: 1;
+    }
   }
 
   .source-tree-text {
@@ -410,7 +459,7 @@ const lines = source.trimEnd().split("\n")
   }
 
   .source-tree-line {
-    grid-column: 3;
+    grid-column: -2;
     white-space: nowrap;
   }
 

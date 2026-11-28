@@ -95,13 +95,27 @@ const panels = ports.map((port) => {
   }
   return {
     ...port,
-    added: marked.size,
+    count:
+      marked.size === 0
+        ? "no lines added"
+        : `${marked.size} lines from the model`,
     lines: source
       .trimEnd()
       .split("\n")
       .map((text, index) => ({ marked: marked.has(index + 1), text })),
   }
 })
+
+const headerBudget = 46
+const longest = panels
+  .map(({ count, file }) => `${file} ${count}`)
+  .toSorted((a, b) => a.length - b.length)
+  .at(-1)
+if (longest && longest.length > headerBudget) {
+  throw new Error(
+    `${owner}: the header ${JSON.stringify(longest)} takes ${longest.length} characters, more than the ${headerBudget} the 49ch container query in the style was measured for: measure the longest header in each theme, raise the query to the most it needs and the budget to the new header`,
+  )
+}
 
 const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
 ---
@@ -122,14 +136,12 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
     </div>
   </div>
   <div class="binding-ports">
-    {panels.map(({ added, file, label, lines, note }) => <div
+    {panels.map(({ count, file, label, lines, note }) => <div
       class="binding-panel"
     >
       <p class="binding-file">
         <code>{file}</code>
-        <span class="binding-count">
-          {added === 0 ? "no lines added" : `${added} lines from the model`}
-        </span>
+        <span class="binding-count">{count}</span>
       </p>
       <p class="binding-note">
         <strong>{label}:</strong>
@@ -177,6 +189,9 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
     background-color: var(--ui-surface);
     border: var(--ui-border-width) solid var(--ui-border-color);
     border-radius: var(--ui-radius-large);
+    container: binding-panel / inline-size;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
     min-inline-size: 0;
     overflow: hidden;
   }
@@ -187,10 +202,13 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
     display: grid;
     font-family: var(--ui-font-family-body);
     font-size: var(--ui-font-size-small);
-    gap: var(--ui-space-2);
-    grid-template-columns: 1fr auto;
+    gap: 0 var(--ui-space-2);
     margin: 0;
     padding: var(--ui-space-2) var(--ui-space-4);
+
+    @container binding-panel (inline-size >= 49ch) {
+      grid-template-columns: 1fr auto;
+    }
 
     & code {
       background: none;
@@ -203,7 +221,10 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
   .binding-count {
     color: var(--ui-text-subtle);
     font-size: var(--ui-font-size-caption);
-    text-align: end;
+
+    @container binding-panel (inline-size >= 49ch) {
+      text-align: end;
+    }
   }
 
   .binding-note {

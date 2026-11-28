@@ -18,7 +18,7 @@ Set the [primitive, global and component tokens](https://opui.dev/html/guide/con
 }
 ```
 
-The [Theme builder](https://opui.dev/theme-builder.md) writes one for you. Put pinned global tokens, like `--ui-primary`, on `:where(html, .ui-scope, .ui-contrast-more)`.
+The [Theme builder](https://opui.dev/theme-builder.md) writes one. Put pinned global tokens, like `--ui-primary`, on `:where(html, .ui-scope, .ui-contrast-more)`.
 
 ### Example themes
 

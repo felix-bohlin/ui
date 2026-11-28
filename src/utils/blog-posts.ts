@@ -1,5 +1,5 @@
 export const blog = {
-  description: "How the components are made, one technique at a time.",
+  description: "How the components are made.",
   title: "Open Props UI blog",
 }
 
@@ -23,7 +23,7 @@ export const posts = [
     category: "under-the-hood",
     date: "2026-10-02",
     description:
-      "Most components, built one step at a time. Pick a step and the demo runs only the CSS up to it.",
+      "Most components, built up in steps. Pick a step and the demo runs only the CSS up to it.",
     includesAllBuilds: true,
     navLabel: "All build-ups",
     slug: "under-the-hood",
@@ -268,7 +268,7 @@ export const posts = [
     component: "select",
     date: "2026-10-02",
     description:
-      "appearance: base-select, ::picker(select) and :open for a fully styled select.",
+      "appearance: base-select, ::picker(select) and :open for a select styled with CSS.",
     features: ["customizable-select", "open-pseudo"],
     now: "`appearance: base-select` makes the real `<select>` stylable, with `<selectedcontent>` and `::picker(select)`.",
     slug: "select-base-select",
@@ -282,7 +282,7 @@ export const posts = [
     category: "under-the-hood",
     component: "spinner",
     date: "2026-10-02",
-    description: "aria-busy=true is all it takes to show a spinner.",
+    description: "aria-busy=true shows a spinner.",
     features: ["animations-css", "not"],
     now: '`[aria-busy="true"]` is the only switch, and a `::before` ring spins.',
     slug: "spinner-aria-busy",

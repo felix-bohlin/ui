@@ -3400,7 +3400,7 @@
   {
     "id": "guide-accessibility-astro",
     "title": "Accessibility",
-    "description": "A few basics to get you started. Open Props UI leans on native HTML, so a lot comes for free, but you still decide the names, the order and the content. Test with a keyboard and a screen reader.",
+    "description": "Open Props UI builds on native HTML, so the browser handles much of it, but you decide the names, the order and the content. Test with a keyboard and a screen reader.",
     "keywords": "a11y aria focus ring forced colors high contrast keyboard navigation reduced motion screen reader",
     "category": "Guide",
     "url": "/astro/guide/accessibility/"
@@ -3464,7 +3464,7 @@
   {
     "id": "guide-acknowledgments-astro",
     "title": "Acknowledgments",
-    "description": "Open Props UI stands on a lot of shoulders. These are the people, projects and resources that made it possible.",
+    "description": "The people, projects and resources Open Props UI builds on.",
     "keywords": "credits inspiration thanks",
     "category": "Guide",
     "url": "/astro/guide/acknowledgments/"
@@ -3900,7 +3900,7 @@
   {
     "id": "guide-getting-started-astro",
     "title": "Getting started",
-    "description": "OPUI ships first-class Astro 7 components. Install the package, import what you need, and you're set.",
+    "description": "OPUI ships Astro 7 components. Install the package and import what you need.",
     "keywords": "install npm setup ssr",
     "category": "Guide",
     "url": "/astro/guide/getting-started/"
@@ -4107,7 +4107,7 @@
   {
     "id": "blog-select-base-select",
     "title": "A select you can style",
-    "description": "appearance: base-select, ::picker(select) and :open for a fully styled select.",
+    "description": "appearance: base-select, ::picker(select) and :open for a select styled with CSS.",
     "headings": "The problem The trick Try it Fallback base-select A rebuilt listbox: a button, a popup, ARIA roles and JavaScript for focus, keyboard and typeahead. `appearance: base-select` makes the real `<select>` stylable, with `<selectedcontent>` and `::picker(select)`. customizable-select open-pseudo",
     "category": "Blog",
     "url": "/blog/select-base-select/"
@@ -4115,7 +4115,7 @@
   {
     "id": "blog-spinner-aria-busy",
     "title": "Spinners from aria-busy",
-    "description": "aria-busy=true is all it takes to show a spinner.",
+    "description": "aria-busy=true shows a spinner.",
     "headings": "The problem The trick Try it Fallback aria-busy A spinner class for sighted users and `aria-busy` for assistive technology, kept in sync. `[aria-busy=\"true\"]` is the only switch, and a `::before` ring spins. animations-css not",
     "category": "Blog",
     "url": "/blog/spinner-aria-busy/"
@@ -4171,7 +4171,7 @@
   {
     "id": "blog-under-the-hood",
     "title": "Under the hood",
-    "description": "Most components, built one step at a time. Pick a step and the demo runs only the CSS up to it.",
+    "description": "Most components, built up in steps. Pick a step and the demo runs only the CSS up to it.",
     "headings": "How it works",
     "category": "Blog",
     "url": "/blog/under-the-hood/"

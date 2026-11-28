@@ -98,7 +98,7 @@ const openTodos = itemCount(todo.sections)
         <li>
           What is in 6.0: {newFrameworks}, {newComponents.length} new components
           and the Layout classes, a token system with {themeCount} example
-          themes to prove it, blocks, the Theme builder and a lot more docs.
+          themes to prove it, blocks, the Theme builder and more docs.
         </li>
         <li>
           Why a major: {breaking} breaking entries, the first major since 5.0,
@@ -119,68 +119,58 @@ const openTodos = itemCount(todo.sections)
   <TitleCard />
 
   <p>
-    When the project started everything was written by hand. The focus was to be
-    the component library that uses modern CSS and HTML that didn't seem to
-    exist yet. In short, I wanted to build that library, learn all the cool
-    tricks and techniques and ultimately pass them on. Not that I counted on
-    having a massive user base, but inspiring at least one person was a win and
-    good enough for me. I really liked the shadcn model - they did the hard
-    work, you get to grab everything and make it your own, so a key
-    consideration from the start was to have very pragmatic and readable CSS
-    that any user at any level could grasp and then modify.
+    When the project started, everything was written by hand. I wanted to build
+    the component library on modern CSS and HTML that didn't seem to exist yet,
+    learn the tricks and techniques along the way and pass them on. I didn't
+    count on a massive user base: inspiring one person was good enough for me. I
+    liked the shadcn model - they did the hard work, you grab everything and
+    make it your own - so from the start the CSS had to be pragmatic and
+    readable enough for any user at any level to grasp and modify.
   </p>
 
   <p>That was then.</p>
 
   <p>
-    Well I mean you can still do all these things (don't worry), but since AI
-    has gotten so good that writing anything by hand has become unnecessary, the
-    core concepts stayed but the scope changed. I could think bigger in terms of
-    the library's scope and architecture. In 6.0, the CSS has become less
-    readable for sure, but with the added benefit of the features that the new
-    design system and layer architecture provided. I always had the 6.0
-    structure in mind when I started out the project, but it felt like it
-    wouldn't be very approachable for people and I had worries about maintaining
-    that on a hobby level.
+    You can still do all these things, but now that AI has made writing anything
+    by hand unnecessary, the core concepts stayed and the scope changed. I could
+    think bigger about the library's scope and architecture. The CSS in 6.0 is
+    less readable, but it gains the features of the new design system and layer
+    architecture. I had the 6.0 structure in mind from the start, but it didn't
+    seem approachable and I worried about maintaining it as a hobby project.
   </p>
 
   <Blueprint state="sketch" />
 
   <p>
-    Now with a chance to start fresh, I wanted to implement my initial vision.
-    Wouldn't it be cool to have one CSS codebase that was flexible and thought
-    through enough to handle almost any style - shadcn, Material design,
-    Bootstrap (I know, but it has charm), some wacky brutalist experiment, you
-    name it! If I could make that work, I could be pretty certain it would be
-    flexible enough that anyone else could probably customize it to their needs
-    as well.
+    With a chance to start over, I wanted to build my initial vision: one CSS
+    codebase thought through enough to handle almost any style - shadcn,
+    Material design, Bootstrap (I know, but it has charm), a wacky brutalist
+    experiment. If that worked, it would be flexible enough for anyone to
+    customize to their needs.
   </p>
 
   <p>
-    After deciding on this direction, I still wanted a way for people to pick up
-    on the CSS tricks, so I went all in on documentation. Not only better
-    component docs, but also a whole new blog dedicated to explaining the inner
-    workings and design decisions behind each component. Now, I know very few
-    people will read it, I know, I know, but maybe someone will point their LLM
-    to it and it will find it useful. I don't know, somehow I'd like to move the
-    needle regardless of how little. If nothing else I'm having a lot of fun
-    doing this anyhow.
+    I still wanted people to pick up the CSS tricks, so I went all in on
+    documentation: better component docs, and a new blog that explains the inner
+    workings and design decisions behind each component. I know very few people
+    will read it, but maybe someone will point their LLM to it and find it
+    useful. I'd like to move the needle, however little. If nothing else, I'm
+    having a lot of fun doing this.
   </p>
 
-  <p>Enough yapping, here's what I'd like to highlight for 6.0!</p>
+  <p>Here's what I'd like to highlight in 6.0.</p>
 
   <Hero />
 
   <section id="design-system">
     <h2>It's a proper design system now</h2>
     <p>
-      Or at least I've tried. I'm no Brad Frost or Dave Rupert or whatever, but
-      I've been around and hopefully picked up a thing or two along the way. In
-      case I haven't, that's why I'm throwing all these example themes on the
-      library as a stress test. CSS variable/token tiering and more robust
-      architecture are two of my absolute favorite additions to 6.0. This
-      re-architecture also exposed a lot of weak points in the previous design,
-      so I was kind of forced to go through all components and update them.
+      Or at least I've tried. I'm no Brad Frost or Dave Rupert, but I've
+      hopefully picked up a thing or two along the way. In case I haven't, the
+      example themes stress test the library. CSS variable/token tiering and a
+      more robust architecture are my two favorite additions to 6.0. The
+      re-architecture also exposed weak points in the previous design, so I had
+      to go through all components and update them.
     </p>
 
     <h3 id="example-themes">The example themes</h3>
@@ -362,7 +352,7 @@ const openTodos = itemCount(todo.sections)
       >
       on Field,
       <DocLink href="/components/divider#content">content in a Divider</DocLink
-      >, and x-small and large sizes for every field. Go on, poke at a few:
+      >, and x-small and large sizes for every field. Try a few:
     </p>
     <NewComponents />
   </section>
@@ -413,13 +403,11 @@ const openTodos = itemCount(todo.sections)
   <section id="blocks">
     <h2>Blocks!</h2>
     <p>
-      I know no one will probably use a single one of them. AI will barf out
-      these blocks in five seconds - it's why Tailwind Plus (or whatever it's
-      called) isn't a thing anymore. But if no one uses them, they will at least
-      serve as a showcase of what can be done and how you can work with OPUI.
-      Also a great way to find new components to add back to the library. For
-      each block I add, I hope to demonstrate the possibilities but also find
-      ways to improve the library itself.
+      Probably no one will use a single one of them. AI will barf out these
+      blocks in five seconds - it's why Tailwind Plus (or whatever it's called)
+      isn't a thing anymore. But they show what can be done and how to work with
+      OPUI, and each block I add is a way to find new components and other
+      improvements for the library.
     </p>
     <p>
       There are {allBlocks.length} of them in {blockGroups.length} categories,
@@ -430,11 +418,9 @@ const openTodos = itemCount(todo.sections)
 
   <section id="theme-builder">
     <h2>Theme builder</h2>
-    <p>This one is exciting!</p>
     <p>
-      Not only do I really get to use OPUI and stretch its legs here, but for
-      users it provides a way to easily customize their themes without having to
-      learn every token and variable and how they interact.
+      Here I get to use OPUI and stretch its legs, and it lets you customize a
+      theme without learning every token and how they interact.
     </p>
     <ul>
       <li>Export to <code>theme.css</code> or <code>tokens.json</code>.</li>
@@ -489,7 +475,7 @@ const openTodos = itemCount(todo.sections)
         <code>bind:group</code>; Astro and Vue with parts instead of slots.
       </li>
       <li>
-        The parity test keeps the shells honest: every example rendered in every
+        The parity test checks the shells: every example rendered in every
         framework and compared against Astro, accepted drift in a
         <code>.diff</code> ledger that only shrinks, 22 alignment fixes in this
         release.
@@ -649,7 +635,7 @@ const openTodos = itemCount(todo.sections)
       </li>
       <li>
         The exception is adding something new: that is where the fun is,
-        micro-managing and directing every detail carefully.
+        directing every detail.
       </li>
     </ul>
   </section>
@@ -657,32 +643,31 @@ const openTodos = itemCount(todo.sections)
   <section id="working-with-ai">
     <h2>Working with AI</h2>
     <p>
-      So how do you actually run a release this size with agents? Not in the
-      chat, it turns out. A chat is fine for one task, but 6.0 was hundreds of
-      them, and every new session starts out knowing nothing about the last one.
-      What I needed was somewhere for the issues to live that both the agents
-      and I could read, and a quick way for me to answer them.
+      How do you run a release this size with agents? Not in the chat. A chat is
+      fine for one task, but 6.0 was hundreds of them, and every new session
+      knows nothing about the last one. I needed a place for the issues that
+      both the agents and I could read, and a quick way for me to answer them.
     </p>
     <p>
-      The somewhere is a plain Markdown file, <code>TODO.md</code>. Everything
-      goes in there. Most of it comes from audits: {inWords(reviewAgents)}
-      review agents, one each for accessibility, the API docs, the blog, browser
+      That place is a plain Markdown file, <code>TODO.md</code>, and everything
+      goes in it. Most of it comes from audits: {inWords(reviewAgents)} review
+      agents, one each for accessibility, the API docs, the blog, browser
       support, the changelog, the CSS, the examples, framework idioms and
       framework parity. They only report, they never edit. Each finding gets a
       severity from 1 to 10, the files and lines it is about, a one-sentence
       summary and a recommended action.
     </p>
     <p>
-      Reading a file like that by hand gets old fast, so the docs site grew a
-      few dev pages that only exist in the dev build. They are built with OPUI,
-      so I get to use my own library every day too.
+      Reading that file by hand gets old fast, so the docs site has a few dev
+      pages that only exist in the dev build. They are built with OPUI, so I use
+      my own library every day too.
     </p>
     <ul>
       <li>
         <code>/todo</code> renders <code>TODO.md</code>. Each item shows its
         summary as the headline and the recommendation with an Accept button.
         When there is more than one way to fix it the options are a radio group,
-        and there is a comment field when I want something else entirely.
+        and there is a comment field when I want something else.
       </li>
       <li>
         <code>/checks</code> holds the manual checks before the release, the
@@ -693,7 +678,7 @@ const openTodos = itemCount(todo.sections)
         is done, in progress or skipped.
       </li>
     </ul>
-    <p>The loop goes like this:</p>
+    <p>The loop:</p>
     <ol>
       <li>An audit or I add items to the file.</li>
       <li>
@@ -711,12 +696,11 @@ const openTodos = itemCount(todo.sections)
       </li>
     </ol>
     <p>
-      What I like about it is where the decisions end up. The agent does the
-      digging and comes with a proposal, and I say yes, no or "not like that" in
-      a few seconds per item. The planning lives in the file and not in my head
-      or in a chat that is gone tomorrow, so any session can pick up where the
-      last one stopped. And since the page has to be able to read the file, a
-      unit test checks its format like everything else.
+      I like where the decisions end up. The agent does the digging and makes a
+      proposal, and I say yes, no or "not like that" in a few seconds per item.
+      The planning lives in the file, not in my head or in a chat that is gone
+      tomorrow, so any session can pick up where the last one stopped. Since the
+      page has to read the file, a unit test checks its format.
     </p>
     <p>
       As I write this, {doneTodos} items are closed and {openTodos} are still

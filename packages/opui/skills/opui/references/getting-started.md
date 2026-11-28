@@ -196,7 +196,7 @@ Either import everything in your main CSS file:
 @import "opui-css/css/imports.css";
 ```
 
-Or pick and choose the parts you want to include:
+Or import only the parts you use:
 
 ```css
 @import "opui-css/css/layers.css";
@@ -276,7 +276,7 @@ Colors, density, corners and fonts, exported as one CSS file.
 
 ## Astro
 
-OPUI ships first-class Astro 7 components. Install the package, import what you need, and you're set.
+OPUI ships Astro 7 components. Install the package and import what you need.
 
 ### Quick start
 
@@ -611,7 +611,7 @@ A macro called with anything but one dict, such as `Button("Save")`, throws ther
 
 ## React
 
-OPUI ships first-class React 19 components. Install the package, import what you need, and you're set.
+OPUI ships React 19 components. Install the package and import what you need.
 
 ### Quick start
 
@@ -822,7 +822,7 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 
 ## Solid
 
-OPUI ships first-class Solid 2 components. Install the package, import what you need, and you're set.
+OPUI ships Solid 2 components. Install the package and import what you need.
 
 ### Quick start
 
@@ -1028,7 +1028,7 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 
 ## Svelte
 
-OPUI ships first-class components for Svelte 5.57 and later. Install the package, import what you need, and you're set.
+OPUI ships components for Svelte 5.57 and later. Install the package and import what you need.
 
 ### Quick start
 
@@ -1262,7 +1262,7 @@ Every component renders full HTML on the server. The props in the last column ne
 
 ## Vue
 
-OPUI ships first-class components for Vue 3.5.2 and later. Install the package, import what you need, and you're set.
+OPUI ships components for Vue 3.5.2 and later. Install the package and import what you need.
 
 ### Quick start
 

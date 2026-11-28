@@ -12,13 +12,12 @@ import Validation from "../../component-examples/field/Validation.astro"
     <h2>The problem</h2>
     <p>
       <code>:invalid</code> matches as soon as the page loads. A required field
-      that is still empty turns red before anyone has typed a thing, and the
-      form opens looking like it already failed.
+      that is still empty turns red before anyone has typed in it, and the form
+      opens looking like it already failed.
     </p>
     <p>
       The usual fix is JavaScript that adds a <code>touched</code> or
-      <code>dirty</code> class on blur and styles errors off that class. Not
-      anymore.
+      <code>dirty</code> class on blur and styles errors off that class.
     </p>
   </section>
 

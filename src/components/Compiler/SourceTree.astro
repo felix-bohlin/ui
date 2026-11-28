@@ -341,11 +341,11 @@ const lines = source.trimEnd().split("\n")
   .source-tree-row {
     align-items: baseline;
     border-radius: var(--ui-radius-small);
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     font-family: var(--ui-font-family-body);
     font-size: var(--ui-font-size-caption);
     gap: var(--ui-space-1) var(--ui-space-2);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     padding: var(--ui-space-1);
 
     &:hover {
@@ -394,6 +394,7 @@ const lines = source.trimEnd().split("\n")
     background: none;
     color: var(--ui-text-strong);
     font-family: var(--ui-font-family-code);
+    overflow-wrap: anywhere;
     padding: 0;
   }
 
@@ -402,16 +403,23 @@ const lines = source.trimEnd().split("\n")
     color: var(--ui-text-subtle);
   }
 
+  .source-tree-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ui-space-2);
+  }
+
   .source-tree-line {
-    margin-inline-start: auto;
+    grid-column: 3;
+    white-space: nowrap;
   }
 
   .source-tree-reads {
     color: var(--ui-text-subtle);
     display: none;
-    flex-basis: 100%;
     flex-wrap: wrap;
     gap: var(--ui-space-1);
+    grid-column: 1 / -1;
     padding-inline-start: var(--ui-space-2);
   }
 

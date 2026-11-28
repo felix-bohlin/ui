@@ -184,11 +184,11 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
   .binding-file {
     align-items: baseline;
     border-block-end: var(--ui-border-width) solid var(--ui-border-color);
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     font-family: var(--ui-font-family-body);
     font-size: var(--ui-font-size-small);
     gap: var(--ui-space-2);
+    grid-template-columns: 1fr auto;
     margin: 0;
     padding: var(--ui-space-2) var(--ui-space-4);
 
@@ -203,7 +203,7 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
   .binding-count {
     color: var(--ui-text-subtle);
     font-size: var(--ui-font-size-caption);
-    margin-inline-start: auto;
+    text-align: end;
   }
 
   .binding-note {

@@ -17,8 +17,10 @@ const { node } = Astro.props
 <li class="source-tree-node" data-node-line={node.line}>
   <span class="source-tree-row">
     <span class="source-tree-kind" data-tone={node.tone}>{node.kind}</span>
-    <code class="source-tree-label">{node.label}</code>
-    {node.detail && <span class="source-tree-detail">{node.detail}</span>}
+    <span class="source-tree-text">
+      <code class="source-tree-label">{node.label}</code>
+      {node.detail && <span class="source-tree-detail">{node.detail}</span>}
+    </span>
     {node.line && <span class="source-tree-line">line {node.line}</span>}
     {node.reads.length > 0 && <span class="source-tree-reads">
       reads

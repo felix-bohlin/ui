@@ -1,0 +1,9 @@
+{
+  "files": [
+    "packages/opui/figma/themes",
+    "packages/opui/skills/opui/references",
+    "packages/opui/tokens.json",
+    "public/search-index"
+  ],
+  "sections": ["packages/opui/README.md"]
+}

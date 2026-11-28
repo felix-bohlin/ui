@@ -1,0 +1,96 @@
+---
+import Guide from "../../../layouts/Guide.astro"
+import Code from "../../../components/Code.astro"
+import Bindings from "./partials/Bindings.astro"
+import CssFiles from "./partials/CssFiles.astro"
+import InstallCommand from "./partials/InstallCommand.astro"
+import NextSteps from "./partials/NextSteps.astro"
+import PickAndChoose from "./partials/PickAndChoose.astro"
+import QuickStart from "./partials/QuickStart.astro"
+import ServerSupport from "./partials/ServerSupport.astro"
+---
+
+<Guide overline="Guide">
+  <Fragment slot="title">Getting started</Fragment>
+  <Fragment slot="preamble">
+    OPUI ships first-class components for Svelte 5.57 and later. Install the
+    package, import what you need, and you're set.
+  </Fragment>
+
+  <section id="quick-start">
+    <h2>Quick start</h2>
+    <QuickStart>
+      <Fragment slot="install">
+        <InstallCommand packages="svelte@5" />
+        <Code
+          code={`<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import "opui-css/css/imports.css"
+
+  let { children } = $props()
+</script>
+
+{@render children()}`}
+          lang="svelte"
+        />
+      </Fragment>
+      <Code
+        slot="use"
+        code={`<script lang="ts">
+  import { Button } from "opui-css/svelte"
+</script>
+
+<Button color="primary" variant="filled">Save</Button>`}
+        lang="svelte"
+      />
+    </QuickStart>
+  </section>
+
+  <section id="whats-in-the-css">
+    <h2>What's in the CSS</h2>
+    <CssFiles />
+  </section>
+
+  <section id="css">
+    <h2>Import only what you use</h2>
+    <p>
+      List the files in a CSS file, and import that file in your layout instead
+      of <code>imports.css</code>:
+    </p>
+    <PickAndChoose file="src/styles/main.css" />
+    <Code
+      code={`<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import "../styles/main.css"
+
+  let { children } = $props()
+</script>
+
+{@render children()}`}
+      lang="svelte"
+    />
+  </section>
+
+  <section id="usage">
+    <h2>How to use</h2>
+    <p>
+      Slots are snippets: <code>children</code>, and camelCased names like
+      <code>endText</code>. Form controls bind their value:
+    </p>
+    <Bindings />
+  </section>
+
+  <section id="ssr">
+    <h2>Server rendering</h2>
+    <p>
+      Every component renders full HTML on the server. The props in the last
+      column need hydration.
+    </p>
+    <ServerSupport framework="svelte" />
+  </section>
+
+  <section id="next-steps">
+    <h2>Next steps</h2>
+    <NextSteps />
+  </section>
+</Guide>

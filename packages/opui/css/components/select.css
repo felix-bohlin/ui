@@ -35,10 +35,13 @@
 
     /* Select popover */
     &::picker(select) {
-      --_bg-color: var(--ui-surface-raised);
+      --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
       --_ease-move: var(--ui-ease-move, var(--_ease));
       --_selected-shadow: none;
-      background-image: var(--ui-surface-raised-image, none);
+      background-image: var(
+        --ui-surface-overlay-image,
+        var(--ui-surface-raised-image, none)
+      );
 
       /* Animation on-stage styles */
       border: var(--ui-border-width) solid

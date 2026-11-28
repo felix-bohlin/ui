@@ -3,6 +3,11 @@
     --_motion: var(--ui-motion);
     --_duration: calc(var(--ui-duration-slow) * var(--_motion));
     --_ease: var(--ui-ease-exit);
+    --_elevated-bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
+    --_elevated-bg-image: var(
+      --ui-surface-overlay-image,
+      var(--ui-surface-raised-image, none)
+    );
     --_elevated-shadow: var(--ui-shadow-overlay);
     --_max-inline-size: 60ch;
     border-radius: var(--ui-dialog-radius, var(--ui-radius));

@@ -9,6 +9,7 @@
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
     --_elevated-bg-color: var(--ui-surface-raised);
+    --_elevated-bg-image: var(--ui-surface-raised-image, none);
     --_elevated-shadow: var(--ui-shadow-elevated);
     --_gap: var(--ui-space-4);
     --_media-inline-size: 40%;
@@ -67,7 +68,7 @@
 
     &.ui-elevated {
       --_bg-color: var(--_elevated-bg-color);
-      --_bg-image: var(--ui-surface-raised-image, none);
+      --_bg-image: var(--_elevated-bg-image);
       --_border-color: var(--ui-border-color-raised, var(--_surface-bg-color));
       --_border-width: var(--ui-border-width);
       --_shadow: var(--_elevated-shadow);

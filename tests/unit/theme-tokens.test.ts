@@ -288,6 +288,7 @@ describe("theme tokens", () => {
       "--ui-icon-warning",
       "--ui-link-focus",
       "--ui-surface-image",
+      "--ui-surface-overlay-image",
       "--ui-surface-raised-image",
     ])
   })

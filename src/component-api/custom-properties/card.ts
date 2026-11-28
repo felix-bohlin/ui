@@ -54,6 +54,11 @@ export default {
       "Background of `.ui-elevated`. Defaults to `--ui-surface-raised`.",
     kind: "input",
   },
+  "--_elevated-bg-image": {
+    description:
+      "Image over the background of `.ui-elevated`. Defaults to `--ui-surface-raised-image`, or none.",
+    kind: "input",
+  },
   "--_elevated-shadow": {
     description:
       "Shadow of `.ui-elevated`. Defaults to `--ui-shadow-elevated`.",

@@ -474,10 +474,14 @@ export const themeTokenDescriptions: Record<string, string> = {
     "An image, such as a gradient, painted over `--ui-surface` on the page (`html`). `none` when unset. It spans the whole page and scrolls with it, so give gradient stops a length to keep a glow at the top. Contrast checks measure text against `--ui-surface`, so keep the image close to it.",
   "--ui-surface-inverse":
     "Background of `Tooltip`, the `Carousel` buttons and `kbd`, `var`, `.ui-kbd` and `.ui-var`, inverted against the page.",
+  "--ui-surface-overlay":
+    "Background of what floats over the page: elevated dialogs, drawers, menus, the select picker and the popovers of `Copy` and `FileUpload`. When unset, `--ui-surface-raised`, so overlays and elevated cards share one surface until a theme parts them.",
+  "--ui-surface-overlay-image":
+    "An image painted over `--ui-surface-overlay`, as `--ui-surface-raised-image` is over `--ui-surface-raised`. When unset, `--ui-surface-raised-image`. Contrast checks measure text against the overlay surface, so keep the image close to it.",
   "--ui-surface-raised":
-    "Background of elevated cards and accordions, dialogs, drawers, menus and native select options.",
+    "Background of elevated cards and accordions, and of the overlays while `--ui-surface-overlay` is unset.",
   "--ui-surface-raised-image":
-    "An image, such as a gradient, painted over `--ui-surface-raised` on elevated cards and accordions, dialogs, drawers, menus and the select picker. `none` when unset. Contrast checks measure text against `--ui-surface-raised`, so keep the image close to it.",
+    "An image, such as a gradient, painted over `--ui-surface-raised` on elevated cards and accordions, and on the overlays while `--ui-surface-overlay-image` is unset. `none` when unset. Contrast checks measure text against `--ui-surface-raised`, so keep the image close to it.",
   "--ui-surface-tonal": "Background of tonal variants.",
   "--ui-surface-tonal-hover":
     "Hover fill of a `--ui-surface-tonal` surface: clickable `Chip`s, a filled `Field` and tonal `Button`s with `--ui-button-hover: shade-all`. Derived from `--ui-surface-tonal`, darker in light mode and lighter in dark mode.",

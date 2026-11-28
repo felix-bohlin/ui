@@ -624,6 +624,8 @@
     );
     /* --ui-surface-image: none; */
     /* --ui-surface-raised-image: none; */
+    /* --ui-surface-overlay: var(--ui-surface-raised); */
+    /* --ui-surface-overlay-image: var(--ui-surface-raised-image); */
 
     /* Borders */
     --ui-border-color: light-dark(

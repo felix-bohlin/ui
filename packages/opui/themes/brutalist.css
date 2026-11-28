@@ -103,6 +103,7 @@
       oklch(from var(--ui-palette-source) 0.935 0.0305 calc(h - 4.3)),
       oklch(from var(--ui-palette-source) 0.283 0.019 calc(h + 16.5))
     );
+    --ui-surface-overlay: var(--ui-surface);
     --ui-surface-raised: light-dark(oklch(1 0 0), oklch(0.248 0 0));
     --ui-surface-filled: light-dark(oklch(1 0 0), oklch(0.248 0 0));
     --ui-surface-inverse: var(--ui-primary);

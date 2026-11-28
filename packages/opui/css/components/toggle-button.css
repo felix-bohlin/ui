@@ -27,7 +27,16 @@
     justify-content: center;
     min-block-size: var(--_size);
     min-inline-size: var(--_size);
-    outline-offset: var(--ui-focus-ring-inset);
+    outline-offset: calc(
+      -1 *
+        max(
+          -1 * var(--ui-focus-ring-inset),
+          min(
+            var(--ui-border-width) - var(--ui-focus-ring-inset),
+            (var(--ui-border-width) + var(--ui-focus-ring-inset) + 1px) * 1000
+          )
+        )
+    );
     padding-block: 0;
     padding-inline: var(--ui-space-2);
     position: relative;

@@ -680,6 +680,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `TextField`, `Select` and `Textarea` look disabled, and a filled field no longer darkens on hover, when a disabled `fieldset` disables the control or it has `aria-disabled="true"`, and a disabled `option` no longer makes a `Select` look disabled. Read-only and `aria-disabled` fields get no hover styles.
 - `TextField` and `Select` keep the control height of buttons in Firefox and Safari. Single-line inputs and selects get a definite height, `1lh` plus their padding, so the engine's own input height and padding rounding no longer make the field up to 2px taller. On iPhone and iPad, date and time inputs drop their native look (`css/compat/field.css`), since iOS Safari sizes them with `box-sizing: content-box` and the field's padding would make them taller than the other fields.
 - `TextField`, `Select` and `Textarea` cover the browser's autofill color with the field's own background, so an autofilled input in a `.ui-filled` field no longer shows a page-colored box, and keep the field's text color, so an autofilled value no longer looks fainter than a typed one.
+- `ToggleButton` focus ring stays visible when the border is at least as wide as the ring, as in the brutalist theme, by drawing the ring inside the border instead of on it. Other themes keep the ring where it was.
 - `ToggleButton` only grows inside a `ToggleGroup`. On its own in a flex container it stretched to fill the row.
 - `ToggleButton` in Vue is a radio in a single-selection `ToggleGroup`, like Astro, even with a `type`.
 - `ToggleButton` declares `--_selected-bg-color` on the root with its other inputs, so an override on `.ui-toggle-button` reaches the checked button instead of losing to the checked rule.
@@ -687,6 +688,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `ToggleGroup` keeps its control size in forced colors instead of being one border width short, and the selected item no longer shows a gray divider there.
 - `ToggleGroup` `.ui-vertical` items stretch to the group's width, like `ControlGroup`, so dividers and the checked background line up.
 - `ToggleGroup` is as high as a `ToggleButton` of the same size. The group border made it 2px taller.
+- `ToggleGroup` keeps its whole outline when the first or last item is selected: the selected item no longer paints over the group's border and rounded corners.
 - `ToggleGroup` separators show in forced colors.
 - `ToggleGroup` in Astro renders a passed `role` instead of `radiogroup` or `group`, like Vue.
 - `ToggleGroup` `name` and selection only apply to its own buttons in Astro. A button after a group, or behind an async component in the next group, no longer takes the group's name.

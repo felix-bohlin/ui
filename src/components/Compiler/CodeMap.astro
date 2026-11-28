@@ -120,7 +120,7 @@ const format = (value: number) => value.toLocaleString("en")
 <figure class="code-map ui-not-rich-text">
   <figcaption class="code-map-caption">
     All {staged.length} files behind <code>{entry}</code>, {format(total)} lines
-    in total, grouped by step. Counted fresh every time this page is built.
+    in total, grouped by step. Counted when this page is built.
   </figcaption>
   <ol class="code-map-stages">
     {counted.map(({ files, lines, role, title }) => <li class="code-map-stage">

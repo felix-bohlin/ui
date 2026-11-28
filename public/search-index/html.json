@@ -4074,8 +4074,8 @@
   {
     "id": "blog-inside-the-compiler",
     "title": "Inside the component compiler",
-    "description": "How one Astro file turns into React, Solid, Svelte, Vue and Nunjucks, step by step, with nothing hidden.",
-    "headings": "Why a compiler? The big picture Step 1: read the file Step 2: figure out what each value reads Which line breaks show up Step 3: write the files Two-way binding from one entry in api.ts Types come from the same files Format, then format again When it says no Trust the tests, not the compiler Try it yourself",
+    "description": "How one Astro file turns into React, Solid, Svelte, Vue and Nunjucks, step by step.",
+    "headings": "Why a compiler? The big picture Step 1: read the file Step 2: figure out what each value reads Which line breaks show up Step 3: write the files Two-way binding from one entry in api.ts Types come from the same files Format, then format again When it says no How it's tested Try it yourself",
     "category": "Blog",
     "url": "/blog/inside-the-compiler/"
   },

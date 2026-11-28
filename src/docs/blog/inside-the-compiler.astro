@@ -91,11 +91,10 @@ const format = (value: number) => value.toLocaleString("en")
       {targets} files for you, plus type files for the four that run JavaScript.
     </p>
     <p>
-      But a tool that writes your code is only worth trusting if you can see
-      what it does. So here's the whole thing, step by step, following one
-      component: <DocLink href="/components/timeline">Timeline</DocLink>. Every
-      figure on this page is built from the real code, and the build breaks if
-      one stops matching it.
+      This post follows one component,
+      <DocLink href="/components/timeline">Timeline</DocLink>, through each
+      step. The figures are built from the real code, and the build fails if one
+      stops matching it.
     </p>
   </section>
 
@@ -137,9 +136,8 @@ const format = (value: number) => value.toLocaleString("en")
       and ids. Anything else gets refused.
     </p>
     <p>
-      The template turns into a tree with just a few kinds of nodes: elements,
-      text, values, conditions, loops and slots. That's the whole vocabulary,
-      and it's typed in
+      The template turns into a tree with a few kinds of nodes: elements, text,
+      values, conditions, loops and slots. They're typed in
       <a href={`${repo}/scripts/markup-nodes.ts`}
         ><code>scripts/markup-nodes.ts</code></a
       >.
@@ -304,9 +302,8 @@ const format = (value: number) => value.toLocaleString("en")
     <p>
       There are {codes} codes. <code>--explain</code> tells you what each one
       means and how to fix it, and shows a sample that triggers it for every
-      code a component can actually hit. A test compiles every sample, so the
-      explanations can't drift from what the compiler actually does. Here's a
-      real one:
+      code a component can hit. A test compiles every sample, so the
+      explanations can't drift from what the compiler does. Here's a real one:
     </p>
     <Refusal code="BC103" />
     <p>
@@ -323,11 +320,8 @@ const format = (value: number) => value.toLocaleString("en")
   </section>
 
   <section id="checks">
-    <h2>Trust the tests, not the compiler</h2>
-    <p>
-      You don't have to take the compiler's word for any of this. The tests
-      check what it writes against what Astro renders:
-    </p>
+    <h2>How it's tested</h2>
+    <p>The tests check what the compiler writes against what Astro renders:</p>
     <ul>
       <li>
         The contract test renders all {format(components)} components with every
@@ -363,7 +357,7 @@ node scripts/component-nunjucks.mjs --print Timeline`}
     <p>
       <a href={`${repo}/scripts/AGENTS.md`}><code>scripts/AGENTS.md</code></a>
       lists every part of the compiler, the one rule it owns, and the test that
-      keeps it honest.
+      checks it.
     </p>
   </section>
 </TechniquePost>

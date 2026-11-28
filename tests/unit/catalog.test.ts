@@ -201,6 +201,104 @@ test("a page installs its main stylesheet, its other ones with their elements, i
   expect(catalog.dependentsOf("checkbox")).toEqual([])
 })
 
+test("a family's base page leaves a member's stylesheet, and the stylesheets it brings, to the member's page", () => {
+  const catalog = sampleOf(
+    [
+      [
+        "field",
+        api({
+          component: "Field",
+          css: ["button", "field", "list", "select"],
+          source: "Field",
+        }),
+      ],
+      ["list", api({ component: "List", source: "List" })],
+      [
+        "select",
+        api({
+          component: "SelectButton",
+          css: ["field", "list", "select"],
+          source: "Select",
+        }),
+      ],
+      [
+        "text-field",
+        api({
+          component: "PasswordToggle",
+          css: ["button", "field"],
+          source: "TextField",
+        }),
+      ],
+    ],
+    {
+      button: { title: "Button" },
+      field: { title: "Field" },
+      list: { title: "List" },
+      select: { base: "field", title: "Select" },
+      "text-field": { base: "field", title: "Text field" },
+    },
+  )
+  expect(catalog.dependenciesOf("field")).toEqual(["button"])
+  expect(catalog.dependenciesOf("select")).toEqual(["field", "list"])
+  expect(catalog.dependentsOf("field")).toEqual(["select", "text-field"])
+  expect(catalog.dependentsOf("select")).toEqual([])
+})
+
+test("of two pages that need each other's stylesheets, only the one whose main component does depends on the other", () => {
+  const pair = (listCss?: string[]) =>
+    sampleOf(
+      [
+        ["list", api({ component: "List", css: listCss, source: "List" })],
+        [
+          "list-item",
+          api({ component: "ListItem", css: ["list", "menu"], page: "list" }),
+        ],
+        [
+          "menu",
+          api({ component: "Menu", css: ["list", "menu"], source: "Menu" }),
+        ],
+      ],
+      { list: { title: "List" }, menu: { title: "Menu" } },
+    )
+  const resolved = pair()
+  expect(resolved.dependenciesOf("menu")).toEqual(["list"])
+  expect(resolved.dependenciesOf("list")).toEqual([])
+  expect(resolved.installOf("list").map(({ file }) => file)).toEqual([
+    "list.css",
+  ])
+  expect(() => pair(["list", "menu"]).dependenciesOf("list")).toThrow(
+    "The list and menu pages need each other's stylesheets (menu.css and list.css), and both",
+  )
+})
+
+const cyclesOf =
+  (loaded: Pick<typeof catalog, "dependenciesOf">) => (slugs: string[]) =>
+    slugs.flatMap((start) => {
+      const seen = new Set<string>()
+      const queue = loaded.dependenciesOf(start)
+      while (queue.length > 0) {
+        const page = queue.shift()!
+        if (page === start) return [start]
+        if (seen.has(page)) continue
+        seen.add(page)
+        queue.push(...loaded.dependenciesOf(page))
+      }
+      return []
+    })
+
+test("no docs page depends on itself through the pages it depends on", () => {
+  const ring = sampleOf(
+    [
+      ["a", api({ component: "A", css: ["a", "b"], source: "A" })],
+      ["b", api({ component: "B", css: ["b", "c"], source: "B" })],
+      ["c", api({ component: "C", css: ["a", "c"], source: "C" })],
+    ],
+    { a: { title: "A" }, b: { title: "B" }, c: { title: "C" } },
+  )
+  expect(cyclesOf(ring)(["a", "b", "c"])).toEqual(["a", "b", "c"])
+  expect(cyclesOf(catalog)(Object.keys(pages))).toEqual([])
+})
+
 test("a page in a family takes its base's group and imports its base's component and the ones it uses", () => {
   const catalog = sampleOf(
     [

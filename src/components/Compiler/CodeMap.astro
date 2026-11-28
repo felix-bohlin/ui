@@ -14,7 +14,7 @@ const stages = [
       "scripts/html-tokens.mjs",
       "scripts/markup-nodes.ts",
     ],
-    role: "Parse the Astro file and its frontmatter into one tree",
+    role: "Parse the Astro file into a tree",
     title: "Read",
   },
   {
@@ -23,7 +23,7 @@ const stages = [
       "scripts/component-layout.mjs",
       "scripts/example-display.mjs",
     ],
-    role: "Work out what every value reads, and which whitespace shows",
+    role: "Work out what each value reads and which whitespace shows",
     title: "Analyse",
   },
   {
@@ -49,7 +49,7 @@ const stages = [
       "scripts/component-nunjucks-layout.mjs",
       "scripts/component-nunjucks.mjs",
     ],
-    role: "Write the Nunjucks macro, which has no JavaScript to lean on",
+    role: "Write the Nunjucks macro",
     title: "Emit Nunjucks",
   },
   {
@@ -59,7 +59,7 @@ const stages = [
       "scripts/print-svelte.ts",
       "scripts/print-vue.ts",
     ],
-    role: "Print markup in JSX, Svelte and Vue, shared with the examples",
+    role: "Print JSX, Svelte and Vue, shared with the examples",
     title: "Print",
   },
   {
@@ -68,7 +68,7 @@ const stages = [
       "scripts/component-diagnostics.mjs",
       "scripts/format.mjs",
     ],
-    role: "Run it all, format the output and explain every refusal",
+    role: "Run the build, format the output, explain refusals",
     title: "Run",
   },
 ]
@@ -119,8 +119,8 @@ const format = (value: number) => value.toLocaleString("en")
 
 <figure class="code-map ui-not-rich-text">
   <figcaption class="code-map-caption">
-    All {staged.length} files behind <code>{entry}</code>, {format(total)} lines
-    in total, grouped by step. Counted when this page is built.
+    The {staged.length} files behind <code>{entry}</code>, {format(total)}
+    lines, by step.
   </figcaption>
   <ol class="code-map-stages">
     {counted.map(({ files, lines, role, title }) => <li class="code-map-stage">

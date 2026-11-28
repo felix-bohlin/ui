@@ -30,25 +30,25 @@ const ports: {
     file: "CheckboxInput.react.tsx",
     id: "react",
     label: "React",
-    note: "Nothing. You control a React input with `checked` and `onChange`, or `defaultChecked`, and those already pass through, like on a plain input.",
+    note: "Nothing. `checked`, `onChange` and `defaultChecked` pass through, as on a plain input.",
   },
   {
     file: "CheckboxInput.solid.tsx",
     id: "solid",
     label: "Solid",
-    note: "`control()` sets the `checked` property whenever the prop changes, and puts the `checked` attribute in the server HTML.",
+    note: "`control()` sets the `checked` property when the prop changes, and the `checked` attribute in the server HTML.",
   },
   {
     file: "CheckboxInput.svelte",
     id: "svelte",
     label: "Svelte",
-    note: "`$bindable()` plus a small attachment. It keeps a box the user ticked before hydration, writes each change back to `checked` or `group`, and `defaultChecked` remembers the starting state for a form reset.",
+    note: "`$bindable()` and an attachment that keeps a box ticked before hydration and writes changes back to `checked` or `group`. `defaultChecked` keeps the starting state for a form reset.",
   },
   {
     file: "CheckboxInput.vue",
     id: "vue",
     label: "Vue",
-    note: "`defineModel()` and `v-model`, on a second input that only renders when you bind it. A checkbox nobody binds stays a plain input.",
+    note: "`defineModel()` and `v-model`, on a second input that only renders when bound.",
   },
 ]
 
@@ -108,9 +108,8 @@ const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
 
 <figure class="binding ui-not-rich-text">
   <figcaption class="binding-caption">
-    CheckboxInput declares one model in its <code>api.ts</code>. To show what
-    that adds, this page compiles CheckboxInput again without it and highlights
-    the difference. Everything else is just the Astro file, translated.
+    CheckboxInput's model in <code>api.ts</code>. The highlighted lines are what
+    it adds, found by compiling CheckboxInput again without it.
   </figcaption>
   <div class="binding-sources">
     <div class="binding-panel">

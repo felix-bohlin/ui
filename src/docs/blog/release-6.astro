@@ -509,15 +509,14 @@ const openTodos = itemCount(todo.sections)
       exactly the kind of busywork I'd rather leave to a machine. So in 6.0
       every component is written once, as an Astro file, and a compiler writes
       the {listOf(compiled)} versions and their types. It refuses what it can't
-      translate instead of guessing, and the tests compare every version with
-      the Astro one, so you never have to trust the compiler itself. The
+      translate, and the tests compare every version with the Astro one. The
       examples in the docs work the same way.
     </p>
     <p>
       <DocLink class="ui-link" href="/blog/inside-the-compiler"
         >Inside the component compiler</DocLink
       >
-      follows one component through every step, with the real code at each one.
+      shows how it works.
     </p>
   </section>
 

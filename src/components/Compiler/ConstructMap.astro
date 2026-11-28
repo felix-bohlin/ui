@@ -34,7 +34,7 @@ const constructs: {
       svelte: [{ end: "}: Props = $props()", start: "let {" }],
       vue: ["= defineProps<Props>()"],
     },
-    note: "React and Svelte destructure the props. Solid reads `props.items` where it uses it, so every read stays reactive. Vue declares the props it reads and leaves out `class`, which it passes to the root itself. The Nunjucks macro takes one `props` dict.",
+    note: "React and Svelte destructure the props. Solid reads `props.items` where it's used, to stay reactive. Vue declares the props it reads, without `class`. The Nunjucks macro takes a `props` dict.",
   },
   {
     id: "classes",
@@ -47,7 +47,7 @@ const constructs: {
       svelte: [{ end: "]}", start: "class={[" }],
       vue: [{ end: ']"', start: ':class="[' }],
     },
-    note: "The same array in React, Solid and Svelte, and in Vue without `className`, which Vue adds to the root itself. React joins it with `cx()`, the others take the array as it is, and the Nunjucks macro writes one condition per class.",
+    note: "The same array everywhere, without `className` in Vue. React joins it with `cx()`, and the Nunjucks macro writes one condition per class.",
   },
   {
     id: "rest",
@@ -60,7 +60,7 @@ const constructs: {
       svelte: [{ all: true, start: "...rest" }],
       vue: [],
     },
-    note: "Whatever else the caller passes goes to the root: a spread in React, Solid and Svelte, and `opuiAttributes` in Nunjucks. Vue needs nothing, since it passes the attributes on to the root by itself.",
+    note: "Other attributes go to the root: a spread in React, Solid and Svelte, `opuiAttributes` in Nunjucks. Vue does it by itself.",
   },
   {
     id: "loop",
@@ -73,7 +73,7 @@ const constructs: {
       svelte: [{ end: "{/each}", start: "{#each" }],
       vue: [{ end: "</TimelineItem", start: "<TimelineItem" }],
     },
-    note: "`.map()` stays `.map()` in React, keyed by the index. Solid gets `<For>`, which hands each row over as `entry()`, a function, so the row stays reactive. Svelte gets `{#each}`, Vue `v-for` and Nunjucks `{% for %}`.",
+    note: "React keeps `.map()`, keyed by the index. Solid uses `<For>`, which passes each row as a function, `entry()`. Svelte uses `{#each}`, Vue `v-for` and Nunjucks `{% for %}`.",
   },
   {
     id: "condition",
@@ -86,7 +86,7 @@ const constructs: {
       svelte: [{ end: "{/if}", start: "{#if description}" }],
       vue: ['v-if="description"'],
     },
-    note: "`description && <p>` stays as written in React and Solid, and becomes `{#if}` in Svelte, `v-if` in Vue and `{% if %}` in Nunjucks.",
+    note: "`description && <p>` stays in React and Solid, and becomes `{#if}` in Svelte, `v-if` in Vue and `{% if %}` in Nunjucks.",
   },
   {
     id: "slot",
@@ -112,7 +112,7 @@ const constructs: {
       svelte: [{ end: "{@render children?.()}", start: "{/each}" }],
       vue: ['{{ " "'],
     },
-    note: 'The line break between the rows and the slot can show as a space, so every port keeps one. JSX would drop it, so React and Solid get `{" "}`. Vue would condense it away, so it gets `{{ " " }}`. Svelte and Nunjucks keep the line break, which shows as a space just as it does in HTML.',
+    note: 'The line break between the rows and the slot can show, so each port keeps one space: `{" "}` in React and Solid, `{{ " " }}` in Vue, and the line break itself in Svelte and Nunjucks.',
   },
   {
     id: "imports",
@@ -125,7 +125,7 @@ const constructs: {
       svelte: [{ all: true, start: "import " }],
       vue: [{ all: true, start: "import " }],
     },
-    note: "Each helper import comes from the code that needs it: `cx` from the class list, `For` from the loop, `omit` from the rest and the row's own rest. `TimelineItem` comes from the Astro file's own import, and `Props` from the folder's type file.",
+    note: "`cx` comes from the class list, `For` from the loop and `omit` from the rest. `TimelineItem` comes from the Astro import, and `Props` from the type file.",
   },
 ]
 
@@ -158,9 +158,8 @@ const [astro, ...ports] = panels
 
 <figure class="construct-map ui-not-rich-text">
   <figcaption class="construct-map-caption">
-    Timeline.astro and the five files the compiler writes from it. Pick a piece
-    of the component and a framework to see where it ended up. Every line is
-    read from the repo.
+    Timeline.astro and the five files compiled from it. Pick a piece and a
+    framework.
   </figcaption>
   <div class="construct-map-controls">
     <ToggleGroup

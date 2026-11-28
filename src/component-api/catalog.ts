@@ -93,6 +93,43 @@ export const catalogOf = ({
     return owner !== undefined && owner !== page
   }
 
+  const otherStylesheetsOf = (page: string) =>
+    unique(shownApisOf(page).flatMap(({ api }) => stylesheetsOf(api))).filter(
+      (stylesheet) => isDependency(page, stylesheet),
+    )
+
+  const leftToMember = (page: string, stylesheet: string) =>
+    slugs
+      .filter(
+        (member) =>
+          pages[member].base === page &&
+          otherStylesheetsOf(page).some((name) => ownerOf(name) === member),
+      )
+      .some(
+        (member) =>
+          ownerOf(stylesheet) === member ||
+          otherStylesheetsOf(member).includes(stylesheet),
+      )
+
+  const wantedOf = (page: string) =>
+    otherStylesheetsOf(page).filter(
+      (stylesheet) => !leftToMember(page, stylesheet),
+    )
+
+  const mainNeeds = (page: string, stylesheet: string) =>
+    stylesheetsOf(shownApisOf(page)[0]?.api ?? {}).includes(stylesheet)
+
+  const needs = (page: string, stylesheet: string) => {
+    const owner = ownerOf(stylesheet) ?? ""
+    const back = wantedOf(owner).filter((name) => ownerOf(name) === page)
+    if (back.length === 0) return true
+    const ours = mainNeeds(page, stylesheet)
+    if (ours !== back.some((name) => mainNeeds(owner, name))) return ours
+    throw new Error(
+      `[catalog] The ${page} and ${owner} pages need each other's stylesheets (${stylesheet}.css and ${back.map((name) => `${name}.css`).join(", ")}), and ${ours ? "both" : "neither"} of their main components do: list only the stylesheet the main component needs in its api.ts css, so one page depends on the other`,
+    )
+  }
+
   const installed = new Map<string, ReturnType<typeof installFilesOf>>()
 
   const installOf = (page: string) => {
@@ -131,8 +168,8 @@ export const catalogOf = ({
         ...scripts.filter((script) => script === name).map(js),
       ]),
       ...scripts.filter((script) => !own.includes(script)).map(js),
-      ...stylesheets
-        .filter((stylesheet) => isDependency(page, stylesheet))
+      ...wantedOf(page)
+        .filter((stylesheet) => needs(page, stylesheet))
         .map(css),
     ]
   }

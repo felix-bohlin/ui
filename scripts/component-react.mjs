@@ -528,5 +528,5 @@ export const toReact = (component) => {
     scripts.length > 0 ||
     events.length > 0 ||
     kind?.client === true
-  return `${client ? '"use client"\n\n' : ""}${importLines.join("\n")}\n\n${componentFunction(component.name, `{ ${destructured.join(", ")} }: Props`, body, returned)}`
+  return `${client ? '"use client"\n\n' : ""}${importLines.join("\n")}\n\n${componentFunction(component.name, `${destructured.length === 1 && rest ? rest : `{ ${destructured.join(", ")} }`}: Props`, body, returned)}`
 }

@@ -1112,10 +1112,37 @@ describe("the ports of a sample", () => {
 
   test("Solid writes a tag that is one string as the element, a class list of one entry as the entry, and keeps cx for an entry that can be false", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n\nconst Content = "selectedcontent"\n---\n\n<button class:list={[label ? "ui-labelled" : "ui-sample"]} {...rest}>\n  <Content />\n  <span class:list={[className]} />\n  <i class:list={[label && "ui-label"]} />\n</button>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n\nconst Content = "selectedcontent"\n---\n\n<button class:list={[label ? "ui-labelled" : "ui-sample"]} {...rest}>\n  <Content set:html="" />\n  <span class:list={[className]} />\n  <i class:list={[label && "ui-label"]} />\n</button>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { omit } from "solid-js"\nimport { cx } from "../cx"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "label")\n\n  return (\n    <button class={props.label ? "ui-labelled" : "ui-sample"} {...rest}>\n      <selectedcontent /> <span class={props.class} />{" "}\n      <i class={cx([props.label && "ui-label"])} />\n    </button>\n  )\n}\n',
+    )
+  })
+
+  test("every port writes a tag that is one string as the element, keeps its const where another expression reads it, guards a <selectedcontent> in React and writes it as a dynamic component in Vue, which doesn't know the tag", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n\nconst Content = "selectedcontent"\nconst Mark = "mark"\n---\n\n<button data-tag={Mark} {...rest}>\n  <Content set:html="" />\n  <Mark>New</Mark>\n</button>\n',
+    )
+    expect(ports["react.tsx"]).toBe(
+      'import { defined } from "../attrs"\nimport type { Props } from "./types.react"\n\nexport default function Sample(rest: Props) {\n  const Mark = "mark"\n\n  return (\n    <button data-tag={Mark} {...defined(rest)}>\n      <selectedcontent\n        dangerouslySetInnerHTML={{ __html: "" }}\n        suppressHydrationWarning\n      />{" "}\n      <mark>New</mark>\n    </button>\n  )\n}\n',
+    )
+    expect(ports.svelte).toContain(
+      "<button data-tag={Mark} {...defined(rest)}>\n  <selectedcontent></selectedcontent>\n  <mark>New</mark>\n</button>\n",
+    )
+    expect(ports.vue).toContain(
+      '<component is="selectedcontent"></component>{{ " " }}<mark>New</mark>',
+    )
+  })
+
+  test("a map callback that names an item like a tag const renders the item as its tag", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { items, ...rest } = Astro.props\n\nconst Tag = "b"\n---\n\n<ul {...rest}>\n  <Tag>All</Tag>\n  {items.map((Tag) => <li><Tag>{Tag}</Tag></li>)}\n</ul>\n',
+    )
+    expect(ports["react.tsx"]).toContain(
+      "<b>All</b>\n      {items.map((Tag, index) => (\n        <li key={index}>\n          <Tag>{Tag}</Tag>",
+    )
+    expect(ports.svelte).toContain(
+      "<b>All</b>\n  {#each items as Tag, index (index)}\n    <li>\n      <svelte:element this={Tag}>{Tag}</svelte:element>",
     )
   })
 
@@ -1803,6 +1830,14 @@ describe("the ports of a sample", () => {
     ],
     ["<div {...rest} set:html={html} />", "set:html={html}"],
     ['<div {...rest} set:html="text" />', "set:html={text}"],
+    [
+      "<button {...rest}><selectedcontent></selectedcontent></button>",
+      'a <selectedcontent> without set:html=""',
+    ],
+    [
+      '<button {...rest}><selectedcontent set:html=""><b>Role</b></selectedcontent></button>',
+      'a <selectedcontent> without set:html=""',
+    ],
     [
       "<div {...rest}><Fragment set:html={html} /></div>",
       "<Fragment set:html>",

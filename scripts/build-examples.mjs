@@ -5,6 +5,7 @@ import { join, posix } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { parse, transform } from "@astrojs/compiler"
+import { parserOptions } from "@vue/compiler-dom"
 import { parseFragment } from "parse5"
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
@@ -945,8 +946,6 @@ const markupAttributes = (node, expression, braces) =>
 const openTag = (name, attributes) =>
   attributes ? `<${name} ${attributes}` : `<${name}`
 
-export const VUE_UNKNOWN_TAGS = new Set(["search"])
-
 export const VUE_MODEL_VALUE = ["Tabs", "ToggleGroup"]
 
 const markupTarget = (framework, roles) => {
@@ -1101,7 +1100,7 @@ const markupTarget = (framework, roles) => {
     if (!children && node.component) {
       return `${openTag(node.name, attributes)} />`
     }
-    if (vue && !node.component && VUE_UNKNOWN_TAGS.has(node.name)) {
+    if (vue && !node.component && !parserOptions.isNativeTag(node.name)) {
       return `${openTag("component", [`is="${node.name}"`, attributes].filter(Boolean).join(" "))}>${children}</component>`
     }
     return `${openTag(node.name, attributes)}>${children}</${node.name}>`

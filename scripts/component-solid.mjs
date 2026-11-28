@@ -28,7 +28,6 @@ import {
 import { jsxAttribute } from "./example-encoders.mjs"
 import {
   SOLID_PRAGMA,
-  allCodes,
   byName,
   capitalize,
   chosenSpreadCode,
@@ -148,8 +147,6 @@ const slotsIn = (nodes) =>
 const isReserved = (name) =>
   ts.identifierToKeywordKind(ts.factory.createIdentifier(name)) !== undefined
 
-const staticTag = (code) => /^"([a-z][a-z0-9-]*)"$/.exec(code.trim())?.[1]
-
 const shortName = (attribute) =>
   attribute
     .replace(/^(aria|data)-/, "")
@@ -197,16 +194,7 @@ export const toSolid = (component) => {
     ({ local }) => !stringSlots.includes(local),
   )
   const tagProps = props.filter(({ local }) => variableTags.includes(local))
-  const staticTags = new Map(
-    derived
-      .filter(
-        ({ code, name }) => variableTags.includes(name) && staticTag(code),
-      )
-      .map(({ code, name }) => [name, staticTag(code)]),
-  )
-  const tagConsts = derived.filter(
-    ({ name }) => variableTags.includes(name) && !staticTags.has(name),
-  )
+  const tagConsts = derived.filter(({ name }) => variableTags.includes(name))
   const lowered = tagNamer(component)
   const defaulted = props.filter(
     (entry) => entry.default !== undefined && !tagProps.includes(entry),
@@ -355,22 +343,18 @@ export const toSolid = (component) => {
       `const ${local} = dynamic(${lowered(local)})`,
     ]),
     ...derived.flatMap(({ code, fn, name }) =>
-      staticTags.has(name)
-        ? allCodes(component).some((other) => identifiersIn(other).has(name))
-          ? [`const ${name} = ${code}`]
-          : []
-        : variableTags.includes(name)
-          ? [
-              `const ${lowered(name)} = () => ${rewrite(code)}`,
-              `const ${name} = dynamic(${lowered(name)})`,
-            ]
-          : accessors.has(name)
-            ? [accessorCode(name, code)]
-            : [
-                fn
-                  ? functionCode(name, code)
-                  : `const ${name} = ${rewrite(code)}`,
-              ],
+      variableTags.includes(name)
+        ? [
+            `const ${lowered(name)} = () => ${rewrite(code)}`,
+            `const ${name} = dynamic(${lowered(name)})`,
+          ]
+        : accessors.has(name)
+          ? [accessorCode(name, code)]
+          : [
+              fn
+                ? functionCode(name, code)
+                : `const ${name} = ${rewrite(code)}`,
+            ],
     ),
     ...warnings.map(
       (code) =>
@@ -677,7 +661,7 @@ export const toSolid = (component) => {
         usesDynamicComponent = true
         return "Dynamic"
       }
-      return staticTags.get(node.tag) ?? node.tag
+      return node.tag
     },
     loop: ({ keyed, list, parameters, returned }) => {
       usesFor = true

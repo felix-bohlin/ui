@@ -85,6 +85,7 @@
     "@tabler/icons": "^3.51.0",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@vue/compiler-dom": "catalog:",
     "css-declaration-sorter": "^7.4.0",
     "diff": "^9.0.0",
     "fflate": "^0.8.3",

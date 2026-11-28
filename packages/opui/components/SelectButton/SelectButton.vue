@@ -6,6 +6,6 @@ defineProps<Props>()
 
 <template>
   <button>
-    <selectedcontent v-pre></selectedcontent>
+    <component is="selectedcontent"></component>
   </button>
 </template>

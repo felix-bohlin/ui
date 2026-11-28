@@ -1,3 +1,4 @@
+import { parserOptions } from "@vue/compiler-dom"
 import {
   reactKinds,
   reactPropsOf,
@@ -673,10 +674,14 @@ export const toVue = (component) => {
       const omitted = omitEmptyAttributes(listed, component.file)
       for (const helper of omitted.helpers) attributeHelpers.add(helper)
       const attributes = omitted.attributes.join(" ")
-      const tag = node.variable || node.custom ? "component" : node.tag
+      const unknown =
+        !node.component &&
+        !node.variable &&
+        !parserOptions.isNativeTag(node.tag)
+      const tag = node.variable || unknown ? "component" : node.tag
       const is = node.variable
         ? ` :is="${scope.rename.get(node.tag) ?? node.tag}"`
-        : node.custom
+        : unknown
           ? ` is="${node.tag}"`
           : ""
       const open = `<${tag}${is}${attributes ? ` ${attributes}` : ""}`

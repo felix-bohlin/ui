@@ -190,7 +190,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-focus-ring-color":
     "Color of the keyboard focus ring. Black on surfaces lighter than OKLCH 0.6 and white on darker ones, so it reaches 3:1 on any `--ui-surface`.",
   "--ui-focus-ring-inset":
-    "Negative offset for focus rings drawn inside a control, such as `List` items and select options.",
+    "Negative offset for focus rings drawn inside a control, such as `List` items and select options: `--ui-focus-ring-width`, or twice `--ui-border-width` when that is wider, so a ring inside a bordered box clears a border as wide as the ring instead of covering it.",
   "--ui-focus-ring-offset": "Distance between a control and its focus ring.",
   "--ui-focus-ring-style": "Outline style of the focus ring.",
   "--ui-focus-ring-width": "Width of the focus ring. `3px` with more contrast.",
@@ -515,14 +515,12 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Color of the line under the selected tab of `.ui-line` `Tabs`. When unset, `--ui-tabs-accent`, then `--ui-text-strong`.",
   "--ui-tabs-indicator-size":
     "Thickness of the line under the selected tab of `.ui-line` `Tabs`. When unset, `--ui-border-width-large`.",
-  "--ui-tabs-padding":
-    "Space between the edge of the `Tabs` track, its border included, and the selected pill. When unset, `--ui-space-1`. Line tabs have no track and ignore it.",
   "--ui-tabs-padding-inline":
     "Inline padding of a `Tabs` label. When unset, `--ui-space-4`.",
   "--ui-tabs-selected-bg-color":
     "Background of the selected pill of the default `Tabs`. When unset, `--ui-surface`, and in dark mode `--ui-text-strong` at `--ui-state-selected-alpha-accent`. Filled, line and outlined tabs set their own.",
   "--ui-tabs-selected-radius":
-    "Corner radius of the selected `Tabs` pill. When unset, the track radius less `--ui-tabs-padding`, so the corners nest.",
+    "Corner radius of the selected `Tabs` pill. When unset, the track radius less `--ui-tabs-track-padding`, so the corners nest.",
   "--ui-tabs-selected-text-color":
     "Text color of the selected label of the default `Tabs`, for a pill that `--ui-tabs-selected-bg-color` fills. When unset, `--ui-tabs-accent`, then `--ui-text-strong`. Line and outlined tabs keep `--ui-tabs-accent`, and filled tabs `--ui-on-selected-strong`.",
   "--ui-tabs-size":
@@ -531,6 +529,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Background of the `Tabs` track. When unset, `--ui-surface-tonal`. Line and outlined tabs have none.",
   "--ui-tabs-track-border-color":
     "Border color of the `Tabs` track, drawn at `--ui-border-width`. When unset, `transparent`. Outlined tabs use `--ui-control-border-color`, and line tabs have no border.",
+  "--ui-tabs-track-padding":
+    "Space between the edge of the `Tabs` track, its border included, and the selected pill. When unset, `--ui-space-1`. Line tabs have no track and ignore it.",
   "--ui-target-min-size":
     "The least width and height of a control that has no text of its own: a `Button` in a field's `.ui-start` or `.ui-end`, a `Checkbox`, `Radio` or `Switch` whose label is hidden, the `Carousel` markers and the stars of an input `Rating`. `24px`, the WCAG 2.5.8 minimum target size. It follows neither `--ui-density` nor `--ui-space-scale`, so a compact density or a small spacing scale doesn't shrink it. A theme that copies a design system with smaller targets sets it lower, as `bootstrap.css`, `shadcn.css` and `brutalist.css` set `0px`. See [Density](/guide/theming#density).",
   "--ui-text":

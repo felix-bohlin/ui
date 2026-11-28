@@ -1,6 +1,11 @@
 import type { CustomProperties } from "../types"
 
 export default {
+  "--_accent": {
+    description:
+      "Color of the selected label, and of the indicator of `.ui-line`. `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset.",
+    kind: "input",
+  },
   "--_duration": {
     description:
       "Duration of the color transitions, `--ui-duration-fast` times `--_motion`.",
@@ -18,7 +23,7 @@ export default {
   },
   "--_indicator-bg-color": {
     description:
-      "Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-accent` and falls back to `--ui-text-strong`.",
+      "Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-indicator-bg-color` and falls back to `--_accent`.",
     kind: "input",
   },
   "--_indicator-duration": {
@@ -82,7 +87,7 @@ export default {
   },
   "--_selected-text-color": {
     description:
-      "Text color of the selected tab. Defaults to `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset. `.ui-filled` sets it to `--ui-on-selected-strong`.",
+      "Text color of the selected tab. `--ui-tabs-selected-text-color`, or `--_accent` when a theme leaves it unset. `.ui-line` and `.ui-outlined` set it to `--_accent`, and `.ui-filled` to `--ui-on-selected-strong`.",
     kind: "input",
   },
   "--_size": {

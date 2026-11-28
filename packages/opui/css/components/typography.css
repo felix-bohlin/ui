@@ -804,17 +804,20 @@
       background-color: light-dark(transparent, oklch(0 0 0 / 24%));
 
       @container not style(--ui-color-scheme: dark) {
+        box-shadow: none;
         padding-inline: 0;
       }
 
       @container style(--ui-contrast: more) {
         background-color: transparent;
+        box-shadow: none;
         padding-inline: 0;
       }
     }
 
     :is(del, ins) code {
       background-color: transparent;
+      box-shadow: none;
       padding-inline: 0;
     }
 

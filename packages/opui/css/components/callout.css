@@ -140,6 +140,7 @@
 
       & > svg {
         color: var(--_icon-text-color);
+        inline-size: var(--_icon-size);
         margin-block-start: 0.15em;
       }
     }
@@ -184,7 +185,6 @@
 
       & > svg {
         grid-column: 1;
-        inline-size: var(--_icon-size);
         margin-inline-end: var(--_gap);
       }
 

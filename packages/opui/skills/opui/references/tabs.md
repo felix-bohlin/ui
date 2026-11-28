@@ -95,8 +95,9 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### tabs.css
 
+- `--_accent`: Color of the selected label, and of the indicator of `.ui-line`. `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset.
 - `--_ease`: Easing of the transitions and focus ring. Defaults to `--ui-ease`.
-- `--_indicator-bg-color`: Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-accent` and falls back to `--ui-text-strong`.
+- `--_indicator-bg-color`: Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-indicator-bg-color` and falls back to `--_accent`.
 - `--_indicator-size`: Thickness of the line under the selected tab. `--ui-tabs-indicator-size`, or `--ui-border-width-large` when a theme leaves it unset.
 - `--_inset`: Gap between the track edge and the selected tab's background. `0px` in `.ui-line`.
 - `--_motion`: Motion multiplier for the transitions. `0` turns them off.
@@ -107,7 +108,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_selected-border-color`: Border color of the selected tab. `--ui-control-border-color`, or `--ui-field-border-color` when the theme doesn't set it, so the pill reaches 3:1 against the track; the variant classes set it to `transparent`.
 - `--_selected-radius`: Corner radius of the selected tab. `--ui-tabs-selected-radius`, or `--_radius` less `--_inset` and `--_track-border-width`, so the corners nest.
 - `--_selected-shadow`: Shadow of the selected tab. Defaults to `--ui-shadow-selected`. `.ui-line` and `.ui-outlined` remove it.
-- `--_selected-text-color`: Text color of the selected tab. Defaults to `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset. `.ui-filled` sets it to `--ui-on-selected-strong`.
+- `--_selected-text-color`: Text color of the selected tab. `--ui-tabs-selected-text-color`, or `--_accent` when a theme leaves it unset. `.ui-line` and `.ui-outlined` set it to `--_accent`, and `.ui-filled` to `--ui-on-selected-strong`.
 - `--_size`: Least height of a tab. `--ui-tabs-size`, or `auto` when a theme leaves it unset. `auto` in `.ui-line` and `.ui-vertical`.
 - `--_text-color`: Text color of the unselected tabs. Defaults to `--ui-text-subtle`.
 - `--_track-bg-color`: Background of the track behind the tabs. `--ui-tabs-track-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.
@@ -118,7 +119,7 @@ Outputs: `--_duration`, `--_focus-ring-duration`, `--_indicator-duration` and `-
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-control-border-color`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-ease-move`, `--ui-field-border-color`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-control`, `--ui-font-weight-emphasis`, `--ui-line-height-body`, `--ui-motion`, `--ui-on-selected-strong`, `--ui-radius`, `--ui-selected-strong`, `--ui-shadow-selected`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-tonal`, `--ui-tabs-accent`, `--ui-tabs-font-weight`, `--ui-tabs-indicator-bg-color`, `--ui-tabs-indicator-size`, `--ui-tabs-padding`, `--ui-tabs-padding-inline`, `--ui-tabs-selected-bg-color`, `--ui-tabs-selected-radius`, `--ui-tabs-selected-text-color`, `--ui-tabs-size`, `--ui-tabs-track-bg-color`, `--ui-tabs-track-border-color`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-control-border-color`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-ease-move`, `--ui-field-border-color`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-control`, `--ui-font-weight-emphasis`, `--ui-line-height-body`, `--ui-motion`, `--ui-on-selected-strong`, `--ui-radius`, `--ui-selected-strong`, `--ui-shadow-selected`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-tonal`, `--ui-tabs-accent`, `--ui-tabs-font-weight`, `--ui-tabs-indicator-bg-color`, `--ui-tabs-indicator-size`, `--ui-tabs-padding-inline`, `--ui-tabs-selected-bg-color`, `--ui-tabs-selected-radius`, `--ui-tabs-selected-text-color`, `--ui-tabs-size`, `--ui-tabs-track-bg-color`, `--ui-tabs-track-border-color`, `--ui-tabs-track-padding`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

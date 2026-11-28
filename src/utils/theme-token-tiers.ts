@@ -119,7 +119,6 @@ const componentTokens = [
   "--ui-tabs-font-weight",
   "--ui-tabs-indicator-bg-color",
   "--ui-tabs-indicator-size",
-  "--ui-tabs-padding",
   "--ui-tabs-padding-inline",
   "--ui-tabs-selected-bg-color",
   "--ui-tabs-selected-radius",
@@ -127,6 +126,7 @@ const componentTokens = [
   "--ui-tabs-size",
   "--ui-tabs-track-bg-color",
   "--ui-tabs-track-border-color",
+  "--ui-tabs-track-padding",
 ]
 
 export const themeTokenTiers: Record<string, TokenTier> = Object.fromEntries([

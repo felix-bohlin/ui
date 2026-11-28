@@ -135,14 +135,14 @@
     /* --ui-tabs-font-weight: var(--ui-font-weight-emphasis); */
     /* --ui-tabs-indicator-bg-color: var(--ui-tabs-accent); */
     /* --ui-tabs-indicator-size: var(--ui-border-width-large); */
-    /* --ui-tabs-padding: var(--ui-space-1); */
     /* --ui-tabs-padding-inline: var(--ui-space-4); */
     /* --ui-tabs-selected-bg-color: var(--ui-surface); */
-    /* --ui-tabs-selected-radius: calc(var(--ui-radius) - var(--ui-tabs-padding)); */
+    /* --ui-tabs-selected-radius: calc(var(--ui-radius) - var(--ui-tabs-track-padding)); */
     /* --ui-tabs-selected-text-color: var(--ui-tabs-accent); */
     /* --ui-tabs-size: auto; */
     /* --ui-tabs-track-bg-color: var(--ui-surface-tonal); */
     /* --ui-tabs-track-border-color: transparent; */
+    /* --ui-tabs-track-padding: var(--ui-space-1); */
 
     /* Motion */
     --ui-duration-fast: 0.1s;
@@ -282,7 +282,9 @@
     --ui-focus-ring-color: oklch(
       from var(--ui-surface) clamp(0, (0.6 - l) * 1000, 1) 0 0
     );
-    --ui-focus-ring-inset: calc(-1 * var(--ui-focus-ring-width));
+    --ui-focus-ring-inset: calc(
+      -1 * max(var(--ui-focus-ring-width), 2 * var(--ui-border-width))
+    );
     --ui-focus-highlight: oklch(from var(--ui-focus-ring-color) l c h / 1);
     --ui-on-focus-highlight: oklch(
       from var(--ui-focus-highlight) clamp(0, (0.57 - l) * 1000, 1) 0 0

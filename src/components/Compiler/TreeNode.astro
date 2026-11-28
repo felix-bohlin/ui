@@ -5,6 +5,7 @@ export type Node = {
   kind: string
   label: string
   line?: number
+  note?: string
   reads: { name: string; type: string }[]
   tone: "accent" | "critical" | "info" | "neutral" | "success" | "warning"
 }
@@ -21,6 +22,7 @@ const { node } = Astro.props
       <code class="source-tree-label">{node.label}</code>
       {node.detail && <span class="source-tree-detail">{node.detail}</span>}
     </span>
+    {node.note && <span class="source-tree-note">{node.note}</span>}
     {node.line && <span class="source-tree-line">line {node.line}</span>}
     {node.reads.length > 0 && <span class="source-tree-reads">
       reads

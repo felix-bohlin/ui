@@ -5,8 +5,8 @@ import TechniquePost from "../../layouts/TechniquePost.astro"
 import Code from "../../components/Code.astro"
 import DocLink from "../../components/DocLink.astro"
 import Binding from "../../components/Compiler/Binding.astro"
-import CodeMap from "../../components/Compiler/CodeMap.astro"
 import ConstructMap from "../../components/Compiler/ConstructMap.astro"
+import Pipeline from "../../components/Compiler/Pipeline.astro"
 import Refusal from "../../components/Compiler/Refusal.astro"
 import SourceTree from "../../components/Compiler/SourceTree.astro"
 import { modelKinds } from "../../components/Compiler/compiler"
@@ -105,7 +105,7 @@ const format = (value: number) => value.toLocaleString("en")
       framework's file. Nunjucks has its own writer, since a template language
       has no JavaScript.
     </p>
-    <CodeMap />
+    <Pipeline />
   </section>
 
   <section id="reading">

@@ -2,6 +2,7 @@ export type Props = {
   name?: string
   orientation?: "horizontal" | "vertical"
   overflow?: "scroll" | "wrap"
+  stretch?: boolean
   variant?: "filled" | "line" | "outlined" | "tonal"
 }
 

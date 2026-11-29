@@ -10,9 +10,10 @@ import { themeTokenDescriptions } from "../../src/utils/theme-token-descriptions
 import { themeTokenPromises } from "../../src/utils/theme-token-promises"
 import { themeTokenTiers } from "../../src/utils/theme-token-tiers"
 import {
-  INSTANCE_INPUTS,
-  OVERRIDE_HOOKS,
+  LOCAL_TOKENS,
+  OPTIONAL_GLOBALS,
   parseThemeTokens,
+  scaledTokens,
   sectionKey,
   setThemeToken,
   themeTokenSections,
@@ -89,8 +90,7 @@ describe("theme tokens", () => {
     ).toEqual([
       "Color scheme",
       "Palette",
-      "Palette roles",
-      "Named colors (no severity meaning)",
+      "Palette shades",
       "Intent tokens",
       "Primary",
       "Text",
@@ -117,10 +117,10 @@ describe("theme tokens", () => {
     ])
   })
 
-  test("the table adds the palette steps and the instance inputs", () => {
+  test("the table adds the palette steps and the local tokens", () => {
     const titles = themeTokenSections().map((section) => section.title)
     expect(titles.indexOf("Palette steps")).toBe(titles.indexOf("Palette") + 1)
-    expect(titles.at(-1)).toBe("Instance inputs")
+    expect(titles.at(-1)).toBe("Local tokens")
     const names = (title: string) =>
       themeTokenSections()
         .find((section) => section.title === title)!
@@ -131,19 +131,19 @@ describe("theme tokens", () => {
       ),
     )
     expect(names("Palette steps").every((name) => find(name))).toBe(true)
-    expect(names("Instance inputs")).toEqual(
-      INSTANCE_INPUTS.map((token) => token.name),
+    expect(names("Local tokens")).toEqual(
+      LOCAL_TOKENS.map((token) => token.name),
     )
-    expect(names("Instance inputs").some((name) => find(name))).toBe(false)
+    expect(names("Local tokens").some((name) => find(name))).toBe(false)
   })
 
-  test("every token a stylesheet reads is a theme token or an instance input", () => {
+  test("every token a stylesheet reads is a theme token or a local token", () => {
     const reads = new Set(
       [...componentCss.matchAll(/var\((--ui-[\w-]+)/g)].map(
         (match) => match[1],
       ),
     )
-    const inputs = INSTANCE_INPUTS.map((token) => token.name)
+    const inputs = LOCAL_TOKENS.map((token) => token.name)
     expect(
       [...reads].filter((name) => !find(name) && !inputs.includes(name)),
     ).toEqual([])
@@ -287,6 +287,9 @@ describe("theme tokens", () => {
       "--ui-icon-success",
       "--ui-icon-warning",
       "--ui-link-focus",
+      "--ui-surface-image",
+      "--ui-surface-overlay-image",
+      "--ui-surface-raised-image",
     ])
   })
 
@@ -326,7 +329,7 @@ describe("theme tokens", () => {
     }
   })
 
-  test("the knob block reads no other token, so knobs inherit into every scope", () => {
+  test("the primitive block reads no other token, so primitives inherit into every scope", () => {
     const start = themeSource.indexOf(":where(html) {")
     const end = themeSource.indexOf("\n  }\n", start)
     const block = themeSource.slice(start, end)
@@ -336,7 +339,7 @@ describe("theme tokens", () => {
     expect(reads).toEqual([])
   })
 
-  test("the contrast rules set knobs only, and both set the same ones", () => {
+  test("the contrast rules set primitives only, and both set the same ones", () => {
     const bodies = [
       ...themeSource.matchAll(
         /:where\((?:html:not\(\.ui-contrast-normal\)|\.ui-contrast-more)\) \{([^}]*)\}/g,
@@ -347,52 +350,52 @@ describe("theme tokens", () => {
     expect(bodies[0]).not.toMatch(/var\(--(?:ui-|_)/)
   })
 
-  test("an optional token has one fallback, unless it is a hook with a default per component", () => {
+  test("an optional token has one fallback, unless it is an optional global with a default per component", () => {
     const optional = tokens.filter((token) => token.optional)
     for (const token of optional) {
       const fallbacks = fallbacksOf(token.name)
-      if (tokenTier(token.name) === "hook") {
+      if ((OPTIONAL_GLOBALS as readonly string[]).includes(token.name)) {
         expect(fallbacks.length, token.name).toBeGreaterThan(1)
       } else {
         expect(fallbacks.length, token.name).toBeLessThanOrEqual(1)
       }
     }
-    for (const name of OVERRIDE_HOOKS) {
+    for (const name of OPTIONAL_GLOBALS) {
       expect(find(name)?.optional, name).toBe(true)
     }
-    expect([...OVERRIDE_HOOKS]).toEqual([...OVERRIDE_HOOKS].toSorted())
+    expect([...OPTIONAL_GLOBALS]).toEqual([...OPTIONAL_GLOBALS].toSorted())
   })
 
-  test("every token has a tier, declared beside the hooks, and no tier is stale", () => {
+  test("every token has a tier, and no tier is stale", () => {
     const names = new Set(tokens.map((token) => token.name))
     for (const name of Object.keys(themeTokenTiers)) {
       expect(names, name).toContain(name)
-      expect(OVERRIDE_HOOKS, name).not.toContain(name)
+      expect(OPTIONAL_GLOBALS, name).not.toContain(name)
     }
-    for (const tier of ["component", "knob", "primitive"]) {
+    for (const tier of ["component", "primitive", "scale"]) {
       const names = Object.entries(themeTokenTiers)
         .filter(([name, candidate]) => candidate === tier && !steps.has(name))
         .map(([name]) => name)
       expect(names, tier).toEqual(names.toSorted())
     }
-    expect(tokenTier("--ui-palette-hue")).toBe("knob")
-    expect(tokenTier("--ui-font-size-300")).toBe("primitive")
-    for (const name of steps) expect(tokenTier(name), name).toBe("primitive")
-    expect(tokenTier("--ui-anchor-position-area")).toBe("input")
-    expect(tokenTier("--ui-primary")).toBe("role")
-    expect(tokenTier("--ui-selected")).toBe("hook")
+    expect(tokenTier("--ui-palette-hue")).toBe("primitive")
+    expect(tokenTier("--ui-font-size-300")).toBe("scale")
+    for (const name of steps) expect(tokenTier(name), name).toBe("scale")
+    expect(tokenTier("--ui-anchor-position-area")).toBe("local")
+    expect(tokenTier("--ui-primary")).toBe("global")
+    expect(tokenTier("--ui-selected")).toBe("global")
     expect(tokenTier("--ui-button-size")).toBe("component")
     expect(tokenTier("--ui-code-bg-color")).toBe("component")
-    expect(tokenTier("--ui-backdrop-bg-color")).toBe("role")
-    expect(tokenTier("--ui-control-size")).toBe("role")
-    const knobBlock = themeSource.slice(
+    expect(tokenTier("--ui-backdrop-bg-color")).toBe("global")
+    expect(tokenTier("--ui-control-size")).toBe("global")
+    const primitiveBlock = themeSource.slice(
       themeSource.indexOf(":where(html) {"),
       themeSource.indexOf("\n  }\n", themeSource.indexOf(":where(html) {")),
     )
     for (const token of tokens) {
-      if (tokenTier(token.name) !== "knob") continue
+      if (tokenTier(token.name) !== "primitive") continue
       expect(
-        knobBlock.includes(`${token.name}:`) ||
+        primitiveBlock.includes(`${token.name}:`) ||
           token.name === "--ui-primary-source",
         token.name,
       ).toBe(true)
@@ -409,13 +412,15 @@ describe("theme tokens", () => {
 
   test("tokens.json holds native values where the CSS allows and the CSS beside them", () => {
     const json = tokensJson()
-    expect(json.contrast["ui-text-max-lightness"]).toMatchObject({
-      $type: "number",
-      $value: 0.41,
-    })
+    expect(json.contrast["ui-control-accent-min-lightness-dark"]).toMatchObject(
+      {
+        $type: "number",
+        $value: 0.8,
+      },
+    )
     expect(
-      json.contrast["ui-text-max-lightness"].$extensions.opui,
-    ).toMatchObject({ css: "0.41", modes: { "more-contrast": "0.3" } })
+      json.contrast["ui-control-accent-min-lightness-dark"].$extensions.opui,
+    ).toMatchObject({ css: "0.8", modes: { "more-contrast": "0.9" } })
     expect(json.borders["ui-border-width"]).toMatchObject({
       $type: "dimension",
       $value: { unit: "px", value: 1 },
@@ -431,19 +436,14 @@ describe("theme tokens", () => {
       json.contrast["ui-text-strength-light"].$extensions.opui.css,
     ).toBeUndefined()
     expect(json.state["ui-selected"]).toMatchObject({
-      $extensions: { opui: { optional: true, tier: "hook" } },
+      $extensions: { opui: { optional: true, tier: "global" } },
     })
     expect(json.state["ui-selected"].$value).toBeUndefined()
   })
 
   test("tokens.json groups have fixed keys, not slugs of the theme.css comments", () => {
     expect(Object.keys(tokensJson())).toEqual(
-      expect.arrayContaining([
-        "field",
-        "instance-inputs",
-        "intent",
-        "named-colors",
-      ]),
+      expect.arrayContaining(["field", "intent", "local-tokens"]),
     )
     expect(() => sectionKey("Field and input")).toThrow(
       'The theme.css section "Field and input" has no key',
@@ -493,7 +493,96 @@ describe("component css variables", () => {
     const names = cssVarRows(button).map((row) => row.name)
     expect(names).toContain("--ui-button-radius")
     expect(names).toContain("--ui-button-size")
-    expect(names).toContain("--ui-disabled-opacity")
+    expect(names).toContain("--ui-state-disabled-opacity")
     expect(names).toEqual(names.toSorted())
+  })
+})
+
+const scaledOverrideProblem = (
+  name: string,
+  value: string,
+  scaled: Map<string, string>,
+) => {
+  const primitive = scaled.get(name)
+  if (!primitive || value.trim() === "revert-layer") return undefined
+  return [primitive, ...scaled.keys()].some((token) =>
+    value.includes(`var(${token})`),
+  )
+    ? undefined
+    : `${name}: ${value} drops ${primitive}, so the size stops following it. Write calc(<length> * var(${primitive})), or calc(<length> * var(${primitive}) / <your ${primitive}>) for the length it has at a value your theme sets, or build it from another scaled token`
+}
+
+const overridesIn = (css: string) =>
+  [
+    ...css
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .matchAll(/(--ui-[\w-]+)\s*:\s*([^;{}]+);/g),
+  ].map(([, name, value]) => ({ name, value: value.replace(/\s+/g, " ") }))
+
+describe("scaled tokens", () => {
+  const scaled = scaledTokens()
+
+  test("follow the primitive they are scaled by", () => {
+    expect(scaled.get("--ui-control-size")).toBe("--ui-density")
+    expect(scaled.get("--ui-button-size")).toBe("--ui-density")
+    expect(scaled.get("--ui-space-4")).toBe("--ui-space-scale")
+    expect(scaled.has("--ui-radius")).toBe(false)
+    expect(scaled.get("--ui-card-padding")).toBe("--ui-space-scale")
+    expect(scaled.has("--ui-tabs-selected-radius")).toBe(false)
+    const controlSize = Object.values(tokensJson())
+      .flatMap((section) => Object.entries(section))
+      .find(([key]) => key === "ui-control-size")?.[1]
+    expect(controlSize?.$extensions.opui.scaledBy).toBe("--ui-density")
+  })
+
+  test("an example theme or a Theme builder preset that sets one keeps its primitive", () => {
+    const themes = readdirSync("packages/opui/themes").filter((file) =>
+      file.endsWith(".css"),
+    )
+    const builder = [
+      ...readFileSync("src/utils/theme-builder-controls.ts", "utf8").matchAll(
+        /"(--ui-[\w-]+)":\s*"([^"]+)"/g,
+      ),
+    ].map(([, name, value]) => ({ name, value }))
+    const problems = [
+      ...themes.flatMap((file) =>
+        overridesIn(readFileSync(`packages/opui/themes/${file}`, "utf8")).map(
+          ({ name, value }) => scaledOverrideProblem(name, value, scaled),
+        ),
+      ),
+      ...builder.map(({ name, value }) =>
+        scaledOverrideProblem(name, value, scaled),
+      ),
+    ].filter(Boolean)
+    expect(problems).toEqual([])
+  })
+
+  test("samples the scaled override rule must flag and must keep", () => {
+    expect(
+      scaledOverrideProblem("--ui-control-size-small", "2rem", scaled),
+    ).toContain("drops --ui-density")
+    expect(scaledOverrideProblem("--ui-space-4", "1rem", scaled)).toContain(
+      "drops --ui-space-scale",
+    )
+    expect(
+      scaledOverrideProblem("--ui-card-padding", "1.5rem", scaled),
+    ).toContain("drops --ui-space-scale")
+    expect(
+      [
+        ["--ui-control-size-small", "calc(2rem * var(--ui-density))"],
+        ["--ui-control-size-small", "calc(2rem * var(--ui-density) / 0.9)"],
+        ["--ui-button-size", "var(--ui-control-size-large)"],
+        ["--ui-control-size", "revert-layer"],
+        ["--ui-radius", "4px"],
+        ["--ui-tabs-selected-radius", "var(--ui-radius)"],
+      ].map(([name, value]) => scaledOverrideProblem(name, value, scaled)),
+    ).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
   })
 })

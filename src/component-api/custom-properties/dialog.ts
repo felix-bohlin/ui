@@ -11,6 +11,16 @@ export default {
       "Easing of the open and close transitions. `--ui-ease-enter` while opening and `--ui-ease-exit` while closing.",
     kind: "output",
   },
+  "--_elevated-bg-color": {
+    description:
+      "Background of an elevated dialog. `card.css` declares it as `--ui-surface-raised`, and the dialog sets it to `--ui-surface-overlay`, which falls back to it, like `Drawer` and `Menu`.",
+    kind: "input",
+  },
+  "--_elevated-bg-image": {
+    description:
+      "Image over the background of an elevated dialog: `--ui-surface-overlay-image`, which falls back to `--ui-surface-raised-image`.",
+    kind: "input",
+  },
   "--_elevated-shadow": {
     description:
       "Shadow of the dialog. `card.css` declares it for `.ui-elevated` surfaces, and the dialog sets it to `--ui-shadow-overlay`, like `Drawer` and `Menu`.",

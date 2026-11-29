@@ -1,13 +1,12 @@
-import { createElement } from "react"
 import type { Props } from "./types.react"
 
-export default function SelectButton(props: Props) {
+export default function SelectButton(rest: Props) {
   return (
-    <button {...props}>
-      {createElement("selectedcontent", {
-        dangerouslySetInnerHTML: { __html: "" },
-        suppressHydrationWarning: true,
-      })}
+    <button {...rest}>
+      <selectedcontent
+        dangerouslySetInnerHTML={{ __html: "" }}
+        suppressHydrationWarning
+      />
     </button>
   )
 }

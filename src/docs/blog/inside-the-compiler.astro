@@ -1,0 +1,347 @@
+---
+import { readdirSync, readFileSync } from "node:fs"
+import { DIAGNOSTICS } from "../../../scripts/component-diagnostics.mjs"
+import TechniquePost from "../../layouts/TechniquePost.astro"
+import Code from "../../components/Code.astro"
+import DocLink from "../../components/DocLink.astro"
+import Binding from "../../components/Compiler/Binding.astro"
+import ConstructMap from "../../components/Compiler/ConstructMap.astro"
+import Pipeline from "../../components/Compiler/Pipeline.astro"
+import Refusal from "../../components/Compiler/Refusal.astro"
+import SourceTree from "../../components/Compiler/SourceTree.astro"
+import { modelKinds } from "../../components/Compiler/compiler"
+import { listOf } from "../../utils/count-words"
+import {
+  EXAMPLE_EXTENSIONS,
+  FRAMEWORKS,
+  PACKAGE_FRAMEWORK_IDS,
+} from "../../utils/framework"
+
+const repo = "https://github.com/felix-bohlin/ui/blob/main"
+const componentsDir = "packages/opui/components"
+
+const labelOf = (id: string) =>
+  FRAMEWORKS.find((framework) => framework.id === id)?.label ?? id
+const compiled = PACKAGE_FRAMEWORK_IDS.filter((id) => id !== "astro")
+const formats = listOf(PACKAGE_FRAMEWORK_IDS.map(labelOf))
+const targets = listOf(compiled.map(labelOf))
+
+const components = readdirSync(componentsDir, { recursive: true })
+  .map(String)
+  .filter((file) => /^[^/]+\/[^/]+\.astro$/.test(file)).length
+const examples = readdirSync("src/component-examples", { recursive: true })
+  .map(String)
+  .filter((file) => file.endsWith(".astro")).length
+const ports = components * compiled.length
+
+const portOf = (file: string) =>
+  compiled.find((id) => file.endsWith(`.${EXAMPLE_EXTENSIONS[id]}`))
+const handWritten = Object.keys(
+  JSON.parse(readFileSync("scripts/hand-written-components.json", "utf8")),
+).filter((file) => portOf(file) !== undefined)
+const handWrittenFiles = listOf(
+  [...new Set(handWritten.map((file) => file.split("/")[0]))].map(
+    (folder) =>
+      `${folder} in ${listOf(
+        handWritten
+          .filter((file) => file.startsWith(`${folder}/`))
+          .map((file) => labelOf(portOf(file)!)),
+      )}`,
+  ),
+)
+
+const kinds = listOf(
+  (await modelKinds()).toSorted().map((kind) => `<code>${kind}</code>`),
+)
+const codes = Object.keys(DIAGNOSTICS).length
+const explained = "BC203"
+if (!(explained in DIAGNOSTICS)) {
+  throw new Error(
+    `inside-the-compiler.astro: ${explained} is no longer a code, so the command at the end needs another`,
+  )
+}
+
+const typeFiles = [
+  { file: "types.astro.ts", label: "Astro" },
+  { file: "types.react.ts", label: "React" },
+  { file: "types.solid.ts", label: "Solid" },
+  { file: "types.svelte.ts", label: "Svelte" },
+  { file: "types.vue-props.ts", label: "Vue" },
+].map(({ file, label }) => {
+  const source = readFileSync(`${componentsDir}/Timeline/${file}`, "utf8")
+  const props = /^export type Props = (.+)$/m.exec(source)?.[1]
+  if (!props) {
+    throw new Error(
+      `inside-the-compiler.astro: Timeline/${file} no longer has a one-line Props type`,
+    )
+  }
+  return { file, label, props }
+})
+
+const format = (value: number) => value.toLocaleString("en")
+---
+
+<TechniquePost slug="inside-the-compiler">
+  <section id="why">
+    <h2>Why a compiler?</h2>
+    <p>
+      Every OPUI component ships in {formats}. Kept in sync by hand, the copies
+      drift apart. So each component is written once, in Astro, and
+      <code>pnpm build-components</code> writes the {targets} files, plus type
+      files for the four that run JavaScript.
+    </p>
+    <p>
+      This post follows <DocLink href="/components/timeline">Timeline</DocLink>
+      through the compiler. The figures are built from the code in the repo.
+    </p>
+  </section>
+
+  <section id="the-map">
+    <h2>The files</h2>
+    <p>
+      The compiler is the JavaScript and TypeScript in
+      <a href={`${repo}/scripts`}><code>scripts/</code></a>. It reads the Astro
+      file into a tree, works out what each value reads, and writes each
+      framework's file. Nunjucks has its own writer, since a template language
+      has no JavaScript.
+    </p>
+    <Pipeline />
+  </section>
+
+  <section id="reading">
+    <h2>Step 1: read the file</h2>
+    <p>
+      A component is four hand-written files. The rest of its folder is
+      generated from them:
+    </p>
+    <ul>
+      <li><code>Timeline.astro</code>: the template</li>
+      <li><code>types.ts</code>: the props, in plain TypeScript</li>
+      <li>
+        <code>types.astro.ts</code>: the props plus the attributes of the root
+        element
+      </li>
+      <li>
+        <code>src/component-api/timeline/api.ts</code>: the docs, and the value
+        the component binds, if any
+      </li>
+    </ul>
+    <p>
+      The template is parsed with <code>@astrojs/compiler</code>, the
+      frontmatter with TypeScript. The frontmatter can hold imports, one
+      <code>Astro.props</code> destructure, consts, context reads, dev warnings
+      and ids. Anything else is refused.
+    </p>
+    <p>
+      The template becomes a tree of elements, text, values, conditions, loops
+      and slots, typed in
+      <a href={`${repo}/scripts/markup-nodes.ts`}
+        ><code>scripts/markup-nodes.ts</code></a
+      >.
+    </p>
+    <SourceTree />
+    <ul>
+      <li><code>items?.map(…)</code> becomes a loop, keyed by the index.</li>
+      <li>
+        <code>description &amp;&amp; &lt;p&gt;</code> becomes a condition.
+      </li>
+      <li>
+        <code>TimelineItem</code> is an element that points at its import.
+      </li>
+      <li>Line breaks stay as text. Step 2 decides which ones show.</li>
+    </ul>
+  </section>
+
+  <section id="analysis">
+    <h2>Step 2: work out what each value reads</h2>
+    <p>
+      Turn on <em>Show what each value reads</em> above: the class list reads
+      three props, the loop reads <code>items</code>, and the condition reads
+      <code>description</code> from the loop. Each framework uses that
+      differently:
+    </p>
+    <ul>
+      <li>
+        Solid is reactive where a prop is read, so it reads
+        <code>props.size</code> in the class list and
+        <code>entry().description</code> in each row.
+      </li>
+      <li>
+        Vue adds the caller's class to the root itself, so its file drops
+        <code>className</code> from the class list and <code>class</code> from
+        <code>defineProps</code>.
+      </li>
+      <li>
+        A derived const becomes <code>$derived</code> in Svelte and
+        <code>computed</code> in Vue. React memoizes a context value on the
+        names it reads.
+      </li>
+    </ul>
+
+    <h3 id="whitespace">Which line breaks show</h3>
+    <p>
+      JSX drops a line break between two tags, Vue condenses it, and Svelte and
+      HTML render it as a space. Copied as is, each framework would render
+      different text.
+    </p>
+    <p>
+      So the compiler checks whether each line break can show. One at the edge
+      of a block can't, so it goes. The one between Timeline's rows and the slot
+      sits between two things that could be text, so every framework keeps one
+      space, written its own way. The check uses a model of the browser's
+      default styles and the component CSS, and a browser test compares the
+      model with computed styles.
+    </p>
+  </section>
+
+  <section id="emitting">
+    <h2>Step 3: write the files</h2>
+    <p>
+      React and Solid print through one JSX printer and differ in a small table,
+      such as whether a loop needs a key. Svelte and Vue have their own
+      printers. The example generator uses the same three.
+    </p>
+    <p>
+      Code is built from fragments: a piece of code with its imports, the names
+      it reads and the slots it uses. A file's imports come from the fragments
+      it's made of. Pick <em>Imports</em> to see where each one comes from.
+    </p>
+    <ConstructMap />
+  </section>
+
+  <section id="binding">
+    <h2>Two-way binding</h2>
+    <p>
+      A checkbox binds its value: <code>bind:checked</code> in Svelte,
+      <code>v-model</code> in Vue, <code>checked</code> and
+      <code>onChange</code> in React. The Astro file only renders an input.
+    </p>
+    <p>
+      The bound value is the component's <em>model</em> in <code>api.ts</code>.
+      From the element it reaches, the compiler picks a kind from
+      <code>MODEL_KINDS</code>: <Fragment set:html={kinds} />. Each kind gives
+      every framework the same pieces: attributes, props, script, context,
+      renames and a Vue type parameter, empty where a framework needs none.
+    </p>
+    <Binding />
+  </section>
+
+  <section id="types">
+    <h2>Types</h2>
+    <p>
+      The compiler writes the <code>types.astro.ts</code> type for each
+      framework, with that framework's attribute types:
+    </p>
+    <ul class="compiler-types">
+      {typeFiles.map(({ file, label, props }) => <li>
+        <span>{label}</span>
+        <code>{file}</code>
+        <code>Props = {props}</code>
+      </li>)}
+    </ul>
+    <p>
+      Vue passes attributes on by itself, so its props are the component's own.
+      A test checks each rule of the type compiler with <code>expectTypeOf</code
+      >.
+    </p>
+  </section>
+
+  <section id="formatting">
+    <h2>Formatting</h2>
+    <p>
+      Each React, Solid, Svelte, Vue and type file goes through oxfmt twice. If
+      the second pass changes anything, the build stops, since that output would
+      flip between commits. A test also renders each Astro, Svelte and Vue
+      component from its source formatted at 40 and 200 columns, and expects the
+      same markup.
+    </p>
+  </section>
+
+  <section id="refusing">
+    <h2>When it says no</h2>
+    <p>
+      When a component uses something the compiler doesn't support, it stops
+      with the file, the line and column where it knows them, what it found, a
+      hint and a code. <code>--explain</code> prints what each of the {codes}
+      codes means, how to fix it and, where a component can trigger it, a sample
+      that a test compiles.
+    </p>
+    <Refusal code="BC103" />
+    <p>
+      The fix is to support the construct, or to write that file by hand and
+      list it in
+      <a href={`${repo}/scripts/hand-written-components.json`}
+        ><code>scripts/hand-written-components.json</code></a
+      >
+      with the reason. {format(handWritten.length)} of {format(ports)} component
+      files are hand-written: {handWrittenFiles}. A test fails on a listed file
+      the compiler could write.
+    </p>
+  </section>
+
+  <section id="checks">
+    <h2>Tests</h2>
+    <p>The tests compare what the compiler writes with what Astro renders:</p>
+    <ul>
+      <li>
+        The contract test renders all {format(components)} components with every
+        prop value their types allow, in every framework, and compares the
+        markup with Astro's.
+      </li>
+      <li>
+        The parity test does the same for all {format(examples)} examples and
+        every block.
+      </li>
+      <li>
+        In a browser, each example must have the same text, accessibility tree
+        and form state after a reset, and hydration must reuse every
+        server-rendered element.
+      </li>
+      <li>
+        Everything renders in the dev builds of React, Solid, Svelte and Vue,
+        and a warning fails unless an allowlist names it with a reason.
+      </li>
+    </ul>
+  </section>
+
+  <section id="look-for-yourself">
+    <h2>Run it</h2>
+    <Code
+      code={`pnpm build-components --only Timeline
+pnpm build-components --check
+pnpm build-components --explain ${explained}
+node scripts/component-nunjucks.mjs --print Timeline`}
+      lang="shell"
+    />
+    <p>
+      <a href={`${repo}/scripts/AGENTS.md`}><code>scripts/AGENTS.md</code></a>
+      lists each module, its rule and its test.
+    </p>
+  </section>
+</TechniquePost>
+
+<style>
+  .compiler-types {
+    display: grid;
+    gap: var(--ui-space-2);
+    list-style: none;
+    padding: 0;
+
+    & li {
+      align-items: baseline;
+      display: grid;
+      gap: var(--ui-space-1) var(--ui-space-3);
+      grid-template-columns: 4rem minmax(0, 1fr);
+    }
+
+    & li > span {
+      color: var(--ui-text-strong);
+      font-weight: var(--ui-font-weight-label);
+      grid-row: span 2;
+    }
+
+    & li > code:first-of-type {
+      color: var(--ui-text-subtle);
+    }
+  }
+</style>

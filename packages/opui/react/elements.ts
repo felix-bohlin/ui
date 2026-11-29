@@ -67,6 +67,10 @@ declare module "react" {
         duration?: number | undefined
         limit?: number | undefined
       }
+      selectedcontent: DetailedHTMLProps<
+        HTMLAttributes<HTMLElement>,
+        HTMLElement
+      >
     }
   }
 }

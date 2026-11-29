@@ -9,11 +9,6 @@ import Usage from "./partials/Usage.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 import { OneTimeCode as UIOneTimeCode } from "opui-css/astro"
 
-import FieldCSS from "@opui/css/components/field.css?raw"
-import OneTimeCodeCSS from "@opui/css/components/one-time-code.css?raw"
-
-import oneTimeCodeApi from "../../component-api/one-time-code/api"
-
 export const description =
   "A one-time password (OTP) field: one input drawn as a box per character, with paste and SMS autofill."
 
@@ -42,41 +37,12 @@ export const keywords = ["2fa", "otp", "pin", "verification code"]
 
 <Component
   description={description}
-  slug="one-time-code"
   heroAnatomy
-  apis={[{ title: "One-time code API", api: oneTimeCodeApi }]}
-  browserSupport={[
-    "alt-text-generated-content",
-    "container-queries",
-    "field-sizing",
-    "has",
-    "lh",
-    "overflow-clip",
-    "reading-flow",
-    "registered-custom-properties",
-    "relative-color",
-    "round-mod-rem",
-    "user-pseudos",
-  ]}
-  fallbacks={{
-    "reading-flow":
-      "Without `reading-flow` nothing changes: a one-time code has no parts before its input.",
-  }}
   changelogPaths={[
     { path: "packages/opui/css/components/field.css", type: "css" },
     { path: "packages/opui/css/components/text-field.css", type: "css" },
   ]}
-  installationTabs={[
-    {
-      title: "field.css",
-      code: FieldCSS,
-      lang: "css",
-      isDependency: true,
-    },
-    { title: "one-time-code.css", code: OneTimeCodeCSS, lang: "css" },
-  ]}
 >
-  <Fragment slot="title">One-time code</Fragment>
   <Fragment slot="preamble">
     One-time passwords, verification codes and PINs. Built on
     <DocLink href="/components/field" class="ui-link">Field</DocLink>.
@@ -124,11 +90,21 @@ export const keywords = ["2fa", "otp", "pin", "verification code"]
     <Conditional as="p">
       <Fragment slot="components">
         Write the <code>&lt;input&gt;</code> inside the field, with its
-        <code>id</code> set to <code>for</code> (<code>htmlFor</code> in React),
+        <code>id</code> set to <code>for</code>,
         <code>autocomplete="one-time-code"</code>,
         <code>inputmode="numeric"</code>, <code>maxlength="6"</code> and
-        <code>pattern="[0-9]{6}"</code>. Point its <code>aria-describedby</code>
-        at the end text, <code>&lt;id&gt;-end-text</code>.
+        <code>{'pattern="[0-9]{6}"'}</code>. Point its
+        <code>aria-describedby</code> at the end text,
+        <code>&lt;id&gt;-end-text</code>.
+      </Fragment>
+      <Fragment slot="react">
+        Write the <code>&lt;input&gt;</code> inside the field, with its
+        <code>id</code> set to <code>htmlFor</code>,
+        <code>autoComplete="one-time-code"</code>,
+        <code>inputMode="numeric"</code>, <code>{"maxLength={6}"}</code> and
+        <code>{'pattern="[0-9]{6}"'}</code>. Point its
+        <code>aria-describedby</code> at the end text,
+        <code>&lt;id&gt;-end-text</code>.
       </Fragment>
       <Fragment slot="html">
         The root is a <code>&lt;div class="ui-one-time-code"&gt;</code> with a
@@ -146,7 +122,11 @@ export const keywords = ["2fa", "otp", "pin", "verification code"]
     <h2>Grouped</h2>
     <p>
       Use <PropOrClass prop="grouped" class=".ui-grouped" /> with an even
-      <code>maxlength</code>.
+      <Conditional
+        ><Fragment slot="html"><code>maxlength</code></Fragment
+        ><Fragment slot="components"><code>maxlength</code></Fragment
+        ><Fragment slot="react"><code>maxLength</code></Fragment></Conditional
+      >.
     </p>
 
     <AutoExample name="Grouped" />
@@ -161,8 +141,12 @@ export const keywords = ["2fa", "otp", "pin", "verification code"]
   <section id="length">
     <h2>Length</h2>
     <p>
-      The boxes follow the input's <code>maxlength</code>, from 4 to 8. Match
-      the <code>pattern</code>.
+      The boxes follow the input's
+      <Conditional
+        ><Fragment slot="html"><code>maxlength</code></Fragment
+        ><Fragment slot="components"><code>maxlength</code></Fragment
+        ><Fragment slot="react"><code>maxLength</code></Fragment></Conditional
+      >, from 4 to 8. Match the <code>pattern</code>.
     </p>
 
     <AutoExample name="Length" />

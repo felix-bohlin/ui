@@ -17,13 +17,13 @@ export const keywords = ["install", "npm", "setup", "ssr"]
 <Guide overline="Guide">
   <Fragment slot="title">Getting started</Fragment>
   <Fragment slot="preamble">
-    OPUI ships first-class components for Svelte 5.57 and later. Install the
-    package, import what you need, and you're set.
+    OPUI ships components for Svelte 5.57 and later. Install the package and
+    import what you need.
   </Fragment>
 
   <section id="quick-start">
     <h2>Quick start</h2>
-    <QuickStart>
+    <QuickStart create="npx sv create my-app">
       <Fragment slot="install">
         <InstallCommand packages="svelte@5" />
         <Code
@@ -114,6 +114,39 @@ export const keywords = ["install", "npm", "setup", "ssr"]
     </p>
     <p>These components bind their own value:</p>
     <Bindings />
+  </section>
+
+  <section id="element">
+    <h2>Reaching the element</h2>
+    <p>
+      Every component spreads its other props on its root element, attachments
+      too, so <code>{"{@attach}"}</code> on a component reaches the element,
+      typed for it: a <code>Dialog</code> attachment gets the
+      <code>HTMLDialogElement</code>. Most of the time you need none: a
+      <code>Button</code> with <code>command="show-modal"</code> and
+      <code>commandfor</code> opens a dialog by its <code>id</code>, and its
+      click handler can set your state at the same time. When a script opens it,
+      such as after a check, reach the element:
+    </p>
+    <Code
+      code={`<script lang="ts">
+  import { Button, Dialog, DialogContent } from "opui-css/svelte"
+
+  let dialog: HTMLDialogElement | undefined
+</script>
+
+<Button onclick={() => dialog?.showModal()}>Delete</Button>
+<Dialog
+  aria-label="Delete the file?"
+  id="confirm"
+  {@attach (element) => {
+    dialog = element
+  }}
+>
+  <DialogContent>The file goes to the bin for 30 days.</DialogContent>
+</Dialog>`}
+      lang="svelte"
+    />
   </section>
 
   <section id="ssr">

@@ -17,7 +17,7 @@ type ThemeSection = {
 }
 
 const HEADER = /^\s*\/\*\s*([^-.\s][^.]*?)(?:\s+-\s+(.*?))?\s*\*\/\s*$/
-const DECLARATION = /^(\s*)(--[\w-]+):\s*(.*)$/
+const DECLARATION = /^(\s*)(--(?!_)[\w-]+):\s*(.*)$/
 const OPTIONAL = /^\s*\/\*\s*(--[\w-]+):\s*(.*?);?\s*\*\/\s*$/
 const CONTRAST_SCOPE =
   /prefers-contrast:\s*more|:where\(\.ui-contrast-more\)|--ui-contrast:\s*more/
@@ -31,8 +31,7 @@ const SECTIONS = [
   ["Color scheme", "color-scheme"],
   ["Palette", "palette"],
   ["Palette steps", "palette-steps"],
-  ["Palette roles", "palette-roles"],
-  ["Named colors (no severity meaning)", "named-colors"],
+  ["Palette shades", "palette-shades"],
   ["Intent tokens", "intent"],
   ["Primary", "primary"],
   ["Text", "text"],
@@ -56,7 +55,7 @@ const SECTIONS = [
   ["Elevation", "elevation"],
   ["Overlays", "overlays"],
   ["Safe areas", "safe-areas"],
-  ["Instance inputs", "instance-inputs"],
+  ["Local tokens", "local-tokens"],
 ]
 const sectionOrder = (title: string) => {
   const index = SECTIONS.findIndex(([name]) => name === title)
@@ -67,7 +66,7 @@ export const sectionKey = (title: string) => {
   const key = SECTIONS.find(([name]) => name === title)?.[1]
   if (!key) {
     throw new Error(
-      `The theme.css section "${title}" has no key: give it one in SECTIONS in src/utils/theme-tokens.ts. The key names the group in tokens.json and the Figma variables, so it never changes once released.`,
+      `The theme.css section "${title}" has no key: give it one in SECTIONS in src/utils/theme-tokens.ts. The key names the group in tokens.json, so it never changes once released.`,
     )
   }
   return key
@@ -225,7 +224,7 @@ export const parseThemeTokens = (css = themeSource): ThemeSection[] => {
   )
 }
 
-export const OVERRIDE_HOOKS = [
+export const OPTIONAL_GLOBALS = [
   "--ui-border-color-raised",
   "--ui-choice-accent",
   "--ui-control-accent",
@@ -239,7 +238,7 @@ export const OVERRIDE_HOOKS = [
   "--ui-track-bg-color",
 ] as const
 
-export const INSTANCE_INPUTS: ThemeToken[] = [
+export const LOCAL_TOKENS: ThemeToken[] = [
   {
     name: "--ui-anchor-position-area",
     optional: true,
@@ -247,20 +246,29 @@ export const INSTANCE_INPUTS: ThemeToken[] = [
   },
 ]
 
-export type TokenTier =
-  | "component"
-  | "hook"
-  | "input"
-  | "knob"
-  | "primitive"
-  | "role"
+export type TokenTier = "component" | "global" | "local" | "primitive" | "scale"
+
+export const tokenTiers = [
+  "primitive",
+  "scale",
+  "global",
+  "component",
+  "local",
+] as const satisfies TokenTier[]
+
+export const tokenTierNotes = {
+  component: "Changes one component, like the button's corners.",
+  global:
+    "Changes one job everywhere, like the corners of every component. Some are unset until you set them.",
+  local: "Changes one element. Set by a prop or a style, never by a theme.",
+  primitive: "Changes many things at once, like the brand color.",
+  scale: "A ready-made step for your own CSS. Components don't use it.",
+} satisfies Record<TokenTier, string>
 
 export const tokenTier = (name: string): TokenTier =>
-  (OVERRIDE_HOOKS as readonly string[]).includes(name)
-    ? "hook"
-    : INSTANCE_INPUTS.some((token) => token.name === name)
-      ? "input"
-      : (themeTokenTiers[name] ?? "role")
+  LOCAL_TOKENS.some((token) => token.name === name)
+    ? "local"
+    : (themeTokenTiers[name] ?? "global")
 
 const themeTokensIn = (sections: ThemeSection[]) =>
   sections.flatMap((section) => section.tokens)
@@ -269,14 +277,14 @@ export const themeTokenSections = (): ThemeSection[] =>
   [
     ...parseThemeTokens(),
     {
-      note: "The 16 steps `core/palette.css` derives from `--ui-palette-source` on `:root`, `.ui-palette` and every severity scope, and the grays at their lightness. Components read the palette roles, not the steps.",
+      note: "The 16 steps `core/palette.css` derives from `--ui-palette-source` on `:root`, `.ui-scope` and every severity scope, and the grays at their lightness. Components read the palette tokens, not the steps.",
       title: "Palette steps",
       tokens: paletteSteps().map(({ name, value }) => ({ name, value })),
     },
     {
       note: "Read by components but set on an element, by a prop or a style, for that element and everything inside it. A theme doesn't set them, and each component has its own default.",
-      title: "Instance inputs",
-      tokens: INSTANCE_INPUTS,
+      title: "Local tokens",
+      tokens: LOCAL_TOKENS,
     },
   ]
     .filter((section) => section.tokens.length > 0)
@@ -284,8 +292,31 @@ export const themeTokenSections = (): ThemeSection[] =>
 
 export const themeTokens = () =>
   themeTokensIn(themeTokenSections()).filter(
-    (token) => tokenTier(token.name) !== "input",
+    (token) => tokenTier(token.name) !== "local",
   )
+
+const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
+const EXTENT = /-(gap|margin|padding|size|space)(-|$)/
+
+export const scaledTokens = (tokens = themeTokens()) => {
+  const scaled = new Map<string, string>()
+  const primitiveOf = (value: string) =>
+    SCALE_PRIMITIVES.find((primitive) => value.includes(`var(${primitive})`)) ??
+    [...scaled].find(([name]) => value.includes(`var(${name})`))?.[1]
+  let grew = true
+  while (grew) {
+    grew = false
+    for (const token of tokens) {
+      if (scaled.has(token.name) || !EXTENT.test(token.name)) continue
+      const primitive = primitiveOf(token.value)
+      if (primitive) {
+        scaled.set(token.name, primitive)
+        grew = true
+      }
+    }
+  }
+  return scaled
+}
 
 export const setThemeToken = (css: string, name: string, value: string) => {
   const lines = css.split("\n")

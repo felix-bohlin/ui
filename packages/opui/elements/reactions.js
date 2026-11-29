@@ -1,3 +1,5 @@
+import { removeOnNullish } from "./internal/nullish.js"
+
 const Base = globalThis.HTMLElement ?? class {}
 
 const CHECKBOX = 'input[type="checkbox"]'
@@ -20,7 +22,8 @@ export class ReactionsElement extends Base {
         if (!input.matches?.(CHECKBOX) || !this.group?.contains(input)) return
         event.preventDefault()
         if (this.hasAttribute("data-hydrating")) return
-        this.#request(input.value, input.checked)
+        const { checked, value } = input
+        setTimeout(() => this.#request(value, checked))
       },
       { signal },
     )
@@ -59,7 +62,7 @@ export class ReactionsElement extends Base {
         label: this.getAttribute("quick-label") ?? undefined,
         text: this.getAttribute("quick-text") ?? undefined,
       })
-      pill.classList.add("ui-unused")
+      pill.classList.add("ui-suggested")
       return
     }
     const focused = pill.contains(this.ownerDocument.activeElement)
@@ -78,7 +81,7 @@ export class ReactionsElement extends Base {
   }
 
   set(value, reaction) {
-    this.#fill(value, reaction)?.classList.remove("ui-unused")
+    this.#fill(value, reaction)?.classList.remove("ui-suggested")
   }
 
   #fill(value, { checked, label, text } = {}) {
@@ -123,46 +126,6 @@ export class ReactionsElement extends Base {
         detail: { checked, value },
       }),
     )
-  }
-}
-
-const NULLISH_REMOVES = [
-  "accessKey",
-  "autocapitalize",
-  "autocorrect",
-  "className",
-  "contentEditable",
-  "dir",
-  "draggable",
-  "enterKeyHint",
-  "id",
-  "inputMode",
-  "lang",
-  "slot",
-  "spellcheck",
-  "tabIndex",
-  "title",
-  "translate",
-  "writingSuggestions",
-]
-
-function removeOnNullish(element) {
-  for (const name of NULLISH_REMOVES) {
-    let proto = Object.getPrototypeOf(element.prototype)
-    while (proto && !Object.hasOwn(proto, name)) {
-      proto = Object.getPrototypeOf(proto)
-    }
-    const descriptor = proto && Object.getOwnPropertyDescriptor(proto, name)
-    if (!descriptor?.set) continue
-    const attribute = name === "className" ? "class" : name.toLowerCase()
-    Object.defineProperty(element.prototype, name, {
-      configurable: true,
-      get: descriptor.get,
-      set(value) {
-        if (value == null) this.removeAttribute(attribute)
-        else descriptor.set.call(this, value)
-      },
-    })
   }
 }
 

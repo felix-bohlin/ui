@@ -21,6 +21,14 @@ describe("component api", () => {
     expect(apis.flatMap(checkApi)).toEqual([])
   }, 120_000)
 
+  test("a type the union repeats is listed once", () => {
+    const props = frameworkProps(
+      { component: "Button", source: "Button" },
+      "svelte",
+    )
+    expect(props.get("children")).toBe("Snippet")
+  }, 120_000)
+
   test("every exported component is documented", () => {
     expect(checkExports(apis)).toEqual([])
   })
@@ -31,7 +39,7 @@ describe("component api", () => {
 })
 
 describe("component api checks", () => {
-  test("anchorNames reads anchor-name, and the private property it reads", () => {
+  test("anchorNames reads anchor-name, and the local token it reads", () => {
     expect([
       ...anchorNames(
         ":where(.a) { --_content-anchor: --ui-a; &:where(.b) { --_content-anchor: --ui-b; } & > .c { anchor-name: var(--_content-anchor); } } .d { anchor-name: --ui-d, --ui-e; }",

@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from "react"
-import { defined } from "../attrs"
+import { defined, filled } from "../attrs"
 import { cx } from "../cx"
 import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.react"
@@ -7,6 +7,7 @@ import type { Props } from "./types.react"
 export default function Chip({
   as,
   className,
+  color,
   disabled,
   dot,
   href,
@@ -26,6 +27,7 @@ export default function Chip({
       className={cx([
         "ui-chip",
         { "ui-dot": dot, "ui-multiline": multiline },
+        color && `ui-${color}`,
         severity && `ui-${severity}`,
         size && size !== "medium" && `ui-${size}`,
         variant !== "tonal" && `ui-${variant}`,
@@ -35,7 +37,7 @@ export default function Chip({
       {...defined(rest as HTMLAttributes<HTMLElement>)}
     >
       {start}
-      {label && <span className="ui-text">{label}</span>}
+      {filled(label) && <span className="ui-text">{label}</span>}
       {end}
     </Tag>
   )

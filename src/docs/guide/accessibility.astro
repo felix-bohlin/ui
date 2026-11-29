@@ -21,14 +21,14 @@ const html = Astro.locals.framework === "html"
 ---
 
 <Guide
-  description="What the components give you for free, and what you still decide: names, order and content, tested with a keyboard and a screen reader."
+  description="What the components handle, and what you decide: names, order and content, tested with a keyboard and a screen reader."
   overline="Guide"
 >
   <Fragment slot="title">Accessibility</Fragment>
   <Fragment slot="preamble">
-    A few basics to get you started. Open Props UI leans on native HTML, so a
-    lot comes for free, but you still decide the names, the order and the
-    content. Test with a keyboard and a screen reader.
+    Open Props UI builds on native HTML, so the browser handles much of it, but
+    you decide the names, the order and the content. Test with a keyboard and a
+    screen reader.
   </Fragment>
 
   <section id="native-elements">
@@ -73,7 +73,7 @@ const html = Astro.locals.framework === "html"
 
   <section id="accessible-names">
     <h2>Accessible names</h2>
-    <p>Anything without visible text needs a name. The usual suspects:</p>
+    <p>Anything without visible text needs a name:</p>
     <ul>
       <li>
         Icon-only <DocLink href="/components/button#icon-only">Buttons</DocLink
@@ -135,9 +135,15 @@ const html = Astro.locals.framework === "html"
         <DocLink href="/components/carousel">Carousel</DocLink> needs a label.
         Its buttons and markers are named in CSS, with
         <code>--_button-previous-label</code>, <code>--_button-next-label</code>
-        and <code>--_marker-label</code>, so translate those too, or the
-        <code>previousLabel</code>, <code>nextLabel</code> and
-        <code>markerLabel</code> props that set them.
+        and <code>--_marker-label</code>, so translate those
+        too<Conditional>
+          <Fragment slot="components"
+            >, or the <code>previousLabel</code>, <code>nextLabel</code> and
+            <code>markerLabel</code> props that set them</Fragment
+          >
+          <Fragment slot="html" />
+        </Conditional
+        >.
       </li>
       <li>
         <DocLink href="/components/tabs#accessibility">Tabs</DocLink> without
@@ -194,7 +200,7 @@ const html = Astro.locals.framework === "html"
     <h2>Keyboard</h2>
     <p>
       Keyboard support is mostly what the native element does. Each component
-      page lists its keys under Keyboard support. A quick tour:
+      page lists its keys under Keyboard support. Some of them:
     </p>
     <ul>
       <li>
@@ -267,11 +273,10 @@ const html = Astro.locals.framework === "html"
     <p>
       Every focusable element gets a <code>:focus-visible</code> ring from
       <code>normalize.css</code>. By default it's black on light surfaces and
-      white on dark ones, so it shows up on any page background. Tune it with
-      theme tokens:
+      white on dark ones. Tune it with theme tokens:
     </p>
     <Code
-      code={`:where(html, .ui-palette, .ui-contrast-more) {
+      code={`:where(html, .ui-scope, .ui-contrast-more) {
   --ui-focus-ring-color: var(--ui-primary);
 }
 
@@ -291,7 +296,7 @@ const html = Astro.locals.framework === "html"
       and thicken it with <code>--ui-focus-border-width</code>:
     </p>
     <Code
-      code={`:where(html, .ui-palette, .ui-contrast-more) {
+      code={`:where(html, .ui-scope, .ui-contrast-more) {
   --ui-focus-border-color: oklch(0.153 0 0);
   --ui-focus-ring-color: oklch(0.899 0.186 97.9);
 }
@@ -357,9 +362,9 @@ const html = Astro.locals.framework === "html"
     <ul>
       <li>
         <DocLink href="/components/menu#keyboard-support">Menu</DocLink> has no
-        arrow key navigation, only <kbd>Tab</kbd> and <kbd>Esc</kbd>. Keep that
-        in mind for long menus. In Chromium, <kbd>Esc</kbd> in a submenu moves
-        focus to the page instead of the submenu's item.
+        arrow key navigation, only <kbd>Tab</kbd> and <kbd>Esc</kbd>. In
+        Chromium, <kbd>Esc</kbd> in a submenu moves focus to the page instead of
+        the submenu's item.
       </li>
       <li>
         The <DocLink href="/components/carousel#accessibility">Carousel</DocLink

@@ -11,7 +11,7 @@
     --_elevated-bg-color: var(--ui-surface-raised);
     --_elevated-bg-image: var(--ui-surface-raised-image, none);
     --_elevated-shadow: var(--ui-shadow-elevated);
-    --_gap: var(--ui-space-4);
+    --_gap: var(--ui-card-gap, var(--ui-space-4));
     --_media-inline-size: 40%;
     --_orientation: auto;
     --_outlined-border-color: var(--ui-border-color);
@@ -119,7 +119,20 @@
 
       /* Bottom paragraph */
       & > p:last-of-type:last-child:not(:first-child) {
-        font-size: var(--ui-font-size-body);
+        font-size: var(
+          --ui-card-description-font-size,
+          var(--ui-font-size-body)
+        );
+        margin-block-start: var(--ui-card-header-gap, 0px);
+      }
+    }
+
+    @container style(--ui-card-title-font-size) {
+      &:where(.ui-card) > :where(hgroup, .ui-header),
+      &:where(.ui-card) > :where(.ui-header) > :where(hgroup) {
+        & > :where(h1, h2, h3, h4, h5, h6) {
+          font-size: var(--ui-card-title-font-size);
+        }
       }
     }
 
@@ -187,7 +200,7 @@
       gap: var(--ui-space-2);
       justify-content: end;
       margin-block-start: auto;
-      padding-block: var(--ui-space-2);
+      padding-block: var(--ui-card-actions-padding-block, var(--ui-space-2));
       padding-inline: var(--_actions-padding-inline);
 
       /* Alignment */
@@ -344,7 +357,7 @@
     --_backdrop-bg-color: var(--ui-backdrop-bg-color);
     --_backdrop-blur: blur(var(--ui-backdrop-blur));
     --_content-anchor: --ui-dialog-content;
-    --_footer-gap: var(--ui-space-2);
+    --_footer-gap: var(--ui-dialog-footer-gap, var(--ui-space-2));
     --_scroll-shadow: var(--ui-shadow-scroll);
     --_title-font-size: var(--ui-font-size-h4);
 
@@ -399,6 +412,11 @@
 
       & > :where(p) {
         flex-basis: 100%;
+        font-size: var(
+          --ui-card-description-font-size,
+          var(--ui-font-size-body)
+        );
+        margin-block-start: var(--ui-card-header-gap, 0px);
         order: 1;
       }
 

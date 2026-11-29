@@ -23,11 +23,17 @@ export default {
   },
   "--_elevated-shadow": {
     description:
-      "Shadow of the dialog. `card.css` declares it for `.ui-elevated` surfaces, and the dialog sets it to `--ui-shadow-overlay`, like `Drawer` and `Menu`.",
+      "Shadow of the dialog. `card.css` declares it for `.ui-elevated` surfaces, and the dialog sets it to `--ui-dialog-shadow`, which falls back to `--ui-shadow-overlay`, like `Drawer` and `Menu`.",
+    kind: "input",
+  },
+  "--_gap": {
+    description:
+      "Gap between the header, content and footer. `card.css` declares it, and the dialog sets it to `--ui-dialog-gap`, which falls back to `--ui-card-gap`, then `--ui-space-4`.",
     kind: "input",
   },
   "--_max-inline-size": {
-    description: "Maximum width, capped to fit the viewport.",
+    description:
+      "Maximum width, capped to fit the viewport. `--ui-dialog-max-inline-size`, or `60ch` when a theme leaves it unset.",
     kind: "input",
   },
   "--_motion": {

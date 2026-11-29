@@ -6,19 +6,28 @@
       --ui-surface-overlay-image,
       var(--ui-surface-raised-image, none)
     );
-    --_block-size: min(80dvb, 650px);
+    --_block-size: var(--ui-drawer-block-size, min(80dvb, 650px));
     --_border-color: var(--ui-border-color);
     --_border-width: var(--ui-border-width);
     --_closed-translate: calc(-100% * var(--_direction)) 0;
-    --_content-padding: var(--ui-card-padding, var(--ui-space-4));
+    --_content-padding: var(
+      --ui-drawer-padding,
+      var(--ui-card-padding, var(--ui-space-4))
+    );
     --_direction: 1;
     --_duration: calc(var(--ui-duration-slow) * var(--_motion));
     --_ease: var(--ui-ease-exit);
     --_edge-border-color: var(--ui-border-color-raised, var(--_border-color));
-    --_footer-padding: var(--ui-card-padding, var(--ui-space-4));
+    --_footer-padding: var(
+      --ui-drawer-padding,
+      var(--ui-card-padding, var(--ui-space-4))
+    );
     --_handle-border-color: var(--ui-border-color);
-    --_header-padding: var(--ui-card-padding, var(--ui-space-4));
-    --_inline-size: min(375px, 100vi);
+    --_header-padding: var(
+      --ui-drawer-padding,
+      var(--ui-card-padding, var(--ui-space-4))
+    );
+    --_inline-size: min(var(--ui-drawer-inline-size, 375px), 100vi);
     --_shadow: var(--ui-shadow-overlay);
     --_swipe-offset: 0px;
     --_swipe-progress: 0;
@@ -53,7 +62,11 @@
     }
 
     & > .ui-header {
-      border-block-end: var(--_border-width) solid var(--_border-color);
+      border-block-end: var(
+          --ui-drawer-divider-border-width,
+          var(--_border-width)
+        )
+        solid var(--_border-color);
       padding: var(--_header-padding);
     }
 
@@ -63,7 +76,11 @@
     }
 
     & > .ui-footer {
-      border-block-start: var(--_border-width) solid var(--_border-color);
+      border-block-start: var(
+          --ui-drawer-divider-border-width,
+          var(--_border-width)
+        )
+        solid var(--_border-color);
       padding: var(--_footer-padding);
     }
 
@@ -107,6 +124,8 @@
       --_closed-translate: 0 -100%;
 
       border-block-end: var(--_border-width) solid var(--_edge-border-color);
+      border-end-end-radius: var(--ui-drawer-radius, 0px);
+      border-end-start-radius: var(--ui-drawer-radius, 0px);
       inset-block-end: auto;
       inset-block-start: 0;
       padding-block-start: var(--ui-safe-area-inset-block-start);
@@ -116,6 +135,8 @@
       --_closed-translate: 0 100%;
 
       border-block-start: var(--_border-width) solid var(--_edge-border-color);
+      border-start-end-radius: var(--ui-drawer-radius, 0px);
+      border-start-start-radius: var(--ui-drawer-radius, 0px);
       inset-block-end: 0;
       inset-block-start: auto;
       padding-block-end: var(--ui-safe-area-inset-block-end);
@@ -133,26 +154,40 @@
       }
 
       /* The handle is a border, so forced colors keep it. */
+      &.ui-block-end::before,
+      &.ui-block-start::after {
+        align-self: center;
+        block-size: 0;
+        border-block-start: var(
+            --ui-drawer-handle-block-size,
+            var(--ui-space-1)
+          )
+          solid var(--_handle-border-color);
+        border-radius: var(--ui-radius-round);
+        flex: none;
+        inline-size: var(--ui-drawer-handle-inline-size, var(--ui-space-8));
+        margin-block: var(--ui-space-2);
+      }
+
+      &.ui-block-end::before {
+        margin-block-end: 0;
+      }
+
+      &.ui-block-start::after {
+        margin-block-start: 0;
+      }
+
       @media (any-pointer: coarse) {
         &.ui-block-end::before,
         &.ui-block-start::after {
-          align-self: center;
-          block-size: 0;
-          border-block-start: var(--ui-space-1) solid
-            var(--_handle-border-color);
-          border-radius: var(--ui-radius-round);
           content: "";
-          flex: none;
-          inline-size: var(--ui-space-8);
-          margin-block: var(--ui-space-2);
         }
+      }
 
-        &.ui-block-end::before {
-          margin-block-end: 0;
-        }
-
+      @container style(--ui-drawer-handle-block-size) or style(--ui-drawer-handle-inline-size) {
+        &.ui-block-end::before,
         &.ui-block-start::after {
-          margin-block-start: 0;
+          content: "";
         }
       }
     }

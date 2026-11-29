@@ -53,8 +53,18 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-button-size-small": "`Button` height with `.ui-small`.",
   "--ui-button-size-x-small":
     "`Button` and `ControlGroup` height with `.ui-x-small`.",
+  "--ui-card-actions-padding-block":
+    "Block padding of `Card` actions and of the `Dialog` footer, one value or the start and the end. When unset, `--ui-space-2` on both sides. `0 var(--ui-card-padding)` spaces them like the other parts: the gap above, the card padding below. `Accordion` actions take the start only.",
+  "--ui-card-description-font-size":
+    "Font size of the paragraph under the title in a `Card`, `Dialog` or `Drawer` header. When unset, `--ui-font-size-body`.",
+  "--ui-card-gap":
+    "Gap between the header, content and actions of a `Card` and the parts of a `Dialog`, which `--ui-dialog-gap` overrides. When unset, `--ui-space-4`. Dense cards keep `--ui-space-2`.",
+  "--ui-card-header-gap":
+    "Space between the title and the paragraph under it in a `Card`, `Dialog` or `Drawer` header. When unset, `0px`.",
   "--ui-card-padding":
-    "Padding of `Card`, `Dialog`, `Drawer` and `Accordion` content, headers, footers and actions, and of `Checkbox`, `Radio` and `Switch` cards. When unset, `--ui-space-4`. Card and accordion actions set it to their own inline padding, which caps how far a text button at either end pulls itself out.",
+    "Padding of `Card`, `Dialog`, `Drawer` and `Accordion` content, headers, footers and actions, and of `Checkbox`, `Radio` and `Switch` cards. When unset, `--ui-space-4`. `--ui-drawer-padding` overrides it for drawers. Card and accordion actions set it to their own inline padding, which caps how far a text button at either end pulls itself out.",
+  "--ui-card-title-font-size":
+    "Font size of the heading in a `Card` header. When unset, each heading keeps its own size. Dialog and drawer titles read `--_title-font-size`.",
   "--ui-chip-radius":
     "Corner radius for `Chip`. When unset, chips follow `--ui-radius`.",
   "--ui-chip-size": "Default `Chip` height.",
@@ -127,10 +137,34 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Critical as a text color: the `.ui-critical` items of a `Menu`, a `.ui-critical` `Button` with no variant or `.ui-outlined`, and `del` and `.ui-del` text. `--ui-critical` with its lightness limited so it reads as text on every surface.",
   "--ui-density":
     "Multiplier for the control sizes: `--ui-control-size*`, `--ui-chip-size*`, `--ui-choice-size*` and the `Switch` thumb and track sizes. `0.875` is compact, `1.125` is comfortable. See [Density](/guide/theming#density).",
+  "--ui-dialog-footer-gap":
+    "Gap between the items and buttons in the footer of a `Dialog` or `Drawer`. When unset, `--ui-space-2`.",
+  "--ui-dialog-gap":
+    "Gap between the header, content and footer of a `Dialog`. When unset, `--ui-card-gap`.",
+  "--ui-dialog-margin-block-start":
+    "Space above a `Dialog`. When unset, `15dvb`, so dialogs open in the upper part of the screen. `auto` centers them.",
+  "--ui-dialog-max-inline-size":
+    "Largest width of a `Dialog`, capped to fit the screen. When unset, `60ch`. `--_max-inline-size` changes it for one dialog.",
   "--ui-dialog-radius":
     "Corner radius for `Dialog`. When unset, dialogs follow `--ui-radius`.",
+  "--ui-dialog-shadow":
+    "Shadow of an elevated `Dialog`. When unset, `--ui-shadow-overlay`, the shadow of every overlay. Set it to keep a shadow on dialogs while menus and drawers drop theirs.",
   "--ui-divider-gap":
     "Block margin around a `Divider`, times `--ui-space-scale`. Cards, callouts, dialogs and drawers set it to `--ui-space-4`. A divider that is a direct child of a card has no margin, since the card's gap already spaces it.",
+  "--ui-drawer-block-size":
+    "Height of a `Drawer` at the block start or end. When unset, 80% of the screen, at most `650px`. `calc-size(auto, min(size, 100dvb - 6rem))` fits it to its content.",
+  "--ui-drawer-divider-border-width":
+    "Width of the lines under the header and above the footer of a `Drawer`. When unset, `--ui-border-width`. The edge keeps its border.",
+  "--ui-drawer-handle-block-size":
+    "Thickness of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-space-1`. Setting it or `--ui-drawer-handle-inline-size` shows the handle with every pointer, not only on touch screens.",
+  "--ui-drawer-handle-inline-size":
+    "Length of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-space-8`. Setting it or `--ui-drawer-handle-block-size` shows the handle with every pointer, not only on touch screens.",
+  "--ui-drawer-inline-size":
+    "Width of a `Drawer` at the inline start or end, capped to the screen. When unset, `375px`.",
+  "--ui-drawer-padding":
+    "Padding of the header, content and footer of a `Drawer`. When unset, `--ui-card-padding`.",
+  "--ui-drawer-radius":
+    "Corner radius of the inner corners of a `Drawer` at the block start or end. When unset, `0px`. Drawers at the inline start or end stay square.",
   "--ui-duration": "Default transition duration. Multiplied by `--ui-motion`.",
   "--ui-duration-fast": "Transition duration for hover and press feedback.",
   "--ui-duration-slow":
@@ -447,7 +481,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-shadow-elevated":
     "Shadow of elevated `Card` and `Accordion`. Five layers of `--ui-shadow-color`, which follows the color scheme, also in `.ui-light` and `.ui-dark` parts of the page.",
   "--ui-shadow-overlay":
-    "Shadow of layers that float above the page: `Dialog`, `Drawer`, `Menu`, select pickers and the `Carousel` buttons. Five layers of `--ui-shadow-color`.",
+    "Shadow of layers that float above the page: `Dialog` (unless `--ui-dialog-shadow` is set), `Drawer`, `Menu`, select pickers, toasts, the `FileUpload` error popover and the `Carousel` buttons. Five layers of `--ui-shadow-color`.",
   "--ui-shadow-scroll":
     "Shadow under the header and above the footer of a scrolled `Dialog` or `Drawer`, and under a sticky `Table` header. Six layers of `--ui-shadow-color`.",
   "--ui-shadow-selected":

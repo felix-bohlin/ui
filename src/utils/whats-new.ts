@@ -314,6 +314,7 @@ export const whatsNew = {
   card: [
     `<a href="#density"><code>density</code></a> takes <code>spacious</code> for a card that stands alone, such as a sign-in form, and <code>dense</code> for a small stat.`,
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a>.`,
+    `Themes can set <a href="#api"><code>--ui-card-gap</code></a>, <code>--ui-card-header-gap</code>, <code>--ui-card-title-font-size</code>, <code>--ui-card-description-font-size</code> and <code>--ui-card-actions-padding-block</code>, as the brutalist theme does.`,
     {
       ...components(
         `<a href="#header"><code>CardHeader</code></a> renders <code>hgroup.ui-header</code>.`,
@@ -674,6 +675,7 @@ export const whatsNew = {
     `A focusable <a href="#long-content">content</a> draws its focus ring inside the dialog, so the dialog edges don't clip it.`,
     `Opens over <a href="#api"><code>--ui-duration-slow</code></a>, the overlay duration.`,
     `Themes can set <a href="#api"><code>--ui-dialog-radius</code></a> for a corner radius of its own.`,
+    `Themes can set <a href="#api"><code>--ui-dialog-shadow</code></a> to keep a shadow while the other overlays drop theirs, <code>--ui-dialog-max-inline-size</code>, <code>--ui-dialog-margin-block-start</code> (<code>auto</code> centers the dialog), <code>--ui-dialog-gap</code> and <code>--ui-dialog-footer-gap</code>, as the brutalist theme does.`,
     {
       ...slots(
         `Breaking: <code>Dialog</code> no longer renders <code>.ui-card</code>. Style <a href="#basics"><code>.ui-dialog</code></a> instead.`,
@@ -743,6 +745,7 @@ export const whatsNew = {
     `Breaking: the header, content and footer rules, the backdrop and the closed state live in <code>card.css</code>, shared with Dialog. Import it too when you <a href="#installation">install single files</a>, or a closed drawer stays on the page.`,
     `The <a href="#basics">footer</a> spaces its items and buttons by <code>--ui-space-2</code>, like Dialog.`,
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a> for the header, content and footer padding.`,
+    `Themes can set <a href="#api"><code>--ui-drawer-inline-size</code></a>, <code>--ui-drawer-block-size</code>, <code>--ui-drawer-radius</code>, <code>--ui-drawer-padding</code> and <code>--ui-drawer-divider-border-width</code>, and size the grab handle with <code>--ui-drawer-handle-block-size</code> and <code>--ui-drawer-handle-inline-size</code>, which shows it with every pointer, as the brutalist theme does.`,
     {
       ...slots(
         `Breaking: <code>DrawerHeader</code> renders its <a href="#close-button">close button</a> only with <code>closeButton</code>, like <code>DialogHeader</code>. Add it to keep the button: the types take <code>closeLabel</code> and <code>commandfor</code> only with it.`,

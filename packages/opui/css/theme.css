@@ -130,6 +130,29 @@
     /* --ui-button-padding-inline: 1.5ex; */
     /* --ui-button-padding-inline-large: 2.5ex; */
 
+    /* Card */
+    /* --ui-card-actions-padding-block: var(--ui-space-2); */
+    /* --ui-card-description-font-size: var(--ui-font-size-body); */
+    /* --ui-card-gap: var(--ui-space-4); */
+    /* --ui-card-header-gap: 0px; */
+    /* --ui-card-title-font-size: var(--ui-font-size-body); */
+
+    /* Dialog */
+    /* --ui-dialog-footer-gap: var(--ui-space-2); */
+    /* --ui-dialog-gap: var(--ui-card-gap); */
+    /* --ui-dialog-margin-block-start: 15dvb; */
+    /* --ui-dialog-max-inline-size: 60ch; */
+    /* --ui-dialog-shadow: var(--ui-shadow-overlay); */
+
+    /* Drawer */
+    /* --ui-drawer-block-size: min(80dvb, 650px); */
+    /* --ui-drawer-divider-border-width: var(--ui-border-width); */
+    /* --ui-drawer-handle-block-size: var(--ui-space-1); */
+    /* --ui-drawer-handle-inline-size: var(--ui-space-8); */
+    /* --ui-drawer-inline-size: 375px; */
+    /* --ui-drawer-padding: var(--ui-card-padding); */
+    /* --ui-drawer-radius: 0px; */
+
     /* List */
     /* --ui-list-item-gap: var(--ui-space-4); */
     /* --ui-list-item-hover-bg-color: oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent)); */

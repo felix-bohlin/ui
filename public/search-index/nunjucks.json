@@ -364,6 +364,13 @@
     "url": "/nunjucks/components/callout/#variants"
   },
   {
+    "id": "component-callout-nunjucks-filled",
+    "title": "Filled",
+    "page": "Callout",
+    "category": "Component",
+    "url": "/nunjucks/components/callout/#filled"
+  },
+  {
     "id": "component-callout-nunjucks-severities",
     "title": "Severities",
     "page": "Callout",

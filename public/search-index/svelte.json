@@ -364,6 +364,13 @@
     "url": "/svelte/components/callout/#variants"
   },
   {
+    "id": "component-callout-svelte-filled",
+    "title": "Filled",
+    "page": "Callout",
+    "category": "Component",
+    "url": "/svelte/components/callout/#filled"
+  },
+  {
     "id": "component-callout-svelte-severities",
     "title": "Severities",
     "page": "Callout",

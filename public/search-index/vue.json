@@ -364,6 +364,13 @@
     "url": "/vue/components/callout/#variants"
   },
   {
+    "id": "component-callout-vue-filled",
+    "title": "Filled",
+    "page": "Callout",
+    "category": "Component",
+    "url": "/vue/components/callout/#filled"
+  },
+  {
     "id": "component-callout-vue-severities",
     "title": "Severities",
     "page": "Callout",

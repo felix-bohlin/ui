@@ -364,6 +364,13 @@
     "url": "/react/components/callout/#variants"
   },
   {
+    "id": "component-callout-react-filled",
+    "title": "Filled",
+    "page": "Callout",
+    "category": "Component",
+    "url": "/react/components/callout/#filled"
+  },
+  {
     "id": "component-callout-react-severities",
     "title": "Severities",
     "page": "Callout",

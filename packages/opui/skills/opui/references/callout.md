@@ -25,7 +25,7 @@ A message in the flow of the page, without interrupting the task.
 - `ondismiss` (Svelte): `(event: Event) => void`. Called before the callout hides, with its cancelable `dismiss` event. `preventDefault()` keeps the callout, for example to ask first.
 - `onDismiss` (React and Solid): `(event: Event) => void`. Called before the callout hides, with its cancelable `dismiss` event. `preventDefault()` keeps the callout, for example to ask first.
 - `severity`: `"critical"` (`.ui-critical`), `"info"` (`.ui-info`), `"neutral"` (`.ui-neutral`), `"success"` (`.ui-success`), `"warning"` (`.ui-warning`). The severity. Sets the color, and outside HTML the icon `CalloutIcon` renders.
-- `variant`: `"outlined"` (`.ui-outlined`), `"tonal"` (default). The variant to use.
+- `variant`: `"filled"` (`.ui-filled`), `"outlined"` (`.ui-outlined`), `"tonal"` (default). The variant to use.
 
 ### Slots
 
@@ -72,7 +72,7 @@ Outputs: `--_bg-color`, `--_border-color`, `--_icon-image`, `--_icon-text-color`
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-duration`, `--ui-ease`, `--ui-font-size-body`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-close`, `--ui-icon-critical`, `--ui-icon-info`, `--ui-icon-size`, `--ui-icon-success`, `--ui-icon-warning`, `--ui-motion`, `--ui-palette-accent`, `--ui-palette-border`, `--ui-palette-strong`, `--ui-palette-tonal-subtle`, `--ui-primary-text`, `--ui-radius`, `--ui-shadow-surface`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-surface`, `--ui-surface-tonal` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-callout-bg-color`, `--ui-callout-content-gap`, `--ui-callout-gap`, `--ui-callout-icon-size`, `--ui-callout-padding`, `--ui-callout-title-font-size`, `--ui-duration`, `--ui-ease`, `--ui-font-size-body`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-close`, `--ui-icon-critical`, `--ui-icon-info`, `--ui-icon-size`, `--ui-icon-success`, `--ui-icon-warning`, `--ui-motion`, `--ui-on-fill`, `--ui-palette-accent`, `--ui-palette-border`, `--ui-palette-fill`, `--ui-palette-strong`, `--ui-palette-tonal-subtle`, `--ui-primary-text`, `--ui-radius`, `--ui-shadow-surface`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-surface`, `--ui-surface-tonal` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

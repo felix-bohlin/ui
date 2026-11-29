@@ -104,6 +104,7 @@ describe("theme tokens", () => {
       "Controls",
       "Control sizes",
       "Button",
+      "Table",
       "Tabs",
       "Divider",
       "Motion",

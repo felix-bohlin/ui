@@ -45,6 +45,7 @@ const SECTIONS = [
   ["Controls", "controls"],
   ["Control sizes", "control-sizes"],
   ["Button", "button"],
+  ["Table", "table"],
   ["Tabs", "tabs"],
   ["Divider", "divider"],
   ["Motion", "motion"],

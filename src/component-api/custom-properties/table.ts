@@ -18,7 +18,7 @@ export default {
   },
   "--_radius": {
     description:
-      "Corner radius of the table and its corner cells. Defaults to `--ui-radius`.",
+      "Corner radius of the table and its corner cells. `--ui-table-radius`, or `--ui-radius` when a theme leaves it unset.",
     kind: "input",
   },
   "--_row-duration": {

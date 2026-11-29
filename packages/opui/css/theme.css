@@ -130,6 +130,15 @@
     /* --ui-button-padding-inline: 1.5ex; */
     /* --ui-button-padding-inline-large: 2.5ex; */
 
+    /* Table */
+    /* --ui-table-cell-padding-block: var(--ui-space-1); */
+    /* --ui-table-cell-padding-inline: var(--ui-space-2); */
+    /* --ui-table-column-border-width: var(--ui-border-width); */
+    /* --ui-table-footer-font-weight: var(--ui-font-weight-label); */
+    /* --ui-table-header-bg-color: var(--ui-surface-filled); */
+    /* --ui-table-header-padding-block: var(--ui-table-cell-padding-block); */
+    /* --ui-table-radius: var(--ui-radius); */
+
     /* Tabs */
     /* --ui-tabs-accent: var(--ui-text-strong); */
     /* --ui-tabs-font-weight: var(--ui-font-weight-emphasis); */

@@ -511,6 +511,19 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Width of the `Switch` track with `.ui-small`, and in `List` rows unless the switch has a size class. Twice `--ui-switch-track-block-size-small` until a theme sets it.",
   "--ui-switch-track-inline-size-x-small":
     "Width of the `Switch` track with `.ui-x-small`. Twice `--ui-switch-track-block-size-x-small` until a theme sets it.",
+  "--ui-table-cell-padding-block":
+    "Block padding of `Table` cells. When unset, `--ui-space-1`. The footer keeps at least `--ui-space-2`, and dense and spacious tables set their own.",
+  "--ui-table-cell-padding-inline":
+    "Inline padding of `Table` cells. When unset, `--ui-space-2`. Dense and spacious tables set their own.",
+  "--ui-table-column-border-width":
+    "Width of the lines between `Table` columns. When unset, `--ui-border-width`. `0px` leaves only the lines between rows.",
+  "--ui-table-footer-font-weight":
+    "Font weight of the `Table` footer cells. When unset, `--ui-font-weight-label`.",
+  "--ui-table-header-bg-color":
+    "Background of the `Table` header cells and footer cells. When unset, `--ui-surface-filled`. Row headers in the body keep `--ui-surface`.",
+  "--ui-table-header-padding-block":
+    "Block padding of the cells in a `Table` head. When unset, `--ui-table-cell-padding-block`, then `--ui-space-1`. Dense and spacious tables set their own.",
+  "--ui-table-radius": "Corner radius of `Table`. When unset, `--ui-radius`.",
   "--ui-tabs-accent":
     "Color of the selected `Tabs` label, and of the indicator with `.ui-line`. When unset, `--ui-text-strong`. Filled tabs keep `--ui-on-selected-strong`.",
   "--ui-tabs-font-weight":

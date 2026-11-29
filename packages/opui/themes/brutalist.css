@@ -113,6 +113,13 @@
     );
     --ui-switch-thumb-bg-color: var(--ui-text);
     --ui-switch-track-inline-size-small: calc(36px * var(--ui-density));
+    --ui-table-cell-padding-block: calc(1rem * var(--ui-space-scale));
+    --ui-table-cell-padding-inline: calc(1rem * var(--ui-space-scale));
+    --ui-table-column-border-width: 0px;
+    --ui-table-footer-font-weight: var(--ui-font-weight-body);
+    --ui-table-header-bg-color: var(--ui-surface);
+    --ui-table-header-padding-block: calc(0.75rem * var(--ui-space-scale));
+    --ui-table-radius: 0px;
     --ui-tabs-font-weight: var(--ui-font-weight-heading);
     --ui-tabs-indicator-bg-color: var(--ui-selected-strong);
     --ui-tabs-indicator-size: 4px;

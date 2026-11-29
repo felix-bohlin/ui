@@ -1373,6 +1373,7 @@ export const whatsNew = {
       html: `<a href="#sorting">Sorting</a>: <code>&lt;opui-sortable-table&gt;</code> sorts the rows by a header marked <code>data-sort</code>, sets <code>aria-sort</code> and fires a cancelable <code>sort</code> event. Import <code>opui-css/elements/sortable-table.js</code>. <code>ascending-label</code> and <code>descending-label</code> translate what it announces.`,
     },
     `<a href="#density">Rows</a> highlight at once on hover and fade back over <code>--ui-duration-fast</code>.`,
+    `Themes can set <a href="#api"><code>--ui-table-radius</code></a>, <code>--ui-table-column-border-width</code>, the cell padding, the header and footer background and the footer weight with the other <code>--ui-table-*</code> tokens, as the brutalist theme does.`,
   ],
   stat: [
     `New: a <a href="#basics">Stat</a> shows one number with its label and the change behind it, in a row of <a href="#cards">cards</a> on a dashboard.`,

@@ -364,6 +364,13 @@
     "url": "/solid/components/callout/#variants"
   },
   {
+    "id": "component-callout-solid-filled",
+    "title": "Filled",
+    "page": "Callout",
+    "category": "Component",
+    "url": "/solid/components/callout/#filled"
+  },
+  {
     "id": "component-callout-solid-severities",
     "title": "Severities",
     "page": "Callout",

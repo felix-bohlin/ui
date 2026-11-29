@@ -364,6 +364,13 @@
     "url": "/astro/components/callout/#variants"
   },
   {
+    "id": "component-callout-astro-filled",
+    "title": "Filled",
+    "page": "Callout",
+    "category": "Component",
+    "url": "/astro/components/callout/#filled"
+  },
+  {
     "id": "component-callout-astro-severities",
     "title": "Severities",
     "page": "Callout",

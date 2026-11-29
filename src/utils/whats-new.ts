@@ -1002,6 +1002,7 @@ export const whatsNew = {
     `Styles use logical properties only, so the <a href="#basics">layout</a> follows the writing mode. Horizontal left-to-right rendering is unchanged.`,
     `<a href="#selected"><code>--_selected-indicator-bg-color</code></a> and <code>--_selected-indicator-size</code> style the bar on a selected row, and <code>--_start-image-size</code> and <code>--_start-video-size</code> size the <a href="#image">start media</a>.`,
     `<a href="#clickable-list-item">Clickable rows</a> and <a href="#selected">selected rows</a> fade, and a hovered row changes at once and fades back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
+    `Themes can set <a href="#api"><code>--ui-list-item-size</code></a>, <code>--ui-list-item-radius</code>, <code>--ui-list-item-gap</code> and the hover fill, text and border of items with the other <code>--ui-list-item-*</code> tokens, as the brutalist theme does.`,
   ],
   menu: [
     routed(
@@ -1061,6 +1062,7 @@ export const whatsNew = {
     ),
     `<a href="#basics">Items</a> highlight at once on hover and fade back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
     `Themes can make a menu spring open with <a href="#api"><code>--ui-ease-move</code></a>. It closes with <code>--ui-ease-exit</code>.`,
+    `Themes can set <a href="#api"><code>--ui-menu-padding-inline</code></a>, <code>--ui-menu-min-inline-size</code> and the <code>--ui-list-item-*</code> tokens for the items, as the brutalist theme does.`,
   ],
   message: [
     `New: a <a href="#basics">Message</a> is a chat bubble that groups into runs, with <a href="#attachments">attachments</a>, <a href="#reactions">reactions</a> that wait for your server (<a href="#saving-reactions">saving reactions</a>), also on their own under a post with a one-tap <a href="#quick-reaction">quick reaction</a>, and a <a href="#typing">typing indicator</a>.`,
@@ -1245,6 +1247,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-border-color-raised</code></a>, <code>--ui-ease-move</code> to spring open and <code>--ui-menu-radius</code> for the picker, which otherwise takes the field radius.`,
     `<a href="#select">Filled</a> selects fade their hover background, and options highlight at once and fade back over <code>--ui-duration-fast</code>.`,
     `<a href="#rich-options">Options</a> take avatars, icons, swatches and descriptions, and the field shows the selected one's icon and label.`,
+    `Themes can set <a href="#api"><code>--ui-select-bg-color</code></a>, <code>--ui-select-text-color</code> and <code>--ui-select-arrow-offset</code> for the field, and the picker's padding, chosen option and check with the other <code>--ui-select-*</code> tokens, as the brutalist theme does.`,
   ],
   spinner: [
     `Busy buttons and links with <code>aria-describedby</code> <a href="#blocked-by-another-use-case">get a spinner</a> now.`,

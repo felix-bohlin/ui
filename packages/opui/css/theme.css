@@ -130,6 +130,27 @@
     /* --ui-button-padding-inline: 1.5ex; */
     /* --ui-button-padding-inline-large: 2.5ex; */
 
+    /* List */
+    /* --ui-list-item-gap: var(--ui-space-4); */
+    /* --ui-list-item-hover-bg-color: oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent)); */
+    /* --ui-list-item-hover-border-color: var(--ui-border-color); */
+    /* --ui-list-item-hover-text-color: var(--ui-on-primary); */
+    /* --ui-list-item-radius: 0px; */
+    /* --ui-list-item-size: var(--ui-control-size); */
+
+    /* Menu */
+    /* --ui-menu-min-inline-size: 12rem; */
+    /* --ui-menu-padding-inline: 0px; */
+
+    /* Select */
+    /* --ui-select-arrow-offset: var(--ui-space-4); */
+    /* --ui-select-bg-color: var(--ui-field-bg-color); */
+    /* --ui-select-check-size: var(--ui-icon-size); */
+    /* --ui-select-picker-padding-block: var(--ui-space-2); */
+    /* --ui-select-selected-bg-color: var(--ui-selected); */
+    /* --ui-select-selected-text-color: var(--ui-on-selected); */
+    /* --ui-select-text-color: var(--ui-text-strong); */
+
     /* Table */
     /* --ui-table-cell-padding-block: var(--ui-space-1); */
     /* --ui-table-cell-padding-inline: var(--ui-space-2); */

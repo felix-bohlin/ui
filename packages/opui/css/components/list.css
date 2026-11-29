@@ -13,16 +13,19 @@ Lists meant to be used stand-alone or as part of Select elements
     --_description-text-color: var(--ui-text-subtle);
     --_divider-border-color: var(--ui-border-color);
     --_divider-gap: var(--ui-space-4);
-    --_hover-bg-color: oklch(
-      from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent)
+    --_hover-bg-color: var(
+      --ui-list-item-hover-bg-color,
+      oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))
     );
+    --_hover-text-color: var(--ui-list-item-hover-text-color);
     --_item-duration: calc(var(--ui-duration-fast) * var(--_motion));
     --_item-ease: var(--ui-ease);
-    --_item-gap: var(--ui-space-4);
+    --_item-gap: var(--ui-list-item-gap, var(--ui-space-4));
     --_item-padding-inline: var(
       --ui-list-item-padding-inline,
       var(--ui-space-4)
     );
+    --_padding-inline: 0px;
     --_radius: var(--ui-radius);
     --_selected-bg-color: var(
       --ui-selected,
@@ -45,7 +48,7 @@ Lists meant to be used stand-alone or as part of Select elements
     font-weight: var(--ui-font-weight-body);
     list-style: none;
     padding-block: var(--ui-space-2);
-    padding-inline: 0;
+    padding-inline: var(--_padding-inline);
   }
 
   :where(.ui-list, .ui-menu) {
@@ -90,6 +93,8 @@ Lists meant to be used stand-alone or as part of Select elements
   }
 
   :where(.ui-list, .ui-menu, .ui-field > .ui-field-container > select) {
+    --_selected-text-color: var(--ui-on-selected);
+
     @media (pointer: coarse) {
       & > :where(li, option) > :where(a, button, label) {
         -webkit-user-select: none;
@@ -113,7 +118,7 @@ Lists meant to be used stand-alone or as part of Select elements
         content: "";
         display: block;
         inset-block: calc(var(--_divider-gap) / -2) auto;
-        inset-inline: 0;
+        inset-inline: calc(-1 * var(--_padding-inline));
         position: absolute;
       }
     }
@@ -177,11 +182,12 @@ Lists meant to be used stand-alone or as part of Select elements
     & > :where([role="group"], optgroup) > :where(label, legend, option) {
       align-items: center;
       background-color: transparent;
+      border-radius: var(--ui-list-item-radius, 0px);
       display: flex;
       font-size: var(--ui-font-size-small);
       gap: var(--_item-gap);
       isolation: isolate;
-      min-block-size: var(--ui-control-size);
+      min-block-size: var(--ui-list-item-size, var(--ui-control-size));
       padding-block: var(--ui-space-2);
       padding-inline: var(--_item-padding-inline);
       position: relative;
@@ -232,17 +238,23 @@ Lists meant to be used stand-alone or as part of Select elements
             background-color: var(--_hover-bg-color);
             transition-duration: 0s;
           }
+
+          &:hover:where(:not(:disabled)) {
+            box-shadow: inset 0 0 0 var(--ui-border-width)
+              var(--ui-list-item-hover-border-color);
+            color: var(--_hover-text-color);
+          }
         }
 
         &:is([aria-selected="true"], :checked) {
           --_description-text-color: var(
-            --ui-on-selected,
+            --_selected-text-color,
             var(--ui-text-subtle)
           );
 
           background-color: var(--_selected-bg-color);
           box-shadow: var(--_selected-shadow);
-          color: var(--ui-on-selected, currentColor);
+          color: var(--_selected-text-color, currentColor);
 
           @media print {
             print-color-adjust: exact;
@@ -255,6 +267,7 @@ Lists meant to be used stand-alone or as part of Select elements
       & > label {
         align-items: center;
         background-color: transparent;
+        border-radius: var(--ui-list-item-radius, 0px);
         color: inherit;
         cursor: pointer;
         display: flex;
@@ -262,7 +275,7 @@ Lists meant to be used stand-alone or as part of Select elements
         gap: var(--_item-gap);
         inline-size: 100%;
         margin: 0;
-        min-block-size: var(--ui-control-size);
+        min-block-size: var(--ui-list-item-size, var(--ui-control-size));
         outline-offset: var(--ui-focus-ring-inset);
         padding-block: var(--ui-space-2);
         padding-inline: var(--_item-padding-inline);
@@ -278,6 +291,18 @@ Lists meant to be used stand-alone or as part of Select elements
           &:hover {
             background-color: var(--_hover-bg-color);
             transition-duration: 0s;
+          }
+
+          &:hover:where(
+              :not(
+                :disabled,
+                [aria-disabled="true"],
+                [role="option"][aria-selected="true"] > *
+              )
+            ) {
+            box-shadow: inset 0 0 0 var(--ui-border-width)
+              var(--ui-list-item-hover-border-color);
+            color: var(--_hover-text-color);
           }
         }
 

@@ -32,7 +32,13 @@ export default {
     kind: "output",
   },
   "--_hover-bg-color": {
-    description: "Background of hovered items, from `--ui-primary`.",
+    description:
+      "Background of hovered items. `--ui-list-item-hover-bg-color`, or `--ui-primary` at `--ui-state-hover-alpha-accent` when a theme leaves it unset.",
+    kind: "input",
+  },
+  "--_hover-text-color": {
+    description:
+      "Text color of hovered items. `--ui-list-item-hover-text-color`; when a theme leaves it unset, items keep their own color. Critical `Menu` items set it to their own color.",
     kind: "input",
   },
   "--_icon-size": {
@@ -50,7 +56,8 @@ export default {
     kind: "input",
   },
   "--_item-gap": {
-    description: "Gap between the content of an item. Smaller in `.ui-dense`.",
+    description:
+      "Gap between the content of an item. `--ui-list-item-gap`, or `--ui-space-4` when a theme leaves it unset. Smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_item-padding-inline": {
@@ -61,6 +68,11 @@ export default {
   "--_motion": {
     description:
       "Motion multiplier for the row transitions of a `.ui-list`. `0` turns them off. A `Menu` and a select picker read their own.",
+    kind: "input",
+  },
+  "--_padding-inline": {
+    description:
+      "Horizontal padding between the edge of the list and its items. `0px`; a `Menu` and the select picker set it from `--ui-menu-padding-inline`. The lines between items reach past it to the edges.",
     kind: "input",
   },
   "--_radius": {
@@ -92,6 +104,11 @@ export default {
     description:
       'Inset shadow that draws the bar from `--_selected-indicator-bg-color` and `--_selected-indicator-offset`, on the start edge in both writing directions. `none` in a `.ui-menu`, a `[role="listbox"]` list and a select picker, which mark the selected item with a check.',
     kind: "output",
+  },
+  "--_selected-text-color": {
+    description:
+      "Text color of a chosen select option and its description. `--ui-on-selected`; a select sets it from `--ui-select-selected-text-color` first. When neither is set, the option keeps its own color.",
+    kind: "input",
   },
   "--_size": {
     description:

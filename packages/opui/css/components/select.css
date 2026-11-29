@@ -1,12 +1,17 @@
 @layer components.extended {
   /* Reads --_duration, --_ease and the other --_ properties field.css declares on .ui-field */
   :where(.ui-field > .ui-field-container > select) {
+    --_selected-text-color: var(
+      --ui-select-selected-text-color,
+      var(--ui-on-selected)
+    );
+
     min-block-size: 0;
     position: relative;
 
     /* Default arrow */
     &::picker-icon {
-      background-color: var(--ui-text-strong);
+      background-color: var(--_select-text-color);
       block-size: var(--_chevron-size);
       content: "";
       inline-size: var(--_chevron-size);
@@ -37,6 +42,16 @@
     &::picker(select) {
       --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
       --_ease-move: var(--ui-ease-move, var(--_ease));
+      --_padding-inline: var(--ui-menu-padding-inline, 0px);
+      --_selected-bg-color: var(
+        --ui-select-selected-bg-color,
+        var(
+          --ui-selected,
+          oklch(
+            from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent)
+          )
+        )
+      );
       --_selected-shadow: none;
       background-image: var(
         --ui-surface-overlay-image,
@@ -52,6 +67,7 @@
       );
       box-shadow: var(--ui-shadow-overlay);
       opacity: 1;
+      padding-block: var(--ui-select-picker-padding-block, var(--ui-space-2));
       scale: 1;
 
       /* Animation starting styles */
@@ -166,10 +182,10 @@
       /* Checkmark */
       &::checkmark {
         background-color: currentColor;
-        block-size: var(--_start-size);
+        block-size: var(--ui-select-check-size, var(--_start-size));
         content: "";
         flex-shrink: 0;
-        inline-size: var(--_start-size);
+        inline-size: var(--ui-select-check-size, var(--_start-size));
         margin-inline-start: auto;
         mask: var(--_check-image) center / contain no-repeat;
         order: 1;

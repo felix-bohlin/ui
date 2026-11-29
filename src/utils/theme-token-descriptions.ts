@@ -319,8 +319,24 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Font weight of `.ui-link` and of links in `.ui-rich-text`. When unset, links follow `--ui-font-weight-heading`, the weight of headings.",
   "--ui-link-visited-text-color":
     "Text and underline color of a visited `.ui-link` and of visited links in `.ui-rich-text`. Hover and focus keep their own color. When unset, visited links look like the others.",
+  "--ui-list-item-gap":
+    "Gap between the parts of a `List` or `Menu` item or select option, such as an icon and its text. When unset, `--ui-space-4`. Dense lists keep `--ui-space-2`.",
+  "--ui-list-item-hover-bg-color":
+    "Background of a hovered `List` or `Menu` item and select option. When unset, `--ui-primary` at `--ui-state-hover-alpha-accent`. Critical menu items keep their own tint.",
+  "--ui-list-item-hover-border-color":
+    "Border of a hovered `List` or `Menu` item and select option, drawn inside it at `--ui-border-width` so nothing moves. When unset, hovered items have no border.",
+  "--ui-list-item-hover-text-color":
+    "Text color of a hovered `List` or `Menu` item and select option, to pair with `--ui-list-item-hover-bg-color`. When unset, the item keeps its own color. Critical `Menu` items keep theirs.",
   "--ui-list-item-padding-inline":
     "Horizontal padding of `List` and `Menu` items, headings and select options. When unset, `--ui-space-4`.",
+  "--ui-list-item-radius":
+    "Corner radius of `List` and `Menu` items and select options, which rounds their hover and selected fills. When unset, `0px`. Horizontal menus keep `--ui-radius-small`.",
+  "--ui-list-item-size":
+    "Least height of `List` and `Menu` items and select options. When unset, `--ui-control-size`. Dense lists keep `--ui-control-size-small`.",
+  "--ui-menu-min-inline-size":
+    "Least width of a `Menu`. When unset, `12rem`. A menu opened from a wider button is as wide as the button.",
+  "--ui-menu-padding-inline":
+    "Horizontal padding of a `Menu` and the select picker, between their edge and the items. When unset, `0px`, so the item fills reach the edges. The lines between items still span the whole width.",
   "--ui-menu-radius":
     "Corner radius for `Menu` and the select picker. When unset, menus follow `--ui-radius` and the picker `--ui-field-radius`, like its field.",
   "--ui-motion":
@@ -406,6 +422,20 @@ export const themeTokenDescriptions: Record<string, string> = {
     "The part of the inline end side a notch or a rounded corner covers, as on a phone held sideways: `env(safe-area-inset-right)`, and `env(safe-area-inset-left)` on a right-to-left page. A `Drawer` on that side or at the block start or end pads its content clear of it, and a `Toaster` keeps its toasts clear of it. `0px` unless the viewport meta tag has `viewport-fit=cover`.",
   "--ui-safe-area-inset-inline-start":
     "The part of the inline start side a notch or a rounded corner covers, as on a phone held sideways: `env(safe-area-inset-left)`, and `env(safe-area-inset-right)` on a right-to-left page. A `Drawer` on that side or at the block start or end pads its content clear of it, and a `Toaster` keeps its toasts clear of it. `0px` unless the viewport meta tag has `viewport-fit=cover`.",
+  "--ui-select-arrow-offset":
+    "Space between the inline end of a `Select` field and its arrow. When unset, `--ui-space-4`.",
+  "--ui-select-bg-color":
+    "Background of a `Select` field. When unset, `--ui-field-bg-color`, then `--ui-surface`, like the other fields. Filled selects and selects that show several options keep the field background. Pair it with `--ui-select-text-color`.",
+  "--ui-select-check-size":
+    "Size of the check on the chosen option in the select picker. When unset, `--ui-icon-size`, or `--ui-icon-size-small` in a dense field.",
+  "--ui-select-picker-padding-block":
+    "Block padding of the select picker, above the first option and below the last. When unset, `--ui-space-2`. Its inline padding is `--ui-menu-padding-inline`.",
+  "--ui-select-selected-bg-color":
+    "Background of the chosen option in the select picker. When unset, `--ui-selected`, then `--ui-primary` at `--ui-state-selected-alpha-accent`. `transparent` leaves the check alone to mark it. Pair it with `--ui-select-selected-text-color`.",
+  "--ui-select-selected-text-color":
+    "Text color of the chosen option in the select picker, and of its description. When unset, `--ui-on-selected`, then the option's own color.",
+  "--ui-select-text-color":
+    "Text and arrow color of a `Select` field, to pair with `--ui-select-bg-color`. When unset, `--ui-text-strong`. Filled selects and selects that show several options keep it.",
   "--ui-selected":
     "Background of a selected control: a checked `ToggleButton`, the selected `ToggleGroup` item, a pressed `Chip`, a selected or current `List` item and select option, and a checked `Message` reaction. When unset, `--ui-primary` on toggles, `--ui-primary` at `--ui-state-selected-alpha-accent` on list items and options, and the same mixed into `--ui-surface` on reactions. Pair it with `--ui-on-selected`.",
   "--ui-selected-strong":

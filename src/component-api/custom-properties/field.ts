@@ -28,7 +28,7 @@ export default {
   },
   "--_arrow-inset": {
     description:
-      "Distance of the select and `datalist` arrow from the inline end.",
+      "Distance of the select and `datalist` arrow from the inline end. `--ui-space-4`, or `--ui-select-arrow-offset` in a field with a select when a theme sets it.",
     kind: "input",
   },
   "--_arrow-padding": {
@@ -38,7 +38,7 @@ export default {
   },
   "--_bg-color": {
     description:
-      "Background of `.ui-field-container`. `--ui-field-bg-color`, else `--ui-surface`; set by `.ui-filled` and its hover.",
+      "Background of `.ui-field-container`. `--ui-field-bg-color`, else `--ui-surface`; `--ui-select-bg-color` first around a select that shows one option; set by `.ui-filled` and its hover.",
     kind: "output",
   },
   "--_border-color": {
@@ -121,6 +121,11 @@ export default {
   "--_radius": {
     description:
       "Corner radius of `.ui-field-container` and the file button. Defaults to `--ui-field-radius`, else `--ui-radius`.",
+    kind: "input",
+  },
+  "--_select-text-color": {
+    description:
+      "Text and arrow color of a select. `--ui-text-strong`, or `--ui-select-text-color` around a select that shows one option, unless `.ui-filled`.",
     kind: "input",
   },
   "--_shadow": {

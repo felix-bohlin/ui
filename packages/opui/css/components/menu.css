@@ -19,8 +19,9 @@
     --_margin-inline: 0;
     --_max-block-size: 60dvb;
     --_min-block-size: min(12rem, 40dvb);
-    --_min-inline-size: 12rem;
+    --_min-inline-size: var(--ui-menu-min-inline-size, 12rem);
     --_offset: var(--ui-space-1);
+    --_padding-inline: var(--ui-menu-padding-inline, 0px);
     --_position-area: var(--_side) var(--_span);
     --_radius: var(--ui-menu-radius, var(--ui-radius));
     --_scroll-shadow: var(--ui-shadow-scroll);
@@ -41,7 +42,7 @@
     overflow-block: auto;
     overscroll-behavior: contain;
     padding-block: var(--ui-space-1);
-    padding-inline: 0;
+    padding-inline: var(--_padding-inline);
 
     /* A menu that scrolls shows a shadow at each edge with more beyond it. */
     &::before,
@@ -209,6 +210,7 @@
       --_hover-bg-color: oklch(
         from var(--ui-palette-accent) l c h / var(--ui-state-hover-alpha-accent)
       );
+      --_hover-text-color: var(--ui-palette-text);
       color: var(--ui-palette-text);
     }
 

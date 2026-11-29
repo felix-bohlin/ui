@@ -124,7 +124,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 - `--_ease`: Easing of the row and header shadow transitions. Defaults to `--ui-ease`.
 - `--_motion`: Motion multiplier for the row and header shadow transitions. `0` turns them off.
-- `--_radius`: Corner radius of the table and its corner cells. Defaults to `--ui-radius`.
+- `--_radius`: Corner radius of the table and its corner cells. `--ui-table-radius`, or `--ui-radius` when a theme leaves it unset.
 - `--_scroll-shadow`: Shadow of the stuck header in `.ui-sticky-header`. Defaults to `--ui-shadow-scroll`.
 - `--_sticky-inset`: Distance from the top of the scroll container where the header of `.ui-sticky-header` sticks.
 
@@ -141,7 +141,7 @@ Outputs: `--_duration`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-size-small`, `--ui-icon-sort`, `--ui-line-height-tight`, `--ui-motion`, `--ui-radius`, `--ui-radius-small`, `--ui-shadow-scroll`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-7`, `--ui-surface`, `--ui-surface-filled`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-size-small`, `--ui-icon-sort`, `--ui-line-height-tight`, `--ui-motion`, `--ui-radius`, `--ui-radius-small`, `--ui-shadow-scroll`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-7`, `--ui-surface`, `--ui-surface-filled`, `--ui-table-cell-padding-block`, `--ui-table-cell-padding-inline`, `--ui-table-column-border-width`, `--ui-table-footer-font-weight`, `--ui-table-header-bg-color`, `--ui-table-header-padding-block`, `--ui-table-radius`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

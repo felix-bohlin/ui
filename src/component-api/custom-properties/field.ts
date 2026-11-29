@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_accent": {
     description:
-      "Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. Defaults to `--ui-primary`, `--ui-invalid` when invalid.",
+      "Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. Defaults to `--ui-field-accent`, else `--ui-primary`, and `--ui-invalid` when invalid. Once a theme sets `--ui-field-accent`, it also colors the caret.",
     kind: "input",
   },
   "--_affix-block-size": {

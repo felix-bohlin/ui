@@ -8,12 +8,12 @@ export default {
   },
   "--_bg-color": {
     description:
-      "Background of `.ui-card`, read by `card.css`. The surface by default, `--_hover-bg-color` when hovered and `--_selected-bg-color` when checked.",
+      "Background of `.ui-card`, read by `card.css`. The surface by default, `--_hover-bg-color` when hovered and `--ui-choice-card-selected-bg-color`, else `--_selected-bg-color`, when checked.",
     kind: "output",
   },
   "--_border-color": {
     description:
-      "Border of `.ui-card`, read by `card.css`: `--ui-border-color` by default, `--_accent` when checked and `--ui-invalid` when invalid. On the checkbox and radio `input`, `--ui-choice-border-color`, or `--ui-field-border-color` when the theme leaves it unset, and `CanvasText` in forced colors. A focused input draws `--ui-focus-border-color` instead when the theme sets it.",
+      "Border of `.ui-card`, read by `card.css`: `--ui-border-color` by default, `--ui-choice-checked-border-color`, else `--_accent`, when checked and `--ui-invalid` when invalid. On the checkbox and radio `input`, `--ui-choice-border-color`, or `--ui-field-border-color` when the theme leaves it unset, and `CanvasText` in forced colors. A focused input draws `--ui-focus-border-color` instead when the theme sets it.",
     kind: "output",
   },
   "--_border-width": {

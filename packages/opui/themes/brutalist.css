@@ -18,8 +18,11 @@
     --ui-button-on-accent-filled: var(--ui-on-primary);
     --ui-button-font-weight: 500;
     --ui-button-hover: layer;
+    --ui-button-icon-gap: calc(0.5rem * var(--ui-space-scale));
+    --ui-button-icon-size: var(--ui-icon-size-small);
     --ui-button-hover-shadow: none;
     --ui-button-hover-translate: 4px 4px;
+    --ui-button-outlined-bg-color: var(--ui-surface-raised);
     --ui-button-padding-inline: 1rem;
     --ui-button-padding-inline-large: 2rem;
     --ui-button-padding-inline-small: 0.75rem;
@@ -39,6 +42,11 @@
     --ui-card-padding: calc(1.5rem * var(--ui-space-scale));
     --ui-card-title-font-size: var(--ui-font-size-body);
     --ui-choice-accent: var(--ui-primary);
+    --ui-choice-bg-color: transparent;
+    --ui-choice-card-selected-bg-color: var(--ui-selected);
+    --ui-choice-card-selected-text-color: var(--ui-on-selected);
+    --ui-choice-checked-border-color: var(--ui-border-color);
+    --ui-choice-label-font-weight: var(--ui-font-weight-label);
     --ui-choice-on-accent: var(--ui-on-primary);
     --ui-chip-size: calc(24px * var(--ui-density));
     --ui-chip-size-large: calc(32px * var(--ui-density));
@@ -63,9 +71,12 @@
     --ui-state-disabled-opacity: 0.5;
     --ui-duration-fast: 0.15s;
     --ui-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --ui-field-accent: var(--ui-text-strong);
     --ui-field-bg-color: var(--ui-surface-raised);
     --ui-field-border-color: var(--ui-border-color);
     --ui-field-border-width: 2px;
+    --ui-field-gap: calc(0.5rem * var(--ui-space-scale));
+    --ui-field-line-height: calc(20 / 14);
     --ui-field-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-field-helper-font-size: var(--ui-font-size-small);
     --ui-field-helper-text-color: var(--ui-text);
@@ -121,6 +132,8 @@
     --ui-palette-source: oklch(0.675 0.1725 259.5);
     --ui-primary-source: var(--ui-palette-source);
     --ui-primary-text: var(--ui-text);
+    --ui-radio-checked-bg-color: transparent;
+    --ui-radio-dot-bg-color: currentColor;
     --ui-rich-text-line-height: 1.75;
     --ui-select-arrow-offset: calc(0.75rem * var(--ui-space-scale));
     --ui-select-bg-color: var(--ui-primary);
@@ -150,7 +163,9 @@
       oklch(from var(--ui-palette-source) 0.852 0.073 calc(h + 0.5)),
       oklch(from var(--ui-palette-source) 0.34 0.04 calc(h + 10.5))
     );
-    --ui-switch-thumb-bg-color: var(--ui-text);
+    --ui-switch-thumb-bg-color: var(--ui-surface-raised);
+    --ui-switch-thumb-border-color: var(--ui-border-color);
+    --ui-switch-thumb-checked-bg-color: var(--ui-surface-raised);
     --ui-switch-track-inline-size-small: calc(36px * var(--ui-density));
     --ui-table-cell-padding-block: calc(1rem * var(--ui-space-scale));
     --ui-table-cell-padding-inline: calc(1rem * var(--ui-space-scale));
@@ -173,7 +188,8 @@
     --ui-text: light-dark(oklch(0 0 0), oklch(0.925 0 0));
     --ui-text-strong: var(--ui-text);
     --ui-track-bg-color: var(--ui-surface-raised);
-    --ui-underline-hover-thickness: auto;
+    --ui-underline-hover-thickness: 2px;
+    --ui-underline-thickness: 2px;
     --ui-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     --ui-icon-clear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M4.929 4.929 19.07 19.071'/%3E%3C/svg%3E");
     --ui-icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");

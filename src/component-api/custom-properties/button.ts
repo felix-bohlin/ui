@@ -73,7 +73,7 @@ export default {
   },
   "--_icon-size": {
     description:
-      "The size of a direct child `svg`. Icon-only buttons scale it with `--_size`.",
+      "The largest size of a direct child `svg`. Icon-only buttons scale it with `--_size`. `--ui-button-icon-size` takes its place when a theme sets it.",
     kind: "input",
   },
   "--_motion": {

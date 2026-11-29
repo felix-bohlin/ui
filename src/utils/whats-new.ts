@@ -218,6 +218,7 @@ export const whatsNew = {
     ),
     `Themes can set <a href="#api"><code>--ui-button-hover</code></a> to <code>layer</code> for state-layer hover and pressed states, or to <code>shade-all</code> to shade tonal buttons like filled ones, and <code>--ui-button-padding-inline</code> with its <code>-x-small</code>, <code>-small</code> and <code>-large</code> variants for the horizontal padding per size.`,
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
+    `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-icon-size</code> and <code>--ui-button-icon-gap</code> for their icons, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> and <code>--_min-height</code> is <code>--_size</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `The <a href="#file-upload">file input</a> takes <code>--ui-field-shadow</code> and <code>--ui-radius-small</code> like other fields.`,
@@ -430,6 +431,7 @@ export const whatsNew = {
   ],
   checkbox: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
+    `Themes can set <a href="#api"><code>--ui-choice-checked-border-color</code></a> to keep a border on checked boxes, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked box, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -838,6 +840,7 @@ export const whatsNew = {
       html: `Breaking: the root is <code>&lt;div class="ui-field"&gt;</code> and the box <code>.ui-field-container</code>. A <code>&lt;label class="ui-label" for&gt;</code> alone <a href="#accessibility">names the field</a>, and the other parts describe it through <a href="#ids"><code>aria-describedby</code></a>.`,
     },
     `Placeholders and helper text read <a href="#api"><code>--ui-text-subtle</code></a>. Themes can set <code>--ui-field-bg-color</code>, <code>--ui-field-padding-inline</code>, <code>--ui-field-padding-inline-large</code> and <code>--ui-field-placeholder-text-color</code>.`,
+    `Themes can set <a href="#api"><code>--ui-field-gap</code></a> for the space around the control, <code>--ui-field-line-height</code> for its text, and <code>--ui-field-accent</code> for the border of a field the pointer focused and the caret, as the brutalist theme does.`,
     components(
       `<a href="#hidden-label">Hidden label</a> with <code>hideLabel</code>.`,
     ),
@@ -1126,6 +1129,7 @@ export const whatsNew = {
   ],
   radio: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
+    `Themes can set <a href="#api"><code>--ui-radio-checked-bg-color</code></a> and <code>--ui-radio-dot-bg-color</code> for a ring with a dot, <code>--ui-choice-checked-border-color</code> to keep the border, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked radio, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -1268,6 +1272,7 @@ export const whatsNew = {
   ],
   switch: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
+    `Themes can set <a href="#api"><code>--ui-switch-thumb-border-color</code></a> and <code>--ui-switch-thumb-checked-bg-color</code> for the thumb, <code>--ui-choice-checked-border-color</code> to keep the track's border, <code>--ui-choice-label-font-weight</code> for the labels, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -1649,6 +1654,7 @@ export const whatsNew = {
     `Headings read <a href="#api"><code>--ui-font-family-heading</code></a>, and code, <code>kbd</code>, <code>samp</code> and <code>.ui-var</code> read <code>--ui-font-family-code</code>. Rich text padding and gaps read the <code>--ui-space-*</code> scale; its margins come from the flow space.`,
     `<a href="#link">Links</a> read <code>--ui-primary-text</code>, which keeps 4.5:1 on every surface, in a List too.`,
     `<a href="#link">Links</a> and <a href="#inline-text-elements">underlined text</a> read <code>--ui-underline-offset</code>, <code>--ui-underline-offset-small</code> and <code>--ui-underline-hover-thickness</code>.`,
+    `Themes can set <a href="#link"><code>--ui-underline-thickness</code></a> for the underline of links at rest, as the brutalist theme does.`,
     `<a href="#link">Rich text links</a> are styled by <code>link.css</code>, with one rule for <code>.ui-link</code> and classless links. Install it next to <code>typography.css</code>.`,
     `Borders read <a href="#api"><code>--ui-border-width</code></a> instead of <code>--border-size-1</code>.`,
     `<a href="#link">Links</a> only show hover styles on devices that can hover, so they no longer stick after a tap.`,

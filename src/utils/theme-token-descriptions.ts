@@ -32,10 +32,16 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover. When unset, it keeps `--ui-button-shadow`.",
   "--ui-button-hover-translate":
     "Moves `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover, as a `translate` value. Pair it with `--ui-button-hover-shadow` to press buttons into their shadow. `none` when unset.",
+  "--ui-button-icon-gap":
+    "Gap between the icon and the label of a `Button`. When unset, `1ex`.",
+  "--ui-button-icon-size":
+    "Largest size of an icon in a `Button`, with or without a label. When unset, `0.7lh` next to a label and 60% of the button height in an icon-only button.",
   "--ui-button-on-accent":
     "Text color on a filled `--ui-button-accent` button. Set it with `--ui-button-accent`. When unset, `--ui-control-on-accent`, else `--ui-palette-on-strong`.",
   "--ui-button-on-accent-filled":
     "Text color on a `--ui-button-accent-filled` fill. Set it with `--ui-button-accent-filled`. When unset, `--ui-button-on-accent`.",
+  "--ui-button-outlined-bg-color":
+    "Background of an outlined `Button`, also in a `ControlGroup`. When unset, `transparent`. Hover and press keep their own fills.",
   "--ui-button-padding-inline":
     "Horizontal padding of `Button`. When unset, `1.5ex`, which scales with the font.",
   "--ui-button-padding-inline-large":
@@ -85,16 +91,26 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-chip-size-x-small": "`Chip` height with `.ui-x-small`.",
   "--ui-choice-accent":
     "Fill of a checked `Checkbox`, `Radio` and `Switch`, and the thumb and fill of a range. When unset, `--ui-control-accent`, else `--ui-primary`, with its lightness capped in dark mode for the choice controls. Set it, or `--ui-control-accent`, to `--ui-primary` for the plain primary, like Material and shadcn.",
+  "--ui-choice-bg-color":
+    "Background of the unchecked `Checkbox` and `Radio` input. When unset, `--ui-surface`.",
   "--ui-choice-border-color":
     "Border of the unchecked `Checkbox`, `Radio` and `Switch` track. When unset, `--ui-field-border-color`. Set it for themes whose field border is fainter than 3:1, like shadcn, which outlines its choices with `--ui-primary` like shadcn/ui does.",
   "--ui-choice-border-width":
     "Border width of `Checkbox`, `Radio` and the `Switch` track. When unset, `--ui-field-border-width`. Set it when a design draws its choices with a different border than its fields, like Material 3's 2dp checkbox, radio and switch outlines next to its 1dp outlined fields. The check and the dot fit inside it.",
+  "--ui-choice-card-selected-bg-color":
+    "Background of a checked `Checkbox` or `Radio` card (`.ui-card`). When unset, the choice accent at `--ui-state-selected-alpha-accent`. Pair it with `--ui-choice-card-selected-text-color`.",
+  "--ui-choice-card-selected-text-color":
+    "Text color of a checked `Checkbox` or `Radio` card: its label and, unless invalid, its end text. When unset, each keeps its own color.",
   "--ui-choice-checked":
     "How a checked `Checkbox` and `Radio` look. `mark` keeps the surface and the border of the unchecked input and draws the check, dash or dot in the choice accent, lifted to text lightness in dark mode, like GOV.UK. When unset (`fill`), the input fills with the accent under a mark in its on-accent color. Forced colors always fill. `Switch` and checkbox and radio cards don't read it.",
   "--ui-choice-checked-accent":
     "The fill of a checked `Checkbox`, `Radio` and `Switch` when no optional accent token is set: `--ui-primary`, with its lightness capped in dark mode so the mark keeps 3:1 against its surface.",
+  "--ui-choice-checked-border-color":
+    "Border of a checked `Checkbox`, `Radio` and `Switch` track and of a checked choice card. When unset, the choice accent, so the border and the fill are one color. An invalid choice keeps its invalid border.",
   "--ui-choice-invalid-accent":
     "The fill of a checked invalid `Checkbox`, `Radio` and `Switch`: `--ui-invalid`, with its lightness capped in dark mode like `--ui-choice-checked-accent`.",
+  "--ui-choice-label-font-weight":
+    "Font weight of `Checkbox`, `Radio` and `Switch` labels. When unset, the label inherits its weight. Labels in the spread layout take `--ui-field-label-font-weight`.",
   "--ui-choice-label-offset":
     "Moves `Checkbox`, `Radio` and `Switch` labels down (positive) or up (negative) against their control. Use `em` or `cap` to scale with the label font.",
   "--ui-choice-on-accent":
@@ -188,6 +204,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Easing for elements leaving the screen: closing `Dialog`, `Drawer` and `Menu`, and a dismissed toast.",
   "--ui-ease-move":
     "Easing for movement a theme may make springy: the `Tabs` indicator, the press scale, and `Menu`, the select picker, `Tooltip` and toasts as they open. Never for anything closing. When unset, each reads its own easing; a `linear()` spring with a little overshoot gives the controls some bounce.",
+  "--ui-field-accent":
+    "Border of a focused field the pointer focused, such as a `Select`, the focused box of a `OneTimeCode` and, once set, the caret of `TextField`, `Textarea` and `NumberField`. When unset, `--ui-primary`, and the caret keeps the page's caret color. Invalid fields take `--ui-invalid`.",
   "--ui-field-bg-color":
     "Background of a `Field` around a text input, select or textarea. When unset, `--ui-surface`, the page color.",
   "--ui-field-border-color":
@@ -196,6 +214,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "How much of `--ui-text-strong` shows through `--ui-field-border-color`. `50%`, and `70%` with more contrast.",
   "--ui-field-border-width":
     "Border width for fields, `Checkbox`, `Radio` and `Switch`.",
+  "--ui-field-gap":
+    "Space between a field's label, start text and control, and between the control and its end text. When unset, `--ui-space-1`.",
   "--ui-field-helper-font-size":
     "Font size for helper and end text under a field.",
   "--ui-field-helper-line-height":
@@ -206,6 +226,8 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-field-label-font-weight":
     "Font weight for emphasized field labels and legends.",
   "--ui-field-label-text-color": "Text color for field labels.",
+  "--ui-field-line-height":
+    "Line height of the text in `TextField`, `Textarea`, `Select` and `NumberField` and of their text affixes. When unset, `--ui-line-height-tight`. A textarea's least height follows it.",
   "--ui-field-padding-inline":
     "Horizontal padding inside a `Field` around a text input, select or textarea. When unset, `--ui-space-2`. `.ui-large` reads `--ui-field-padding-inline-large`.",
   "--ui-field-padding-inline-large":
@@ -440,6 +462,10 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Primary as a text color: links, rich text links, `Callout` link hover, `Button` and `ControlGroup` with `.ui-primary` and no variant or `.ui-outlined`. Defaults to `--ui-primary` with its lightness limited so it reads as text on every surface, and is derived again from the more-contrast primary. Set it when the primary needs another shade for text.",
   "--ui-primary-tonal":
     "Background of `Button` and `ControlGroup` with `.ui-primary` and `.ui-tonal`, and of a tonal `Avatar`. When unset, they use `--ui-palette-tonal`. Material's `primary-container` and shadcn's `secondary` go here.",
+  "--ui-radio-checked-bg-color":
+    "Background of a checked `Radio` around its dot. When unset, the choice accent. Set it with `--ui-radio-dot-bg-color` for a ring with a dot.",
+  "--ui-radio-dot-bg-color":
+    "Color of the dot of a checked `Radio`. When unset, `--ui-choice-on-accent`. `currentColor` takes the label's text color.",
   "--ui-radius":
     "Corner radius for every component: cards, callouts, menus, buttons and fields follow it, and small parts like `kbd`, tooltips and checkboxes never get rounder than it. Set it to `0` for square corners. Takes a single length.",
   "--ui-radius-large":
@@ -562,7 +588,11 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-surface-tonal-hover":
     "Hover fill of a `--ui-surface-tonal` surface: clickable `Chip`s, a filled `Field` and tonal `Button`s with `--ui-button-hover: shade-all`. Derived from `--ui-surface-tonal`, darker in light mode and lighter in dark mode.",
   "--ui-switch-thumb-bg-color":
-    "Color of the unchecked `Switch` thumb. The checked thumb uses `--ui-choice-on-accent`.",
+    "Color of the unchecked `Switch` thumb. The checked thumb uses `--ui-switch-thumb-checked-bg-color`, else `--ui-choice-on-accent`.",
+  "--ui-switch-thumb-border-color":
+    "Border of the `Switch` thumb, `--ui-border-width` wide. When unset, the thumb has no border.",
+  "--ui-switch-thumb-checked-bg-color":
+    "Color of the checked `Switch` thumb. When unset, `--ui-choice-on-accent`.",
   "--ui-switch-thumb-size": "Diameter of the `Switch` thumb.",
   "--ui-switch-thumb-size-large":
     "Diameter of the `Switch` thumb with `.ui-large`.",
@@ -643,11 +673,13 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-track-bg-color":
     "The empty part of a track: the unchecked `Switch`, `Progress` and the track of a range. When unset, `Progress` uses `--ui-surface-tonal`, the range its field border and the switch `--ui-surface-tonal` (at `0.58` lightness in dark mode). `--ui-switch-track-bg-color` comes first on the switch.",
   "--ui-underline-hover-thickness":
-    "Underline thickness of `Link` and rich text links on hover and keyboard focus. At rest they keep the font's own thickness.",
+    "Underline thickness of `Link` and rich text links on hover and keyboard focus. At rest they take `--ui-underline-thickness`.",
   "--ui-underline-offset":
     "Gap between text and its underline for `Link`, rich text links and `Stepper` links.",
   "--ui-underline-offset-small":
     "Gap between text and the underline of `abbr`, `dfn`, `ins` and `u` and their classes.",
+  "--ui-underline-thickness":
+    "Underline thickness of `Link` and rich text links at rest. When unset, the font's own thickness (`auto`). `--ui-underline-hover-thickness` sets it on hover and keyboard focus.",
   "--ui-warning":
     "Severity color for warnings, an orange at hue 75 by default. Unlike the other severities it keeps its lightness with more contrast: the fill is light and takes dark `--ui-on-warning` text, and `--ui-warning-text` gets the stricter lightness limits instead.",
   "--ui-warning-text":

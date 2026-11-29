@@ -59,12 +59,14 @@
       &::after {
         background-color: var(--_thumb-bg-color);
         block-size: var(--_thumb-size);
+        border: var(--ui-border-width) solid var(--ui-switch-thumb-border-color);
         border-radius: var(--ui-radius-round);
         content: "";
         inline-size: var(--_thumb-size);
         inset-block-start: var(--_thumb-inset);
         inset-inline-start: var(--_thumb-inset);
-        outline: var(--_thumb-outline-width) solid var(--_thumb-bg-color);
+        outline: var(--_thumb-outline-width) solid
+          var(--ui-switch-thumb-border-color, var(--_thumb-bg-color));
         outline-offset: calc(-1 * var(--ui-border-width));
         position: absolute;
       }
@@ -80,7 +82,10 @@
 
       /* Checked */
       &:checked {
-        --_track-border-color: var(--_accent);
+        --_track-border-color: var(
+          --ui-choice-checked-border-color,
+          var(--_accent)
+        );
 
         &::before {
           background-color: var(--_accent);
@@ -88,7 +93,10 @@
 
         /* Dot */
         &::after {
-          --_thumb-bg-color: var(--_on-accent);
+          --_thumb-bg-color: var(
+            --ui-switch-thumb-checked-bg-color,
+            var(--_on-accent)
+          );
           --_thumb-outline-width: calc(
             var(--_thumb-inset) - var(--ui-border-width)
           );
@@ -185,6 +193,10 @@
       :where(input[type="checkbox"][role="switch"]) {
         --_accent: SelectedItem;
         --_on-accent: SelectedItemText;
+
+        &:checked::after {
+          --_thumb-bg-color: var(--_on-accent);
+        }
 
         &:is(:disabled, [aria-disabled="true"]) {
           --_accent: GrayText;

@@ -11,7 +11,7 @@
 */
   :where(.ui-field, .ui-one-time-code) {
     --_motion: var(--ui-motion);
-    --_accent: var(--ui-primary);
+    --_accent: var(--ui-field-accent, var(--ui-primary));
     --_affix-block-size: calc(var(--_size) - var(--ui-field-border-width) * 2);
     --_affix-text-color: var(--ui-text);
     --_arrow-inset: var(--ui-space-4);
@@ -93,10 +93,14 @@
       font-size: var(--_font-size);
       grid-area: input;
       inline-size: 100%;
-      line-height: var(--ui-line-height-tight);
+      line-height: var(--ui-field-line-height, var(--ui-line-height-tight));
       min-inline-size: 0;
       padding-block: var(--_field-padding-block-fit);
       padding-inline: var(--_field-padding-inline);
+
+      @container style(--ui-field-accent) {
+        caret-color: var(--_accent);
+      }
 
       &:focus,
       &:focus-visible {
@@ -136,7 +140,7 @@
       color: var(--_affix-text-color);
       display: inline-flex;
       font-size: var(--_font-size);
-      line-height: var(--ui-line-height-tight);
+      line-height: var(--ui-field-line-height, var(--ui-line-height-tight));
       padding-inline: var(--_field-padding-inline);
       white-space: nowrap;
 
@@ -520,7 +524,7 @@
       font-weight: var(--ui-field-label-font-weight);
       grid-column: 1/-1;
       grid-row: 1;
-      margin-block-end: var(--ui-space-1);
+      margin-block-end: var(--ui-field-gap, var(--ui-space-1));
       padding-inline: 0 1ex;
     }
 
@@ -530,7 +534,7 @@
       grid-column: 1/-1;
       grid-row: 2;
       line-height: var(--ui-field-helper-line-height);
-      margin-block-end: var(--ui-space-1);
+      margin-block-end: var(--ui-field-gap, var(--ui-space-1));
     }
 
     &:not(.ui-spread):has(> .ui-start-text) {
@@ -550,7 +554,7 @@
       grid-column: 1/-1;
       grid-row: 3;
       line-height: var(--ui-field-helper-line-height);
-      margin-block-start: var(--ui-space-1);
+      margin-block-start: var(--ui-field-gap, var(--ui-space-1));
     }
 
     :where(.ui-end-text):has(> .ui-value) {

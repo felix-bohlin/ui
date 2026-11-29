@@ -249,7 +249,7 @@
 
     /* Icons / Keyboard */
     &:where(:has(> :is(svg, .ui-icon-checked, .ui-icon-unchecked))) {
-      gap: 1ex;
+      gap: var(--ui-button-icon-gap, 1ex);
 
       & > svg,
       & > :is(.ui-icon-checked, .ui-icon-unchecked) > svg {
@@ -257,7 +257,7 @@
         color: currentColor;
         flex-shrink: 0;
         inline-size: auto;
-        max-block-size: var(--_icon-size);
+        max-block-size: var(--ui-button-icon-size, var(--_icon-size));
       }
 
       & > :is(.ui-icon-checked, .ui-icon-unchecked):not(svg) {
@@ -350,7 +350,7 @@
     /* Variants */
     &.ui-outlined,
     :where(.ui-control-group.ui-outlined) > & {
-      --_bg-color: transparent;
+      --_bg-color: var(--ui-button-outlined-bg-color, transparent);
       --_border-color: var(--ui-control-border-color, var(--_accent));
       --_text-color: var(--_accent-text);
 

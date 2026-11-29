@@ -76,6 +76,12 @@
       position: relative;
     }
 
+    @container style(--ui-choice-label-font-weight) {
+      .ui-label {
+        font-weight: var(--ui-choice-label-font-weight);
+      }
+    }
+
     /* End text */
     :where(.ui-end-text) {
       color: var(--ui-field-helper-text-color);
@@ -117,7 +123,7 @@
 
         appearance: none;
         aspect-ratio: 1;
-        background-color: var(--ui-surface);
+        background-color: var(--ui-choice-bg-color, var(--ui-surface));
         block-size: var(--_size);
         border: var(--_border-width) solid var(--_border-color);
         cursor: pointer;
@@ -173,6 +179,7 @@
     &:has([aria-invalid="true"], :user-invalid) {
       --_accent: var(--ui-choice-invalid-accent);
       --_on-accent: var(--ui-on-fill);
+      --ui-choice-checked-border-color: var(--_accent);
 
       :where(.ui-end-text) {
         color: var(--ui-invalid-text);
@@ -289,8 +296,20 @@
       }
 
       &:has(input:checked) {
-        --_bg-color: var(--_selected-bg-color);
-        --_border-color: var(--_accent);
+        --_bg-color: var(
+          --ui-choice-card-selected-bg-color,
+          var(--_selected-bg-color)
+        );
+        --_border-color: var(--ui-choice-checked-border-color, var(--_accent));
+
+        @container style(--ui-choice-card-selected-text-color) {
+          &,
+          .ui-label,
+          &:not(:has([aria-invalid="true"], :user-invalid))
+            :where(.ui-end-text) {
+            color: var(--ui-choice-card-selected-text-color);
+          }
+        }
 
         @media (forced-colors: active) {
           --_border-color: SelectedItem;

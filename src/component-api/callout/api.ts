@@ -110,7 +110,7 @@ export default {
       description: "The variant to use.",
       group: "Variants",
       prop: "variant",
-      values: { outlined: ".ui-outlined", tonal: null },
+      values: { filled: ".ui-filled", outlined: ".ui-outlined", tonal: null },
     },
   ],
   parts: [

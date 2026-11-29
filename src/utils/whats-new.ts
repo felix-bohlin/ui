@@ -303,6 +303,13 @@ export const whatsNew = {
     },
     `<a href="#severities">Links</a> in a callout turn <code>--ui-primary-text</code> on hover and focus, the primary that keeps 4.5:1 on every surface.`,
     {
+      ...components(
+        `<a href="#filled"><code>variant="filled"</code></a> fills the callout with the color of its severity, or of the current palette, under white text.`,
+      ),
+      html: `<a href="#filled"><code>.ui-filled</code></a> fills the callout with the color of its severity, or of the current palette, under white text.`,
+    },
+    `Themes can set <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code>, <code>--ui-callout-gap</code>, <code>--ui-callout-content-gap</code>, <code>--ui-callout-icon-size</code> and <code>--ui-callout-title-font-size</code>, as the brutalist theme does.`,
+    {
       astro: `<a href="#dismissible"><code>closeButton</code></a> adds a close button that hides the callout, moves focus out of it and fires a cancelable <code>dismiss</code> event first. The <code>close-icon</code> slot replaces its icon.`,
       html: `<a href="#dismissible"><code>&lt;opui-callout&gt;</code></a> hides itself on <code>command="--dismiss"</code>, moves focus out of it and fires a cancelable <code>dismiss</code> event first. Import <code>opui-css/elements/callout.js</code>.`,
       react: `<a href="#dismissible"><code>closeButton</code></a> adds a close button that hides the callout and moves focus out of it. <code>onDismiss</code> runs first and can keep it with <code>preventDefault()</code>, and <code>closeIcon</code> replaces its icon.`,
@@ -1502,6 +1509,7 @@ export const whatsNew = {
       html: `New component. <a href="#basics">Toasts</a> that confirm an action and dismiss themselves, shown by a button with <code>command="--toast"</code> or <a href="#from-a-script"><code>toast()</code></a>. Import <code>opui-css/elements/toaster.js</code> for the <code>&lt;opui-toaster&gt;</code> custom element that runs them. <a href="#action"><code>action</code></a> adds a button like Undo. A dismissed toast fades out and the stack closes the gap.`,
     },
     `Themes can make toasts spring in with <a href="#api"><code>--ui-ease-move</code></a>.`,
+    `Toasts follow the callout tokens a theme sets, such as <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code> and <code>--ui-callout-gap</code>.`,
     `With <code>viewport-fit=cover</code>, toasts stay clear of a phone's notch and home indicator (<a href="#position">Position</a>).`,
     `A modal dialog <a href="#in-a-dialog">gets a toaster of its own</a>, and a toaster outside the open dialog warns in the console.`,
     `At most three toasts show at once, and <a href="#limit"><code>limit</code></a> changes it. Past it, the oldest is dismissed.`,

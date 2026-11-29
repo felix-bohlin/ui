@@ -65,7 +65,7 @@
 
         align-items: center;
         display: grid;
-        gap: var(--ui-space-2);
+        gap: var(--ui-callout-gap, var(--ui-space-2));
         grid-template-columns: 1fr auto;
         interpolate-size: allow-keywords;
         transition:

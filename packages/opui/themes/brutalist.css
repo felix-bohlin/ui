@@ -25,6 +25,13 @@
     --ui-button-padding-inline-small: 0.75rem;
     --ui-button-padding-inline-x-small: 0.625rem;
     --ui-button-size-x-small: calc(32px * var(--ui-density));
+    --ui-callout-bg-color: var(--ui-surface);
+    --ui-callout-content-gap: calc(0.125rem * var(--ui-space-scale));
+    --ui-callout-gap: calc(0.75rem * var(--ui-space-scale));
+    --ui-callout-icon-size: var(--ui-icon-size-small);
+    --ui-callout-padding: calc(0.75rem * var(--ui-space-scale))
+      calc(1rem * var(--ui-space-scale));
+    --ui-callout-title-font-size: var(--ui-font-size-small);
     --ui-card-actions-padding-block: 0 var(--ui-card-padding);
     --ui-card-description-font-size: var(--ui-font-size-small);
     --ui-card-gap: calc(1.5rem * var(--ui-space-scale));

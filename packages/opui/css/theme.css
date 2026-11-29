@@ -130,6 +130,14 @@
     /* --ui-button-padding-inline: 1.5ex; */
     /* --ui-button-padding-inline-large: 2.5ex; */
 
+    /* Callout */
+    /* --ui-callout-bg-color: var(--ui-surface-tonal); */
+    /* --ui-callout-content-gap: var(--ui-space-2); */
+    /* --ui-callout-gap: var(--ui-space-4); */
+    /* --ui-callout-icon-size: var(--ui-icon-size); */
+    /* --ui-callout-padding: var(--ui-space-4); */
+    /* --ui-callout-title-font-size: var(--ui-font-size-body); */
+
     /* Card */
     /* --ui-card-actions-padding-block: var(--ui-space-2); */
     /* --ui-card-description-font-size: var(--ui-font-size-body); */

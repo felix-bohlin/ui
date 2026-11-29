@@ -1,12 +1,12 @@
 @layer components.root {
   :where(.ui-callout) {
     --_motion: var(--ui-motion);
-    --_bg-color: var(--ui-surface-tonal);
+    --_bg-color: var(--ui-callout-bg-color, var(--ui-surface-tonal));
     --_border-color: var(--ui-border-color-raised, var(--ui-surface-tonal));
-    --_content-gap: var(--ui-space-2);
+    --_content-gap: var(--ui-callout-content-gap, var(--ui-space-2));
     --_font-size: var(--ui-font-size-small);
-    --_gap: var(--ui-space-4);
-    --_icon-size: var(--ui-icon-size);
+    --_gap: var(--ui-callout-gap, var(--ui-space-4));
+    --_icon-size: var(--ui-callout-icon-size, var(--ui-icon-size));
     --_icon-text-color: currentColor;
     --_link-duration: calc(var(--ui-duration) * var(--_motion));
     --_link-ease: var(--ui-ease);
@@ -15,12 +15,15 @@
     --_outlined-border-color: var(--ui-border-color);
     --_outlined-icon-text-color: currentColor;
     --_outlined-text-color: var(--ui-text-strong);
-    --_padding: var(--ui-space-4);
+    --_padding: var(--ui-callout-padding, var(--ui-space-4));
     --_radius: var(--ui-radius);
     --_shadow: var(--ui-shadow-surface);
     --_surface-bg-color: var(--ui-surface);
     --_text-color: var(--ui-text-strong);
-    --_title-font-size: var(--ui-font-size-body);
+    --_title-font-size: var(
+      --ui-callout-title-font-size,
+      var(--ui-font-size-body)
+    );
     --ui-divider-gap: var(--ui-space-4);
 
     background-color: var(--_surface-bg-color);
@@ -65,6 +68,16 @@
 
     &.ui-warning {
       --_icon-image: var(--ui-icon-warning);
+    }
+
+    &.ui-filled {
+      --_bg-color: var(--ui-palette-fill);
+      --_border-color: var(--ui-border-color-raised, var(--ui-palette-fill));
+      --_icon-text-color: currentColor;
+      --_link-hover-text-color: currentColor;
+      --_text-color: var(--ui-on-fill);
+      --ui-palette-on-strong: var(--ui-palette-fill);
+      --ui-palette-strong: var(--ui-on-fill);
     }
 
     &.ui-outlined {

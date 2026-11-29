@@ -45,6 +45,7 @@ const SECTIONS = [
   ["Controls", "controls"],
   ["Control sizes", "control-sizes"],
   ["Button", "button"],
+  ["Callout", "callout"],
   ["Card", "card"],
   ["Dialog", "dialog"],
   ["Drawer", "drawer"],
@@ -233,6 +234,7 @@ export const parseThemeTokens = (css = themeSource): ThemeSection[] => {
 
 export const OPTIONAL_GLOBALS = [
   "--ui-border-color-raised",
+  "--ui-callout-gap",
   "--ui-choice-accent",
   "--ui-control-accent",
   "--ui-control-border-color",

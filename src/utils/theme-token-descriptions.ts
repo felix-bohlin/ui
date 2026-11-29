@@ -9,7 +9,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-border-color":
     "Default border color for cards, lists, tables and dividers, on the page and inside every raised or filled surface. `--ui-text-strong` at `--ui-border-strength-light` or `--ui-border-strength-dark` over transparent, so it reads the same on every surface.",
   "--ui-border-color-raised":
-    "The edge of every raised surface: tonal and elevated `Card`, `Accordion` and `Dialog`, tonal `Callout` without a severity, `Drawer`, `Menu` and the select picker. Set it to outline them all at once, or to `transparent` to drop their edges. When unset, each keeps its own edge: cards, accordions and dialogs the page background, so they stay visible on tonal surfaces, callouts their tonal background, and drawers, menus and the picker `--ui-border-color`. The borders inside a raised surface are `--ui-border-color`.",
+    "The edge of every raised surface: tonal and elevated `Card`, `Accordion` and `Dialog`, tonal `Callout` without a severity, filled `Callout`, `Drawer`, `Menu` and the select picker. Set it to outline them all at once, or to `transparent` to drop their edges. When unset, each keeps its own edge: cards, accordions and dialogs the page background, so they stay visible on tonal surfaces, callouts their own fill, and drawers, menus and the picker `--ui-border-color`. The borders inside a raised surface are `--ui-border-color`.",
   "--ui-border-strength-dark":
     "How much of `--ui-text-strong` shows through `--ui-border-color` in dark mode. `11%`, and `55%` with more contrast.",
   "--ui-border-strength-light":
@@ -53,6 +53,18 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-button-size-small": "`Button` height with `.ui-small`.",
   "--ui-button-size-x-small":
     "`Button` and `ControlGroup` height with `.ui-x-small`.",
+  "--ui-callout-bg-color":
+    "Background of a tonal `Callout` without a severity, and of a toast without one. When unset, `--ui-surface-tonal`. Severities keep their tint.",
+  "--ui-callout-content-gap":
+    "Space between the parts of a `Callout`'s content, such as its title and the paragraph under it. When unset, `--ui-space-2`.",
+  "--ui-callout-gap":
+    "Gap between the icon and the content of a `Callout`, and between its content and actions. A toast reads it for the gap between its icon, text and buttons. When unset, `--ui-space-4` in callouts and `--ui-space-2` in toasts.",
+  "--ui-callout-icon-size":
+    "Size of the icon in a `Callout` and a toast. When unset, `--ui-icon-size`.",
+  "--ui-callout-padding":
+    "Padding of a `Callout` and a toast, one value or the block and the inline padding. When unset, `--ui-space-4`.",
+  "--ui-callout-title-font-size":
+    "Font size of the heading in a `Callout`. When unset, `--ui-font-size-body`.",
   "--ui-card-actions-padding-block":
     "Block padding of `Card` actions and of the `Dialog` footer, one value or the start and the end. When unset, `--ui-space-2` on both sides. `0 var(--ui-card-padding)` spaces them like the other parts: the gap above, the card padding below. `Accordion` actions take the start only.",
   "--ui-card-description-font-size":

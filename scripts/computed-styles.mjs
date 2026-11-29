@@ -285,9 +285,15 @@ export const confirmed = (first, second) => {
   return first.filter((difference) => repeated.has(key(difference)))
 }
 
-export const summarize = (results, { expect = [], limit = 10 } = {}) => {
+/**
+ * @param {{ differences: object[], mode: string, page: string, theme: string }[]} results
+ * @param {{ expect?: string[], limit?: number }} [options]
+ */
+export const summarize = (results, options = {}) => {
+  const { expect = [], limit = 10 } = options
   const lines = []
   const byTheme = Object.groupBy(results, (result) => result.theme)
+  /** @type {string[]} */
   const unexpected = []
   for (const [theme, entries] of Object.entries(byTheme).toSorted(([a], [b]) =>
     a.localeCompare(b),

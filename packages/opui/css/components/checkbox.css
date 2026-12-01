@@ -9,7 +9,7 @@
 
       &:checked,
       &:indeterminate {
-        --_border-color: var(--_accent);
+        --_border-color: var(--ui-choice-checked-border-color, var(--_accent));
 
         background-color: var(--_accent);
 

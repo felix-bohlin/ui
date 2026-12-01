@@ -15,6 +15,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     inline-size: fit-content;
+    isolation: isolate;
     max-inline-size: 100%;
     outline: var(--ui-border-width) solid var(--_border-color);
     outline-offset: calc(-1 * var(--ui-border-width));
@@ -31,6 +32,7 @@
       flex: auto;
       margin: 0;
       scale: none;
+      z-index: -1;
     }
 
     &.ui-x-small {

@@ -23,12 +23,14 @@ export default {
     astro:
       "`value` selects the item whose `value` matches on the server. After that the selection lives in the inputs: read it from the form, or listen for `change` in a script.",
     html: 'Each tab is three elements, in this order: `input.ui-input[type="radio"]`, `label.ui-label` and `.ui-panel`.',
+    nunjucks:
+      "`value` selects the item whose `value` matches on the server. After that the selection lives in the inputs: read it from the form, or listen for `change` in a script.",
     react:
       "Use `value` with `onValueChange`, or `defaultValue`. Without them the items keep their own state, and `onValueChange` still reports changes.",
     solid:
       "Use `value` with `onValueChange`, or `defaultValue`. Without them the items keep their own state, and `onValueChange` still reports changes.",
     svelte:
-      "Bind `value` with a starting value to control the selection. Without it, or bound to `undefined`, the items keep their own state. A `value` passed without `bind:` is a starting value: the tabs keep the selection themselves until you pass another.",
+      "Bind `value` to control the selection. Bound to `undefined`, it takes the tab that starts checked. A `value` passed without `bind:` is a starting value: the tabs keep the selection themselves until you pass another.",
     vue: "Bind `v-model` to control the selection: each item binds its radio with `v-model`, like a set of native radios. Without it, the items keep their own state.",
   },
   options: [
@@ -78,6 +80,14 @@ export default {
       type: "string",
     },
     {
+      class: ".ui-stretch",
+      default: "false",
+      description:
+        "Shares the width of the tabs between the labels, so they fill the row in equal columns, or wider ones where a label needs more. Vertical tabs ignore it.",
+      group: "Stretch",
+      prop: "stretch",
+    },
+    {
       default: '"tonal"',
       description:
         "The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.",
@@ -93,7 +103,7 @@ export default {
     {
       description:
         "The `value` of the selected tab. The item whose `value` matches is checked, and the items' own `checked` is ignored.",
-      frameworks: ["astro", "react", "solid"],
+      frameworks: ["astro", "nunjucks", "react", "solid"],
       prop: "value",
     },
   ],

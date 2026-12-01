@@ -21,11 +21,17 @@ export default {
   ],
   options: [
     {
-      description:
-        "The accessible name, for a button without visible text. React, Solid and Svelte require it, or `aria-labelledby`, when there are no `children`.",
+      description: "The accessible name, for a button without visible text.",
+      frameworks: ["astro", "html", "nunjucks", "vue"],
       inherited: true,
       prop: "aria-label",
       type: "string",
+    },
+    {
+      description:
+        "The accessible name, for a button without visible text. The types require it, or `aria-labelledby`, when there are no `children`.",
+      frameworks: ["react", "solid", "svelte"],
+      prop: "aria-label",
     },
     {
       description:
@@ -37,14 +43,28 @@ export default {
     {
       default: '"button"',
       description: 'The element to render. Defaults to `"a"` with `href`.',
-      frameworks: ["astro", "svelte"],
+      frameworks: ["astro", "nunjucks", "svelte"],
       prop: "as",
     },
     {
       default: '"button"',
       description:
-        'The element to render, or the link component of your router with `href`, such as Next\'s `Link`, Solid Router\'s `A` or Nuxt\'s `NuxtLink`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
-      frameworks: ["react", "solid", "vue"],
+        'The element to render, or the link component of your router with `href`, such as Next\'s `Link`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
+      frameworks: ["react"],
+      prop: "as",
+    },
+    {
+      default: '"button"',
+      description:
+        'The element to render, or the link component of your router with `href`, such as Solid Router\'s `A`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
+      frameworks: ["solid"],
+      prop: "as",
+    },
+    {
+      default: '"button"',
+      description:
+        'The element to render, or the link component of your router with `href`, such as Nuxt\'s `NuxtLink`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
+      frameworks: ["vue"],
       prop: "as",
     },
     {

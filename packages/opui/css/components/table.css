@@ -3,7 +3,7 @@
     --_motion: var(--ui-motion);
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
-    --_radius: var(--ui-radius);
+    --_radius: var(--ui-table-radius, var(--ui-radius));
     --_row-duration: calc(var(--ui-duration-fast) * var(--_motion));
 
     border: var(--ui-border-width) solid var(--ui-border-color);
@@ -11,7 +11,7 @@
     border-radius: var(--_radius);
     border-spacing: 0;
     inline-size: 100%;
-    margin-block: var(--ui-space-3);
+    margin-block: var(--ui-space-4);
     margin-inline: 0;
     overflow: clip;
     overflow-clip-margin: calc(
@@ -32,10 +32,14 @@
     td {
       background-color: var(--ui-surface);
       border-block-end: var(--ui-border-width) solid var(--ui-border-color);
-      border-inline-end: var(--ui-border-width) solid var(--ui-border-color);
+      border-inline-end: var(
+          --ui-table-column-border-width,
+          var(--ui-border-width)
+        )
+        solid var(--ui-border-color);
       font-size: var(--ui-font-size-small);
-      padding-block: var(--ui-space-1);
-      padding-inline: var(--ui-space-2);
+      padding-block: var(--ui-table-cell-padding-block, var(--ui-space-1));
+      padding-inline: var(--ui-table-cell-padding-inline, var(--ui-space-2));
       transition: background-color var(--_row-duration) var(--_ease);
 
       &:last-child {
@@ -44,13 +48,20 @@
     }
 
     th {
-      --ui-border-color: var(--ui-border-color-on-filled);
-      --ui-field-border-color: var(--ui-field-border-color-on-filled);
-
-      background-color: var(--ui-surface-filled);
+      background-color: var(
+        --ui-table-header-bg-color,
+        var(--ui-surface-filled)
+      );
       color: var(--ui-text-strong);
-      font-weight: var(--ui-font-weight-semibold);
+      font-weight: var(--ui-font-weight-label);
       text-align: start;
+    }
+
+    thead :where(th, td) {
+      padding-block: var(
+        --ui-table-header-padding-block,
+        var(--ui-table-cell-padding-block, var(--ui-space-1))
+      );
     }
 
     :is(th, td):has(> .ui-checkbox:only-child) {
@@ -112,14 +123,20 @@
 
     /* Footer */
     tfoot :where(th, td) {
-      --ui-border-color: var(--ui-border-color-on-filled);
-      --ui-field-border-color: var(--ui-field-border-color-on-filled);
-
-      background-color: var(--ui-surface-filled);
+      background-color: var(
+        --ui-table-header-bg-color,
+        var(--ui-surface-filled)
+      );
       border-block-start: var(--ui-border-width) solid var(--ui-border-color);
       color: var(--ui-text-strong);
-      font-weight: var(--ui-font-weight-semibold);
-      padding-block: var(--ui-space-2);
+      font-weight: var(
+        --ui-table-footer-font-weight,
+        var(--ui-font-weight-label)
+      );
+      padding-block: max(
+        var(--ui-table-cell-padding-block, var(--ui-space-1)),
+        var(--ui-space-2)
+      );
     }
 
     /* Caption */
@@ -189,7 +206,7 @@
       @container scroll-state(stuck: block-start) {
         & > thead th {
           box-shadow: var(--_scroll-shadow);
-          clip-path: inset(0 0 calc(-1 * var(--ui-space-6)));
+          clip-path: inset(0 0 calc(-1 * var(--ui-space-7)));
         }
       }
     }
@@ -198,11 +215,11 @@
     &.ui-spacious {
       th,
       td {
-        padding: var(--ui-space-3);
+        padding: var(--ui-space-4);
       }
 
       caption {
-        margin-inline-start: var(--ui-space-3);
+        margin-inline-start: var(--ui-space-4);
       }
     }
 

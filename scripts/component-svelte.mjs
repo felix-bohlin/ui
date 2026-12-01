@@ -1,32 +1,33 @@
-import { VOID_ELEMENTS } from "./html-tokens.mjs"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
+  chosenSpreadCode,
   componentImport,
-  contextImports,
+  contextLines,
+  contextModule,
+  contextModules,
   edgeTrimmed,
   eventRoots,
-  groupWarning,
   hydratingRoots,
-  importedNames,
   propsImport,
-  rewriteExpression,
-  rewriteStatement,
+  rewriteFragment,
+  rewriteStatementFragment,
   scriptImports,
   slotOrder,
   truthyNames,
-  withImport,
 } from "./component-emit.mjs"
 import {
-  helpersCalled,
-  importLinesOf,
-  MODEL_KINDS,
-  modelHelpers,
-} from "./component-models.mjs"
-import { markupAttribute } from "./example-encoders.mjs"
+  asFragment,
+  code,
+  importsOf,
+  join,
+  named,
+  typed,
+  uses,
+} from "./component-fragment.ts"
+import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
 import { eventProp } from "./component-types.mjs"
 import {
   byName,
-  chosenSpreadCode,
   classMayBeEmpty,
   filtersSpread,
   onlyClass,
@@ -34,6 +35,25 @@ import {
   propKey,
   unsupported,
 } from "./component-shared.mjs"
+import {
+  sourceText,
+  svelteAttribute,
+  svelteEach,
+  svelteElement,
+  svelteExpression,
+  svelteIf,
+  svelteRender,
+} from "./print-svelte.ts"
+
+const CONTENT = named("../content.svelte", "content")
+
+const DEFINED = named("../attrs", "defined")
+
+const DEV = named("../dev", "DEV")
+
+const ELEMENTS = typed("svelte/elements", "SvelteHTMLElements")
+
+const UNTRACK = named("svelte", "untrack")
 
 export const toSvelte = (component) => {
   const {
@@ -52,9 +72,7 @@ export const toSvelte = (component) => {
     uid,
     warnings,
   } = component
-  if (component.model?.refusal) throw component.model.refusal
-  const { model } = component
-  const kind = MODEL_KINDS[model?.kind]?.svelte
+  const model = bindingFor(component, "svelte")
   const options = {
     rename: new Map(
       trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)]),
@@ -63,7 +81,7 @@ export const toSvelte = (component) => {
     slotHas: (name) => slotProp(name),
   }
   const props = component.props.filter(
-    ({ local }) => !stringSlots.includes(local),
+    ({ local }) => !stringSlots.some((entry) => entry.local === local),
   )
   const reserved = derived.find(({ name }) => name.startsWith("$"))
   if (reserved) {
@@ -74,25 +92,18 @@ export const toSvelte = (component) => {
       "rename the const in the Astro file",
     )
   }
-  const bindableProps = kind ? kind.bindables(model) : []
+  const rewrite = (source) => rewriteFragment(source, options)
+  const bindableProps = model.props.bound.map(({ prop }) => prop)
   const listened = eventRoots(component)
   const handlers = (component.events ?? []).map((event) =>
     eventProp("svelte", event),
   )
   const hydrating = hydratingRoots(component, listened)
-  const plainProps = [
-    ...(kind?.plainProps?.(model) ?? []),
-    ...(component.item ? ["defaultChecked", "onchange"] : []),
-    ...handlers,
-  ]
+  const plainProps = [...model.props.added, ...handlers]
   const added = [...bindableProps, ...plainProps]
     .filter((prop) => !props.some((entry) => entry.prop === prop))
     .map((prop) => ({ local: prop, prop }))
-  const taken = new Set([
-    ...derived.map(({ name }) => name),
-    ...importedNames(imports),
-  ])
-  const clash = added.find(({ local }) => taken.has(local))
+  const clash = added.find(({ local }) => component.declared.has(local))
   if (clash) {
     throw unsupported(
       "BC301",
@@ -108,18 +119,12 @@ export const toSvelte = (component) => {
         ? `${prop} = $bindable(${fallback ?? ""})`
         : `${prop === local ? prop : `${propKey(prop)}: ${local}`}${fallback ? ` = ${fallback}` : ""}`,
     )
-  const modelAttributes = kind?.attributes?.(model) ?? []
   const slotEntries = slotOrder(slots).map((slot) => slotProp(slot))
-  let usesElements = false
-  let usesContent = false
-  let usesClassAttrs = false
-  let usesDefined = false
   const attribute = (node, item) => {
     if (item.kind === "class") {
-      const code = rewriteExpression(onlyClass(item.code) ?? item.code, options)
-      if (!classMayBeEmpty(item.code)) return `class={${code}}`
-      usesClassAttrs = true
-      return `{...classAttrs(${code})}`
+      const value = rewrite(onlyClass(item.code) ?? item.code)
+      if (!classMayBeEmpty(item.code)) return code`class={${value}}`
+      return uses(code`{...classAttrs(${value})}`, named("../cx", "classAttrs"))
     }
     if (item.kind === "spread") {
       const cast =
@@ -127,260 +132,227 @@ export const toSvelte = (component) => {
         !node.variable &&
         !node.component &&
         !node.custom &&
-        element &&
-        node.tag !== element
-      if (cast) usesElements = true
+        ((element && node.tag !== element) || !!item.cast)
       const filtered = filtersSpread(node, item, component)
-      if (filtered) usesDefined = true
-      const code = filtered
-        ? `defined(${item.code === rest ? rest : rewriteExpression(item.code, options)})`
+      const value = filtered
+        ? uses(
+            code`defined(${item.code === rest ? rest : rewrite(item.code)})`,
+            DEFINED,
+          )
         : rest
       const spread = cast
-        ? `${code} as SvelteHTMLElements[${JSON.stringify(node.tag)}]`
+        ? uses(
+            code`${value} as SvelteHTMLElements[${JSON.stringify(node.tag)}]`,
+            ELEMENTS,
+          )
         : filtered
-          ? code
-          : rewriteExpression(item.code, options)
+          ? value
+          : rewrite(item.code)
       if (item.condition !== undefined) {
         const plain = !node.variable && !node.component && !node.custom
-        if (plain) usesElements = true
         const chosen = chosenSpreadCode(
           item,
           plain
-            ? `(${rest} as SvelteHTMLElements[${JSON.stringify(node.tag)}])`
+            ? uses(
+                `(${rest} as SvelteHTMLElements[${JSON.stringify(node.tag)}])`,
+                ELEMENTS,
+              )
             : `(${rest} as object)`,
-          rewriteExpression(item.condition, options),
+          rewrite(item.condition),
         )
-        return filtered ? `{...defined(${chosen})}` : `{...(${chosen})}`
+        return filtered
+          ? uses(code`{...defined(${chosen})}`, DEFINED)
+          : code`{...(${chosen})}`
       }
-      return `{...${spread}}`
+      return code`{...${spread}}`
     }
-    if (item.kind === "static") {
-      return markupAttribute(item.name, item.value, true)
-    }
-    if (item.kind === "boolean") return item.name
-    if (node.item && item.name === "checked") {
-      return `{@attach seedChecked(isChecked, change)} defaultChecked={${component.item.grouped} === undefined ? (defaultChecked ?? initialChecked) : initialChecked}`
-    }
-    return `${item.name}={${rewriteExpression(item.code, options)}}`
+    return svelteAttribute(
+      node,
+      item,
+      item.kind === "expression" ? rewrite(item.code) : undefined,
+    )
   }
   const body = (nodes, scope, head = "") => {
     const inner = scope.preserved ? undefined : edgeTrimmed(nodes)
+    const first = code`${head}`
     return inner
-      ? `\n${head && `${head}\n`}${emit(inner, scope)}\n`
-      : `${head}${emit(nodes, scope)}`
+      ? code`\n${first.code && code`${first}\n`}${emit(inner, scope)}\n`
+      : code`${first}${emit(nodes, scope)}`
   }
   const guarded = (scope, test) => ({
     ...scope,
     guards: new Set([...scope.guards, ...truthyNames(test)]),
   })
   const emit = (nodes, scope) =>
-    nodes
-      .map((node) => {
-        if (node.type === "text") {
-          return node.value === " " ? '{" "}' : node.value
-        }
+    join(
+      nodes.map((node) => {
+        if (node.type === "text") return sourceText(node)
         if (node.type === "expression") {
-          const code = node.code.trim()
-          if (stringSlots.includes(code)) {
+          const string = stringSlots.find(
+            ({ local }) => local === node.code.trim(),
+          )
+          if (string) {
             return nodes.some(
               (sibling) =>
-                sibling.type === "slot" && slotProp(sibling.name) === code,
+                sibling.type === "slot" && sibling.name === string.slot,
             )
               ? ""
-              : ((usesContent = true), `{@render content(${code})}`)
+              : uses(
+                  svelteRender("content", { argument: string.prop }),
+                  CONTENT,
+                )
           }
-          return `{${rewriteExpression(node.code, options)}}`
+          return svelteExpression(rewrite(node.code))
         }
         if (node.type === "slot") {
           const name = slotProp(node.name)
           if (
-            stringSlots.includes(name) ||
+            stringSlots.some(({ slot }) => slot === node.name) ||
             component.stringTypedSlots.includes(name)
           ) {
-            usesContent = true
-            return `{@render content(${name})}`
+            return uses(svelteRender("content", { argument: name }), CONTENT)
           }
           if (node.fallback.length === 0) {
-            return scope.guards.has(name)
-              ? `{@render ${name}()}`
-              : `{@render ${name}?.()}`
+            return svelteRender(name, { optional: !scope.guards.has(name) })
           }
-          return `{#if ${name}}\n{@render ${name}()}\n{:else}${body(node.fallback, scope)}{/if}`
+          return svelteIf(
+            name,
+            `\n${svelteRender(name)}\n`,
+            body(node.fallback, scope),
+          )
         }
         if (node.type === "if") {
-          const test = rewriteExpression(node.test, options)
-          const consequent = body(node.consequent, guarded(scope, test))
-          if (!node.alternate) return `{#if ${test}}${consequent}{/if}`
-          return `{#if ${test}}${consequent}{:else}${body(node.alternate, scope)}{/if}`
+          const test = rewrite(node.test)
+          return svelteIf(
+            test,
+            body(node.consequent, guarded(scope, test.code)),
+            node.alternate && body(node.alternate, scope),
+          )
         }
         if (node.type === "each") {
-          const consts = node.consts
-            .map(
-              ({ code, name }) =>
-                `{@const ${name} = ${rewriteExpression(code, options)}}`,
-            )
-            .join("\n")
-          return `{#each ${node.list} as ${node.item}${node.index ? `, ${node.index}` : ""} (${node.index})}${body(node.children, scope, consts)}{/each}`
+          const consts = join(
+            node.consts.map(
+              ({ code: source, name }) =>
+                code`{@const ${name} = ${rewrite(source)}}`,
+            ),
+            "\n",
+          )
+          return svelteEach(node, body(node.children, scope, consts))
         }
-        const groupChecked =
-          node.groupRadio !== undefined && kind?.modelsGroupRadio
-            ? node.attributes.find((item) => item.name === "checked")
-            : undefined
-        const restAt = listened.includes(node)
-          ? node.attributes.findIndex(
-              (item) => item.kind === "spread" && item.code === rest,
-            )
-          : -1
+        const modelAttributes = model.attributes(node, { rewrite })
+        const spreadAt = node.attributes.findIndex(
+          (item) => item.kind === "spread" && item.code === rest,
+        )
+        const restAt = listened.includes(node) ? spreadAt : -1
         const listeners = listened.includes(node)
           ? [
               ...handlers.map((handler) => `{${handler}}`),
               ...(hydrating.has(node)
                 ? [
                     hydrating.get(node)
-                      ? `data-hydrating={${rewriteExpression(hydrating.get(node), options)}.includes("-") ? "" : undefined}`
+                      ? code`data-hydrating={${rewrite(hydrating.get(node))}.includes("-") ? "" : undefined}`
                       : 'data-hydrating=""',
-                    "{@attach hydrated}",
+                    uses("{@attach hydrated}", named("../svelte", "hydrated")),
                   ]
                 : []),
             ]
           : []
-        const attributes = [
-          ...node.attributes
-            .filter((item) => item !== groupChecked)
-            .flatMap((item) => [
-              ...(item === node.attributes[restAt] ? listeners : []),
-              attribute(node, item),
+        const attributes = join(
+          [
+            ...node.attributes.flatMap((item, index) => [
+              ...(index === spreadAt ? modelAttributes.rest : []),
+              ...(index === restAt ? listeners : []),
+              ...(modelAttributes.checked && isCheckedAttribute(item)
+                ? modelAttributes.checked
+                : [attribute(node, item)]),
             ]),
-          ...(restAt === -1 ? listeners : []),
-          ...(node.model ? modelAttributes : []),
-          ...(node.groupRadio !== undefined
-            ? kind.radioAttributes(
-                model,
-                rewriteExpression(node.groupRadio, options),
-                groupChecked && rewriteExpression(groupChecked.code, options),
-              )
-            : []),
-          ...(node.item
-            ? [
-                "onchange={(event) => {\n  change(event.currentTarget)\n  onchange?.(event)\n}}",
-              ]
-            : []),
-        ].join(" ")
-        const tag = node.variable ? "svelte:element" : node.tag
-        const open = `<${tag}${node.variable ? ` this={${node.tag}}` : ""}${attributes ? ` ${attributes}` : ""}`
-        const progress =
-          node.tag === "progress"
-            ? node.attributes.find(
-                (item) => item.kind === "expression" && item.name === "value",
-              )
-            : undefined
-        const keyed = (element) =>
-          progress
-            ? `{#key ${rewriteExpression(progress.code, options)} == null}\n${element}\n{/key}`
-            : element
-        if (
-          node.children.length === 0 &&
-          (node.component ||
-            node.variable ||
-            node.foreign ||
-            VOID_ELEMENTS.has(node.tag))
-        ) {
-          return keyed(`${open} />`)
-        }
-        return keyed(
-          `${open}>${body(node.children, {
+            ...(spreadAt === -1 ? modelAttributes.rest : []),
+            ...(restAt === -1 ? listeners : []),
+            ...modelAttributes.end,
+          ],
+          " ",
+        )
+        return svelteElement(node, {
+          attributes,
+          content: body(node.children, {
             ...scope,
             preserved: scope.preserved || PRESERVED_TAGS.has(node.tag),
-          })}</${tag}>`,
-        )
-      })
-      .join("")
+          }),
+          emptyElements: "foreign",
+          rewrite,
+        })
+      }),
+    )
   const markup = emit(tree, { guards: new Set(), preserved: false })
-  const destructured = [
-    ...entries,
-    ...(slotEntries.length ? ["", "// Snippets", ...slotEntries] : []),
-    ...(rest ? [`...${rest}`] : []),
+  const lines = [
+    ...entries.map((entry) => `    ${entry},`),
+    ...(slotEntries.length
+      ? ["", "    // Snippets", ...slotEntries.map((entry) => `    ${entry},`)]
+      : []),
+    ...(rest ? [`    ...${rest}`] : []),
   ]
-  const lines = destructured.map((line) =>
-    line === ""
-      ? ""
-      : line.startsWith("//") || line.startsWith("...")
-        ? `    ${line}`
-        : `    ${line},`,
-  )
+  const modelScript = model.script(rewrite)
   const script = [
-    ...reads.map(
-      ({ context, name }) => `const ${name} = get${context.name}Context()`,
+    ...reads.map(({ context, name }) =>
+      uses(
+        `const ${name} = get${context.name}Context()`,
+        named(contextModule(context, "svelte"), `get${context.name}Context`),
+      ),
     ),
     ...(uid ? ["const uid = $props.id()"] : []),
-    ...(kind?.script?.(model) ?? []),
-    ...derived.map(({ code, fn, name }) =>
+    ...modelScript.before,
+    ...derived.map(({ code: source, fn, name }) =>
       fn
-        ? `const ${name} = ${rewriteExpression(code, options)}`
-        : `const ${name} = $derived(${rewriteExpression(code, options)})`,
+        ? code`const ${name} = ${rewrite(source)}`
+        : code`const ${name} = $derived(${rewrite(source)})`,
     ),
-    ...warnings.map((code) =>
-      /^if\b/.test(code)
-        ? `untrack(() => {\n${rewriteStatement(code, options)}\n})`
-        : `untrack(() => ${rewriteExpression(code, options)})`,
+    ...warnings.map(({ code: source }) =>
+      uses(
+        /^if\b/.test(source)
+          ? code`if (DEV) untrack(() => {\n${rewriteStatementFragment(source, options)}\n})`
+          : code`if (DEV) untrack(() => ${rewrite(source)})`,
+        DEV,
+        UNTRACK,
+      ),
     ),
-    ...(component.item
-      ? [
-          `untrack(() => ${groupWarning(component, component.item, `${component.item.checked ?? "undefined"} ?? defaultChecked`)})`,
-          `const isChecked = () => (${rewriteExpression(component.item.checkedCode, options)}) ?? !!defaultChecked`,
-          "const initialChecked = untrack(isChecked)",
-          `const change = (input: HTMLInputElement) => {\n${[
-            ...(kind?.change?.(model, component.item) ?? []),
-            `${component.item.parent}?.change?.(input)`,
-          ]
-            .map((line) => `  ${line}\n`)
-            .join("")}}`,
-        ]
-      : []),
+    ...modelScript.after,
     ...(provide
       ? [
-          `set${provide.context.name}Context({\n${[
-            ...(kind?.context?.(model) ?? []),
-            ...provide.value.map(
-              ({ code, key }) =>
-                `get ${key}() {\nreturn ${rewriteExpression(code, options)}\n},`,
+          uses(
+            code`set${provide.context.name}Context({\n${join(
+              model.context.map(
+                ({ code: source, key, text }) =>
+                  text ?? code`get ${key}() {\nreturn ${rewrite(source)}\n},`,
+              ),
+              "\n",
+            )}\n})`,
+            named(
+              contextModule(provide.context, "svelte"),
+              `set${provide.context.name}Context`,
             ),
-          ].join("\n")}\n})`,
+          ),
         ]
       : []),
-  ]
-  const used = helpersCalled(
-    [...script, markup].join("\n"),
-    modelHelpers("svelte", component),
-  )
+  ].map(asFragment)
+  const needed = importsOf([...script, markup])
   const importLines = [
     ...scriptImports(component),
-    ...importLinesOf(
-      used.filter(({ module }) => module === "svelte"),
-      [],
-    ),
-    ...(usesContent ? [`import { content } from "../content.svelte"`] : []),
-    ...importLinesOf(used, ["svelte"]),
-    ...(hydrating.size ? [`import { hydrated } from "../svelte"`] : []),
+    ...needed.line("svelte"),
+    ...needed.line("../content.svelte"),
+    ...needed.rest([
+      "../attrs",
+      "../cx",
+      "../dev",
+      "svelte/elements",
+      ...contextModules(component, "svelte"),
+    ]),
     ...components
       .map((entry) => componentImport(entry, ".svelte"))
       .toSorted(byName),
-    ...contextImports(component, "svelte", {
-      provide: (name) => `set${name}Context`,
-      read: (name) => `get${name}Context`,
-    }),
-    ...[
-      ...(usesDefined ? [["../attrs", "defined"]] : []),
-      ...(component.item ? [["../dev", "warnGroupedChecked"]] : []),
-      ...(usesClassAttrs ? [["../cx", "classAttrs"]] : []),
-    ].reduce(
-      (lines, [module, name]) => withImport(lines, module, name),
-      imports,
-    ),
+    ...contextLines(component, "svelte", needed),
+    ...needed.merged(imports, ["../attrs", "../dev", "../cx"]),
     propsImport(propsType, "types.svelte"),
-    ...(usesElements
-      ? [`import type { SvelteHTMLElements } from "svelte/elements"`]
-      : []),
+    ...needed.line("svelte/elements"),
   ]
-  return `<script lang="ts">\n${importLines.map((line) => `  ${line}`).join("\n")}\n\n  let {\n${lines.join("\n")}\n  }: Props = $props()\n${script.length ? `\n${script.map((line) => `  ${line}`).join("\n")}\n` : ""}</script>\n\n${markup}\n`
+  return `<script lang="ts">\n${importLines.map((line) => `  ${line}`).join("\n")}\n\n  let {\n${lines.join("\n")}\n  }: Props = $props()\n${script.length ? `\n${script.map((line) => `  ${line.code}`).join("\n")}\n` : ""}</script>\n\n${markup.code}\n`
 }

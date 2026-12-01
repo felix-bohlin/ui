@@ -23,7 +23,7 @@ export default {
   },
   "--_thumb-bg-color": {
     description:
-      "Color of the unchecked thumb. Defaults to `--ui-switch-thumb-bg-color`. The checked thumb uses `--_on-accent`.",
+      "Color of the unchecked thumb. Defaults to `--ui-switch-thumb-bg-color`. The checked thumb uses `--ui-switch-thumb-checked-bg-color`, else `--_on-accent`.",
     kind: "input",
   },
   "--_thumb-inset": {
@@ -53,7 +53,7 @@ export default {
   },
   "--_track-border-color": {
     description:
-      "Border of the track. Defaults to `--ui-choice-border-color`, or `--ui-field-border-color` when the theme leaves it unset, like the checkbox and radio borders, and `--_accent` when checked. A focused switch draws `--ui-focus-border-color` instead when the theme sets it.",
+      "Border of the track. Defaults to `--ui-choice-border-color`, or `--ui-field-border-color` when the theme leaves it unset, like the checkbox and radio borders, and `--ui-choice-checked-border-color`, else `--_accent`, when checked. A focused switch draws `--ui-focus-border-color` instead when the theme sets it.",
     kind: "input",
   },
   "--_track-inline-size": {

@@ -21,12 +21,12 @@ export default {
   },
   "--_bg-color": {
     description:
-      "The background. `--ui-surface` by default, set by the other variants, and `transparent` in `.ui-transparent` and in groups.",
+      "The background. `--ui-accordion-bg-color`, else `--ui-surface`, by default, set by the other variants, and `transparent` in `.ui-transparent` and in groups.",
     kind: "output",
   },
   "--_border-color": {
     description:
-      "The border color. In `.ui-elevated` and `.ui-tonal`, `--ui-border-color-raised` when a theme sets it, otherwise `--ui-surface`. `--ui-border-color` in `.ui-outlined`.",
+      "The border color. In `.ui-elevated` and `.ui-tonal`, `--ui-border-color-raised` when a theme sets it, otherwise `--ui-surface`. `--ui-border-color` in `.ui-outlined`, and `--ui-accordion-border-color` without a variant when a theme sets it.",
     kind: "output",
   },
   "--_border-width": {
@@ -62,9 +62,19 @@ export default {
       "Inline padding of the items in a group. `0` when the card is `.ui-transparent`.",
     kind: "input",
   },
+  "--_item-summary-bg-color": {
+    description:
+      "Background of the item `summary` in a group. Defaults to `--ui-accordion-summary-bg-color`, else `transparent`, and `transparent` when the card is `.ui-transparent`.",
+    kind: "input",
+  },
   "--_item-summary-padding-inline": {
     description:
       "Inline padding of the item `summary` in a group. Defaults to `--_item-padding-inline`.",
+    kind: "input",
+  },
+  "--_item-summary-text-color": {
+    description:
+      "Text color of the item `summary` in a group. Defaults to `--ui-accordion-summary-text-color`, else `currentColor`, and `currentColor` when the card is `.ui-transparent`.",
     kind: "input",
   },
   "--_margin-inline": {
@@ -76,6 +86,11 @@ export default {
     description:
       "The overflow. `hidden`, except in `.ui-transparent` and in groups.",
     kind: "output",
+  },
+  "--_padding": {
+    description:
+      "Padding of `summary`, `.ui-content` and `.ui-actions`. Defaults to `--ui-accordion-padding`, else `--ui-card-padding`, else `--ui-space-4`.",
+    kind: "input",
   },
   "--_padding-inline": {
     description:
@@ -92,6 +107,11 @@ export default {
       "The shadow. `.ui-elevated` sets `--ui-shadow-elevated`, `.ui-tonal` and `.ui-outlined` set `--ui-shadow-surface`.",
     kind: "output",
   },
+  "--_summary-bg-color": {
+    description:
+      "Background of `summary`. `--ui-accordion-summary-bg-color`, else `transparent`, except in `.ui-transparent`.",
+    kind: "input",
+  },
   "--_summary-padding-block": {
     description: "Block padding of `summary`.",
     kind: "input",
@@ -99,6 +119,11 @@ export default {
   "--_summary-padding-inline": {
     description:
       "Inline padding of `summary`. Defaults to `--_padding-inline`.",
+    kind: "input",
+  },
+  "--_summary-text-color": {
+    description:
+      "Text color of `summary`. `--ui-accordion-summary-text-color`, else `currentColor`, except in `.ui-transparent`.",
     kind: "input",
   },
 } satisfies CustomProperties

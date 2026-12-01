@@ -7,7 +7,7 @@ export default {
   },
   "--_bg-color": {
     description:
-      "Background of the tooltip and its arrow. Defaults to `--ui-surface-inverse`.",
+      "Background of the tooltip and its arrow. Defaults to `--ui-tooltip-bg-color`, else `--ui-surface-inverse`.",
     kind: "input",
   },
   "--_duration": {
@@ -40,7 +40,7 @@ export default {
   },
   "--_offset": {
     description:
-      "Distance from the trigger. `.ui-arrow` computes it from `--_arrow-size`.",
+      "Distance from the trigger. Defaults to `--ui-tooltip-offset`, else `--ui-space-2`. `.ui-arrow` adds half of `--_arrow-size`.",
     kind: "input",
   },
   "--_shift": {
@@ -49,7 +49,8 @@ export default {
     kind: "input",
   },
   "--_text-color": {
-    description: "The text color. Defaults to `--ui-on-inverse`.",
+    description:
+      "The text color. Defaults to `--ui-tooltip-text-color`, else `--ui-on-inverse`.",
     kind: "input",
   },
 } satisfies CustomProperties

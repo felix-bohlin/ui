@@ -12,10 +12,16 @@
     --_focus-ring-offset: var(--ui-focus-ring-offset);
     --_margin-inline: var(--ui-space-1);
     --_overflow: visible;
+    --_padding: var(
+      --ui-accordion-padding,
+      var(--ui-card-padding, var(--ui-space-4))
+    );
     --_padding-inline: 0em;
     --_radius: var(--ui-radius);
+    --_summary-bg-color: transparent;
     --_summary-padding-block: var(--_padding);
     --_summary-padding-inline: var(--_padding-inline);
+    --_summary-text-color: currentColor;
 
     border-radius: var(--_radius);
     display: block;
@@ -37,6 +43,25 @@
       --_margin-inline: 0;
       --_overflow: hidden;
       --_padding-inline: var(--_padding);
+      --_summary-bg-color: var(--ui-accordion-summary-bg-color, transparent);
+      --_summary-text-color: var(
+        --ui-accordion-summary-text-color,
+        currentColor
+      );
+
+      @container style(--ui-accordion-summary-bg-color) {
+        --_content-padding-block: var(--_padding);
+      }
+    }
+
+    &:not(.ui-elevated, .ui-outlined, .ui-tonal, .ui-transparent) {
+      --_bg-color: var(--ui-accordion-bg-color, var(--_surface-bg-color));
+
+      @container style(--ui-accordion-border-color) {
+        --_border-color: var(--ui-accordion-border-color);
+        --_border-width: var(--ui-border-width);
+        --_shadow: var(--ui-shadow-surface);
+      }
     }
 
     &::details-content {
@@ -56,6 +81,8 @@
 
     /* Layout */
     & > summary {
+      background-color: var(--_summary-bg-color);
+      color: var(--_summary-text-color);
       cursor: pointer;
       font-weight: var(--ui-font-weight-heading);
       padding-block: var(--_summary-padding-block);
@@ -107,6 +134,20 @@
       }
     }
 
+    @container style(--ui-accordion-summary-border-color) {
+      &[open] > summary {
+        border-block-end: var(--ui-border-width) solid
+          var(--ui-accordion-summary-border-color);
+      }
+    }
+
+    @container style(--ui-accordion-icon-size) {
+      & > summary .ui-marker {
+        block-size: var(--ui-accordion-icon-size);
+        inline-size: var(--ui-accordion-icon-size);
+      }
+    }
+
     &[open] > summary .ui-marker {
       rotate: 180deg;
     }
@@ -134,12 +175,19 @@
       padding-inline: var(--_content-padding-inline);
     }
 
+    @container style(--ui-accordion-content-font-size) {
+      & > .ui-content {
+        font-size: var(--ui-accordion-content-font-size);
+      }
+    }
+
     & > .ui-actions {
       display: flex;
       gap: var(--_actions-gap);
       justify-content: end;
       margin-block-start: var(--_actions-margin-block-start);
       padding-block-end: var(--_actions-padding-block-end);
+      padding-block-start: var(--ui-space-2);
       padding-inline: var(--_actions-padding-inline);
 
       &.ui-align-start {
@@ -153,12 +201,23 @@
     --_divider-border-color: var(--ui-border-color);
     --_group-radius: var(--ui-radius);
     --_item-padding-inline: var(--_padding);
+    --_item-summary-bg-color: var(--ui-accordion-summary-bg-color, transparent);
     --_item-summary-padding-inline: var(--_item-padding-inline);
+    --_item-summary-text-color: var(
+      --ui-accordion-summary-text-color,
+      currentColor
+    );
 
     display: block;
 
+    @container style(--ui-accordion-padding) {
+      --_item-padding-inline: var(--ui-accordion-padding);
+    }
+
     &.ui-transparent {
       --_item-padding-inline: 0em;
+      --_item-summary-bg-color: transparent;
+      --_item-summary-text-color: currentColor;
     }
 
     & > details.ui-accordion {
@@ -170,7 +229,9 @@
       --_overflow: visible;
       --_padding-inline: var(--_item-padding-inline);
       --_shadow: none;
+      --_summary-bg-color: var(--_item-summary-bg-color);
       --_summary-padding-inline: var(--_item-summary-padding-inline);
+      --_summary-text-color: var(--_item-summary-text-color);
 
       /* Border between accordion items */
       & + & {

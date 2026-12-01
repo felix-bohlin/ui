@@ -31,9 +31,14 @@ export default {
       "Gap between the thumb and the track edge, computed from `--_track-block-size` and `--_thumb-size`.",
     kind: "output",
   },
+  "--_thumb-inset-inline": {
+    description:
+      "Gap between the thumb and the start or end of the track. Defaults to `--ui-switch-thumb-offset`, else `--_thumb-inset`.",
+    kind: "output",
+  },
   "--_thumb-outline-width": {
     description:
-      "Current outline width that grows the thumb. Set by the checked and active states.",
+      "Current outline width that grows the thumb. Set by the checked and active states. A thumb with `--ui-switch-thumb-border-color` has no outline, so it doesn't grow.",
     kind: "output",
   },
   "--_thumb-size": {

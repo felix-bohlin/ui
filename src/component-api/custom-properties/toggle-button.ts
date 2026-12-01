@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_bg-color": {
     description:
-      "The current background. Set by the hover state, `--ui-text-strong` at `--ui-state-hover-alpha-light` or `--ui-state-hover-alpha-dark`, and the selected state.",
+      "The current background. `--ui-toggle-button-bg-color`, else `transparent`, at rest. Set by the hover state, `--ui-toggle-button-hover-bg-color`, else `--ui-text-strong` at `--ui-state-hover-alpha-light` or `--ui-state-hover-alpha-dark`, and the selected state.",
     kind: "output",
   },
   "--_border-color": {
@@ -27,12 +27,18 @@ export default {
     kind: "input",
   },
   "--_icon-size": {
-    description: "Size of a direct child `svg`. Defaults to `--ui-icon-size`.",
+    description:
+      "Size of a direct child `svg`. Defaults to `--ui-toggle-button-icon-size`, else `--ui-icon-size`.",
     kind: "input",
   },
   "--_motion": {
     description:
       "Motion multiplier for the hover and selected transitions and the focus ring animation. `0` turns them off.",
+    kind: "input",
+  },
+  "--_padding-inline": {
+    description:
+      "The inline padding. Defaults to `--ui-toggle-button-padding-inline`, else `--ui-space-2`. `--ui-space-2` in a `ToggleGroup`, and `--ui-space-4` with `.ui-large`.",
     kind: "input",
   },
   "--_selected-bg-color": {

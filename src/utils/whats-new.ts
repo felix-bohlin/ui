@@ -226,7 +226,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-button-active-translate</code></a> and <code>--ui-button-active-shadow</code> to keep a pressed button moved into its shadow, as the brutalist theme does.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled buttons of every variant and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
-    `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-icon-size</code> and <code>--ui-button-icon-gap</code> for their icons, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-icon-size</code> and <code>--ui-button-gap</code> for their icons, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-shadow-strength</code></a> for a bottom edge in each button's own fill, as the govuk theme does, and <code>--ui-button-text-padding-inline</code> and <code>--ui-button-icon-padding-inline</code> for the padding of text buttons and beside an icon, as the m3 and brutalist themes do.`,
     `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> for large buttons, and <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the corners of small and large ones, as the bootstrap theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
@@ -319,7 +319,7 @@ export const whatsNew = {
       ),
       html: `<a href="#filled"><code>.ui-filled</code></a> fills the callout with the color of its severity, or of the current palette, under white text.`,
     },
-    `Themes can set <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code>, <code>--ui-callout-gap</code>, <code>--ui-callout-content-gap</code>, <code>--ui-callout-icon-size</code> and <code>--ui-callout-title-font-size</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code> (or <code>--ui-callout-padding-block</code> and <code>--ui-callout-padding-inline</code>), <code>--ui-callout-gap</code>, <code>--ui-callout-content-gap</code>, <code>--ui-callout-icon-size</code> and <code>--ui-callout-title-font-size</code>, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-callout-font-size</code></a>, <code>--ui-callout-title-font-weight</code>, <code>--ui-callout-description-text-color</code> for the text under the title, <code>--ui-callout-border-width</code> and <code>--ui-callout-radius</code>, as the bootstrap, govuk and shadcn themes do.`,
     {
       astro: `<a href="#dismissible"><code>closeButton</code></a> adds a close button that hides the callout, moves focus out of it and fires a cancelable <code>dismiss</code> event first. The <code>close-icon</code> slot replaces its icon.`,
@@ -913,7 +913,7 @@ export const whatsNew = {
     },
   ],
   form: [
-    `Themes can set <a href="#api"><code>--ui-field-group-gap</code></a> for the space between the fields of a group, <code>--ui-fieldset-legend-margin-block-end</code> for the space under a legend and <code>--ui-field-invalid-helper-font-weight</code> for the end text of an invalid fieldset, as the govuk theme does.`,
+    `Themes can set <a href="#api"><code>--ui-field-group-gap</code></a> for the space between the fields of a group, <code>--ui-fieldset-legend-gap</code> for the space under a legend and <code>--ui-field-invalid-helper-font-weight</code> for the end text of an invalid fieldset, as the govuk theme does.`,
     components(
       `A <a href="#without-fieldset"><code>Fieldset</code> rendered as another element</a> names itself from its <code>FieldLegend</code>.`,
     ),
@@ -1040,7 +1040,7 @@ export const whatsNew = {
     `<a href="#selected"><code>--_selected-indicator-bg-color</code></a> and <code>--_selected-indicator-size</code> style the bar on a selected row, and <code>--_start-image-size</code> and <code>--_start-video-size</code> size the <a href="#image">start media</a>.`,
     `<a href="#clickable-list-item">Clickable rows</a> and <a href="#selected">selected rows</a> fade, and a hovered row changes at once and fades back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
     `Themes can set <a href="#api"><code>--ui-list-item-size</code></a>, <code>--ui-list-item-radius</code>, <code>--ui-list-item-gap</code> and the hover fill, text and border of items with the other <code>--ui-list-item-*</code> tokens, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-list-bg-color</code></a>, <code>--ui-list-border-color</code> for a border around the list, <code>--ui-list-padding-block</code>, <code>--ui-list-divider-gap</code> for the room around the lines between items, and <code>--ui-list-item-font-size</code> and <code>--ui-list-item-padding-block</code> for the items, as the bootstrap, m3 and shadcn themes do.`,
+    `Themes can set <a href="#api"><code>--ui-list-bg-color</code></a>, <code>--ui-list-border-color</code> for a border around the list, <code>--ui-list-padding-block</code>, <code>--ui-list-divider-gap</code> for the space on each side of the lines between items, and <code>--ui-list-item-font-size</code> and <code>--ui-list-item-padding-block</code> for the items, as the bootstrap, m3 and shadcn themes do.`,
   ],
   menu: [
     routed(
@@ -1104,7 +1104,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-menu-padding-block</code></a>, and <code>--ui-menu-item-size</code>, <code>--ui-menu-item-padding-block</code> and <code>--ui-menu-divider-gap</code> for menus and the select picker apart from lists, as the bootstrap, brutalist, m3 and shadcn themes do.`,
   ],
   message: [
-    `Themes can set <a href="#api"><code>--ui-message-bg-color</code></a>, <code>--ui-message-border-color</code>, <code>--ui-message-radius</code>, <code>--ui-message-padding</code>, <code>--ui-message-font-size</code> and <code>--ui-message-avatar-size</code> for the bubbles, and <code>--ui-reactions-checked-border-color</code> for a chosen reaction, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-message-bg-color</code></a>, <code>--ui-message-border-color</code>, <code>--ui-message-radius</code>, <code>--ui-message-padding-block</code>, <code>--ui-message-padding-inline</code>, <code>--ui-message-font-size</code> and <code>--ui-message-avatar-size</code> for the bubbles, and <code>--ui-reactions-checked-border-color</code> for a chosen reaction, as the brutalist theme does.`,
     `New: a <a href="#basics">Message</a> is a chat bubble that groups into runs, with <a href="#attachments">attachments</a>, <a href="#reactions">reactions</a> that wait for your server (<a href="#saving-reactions">saving reactions</a>), also on their own under a post with a one-tap <a href="#quick-reaction">quick reaction</a>, and a <a href="#typing">typing indicator</a>.`,
     `A chat between two people can leave out every name and avatar with <a href="#direct"><code>direct</code></a>.`,
   ],
@@ -1294,7 +1294,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-border-color-raised</code></a>, <code>--ui-ease-move</code> to spring open and <code>--ui-menu-radius</code> for the picker, which otherwise takes the field radius.`,
     `<a href="#select">Filled</a> selects fade their hover background, and options highlight at once and fade back over <code>--ui-duration-fast</code>.`,
     `<a href="#rich-options">Options</a> take avatars, icons, swatches and descriptions, and the field shows the selected one's icon and label.`,
-    `Themes can set <a href="#api"><code>--ui-select-bg-color</code></a>, <code>--ui-select-text-color</code> and <code>--ui-select-arrow-offset</code> for the field, and the picker's padding, group labels, chosen option and check with the other <code>--ui-select-*</code> tokens, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-select-bg-color</code></a>, <code>--ui-select-text-color</code> and <code>--ui-select-arrow-inset</code> for the field, and the picker's padding, group labels, chosen option and check with the other <code>--ui-select-*</code> tokens, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-select-arrow-text-color</code></a> for the arrow, as the shadcn theme does.`,
   ],
   spinner: [
@@ -1308,7 +1308,7 @@ export const whatsNew = {
   switch: [
     `Themes can set <a href="#api"><code>--ui-switch-thumb-checked-size</code></a> for the size of a checked thumb and <code>--ui-switch-track-border-color</code> for the border of an unchecked track, as the m3 theme does, and <code>--ui-choice-gap</code> and <code>--ui-choice-card-radius</code> for the label gap and the corners of cards.`,
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
-    `Themes can set <a href="#api"><code>--ui-switch-thumb-border-color</code></a> and <code>--ui-switch-thumb-checked-bg-color</code> for the thumb, <code>--ui-switch-thumb-offset</code> for its space from the track's end, <code>--ui-choice-checked-border-color</code> to keep the track's border, <code>--ui-choice-label-font-weight</code> for the labels, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-switch-thumb-border-color</code></a> and <code>--ui-switch-thumb-checked-bg-color</code> for the thumb, <code>--ui-switch-thumb-inset</code> for its space from the track's end, <code>--ui-choice-checked-border-color</code> to keep the track's border, <code>--ui-choice-label-font-weight</code> for the labels, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -1555,7 +1555,7 @@ export const whatsNew = {
     },
     `Themes can make toasts spring in with <a href="#api"><code>--ui-ease-move</code></a>.`,
     `Toasts follow the callout tokens a theme sets, such as <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code> and <code>--ui-callout-gap</code>.`,
-    `Themes can set <a href="#api"><code>--ui-toast-bg-color</code></a> and <code>--ui-toast-text-color</code> for every toast, as the m3 theme does for its snackbars, and <code>--ui-toast-padding</code>, <code>--ui-toast-radius</code>, <code>--ui-toast-font-size</code>, <code>--ui-toast-shadow</code> and <code>--ui-toast-max-inline-size</code>, as the bootstrap theme does.`,
+    `Themes can set <a href="#api"><code>--ui-toast-bg-color</code></a> and <code>--ui-toast-text-color</code> for every toast, as the m3 theme does for its snackbars, and <code>--ui-toast-padding-block</code>, <code>--ui-toast-padding-inline</code>, <code>--ui-toast-radius</code>, <code>--ui-toast-font-size</code>, <code>--ui-toast-shadow</code> and <code>--ui-toast-max-inline-size</code>, as the bootstrap theme does.`,
     `With <code>viewport-fit=cover</code>, toasts stay clear of a phone's notch and home indicator (<a href="#position">Position</a>).`,
     `A modal dialog <a href="#in-a-dialog">gets a toaster of its own</a>, and a toaster outside the open dialog warns in the console.`,
     `At most three toasts show at once, and <a href="#limit"><code>limit</code></a> changes it. Past it, the oldest is dismissed.`,
@@ -1639,7 +1639,7 @@ export const whatsNew = {
   ],
   tooltip: [
     `Themes can set <a href="#api"><code>--ui-tooltip-font-size</code></a>, as the m3 and shadcn themes do.`,
-    `Themes can set <a href="#api"><code>--ui-tooltip-bg-color</code></a>, <code>--ui-tooltip-text-color</code>, <code>--ui-tooltip-border-color</code>, <code>--ui-tooltip-padding</code> and <code>--ui-tooltip-offset</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-tooltip-bg-color</code></a>, <code>--ui-tooltip-text-color</code>, <code>--ui-tooltip-border-color</code>, <code>--ui-tooltip-padding-block</code>, <code>--ui-tooltip-padding-inline</code> and <code>--ui-tooltip-offset</code>, as the brutalist theme does.`,
     {
       ...slots(
         `Breaking: <code>Tooltip</code> no longer renders <code>.ui-anchor</code>. Style <a href="#basics"><code>.ui-tooltip</code></a> instead.`,

@@ -26,7 +26,7 @@ export default {
   },
   "--_divider-gap": {
     description:
-      "Space around the lines between items. `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-4`. Smaller in `.ui-dense`.",
+      "Room the lines between items take, with the line in its middle: twice `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-2`. Smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_duration": {

@@ -415,7 +415,7 @@
 
     /* Non-customizable Select */
     &:has(select) {
-      --_arrow-inset: var(--ui-select-arrow-offset, var(--ui-space-4));
+      --_arrow-inset: var(--ui-select-arrow-inset, var(--ui-space-4));
 
       select {
         padding-block: var(--_field-padding-block-fit);

@@ -17,10 +17,7 @@
       all: unset;
       color: var(--ui-field-label-text-color);
       font-weight: var(--ui-field-label-font-weight);
-      margin-block-end: var(
-        --ui-fieldset-legend-margin-block-end,
-        var(--ui-space-4)
-      );
+      margin-block-end: var(--ui-fieldset-legend-gap, var(--ui-space-4));
 
       &:has(+ :where(.ui-description)) {
         margin-block-end: 0;

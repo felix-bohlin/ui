@@ -16,7 +16,14 @@
     --_outlined-border-color: var(--ui-border-color);
     --_outlined-icon-text-color: currentColor;
     --_outlined-text-color: var(--ui-text-strong);
-    --_padding: var(--ui-callout-padding, var(--ui-space-4));
+    --_padding: var(
+        --ui-callout-padding-block,
+        var(--ui-callout-padding, var(--ui-space-4))
+      )
+      var(
+        --ui-callout-padding-inline,
+        var(--ui-callout-padding, var(--ui-space-4))
+      );
     --_radius: var(--ui-callout-radius, var(--ui-radius));
     --_shadow: var(--ui-shadow-surface);
     --_surface-bg-color: var(--ui-surface);

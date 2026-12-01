@@ -8,7 +8,7 @@ export default {
   },
   "--_divider-gap": {
     description:
-      "Space around the lines of `.ui-border-top` options. Set on `::picker(select)` to `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-4`; smaller in `.ui-dense`.",
+      "Room the lines of `.ui-border-top` options take, with the line in its middle. Set on `::picker(select)` to twice `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-2`; smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_ease-move": {

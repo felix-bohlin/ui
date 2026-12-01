@@ -12,7 +12,7 @@ Lists meant to be used stand-alone or as part of Select elements
     --_check-image: var(--ui-icon-check);
     --_description-text-color: var(--ui-text-subtle);
     --_divider-border-color: var(--ui-border-color);
-    --_divider-gap: var(--ui-list-divider-gap, var(--ui-space-4));
+    --_divider-gap: calc(2 * var(--ui-list-divider-gap, var(--ui-space-2)));
     --_hover-bg-color: var(
       --ui-list-item-hover-bg-color,
       oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))

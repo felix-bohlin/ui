@@ -37,8 +37,8 @@
     --ui-callout-content-gap: calc(0.125rem * var(--ui-space-scale));
     --ui-callout-description-text-color: var(--ui-text-subtle);
     --ui-callout-gap: calc(0.75rem * var(--ui-space-scale));
-    --ui-callout-padding: calc(0.75rem * var(--ui-space-scale))
-      calc(1rem * var(--ui-space-scale));
+    --ui-callout-padding-block: calc(0.75rem * var(--ui-space-scale));
+    --ui-callout-padding-inline: calc(1rem * var(--ui-space-scale));
     --ui-callout-radius: 0.625rem;
     --ui-callout-title-font-size: var(--ui-font-size-small);
     --ui-callout-title-font-weight: var(--ui-font-weight-emphasis);
@@ -143,14 +143,14 @@
     --ui-list-item-padding-inline: calc(0.5rem * var(--ui-space-scale));
     --ui-list-item-radius: 0.375rem;
     --ui-list-item-size: var(--ui-control-size-small);
-    --ui-menu-divider-gap: calc(0.5rem * var(--ui-space-scale));
+    --ui-menu-divider-gap: calc(0.25rem * var(--ui-space-scale));
     --ui-menu-heading-font-size: var(--ui-font-size-small);
     --ui-menu-min-inline-size: 8rem;
     --ui-menu-padding-inline: calc(0.25rem * var(--ui-space-scale));
     --ui-menu-radius: 0.5rem;
     --ui-message-font-size: var(--ui-font-size-small);
-    --ui-message-padding: calc(0.5rem * var(--ui-space-scale))
-      calc(0.75rem * var(--ui-space-scale));
+    --ui-message-padding-block: calc(0.5rem * var(--ui-space-scale));
+    --ui-message-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-message-radius: var(--ui-radius);
     --ui-on-inverse: var(--ui-on-primary);
     --ui-on-primary: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
@@ -164,9 +164,9 @@
     --ui-progress-block-size: calc(0.5rem * var(--ui-space-scale));
     --ui-radio-checked-bg-color: transparent;
     --ui-radio-dot-bg-color: var(--ui-primary);
-    --ui-select-arrow-offset: calc(0.75rem * var(--ui-space-scale));
+    --ui-select-arrow-inset: calc(0.75rem * var(--ui-space-scale));
     --ui-select-arrow-text-color: oklch(from var(--ui-text-subtle) l c h / 50%);
-    --ui-select-group-bg-color: transparent;
+    --ui-select-heading-bg-color: transparent;
     --ui-select-picker-padding-block: calc(0.25rem * var(--ui-space-scale));
     --ui-select-selected-bg-color: transparent;
     --ui-shadow-control: 0 1px 2px 0 oklch(0 0 0 / 0.05);
@@ -198,7 +198,7 @@
     --ui-switch-thumb-size: calc(1rem * var(--ui-density) / 0.9);
     --ui-switch-track-block-size: calc(1.15rem * var(--ui-density) / 0.9);
     --ui-switch-track-inline-size: calc(2rem * var(--ui-density) / 0.9);
-    --ui-table-caption-padding: calc(1rem * var(--ui-space-scale)) 0 0;
+    --ui-table-caption-padding-block: calc(1rem * var(--ui-space-scale)) 0;
     --ui-table-caption-text-align: center;
     --ui-table-cell-padding-block: calc(0.5rem * var(--ui-space-scale));
     --ui-table-column-border-width: 0px;
@@ -222,8 +222,8 @@
     --ui-toggle-button-hover-bg-color: var(--ui-surface-tonal);
     --ui-tooltip-bg-color: var(--ui-text-strong);
     --ui-tooltip-font-size: var(--ui-font-size-caption);
-    --ui-tooltip-padding: calc(0.375rem * var(--ui-space-scale))
-      calc(0.75rem * var(--ui-space-scale));
+    --ui-tooltip-padding-block: calc(0.375rem * var(--ui-space-scale));
+    --ui-tooltip-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-tooltip-text-color: var(--ui-surface);
     --ui-track-bg-color: var(--ui-field-border-color);
     --ui-underline-offset: 4px;

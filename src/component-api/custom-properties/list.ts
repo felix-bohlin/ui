@@ -23,7 +23,7 @@ export default {
   },
   "--_divider-gap": {
     description:
-      "Space around the lines between items in `.ui-bordered` and on `.ui-border-top`. `--ui-list-divider-gap`, or `--ui-space-4` when a theme leaves it unset; a menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.",
+      "Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle: twice `--ui-list-divider-gap`, or `--ui-space-4` when a theme leaves it unset; a menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_font-size": {

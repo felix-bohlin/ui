@@ -87,7 +87,8 @@
       justify-self: start;
       min-inline-size: 0;
       overflow-wrap: anywhere;
-      padding: var(--ui-message-padding, var(--ui-space-2) var(--ui-space-4));
+      padding-block: var(--ui-message-padding-block, var(--ui-space-2));
+      padding-inline: var(--ui-message-padding-inline, var(--ui-space-4));
       position: relative;
 
       @supports (corner-shape: squircle) {

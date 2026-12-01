@@ -57,7 +57,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_border-color`: The edge color. `--ui-border-color-raised` when a theme sets it, otherwise `--ui-border-color`.
 - `--_border-width`: The border width. Defaults to `--ui-border-width`.
 - `--_divider-border-color`: Color of the item separators. Defaults to `--ui-border-color`.
-- `--_divider-gap`: Space around the lines between items. `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-4`. Smaller in `.ui-dense`.
+- `--_divider-gap`: Room the lines between items take, with the line in its middle: twice `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-2`. Smaller in `.ui-dense`.
 - `--_item-min-block-size`: Least height of the items. `--ui-menu-item-size`, which falls back to `--ui-list-item-size`, then `--ui-control-size`.
 - `--_item-padding-block`: Vertical padding of the items. `--ui-menu-item-padding-block`, which falls back to `--ui-list-item-padding-block`, then `--ui-space-2`.
 - `--_max-block-size`: Maximum height.
@@ -79,7 +79,7 @@ Outputs: `--_duration`, `--_ease`, `--_ease-move`, `--_fit-max-block-size`, `--_
 - `--_check-image`: The check on the selected item of a `.ui-menu`, a `[role="listbox"]` list or a select picker, as an image used as a mask in the text color. Defaults to `--ui-icon-check`.
 - `--_description-text-color`: Text color of the description paragraph in an item. `--ui-text-subtle`, and `--ui-on-selected` on a selected or current row when a theme sets it.
 - `--_divider-border-color`: Color of the lines between items in `.ui-bordered` and on `.ui-border-top`. Defaults to `--ui-border-color`, mixed with 20% `--ui-text-strong` in `.ui-tonal`.
-- `--_divider-gap`: Space around the lines between items in `.ui-bordered` and on `.ui-border-top`. `--ui-list-divider-gap`, or `--ui-space-4` when a theme leaves it unset; a menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.
+- `--_divider-gap`: Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle: twice `--ui-list-divider-gap`, or `--ui-space-4` when a theme leaves it unset; a menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.
 - `--_hover-bg-color`: Background of hovered items. `--ui-list-item-hover-bg-color`, or `--ui-primary` at `--ui-state-hover-alpha-accent` when a theme leaves it unset.
 - `--_hover-text-color`: Text color of hovered items. `--ui-list-item-hover-text-color`; when a theme leaves it unset, items keep their own color. Critical `Menu` items set it to their own color.
 - `--_item-ease`: Easing of the row transitions. Defaults to `--ui-ease`.

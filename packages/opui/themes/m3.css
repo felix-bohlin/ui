@@ -150,7 +150,7 @@
     --ui-radio-dot-bg-color: var(--ui-primary);
     --ui-radio-dot-size: calc(10px * var(--ui-density));
     --ui-radio-size: calc(20px * var(--ui-density));
-    --ui-select-arrow-offset: calc(0.75rem * var(--ui-space-scale));
+    --ui-select-arrow-inset: calc(0.75rem * var(--ui-space-scale));
     --ui-shadow-overlay:
       0 1px 2px 0 oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15);
     --ui-shadow-elevated:
@@ -227,8 +227,8 @@
       oklch(from var(--ui-palette-source) 0.83 0.0178 calc(h + 14))
     );
     --ui-toast-bg-color: var(--ui-surface-inverse);
-    --ui-toast-padding: calc(0.6875rem * var(--ui-space-scale))
-      calc(1rem * var(--ui-space-scale));
+    --ui-toast-padding-block: calc(0.6875rem * var(--ui-space-scale));
+    --ui-toast-padding-inline: calc(1rem * var(--ui-space-scale));
     --ui-toast-radius: 0.25rem;
     --ui-toast-shadow: var(--ui-dialog-shadow);
     --ui-toast-text-color: var(--ui-on-inverse);

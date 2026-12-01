@@ -33,7 +33,7 @@ export default {
   },
   "--_thumb-inset-inline": {
     description:
-      "Gap between the thumb and the start or end of the track. Defaults to `--ui-switch-thumb-offset`, else `--_thumb-inset`.",
+      "Gap between the thumb and the start or end of the track. Defaults to `--ui-switch-thumb-inset`, else `--_thumb-inset`.",
     kind: "output",
   },
   "--_thumb-outline-width": {

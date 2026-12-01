@@ -22,7 +22,8 @@
         max-content,
         min(size, var(--_min-inline-size))
       );
-      padding: var(--ui-tooltip-padding, var(--ui-space-1) var(--ui-space-2));
+      padding-block: var(--ui-tooltip-padding-block, var(--ui-space-1));
+      padding-inline: var(--ui-tooltip-padding-inline, var(--ui-space-2));
       position-area: var(--ui-anchor-position-area, self-block-start);
       position-try-fallbacks:
         flip-inline,

@@ -66,9 +66,19 @@
           var(--ui-callout-font-size, var(--ui-font-size-small))
         );
         --_padding: var(
-          --ui-toast-padding,
-          var(--ui-callout-padding, var(--ui-space-4))
-        );
+            --ui-toast-padding-block,
+            var(
+              --ui-callout-padding-block,
+              var(--ui-callout-padding, var(--ui-space-4))
+            )
+          )
+          var(
+            --ui-toast-padding-inline,
+            var(
+              --ui-callout-padding-inline,
+              var(--ui-callout-padding, var(--ui-space-4))
+            )
+          );
         --_radius: var(
           --ui-toast-radius,
           var(--ui-callout-radius, var(--ui-radius))

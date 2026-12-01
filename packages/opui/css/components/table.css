@@ -156,7 +156,8 @@
         var(--ui-table-font-size, var(--ui-font-size-small))
       );
       margin-inline-start: var(--ui-space-2);
-      padding: var(--ui-table-caption-padding, var(--ui-space-2) 0);
+      padding-block: var(--ui-table-caption-padding-block, var(--ui-space-2));
+      padding-inline: 0;
       text-align: var(--ui-table-caption-text-align, start);
     }
 

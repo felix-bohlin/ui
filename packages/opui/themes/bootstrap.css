@@ -136,7 +136,7 @@
     --ui-list-item-font-size: var(--ui-font-size-body);
     --ui-list-item-hover-bg-color: var(--ui-surface-tonal);
     --ui-list-padding-block: calc(0px * var(--ui-space-scale));
-    --ui-menu-divider-gap: var(--ui-space-4);
+    --ui-menu-divider-gap: var(--ui-space-2);
     --ui-menu-heading-font-size: var(--ui-font-size-small);
     --ui-menu-item-padding-block: var(--ui-space-1);
     --ui-menu-item-size: calc(2rem * var(--ui-density) / 0.95);
@@ -157,7 +157,7 @@
       oklch(from var(--ui-palette-source) 0.729 0.14 calc(h - 1.9))
     );
     --ui-progress-block-size: var(--ui-space-4);
-    --ui-select-arrow-offset: var(--ui-space-3);
+    --ui-select-arrow-inset: var(--ui-space-3);
     --ui-shadow-overlay: none;
     --ui-shadow-elevated: 0 0.125rem 0.25rem oklch(0 0 0 / 0.075);
     --ui-shadow-scroll: 0 0.125rem 0.25rem oklch(0 0 0 / 0.075);
@@ -204,7 +204,8 @@
     );
     --ui-toast-font-size: var(--ui-font-size-small);
     --ui-toast-max-inline-size: 350px;
-    --ui-toast-padding: calc(0.75rem * var(--ui-space-scale));
+    --ui-toast-padding-block: calc(0.75rem * var(--ui-space-scale));
+    --ui-toast-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-toast-shadow: 0 0.5rem 1rem oklch(0 0 0 / 0.15);
     --ui-toggle-button-padding-inline: var(--ui-space-3);
     --ui-tooltip-bg-color: oklch(from var(--ui-surface-inverse) l c h / 0.9);

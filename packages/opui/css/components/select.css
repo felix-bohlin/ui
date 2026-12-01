@@ -44,9 +44,12 @@
     /* Select popover */
     &::picker(select) {
       --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
-      --_divider-gap: var(
-        --ui-menu-divider-gap,
-        var(--ui-list-divider-gap, var(--ui-space-4))
+      --_divider-gap: calc(
+        2 *
+          var(
+            --ui-menu-divider-gap,
+            var(--ui-list-divider-gap, var(--ui-space-2))
+          )
       );
       --_ease-move: var(--ui-ease-move, var(--_ease));
       --_item-min-block-size: var(
@@ -174,7 +177,7 @@
     :is([role="group"], optgroup) {
       :is(label, legend) {
         background-color: var(
-          --ui-select-group-bg-color,
+          --ui-select-heading-bg-color,
           color-mix(in oklch, var(--_bg-color) 94%, var(--ui-text-strong))
         );
         color: var(--ui-text);

@@ -12,7 +12,7 @@
       var(--ui-border-width-large)
     );
     --_inset: calc(
-      var(--ui-tabs-track-padding, var(--ui-space-1)) -
+      var(--ui-tabs-selected-inset, var(--ui-space-1)) -
         var(--_track-border-width)
     );
     --_padding-inline: var(--ui-tabs-padding-inline, var(--ui-space-4));
@@ -40,8 +40,8 @@
     --_selected-text-color: var(--ui-tabs-selected-text-color, var(--_accent));
     --_size: var(--ui-tabs-size, auto);
     --_text-color: var(--ui-tabs-text-color, var(--ui-text-subtle));
-    --_track-bg-color: var(--ui-tabs-track-bg-color, var(--ui-surface-tonal));
-    --_track-border-color: var(--ui-tabs-track-border-color, transparent);
+    --_track-bg-color: var(--ui-tabs-bg-color, var(--ui-surface-tonal));
+    --_track-border-color: var(--ui-tabs-border-color, transparent);
     --_track-border-width: var(--ui-border-width);
 
     align-items: flex-start;

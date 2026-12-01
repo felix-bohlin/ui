@@ -82,7 +82,7 @@ export default {
   },
   "--_padding": {
     description:
-      "The padding. `--ui-callout-padding`, or `--ui-space-4` when a theme leaves it unset. A toast reads `--ui-toast-padding` first.",
+      "The padding, block then inline. `--ui-callout-padding-block` and `--ui-callout-padding-inline`, then `--ui-callout-padding`, or `--ui-space-4` when a theme leaves them unset. A toast reads `--ui-toast-padding-block` and `--ui-toast-padding-inline` first.",
     kind: "input",
   },
   "--_radius": {

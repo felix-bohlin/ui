@@ -28,7 +28,7 @@ export default {
   },
   "--_arrow-inset": {
     description:
-      "Distance of the select and `datalist` arrow from the inline end. `--ui-space-4`, or `--ui-select-arrow-offset` in a field with a select when a theme sets it.",
+      "Distance of the select and `datalist` arrow from the inline end. `--ui-space-4`, or `--ui-select-arrow-inset` in a field with a select when a theme sets it.",
     kind: "input",
   },
   "--_arrow-padding": {

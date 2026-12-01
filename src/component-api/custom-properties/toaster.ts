@@ -68,7 +68,7 @@ export default {
   },
   "--_padding": {
     description:
-      "Padding of a toast, `--ui-toast-padding`, then `--ui-callout-padding`, then `--ui-space-4`. `callout.css` declares it.",
+      "Padding of a toast, block then inline: `--ui-toast-padding-block` and `--ui-toast-padding-inline`, then the callout's padding tokens, then `--ui-space-4`. `callout.css` declares it.",
     kind: "output",
   },
   "--_radius": {

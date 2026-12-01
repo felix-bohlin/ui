@@ -63,7 +63,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_outlined-border-color`: Border color of `.ui-outlined`. Defaults to `--ui-border-color`, set by the severity classes.
 - `--_outlined-icon-text-color`: Icon color of `.ui-outlined`. Set by the severity classes.
 - `--_outlined-text-color`: Text color of `.ui-outlined`. Set by the severity classes.
-- `--_padding`: The padding. `--ui-callout-padding`, or `--ui-space-4` when a theme leaves it unset. A toast reads `--ui-toast-padding` first.
+- `--_padding`: The padding, block then inline. `--ui-callout-padding-block` and `--ui-callout-padding-inline`, then `--ui-callout-padding`, or `--ui-space-4` when a theme leaves them unset. A toast reads `--ui-toast-padding-block` and `--ui-toast-padding-inline` first.
 - `--_radius`: The corner radius. `--ui-callout-radius`, or `--ui-radius` when a theme leaves it unset. A toast reads `--ui-toast-radius` first.
 - `--_shadow`: The shadow. Defaults to `--ui-shadow-surface`.
 - `--_surface-bg-color`: The opaque background under the tint. Defaults to `--ui-surface`.
@@ -73,7 +73,7 @@ Outputs: `--_bg-color`, `--_border-color`, `--_icon-image`, `--_icon-text-color`
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-callout-bg-color`, `--ui-callout-border-width`, `--ui-callout-content-gap`, `--ui-callout-description-text-color`, `--ui-callout-font-size`, `--ui-callout-gap`, `--ui-callout-icon-size`, `--ui-callout-padding`, `--ui-callout-radius`, `--ui-callout-title-font-size`, `--ui-callout-title-font-weight`, `--ui-duration`, `--ui-ease`, `--ui-font-size-body`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-close`, `--ui-icon-critical`, `--ui-icon-info`, `--ui-icon-size`, `--ui-icon-success`, `--ui-icon-warning`, `--ui-motion`, `--ui-on-fill`, `--ui-palette-accent`, `--ui-palette-border`, `--ui-palette-fill`, `--ui-palette-strong`, `--ui-palette-tonal-subtle`, `--ui-primary-text`, `--ui-radius`, `--ui-shadow-surface`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-surface`, `--ui-surface-tonal` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-callout-bg-color`, `--ui-callout-border-width`, `--ui-callout-content-gap`, `--ui-callout-description-text-color`, `--ui-callout-font-size`, `--ui-callout-gap`, `--ui-callout-icon-size`, `--ui-callout-padding`, `--ui-callout-padding-block`, `--ui-callout-padding-inline`, `--ui-callout-radius`, `--ui-callout-title-font-size`, `--ui-callout-title-font-weight`, `--ui-duration`, `--ui-ease`, `--ui-font-size-body`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-close`, `--ui-icon-critical`, `--ui-icon-info`, `--ui-icon-size`, `--ui-icon-success`, `--ui-icon-warning`, `--ui-motion`, `--ui-on-fill`, `--ui-palette-accent`, `--ui-palette-border`, `--ui-palette-fill`, `--ui-palette-strong`, `--ui-palette-tonal-subtle`, `--ui-primary-text`, `--ui-radius`, `--ui-shadow-surface`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-surface`, `--ui-surface-tonal` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

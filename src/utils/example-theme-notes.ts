@@ -21,7 +21,7 @@ export const EXAMPLE_THEME_NOTES = {
   },
   shadcn: {
     description:
-      "Neutral grays, a near-black primary also behind tooltips, 36px controls with 14px text and 16px padding, 32px small and 40px large buttons, light borders with a faint shadow, the accent tint on hover instead of a fill, a 3px gray focus ring over a gray border, 16px checks with 4px corners, a 32px switch with a white thumb, 8px menus and chips, 10px dialogs and 14px cards with 24px padding, muted secondary text, 500 weight links, the 1.75 line height of Tailwind prose in rich text and Lucide icons.",
+      "Neutral grays and foreground text, a near-black primary, the foreground color behind tooltips, 36px controls with 14px text and 16px padding, 32px small and 40px large buttons, light borders with a faint shadow, the accent tint on hover instead of a fill, a 3px gray focus ring over a gray border, 16px checks with 4px corners, a 32px switch with a white thumb, 8px menus with 32px items, pill chips, centered 10px dialogs and 14px cards with 24px padding, disabled controls that fade, checkboxes with the Lucide check, muted secondary text, 500 weight links, the 1.75 line height of Tailwind prose in rich text and Lucide icons.",
     original: "shadcn/ui",
   },
   "vice-city": {

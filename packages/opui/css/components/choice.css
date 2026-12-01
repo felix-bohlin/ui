@@ -263,7 +263,10 @@
     /* Card */
     &.ui-card {
       --_hover-bg-color: var(--ui-surface-tonal-hover);
-      --_padding: var(--ui-card-padding, var(--ui-space-4));
+      --_padding: var(
+        --ui-choice-card-padding,
+        var(--ui-card-padding, var(--ui-space-4))
+      );
       --_selected-bg-color: oklch(
         from var(--_accent) l c h / var(--ui-state-selected-alpha-accent)
       );
@@ -286,7 +289,7 @@
       &:not(.ui-elevated, .ui-tonal) {
         --_border-color: var(--ui-border-color);
         --_border-width: var(--ui-border-width);
-        --_shadow: var(--ui-shadow-surface);
+        --_shadow: var(--ui-choice-card-shadow, var(--ui-shadow-surface));
       }
 
       @media (hover: hover) {

@@ -32,11 +32,12 @@ export default {
   },
   "--_icon-padding-inline": {
     description:
-      "Inline padding on the side of a leading or trailing `svg`. `.ui-large` sets it.",
+      "Inline padding on the side of a leading or trailing `svg`. Defaults to `--ui-chip-icon-padding-inline`, else `--ui-space-1`. `.ui-large` sets it.",
     kind: "input",
   },
   "--_icon-size": {
-    description: "Width of an `svg`. `.ui-large` sets it.",
+    description:
+      "Width of an `svg`. Defaults to `--ui-chip-icon-size`, else `--ui-icon-size-small`. `.ui-large` sets it.",
     kind: "input",
   },
   "--_motion": {
@@ -45,7 +46,8 @@ export default {
     kind: "input",
   },
   "--_padding-inline": {
-    description: "The inline padding. `.ui-large` sets it.",
+    description:
+      "The inline padding. Defaults to `--ui-chip-padding-inline`, else `--ui-space-2`. `.ui-large` sets it.",
     kind: "input",
   },
   "--_selected-bg-color": {

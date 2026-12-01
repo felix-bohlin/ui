@@ -1,8 +1,40 @@
 import { paletteSteps } from "./palette-steps"
 
 export const themeTokenDescriptions: Record<string, string> = {
+  "--ui-accordion-bg-color":
+    "Background of an `Accordion` without a variant. When unset, `--ui-surface`.",
+  "--ui-accordion-border-color":
+    "Border of an `Accordion` without a variant, at `--ui-border-width`, with the `--ui-shadow-surface` shadow of the outlined variant. When unset, the accordion has no border. Items in a group take the group's edge instead.",
+  "--ui-accordion-content-font-size":
+    "Font size of the `.ui-content` panel of an `Accordion`. When unset, the panel inherits its size.",
+  "--ui-accordion-icon-size":
+    "Size of the marker in an `Accordion` summary. When unset, the marker keeps the size of its `width` and `height` attributes.",
+  "--ui-accordion-padding":
+    "Padding of the summary, panel and actions of an `Accordion`, also in a group. When unset, `--ui-card-padding`, else `--ui-space-4`.",
+  "--ui-accordion-summary-bg-color":
+    "Background of the `summary` of an `Accordion`, except in `.ui-transparent`. When unset, `transparent`. Once a theme sets it, the panel pads its top like its sides, since the filled summary marks its own edge.",
+  "--ui-accordion-summary-border-color":
+    "Line under the `summary` of an open `Accordion`, at `--ui-border-width`. When unset, there is no line.",
+  "--ui-accordion-summary-text-color":
+    "Text color of the `summary` of an `Accordion`, except in `.ui-transparent`. Pair it with `--ui-accordion-summary-bg-color`. When unset, the summary inherits its color.",
   "--ui-anchor-position-area":
     "The `position-area` of the floating content of an `Anchor`, a popover `Menu` or a `Tooltip`. Set it on one instance, or on an element for everything inside it. When unset, each keeps its own: `self-start self-end` for `Anchor`, its `side` and `span` for `Menu` (`self-block-end span-self-inline-end`), `self-block-start` for `Tooltip` and `self-inline-start` for the `Copy` label.",
+  "--ui-avatar-bg-color":
+    "Background of an `Avatar` without a variant. When unset, `--ui-primary`. Pair it with `--ui-avatar-text-color`.",
+  "--ui-avatar-border-color":
+    "Ring outside an `Avatar`, drawn at `--ui-border-width` as a shadow so it takes no space, and the ring around each avatar in a group. When unset, a lone avatar has no ring and a group separates its avatars with `--ui-surface`. An outlined avatar keeps its own border.",
+  "--ui-avatar-font-size":
+    "Font size of the letters in a default `Avatar`. When unset, the avatar inherits its size.",
+  "--ui-avatar-font-size-large":
+    "Font size of the letters in an `Avatar` with `.ui-large`. When unset, `--ui-font-size-large`.",
+  "--ui-avatar-font-size-small":
+    "Font size of the letters in an `Avatar` with `.ui-small`. When unset, `--ui-font-size-small`.",
+  "--ui-avatar-size-large":
+    "Size of an `Avatar` with `.ui-large`. When unset, `--ui-control-size-large`.",
+  "--ui-avatar-size-small":
+    "Size of an `Avatar` with `.ui-small`. When unset, `--ui-control-size-small`.",
+  "--ui-avatar-text-color":
+    "Text and icon color of an `Avatar` without a variant. When unset, `--ui-on-primary`.",
   "--ui-backdrop-bg-color":
     "Overlay color behind an open `Dialog` or `Drawer`. `--ui-text` at 50% in light mode, and half the lightness of `--ui-surface` at 50% in dark mode.",
   "--ui-backdrop-blur": "Blur radius behind an open `Dialog` or `Drawer`.",
@@ -83,8 +115,20 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Padding of `Card`, `Dialog`, `Drawer` and `Accordion` content, headers, footers and actions, and of `Checkbox`, `Radio` and `Switch` cards. When unset, `--ui-space-4`. `--ui-drawer-padding` overrides it for drawers. Card and accordion actions set it to their own inline padding, which caps how far a text button at either end pulls itself out.",
   "--ui-card-title-font-size":
     "Font size of the heading in a `Card` header. When unset, each heading keeps its own size. Dialog and drawer titles read `--_title-font-size`.",
+  "--ui-chip-bg-color":
+    "Background of a `Chip` without a variant or severity. When unset, `--ui-surface-tonal`.",
+  "--ui-chip-icon-padding-inline":
+    "Padding of a `Chip` on the side of its icon. When unset, `--ui-space-1`, and `--ui-space-2` with `.ui-large`.",
+  "--ui-chip-icon-size":
+    "Size of the icon in a `Chip`. When unset, `--ui-icon-size-small`, and `--ui-icon-size` with `.ui-large`.",
+  "--ui-chip-outlined-bg-color":
+    "Background of an outlined `Chip`. When unset, `--ui-surface`.",
+  "--ui-chip-padding-inline":
+    "Horizontal padding of a `Chip`. When unset, `--ui-space-2`, and `--ui-space-4` with `.ui-large`.",
   "--ui-chip-radius":
     "Corner radius for `Chip`. When unset, chips follow `--ui-radius`.",
+  "--ui-chip-shadow":
+    "Shadow of an outlined `Chip`. When unset, `--ui-shadow-control`.",
   "--ui-chip-size": "Default `Chip` height.",
   "--ui-chip-size-large": "`Chip` height with `.ui-large`.",
   "--ui-chip-size-small": "`Chip` height with `.ui-small`.",
@@ -97,10 +141,14 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Border of the unchecked `Checkbox`, `Radio` and `Switch` track. When unset, `--ui-field-border-color`. Set it for themes whose field border is fainter than 3:1, like shadcn, which outlines its choices with `--ui-primary` like shadcn/ui does.",
   "--ui-choice-border-width":
     "Border width of `Checkbox`, `Radio` and the `Switch` track. When unset, `--ui-field-border-width`. Set it when a design draws its choices with a different border than its fields, like Material 3's 2dp checkbox, radio and switch outlines next to its 1dp outlined fields. The check and the dot fit inside it.",
+  "--ui-choice-card-padding":
+    "Padding of a `Checkbox` or `Radio` card (`.ui-card`). When unset, `--ui-card-padding`, else `--ui-space-4`. Small and x-small cards pad `--ui-space-2`.",
   "--ui-choice-card-selected-bg-color":
     "Background of a checked `Checkbox` or `Radio` card (`.ui-card`). When unset, the choice accent at `--ui-state-selected-alpha-accent`. Pair it with `--ui-choice-card-selected-text-color`.",
   "--ui-choice-card-selected-text-color":
     "Text color of a checked `Checkbox` or `Radio` card: its label and, unless invalid, its end text. When unset, each keeps its own color.",
+  "--ui-choice-card-shadow":
+    "Shadow of a `Checkbox` or `Radio` card without a variant. When unset, `--ui-shadow-surface`.",
   "--ui-choice-checked":
     "How a checked `Checkbox` and `Radio` look. `mark` keeps the surface and the border of the unchecked input and draws the check, dash or dot in the choice accent, lifted to text lightness in dark mode, like GOV.UK. When unset (`fill`), the input fills with the accent under a mark in its on-accent color. Forced colors always fill. `Switch` and checkbox and radio cards don't read it.",
   "--ui-choice-checked-accent":
@@ -369,6 +417,16 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Color for invalid field borders, fills and outlines. Lighter in dark mode with more contrast, so invalid borders stand out from the page.",
   "--ui-invalid-text":
     "Color for validation messages and invalid labels. `--ui-invalid` with its lightness limited so it reads as text on every surface, so it stays readable where `--ui-invalid` is lighter for borders.",
+  "--ui-kbd-bg-color":
+    "Background of `.ui-kbd` and `kbd` in rich text. When unset, `--ui-surface-inverse`. Pair it with `--ui-kbd-text-color`.",
+  "--ui-kbd-border-color":
+    "Border of `.ui-kbd` and `kbd` in rich text, drawn inside it at `--ui-border-width` so it takes no space. When unset, there is no border.",
+  "--ui-kbd-font-size":
+    "Font size of `.ui-kbd` and `kbd` in rich text. When unset, each inherits its size.",
+  "--ui-kbd-font-weight":
+    "Font weight of `.ui-kbd` and `kbd` in rich text. When unset, each inherits its weight.",
+  "--ui-kbd-text-color":
+    "Text color of `.ui-kbd` and `kbd` in rich text. When unset, `--ui-on-inverse`.",
   "--ui-letter-spacing-caps":
     "Letter spacing of uppercase text: overlines and the first paragraph of an `hgroup`.",
   "--ui-letter-spacing-display":
@@ -593,6 +651,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Border of the `Switch` thumb, `--ui-border-width` wide. When unset, the thumb has no border.",
   "--ui-switch-thumb-checked-bg-color":
     "Color of the checked `Switch` thumb. When unset, `--ui-choice-on-accent`.",
+  "--ui-switch-thumb-offset":
+    "Space between the `Switch` thumb and the start or end of the track. When unset, the space above and below the thumb, so it sits evenly in the track.",
   "--ui-switch-thumb-size": "Diameter of the `Switch` thumb.",
   "--ui-switch-thumb-size-large":
     "Diameter of the `Switch` thumb with `.ui-large`.",
@@ -670,6 +730,30 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Strongest text color, for headings, labels and values. Body text is `--ui-text`.",
   "--ui-text-subtle":
     "Secondary text: placeholders, field helper text, overlines, descriptions in `List` and `Menu` items, unselected `Tabs` labels and `Table` captions. `--ui-text` unless a theme sets it.",
+  "--ui-toggle-button-bg-color":
+    "Background of an unselected `ToggleButton`, alone and in a `ToggleGroup`. When unset, `transparent`.",
+  "--ui-toggle-button-font-weight":
+    "Font weight of `ToggleButton` labels. When unset, the label inherits its weight.",
+  "--ui-toggle-button-gap":
+    "Space between the icon and the label of a `ToggleButton`. When unset, `--ui-space-2`.",
+  "--ui-toggle-button-hover-bg-color":
+    "Background of a hovered unselected `ToggleButton`. When unset, `--ui-text-strong` at `--ui-state-hover-alpha-light` in light mode and `--ui-state-hover-alpha-dark` in dark mode. Set it to the rest background to keep the fill on hover.",
+  "--ui-toggle-button-icon-size":
+    "Size of the icons in a `ToggleButton`. When unset, `--ui-icon-size`.",
+  "--ui-toggle-button-padding-inline":
+    "Horizontal padding of a default size `ToggleButton` on its own. When unset, `--ui-space-2`. Items in a `ToggleGroup` keep `--ui-space-2`, and `.ui-large` pads `--ui-space-4`.",
+  "--ui-toggle-button-shadow":
+    "Shadow of a `ToggleButton` on its own. When unset, `--ui-shadow-control`. Items in a `ToggleGroup` have none.",
+  "--ui-tooltip-bg-color":
+    "Background of `Tooltip` and its arrow. When unset, `--ui-surface-inverse`. Pair it with `--ui-tooltip-text-color`.",
+  "--ui-tooltip-border-color":
+    "Border of `Tooltip`, at `--ui-border-width`. When unset, there is no border. The arrow has none.",
+  "--ui-tooltip-offset":
+    "Space between a `Tooltip` and its trigger. When unset, `--ui-space-2`. With `.ui-arrow`, half the arrow is added.",
+  "--ui-tooltip-padding":
+    "Padding of `Tooltip`, one value or block and inline. When unset, `--ui-space-1` `--ui-space-2`.",
+  "--ui-tooltip-text-color":
+    "Text color of `Tooltip`. When unset, `--ui-on-inverse`.",
   "--ui-track-bg-color":
     "The empty part of a track: the unchecked `Switch`, `Progress` and the track of a range. When unset, `Progress` uses `--ui-surface-tonal`, the range its field border and the switch `--ui-surface-tonal` (at `0.58` lightness in dark mode). `--ui-switch-track-bg-color` comes first on the switch.",
   "--ui-underline-hover-thickness":

@@ -1,11 +1,11 @@
 @layer components.root {
   :where(.ui-avatar) {
-    --_bg-color: var(--ui-primary);
-    --_font-size: 1em;
+    --_bg-color: var(--ui-avatar-bg-color, var(--ui-primary));
+    --_font-size: var(--ui-avatar-font-size, 1em);
     --_icon-size: var(--ui-icon-size-large);
     --_outlined-border-color: var(--ui-border-color);
     --_size: var(--ui-control-size);
-    --_text-color: var(--ui-on-primary);
+    --_text-color: var(--ui-avatar-text-color, var(--ui-on-primary));
     --_tonal-bg-color: var(--ui-primary-tonal, var(--ui-palette-tonal));
     --_tonal-text-color: var(--ui-on-primary-tonal, var(--ui-palette-on-tonal));
 
@@ -13,6 +13,7 @@
     aspect-ratio: 1;
     background-color: var(--_bg-color);
     border-radius: var(--ui-radius-round);
+    box-shadow: 0 0 0 var(--ui-border-width) var(--ui-avatar-border-color);
     color: var(--_text-color);
     display: inline-flex;
     flex-shrink: 0;
@@ -42,6 +43,7 @@
       --_text-color: var(--ui-text-strong);
 
       border: var(--ui-border-width) solid var(--_outlined-border-color);
+      box-shadow: none;
     }
 
     svg {
@@ -63,14 +65,14 @@
     }
 
     &.ui-small {
-      --_font-size: var(--ui-font-size-small);
+      --_font-size: var(--ui-avatar-font-size-small, var(--ui-font-size-small));
       --_icon-size: var(--ui-icon-size);
-      --_size: var(--ui-control-size-small);
+      --_size: var(--ui-avatar-size-small, var(--ui-control-size-small));
     }
 
     &.ui-large {
-      --_font-size: var(--ui-font-size-large);
-      --_size: var(--ui-control-size-large);
+      --_font-size: var(--ui-avatar-font-size-large, var(--ui-font-size-large));
+      --_size: var(--ui-avatar-size-large, var(--ui-control-size-large));
     }
 
     &.ui-squared {
@@ -100,7 +102,7 @@
 
   :where(.ui-avatar-group) {
     --_margin: var(--ui-space-2);
-    --_outline-color: var(--ui-surface);
+    --_outline-color: var(--ui-avatar-border-color, var(--ui-surface));
     --_outline-width: var(--ui-border-width-large);
 
     display: flex;

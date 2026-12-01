@@ -1,12 +1,16 @@
 @layer components.root {
   :where(.ui-toggle-button) {
     --_motion: var(--ui-motion);
-    --_bg-color: transparent;
+    --_bg-color: var(--ui-toggle-button-bg-color, transparent);
     --_border-color: var(--ui-control-border-color, var(--ui-border-color));
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
     --_font-size: var(--ui-font-size-control);
-    --_icon-size: var(--ui-icon-size);
+    --_icon-size: var(--ui-toggle-button-icon-size, var(--ui-icon-size));
+    --_padding-inline: var(
+      --ui-toggle-button-padding-inline,
+      var(--ui-space-2)
+    );
     --_selected-bg-color: var(--ui-selected, var(--ui-primary));
     --_size: var(--ui-button-size);
 
@@ -17,19 +21,19 @@
       var(--ui-button-radius, var(--ui-radius)),
       var(--_size) / 2
     );
-    box-shadow: var(--ui-shadow-control);
+    box-shadow: var(--ui-toggle-button-shadow, var(--ui-shadow-control));
     color: var(--ui-text-strong);
     cursor: pointer;
     display: inline-flex;
     font-size: var(--_font-size);
-    gap: var(--ui-space-2);
+    gap: var(--ui-toggle-button-gap, var(--ui-space-2));
     inline-size: fit-content;
     justify-content: center;
     min-block-size: var(--_size);
     min-inline-size: var(--_size);
     outline-offset: var(--ui-focus-ring-inset);
     padding-block: 0;
-    padding-inline: var(--ui-space-2);
+    padding-inline: var(--_padding-inline);
     position: relative;
     transition:
       background-color var(--_duration) var(--_ease),
@@ -55,12 +59,17 @@
     /* Element states */
     @media (hover: hover) {
       &:hover:not(:has(input:is(:disabled, [aria-disabled="true"]))) {
-        --_bg-color: light-dark(
-          oklch(
-            from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)
-          ),
-          oklch(
-            from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-dark)
+        --_bg-color: var(
+          --ui-toggle-button-hover-bg-color,
+          light-dark(
+            oklch(
+              from var(--ui-text-strong) l c h /
+                var(--ui-state-hover-alpha-light)
+            ),
+            oklch(
+              from var(--ui-text-strong) l c h /
+                var(--ui-state-hover-alpha-dark)
+            )
           )
         );
       }
@@ -126,7 +135,15 @@
       }
     }
 
+    @container style(--ui-toggle-button-font-weight) {
+      font-weight: var(--ui-toggle-button-font-weight);
+    }
+
     /* Sizes */
+    :where(.ui-toggle-group) > & {
+      --_padding-inline: var(--ui-space-2);
+    }
+
     &.ui-x-small,
     :where(.ui-toggle-group.ui-x-small) > & {
       --_font-size: var(--ui-font-size-caption);
@@ -141,8 +158,8 @@
 
     &.ui-large,
     :where(.ui-toggle-group.ui-large) > & {
+      --_padding-inline: var(--ui-space-4);
       --_size: var(--ui-button-size-large);
-      padding-inline: var(--ui-space-4);
     }
 
     @media (forced-colors: active) {

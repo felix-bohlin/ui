@@ -51,7 +51,7 @@ export default {
   },
   "--_padding": {
     description:
-      "Padding of `.ui-card`. `--ui-card-padding`, or `--ui-space-4` when a theme leaves it unset, and `--ui-space-2` in `.ui-small` and `.ui-x-small`.",
+      "Padding of `.ui-card`. `--ui-choice-card-padding`, else `--ui-card-padding`, or `--ui-space-4` when a theme leaves both unset, and `--ui-space-2` in `.ui-small` and `.ui-x-small`.",
     kind: "input",
   },
   "--_rest-border-width": {
@@ -76,7 +76,7 @@ export default {
   },
   "--_shadow": {
     description:
-      "Shadow of `.ui-card`, read by `card.css`. `--ui-shadow-surface` unless `.ui-tonal` or `.ui-elevated` set their own.",
+      "Shadow of `.ui-card`, read by `card.css`. `--ui-choice-card-shadow`, else `--ui-shadow-surface`, unless `.ui-tonal` or `.ui-elevated` set their own.",
     kind: "output",
   },
   "--_size": {

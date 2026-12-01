@@ -117,6 +117,26 @@
     /* --ui-field-line-height: var(--ui-line-height-tight); */
     --ui-field-border-width: 1px;
 
+    /* Accordion */
+    /* --ui-accordion-bg-color: var(--ui-surface); */
+    /* --ui-accordion-border-color: var(--ui-border-color); */
+    /* --ui-accordion-content-font-size: var(--ui-font-size-body); */
+    /* --ui-accordion-icon-size: var(--ui-icon-size); */
+    /* --ui-accordion-padding: var(--ui-card-padding); */
+    /* --ui-accordion-summary-bg-color: transparent; */
+    /* --ui-accordion-summary-border-color: var(--ui-border-color); */
+    /* --ui-accordion-summary-text-color: currentColor; */
+
+    /* Avatar */
+    /* --ui-avatar-bg-color: var(--ui-primary); */
+    /* --ui-avatar-border-color: var(--ui-border-color); */
+    /* --ui-avatar-font-size-small: var(--ui-font-size-small); */
+    /* --ui-avatar-font-size: 1em; */
+    /* --ui-avatar-font-size-large: var(--ui-font-size-large); */
+    /* --ui-avatar-size-small: var(--ui-control-size-small); */
+    /* --ui-avatar-size-large: var(--ui-control-size-large); */
+    /* --ui-avatar-text-color: var(--ui-on-primary); */
+
     /* Button */
     /* --ui-button-accent: light-dark(var(--ui-color-16), var(--ui-color-1)); */
     /* --ui-button-on-accent: light-dark(var(--ui-color-1), var(--ui-color-16)); */
@@ -151,6 +171,14 @@
     /* --ui-card-gap: var(--ui-space-4); */
     /* --ui-card-header-gap: 0px; */
     /* --ui-card-title-font-size: var(--ui-font-size-body); */
+
+    /* Chip */
+    /* --ui-chip-bg-color: var(--ui-surface-tonal); */
+    /* --ui-chip-icon-padding-inline: var(--ui-space-1); */
+    /* --ui-chip-icon-size: var(--ui-icon-size-small); */
+    /* --ui-chip-outlined-bg-color: var(--ui-surface); */
+    /* --ui-chip-padding-inline: var(--ui-space-2); */
+    /* --ui-chip-shadow: var(--ui-shadow-control); */
 
     /* Dialog */
     /* --ui-dialog-footer-gap: var(--ui-space-2); */
@@ -211,6 +239,22 @@
     /* --ui-tabs-track-bg-color: var(--ui-surface-tonal); */
     /* --ui-tabs-track-border-color: transparent; */
     /* --ui-tabs-track-padding: var(--ui-space-1); */
+
+    /* Toggle button */
+    /* --ui-toggle-button-bg-color: transparent; */
+    /* --ui-toggle-button-font-weight: var(--ui-font-weight-heading); */
+    /* --ui-toggle-button-gap: var(--ui-space-2); */
+    /* --ui-toggle-button-hover-bg-color: oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)); */
+    /* --ui-toggle-button-icon-size: var(--ui-icon-size); */
+    /* --ui-toggle-button-padding-inline: var(--ui-space-2); */
+    /* --ui-toggle-button-shadow: var(--ui-shadow-control); */
+
+    /* Tooltip */
+    /* --ui-tooltip-bg-color: var(--ui-surface-inverse); */
+    /* --ui-tooltip-border-color: var(--ui-border-color); */
+    /* --ui-tooltip-offset: var(--ui-space-2); */
+    /* --ui-tooltip-padding: var(--ui-space-1) var(--ui-space-2); */
+    /* --ui-tooltip-text-color: var(--ui-on-inverse); */
 
     /* Motion */
     --ui-duration-fast: 0.1s;
@@ -294,14 +338,17 @@
     /* --ui-choice-border-width: var(--ui-field-border-width); */
     /* --ui-choice-checked: fill; */
     /* --ui-choice-bg-color: var(--ui-surface); */
+    /* --ui-choice-card-padding: var(--ui-card-padding); */
     /* --ui-choice-card-selected-bg-color: oklch(from var(--ui-choice-accent) l c h / var(--ui-state-selected-alpha-accent)); */
     /* --ui-choice-card-selected-text-color: var(--ui-text-strong); */
+    /* --ui-choice-card-shadow: var(--ui-shadow-surface); */
     /* --ui-choice-checked-border-color: var(--ui-choice-accent); */
     /* --ui-choice-label-font-weight: var(--ui-font-weight-body); */
     /* --ui-radio-checked-bg-color: var(--ui-choice-accent); */
     /* --ui-radio-dot-bg-color: var(--ui-choice-on-accent); */
     /* --ui-switch-thumb-border-color: var(--ui-border-color); */
     /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
+    /* --ui-switch-thumb-offset: 4px; */
     --_ui-choice-fill-max-lightness: 0.62;
     --ui-choice-label-offset: 0px;
 
@@ -439,6 +486,11 @@
       var(--ui-text-strong)
     );
     /* --ui-code-border-color: var(--ui-border-color); */
+    /* --ui-kbd-bg-color: var(--ui-surface-inverse); */
+    /* --ui-kbd-border-color: var(--ui-border-color); */
+    /* --ui-kbd-font-size: var(--ui-font-size-caption); */
+    /* --ui-kbd-font-weight: var(--ui-font-weight-heading); */
+    /* --ui-kbd-text-color: var(--ui-on-inverse); */
 
     /* Spacing - gaps, padding and margins inside and between components. */
     --ui-space-1: calc(0.25rem * var(--ui-space-scale));

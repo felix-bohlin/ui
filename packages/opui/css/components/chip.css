@@ -14,7 +14,10 @@
       --ui-chip-icon-padding-inline,
       var(--ui-space-1)
     );
-    --_icon-size: var(--ui-chip-icon-size, var(--ui-icon-size-small));
+    --_icon-size: var(
+      --ui-chip-icon-size,
+      var(--ui-control-icon-size, var(--ui-icon-size-small))
+    );
     --_padding-inline: var(--ui-chip-padding-inline, var(--ui-space-2));
     --_selected-bg-color: var(--ui-selected, var(--ui-primary));
     --_size: var(--ui-chip-size);
@@ -25,7 +28,10 @@
     block-size: var(--_size);
     border: var(--ui-chip-border-width, var(--ui-border-width)) solid
       var(--_border-color);
-    border-radius: var(--ui-chip-radius, var(--ui-radius));
+    border-radius: var(
+      --ui-chip-radius,
+      var(--ui-control-radius, var(--ui-radius))
+    );
     color: var(--_text-color);
     display: inline-flex;
     font-size: var(--_font-size);
@@ -56,7 +62,10 @@
 
     /* Variants */
     &.ui-outlined {
-      --_bg-color: var(--ui-chip-outlined-bg-color, var(--ui-surface));
+      --_bg-color: var(
+        --ui-chip-outlined-bg-color,
+        var(--ui-control-bg-color, var(--ui-surface))
+      );
       --_border-color: var(--ui-control-border-color, var(--ui-border-color));
       --_text-color: var(--ui-text-strong);
 

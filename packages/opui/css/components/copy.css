@@ -20,7 +20,10 @@
       --_font-size: var(--ui-font-size-control);
       --_hidden-clip-path: inset(-100vmax -100vmax -100vmax 100%);
       --_offset: var(--ui-space-1);
-      --_radius: var(--ui-button-radius, var(--ui-radius));
+      --_radius: var(
+        --ui-button-radius,
+        var(--ui-control-radius, var(--ui-radius))
+      );
       --_shown-clip-path: inset(
         -100vmax -100vmax -100vmax calc(-1 * var(--ui-space-5))
       );

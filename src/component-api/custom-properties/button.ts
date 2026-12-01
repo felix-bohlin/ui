@@ -115,6 +115,11 @@ export default {
       "Pressed text color of outlined buttons. `--_on-accent-filled`, or `--_accent-text` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
+  "--_outlined-bg-color": {
+    description:
+      "Background of outlined buttons at rest: `--ui-button-outlined-bg-color`, then `--ui-control-bg-color`, then `transparent`. The current page mixes `--_selected-bg-color` into it.",
+    kind: "output",
+  },
   "--_outlined-hover-bg-color": {
     description:
       "Hover background of outlined buttons. `--_accent-filled`, the hover state layer with `--ui-button-hover: layer`, or the outlined background at rest with `none`.",
@@ -147,7 +152,7 @@ export default {
   },
   "--_selected-bg-color": {
     description:
-      'Background of the current page (`aria-current="page"`) in text and outlined buttons: `--_accent` at `--ui-state-selected-alpha-accent`, the tint of the current `List` row, so a theme tunes it apart from the hover and press feedback.',
+      'Background of the current page (`aria-current="page"`) in text and outlined buttons: `--_accent` at `--ui-state-selected-alpha-accent`, the tint of the current `List` row, so a theme tunes it apart from the hover and press feedback. Outlined buttons mix it into their rest fill, `--_outlined-bg-color`, so the current page stands out from any fill a theme gives them.',
     kind: "output",
   },
   "--_selected-text-color": {

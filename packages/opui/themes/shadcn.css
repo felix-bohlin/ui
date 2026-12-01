@@ -4,7 +4,6 @@
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
     --ui-accordion-content-font-size: var(--ui-font-size-small);
-    --ui-accordion-icon-size: var(--ui-icon-size);
     --ui-accordion-padding: calc(1rem * var(--ui-space-scale));
     --ui-accordion-summary-font-size: var(--ui-font-size-small);
     --ui-accordion-summary-font-weight: var(--ui-font-weight-emphasis);
@@ -23,10 +22,8 @@
     --ui-radius: 0.875rem;
     --ui-radius-small: 0.5rem;
     --ui-radius-x-small: 4px;
-    --ui-button-radius: 0.5rem;
     --ui-button-font-weight: 500;
     --ui-button-hover: layer;
-    --ui-button-icon-size: var(--ui-icon-size);
     --ui-button-outlined-bg-color: var(--ui-field-bg-color);
     --ui-button-padding-inline: 1rem;
     --ui-button-padding-inline-large: 1.5rem;
@@ -70,6 +67,8 @@
     --ui-control-on-accent: var(--ui-on-primary);
     --ui-control-border-color: var(--ui-field-border-color);
     --ui-control-disabled: fade;
+    --ui-control-icon-size: var(--ui-icon-size);
+    --ui-control-radius: 0.5rem;
     --ui-control-size-large: calc(2.5rem * var(--ui-density) / 0.9);
     --ui-control-size-small: calc(2rem * var(--ui-density) / 0.9);
     --ui-critical: light-dark(
@@ -108,7 +107,6 @@
     --ui-field-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 0.15));
     --ui-field-gap: calc(0.625rem * var(--ui-space-scale));
     --ui-field-padding-inline: calc(0.75rem * var(--ui-space-scale));
-    --ui-field-radius: 0.5rem;
     --ui-field-helper-font-size: var(--ui-font-size-small);
     --ui-field-label-font-weight: 500;
     --ui-focus-border-color: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
@@ -145,6 +143,7 @@
     --ui-menu-divider-gap: calc(0.25rem * var(--ui-space-scale));
     --ui-menu-heading-font-size: var(--ui-font-size-small);
     --ui-menu-min-inline-size: 8rem;
+    --ui-menu-padding-block: calc(0.25rem * var(--ui-space-scale));
     --ui-menu-padding-inline: calc(0.25rem * var(--ui-space-scale));
     --ui-menu-radius: 0.5rem;
     --ui-message-font-size: var(--ui-font-size-small);
@@ -166,7 +165,6 @@
     --ui-select-arrow-inset: calc(0.75rem * var(--ui-space-scale));
     --ui-select-arrow-text-color: oklch(from var(--ui-text-subtle) l c h / 50%);
     --ui-select-heading-bg-color: transparent;
-    --ui-select-picker-padding-block: calc(0.25rem * var(--ui-space-scale));
     --ui-select-selected-bg-color: transparent;
     --ui-shadow-control: 0 1px 2px 0 oklch(0 0 0 / 0.05);
     --ui-shadow-overlay:
@@ -217,6 +215,7 @@
     --ui-text: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
     --ui-text-subtle: light-dark(oklch(0.52 0 0), oklch(0.708 0 0));
     --ui-text-strong: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+    --ui-toast-gap: calc(0.75rem * var(--ui-space-scale));
     --ui-toggle-button-font-weight: var(--ui-font-weight-emphasis);
     --ui-toggle-button-hover-bg-color: var(--ui-surface-tonal);
     --ui-tooltip-bg-color: var(--ui-text-strong);

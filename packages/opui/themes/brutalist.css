@@ -41,9 +41,11 @@
     --ui-radius: 5px;
     --ui-radius-x-small: 0px;
     --ui-border-width: 2px;
+    --ui-control-bg-color: var(--ui-surface-raised);
     --ui-control-border-color: var(--ui-border-color);
     --ui-control-border-color-filled: var(--ui-border-color);
     --ui-control-disabled: fade;
+    --ui-control-icon-size: var(--ui-icon-size-small);
     --ui-control-size-large: calc(44px * var(--ui-density));
     --ui-control-size-small: calc(36px * var(--ui-density));
     --ui-button-accent-filled: var(--ui-primary);
@@ -54,10 +56,8 @@
     --ui-button-hover: none;
     --ui-button-gap: calc(0.5rem * var(--ui-space-scale));
     --ui-button-icon-padding-inline: 1rem;
-    --ui-button-icon-size: var(--ui-icon-size-small);
     --ui-button-hover-shadow: none;
     --ui-button-hover-translate: 4px 4px;
-    --ui-button-outlined-bg-color: var(--ui-surface-raised);
     --ui-button-padding-inline: 1rem;
     --ui-button-padding-inline-large: 2rem;
     --ui-button-padding-inline-small: 0.75rem;
@@ -89,7 +89,6 @@
     --ui-chip-bg-color: var(--ui-surface);
     --ui-chip-icon-padding-inline: calc(0.625rem * var(--ui-space-scale));
     --ui-chip-icon-size: var(--ui-icon-size-x-small);
-    --ui-chip-outlined-bg-color: var(--ui-surface-raised);
     --ui-chip-padding-inline: calc(0.625rem * var(--ui-space-scale));
     --ui-chip-shadow: none;
     --ui-chip-size: calc(24px * var(--ui-density));
@@ -182,6 +181,7 @@
     --ui-list-item-radius: var(--ui-radius);
     --ui-list-item-size: var(--ui-control-size-small);
     --ui-menu-min-inline-size: 8rem;
+    --ui-menu-padding-block: calc(0.25rem * var(--ui-space-scale));
     --ui-menu-padding-inline: calc(0.25rem * var(--ui-space-scale));
     --ui-on-inverse: var(--ui-on-primary);
     --ui-palette-source: oklch(0.675 0.1725 259.5);
@@ -194,7 +194,6 @@
     --ui-select-arrow-inset: calc(0.75rem * var(--ui-space-scale));
     --ui-select-bg-color: var(--ui-primary);
     --ui-select-check-size: var(--ui-icon-size-small);
-    --ui-select-picker-padding-block: calc(0.25rem * var(--ui-space-scale));
     --ui-select-selected-bg-color: transparent;
     --ui-select-selected-text-color: var(--ui-text-strong);
     --ui-select-text-color: var(--ui-on-primary);
@@ -251,11 +250,9 @@
     --ui-text-strong: var(--ui-text);
     --ui-timeline-border-color: var(--ui-border-color);
     --ui-timeline-current-shadow: none;
-    --ui-toggle-button-bg-color: var(--ui-surface-raised);
+    --ui-toast-gap: calc(0.75rem * var(--ui-space-scale));
     --ui-toggle-button-font-weight: var(--ui-font-weight-heading);
     --ui-toggle-button-gap: calc(0.25rem * var(--ui-space-scale));
-    --ui-toggle-button-hover-bg-color: var(--ui-surface-raised);
-    --ui-toggle-button-icon-size: var(--ui-icon-size-small);
     --ui-toggle-button-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-toggle-button-shadow: none;
     --ui-tooltip-bg-color: var(--ui-surface-raised);

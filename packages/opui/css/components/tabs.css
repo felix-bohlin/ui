@@ -17,7 +17,10 @@
     );
     --_padding-inline: var(--ui-tabs-padding-inline, var(--ui-space-4));
     --_panel-gap: var(--ui-space-2);
-    --_radius: var(--ui-tabs-radius, var(--ui-radius));
+    --_radius: var(
+      --ui-tabs-radius,
+      var(--ui-control-radius, var(--ui-radius))
+    );
     --_selected-bg-color: var(
       --ui-tabs-selected-bg-color,
       light-dark(

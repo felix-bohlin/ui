@@ -3,6 +3,7 @@
 
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
+    --ui-accordion-icon-size: var(--ui-icon-size-large);
     --ui-avatar-bg-color: var(--ui-primary-tonal);
     --ui-avatar-font-size: 1rem;
     --ui-avatar-text-color: var(--ui-on-primary-tonal);
@@ -27,7 +28,6 @@
     --ui-button-hover-shadow:
       0 1px 2px 0 oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15);
     --ui-button-icon-padding-inline: 1rem;
-    --ui-button-icon-size: 1.125rem;
     --ui-button-padding-inline: 1.5rem;
     --ui-button-padding-inline-large: 1.5rem;
     --ui-button-padding-inline-small: 1rem;
@@ -38,7 +38,6 @@
     --ui-chip-font-weight: var(--ui-font-weight-emphasis);
     --ui-chip-gap: calc(0.5rem * var(--ui-space-scale));
     --ui-chip-icon-padding-inline: calc(0.5rem * var(--ui-space-scale));
-    --ui-chip-icon-size: 1.125rem;
     --ui-chip-padding-inline: calc(1rem * var(--ui-space-scale));
     --ui-chip-radius: 0.5rem;
     --ui-choice-bg-color: transparent;
@@ -52,6 +51,7 @@
     --ui-control-accent: var(--ui-primary);
     --ui-control-on-accent: var(--ui-on-primary);
     --ui-control-border-color: var(--ui-field-border-color);
+    --ui-control-icon-size: 1.125rem;
     --ui-critical: light-dark(oklch(0.5 0.1783 28.71), oklch(0.834 0.068 22));
     --ui-dialog-bg-color: light-dark(
       oklch(from var(--ui-palette-source) 0.933 0.015 calc(h + 18)),
@@ -235,7 +235,6 @@
     --ui-toast-shadow: var(--ui-dialog-shadow);
     --ui-toast-text-color: var(--ui-on-inverse);
     --ui-toggle-button-font-weight: var(--ui-font-weight-label);
-    --ui-toggle-button-icon-size: 1.125rem;
     --ui-toggle-button-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-tooltip-font-size: var(--ui-font-size-caption);
     --ui-tooltip-offset: calc(0.25rem * var(--ui-space-scale));

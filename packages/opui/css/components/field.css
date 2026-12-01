@@ -38,7 +38,10 @@
     );
     --_font-size: var(--ui-field-font-size, var(--ui-font-size-control));
     --_helper-text-color: var(--ui-field-helper-text-color);
-    --_radius: var(--ui-field-radius, var(--ui-radius));
+    --_radius: var(
+      --ui-field-radius,
+      var(--ui-control-radius, var(--ui-radius))
+    );
     --_select-text-color: var(--ui-text-strong);
     --_shadow: var(--ui-field-shadow, var(--ui-shadow-control));
     --_size: var(--ui-field-size);
@@ -726,10 +729,13 @@
         --ui-field-padding-inline-small,
         var(--ui-field-padding-inline, var(--ui-space-2))
       );
-      --_font-size: var(--ui-font-size-small);
+      --_font-size: var(
+        --ui-font-size-control-small,
+        var(--ui-font-size-small)
+      );
       --_radius: var(
         --ui-control-radius-small,
-        var(--ui-field-radius, var(--ui-radius))
+        var(--ui-field-radius, var(--ui-control-radius, var(--ui-radius)))
       );
       --_size: var(--ui-field-size-small);
     }
@@ -747,7 +753,7 @@
       );
       --_radius: var(
         --ui-control-radius-large,
-        var(--ui-field-radius, var(--ui-radius))
+        var(--ui-field-radius, var(--ui-control-radius, var(--ui-radius)))
       );
       --_size: var(--ui-field-size-large);
     }

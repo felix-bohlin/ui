@@ -161,10 +161,10 @@
       }
     }
 
-    @container style(--ui-accordion-icon-size) {
+    @container style(--ui-accordion-icon-size) or style(--ui-control-icon-size) {
       & > summary .ui-marker {
-        block-size: var(--ui-accordion-icon-size);
-        inline-size: var(--ui-accordion-icon-size);
+        block-size: var(--ui-accordion-icon-size, var(--ui-control-icon-size));
+        inline-size: var(--ui-accordion-icon-size, var(--ui-control-icon-size));
       }
     }
 

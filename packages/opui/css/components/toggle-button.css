@@ -1,12 +1,18 @@
 @layer components.root {
   :where(.ui-toggle-button) {
     --_motion: var(--ui-motion);
-    --_bg-color: var(--ui-toggle-button-bg-color, transparent);
+    --_bg-color: var(
+      --ui-toggle-button-bg-color,
+      var(--ui-control-bg-color, transparent)
+    );
     --_border-color: var(--ui-control-border-color, var(--ui-border-color));
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
     --_font-size: var(--ui-font-size-control);
-    --_icon-size: var(--ui-toggle-button-icon-size, var(--ui-icon-size));
+    --_icon-size: var(
+      --ui-toggle-button-icon-size,
+      var(--ui-control-icon-size, var(--ui-icon-size))
+    );
     --_padding-inline: var(
       --ui-toggle-button-padding-inline,
       var(--ui-space-2)
@@ -18,7 +24,7 @@
     background-color: var(--_bg-color);
     border: var(--ui-border-width) solid var(--_border-color);
     border-radius: min(
-      var(--ui-button-radius, var(--ui-radius)),
+      var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))),
       var(--_size) / 2
     );
     box-shadow: var(--ui-toggle-button-shadow, var(--ui-shadow-control));
@@ -58,20 +64,22 @@
 
     /* Element states */
     @media (hover: hover) {
-      &:hover:not(:has(input:is(:disabled, [aria-disabled="true"]))) {
-        --_bg-color: var(
-          --ui-toggle-button-hover-bg-color,
-          light-dark(
-            oklch(
-              from var(--ui-text-strong) l c h /
-                var(--ui-state-hover-alpha-light)
-            ),
-            oklch(
-              from var(--ui-text-strong) l c h /
-                var(--ui-state-hover-alpha-dark)
+      @container not style(--ui-button-hover: none) {
+        &:hover:not(:has(input:is(:disabled, [aria-disabled="true"]))) {
+          --_bg-color: var(
+            --ui-toggle-button-hover-bg-color,
+            light-dark(
+              oklch(
+                from var(--ui-text-strong) l c h /
+                  var(--ui-state-hover-alpha-light)
+              ),
+              oklch(
+                from var(--ui-text-strong) l c h /
+                  var(--ui-state-hover-alpha-dark)
+              )
             )
-          )
-        );
+          );
+        }
       }
     }
 
@@ -129,14 +137,16 @@
       color: var(--ui-on-selected, var(--ui-on-primary));
 
       @media (hover: hover) {
-        &:hover:not(:has(input:is(:disabled, [aria-disabled="true"]))) {
-          --_bg-color: light-dark(
-            oklch(
-              from var(--_selected-bg-color)
-                calc(l + 0.05 + 0.15 * clamp(-1, (0.3 - l) * 1000, 1)) c h
-            ),
-            oklch(from var(--_selected-bg-color) calc(l - 0.1) c h)
-          );
+        @container not style(--ui-button-hover: none) {
+          &:hover:not(:has(input:is(:disabled, [aria-disabled="true"]))) {
+            --_bg-color: light-dark(
+              oklch(
+                from var(--_selected-bg-color)
+                  calc(l + 0.05 + 0.15 * clamp(-1, (0.3 - l) * 1000, 1)) c h
+              ),
+              oklch(from var(--_selected-bg-color) calc(l - 0.1) c h)
+            );
+          }
         }
       }
     }
@@ -158,7 +168,10 @@
 
     &.ui-small,
     :where(.ui-toggle-group.ui-small) > & {
-      --_font-size: var(--ui-font-size-small);
+      --_font-size: var(
+        --ui-font-size-control-small,
+        var(--ui-font-size-small)
+      );
       --_size: var(--ui-button-size-small);
     }
 

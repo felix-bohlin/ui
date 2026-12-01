@@ -123,7 +123,10 @@
 
         appearance: none;
         aspect-ratio: 1;
-        background-color: var(--ui-choice-bg-color, var(--ui-surface));
+        background-color: var(
+          --ui-choice-bg-color,
+          var(--ui-control-bg-color, var(--ui-surface))
+        );
         block-size: var(--_size);
         border: var(--_border-width) solid var(--_border-color);
         cursor: pointer;

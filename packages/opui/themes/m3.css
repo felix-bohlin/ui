@@ -168,6 +168,7 @@
     --ui-table-footer-font-weight: var(--ui-font-weight-body);
     --ui-table-header-bg-color: var(--ui-surface);
     --ui-table-header-padding-block: calc(1.0625rem * var(--ui-space-scale));
+    --ui-table-header-text-color: var(--ui-text-subtle);
     --ui-table-radius: 0.25rem;
     --ui-table-row-hover-bg-color: oklch(
       from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)

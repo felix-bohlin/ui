@@ -106,10 +106,15 @@
     --ui-surface-tonal: light-dark(oklch(0.964 0 0), oklch(0.26 0 0));
     --ui-switch-thumb-bg-color: var(--ui-field-border-color);
     --ui-switch-track-bg-color: var(--ui-surface);
+    --ui-table-border-width: 0 0 var(--ui-border-width);
+    --ui-table-caption-font-size: var(--ui-font-size-h3);
+    --ui-table-caption-font-weight: var(--ui-font-weight-heading);
+    --ui-table-caption-text-color: var(--ui-text);
     --ui-table-cell-padding-block: calc(
       0.625rem * var(--ui-space-scale) / 1.25
     );
     --ui-table-column-border-width: 0px;
+    --ui-table-font-size: var(--ui-font-size-body);
     --ui-table-header-bg-color: var(--ui-surface);
     --ui-table-row-hover-bg-color: var(--ui-surface);
     --ui-tabs-size: calc(2.8125rem * var(--ui-density));

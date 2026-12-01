@@ -253,14 +253,21 @@
     /* --ui-stepper-current-bg-color: transparent; */
 
     /* Table */
+    /* --ui-table-border-width: var(--ui-border-width); */
+    /* --ui-table-caption-font-size: var(--ui-table-font-size); */
+    /* --ui-table-caption-font-weight: var(--ui-font-weight-heading); */
     /* --ui-table-caption-padding: var(--ui-space-2) 0; */
     /* --ui-table-caption-text-align: start; */
+    /* --ui-table-caption-text-color: var(--ui-text-subtle); */
     /* --ui-table-cell-padding-block: var(--ui-space-1); */
     /* --ui-table-cell-padding-inline: var(--ui-space-2); */
     /* --ui-table-column-border-width: var(--ui-border-width); */
+    /* --ui-table-font-size: var(--ui-font-size-small); */
     /* --ui-table-footer-font-weight: var(--ui-font-weight-label); */
     /* --ui-table-header-bg-color: var(--ui-surface-filled); */
+    /* --ui-table-header-font-weight: var(--ui-font-weight-label); */
     /* --ui-table-header-padding-block: var(--ui-table-cell-padding-block); */
+    /* --ui-table-header-text-color: var(--ui-text-strong); */
     /* --ui-table-radius: var(--ui-radius); */
     /* --ui-table-row-hover-bg-color: oklch(from var(--ui-surface-filled) l c h / 75%); */
 

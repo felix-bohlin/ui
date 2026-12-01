@@ -180,6 +180,7 @@
     --ui-table-column-border-width: 0px;
     --ui-table-footer-font-weight: var(--ui-font-weight-emphasis);
     --ui-table-header-bg-color: transparent;
+    --ui-table-header-font-weight: var(--ui-font-weight-emphasis);
     --ui-table-header-padding-block: calc(0.5625rem * var(--ui-space-scale));
     --ui-table-radius: 0.5rem;
     --ui-table-row-hover-bg-color: oklch(

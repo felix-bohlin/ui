@@ -6,10 +6,12 @@
     --_radius: var(--ui-table-radius, var(--ui-radius));
     --_row-duration: calc(var(--ui-duration-fast) * var(--_motion));
 
-    border: var(--ui-border-width) solid var(--ui-border-color);
     border-collapse: separate;
+    border-color: var(--ui-border-color);
     border-radius: var(--_radius);
     border-spacing: 0;
+    border-style: solid;
+    border-width: var(--ui-table-border-width, var(--ui-border-width));
     inline-size: 100%;
     margin-block: var(--ui-space-4);
     margin-inline: 0;
@@ -40,7 +42,7 @@
           var(--ui-border-width)
         )
         solid var(--ui-border-color);
-      font-size: var(--ui-font-size-small);
+      font-size: var(--ui-table-font-size, var(--ui-font-size-small));
       padding-block: var(--ui-table-cell-padding-block, var(--ui-space-1));
       padding-inline: var(--ui-table-cell-padding-inline, var(--ui-space-2));
       transition: background-color var(--_row-duration) var(--_ease);
@@ -55,8 +57,11 @@
         --ui-table-header-bg-color,
         var(--ui-surface-filled)
       );
-      color: var(--ui-text-strong);
-      font-weight: var(--ui-font-weight-label);
+      color: var(--ui-table-header-text-color, var(--ui-text-strong));
+      font-weight: var(
+        --ui-table-header-font-weight,
+        var(--ui-font-weight-label)
+      );
       text-align: start;
     }
 
@@ -131,7 +136,7 @@
         var(--ui-surface-filled)
       );
       border-block-start: var(--ui-border-width) solid var(--ui-border-color);
-      color: var(--ui-text-strong);
+      color: var(--ui-table-header-text-color, var(--ui-text-strong));
       font-weight: var(
         --ui-table-footer-font-weight,
         var(--ui-font-weight-label)
@@ -145,11 +150,20 @@
     /* Caption */
     caption {
       caption-side: bottom;
-      color: var(--ui-text-subtle);
-      font-size: var(--ui-font-size-small);
+      color: var(--ui-table-caption-text-color, var(--ui-text-subtle));
+      font-size: var(
+        --ui-table-caption-font-size,
+        var(--ui-table-font-size, var(--ui-font-size-small))
+      );
       margin-inline-start: var(--ui-space-2);
       padding: var(--ui-table-caption-padding, var(--ui-space-2) 0);
       text-align: var(--ui-table-caption-text-align, start);
+    }
+
+    @container style(--ui-table-caption-font-weight) {
+      caption {
+        font-weight: var(--ui-table-caption-font-weight);
+      }
     }
 
     /* Remove bottom border of the row above the footer to stay single-line */

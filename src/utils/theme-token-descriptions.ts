@@ -721,22 +721,36 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Width of the `Switch` track with `.ui-small`, and in `List` rows unless the switch has a size class. Twice `--ui-switch-track-block-size-small` until a theme sets it.",
   "--ui-switch-track-inline-size-x-small":
     "Width of the `Switch` track with `.ui-x-small`. Twice `--ui-switch-track-block-size-x-small` until a theme sets it.",
+  "--ui-table-border-width":
+    "Width of the border around a `Table`: one width, or the widths of the top, inline and bottom sides like `border-width` (`0 0 var(--ui-border-width)` keeps only the line under the last row). When unset, `--ui-border-width`.",
+  "--ui-table-caption-font-size":
+    "Font size of a `Table` caption. When unset, `--ui-table-font-size`, then `--ui-font-size-small`.",
+  "--ui-table-caption-font-weight":
+    "Font weight of a `Table` caption. When unset, the caption inherits its weight.",
   "--ui-table-caption-padding":
     "Padding of a `Table` caption, one value or block and inline. When unset, `--ui-space-2` `0px`. Dense tables set their own block padding.",
   "--ui-table-caption-text-align":
     "Alignment of a `Table` caption. When unset, `start`.",
+  "--ui-table-caption-text-color":
+    "Text color of a `Table` caption. When unset, `--ui-text-subtle`.",
   "--ui-table-cell-padding-block":
     "Block padding of `Table` cells. When unset, `--ui-space-1`. The footer keeps at least `--ui-space-2`, and dense and spacious tables set their own.",
   "--ui-table-cell-padding-inline":
     "Inline padding of `Table` cells. When unset, `--ui-space-2`. Dense and spacious tables set their own.",
   "--ui-table-column-border-width":
     "Width of the lines between `Table` columns. When unset, `--ui-border-width`. `0px` leaves only the lines between rows.",
+  "--ui-table-font-size":
+    "Font size of `Table` cells, and of the caption unless `--ui-table-caption-font-size` is set. When unset, `--ui-font-size-small`.",
   "--ui-table-footer-font-weight":
     "Font weight of the `Table` footer cells. When unset, `--ui-font-weight-label`.",
   "--ui-table-header-bg-color":
     "Background of the `Table` header cells and footer cells. When unset, `--ui-surface-filled`. Row headers in the body keep `--ui-surface`.",
+  "--ui-table-header-font-weight":
+    "Font weight of `Table` header cells, row headers included. When unset, `--ui-font-weight-label`. The footer takes `--ui-table-footer-font-weight`.",
   "--ui-table-header-padding-block":
     "Block padding of the cells in a `Table` head. When unset, `--ui-table-cell-padding-block`, then `--ui-space-1`. Dense and spacious tables set their own.",
+  "--ui-table-header-text-color":
+    "Text color of `Table` header cells, row headers included, and of the footer cells, which share the header background. When unset, `--ui-text-strong`.",
   "--ui-table-radius": "Corner radius of `Table`. When unset, `--ui-radius`.",
   "--ui-table-row-hover-bg-color":
     "Background of the cells of a hovered `Table` body row. When unset, `--ui-surface-filled` at 75%. A theme that sets the cell background, `--ui-surface`, has no hover fill.",

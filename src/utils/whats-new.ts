@@ -1356,6 +1356,7 @@ export const whatsNew = {
   ],
   table: [
     `The caption reads <a href="#api"><code>--ui-text-subtle</code></a>.`,
+    `Themes can set <a href="#api"><code>--ui-table-border-width</code></a> and <code>--ui-table-column-border-width</code> for the lines, <code>--ui-table-radius</code>, <code>--ui-table-font-size</code> and the cell padding, the fill, text color and weight of the header and footer, the size, weight, color, padding and alignment of the caption, and the hover fill of a row (the <code>--ui-table-*</code> tokens), as the example themes do.`,
     {
       astro: `Breaking: import the parts by their flat names, such as <a href="#api"><code>TableHead</code></a>. The <code>Table.Head</code> aliases are gone.`,
     },

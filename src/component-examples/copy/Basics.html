@@ -1,0 +1,27 @@
+<opui-copy id="copy-basics-1" class="ui-copy">
+  <div class="ui-text-field">
+    <label class="ui-sr-only" for="copy-basics-2">Invite link</label>
+    <span class="ui-field">
+      <input
+        readonly
+        value="https://example.com/invite/8f3k2"
+        id="copy-basics-2"
+        type="text"
+      />
+    </span>
+  </div>
+  <span class="ui-sr-only" role="status"></span>
+  <span aria-hidden="true" class="ui-floating" popover></span>
+</opui-copy>
+<button
+  class="ui-button ui-outlined"
+  type="button"
+  command="--copy"
+  commandfor="copy-basics-1"
+>
+  Copy
+</button>
+
+<script type="module">
+  import "opui-css/elements/copy.js"
+</script>

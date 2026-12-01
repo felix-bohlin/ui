@@ -1,78 +1,143 @@
 <script setup lang="ts">
-import { computed, inject, useAttrs } from "vue"
-import type { Props, Slots } from "./types.d.vue"
-import { CurrentFieldNameKey } from "../FieldGroup/types.d.vue"
+import "../../elements/character-count.js"
+import { computed, inject, useId } from "vue"
+import { useInputAttrs, vSeed } from "../vue"
+import { TrimmedSlot } from "../whitespace.vue"
+import { FieldGroupKey } from "../FieldGroup/context.vue"
+import { fieldDescribedBy } from "../id"
+import { styleAttrs } from "../style"
+import type { Props, Slots } from "./types.vue-props"
+
+const {
+  autoFit,
+  characterCount,
+  characterCountLabel,
+  endText,
+  error,
+  hideLabel,
+  id,
+  label,
+  name,
+  size,
+  spread,
+  startText,
+  value,
+  variant,
+} = defineProps<Props>()
+const slots = defineSlots<Slots>()
 
 defineOptions({
   inheritAttrs: false,
 })
 
-const props = defineProps<Props>()
-defineSlots<Slots>()
-const attrs = useAttrs()
+const attrs = useInputAttrs()
+
 const modelValue = defineModel<string>()
 
 const model = computed({
-  get: () => modelValue.value ?? (attrs.value as string | undefined),
+  get: () => modelValue.value ?? value,
   set: (value) => {
     modelValue.value = value
   },
 })
 
-const currentFieldName = inject(CurrentFieldNameKey, undefined)
+const field = inject(FieldGroupKey, undefined)
+
+const uid = useId()
+
+const base = computed(() => id || `textarea-${uid}`)
+
+const hasLabel = () => Boolean(label || slots.label)
+
+const hasStartText = () => Boolean(startText || slots["start-text"])
+
+const hasEndText = () => Boolean(endText || slots["end-text"] || characterCount)
+
+const textareaId = () => (hasLabel() ? base.value : id)
+
+const startId = () => (slots.start ? `${base.value}-start` : undefined)
+
+const endId = () => (slots.end ? `${base.value}-end` : undefined)
+
+const topId = () => (slots.top ? `${base.value}-top` : undefined)
+
+const bottomId = () => (slots.bottom ? `${base.value}-bottom` : undefined)
+
+const startTextId = () =>
+  hasStartText() ? `${base.value}-start-text` : undefined
+
+const endTextId = () => (hasEndText() ? `${base.value}-end-text` : undefined)
 </script>
 
 <template>
-  <label
+  <div
     :class="[
       'ui-textarea',
       {
-        'ui-auto-fit': props.autoFit,
-        'ui-filled': props.filled,
-        'ui-spread': props.spread,
-        'ui-small': props.small,
+        'ui-auto-fit': autoFit,
+        'ui-filled': variant === 'filled',
+        'ui-spread': spread,
       },
-      props.class,
+      size && size !== 'medium' && `ui-${size}`,
+      $props.class,
     ]"
-    :data-invalid="props.error ? '' : undefined"
+    v-bind="styleAttrs($attrs.style)"
   >
-    <span v-if="props.label || $slots.label" class="ui-label">
-      <slot name="label">{{ props.label }}</slot>
-    </span>
-
-    <span v-if="props.description || $slots.description" class="ui-start-text">
-      <slot name="description">{{ props.description }}</slot>
-    </span>
-
+    <label
+      v-if="hasLabel()"
+      :class="[hideLabel ? 'ui-sr-only' : 'ui-label']"
+      :for="textareaId()"
+      >{{ label }}<TrimmedSlot :nodes="$slots.label?.()"
+    /></label>
+    <span v-if="hasStartText()" class="ui-start-text" :id="startTextId()"
+      >{{ startText }}<slot name="start-text"></slot
+    ></span>
     <span class="ui-field">
+      <span v-if="$slots.top" class="ui-top" :id="topId()">
+        <slot name="top"></slot>
+      </span>
+      <span v-if="$slots.start" class="ui-start" :id="startId()">
+        <slot name="start"></slot>
+      </span>
       <textarea
-        :id="props.id"
-        :name="currentFieldName"
-        v-bind="$attrs"
+        v-bind="attrs"
+        :aria-describedby="
+          fieldDescribedBy(
+            {
+              bottom: bottomId(),
+              end: endId(),
+              endText: endTextId(),
+              start: startId(),
+              startText: startTextId(),
+              top: topId(),
+            },
+            attrs['aria-describedby'],
+          )
+        "
+        :aria-invalid="error ? 'true' : attrs['aria-invalid']"
+        :aria-labelledby="attrs['aria-labelledby']"
+        :id="textareaId()"
+        :name="name ?? field?.name"
+        v-seed
         v-model="model"
       ></textarea>
-      <span class="ui-prefix" v-if="$slots.prefix"
-        ><slot name="prefix"></slot
-      ></span>
-      <span class="ui-suffix" v-if="$slots.suffix"
-        ><slot name="suffix"></slot
-      ></span>
-      <span class="ui-header" v-if="$slots.header"
-        ><slot name="header"></slot
-      ></span>
-      <span class="ui-footer" v-if="$slots.footer"
-        ><slot name="footer"></slot
-      ></span>
+      <span v-if="$slots.end" class="ui-end" :id="endId()">
+        <slot name="end"></slot>
+      </span>
+      <span v-if="$slots.bottom" class="ui-bottom" :id="bottomId()">
+        <slot name="bottom"></slot>
+      </span>
     </span>
-
-    <span
-      v-if="props.endText || $slots['end-text'] || $slots['supporting-text']"
-      class="ui-end-text"
-    >
-      <slot name="end-text">{{ props.endText }}</slot
-      ><slot name="supporting-text"></slot>
-    </span>
-
+    <span v-if="hasEndText()" class="ui-end-text" :id="endTextId()"
+      >{{ endText }}<slot name="end-text"></slot
+      ><component
+        is="opui-character-count"
+        v-if="characterCount"
+        aria-hidden="true"
+        class="ui-value"
+        :label="characterCountLabel"
+      ></component
+    ></span>
     <slot></slot>
-  </label>
+  </div>
 </template>

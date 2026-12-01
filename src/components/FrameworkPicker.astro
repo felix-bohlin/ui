@@ -1,6 +1,13 @@
 ---
 import { Field, SelectButton } from "opui-css/astro"
 import { FRAMEWORKS } from "../utils/framework"
+import AstroLogo from "./AstroLogo.astro"
+import Html5Logo from "./Html5Logo.astro"
+import NunjucksLogo from "./NunjucksLogo.astro"
+import ReactLogo from "./ReactLogo.astro"
+import SolidLogo from "./SolidLogo.astro"
+import SvelteLogo from "./SvelteLogo.astro"
+import VueLogo from "./VueLogo.astro"
 
 type Props = {
   size?: "small"
@@ -10,6 +17,17 @@ const { size } = Astro.props
 
 const currentFramework = Astro.locals.framework
 const frameworkId = Astro.locals.$id("framework-picker")
+
+const LOGOS = {
+  astro: AstroLogo,
+  html: Html5Logo,
+  nunjucks: NunjucksLogo,
+  react: ReactLogo,
+  solid: SolidLogo,
+  svelte: SvelteLogo,
+  vue: VueLogo,
+}
+const Logo = LOGOS[currentFramework]
 ---
 
 <Field class="framework-picker" for={frameworkId} size={size}>
@@ -22,6 +40,7 @@ const frameworkId = Astro.locals.$id("framework-picker")
       {framework.label}
     </option>)}
   </select>
+  <Logo size={16} slot="start" />
 </Field>
 
 <script>

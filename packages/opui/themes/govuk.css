@@ -19,7 +19,13 @@
     --ui-button-padding-inline-small: 0.625rem;
     --ui-button-padding-inline-x-small: 0.5rem;
     --ui-button-shadow: 0 2px 0 light-dark(oklch(0.404 0 0), oklch(0 0 0));
+    --ui-callout-bg-color: var(--ui-surface);
+    --ui-callout-content-gap: calc(0.9375rem * var(--ui-space-scale) / 1.25);
+    --ui-callout-title-font-size: var(--ui-font-size-h3);
+    --ui-chip-padding-inline: calc(0.5rem * var(--ui-space-scale) / 1.25);
+    --ui-chip-size: calc(1.875rem * var(--ui-density));
     --ui-choice-accent: var(--ui-text-strong);
+    --ui-choice-bg-color: transparent;
     --ui-choice-checked: mark;
     --ui-choice-on-accent: var(--ui-surface);
     --ui-choice-ripple-bg-color: var(--ui-border-color);
@@ -28,6 +34,9 @@
     --ui-choice-size-small: calc(1.5rem * var(--ui-density));
     --ui-choice-size-x-small: calc(1.25rem * var(--ui-density));
     --ui-critical: oklch(0.558 0.186 25.6);
+    --ui-divider-gap: calc(
+      clamp(1.25rem, 3.75vi, 1.875rem) * var(--ui-space-scale) / 1.25
+    );
     --ui-state-disabled-opacity: 0.5;
     --ui-field-border-color: light-dark(oklch(0.153 0 0), oklch(1 0 0));
     --ui-field-border-width: 2px;
@@ -78,6 +87,7 @@
       oklch(from var(--ui-palette-source) 0.497 0.125 calc(h - 0.1)),
       oklch(from var(--ui-palette-source) 0.765 0.069 calc(h - 5.2))
     );
+    --ui-rhythm-step: 0.125rem;
     --ui-rich-text-flow-gap: clamp(0.9375rem, 0.7143rem + 1.116vi, 1.25rem);
     --ui-rich-text-heading-margin-block-end: 0.8em;
     --ui-rich-text-heading-margin-block-start: 1.1em;
@@ -96,7 +106,16 @@
     --ui-surface-tonal: light-dark(oklch(0.964 0 0), oklch(0.26 0 0));
     --ui-switch-thumb-bg-color: var(--ui-field-border-color);
     --ui-switch-track-bg-color: var(--ui-surface);
+    --ui-table-cell-padding-block: calc(
+      0.625rem * var(--ui-space-scale) / 1.25
+    );
+    --ui-table-column-border-width: 0px;
+    --ui-table-header-bg-color: var(--ui-surface);
+    --ui-table-row-hover-bg-color: var(--ui-surface);
+    --ui-tabs-size: calc(2.8125rem * var(--ui-density));
+    --ui-tabs-track-padding: calc(0px * var(--ui-space-scale));
     --ui-text: var(--ui-text-strong);
+    --ui-underline-thickness: max(1px, 0.0625rem);
     --ui-critical-text: light-dark(
       oklch(from var(--ui-critical) min(l, 0.56) c h),
       oklch(

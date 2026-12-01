@@ -117,6 +117,8 @@ No step is done until every theme is checked, not only brutalist: the default th
 
 Once a step lands, measure shadcn, m3, bootstrap and govuk against their references the same way and set the new tokens in their files. Each theme's own pass is small, because the tokens exist; the table rows above say what each theme is likely to set.
 
+**Done: two library fixes found by the shadcn research (2026-12-01).** `--ui-card-header-gap` now reaches the paragraph in a dialog header: the card header reset nested under `& > .ui-header > hgroup` took the `hgroup` type selector's specificity into every rule of that block, so its `margin-block: 0` beat the dialog's own rule; the selector is now `& > .ui-header > :where(hgroup)`. A dialog's text takes `--ui-text` instead of the browser's `CanvasText`. The audit against `HEAD` showed only those: the text and border colors that follow `currentColor` inside dialogs in every theme (6828 differences in each theme, all in dialogs), and in brutalist, the one theme that sets `--ui-card-header-gap`, also the 6px gap above the dialog header paragraph and the dialog height it adds.
+
 ## Order and cost
 
 | Step                                                               | New tokens                                 | Files                                                         | Notes                                             |

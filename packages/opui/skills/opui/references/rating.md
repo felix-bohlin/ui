@@ -46,7 +46,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### rating.css
 
-- `--_accent`: Color of the filled stars. Defaults to `--ui-warning`.
+- `--_accent`: Color of the filled stars. Defaults to `--ui-rating-accent`, else `--ui-warning`.
 - `--_clear-bg-color`: Color of the clear icon before the input stars. Defaults to `--ui-text-subtle`.
 - `--_clear-hover-bg-color`: Color of the hovered clear icon. Defaults to `--ui-text`.
 - `--_clear-image`: The icon of the clear radio before the input stars, as an image used as a mask.
@@ -62,7 +62,7 @@ Outputs: `--_duration`, `--_fill-bg-color` and `--_fill-image`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-width`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-duration`, `--ui-ease`, `--ui-field-border-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-required-text-color`, `--ui-font-size-caption`, `--ui-icon-clear`, `--ui-icon-rating`, `--ui-icon-rating-empty`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-invalid`, `--ui-motion`, `--ui-radius-small`, `--ui-space-1`, `--ui-space-2`, `--ui-state-disabled-opacity`, `--ui-target-min-size`, `--ui-text`, `--ui-text-subtle` and `--ui-warning`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-width`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-duration`, `--ui-ease`, `--ui-field-border-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-required-text-color`, `--ui-font-size-caption`, `--ui-icon-clear`, `--ui-icon-rating`, `--ui-icon-rating-empty`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-invalid`, `--ui-motion`, `--ui-radius-small`, `--ui-rating-accent`, `--ui-space-1`, `--ui-space-2`, `--ui-state-disabled-opacity`, `--ui-target-min-size`, `--ui-text`, `--ui-text-subtle` and `--ui-warning`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

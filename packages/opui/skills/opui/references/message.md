@@ -100,12 +100,12 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 ### message.css
 
 - `--_actions-opacity`: Opacity of the actions on a device that can hover, while the message isn't hovered, doesn't hold focus and has no popover open. Defaults to `0`; `1` always shows them.
-- `--_avatar-size`: Size of the avatar next to the bubble. Defaults to `--ui-control-size-small`.
-- `--_bg-color`: Background of the bubble. Defaults to `--ui-surface-tonal`, and `--ui-primary` with `.ui-outgoing`.
+- `--_avatar-size`: Size of the avatar next to the bubble. Defaults to `--ui-message-avatar-size`, else `--ui-control-size-small`.
+- `--_bg-color`: Background of the bubble. Defaults to `--ui-message-bg-color`, else `--ui-surface-tonal`, and `--ui-primary` with `.ui-outgoing`.
 - `--_ease`: Easing of the fade of the actions. Defaults to `--ui-ease`.
 - `--_max-inline-size`: Widest bubble. Defaults to `36rem`, or 85% of the list when that is narrower.
 - `--_motion`: Multiplies the typing animation and the fade of the actions. Defaults to `--ui-motion`, `0` under reduced motion.
-- `--_radius`: Radius of the bubble corners. Defaults to `--ui-radius`, larger with `corner-shape: squircle`.
+- `--_radius`: Radius of the bubble corners. Defaults to `--ui-message-radius`, else `--ui-radius`, larger with `corner-shape: squircle` when the theme leaves `--ui-message-radius` unset.
 - `--_text-color`: Text color in the bubble. Defaults to `--ui-text-strong`, and `--ui-on-primary` with `.ui-outgoing`.
 - `--_tight-radius`: Radius of the corners inside a run. Defaults to `--ui-radius-small`.
 
@@ -131,7 +131,7 @@ Outputs: `--_border-color`, `--_divider-gap`, `--_font-size`, `--_selected-bg-co
 
 ## Theme tokens
 
-The stylesheets read `--ui-avatar-bg-color`, `--ui-avatar-border-color`, `--ui-avatar-font-size`, `--ui-avatar-font-size-large`, `--ui-avatar-font-size-small`, `--ui-avatar-size-large`, `--ui-avatar-size-small`, `--ui-avatar-text-color`, `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-button-size-x-small`, `--ui-contrast`, `--ui-control-size`, `--ui-control-size-large`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-duration`, `--ui-ease`, `--ui-focus-border-color`, `--ui-font-size-caption`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-motion`, `--ui-on-primary`, `--ui-on-primary-tonal`, `--ui-on-selected`, `--ui-palette-on-tonal`, `--ui-palette-tonal`, `--ui-primary`, `--ui-primary-tonal`, `--ui-radius`, `--ui-radius-round`, `--ui-radius-small`, `--ui-selected`, `--ui-selected-strong`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-8`, `--ui-state-disabled-opacity`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-tonal`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-avatar-bg-color`, `--ui-avatar-border-color`, `--ui-avatar-font-size`, `--ui-avatar-font-size-large`, `--ui-avatar-font-size-small`, `--ui-avatar-size-large`, `--ui-avatar-size-small`, `--ui-avatar-text-color`, `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-button-size-x-small`, `--ui-contrast`, `--ui-control-size`, `--ui-control-size-large`, `--ui-control-size-small`, `--ui-control-size-x-small`, `--ui-duration`, `--ui-ease`, `--ui-focus-border-color`, `--ui-font-size-caption`, `--ui-font-size-large`, `--ui-font-size-small`, `--ui-font-weight-label`, `--ui-icon-size`, `--ui-icon-size-large`, `--ui-icon-size-small`, `--ui-message-avatar-size`, `--ui-message-bg-color`, `--ui-message-border-color`, `--ui-message-font-size`, `--ui-message-padding`, `--ui-message-radius`, `--ui-motion`, `--ui-on-primary`, `--ui-on-primary-tonal`, `--ui-on-selected`, `--ui-palette-on-tonal`, `--ui-palette-tonal`, `--ui-primary`, `--ui-primary-tonal`, `--ui-radius`, `--ui-radius-round`, `--ui-radius-small`, `--ui-reactions-checked-border-color`, `--ui-selected`, `--ui-selected-strong`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-8`, `--ui-state-disabled-opacity`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-tonal`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

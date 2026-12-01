@@ -1,12 +1,17 @@
 @layer components.extended {
   /* Reads --_duration, --_ease and the other --_ properties field.css declares on .ui-field */
   :where(.ui-field > .ui-field-container > select) {
+    --_selected-text-color: var(
+      --ui-select-selected-text-color,
+      var(--ui-on-selected)
+    );
+
     min-block-size: 0;
     position: relative;
 
     /* Default arrow */
     &::picker-icon {
-      background-color: var(--ui-text-strong);
+      background-color: var(--_select-text-color);
       block-size: var(--_chevron-size);
       content: "";
       inline-size: var(--_chevron-size);
@@ -35,21 +40,34 @@
 
     /* Select popover */
     &::picker(select) {
-      --_bg-color: var(--ui-surface-elevated);
+      --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
       --_ease-move: var(--ui-ease-move, var(--_ease));
+      --_padding-inline: var(--ui-menu-padding-inline, 0px);
+      --_selected-bg-color: var(
+        --ui-select-selected-bg-color,
+        var(
+          --ui-selected,
+          oklch(
+            from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent)
+          )
+        )
+      );
       --_selected-shadow: none;
-      --ui-border-color: var(--ui-border-color-on-raised);
-      --ui-field-border-color: var(--ui-field-border-color-on-raised);
+      background-image: var(
+        --ui-surface-overlay-image,
+        var(--ui-surface-raised-image, none)
+      );
 
       /* Animation on-stage styles */
       border: var(--ui-border-width) solid
-        var(--ui-border-color-raised, var(--ui-border-color-on-raised));
+        var(--ui-border-color-raised, var(--ui-border-color));
       border-radius: var(
         --ui-menu-radius,
         var(--ui-field-radius, var(--ui-radius))
       );
       box-shadow: var(--ui-shadow-overlay);
       opacity: 1;
+      padding-block: var(--ui-select-picker-padding-block, var(--ui-space-2));
       scale: 1;
 
       /* Animation starting styles */
@@ -146,7 +164,7 @@
           var(--ui-text-strong)
         );
         color: var(--ui-text);
-        font-weight: var(--ui-font-weight-medium);
+        font-weight: var(--ui-font-weight-emphasis);
         overflow: hidden;
         padding-inline: var(--ui-space-2);
         text-overflow: ellipsis;
@@ -164,10 +182,10 @@
       /* Checkmark */
       &::checkmark {
         background-color: currentColor;
-        block-size: var(--_start-size);
+        block-size: var(--ui-select-check-size, var(--_start-size));
         content: "";
         flex-shrink: 0;
-        inline-size: var(--_start-size);
+        inline-size: var(--ui-select-check-size, var(--_start-size));
         margin-inline-start: auto;
         mask: var(--_check-image) center / contain no-repeat;
         order: 1;

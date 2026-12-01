@@ -3,17 +3,22 @@ import { readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { parse } from "@astrojs/compiler"
 import ts from "typescript"
-import { slotProp } from "../src/component-api/frameworks.ts"
+import {
+  BOOLEAN_ATTRIBUTES,
+  BOOLEAN_WHEN_BOOLEAN,
+} from "../packages/opui/nunjucks/attributes.ts"
+import { allValues, analyse } from "./component-analysis.mjs"
 import { rewriteExpression } from "./component-emit.mjs"
 import { shapeWhitespace } from "./component-layout.mjs"
 import {
-  allCodes,
+  at,
   capitalize,
   containsKind,
   elementsIn,
   identifiersIn,
   isArrayType,
   isBlank,
+  positionOf,
   root,
   sourceFileOf,
   spreads,
@@ -21,6 +26,8 @@ import {
   unsupported,
   unwrap,
 } from "./component-shared.mjs"
+import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "./html-tokens.mjs"
+import { attributeNode } from "./markup-nodes.ts"
 
 const apiDir = join(root, "src/component-api")
 
@@ -56,6 +63,10 @@ const SLOT_RENDER = /^Astro\.slots\.render\("([^"]+)"\)$/
 
 const ID_BASE = "base"
 const ID_FACTORIES = new Set(["createId", "createIds"])
+
+const BROWSER_FILLED = new Set(["selectedcontent"])
+
+const STATIC_TAG = /^"([a-z][a-z0-9-]*)"$/
 
 const idFactoryOf = (initializer, sourceFile) => {
   if (
@@ -164,6 +175,7 @@ const readFrontmatter = (code, file) => {
     ts.isIdentifier(statement.expression.expression) &&
     devFunctions.has(statement.expression.expression.text)
   for (const statement of sourceFile.statements) {
+    const here = at(file, positionOf(statement))
     if (ts.isImportDeclaration(statement)) {
       const specifier = statement.moduleSpecifier.text
       const clause = statement.importClause
@@ -198,7 +210,7 @@ const readFrontmatter = (code, file) => {
       if (specifier.endsWith(".astro") && clause.name) {
         const match = /^(?:\.\.\/([^/]+)|\.)\/([^/]+)\.astro$/.exec(specifier)
         if (!match)
-          throw unsupported("BC101", file, `the import of ${specifier}`)
+          throw unsupported("BC101", here, `the import of ${specifier}`)
         result.components.push({
           folder: match[1],
           local: clause.name.text,
@@ -228,7 +240,7 @@ const readFrontmatter = (code, file) => {
         result.imports.push(statement.getText(sourceFile))
         continue
       }
-      throw unsupported("BC101", file, `the import of ${specifier}`)
+      throw unsupported("BC101", here, `the import of ${specifier}`)
     }
     if (
       ts.isVariableStatement(statement) &&
@@ -246,7 +258,7 @@ const readFrontmatter = (code, file) => {
         .getModifiers(statement)
         ?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
     ) {
-      throw unsupported("BC102", file, `the frontmatter statement \`${text}\``)
+      throw unsupported("BC102", here, `the frontmatter statement \`${text}\``)
     }
     const usesProps = (node) =>
       containsKind(
@@ -258,7 +270,7 @@ const readFrontmatter = (code, file) => {
     if (!ts.isVariableStatement(statement) && usesProps(statement)) {
       throw unsupported(
         "BC103",
-        file,
+        here,
         `Astro.props in \`${text}\``,
         "destructure what the statement needs and read the names",
       )
@@ -309,7 +321,7 @@ const readFrontmatter = (code, file) => {
       if (simple && usesProps(initializer)) {
         throw unsupported(
           "BC103",
-          file,
+          here,
           `Astro.props in \`${text}\``,
           "destructure what the statement needs and read the names",
         )
@@ -321,7 +333,7 @@ const readFrontmatter = (code, file) => {
       }
       if (factory?.kind === "base") {
         if (result.idBases.length > 0) {
-          throw unsupported("BC106", file, `a second createIds in \`${text}\``)
+          throw unsupported("BC106", here, `a second createIds in \`${text}\``)
         }
         result.idBases.push([declaration.name.text, ID_BASE])
         const fallback = `\`${factory.prefix}-\${Astro.locals}\``
@@ -370,7 +382,7 @@ const readFrontmatter = (code, file) => {
       ) {
         throw unsupported(
           "BC107",
-          file,
+          here,
           `Fragment as a value in \`${text}\``,
           "write it as a condition between one tag and Fragment",
         )
@@ -378,15 +390,15 @@ const readFrontmatter = (code, file) => {
       if (simple && containsKind(initializer, handlerString)) {
         throw unsupported(
           "BC108",
-          file,
+          here,
           `a handler string in \`${text}\``,
-          "React can't attach a string to an event; give the element the attribute, or write the behavior in a helper",
+          'React drops a string handler and Svelte refuses one; give the element a custom command (command="--name" and commandfor) that an element in packages/opui/elements/ handles, as Copy and Callout do',
         )
       }
       if (simple && ts.isAwaitExpression(initializer)) {
         const call = unwrap(initializer.expression)
         const [value, render] = ts.isCallExpression(call)
-          ? call.arguments.map(unwrap)
+          ? call.arguments.map((argument) => unwrap(argument))
           : []
         const rendered =
           render &&
@@ -406,7 +418,7 @@ const readFrontmatter = (code, file) => {
           )
         ) {
           if (result.provide) {
-            throw unsupported("BC109", file, "a second context provide")
+            throw unsupported("BC109", here, "a second context provide")
           }
           result.provide = {
             context: contextOf(call.expression),
@@ -428,7 +440,7 @@ const readFrontmatter = (code, file) => {
       ) {
         throw unsupported(
           "BC109",
-          file,
+          here,
           `a context get() inside \`${text}\``,
           "assign the get() to its own const first",
         )
@@ -446,7 +458,7 @@ const readFrontmatter = (code, file) => {
         })
         continue
       }
-      throw unsupported("BC102", file, `the frontmatter statement \`${text}\``)
+      throw unsupported("BC102", here, `the frontmatter statement \`${text}\``)
     }
     if (isWarning(statement)) {
       result.warnings.push(statement.expression.getText(sourceFile))
@@ -463,7 +475,7 @@ const readFrontmatter = (code, file) => {
       result.warnings.push(statement.getText(sourceFile))
       continue
     }
-    throw unsupported("BC102", file, `the frontmatter statement \`${text}\``)
+    throw unsupported("BC102", here, `the frontmatter statement \`${text}\``)
   }
   if (!result.propsType) throw unsupported("BC104", file, "no Props import")
   if (result.props.length === 0 && !result.rest) {
@@ -510,11 +522,32 @@ const chosenSpread = (node) => {
   }
 }
 
-const attributeNode = (item, context) => {
-  if (item.kind === "quoted") {
-    return { kind: "static", name: item.name, value: item.value }
-  }
-  if (item.kind === "empty") return { kind: "boolean", name: item.name }
+const WRITTEN_AS_TEXT = new Set(
+  [...HTML_BOOLEAN_ATTRIBUTES].filter(
+    (name) => !BOOLEAN_ATTRIBUTES.has(name) && !BOOLEAN_WHEN_BOOLEAN.has(name),
+  ),
+)
+
+const isOn = (code) => {
+  const node = unwrap(
+    sourceFileOf(`(${code})`, "boolean.ts").statements[0].expression,
+  )
+  const empty = (branch) =>
+    unwrap(branch).kind === ts.SyntaxKind.NullKeyword ||
+    (ts.isIdentifier(unwrap(branch)) && unwrap(branch).text === "undefined")
+  return (
+    node.kind === ts.SyntaxKind.TrueKeyword ||
+    ts.isStringLiteral(node) ||
+    empty(node) ||
+    (ts.isConditionalExpression(node) &&
+      (empty(node.whenTrue) || empty(node.whenFalse))) ||
+    (ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.BarBarToken &&
+      empty(node.right))
+  )
+}
+
+const attributeOf = (item, context, element = false) => {
   if (item.kind === "spread") {
     const sourceFile = sourceFileOf(`(${item.name})`, "spread.ts")
     const written = unwrap(sourceFile.statements[0].expression)
@@ -552,23 +585,44 @@ const attributeNode = (item, context) => {
       kind: "spread",
     }
   }
-  if (item.kind === "expression") {
-    if (item.name === "class:list") return { kind: "class", code: item.value }
+  if (item.kind === "expression" && item.name === "class:list") {
+    return { kind: "class", code: item.value }
+  }
+  if (item.kind === "expression" && item.name === "class") {
     const code = item.value.trim()
-    if (item.name === "class") {
-      const match = /^cx\(([\s\S]*)\)$/.exec(code)
-      if (!match) throw unsupported("BC201", context.file, `class={${code}}`)
-      return { kind: "class", code: match[1].trim() }
-    }
-    if (item.name.includes(":")) {
-      throw unsupported("BC201", context.file, `the directive ${item.name}`)
-    }
-    return { code, kind: "expression", name: item.name }
+    const match = /^cx\(([\s\S]*)\)$/.exec(code)
+    if (!match)
+      throw unsupported(
+        "BC201",
+        at(context.file, item.position?.start),
+        `class={${code}}`,
+      )
+    return { kind: "class", code: match[1].trim() }
   }
-  if (item.kind === "template-literal") {
-    return { code: `\`${item.value}\``, kind: "expression", name: item.name }
+  if (item.kind === "quoted" && /^on[a-z]/.test(item.name)) {
+    throw unsupported(
+      "BC108",
+      at(context.file, item.position?.start),
+      `the handler string ${item.name}="${item.value}"`,
+      'React drops a string handler and Svelte refuses one; give the element a custom command (command="--name" and commandfor) that an element in packages/opui/elements/ handles, as Copy and Callout do',
+    )
   }
-  throw unsupported("BC201", context.file, `the attribute ${item.name}`)
+  const read = attributeNode(item, (what) =>
+    unsupported("BC201", at(context.file, item.position?.start), what),
+  )
+  if (
+    item.kind === "expression" &&
+    element &&
+    WRITTEN_AS_TEXT.has(read.name) &&
+    !isOn(read.code)
+  ) {
+    throw unsupported(
+      "BC211",
+      at(context.file, item.position?.start),
+      `${read.name}={${read.code}}`,
+    )
+  }
+  return read
 }
 
 const markupIdentifier = (index) => `${MARKUP}${index}`
@@ -581,6 +635,14 @@ const bindingNames = (name) =>
           ts.isBindingElement(element) ? bindingNames(element.name) : [],
         )
       : []
+
+const startOf = (node, { source }) => {
+  if (node.type !== "expression") return node.position?.start
+  const before = source
+    .slice(0, source.indexOf("{", node.position.start.offset))
+    .split("\n")
+  return { column: before.at(-1).length + 1, line: before.length }
+}
 
 const expressionNode = (node, context) => {
   const markup = []
@@ -599,7 +661,11 @@ const expressionNode = (node, context) => {
     sourceFile.statements.length !== 1 ||
     !ts.isExpressionStatement(statement)
   ) {
-    throw unsupported("BC202", context.file, `the expression {${code}}`)
+    throw unsupported(
+      "BC202",
+      at(context.file, startOf(node, context)),
+      `the expression {${code}}`,
+    )
   }
   const placeholder = (expression) => {
     const inner = unwrap(expression)
@@ -620,7 +686,11 @@ const expressionNode = (node, context) => {
       placeholder(inner.right)
     ) {
       if (hasPlaceholder(inner.left)) {
-        throw unsupported("BC202", context.file, `the expression {${code}}`)
+        throw unsupported(
+          "BC202",
+          at(context.file, startOf(node, context)),
+          `the expression {${code}}`,
+        )
       }
       return [
         {
@@ -632,7 +702,11 @@ const expressionNode = (node, context) => {
     }
     if (ts.isConditionalExpression(inner) && hasPlaceholder(inner)) {
       if (hasPlaceholder(inner.condition)) {
-        throw unsupported("BC202", context.file, `the expression {${code}}`)
+        throw unsupported(
+          "BC202",
+          at(context.file, startOf(node, context)),
+          `the expression {${code}}`,
+        )
       }
       return [
         {
@@ -646,7 +720,7 @@ const expressionNode = (node, context) => {
     if (hasPlaceholder(inner)) {
       throw unsupported(
         "BC202",
-        context.file,
+        at(context.file, startOf(node, context)),
         `the expression {${code}}, whose branches hold more than one element`,
       )
     }
@@ -667,7 +741,7 @@ const expressionNode = (node, context) => {
     const describe = (what) =>
       unsupported(
         "BC203",
-        context.file,
+        at(context.file, startOf(node, context)),
         `the expression {${code}}, whose ${what}`,
       )
     if (
@@ -711,14 +785,17 @@ const expressionNode = (node, context) => {
       )
     }
     if (!returned) throw describe("map callback returns nothing")
+    const declared = new Set([
+      ...bindingNames(parameter.name),
+      ...(indexParameter ? [index] : []),
+      ...consts.map(({ name }) => name),
+    ])
     const scope = {
       ...context,
-      locals: new Set([
-        ...context.locals,
-        ...bindingNames(parameter.name),
-        ...(indexParameter ? [index] : []),
-        ...consts.map(({ name }) => name),
-      ]),
+      locals: new Set([...context.locals, ...declared]),
+      staticTags: new Map(
+        [...context.staticTags].filter(([name]) => !declared.has(name)),
+      ),
     }
     const children = nodesOf(returned, scope)
     const roots = children.filter((child) => !isBlank(child))
@@ -730,8 +807,14 @@ const expressionNode = (node, context) => {
       {
         children,
         consts,
+        declares: [
+          ...bindingNames(parameter.name),
+          index,
+          ...consts.map(({ name }) => name),
+        ],
         index,
         item: parameter.getText(sourceFile),
+        key: index,
         list: expression.expression.expression.getText(sourceFile),
         optional: !!expression.expression.questionDotToken,
         row: root,
@@ -804,7 +887,7 @@ const toTree = (nodes, context) =>
       if (node.attributes.some((item) => item.name !== "name")) {
         throw unsupported(
           "BC204",
-          context.file,
+          at(context.file, startOf(node, context)),
           "a slot with attributes other than name",
         )
       }
@@ -827,7 +910,11 @@ const toTree = (nodes, context) =>
           ? slotOfHtml(attribute.value, context)
           : undefined
       if (slot) return [slot]
-      throw unsupported("BC205", context.file, `<Fragment ${attribute.name}>`)
+      throw unsupported(
+        "BC205",
+        at(context.file, startOf(node, context)),
+        `<Fragment ${attribute.name}>`,
+      )
     }
     if (
       node.type === "element" ||
@@ -835,7 +922,11 @@ const toTree = (nodes, context) =>
       node.type === "custom-element"
     ) {
       if (node.type === "element" && /^(script|style)$/.test(node.name)) {
-        throw unsupported("BC206", context.file, `a <${node.name}>`)
+        throw unsupported(
+          "BC206",
+          at(context.file, startOf(node, context)),
+          `a <${node.name}>`,
+        )
       }
       const optionalTag = context.optionalTags?.get(node.name)
       if (optionalTag) {
@@ -858,7 +949,7 @@ const toTree = (nodes, context) =>
             consequent: [
               {
                 attributes: node.attributes.map((item) =>
-                  attributeNode(item, context),
+                  attributeOf(item, context, true),
                 ),
                 children,
                 component: undefined,
@@ -877,13 +968,21 @@ const toTree = (nodes, context) =>
       const component = context.components.find(
         (entry) => entry.local === node.name,
       )
-      const variable =
-        node.type === "component" && !component && context.locals.has(node.name)
-      if (node.type === "component" && !component && !variable) {
-        throw unsupported("BC206", context.file, `<${node.name}>`)
+      const unimported = node.type === "component" && !component
+      const staticTag = unimported
+        ? context.staticTags.get(node.name)
+        : undefined
+      const variable = unimported && !staticTag && context.locals.has(node.name)
+      if (unimported && !staticTag && !variable) {
+        throw unsupported(
+          "BC206",
+          at(context.file, startOf(node, context)),
+          `<${node.name}>`,
+        )
       }
+      const tag = staticTag ?? node.name
       const inner =
-        node.type === "element" && /^(math|svg)$/.test(node.name)
+        (node.type === "element" || staticTag) && /^(math|svg)$/.test(tag)
           ? { ...context, foreign: true }
           : context
       const html = node.attributes.find((item) => item.name === "set:html")
@@ -891,31 +990,47 @@ const toTree = (nodes, context) =>
         html?.kind === "quoted" &&
         html.value === "" &&
         node.children.length === 0
+      if (BROWSER_FILLED.has(tag) && !external) {
+        throw unsupported(
+          "BC212",
+          at(context.file, startOf(node, context)),
+          `a <${tag}> without set:html=""`,
+          `write <${node.name} set:html="" /> with no children`,
+        )
+      }
       const htmlSlot =
         html && node.children.length === 0 && html.kind === "expression"
           ? slotOfHtml(html.value, context)
           : undefined
       if (html && !htmlSlot && !external) {
-        throw unsupported("BC207", context.file, `set:html={${html.value}}`)
+        throw unsupported(
+          "BC207",
+          at(context.file, startOf(node, context)),
+          `set:html={${html.value}}`,
+        )
       }
       const children = htmlSlot ? [htmlSlot] : toTree(node.children, inner)
       return [
         {
           attributes: node.attributes
             .filter((item) => item !== html)
-            .map((item) => attributeNode(item, context)),
+            .map((item) => attributeOf(item, context, node.type === "element")),
           children,
           component,
-          custom: node.type === "custom-element",
+          custom: node.type === "custom-element" || !!staticTag?.includes("-"),
           external,
           foreign: context.foreign === true,
-          tag: node.name,
+          tag,
           type: "element",
           variable,
         },
       ]
     }
-    throw unsupported("BC208", context.file, `a ${node.type} node`)
+    throw unsupported(
+      "BC208",
+      at(context.file, startOf(node, context)),
+      `a ${node.type} node`,
+    )
   })
 
 const callsGroupWarning = (code) =>
@@ -951,12 +1066,18 @@ export const readComponent = async (source, file, api) => {
     ) {
       throw unsupported(
         "BC111",
-        file,
+        at(file, node.position?.start),
         "a <script> with more than side-effect imports",
       )
     }
     return statements.map((statement) => statement.moduleSpecifier.text)
   })
+  const staticTags = new Map(
+    frontmatter.derived.flatMap(({ code, name }) => {
+      const tag = STATIC_TAG.exec(code.trim())?.[1]
+      return tag ? [[name, tag]] : []
+    }),
+  )
   const context = {
     components: frontmatter.components,
     file,
@@ -968,6 +1089,8 @@ export const readComponent = async (source, file, api) => {
       frontmatter.optionalTags.map((entry) => [entry.name, entry]),
     ),
     provide: frontmatter.provide,
+    source,
+    staticTags,
     trimmedSlots: new Map(
       frontmatter.trimmedSlots.map(({ local, slot }) => [local, slot]),
     ),
@@ -1060,31 +1183,41 @@ export const readComponent = async (source, file, api) => {
         .map((node) => node.tag),
     ),
   ]
-  const stringSlots = frontmatter.props
-    .filter(({ prop }) => slots.some((slot) => slotProp(slot) === prop))
-    .map(({ local }) => local)
   const item = itemOf(file, frontmatter, roots, file.split("/").at(-2))
-  const component = {
+  const ids = {
+    bases: new Map(frontmatter.idBases),
+    prefixes: new Set(frontmatter.idPrefixes),
+  }
+  const sourceCodes = allValues({ ...frontmatter, tree: roots }).map(
+    ({ code }) => code,
+  )
+  const component = analyse({
     ...frontmatter,
+    derived: frontmatter.derived.filter(
+      ({ name }) =>
+        !staticTags.has(name) ||
+        sourceCodes.some((code) => identifiersIn(code).has(name)),
+    ),
     file,
     item,
     warnings: item
       ? frontmatter.warnings.filter((code) => !callsGroupWarning(code))
       : frontmatter.warnings,
     chosenRest: chosenRest.length > 0,
-    model: modelOf(frontmatter, roots, api, file, file.split("/").at(-2)),
+    ids,
+    model: modelOf(frontmatter, roots, api, file, file.split("/").at(-2), item),
     multiRoot,
     restOnRoot: (rootElements ?? []).some((node) =>
       spreads(node, frontmatter.rest),
     ),
     scripts,
-    stringSlots,
     rootElements: rootElements ?? [],
     slots: slots.toSorted(),
     tree: roots,
     variableTags,
-  }
-  const untranslated = allCodes(component).find((code) =>
+  })
+  const codes = allValues(component).map(({ code }) => code)
+  const untranslated = codes.find((code) =>
     /\bAstro\.(?!slots\.has\(|locals\b)/.test(code),
   )
   if (untranslated) {
@@ -1095,11 +1228,7 @@ export const readComponent = async (source, file, api) => {
       "read a slot with Astro.slots.has(name), and props from the Astro.props destructuring",
     )
   }
-  const ids = {
-    bases: new Map(frontmatter.idBases),
-    prefixes: new Set(frontmatter.idPrefixes),
-  }
-  const idProblem = allCodes(component)
+  const idProblem = codes
     .map((code) => unloweredIdCall(code, ids))
     .find(Boolean)
   if (idProblem) {
@@ -1112,10 +1241,9 @@ export const readComponent = async (source, file, api) => {
   }
   return {
     ...component,
-    ids,
     uid:
       ids.prefixes.size > 0 ||
-      allCodes(component).some((code) => /\bAstro\.locals\b/.test(code)),
+      codes.some((code) => /\bAstro\.locals\b/.test(code)),
   }
 }
 
@@ -1221,7 +1349,6 @@ const itemOf = (file, frontmatter, tree, folder) => {
       ),
   )
   if (inputs.length !== 1) return undefined
-  inputs[0].item = true
   return {
     checked: frontmatter.props.find(({ prop }) => prop === "checked")?.local,
     checkedCode: inputs[0].attributes.find(
@@ -1230,7 +1357,9 @@ const itemOf = (file, frontmatter, tree, folder) => {
     defaultGrouped: groupDefaultOf(file, grouped, read.name),
     group: read.context.folder ?? folder,
     grouped: grouped.name,
+    input: inputs[0],
     parent: read.name,
+    value: frontmatter.props.find(({ prop }) => prop === "value")?.local,
   }
 }
 
@@ -1269,10 +1398,10 @@ const radioGroupOf = (tree, frontmatter, declared) => {
         : undefined
   })
   if (values.includes(undefined)) return undefined
-  radios.forEach((radio, index) => {
-    radio.groupRadio = values[index]
-  })
-  return { local: prop.local }
+  return {
+    local: prop.local,
+    radios: new Map(radios.map((radio, index) => [radio, values[index]])),
+  }
 }
 
 const staticAttribute = (node, name) =>
@@ -1324,7 +1453,7 @@ const matchesSelector = (entry, compounds) => {
     : !!entry.parent && matchesCompound(entry.parent, ancestors[0])
 }
 
-const modelOf = (frontmatter, tree, api, file, folder) => {
+const modelOf = (frontmatter, tree, api, file, folder, item) => {
   const declared = api?.model
   if (!declared) return undefined
   const describe = (what) => ({
@@ -1332,10 +1461,9 @@ const modelOf = (frontmatter, tree, api, file, folder) => {
       "BC401",
       file,
       `the ${declared.prop} model of ${api.component}, ${what}`,
-      "write the behavior by hand, or extend the model kinds in scripts/build-components.mjs",
+      "write the behavior by hand, or extend the model kinds in scripts/component-models.mjs",
     ),
   })
-  const unbound = (what) => ({ ...describe(what), everywhere: true })
   const bindables = declared.frameworks?.svelte ?? [
     { prop: declared.prop, type: declared.type },
   ]
@@ -1343,40 +1471,31 @@ const modelOf = (frontmatter, tree, api, file, folder) => {
     const shared = frontmatter.provide.value.some(
       ({ code, key }) => key === declared.prop && code === declared.prop,
     )
-    if (!shared) {
-      return {
-        ...describe("which its context doesn't share"),
-        everywhere: true,
-      }
-    }
+    if (!shared) return describe("which its context doesn't share")
     const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
     if (!prop || prop.local !== declared.prop) {
-      return {
-        ...describe("whose prop the destructuring doesn't keep by name"),
-        everywhere: true,
-      }
+      return describe("whose prop the destructuring doesn't keep by name")
     }
     const multiple = unionMembers(declared.type).some(isArrayType)
     if (
       multiple &&
       !frontmatter.props.some(({ prop }) => prop === "multiple")
     ) {
-      return {
-        ...describe("whose array value needs a multiple prop"),
-        everywhere: true,
-      }
+      return describe("whose array value needs a multiple prop")
     }
     return {
       bindables,
       kind: "group",
       local: prop.local,
       prop: declared.prop,
-      read: multiple ? "selectionOf(input, multiple)" : "input.value",
+      read: multiple
+        ? `selectionOf(input, multiple, ${prop.local})`
+        : "input.value",
       type: declared.type,
     }
   }
   const part = api.parts.find((entry) => entry.model) ?? api.root
-  if (!part) return unbound("which no part in api.ts is marked as")
+  if (!part) return describe("which no part in api.ts is marked as")
   const compounds = part.selector
     .split(">")
     .map((compound) => compound.trim())
@@ -1392,6 +1511,7 @@ const modelOf = (frontmatter, tree, api, file, folder) => {
         kind: "radioGroup",
         local: group.local,
         prop: declared.prop,
+        radios: group.radios,
         type: declared.type,
       }
     }
@@ -1403,13 +1523,12 @@ const modelOf = (frontmatter, tree, api, file, folder) => {
         )?.model,
     )
     if (children.length !== 1) {
-      return unbound(`whose part ${part.selector} matches no element`)
+      return describe(`whose part ${part.selector} matches no element`)
     }
     const [element] = children
     if (!spreads(element, frontmatter.rest)) {
-      return unbound(`whose component doesn't spread ${frontmatter.rest}`)
+      return describe(`whose component doesn't spread ${frontmatter.rest}`)
     }
-    element.model = true
     return {
       bindables,
       element,
@@ -1419,12 +1538,12 @@ const modelOf = (frontmatter, tree, api, file, folder) => {
     }
   }
   if (matches.length !== 1) {
-    return unbound(
+    return describe(
       `whose part ${part.selector} matches ${matches.length} elements`,
     )
   }
   const element = matches[0].node
-  if (element.item && declared.prop === "checked") {
+  if (element === item?.input && declared.prop === "checked") {
     return {
       bindables,
       element,
@@ -1447,7 +1566,6 @@ const modelOf = (frontmatter, tree, api, file, folder) => {
         `the value model of ${api.component} on its own <${element.tag}>`,
         "a component no longer binds the value of its own control: the user writes the <input>, <select> or <textarea> in a Field. Remove the model from api.ts and the control from the component",
       ),
-      everywhere: true,
     }
   }
   const kind =
@@ -1458,15 +1576,15 @@ const modelOf = (frontmatter, tree, api, file, folder) => {
       : declared.prop === "value" && element.tag === "input" && type === "radio"
         ? "radio"
         : undefined
-  if (!kind) return unbound("which isn't a checked or radio model of a control")
+  if (!kind)
+    return describe("which isn't a checked or radio model of a control")
   if (!spreads(element, frontmatter.rest)) {
-    return unbound(`whose element doesn't spread ${frontmatter.rest}`)
+    return describe(`whose element doesn't spread ${frontmatter.rest}`)
   }
   const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
   if (prop) {
     return describe(`whose prop ${prop.local} is read by the component`)
   }
-  element.model = true
   return {
     bindables,
     element,

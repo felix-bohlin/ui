@@ -1,8 +1,18 @@
 ---
 import { Button } from "opui-css/astro"
+import Code from "../../../../components/Code.astro"
+import DocLink from "../../../../components/DocLink.astro"
+import { npmTag } from "../../../../utils/release"
 
+type Props = {
+  create?: string
+  templateCss?: string[]
+}
+
+const { create, templateCss = [] } = Astro.props
 const { framework, link } = Astro.locals
 const html = framework === "html"
+const macros = framework === "nunjucks"
 
 const mapping = html
   ? [
@@ -10,27 +20,87 @@ const mapping = html
       { code: ".ui-filled", note: "Variant" },
       { code: ".ui-primary", note: "Color" },
     ]
-  : [
-      { code: "<Button>", note: ".ui-button" },
-      { code: 'color="primary"', note: ".ui-primary" },
-      { code: 'variant="filled"', note: ".ui-filled" },
+  : macros
+    ? [
+        { code: "Button()", note: ".ui-button" },
+        { code: 'color: "primary"', note: ".ui-primary" },
+        { code: 'variant: "filled"', note: ".ui-filled" },
+      ]
+    : [
+        { code: "<Button>", note: ".ui-button" },
+        { code: 'color="primary"', note: ".ui-primary" },
+        { code: 'variant="filled"', note: ".ui-filled" },
+      ]
+
+const cdn = `https://cdn.jsdelivr.net/npm/opui-css@${npmTag}`
+const theme = html
+  ? `<link rel="stylesheet" href="${cdn}/dist/opui.css" />
+<link rel="stylesheet" href="/theme.css" />`
+  : macros
+    ? `<link rel="stylesheet" href="/opui.css" />
+<link rel="stylesheet" href="/theme.css" />`
+    : `import "opui-css/css/imports.css"
+import "./theme.css"`
+const exampleTheme = html
+  ? [
+      {
+        code: `<link rel="stylesheet" href="${cdn}/themes/m3.css" />`,
+        lang: "html",
+      },
     ]
+  : macros
+    ? [
+        {
+          code: `// eleventy.config.mjs
+eleventyConfig.addPassthroughCopy({
+  "node_modules/opui-css/themes/m3.css": "m3.css",
+})`,
+          lang: "js",
+        },
+        { code: `<link rel="stylesheet" href="/m3.css" />`, lang: "html" },
+      ]
+    : [{ code: `import "opui-css/themes/m3.css"`, lang: "ts" }]
+const several = templateCss.length > 1
 
 const steps = Array.from({ length: 16 }, (_, index) => index + 1)
 ---
 
 <div class="quick-start" role="list">
   <div role="listitem">
-    <h3>{html ? "Add the CSS" : "Install and import the CSS"}</h3>
+    <h3>
+      {html
+        ? "Add the CSS"
+        : macros
+          ? "Install and add the plugin"
+          : "Install and import the CSS"}
+    </h3>
     <p>
       {html
         ? "One file with the theme, the reset and every component."
-        : "Needs Node 26.10 or later. Import the CSS once, where your app starts."}
+        : macros
+          ? "Needs Node 26.10 or later. Configure Nunjucks once, and link the CSS in your layout."
+          : "Needs Node 26.10 or later. Import the CSS once, where your app starts."}
     </p>
+    {create && <Fragment>
+      <p>Starting from an empty folder? Create the project first:</p>
+      <Code code={create} lang="sh" />
+    </Fragment>}
     <slot name="install" />
+    {templateCss.length > 0 && <p>
+      The template's
+      {templateCss.map((file, index) => <Fragment>
+        {index > 0 && (index === templateCss.length - 1 ? " or " : ", ")}
+        <code>{file}</code>
+      </Fragment>)}
+      {several ? " are" : " is"} unlayered CSS, which beats every OPUI layer:
+      delete {several ? "them" : "it"}, or
+      {several ? "their imports" : "its import"}.
+    </p>}
   </div>
   <div role="listitem">
-    <h3>{html ? "Write the classes" : "Use a component"}</h3>
+    <h3>
+      {html ? "Write the classes" : macros ? "Call a macro" : "Use a component"}
+    </h3>
     <p>
       {html
         ? "A class on a native element. Options are classes too."
@@ -64,8 +134,17 @@ const steps = Array.from({ length: 16 }, (_, index) => index + 1)
   <div role="listitem">
     <h3>Make it yours</h3>
     <p>
-      Load the <code>theme.css</code> the Theme builder exports after opui-css.
+      Load the <code>theme.css</code> the Theme builder exports after opui-css:
     </p>
+    <Code code={theme} lang={html || macros ? "html" : "ts"} />
+    <p>
+      Or start from one of the
+      <DocLink href="/guide/customizing#example-themes">example themes</DocLink
+      >, loaded the same way:
+    </p>
+    {exampleTheme.map(({ code, lang }) => (
+      <Code code={code} lang={lang} />
+    ))}
     <div class="quick-start-theme ui-not-rich-text">
       <span class="quick-start-palette" aria-hidden="true">
         {steps.map((step) => (
@@ -105,7 +184,7 @@ const steps = Array.from({ length: 16 }, (_, index) => index + 1)
         content: counter(step);
         display: flex;
         font-size: var(--ui-font-size-small);
-        font-weight: var(--ui-font-weight-bold);
+        font-weight: var(--ui-font-weight-heading);
         inline-size: var(--_marker);
         inset-block-start: 0;
         inset-inline-start: 0;
@@ -116,11 +195,11 @@ const steps = Array.from({ length: 16 }, (_, index) => index + 1)
       &:not(:last-child)::after {
         background-color: var(--ui-border-color);
         content: "";
-        inline-size: var(--ui-border-width-thick);
+        inline-size: var(--ui-border-width-large);
         inset-block: calc(var(--_marker) + var(--size-2))
           calc(-1 * var(--size-7) + var(--size-2));
         inset-inline-start: calc(
-          var(--_marker) / 2 - var(--ui-border-width-thick) / 2
+          var(--_marker) / 2 - var(--ui-border-width-large) / 2
         );
         position: absolute;
       }
@@ -170,7 +249,7 @@ const steps = Array.from({ length: 16 }, (_, index) => index + 1)
   th {
     color: var(--ui-text);
     font-size: var(--ui-font-size-caption);
-    font-weight: var(--ui-font-weight-medium);
+    font-weight: var(--ui-font-weight-emphasis);
     letter-spacing: var(--ui-letter-spacing-caps);
     text-align: start;
     text-transform: uppercase;
@@ -196,7 +275,7 @@ const steps = Array.from({ length: 16 }, (_, index) => index + 1)
   }
 
   code {
-    font-family: var(--ui-font-code);
+    font-family: var(--ui-font-family-code);
   }
 
   .quick-start-theme {

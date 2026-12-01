@@ -16,11 +16,6 @@ import {
   TableRow,
 } from "opui-css/astro"
 
-import DrawerCSS from "@opui/css/components/drawer.css?raw"
-import CardCSS from "@opui/css/components/card.css?raw"
-import drawerApi from "../../component-api/drawer/api"
-import drawerFooterApi from "../../component-api/drawer-footer/api"
-import drawerHeaderApi from "../../component-api/drawer-header/api"
 import DrawerBuild from "../../components/UnderTheHood/DrawerBuild.astro"
 
 import BlockLink from "../../components/BlockLink.astro"
@@ -35,48 +30,7 @@ export const description =
 export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
 ---
 
-<Component
-  description={description}
-  heroAnatomy
-  slug="drawer"
-  browserSupport={[
-    "anchor-positioning",
-    "backdrop-filter",
-    "container-scroll-state-queries",
-    "dialog-closedby",
-    "dir-pseudo",
-    "display-animation",
-    "has",
-    "invoker-commands",
-    "logical-properties",
-    "overflow-clip",
-    "overlay",
-    "round-mod-rem",
-    "scrollbar-gutter",
-    "starting-style",
-    "transition-behavior",
-  ]}
-  fallbacks={{
-    "container-scroll-state-queries":
-      "Without scroll-state queries, long content scrolls without the shadows that mark more content above or below.",
-    "dialog-closedby":
-      "Without `closedby`, a modal drawer closes with Esc whatever the value, and a click outside doesn't close it. The [polyfill](/guide/browser-support#polyfills) adds it.",
-    "display-animation":
-      "Without display animation, the drawer disappears at once instead of sliding out.",
-    overlay:
-      "Without `overlay`, the backdrop disappears as soon as the drawer starts to close, and the page can cover the drawer while it slides out.",
-  }}
-  apis={[
-    { title: "Drawer API", api: drawerApi },
-    { title: "Drawer header API", api: drawerHeaderApi },
-    { title: "Drawer footer API", api: drawerFooterApi },
-  ]}
-  installationTabs={[
-    { title: "drawer.css", code: DrawerCSS, lang: "css" },
-    { title: "card.css", code: CardCSS, lang: "css", isDependency: true },
-  ]}
->
-  <Fragment slot="title">Drawer</Fragment>
+<Component description={description} heroAnatomy>
   <Fragment slot="preamble">
     Navigation, filters or side content that slides in from an edge of the
     screen. For a task that needs full attention, use a
@@ -138,6 +92,43 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
       keyboard in Safari.
     </p>
     <AutoExample name="Basics" column />
+    <Conditional as="p">
+      <Fragment slot="components">
+        A <code>Button</code> with <code>command="show-modal"</code> and
+        <code>commandfor</code> opens the drawer without a ref, and its click
+        handler can update your state at the same time.
+      </Fragment>
+      <Fragment slot="astro">
+        A <code>Button</code> with <code>command="show-modal"</code> and
+        <code>commandfor</code> opens the drawer with no script.
+      </Fragment>
+    </Conditional>
+    <Conditional as="p">
+      <Fragment slot="react">
+        To open it from a script,
+        <DocLink href="/guide/getting-started#element"
+          >reach the element</DocLink
+        >.
+      </Fragment>
+      <Fragment slot="solid">
+        To open it from a script,
+        <DocLink href="/guide/getting-started#element"
+          >reach the element</DocLink
+        >.
+      </Fragment>
+      <Fragment slot="svelte">
+        To open it from a script,
+        <DocLink href="/guide/getting-started#element"
+          >reach the element</DocLink
+        >.
+      </Fragment>
+      <Fragment slot="vue">
+        To open it from a script,
+        <DocLink href="/guide/getting-started#element"
+          >reach the element</DocLink
+        >.
+      </Fragment>
+    </Conditional>
 
     <BlockLink slug="app-shell">
       On narrow screens the sidebar navigation moves into a drawer that the menu
@@ -152,12 +143,24 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
         A drawer used as navigation, like the menu in
         <a href="#basics">Basics</a>, closes when the page navigates with
         <code>closeOnNavigate</code>: a link inside it, Back and Forward, or a
-        client router in SvelteKit, Next or Nuxt. Otherwise the new page loads
-        behind a modal drawer, inert, and screen readers miss the change. A link
-        inside it closes it on click, also one that only changes the query,
-        unless it has <code>data-keep-open</code>, like a Load more link. A
-        change of the query alone from outside it, like a filter, leaves it
-        open.
+        client
+        router<Conditional>
+          <Fragment slot="astro"
+            >, like Astro's <code>ClientRouter</code></Fragment
+          >
+          <Fragment slot="nunjucks" />
+          <Fragment slot="react">, like Next's</Fragment>
+          <Fragment slot="solid">, like Solid Router</Fragment>
+          <Fragment slot="svelte">, like SvelteKit's</Fragment>
+          <Fragment slot="vue">, like Nuxt's</Fragment>
+        </Conditional
+        >. Otherwise the new page loads behind a modal drawer, inert, and screen
+        readers miss the change. A link inside it closes it on click, also one
+        that only changes the query, unless it has <code>data-keep-open</code>,
+        like a Load more link, or opens elsewhere: a download, a
+        <code>target</code> such as <code>_blank</code>, or a click with a
+        modifier key. A change of the query alone from outside it, like a
+        filter, leaves it open.
       </Fragment>
       <Fragment slot="html">
         A drawer used as navigation, like the menu in
@@ -166,8 +169,22 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
         <code>opui-css/elements/close-on-navigate.js</code>: a link inside it,
         Back and Forward, or a client router. A link inside it closes it on
         click, also one that only changes the query, unless it has
-        <code>data-keep-open</code>, like a Load more link. A change of the
-        query alone from outside it, like a filter, leaves it open.
+        <code>data-keep-open</code>, like a Load more link, or opens elsewhere:
+        a download, a <code>target</code> such as <code>_blank</code>, or a
+        click with a modifier key. A change of the query alone from outside it,
+        like a filter, leaves it open.
+      </Fragment>
+      <Fragment slot="nunjucks">
+        A drawer used as navigation, like the menu in
+        <a href="#basics">Basics</a>, closes when the page navigates with
+        <code>closeOnNavigate</code> and
+        <code>opui-css/elements/close-on-navigate.js</code> on the page: a link
+        inside it, Back and Forward, or a client router. A link inside it closes
+        it on click, also one that only changes the query, unless it has
+        <code>data-keep-open</code>, like a Load more link, or opens elsewhere:
+        a download, a <code>target</code> such as <code>_blank</code>, or a
+        click with a modifier key. A change of the query alone from outside it,
+        like a filter, leaves it open.
       </Fragment>
     </Conditional>
   </section>
@@ -216,6 +233,12 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
         <code>Drawer</code>, in a <code>&lt;dialog&gt;</code> of your own or in
         an island on an Astro page, can't find the drawer to close: set
         <code>commandfor</code> to its <code>id</code>.
+      </Fragment>
+      <Fragment slot="astro">
+        The button closes the <code>Drawer</code> it is in. A header outside a
+        <code>Drawer</code>, in a <code>&lt;dialog&gt;</code> of your own, can't
+        find the drawer to close: set <code>commandfor</code> to its
+        <code>id</code>.
       </Fragment>
       <Fragment slot="html">
         Point its <code>commandfor</code> at the drawer's <code>id</code>.
@@ -334,8 +357,13 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
         </Conditional>
       </li>
       <li>
-        Put <code>autofocus</code> on the first thing to interact with, or the
-        close button.
+        Put
+        <Conditional
+          ><Fragment slot="html"><code>autofocus</code></Fragment
+          ><Fragment slot="components"><code>autofocus</code></Fragment
+          ><Fragment slot="react"><code>autoFocus</code></Fragment></Conditional
+        >
+        on the first thing to interact with, or the close button.
       </li>
     </ul>
 

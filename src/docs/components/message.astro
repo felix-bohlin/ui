@@ -16,15 +16,6 @@ import {
   Reactions as UIReactions,
 } from "opui-css/astro"
 
-import AvatarCSS from "@opui/css/components/avatar.css?raw"
-import MessageCSS from "@opui/css/components/message.css?raw"
-import ReactionsCSS from "@opui/css/components/reactions.css?raw"
-import ReactionsJS from "@opui/elements/reactions.js?raw"
-
-import messageApi from "../../component-api/message/api"
-import messageListApi from "../../component-api/message-list/api"
-import reactionsApi from "../../component-api/reactions/api"
-
 const saveDom = `document.addEventListener("reaction", async (event) => {
   const reactions = event.target
   const { checked, value } = event.detail
@@ -165,34 +156,7 @@ export const keywords = ["chat", "chat bubble", "conversation"]
 
 <Component
   description={description}
-  slug="message"
   heroAnatomy
-  apis={[
-    { title: "Message list API", api: messageListApi },
-    { title: "Message API", api: messageApi },
-    { title: "Reactions API", api: reactionsApi },
-  ]}
-  browserSupport={[
-    "color-mix",
-    "container-queries",
-    "container-style-queries",
-    "corner-shape",
-    "dir-pseudo",
-    "has",
-    "invoker-commands",
-    "lh",
-    "popover",
-  ]}
-  fallbacks={{
-    "corner-shape":
-      "Without `corner-shape`, the bubbles keep plain rounded corners.",
-  }}
-  installationTabs={[
-    { title: "message.css", code: MessageCSS, lang: "css" },
-    { title: "reactions.css", code: ReactionsCSS, lang: "css" },
-    { title: "reactions.js", code: ReactionsJS, lang: "js" },
-    { title: "avatar.css", code: AvatarCSS, lang: "css", isDependency: true },
-  ]}
   seeAlsoLinks={[
     { name: "Avatar", href: "/components/avatar" },
     { name: "Card", href: "/components/card" },
@@ -200,7 +164,6 @@ export const keywords = ["chat", "chat bubble", "conversation"]
     { name: "Toggle", href: "/components/toggle" },
   ]}
 >
-  <Fragment slot="title">Message</Fragment>
   <Fragment slot="preamble">
     Chat bubbles for a conversation. For a note from the app, use a
     <DocLink href="/components/callout">Callout</DocLink>.
@@ -209,16 +172,16 @@ export const keywords = ["chat", "chat bubble", "conversation"]
   <Fragment slot="anatomy">
     <Anatomy>
       <UIMessageList
-        aria-label="Messages with Stella"
+        aria-label="Messages with Ellen"
         style="inline-size: 22rem"
       >
         <UIMessage
-          author="Stella"
+          author="Ellen"
           datetime="2026-10-08T14:31"
           style="--_actions-opacity: 1"
           time="14:31"
         >
-          <UIAvatar slot="start">SN</UIAvatar>
+          <UIAvatar slot="start">EN</UIAvatar>
           <p>Here's my totally rad new bass line.</p>
           <Fragment slot="end">Read</Fragment>
           <UIButton
@@ -322,6 +285,11 @@ export const keywords = ["chat", "chat bubble", "conversation"]
         with a <DocLink href="/components/toggle">Toggle group</DocLink> of
         checkbox pills. Import <code>opui-css/elements/reactions.js</code
         >.</Fragment
+      >
+      <Fragment slot="nunjucks"
+        ><code>Reactions</code> in <code>slots.bottom</code>, with the reactions
+        in <code>items</code>. <code>checked</code> marks your own. Load
+        <code>opui-css/elements/reactions.js</code> on the page.</Fragment
       >
       <Fragment slot="components"
         ><code>Reactions</code> in the <code>bottom</code> slot, with the
@@ -454,7 +422,7 @@ export const keywords = ["chat", "chat bubble", "conversation"]
       <code>command="--react"</code> fires on it, then closes the popover the
       button is in, which returns focus to the button that opened it. A
       <code>.ui-bottom</code> without pills loses its margins, so a message
-      whose last reaction is removed closes up. The unused quick reaction
+      whose last reaction is removed closes up. The suggested quick reaction
       differs by its border style, which forced colors keep.
     </p>
     <p>

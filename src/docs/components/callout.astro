@@ -14,10 +14,6 @@ import {
 } from "opui-css/astro"
 
 import AutoExample from "../../components/AutoExample.astro"
-import CalloutCSS from "@opui/css/components/callout.css?raw"
-import CalloutJS from "@opui/elements/callout.js?raw"
-
-import calloutApi from "../../component-api/callout/api"
 
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
@@ -58,17 +54,11 @@ export const keywords = ["alert", "banner", "message box", "notice", "warning"]
 
 <Component
   description={description}
-  slug="callout"
   heroAnatomy
-  apis={[{ title: "Callout API", api: calloutApi }]}
-  browserSupport={["has", "invoker-commands"]}
-  installationTabs={[
-    { title: "callout.css", code: CalloutCSS, lang: "css" },
-    { title: "callout.js", code: CalloutJS, lang: "js" },
+  installationSnippets={[
     { title: "theme tokens (snippet)", code: ThemeCSS, lang: "css" },
   ]}
 >
-  <Fragment slot="title">Callout</Fragment>
   <Fragment slot="preamble">
     A message in the flow of the page, without interrupting the task. For a
     confirmation that goes away on its own, use a
@@ -103,6 +93,15 @@ export const keywords = ["alert", "banner", "message box", "notice", "warning"]
     </p>
 
     <AutoExample name="Variants" column />
+
+    <h3 id="filled">Filled</h3>
+    <p>
+      <PropOrClass prop='variant="filled"' class=".ui-filled" /> fills the
+      callout with its severity's color, or the current palette without one,
+      under white text. Use it for the one message on a page that must not be
+      missed, like a failed payment.
+    </p>
+    <AutoExample name="Filled" column />
   </section>
 
   <section id="severities">
@@ -115,6 +114,17 @@ export const keywords = ["alert", "banner", "message box", "notice", "warning"]
     </Conditional>
 
     <AutoExample name="Severities" column />
+  </section>
+
+  <section id="accent">
+    <h2>Accent</h2>
+    <p>
+      <PropOrClass prop='color="accent"' class=".ui-accent" /> paints a callout
+      in the current palette, with no meaning and no icon. Put it or a parent in
+      a <code>.ui-scope</code> with <code>--ui-palette-hue</code> for
+      <DocLink href="/guide/theming#any-color">any color</DocLink>.
+    </p>
+    <AutoExample name="Accent" column />
   </section>
 
   <section id="icon">
@@ -149,6 +159,13 @@ export const keywords = ["alert", "banner", "message box", "notice", "warning"]
         named by <code>closeLabel</code>, with its icon in the
         <code>close-icon</code> slot. Listen for the <code>dismiss</code> event
         in a client script.
+      </Fragment>
+      <Fragment slot="nunjucks">
+        Set <code>closeButton</code> for a close button that hides the callout,
+        named by <code>closeLabel</code>, with its icon in
+        <code>slots.closeIcon</code>, and load
+        <code>opui-css/elements/callout.js</code> on the page. Listen for the
+        <code>dismiss</code> event in a client script.
       </Fragment>
       <Fragment slot="html">
         Use <code>opui-callout</code> with a close button that has

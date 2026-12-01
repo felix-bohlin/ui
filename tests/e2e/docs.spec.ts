@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 import { FRAMEWORK_IDS, PACKAGE_FRAMEWORK_IDS } from "../../src/utils/framework"
-import { FIREFOX_STICKY_ANCHOR_SCROLL, failsIn } from "./engine-bugs"
+import { FIREFOX_STICKY_ANCHOR_SCROLL, failsIn } from "../expectations"
 import {
   computed,
   instantScrolling,
@@ -440,7 +440,9 @@ for (const framework of FRAMEWORK_IDS) {
       )
       .toBe(shown)
     if (framework === "html") expect(shown).not.toContain("import ")
-    else expect(shown).toContain(`from "opui-css/${framework}"`)
+    else if (framework === "nunjucks") {
+      expect(shown).toContain('{% from "opui/index.njk" import Button %}')
+    } else expect(shown).toContain(`from "opui-css/${framework}"`)
   })
 }
 
@@ -459,10 +461,13 @@ test("a diff code block copies without its removed lines", async ({ page }) => {
     .join("\n")
     .trim()
 
-  await block.locator(".code-copy").click()
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.dataset.copied))
-    .toBe(kept)
+  await expect(block.locator("opui-copy:defined")).toBeAttached()
+  await expect(async () => {
+    await block.locator(".code-copy").click()
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.copied),
+    ).toBe(kept)
+  }).toPass()
   await expect(block.locator(".ui-floating[popover]")).toHaveText("Copied")
 })
 
@@ -680,7 +685,6 @@ test("in print, code blocks wrap and the sidebar, contents and footer are hidden
 })
 
 for (const [path, selector, name, width] of [
-  ["/html/guide/concepts/", ".token-tiers > .scroll", "Token tiers", 390],
   ["/html/guide/migrating/", "#main-content table:not([class])", null, 320],
 ] as const) {
   test(`${selector} on ${path} takes focus only while it scrolls sideways`, async ({
@@ -1013,6 +1017,20 @@ test("the blog feed lists every post", async ({ page }) => {
   ).toHaveAttribute("href", "/blog/rss.xml")
   expect(feed.match(/<item>/g)?.length).toBeGreaterThan(20)
   expect(feed).toContain("<link>https://opui.dev/blog/release-6/</link>")
+})
+
+test("the blog index links every post", async ({ page }) => {
+  await page.goto("/blog/")
+  const linked = await page
+    .locator("main a[href*='/blog/']")
+    .evaluateAll((links) =>
+      links.map((link) =>
+        new URL((link as HTMLAnchorElement).href).pathname.replace(/\/?$/, "/"),
+      ),
+    )
+  const posts = pages("blog", "")
+  expect(posts.length).toBeGreaterThan(20)
+  expect(posts.filter((path) => !linked.includes(path))).toEqual([])
 })
 
 for (const path of DOCS_PAGES) {

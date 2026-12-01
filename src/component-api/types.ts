@@ -11,6 +11,7 @@ export type ApiPart = {
   code?: string
   component?: string
   description: string
+  htmlDescription?: string
   legacy?: { props?: string[]; slots?: string[] }
   model?: boolean
   props?: string[]
@@ -18,7 +19,7 @@ export type ApiPart = {
   slots?: string[]
 }
 
-export type ApiElement = {
+type ApiElement = {
   members: {
     description: string
     kind: "event" | "method" | "property"
@@ -54,6 +55,16 @@ export type CustomProperties = Record<
   { description: string; kind: "input" | "output" }
 >
 
+export type DocsPage = {
+  apis?: string[]
+  base?: string
+  examples?: string[]
+  fallbacks?: Record<string, string>
+  features?: { core?: string[]; ignore?: string[] }
+  title: string
+  uses?: string[]
+}
+
 export type ComponentApi = {
   component: string
   css?: string[]
@@ -69,7 +80,10 @@ export type ComponentApi = {
   options: ApiOption[]
   page?: string
   parts: ApiPart[]
-  root: Pick<ApiPart, "anchorName" | "code" | "description" | "selector">
+  root: Pick<
+    ApiPart,
+    "anchorName" | "code" | "description" | "htmlDescription" | "selector"
+  >
   slots?: { description: string; name: string }[]
   source?: string
 }

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs"
+import { posix } from "node:path"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
+import { FIREFOX_DOWNLOAD_NAVIGATE, failsIn } from "../expectations"
 import { instantScrolling } from "./fixtures"
 
 const ORIGIN = "https://opui.test"
@@ -10,6 +12,22 @@ const source = (file: string) =>
     new URL(`../../packages/opui/elements/${file}`, import.meta.url),
     "utf8",
   )
+
+const IMPORT = /^import \{([^}]*)\} from "(\.{1,2}\/[^"]+)"\n/gm
+
+const classic = (file: string): string =>
+  source(file)
+    .replaceAll(IMPORT, (_, names: string, specifier: string) => {
+      const list = names
+        .split(",")
+        .map((name) => name.trim())
+        .filter(Boolean)
+        .join(", ")
+      return `const { ${list} } = (() => {\n${classic(posix.join(posix.dirname(file), specifier))}\nreturn { ${list} }\n})()\n`
+    })
+    .replaceAll(/^export /gm, "")
+
+const served = (url: string) => source(new URL(url).pathname.slice(1))
 
 const TRACKER = `{
   window.pendingTimers = new Map()
@@ -82,15 +100,15 @@ declare global {
 type Order = "after" | "before"
 
 const open = async (page: Page, file: string, markup: string, order: Order) => {
-  const script =
-    order === "before"
-      ? `<script>{${source(file).replaceAll(/^export /gm, "")}}</script>`
-      : ""
+  const script = order === "before" ? `<script>{${classic(file)}}</script>` : ""
   await page.addInitScript(TRACKER)
   await page.route(`${ORIGIN}/**`, (route) =>
     route.fulfill(
       route.request().url().endsWith(".js")
-        ? { body: source(file), contentType: "text/javascript" }
+        ? {
+            body: served(route.request().url()),
+            contentType: "text/javascript",
+          }
         : {
             body: `<!doctype html><html lang="en"><head>${script}</head><body>${markup}</body></html>`,
             contentType: "text/html",
@@ -280,8 +298,8 @@ const ELEMENTS: Scenario[] = [
         </div>
         <ul class="ui-list">
           <li>
-            <div class="ui-text"><p>lou.png</p></div>
-            <div class="ui-end"><button class="ui-button" type="button" aria-label="Remove lou.png" command="--remove" commandfor="photos" value="lou">x</button></div>
+            <div class="ui-text"><p>kinga.png</p></div>
+            <div class="ui-end"><button class="ui-button" type="button" aria-label="Remove kinga.png" command="--remove" commandfor="photos" value="kinga">x</button></div>
           </li>
         </ul>
       </div>
@@ -320,8 +338,8 @@ const ELEMENTS: Scenario[] = [
       expect(await selected).toEqual(["b.png", "c.png"])
       await expect(input).toHaveValue("")
       const removed = heard("remove")
-      await page.getByRole("button", { name: "Remove lou.png" }).click()
-      expect(await removed).toEqual(["lou"])
+      await page.getByRole("button", { name: "Remove kinga.png" }).click()
+      expect(await removed).toEqual(["kinga"])
     },
   },
   {
@@ -457,7 +475,7 @@ const ELEMENTS: Scenario[] = [
     file: "reactions.js",
     markup: `<opui-reactions class="ui-reactions" quick-label="Thumbs up" quick-text="Up" quick-value="+1">
       <div class="ui-toggle-group" role="group" aria-label="Reactions">
-        <label class="ui-toggle-button ui-unused"><input type="checkbox" name="reaction" value="+1" aria-label="Thumbs up" /><span aria-hidden="true">Up</span></label>
+        <label class="ui-toggle-button ui-suggested"><input type="checkbox" name="reaction" value="+1" aria-label="Thumbs up" /><span aria-hidden="true">Up</span></label>
       </div>
       <span class="ui-sr-only" role="status"></span>
     </opui-reactions>`,
@@ -481,11 +499,11 @@ const ELEMENTS: Scenario[] = [
       })
       await pill.click()
       await expect(quick).not.toBeChecked()
-      expect(
-        await page.evaluate(
-          () => (window as unknown as { asked: unknown }).asked,
-        ),
-      ).toEqual({ checked: true, value: "+1" })
+      await expect
+        .poll(() =>
+          page.evaluate(() => (window as unknown as { asked: unknown }).asked),
+        )
+        .toEqual({ checked: true, value: "+1" })
       await page.evaluate(() => {
         document.querySelector("opui-reactions")!.set("+1", {
           checked: true,
@@ -495,7 +513,7 @@ const ELEMENTS: Scenario[] = [
       })
       await expect(quick).toBeChecked()
       await expect(pill).toHaveText("Up 1")
-      await expect(pill).not.toHaveClass(/ui-unused/)
+      await expect(pill).not.toHaveClass(/ui-suggested/)
       await page.evaluate(() => {
         const element = document.querySelector("opui-reactions")!
         element.delete("+1")
@@ -504,8 +522,32 @@ const ELEMENTS: Scenario[] = [
       await expect(quick).not.toBeChecked()
       await expect(quick).toHaveAccessibleName("Thumbs up")
       await expect(pill).toHaveText("Up")
-      await expect(pill).toHaveClass(/ui-unused/)
+      await expect(pill).toHaveClass(/ui-suggested/)
       await expect(page.getByRole("status")).toHaveText("Thumbs up removed")
+      const applyAtOnce = () =>
+        page.evaluate(() => {
+          const element = document.querySelector("opui-reactions")!
+          element.addEventListener(
+            "reaction",
+            (event) => {
+              const { checked, value } = (event as CustomEvent).detail
+              element.set(value, {
+                checked,
+                label: checked ? "Thumbs up, 1" : "Thumbs up",
+                text: checked ? "Up 1" : "Up",
+              })
+            },
+            { once: true },
+          )
+        })
+      await applyAtOnce()
+      await pill.click()
+      await expect(quick).toBeChecked()
+      await expect(pill).toHaveText("Up 1")
+      await applyAtOnce()
+      await pill.click()
+      await expect(quick).not.toBeChecked()
+      await expect(pill).toHaveText("Up")
     },
   },
   {
@@ -552,6 +594,20 @@ const ELEMENTS: Scenario[] = [
             .items.map((item) => item.parentElement!.textContent!.trim()),
         ),
       ).toEqual(["Email", "Push"])
+      await page.mouse.move(0, 0)
+      const setAll = (checked: boolean) =>
+        page.evaluate((checked) => {
+          for (const input of document.querySelector("opui-select-all")!
+            .items) {
+            input.checked = checked
+          }
+        }, checked)
+      await setAll(false)
+      await expect(all).toHaveJSProperty("checked", false)
+      await expect(all).toHaveJSProperty("indeterminate", false)
+      await setAll(true)
+      await expect(all).toHaveJSProperty("checked", true)
+      await expect(all).toHaveJSProperty("indeterminate", false)
     },
   },
   {
@@ -672,10 +728,7 @@ const openWith = async (page: Page, markup: string) => {
     const url = route.request().url()
     return route.fulfill(
       url.endsWith(".js")
-        ? {
-            body: source(url.slice(url.lastIndexOf("/") + 1)),
-            contentType: "text/javascript",
-          }
+        ? { body: served(url), contentType: "text/javascript" }
         : {
             body: `<!doctype html><html lang="en"><head></head><body>${markup}</body></html>`,
             contentType: "text/html",
@@ -798,6 +851,78 @@ test("character-count.js follows a control the page renders after it, sets or re
   expect(restored, "the replaced control gets its own value back").toBe(true)
 })
 
+test("followControl finds a Field part's control through its button's commandfor, or else its field, and syncs the part on each change until it disconnects", async ({
+  page,
+}) => {
+  await openWith(
+    page,
+    `<form>
+      <div class="ui-field">
+        <label class="ui-label" for="bio">Bio</label>
+        <span class="ui-field-container"><textarea id="bio" maxlength="20"></textarea></span>
+        <span class="ui-end-text"><span id="count"></span></span>
+      </div>
+      <div class="ui-field">
+        <label class="ui-label" for="quantity">Quantity</label>
+        <span class="ui-field-container">
+          <input id="quantity" max="3" type="number" value="1" />
+          <span class="ui-end"><span id="step"><button type="button" commandfor="bio">+</button></span></span>
+        </span>
+      </div>
+    </form>`,
+  )
+  const result = await page.evaluate(async (url) => {
+    const { followControl } = await import(url)
+    const log: string[] = []
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 10))
+    const count = followControl(document.getElementById("count"), {
+      attributes: ["maxlength"],
+      sync: () => log.push("count"),
+      value: true,
+    })
+    const button = () => document.querySelector("#step button")
+    const step = followControl(document.getElementById("step"), {
+      attributes: ["max"],
+      button,
+      sync: () => log.push("step"),
+    })
+    const controls = () => [count.control?.id, step.control?.id ?? null]
+    const found = [controls()]
+    button()!.setAttribute("commandfor", "quantity")
+    found.push(controls())
+    count.connect()
+    step.connect()
+    await settle()
+    const connected = log.splice(0)
+    const bio = document.querySelector("textarea")!
+    bio.value = "Bass"
+    document.querySelector("input")!.max = "4"
+    bio.maxLength = 30
+    await settle()
+    const changed = log.splice(0)
+    document.querySelector("form")!.reset()
+    await settle()
+    const reset = log.splice(0)
+    count.disconnect()
+    step.disconnect()
+    bio.value = "Drums"
+    bio.maxLength = 40
+    document.querySelector("form")!.reset()
+    await settle()
+    return { changed, connected, found, reset, stopped: log }
+  }, `${ORIGIN}/internal/field-part.js`)
+  expect(result).toEqual({
+    changed: ["count", "count", "step"],
+    connected: ["count", "step", "count", "step"],
+    found: [
+      ["bio", null],
+      ["bio", "quantity"],
+    ],
+    reset: ["count"],
+    stopped: [],
+  })
+})
+
 test("step-button.js marks its limit when the page sets the value, sharing one value hook with character-count.js", async ({
   page,
 }) => {
@@ -873,9 +998,7 @@ test("an element removes a global attribute set to null or undefined, as React a
   expect(attributes).toEqual({ removed: [], set: ["class", "title"] })
 })
 
-test("close-on-navigate.js closes a drawer on a click on a link in it, unless the link has data-keep-open", async ({
-  page,
-}) => {
+const navigationDrawer = async (page: Page) => {
   await page.route(`${ORIGIN}/**`, (route) =>
     route.fulfill(
       route.request().url().endsWith(".js")
@@ -889,7 +1012,16 @@ test("close-on-navigate.js closes a drawer on a click on a link in it, unless th
               <script>
                 document.addEventListener("click", (event) => {
                   const link = event.target.closest("a")
-                  if (!link) return
+                  if (
+                    !link ||
+                    link.target ||
+                    link.hasAttribute("download") ||
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey
+                  ) {
+                    return
+                  }
                   event.preventDefault()
                   history.pushState(null, "", link.href)
                 })
@@ -898,6 +1030,8 @@ test("close-on-navigate.js closes a drawer on a click on a link in it, unless th
               <dialog aria-label="Navigate" class="ui-drawer" data-close-on-navigate>
                 <a href="/chat">Chat</a>
                 <a data-keep-open href="/chat?pages=2">Load more</a>
+                <a href="/help" target="_blank">Help</a>
+                <a download="export.csv" href="data:text/csv,a%2Cb">Export</a>
               </dialog>
             </body></html>`,
             contentType: "text/html",
@@ -905,7 +1039,7 @@ test("close-on-navigate.js closes a drawer on a click on a link in it, unless th
     ),
   )
   await instantScrolling(page)
-  await page.goto(`${ORIGIN}/chat?with=lou`)
+  await page.goto(`${ORIGIN}/chat?with=kinga`)
   const drawer = page.getByRole("dialog", { name: "Navigate" })
   const show = () =>
     page.evaluate(() => document.querySelector("dialog")!.showModal())
@@ -915,8 +1049,24 @@ test("close-on-navigate.js closes a drawer on a click on a link in it, unless th
         Symbol.for("opui-close-on-navigate")
       ],
   )
+  return { drawer, show }
+}
+
+test("close-on-navigate.js closes a drawer on a click on a link in it, unless the link has data-keep-open or opens elsewhere", async ({
+  page,
+}) => {
+  const { drawer, show } = await navigationDrawer(page)
 
   await show()
+  const opened = page.context().waitForEvent("page")
+  await drawer.getByRole("link", { name: "Help" }).click()
+  await (await opened).close()
+  await expect(drawer).toBeVisible()
+  await drawer
+    .getByRole("link", { name: "Chat" })
+    .click({ modifiers: ["Shift"] })
+  await expect(drawer).toBeVisible()
+  await expect(page).toHaveURL(`${ORIGIN}/chat?with=kinga`)
   await drawer.getByRole("link", { name: "Load more" }).click()
   await expect(page).toHaveURL(`${ORIGIN}/chat?pages=2`)
   await expect(drawer).toBeVisible()
@@ -929,4 +1079,17 @@ test("close-on-navigate.js closes a drawer on a click on a link in it, unless th
   await show()
   await page.evaluate(() => history.pushState(null, "", "/photos"))
   await expect(drawer).toBeHidden()
+})
+
+test("close-on-navigate.js keeps a drawer open on a click on a download link in it", async ({
+  browserName,
+  page,
+}) => {
+  failsIn(browserName, { firefox: FIREFOX_DOWNLOAD_NAVIGATE })
+  const { drawer, show } = await navigationDrawer(page)
+  await show()
+  const downloaded = page.waitForEvent("download")
+  await drawer.getByRole("link", { name: "Export" }).click()
+  await (await downloaded).cancel()
+  await expect(drawer).toBeVisible()
 })

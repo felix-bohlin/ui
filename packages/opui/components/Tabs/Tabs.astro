@@ -13,6 +13,7 @@ const {
   orientation,
   overflow,
   role,
+  stretch,
   value,
   variant,
   ...rest
@@ -31,6 +32,7 @@ const html = await tabsContext.provide({ groupName, value }, () =>
     "ui-tabs",
     orientation === "vertical" && "ui-vertical",
     overflow && overflow !== "scroll" && `ui-overflow-${overflow}`,
+    stretch && "ui-stretch",
     variant && variant !== "tonal" && `ui-${variant}`,
     className,
   ]}

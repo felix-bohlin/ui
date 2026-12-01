@@ -1,6 +1,11 @@
 import type { CustomProperties } from "../types"
 
 export default {
+  "--_accent": {
+    description:
+      "Color of the selected label, and of the indicator of `.ui-line`. `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset.",
+    kind: "input",
+  },
   "--_duration": {
     description:
       "Duration of the color transitions, `--ui-duration-fast` times `--_motion`.",
@@ -18,7 +23,7 @@ export default {
   },
   "--_indicator-bg-color": {
     description:
-      "Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-accent` and falls back to `--ui-text-strong`.",
+      "Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-indicator-bg-color` and falls back to `--_accent`.",
     kind: "input",
   },
   "--_indicator-duration": {
@@ -27,7 +32,8 @@ export default {
     kind: "output",
   },
   "--_indicator-size": {
-    description: "Thickness of the line under the selected tab.",
+    description:
+      "Thickness of the line under the selected tab. `--ui-tabs-indicator-size`, or `--ui-border-width-large` when a theme leaves it unset.",
     kind: "input",
   },
   "--_inset": {
@@ -37,6 +43,11 @@ export default {
   },
   "--_motion": {
     description: "Motion multiplier for the transitions. `0` turns them off.",
+    kind: "input",
+  },
+  "--_padding-inline": {
+    description:
+      "Inline padding of a tab. `--ui-tabs-padding-inline`, or `--ui-space-4` when a theme leaves it unset.",
     kind: "input",
   },
   "--_panel-gap": {
@@ -61,7 +72,12 @@ export default {
   },
   "--_selected-border-color": {
     description:
-      "Border color of the selected tab. `--ui-control-border-color`, or `--ui-field-border-color` when the theme doesn't set it, so the pill reaches 3:1 against the track; the variant classes set it to `transparent`.",
+      "Border color of the selected tab. `--ui-control-border-color`, or `--ui-field-border-color` when the theme doesn't set it, so the pill reaches 3:1 against the track. `.ui-filled` sets it to `--ui-control-border-color-filled`, `transparent` when the theme doesn't set it, and `.ui-line` and `.ui-outlined` to `transparent`.",
+    kind: "input",
+  },
+  "--_selected-radius": {
+    description:
+      "Corner radius of the selected tab. `--ui-tabs-selected-radius`, or `--_radius` less `--_inset` and `--_track-border-width`, so the corners nest.",
     kind: "input",
   },
   "--_selected-shadow": {
@@ -71,7 +87,12 @@ export default {
   },
   "--_selected-text-color": {
     description:
-      "Text color of the selected tab. Defaults to `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset. `.ui-filled` sets it to `--ui-on-selected-strong`.",
+      "Text color of the selected tab. `--ui-tabs-selected-text-color`, or `--_accent` when a theme leaves it unset. `.ui-line` and `.ui-outlined` set it to `--_accent`, and `.ui-filled` to `--ui-on-selected-strong`.",
+    kind: "input",
+  },
+  "--_size": {
+    description:
+      "Least height of a tab. `--ui-tabs-size`, or `auto` when a theme leaves it unset. `auto` in `.ui-line` and `.ui-vertical`.",
     kind: "input",
   },
   "--_text-color": {
@@ -81,7 +102,7 @@ export default {
   },
   "--_track-bg-color": {
     description:
-      "Background of the track behind the tabs. Defaults to `--ui-surface-tonal`.",
+      "Background of the track behind the tabs. `--ui-tabs-track-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.",
     kind: "input",
   },
   "--_track-border-color": {

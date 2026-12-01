@@ -26,6 +26,7 @@ const routed = (note: (link: string) => string) => ({
 
 export const whatsNew = {
   accordion: [
+    `Themes can set <a href="#api"><code>--ui-accordion-summary-bg-color</code></a> and <code>--ui-accordion-summary-text-color</code> for a filled summary, <code>--ui-accordion-summary-border-color</code> for a line under it, <code>--ui-accordion-bg-color</code> and <code>--ui-accordion-border-color</code> to box a plain accordion, and <code>--ui-accordion-padding</code>, <code>--ui-accordion-content-font-size</code> and <code>--ui-accordion-icon-size</code>, as the brutalist theme does.`,
     slots(
       `Breaking: no <code>role="region"</code>, <code>aria-labelledby</code> or <code>aria-controls</code>. <a href="#accessibility"><code>details</code> and <code>summary</code></a> announce the disclosure on their own.`,
     ),
@@ -108,6 +109,7 @@ export const whatsNew = {
     ),
   ],
   avatar: [
+    `Themes can set <a href="#api"><code>--ui-avatar-bg-color</code></a>, <code>--ui-avatar-text-color</code> and <code>--ui-avatar-border-color</code> for a ring, and the small and large sizes and the letter sizes, as the brutalist theme does.`,
     routed(
       (link) =>
         `A link avatar takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
@@ -431,7 +433,7 @@ export const whatsNew = {
   ],
   checkbox: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
-    `Themes can set <a href="#api"><code>--ui-choice-checked-border-color</code></a> to keep a border on checked boxes, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked box, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-choice-checked-border-color</code></a> to keep a border on checked boxes, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked box, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -501,6 +503,7 @@ export const whatsNew = {
     },
   ],
   chip: [
+    `Themes can set <a href="#api"><code>--ui-chip-bg-color</code></a>, <code>--ui-chip-outlined-bg-color</code> and <code>--ui-chip-shadow</code> for the fills and shadow, and <code>--ui-chip-padding-inline</code>, <code>--ui-chip-icon-padding-inline</code> and <code>--ui-chip-icon-size</code>, as the brutalist theme does.`,
     `<a href="#accent">Accent</a> paints a chip in the current palette, with no meaning and no dot shape, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives a tag any color.`,
     routed(
       (link) =>
@@ -1129,7 +1132,7 @@ export const whatsNew = {
   ],
   radio: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
-    `Themes can set <a href="#api"><code>--ui-radio-checked-bg-color</code></a> and <code>--ui-radio-dot-bg-color</code> for a ring with a dot, <code>--ui-choice-checked-border-color</code> to keep the border, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked radio, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-radio-checked-bg-color</code></a> and <code>--ui-radio-dot-bg-color</code> for a ring with a dot, <code>--ui-choice-checked-border-color</code> to keep the border, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked radio, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -1272,7 +1275,7 @@ export const whatsNew = {
   ],
   switch: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
-    `Themes can set <a href="#api"><code>--ui-switch-thumb-border-color</code></a> and <code>--ui-switch-thumb-checked-bg-color</code> for the thumb, <code>--ui-choice-checked-border-color</code> to keep the track's border, <code>--ui-choice-label-font-weight</code> for the labels, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-switch-thumb-border-color</code></a> and <code>--ui-switch-thumb-checked-bg-color</code> for the thumb, <code>--ui-switch-thumb-offset</code> for its space from the track's end, <code>--ui-choice-checked-border-color</code> to keep the track's border, <code>--ui-choice-label-font-weight</code> for the labels, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -1528,6 +1531,7 @@ export const whatsNew = {
     },
   ],
   toggle: [
+    `Themes can set <a href="#api"><code>--ui-toggle-button-bg-color</code></a>, <code>--ui-toggle-button-hover-bg-color</code>, <code>--ui-toggle-button-shadow</code>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code>, <code>--ui-toggle-button-gap</code> and <code>--ui-toggle-button-icon-size</code>, as the brutalist theme does.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> on <code>ToggleGroup</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `A <a href="#toggle-button">standalone toggle</a> takes <code>--ui-shadow-control</code> like buttons, and corners are capped at half the height so a round radius doesn't clip <a href="#toggle-group">groups</a>.`,
     `A <a href="#toggle-button">checked <code>ToggleButton</code></a> is filled with <code>--ui-primary</code> in every contrast mode, not only a tint.`,
@@ -1594,6 +1598,7 @@ export const whatsNew = {
     `Themes can shrink a <a href="#toggle-button">toggle button</a> while it's pressed with <code>--ui-state-active-scale</code>, except in a group.`,
   ],
   tooltip: [
+    `Themes can set <a href="#api"><code>--ui-tooltip-bg-color</code></a>, <code>--ui-tooltip-text-color</code>, <code>--ui-tooltip-border-color</code>, <code>--ui-tooltip-padding</code> and <code>--ui-tooltip-offset</code>, as the brutalist theme does.`,
     {
       ...slots(
         `Breaking: <code>Tooltip</code> no longer renders <code>.ui-anchor</code>. Style <a href="#basics"><code>.ui-tooltip</code></a> instead.`,
@@ -1635,6 +1640,7 @@ export const whatsNew = {
     `Themes can make a tooltip without an arrow spring open with <a href="#api"><code>--ui-ease-move</code></a>.`,
   ],
   typography: [
+    `Themes can style <a href="#inline-text-elements"><code>kbd</code></a> with <code>--ui-kbd-bg-color</code>, <code>--ui-kbd-text-color</code>, <code>--ui-kbd-border-color</code>, <code>--ui-kbd-font-size</code> and <code>--ui-kbd-font-weight</code>, apart from <code>var</code>, as the brutalist theme does. Its font follows <code>--ui-font-family-code-inline</code>.`,
     `A <a href="#severity">severity class</a> on <code>.ui-p</code>, <code>.ui-caption</code> or <code>.ui-overline</code> colors the text in that tone, and <a href="#tabular-numbers"><code>.ui-tabular-nums</code></a> lines numbers up.`,
     `<a href="#heading-group">Overlines</a> read <code>--ui-text-subtle</code>, so a theme's secondary text color reaches them.`,
     `<a href="#inline-text-elements"><code>kbd</code> and <code>var</code></a> sit on <code>--ui-surface-inverse</code> with <code>--ui-on-inverse</code> text, like tooltips.`,

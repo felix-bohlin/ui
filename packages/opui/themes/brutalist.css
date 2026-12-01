@@ -3,6 +3,22 @@
 
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
+    --ui-accordion-bg-color: var(--ui-surface-raised);
+    --ui-accordion-border-color: var(--ui-border-color);
+    --ui-accordion-content-font-size: var(--ui-font-size-small);
+    --ui-accordion-icon-size: var(--ui-icon-size);
+    --ui-accordion-padding: calc(1rem * var(--ui-space-scale));
+    --ui-accordion-summary-bg-color: var(--ui-primary);
+    --ui-accordion-summary-border-color: var(--ui-border-color);
+    --ui-accordion-summary-text-color: var(--ui-on-primary);
+    --ui-avatar-bg-color: var(--ui-surface-raised);
+    --ui-avatar-border-color: var(--ui-border-color);
+    --ui-avatar-font-size: var(--ui-font-size-small);
+    --ui-avatar-font-size-large: var(--ui-font-size-400);
+    --ui-avatar-font-size-small: var(--ui-font-size-caption);
+    --ui-avatar-size-large: calc(48px * var(--ui-density));
+    --ui-avatar-size-small: calc(32px * var(--ui-density));
+    --ui-avatar-text-color: var(--ui-text);
     --ui-backdrop-bg-color: oklch(0 0 0 / 0.8);
     --ui-backdrop-blur: 0px;
     --ui-border-color: oklch(0 0 0);
@@ -43,11 +59,19 @@
     --ui-card-title-font-size: var(--ui-font-size-body);
     --ui-choice-accent: var(--ui-primary);
     --ui-choice-bg-color: transparent;
+    --ui-choice-card-padding: calc(0.625rem * var(--ui-space-scale));
     --ui-choice-card-selected-bg-color: var(--ui-selected);
     --ui-choice-card-selected-text-color: var(--ui-on-selected);
+    --ui-choice-card-shadow: none;
     --ui-choice-checked-border-color: var(--ui-border-color);
     --ui-choice-label-font-weight: var(--ui-font-weight-label);
     --ui-choice-on-accent: var(--ui-on-primary);
+    --ui-chip-bg-color: var(--ui-surface);
+    --ui-chip-icon-padding-inline: calc(0.625rem * var(--ui-space-scale));
+    --ui-chip-icon-size: var(--ui-icon-size-x-small);
+    --ui-chip-outlined-bg-color: var(--ui-surface-raised);
+    --ui-chip-padding-inline: calc(0.625rem * var(--ui-space-scale));
+    --ui-chip-shadow: none;
     --ui-chip-size: calc(24px * var(--ui-density));
     --ui-chip-size-large: calc(32px * var(--ui-density));
     --ui-chip-size-small: calc(22px * var(--ui-density));
@@ -115,6 +139,11 @@
     --ui-font-weight-label: 700;
     --ui-gray-chroma: 0.03;
     --ui-gray-hue: 260;
+    --ui-kbd-bg-color: var(--ui-surface-raised);
+    --ui-kbd-border-color: var(--ui-border-color);
+    --ui-kbd-font-size: var(--ui-font-size-caption);
+    --ui-kbd-font-weight: var(--ui-font-weight-heading);
+    --ui-kbd-text-color: var(--ui-text);
     --ui-letter-spacing-display: 0;
     --ui-letter-spacing-heading: 0;
     --ui-line-height-compact: 1.5;
@@ -166,6 +195,7 @@
     --ui-switch-thumb-bg-color: var(--ui-surface-raised);
     --ui-switch-thumb-border-color: var(--ui-border-color);
     --ui-switch-thumb-checked-bg-color: var(--ui-surface-raised);
+    --ui-switch-thumb-offset: calc(6px * var(--ui-density));
     --ui-switch-track-inline-size-small: calc(36px * var(--ui-density));
     --ui-table-cell-padding-block: calc(1rem * var(--ui-space-scale));
     --ui-table-cell-padding-inline: calc(1rem * var(--ui-space-scale));
@@ -187,6 +217,19 @@
     --ui-target-min-size: 0px;
     --ui-text: light-dark(oklch(0 0 0), oklch(0.925 0 0));
     --ui-text-strong: var(--ui-text);
+    --ui-toggle-button-bg-color: var(--ui-surface-raised);
+    --ui-toggle-button-font-weight: var(--ui-font-weight-heading);
+    --ui-toggle-button-gap: calc(0.25rem * var(--ui-space-scale));
+    --ui-toggle-button-hover-bg-color: var(--ui-surface-raised);
+    --ui-toggle-button-icon-size: var(--ui-icon-size-small);
+    --ui-toggle-button-padding-inline: calc(0.75rem * var(--ui-space-scale));
+    --ui-toggle-button-shadow: none;
+    --ui-tooltip-bg-color: var(--ui-surface-raised);
+    --ui-tooltip-border-color: var(--ui-border-color);
+    --ui-tooltip-offset: calc(0.25rem * var(--ui-space-scale));
+    --ui-tooltip-padding: calc(0.375rem * var(--ui-space-scale))
+      calc(0.75rem * var(--ui-space-scale));
+    --ui-tooltip-text-color: var(--ui-text);
     --ui-track-bg-color: var(--ui-surface-raised);
     --ui-underline-hover-thickness: 2px;
     --ui-underline-thickness: 2px;

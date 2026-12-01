@@ -4,7 +4,8 @@
       var(--_thumb-size),
       max(
         0px,
-        var(--_track-inline-size) - var(--_thumb-size) - var(--_thumb-inset) * 3
+        var(--_track-inline-size) - var(--_thumb-size) -
+          var(--_thumb-inset-inline) * 3
       )
     );
     --_size: var(--_track-block-size);
@@ -14,6 +15,7 @@
       (var(--_track-block-size) - var(--_thumb-size)) / 2,
       1px
     );
+    --_thumb-inset-inline: var(--ui-switch-thumb-offset, var(--_thumb-inset));
     --_thumb-outline-width: 0;
     --_thumb-size: round(var(--ui-switch-thumb-size), 1px);
     --_track-bg-color: var(
@@ -64,7 +66,7 @@
         content: "";
         inline-size: var(--_thumb-size);
         inset-block-start: var(--_thumb-inset);
-        inset-inline-start: var(--_thumb-inset);
+        inset-inline-start: var(--_thumb-inset-inline);
         outline: var(--_thumb-outline-width) solid
           var(--ui-switch-thumb-border-color, var(--_thumb-bg-color));
         outline-offset: calc(-1 * var(--ui-border-width));
@@ -102,7 +104,8 @@
           );
 
           inset-inline-start: calc(
-            var(--_track-inline-size) - var(--_thumb-size) - var(--_thumb-inset)
+            var(--_track-inline-size) - var(--_thumb-size) -
+              var(--_thumb-inset-inline)
           );
         }
       }
@@ -111,6 +114,12 @@
         --_thumb-outline-width: calc(
           var(--_thumb-inset) + var(--ui-border-width)
         );
+      }
+
+      @container style(--ui-switch-thumb-border-color) {
+        &::after {
+          outline: none;
+        }
       }
     }
 
@@ -134,7 +143,7 @@
       .ui-icon-checked {
         color: var(--_on-accent);
         display: none;
-        margin-inline-start: var(--_thumb-inset);
+        margin-inline-start: var(--_thumb-inset-inline);
       }
 
       .ui-icon-unchecked,
@@ -158,7 +167,8 @@
 
       .ui-icon-unchecked {
         margin-inline-start: calc(
-          var(--_track-inline-size) - var(--_icon-size) - var(--_thumb-inset)
+          var(--_track-inline-size) - var(--_icon-size) -
+            var(--_thumb-inset-inline)
         );
       }
     }

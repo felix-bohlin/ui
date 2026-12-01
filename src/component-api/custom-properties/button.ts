@@ -152,12 +152,17 @@ export default {
   },
   "--_selected-bg-color": {
     description:
-      'Background of the current page (`aria-current="page"`) in text and outlined buttons: `--_accent` at `--ui-state-selected-alpha-accent`, the tint of the current `List` row, so a theme tunes it apart from the hover and press feedback. Outlined buttons mix it into their rest fill, `--_outlined-bg-color`, so the current page stands out from any fill a theme gives them.',
+      'Background of the current page (`aria-current="page"`) in text and outlined buttons: `--ui-button-selected-bg-color`, else `--_accent` at `--ui-state-selected-alpha-accent`, the tint of the current `List` row, so a theme tunes it apart from the hover and press feedback. Outlined buttons mix it into their rest fill, `--_outlined-bg-color`, so the current page stands out from any fill a theme gives them.',
     kind: "output",
   },
   "--_selected-text-color": {
     description:
-      "Text color of the current page in text, outlined and tonal buttons. `--ui-text-strong`, which stays readable on the tint in every theme.",
+      "Text color of the current page in text and outlined buttons: `--ui-button-selected-text-color`, else `--ui-text-strong`, which stays readable on the tint in every theme. Tonal buttons keep `--ui-text-strong`.",
+    kind: "output",
+  },
+  "--_selected-tint-bg-color": {
+    description:
+      "The current page's fill when a theme sets no `--ui-button-selected-bg-color`: `--_accent` at `--ui-state-selected-alpha-accent`, mixed into `--_outlined-bg-color` on outlined buttons.",
     kind: "output",
   },
   "--_shadow": {

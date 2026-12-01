@@ -72,10 +72,17 @@
       --ui-button-radius,
       var(--ui-control-radius, var(--ui-radius))
     );
-    --_selected-bg-color: oklch(
+    --_selected-bg-color: var(
+      --ui-button-selected-bg-color,
+      var(--_selected-tint-bg-color)
+    );
+    --_selected-text-color: var(
+      --ui-button-selected-text-color,
+      var(--ui-text-strong)
+    );
+    --_selected-tint-bg-color: oklch(
       from var(--_accent) l c h / var(--ui-state-selected-alpha-accent)
     );
-    --_selected-text-color: var(--ui-text-strong);
     --_shadow: none;
     --_size: var(--ui-button-size);
     --_start-end-radius: var(--_radius);
@@ -418,7 +425,7 @@
     :where(.ui-control-group.ui-outlined) > & {
       --_bg-color: var(--_outlined-bg-color);
       --_border-color: var(--ui-control-border-color, var(--_accent));
-      --_selected-bg-color: color-mix(
+      --_selected-tint-bg-color: color-mix(
         in oklch,
         var(--_accent) var(--ui-state-selected-alpha-accent),
         var(--_outlined-bg-color)
@@ -517,7 +524,7 @@
 
         &[aria-current="page"] {
           --_bg-color: var(--_tonal-selected-bg-color);
-          --_text-color: var(--_selected-text-color);
+          --_text-color: var(--ui-text-strong);
         }
       }
     }

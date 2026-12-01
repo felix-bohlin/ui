@@ -105,6 +105,8 @@ const componentTokens = [
   "--ui-button-padding-inline-small",
   "--ui-button-padding-inline-x-small",
   "--ui-button-radius",
+  "--ui-button-selected-bg-color",
+  "--ui-button-selected-text-color",
   "--ui-button-shadow",
   "--ui-button-size",
   "--ui-button-size-large",

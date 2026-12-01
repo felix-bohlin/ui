@@ -122,6 +122,10 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Horizontal padding of `Button` with `.ui-x-small`. When unset, `1ex`.",
   "--ui-button-radius":
     "Corner radius for `Button`, `ControlGroup`, `ToggleButton` and `ToggleGroup`. When unset, they follow `--ui-control-radius`, then `--ui-radius`, also where it's set on a part of the page.",
+  "--ui-button-selected-bg-color":
+    "Background of the current page (`aria-current=\"page\"`) in a text or outlined `Button`, also in a `ControlGroup`. When unset, the button's accent at `--ui-state-selected-alpha-accent`, mixed into an outlined button's own fill. Tonal and filled buttons keep their own current page.",
+  "--ui-button-selected-text-color":
+    "Text color of the current page in a text or outlined `Button`, on `--ui-button-selected-bg-color`. When unset, `--ui-text-strong`.",
   "--ui-button-shadow":
     "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal`, and of the `Copy` confirmation. Buttons in a `ControlGroup` have none. When unset, `--ui-shadow-control`, the shadow buttons share with toggle buttons, outlined chips and fields. Set it to give buttons alone a shadow, like a pressable edge.",
   "--ui-button-size": "Default `Button` height.",

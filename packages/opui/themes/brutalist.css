@@ -38,6 +38,8 @@
     --ui-button-padding-inline-large: calc(2rem * var(--ui-space-scale));
     --ui-button-padding-inline-small: calc(0.75rem * var(--ui-space-scale));
     --ui-button-padding-inline-x-small: calc(0.625rem * var(--ui-space-scale));
+    --ui-button-selected-bg-color: var(--ui-selected);
+    --ui-button-selected-text-color: var(--ui-on-selected);
     --ui-callout-bg-color: var(--ui-surface);
     --ui-callout-content-gap: calc(0.125rem * var(--ui-space-scale));
     --ui-callout-gap: calc(0.75rem * var(--ui-space-scale));

@@ -185,6 +185,8 @@
     /* --ui-button-padding-inline: 1.5ex; */
     /* --ui-button-padding-inline-large: 2.5ex; */
     /* --ui-button-radius: var(--ui-radius); */
+    /* --ui-button-selected-bg-color: oklch(from var(--ui-button-accent) l c h / var(--ui-state-selected-alpha-accent)); */
+    /* --ui-button-selected-text-color: var(--ui-text-strong); */
     /* --ui-button-shadow: var(--ui-shadow-control); */
     /* --ui-button-text-padding-inline: var(--ui-button-padding-inline); */
 

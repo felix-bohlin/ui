@@ -314,6 +314,7 @@ export const whatsNew = {
       html: `<a href="#filled"><code>.ui-filled</code></a> fills the callout with the color of its severity, or of the current palette, under white text.`,
     },
     `Themes can set <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code>, <code>--ui-callout-gap</code>, <code>--ui-callout-content-gap</code>, <code>--ui-callout-icon-size</code> and <code>--ui-callout-title-font-size</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-callout-font-size</code></a>, <code>--ui-callout-title-font-weight</code>, <code>--ui-callout-description-text-color</code> for the text under the title, <code>--ui-callout-border-width</code> and <code>--ui-callout-radius</code>, as the bootstrap, govuk and shadcn themes do.`,
     {
       astro: `<a href="#dismissible"><code>closeButton</code></a> adds a close button that hides the callout, moves focus out of it and fires a cancelable <code>dismiss</code> event first. The <code>close-icon</code> slot replaces its icon.`,
       html: `<a href="#dismissible"><code>&lt;opui-callout&gt;</code></a> hides itself on <code>command="--dismiss"</code>, moves focus out of it and fires a cancelable <code>dismiss</code> event first. Import <code>opui-css/elements/callout.js</code>.`,
@@ -1539,6 +1540,7 @@ export const whatsNew = {
     },
     `Themes can make toasts spring in with <a href="#api"><code>--ui-ease-move</code></a>.`,
     `Toasts follow the callout tokens a theme sets, such as <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code> and <code>--ui-callout-gap</code>.`,
+    `Themes can set <a href="#api"><code>--ui-toast-bg-color</code></a> and <code>--ui-toast-text-color</code> for every toast, as the m3 theme does for its snackbars, and <code>--ui-toast-padding</code>, <code>--ui-toast-radius</code>, <code>--ui-toast-font-size</code>, <code>--ui-toast-shadow</code> and <code>--ui-toast-max-inline-size</code>, as the bootstrap theme does.`,
     `With <code>viewport-fit=cover</code>, toasts stay clear of a phone's notch and home indicator (<a href="#position">Position</a>).`,
     `A modal dialog <a href="#in-a-dialog">gets a toaster of its own</a>, and a toaster outside the open dialog warns in the console.`,
     `At most three toasts show at once, and <a href="#limit"><code>limit</code></a> changes it. Past it, the oldest is dismissed.`,

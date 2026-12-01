@@ -204,6 +204,12 @@
       oklch(from var(--ui-palette-source) 0.398 0.017 calc(h + 10)),
       oklch(from var(--ui-palette-source) 0.83 0.0178 calc(h + 14))
     );
+    --ui-toast-bg-color: var(--ui-surface-inverse);
+    --ui-toast-padding: calc(0.6875rem * var(--ui-space-scale))
+      calc(1rem * var(--ui-space-scale));
+    --ui-toast-radius: 0.25rem;
+    --ui-toast-shadow: var(--ui-dialog-shadow);
+    --ui-toast-text-color: var(--ui-on-inverse);
     --ui-toggle-button-font-weight: var(--ui-font-weight-label);
     --ui-toggle-button-icon-size: 1.125rem;
     --ui-toggle-button-padding-inline: calc(0.75rem * var(--ui-space-scale));

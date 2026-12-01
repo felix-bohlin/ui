@@ -65,6 +65,7 @@ const SECTIONS = [
   ["Table", "table"],
   ["Tabs", "tabs"],
   ["Timeline", "timeline"],
+  ["Toast", "toast"],
   ["Toggle button", "toggle-button"],
   ["Tooltip", "tooltip"],
   ["Divider", "divider"],

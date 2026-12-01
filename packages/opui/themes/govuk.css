@@ -20,7 +20,9 @@
     --ui-button-padding-inline-x-small: 0.5rem;
     --ui-button-shadow: 0 2px 0 light-dark(oklch(0.404 0 0), oklch(0 0 0));
     --ui-callout-bg-color: var(--ui-surface);
+    --ui-callout-border-width: 5px;
     --ui-callout-content-gap: calc(0.9375rem * var(--ui-space-scale) / 1.25);
+    --ui-callout-font-size: var(--ui-font-size-body);
     --ui-callout-title-font-size: var(--ui-font-size-h3);
     --ui-chip-padding-inline: calc(0.5rem * var(--ui-space-scale) / 1.25);
     --ui-chip-size: calc(1.875rem * var(--ui-density));

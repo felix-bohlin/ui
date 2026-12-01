@@ -97,16 +97,26 @@ export const themeTokenDescriptions: Record<string, string> = {
     "`Button` and `ControlGroup` height with `.ui-x-small`.",
   "--ui-callout-bg-color":
     "Background of a tonal `Callout` without a severity, and of a toast without one. When unset, `--ui-surface-tonal`. Severities keep their tint.",
+  "--ui-callout-border-width":
+    "Border width of a `Callout` and a toast. When unset, `--ui-border-width`.",
   "--ui-callout-content-gap":
     "Space between the parts of a `Callout`'s content, such as its title and the paragraph under it. When unset, `--ui-space-2`.",
+  "--ui-callout-description-text-color":
+    "Color of what follows the heading in the content of a `Callout` without a severity, such as the paragraph under its title. When unset, it keeps the callout's text color. Severities and filled callouts keep theirs.",
+  "--ui-callout-font-size":
+    "Font size of the content of a `Callout`, and of a toast's text unless `--ui-toast-font-size` is set. When unset, `--ui-font-size-small`.",
   "--ui-callout-gap":
     "Gap between the icon and the content of a `Callout`, and between its content and actions. A toast reads it for the gap between its icon, text and buttons. When unset, `--ui-space-4` in callouts and `--ui-space-2` in toasts.",
   "--ui-callout-icon-size":
     "Size of the icon in a `Callout` and a toast. When unset, `--ui-icon-size`.",
   "--ui-callout-padding":
-    "Padding of a `Callout` and a toast, one value or the block and the inline padding. When unset, `--ui-space-4`.",
+    "Padding of a `Callout` and a toast, one value or the block and the inline padding. When unset, `--ui-space-4`. A toast reads `--ui-toast-padding` first.",
+  "--ui-callout-radius":
+    "Corner radius of a `Callout`, and of a toast unless `--ui-toast-radius` is set. When unset, `--ui-radius`.",
   "--ui-callout-title-font-size":
     "Font size of the heading in a `Callout`. When unset, `--ui-font-size-body`.",
+  "--ui-callout-title-font-weight":
+    "Font weight of the heading in a `Callout`. When unset, `--ui-font-weight-label`.",
   "--ui-card-actions-padding-block":
     "Block padding of `Card` actions and of the `Dialog` footer, one value or the start and the end. When unset, `--ui-space-2` on both sides. `0 var(--ui-card-padding)` spaces them like the other parts: the gap above, the card padding below. `Accordion` actions take the start only.",
   "--ui-card-border-color":
@@ -850,6 +860,18 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Border of the current item's marker in a `Timeline`, and the line between the items before it in `.ui-tracked`. When unset, `--ui-selected-strong`.",
   "--ui-timeline-current-shadow":
     "The halo around the current item's marker in a `Timeline`. When unset, a ring of `--ui-space-1` in `--ui-selected-strong` at `--ui-state-selected-alpha-accent`.",
+  "--ui-toast-bg-color":
+    "Background of every toast, whatever its severity, with an edge in the same color unless `--ui-border-color-raised` is set. When unset, toasts take the callout fills: `--ui-callout-bg-color` without a severity and the severity's tint with one.",
+  "--ui-toast-font-size":
+    "Font size of a toast's text. When unset, `--ui-callout-font-size`, then `--ui-font-size-small`.",
+  "--ui-toast-max-inline-size": "Most width of a toast. When unset, `24rem`.",
+  "--ui-toast-padding":
+    "Padding of a toast, one value or the block and the inline padding. When unset, `--ui-callout-padding`, then `--ui-space-4`.",
+  "--ui-toast-radius":
+    "Corner radius of a toast. When unset, `--ui-callout-radius`, then `--ui-radius`.",
+  "--ui-toast-shadow": "Shadow of a toast. When unset, `--ui-shadow-overlay`.",
+  "--ui-toast-text-color":
+    "Text color of every toast, whatever its severity, also for its icon and buttons, to pair with `--ui-toast-bg-color`. When unset, toasts take the callout colors.",
   "--ui-toggle-button-bg-color":
     "Background of an unselected `ToggleButton`, alone and in a `ToggleGroup`. When unset, `transparent`.",
   "--ui-toggle-button-font-weight":

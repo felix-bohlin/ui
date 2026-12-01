@@ -124,6 +124,7 @@ describe("theme tokens", () => {
       "Table",
       "Tabs",
       "Timeline",
+      "Toast",
       "Toggle button",
       "Tooltip",
       "Divider",

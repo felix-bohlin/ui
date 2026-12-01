@@ -162,11 +162,16 @@
 
     /* Callout */
     /* --ui-callout-bg-color: var(--ui-surface-tonal); */
+    /* --ui-callout-border-width: var(--ui-border-width); */
     /* --ui-callout-content-gap: var(--ui-space-2); */
+    /* --ui-callout-description-text-color: var(--ui-text-subtle); */
+    /* --ui-callout-font-size: var(--ui-font-size-small); */
     /* --ui-callout-gap: var(--ui-space-4); */
     /* --ui-callout-icon-size: var(--ui-icon-size); */
     /* --ui-callout-padding: var(--ui-space-4); */
+    /* --ui-callout-radius: var(--ui-radius); */
     /* --ui-callout-title-font-size: var(--ui-font-size-body); */
+    /* --ui-callout-title-font-weight: var(--ui-font-weight-label); */
 
     /* Card */
     /* --ui-card-actions-padding-block: var(--ui-space-2); */
@@ -314,6 +319,15 @@
     /* Timeline */
     /* --ui-timeline-border-color: var(--ui-selected-strong); */
     /* --ui-timeline-current-shadow: 0 0 0 var(--ui-space-1) oklch(from var(--ui-selected-strong) l c h / var(--ui-state-selected-alpha-accent)); */
+
+    /* Toast */
+    /* --ui-toast-bg-color: var(--ui-surface-inverse); */
+    /* --ui-toast-font-size: var(--ui-callout-font-size); */
+    /* --ui-toast-max-inline-size: 24rem; */
+    /* --ui-toast-padding: var(--ui-callout-padding); */
+    /* --ui-toast-radius: var(--ui-callout-radius); */
+    /* --ui-toast-shadow: var(--ui-shadow-overlay); */
+    /* --ui-toast-text-color: var(--ui-on-inverse); */
 
     /* Toggle button */
     /* --ui-toggle-button-bg-color: transparent; */

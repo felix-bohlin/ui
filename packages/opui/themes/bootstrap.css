@@ -31,9 +31,11 @@
     --ui-button-padding-inline-large: 1rem;
     --ui-button-padding-inline-small: 0.5rem;
     --ui-button-padding-inline-x-small: 0.5rem;
+    --ui-callout-font-size: var(--ui-font-size-body);
     --ui-callout-gap: var(--ui-space-2);
     --ui-callout-icon-size: var(--ui-icon-size-small);
     --ui-callout-title-font-size: var(--ui-font-size-h4);
+    --ui-callout-title-font-weight: var(--ui-font-weight-heading);
     --ui-card-border-color: var(--ui-border-color-raised);
     --ui-card-header-gap: var(--ui-space-1);
     --ui-card-title-font-size: var(--ui-font-size-h5);
@@ -170,6 +172,10 @@
       oklch(0.473 0.006 248),
       oklch(0.765 0.007 248)
     );
+    --ui-toast-font-size: var(--ui-font-size-small);
+    --ui-toast-max-inline-size: 350px;
+    --ui-toast-padding: calc(0.75rem * var(--ui-space-scale));
+    --ui-toast-shadow: 0 0.5rem 1rem oklch(0 0 0 / 0.15);
     --ui-toggle-button-padding-inline: var(--ui-space-3);
     --ui-tooltip-bg-color: oklch(from var(--ui-surface-inverse) l c h / 0.9);
     --ui-track-bg-color: var(--ui-surface-filled);

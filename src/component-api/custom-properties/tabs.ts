@@ -102,7 +102,7 @@ export default {
   },
   "--_track-bg-color": {
     description:
-      "Background of the track behind the tabs. `--ui-tabs-track-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.",
+      "Background of each tab label, which together make the track behind the selected pill. `--ui-tabs-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.",
     kind: "input",
   },
   "--_track-border-color": {

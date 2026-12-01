@@ -17,7 +17,7 @@
       all: unset;
       color: var(--ui-field-label-text-color);
       font-weight: var(--ui-field-label-font-weight);
-      margin-block-end: var(--ui-space-4);
+      margin-block-end: var(--ui-fieldset-legend-gap, var(--ui-space-4));
 
       &:has(+ :where(.ui-description)) {
         margin-block-end: 0;
@@ -63,6 +63,10 @@
     /* Error / validation */
     &:has([aria-invalid="true"], :user-invalid) > :where(.ui-end-text) {
       color: var(--ui-invalid-text);
+
+      @container style(--ui-field-invalid-helper-font-weight) {
+        font-weight: var(--ui-field-invalid-helper-font-weight);
+      }
     }
 
     /* Required */
@@ -85,7 +89,7 @@
 
     display: flex;
     flex-direction: column;
-    gap: var(--ui-space-5);
+    gap: var(--ui-field-group-gap, var(--ui-space-5));
 
     /* If it only has checkboxes, radios, or switches */
     &:has(> :where(.ui-checkbox, .ui-radio, .ui-switch)):not(

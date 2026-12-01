@@ -12,9 +12,11 @@
 
     & > .ui-floating {
       background-color: var(--_bg-color);
+      border: var(--ui-tooltip-border-width, 0px) solid
+        var(--ui-tooltip-border-color, var(--ui-border-color));
       border-radius: var(--ui-radius-small);
       color: var(--_text-color);
-      font-size: var(--ui-font-size-small);
+      font-size: var(--ui-tooltip-font-size, var(--ui-font-size-small));
       line-height: var(--ui-line-height-tight);
       margin: var(--_offset);
       max-inline-size: var(--_max-inline-size);
@@ -22,7 +24,8 @@
         max-content,
         min(size, var(--_min-inline-size))
       );
-      padding: var(--ui-tooltip-padding, var(--ui-space-1) var(--ui-space-2));
+      padding-block: var(--ui-tooltip-padding-block, var(--ui-space-1));
+      padding-inline: var(--ui-tooltip-padding-inline, var(--ui-space-2));
       position-area: var(--ui-anchor-position-area, self-block-start);
       position-try-fallbacks:
         flip-inline,
@@ -33,10 +36,6 @@
         --ui-tooltip-shift-end flip-block;
       text-align: center;
       text-wrap: pretty;
-
-      @container style(--ui-tooltip-border-color) {
-        border: var(--ui-border-width) solid var(--ui-tooltip-border-color);
-      }
 
       @media (forced-colors: active) {
         border: var(--ui-border-width) solid CanvasText;

@@ -8,11 +8,11 @@ Lists meant to be used stand-alone or as part of Select elements
 */
   :where(.ui-list, .ui-menu),
   :where(.ui-field > .ui-field-container > select)::picker(select) {
-    --_bg-color: var(--ui-surface-filled);
+    --_bg-color: var(--ui-list-bg-color, var(--ui-surface-filled));
     --_check-image: var(--ui-icon-check);
     --_description-text-color: var(--ui-text-subtle);
     --_divider-border-color: var(--ui-border-color);
-    --_divider-gap: var(--ui-space-4);
+    --_divider-gap: calc(2 * var(--ui-list-divider-gap, var(--ui-space-2)));
     --_hover-bg-color: var(
       --ui-list-item-hover-bg-color,
       oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))
@@ -21,6 +21,8 @@ Lists meant to be used stand-alone or as part of Select elements
     --_item-duration: calc(var(--ui-duration-fast) * var(--_motion));
     --_item-ease: var(--ui-ease);
     --_item-gap: var(--ui-list-item-gap, var(--ui-space-4));
+    --_item-min-block-size: var(--ui-list-item-size, var(--ui-control-size));
+    --_item-padding-block: var(--ui-list-item-padding-block, var(--ui-space-2));
     --_item-padding-inline: var(
       --ui-list-item-padding-inline,
       var(--ui-space-4)
@@ -33,7 +35,6 @@ Lists meant to be used stand-alone or as part of Select elements
         from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent)
       )
     );
-
     --_selected-indicator-bg-color: var(--ui-selected-strong);
     --_selected-indicator-offset: var(--_selected-indicator-size);
     --_selected-indicator-size: var(--ui-border-width-large);
@@ -47,7 +48,7 @@ Lists meant to be used stand-alone or as part of Select elements
     color: var(--ui-text-strong);
     font-weight: var(--ui-font-weight-body);
     list-style: none;
-    padding-block: var(--ui-space-2);
+    padding-block: var(--ui-list-padding-block, var(--ui-space-2));
     padding-inline: var(--_padding-inline);
   }
 
@@ -55,6 +56,8 @@ Lists meant to be used stand-alone or as part of Select elements
     &.ui-list {
       --_motion: var(--ui-motion);
 
+      border: var(--ui-list-border-width, 0px) solid
+        var(--ui-list-border-color, var(--ui-border-color));
       border-radius: var(--_radius);
       overflow: clip;
 
@@ -184,11 +187,11 @@ Lists meant to be used stand-alone or as part of Select elements
       background-color: transparent;
       border-radius: var(--ui-list-item-radius, 0px);
       display: flex;
-      font-size: var(--ui-font-size-small);
+      font-size: var(--ui-list-item-font-size, var(--ui-font-size-small));
       gap: var(--_item-gap);
       isolation: isolate;
-      min-block-size: var(--ui-list-item-size, var(--ui-control-size));
-      padding-block: var(--ui-space-2);
+      min-block-size: var(--_item-min-block-size);
+      padding-block: var(--_item-padding-block);
       padding-inline: var(--_item-padding-inline);
       position: relative;
       transition:
@@ -275,9 +278,9 @@ Lists meant to be used stand-alone or as part of Select elements
         gap: var(--_item-gap);
         inline-size: 100%;
         margin: 0;
-        min-block-size: var(--ui-list-item-size, var(--ui-control-size));
+        min-block-size: var(--_item-min-block-size);
         outline-offset: var(--ui-focus-ring-inset);
-        padding-block: var(--ui-space-2);
+        padding-block: var(--_item-padding-block);
         padding-inline: var(--_item-padding-inline);
         text-align: start;
         text-decoration: none;
@@ -434,8 +437,8 @@ Lists meant to be used stand-alone or as part of Select elements
           border: 0;
           color: var(--_description-text-color);
           font-family: var(
-            --ui-font-family-code-inline,
-            var(--ui-font-family-code)
+            --ui-font-family-kbd,
+            var(--ui-font-family-code-inline, var(--ui-font-family-code))
           );
           padding: 0;
         }
@@ -559,6 +562,8 @@ Lists meant to be used stand-alone or as part of Select elements
       > :where(.ui-start, .ui-end)
       :where(.ui-checkbox, .ui-radio) {
       --ui-choice-size: var(--ui-choice-size-small);
+      --ui-radio-dot-size: auto;
+      --ui-radio-size: var(--ui-choice-size);
     }
 
     & > :where(.ui-start, .ui-end) :where(.ui-avatar),
@@ -584,6 +589,16 @@ Lists meant to be used stand-alone or as part of Select elements
         > :where(legend, option)
     )
     > :where(label.ui-switch) {
+    --ui-switch-thumb-checked-size: auto;
+    --ui-switch-thumb-inset: round(
+      down,
+      (
+          round(var(--ui-switch-track-block-size), 1px) -
+            round(var(--ui-switch-thumb-size), 1px)
+        ) /
+        2,
+      1px
+    );
     --ui-switch-thumb-size: var(--ui-switch-thumb-size-small);
     --ui-switch-track-block-size: var(--ui-switch-track-block-size-small);
     --ui-switch-track-inline-size: var(--ui-switch-track-inline-size-small);

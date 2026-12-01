@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_bg-color": {
     description:
-      "Background of the list and its items. Defaults to `--ui-surface-filled`, `.ui-transparent` and `.ui-tonal` set it.",
+      "Background of the list and its items. `--ui-list-bg-color`, or `--ui-surface-filled` when a theme leaves it unset; `.ui-transparent` and `.ui-tonal` set it.",
     kind: "input",
   },
   "--_check-image": {
@@ -23,7 +23,7 @@ export default {
   },
   "--_divider-gap": {
     description:
-      "Space around the lines between items in `.ui-bordered` and on `.ui-border-top`. Smaller in `.ui-dense`.",
+      "Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle: twice `--ui-list-divider-gap`, or `--ui-space-4` when a theme leaves it unset; a menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_font-size": {
@@ -58,6 +58,16 @@ export default {
   "--_item-gap": {
     description:
       "Gap between the content of an item. `--ui-list-item-gap`, or `--ui-space-4` when a theme leaves it unset. Smaller in `.ui-dense`.",
+    kind: "input",
+  },
+  "--_item-min-block-size": {
+    description:
+      "Least height of items and options. `--ui-list-item-size`, or `--ui-control-size` when a theme leaves it unset; a menu reads `--ui-menu-item-size` first. Dense lists set their own.",
+    kind: "input",
+  },
+  "--_item-padding-block": {
+    description:
+      "Vertical padding of items and options. `--ui-list-item-padding-block`, or `--ui-space-2` when a theme leaves it unset; a menu reads `--ui-menu-item-padding-block` first. Dense lists set their own.",
     kind: "input",
   },
   "--_item-padding-inline": {

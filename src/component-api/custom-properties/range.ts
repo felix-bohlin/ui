@@ -28,12 +28,17 @@ export default {
   },
   "--_thumb-bg-color": {
     description:
-      "Thumb color: `--_accent`, `--ui-text-disabled` when disabled unless `--ui-control-disabled` is `fade`.",
+      "Thumb color: `--ui-range-thumb-bg-color`, else `--_accent`, `--ui-text-disabled` when disabled unless `--ui-control-disabled` is `fade`.",
     kind: "output",
+  },
+  "--_thumb-border-color": {
+    description:
+      "Color of the ring around the thumb, `--ui-range-thumb-border-color`, else `--ui-surface`. Set on the `<input>`.",
+    kind: "input",
   },
   "--_thumb-border-width": {
     description:
-      "Width of the `--ui-surface` ring around the thumb. Set on the `<input>`.",
+      "Width of the ring around the thumb, `--ui-range-thumb-border-width`, else `3px`. Set on the `<input>`.",
     kind: "input",
   },
   "--_thumb-duration": {
@@ -57,12 +62,12 @@ export default {
   },
   "--_thumb-size": {
     description:
-      "Diameter of the thumb. Set by the size classes, `30px` on touch screens except in `.ui-large`.",
+      "Diameter of the thumb. `--ui-range-thumb-size`, else `3ex`. Set by the size classes, `30px` on touch screens except in `.ui-large`.",
     kind: "input",
   },
   "--_track-base-bg-color": {
     description:
-      "Color of the empty track at rest. Defaults to `--ui-track-bg-color`, else `--ui-field-border-color`; `--ui-surface` with more contrast, `--ui-surface-filled` in `.ui-filled`.",
+      "Color of the empty track at rest. Defaults to `--ui-range-track-bg-color`, else `--ui-track-bg-color`, else `--ui-field-border-color`; `--ui-surface` with more contrast, `--ui-surface-filled` in `.ui-filled`.",
     kind: "input",
   },
   "--_track-bg-color": {
@@ -70,7 +75,8 @@ export default {
     kind: "output",
   },
   "--_track-block-size": {
-    description: "Height of the track. Set by the size classes.",
+    description:
+      "Height of the track. `--ui-range-track-block-size`, else `0.75ex`. Set by the size classes.",
     kind: "input",
   },
   "--_track-fill-bg-color": {

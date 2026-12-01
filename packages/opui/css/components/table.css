@@ -6,12 +6,20 @@
     --_radius: var(--ui-table-radius, var(--ui-radius));
     --_row-duration: calc(var(--ui-duration-fast) * var(--_motion));
 
+    border-block-end-width: max(
+      var(--ui-table-border-width, var(--ui-border-width)),
+      var(--ui-border-width)
+    );
+    border-block-start-width: var(
+      --ui-table-border-width,
+      var(--ui-border-width)
+    );
     border-collapse: separate;
     border-color: var(--ui-border-color);
+    border-inline-width: var(--ui-table-border-width, var(--ui-border-width));
     border-radius: var(--_radius);
     border-spacing: 0;
     border-style: solid;
-    border-width: var(--ui-table-border-width, var(--ui-border-width));
     inline-size: 100%;
     margin-block: var(--ui-space-4);
     margin-inline: 0;
@@ -156,7 +164,8 @@
         var(--ui-table-font-size, var(--ui-font-size-small))
       );
       margin-inline-start: var(--ui-space-2);
-      padding: var(--ui-table-caption-padding, var(--ui-space-2) 0);
+      padding-block: var(--ui-table-caption-padding-block, var(--ui-space-2));
+      padding-inline: 0;
       text-align: var(--ui-table-caption-text-align, start);
     }
 

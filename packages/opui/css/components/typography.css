@@ -190,7 +190,10 @@
     border-radius: var(--ui-radius-small);
     box-shadow: inset 0 0 0 var(--ui-border-width) var(--ui-kbd-border-color);
     color: var(--ui-kbd-text-color, var(--ui-on-inverse));
-    font-family: var(--ui-font-family-code-inline, var(--ui-font-family-code));
+    font-family: var(
+      --ui-font-family-kbd,
+      var(--ui-font-family-code-inline, var(--ui-font-family-code))
+    );
     overflow-wrap: anywhere;
     padding-block: calc(0.1ex + var(--ui-border-width));
     padding-inline: calc(0.3ex + var(--ui-border-width));
@@ -822,6 +825,12 @@
       );
     }
 
+    :where(:not(pre, a[href])) > code {
+      @container style(--ui-code-text-color) {
+        color: var(--ui-code-text-color);
+      }
+    }
+
     a[href] code {
       background-color: light-dark(transparent, oklch(0 0 0 / 24%));
 
@@ -849,8 +858,8 @@
       box-shadow: inset 0 0 0 var(--ui-border-width) var(--ui-kbd-border-color);
       color: var(--ui-kbd-text-color, var(--ui-on-inverse));
       font-family: var(
-        --ui-font-family-code-inline,
-        var(--ui-font-family-code)
+        --ui-font-family-kbd,
+        var(--ui-font-family-code-inline, var(--ui-font-family-code))
       );
       padding-block: calc(0.1ex + var(--ui-border-width));
       padding-inline: calc(0.3ex + var(--ui-border-width));

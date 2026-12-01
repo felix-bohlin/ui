@@ -39,10 +39,10 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 - `--_ease`: Easing of the hover and pressed transitions. Defaults to `--ui-ease`.
 - `--_font-size`: The font size. `.ui-large` sets it.
-- `--_icon-padding-inline`: Inline padding on the side of a leading or trailing `svg`. `.ui-large` sets it.
-- `--_icon-size`: Width of an `svg`. `.ui-large` sets it.
+- `--_icon-padding-inline`: Inline padding on the side of a leading or trailing `svg`. Defaults to `--ui-chip-icon-padding-inline`, else `--ui-space-1`. `.ui-large` sets it.
+- `--_icon-size`: Width of an `svg`. Defaults to `--ui-chip-icon-size`, else `--ui-icon-size-small`. `.ui-large` sets it.
 - `--_motion`: Motion multiplier for the hover and pressed transitions. `0` turns them off.
-- `--_padding-inline`: The inline padding. `.ui-large` sets it.
+- `--_padding-inline`: The inline padding. Defaults to `--ui-chip-padding-inline`, else `--ui-space-2`. `.ui-large` sets it.
 - `--_selected-bg-color`: Background of a button chip with `aria-pressed="true"`. `--ui-selected` when the theme sets it, otherwise `--ui-primary`.
 - `--_size`: The height. Defaults to `--ui-chip-size`, set by the size classes.
 
@@ -50,7 +50,7 @@ Outputs: `--_bg-color`, `--_border-color`, `--_dot-bg-color`, `--_duration` and 
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-chip-radius`, `--ui-chip-size`, `--ui-chip-size-large`, `--ui-chip-size-small`, `--ui-chip-size-x-small`, `--ui-contrast`, `--ui-control-border-color`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-ease`, `--ui-ease-move`, `--ui-focus-border-color`, `--ui-font-size-caption`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-icon-size-small`, `--ui-motion`, `--ui-on-primary`, `--ui-on-selected`, `--ui-palette-accent`, `--ui-palette-border`, `--ui-palette-strong`, `--ui-palette-tonal-subtle`, `--ui-primary`, `--ui-radius`, `--ui-radius-round`, `--ui-selected`, `--ui-shadow-control`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-state-active-scale`, `--ui-state-disabled-opacity`, `--ui-surface`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-text`, `--ui-text-disabled` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-chip-bg-color`, `--ui-chip-icon-padding-inline`, `--ui-chip-icon-size`, `--ui-chip-outlined-bg-color`, `--ui-chip-padding-inline`, `--ui-chip-radius`, `--ui-chip-shadow`, `--ui-chip-size`, `--ui-chip-size-large`, `--ui-chip-size-small`, `--ui-chip-size-x-small`, `--ui-contrast`, `--ui-control-border-color`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-ease`, `--ui-ease-move`, `--ui-focus-border-color`, `--ui-font-size-caption`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-icon-size-small`, `--ui-motion`, `--ui-on-primary`, `--ui-on-selected`, `--ui-palette-accent`, `--ui-palette-border`, `--ui-palette-strong`, `--ui-palette-tonal-subtle`, `--ui-primary`, `--ui-radius`, `--ui-radius-round`, `--ui-selected`, `--ui-shadow-control`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-state-active-scale`, `--ui-state-disabled-opacity`, `--ui-surface`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-text`, `--ui-text-disabled` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

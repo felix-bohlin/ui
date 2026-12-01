@@ -223,6 +223,7 @@ export const whatsNew = {
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled buttons of every variant and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
     `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-icon-size</code> and <code>--ui-button-icon-gap</code> for their icons, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-button-shadow-strength</code></a> for a bottom edge in each button's own fill, as the govuk theme does, and <code>--ui-button-text-padding-inline</code> and <code>--ui-button-icon-padding-inline</code> for the padding of text buttons and beside an icon, as the m3 and brutalist themes do.`,
     `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> for large buttons, and <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the corners of small and large ones, as the bootstrap theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> and <code>--_min-height</code> is <code>--_size</code> (<a href="#under-the-hood">Under the hood</a>).`,
@@ -1431,6 +1432,7 @@ export const whatsNew = {
     `New: a <a href="#basics">Stepper</a> shows where someone is in a flow of steps, like a checkout, with <a href="#complete">complete</a> steps, steps with an <a href="#errors">error</a> and a <a href="#narrow">vertical</a> layout in narrow containers.`,
   ],
   tabs: [
+    `Themes can set <a href="#api"><code>--ui-tabs-text-color</code></a>, <code>--ui-tabs-radius</code>, <code>--ui-tabs-selected-border-color</code>, <code>--ui-tabs-gap</code> to set tabs apart, <code>--ui-tabs-line-size</code> and <code>--ui-tabs-divider-border-color</code> for a line under <code>.ui-line</code> tabs, as the bootstrap, govuk, m3 and shadcn themes do.`,
     `<a href="#without-panels">Tabs without panels</a> are a radio group: give them <code>role="radiogroup"</code> and an <code>aria-label</code> that <a href="#accessibility">names the group</a>. Tabs with panels take no role.`,
     `<a href="#without-panels">Tabs without panels</a> size to their labels, also in a row next to a heading.`,
     `<a href="#api"><code>--_panel-gap</code></a> sets the space between the tab list and the panel.`,

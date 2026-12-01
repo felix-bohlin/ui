@@ -72,6 +72,11 @@ export default {
     description: "The font size. Set by `.ui-x-small` and `.ui-small`.",
     kind: "input",
   },
+  "--_icon-padding-inline": {
+    description:
+      "The inline padding on the side of a leading or trailing icon. `--ui-button-icon-padding-inline` at the default size when a theme sets it, otherwise three quarters of `--_padding-inline`.",
+    kind: "input",
+  },
   "--_icon-size": {
     description:
       "The largest size of a direct child `svg`. Icon-only buttons scale it with `--_size`. `--ui-button-icon-size` takes its place when a theme sets it.",
@@ -127,13 +132,18 @@ export default {
   },
   "--_padding-inline": {
     description:
-      "The inline padding. Set by the size classes from `--ui-button-padding-inline` and its size variants.",
+      "The inline padding. Set by the size classes from `--ui-button-padding-inline` and its size variants, and on a default-size text button from `--ui-button-text-padding-inline` when a theme sets it.",
     kind: "input",
   },
   "--_radius": {
     description:
-      "The corner radius. Defaults to `--ui-button-radius`, or `--ui-radius` when the theme doesn't set it. `.ui-round` makes it round.",
+      "The corner radius. Defaults to `--ui-button-radius`, or `--ui-radius` when the theme doesn't set it, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`. `.ui-round` makes it round.",
     kind: "input",
+  },
+  "--_rest-shadow": {
+    description:
+      "The shadow of `.ui-filled`, `.ui-outlined` and `.ui-tonal` at rest, and on hover and press unless a theme sets their own: `--ui-button-shadow`, or `--ui-shadow-control`, or with `--ui-button-shadow-strength` a bottom edge in the button's fill darkened by it.",
+    kind: "output",
   },
   "--_selected-bg-color": {
     description:
@@ -147,7 +157,7 @@ export default {
   },
   "--_shadow": {
     description:
-      "The shadow. `--ui-button-shadow`, or `--ui-shadow-control` when the theme leaves it unset, on `.ui-filled`, `.ui-outlined` and `.ui-tonal`, `--ui-button-hover-shadow` on hover and `--ui-button-active-shadow` while pressed when a theme sets them, none on text buttons and in a `ControlGroup`.",
+      "The shadow. `--_rest-shadow` on `.ui-filled`, `.ui-outlined` and `.ui-tonal`, `--ui-button-hover-shadow` on hover and `--ui-button-active-shadow` while pressed when a theme sets them, none on text buttons and in a `ControlGroup`.",
     kind: "output",
   },
   "--_size": {

@@ -70,6 +70,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Moves `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover, as a `translate` value. Pair it with `--ui-button-hover-shadow` to press buttons into their shadow. `none` when unset.",
   "--ui-button-icon-gap":
     "Gap between the icon and the label of a `Button`. When unset, `1ex`.",
+  "--ui-button-icon-padding-inline":
+    "Horizontal padding of a default-size `Button` on the side of a leading or trailing icon. When unset, three quarters of its padding. Small, x-small and large buttons keep that.",
   "--ui-button-icon-size":
     "Largest size of an icon in a `Button`, with or without a label. When unset, `0.7lh` next to a label and 60% of the button height in an icon-only button.",
   "--ui-button-on-accent":
@@ -90,11 +92,15 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Corner radius for `Button`, `ControlGroup`, `ToggleButton` and `ToggleGroup`. When unset, they follow `--ui-radius`, also where it's set on a part of the page.",
   "--ui-button-shadow":
     "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal`, and of the `Copy` confirmation. Buttons in a `ControlGroup` have none. When unset, `--ui-shadow-control`, the shadow buttons share with toggle buttons, outlined chips and fields. Set it to give buttons alone a shadow, like a pressable edge.",
+  "--ui-button-shadow-strength":
+    "Turns the shadow of filled, outlined and tonal `Button`s into a bottom edge `--ui-border-width-large` tall in the button's own fill mixed with black by this much, like GOV.UK's buttons. The edge also stands in for `--ui-button-shadow` on hover and press unless `--ui-button-hover-shadow` or `--ui-button-active-shadow` is set. When unset, buttons take `--ui-button-shadow`.",
   "--ui-button-size": "Default `Button` height.",
   "--ui-button-size-large": "`Button` height with `.ui-large`.",
   "--ui-button-size-small": "`Button` height with `.ui-small`.",
   "--ui-button-size-x-small":
     "`Button` and `ControlGroup` height with `.ui-x-small`.",
+  "--ui-button-text-padding-inline":
+    "Horizontal padding of a `Button` without a variant (a text button) at the default size. When unset, `--ui-button-padding-inline`, then `1.5ex`.",
   "--ui-callout-bg-color":
     "Background of a tonal `Callout` without a severity, and of a toast without one. When unset, `--ui-surface-tonal`. Severities keep their tint.",
   "--ui-callout-border-width":
@@ -856,22 +862,34 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Background of the cells of a hovered `Table` body row. When unset, `--ui-surface-filled` at 75%. A theme that sets the cell background, `--ui-surface`, has no hover fill.",
   "--ui-tabs-accent":
     "Color of the selected `Tabs` label, and of the indicator with `.ui-line`. When unset, `--ui-text-strong`. Filled tabs keep `--ui-on-selected-strong`.",
+  "--ui-tabs-divider-border-color":
+    "A line `--ui-border-width` thick under the row of horizontal `Tabs` with `.ui-line`, across the whole width, under the indicator. When unset, there is none. Browsers without anchor positioning draw none either.",
   "--ui-tabs-font-weight":
     "Font weight of the `Tabs` labels. When unset, `--ui-font-weight-emphasis`.",
+  "--ui-tabs-gap":
+    "Space between horizontal `Tabs` without `.ui-line`, so each tab shows the track's fill on its own. When unset, `0px`.",
   "--ui-tabs-indicator-bg-color":
     "Color of the line under the selected tab of `.ui-line` `Tabs`. When unset, `--ui-tabs-accent`, then `--ui-text-strong`.",
   "--ui-tabs-indicator-size":
     "Thickness of the line under the selected tab of `.ui-line` `Tabs`. When unset, `--ui-border-width-large`.",
+  "--ui-tabs-line-size":
+    "Least height of `Tabs` with `.ui-line`, which don't take `--ui-tabs-size`. When unset, `auto`.",
   "--ui-tabs-padding-inline":
     "Inline padding of a `Tabs` label. When unset, `--ui-space-4`.",
+  "--ui-tabs-radius":
+    "Corner radius of the `Tabs` track, and the radius the selected tab's corners follow unless `--ui-tabs-selected-radius` is set. When unset, `--ui-radius`.",
   "--ui-tabs-selected-bg-color":
     "Background of the selected pill of the default `Tabs`. When unset, `--ui-surface`, and in dark mode `--ui-text-strong` at `--ui-state-selected-alpha-accent`. Filled, line and outlined tabs set their own.",
+  "--ui-tabs-selected-border-color":
+    "Border of the selected tab in `Tabs` without a variant. When unset, `--ui-control-border-color`, then `--ui-field-border-color`.",
   "--ui-tabs-selected-radius":
     "Corner radius of the selected `Tabs` pill. When unset, the track radius less `--ui-tabs-track-padding`, so the corners nest.",
   "--ui-tabs-selected-text-color":
     "Text color of the selected label of the default `Tabs`, for a pill that `--ui-tabs-selected-bg-color` fills. When unset, `--ui-tabs-accent`, then `--ui-text-strong`. Line and outlined tabs keep `--ui-tabs-accent`, and filled tabs `--ui-on-selected-strong`.",
   "--ui-tabs-size":
     "Least height of horizontal `Tabs` with a track, its border included. When unset, `auto`: the labels set the height. Line and vertical tabs ignore it.",
+  "--ui-tabs-text-color":
+    "Text color of the unselected tabs in `Tabs`. When unset, `--ui-text-subtle`. Hovered tabs take `--ui-text-strong`.",
   "--ui-tabs-track-bg-color":
     "Background of the `Tabs` track. When unset, `--ui-surface-tonal`. Line and outlined tabs have none.",
   "--ui-tabs-track-border-color":

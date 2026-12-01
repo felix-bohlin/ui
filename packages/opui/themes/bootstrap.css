@@ -177,6 +177,7 @@
       from var(--ui-text-strong) l c h / 7.5%
     );
     --ui-tabs-font-weight: var(--ui-font-weight-body);
+    --ui-tabs-text-color: var(--ui-primary-text);
     --ui-target-min-size: 0px;
     --ui-text: light-dark(oklch(0.262 0.01 248), oklch(0.91 0.007 248));
     --ui-text-strong: light-dark(oklch(0.262 0.01 248), oklch(1 0 0));

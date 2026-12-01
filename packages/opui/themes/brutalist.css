@@ -52,6 +52,7 @@
     --ui-button-active-translate: 4px 4px;
     --ui-button-hover: none;
     --ui-button-icon-gap: calc(0.5rem * var(--ui-space-scale));
+    --ui-button-icon-padding-inline: 1rem;
     --ui-button-icon-size: var(--ui-icon-size-small);
     --ui-button-hover-shadow: none;
     --ui-button-hover-translate: 4px 4px;

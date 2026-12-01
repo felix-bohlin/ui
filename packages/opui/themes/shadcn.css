@@ -198,6 +198,7 @@
       from var(--ui-surface-tonal) l c h / 50%
     );
     --ui-tabs-padding-inline: calc(0.5rem * var(--ui-space-scale));
+    --ui-tabs-radius: 0.625rem;
     --ui-tabs-selected-bg-color: var(--ui-field-bg-color);
     --ui-tabs-selected-radius: 0.5rem;
     --ui-target-min-size: 0px;

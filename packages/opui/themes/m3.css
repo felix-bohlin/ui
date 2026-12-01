@@ -19,11 +19,13 @@
     --ui-button-hover: layer;
     --ui-button-hover-shadow:
       0 1px 2px 0 oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15);
+    --ui-button-icon-padding-inline: 1rem;
     --ui-button-icon-size: 1.125rem;
     --ui-button-padding-inline: 1.5rem;
     --ui-button-padding-inline-large: 1.5rem;
     --ui-button-padding-inline-small: 1rem;
     --ui-button-padding-inline-x-small: 0.75rem;
+    --ui-button-text-padding-inline: 0.75rem;
     --ui-card-actions-padding-block: 0 calc(1rem * var(--ui-space-scale));
     --ui-chip-icon-padding-inline: calc(0.5rem * var(--ui-space-scale));
     --ui-chip-icon-size: 1.125rem;
@@ -196,7 +198,9 @@
       from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)
     );
     --ui-tabs-accent: var(--ui-primary-text);
+    --ui-tabs-divider-border-color: var(--ui-border-color);
     --ui-tabs-indicator-size: 3px;
+    --ui-tabs-line-size: calc(48px * var(--ui-density));
     --ui-text: light-dark(
       oklch(from var(--ui-palette-source) 0.227 0.01 calc(h + 10)),
       oklch(from var(--ui-palette-source) 0.914 0.014 calc(h + 21))

@@ -46,6 +46,10 @@
       oklch(from var(--_accent-filled) calc(l - 0.1) c h)
     );
     --_font-size: var(--ui-font-size-control);
+    --_icon-padding-inline: var(
+      --ui-button-icon-padding-inline,
+      calc(var(--_padding-inline) * 0.75)
+    );
     --_icon-size: 0.7lh;
     --_on-accent: var(
       --ui-button-on-accent,
@@ -294,13 +298,13 @@
     &:where(
       :has(> :is(svg, .ui-icon-checked, .ui-icon-unchecked):first-child + *)
     ) {
-      padding-inline-start: calc(var(--_padding-inline) * 0.75);
+      padding-inline-start: var(--_icon-padding-inline);
     }
 
     &:where(
       :has(> * + :is(svg, .ui-icon-checked, .ui-icon-unchecked):last-child)
     ) {
-      padding-inline-end: calc(var(--_padding-inline) * 0.75);
+      padding-inline-end: var(--_icon-padding-inline);
     }
 
     /* Keyboard input */
@@ -317,10 +321,25 @@
       padding-inline: 0.3ex;
     }
 
+    &:where(
+      :not(
+        .ui-filled,
+        .ui-outlined,
+        .ui-tonal,
+        :where(.ui-control-group:is(.ui-filled, .ui-outlined, .ui-tonal)) > *
+      )
+    ) {
+      --_padding-inline: var(
+        --ui-button-text-padding-inline,
+        var(--ui-button-padding-inline, 1.5ex)
+      );
+    }
+
     /* Sizes */
     &.ui-x-small,
     :where(.ui-control-group.ui-x-small) > & {
       --_font-size: var(--ui-font-size-caption);
+      --_icon-padding-inline: calc(var(--_padding-inline) * 0.75);
       --_padding-inline: var(--ui-button-padding-inline-x-small, 1ex);
       --_size: var(--ui-button-size-x-small);
       padding-block: 0;
@@ -329,6 +348,7 @@
     &.ui-small,
     :where(.ui-control-group.ui-small) > & {
       --_font-size: var(--ui-font-size-small);
+      --_icon-padding-inline: calc(var(--_padding-inline) * 0.75);
       --_padding-inline: var(--ui-button-padding-inline-small, 1.25ex);
       --_radius: var(
         --ui-control-radius-small,
@@ -344,6 +364,7 @@
         --ui-font-size-control-large,
         var(--ui-font-size-control)
       );
+      --_icon-padding-inline: calc(var(--_padding-inline) * 0.75);
       --_padding-inline: var(--ui-button-padding-inline-large, 2.5ex);
       --_radius: var(
         --ui-control-radius-large,
@@ -430,24 +451,28 @@
     }
 
     &:is(.ui-filled, .ui-outlined, .ui-tonal) {
-      --_shadow: var(--ui-button-shadow, var(--ui-shadow-control));
+      --_rest-shadow: var(--ui-button-shadow, var(--ui-shadow-control));
+      --_shadow: var(--_rest-shadow);
+
+      @container style(--ui-button-shadow-strength) {
+        --_rest-shadow: 0 var(--ui-border-width-large) 0
+          color-mix(
+            in srgb,
+            var(--_bg-color) calc(100% - var(--ui-button-shadow-strength)),
+            oklch(0 0 0)
+          );
+      }
 
       &:where(:not(:disabled, [aria-disabled="true"])) {
         @media (hover: hover) {
           &:where(:not(:active):hover) {
-            --_shadow: var(
-              --ui-button-hover-shadow,
-              var(--ui-button-shadow, var(--ui-shadow-control))
-            );
+            --_shadow: var(--ui-button-hover-shadow, var(--_rest-shadow));
             translate: var(--ui-button-hover-translate, none);
           }
         }
 
         &:where(:active) {
-          --_shadow: var(
-            --ui-button-active-shadow,
-            var(--ui-button-shadow, var(--ui-shadow-control))
-          );
+          --_shadow: var(--ui-button-active-shadow, var(--_rest-shadow));
 
           translate: var(--ui-button-active-translate, none);
         }

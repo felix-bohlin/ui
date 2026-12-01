@@ -325,6 +325,11 @@
         --_border-color: var(--ui-choice-checked-border-color, var(--_accent));
 
         @container style(--ui-choice-card-selected-text-color) {
+          &:not(:has([aria-invalid="true"], :user-invalid)) {
+            --_accent: var(--ui-choice-card-selected-text-color);
+            --_on-accent: var(--_bg-color);
+          }
+
           &,
           .ui-label,
           &:not(:has([aria-invalid="true"], :user-invalid))

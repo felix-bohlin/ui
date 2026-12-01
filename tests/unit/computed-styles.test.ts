@@ -5,6 +5,7 @@ import {
   PROPERTIES,
   confirmed,
   diffStyles,
+  jsonLines,
   modeName,
   pageHtml,
   pagesOf,
@@ -107,6 +108,36 @@ describe("summarize", () => {
     expect(
       summarize(results, { expect: ["brutalist", "m3"] }).unexpected,
     ).toEqual([])
+  })
+})
+
+describe("jsonLines", () => {
+  test("writes one difference per line with its theme, mode and page", () => {
+    const difference = {
+      after: "2px",
+      before: "1px",
+      element: "tabs/Basics > div:1",
+      property: "outline-offset",
+    }
+    const lines = [
+      ...jsonLines([
+        {
+          differences: [difference, { ...difference, property: "color" }],
+          mode: "dark",
+          page: "examples/tabs",
+          theme: "m3",
+        },
+        { differences: [], mode: "light", page: "stress/forms", theme: "m3" },
+      ]),
+    ]
+    expect(lines).toHaveLength(2)
+    expect(lines.every((line) => line.endsWith("\n"))).toBe(true)
+    expect(JSON.parse(lines[0])).toEqual({
+      ...difference,
+      mode: "dark",
+      page: "examples/tabs",
+      theme: "m3",
+    })
   })
 })
 

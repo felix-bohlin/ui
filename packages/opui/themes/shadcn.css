@@ -26,7 +26,6 @@
     --ui-button-padding-inline-large: calc(1.5rem * var(--ui-space-scale));
     --ui-button-padding-inline-small: calc(0.75rem * var(--ui-space-scale));
     --ui-button-padding-inline-x-small: calc(0.5rem * var(--ui-space-scale));
-    --ui-button-size-x-small: calc(1.5rem * var(--ui-density) / 0.9);
     --ui-callout-bg-color: var(--ui-surface-raised);
     --ui-callout-content-gap: calc(0.125rem * var(--ui-space-scale));
     --ui-callout-description-text-color: var(--ui-text-subtle);
@@ -48,9 +47,6 @@
     --ui-chip-outlined-bg-color: transparent;
     --ui-chip-radius: var(--ui-radius-round);
     --ui-chip-shadow: none;
-    --ui-chip-size: calc(1.375rem * var(--ui-density) / 0.9);
-    --ui-chip-size-small: calc(1.25rem * var(--ui-density) / 0.9);
-    --ui-chip-size-x-small: calc(1.125rem * var(--ui-density) / 0.9);
     --ui-choice-bg-color: var(--ui-field-bg-color);
     --ui-choice-border-color: var(--ui-primary);
     --ui-choice-card-padding: calc(1rem * var(--ui-space-scale));
@@ -68,6 +64,7 @@
     --ui-control-radius: 0.5rem;
     --ui-control-size-large: calc(2.5rem * var(--ui-density) / 0.9);
     --ui-control-size-small: calc(2rem * var(--ui-density) / 0.9);
+    --ui-control-size-x-small: calc(1.5rem * var(--ui-density) / 0.9);
     --ui-critical: light-dark(
       oklch(0.577 0.245 27.325),
       oklch(0.704 0.191 22.216)
@@ -115,7 +112,7 @@
     --ui-gray-hue: 0;
     --ui-icon-size: 1rem;
     --ui-kbd-bg-color: var(--ui-surface-tonal);
-    --ui-kbd-font-size: var(--ui-font-size-caption);
+    --ui-kbd-font-size: 0.75em;
     --ui-kbd-font-weight: var(--ui-font-weight-emphasis);
     --ui-kbd-text-color: var(--ui-text-subtle);
     --ui-letter-spacing-display: -0.025em;

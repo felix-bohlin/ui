@@ -681,6 +681,56 @@ const contrastProblems = (css: string, theme: string) => {
     )
 }
 
+const INLINE_FONT_SIZES = ["--ui-kbd-font-size"]
+
+const inlineFontSizeProblem = (name: string, value: string) =>
+  INLINE_FONT_SIZES.includes(name) &&
+  !/^(\d*\.?\d+em|revert-layer)$/.test(value.trim())
+    ? `${name}: ${value} sizes text that sits inside other text, so it is a multiple of em, like 0.875em, and scales with its context`
+    : undefined
+
+describe("inline text sizes", () => {
+  test("an example theme sizes inline text in em", () => {
+    expect(
+      readdirSync("packages/opui/themes")
+        .filter((file) => file.endsWith(".css"))
+        .flatMap((file) =>
+          overridesIn(readFileSync(`packages/opui/themes/${file}`, "utf8")).map(
+            ({ name, value }) => inlineFontSizeProblem(name, value),
+          ),
+        )
+        .filter(Boolean),
+    ).toEqual([])
+    expect(
+      inlineFontSizeProblem(
+        "--ui-kbd-font-size",
+        find("--ui-kbd-font-size")?.value ?? "",
+      ),
+    ).toBeUndefined()
+  })
+
+  test("samples the inline text size rule must flag and must keep", () => {
+    expect(
+      inlineFontSizeProblem(
+        "--ui-kbd-font-size",
+        "var(--ui-font-size-caption)",
+      ),
+    ).toContain("multiple of em")
+    expect(inlineFontSizeProblem("--ui-kbd-font-size", "12px")).toContain(
+      "multiple of em",
+    )
+    expect(
+      inlineFontSizeProblem("--ui-kbd-font-size", "0.75em"),
+    ).toBeUndefined()
+    expect(
+      inlineFontSizeProblem(
+        "--ui-chip-font-size",
+        "var(--ui-font-size-caption)",
+      ),
+    ).toBeUndefined()
+  })
+})
+
 describe("example themes with more contrast", () => {
   test("a literal text, border or on color is reverted or proven in both contrast blocks", () => {
     const themes = readdirSync("packages/opui/themes").filter((file) =>

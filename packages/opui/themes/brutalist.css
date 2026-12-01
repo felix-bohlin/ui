@@ -38,7 +38,6 @@
     --ui-button-padding-inline-large: calc(2rem * var(--ui-space-scale));
     --ui-button-padding-inline-small: calc(0.75rem * var(--ui-space-scale));
     --ui-button-padding-inline-x-small: calc(0.625rem * var(--ui-space-scale));
-    --ui-button-size-x-small: calc(32px * var(--ui-density));
     --ui-callout-bg-color: var(--ui-surface);
     --ui-callout-content-gap: calc(0.125rem * var(--ui-space-scale));
     --ui-callout-gap: calc(0.75rem * var(--ui-space-scale));
@@ -60,10 +59,6 @@
     --ui-chip-icon-size: var(--ui-icon-size-x-small);
     --ui-chip-padding-inline: calc(0.625rem * var(--ui-space-scale));
     --ui-chip-shadow: none;
-    --ui-chip-size: calc(24px * var(--ui-density));
-    --ui-chip-size-large: calc(32px * var(--ui-density));
-    --ui-chip-size-small: calc(22px * var(--ui-density));
-    --ui-chip-size-x-small: calc(20px * var(--ui-density));
     --ui-choice-accent: var(--ui-primary);
     --ui-choice-bg-color: transparent;
     --ui-choice-card-padding: calc(0.625rem * var(--ui-space-scale));
@@ -85,6 +80,7 @@
     --ui-control-icon-size: var(--ui-icon-size-small);
     --ui-control-size-large: calc(44px * var(--ui-density));
     --ui-control-size-small: calc(36px * var(--ui-density));
+    --ui-control-size-x-small: calc(32px * var(--ui-density));
     --ui-dialog-footer-gap: calc(0.75rem * var(--ui-space-scale));
     --ui-dialog-gap: calc(1rem * var(--ui-space-scale));
     --ui-dialog-margin-block-start: auto;
@@ -147,7 +143,7 @@
     --ui-gray-hue: 260;
     --ui-kbd-bg-color: var(--ui-surface-raised);
     --ui-kbd-border-color: var(--ui-border-color);
-    --ui-kbd-font-size: var(--ui-font-size-caption);
+    --ui-kbd-font-size: 0.75em;
     --ui-kbd-font-weight: var(--ui-font-weight-heading);
     --ui-kbd-text-color: var(--ui-text);
     --ui-letter-spacing-display: 0;

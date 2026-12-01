@@ -138,7 +138,7 @@
     --ui-palette-source: oklch(0.578 0.228 260);
     --ui-primary-source: var(--ui-palette-source);
     --ui-primary-text: light-dark(
-      var(--ui-primary),
+      oklch(from var(--ui-palette-source) 0.492 0.19 calc(h - 0.2)),
       oklch(from var(--ui-palette-source) 0.729 0.14 calc(h - 1.9))
     );
     --ui-progress-block-size: var(--ui-space-4);

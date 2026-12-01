@@ -69,6 +69,11 @@ export default {
       "End-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the next control in a `ControlGroup`.",
     kind: "input",
   },
+  "--_end-min-inline-size": {
+    description:
+      "Least width of the end affix column: `0px`, so a text affix ellipsizes, and `min-content` when the affix holds a `Chip`, so a tag keeps its whole text and the input gives way.",
+    kind: "output",
+  },
   "--_end-start-radius": {
     description:
       "End-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.",
@@ -147,6 +152,11 @@ export default {
     description:
       "Start-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.",
     kind: "input",
+  },
+  "--_start-min-inline-size": {
+    description:
+      "Least width of the start affix column: `0px`, so a text affix ellipsizes, and `min-content` when the affix holds a `Chip`, so a tag keeps its whole text and the input gives way.",
+    kind: "output",
   },
   "--_start-start-radius": {
     description:

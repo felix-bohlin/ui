@@ -650,7 +650,7 @@
     /* --ui-code-text-color: var(--ui-critical-text); */
     /* --ui-kbd-bg-color: var(--ui-surface-inverse); */
     /* --ui-kbd-border-color: var(--ui-border-color); */
-    /* --ui-kbd-font-size: var(--ui-font-size-caption); */
+    /* --ui-kbd-font-size: 0.875em; */
     /* --ui-kbd-font-weight: var(--ui-font-weight-heading); */
     /* --ui-kbd-text-color: var(--ui-on-inverse); */
 

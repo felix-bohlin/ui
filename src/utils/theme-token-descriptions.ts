@@ -226,7 +226,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-choice-card-selected-bg-color":
     "Background of a checked `Checkbox` or `Radio` card (`.ui-card`). When unset, the choice accent at `--ui-state-selected-alpha-accent`. Pair it with `--ui-choice-card-selected-text-color`.",
   "--ui-choice-card-selected-text-color":
-    "Text color of a checked `Checkbox` or `Radio` card: its label and, unless invalid, its end text. When unset, each keeps its own color.",
+    "Text color of a checked `Checkbox`, `Radio` or `Switch` card: its label and, unless invalid, its end text. Set with a solid `--ui-choice-card-selected-bg-color`, the control in the card takes this color as its fill and the card's fill as its mark, so it stands out from the card. When unset, each keeps its own color.",
   "--ui-choice-card-shadow":
     "Shadow of a `Checkbox` or `Radio` card without a variant. When unset, `--ui-shadow-surface`.",
   "--ui-choice-checked":
@@ -570,7 +570,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-kbd-border-color":
     "Border of `.ui-kbd` and `kbd` in rich text, drawn inside it at `--ui-border-width` so it takes no space. When unset, there is no border.",
   "--ui-kbd-font-size":
-    "Font size of `.ui-kbd` and `kbd` in rich text. When unset, each inherits its size.",
+    "Font size of `.ui-kbd` and `kbd` in rich text, in `em`, so a key scales with the text it sits in. When unset, each inherits its size.",
   "--ui-kbd-font-weight":
     "Font weight of `.ui-kbd` and `kbd` in rich text. When unset, each inherits its weight.",
   "--ui-kbd-text-color":

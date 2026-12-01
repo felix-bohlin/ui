@@ -62,6 +62,9 @@
 
     /* Field - the actual input with a border around it */
     .ui-field-container {
+      --_end-min-inline-size: 0px;
+      --_start-min-inline-size: 0px;
+
       background-color: var(--_bg-color);
       border: var(--ui-field-border-width) solid var(--_border-color);
       border-end-end-radius: var(--_end-end-radius);
@@ -77,8 +80,9 @@
         "start input end"
         "bottom bottom bottom";
       grid-template-columns:
-        minmax(0, auto) minmax(min(var(--_min-inline-size), 100%), 1fr)
-        minmax(0, auto);
+        minmax(var(--_start-min-inline-size), auto)
+        minmax(min(var(--_min-inline-size), 100%), 1fr)
+        minmax(var(--_end-min-inline-size), auto);
       min-block-size: var(--_size);
       position: relative;
       reading-flow: grid-rows;
@@ -86,6 +90,14 @@
       transition:
         background-color var(--_duration) var(--_ease),
         border-color var(--_duration) var(--_ease);
+
+      &:has(> .ui-start > .ui-chip) {
+        --_start-min-inline-size: min-content;
+      }
+
+      &:has(> .ui-end > .ui-chip) {
+        --_end-min-inline-size: min-content;
+      }
     }
 
     :where(.ui-field-container) ::placeholder {

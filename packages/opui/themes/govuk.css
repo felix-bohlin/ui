@@ -41,7 +41,6 @@
     --ui-chip-border-width: 0px;
     --ui-chip-font-size: var(--ui-font-size-body);
     --ui-chip-padding-inline: calc(0.5rem * var(--ui-space-scale) / 1.25);
-    --ui-chip-size: calc(1.875rem * var(--ui-density));
     --ui-chip-text-color: light-dark(
       oklch(from var(--ui-palette-source) 0.333 0.078 calc(h - 0.8)),
       oklch(from var(--ui-palette-source) 0.905 0.027 calc(h - 3.5))

@@ -2,12 +2,17 @@ import type { CustomProperties } from "../types"
 
 export default {
   "--_bg-color": {
-    description: "The background. Defaults to `--ui-surface-elevated`.",
+    description: "The background. Defaults to `--ui-surface-raised`.",
+    kind: "input",
+  },
+  "--_bg-image": {
+    description:
+      "The image over the background, such as a gradient. Defaults to `--ui-surface-raised-image`, `none` unless a theme sets it.",
     kind: "input",
   },
   "--_border-color": {
     description:
-      "The edge color. `--ui-border-color-raised` when a theme sets it, otherwise `--ui-border-color-on-raised`.",
+      "The edge color. `--ui-border-color-raised` when a theme sets it, otherwise `--ui-border-color`.",
     kind: "input",
   },
   "--_border-width": {
@@ -16,7 +21,7 @@ export default {
   },
   "--_divider-border-color": {
     description:
-      "Color of the item separators. Defaults to `--ui-border-color-on-raised`.",
+      "Color of the item separators. Defaults to `--ui-border-color`.",
     kind: "input",
   },
   "--_duration": {
@@ -44,6 +49,11 @@ export default {
       "Hover background of `.ui-critical` items, from `--ui-palette-accent` of the critical palette.",
     kind: "output",
   },
+  "--_hover-text-color": {
+    description:
+      "Hover text color of `.ui-critical` items, `--ui-palette-text` of the critical palette, so they keep their color when a theme sets `--ui-list-item-hover-text-color`.",
+    kind: "output",
+  },
   "--_margin-block": {
     description:
       "Block margin of a popover menu, `--_offset` or `0` depending on the side.",
@@ -65,7 +75,7 @@ export default {
   },
   "--_min-inline-size": {
     description:
-      "Minimum width. A popover menu is also at least as wide as its invoker.",
+      "Minimum width. `--ui-menu-min-inline-size`, or `12rem` when a theme leaves it unset. A popover menu is also at least as wide as its invoker.",
     kind: "input",
   },
   "--_motion": {
@@ -74,6 +84,11 @@ export default {
   },
   "--_offset": {
     description: "Gap between a popover menu and its invoker.",
+    kind: "input",
+  },
+  "--_padding-inline": {
+    description:
+      "Horizontal padding between the edge of the menu and its items. `--ui-menu-padding-inline`, or `0px` when a theme leaves it unset.",
     kind: "input",
   },
   "--_position-area": {

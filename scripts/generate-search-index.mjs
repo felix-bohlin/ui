@@ -6,14 +6,9 @@ import { parseFragment } from "parse5"
 
 import { blockCategories, blocks } from "../src/utils/blocks-data.ts"
 import { posts } from "../src/utils/blog-posts.ts"
-import {
-  componentHasFramework,
-  conditionalSlot,
-  FRAMEWORKS,
-  hrefFor,
-} from "../src/utils/framework.js"
-import { componentName } from "../src/utils/names.js"
+import { conditionalSlot, FRAMEWORKS, hrefFor } from "../src/utils/framework.js"
 import { SEARCH_CATEGORIES } from "../src/utils/search-categories.js"
+import { loadCatalog } from "./catalog.mjs"
 import { VOID_ELEMENTS } from "./html-tokens.mjs"
 
 /** @typedef {import("../src/utils/search-categories.js").SearchItem} SearchItem */
@@ -207,22 +202,27 @@ function pageEntries({ category, frameworkId, id, meta, url }) {
   ]
 }
 
-function readMeta(file) {
-  return readPage(file, fs.readFileSync(file, "utf-8").replace(/\r\n/g, "\n"))
+function readMeta(file, title) {
+  return readPage(
+    file,
+    fs.readFileSync(file, "utf-8").replace(/\r\n/g, "\n"),
+    title,
+  )
 }
 
 /**
  * @param {string} file
  * @param {string} content
+ * @param {string} [pageTitle]
  */
-export function readPage(file, content) {
+export function readPage(file, content, pageTitle) {
   const titleMatch = content.match(
     /<Fragment\s+slot="title"\s*>(.*?)<\/Fragment\s*>/s,
   )
 
-  if (!titleMatch) throw new Error(`${file} has no title slot`)
+  if (!pageTitle && !titleMatch) throw new Error(`${file} has no title slot`)
 
-  const slotTitle = slotText(titleMatch[1])
+  const slotTitle = pageTitle ?? slotText(titleMatch[1])
   const title = /^\{.*\}$/s.test(slotTitle)
     ? (importedMarkdown(file, content)
         .match(/^# (.+)$/m)?.[1]
@@ -281,7 +281,7 @@ function readMarkdownHeadings(file, content) {
   )
 }
 
-/** @param {{ category: string, description?: string, id: string, page?: string, title: string, url: string }[]} index */
+/** @param {{ category: string, description?: string, headings?: string, id: string, page?: string, title: string, url: string }[]} index */
 export function indexProblems(index) {
   const unknown = [
     ...new Set(
@@ -299,6 +299,9 @@ export function indexProblems(index) {
   const duplicates = [...Map.groupBy(index, (item) => item.id)]
     .filter(([, items]) => items.length > 1)
     .map(([id]) => id)
+  const expressions = index
+    .filter((item) => /[{}]/.test(`${item.title} ${item.headings ?? ""}`))
+    .map((item) => item.id)
   const unslashed = index
     .filter(
       (item) => !new URL(item.url, "https://x.test").pathname.endsWith("/"),
@@ -318,6 +321,11 @@ export function indexProblems(index) {
       : []),
     ...(duplicates.length > 0
       ? [`Search entries that share an id: ${duplicates.join(", ")}`]
+      : []),
+    ...(expressions.length > 0
+      ? [
+          `Search entries whose title or headings hold an expression the index reads as source, so write those headings as text: ${expressions.join(", ")}`,
+        ]
       : []),
     ...(unslashed.length > 0
       ? [
@@ -344,7 +352,7 @@ export function frameworkIndex(index, frameworkId) {
 async function generateIndex() {
   console.log("Generating search index...")
 
-  const componentDocs = (await globby(["src/docs/components/*.astro"])).sort()
+  const catalog = await loadCatalog()
   const guidePages = (await globby(["src/docs/guide/*.astro"])).sort()
   const gettingStartedPages = (
     await globby(["src/docs/guide/getting-started/[A-Z]*.astro"])
@@ -353,19 +361,18 @@ async function generateIndex() {
 
   /** @type {SearchItem[]} */
   const index = []
-  const titles = new Map()
 
   // Component documentation: one entry per (component × framework). Each
   // framework variant is an independent indexable page in the new routing.
-  for (const file of componentDocs) {
-    const meta = readMeta(file)
+  for (const slug of catalog.pages) {
+    const meta = readMeta(
+      `src/docs/components/${slug}.astro`,
+      catalog.nameOf(slug),
+    )
 
-    const slug = path.basename(file, ".astro")
     const sharedPath = `/components/${slug}`
-    titles.set(slug, meta.title)
 
     for (const framework of FRAMEWORKS) {
-      if (!componentHasFramework(framework.id, slug)) continue
       index.push(
         ...pageEntries({
           category: "Component",
@@ -504,10 +511,9 @@ async function generateIndex() {
     )
     const folder = path.basename(path.dirname(file))
 
-    const name = componentName(folder, titles)
+    const name = catalog.nameOf(folder)
 
     for (const framework of FRAMEWORKS) {
-      if (!componentHasFramework(framework.id, api.page ?? folder)) continue
       const html = framework.id === "html"
       const options = api.options
         .filter(

@@ -1,7 +1,7 @@
 /** @jsxImportSource @solidjs/web */
 import { dynamic } from "@solidjs/web"
 import { children, omit } from "solid-js"
-import { defined } from "../attrs"
+import { defined, filled } from "../attrs"
 import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.solid"
 
@@ -10,6 +10,7 @@ export default function Chip(props: Props) {
     props,
     "as",
     "class",
+    "color",
     "disabled",
     "dot",
     "href",
@@ -34,6 +35,7 @@ export default function Chip(props: Props) {
       class={[
         "ui-chip",
         { "ui-dot": props.dot, "ui-multiline": props.multiline },
+        props.color && `ui-${props.color}`,
         props.severity && `ui-${props.severity}`,
         props.size && props.size !== "medium" && `ui-${props.size}`,
         variant() !== "tonal" && `ui-${variant()}`,
@@ -43,7 +45,9 @@ export default function Chip(props: Props) {
       {...defined(rest as object)}
     >
       {props.start}
-      {resolvedLabel() && <span class="ui-text">{resolvedLabel()}</span>}
+      {filled(resolvedLabel()) && (
+        <span class="ui-text">{resolvedLabel()}</span>
+      )}
       {props.end}
     </Tag>
   )

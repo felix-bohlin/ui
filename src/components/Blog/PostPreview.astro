@@ -42,16 +42,16 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     <span class="ui-card ui-elevated blog-preview-hover-card">
       <span class="ui-avatar ui-small ui-tonal">OP</span>
       <span>
-        <strong>opui</strong>
+        <strong>OPUI</strong>
         <br />
         CSS-first components
       </span>
     </span>
   </div>}
   {slug === "avatar-squircles" && <div class="blog-preview-row">
-    <span class="ui-avatar ui-large ui-squircle">HH</span>
-    <span class="ui-avatar ui-large ui-squircle ui-tonal">PG</span>
-    <span class="ui-avatar ui-large ui-squircle ui-outlined">RR</span>
+    <span class="ui-avatar ui-large ui-squircle">SH</span>
+    <span class="ui-avatar ui-large ui-squircle ui-tonal">AG</span>
+    <span class="ui-avatar ui-large ui-squircle ui-outlined">JR</span>
   </div>}
   {slug === "button-icon-only-has" && <div class="blog-preview-row">
     <button aria-label="Edit" class="ui-button ui-outlined" type="button">
@@ -107,7 +107,7 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     </label>
   </div>}
   {slug === "description-list-leader-lines" && <dl
-    class="ui-description-list ui-border-dotted ui-horizontal"
+    class="ui-description-list ui-leader-dotted ui-horizontal"
   >
     <div>
       <dt>Espresso</dt>
@@ -304,6 +304,17 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     <span class="blog-preview-type-m">Aa</span>
     <span class="blog-preview-type-s">Aa</span>
   </div>}
+  {slug === "inside-the-compiler" && <div class="blog-preview-compiler">
+    <code>Timeline.astro</code>
+    <span aria-hidden="true">↓</span>
+    <span class="blog-preview-compiler-targets">
+      <code>.react.tsx</code>
+      <code>.solid.tsx</code>
+      <code>.svelte</code>
+      <code>.vue</code>
+      <code>.njk</code>
+    </span>
+  </div>}
   {slug === "vertical-rhythm-round" && <div class="blog-preview-rhythm">
     <strong>Heading on the grid</strong>
     <span>Every line lands on the same rhythm, headings too.</span>
@@ -321,12 +332,35 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     grid-area: preview;
     justify-items: center;
     overflow: clip;
-    padding: var(--ui-space-4);
+    padding: var(--ui-space-5);
     position: relative;
 
     & > * {
       max-inline-size: 100%;
     }
+  }
+
+  .blog-preview-compiler {
+    align-items: center;
+    display: grid;
+    font-size: var(--ui-font-size-caption);
+    gap: var(--ui-space-1);
+    justify-items: center;
+
+    & code {
+      background-color: var(--ui-surface);
+      border: var(--ui-border-width) solid var(--ui-border-color);
+      border-radius: var(--ui-radius-small);
+      color: var(--ui-text-strong);
+      padding: 0 var(--ui-space-1);
+    }
+  }
+
+  .blog-preview-compiler-targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+    justify-content: center;
   }
 
   .blog-preview-row {
@@ -370,7 +404,7 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     font-size: var(--ui-font-size-small);
     gap: var(--ui-space-2);
     line-height: 1.3;
-    padding: var(--ui-space-3);
+    padding: var(--ui-space-4);
     white-space: nowrap;
   }
 
@@ -391,7 +425,7 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     display: grid;
     font-size: var(--ui-font-size-small);
     gap: var(--ui-space-2);
-    padding: var(--ui-space-3);
+    padding: var(--ui-space-4);
 
     & .blog-preview-row {
       justify-content: end;
@@ -410,7 +444,7 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     display: grid;
     gap: var(--ui-space-2);
     inline-size: 55%;
-    padding: var(--ui-space-3);
+    padding: var(--ui-space-4);
   }
 
   .blog-preview-line {
@@ -442,7 +476,7 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     color: var(--ui-text-strong);
     display: flex;
     font-weight: 700;
-    gap: var(--ui-space-3);
+    gap: var(--ui-space-4);
     letter-spacing: -0.02em;
     line-height: 1;
   }

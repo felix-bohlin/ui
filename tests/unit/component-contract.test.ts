@@ -10,11 +10,18 @@ import { readFileSync } from "node:fs"
 import { createRenderer } from "../../scripts/build-examples.mjs"
 import { readComponent } from "../../scripts/component-reader.mjs"
 import { reactAttributeName } from "../../scripts/example-react-props.mjs"
+import { parseHtml } from "../../scripts/html-tokens.mjs"
 import { tagAttrs } from "../../packages/opui/components/tag"
 import { slotProp } from "../../src/component-api/frameworks"
 import { typedAttributes } from "../../src/utils/component-source"
 import { exampleExtension } from "../../src/utils/framework"
 import { createIdGenerator } from "../../src/utils/id"
+import {
+  derivedExpectations,
+  expectation,
+  expectations,
+  expectStill,
+} from "../expectations"
 import {
   apis,
   type Case,
@@ -30,6 +37,7 @@ import {
   contentOf,
   reactNodes,
   render as renderers,
+  renderNunjucks,
   renderSolid,
   type SolidComponent,
   vueNodes,
@@ -54,38 +62,11 @@ const vueComponents = import.meta.glob<VueComponent>(
 
 const PRELOAD = /<link rel="preload" as="image"[^>]*\/>/g
 
-const KNOWN_DIFFERENCES: Record<string, string> = {}
+const DERIVED = await derivedExpectations()
 
-const KNOWN_ATTRIBUTES: Record<
-  string,
-  {
-    attribute: string
-    reason: string
-    when?: (props: Record<string, unknown>) => boolean
-  }
-> = {
-  Callout: {
-    attribute: "data-hydrating",
-    reason:
-      "the element ignores the close button until the framework has hydrated the callout and attached its dismiss handler",
-    when: ({ closeButton }) => Boolean(closeButton),
-  },
-  FileUpload: {
-    attribute: "data-hydrating",
-    reason:
-      "the element holds picked files back and ignores the remove buttons until the framework has hydrated the root and attached its select and remove handlers",
-  },
-  Reactions: {
-    attribute: "data-hydrating",
-    reason:
-      "the element asks for nothing on a click until the framework has hydrated the reactions and attached its reaction handler",
-  },
-  SortableTable: {
-    attribute: "data-hydrating",
-    reason:
-      "the element ignores header clicks until the framework has hydrated the table and attached its sort handler",
-  },
-}
+const rootTagOf = (markup: string) =>
+  parseHtml(markup).find(({ type }: { type: string }) => type === "element")
+    ?.tag
 
 const withoutAttribute = (markup: string, attribute: string) =>
   markup.replace(new RegExp(`\\s${attribute}(?:="[^"]*")?(?=[\\s>])`), "")
@@ -374,6 +355,28 @@ const render: Record<Framework, (entry: Case) => Promise<string | undefined>> =
         props: { props },
       })
     },
+    nunjucks: async ({ component, props, slots }) => {
+      if (!fixtureOf(component, slots)) return undefined
+      const content = contentOf(component)
+      const named = slots.filter((slot) => slot !== "default")
+      const call = slots.includes("default")
+        ? `{% call ${component}(props) %}{{ content | safe }}{% endcall %}`
+        : `{{ ${component}(props) }}`
+      return renderNunjucks(
+        `{% from "opui/${component}.njk" import ${component} %}${call}`,
+        {
+          content,
+          props: named.length
+            ? {
+                ...props,
+                slots: Object.fromEntries(
+                  named.map((slot) => [slotProp(slot), content]),
+                ),
+              }
+            : props,
+        },
+      )
+    },
     react: async (entry) => {
       const load = loaderOf(reactComponents, entry.component, "react")
       if (!load) return undefined
@@ -452,22 +455,43 @@ const emptyAttribute = (markup: string) =>
   /\s(?:class|style)=""/.exec(markup)?.[0].trim()
 
 const repeatedAttribute = (markup: string) => {
-  for (const [, attributes] of markup.matchAll(
-    /<[a-z][\w-]*((?:\s+[^\s"'=<>/]+(?:="[^"]*")?)*)\s*\/?>/g,
-  )) {
-    const names = [...attributes.matchAll(/\s([^\s"'=<>/]+)/g)].map(
-      ([, name]) => name,
-    )
-    const repeated = names.find((name, index) => names.indexOf(name) !== index)
-    if (repeated) return repeated
+  try {
+    parseHtml(markup)
+  } catch (error) {
+    if (error instanceof Error && "attribute" in error) {
+      return String(error.attribute)
+    }
+    throw error
   }
   return undefined
 }
 
+type ParsedNode = ReturnType<typeof parseHtml>[number]
+
+const elementsIn = (nodes: ParsedNode[]): ParsedNode[] =>
+  nodes.flatMap((node) =>
+    node.type === "element" ? [node, ...elementsIn(node.children)] : [],
+  )
+
+const callerClassPlaces = (markup: string, callerClass: string) =>
+  elementsIn(parseHtml(markup)).flatMap((node) => {
+    const tokens: string[] =
+      node.attrs
+        .find((attr: { name: string }) => attr.name === "class")
+        ?.value.split(/[\t\n\f\r ]+/)
+        .filter(Boolean) ?? []
+    return tokens.includes(callerClass)
+      ? [tokens.at(-1) === callerClass ? "last" : "before another class"]
+      : []
+  })
+
+const CALLER_CLASS_RULE =
+  "the caller's class comes last in every framework, as in Astro: in Vue it is an attribute, which falls through after the root's own classes, or which a root that doesn't inherit attributes reads as $attrs.class at the end of its class list"
+
 const BEFORE_SPREAD_RULE =
   "Astro prints an attribute an element writes before {...rest} and then the caller's, and the browser keeps the first, while React, Svelte and Vue render the caller's: where the caller may replace the value, destructure the attribute and fall back with ?? (role={role ?? \"list\"}); where the component's value must stay, leave the attribute out of the types, so no caller passes it, as CheckboxInput does for type"
 
-describe("every component renders the same in Astro, React, Solid, Svelte and Vue", () => {
+describe("every component renders the same in Astro, Nunjucks, React, Solid, Svelte and Vue", () => {
   test("covers the components with a matrix of props and slots", () => {
     expect(
       new Set(CASES.map(({ component }) => component)).size,
@@ -525,32 +549,54 @@ describe("every component renders the same in Astro, React, Solid, Svelte and Vu
         )
         .toBeDefined()
       if (rendered === undefined) continue
-      const known = KNOWN_ATTRIBUTES[entry.component]
-      if (known && (known.when?.(entry.props) ?? true)) {
+      const attributes = expectations(
+        { check: "contract-attribute", component: entry.component, framework },
+        DERIVED,
+      )
+      const root = rootTagOf(expected)
+      for (const known of attributes) {
+        if (!root || !known.on?.includes(root)) continue
+        const attribute = String(known.aspect)
+        expectStill(
+          expect,
+          withoutAttribute(rendered, attribute) !== rendered,
+          known,
+          {
+            aspect: attribute,
+            check: "contract-attribute",
+            component: entry.component,
+            framework,
+          },
+        )
+      }
+      const actual = attributes.reduce(
+        (markup, known) => withoutAttribute(markup, String(known.aspect)),
+        rendered,
+      )
+      const callerClass = entry.props.class
+      if (typeof callerClass === "string") {
         expect
           .soft(
-            withoutAttribute(rendered, known.attribute) !== rendered,
-            `${entry.component} ${framework} is in KNOWN_ATTRIBUTES with ${known.attribute} (${known.reason}) but no longer renders it; delete it`,
+            callerClassPlaces(actual, callerClass),
+            `${entry.component} with ${entry.name}: ${framework} places the class differently from Astro: ${CALLER_CLASS_RULE}`,
           )
-          .toBe(true)
+          .toEqual(callerClassPlaces(expected, callerClass))
       }
-      const actual = known
-        ? withoutAttribute(rendered, known.attribute)
-        : rendered
       expect
         .soft(
           emptyAttribute(actual),
           `${entry.component} with ${entry.name}: ${framework} renders an empty attribute, which the parity check drops; bind the class and style only when they aren't empty (classAttrs() and styleAttrs() in Vue)`,
         )
         .toBeUndefined()
-      const key = `${entry.component} ${entry.name} ${framework}`
-      if (key in KNOWN_DIFFERENCES) {
-        expect
-          .soft(
-            normalize(actual) === reference,
-            `${key} is in KNOWN_DIFFERENCES (${KNOWN_DIFFERENCES[key]}) but no longer differs; delete it`,
-          )
-          .toBe(false)
+      const where = {
+        aspect: entry.name,
+        check: "contract",
+        component: entry.component,
+        framework,
+      } as const
+      const difference = expectation(where)
+      if (difference) {
+        expectStill(expect, normalize(actual) !== reference, difference, where)
         continue
       }
       expect
@@ -564,6 +610,15 @@ describe("every component renders the same in Astro, React, Solid, Svelte and Vu
         )
         .toBe(reference)
     }
+  })
+
+  test("a sample the check must flag: the caller's class before the component's", () => {
+    expect(
+      callerClassPlaces(
+        '<div class="ui-card class"><p class="class ui-content"></p></div>',
+        "class",
+      ),
+    ).toEqual(["last", "before another class"])
   })
 
   test("a sample the check must flag: an empty class or style attribute", () => {
@@ -595,10 +650,20 @@ describe("every component renders the same in Astro, React, Solid, Svelte and Vu
         .beforeSpread,
     ]).toEqual(["aria-label"])
     expect(
-      repeatedAttribute('<ol class="ui-list" role="list" role="log">'),
+      repeatedAttribute('<ol class="ui-list" role="list" role="log"></ol>'),
     ).toBe("role")
     expect(
-      repeatedAttribute('<ol class="ui-list" role="log" data-role="list">'),
+      repeatedAttribute("<ol class=ui-list role=list role='log'></ol>"),
+    ).toBe("role")
+    expect(
+      repeatedAttribute(
+        '<ol class="ui-list" role="log" data-role="list"></ol>',
+      ),
+    ).toBeUndefined()
+    expect(
+      repeatedAttribute(
+        '<button class="ui-button class" title="role=x" type="button"></button>',
+      ),
     ).toBeUndefined()
   })
 

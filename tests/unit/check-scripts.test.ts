@@ -12,14 +12,10 @@ import stylelint from "stylelint"
 import { describe, expect, onTestFinished, test } from "vitest"
 import { featureIds, patterns } from "../../packages/opui/scripts/features.mjs"
 import {
+  exceptionProblems,
   fallbackProblems,
-  fallbacksOf,
-  htmlFeatureIds,
   lackingIds,
-  pageProblems,
   unusedSharedFeatures,
-  usedFeatureIds,
-  withBrowserSupport,
 } from "../../scripts/check-browser-support.mjs"
 import { findProblems } from "../../scripts/check-characters.mjs"
 import { problems } from "../../scripts/check-commits.mjs"
@@ -45,6 +41,7 @@ import {
   checkTypesImport,
   checkVariableTagClassList,
   checkVueAttrs,
+  vueClassOrder,
   withoutBoundBranches,
 } from "../../scripts/check-components.mjs"
 import { colorProblems } from "../../scripts/check-colors.mjs"
@@ -76,6 +73,10 @@ import { localBaselines } from "../../scripts/check-screenshot-authors.mjs"
 import { releasedApi } from "../../scripts/released-api.mjs"
 import { sortSource } from "../../scripts/sort-css.mjs"
 import logicalShorthands from "../../scripts/stylelint-logical-shorthands.mjs"
+import {
+  htmlFeatureIds,
+  usedFeatureIds,
+} from "../../src/component-api/browser-features.mjs"
 import { SHARED_FEATURES } from "../../src/utils/browser-support"
 
 const EM_DASH = String.fromCodePoint(0x2014)
@@ -263,52 +264,21 @@ describe("check-browser-support", () => {
     ).toEqual([])
   })
 
-  test("reports missing, unused and undetected ids, widely available ones and the ones a page gets from the core sheets included", () => {
+  test("reports a core id the page already uses and an ignored id it doesn't use", () => {
     expect(
-      pageProblems({
-        available: new Set(["light-dark", "scrollbar-gutter"]),
-        ids: ["light-dark", "popover", "scroll-snap", "zoom"],
-        used: new Set(["has", "scroll-snap", "starting-style"]),
+      exceptionProblems({
+        core: ["overflow-clip", "scrollbar-gutter"],
+        detected: ["has", "overflow-clip", "popover"],
+        ignore: ["marker", "popover"],
       }),
-    ).toEqual({
-      missing: ["has", "scrollbar-gutter", "starting-style"],
-      undetected: ["zoom"],
-      unused: ["popover"],
-    })
+    ).toEqual({ core: ["overflow-clip"], ignore: ["marker"] })
     expect(
-      pageProblems({
-        available: new Set(),
-        ids: ["popover"],
-        ignored: ["starting-style"],
-        used: new Set(["has", "popover", "starting-style"]),
+      exceptionProblems({
+        core: ["scrollbar-gutter"],
+        detected: ["has", "popover"],
+        ignore: ["popover"],
       }),
-    ).toEqual({ missing: ["has"], undetected: [], unused: [] })
-  })
-
-  test("reads a page's fallbacks, with quoted and bare ids", async () => {
-    expect(
-      await fallbacksOf(`---
-import Component from "../../layouts/Component.astro"
----
-
-<Component
-  slug="a"
-  browserSupport={["overlay", "popover-hint"]}
-  fallbacks={{
-    overlay: "Without \`overlay\`, the page can cover it {at once}.",
-    "popover-hint": 'Without \`popover="hint"\`, it stays open.',
-  }}
->
-  <p>Text</p>
-</Component>
-`),
-    ).toEqual({
-      overlay: "Without `overlay`, the page can cover it {at once}.",
-      "popover-hint": 'Without `popover="hint"`, it stays open.',
-    })
-    expect(
-      await fallbacksOf('<Component slug="a" browserSupport={["has"]} />'),
-    ).toEqual({})
+    ).toEqual({ core: [], ignore: [] })
   })
 
   test("asks for a fallback sentence for each id some browser lacks, and for no other", () => {
@@ -325,18 +295,6 @@ import Component from "../../layouts/Component.astro"
         lacking: ["overlay"],
       }),
     ).toEqual({ missing: [], unneeded: [] })
-  })
-
-  test("--write replaces a page's list, or adds one after its slug", () => {
-    expect(
-      withBrowserSupport(
-        '<Component\n  slug="a"\n  browserSupport={[\n    "has",\n  ]}\n>',
-        ["has", "scope"],
-      ),
-    ).toBe('<Component\n  slug="a"\n  browserSupport={["has", "scope"]}\n>')
-    expect(withBrowserSupport('<Component\n  slug="a"\n>', ["has"])).toBe(
-      '<Component\n  slug="a"\n  browserSupport={["has"]}\n>',
-    )
   })
 })
 
@@ -461,7 +419,7 @@ const size = knob("--ui-tpyo")
     ])
   })
 
-  test("reports palette steps and Open Props, not roles or private properties", () => {
+  test("reports palette steps and Open Props, not global or local tokens", () => {
     expect(
       primitives(
         new Set([
@@ -880,6 +838,18 @@ describe("check-components", () => {
       "className must be the last entry in cx",
     ])
     expect(checkClassOrder([['"ui-badge"', "className"]], "cx")).toEqual([])
+  })
+
+  test("Vue's class order leaves out the caller's class and one-class lists, and still sees a swap", () => {
+    expect(
+      vueClassOrder("ui-card ui-${variant} className\nui-content className"),
+    ).toBe("ui-card ui-${variant}")
+    expect(vueClassOrder("ui-card ui-${variant}")).toBe(
+      vueClassOrder("ui-card ui-${variant} className"),
+    )
+    expect(vueClassOrder("ui-${variant} ui-card")).not.toBe(
+      vueClassOrder("ui-card ui-${variant} className"),
+    )
   })
 
   test("a Vue control's bound branch is left out of the class lists", () => {
@@ -1329,6 +1299,18 @@ describe("check-components", () => {
         "export default function A({ href, ...rest }: Props) {\n  const attrs = useMemo(() => ({ ...rest, href }), [rest, href])\n  return <a href={href} />\n}\n",
       ),
     ).toEqual(unspread)
+    expect(
+      checkRest(
+        "A.react.tsx",
+        "export default function A(rest: Props) {\n  return <a {...defined(rest)} />\n}\n",
+      ),
+    ).toEqual([])
+    expect(
+      checkRest(
+        "A.react.tsx",
+        "export default function A(rest: Props) {\n  return <a href={defined(rest).href} />\n}\n",
+      ),
+    ).toEqual(["does not spread rest onto the root element"])
   })
 
   test("Vue binds the attributes it stops inheriting", () => {
@@ -1648,6 +1630,19 @@ describe("generate-search-index", () => {
     ).toEqual([
       "Search entries that share an id: Guide",
       "Search entries whose path doesn't end in a slash: guide-sizes",
+    ])
+  })
+
+  test("reports an entry whose headings hold an expression the index can't read", () => {
+    expect(
+      indexProblems([
+        ...["API", "Blocks", "Blog", "Component", "Guide"].map((id) =>
+          entry(id),
+        ),
+        { ...entry("Blog", "blog-release"), headings: "{count} themes" },
+      ]),
+    ).toEqual([
+      "Search entries whose title or headings hold an expression the index reads as source, so write those headings as text: blog-release",
     ])
   })
 

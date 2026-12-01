@@ -104,7 +104,7 @@ export default defineConfig({
   vite: {
     build: {
       assetsInlineLimit: (file) =>
-        /\.woff2?$|\/packages\/opui\/(css\/js|elements)\/[^/]+\.js$/.test(file)
+        /\.woff2?$|\/packages\/opui\/(css\/js|elements)\/.+\.js$/.test(file)
           ? false
           : undefined,
       dynamicImportVarsOptions: {
@@ -138,6 +138,15 @@ export default defineConfig({
           if (file.includes("/packages/opui/") && file.endsWith(".astro")) {
             server.ws.send({ type: "full-reload", path: "*" })
           }
+        },
+      },
+      {
+        name: "opui-nunjucks-source",
+        enforce: "pre",
+        load(id) {
+          const [file, query] = id.split("?")
+          if (query || !file.endsWith(".njk")) return
+          return `export default ${JSON.stringify(readFileSync(file, "utf-8"))}`
         },
       },
       {

@@ -12,7 +12,17 @@ const components = (note: string) => ({
 
 const slots = (note: string) => ({ astro: note, vue: note })
 
-const routed = (note: string) => ({ react: note, solid: note, vue: note })
+const ROUTER_LINKS = {
+  react: "Next's <code>Link</code>",
+  solid: "Solid Router's <code>A</code>",
+  vue: "Nuxt's <code>NuxtLink</code>",
+}
+
+const routed = (note: (link: string) => string) => ({
+  react: note(ROUTER_LINKS.react),
+  solid: note(ROUTER_LINKS.solid),
+  vue: note(ROUTER_LINKS.vue),
+})
 
 export const whatsNew = {
   accordion: [
@@ -68,9 +78,9 @@ export const whatsNew = {
     `The open <a href="#basics">panel</a> clips with <code>overflow-block: clip</code> while it animates, so it follows the writing mode.`,
     {
       ...components(
-        `<a href="#basics"><code>AccordionContent</code></a> is a stack with <code>--ui-space-3</code> between its children and no block margins, like card content, so a body with several elements needs no CSS. Content with inline children keeps the normal flow.`,
+        `<a href="#basics"><code>AccordionContent</code></a> is a stack with <code>--ui-space-4</code> between its children and no block margins, like card content, so a body with several elements needs no CSS. Content with inline children keeps the normal flow.`,
       ),
-      html: `<a href="#basics"><code>.ui-content</code></a> is a stack with <code>--ui-space-3</code> between its children and no block margins, like card content, so a body with several elements needs no CSS. Content with inline children keeps the normal flow.`,
+      html: `<a href="#basics"><code>.ui-content</code></a> is a stack with <code>--ui-space-4</code> between its children and no block margins, like card content, so a body with several elements needs no CSS. Content with inline children keeps the normal flow.`,
     },
   ],
   anchor: [
@@ -99,13 +109,14 @@ export const whatsNew = {
   ],
   avatar: [
     routed(
-      `A link avatar takes <a href="#api"><code>as</code></a>: the link component of your router, such as Next's <code>Link</code>, Solid Router's <code>A</code> or Nuxt's <code>NuxtLink</code>, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
+      (link) =>
+        `A link avatar takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
     ),
     `<a href="#variants"><code>variant</code></a> takes <code>tonal</code> for the primary tint and <code>outlined</code> for the border color with no fill.`,
     components(
       `A link avatar takes <a href="#disabled"><code>disabled</code></a>: it drops its <code>href</code> and gets <code>role="link"</code> and <code>aria-disabled="true"</code>.`,
     ),
-    `<a href="#letter">Initials</a> read the type roles: <code>--ui-font-size-caption</code>, <code>--ui-font-size-small</code> and <code>--ui-font-size-large</code> by <a href="#sizes">size</a>.`,
+    `<a href="#letter">Initials</a> read the type tokens: <code>--ui-font-size-caption</code>, <code>--ui-font-size-small</code> and <code>--ui-font-size-large</code> by <a href="#sizes">size</a>.`,
     `A badge on a <a href="#grouped">grouped</a> avatar sits on its start side, the part the next avatar doesn't cover, with the same ring as the avatars.`,
     components(
       `<a href="#grouped"><code>AvatarGroup</code></a> requires <code>aria-label</code> or <code>aria-labelledby</code> in its types.`,
@@ -147,7 +158,7 @@ export const whatsNew = {
     },
     `Rounded avatars never get rounder than <a href="#api"><code>--ui-radius</code></a>, so <code>0</code> squares them.`,
     `Without <code>corner-shape</code>, a squircle is a rounded square with corners at 27% of its size, from the compat layer (<a href="#browser-support">Browser support</a>).`,
-    `The ring around <a href="#grouped">grouped</a> avatars reads <code>--ui-border-width-thick</code>.`,
+    `The ring around <a href="#grouped">grouped</a> avatars reads <code>--ui-border-width-large</code>.`,
     components(
       `<a href="#sizes">Sizes</a> name the default: <code>size="medium"</code>.`,
     ),
@@ -159,6 +170,7 @@ export const whatsNew = {
     `<a href="#sizes">Sizes</a> follow <code>--ui-control-size</code> and its <code>-x-small</code>, <code>-small</code> and <code>-large</code> steps, which buttons share by default.`,
   ],
   badge: [
+    `<a href="#colors"><code>accent</code></a> fills a badge with the current palette, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives it any color.`,
     `Breaking: <code>--_anchor-tx</code> and <code>--_anchor-ty</code> are no longer overrides: the corner classes set <code>--_sign-x</code> and <code>--_sign-y</code> (<a href="#under-the-hood">Under the hood</a>).`,
     {
       ...slots(
@@ -187,21 +199,26 @@ export const whatsNew = {
     `Breaking: <code>--_badge-inset</code> is <code>--_inset</code>, one length that the badge turns into <code>--_inset-block</code> and <code>--_inset-inline</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `Breaking: <code>--_size</code> is <code>--_indicator-size</code>, the height and minimum width of the indicator (<a href="#under-the-hood">Under the hood</a>).`,
     `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#under-the-hood">Under the hood</a>).`,
-    `The indicator border reads <a href="#api"><code>--ui-border-width-thick</code></a>.`,
+    `The indicator border reads <a href="#api"><code>--ui-border-width-large</code></a>.`,
     `<a href="#colors">Warning</a> badges read <code>--ui-on-warning</code>, the text color on a warning fill.`,
     `The indicator has a <a href="#colors">ring in the page background color</a>, so it stands out on a filled avatar or button. Set <code>--_border-color</code> on another surface.`,
-    `<a href="#colors">Critical, info, neutral and success</a> fills stay below <code>--ui-accent-fill-max-lightness</code>, so their text keeps its contrast.`,
+    `<a href="#colors">Critical, info, neutral and success</a> fills read <code>--ui-critical-fill</code> and the other intent fills, so their text keeps its contrast.`,
     slots(
       `Breaking: <code>alignment</code> is <a href="#corners"><code>corner</code></a>.`,
     ),
     `Text on a primary <a href="#colors">badge</a> reads <code>--ui-on-primary</code>.`,
   ],
+  breadcrumb: [
+    `New: a <a href="#basics">Breadcrumb</a> shows where the page sits in a hierarchy, and long trails can <a href="#overflow">scroll, shrink</a> or <a href="#overflow-menu">collapse into a menu</a>.`,
+  ],
   button: [
     routed(
-      `A link button takes <a href="#api"><code>as</code></a>: the link component of your router, such as Next's <code>Link</code>, Solid Router's <code>A</code> or Nuxt's <code>NuxtLink</code>, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
+      (link) =>
+        `A link button takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
     ),
     `Themes can set <a href="#api"><code>--ui-button-hover</code></a> to <code>layer</code> for state-layer hover and pressed states, or to <code>shade-all</code> to shade tonal buttons like filled ones, and <code>--ui-button-padding-inline</code> with its <code>-x-small</code>, <code>-small</code> and <code>-large</code> variants for the horizontal padding per size.`,
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
+    `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-icon-size</code> and <code>--ui-button-icon-gap</code> for their icons, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> and <code>--_min-height</code> is <code>--_size</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `The <a href="#file-upload">file input</a> takes <code>--ui-field-shadow</code> and <code>--ui-radius-small</code> like other fields.`,
@@ -248,23 +265,24 @@ export const whatsNew = {
     `Breaking: <a href="#disabled">disabled links</a> have no <code>href</code>, so they can't be focused or followed.`,
     `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#under-the-hood">Under the hood</a>).`,
     `Corners follow <code>--ui-radius</code>, and <a href="#api"><code>--ui-button-radius</code></a> overrides it when a theme sets it, so one token squares or rounds every component.`,
-    `Themes set the color of <a href="#colors">default buttons</a> with <a href="#api"><code>--ui-button-accent</code></a> and <code>--ui-button-on-accent</code>, or of every control at once with <code>--ui-control-accent</code> and <code>--ui-control-on-accent</code>, the border with <code>--ui-control-border-color</code> (outlined) and <code>--ui-control-border-color-filled</code> (filled and tonal), the font weight with <code>--ui-button-font-weight</code>, the shadow with <code>--ui-shadow-control</code>, the hover shadow and offset with <code>--ui-button-hover-shadow</code> and <code>--ui-button-hover-translate</code>, and the font size with <code>--ui-font-size-control</code>. In dark mode the text stays at least as light as <code>--ui-text-min-lightness</code>, like the intent text roles.`,
+    `Themes set the color of <a href="#colors">default buttons</a> with <a href="#api"><code>--ui-button-accent</code></a> and <code>--ui-button-on-accent</code>, or of every control at once with <code>--ui-control-accent</code> and <code>--ui-control-on-accent</code>, the border with <code>--ui-control-border-color</code> (outlined) and <code>--ui-control-border-color-filled</code> (filled and tonal), the font weight with <code>--ui-button-font-weight</code>, the shadow with <code>--ui-shadow-control</code>, the hover shadow and offset with <code>--ui-button-hover-shadow</code> and <code>--ui-button-hover-translate</code>, and the font size with <code>--ui-font-size-control</code>. In dark mode the text stays at least as light as <code>--ui-control-accent-min-lightness-dark</code>, like the intent text tokens.`,
     `<a href="#colors">Primary</a> outlined and text buttons read <code>--ui-primary-text</code>, the same readable primary as links, and critical ones <code>--ui-critical-text</code>.`,
-    `<a href="#colors">Critical</a> fills and their hover and pressed shades stay within <code>--ui-accent-fill-max-lightness</code>, and the border keeps <code>--ui-critical</code>.`,
+    `<a href="#colors">Critical</a> fills and their hover and pressed shades start from <code>--ui-critical-fill</code>, and the border keeps <code>--ui-critical</code>.`,
     components(
       `<a href="#sizes">Sizes</a> and <a href="#variants">variants</a> name their defaults: <code>size="medium"</code> and <code>variant="transparent"</code>.`,
     ),
     `<a href="#keyboard">Keyboard hints</a> use <code>--ui-line-height-tight</code> (1.25), shared with card captions and tooltips.`,
     `Borders read <a href="#api"><code>--ui-border-width</code></a> instead of <code>--border-size-1</code>.`,
-    `Themes can shrink a button while it's pressed with <a href="#api"><code>--ui-press-scale</code></a>, eased by <code>--ui-ease-move</code>. Buttons in a group never scale.`,
+    `Themes can shrink a button while it's pressed with <a href="#api"><code>--ui-state-active-scale</code></a>, eased by <code>--ui-ease-move</code>. Buttons in a group never scale.`,
     `Buttons only show <a href="#variants">hover styles</a> on devices that can hover, so they no longer stick after a tap.`,
   ],
   callout: [
+    `<a href="#accent">Accent</a> paints a callout in the current palette, with no meaning and no icon, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives it any color.`,
     slots(
       `Breaking: the root is a <a href="#accessibility"><code>&lt;div&gt;</code></a> instead of an <code>&lt;article&gt;</code>, with no <code>role="note"</code>, so screen readers read the callout as part of the content around it. Add <code>role="note"</code> to keep the old announcement, and select <code>.ui-callout</code> where a selector matched the <code>article</code>.`,
     ),
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code>, <code>--_outlined-icon-color</code> and <code>--_link-hover-color</code> are <code>--_outlined-icon-text-color</code> and <code>--_link-hover-text-color</code>, and <code>--_icon-color</code> is no longer an override: the severity classes and <code>.ui-outlined</code> set <code>--_icon-text-color</code> (<a href="#under-the-hood">Under the hood</a>).`,
-    `Severity fills, borders, icons and text read the <a href="#api"><code>--ui-palette-*</code></a> roles, so a theme restyles every severity at once.`,
+    `Severity fills, borders, icons and text read the <a href="#api"><code>--ui-palette-*</code></a> shades, so a theme restyles every severity at once.`,
     `Tonal <a href="#severities">severity callouts</a> have a visible fill in light mode.`,
     `<a href="#severities">Severity callouts</a> take their palette from <code>--ui-critical</code>, <code>--ui-info</code>, <code>--ui-neutral</code>, <code>--ui-success</code> and <code>--ui-warning</code>, so a theme recolors each with one token.`,
     slots(
@@ -286,6 +304,13 @@ export const whatsNew = {
     },
     `<a href="#severities">Links</a> in a callout turn <code>--ui-primary-text</code> on hover and focus, the primary that keeps 4.5:1 on every surface.`,
     {
+      ...components(
+        `<a href="#filled"><code>variant="filled"</code></a> fills the callout with the color of its severity, or of the current palette, under white text.`,
+      ),
+      html: `<a href="#filled"><code>.ui-filled</code></a> fills the callout with the color of its severity, or of the current palette, under white text.`,
+    },
+    `Themes can set <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code>, <code>--ui-callout-gap</code>, <code>--ui-callout-content-gap</code>, <code>--ui-callout-icon-size</code> and <code>--ui-callout-title-font-size</code>, as the brutalist theme does.`,
+    {
       astro: `<a href="#dismissible"><code>closeButton</code></a> adds a close button that hides the callout, moves focus out of it and fires a cancelable <code>dismiss</code> event first. The <code>close-icon</code> slot replaces its icon.`,
       html: `<a href="#dismissible"><code>&lt;opui-callout&gt;</code></a> hides itself on <code>command="--dismiss"</code>, moves focus out of it and fires a cancelable <code>dismiss</code> event first. Import <code>opui-css/elements/callout.js</code>.`,
       react: `<a href="#dismissible"><code>closeButton</code></a> adds a close button that hides the callout and moves focus out of it. <code>onDismiss</code> runs first and can keep it with <code>preventDefault()</code>, and <code>closeIcon</code> replaces its icon.`,
@@ -297,6 +322,7 @@ export const whatsNew = {
   card: [
     `<a href="#density"><code>density</code></a> takes <code>spacious</code> for a card that stands alone, such as a sign-in form, and <code>dense</code> for a small stat.`,
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a>.`,
+    `Themes can set <a href="#api"><code>--ui-card-gap</code></a>, <code>--ui-card-header-gap</code>, <code>--ui-card-title-font-size</code>, <code>--ui-card-description-font-size</code> and <code>--ui-card-actions-padding-block</code>, as the brutalist theme does.`,
     {
       ...components(
         `<a href="#header"><code>CardHeader</code></a> renders <code>hgroup.ui-header</code>.`,
@@ -311,9 +337,9 @@ export const whatsNew = {
     `<a href="#actions">Actions</a> stick to the bottom of stretched cards and wrap when they don't fit.`,
     {
       ...components(
-        `<a href="#variants"><code>CardContent</code></a> is a stack with <code>--ui-space-3</code> between its children and no block margins, so a body with several elements needs no CSS. Content with inline children keeps the normal flow.`,
+        `<a href="#variants"><code>CardContent</code></a> is a stack with <code>--ui-space-4</code> between its children and no block margins, so a body with several elements needs no CSS. Content with inline children keeps the normal flow.`,
       ),
-      html: `<a href="#variants"><code>.ui-content</code></a> is a stack with <code>--ui-space-3</code> between its children and no block margins, so a body with several elements needs no CSS. Content with inline children keeps the normal flow.`,
+      html: `<a href="#variants"><code>.ui-content</code></a> is a stack with <code>--ui-space-4</code> between its children and no block margins, so a body with several elements needs no CSS. Content with inline children keeps the normal flow.`,
     },
     {
       ...slots(
@@ -329,7 +355,7 @@ export const whatsNew = {
     `Elevated cards use <a href="#api"><code>--ui-shadow-elevated</code></a>, and padding and gaps read the <code>--ui-space-*</code> scale.`,
     `Breaking: <code>--_shadow-light</code> and <code>--_shadow-dark</code> are gone. Set <a href="#api"><code>--ui-shadow-elevated</code></a> in your theme, one shadow whose color follows <code>--ui-shadow-color</code> in each scheme, or <a href="#component-properties"><code>--_elevated-shadow</code></a> on the card.`,
     `<a href="#variants">Tonal and outlined</a> cards read <a href="#api"><code>--ui-shadow-surface</code></a>, and tonal and elevated cards <code>--ui-border-color-raised</code>, when a theme sets them.`,
-    `Borders inside <a href="#variants">tonal and elevated</a> cards read <code>--ui-border-color-on-raised</code> and <code>--ui-field-border-color-on-raised</code>, so a theme's borders reach inside.`,
+    `Borders inside <a href="#variants">tonal and elevated</a> cards read the translucent <code>--ui-border-color</code> and <code>--ui-field-border-color</code>, so a theme's borders reach inside.`,
     components(
       `<a href="#variants">Variants</a> name the default: <code>variant="plain"</code>.`,
     ),
@@ -405,6 +431,7 @@ export const whatsNew = {
   ],
   checkbox: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
+    `Themes can set <a href="#api"><code>--ui-choice-checked-border-color</code></a> to keep a border on checked boxes, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked box, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -474,8 +501,10 @@ export const whatsNew = {
     },
   ],
   chip: [
+    `<a href="#accent">Accent</a> paints a chip in the current palette, with no meaning and no dot shape, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives a tag any color.`,
     routed(
-      `A link chip takes <a href="#api"><code>as</code></a>: the link component of your router, such as Next's <code>Link</code>, Solid Router's <code>A</code> or Nuxt's <code>NuxtLink</code>, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
+      (link) =>
+        `A link chip takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
     ),
     `Themes can set <a href="#api"><code>--ui-chip-radius</code></a> for a corner radius of its own.`,
     slots(
@@ -534,7 +563,7 @@ export const whatsNew = {
     `Corners are <a href="#api"><code>--ui-radius</code></a> (8px) instead of Open Props <code>--radius-2</code> (5px).`,
     `<a href="#button">Button</a> and <a href="#link">link</a> chips only show hover styles on devices that can hover, so they no longer stick after a tap.`,
     `<a href="#button">Button and link chips</a> fade their hover and <a href="#pressed">pressed</a> colors, like buttons.`,
-    `Themes can shrink a button or link chip while it's pressed with <a href="#api"><code>--ui-press-scale</code></a>.`,
+    `Themes can shrink a button or link chip while it's pressed with <a href="#api"><code>--ui-state-active-scale</code></a>.`,
   ],
   "control-group": [
     {
@@ -576,9 +605,9 @@ export const whatsNew = {
       `<a href="#vertical-orientation"><code>orientation</code></a> takes <code>"horizontal"</code>, the default, like <code>Carousel</code>.`,
     ),
     `Corners follow <code>--ui-radius</code>, and <a href="#api"><code>--ui-button-radius</code></a> and <code>--ui-field-radius</code> override it when a theme sets them, so one token squares or rounds every component.`,
-    `Themes set the color of groups without <code>.ui-primary</code> or <code>.ui-critical</code> with <a href="#api"><code>--ui-button-accent</code></a> or <code>--ui-control-accent</code>, the borders of outlined buttons with <code>--ui-control-border-color</code>, the borders of filled and tonal buttons and the lines between buttons in a group that isn't outlined with <code>--ui-control-border-color-filled</code>, and the font weight and size with <code>--ui-button-font-weight</code> and <code>--ui-font-size-control</code>, like buttons. In dark mode the text stays at least as light as <code>--ui-text-min-lightness</code>.`,
+    `Themes set the color of groups without <code>.ui-primary</code> or <code>.ui-critical</code> with <a href="#api"><code>--ui-button-accent</code></a> or <code>--ui-control-accent</code>, the borders of outlined buttons with <code>--ui-control-border-color</code>, the borders of filled and tonal buttons and the lines between buttons in a group that isn't outlined with <code>--ui-control-border-color-filled</code>, and the font weight and size with <code>--ui-button-font-weight</code> and <code>--ui-font-size-control</code>, like buttons. In dark mode the text stays at least as light as <code>--ui-control-accent-min-lightness-dark</code>.`,
     `<a href="#colors">Primary</a> outlined and text buttons read <code>--ui-primary-text</code>, the same readable primary as links.`,
-    `<a href="#colors">Critical</a> fills stay within <code>--ui-accent-fill-max-lightness</code>, like buttons, and with more contrast outlined buttons read <code>--ui-critical-text</code> for their border.`,
+    `<a href="#colors">Critical</a> fills read <code>--ui-critical-fill</code>, like buttons, and with more contrast outlined buttons read <code>--ui-critical-text</code> for their border.`,
     components(
       `<a href="#sizes">Sizes</a> and <a href="#variants">variants</a> name their defaults: <code>size="medium"</code> and <code>variant="transparent"</code>.`,
     ),
@@ -604,20 +633,20 @@ export const whatsNew = {
       vue: `Breaking: <code>Description</code> is now <a href="#api"><code>DescriptionListDescription</code></a>, like Astro.`,
     },
     {
-      default: `<a href="#orientation">Orientation</a>: <code>orientation="horizontal"</code> keeps terms and descriptions side by side at any width.`,
-      html: `<a href="#orientation">Orientation</a>: <code>.ui-horizontal</code> keeps terms and descriptions side by side at any width.`,
+      default: `<a href="#orientation">Orientation</a>: <code>orientation="horizontal"</code> keeps terms and descriptions side by side at any width, and <code>orientation="vertical"</code> always stacks them, in columns with <code>.ui-layout-grid</code>.`,
+      html: `<a href="#orientation">Orientation</a>: <code>.ui-horizontal</code> keeps terms and descriptions side by side at any width, and <code>.ui-vertical</code> always stacks them, in columns with <code>.ui-layout-grid</code>.`,
     },
     {
       ...slots(
-        `Breaking: <a href="#border">items</a> render a plain <code>div</code> without <code>.ui-item</code>.`,
+        `Breaking: <a href="#leader">items</a> render a plain <code>div</code> without <code>.ui-item</code>.`,
       ),
-      html: `Breaking: <a href="#border">items</a> are plain <code>div</code>s without <code>.ui-item</code>.`,
+      html: `Breaking: <a href="#leader">items</a> are plain <code>div</code>s without <code>.ui-item</code>.`,
     },
     {
       ...slots(
-        `Breaking: <a href="#border"><code>border</code></a> picks the line: replace <code>bordered</code> with <code>border="solid"</code> and <code>bordered="dotted"</code> with <code>border="dotted"</code>.`,
+        `Breaking: <a href="#leader"><code>leader</code></a> picks the line between a term and its value: replace <code>bordered</code> with <code>leader="solid"</code> and <code>bordered="dotted"</code> with <code>leader="dotted"</code>.`,
       ),
-      html: `Breaking: <a href="#border"><code>.ui-border-solid</code></a> replaces <code>.ui-bordered</code>, and <code>.ui-border-dotted</code> replaces <code>.ui-bordered.ui-dotted</code>.`,
+      html: `Breaking: <a href="#leader"><code>.ui-leader-solid</code></a> replaces <code>.ui-bordered</code>, and <code>.ui-leader-dotted</code> replaces <code>.ui-bordered.ui-dotted</code>.`,
     },
     {
       ...slots(
@@ -655,6 +684,7 @@ export const whatsNew = {
     `A focusable <a href="#long-content">content</a> draws its focus ring inside the dialog, so the dialog edges don't clip it.`,
     `Opens over <a href="#api"><code>--ui-duration-slow</code></a>, the overlay duration.`,
     `Themes can set <a href="#api"><code>--ui-dialog-radius</code></a> for a corner radius of its own.`,
+    `Themes can set <a href="#api"><code>--ui-dialog-shadow</code></a> to keep a shadow while the other overlays drop theirs, <code>--ui-dialog-max-inline-size</code>, <code>--ui-dialog-margin-block-start</code> (<code>auto</code> centers the dialog), <code>--ui-dialog-gap</code> and <code>--ui-dialog-footer-gap</code>, as the brutalist theme does.`,
     {
       ...slots(
         `Breaking: <code>Dialog</code> no longer renders <code>.ui-card</code>. Style <a href="#basics"><code>.ui-dialog</code></a> instead.`,
@@ -673,7 +703,7 @@ export const whatsNew = {
     ),
     `Breaking: the page scroll lock of <a href="#modal">modal dialogs</a> lives in <code>utils.css</code>. Import it too if you import single files.`,
     `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#under-the-hood">Under the hood</a>).`,
-    `The <a href="#long-content">scroll shadow</a> reads <code>--ui-shadow-scroll</code>, and borders inside the dialog read <code>--ui-border-color-on-raised</code> and <code>--ui-field-border-color-on-raised</code>.`,
+    `The <a href="#long-content">scroll shadow</a> reads <code>--ui-shadow-scroll</code>, and borders inside the dialog read the translucent <code>--ui-border-color</code> and <code>--ui-field-border-color</code>.`,
     components(
       `<a href="#footer"><code>DialogFooter</code></a> only adds a class for <code>align="start"</code>. The default end alignment renders no <code>.ui-align-end</code>.`,
     ),
@@ -691,9 +721,9 @@ export const whatsNew = {
     `Dialogs have a border in the page background color, or <a href="#api"><code>--ui-border-color-raised</code></a> when a theme sets it, so they stay visible on tonal surfaces.`,
     {
       ...components(
-        `<a href="#basics"><code>DialogContent</code></a> is a stack with <code>--ui-space-3</code> between its children and no block margins, like <code>Drawer</code> content, so paragraphs don't touch. Content with inline children keeps the normal flow.`,
+        `<a href="#basics"><code>DialogContent</code></a> is a stack with <code>--ui-space-4</code> between its children and no block margins, like <code>Drawer</code> content, so paragraphs don't touch. Content with inline children keeps the normal flow.`,
       ),
-      html: `<a href="#basics"><code>.ui-content</code></a> is a stack with <code>--ui-space-3</code> between its children and no block margins, like <code>Drawer</code> content, so paragraphs don't touch. Content with inline children keeps the normal flow.`,
+      html: `<a href="#basics"><code>.ui-content</code></a> is a stack with <code>--ui-space-4</code> between its children and no block margins, like <code>Drawer</code> content, so paragraphs don't touch. Content with inline children keeps the normal flow.`,
     },
   ],
   divider: [
@@ -724,6 +754,7 @@ export const whatsNew = {
     `Breaking: the header, content and footer rules, the backdrop and the closed state live in <code>card.css</code>, shared with Dialog. Import it too when you <a href="#installation">install single files</a>, or a closed drawer stays on the page.`,
     `The <a href="#basics">footer</a> spaces its items and buttons by <code>--ui-space-2</code>, like Dialog.`,
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a> for the header, content and footer padding.`,
+    `Themes can set <a href="#api"><code>--ui-drawer-inline-size</code></a>, <code>--ui-drawer-block-size</code>, <code>--ui-drawer-radius</code>, <code>--ui-drawer-padding</code> and <code>--ui-drawer-divider-border-width</code>, and size the grab handle with <code>--ui-drawer-handle-block-size</code> and <code>--ui-drawer-handle-inline-size</code>, which shows it with every pointer, as the brutalist theme does.`,
     {
       ...slots(
         `Breaking: <code>DrawerHeader</code> renders its <a href="#close-button">close button</a> only with <code>closeButton</code>, like <code>DialogHeader</code>. Add it to keep the button: the types take <code>closeLabel</code> and <code>commandfor</code> only with it.`,
@@ -764,7 +795,7 @@ export const whatsNew = {
       solid: `The <a href="#basics">title</a> is <code>--ui-font-size-h4</code>, like the <code>Dialog</code> title, and <code>--_title-font-size</code> changes it.`,
       svelte: `The <a href="#basics">title</a> is <code>--ui-font-size-h4</code>, like the <code>Dialog</code> title, and <code>--_title-font-size</code> changes it.`,
     },
-    `<a href="#basics">Content</a> is a stack with <code>--ui-space-3</code> between its children, like <code>Dialog</code> content, so paragraphs don't touch. Content with inline children keeps the normal flow, and a focusable content draws its focus ring inside the drawer.`,
+    `<a href="#basics">Content</a> is a stack with <code>--ui-space-4</code> between its children, like <code>Dialog</code> content, so paragraphs don't touch. Content with inline children keeps the normal flow, and a focusable content draws its focus ring inside the drawer.`,
     {
       ...slots(
         `Breaking: a modal drawer <a href="#basics">locks page scrolling</a> like a modal dialog, but a <a href="#non-modal">non-modal</a> one no longer does by default. Set <code>scrollLock</code> on it, and pass the <code>id</code> the trigger points at.`,
@@ -778,9 +809,9 @@ export const whatsNew = {
     `The <a href="#basics">backdrop</a> dims and blurs like <code>Dialog</code>, through <code>--ui-backdrop-bg-color</code> and <code>--ui-backdrop-blur</code>.`,
     `Breaking: <code>--_color</code> is <code>--_text-color</code>, <code>--_transition-duration</code> is <code>--_motion</code> (or <code>--ui-duration-slow</code> in a theme), which <code>--_duration</code> is derived from, and <code>--_transition-timing</code> is no longer an override: the easing follows <code>--ui-ease-enter</code> and <code>--ui-ease-exit</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `The drawer shadow is <a href="#api"><code>--ui-shadow-overlay</code></a>, shared with menus and select pickers. Padding reads the <code>--ui-space-*</code> scale.`,
-    `Content padding is <code>--ui-space-3</code>, like the header and the footer (<a href="#basics">Basics</a>).`,
+    `Content padding is <code>--ui-space-4</code>, like the header and the footer (<a href="#basics">Basics</a>).`,
     `The scroll shadow reads <a href="#api"><code>--ui-shadow-scroll</code></a>.`,
-    `The panel sits on <a href="#api"><code>--ui-surface-elevated</code></a>, like Dialog and Menu.`,
+    `The panel sits on <a href="#api"><code>--ui-surface-raised</code></a>, like Dialog and Menu.`,
     components(
       `<code>DrawerTitle</code> warns in development when the drawer's generated id replaces its own <code>id</code>. Pass <code>aria-labelledby</code> on the <code>Drawer</code> to keep it (<a href="#api">API</a>).`,
     ),
@@ -799,82 +830,57 @@ export const whatsNew = {
   field: [
     {
       ...components(
-        `New component. A <a href="#basics">Field</a> holds the label, the start and end text, the affixes and the box around your own <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code> or <code>&lt;textarea&gt;</code>, which you bind like any control. It replaces <code>TextField</code>, <code>Textarea</code> and <code>Select</code>.`,
+        `New component. A <a href="#basics">Field</a> wraps your own <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code> or <code>&lt;textarea&gt;</code> and replaces <code>TextField</code>, <code>Textarea</code> and <code>Select</code>.`,
       ),
-      html: `New page. <a href="#basics"><code>.ui-field</code></a> is the root of every field, around your own <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code> or <code>&lt;textarea&gt;</code> in <code>.ui-field-container</code>.`,
+      html: `New page for <a href="#basics"><code>.ui-field</code></a>, the root of every field.`,
     },
-    `A <code>Button</code> in the <a href="#affix">start or end</a> fits the field, a little inside its border, and Tab reaches the top, start, end and bottom in the order they're drawn, in every browser.`,
+    `A <a href="#affix">button</a> in the start or end fits the field, and Tab follows the drawn order.`,
     {
-      default: `Breaking: the root is a <code>&lt;div&gt;</code> with a <code>&lt;label for&gt;</code> inside, so the <a href="#affix">affixes</a> can hold buttons. The label alone <a href="#accessibility">names the field</a>, and the start text, top, affixes, bottom and end text describe it through <code>aria-describedby</code>, so a unit, a hint or an error is read after the name, in any language's word order. A click on them no longer focuses the field. The ids start with the input's <code>id</code>: <code>x-start-text</code>, <code>x-start</code>, <code>x-end-text</code> and so on for <code>id="x"</code>.`,
-      html: `Breaking: the root is <code>&lt;div class="ui-field"&gt;</code>, shared with every field, and the box inside it <code>.ui-field-container</code>. Give the root a <code>&lt;label class="ui-label" for&gt;</code> that <a href="#accessibility">names the field</a> alone, and describe it with the start text, the affixes and the end text through <code>aria-describedby</code>, so a unit, a hint or an error is read after the name, not in it.`,
+      default: `Breaking: the root is a <code>&lt;div&gt;</code> with a <code>&lt;label for&gt;</code> that alone <a href="#accessibility">names the field</a>. The other parts describe it through <a href="#ids"><code>aria-describedby</code></a>, and a click on them no longer focuses it. Without a <code>label</code>, give the control an <a href="#hidden-label"><code>aria-label</code></a> or <code>aria-labelledby</code>.`,
+      html: `Breaking: the root is <code>&lt;div class="ui-field"&gt;</code> and the box <code>.ui-field-container</code>. A <code>&lt;label class="ui-label" for&gt;</code> alone <a href="#accessibility">names the field</a>, and the other parts describe it through <a href="#ids"><code>aria-describedby</code></a>.`,
     },
-    `Placeholders and helper text read <a href="#api"><code>--ui-text-subtle</code></a>.`,
-    `Themes can set <a href="#api"><code>--ui-field-bg-color</code></a>, <code>--ui-field-padding-inline</code> (<code>--ui-field-padding-inline-large</code> for large fields) and <code>--ui-field-placeholder-text-color</code>.`,
+    `Placeholders and helper text read <a href="#api"><code>--ui-text-subtle</code></a>. Themes can set <code>--ui-field-bg-color</code>, <code>--ui-field-padding-inline</code>, <code>--ui-field-padding-inline-large</code> and <code>--ui-field-placeholder-text-color</code>.`,
+    `Themes can set <a href="#api"><code>--ui-field-gap</code></a> for the space around the control, <code>--ui-field-line-height</code> for its text, and <code>--ui-field-accent</code> for the border of a field the pointer focused and the caret, as the brutalist theme does.`,
     components(
-      `<a href="#api"><code>hideLabel</code></a> hides the label visually and keeps it as the accessible name.`,
+      `<a href="#hidden-label">Hidden label</a> with <code>hideLabel</code>.`,
     ),
     {
       ...slots(
-        `Breaking: the <a href="#affix">affix</a> slots are <code>start</code> and <code>end</code> instead of <code>prefix</code> and <code>suffix</code>, and <a href="#top-and-bottom"><code>top</code> and <code>bottom</code></a> instead of <code>header</code> and <code>footer</code>.`,
+        `Breaking: the <code>prefix</code> and <code>suffix</code> slots are <a href="#affix"><code>start</code> and <code>end</code></a>, <code>header</code> and <code>footer</code> are <a href="#top-and-bottom"><code>top</code> and <code>bottom</code></a>.`,
       ),
-      html: `Breaking: <a href="#affix"><code>.ui-start</code> and <code>.ui-end</code></a> replace <code>.ui-prefix</code> and <code>.ui-suffix</code>, and <a href="#top-and-bottom"><code>.ui-top</code> and <code>.ui-bottom</code></a> replace <code>.ui-header</code> and <code>.ui-footer</code>.`,
+      html: `Breaking: <code>.ui-prefix</code> and <code>.ui-suffix</code> are <a href="#affix"><code>.ui-start</code> and <code>.ui-end</code></a>, <code>.ui-header</code> and <code>.ui-footer</code> are <a href="#top-and-bottom"><code>.ui-top</code> and <code>.ui-bottom</code></a>.`,
     },
-    `<a href="#sizes">Small and x-small fields</a> set their text in <code>--ui-font-size-small</code> and <code>--ui-font-size-caption</code>, like buttons. On iPhone and iPad every field keeps at least 16px, so iOS Safari doesn't zoom in on focus.`,
-    `The field border, <a href="#api"><code>--ui-field-border-color</code></a>, reaches 3:1 against the page by default.`,
-    `The default size reads <a href="#api"><code>--ui-font-size-control</code></a> for its font size, like buttons.`,
+    `Font sizes: <a href="#sizes"><code>--ui-font-size-control</code></a>, <code>--ui-font-size-small</code> for small and <code>--ui-font-size-caption</code> for x-small, at least 16px on iPhone and iPad.`,
+    `Borders read <a href="#api"><code>--ui-field-border-width</code></a> and <code>--ui-field-border-color</code>, 3:1 against the page. Corners and shadow follow <code>--ui-radius</code> and <code>--ui-shadow-control</code> unless a theme sets <code>--ui-field-radius</code> or <code>--ui-field-shadow</code>.`,
     slots(
-      `Breaking: <a href="#sizes"><code>size="small"</code></a> replaces <code>small</code>.`,
+      `Breaking: <code>small</code> is <a href="#sizes"><code>size="small"</code></a>, <code>filled</code> is <a href="#variants"><code>variant="filled"</code></a>, <code>description</code> is <a href="#start-text"><code>startText</code></a> and <code>supportingText</code> is <a href="#end-text"><code>endText</code></a>.`,
     ),
     {
-      default: `<a href="#sizes">x-small and large</a> sizes with the <code>size</code> prop.`,
+      default: `<a href="#sizes">x-small and large</a> sizes with <code>size</code>, and <code>size="medium"</code> for the default.`,
       html: `<a href="#sizes">x-small and large</a> sizes with <code>.ui-x-small</code> and <code>.ui-large</code>.`,
     },
-    `<a href="#spread">Spread</a> fields line up at one width.`,
-    {
-      astro: `Breaking: attributes that aren't props go to the root <code>&lt;div&gt;</code>, <code>style</code> included. Put <code>autocomplete</code>, <code>aria-*</code> and the other control attributes on your control (<a href="#api">API</a>).`,
-      vue: `Breaking: attributes that aren't props go to the root <code>&lt;div&gt;</code>, <code>style</code> included. Put <code>autocomplete</code>, <code>aria-*</code> and the other control attributes on your control (<a href="#api">API</a>).`,
-    },
+    `<a href="#spread">Spread</a> fields line up at one width and follow the writing mode.`,
     slots(
-      `Breaking: <a href="#variants"><code>variant="filled"</code></a> replaces the boolean <code>filled</code>.`,
+      `Breaking: attributes that aren't props, <code>style</code> included, go to the root, not your control (<a href="#api">API</a>).`,
     ),
     {
       ...slots(
-        `Breaking: mark an invalid field with <code>aria-invalid="true"</code> on your control. The root gets no <code>data-invalid</code> (<a href="#validation">Validation</a>).`,
+        `Breaking: mark an invalid field with <a href="#validation"><code>aria-invalid="true"</code></a> on your control, not <code>data-invalid</code> on the root.`,
       ),
-      html: `Breaking: mark an invalid field with <code>aria-invalid="true"</code> on your control instead of <code>data-invalid</code> on the root (<a href="#validation">Validation</a>).`,
+      html: `Breaking: mark an invalid field with <a href="#validation"><code>aria-invalid="true"</code></a> on your control, not <code>data-invalid</code> on the root.`,
     },
     `Breaking: <code>--_accent-color</code> is <code>--_accent</code>, <code>--_height</code> is <code>--_size</code>, and <code>--_label-color</code> and <code>--_end-text-color</code> are gone: set <code>--ui-text</code> or <code>--ui-field-helper-text-color</code> (<a href="#api">API</a>).`,
-    slots(
-      `Breaking: <a href="#start-text"><code>startText</code></a> replaces <code>description</code>, matching <code>endText</code>. <code>supportingText</code> is gone, use <a href="#end-text"><code>endText</code></a>.`,
-    ),
-    `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#api">API</a>).`,
-    `Corners follow <code>--ui-radius</code>, and <a href="#api"><code>--ui-field-radius</code></a> overrides it when a theme sets it, so one token squares or rounds every component.`,
-    `The field reads <a href="#api"><code>--ui-field-shadow</code></a>, or <code>--ui-shadow-control</code> when a theme leaves it unset.`,
-    `With more contrast, <a href="#validation">invalid</a> fields keep the lighter <code>--ui-invalid</code> of dark mode, which every invalid control now shares.`,
-    `The <a href="#variants">filled</a> hover reads <code>--ui-surface-tonal-hover</code>, shared with clickable chips.`,
-    components(
-      `<a href="#sizes">Sizes</a> name the default: <code>size="medium"</code>.`,
-    ),
-    `Borders read <a href="#api"><code>--ui-field-border-width</code></a> instead of a hardcoded <code>1px</code>.`,
-    `<a href="#variants">Filled fields</a> only show hover styles on devices that can hover, so they no longer stick after a tap.`,
-    `The container query reads <code>inline-size</code>, so <a href="#spread">spread</a> layouts follow the writing mode.`,
-    `<a href="#variants">Filled fields</a> fade their hover background, like the border.`,
+    `<a href="#api"><code>--_duration</code> and <code>--_ease</code></a> set the transitions.`,
+    `With more contrast, <a href="#validation">invalid</a> fields keep dark mode's lighter <code>--ui-invalid</code>.`,
+    `<a href="#variants">Filled</a> fields fade in <code>--ui-surface-tonal-hover</code> on hover, only on devices that can hover.`,
     {
-      default: `<a href="#drop-zone"><code>dropZone</code></a> makes a file field a tall area that takes dropped files.`,
-      html: `<a href="#drop-zone"><code>.ui-drop-zone</code></a> makes a file field a tall area that takes dropped files.`,
+      default: `A <a href="#drop-zone">drop zone</a> for files with <code>dropZone</code>.`,
+      html: `A <a href="#drop-zone">drop zone</a> for files with <code>.ui-drop-zone</code>.`,
     },
+    `Fields in a table cell, often with a <a href="#hidden-label">hidden label</a>, are at least <code>12ch</code> wide.`,
     {
-      ...slots(
-        `Breaking: the start and end text describe the input instead of naming it, so give a field without a <code>label</code> <a href="#hidden-label"><code>aria-label</code></a> or <code>aria-labelledby</code>.`,
-      ),
-      react: `A field without a <code>label</code> is named by <a href="#hidden-label"><code>aria-label</code></a> or <code>aria-labelledby</code> alone, and the start and end text describe the input.`,
-      solid: `A field without a <code>label</code> is named by <a href="#hidden-label"><code>aria-label</code></a> or <code>aria-labelledby</code> alone, and the start and end text describe the input.`,
-      svelte: `A field without a <code>label</code> is named by <a href="#hidden-label"><code>aria-label</code></a> or <code>aria-labelledby</code> alone, and the start and end text describe the input.`,
-    },
-    `A field in a table cell keeps a <code>12ch</code> minimum width, so it stays usable with a <a href="#hidden-label">hidden label</a> in a narrow column.`,
-    {
-      default: `<a href="#auto-fit"><code>autoFit</code></a> lets the width follow the content of any control, from <code>25ch</code>.`,
-      html: `<a href="#auto-fit"><code>.ui-auto-fit</code></a> lets the width follow the content of any control, from <code>25ch</code>.`,
+      default: `<a href="#auto-fit"><code>autoFit</code></a> sizes any control to its content, from <code>25ch</code>.`,
+      html: `<a href="#auto-fit"><code>.ui-auto-fit</code></a> sizes any control to its content, from <code>25ch</code>.`,
     },
   ],
   "file-upload": [
@@ -914,6 +920,9 @@ export const whatsNew = {
       ),
       html: `Breaking: <a href="#field-group-horizontal"><code>.ui-row</code> and <code>.ui-column</code></a> on a field group are <code>.ui-horizontal</code> and <code>.ui-vertical</code>.`,
     },
+    slots(
+      `Breaking: <a href="#field-group"><code>FieldGroup</code></a> no longer takes <code>name</code>. Set <code>name</code> on each <code>Checkbox</code>, <code>Radio</code> or <code>Switch</code> in the group.`,
+    ),
     `A <a href="#field-group-horizontal">horizontal</a> field group lines its fields up at their end and grows a text field, textarea, select or number field to share the row, so a field and its button sit on one line.`,
   ],
   layout: [
@@ -928,7 +937,8 @@ export const whatsNew = {
   ],
   list: [
     routed(
-      `A link <a href="#api"><code>ListItem</code></a> takes <code>as</code>: the link component of your router, such as Next's <code>Link</code>, Solid Router's <code>A</code> or Nuxt's <code>NuxtLink</code>, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
+      (link) =>
+        `A link <a href="#api"><code>ListItem</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
     ),
     `Rows with any <a href="#selected"><code>aria-current</code></a> but <code>false</code> look current, like <code>true</code> on a button, not only <code>page</code>.`,
     `<a href="#flush"><code>flush</code></a> also drops the block padding of the list, for a list in a card.`,
@@ -959,6 +969,7 @@ export const whatsNew = {
       ),
     },
     `<a href="#dense">Dense</a> rows keep the default inline padding, so they line up with card content.`,
+    `<a href="#text">Row text</a> has a line height of <code>--ui-line-height-compact</code> (1.5) instead of 1.6, like checkbox, radio and switch labels.`,
     `Only direct children are styled as rows, so nested lists inside a row stay normal lists (<a href="#under-the-hood">Under the hood</a>).`,
     {
       ...slots(
@@ -1004,10 +1015,12 @@ export const whatsNew = {
     `Styles use logical properties only, so the <a href="#basics">layout</a> follows the writing mode. Horizontal left-to-right rendering is unchanged.`,
     `<a href="#selected"><code>--_selected-indicator-bg-color</code></a> and <code>--_selected-indicator-size</code> style the bar on a selected row, and <code>--_start-image-size</code> and <code>--_start-video-size</code> size the <a href="#image">start media</a>.`,
     `<a href="#clickable-list-item">Clickable rows</a> and <a href="#selected">selected rows</a> fade, and a hovered row changes at once and fades back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
+    `Themes can set <a href="#api"><code>--ui-list-item-size</code></a>, <code>--ui-list-item-radius</code>, <code>--ui-list-item-gap</code> and the hover fill, text and border of items with the other <code>--ui-list-item-*</code> tokens, as the brutalist theme does.`,
   ],
   menu: [
     routed(
-      `A link item in <a href="#api"><code>items</code></a> takes <code>as</code>: the link component of your router, such as Next's <code>Link</code>, Solid Router's <code>A</code> or Nuxt's <code>NuxtLink</code>, which gets the <code>href</code>. A disabled one renders a plain disabled link.`,
+      (link) =>
+        `A link item in <a href="#api"><code>items</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>. A disabled one renders a plain disabled link.`,
     ),
     {
       default: `An open menu <a href="#basics">closes when the page navigates</a>, also with a client router.`,
@@ -1029,9 +1042,9 @@ export const whatsNew = {
       html: `A <a href="#custom-check">custom check</a>: <code>--ui-icon-check</code> for the check of your icon set, or any icon in <code>.ui-icon-checked</code>.`,
     },
     `Themes can set <a href="#api"><code>--ui-menu-radius</code></a> for a corner radius of its own.`,
-    `The edge reads <a href="#api"><code>--ui-border-color-raised</code></a> when a theme sets it, like drawers and elevated cards, and the separators keep <code>--ui-border-color-on-raised</code>.`,
+    `The edge reads <a href="#api"><code>--ui-border-color-raised</code></a> when a theme sets it, like drawers and elevated cards, and the separators keep <code>--ui-border-color</code>.`,
     `Themes can set <a href="#api"><code>--ui-list-item-padding-inline</code></a>. Descriptions read <code>--ui-text-subtle</code>.`,
-    `The border and dividers are <a href="#api"><code>--ui-border-color-on-raised</code></a>, like other elevated surfaces.`,
+    `The border and dividers are <a href="#api"><code>--ui-border-color</code></a>, translucent so they read the same on the raised surface.`,
     `Items are built like <code>List</code> items, with start and end icons, text and shortcuts (<a href="#basics">Basics</a>).`,
     {
       html: `New component. A <a href="#basics">popover menu</a> that anchors to its trigger, with groups, submenus and a <a href="#horizontal">horizontal</a> row of items. No JavaScript.`,
@@ -1062,6 +1075,7 @@ export const whatsNew = {
     ),
     `<a href="#basics">Items</a> highlight at once on hover and fade back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
     `Themes can make a menu spring open with <a href="#api"><code>--ui-ease-move</code></a>. It closes with <code>--ui-ease-exit</code>.`,
+    `Themes can set <a href="#api"><code>--ui-menu-padding-inline</code></a>, <code>--ui-menu-min-inline-size</code> and the <code>--ui-list-item-*</code> tokens for the items, as the brutalist theme does.`,
   ],
   message: [
     `New: a <a href="#basics">Message</a> is a chat bubble that groups into runs, with <a href="#attachments">attachments</a>, <a href="#reactions">reactions</a> that wait for your server (<a href="#saving-reactions">saving reactions</a>), also on their own under a post with a one-tap <a href="#quick-reaction">quick reaction</a>, and a <a href="#typing">typing indicator</a>.`,
@@ -1073,9 +1087,9 @@ export const whatsNew = {
   "number-field": [
     {
       ...components(
-        `New component. A <a href="#basics"><code>StepButton</code></a> in a <code>Field</code>'s <code>start</code> and <code>end</code> steps your <code>&lt;input type="number"&gt;</code> down and up, and repeats while held. The <a href="#buttons">buttons</a> take translated labels and your own icons.`,
+        `New component. A <a href="#basics"><code>StepButton</code></a> steps your <code>&lt;input type="number"&gt;</code> and repeats while held. The <a href="#buttons">buttons</a> take translated labels and your own icons.`,
       ),
-      html: `New component. A <a href="#basics">step button</a>: <code>&lt;opui-step-button&gt;</code> around a <code>command="--step-down"</code> or <code>command="--step-up"</code> button steps the number input down and up, and repeats while held. Import <code>opui-css/elements/step-button.js</code>. The <a href="#buttons">buttons</a> take translated labels and your own icons.`,
+      html: `New component. <a href="#basics"><code>&lt;opui-step-button&gt;</code></a> steps your <code>&lt;input type="number"&gt;</code> and repeats while held. The <a href="#buttons">buttons</a> take translated labels and your own icons.`,
     },
   ],
   "one-time-code": [
@@ -1115,6 +1129,7 @@ export const whatsNew = {
   ],
   radio: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
+    `Themes can set <a href="#api"><code>--ui-radio-checked-bg-color</code></a> and <code>--ui-radio-dot-bg-color</code> for a ring with a dot, <code>--ui-choice-checked-border-color</code> to keep the border, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked radio, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -1183,40 +1198,38 @@ export const whatsNew = {
   range: [
     {
       ...components(
-        `Breaking: <code>Range</code> is gone. A range is a <code>Field</code> with your own <a href="#basics"><code>&lt;input type="range"&gt;</code></a> inside, its <code>id</code> set to the required <code>for</code> and <code>aria-invalid="true"</code> on it when invalid, and a <code>&lt;datalist&gt;</code> for <a href="#labels">labels</a>. Show the <a href="#value">value</a> yourself.`,
+        `Breaking: <code>Range</code> is gone: use a <code>Field</code> around your <a href="#basics"><code>&lt;input type="range"&gt;</code></a>, with <code>for</code> set to its <code>id</code>, <code>aria-invalid="true"</code> when invalid and a <code>&lt;datalist&gt;</code> for <a href="#labels">labels</a>. Show the <a href="#value">value</a> yourself.`,
       ),
-      react: `Breaking: <code>Range</code> is gone. A range is a <code>Field</code> with your own <a href="#basics"><code>&lt;input type="range"&gt;</code></a> inside, its <code>id</code> set to the required <code>htmlFor</code> and <code>aria-invalid="true"</code> on it when invalid, and a <code>&lt;datalist&gt;</code> for <a href="#labels">labels</a>. Show the <a href="#value">value</a> yourself.`,
-      html: `Breaking: <code>.ui-range</code> is gone. The root is <a href="#basics"><code>&lt;div class="ui-field"&gt;</code></a>, shared with every field, with a <code>&lt;datalist&gt;</code> for <a href="#labels">labels</a>. Show the <a href="#value">value</a> yourself: <code>range.js</code> is gone.`,
+      react: `Breaking: <code>Range</code> is gone: use a <code>Field</code> around your <a href="#basics"><code>&lt;input type="range"&gt;</code></a>, with <code>htmlFor</code> set to its <code>id</code>, <code>aria-invalid="true"</code> when invalid and a <code>&lt;datalist&gt;</code> for <a href="#labels">labels</a>. Show the <a href="#value">value</a> yourself.`,
+      html: `Breaking: <code>.ui-range</code> and <code>range.js</code> are gone: use <a href="#basics"><code>&lt;div class="ui-field"&gt;</code></a> with a <code>&lt;datalist&gt;</code> for <a href="#labels">labels</a>, and show the <a href="#value">value</a> yourself.`,
     },
-    `Breaking: <code>--_thumb-bg</code>, <code>--_thumb-highlight-color</code> and <code>--_track-fill-color</code> are <code>--_accent</code>, which the thumb, its halo and the fill are derived from, <code>--_track-color</code> is <code>--_track-base-bg-color</code>, <code>--_track-height</code> is <code>--_track-block-size</code> and <code>--_thumb-highlight-size</code> is <a href="#component-properties"><code>--_thumb-ripple-size</code></a>, like the <code>--_ripple-size</code> of a checkbox (<a href="#under-the-hood">Under the hood</a>).`,
-    `The empty track reaches <a href="#accessibility">3:1</a> against the page by default, and with more contrast it takes the page color with an inset edge so the fill stands out.`,
-    `The thumb and fill read <a href="#api"><code>--ui-choice-accent</code></a>, or <code>--ui-control-accent</code>, and the empty track <code>--ui-track-bg-color</code> when a theme sets them.`,
+    `Breaking: <code>--_thumb-bg</code>, <code>--_thumb-highlight-color</code> and <code>--_track-fill-color</code> are <code>--_accent</code>, <code>--_track-color</code> is <code>--_track-base-bg-color</code>, <code>--_track-height</code> is <code>--_track-block-size</code> and <code>--_thumb-highlight-size</code> is <code>--_thumb-ripple-size</code> (<a href="#under-the-hood">Under the hood</a>).`,
+    `The empty track reaches <a href="#accessibility">3:1</a> against the page, and with more contrast takes the page color with an inset edge.`,
+    `Themes can set <a href="#api"><code>--ui-choice-accent</code></a> or <code>--ui-control-accent</code> for the thumb and fill, and <code>--ui-track-bg-color</code> for the empty track.`,
     {
       ...slots(
-        `Breaking: the track fill is CSS only (<a href="#under-the-hood">Under the hood</a>), and <code>--_track-fill</code> is gone. Remove any code of yours that sets it.`,
+        `Breaking: the <a href="#under-the-hood">track fill</a> is CSS only: remove code that sets <code>--_track-fill</code>.`,
       ),
-      html: `The track fill is CSS only, so plain HTML ranges <a href="#basics">fill</a> too.`,
+      html: `The <a href="#basics">track fill</a> needs no JavaScript.`,
     },
     {
       ...slots(
-        `Breaking: <a href="#variants"><code>variant="default"</code></a> is gone, since it wasn't the default look, and so is <code>variant="tonal"</code>. The default is named <code>outlined</code>.`,
+        `Breaking: <a href="#variants"><code>variant="default"</code></a> and <code>variant="tonal"</code> are gone, and the default is named <code>outlined</code>.`,
       ),
-      html: `Breaking: <a href="#variants"><code>.ui-default</code></a> is gone, since it wasn't the default look, and so is <code>.ui-tonal</code>.`,
+      html: `Breaking: <a href="#variants"><code>.ui-default</code></a> and <code>.ui-tonal</code> are gone.`,
     },
     {
       ...components(
-        `<a href="#sizes">Sizes</a> with the Field's <code>size</code> prop, like the other form controls. The focus ring hugs the thumb.`,
+        `<a href="#sizes">Sizes</a> with the Field's <code>size</code>. The focus ring hugs the thumb.`,
       ),
-      html: `<a href="#sizes">Sizes</a> with <code>.ui-x-small</code>, <code>.ui-small</code> and <code>.ui-large</code>, like the other form controls. The focus ring hugs the thumb.`,
+      html: `<a href="#sizes">Sizes</a> with <code>.ui-x-small</code>, <code>.ui-small</code> and <code>.ui-large</code>. The focus ring hugs the thumb.`,
     },
     {
-      html: `Breaking: mark an invalid range with <code>aria-invalid="true"</code> on the <code>&lt;input&gt;</code> instead of <code>data-invalid</code> on the root (<a href="#validation">Validation</a>).`,
+      html: `Breaking: mark an invalid range with <a href="#validation"><code>aria-invalid="true"</code></a> on the <code>&lt;input&gt;</code>, not <code>data-invalid</code> on the root.`,
     },
-    `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#under-the-hood">Under the hood</a>).`,
-    `<a href="#component-properties"><code>--_track-base-bg-color</code></a> sets the empty track at rest, so filled tracks darken on press and take the disabled color.`,
-    `The <a href="#basics">thumb</a> and its ring only show hover styles on devices that can hover, so they no longer stick after a tap.`,
-    `The pressed <a href="#basics">thumb</a> ring reads <code>--ui-state-active-alpha-light</code> and <code>--ui-state-active-alpha-dark</code>, so it is 30% in dark mode instead of 20%.`,
-    `An <a href="#validation">invalid</a> range reads <code>--ui-invalid</code>, like every invalid control.`,
+    `<a href="#under-the-hood"><code>--_duration</code> and <code>--_ease</code></a> set the transitions, <a href="#component-properties"><code>--_track-base-bg-color</code></a> the empty track at rest.`,
+    `The <a href="#basics">thumb</a> shows hover styles only on devices that can hover, and its pressed ring reads <code>--ui-state-active-alpha-light</code> and <code>--ui-state-active-alpha-dark</code>, 30% in dark mode instead of 20%.`,
+    `An <a href="#validation">invalid</a> range reads <code>--ui-invalid</code>.`,
   ],
   rating: [
     `New: a <a href="#basics">Rating</a> draws a score as stars in a <code>&lt;meter&gt;</code>, down to a fraction, and with a <a href="#input">name</a> collects one with radios that preview on hover. Empty stars are outlines in the field border color, which reaches 3:1 against the page, so they differ from filled ones by shape as well as color. The stars, the empty stars and the clear icon are masks that <a href="#input"><code>--_star-image</code>, <code>--_star-empty-image</code> and <code>--_clear-image</code></a> replace.`,
@@ -1227,42 +1240,39 @@ export const whatsNew = {
   select: [
     {
       ...components(
-        `Breaking: <code>Select</code> is a <code>Field</code> with your <a href="#select"><code>&lt;select&gt;</code></a> inside, its <code>id</code> set to the required <code>for</code>. Write the options straight in it, after a <code>SelectButton</code>, instead of <code>items</code>.`,
+        `Breaking: <code>Select</code> is a <code>Field</code> around your <a href="#select"><code>&lt;select&gt;</code></a>, with <code>for</code> set to its <code>id</code>, and options after a <code>SelectButton</code> instead of <code>items</code>.`,
       ),
-      react: `Breaking: <code>Select</code> is a <code>Field</code> with your <a href="#select"><code>&lt;select&gt;</code></a> inside, its <code>id</code> set to the required <code>htmlFor</code>. Write the options straight in it, after a <code>SelectButton</code>, instead of <code>items</code>.`,
-      html: `Breaking: the root is <code>&lt;div class="ui-field"&gt;</code>, shared with every field, and the options go straight in the <a href="#select"><code>&lt;select&gt;</code></a>, after its <code>&lt;button&gt;</code>, without a <code>.ui-list</code>.`,
+      react: `Breaking: <code>Select</code> is a <code>Field</code> around your <a href="#select"><code>&lt;select&gt;</code></a>, with <code>htmlFor</code> set to its <code>id</code>, and options after a <code>SelectButton</code> instead of <code>items</code>.`,
+      html: `Breaking: the root is <code>&lt;div class="ui-field"&gt;</code>, shared with every field, and the options go in the <a href="#select"><code>&lt;select&gt;</code></a> after its <code>&lt;button&gt;</code>, without <code>.ui-list</code>.`,
     },
-    `The picker marks the <a href="#preselected">selected option</a> with a check at the end, which <code>--ui-icon-check</code> changes.`,
-    `The <a href="#select">picker</a> is <code>--ui-surface-elevated</code> with the raised edge, like menus, and reads <code>--ui-border-color-raised</code> when a theme sets it.`,
-    `Helper text reads <a href="#api"><code>--ui-text-subtle</code></a>, options take <code>--ui-list-item-padding-inline</code>.`,
-    `<a href="#option-groups">Group labels</a> take a shade of the picker's surface and <code>--ui-text</code> instead of fixed grays.`,
-    `The selected option reads <a href="#api"><code>--ui-selected</code></a> and <code>--ui-on-selected</code> when a theme sets them.`,
-    `The chevron flips when the <a href="#select">picker</a> opens.`,
+    `The <a href="#preselected">selected option</a> gets a check at the end, from <code>--ui-icon-check</code>, and reads <code>--ui-selected</code> and <code>--ui-on-selected</code> when a theme sets them.`,
+    `The <a href="#select">picker</a> is <code>--ui-surface-raised</code> with the raised edge and <code>--ui-shadow-overlay</code>, like menus.`,
+    `Helper text reads <a href="#api"><code>--ui-text-subtle</code></a>, options <code>--ui-list-item-padding-inline</code>.`,
+    `<a href="#optgroup"><code>&lt;optgroup&gt;</code></a> groups take a <code>&lt;legend&gt;</code> heading, and <a href="#option-groups">group labels</a> a shade of the picker's surface and <code>--ui-text</code>.`,
+    `The <a href="#select">arrow</a> is a chevron that flips when the picker opens.`,
     {
-      default: `<a href="#preselected">Preselect</a> options with <code>selected</code>, or bind the select's value.`,
-      react: `<a href="#preselected">Preselect</a> options with the select's <code>defaultValue</code>, or its <code>value</code>.`,
-      html: `<a href="#preselected">Preselect</a> options with <code>selected</code>.`,
+      default: `<a href="#preselected">Preselect</a> with <code>selected</code> or a bound value.`,
+      react: `<a href="#preselected">Preselect</a> with <code>defaultValue</code> or <code>value</code>.`,
+      html: `<a href="#preselected">Preselect</a> with <code>selected</code>.`,
     },
-    `The <a href="#select">arrow</a> is a chevron.`,
     slots(
-      `Breaking: <code>ClassicSelect</code> is gone. Use a <code>Field</code> with a <code>&lt;select&gt;</code>, which falls back to the browser's own picker (<a href="#browser-support">Browser support</a>).`,
+      `Breaking: <code>ClassicSelect</code> is gone: use a <code>Field</code> with a <code>&lt;select&gt;</code>, which falls back to the <a href="#browser-support">browser's picker</a>.`,
     ),
-    `The <a href="#select">picker</a> reads <a href="#api"><code>--ui-menu-radius</code></a> when a theme sets it, so it matches menus, and the field radius when it doesn't.`,
-    `The picker shadow is <a href="#api"><code>--ui-shadow-overlay</code></a>, shared with menus and drawers.`,
-    `<a href="#optgroup"><code>&lt;optgroup&gt;</code></a> groups get the heading styles, with a <code>&lt;legend&gt;</code> as the heading.`,
-    `<a href="#select">Filled selects</a> fade their hover background, and options highlight at once on hover and fade back over <code>--ui-duration-fast</code>.`,
-    `Themes can make the picker spring open with <a href="#api"><code>--ui-ease-move</code></a>.`,
-    `Options take <a href="#rich-options">avatars, icons, swatches and descriptions</a>, and the field shows the icon and label of the selected one.`,
+    `Themes can set <a href="#api"><code>--ui-border-color-raised</code></a>, <code>--ui-ease-move</code> to spring open and <code>--ui-menu-radius</code> for the picker, which otherwise takes the field radius.`,
+    `<a href="#select">Filled</a> selects fade their hover background, and options highlight at once and fade back over <code>--ui-duration-fast</code>.`,
+    `<a href="#rich-options">Options</a> take avatars, icons, swatches and descriptions, and the field shows the selected one's icon and label.`,
+    `Themes can set <a href="#api"><code>--ui-select-bg-color</code></a>, <code>--ui-select-text-color</code> and <code>--ui-select-arrow-offset</code> for the field, and the picker's padding, chosen option and check with the other <code>--ui-select-*</code> tokens, as the brutalist theme does.`,
   ],
   spinner: [
     `Busy buttons and links with <code>aria-describedby</code> <a href="#blocked-by-another-use-case">get a spinner</a> now.`,
     `With more contrast the <a href="#buttons">ring</a> is opaque, so it stands out on filled buttons and links.`,
     `The spinner styles have no specificity (<code>:where()</code>), so your own <code>::before</code> rules override them (<a href="#api">API</a>).`,
-    `The <a href="#sizes">ring</a> grows with the spinner and is at least <code>--ui-border-width-thick</code>.`,
+    `The <a href="#sizes">ring</a> grows with the spinner and is at least <code>--ui-border-width-large</code>.`,
     `Styles use logical properties only, so the <a href="#sizes">layout</a> follows the writing mode. Horizontal left-to-right rendering is unchanged.`,
   ],
   switch: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
+    `Themes can set <a href="#api"><code>--ui-switch-thumb-border-color</code></a> and <code>--ui-switch-thumb-checked-bg-color</code> for the thumb, <code>--ui-choice-checked-border-color</code> to keep the track's border, <code>--ui-choice-label-font-weight</code> for the labels, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
       html: `<a href="#cards">Cards</a> with <code>.ui-card</code> on the label, plus <code>.ui-spread</code>, <code>.ui-tonal</code> or <code>.ui-elevated</code>.`,
@@ -1381,6 +1391,7 @@ export const whatsNew = {
       html: `<a href="#sorting">Sorting</a>: <code>&lt;opui-sortable-table&gt;</code> sorts the rows by a header marked <code>data-sort</code>, sets <code>aria-sort</code> and fires a cancelable <code>sort</code> event. Import <code>opui-css/elements/sortable-table.js</code>. <code>ascending-label</code> and <code>descending-label</code> translate what it announces.`,
     },
     `<a href="#density">Rows</a> highlight at once on hover and fade back over <code>--ui-duration-fast</code>.`,
+    `Themes can set <a href="#api"><code>--ui-table-radius</code></a>, <code>--ui-table-column-border-width</code>, the cell padding, the header and footer background and the footer weight with the other <code>--ui-table-*</code> tokens, as the brutalist theme does.`,
   ],
   stat: [
     `New: a <a href="#basics">Stat</a> shows one number with its label and the change behind it, in a row of <a href="#cards">cards</a> on a dashboard.`,
@@ -1394,7 +1405,11 @@ export const whatsNew = {
     `<a href="#without-panels">Tabs without panels</a> size to their labels, also in a row next to a heading.`,
     `<a href="#api"><code>--_panel-gap</code></a> sets the space between the tab list and the panel.`,
     `Unselected labels read <a href="#api"><code>--ui-text-subtle</code></a>.`,
-    `Themes can set <a href="#api"><code>--ui-tabs-accent</code></a> for the selected label and the <a href="#line">line</a> indicator.`,
+    {
+      default: `<a href="#stretch">Stretch</a> the tabs over the row in equal columns with <code>stretch</code>.`,
+      html: `<a href="#stretch">Stretch</a> the tabs over the row in equal columns with <code>.ui-stretch</code>.`,
+    },
+    `Themes can set <a href="#api"><code>--ui-tabs-accent</code></a> for the selected label and the <a href="#line">line</a> indicator, and style the track, the pill, the padding, the height and the line with the other <code>--ui-tabs-*</code> tokens, as the brutalist theme does.`,
     `The <a href="#basics">selected pill</a> has a border, <code>--ui-control-border-color</code> or the field border, so it reaches 3:1 against the track without the shadow.`,
     `The outlined track reads <a href="#api"><code>--ui-control-border-color</code></a> for its border, like outlined buttons.`,
     {
@@ -1429,7 +1444,7 @@ export const whatsNew = {
     `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#under-the-hood">Under the hood</a>).`,
     `The selected tab's shadow reads <a href="#api"><code>--ui-shadow-selected</code></a>, so themes can change or remove it.`,
     `Labels read <a href="#api"><code>--ui-font-size-control</code></a> for their font size, like buttons.`,
-    `The selected tab of <a href="#filled">filled</a> tabs reads <code>--ui-selected-strong</code> and <code>--ui-on-selected-strong</code>.`,
+    `The selected tab of <a href="#filled">filled</a> tabs reads <code>--ui-selected-strong</code> and <code>--ui-on-selected-strong</code>, and <code>--ui-control-border-color-filled</code> for its border, like filled buttons.`,
     components(
       `<a href="#basics">Variants</a> name the default: <code>variant="tonal"</code>.`,
     ),
@@ -1458,37 +1473,36 @@ export const whatsNew = {
   "text-field": [
     {
       ...components(
-        `Breaking: <code>TextField</code> is a <code>Field</code> with your <a href="#input"><code>&lt;input&gt;</code></a> inside, its <code>id</code> set to the required <code>for</code>. A <code>PasswordToggle</code> in the <code>end</code> slot replaces <code>passwordToggle</code>.`,
+        `Breaking: <code>TextField</code> is a <code>Field</code> around your <a href="#input"><code>&lt;input&gt;</code></a>, with <code>for</code> set to its <code>id</code>. A <code>PasswordToggle</code> in <code>end</code> replaces <code>passwordToggle</code>.`,
       ),
-      react: `Breaking: <code>TextField</code> is a <code>Field</code> with your <a href="#input"><code>&lt;input&gt;</code></a> inside, its <code>id</code> set to the required <code>htmlFor</code>. A <code>PasswordToggle</code> in <code>end</code> replaces <code>passwordToggle</code>.`,
-      html: `Breaking: the root is <code>&lt;div class="ui-field"&gt;</code>, shared with every field (<a href="#input">Input</a>).`,
+      react: `Breaking: <code>TextField</code> is a <code>Field</code> around your <a href="#input"><code>&lt;input&gt;</code></a>, with <code>htmlFor</code> set to its <code>id</code>. A <code>PasswordToggle</code> in <code>end</code> replaces <code>passwordToggle</code>.`,
+      html: `Breaking: the root is <a href="#input"><code>&lt;div class="ui-field"&gt;</code></a>, shared with every field.`,
     },
     {
-      default: `<a href="#password-toggle"><code>PasswordToggle</code></a> shows and hides the password, with an eye or your own icons.`,
-      html: `<a href="#password-toggle">Password toggle</a>: <code>&lt;opui-password-toggle&gt;</code> around a <code>command="--toggle-password"</code> button shows and hides the password. Import <code>opui-css/elements/password-toggle.js</code>.`,
+      default: `<a href="#password-toggle">Password toggle</a> with <code>PasswordToggle</code>.`,
+      html: `<a href="#password-toggle">Password toggle</a> with <code>&lt;opui-password-toggle&gt;</code>.`,
     },
     slots(
-      `Breaking: <code>type="numeric"</code> is gone. Pass <a href="#numeric-vs-input-type-number"><code>inputmode="numeric"</code> and <code>pattern="[0-9]*"</code></a>, or a <code>Field</code> with <code>StepButton</code> parts for an amount.`,
+      `Breaking: <code>type="numeric"</code> is gone: use <a href="#numeric-vs-input-type-number"><code>inputmode="numeric"</code> and <code>pattern="[0-9]*"</code></a>, or a number field for an amount.`,
     ),
-    `The <a href="#autosuggest">auto-suggest</a> arrow is the Select chevron at every size.`,
-    `Breaking: the <a href="#autosuggest">autosuggest</a> and other input styles are in <code>field.css</code>, which replaces <code>text-field.css</code> and <code>text-input.css</code>. Import it instead.`,
+    `The <a href="#autosuggest">autosuggest</a> arrow is the Select chevron at every size.`,
+    `Breaking: <code>field.css</code> replaces <code>text-field.css</code> and <code>text-input.css</code>, <a href="#autosuggest">autosuggest</a> styles included.`,
   ],
   textarea: [
     {
       ...components(
-        `Breaking: <code>Textarea</code> is a <code>Field</code> with your <a href="#textarea"><code>&lt;textarea&gt;</code></a> inside, its <code>id</code> set to the required <code>for</code>. A <code>CharacterCount</code> in the end text replaces <code>characterCount</code>.`,
+        `Breaking: <code>Textarea</code> is a <code>Field</code> around your <a href="#textarea"><code>&lt;textarea&gt;</code></a>, with <code>for</code> set to its <code>id</code>. A <code>CharacterCount</code> in the end text replaces <code>characterCount</code>.`,
       ),
-      react: `Breaking: <code>Textarea</code> is a <code>Field</code> with your <a href="#textarea"><code>&lt;textarea&gt;</code></a> inside, its <code>id</code> set to the required <code>htmlFor</code>. A <code>CharacterCount</code> in <code>endText</code> replaces <code>characterCount</code>.`,
-      html: `Breaking: the root is <code>&lt;div class="ui-field"&gt;</code>, shared with every field (<a href="#textarea">Textarea</a>).`,
+      react: `Breaking: <code>Textarea</code> is a <code>Field</code> around your <a href="#textarea"><code>&lt;textarea&gt;</code></a>, with <code>htmlFor</code> set to its <code>id</code>. A <code>CharacterCount</code> in <code>endText</code> replaces <code>characterCount</code>.`,
+      html: `Breaking: the root is <a href="#textarea"><code>&lt;div class="ui-field"&gt;</code></a>, shared with every field.`,
     },
-    `A <code>Button</code> in the <a href="#affix">start or end</a> fits the first line and centers on it, taller content starts a little below the field's top, and Tab reaches the parts in the order they're drawn, in every browser.`,
-    `A <a href="#affix">button</a> can go in an affix, like a send button, and stays out of the field's name.`,
-    `The minimum height is three lines plus padding at every size, or the lines in <a href="#rows"><code>rows</code></a> in browsers with typed <code>attr()</code>.`,
+    `A <a href="#affix">button</a> in the start or end, like a send button, centers on the first line and stays out of the name, and Tab follows the drawn order.`,
+    `At least three lines tall at every size, or <a href="#rows"><code>rows</code></a> lines with typed <code>attr()</code>.`,
     {
       ...components(
-        `<a href="#character-count"><code>CharacterCount</code></a> in the end text shows the characters typed out of <code>maxlength</code> and announces how many are left near the limit.`,
+        `<a href="#character-count"><code>CharacterCount</code></a> shows the count out of <code>maxlength</code> and announces what's left near the limit.`,
       ),
-      html: `<a href="#character-count">Character count</a>: <code>&lt;opui-character-count&gt;</code> in the end text shows the characters typed out of <code>maxlength</code> and announces how many are left near the limit. Import <code>opui-css/elements/character-count.js</code>.`,
+      html: `<a href="#character-count"><code>&lt;opui-character-count&gt;</code></a> in the end text shows the count out of <code>maxlength</code> and announces what's left near the limit.`,
     },
   ],
   timeline: [
@@ -1500,6 +1514,7 @@ export const whatsNew = {
       html: `New component. <a href="#basics">Toasts</a> that confirm an action and dismiss themselves, shown by a button with <code>command="--toast"</code> or <a href="#from-a-script"><code>toast()</code></a>. Import <code>opui-css/elements/toaster.js</code> for the <code>&lt;opui-toaster&gt;</code> custom element that runs them. <a href="#action"><code>action</code></a> adds a button like Undo. A dismissed toast fades out and the stack closes the gap.`,
     },
     `Themes can make toasts spring in with <a href="#api"><code>--ui-ease-move</code></a>.`,
+    `Toasts follow the callout tokens a theme sets, such as <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code> and <code>--ui-callout-gap</code>.`,
     `With <code>viewport-fit=cover</code>, toasts stay clear of a phone's notch and home indicator (<a href="#position">Position</a>).`,
     `A modal dialog <a href="#in-a-dialog">gets a toaster of its own</a>, and a toaster outside the open dialog warns in the console.`,
     `At most three toasts show at once, and <a href="#limit"><code>limit</code></a> changes it. Past it, the oldest is dismissed.`,
@@ -1576,7 +1591,7 @@ export const whatsNew = {
     `Borders read <a href="#api"><code>--ui-border-width</code></a> instead of a hardcoded <code>1px</code>.`,
     `<code>ToggleGroup</code> styles sit in the <code>components.extended</code> layer, like <code>ControlGroup</code> (<a href="#toggle-group">Toggle group</a>).`,
     `<a href="#toggle-button">Toggle buttons</a> fade their hover and selected colors, like buttons, also in a <a href="#toggle-group">group</a>.`,
-    `Themes can shrink a <a href="#toggle-button">toggle button</a> while it's pressed with <code>--ui-press-scale</code>, except in a group.`,
+    `Themes can shrink a <a href="#toggle-button">toggle button</a> while it's pressed with <code>--ui-state-active-scale</code>, except in a group.`,
   ],
   tooltip: [
     {
@@ -1623,10 +1638,10 @@ export const whatsNew = {
     `A <a href="#severity">severity class</a> on <code>.ui-p</code>, <code>.ui-caption</code> or <code>.ui-overline</code> colors the text in that tone, and <a href="#tabular-numbers"><code>.ui-tabular-nums</code></a> lines numbers up.`,
     `<a href="#heading-group">Overlines</a> read <code>--ui-text-subtle</code>, so a theme's secondary text color reaches them.`,
     `<a href="#inline-text-elements"><code>kbd</code> and <code>var</code></a> sit on <code>--ui-surface-inverse</code> with <code>--ui-on-inverse</code> text, like tooltips.`,
-    `<a href="#rich-text-showcase">Inline <code>code</code></a> reads <code>--ui-code-bg-color</code>, code blocks read <code>--ui-code-block-bg-color</code> and <code>--ui-code-block-text-color</code>, and <code>del</code>, <code>ins</code> and <code>abbr</code> read <code>--ui-critical-text</code>, <code>--ui-success-text</code> and <code>--ui-info</code>.`,
+    `<a href="#rich-text-showcase">Inline <code>code</code></a> reads <code>--ui-code-bg-color</code>, and themes can give it a border with <code>--ui-code-border-color</code> and a font of its own with <code>--ui-font-family-code-inline</code>, code blocks read <code>--ui-code-block-bg-color</code> and <code>--ui-code-block-text-color</code>, and <code>del</code>, <code>ins</code> and <code>abbr</code> read <code>--ui-critical-text</code>, <code>--ui-success-text</code> and <code>--ui-info</code>.`,
     `Breaking: <a href="#inline-text-elements"><code>del</code>, <code>ins</code>, <code>abbr</code> and <code>dfn</code></a> and their classes are no longer severity scopes, so content inside them keeps the page palette.`,
-    `<a href="#inline-text-elements">Inline <code>code</code>, <code>kbd</code>, <code>mark</code> and <code>var</code></a> are rounded with <code>--ui-radius-small</code>, and the <a href="#blockquote">blockquote</a> bar and table rules follow <code>--ui-border-width-thick</code>.`,
-    `<a href="#variants">Text sizes</a> follow the type roles <code>--ui-font-size-caption</code>, <code>--ui-font-size-small</code>, <code>--ui-font-size-body</code> and <code>--ui-font-size-large</code> on the <code>--ui-font-size-100</code> to <code>900</code> scale, with <code>--ui-line-height-*</code> and <code>--ui-letter-spacing-*</code> roles for the rest, so a theme reshapes the type in a few lines.`,
+    `<a href="#inline-text-elements">Inline <code>code</code>, <code>kbd</code>, <code>mark</code> and <code>var</code></a> are rounded with <code>--ui-radius-small</code>, and the <a href="#blockquote">blockquote</a> bar and table rules follow <code>--ui-border-width-large</code>.`,
+    `<a href="#variants">Text sizes</a> follow the type tokens <code>--ui-font-size-caption</code>, <code>--ui-font-size-small</code>, <code>--ui-font-size-body</code> and <code>--ui-font-size-large</code> on the <code>--ui-font-size-100</code> to <code>900</code> scale, with <code>--ui-line-height-*</code> and <code>--ui-letter-spacing-*</code> tokens for the rest, so a theme reshapes the type in a few lines.`,
     `<a href="#classless">Rich text</a> spacing comes from one flow space, with more room above headings than below. Themes set it with <code>--ui-rich-text-flow-gap</code>, space headings with <code>--ui-rich-text-heading-margin-block-start</code> and <code>--ui-rich-text-heading-margin-block-end</code>, and loosen prose with <code>--ui-rich-text-line-height</code>.`,
     `Breaking: <a href="#variants">heading sizes</a> changed. Sizes and line heights snap to <code>--ui-rhythm-step</code>, <code>h1</code> to <code>h4</code> grow together over one viewport window (<code>--ui-fluid-min-inline-size</code> to <code>--ui-fluid-max-inline-size</code>, with <code>progress()</code>), and the heading scale no longer inverts on narrow screens.`,
     `Breaking: <a href="#classless">rich text</a> only styles headings without a class, like lists. Add a <code>.ui-h1</code>–<code>.ui-h6</code> class to a heading that has another class.`,
@@ -1635,9 +1650,11 @@ export const whatsNew = {
     `<a href="#rich-text-showcase">Rich text</a> headings, <code>pre</code> and <code>small</code> scale with the surrounding font size, and so does <a href="#inline-text-elements"><code>.ui-small</code></a>.`,
     `Rich text <code>var</code> is monospace, like <a href="#inline-text-elements"><code>.ui-var</code></a>.`,
     `<a href="#link">Links</a> are documented, and get a thicker underline on hover.`,
-    `Headings read <a href="#api"><code>--ui-font-heading</code></a>, and code, <code>kbd</code>, <code>samp</code> and <code>.ui-var</code> read <code>--ui-font-code</code>. Rich text padding and gaps read the <code>--ui-space-*</code> scale; its margins come from the flow space.`,
+    `<a href="#variants">Captions</a> have a line height of <code>--ui-line-height-compact</code> (1.5) instead of 1.6.`,
+    `Headings read <a href="#api"><code>--ui-font-family-heading</code></a>, and code, <code>kbd</code>, <code>samp</code> and <code>.ui-var</code> read <code>--ui-font-family-code</code>. Rich text padding and gaps read the <code>--ui-space-*</code> scale; its margins come from the flow space.`,
     `<a href="#link">Links</a> read <code>--ui-primary-text</code>, which keeps 4.5:1 on every surface, in a List too.`,
-    `<a href="#link">Links</a> and <a href="#inline-text-elements">underlined text</a> read <code>--ui-underline-offset</code>, <code>--ui-underline-offset-small</code> and <code>--ui-underline-thickness-hover</code>.`,
+    `<a href="#link">Links</a> and <a href="#inline-text-elements">underlined text</a> read <code>--ui-underline-offset</code>, <code>--ui-underline-offset-small</code> and <code>--ui-underline-hover-thickness</code>.`,
+    `Themes can set <a href="#link"><code>--ui-underline-thickness</code></a> for the underline of links at rest, as the brutalist theme does.`,
     `<a href="#link">Rich text links</a> are styled by <code>link.css</code>, with one rule for <code>.ui-link</code> and classless links. Install it next to <code>typography.css</code>.`,
     `Borders read <a href="#api"><code>--ui-border-width</code></a> instead of <code>--border-size-1</code>.`,
     `<a href="#link">Links</a> only show hover styles on devices that can hover, so they no longer stick after a tap.`,
@@ -1666,6 +1683,7 @@ export const whatsNew = {
  */
 export const highlighted = new Set<string>([
   "accordion",
+  "breadcrumb",
   "button",
   "card",
   "carousel",
@@ -1689,6 +1707,7 @@ export const highlighted = new Set<string>([
 ] satisfies (keyof typeof whatsNew)[])
 
 export const added = new Set<string>([
+  "breadcrumb",
   "carousel",
   "copy",
   "field",

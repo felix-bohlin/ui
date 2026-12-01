@@ -17,7 +17,7 @@ export const keywords = [
 <Guide overline="Guide">
   <Fragment slot="title">Customizing</Fragment>
   <Fragment slot="preamble">
-    A theme in <code>theme.custom</code>, <code>--_*</code> properties for one
+    A theme in <code>theme.custom</code>, <code>--_*</code> local tokens for one
     component, and your own layer for the rest.
   </Fragment>
 
@@ -26,7 +26,7 @@ export const keywords = [
     <p>
       Set the
       <DocLink href="/guide/concepts#token-tiers"
-        >knobs, roles and component tokens</DocLink
+        >primitive, global and component tokens</DocLink
       >
       you change in the <code>theme.custom</code> layer.
     </p>
@@ -34,8 +34,8 @@ export const keywords = [
       code={`@layer theme.custom {
   :where(html) {
     --ui-density: 0.9;
-    --ui-font-body: "Inter", system-ui, sans-serif;
-    --ui-font-heading: "Fraunces", serif;
+    --ui-font-family-body: "Inter", system-ui, sans-serif;
+    --ui-font-family-heading: "Fraunces", serif;
     --ui-palette-chroma: 0.35;
     --ui-palette-hue: 265;
   }
@@ -43,14 +43,14 @@ export const keywords = [
       lang="css"
     />
     <p>
-      The <DocLink href="/theme-builder">Theme builder</DocLink> writes one for
-      you. Put pinned roles, like <code>--ui-primary</code>, on
-      <code>:where(html, .ui-palette, .ui-contrast-more)</code>.
+      The <DocLink href="/theme-builder">Theme builder</DocLink> writes one. Put
+      pinned global tokens, like <code>--ui-primary</code>, on
+      <code>:where(html, .ui-scope, .ui-contrast-more)</code>.
     </p>
     <h3 id="example-themes">Example themes</h3>
     <p>
       Tokens only, no component CSS. They name their fonts but don't load them.
-      Each borrows the look of a design system it isn't affiliated with.
+      Each borrows the look of a design system or site it isn't affiliated with.
     </p>
     <ul>
       {EXAMPLE_THEMES.map(({ name }) => {
@@ -67,11 +67,11 @@ export const keywords = [
       lang="css"
     />
     <p>
-      The bootstrap, brutalist, govuk and m3 themes derive their primary color
-      and their tinted surfaces, text and borders from
+      The bootstrap, brutalist, govuk, m3 and vice-city themes derive their
+      primary color and their tinted surfaces, text and borders from
       <code>--ui-palette-source</code>, so setting it recolors them, on the page
       or in a
-      <DocLink href="/guide/theming#scopes"><code>.ui-palette</code></DocLink>
+      <DocLink href="/guide/theming#scopes"><code>.ui-scope</code></DocLink>
       scope. The shadcn theme stays black, white and gray. The gray ramp keeps
       <code>--ui-gray-hue</code>, so set it too:
     </p>
@@ -85,7 +85,7 @@ export const keywords = [
   </section>
 
   <section id="component-properties">
-    <h2>Component properties</h2>
+    <h2>Local tokens</h2>
     <p>
       Each component page lists its <code>--_*</code> properties. Button reads
       these, among others:
@@ -131,14 +131,14 @@ export const keywords = [
     <Example centered>
       <button
         class="ui-button ui-filled"
-        style="--_accent: var(--ui-green)"
+        style="--_accent: oklch(0.53 0.2 145)"
         type="button"
       >
         Green filled
       </button>
       <button
         class="ui-button ui-outlined"
-        style="--_accent: var(--ui-green)"
+        style="--_accent: oklch(0.53 0.2 145)"
         type="button"
       >
         Green outlined
@@ -163,7 +163,7 @@ export const keywords = [
 
 @layer overrides {
   .ui-badge {
-    --_indicator-size: var(--ui-space-5);
+    --_indicator-size: var(--ui-space-6);
   }
 }`}
       lang="css"

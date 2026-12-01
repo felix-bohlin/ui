@@ -1,0 +1,2428 @@
+---
+import "@opui/css/imports.css"
+import "@opui/open-props.css"
+import { execFileSync } from "node:child_process"
+import { readdirSync, readFileSync } from "node:fs"
+import { Font } from "astro:assets"
+import { Chip } from "opui-css/astro"
+import AstroLogo from "../../components/AstroLogo.astro"
+import Html5Logo from "../../components/Html5Logo.astro"
+import NunjucksLogo from "../../components/NunjucksLogo.astro"
+import ReactLogo from "../../components/ReactLogo.astro"
+import Ratchets from "../../components/Release/Ratchets.astro"
+import SolidLogo from "../../components/SolidLogo.astro"
+import SvelteLogo from "../../components/SvelteLogo.astro"
+import TokenTiers from "../../components/TokenTiers.astro"
+import ButtonBuild from "../../components/UnderTheHood/ButtonBuild.astro"
+import VueLogo from "../../components/VueLogo.astro"
+import { allBlocks, blockGroups, blockPreviewHref } from "../../utils/blocks"
+import { posts } from "../../utils/blog-posts"
+import { addedComponents, changelogSections } from "../../utils/changelog-file"
+import { parseChecklist } from "../../utils/checklist"
+import { components } from "../../utils/components"
+import { capitalized, inWords, listOf } from "../../utils/count-words"
+import { EXAMPLE_THEMES } from "../../utils/example-themes"
+import {
+  EXAMPLE_EXTENSIONS,
+  FRAMEWORKS,
+  PACKAGE_FRAMEWORK_IDS,
+  type FrameworkId,
+} from "../../utils/framework"
+import { releaseVersion } from "../../utils/release"
+import { stressPages, testPagesEnabled } from "../../utils/test-pages"
+import { themeTokens } from "../../utils/theme-tokens"
+import { parseTodo } from "../../utils/todo"
+import { DIAGNOSTICS } from "../../../scripts/component-diagnostics.mjs"
+
+export function getStaticPaths() {
+  if (!testPagesEnabled()) return []
+  return [{ params: { index: undefined } }]
+}
+
+const LOGOS: Record<FrameworkId, typeof AstroLogo> = {
+  astro: AstroLogo,
+  html: Html5Logo,
+  nunjucks: NunjucksLogo,
+  react: ReactLogo,
+  solid: SolidLogo,
+  svelte: SvelteLogo,
+  vue: VueLogo,
+}
+
+const read = (file: string) => readFileSync(file, "utf8")
+const filesIn = (folder: string, pattern: RegExp) =>
+  readdirSync(folder).filter((file) => pattern.test(file))
+const foldersIn = (folder: string) =>
+  readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+const format = (value: number) => value.toLocaleString("en")
+const labelOf = (id: string) =>
+  FRAMEWORKS.find((framework) => framework.id === id)?.label ?? id
+
+const changelog = read("packages/opui/CHANGELOG.md")
+const newComponents = addedComponents(changelog, releaseVersion).toSorted(
+  (a, b) => a.localeCompare(b, "en"),
+)
+const entriesOf = (title: string) =>
+  changelogSections(changelog, releaseVersion).find(
+    (section) => section.title === title,
+  )?.entries.length ?? 0
+const releases = [
+  ...changelog.matchAll(/^## (\d+)\.(\d+)\.(\d+) - ((\d{4}-\d{2})-\d{2})$/gm),
+].map(([, major, minor, patch, date, month]) => ({
+  date,
+  major,
+  month,
+  version: `${major}.${minor}.${patch}`,
+}))
+const previous = releases[0]
+
+const EARLIER_FRAMEWORKS = new Set(["astro", "html", "vue"])
+const newFrameworks = listOf(
+  FRAMEWORKS.filter((framework) => !EARLIER_FRAMEWORKS.has(framework.id)).map(
+    (framework) => framework.label,
+  ),
+)
+const targets = inWords(FRAMEWORKS.length)
+const compiled = PACKAGE_FRAMEWORK_IDS.filter((id) => id !== "astro")
+
+const todoSource = read("TODO.md")
+const todo = parseTodo(todoSource)
+const itemCount = (sections: typeof todo.done) =>
+  sections.reduce((total, section) => total + section.items.length, 0)
+const outcomes = ["Fixed", "Explained", "Removed", "Still open"].map(
+  (outcome) => ({
+    count:
+      todoSource.match(new RegExp(`^\\s+- ${outcome}\\b`, "gm"))?.length ?? 0,
+    outcome,
+  }),
+)
+
+const progressOf = (file: string) => {
+  const items = parseChecklist(read(file)).sections.flatMap(
+    (section) => section.items,
+  )
+  const done = items.filter((item) => item.stage === "done").length
+  return {
+    done,
+    ratio: items.length ? done / items.length : 0,
+    total: items.length,
+  }
+}
+
+const compilerLines = [
+  "scripts/build-components.mjs",
+  ...filesIn("scripts", /^component-.+\.mjs$/).map((file) => `scripts/${file}`),
+].reduce((total, file) => total + read(file).split("\n").length, 0)
+const astroComponents = readdirSync("packages/opui/components", {
+  recursive: true,
+}).filter((file) => /^[^/]+\/[^/]+\.astro$/.test(String(file))).length
+
+const APP_LABELS = new Map([
+  ["eleventy", "Eleventy"],
+  ["next", "Next.js"],
+  ["nuxt", "Nuxt"],
+  ["solid-start", "SolidStart"],
+  ["sveltekit", "SvelteKit"],
+])
+const appFolders = foldersIn("tests/apps").filter(
+  (folder) => folder !== "native",
+)
+const viteStarters = appFolders.filter((folder) => folder.startsWith("vite-"))
+const apps = listOf([
+  ...appFolders
+    .filter((folder) => !folder.startsWith("vite-"))
+    .map((folder) => APP_LABELS.get(folder) ?? folder),
+  `${inWords(viteStarters.length)} Vite starters`,
+])
+
+const stats = {
+  agents: filesIn(".claude/agents", /\.md$/).map((file) =>
+    file.replace(/\.md$/, ""),
+  ),
+  answers: todoSource.match(/^\s+> /gm)?.length ?? 0,
+  blocks: allBlocks.length,
+  blockGroups: blockGroups.length,
+  breaking: entriesOf("Breaking"),
+  checklist: progressOf("docs/releases/6.0.0-checklist.md"),
+  checks: progressOf("docs/releases/6.0.0.md"),
+  codes: Object.keys(DIAGNOSTICS).length,
+  compiledFiles: astroComponents * compiled.length,
+  compilerLines,
+  components: components.length,
+  doneTodos: itemCount(todo.done),
+  e2e: filesIn("tests/e2e", /\.spec\.ts$/).length,
+  elements: filesIn("packages/opui/elements", /\.js$/).length,
+  builds: filesIn("src/components/UnderTheHood", /Build\.astro$/).length,
+  guides: readdirSync(".", { recursive: true })
+    .map(String)
+    .filter(
+      (file) =>
+        file.endsWith("AGENTS.md") &&
+        !/(^|\/)(node_modules|dist[^/]*)\//.test(file),
+    )
+    .toSorted(),
+  handWritten: Object.keys(
+    JSON.parse(read("scripts/hand-written-components.json")),
+  ).length,
+  openTodos: itemCount(todo.sections),
+  posts: posts.length,
+  referenceApps: foldersIn("tests/reference/apps").length,
+  stress: Object.keys(stressPages).length,
+  themes: EXAMPLE_THEMES.length,
+  tokens: themeTokens().length,
+  unit: filesIn("tests/unit", /\.test\.ts$/).length,
+  workflows: filesIn(".github/workflows", /\.yml$/).length,
+}
+
+const git = (...args: string[]) =>
+  execFileSync("git", args, {
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+    stdio: "pipe",
+  }).trim()
+
+const tally = (values: string[]) =>
+  values.reduce(
+    (counts, value) => counts.set(value, (counts.get(value) ?? 0) + 1),
+    new Map<string, number>(),
+  )
+
+const recorded = {
+  asOf: "2026-11-27",
+  busiestDay: 234,
+  byBots: 181,
+  byClaude: 2586,
+  byMe: 168,
+  commits: 2935,
+  ledgerChanges: 27,
+  monthly: new Map(
+    Object.entries({
+      "2024-04": 6,
+      "2024-08": 32,
+      "2024-09": 8,
+      "2024-11": 239,
+      "2024-12": 196,
+      "2025-01": 171,
+      "2025-02": 24,
+      "2025-03": 31,
+      "2025-04": 20,
+      "2025-05": 19,
+      "2025-06": 16,
+      "2025-07": 20,
+      "2025-08": 16,
+      "2025-09": 6,
+      "2025-10": 17,
+      "2025-11": 12,
+      "2025-12": 11,
+      "2026-01": 2,
+      "2026-02": 4,
+      "2026-04": 1,
+      "2026-05": 41,
+      "2026-06": 20,
+      "2026-07": 1,
+      "2026-09": 122,
+      "2026-10": 1237,
+      "2026-11": 1577,
+    }),
+  ),
+  sessions: 255,
+  weeks: 10,
+}
+
+const fromGit = () => {
+  try {
+    if (git("rev-parse", "--is-shallow-repository") === "true") return
+    const release = git(
+      "log",
+      `-S"version": "${previous.version}"`,
+      "--format=%H",
+      "--",
+      "packages/opui/package.json",
+    )
+      .split("\n")
+      .filter(Boolean)
+      .at(-1)
+    if (!release) return
+    const range = `${release}..HEAD`
+    const authors = git("log", "--format=%an", range).split("\n")
+    const bodies = git("log", "--format=%b", range)
+    const days = tally(
+      git("log", "--format=%ad", "--date=short", range).split("\n"),
+    )
+    const day = 24 * 60 * 60 * 1000
+    const dateOf = (ref: string) =>
+      git("show", "-s", "--format=%ad", "--date=short", ref)
+    return {
+      asOf: dateOf("HEAD"),
+      busiestDay: Math.max(...days.values()),
+      byBots: authors.filter((author) => author.endsWith("[bot]")).length,
+      byClaude: authors.filter((author) => author === "Claude").length,
+      byMe: authors.filter(
+        (author) => author !== "Claude" && !author.endsWith("[bot]"),
+      ).length,
+      commits: authors.length,
+      ledgerChanges: bodies.match(/^Ledger-Change: intended$/gm)?.length ?? 0,
+      monthly: tally(
+        git("log", "--format=%ad", "--date=format:%Y-%m").split("\n"),
+      ),
+      sessions: new Set(bodies.match(/claude\.ai\/code\/session_\w+/g)).size,
+      weeks: Math.round(
+        (Date.parse(dateOf("HEAD")) - Date.parse(dateOf(release))) / (7 * day),
+      ),
+    }
+  } catch {
+    return
+  }
+}
+
+const history = fromGit() ?? recorded
+const claudeShare = Math.round((history.byClaude / history.commits) * 100)
+
+const monthName = (month: string) =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleString("en", {
+    month: "short",
+    timeZone: "UTC",
+    year: "numeric",
+  })
+const dayOf = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleString("en", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  })
+const asOf = dayOf(history.asOf)
+const months = (() => {
+  const known = [...history.monthly.keys()].toSorted()
+  const [year, month] = known[0].split("-").map(Number)
+  const all: string[] = []
+  for (
+    let date = new Date(Date.UTC(year, month - 1));
+    date.toISOString().slice(0, 7) <= known.at(-1)!;
+    date.setUTCMonth(date.getUTCMonth() + 1)
+  ) {
+    all.push(date.toISOString().slice(0, 7))
+  }
+  return all.map((key) => [key, history.monthly.get(key) ?? 0] as const)
+})()
+const markers = new Map<string, string[]>()
+const mark = (month: string, label: string) =>
+  markers.set(month, [...(markers.get(month) ?? []), label])
+for (const major of new Set(releases.map((release) => release.major))) {
+  mark(
+    releases.findLast((release) => release.major === major)!.month,
+    `${major}.0`,
+  )
+}
+mark(previous.month, previous.version)
+const markerOf = (month: string) =>
+  listOf(
+    (markers.get(month) ?? []).toSorted((a, b) =>
+      a.localeCompare(b, "en", { numeric: true }),
+    ),
+  )
+const cycle = months.filter(([month]) => month >= previous.month)
+const before = months.filter(([month]) => month < previous.month)
+const peaks = new Set([
+  before.toSorted((a, b) => b[1] - a[1])[0]?.[0],
+  months.toSorted((a, b) => b[1] - a[1])[0][0],
+])
+const maxCommits = Math.max(...months.map(([, count]) => count))
+const bars = months.map(([month, count], index) => ({
+  count,
+  cycle: month >= previous.month,
+  label: monthName(month),
+  peak: peaks.has(month),
+  release: markerOf(month),
+  year: month.endsWith("-01") || index === 0 ? month.slice(0, 4) : "",
+}))
+
+const themeFrames = [
+  { label: "Default", src: "/dev/tests/forms/" },
+  ...EXAMPLE_THEMES.map((theme) => ({
+    label: theme.label,
+    src: `/dev/tests/forms/?theme=${theme.name}`,
+  })),
+]
+
+const flat = (source: string) =>
+  source.replace(/\/\/.*$/gm, "").replace(/\s+/g, " ")
+const CARD_ACTIONS: Record<string, { cells: string[]; note?: string }> = {
+  astro: {
+    cells: [
+      "const { align, class: className, ...rest } = Astro.props",
+      "class:list={[…]}",
+      "{...rest}",
+      "<slot />",
+    ],
+    note: "written by hand",
+  },
+  nunjucks: {
+    cells: [
+      "{% macro CardActions(props = {}) %}",
+      'class="ui-actions {%- if …%}"',
+      "{{- rest | opuiAttributes }}",
+      "{{- caller() if caller -}}",
+    ],
+  },
+  react: {
+    cells: [
+      "function CardActions({ align, className, children, ...rest }",
+      "className={cx([…])}",
+      "{...rest}",
+      "{children}",
+    ],
+  },
+  solid: {
+    cells: [
+      'const rest = omit(props, "align", "class", "children")',
+      "class={[…]}",
+      "{...rest}",
+      "{props.children}",
+    ],
+  },
+  svelte: {
+    cells: [
+      "let { align, class: className, children, ...rest }: Props = $props()",
+      "class={[…]}",
+      "{...rest}",
+      "{@render children?.()}",
+    ],
+  },
+  vue: {
+    cells: [
+      "const { align } = defineProps<Props>()",
+      ':class="[…]"',
+      "(falls through to the root)",
+      "<slot></slot>",
+    ],
+  },
+}
+const outputs = PACKAGE_FRAMEWORK_IDS.map((id) => {
+  const row = CARD_ACTIONS[id]
+  if (!row) throw new Error(`slides: no CardActions row for ${id}`)
+  const file = `packages/opui/components/Card/CardActions.${EXAMPLE_EXTENSIONS[id]}`
+  const source = flat(read(file))
+  for (const cell of row.cells) {
+    if (cell.startsWith("(")) continue
+    if (!source.includes(flat(cell.split("…")[0]))) {
+      throw new Error(`slides: ${file} lacks ${cell}`)
+    }
+  }
+  return { ...row, label: labelOf(id) }
+})
+
+const BLOCK_PICKS = [
+  "album-launch",
+  "analytics-dashboard",
+  "character-sheet",
+  "kanban-board",
+]
+const blockFrames = BLOCK_PICKS.map((slug) => {
+  const block = allBlocks.find((entry) => entry.slug === slug)
+  if (!block) throw new Error(`slides: no block ${slug}`)
+  return { label: block.name, src: blockPreviewHref(slug) }
+})
+
+const SCREENSHOT_FOLDER = "src/assets/slides"
+const screenshot = Object.entries(
+  import.meta.glob<{ default: ImageMetadata }>(
+    "../../assets/slides/adam-argyle-chat.{avif,jpeg,jpg,png,webp}",
+    { eager: true },
+  ),
+)[0]?.[1].default
+
+const compiledTargets = compiled.map((id) => ({
+  Logo: LOGOS[id],
+  label: labelOf(id),
+}))
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Font cssVariable="--font-bricolage-grotesque" preload />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Open Props UI 6.0 - Slides</title>
+  </head>
+  <body>
+    <span aria-hidden="true" class="deck-progress"></span>
+    <main class="deck" aria-roledescription="slide deck">
+      <section class="slide" aria-label="Title">
+        <div class="stage">
+          <div class="frame">
+            <h1>Open Props UI <span class="accent">6.0</span></h1>
+            <p class="lede">and how it was built with Claude Code</p>
+            <ul class="logos" aria-label="Frameworks">
+              {FRAMEWORKS.map((framework) => {
+                const Logo = LOGOS[framework.id]
+                return <li>
+                  <Chip size="large" variant="outlined">
+                    <Logo size={22} slot="start" />
+                    <Fragment slot="label">{framework.label}</Fragment>
+                  </Chip>
+                </li>
+              })}
+            </ul>
+            <p class="byline">Felix Bohlin</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            Keys: arrows or Space to move, F fullscreen, P presenter window, N
+            notes, D dark mode.
+          </p>
+          <p>
+            0:00. Hi. What Open Props UI is, why I made it and how, and then
+            most of the time on 6.0: the agentic coding workflow behind it, and
+            the things I could only build now.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="What OPUI is">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What OPUI is</p>
+            <h2>Design system. Components. Modern HTML &amp; CSS.</h2>
+            <ul class="words">
+              <li>CSS first</li>
+              <li>HTML is a target</li>
+              <li>Feature first</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            0:30. Open Props UI is a component library and design system where
+            the CSS is the product.
+          </p>
+          <p>
+            CSS first: a component is its stylesheet and the native HTML it
+            styles. HTML is a target: copy the markup, no framework needed; the
+            frameworks are bindings on top. Feature first: I use a new HTML or
+            CSS feature as soon as one engine ships it.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Shown to the Chrome team">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What OPUI is</p>
+            <h2>Shown to the Chrome team</h2>
+            {screenshot ? (
+              <img
+                alt="Chat with Adam Argyle about showing Open Props UI to the Chrome engineering team"
+                class="screenshot"
+                height={screenshot.height}
+                src={screenshot.src}
+                width={screenshot.width}
+              />
+            ) : (
+              <p class="placeholder">
+                Screenshot:
+                <code>{SCREENSHOT_FOLDER}/adam-argyle-chat.png</code>
+              </p>
+            )}
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            1:30. Adam Argyle, who made Open Props, was at Google then. He
+            showed the library to the Chrome engineering team, and they
+            appreciated it.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Why I made it">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Why I made it</p>
+            <h2 class="statement">The library I wanted didn't exist yet</h2>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            2:30. I wanted the component library that uses modern CSS and HTML,
+            and it didn't seem to exist yet. So I wanted to build that library,
+            learn all the cool tricks and techniques on the way, and pass them
+            on.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Learn the tricks">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Why I made it</p>
+            <h2>Learn the tricks. Pass them on.</h2>
+            <ul class="words">
+              <li>Modern CSS</li>
+              <li>Readable</li>
+              <li>Make it yours</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            3:15. I liked the shadcn model: they do the hard work, you grab
+            everything and make it your own. So from the start the CSS had to be
+            pragmatic and readable, something any user at any level could grasp
+            and then change.
+          </p>
+          <p>
+            I didn't count on a massive user base. Inspiring at least one person
+            was a win.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Made by hand">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What I made and how</p>
+            <h2>Made by hand</h2>
+            <ul class="words">
+              <li>The docs site</li>
+              <li>The components</li>
+              <li>On top of Open Props</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            4:00. Everything was written by hand: the docs site and every
+            component.
+          </p>
+          <p>
+            It's a side project, so I built it on top of Open Props, Adam's
+            design tokens. That let me focus on the important parts, the
+            components and the CSS techniques, instead of inventing a token
+            system.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Commits per month">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What I made and how</p>
+            <h2>Two and a half years by hand. Then this.</h2>
+            <figure class="chart">
+              <ol class="bars" style={`--max: ${maxCommits}`}>
+                {bars.map((bar) => <li
+                  class:list={["bar", { cycle: bar.cycle, peak: bar.peak }]}
+                  data-tip={`${bar.label}: ${format(bar.count)}`}
+                  style={`--n: ${bar.count}`}
+                >
+                  <span class="bar-fill"></span>
+                  {bar.peak && <span aria-hidden="true" class="bar-value"
+                    >{format(bar.count)}</span
+                  >}
+                  <span class="ui-sr-only"
+                    >{`${bar.label}: ${format(bar.count)} commits`}</span
+                  >
+                  <span aria-hidden="true" class="bar-year">{bar.year}</span>
+                  {bar.release && <span class="bar-release"
+                    >{bar.release}</span
+                  >}
+                </li>)}
+              </ol>
+              <figcaption><span class="cycle-label">6.0</span></figcaption>
+            </figure>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            5:00. Commits per month, releases under the axis. The first bump is
+            the road to 1.0 at the end of 2024, a couple of hundred commits a
+            month. Then 2.0, 3.0, 4.0 and 5.0, all quiet months.
+          </p>
+          <p>
+            And then the 6.0 cycle:
+            {listOf(
+              cycle.map(
+                ([month, count]) => `${format(count)} in ${monthName(month)}`,
+              ),
+            )},
+            counted to {asOf}.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide slide-divider" aria-label="6.0">
+        <div class="stage">
+          <div class="frame">
+            <h2 class="huge">6.0</h2>
+            <p class="big">A clean-slate rethink, powered by agents</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            6:00. I always had the 6.0 architecture in mind, but it didn't feel
+            approachable, and I didn't think I could maintain it as a hobby.
+          </p>
+          <p>
+            Now AI has gotten so good that writing anything by hand is
+            unnecessary. The core concepts stayed, but I started from a clean
+            slate and the scope changed: one CSS codebase flexible enough for
+            shadcn, Material, Bootstrap or a brutalist experiment. The CSS got
+            less readable, so the docs got a lot better to make up for it.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Scope creep">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2>Scope creep fest deluxe</h2>
+            <ul class="tiles">
+              <li><strong>{FRAMEWORKS.length}</strong> targets</li>
+              <li><strong>{stats.components}</strong> components</li>
+              <li><strong>{newComponents.length}</strong> of them new</li>
+              <li><strong>{stats.themes}</strong> example themes</li>
+              <li><strong>{format(stats.tokens)}</strong> theme tokens</li>
+              <li><strong>{stats.blocks}</strong> blocks</li>
+              <li><strong>{stats.posts}</strong> blog posts</li>
+              <li><strong>{stats.breaking}</strong> breaking changes</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            6:30. Once the typing is free, everything is in scope.
+            {newFrameworks} are new targets, next to HTML, Astro and Vue. Every
+            page of the docs exists in all {targets}, with a Markdown twin for
+            agents.
+          </p>
+          <p>
+            It's the first major since 5.0, and a lot of the breaking entries
+            are plain renames.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="New components">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2>{newComponents.length} new components</h2>
+            <ul class="names">
+              {newComponents.map((name) => <li>{name}</li>)}
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            7:15. Plus the Layout classes. Field replaces TextField, Textarea,
+            Select and Range: it's the label, hints and box around your own
+            control.
+          </p>
+          <p>
+            When HTML can't do the job, a tiny custom element does:
+            {stats.elements} of them, the same for every framework and for plain
+            HTML.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="No more Open Props">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2 class="statement">Ironically, no more Open Props</h2>
+            <p class="big">I kept the name, though. I asked Adam.</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            8:00. 6.0 is its own design system, so the component CSS reads no
+            Open Props value any more. Open Props is still optional if you want
+            it, and the acknowledgments page credits it as where the tokens
+            started.
+          </p>
+          <p>I asked Adam Argyle if I could keep the name, and he said yes.</p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Token tiers">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2>My own design system</h2>
+            <div class="embed" style="--zoom: 0.62">
+              <TokenTiers />
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            8:45. Token tiers. Read a column top to bottom: a knob the theme
+            sets, the role every component with that job reads, an optional
+            component token, the private property, and the CSS property it ends
+            up on.
+          </p>
+          <p>
+            Every token has the --ui- prefix, there's a tokens.json in the W3C
+            design tokens format, and contrast is a promise: every -text role
+            promises 4.5:1 on every surface, and a test sweeps every hue.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Example themes">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">What 6.0 is</p>
+            <h2>Same markup, {inWords(stats.themes)} themes</h2>
+            <ul
+              class="shots"
+              style={`--columns: ${Math.ceil(themeFrames.length / 2)}`}
+            >
+              {themeFrames.map((frame) => <li>
+                <div class="shot">
+                  <iframe
+                    inert
+                    loading="lazy"
+                    src={frame.src}
+                    tabindex="-1"
+                    title={`${frame.label} theme`}
+                  ></iframe>
+                </div>
+                <p>{frame.label}</p>
+              </li>)}
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            9:30. The forms stress page, live, {inWords(themeFrames.length)}
+            times. Only the tokens differ.
+          </p>
+          <p>
+            The themes are the stress test of the design system: if
+            {listOf(EXAMPLE_THEMES.map((theme) => theme.label))} all work, the
+            hooks are in the right places.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide slide-divider" aria-label="Agentic coding workflow">
+        <div class="stage">
+          <div class="frame">
+            <h2>Agentic coding workflow</h2>
+            <ul class="tiles">
+              <li><strong>{format(history.commits)}</strong> commits</li>
+              <li><strong>{history.weeks}</strong> weeks</li>
+              <li><strong>{history.sessions}</strong> sessions</li>
+              <li><strong>{claudeShare}%</strong> by Claude</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            10:15. Since {previous.version} on {dayOf(previous.date)}:
+            {format(history.commits)} commits in {inWords(history.weeks)} weeks,
+            from {history.sessions} Claude Code sessions.
+            {format(history.byClaude)} by Claude, {history.byBots} by bots,
+            {history.byMe} by me. The busiest day had {history.busiestDay}
+            commits.
+          </p>
+          <p>
+            So how do you handle that much scope, and that much scope creep,
+            without the quality falling apart?
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Every agent starts from zero">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2 class="statement">Every agent starts from zero</h2>
+            <p class="big">and still mustn't mess up</p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            11:15. I have to assume every new agent can do the work with no
+            previous knowledge, and not mess up. A chat forgets; a repo doesn't.
+          </p>
+          <p>
+            So the repo is the memory, the checks are the reviewer, and I make
+            the decisions.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Build a fence">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Build a fence to run around in</h2>
+            <ul class="fence">
+              <li>Unit tests</li>
+              <li>Browser tests</li>
+              <li>Types</li>
+              <li>Linters</li>
+              <li>Knip</li>
+              <li>Scripts</li>
+              <li>Hooks</li>
+              <li>Ledgers</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            12:00. Code quality comes from a fence the agent can run around in,
+            not from watching it. {stats.unit} unit test files and {stats.e2e}
+            browser specs, in three engines. Type checks for every framework.
+            oxlint and Stylelint with custom rules. Knip for unused files,
+            exports and dependencies.
+          </p>
+          <p>
+            Scripts for everything a linter can't see: forbidden characters,
+            color syntax, CSS declaration order, custom property references.
+            Hooks that run them while Claude works, and ledgers that only
+            shrink. {stats.workflows} CI workflows run the lot.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="AGENTS.md">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Guides in the repo</h2>
+            <ul class="files">
+              {stats.guides.map((guide) => <li><code>{guide}</code></li>)}
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            13:00. The root AGENTS.md has the workflows, the rules and a line
+            for every test, and points at {inWords(stats.guides.length - 1)}
+            area guides. They read like onboarding docs for a new contributor,
+            because that's what every session is.
+          </p>
+          <p>
+            A rule that a check enforces is written once, in the check's error
+            message. The guide keeps one line naming the check, so the two can't
+            drift apart. And the guides are tested too: a test fails when one
+            names a file, link or heading that doesn't exist.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Hooks">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Catch it the moment it's made</h2>
+            <ol class="flow">
+              <li>Every edit</li>
+              <li>Before Claude stops</li>
+              <li>Commit</li>
+              <li>CI</li>
+            </ol>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            13:45. Claude Code hooks in .claude/settings.json. After every edit:
+            forbidden characters, oklch colors, CSS declaration order, and it
+            refuses edits to generated files.
+          </p>
+          <p>
+            The stop hook is my favorite: oxfmt, oxlint, Stylelint, Knip and the
+            ratchets on every file the session changed. Exit code 2 hands the
+            problems back, so Claude can't end a turn until they're fixed.
+          </p>
+          <p>
+            Then the git hooks run the same checks on staged files, and CI runs
+            everything. Most problems never get that far.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Error messages">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Error messages are prompts</h2>
+            <pre
+              class="term"
+            >CardActions.react.tsx is compiled from CardActions.astro:
+undo this edit, edit CardActions.astro
+and run pnpm build-components</pre>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            14:45. A real message from the post-edit hook. It's written for the
+            agent reading it: what's wrong, and the exact next step.
+          </p>
+          <p>
+            Every failure in the repo works like that. That's why the rule lives
+            in the message: it's the most read documentation in the repo.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide slide-ratchets" aria-label="Ratchets">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Ledgers that only shrink</h2>
+            <div class="embed" style="--zoom: 1.3">
+              <Ratchets />
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            15:30. Every accepted exception lives in a ledger: known
+            accessibility violations, accepted markup drift between frameworks,
+            allowlists. A ledger can shrink freely. CI fails when one grows,
+            unless a commit says Ledger-Change: intended. That happened
+            {history.ledgerChanges} times in 6.0.
+          </p>
+          <p>
+            Same idea for workarounds: each has a test that fails the day it's
+            no longer needed, when a browser catches up or a dependency fixes
+            its bug.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Plan before code">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2>Plan before any code</h2>
+            <ol class="flow">
+              <li>Plan with the big model</li>
+              <li>Get grilled</li>
+              <li>Execute with a cheaper one</li>
+            </ol>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            16:15. A lot of the work happens before any code is written. I plan
+            with the expensive model and execute with a cheaper one, or just run
+            Opus 5.5 Extra for both.
+          </p>
+          <p>
+            The planning step is where the quality comes from: by the time an
+            agent writes code, what's going to happen is already decided.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Grill me">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Handling the scope</p>
+            <h2><code>/grill-me</code></h2>
+            <div class="grill">
+              <p>
+                <strong>Q1. Nunjucks: compile it or write it by hand?</strong>
+              </p>
+              <p class="grill-answer">
+                Compile it from the Astro file, like the other four.
+              </p>
+              <p><strong>Q2. How do props reach a macro?</strong></p>
+              <p class="grill-answer">
+                One dict of props, named slots in slots.
+              </p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            17:15. Matt Pocock's /grill-me skill. It interviews me relentlessly
+            about a plan until we reach a shared understanding: every decision
+            branches into the ones that hang off it, and it asks each round of
+            open questions with its recommended answer.
+          </p>
+          <p>
+            It looks up facts itself; the decisions are mine. It's done when
+            nothing is left silently assumed. This is the shape of a round, not
+            a transcript.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Review agents">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">The loop</p>
+            <h2>
+              {capitalized(inWords(stats.agents.length))} reviewers that never
+              edit
+            </h2>
+            <ul class="names names-code">
+              {stats.agents.map((agent) => <li>{agent}</li>)}
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            18:00. Subagents in .claude/agents, each with a narrow job: what axe
+            can't catch, the API docs against the props, the blog against the
+            CSS it explains, browser support, the changelog, the CSS, the
+            examples, framework idioms and parity.
+          </p>
+          <p>
+            Read-only on purpose: a reviewer that fixes things hides what it
+            found. /audit runs them, verifies every finding against the current
+            code, and merges them into TODO.md.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="TODO.md">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">The loop</p>
+            <h2>Everything goes in <code>TODO.md</code></h2>
+            <pre
+              class="term term-md"
+            ><span class="md-head">- [x] (3) Range: hydration takes the aria-valuetext off a slider</span>
+  - <b>Summary:</b> A hydrated slider is read as a number until it moves.
+  - <b>Recommended:</b> Fix with option A.
+  - <b>Options:</b>
+    - A (recommended): observe aria-valuetext in range.js
+    - B: leave the attribute out of the templates
+  - <b>Fixed:</b> option A.</pre>
+            <ul class="tiles tiles-three">
+              <li><strong>{format(stats.doneTodos)}</strong> closed</li>
+              <li><strong>{stats.openTodos}</strong> open</li>
+              <li><strong>{stats.answers}</strong> answers from me</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            18:45. One Markdown file for everything. Each item has a severity
+            from 1 to 10, every file cited with its lines, a one-sentence
+            summary, a recommended action, and options when there's more than
+            one way to fix it.
+          </p>
+          <p>
+            This one was found by the hydration test, came with two options, and
+            was fixed with option A. Outcomes so far:
+            {listOf(
+              outcomes.map(
+                ({ count, outcome }) => `${format(count)} ${outcome}`,
+              ),
+            )}.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="The TODO loop">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">The loop</p>
+            <h2>Answers in seconds</h2>
+            <ol class="flow flow-small">
+              <li>Audit</li>
+              <li>I answer</li>
+              <li>Copy</li>
+              <li>Agent applies</li>
+              <li>Follow-ups</li>
+            </ol>
+            <div class="shot shot-wide">
+              <iframe
+                inert
+                loading="lazy"
+                src="/dev/todo/"
+                tabindex="-1"
+                title="The /dev/todo page"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            19:30. The live /dev/todo page. Each item shows its summary as the
+            headline and the recommendation with an Accept button; options
+            become a radio group, and there's a comment field.
+          </p>
+          <p>
+            I go through it, one button copies my answers, and /todo-answers
+            writes each answer under its item, does the work and notes the
+            outcome. An item with a note after my answer comes back as a
+            follow-up. Agents never edit the file by hand: scripts/todo.mjs
+            takes JSON in and out.
+          </p>
+          <p>
+            The agent does the digging; I say yes, no or "not like that" in
+            seconds. The plan lives in the file, so any session picks up where
+            the last one stopped.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Release checklists">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">The loop</p>
+            <h2>Checks and checklist, same loop</h2>
+            <div class="meters">
+              <div>
+                <p class="meter-name">Manual checks</p>
+                <span
+                  class="meter"
+                  style={`--ratio: ${stats.checks.ratio}`}
+                ></span>
+                <p class="meter-label">
+                  {stats.checks.done} / {stats.checks.total}
+                </p>
+              </div>
+              <div>
+                <p class="meter-name">Polish and launch</p>
+                <span
+                  class="meter"
+                  style={`--ratio: ${stats.checklist.ratio}`}
+                ></span>
+                <p class="meter-label">
+                  {stats.checklist.done} / {stats.checklist.total}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            20:30. /dev/checks holds what no test can see: real devices, screen
+            readers, touch. /dev/checklist holds the polish and launch work.
+            Same loop: I copy the page with my comments, the agent sets the
+            boxes, does the work and notes Done, Fixed, Started or Skipped.
+          </p>
+          <p>
+            Plus {stats.stress} stress pages, each opened with every example
+            theme and icon library. The dev pages are built with OPUI, so I use
+            my own library every day.
+          </p>
+        </aside>
+      </section>
+
+      <section
+        class="slide slide-divider"
+        aria-label="Things I could only do now"
+      >
+        <div class="stage">
+          <div class="frame">
+            <h2>Things I could only do now</h2>
+            <ul class="words words-five">
+              <li>Compiler</li>
+              <li>Blocks</li>
+              <li>Theme builder</li>
+              <li>Blog</li>
+              <li>Under the hood</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            21:15. Five things I'd never have attempted on a hobby budget
+            before.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="The compiler">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Compiler</p>
+            <h2>
+              One Astro file, {inWords(PACKAGE_FRAMEWORK_IDS.length)} frameworks
+            </h2>
+            <div class="compile">
+              <p class="compile-source"><code>Button.astro</code></p>
+              <span aria-hidden="true" class="compile-arrow">→</span>
+              <ul class="compile-targets">
+                {compiledTargets.map(({ Logo, label }) => <li>
+                  <Logo size={28} />
+                  {label}
+                </li>)}
+              </ul>
+            </div>
+            <p class="big">
+              {stats.handWritten
+                ? `${stats.handWritten} of ${format(stats.compiledFiles)} files by hand`
+                : `All ${format(stats.compiledFiles)} files compiled`}
+            </p>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            21:45. {capitalized(inWords(PACKAGE_FRAMEWORK_IDS.length))} copies
+            of every component, kept in sync by hand, is busywork. So every
+            component is written once, in Astro, and a compiler of about
+            {format(Math.round(stats.compilerLines / 1000) * 1000)} lines writes
+            the {listOf(compiled.map(labelOf))} files and their types. Examples
+            and blocks work the same way.
+          </p>
+          <p>
+            Two-way binding comes from the model in api.ts: bind:value in
+            Svelte, v-model in Vue, value and onChange in React, a signal in
+            Solid. A fix in the Astro file reaches every framework in one
+            commit.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Compiler output">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Compiler</p>
+            <h2>One slot, {inWords(outputs.length)} idioms</h2>
+            <ul class="idioms">
+              {outputs.map((output) => <li>
+                <span>{output.label}</span>
+                <code>{output.cells[3]}</code>
+              </li>)}
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            22:45. The children of CardActions, as the compiler writes them.
+            Each output is what someone fluent in that framework would write;
+            the framework-idioms reviewer checks exactly that.
+          </p>
+          <p>
+            It refuses rather than guesses: anything outside its grammar fails
+            with one of {stats.codes} codes, and --explain says how to fix it.
+            {stats.handWritten
+              ? `${capitalized(inWords(stats.handWritten))} files are still written by hand.`
+              : "The ledger of hand-written files is empty now: every file is compiled."}
+          </p>
+          <p>
+            And the compiler isn't what I trust, the checks are: every component
+            with every prop value in every framework is compared with Astro,
+            every example is compared in the browser, and it all runs in {apps}.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Blocks">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Blocks</p>
+            <h2>{stats.blocks} blocks</h2>
+            <ul class="shots shots-blocks">
+              {blockFrames.map((frame) => <li>
+                <div class="shot shot-block">
+                  <iframe
+                    inert
+                    loading="lazy"
+                    src={frame.src}
+                    tabindex="-1"
+                    title={frame.label}
+                  ></iframe>
+                </div>
+              </li>)}
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            23:30. {stats.blocks} blocks in {stats.blockGroups} categories,
+            plain HTML and CSS, the same in every framework. Live here:
+            {listOf(blockFrames.map((frame) => frame.label))}.
+          </p>
+          <p>
+            I know AI will barf out blocks like these in five seconds. But they
+            show what the library can do, and every block I add finds something
+            to improve in the library itself.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Theme builder">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Theme builder</p>
+            <div class="shot shot-builder">
+              <iframe
+                inert
+                loading="lazy"
+                src="/theme-builder/"
+                tabindex="-1"
+                title="The Theme builder"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            24:30. The Theme builder: customize a theme without learning every
+            token and how they interact. I really get to use OPUI here and
+            stretch its legs.
+          </p>
+          <p>
+            Start from the default, an example theme or a gallery theme. Import
+            a theme's CSS, a list of colors, or an image to take the brand color
+            from. Moods, and a shuffle that leaves the settings you locked
+            alone. Preview on components, states, blocks or the whole site, in
+            light, dark and more contrast, with a contrast report. Export
+            theme.css or tokens.json, or share it as a link.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Blog">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Blog</p>
+            <h2>A post per technique</h2>
+            <ol class="flow flow-small">
+              <li>Claude drafts the bullet points</li>
+              <li>I write it out</li>
+            </ol>
+            <div class="shot shot-builder shot-short">
+              <iframe
+                inert
+                loading="lazy"
+                src="/blog/"
+                tabindex="-1"
+                title="The blog"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            25:30. {stats.posts} posts: one per technique behind a component,
+            like the carousel without JavaScript, menus with popover and anchor
+            positioning, or tick marks on a range.
+          </p>
+          <p>
+            The workflow: Claude drafts each post as bullet points, and I write
+            it out later in my own words. The blog reviewer keeps checking the
+            posts against the CSS when it changes.
+          </p>
+          <p>
+            I know very few people will read them. But maybe someone will point
+            their LLM at them and it'll find them useful, and I'd like to move
+            the needle, however little. If nothing else, I'm having a lot of fun
+            writing them.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Under the hood">
+        <div class="stage">
+          <div class="frame">
+            <p class="eyebrow">Under the hood</p>
+            <h2>{stats.builds} components, one rule at a time</h2>
+            <div class="embed embed-build" style="--zoom: 0.8">
+              <ButtonBuild />
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            26:15. The build-ups are my answer to the less readable CSS. Here's
+            the Button, live: pick a step and the demo runs only the CSS up to
+            that step. The sliders write custom properties on the demo, and each
+            step shows browser support for the features it adds.
+          </p>
+          <p>
+            The stepper itself is radio inputs and :has(); only Previous, Next
+            and the sliders run a small script. All {stats.builds} build-ups are
+            on one page.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Takeaways">
+        <div class="stage">
+          <div class="frame">
+            <h2>What I'd tell you</h2>
+            <ol class="takeaways">
+              <li>Build a fence</li>
+              <li>Assume zero knowledge</li>
+              <li>Plan before code</li>
+              <li>Plan in a file, not a chat</li>
+              <li>Make the errors talk</li>
+              <li>Ledgers only shrink</li>
+            </ol>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            27:15. If you take one thing: put the plan somewhere both you and
+            the agent can read, and fence the agent in with checks that tell it
+            what to do next. Then spend your own attention on the new things,
+            because that's where the fun is.
+          </p>
+        </aside>
+      </section>
+
+      <section class="slide" aria-label="Thanks">
+        <div class="stage">
+          <div class="frame">
+            <h2 class="huge">Questions?</h2>
+            <ul class="links">
+              <li><a href="/blog/release-6/">opui.dev/blog/release-6</a></li>
+              <li>
+                <a href="https://github.com/felix-bohlin/ui"
+                  >github.com/felix-bohlin/ui</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+        <aside class="notes">
+          <p>
+            28:00. The release post has the full story, and the repo has
+            everything from the talk: the guides, hooks, agents and TODO.md.
+          </p>
+        </aside>
+      </section>
+    </main>
+    <p class="hud">
+      <span class="hud-timer" hidden></span>
+      <span class="hud-next" hidden></span>
+      <output class="hud-count" aria-live="polite"></output>
+    </p>
+  </body>
+</html>
+
+<script>
+  const deck = document.querySelector<HTMLElement>(".deck")!
+  const slides = [...deck.querySelectorAll<HTMLElement>(".slide")]
+  const count = document.querySelector<HTMLOutputElement>(".hud-count")!
+  const next = document.querySelector<HTMLElement>(".hud-next")!
+  const timer = document.querySelector<HTMLElement>(".hud-timer")!
+  const channel = new BroadcastChannel("opui-slides")
+  const root = document.documentElement
+  const started = Date.now()
+  let index = 0
+
+  const titleOf = (slide?: HTMLElement) =>
+    slide?.querySelector("h1, h2")?.textContent?.replace(/\s+/g, " ").trim() ??
+    ""
+
+  const clamp = (value: number) =>
+    Math.min(slides.length - 1, Math.max(0, value))
+
+  const update = () => {
+    count.value = `${index + 1} / ${slides.length}`
+    next.textContent = slides[index + 1]
+      ? `Next: ${titleOf(slides[index + 1])}`
+      : "Last slide"
+    slides.forEach((slide, i) => {
+      slide.inert = i !== index
+    })
+    history.replaceState(null, "", `${location.search}#${index + 1}`)
+  }
+
+  const show = (target: number, broadcast = true) => {
+    index = clamp(target)
+    deck.scrollTo({ left: index * deck.clientWidth })
+    update()
+    if (broadcast) channel.postMessage(index)
+  }
+
+  const setPresenter = (on: boolean) => {
+    root.classList.toggle("presenter", on)
+    timer.hidden = !on
+    next.hidden = !on
+    show(index, false)
+  }
+
+  deck.addEventListener("scrollend", () => {
+    const settled = clamp(Math.round(deck.scrollLeft / deck.clientWidth))
+    if (settled === index) return
+    index = settled
+    update()
+    channel.postMessage(index)
+  })
+
+  channel.addEventListener("message", (event) => {
+    if (typeof event.data === "number") show(event.data, false)
+  })
+
+  addEventListener("resize", () => show(index, false))
+
+  addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    if ((event.target as Element).closest("input, select, textarea")) return
+    const steps: Record<string, number> = {
+      " ": event.shiftKey ? -1 : 1,
+      ArrowDown: 1,
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -1,
+      PageDown: 1,
+      PageUp: -1,
+    }
+    const key = event.key.toLowerCase()
+    if (event.key in steps) show(index + steps[event.key])
+    else if (event.key === "Home") show(0)
+    else if (event.key === "End") show(slides.length - 1)
+    else if (key === "f") {
+      if (document.fullscreenElement) document.exitFullscreen()
+      else root.requestFullscreen()
+    } else if (key === "n") setPresenter(!root.classList.contains("presenter"))
+    else if (key === "p") {
+      open(
+        `${location.pathname}?presenter#${index + 1}`,
+        "opui-slides-presenter",
+      )
+    } else if (key === "d") {
+      const dark =
+        root.classList.contains("ui-dark") ||
+        (!root.classList.contains("ui-light") &&
+          matchMedia("(prefers-color-scheme: dark)").matches)
+      root.classList.toggle("ui-dark", !dark)
+      root.classList.toggle("ui-light", dark)
+    } else return
+    event.preventDefault()
+  })
+
+  setInterval(() => {
+    const seconds = Math.floor((Date.now() - started) / 1000)
+    timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+  }, 1000)
+
+  for (const shot of document.querySelectorAll<HTMLElement>(".shot")) {
+    new ResizeObserver(([entry]) => {
+      shot.style.setProperty("--scale", String(entry.contentRect.width / 1280))
+    }).observe(shot)
+  }
+
+  index = clamp(Number(location.hash.slice(1)) - 1 || 0)
+  setPresenter(new URLSearchParams(location.search).has("presenter"))
+  deck.focus()
+</script>
+
+<style is:global>
+  @property --n {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  html {
+    background-color: var(--ui-surface-filled);
+    font-size: calc(min(100vw, 100dvh * 16 / 9) / 80);
+    overflow: hidden;
+    timeline-scope: --deck;
+
+    &.presenter {
+      font-size: calc(min(62vw, 100dvh * 16 / 9) / 80);
+    }
+  }
+
+  body {
+    background-color: var(--ui-surface-filled);
+    color: var(--ui-text);
+    font-family: var(--ui-font-family-body);
+    margin: 0;
+  }
+
+  .deck {
+    block-size: 100dvh;
+    display: grid;
+    grid-auto-columns: 100vw;
+    grid-auto-flow: column;
+    outline: none;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scroll-timeline: --deck inline;
+    scrollbar-width: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .slide {
+    block-size: 100dvh;
+    display: grid;
+    grid-template-columns: 1fr;
+    inline-size: 100vw;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+
+    .presenter & {
+      grid-template-columns: 62vw 1fr;
+    }
+  }
+
+  .stage {
+    display: grid;
+    min-block-size: 0;
+    place-items: center;
+  }
+
+  .notes {
+    display: none;
+
+    .presenter & {
+      border-inline-start: var(--ui-border-width) solid var(--ui-border-color);
+      color: var(--ui-text-strong);
+      display: block;
+      font-size: clamp(16px, 1.6vw, 30px);
+      line-height: 1.45;
+      overflow: auto;
+      padding: 2em 1.5em 4em;
+    }
+
+    p {
+      margin-block: 0 1em;
+    }
+  }
+
+  .frame {
+    align-content: center;
+    background-color: var(--ui-surface);
+    block-size: 45rem;
+    box-shadow: var(--ui-shadow-surface);
+    box-sizing: border-box;
+    display: grid;
+    font-size: 1.5rem;
+    gap: 1.2em;
+    inline-size: 80rem;
+    line-height: 1.35;
+    overflow: hidden;
+    padding: 3.5rem 5rem;
+
+    > * {
+      margin: 0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: var(--ui-text-strong);
+      font-family: var(--font-bricolage-grotesque), sans-serif;
+      line-height: 1.05;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: 3.6em;
+    }
+
+    h2 {
+      font-size: 2.6em;
+    }
+
+    h3 {
+      font-size: 1.15em;
+    }
+
+    code {
+      font-family: var(--ui-font-family-code);
+      font-size: 0.85em;
+    }
+
+    a {
+      color: var(--ui-primary-text);
+    }
+  }
+
+  .eyebrow {
+    color: var(--ui-primary-text);
+    font-size: 0.8em;
+    font-weight: var(--ui-font-weight-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .accent {
+    color: var(--ui-primary-text);
+  }
+
+  .lede {
+    font-size: 1.6em;
+  }
+
+  .byline {
+    color: var(--ui-text-strong);
+    font-size: 1.1em;
+    font-weight: var(--ui-font-weight-label);
+  }
+
+  .logos,
+  .links,
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    list-style: none;
+    padding: 0;
+  }
+
+  .links {
+    font-size: 1.4em;
+    gap: 0.4em 2em;
+  }
+
+  .names {
+    font-size: 1.1em;
+    gap: 0.6em;
+
+    li {
+      background-color: var(--ui-surface-tonal);
+      border-radius: var(--ui-radius-round);
+      color: var(--ui-text-strong);
+      font-weight: var(--ui-font-weight-emphasis);
+      padding: 0.35em 1em;
+    }
+  }
+
+  .names-code li {
+    font-family: var(--ui-font-family-code);
+  }
+
+  .frame .statement {
+    font-size: 4em;
+  }
+
+  .frame .huge {
+    font-size: 4.5em;
+  }
+
+  .big {
+    color: var(--ui-text-strong);
+    font-family: var(--font-bricolage-grotesque), sans-serif;
+    font-size: 2em;
+    line-height: 1.15;
+  }
+
+  .words {
+    display: grid;
+    gap: 1em;
+    grid-template-columns: repeat(3, 1fr);
+    list-style: none;
+    padding: 0;
+
+    li {
+      background-color: var(--ui-surface-tonal);
+      border-radius: var(--ui-radius-large);
+      color: var(--ui-text-strong);
+      font-family: var(--font-bricolage-grotesque), sans-serif;
+      font-size: 1.5em;
+      font-weight: var(--ui-font-weight-label);
+      padding: 1.2em 1em;
+      text-align: center;
+    }
+  }
+
+  .tiles {
+    display: grid;
+    gap: 0.8em;
+    grid-template-columns: repeat(4, 1fr);
+    list-style: none;
+    padding: 0;
+
+    li {
+      background-color: var(--ui-surface-tonal);
+      border-radius: var(--ui-radius-large);
+      display: grid;
+      font-size: 1.1em;
+      gap: 0.2em;
+      padding: 0.9em 1em;
+    }
+
+    strong {
+      color: var(--ui-primary-text);
+      font-family: var(--font-bricolage-grotesque), sans-serif;
+      font-size: 2.8em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+  }
+
+  .tiles-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .flow {
+    display: grid;
+    gap: 1.6em;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    list-style: none;
+    padding: 0;
+
+    li {
+      align-content: center;
+      background-color: var(--ui-surface-tonal);
+      border-radius: var(--ui-radius-large);
+      color: var(--ui-text-strong);
+      display: grid;
+      font-family: var(--font-bricolage-grotesque), sans-serif;
+      font-size: 1.4em;
+      font-weight: var(--ui-font-weight-label);
+      line-height: 1.15;
+      min-block-size: 5em;
+      padding: 0.8em;
+      position: relative;
+      text-align: center;
+
+      &:not(:last-child)::after {
+        color: var(--ui-primary);
+        content: "→";
+        inset-block-start: 50%;
+        inset-inline-end: -1.05em;
+        position: absolute;
+        translate: 0 -50%;
+      }
+    }
+  }
+
+  .flow-small {
+    gap: 1.4em;
+
+    li {
+      font-size: 1em;
+      min-block-size: 0;
+      padding: 0.5em;
+    }
+  }
+
+  .files {
+    display: grid;
+    font-size: 1.3em;
+    gap: 0.6em;
+    list-style: none;
+    padding: 0;
+
+    li {
+      border-inline-start: 0.2em solid var(--ui-primary);
+      color: var(--ui-text-strong);
+      padding-inline-start: 0.7em;
+    }
+  }
+
+  .term {
+    background-color: var(--ui-code-block-bg-color);
+    border-radius: var(--ui-radius);
+    color: var(--ui-code-block-text-color);
+    font-family: var(--ui-font-family-code);
+    font-size: 1.1em;
+    line-height: 1.5;
+    margin: 0;
+    padding: 1em 1.2em;
+    white-space: pre-wrap;
+  }
+
+  .term-md {
+    font-size: 0.8em;
+
+    b {
+      color: oklch(from var(--ui-primary) 0.82 0.12 h);
+    }
+  }
+
+  .md-head {
+    font-weight: var(--ui-font-weight-heading);
+  }
+
+  .meters {
+    display: grid;
+    gap: 3em;
+    grid-template-columns: repeat(2, 1fr);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .meter-name {
+    color: var(--ui-text-strong);
+    font-size: 1.4em;
+    font-weight: var(--ui-font-weight-label);
+  }
+
+  .meter {
+    background-color: var(--ui-surface-tonal);
+    block-size: 1em;
+    border-radius: var(--ui-radius-round);
+    display: block;
+    margin-block: 0.8em 0.4em;
+    overflow: hidden;
+
+    &::before {
+      background-color: var(--ui-primary);
+      block-size: 100%;
+      content: "";
+      display: block;
+      inline-size: calc(var(--ratio) * 100%);
+    }
+  }
+
+  .meter-label {
+    color: var(--ui-primary-text);
+    font-family: var(--font-bricolage-grotesque), sans-serif;
+    font-size: 2.4em;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ui-font-weight-heading);
+  }
+
+  .compile {
+    align-items: center;
+    display: grid;
+    gap: 1.5em;
+    grid-template-columns: auto auto 1fr;
+  }
+
+  .compile-source code {
+    background-color: var(--ui-surface-tonal);
+    border-radius: var(--ui-radius-large);
+    color: var(--ui-text-strong);
+    display: block;
+    font-size: 1.4em;
+    padding: 1em 1.2em;
+  }
+
+  .compile-arrow {
+    color: var(--ui-primary);
+    font-size: 3em;
+  }
+
+  .compile-targets {
+    display: grid;
+    gap: 0.5em 2em;
+    grid-template-columns: repeat(2, max-content);
+    list-style: none;
+    padding: 0;
+
+    li {
+      align-items: center;
+      color: var(--ui-text-strong);
+      display: flex;
+      font-size: 1.3em;
+      font-weight: var(--ui-font-weight-label);
+      gap: 0.5em;
+    }
+  }
+
+  .idioms {
+    display: grid;
+    gap: 0.8em;
+    grid-template-columns: repeat(3, 1fr);
+    list-style: none;
+    padding: 0;
+
+    li {
+      background-color: var(--ui-surface-tonal);
+      border-radius: var(--ui-radius-large);
+      display: grid;
+      gap: 0.4em;
+      padding: 0.9em 1em;
+    }
+
+    span {
+      color: var(--ui-text-subtle);
+      font-size: 0.85em;
+      font-weight: var(--ui-font-weight-label);
+    }
+
+    code {
+      color: var(--ui-text-strong);
+      font-size: 1.1em;
+    }
+  }
+
+  .takeaways {
+    counter-reset: step;
+    display: grid;
+    gap: 0.7em 2em;
+    grid-template-columns: repeat(2, 1fr);
+    list-style: none;
+    padding: 0;
+
+    li {
+      color: var(--ui-text-strong);
+      counter-increment: step;
+      font-family: var(--font-bricolage-grotesque), sans-serif;
+      font-size: 1.7em;
+      font-weight: var(--ui-font-weight-label);
+      line-height: 1.15;
+
+      &::before {
+        color: var(--ui-primary-text);
+        content: counter(step) ". ";
+      }
+    }
+  }
+
+  .embed {
+    font-size: 1rem;
+    min-block-size: 0;
+    zoom: var(--zoom, 1);
+  }
+
+  .token-tiers > figcaption {
+    display: none;
+  }
+
+  .slide-ratchets {
+    .ratchets-ci,
+    .ratchets-file,
+    .ratchets-holds {
+      display: none;
+    }
+  }
+
+  .shots {
+    display: grid;
+    gap: 0.6em 1.2em;
+    grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+
+    p {
+      color: var(--ui-text-strong);
+      font-size: 0.9em;
+      font-weight: var(--ui-font-weight-label);
+      margin: 0.3em 0 0;
+    }
+  }
+
+  .shot {
+    aspect-ratio: 16 / 10;
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    min-inline-size: 0;
+    overflow: hidden;
+    position: relative;
+
+    iframe {
+      block-size: 800px;
+      border: 0;
+      inline-size: 1280px;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      position: absolute;
+      scale: var(--scale, 0.25);
+      transform-origin: 0 0;
+    }
+  }
+
+  .slide-divider .frame {
+    background-color: var(--ui-primary);
+    color: var(--ui-on-primary);
+
+    h2,
+    .big {
+      color: var(--ui-on-primary);
+    }
+
+    .tiles li,
+    .words li {
+      background-color: var(--ui-surface);
+    }
+
+    .tiles li {
+      color: var(--ui-text);
+    }
+  }
+
+  .screenshot {
+    block-size: auto;
+    border-radius: var(--ui-radius-large);
+    box-shadow: var(--ui-shadow-elevated);
+    inline-size: auto;
+    justify-self: center;
+    max-block-size: 30rem;
+    max-inline-size: 100%;
+    object-fit: contain;
+  }
+
+  .placeholder {
+    align-content: center;
+    border: 0.15em dashed var(--ui-border-color);
+    border-radius: var(--ui-radius-large);
+    color: var(--ui-text-subtle);
+    display: grid;
+    min-block-size: 26rem;
+    text-align: center;
+  }
+
+  .fence {
+    display: flex;
+    gap: 0.5em;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+    position: relative;
+
+    &::before,
+    &::after {
+      background-color: var(--ui-border-color);
+      block-size: 0.6em;
+      content: "";
+      inset-inline: 0;
+      position: absolute;
+    }
+
+    &::before {
+      inset-block-start: 35%;
+    }
+
+    &::after {
+      inset-block-start: 75%;
+    }
+
+    li {
+      align-content: end;
+      background-color: var(--ui-palette-tonal);
+      block-size: 9em;
+      clip-path: polygon(50% 0, 100% 1.4em, 100% 100%, 0 100%, 0 1.4em);
+      color: var(--ui-text-strong);
+      display: grid;
+      font-weight: var(--ui-font-weight-label);
+      inline-size: 5.2em;
+      line-height: 1.15;
+      padding: 0.6em 0.3em;
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+  }
+
+  .grill {
+    background-color: var(--ui-surface-tonal);
+    border-radius: var(--ui-radius-large);
+    display: grid;
+    font-size: 1.25em;
+    gap: 0.3em;
+    padding: 1.2em 1.4em;
+
+    p {
+      margin: 0;
+    }
+
+    strong {
+      color: var(--ui-text-strong);
+    }
+  }
+
+  .grill-answer {
+    margin-block-end: 0.8em;
+
+    &::before {
+      color: var(--ui-primary-text);
+      content: "→ ";
+    }
+
+    &:last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  .shot-block {
+    aspect-ratio: 16 / 9;
+  }
+
+  .shot-builder {
+    aspect-ratio: 16 / 9;
+    inline-size: 60rem;
+    justify-self: center;
+  }
+
+  .shots-blocks {
+    grid-template-columns: repeat(2, 25rem);
+    justify-content: center;
+  }
+
+  .shot-short {
+    aspect-ratio: 16 / 5.5;
+  }
+
+  .words-five {
+    grid-template-columns: repeat(5, 1fr);
+
+    li {
+      font-size: 1.2em;
+      padding-inline: 0.5em;
+    }
+  }
+
+  .embed-build {
+    max-block-size: 32rem;
+    overflow: hidden;
+  }
+
+  .shot-wide {
+    aspect-ratio: 16 / 6;
+  }
+
+  .chart {
+    display: grid;
+    gap: 2.5em;
+    inline-size: 100%;
+    justify-items: stretch;
+    margin: 0;
+  }
+
+  .bars {
+    align-items: end;
+    block-size: 12em;
+    display: grid;
+    gap: 2px;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    inline-size: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bar {
+    block-size: 100%;
+    display: grid;
+    position: relative;
+
+    &:hover::before {
+      background-color: var(--ui-surface-inverse);
+      border-radius: var(--ui-radius-small);
+      color: var(--ui-surface);
+      content: attr(data-tip);
+      font-size: 0.7em;
+      inset-block-end: calc(var(--n) / var(--max) * 100% + 0.5em);
+      inset-inline-start: 50%;
+      padding: 0.2em 0.5em;
+      position: absolute;
+      translate: -50% 0;
+      white-space: nowrap;
+      z-index: 2;
+    }
+  }
+
+  .bar-fill {
+    align-self: end;
+    background-color: var(--ui-border-color);
+    block-size: max(
+      calc(sign(var(--n)) * 2px),
+      calc(var(--n) / var(--max) * 100%)
+    );
+    border-radius: 4px 4px 0 0;
+
+    .cycle & {
+      background-color: var(--ui-primary);
+    }
+
+    .bar:hover & {
+      background-color: var(--ui-text-strong);
+    }
+  }
+
+  .bar-value {
+    color: var(--ui-text-strong);
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ui-font-weight-label);
+    inset-block-end: calc(var(--n) / var(--max) * 100% + 0.2em);
+    inset-inline-start: 50%;
+    position: absolute;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+
+  .bar-year,
+  .bar-release {
+    font-size: 0.6em;
+    inset-block-start: calc(100% + 0.4em);
+    inset-inline-start: 0;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .bar-year {
+    color: var(--ui-text-subtle);
+  }
+
+  .bar-release {
+    color: var(--ui-primary-text);
+    font-weight: var(--ui-font-weight-label);
+    inset-block-start: calc(100% + 1.8em);
+  }
+
+  .chart figcaption {
+    font-size: 0.9em;
+    margin-block-start: 1em;
+  }
+
+  .cycle-label {
+    align-items: center;
+    color: var(--ui-primary-text);
+    display: inline-flex;
+    font-weight: var(--ui-font-weight-label);
+    gap: 0.4em;
+
+    &::before {
+      background-color: var(--ui-primary);
+      block-size: 0.8em;
+      border-radius: 2px;
+      content: "";
+      inline-size: 0.8em;
+    }
+  }
+
+  .deck-progress {
+    animation-duration: auto;
+    animation-fill-mode: both;
+    animation-name: deck-progress;
+    animation-timeline: --deck;
+    animation-timing-function: linear;
+    background-color: var(--ui-primary);
+    block-size: 3px;
+    inline-size: 100%;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    position: fixed;
+    transform-origin: 0 50%;
+    z-index: 3;
+  }
+
+  @keyframes deck-progress {
+    from {
+      scale: 0 1;
+    }
+
+    to {
+      scale: 1 1;
+    }
+  }
+
+  .hud {
+    color: var(--ui-text-subtle);
+    display: flex;
+    font-size: clamp(12px, 1vw, 18px);
+    font-variant-numeric: tabular-nums;
+    gap: 1.5em;
+    inset-block-end: 0.8em;
+    inset-inline-end: 1.2em;
+    margin: 0;
+    position: fixed;
+    z-index: 3;
+  }
+
+  .presenter .hud {
+    color: var(--ui-text-strong);
+    font-size: clamp(14px, 1.4vw, 24px);
+  }
+</style>

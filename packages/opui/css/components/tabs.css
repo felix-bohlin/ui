@@ -424,7 +424,9 @@
           );
         }
 
-        &.ui-line:not(.ui-vertical)::before {
+        &.ui-line:not(.ui-vertical, .ui-overflow-wrap):has(
+            > .ui-input:checked
+          )::before {
           background-color: var(
             --ui-tabs-divider-border-color,
             var(--ui-border-color)

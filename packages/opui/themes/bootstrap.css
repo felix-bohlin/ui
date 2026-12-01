@@ -186,7 +186,7 @@
     --ui-switch-track-bg-color: light-dark(oklch(1 0 0), oklch(0.262 0.01 248));
     --ui-switch-track-block-size: calc(1rem * var(--ui-density) / 0.95);
     --ui-switch-track-inline-size: calc(2rem * var(--ui-density) / 0.95);
-    --ui-table-border-width: 0 0 var(--ui-border-width);
+    --ui-table-border-width: 0px;
     --ui-table-cell-padding-block: var(--ui-space-2);
     --ui-table-column-border-width: 0px;
     --ui-table-font-size: var(--ui-font-size-body);

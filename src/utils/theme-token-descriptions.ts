@@ -88,6 +88,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` while pressed. When unset, it keeps `--ui-button-shadow`.",
   "--ui-button-active-translate":
     "Moves `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` while pressed, as a `translate` value. Set it to `--ui-button-hover-translate` with `--ui-button-active-shadow: none` to keep a pressed button in its shadow. `none` when unset, so a pressed button goes back to its place.",
+  "--ui-button-edge":
+    "How filled, outlined and tonal `Button`s and the `Copy` confirmation draw their shadow. `shade` turns it into a bottom edge `--ui-border-width-large` tall in each one's own fill, mixed in OKLCH with 40% black, like GOV.UK's buttons; it stands in for `--ui-button-shadow`, and for the hover and press shadows unless `--ui-button-hover-shadow` or `--ui-button-active-shadow` is set. When unset (`none`), they take `--ui-button-shadow`.",
   "--ui-button-focus":
     'How a focused `Button` and `ControlGroup` button show focus. `highlight` fills the button with `--ui-focus-highlight` and `--ui-on-focus-highlight` text instead of the ring, like GOV.UK. The outline stays, transparent, so forced colors still draw the ring, and a button with `aria-disabled="true"` keeps the ring. When unset (`ring`), the focus ring shows.',
   "--ui-button-font-weight":
@@ -122,8 +124,6 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Corner radius for `Button`, `ControlGroup`, `ToggleButton` and `ToggleGroup`. When unset, they follow `--ui-control-radius`, then `--ui-radius`, also where it's set on a part of the page.",
   "--ui-button-shadow":
     "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal`, and of the `Copy` confirmation. Buttons in a `ControlGroup` have none. When unset, `--ui-shadow-control`, the shadow buttons share with toggle buttons, outlined chips and fields. Set it to give buttons alone a shadow, like a pressable edge.",
-  "--ui-button-shadow-strength":
-    "Turns the shadow of filled, outlined and tonal `Button`s into a bottom edge `--ui-border-width-large` tall in the button's own fill mixed with black by this much, like GOV.UK's buttons. The edge also stands in for `--ui-button-shadow` on hover and press unless `--ui-button-hover-shadow` or `--ui-button-active-shadow` is set. When unset, buttons take `--ui-button-shadow`.",
   "--ui-button-size": "Default `Button` height.",
   "--ui-button-size-large": "`Button` height with `.ui-large`.",
   "--ui-button-size-small": "`Button` height with `.ui-small`.",
@@ -719,7 +719,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-radio-dot-bg-color":
     "Color of the dot of a checked `Radio`. When unset, `--ui-choice-on-accent`. `currentColor` takes the label's text color.",
   "--ui-radio-dot-size":
-    "Size of the dot of a checked `Radio` at the default size. When unset, about half the inside of the radio, rounded down to whole pixels. Small, x-small and large radios, and radios in a dense `List`, keep that.",
+    "Size of the dot of a checked `Radio` at the default size. When unset (`auto`), about half the inside of the radio, rounded down to whole pixels. Small, x-small and large radios, and radios in a dense `List`, keep `auto`.",
   "--ui-radio-size":
     "Size of a `Radio` at the default size, apart from `Checkbox`. When unset, `--ui-choice-size`. Small, x-small and large radios, and radios in a dense `List`, keep their `--ui-choice-size-*`.",
   "--ui-radius":
@@ -878,9 +878,9 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-switch-thumb-checked-bg-color":
     "Color of the checked `Switch` thumb. When unset, `--ui-choice-on-accent`.",
   "--ui-switch-thumb-checked-size":
-    "Size of the thumb of a checked `Switch` at the default size, drawn with an outline in the thumb's color, so the thumb grows when checked. When unset, the track height less four border widths. Small, x-small and large switches, and switches in a `List` or `Menu`, keep that.",
+    "Size of the thumb of a checked `Switch` at the default size, drawn with an outline in the thumb's color, so the thumb grows when checked. When unset (`auto`), the track height less four border widths. Small, x-small and large switches, and switches in a `List` or `Menu`, keep `auto`.",
   "--ui-switch-thumb-inset":
-    "Inset of the `Switch` thumb from the start or end of the track. When unset, the space above and below the thumb, so it sits evenly in the track.",
+    "Inset of the `Switch` thumb from the start or end of the track at the default size. When unset, the space above and below the thumb, so it sits evenly in the track. Small, x-small and large switches, and switches in a `List` or `Menu`, keep that.",
   "--ui-switch-thumb-size": "Diameter of the `Switch` thumb.",
   "--ui-switch-thumb-size-large":
     "Diameter of the `Switch` thumb with `.ui-large`.",
@@ -908,7 +908,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-switch-track-inline-size-x-small":
     "Width of the `Switch` track with `.ui-x-small`. Twice `--ui-switch-track-block-size-x-small` until a theme sets it.",
   "--ui-table-border-width":
-    "Width of the border around a `Table`: one width, or the widths of the top, inline and bottom sides like `border-width` (`0 0 var(--ui-border-width)` keeps only the line under the last row). When unset, `--ui-border-width`.",
+    "Width of the border around a `Table`. Its bottom side is also the line under the last row, so it stays at least `--ui-border-width`: `0px` keeps only that line. When unset, `--ui-border-width`.",
   "--ui-table-caption-font-size":
     "Font size of a `Table` caption. When unset, `--ui-table-font-size`, then `--ui-font-size-small`.",
   "--ui-table-caption-font-weight":
@@ -949,7 +949,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-tabs-divider-border-color":
     "Color of the line under the row of horizontal `Tabs` with `.ui-line` that `--ui-tabs-divider-border-width` draws. When unset, `--ui-border-color`.",
   "--ui-tabs-divider-border-width":
-    "Thickness of a line under the row of horizontal `Tabs` with `.ui-line`, across the whole width, under the indicator, in `--ui-tabs-divider-border-color`. When unset, `0px`: there is no line. Browsers without anchor positioning draw none either.",
+    "Thickness of a line under the row of horizontal `Tabs` with `.ui-line`, across the whole width, under the indicator, in `--ui-tabs-divider-border-color`. When unset, `0px`: there is no line. The line sits at the end of the selected tab, an anchor, so it needs anchor positioning and a checked tab, and wrapping tabs (`.ui-overflow-wrap`), whose rows it would cross, have none.",
   "--ui-tabs-font-weight":
     "Font weight of the `Tabs` labels. When unset, `--ui-font-weight-emphasis`.",
   "--ui-tabs-gap":

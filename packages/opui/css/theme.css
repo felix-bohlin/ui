@@ -180,11 +180,11 @@
     /* --ui-button-radius: var(--ui-radius); */
     /* --ui-button-font-weight: var(--ui-font-weight-heading); */
     /* --ui-button-focus: ring; */
+    /* --ui-button-edge: none; */
     /* --ui-button-gap: 1ex; */
     /* --ui-button-hover: shade; */
     /* --ui-button-hover-shadow: var(--ui-button-shadow); */
     /* --ui-button-shadow: var(--ui-shadow-control); */
-    /* --ui-button-shadow-strength: 50%; */
     /* --ui-button-hover-translate: none; */
     /* --ui-button-icon-padding-inline: calc(var(--ui-button-padding-inline) * 0.75); */
     /* --ui-button-icon-size: 0.7lh; */
@@ -504,11 +504,11 @@
     /* --ui-choice-label-font-weight: var(--ui-font-weight-body); */
     /* --ui-radio-checked-bg-color: var(--ui-choice-accent); */
     /* --ui-radio-dot-bg-color: var(--ui-choice-on-accent); */
-    /* --ui-radio-dot-size: calc(var(--ui-radio-size) / 2); */
+    /* --ui-radio-dot-size: auto; */
     /* --ui-radio-size: var(--ui-choice-size); */
     /* --ui-switch-thumb-border-color: var(--ui-border-color); */
     /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
-    /* --ui-switch-thumb-checked-size: var(--ui-switch-track-block-size); */
+    /* --ui-switch-thumb-checked-size: auto; */
     /* --ui-switch-thumb-inset: round(down, (var(--ui-switch-track-block-size) - var(--ui-switch-thumb-size)) / 2, 1px); */
     /* --ui-switch-track-border-color: var(--ui-choice-border-color); */
     --_ui-choice-fill-max-lightness: 0.62;

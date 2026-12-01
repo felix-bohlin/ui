@@ -198,11 +198,23 @@
     }
 
     /* Sizes */
+    &:where(.ui-x-small, .ui-small, .ui-large) {
+      --ui-radio-dot-size: auto;
+      --ui-radio-size: var(--ui-choice-size);
+      --ui-switch-thumb-checked-size: auto;
+      --ui-switch-thumb-inset: round(
+        down,
+        (
+            round(var(--ui-switch-track-block-size), 1px) -
+              round(var(--ui-switch-thumb-size), 1px)
+          ) /
+          2,
+        1px
+      );
+    }
+
     &.ui-x-small {
       --ui-choice-size: var(--ui-choice-size-x-small);
-      --ui-radio-dot-size: initial;
-      --ui-radio-size: initial;
-      --ui-switch-thumb-checked-size: initial;
       --ui-switch-thumb-size: var(--ui-switch-thumb-size-x-small);
       --ui-switch-track-block-size: var(--ui-switch-track-block-size-x-small);
       --ui-switch-track-inline-size: var(--ui-switch-track-inline-size-x-small);
@@ -210,9 +222,6 @@
 
     &.ui-small {
       --ui-choice-size: var(--ui-choice-size-small);
-      --ui-radio-dot-size: initial;
-      --ui-radio-size: initial;
-      --ui-switch-thumb-checked-size: initial;
       --ui-switch-thumb-size: var(--ui-switch-thumb-size-small);
       --ui-switch-track-block-size: var(--ui-switch-track-block-size-small);
       --ui-switch-track-inline-size: var(--ui-switch-track-inline-size-small);
@@ -220,9 +229,6 @@
 
     &.ui-large {
       --ui-choice-size: var(--ui-choice-size-large);
-      --ui-radio-dot-size: initial;
-      --ui-radio-size: initial;
-      --ui-switch-thumb-checked-size: initial;
       --ui-switch-thumb-size: var(--ui-switch-thumb-size-large);
       --ui-switch-track-block-size: var(--ui-switch-track-block-size-large);
       --ui-switch-track-inline-size: var(--ui-switch-track-inline-size-large);

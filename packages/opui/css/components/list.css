@@ -562,8 +562,8 @@ Lists meant to be used stand-alone or as part of Select elements
       > :where(.ui-start, .ui-end)
       :where(.ui-checkbox, .ui-radio) {
       --ui-choice-size: var(--ui-choice-size-small);
-      --ui-radio-dot-size: initial;
-      --ui-radio-size: initial;
+      --ui-radio-dot-size: auto;
+      --ui-radio-size: var(--ui-choice-size);
     }
 
     & > :where(.ui-start, .ui-end) :where(.ui-avatar),
@@ -589,7 +589,16 @@ Lists meant to be used stand-alone or as part of Select elements
         > :where(legend, option)
     )
     > :where(label.ui-switch) {
-    --ui-switch-thumb-checked-size: initial;
+    --ui-switch-thumb-checked-size: auto;
+    --ui-switch-thumb-inset: round(
+      down,
+      (
+          round(var(--ui-switch-track-block-size), 1px) -
+            round(var(--ui-switch-thumb-size), 1px)
+        ) /
+        2,
+      1px
+    );
     --ui-switch-thumb-size: var(--ui-switch-thumb-size-small);
     --ui-switch-track-block-size: var(--ui-switch-track-block-size-small);
     --ui-switch-track-inline-size: var(--ui-switch-track-inline-size-small);

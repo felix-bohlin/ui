@@ -466,13 +466,9 @@
       --_rest-shadow: var(--ui-button-shadow, var(--ui-shadow-control));
       --_shadow: var(--_rest-shadow);
 
-      @container style(--ui-button-shadow-strength) {
+      @container style(--ui-button-edge: shade) {
         --_rest-shadow: 0 var(--ui-border-width-large) 0
-          color-mix(
-            in srgb,
-            var(--_bg-color) calc(100% - var(--ui-button-shadow-strength)),
-            oklch(0 0 0)
-          );
+          color-mix(in oklch, var(--_bg-color) 60%, oklch(0 0 none));
       }
 
       &:where(:not(:disabled, [aria-disabled="true"])) {

@@ -298,6 +298,7 @@ describe("theme tokens", () => {
         .toSorted(),
     ).toEqual([
       "--ui-button-active-translate",
+      "--ui-button-edge",
       "--ui-button-focus",
       "--ui-button-hover",
       "--ui-button-hover-translate",

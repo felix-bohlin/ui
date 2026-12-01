@@ -26,6 +26,11 @@ export default {
       "Color of the unchecked thumb. Defaults to `--ui-switch-thumb-bg-color`. The checked thumb uses `--ui-switch-thumb-checked-bg-color`, else `--_on-accent`.",
     kind: "input",
   },
+  "--_thumb-checked-size": {
+    description:
+      "Size the checked thumb grows to: `--ui-switch-thumb-checked-size`, which the size classes and a `List` or `Menu` set to `auto`, else `auto`, where it grows to the track height less four border widths.",
+    kind: "output",
+  },
   "--_thumb-inset": {
     description:
       "Gap between the thumb and the track edge, computed from `--_track-block-size` and `--_thumb-size`.",
@@ -33,7 +38,7 @@ export default {
   },
   "--_thumb-inset-inline": {
     description:
-      "Gap between the thumb and the start or end of the track. Defaults to `--ui-switch-thumb-inset`, else `--_thumb-inset`.",
+      "Gap between the thumb and the start or end of the track. Defaults to `--ui-switch-thumb-inset`, which the size classes and a `List` or `Menu` set to the even inset of their size, else `--_thumb-inset`.",
     kind: "output",
   },
   "--_thumb-outline-width": {

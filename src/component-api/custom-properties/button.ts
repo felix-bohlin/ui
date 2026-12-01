@@ -147,7 +147,7 @@ export default {
   },
   "--_rest-shadow": {
     description:
-      "The shadow of `.ui-filled`, `.ui-outlined` and `.ui-tonal` at rest, and on hover and press unless a theme sets their own: `--ui-button-shadow`, or `--ui-shadow-control`, or with `--ui-button-shadow-strength` a bottom edge in the button's fill darkened by it.",
+      "The shadow of `.ui-filled`, `.ui-outlined` and `.ui-tonal` at rest, and on hover and press unless a theme sets their own: `--ui-button-shadow`, or `--ui-shadow-control`, or with `--ui-button-edge: shade` a bottom edge in the button's own fill, shaded to 60% in OKLCH.",
     kind: "output",
   },
   "--_selected-bg-color": {

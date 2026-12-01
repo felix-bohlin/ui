@@ -1,5 +1,6 @@
 @layer components.root {
   :where(label.ui-radio) {
+    --_dot-size: var(--ui-radio-dot-size, auto);
     --_size: var(--ui-radio-size, var(--ui-choice-size));
 
     /* Input */
@@ -11,8 +12,8 @@
 
       border-radius: var(--ui-radius-round);
 
-      @container style(--ui-radio-dot-size) {
-        --_dot-radius: calc(var(--ui-radio-dot-size) / 2);
+      @container not style(--_dot-size: auto) {
+        --_dot-radius: calc(var(--_dot-size) / 2);
       }
 
       /* Dot */

@@ -18,6 +18,7 @@
     --ui-button-accent-filled: oklch(0.514 0.11 161);
     --ui-button-on-accent: var(--ui-surface);
     --ui-button-on-accent-filled: oklch(1 0 0);
+    --ui-button-edge: shade;
     --ui-button-focus: highlight;
     --ui-button-font-weight: 400;
     --ui-button-hover: shade-all;
@@ -25,8 +26,6 @@
     --ui-button-padding-inline-large: 1rem;
     --ui-button-padding-inline-small: 0.625rem;
     --ui-button-padding-inline-x-small: 0.5rem;
-    --ui-button-shadow: 0 2px 0 light-dark(oklch(0.404 0 0), oklch(0 0 0));
-    --ui-button-shadow-strength: 50%;
     --ui-callout-bg-color: var(--ui-surface);
     --ui-callout-border-width: 5px;
     --ui-callout-content-gap: calc(0.9375rem * var(--ui-space-scale) / 1.25);
@@ -138,7 +137,7 @@
     --ui-surface-tonal: light-dark(oklch(0.964 0 0), oklch(0.26 0 0));
     --ui-switch-thumb-bg-color: var(--ui-field-border-color);
     --ui-switch-track-bg-color: var(--ui-surface);
-    --ui-table-border-width: 0 0 var(--ui-border-width);
+    --ui-table-border-width: 0px;
     --ui-table-caption-font-size: var(--ui-font-size-h3);
     --ui-table-caption-font-weight: var(--ui-font-weight-heading);
     --ui-table-caption-text-color: var(--ui-text);

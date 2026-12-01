@@ -16,13 +16,18 @@ export const keywords = ["install", "npm", "nuxt", "setup", "ssr"]
 <Guide overline="Guide">
   <Fragment slot="title">Getting started</Fragment>
   <Fragment slot="preamble">
-    OPUI ships first-class components for Vue 3.5.2 and later. Install the
-    package, import what you need, and you're set.
+    OPUI ships components for Vue 3.5.2 and later. Install the package and
+    import what you need.
   </Fragment>
 
   <section id="quick-start">
     <h2>Quick start</h2>
-    <QuickStart>
+    <QuickStart
+      create={`npm create vue@latest my-app
+# or Nuxt
+npm create nuxt@latest my-app`}
+      templateCss={["src/assets/main.css"]}
+    >
       <Fragment slot="install">
         <InstallCommand packages="vue@3" />
         <Code
@@ -32,6 +37,14 @@ import "opui-css/css/imports.css"
 import App from "./App.vue"
 
 createApp(App).mount("#app")`}
+          lang="ts"
+        />
+        <p>Nuxt has no <code>main.ts</code>: list the file in its config.</p>
+        <Code
+          code={`// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ["opui-css/css/imports.css"],
+})`}
           lang="ts"
         />
       </Fragment>
@@ -98,6 +111,36 @@ import "./styles/main.css"`}
       hint, set the control's <code>aria-describedby</code> to
       <code>&lt;id&gt;-end-text</code>.
     </p>
+  </section>
+
+  <section id="element">
+    <h2>Reaching the element</h2>
+    <p>
+      A template ref on a component is the component, and its <code>$el</code>
+      is the root element, typed for it: a <code>Dialog</code>'s
+      <code>$el</code> is an <code>HTMLDialogElement</code>. Most of the time
+      you need none: a <code>Button</code> with
+      <code>command="show-modal"</code> and <code>commandfor</code> opens a
+      dialog by its <code>id</code>, and its click handler can set your state at
+      the same time. When a script opens it, such as after a check, reach the
+      element:
+    </p>
+    <Code
+      code={`<script setup lang="ts">
+import { useTemplateRef } from "vue"
+import { Button, Dialog, DialogContent } from "opui-css/vue"
+
+const dialog = useTemplateRef("dialog")
+</script>
+
+<template>
+  <Button @click="dialog?.$el.showModal()">Delete</Button>
+  <Dialog ref="dialog" aria-label="Delete the file?" id="confirm">
+    <DialogContent>The file goes to the bin for 30 days.</DialogContent>
+  </Dialog>
+</template>`}
+      lang="vue"
+    />
   </section>
 
   <section id="ssr">

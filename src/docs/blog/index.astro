@@ -14,6 +14,7 @@ import {
   ToggleGroup,
 } from "opui-css/astro"
 import {
+  categories,
   componentName,
   levelOf,
   levels,
@@ -88,7 +89,14 @@ const release = entries
 
 const underTheHood = entries.find((post) => post.slug === "under-the-hood")
 
-const componentPosts = entries.filter((post) => post.component)
+const listedPosts = entries.filter(
+  (post) => post !== release && post !== underTheHood,
+)
+
+const rowLabel = (post: (typeof entries)[number]) =>
+  post.component
+    ? componentName(post.component)
+    : categories.find((category) => category.id === post.category)?.label
 
 const stars = (count: number, seed: number) => {
   let value = seed
@@ -160,7 +168,7 @@ const topicId = Astro.locals.$id("blog-topic")
 ---
 
 <Blog
-  description="How the components are made, one technique at a time."
+  description="How the components are made."
   overline=""
   showToc={false}
   wide
@@ -289,13 +297,13 @@ const topicId = Astro.locals.$id("blog-topic")
     <p class="blog-empty">No post matches this level and topic.</p>
 
     <ul class="blog-posts">
-      {componentPosts.map((post) => <li
+      {listedPosts.map((post) => <li
         class="blog-post"
         data-level={post.level}
         data-topics={post.topics?.join(" ")}
       >
         <article class="blog-row">
-          <p class="blog-row-component">{componentName(post.component!)}</p>
+          <p class="blog-row-component">{rowLabel(post)}</p>
           <div class="blog-row-text">
             <hgroup>
               <h2>
@@ -355,7 +363,7 @@ const topicId = Astro.locals.$id("blog-topic")
   <section id="walkthrough-only">
     <h2>Walkthrough only</h2>
     <p>
-      These components have a step-by-step build-up on the
+      These components have a build-up on the
       <DocLink href="/blog/under-the-hood">Under the hood</DocLink> page, but no
       post yet.
     </p>
@@ -376,7 +384,7 @@ const topicId = Astro.locals.$id("blog-topic")
 <style>
   .blog-browse {
     display: grid;
-    gap: var(--ui-space-4);
+    gap: var(--ui-space-5);
   }
 
   .blog-toolbar {
@@ -406,19 +414,16 @@ const topicId = Astro.locals.$id("blog-topic")
   }
 
   .blog-filters {
-    --ui-border-color: var(--ui-border-color-on-raised);
-    --ui-field-border-color: var(--ui-field-border-color-on-raised);
-
-    background-color: var(--ui-surface-elevated);
-    border: var(--ui-border-width) solid var(--ui-border-color-on-raised);
+    background-color: var(--ui-surface-raised);
+    border: var(--ui-border-width) solid var(--ui-border-color);
     border-radius: var(--ui-radius);
     box-shadow: var(--ui-shadow-overlay);
     color: inherit;
-    gap: var(--ui-space-4);
+    gap: var(--ui-space-5);
     inset: auto;
     margin: var(--ui-space-1) 0 0;
-    max-inline-size: calc(100vi - 2 * var(--ui-space-4));
-    padding: var(--ui-space-4);
+    max-inline-size: calc(100vi - 2 * var(--ui-space-5));
+    padding: var(--ui-space-5);
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block, flip-inline;
 
@@ -519,9 +524,9 @@ const topicId = Astro.locals.$id("blog-topic")
   .blog-release-content {
     align-content: center;
     display: grid;
-    gap: var(--ui-space-3);
+    gap: var(--ui-space-4);
     justify-items: center;
-    padding: var(--ui-space-8) var(--ui-space-5);
+    padding: var(--ui-space-12) var(--ui-space-6);
     text-align: center;
 
     & h2 {
@@ -548,7 +553,7 @@ const topicId = Astro.locals.$id("blog-topic")
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ui-space-2) var(--ui-space-4);
+    gap: var(--ui-space-2) var(--ui-space-5);
     justify-content: center;
     margin-block-start: var(--ui-space-2);
   }
@@ -556,10 +561,10 @@ const topicId = Astro.locals.$id("blog-topic")
   .blog-builds {
     align-items: center;
     display: grid;
-    gap: var(--ui-space-4);
+    gap: var(--ui-space-5);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    margin-block: var(--ui-space-4) var(--ui-space-6);
-    padding: var(--ui-space-4);
+    margin-block: var(--ui-space-5) var(--ui-space-7);
+    padding: var(--ui-space-5);
     position: relative;
 
     & > .ui-content {
@@ -620,7 +625,7 @@ const topicId = Astro.locals.$id("blog-topic")
       gap: var(--ui-space-2);
       justify-items: center;
       min-block-size: 5.5rem;
-      padding: var(--ui-space-3) var(--ui-space-1) var(--ui-space-2);
+      padding: var(--ui-space-4) var(--ui-space-1) var(--ui-space-2);
     }
   }
 
@@ -668,9 +673,9 @@ const topicId = Astro.locals.$id("blog-topic")
 
   .blog-row {
     display: grid;
-    gap: var(--ui-space-3) var(--ui-space-6);
+    gap: var(--ui-space-4) var(--ui-space-7);
     grid-template-areas: "component" "text";
-    padding-block: var(--ui-space-5);
+    padding-block: var(--ui-space-6);
     position: relative;
 
     & > :global(.blog-preview) {
@@ -754,7 +759,7 @@ const topicId = Astro.locals.$id("blog-topic")
 
   .blog-row-text {
     display: grid;
-    gap: var(--ui-space-3);
+    gap: var(--ui-space-4);
     grid-area: text;
   }
 
@@ -762,7 +767,7 @@ const topicId = Astro.locals.$id("blog-topic")
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ui-space-2) var(--ui-space-4);
+    gap: var(--ui-space-2) var(--ui-space-5);
   }
 
   .blog-chips {
@@ -778,7 +783,7 @@ const topicId = Astro.locals.$id("blog-topic")
     & > section {
       display: grid;
       gap: var(--ui-space-2);
-      margin-block-start: var(--ui-space-6);
+      margin-block-start: var(--ui-space-7);
     }
 
     & h3 {
@@ -857,7 +862,7 @@ const topicId = Astro.locals.$id("blog-topic")
     display: flex;
     flex-wrap: wrap;
     font-size: var(--ui-font-size-caption);
-    gap: var(--ui-space-1) var(--ui-space-4);
+    gap: var(--ui-space-1) var(--ui-space-5);
     line-height: 1.3;
     margin: 0;
 

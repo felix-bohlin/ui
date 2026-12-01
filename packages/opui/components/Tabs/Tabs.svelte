@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte"
   import { setTabsContext } from "./context.svelte"
-  import { warnUnnamedGroup } from "../dev"
+  import { DEV, warnUnnamedGroup } from "../dev"
   import type { Props } from "./types.svelte"
 
   let {
@@ -10,6 +10,7 @@
     orientation,
     overflow,
     role,
+    stretch,
     value = $bindable(),
     variant,
 
@@ -20,12 +21,14 @@
 
   const uid = $props.id()
   const groupName = $derived(name || `tabs-${uid}`)
-  untrack(() => {
-    if (role === "radiogroup") warnUnnamedGroup("Tabs", rest)
-  })
+  if (DEV)
+    untrack(() => {
+      if (role === "radiogroup") warnUnnamedGroup("Tabs", rest)
+    })
   setTabsContext({
     change(input) {
-      if (value !== undefined) value = input.value
+      if (input.checked) value = input.value
+      else if (value === input.value) value = undefined
     },
     get groupName() {
       return groupName
@@ -41,6 +44,7 @@
     "ui-tabs",
     orientation === "vertical" && "ui-vertical",
     overflow && overflow !== "scroll" && `ui-overflow-${overflow}`,
+    stretch && "ui-stretch",
     variant && variant !== "tonal" && `ui-${variant}`,
     className,
   ]}

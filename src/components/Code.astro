@@ -240,12 +240,13 @@ const id = Astro.locals.$id("code")
     transition: opacity 0.2s;
 
     &:hover,
-    &:focus-visible {
+    &:focus-visible,
+    &:has(~ :popover-open) {
       opacity: 1;
     }
 
     @media (hover: hover) {
-      &:not(:hover, :focus-visible) {
+      &:not(:hover, :focus-visible, :has(~ :popover-open)) {
         opacity: 0;
 
         .code-block:is(:hover, :focus-within) & {

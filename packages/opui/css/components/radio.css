@@ -11,13 +11,15 @@
 
       /* Dot */
       &:checked {
-        --_border-color: var(--_accent);
+        --_border-color: var(--ui-choice-checked-border-color, var(--_accent));
+        --_dot-bg-color: var(--ui-radio-dot-bg-color, var(--_on-accent));
+        --_selected-bg-color: var(--ui-radio-checked-bg-color, var(--_accent));
 
-        background-color: var(--_accent);
+        background-color: var(--_selected-bg-color);
         background-image: radial-gradient(
           circle,
-          var(--_on-accent) calc(var(--_dot-radius) - 0.25px),
-          var(--_accent) calc(var(--_dot-radius) + 0.25px)
+          var(--_dot-bg-color) calc(var(--_dot-radius) - 0.25px),
+          var(--_selected-bg-color) calc(var(--_dot-radius) + 0.25px)
         );
 
         @container style(--ui-choice-checked: mark) {
@@ -49,7 +51,10 @@
       input[type="radio"] {
         &:checked {
           --_accent: SelectedItem;
+          --_border-color: var(--_accent);
+          --_dot-bg-color: var(--_on-accent);
           --_on-accent: SelectedItemText;
+          --_selected-bg-color: var(--_accent);
 
           forced-color-adjust: none;
         }

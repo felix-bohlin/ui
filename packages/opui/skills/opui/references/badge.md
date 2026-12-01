@@ -3,7 +3,7 @@
 A small count or status dot on the corner of another element.
 
 - CSS: `opui-css/css/components/badge.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/badge.md), [Astro](https://opui.dev/astro/components/badge.md), [React](https://opui.dev/react/components/badge.md), [Solid](https://opui.dev/solid/components/badge.md), [Svelte](https://opui.dev/svelte/components/badge.md), [Vue](https://opui.dev/vue/components/badge.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/badge.md), [Astro](https://opui.dev/astro/components/badge.md), [Nunjucks](https://opui.dev/nunjucks/components/badge.md), [React](https://opui.dev/react/components/badge.md), [Solid](https://opui.dev/solid/components/badge.md), [Svelte](https://opui.dev/svelte/components/badge.md), [Vue](https://opui.dev/vue/components/badge.md).
 
 ## Badge
 
@@ -11,18 +11,18 @@ A small count or status dot on the corner of another element.
 
 - `.ui-badge` (root): Container element.
 - `& > :first-child` (slot `default`): The element the badge is anchored to.
-- `.ui-indicator` (prop `label`, slot `indicator`): The indicator, inside `.ui-floating`. Holds `label`, the visible text with `hideLabel`, or only screen reader text with `dot`.
+- `.ui-indicator` (prop `label`, slot `indicator`): The indicator, inside `.ui-floating`. Holds `label`, as visible text, or as screen reader text only with `hideLabel` or `dot`.
 
 ### Props and modifiers
 
-- `color`: `"critical"` (`.ui-critical`), `"info"` (`.ui-info`), `"neutral"` (`.ui-neutral`), `"success"` (`.ui-success`), `"warning"` (`.ui-warning`). Optional colors.
+- `color`: `"accent"` (`.ui-accent`), `"critical"` (`.ui-critical`), `"info"` (`.ui-info`), `"neutral"` (`.ui-neutral`), `"success"` (`.ui-success`), `"warning"` (`.ui-warning`). Optional colors. `accent` fills the badge with the current palette: put the badge or a parent in a `.ui-scope` with `--ui-palette-hue` to pick the color.
 - `corner`: `"end-end"` (`.ui-end-end`), `"end-start"` (`.ui-end-start`), `"start-end"` (default), `"start-start"` (`.ui-start-start`). The corner the indicator sits on.
 - `dot`: `boolean`, `.ui-dot`. Renders the indicator as a dot. `label` stays as screen reader text, and the `indicator` slot isn't shown.
 - `hideLabel`: `boolean`, `.ui-indicator > span.ui-sr-only`. Hides `label` visually, for the whole sentence screen readers read, such as "5 unread messages". The `indicator` slot then holds the visible text and is hidden from screen readers.
 - `invisible`: `boolean`, `.ui-invisible`. Hides the indicator.
 - `label`: `string`. The indicator text, such as a count. With `hideLabel` or `dot`, only screen readers get it.
 
-## Component properties
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
@@ -40,7 +40,7 @@ Outputs: `--_accent`, `--_bg-color`, `--_direction`, `--_duration`, `--_inset-bl
 
 ## Theme tokens
 
-The stylesheets read `--ui-accent-fill-max-lightness`, `--ui-border-width-thick`, `--ui-critical`, `--ui-duration`, `--ui-ease-enter`, `--ui-font-size-caption`, `--ui-font-weight-medium`, `--ui-info`, `--ui-motion`, `--ui-neutral`, `--ui-on-fill`, `--ui-on-primary`, `--ui-on-warning`, `--ui-primary`, `--ui-radius-round`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-success`, `--ui-surface` and `--ui-warning`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-width-large`, `--ui-critical`, `--ui-critical-fill`, `--ui-duration`, `--ui-ease-enter`, `--ui-font-size-caption`, `--ui-font-weight-emphasis`, `--ui-info`, `--ui-info-fill`, `--ui-motion`, `--ui-neutral`, `--ui-neutral-fill`, `--ui-on-fill`, `--ui-on-primary`, `--ui-on-warning`, `--ui-palette-accent`, `--ui-palette-fill`, `--ui-primary`, `--ui-radius-round`, `--ui-space-1`, `--ui-space-2`, `--ui-space-5`, `--ui-success`, `--ui-success-fill`, `--ui-surface` and `--ui-warning`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -100,6 +100,30 @@ import { Badge } from "opui-css/astro"
 <Badge dot label="New messages">
   <svg data-icon="mail" aria-hidden="true" viewBox="0 0 32 32"></svg>
 </Badge>
+```
+
+## Nunjucks
+
+`{% from "opui/index.njk" import Badge %}`
+
+- `Badge` named slots: `slots.indicator`. Pass a string, or markup captured with `{% set %}`.
+
+### Example: Basics
+
+```njk
+{% from "opui/index.njk" import Badge %}
+
+{% call Badge({
+  hideLabel: true,
+  label: "5 unread messages",
+  slots: { indicator: "5" }
+}) %}
+  <svg data-icon="mail" aria-hidden="true" viewBox="0 0 32 32"></svg>
+{% endcall %}
+
+{% call Badge({ dot: true, label: "New messages" }) %}
+  <svg data-icon="mail" aria-hidden="true" viewBox="0 0 32 32"></svg>
+{% endcall %}
 ```
 
 ## React

@@ -9,9 +9,6 @@ import { Badge as UIBadge, Switch as UISwitch } from "opui-css/astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 
-import BadgeCSS from "@opui/css/components/badge.css?raw"
-
-import badgeApi from "../../component-api/badge/api"
 import BadgeBuild from "../../components/UnderTheHood/BadgeBuild.astro"
 export const description =
   "A small count or status dot on the corner of another element."
@@ -19,15 +16,7 @@ export const description =
 export const keywords = ["counter", "dot", "indicator", "notification count"]
 ---
 
-<Component
-  description={description}
-  slug="badge"
-  heroAnatomy
-  apis={[{ title: "Badge API", api: badgeApi }]}
-  browserSupport={["dir-pseudo", "has", "relative-color", "trig-functions"]}
-  installationTabs={[{ title: "badge.css", code: BadgeCSS, lang: "css" }]}
->
-  <Fragment slot="title">Badge</Fragment>
+<Component description={description} heroAnatomy>
   <Fragment slot="preamble">
     A count or status on another element, like unread messages on an icon. For a
     status in words, use a <DocLink href="/components/chip">Chip</DocLink>.
@@ -57,6 +46,9 @@ export const keywords = ["counter", "dot", "indicator", "notification count"]
     <h2>Colors</h2>
     <p>
       Use <PropOrClass prop="color" class=".ui-critical" /> and the other tones.
+      <code>accent</code> fills the badge with the current palette, so a
+      <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives it
+      <DocLink href="/guide/theming#any-color">any color</DocLink>.
     </p>
     <AutoExample name="Colors" row />
     <p>

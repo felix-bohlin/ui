@@ -1,0 +1,63 @@
+---
+import {
+  DIAGNOSTICS,
+  explain,
+} from "../../../scripts/component-diagnostics.mjs"
+import Code from "../Code.astro"
+import { compiler } from "./compiler"
+
+type Props = { code: keyof typeof DIAGNOSTICS }
+
+const { code } = Astro.props
+const diagnostic = DIAGNOSTICS[code]
+if (!("sample" in diagnostic)) {
+  throw new Error(`Refusal.astro: ${code} has no sample to compile`)
+}
+const { refusalsOf } = await compiler()
+const refusal = (await refusalsOf(diagnostic.sample)).find(
+  (error) => error.code === code,
+)
+if (!refusal) {
+  throw new Error(`Refusal.astro: the sample of ${code} is no longer refused`)
+}
+
+const session = [
+  "$ pnpm build-components",
+  refusal.message,
+  "",
+  `$ pnpm build-components --explain ${code}`,
+  explain(code),
+].join("\n")
+---
+
+<figure class="refusal ui-not-rich-text">
+  <figcaption class="refusal-caption">
+    The {code} sample, refused by the compiler, and its <code>--explain</code>.
+  </figcaption>
+  <Code code={session} lang="shell" />
+</figure>
+
+<style is:global>
+  .refusal {
+    display: grid;
+    gap: var(--ui-space-3);
+    justify-items: stretch;
+    margin: var(--ui-space-6) 0;
+  }
+
+  .refusal .code-block pre code {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .refusal-caption {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+
+    & code {
+      font-weight: normal;
+    }
+  }
+</style>

@@ -3,7 +3,7 @@
 Tabs that switch between panels of related content, built on radio inputs.
 
 - CSS: `opui-css/css/components/tabs.css`.
-- Full docs with every example: [HTML](https://opui.dev/html/components/tabs.md), [Astro](https://opui.dev/astro/components/tabs.md), [React](https://opui.dev/react/components/tabs.md), [Solid](https://opui.dev/solid/components/tabs.md), [Svelte](https://opui.dev/svelte/components/tabs.md), [Vue](https://opui.dev/vue/components/tabs.md).
+- Full docs with every example: [HTML](https://opui.dev/html/components/tabs.md), [Astro](https://opui.dev/astro/components/tabs.md), [Nunjucks](https://opui.dev/nunjucks/components/tabs.md), [React](https://opui.dev/react/components/tabs.md), [Solid](https://opui.dev/solid/components/tabs.md), [Svelte](https://opui.dev/svelte/components/tabs.md), [Vue](https://opui.dev/vue/components/tabs.md).
 
 ## Tabs
 
@@ -22,21 +22,22 @@ Tabs that switch between panels of related content, built on radio inputs.
 - `orientation`: `"horizontal"` (default), `"vertical"` (`.ui-vertical`). The orientation of the tabs. `vertical` stacks them in a column at the inline start, with the panel beside them.
 - `overflow`: `"scroll"` (default), `"wrap"` (`.ui-overflow-wrap`). What the tabs do when they don't fit. `scroll` keeps them on one row and scrolls it sideways, and `wrap` wraps them onto more rows. Vertical tabs ignore it: long labels wrap within the column.
 - `role`: `string`, `[role="radiogroup"]`. Makes tabs without panels a radio group, which `aria-label` names. Tabs with panels take no role: the root holds the panels, and a radio group holds only radios.
-- `value` (Astro, React and Solid): `string`. The `value` of the selected tab. The item whose `value` matches is checked, and the items' own `checked` is ignored.
+- `stretch`: `boolean`, `.ui-stretch`. Shares the width of the tabs between the labels, so they fill the row in equal columns, or wider ones where a label needs more. Vertical tabs ignore it.
+- `value` (Astro, Nunjucks, React and Solid): `string`. The `value` of the selected tab. The item whose `value` matches is checked, and the items' own `checked` is ignored.
 - `variant`: `"filled"` (`.ui-filled`), `"line"` (`.ui-line`), `"outlined"` (`.ui-outlined`), `"tonal"` (default). The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.
 
 ### Slots
 
 - `default`: The tab items.
 
-Model: `value` (`string`), the `value` of the selected tab. Astro, React and Solid `value`, Svelte `bind:value`, Vue `v-model`.
+Model: `value` (`string`), the `value` of the selected tab. Astro, Nunjucks, React and Solid `value`, Svelte `bind:value`, Vue `v-model`.
 
 ### Notes
 
 - HTML: Each tab is three elements, in this order: `input.ui-input[type="radio"]`, `label.ui-label` and `.ui-panel`.
-- Astro: `value` selects the item whose `value` matches on the server. After that the selection lives in the inputs: read it from the form, or listen for `change` in a script.
+- Astro and Nunjucks: `value` selects the item whose `value` matches on the server. After that the selection lives in the inputs: read it from the form, or listen for `change` in a script.
 - React and Solid: Use `value` with `onValueChange`, or `defaultValue`. Without them the items keep their own state, and `onValueChange` still reports changes.
-- Svelte: Bind `value` with a starting value to control the selection. Without it, or bound to `undefined`, the items keep their own state. A `value` passed without `bind:` is a starting value: the tabs keep the selection themselves until you pass another.
+- Svelte: Bind `value` to control the selection. Bound to `undefined`, it takes the tab that starts checked. A `value` passed without `bind:` is a starting value: the tabs keep the selection themselves until you pass another.
 - Vue: Bind `v-model` to control the selection: each item binds its radio with `v-model`, like a set of native radios. Without it, the items keep their own state.
 
 ## TabsItem
@@ -71,7 +72,7 @@ Model: `value` (`string`), the `value` of the selected tab. Astro, React and Sol
 
 ### Props and modifiers
 
-- `for` (Astro, HTML, Solid, Svelte and Vue): `string`, `[for]`. The id of the input it labels. Set by the item.
+- `for` (Astro, HTML, Nunjucks, Solid, Svelte and Vue): `string`, `[for]`. The id of the input it labels. Set by the item.
 - `htmlFor` (React): `string`. The id of the input it labels, as `htmlFor` like on the element. Set by the item.
 
 ### Slots
@@ -88,25 +89,29 @@ Model: `value` (`string`), the `value` of the selected tab. Astro, React and Sol
 
 - `default`: The panel content.
 
-## Component properties
+## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.
 
 ### tabs.css
 
+- `--_accent`: Color of the selected label, and of the indicator of `.ui-line`. `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset.
 - `--_ease`: Easing of the transitions and focus ring. Defaults to `--ui-ease`.
-- `--_indicator-bg-color`: Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-accent` and falls back to `--ui-text-strong`.
-- `--_indicator-size`: Thickness of the line under the selected tab.
+- `--_indicator-bg-color`: Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-indicator-bg-color` and falls back to `--_accent`.
+- `--_indicator-size`: Thickness of the line under the selected tab. `--ui-tabs-indicator-size`, or `--ui-border-width-large` when a theme leaves it unset.
 - `--_inset`: Gap between the track edge and the selected tab's background. `0px` in `.ui-line`.
 - `--_motion`: Motion multiplier for the transitions. `0` turns them off.
+- `--_padding-inline`: Inline padding of a tab. `--ui-tabs-padding-inline`, or `--ui-space-4` when a theme leaves it unset.
 - `--_panel-gap`: Space between the tab list and the panel. Defaults to `--ui-space-2`.
 - `--_radius`: Corner radius of the track. The selected tab's radius is reduced by `--_inset` and `--_track-border-width`.
 - `--_selected-bg-color`: Background of the selected tab. Defaults to `--ui-surface`, and in dark mode to `--ui-text-strong` at `--ui-state-selected-alpha-accent`; the variant classes set it.
-- `--_selected-border-color`: Border color of the selected tab. `--ui-control-border-color`, or `--ui-field-border-color` when the theme doesn't set it, so the pill reaches 3:1 against the track; the variant classes set it to `transparent`.
+- `--_selected-border-color`: Border color of the selected tab. `--ui-control-border-color`, or `--ui-field-border-color` when the theme doesn't set it, so the pill reaches 3:1 against the track. `.ui-filled` sets it to `--ui-control-border-color-filled`, `transparent` when the theme doesn't set it, and `.ui-line` and `.ui-outlined` to `transparent`.
+- `--_selected-radius`: Corner radius of the selected tab. `--ui-tabs-selected-radius`, or `--_radius` less `--_inset` and `--_track-border-width`, so the corners nest.
 - `--_selected-shadow`: Shadow of the selected tab. Defaults to `--ui-shadow-selected`. `.ui-line` and `.ui-outlined` remove it.
-- `--_selected-text-color`: Text color of the selected tab. Defaults to `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset. `.ui-filled` sets it to `--ui-on-selected-strong`.
+- `--_selected-text-color`: Text color of the selected tab. `--ui-tabs-selected-text-color`, or `--_accent` when a theme leaves it unset. `.ui-line` and `.ui-outlined` set it to `--_accent`, and `.ui-filled` to `--ui-on-selected-strong`.
+- `--_size`: Least height of a tab. `--ui-tabs-size`, or `auto` when a theme leaves it unset. `auto` in `.ui-line` and `.ui-vertical`.
 - `--_text-color`: Text color of the unselected tabs. Defaults to `--ui-text-subtle`.
-- `--_track-bg-color`: Background of the track behind the tabs. Defaults to `--ui-surface-tonal`.
+- `--_track-bg-color`: Background of the track behind the tabs. `--ui-tabs-track-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.
 - `--_track-border-color`: Border color of the track. `.ui-outlined` sets it to `--ui-control-border-color`, or `--ui-border-color` when the theme doesn't set it.
 - `--_track-border-width`: Border width of the track. `0px` in `.ui-line`.
 
@@ -114,7 +119,7 @@ Outputs: `--_duration`, `--_focus-ring-duration`, `--_indicator-duration` and `-
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-thick`, `--ui-control-border-color`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-ease-move`, `--ui-field-border-color`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-control`, `--ui-font-weight-medium`, `--ui-line-height-relaxed`, `--ui-motion`, `--ui-on-selected-strong`, `--ui-radius`, `--ui-selected-strong`, `--ui-shadow-selected`, `--ui-space-1`, `--ui-space-2`, `--ui-space-3`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-tonal`, `--ui-tabs-accent`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-width-large`, `--ui-control-border-color`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-ease-move`, `--ui-field-border-color`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-control`, `--ui-font-weight-emphasis`, `--ui-line-height-body`, `--ui-motion`, `--ui-on-selected-strong`, `--ui-radius`, `--ui-selected-strong`, `--ui-shadow-selected`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-tonal`, `--ui-tabs-accent`, `--ui-tabs-font-weight`, `--ui-tabs-indicator-bg-color`, `--ui-tabs-indicator-size`, `--ui-tabs-padding-inline`, `--ui-tabs-selected-bg-color`, `--ui-tabs-selected-radius`, `--ui-tabs-selected-text-color`, `--ui-tabs-size`, `--ui-tabs-track-bg-color`, `--ui-tabs-track-border-color`, `--ui-tabs-track-padding`, `--ui-text-strong` and `--ui-text-subtle`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -165,6 +170,31 @@ import { Tabs, TabsItem, TabsLabel, TabsPanel } from "opui-css/astro"
     <TabsPanel>Manage your notifications.</TabsPanel>
   </TabsItem>
 </Tabs>
+```
+
+## Nunjucks
+
+`{% from "opui/index.njk" import Tabs, TabsItem, TabsLabel, TabsPanel %}`
+
+### Example: Basics
+
+```njk
+{% from "opui/index.njk" import Tabs, TabsItem, TabsLabel, TabsPanel %}
+
+{% call Tabs({ name: "basic-tabs" }) %}
+  {% call TabsItem({ checked: true }) %}
+    {% call TabsLabel() %}Profile{% endcall %}
+    {% call TabsPanel() %}Profile settings and information.{% endcall %}
+  {% endcall %}
+  {% call TabsItem() %}
+    {% call TabsLabel() %}Settings{% endcall %}
+    {% call TabsPanel() %}General account settings.{% endcall %}
+  {% endcall %}
+  {% call TabsItem() %}
+    {% call TabsLabel() %}Notifications{% endcall %}
+    {% call TabsPanel() %}Manage your notifications.{% endcall %}
+  {% endcall %}
+{% endcall %}
 ```
 
 ## React

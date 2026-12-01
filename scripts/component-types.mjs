@@ -1,33 +1,69 @@
 import { existsSync, readFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { join } from "node:path"
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { MODEL_KINDS } from "./component-models.mjs"
+import { bindingOf } from "./component-models.mjs"
 import {
   REACT_ATTRIBUTE_NAMES,
   propsOf,
   reactAttributeName,
 } from "./example-react-props.mjs"
 import {
+  at,
   byName,
   containsKind,
+  positionOf,
   propKey,
   root,
   sourceFileOf,
   unsupported,
 } from "./component-shared.mjs"
 
-const ELEMENT_TYPES = {
-  react: (element) => `ComponentProps<${element}>`,
-  solid: (element) => `ComponentProps<${element}>`,
-  svelte: (element) => `SvelteHTMLElements[${element}]`,
-  vue: (element) => `IntrinsicElementAttributes[${element}]`,
-}
+const camelEvent = (event) => `on${event[0].toUpperCase()}${event.slice(1)}`
 
-const LINK_TYPES = {
-  react: "ComponentType<any>",
-  solid: "Component<any>",
-  vue: "Component",
+const lowerEvent = (event) => `on${event}`
+
+const sameKey = (_element, key) => key
+
+const TYPE_DIALECTS = {
+  react: {
+    attributeKey: (element, key) =>
+      reactAttributeName(JSON.parse(element), key),
+    element: (element) => `ComponentProps<${element}>`,
+    elementImport: ({ link, slotted }) =>
+      `import type { ${["ComponentProps", ...(link ? ["ComponentType"] : []), ...(slotted ? ["ReactNode"] : [])].join(", ")} } from "react"`,
+    event: camelEvent,
+    link: "ComponentType<any>",
+    omitsDeclared: false,
+    renames: true,
+    slot: "ReactNode",
+  },
+  solid: {
+    attributeKey: sameKey,
+    element: (element) => `ComponentProps<${element}>`,
+    elementImport: ({ link, slotted }) =>
+      `import type { ${["ComponentProps", ...(slotted ? ["JSX"] : [])].join(", ")} } from "@solidjs/web"${link ? '\nimport type { Component } from "solid-js"' : ""}`,
+    event: camelEvent,
+    link: "Component<any>",
+    omitsDeclared: true,
+    renames: false,
+    slot: "JSX.Element",
+  },
+  svelte: {
+    attributeKey: sameKey,
+    element: (element) => `SvelteHTMLElements[${element}]`,
+    elementImport: ({ slotted }) =>
+      `import type { SvelteHTMLElements } from "svelte/elements"${slotted ? '\nimport type { Snippet } from "svelte"' : ""}`,
+    event: lowerEvent,
+    link: undefined,
+    omitsDeclared: false,
+    renames: false,
+    slot: "Snippet",
+  },
+  vue: {
+    element: (element) => `IntrinsicElementAttributes[${element}]`,
+    link: "Component",
+  },
 }
 
 const isReference = (node, name) =>
@@ -100,6 +136,22 @@ const elementsOf = (node) => [
 
 const hasElement = (node) => elementRefs(node).length > 0
 
+const joinedElements = (node) => {
+  if (ts.isIntersectionTypeNode(node)) {
+    const elements = [
+      ...new Set(
+        node.types.filter((part) => !isUnion(part)).flatMap(elementsOf),
+      ),
+    ]
+    if (elements.length > 1) return elements
+  }
+  let found
+  ts.forEachChild(node, (child) => {
+    found ??= joinedElements(child)
+  })
+  return found
+}
+
 const baseRef = (node, name) =>
   ts.isTypeReferenceNode(node) &&
   ts.isQualifiedName(node.typeName) &&
@@ -142,9 +194,6 @@ const replacing = (node, text) => ({
 
 const appending = (node, text) => ({ end: node.end, start: node.end, text })
 
-const frameworkKey = (framework, element, key) =>
-  framework === "react" ? reactAttributeName(JSON.parse(element), key) : key
-
 const declaredAttributes = (element, keys) => {
   const attributes = propsOf("solid", JSON.parse(element), false)
   return attributes ? keys.filter((key) => attributes.has(key)) : []
@@ -152,15 +201,19 @@ const declaredAttributes = (element, keys) => {
 
 const omitted = (framework, element, keys, others = []) =>
   keys.length || others.length
-    ? `Omit<${ELEMENT_TYPES[framework](element)}, ${[
+    ? `Omit<${TYPE_DIALECTS[framework].element(element)}, ${[
         ...[
-          ...new Set(keys.map((key) => frameworkKey(framework, element, key))),
+          ...new Set(
+            keys.map((key) =>
+              TYPE_DIALECTS[framework].attributeKey(element, key),
+            ),
+          ),
         ]
           .map((key) => JSON.stringify(key))
           .toSorted(),
         ...others,
       ].join(" | ")}>`
-    : ELEMENT_TYPES[framework](element)
+    : TYPE_DIALECTS[framework].element(element)
 
 const typeAliases = (source) =>
   source.statements.filter(ts.isTypeAliasDeclaration).map((statement) => ({
@@ -283,9 +336,7 @@ const slotMembers = (node, parameter) =>
       : []
 
 export const eventProp = (framework, event) =>
-  framework === "react" || framework === "solid"
-    ? `on${event[0].toUpperCase()}${event.slice(1)}`
-    : `on${event}`
+  TYPE_DIALECTS[framework].event(event)
 
 export const eventsTypeOf = (name) =>
   name === "Props" ? "Events" : name.replace(/Props$/, "Events")
@@ -297,7 +348,7 @@ const eventNames = (alias, file) => {
   if (!ts.isTypeLiteralNode(alias.type)) {
     throw unsupported(
       "BC603",
-      file,
+      at(file, positionOf(alias)),
       `the type ${alias.name.text}, which isn't an object type`,
       "list each event the root element fires with the type of its event object: `{ dismiss: Event }`",
     )
@@ -312,7 +363,7 @@ const eventNames = (alias, file) => {
     ) {
       throw unsupported(
         "BC603",
-        file,
+        at(file, positionOf(member)),
         `the event ${name || member.getText()} in ${alias.name.text}`,
         "name each event the root element fires in lowercase letters, with the type of its event object: `dismiss: Event`",
       )
@@ -321,31 +372,85 @@ const eventNames = (alias, file) => {
   })
 }
 
-export const eventsOf = (base, name, folder) => {
-  if (!base) return []
-  const alias = sourceFileOf(base, "types.ts")
-    .statements.filter(ts.isTypeAliasDeclaration)
-    .find(
-      (statement) =>
-        statement.name.text ===
-        eventsTypeOf(name === folder ? "Props" : `${name}Props`),
-    )
+const slotsTypeOf = (name) =>
+  name === "Props" ? "Slots" : name.replace(/Props$/, "Slots")
+
+const propsTypeOf = (types, name) =>
+  name === types.folder ? "Props" : `${name}Props`
+
+export const readTypes = (folder, { astro, base } = {}) => {
+  const astroSource =
+    astro === undefined ? undefined : sourceFileOf(astro, "types.astro.ts")
+  const baseSource =
+    base === undefined ? undefined : sourceFileOf(base, "types.ts")
+  return {
+    aliases: astroSource ? typeAliases(astroSource) : [],
+    astro: astroSource,
+    baseAliases: baseSource?.statements.filter(ts.isTypeAliasDeclaration) ?? [],
+    baseFile: `packages/opui/components/${folder}/types.ts`,
+    file: `packages/opui/components/${folder}/types.astro.ts`,
+    folder,
+  }
+}
+
+export const folderTypes = (folder) => {
+  const read = (name) => {
+    const path = join(root, "packages/opui/components", folder, name)
+    return existsSync(path) ? readFileSync(path, "utf8") : undefined
+  }
+  return readTypes(folder, {
+    astro: read("types.astro.ts"),
+    base: read("types.ts"),
+  })
+}
+
+const baseAliasOf = (types, name) =>
+  types.baseAliases.find((alias) => alias.name.text === name)
+
+const keysOf = (types, name) => {
+  const alias = baseAliasOf(types, name)
+  return alias ? typeKeys(alias.type, types.baseAliases) : []
+}
+
+const eventsOf = (types, propsName) => {
+  const alias = baseAliasOf(types, eventsTypeOf(propsName))
+  return alias ? eventNames(alias, types.baseFile) : []
+}
+
+const slotMembersOf = (types, propsName) => {
+  const alias = baseAliasOf(types, slotsTypeOf(propsName))
   return alias
-    ? eventNames(alias, `packages/opui/components/${folder}/types.ts`)
+    ? slotMembers(alias.type, alias.typeParameters?.[0]?.name.text ?? "S")
     : []
 }
 
-export const toTypes = (
-  folder,
-  { astro, base },
-  slotsByComponent,
-  propsByComponent = {},
-  rootsByComponent = {},
-  modelsByComponent = {},
-) => {
-  const file = `packages/opui/components/${folder}/types.astro.ts`
-  const source = sourceFileOf(astro, "types.astro.ts")
-  const baseImport = source.statements.find(
+export const typeFactsOf = (types, name, { propsType, slots }) => {
+  const propsName = propsTypeOf(types, name)
+  const alias = types.aliases.find((entry) => entry.name === propsType)
+  const elements = alias ? elementsOf(alias.node.type) : []
+  return {
+    baseProps: keysOf(types, propsName),
+    element: elements.length === 1 ? elements[0] : undefined,
+    events: eventsOf(types, propsName),
+    folderSlots: !!baseAliasOf(types, "Slots"),
+    stringTypedSlots: slotMembersOf(types, propsName)
+      .filter((member) => member.string)
+      .map((member) => member.name)
+      .filter((key) => slots.some((slot) => slotProp(slot) === key)),
+  }
+}
+
+export const toTypes = (types, components) => {
+  const { aliases, baseAliases, baseFile: baseFileName, file, folder } = types
+  const componentNamed = (name) =>
+    components.find((component) => component.name === name)
+  const modelOf = (name) => {
+    const model = componentNamed(name)?.model
+    return model?.refusal ? undefined : model
+  }
+  const bindingNamed = (name) => bindingOf(componentNamed(name) ?? {})
+  const source = types.astro
+  const baseImport = source?.statements.find(
     (statement) =>
       ts.isImportDeclaration(statement) &&
       statement.moduleSpecifier.text === "./types" &&
@@ -361,8 +466,6 @@ export const toTypes = (
       ts.isImportDeclaration(statement) &&
       statement.moduleSpecifier.text === "astro/types",
   )
-  const baseFile = sourceFileOf(base, "types.ts")
-  const baseAliases = baseFile.statements.filter(ts.isTypeAliasDeclaration)
   const slotTypes = new Map(
     baseAliases
       .filter(({ name }) => name.text.endsWith("Slots"))
@@ -384,7 +487,7 @@ export const toTypes = (
     if (parameter && parameter.default?.kind !== ts.SyntaxKind.NeverKeyword) {
       throw unsupported(
         "BC607",
-        `packages/opui/components/${folder}/types.ts`,
+        at(baseFileName, positionOf(parameter)),
         `the type parameter Link of ${alias.name.text} without the default never`,
         "write `Link = never`: Astro and Svelte take element names only, and React, Solid and Vue pass their link component type",
       )
@@ -403,125 +506,105 @@ export const toTypes = (
     node.name.getText() === "as" &&
     !!node.type &&
     literalKeys(node.type).includes("a")
-  const slotsTypeOf = (name) =>
-    name === "Props" ? "Slots" : name.replace(/Props$/, "Slots")
   const componentOf = (name) =>
     name === "Props" ? folder : name.replace(/Props$/, "")
-  const aliases = typeAliases(source)
   for (const alias of aliases) {
     if (!hasElement(alias.node.type)) {
-      throw unsupported("BC602", file, `the type ${alias.name}`)
+      throw unsupported(
+        "BC602",
+        at(file, positionOf(alias.node)),
+        `the type ${alias.name}`,
+      )
+    }
+    const joined = joinedElements(alias.node.type)
+    if (joined) {
+      throw unsupported(
+        "BC608",
+        at(file, positionOf(alias.node)),
+        `the type ${alias.name}, which joins the attributes of ${joined.join(" and ")} with &`,
+        "write a union with one element per member, as Button does",
+      )
     }
   }
   const propsAliases = aliases.filter(({ name }) => name.endsWith("Props"))
-  const baseFileName = `packages/opui/components/${folder}/types.ts`
-  const eventTypes = new Map(
-    baseAliases
-      .filter(({ name }) => name.text.endsWith("Events"))
-      .map((alias) => [alias.name.text, alias]),
+  const eventTypes = baseAliases.filter(({ name }) =>
+    name.text.endsWith("Events"),
   )
-  for (const eventsName of eventTypes.keys()) {
+  for (const eventsAlias of eventTypes) {
+    const eventsName = eventsAlias.name.text
     if (!propsAliases.some(({ name }) => eventsTypeOf(name) === eventsName)) {
       throw unsupported(
         "BC603",
-        baseFileName,
+        at(baseFileName, positionOf(eventsAlias)),
         `the type ${eventsName}, which names no props type in types.astro.ts`,
         "name it after the props it belongs to: Events for Props, <Root><Part>Events for <Root><Part>Props",
       )
     }
   }
-  const eventsFor = (name) =>
-    eventTypes.has(eventsTypeOf(name))
-      ? eventNames(eventTypes.get(eventsTypeOf(name)), baseFileName)
-      : []
   const slotted = propsAliases.filter(({ name }) =>
     slotTypes.has(slotsTypeOf(name)),
   )
-  const slotKeysOf = (slotsAlias) =>
-    slotMembers(
-      slotsAlias.type,
-      slotsAlias.typeParameters?.[0]?.name.text ?? "S",
-    )
+  const slotsAt = (name) =>
+    at(baseFileName, positionOf(baseAliasOf(types, slotsTypeOf(name))))
   for (const { name } of slotted) {
-    const slotsAlias = slotTypes.get(slotsTypeOf(name))
-    const propsAlias = baseAliases.find((alias) => alias.name.text === name)
-    const slotKeys = slotKeysOf(slotsAlias).map((member) => member.name)
+    const members = slotMembersOf(types, name)
+    const slotKeys = members.map((member) => member.name)
     if (slotKeys.length === 0) {
       throw unsupported(
         "BC604",
-        file,
+        slotsAt(name),
         `the type ${slotsTypeOf(name)}, which names no slot`,
       )
     }
-    const overlap = slotKeysOf(slotsAlias)
+    const overlap = members
       .filter((member) => !member.string)
       .map((member) => member.name)
-      .filter((key) =>
-        (propsAlias ? typeKeys(propsAlias.type, baseAliases) : []).includes(
-          key,
-        ),
-      )
+      .filter((key) => keysOf(types, name).includes(key))
     if (overlap.length > 0) {
       throw unsupported(
         "BC604",
-        file,
+        slotsAt(name),
         `a prop and a slot both named ${overlap.join(", ")}`,
       )
     }
-    const astroSlots = slotsByComponent[componentOf(name)] ?? []
-    const pureSlots = slotKeysOf(slotsAlias)
+    const astroSlots = componentNamed(componentOf(name))?.slots ?? []
+    const pureSlots = members
       .filter((member) => !member.string)
       .map((member) => member.name)
       .filter((key) => !astroSlots.some((slot) => slotProp(slot) === key))
     if (pureSlots.some((key) => /[A-Z]/.test(key))) {
       throw unsupported(
         "BC604",
-        file,
+        slotsAt(name),
         `the slot ${pureSlots.find((key) => /[A-Z]/.test(key))}, whose Vue name is kebab-case`,
       )
     }
   }
-  const customRoot = (name) => {
-    const roots = rootsByComponent[componentOf(name)] ?? []
-    return roots.length === 1 && roots[0].includes("-") ? roots[0] : undefined
-  }
   const stringSlotKeys = (name) =>
-    slotTypes.has(slotsTypeOf(name))
-      ? slotKeysOf(slotTypes.get(slotsTypeOf(name)))
-          .filter((member) => member.string)
-          .map((member) => member.name)
-          .toSorted(byName)
-      : []
-  const reactRenamed = (name) => {
-    const baseAlias = baseAliases.find((entry) => entry.name.text === name)
-    return (baseAlias ? typeKeys(baseAlias.type, baseAliases) : [])
+    slotMembersOf(types, name)
+      .filter((member) => member.string)
+      .map((member) => member.name)
+      .toSorted(byName)
+  const reactRenamed = (name) =>
+    keysOf(types, name)
       .filter((key) => key !== "class" && REACT_ATTRIBUTE_NAMES[key])
       .toSorted(byName)
-  }
   const withoutHelper = (framework) =>
     propsAliases.some(
       ({ name }) =>
-        stringSlotKeys(name).length > 0 ||
-        (framework === "react" && reactRenamed(name).length > 0),
+        stringSlotKeys(name).some((key) => keysOf(types, name).includes(key)) ||
+        (TYPE_DIALECTS[framework].renames && reactRenamed(name).length > 0),
     )
       ? "\n\ntype Without<T, K extends PropertyKey> = T extends unknown\n  ? Omit<T, K>\n  : never"
       : ""
-  const slotsMember = {
-    react: "ReactNode",
-    solid: "JSX.Element",
-    svelte: "Snippet",
-  }
   const linking = aliases.some(({ node }) => linksBase(node.type))
   const typed = (framework) => {
-    const link = linking ? LINK_TYPES[framework] : undefined
+    const dialect = TYPE_DIALECTS[framework]
+    const link = linking ? dialect.link : undefined
     const edits = [
       replacing(
         elementImport,
-        framework === "react"
-          ? `import type { ${["ComponentProps", ...(link ? ["ComponentType"] : []), ...(slotted.length ? ["ReactNode"] : [])].join(", ")} } from "react"${withoutHelper(framework)}`
-          : framework === "solid"
-            ? `import type { ${["ComponentProps", ...(slotted.length ? ["JSX"] : [])].join(", ")} } from "@solidjs/web"${link ? '\nimport type { Component } from "solid-js"' : ""}${withoutHelper(framework)}`
-            : `import type { SvelteHTMLElements } from "svelte/elements"${slotted.length ? '\nimport type { Snippet } from "svelte"' : ""}${withoutHelper(framework)}`,
+        `${dialect.elementImport({ link, slotted: slotted.length > 0 })}${withoutHelper(framework)}`,
       ),
     ]
     for (const alias of aliases) {
@@ -529,24 +612,21 @@ export const toTypes = (
       const type = alias.node.type
       const component = componentOf(name)
       const isProps = name.endsWith("Props")
-      const model = isProps ? modelsByComponent[component] : undefined
-      const slots = isProps ? slotsByComponent[component] : undefined
+      const model = isProps ? modelOf(component) : undefined
+      const slots = isProps ? componentNamed(component)?.slots : undefined
       const strings = isProps ? stringSlotKeys(name) : []
-      const tag = isProps ? customRoot(name) : undefined
-      const baseAlias = baseAliases.find((entry) => entry.name.text === name)
-      const known = baseAlias ? typeKeys(baseAlias.type, baseAliases) : []
-      const kind = MODEL_KINDS[model?.kind]
-      const extras =
-        framework === "svelte" && kind?.svelte?.typedBindables
-          ? model.bindables
-              .filter(
-                ({ prop }) =>
-                  !known.includes(prop) && !declaresProperty(type, prop),
-              )
-              .toSorted((a, b) => byName(a.prop, b.prop))
-          : []
-      const callbacks = !!kind?.[framework]?.entries
-      const events = isProps ? eventsFor(name) : []
+      const tag = isProps ? componentNamed(component)?.customTag : undefined
+      const known = keysOf(types, name)
+      const bound = isProps ? bindingNamed(component)[framework].props : {}
+      const extras = (bound.bound ?? [])
+        .filter(
+          ({ prop }) => !known.includes(prop) && !declaresProperty(type, prop),
+        )
+        .toSorted((a, b) => byName(a.prop, b.prop))
+      const callbacks = ["defaultValue", "onValueChange"].every((prop) =>
+        bound.added?.includes(prop),
+      )
+      const events = isProps ? eventsOf(types, name) : []
       const omit = [
         ...(slots && !slots.includes("default") ? ["children"] : []),
         ...extras.map(({ prop }) => prop),
@@ -564,7 +644,8 @@ export const toTypes = (
                 ? [
                     ...ref.keys,
                     ...omit,
-                    ...(framework === "solid"
+                    ...(dialect.omitsDeclared &&
+                    !ref.others?.includes(`keyof Base.${name}`)
                       ? declaredAttributes(
                           tag ? JSON.stringify(tag) : ref.element,
                           known,
@@ -578,7 +659,7 @@ export const toTypes = (
         )
       }
       const tied = []
-      if (callbacks && kind[framework].tiedCallbacks) {
+      if (callbacks) {
         const visit = (node) => {
           if (ts.isTypeLiteralNode(node)) {
             const member = node.members.find(
@@ -618,7 +699,7 @@ export const toTypes = (
             if (tied.length > 0) {
               throw unsupported(
                 "BC607",
-                file,
+                at(file, positionOf(node)),
                 `the type ${name}, whose as takes a link component next to a model`,
               )
             }
@@ -647,14 +728,14 @@ export const toTypes = (
       if (events.length > 0 && baseParts.length === 0) {
         throw unsupported(
           "BC603",
-          file,
+          at(file, positionOf(type)),
           `the type ${name}, which has ${eventsTypeOf(name)} but no Base.${name} to join them to`,
           `start it with Base.${name} &`,
         )
       }
       baseParts.forEach((part) => {
         const withSlots = slotTypes.has(slotsTypeOf(name))
-          ? ` & Base.${slotsTypeOf(name)}<${slotsMember[framework]}>`
+          ? ` & Base.${slotsTypeOf(name)}<${dialect.slot}>`
           : ""
         const handlers = events.length
           ? ` & { ${events.map((event) => `${eventProp(framework, event)}?: (event: Base.${eventsTypeOf(name)}[${JSON.stringify(event)}]) => void`).join("; ")} }`
@@ -663,11 +744,14 @@ export const toTypes = (
           callbacks && tied.length === 0
             ? ` & { defaultValue?: ${model.type}; onValueChange?: (value: ${model.type}) => void${declaresProperty(type, model.prop) || known.includes(model.prop) ? "" : `; ${model.prop}?: ${model.type}`} }`
             : ""
-        const renamed = framework === "react" ? reactRenamed(name) : []
+        const renamed = dialect.renames ? reactRenamed(name) : []
         const omitted = omitsBase(part, name)
           ? literalKeys(part.typeArguments[1])
           : []
-        const dropped = [...strings, ...renamed].toSorted(byName)
+        const dropped = [
+          ...strings.filter((key) => known.includes(key)),
+          ...renamed,
+        ].toSorted(byName)
         const baseType = `Base.${name}${link && linked.has(name) ? `<${link}>` : ""}`
         const wrapped = dropped.length
           ? `Without<${baseType}, ${[...omitted, ...dropped]
@@ -677,7 +761,7 @@ export const toTypes = (
           : omitted.length
             ? part.getText().replace(`Base.${name}`, baseType)
             : baseType
-        const baseAlias = baseAliases.find((entry) => entry.name.text === name)
+        const baseAlias = baseAliasOf(types, name)
         const reactNames = renamed.length
           ? ` & { ${renamed.map((key) => `${REACT_ATTRIBUTE_NAMES[key]}${baseAlias && requiredKey(baseAlias.type, key, baseAliases) ? "" : "?"}: Base.${name}[${JSON.stringify(key)}]`).join("; ")} }`
           : ""
@@ -697,7 +781,7 @@ export const toTypes = (
         )
       }
     }
-    return spliced(astro, edits)
+    return spliced(source.text, edits)
   }
   const react = typed("react")
   const solid = typed("solid")
@@ -708,18 +792,14 @@ export const toTypes = (
     )
     .map(({ name }) => name)
     .toSorted(byName)
-  for (const [component, slots] of Object.entries(slotsByComponent)) {
+  for (const { name: component, slots } of components) {
     const named = slots.filter((slot) => slot !== "default")
     const alias = aliases.find(
-      ({ name }) =>
-        name === (component === folder ? "Props" : `${component}Props`),
+      ({ name }) => name === propsTypeOf(types, component),
     )
-    const covered =
-      alias && slotTypes.has(slotsTypeOf(alias.name))
-        ? slotKeysOf(slotTypes.get(slotsTypeOf(alias.name))).map(
-            (member) => member.name,
-          )
-        : []
+    const covered = alias
+      ? slotMembersOf(types, alias.name).map((member) => member.name)
+      : []
     const uncovered = named.filter(
       (slot) => !covered.includes(slot) && !covered.includes(slotProp(slot)),
     )
@@ -735,11 +815,11 @@ export const toTypes = (
   const vueSlotTypes = slotted.map(({ name }) => {
     const slotsName = slotsTypeOf(name)
     const component = componentOf(name)
-    const hasDefault = (slotsByComponent[component] ?? ["default"]).includes(
-      "default",
-    )
-    const slotNames = slotsByComponent[component] ?? []
-    const named = slotKeysOf(slotTypes.get(slotsName))
+    const hasDefault = (
+      componentNamed(component)?.slots ?? ["default"]
+    ).includes("default")
+    const slotNames = componentNamed(component)?.slots ?? []
+    const named = slotMembersOf(types, name)
       .map((member) => member.name)
       .filter((key) => key !== "children")
       .map((key) => slotNames.find((slot) => slotProp(slot) === key) ?? key)
@@ -752,10 +832,10 @@ export const toTypes = (
   })
   const emitting = propsAliases
     .map(({ name }) => name)
-    .filter((name) => eventsFor(name).length > 0)
+    .filter((name) => eventsOf(types, name).length > 0)
   const vueEmits = emitting.map(
     (name) =>
-      `export type ${emitsTypeOf(name)} = { ${eventsFor(name)
+      `export type ${emitsTypeOf(name)} = { ${eventsOf(types, name)
         .map(
           (event) =>
             `${event}: [event: Base${eventsTypeOf(name)}[${JSON.stringify(event)}]]`,
@@ -773,7 +853,7 @@ export const toTypes = (
         edits.push(
           replacing(
             child,
-            `Base${child.right.text}${linked.has(child.right.text) ? `<${LINK_TYPES.vue}>` : ""}`,
+            `Base${child.right.text}${linked.has(child.right.text) ? `<${TYPE_DIALECTS.vue.link}>` : ""}`,
           ),
         )
         return
@@ -783,7 +863,7 @@ export const toTypes = (
         edits.push(
           replacing(
             ref,
-            ELEMENT_TYPES.vue(ref.typeArguments[0].literal.getText()),
+            TYPE_DIALECTS.vue.element(ref.typeArguments[0].literal.getText()),
           ),
         )
         return
@@ -801,24 +881,18 @@ export const toTypes = (
     )
   }
   const vueMembers = (alias) => {
-    const model = modelsByComponent[componentOf(alias.name)]
-    const undeclared = MODEL_KINDS[model?.kind]?.vue?.undeclared
+    const { dropped } = bindingNamed(componentOf(alias.name)).vue.props
     const modelOnly = (node) =>
-      !!undeclared &&
       ts.isTypeLiteralNode(node) &&
       node.members.length > 0 &&
-      node.members.every((member) => undeclared(model, member.name.getText()))
+      node.members.every((member) => dropped.includes(member.name.getText()))
     const kept = []
-    let hasClass = false
     for (const part of members(alias.node.type)) {
       if (ts.isTypeLiteralNode(part) && hasElement(part)) {
         kept.push(vueText(part))
         continue
       }
-      if (hasElement(part)) {
-        hasClass = true
-        continue
-      }
+      if (hasElement(part)) continue
       if (
         modelOnly(part) ||
         (ts.isTypeReferenceNode(part) &&
@@ -848,11 +922,11 @@ export const toTypes = (
       }
       throw unsupported(
         "BC602",
-        file,
+        at(file, positionOf(part)),
         `the type ${alias.name}, whose part ${part.getText()} has no Vue form`,
       )
     }
-    return { hasClass, kept }
+    return { kept }
   }
   const asValues = (node) => {
     const values = []
@@ -874,26 +948,22 @@ export const toTypes = (
   }
   const extrasOf = ({ name, node }) => {
     const component = componentOf(name)
-    const baseAlias = baseAliases.find((alias) => alias.name.text === name)
-    const known = baseAlias ? typeKeys(baseAlias.type, baseAliases) : []
-    const modelled = modelsByComponent[component]
-    const extras = (propsByComponent[component] ?? [])
+    const known = keysOf(types, name)
+    const { dropped } = bindingNamed(component).vue.props
+    const extras = (componentNamed(component)?.props ?? [])
+      .map(({ prop }) => prop)
       .filter(
         (prop) =>
+          prop !== "class" &&
+          prop !== "style" &&
+          !prop.includes("-") &&
           prop !== "as" &&
           !known.includes(prop) &&
           !declaresProperty(node.type, prop) &&
-          !MODEL_KINDS[modelled?.kind]?.vue?.undeclared?.(modelled, prop),
+          !dropped.includes(prop),
       )
       .toSorted(byName)
     const elements = elementsOf(node.type)
-    if (extras.length > 0 && elements.length === 0) {
-      throw unsupported(
-        "BC605",
-        file,
-        `the prop ${extras[0]} of ${component}, which the Vue types can't take from no element`,
-      )
-    }
     return extras.map(
       (prop) =>
         `${propKey(prop)}?: ${elements
@@ -922,7 +992,9 @@ export const toTypes = (
       const { kept } = isUnion(node.type)
         ? {
             kept: based.includes(name)
-              ? [`Base${name}${linked.has(name) ? `<${LINK_TYPES.vue}>` : ""}`]
+              ? [
+                  `Base${name}${linked.has(name) ? `<${TYPE_DIALECTS.vue.link}>` : ""}`,
+                ]
               : [],
           }
         : vueMembers(alias)
@@ -930,7 +1002,7 @@ export const toTypes = (
         const baseAlias = baseAliases.find(
           (candidate) =>
             `Base${candidate.name.text}` ===
-            entry.replace(`<${LINK_TYPES.vue}>`, ""),
+            entry.replace(`<${TYPE_DIALECTS.vue.link}>`, ""),
         )
         const attributes = baseAlias
           ? attributeKeys(baseAlias.type, baseAliases)
@@ -951,7 +1023,11 @@ export const toTypes = (
           ),
         ].join(" & ")
       })
-      return `export type ${name} = ${[...withoutAttributes, "Class", ...(extras.length ? [`{ ${extras.join("; ")} }`] : [])].join(" & ")}`
+      const parts = [
+        ...withoutAttributes,
+        ...(extras.length ? [`{ ${extras.join("; ")} }`] : []),
+      ]
+      return `export type ${name} = ${parts.length ? parts.join(" & ") : "{}"}`
     })
   const vueTypeImports = [
     ...(linking ? ["Component"] : []),
@@ -967,7 +1043,9 @@ export const toTypes = (
           ({ name }) =>
             name !== "Props" &&
             !slotTypes.has(slotsTypeOf(name)) &&
-            (slotsByComponent[componentOf(name)] ?? []).includes("default"),
+            (componentNamed(componentOf(name))?.slots ?? []).includes(
+              "default",
+            ),
         )
         .map(({ name }) => `export type ${slotsTypeOf(name)} = DefaultSlots`)
     : []
@@ -975,7 +1053,7 @@ export const toTypes = (
     ...vueAliases,
     ...vueEmits,
     ...(slotTypes.has("Slots") ||
-    !(slotsByComponent[folder] ?? ["default"]).includes("default")
+    !(componentNamed(folder)?.slots ?? ["default"]).includes("default")
       ? []
       : ["export type Slots = DefaultSlots"]),
     ...[...vueSlotTypes, ...defaultOnlySlotTypes].toSorted(byName),
@@ -985,64 +1063,12 @@ export const toTypes = (
       ...(vueTypeImports.length
         ? [`import type { ${vueTypeImports.join(", ")} } from "vue"`]
         : []),
-      `import type { Class${vueBody.some((line) => line.includes("DefaultSlots")) ? ", DefaultSlots" : ""} } from "../vue"`,
+      ...(vueBody.some((line) => line.includes("DefaultSlots"))
+        ? [`import type { DefaultSlots } from "../vue"`]
+        : []),
       `import type {\n${imported.map((entry) => `  ${entry},`).join("\n")}\n} from "./types"`,
     ].join("\n"),
     ...vueBody,
   ].join("\n\n")
   return { react, solid, svelte, vue: `${vue}\n` }
-}
-
-export const astroTypesOf = (file) => {
-  const path = join(root, dirname(file), "types.astro.ts")
-  return existsSync(path) ? readFileSync(path, "utf8") : undefined
-}
-
-export const baseTypesOf = (file) => {
-  const path = join(root, dirname(file), "types.ts")
-  return existsSync(path) ? readFileSync(path, "utf8") : undefined
-}
-
-export const basePropsOf = (base, name, folder) => {
-  if (!base) return []
-  const aliases = sourceFileOf(base, "types.ts").statements.filter(
-    ts.isTypeAliasDeclaration,
-  )
-  const alias = aliases.find(
-    (statement) =>
-      statement.name.text === (name === folder ? "Props" : `${name}Props`),
-  )
-  return alias ? typeKeys(alias.type, aliases) : []
-}
-
-export const hasSlotsType = (base) =>
-  !!base &&
-  sourceFileOf(base, "types.ts").statements.some(
-    (statement) =>
-      ts.isTypeAliasDeclaration(statement) && statement.name.text === "Slots",
-  )
-
-export const stringTypedSlots = (base, name, folder, slots) => {
-  if (!base) return []
-  const alias = sourceFileOf(base, "types.ts")
-    .statements.filter(ts.isTypeAliasDeclaration)
-    .find(
-      (statement) =>
-        statement.name.text === (name === folder ? "Slots" : `${name}Slots`),
-    )
-  if (!alias) return []
-  return slotMembers(alias.type, alias.typeParameters?.[0]?.name.text ?? "S")
-    .filter((member) => member.string)
-    .map((member) => member.name)
-    .filter((key) => slots.some((slot) => slotProp(slot) === key))
-}
-
-export const propsElement = (types, propsType) => {
-  if (!types) return undefined
-  const alias = typeAliases(sourceFileOf(types, "types.astro.ts")).find(
-    ({ name }) => name === propsType,
-  )
-  if (!alias) return undefined
-  const elements = elementsOf(alias.node.type)
-  return elements.length === 1 ? elements[0] : undefined
 }

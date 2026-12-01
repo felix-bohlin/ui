@@ -12,22 +12,27 @@ export default {
     kind: "input",
   },
   "--_bg-color": {
-    description: "The background. Defaults to `--ui-surface-elevated`.",
+    description: "The background. Defaults to `--ui-surface-raised`.",
+    kind: "input",
+  },
+  "--_bg-image": {
+    description:
+      "The image over the background, such as a gradient. Defaults to `--ui-surface-raised-image`, `none` unless a theme sets it.",
     kind: "input",
   },
   "--_block-size": {
     description:
-      "Height of `.ui-block-start` and `.ui-block-end` drawers. Defaults to 80% of the viewport, at most `650px`.",
+      "Height of `.ui-block-start` and `.ui-block-end` drawers. `--ui-drawer-block-size`, or 80% of the viewport, at most `650px`, when a theme leaves it unset.",
     kind: "input",
   },
   "--_border-color": {
     description:
-      "Color of the `.ui-header` and `.ui-footer` dividers, and of the inner edge unless a theme sets `--ui-border-color-raised`. Defaults to `--ui-border-color-on-raised`.",
+      "Color of the `.ui-header` and `.ui-footer` dividers, and of the inner edge unless a theme sets `--ui-border-color-raised`. Defaults to `--ui-border-color`.",
     kind: "input",
   },
   "--_border-width": {
     description:
-      "Width of the inner edge border and the `.ui-header` and `.ui-footer` dividers.",
+      "Width of the inner edge border, and of the `.ui-header` and `.ui-footer` dividers unless a theme sets `--ui-drawer-divider-border-width`.",
     kind: "input",
   },
   "--_closed-translate": {
@@ -37,7 +42,7 @@ export default {
   },
   "--_content-padding": {
     description:
-      "Padding of `.ui-content`. `--ui-card-padding`, or `--ui-space-3` when a theme leaves it unset.",
+      "Padding of `.ui-content`. `--ui-drawer-padding`, then `--ui-card-padding`, or `--ui-space-4` when a theme sets neither.",
     kind: "input",
   },
   "--_direction": {
@@ -61,21 +66,22 @@ export default {
   },
   "--_footer-padding": {
     description:
-      "Padding of `.ui-footer`. `--ui-card-padding`, or `--ui-space-3` when a theme leaves it unset.",
+      "Padding of `.ui-footer`. `--ui-drawer-padding`, then `--ui-card-padding`, or `--ui-space-4` when a theme sets neither.",
     kind: "input",
   },
   "--_handle-border-color": {
     description:
-      "Color of the grab handle a drawer at the block start or end shows on a touch screen. `--ui-border-color` on the drawer's surface.",
+      "Color of the grab handle a drawer at the block start or end shows on a touch screen, or with every pointer when a theme sets `--ui-drawer-handle-block-size` or `--ui-drawer-handle-inline-size`. `--ui-border-color` on the drawer's surface.",
     kind: "input",
   },
   "--_header-padding": {
     description:
-      "Padding of `.ui-header`. `--ui-card-padding`, or `--ui-space-3` when a theme leaves it unset.",
+      "Padding of `.ui-header`. `--ui-drawer-padding`, then `--ui-card-padding`, or `--ui-space-4` when a theme sets neither.",
     kind: "input",
   },
   "--_inline-size": {
-    description: "Width of drawers that open from the inline start or end.",
+    description:
+      "Width of drawers that open from the inline start or end. `--ui-drawer-inline-size`, or `375px` when a theme leaves it unset, capped to the viewport.",
     kind: "input",
   },
   "--_motion": {

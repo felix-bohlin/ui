@@ -532,9 +532,9 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            1:30. Adam Argyle, who made Open Props, was at Google then. He
-            showed the library to the Chrome engineering team, and they
-            appreciated it.
+            1:30. And it got noticed. Adam Argyle, who made Open Props, was at
+            Google then. He showed the library to the Chrome engineering team,
+            and they appreciated it.
           </p>
           <p>
             His words: "the work is great! our eng teams are loving the custom
@@ -552,10 +552,8 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            2:30. I wanted the component library that uses modern CSS and HTML,
-            and it didn't seem to exist yet. So I wanted to build that library,
-            learn all the cool tricks and techniques on the way, and pass them
-            on.
+            2:30. I wanted a component library that uses modern CSS and HTML,
+            and it didn't seem to exist yet. So I built it.
           </p>
         </aside>
       </section>
@@ -574,10 +572,11 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            3:15. I liked the shadcn model: they do the hard work, you grab
-            everything and make it your own. So from the start the CSS had to be
-            pragmatic and readable, something any user at any level could grasp
-            and then change.
+            3:15. I wanted to learn all the cool tricks and techniques on the
+            way, and pass them on. I liked the shadcn model: they do the hard
+            work, you grab everything and make it your own. So from the start
+            the CSS had to be pragmatic and readable, something any user at any
+            level could grasp and then change.
           </p>
           <p>
             I didn't count on a massive user base. Inspiring at least one person
@@ -600,14 +599,14 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            4:00. Everything was written by hand: the docs site and every
-            component.
-          </p>
-          <p>
-            It's a side project, so I built it on top of Open Props, Adam's
-            design tokens. That let me focus on the important parts, the
+            4:00. It's a side project, so I built it on top of Open Props,
+            Adam's design tokens. That let me focus on the important parts, the
             components and the CSS techniques, instead of inventing a token
             system.
+          </p>
+          <p>
+            And everything was written by hand: the docs site and every
+            component.
           </p>
         </aside>
       </section>
@@ -643,9 +642,10 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            5:00. Commits per month, releases under the axis. The first bump is
-            the road to 1.0 at the end of 2024, a couple of hundred commits a
-            month. Then 2.0, 3.0, 4.0 and 5.0, all quiet months.
+            5:00. Here's what by hand looks like. Commits per month, releases
+            under the axis. The first bump is the road to 1.0 at the end of
+            2024, a couple of hundred commits a month. Then 2.0, 3.0, 4.0 and
+            5.0, all quiet months.
           </p>
           <p>
             And then the 6.0 cycle:
@@ -656,6 +656,7 @@ const compiledTargets = compiled.map((id) => ({
             )},
             counted to {asOf}.
           </p>
+          <p>Same person, same hobby budget. What changed was how I worked.</p>
         </aside>
       </section>
 
@@ -724,9 +725,9 @@ const compiledTargets = compiled.map((id) => ({
         </div>
         <aside class="notes">
           <p>
-            7:15. Plus the Layout classes. Field replaces TextField, Textarea,
-            Select and Range: it's the label, hints and box around your own
-            control.
+            7:15. Field replaces TextField, Textarea, Select and Range: it's the
+            label, hints and box around your own control. Plus the Layout
+            classes.
           </p>
           <p>
             When HTML can't do the job, a tiny custom element does:
@@ -1020,9 +1021,10 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            16:15. A lot of the work happens before any code is written. I plan
-            with the expensive model and execute with a cheaper one, or just run
-            Opus 5.5 Extra for both.
+            16:15. The repo is the memory and the checks are the reviewer. The
+            last part is the decisions, and most of them happen before any code
+            is written. I plan with the expensive model and execute with a
+            cheaper one, or just run Opus 5.5 Extra for both.
           </p>
           <p>
             The planning step is where the quality comes from: by the time an
@@ -1080,9 +1082,10 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            18:00. Subagents in .claude/agents, each with a narrow job: what axe
-            can't catch, the API docs against the props, the blog against the
-            CSS it explains, browser support, the changelog, the CSS, the
+            18:00. Planning happens before the code. The loop is what happens
+            after it. Subagents in .claude/agents, each with a narrow job: what
+            axe can't catch, the API docs against the props, the blog against
+            the CSS it explains, browser support, the changelog, the CSS, the
             examples, framework idioms and parity.
           </p>
           <p>
@@ -1439,10 +1442,11 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            26:15. The build-ups are my answer to the less readable CSS. Here's
-            the Button, live: pick a step and the demo runs only the CSS up to
-            that step. The sliders write custom properties on the demo, and each
-            step shows browser support for the features it adds.
+            26:15. Remember I said the CSS got less readable? The build-ups are
+            my answer. Here's the Button, live: pick a step and the demo runs
+            only the CSS up to that step. The sliders write custom properties on
+            the demo, and each step shows browser support for the features it
+            adds.
           </p>
           <p>
             The stepper itself is radio inputs and :has(); only Previous, Next
@@ -1468,7 +1472,7 @@ and run pnpm build-components</pre>
         </div>
         <aside class="notes">
           <p>
-            27:15. If you take one thing: put the plan somewhere both you and
+            27:15. If you take two things: put the plan somewhere both you and
             the agent can read, and fence the agent in with checks that tell it
             what to do next. Then spend your own attention on the new things,
             because that's where the fun is.

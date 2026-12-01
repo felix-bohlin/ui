@@ -96,6 +96,7 @@
     /* Spacing - gaps, padding and margins inside and between components. */
     --ui-space-scale: 1;
     /* --ui-card-padding: var(--ui-space-4); */
+    /* --ui-list-item-padding-block: var(--ui-space-2); */
     /* --ui-list-item-padding-inline: var(--ui-space-4); */
 
     /* Control sizes - shared scale for fields and buttons so they line up. */
@@ -219,16 +220,25 @@
     /* --ui-drawer-title-font-size: var(--ui-dialog-title-font-size); */
 
     /* List */
+    /* --ui-list-bg-color: var(--ui-surface-filled); */
+    /* --ui-list-border-color: var(--ui-border-color); */
+    /* --ui-list-divider-gap: var(--ui-space-4); */
+    /* --ui-list-item-font-size: var(--ui-font-size-small); */
     /* --ui-list-item-gap: var(--ui-space-4); */
     /* --ui-list-item-hover-bg-color: oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent)); */
     /* --ui-list-item-hover-border-color: var(--ui-border-color); */
     /* --ui-list-item-hover-text-color: var(--ui-on-primary); */
     /* --ui-list-item-radius: 0px; */
     /* --ui-list-item-size: var(--ui-control-size); */
+    /* --ui-list-padding-block: var(--ui-space-2); */
 
     /* Menu */
+    /* --ui-menu-divider-gap: var(--ui-list-divider-gap); */
     /* --ui-menu-heading-font-size: var(--ui-font-size-caption); */
+    /* --ui-menu-item-padding-block: var(--ui-list-item-padding-block); */
+    /* --ui-menu-item-size: var(--ui-list-item-size); */
     /* --ui-menu-min-inline-size: 12rem; */
+    /* --ui-menu-padding-block: var(--ui-space-1); */
     /* --ui-menu-padding-inline: 0px; */
 
     /* Message */
@@ -251,6 +261,7 @@
 
     /* Select */
     /* --ui-select-arrow-offset: var(--ui-space-4); */
+    /* --ui-select-arrow-text-color: var(--ui-select-text-color); */
     /* --ui-select-bg-color: var(--ui-field-bg-color); */
     /* --ui-select-check-size: var(--ui-icon-size); */
     /* --ui-select-group-bg-color: color-mix(in oklch, var(--ui-surface-overlay) 94%, var(--ui-text-strong)); */

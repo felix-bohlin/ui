@@ -26,6 +26,7 @@
     --ui-carousel-button-icon-size: 50%;
     --ui-carousel-button-radius: var(--ui-radius);
     --ui-carousel-button-size: var(--ui-button-size-x-small);
+    --ui-menu-divider-gap: calc(0.5rem * var(--ui-space-scale));
     --ui-menu-heading-font-size: var(--ui-font-size-small);
     --ui-message-avatar-size: var(--ui-control-size);
     --ui-message-bg-color: var(--ui-surface-raised);

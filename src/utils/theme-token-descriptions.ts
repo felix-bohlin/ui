@@ -487,6 +487,14 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Font weight of `.ui-link` and of links in `.ui-rich-text`. When unset, links follow `--ui-font-weight-heading`, the weight of headings.",
   "--ui-link-visited-text-color":
     "Text and underline color of a visited `.ui-link` and of visited links in `.ui-rich-text`. Hover and focus keep their own color. When unset, visited links look like the others.",
+  "--ui-list-bg-color":
+    "Background of `List`. When unset, `--ui-surface-filled`. Transparent and tonal lists keep their own, and menus and the select picker sit on `--ui-surface-overlay`.",
+  "--ui-list-border-color":
+    "Border around a `List`, at `--ui-border-width`. When unset, a list has no border.",
+  "--ui-list-divider-gap":
+    "Room a line between `List` items takes (`.ui-bordered` lists and `.ui-border-top` items), split above and below it, in lists, menus and the select picker. When unset, `--ui-space-4`. Dense lists keep `--ui-space-2`, and menus and the picker read `--ui-menu-divider-gap` first. `0px` puts the line between the items' own padding.",
+  "--ui-list-item-font-size":
+    "Font size of `List` and `Menu` items and select options. When unset, `--ui-font-size-small`.",
   "--ui-list-item-gap":
     "Gap between the parts of a `List` or `Menu` item or select option, such as an icon and its text. When unset, `--ui-space-4`. Dense lists keep `--ui-space-2`.",
   "--ui-list-item-hover-bg-color":
@@ -495,16 +503,28 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Border of a hovered `List` or `Menu` item and select option, drawn inside it at `--ui-border-width` so nothing moves. When unset, hovered items have no border.",
   "--ui-list-item-hover-text-color":
     "Text color of a hovered `List` or `Menu` item and select option, to pair with `--ui-list-item-hover-bg-color`. When unset, the item keeps its own color. Critical `Menu` items keep theirs.",
+  "--ui-list-item-padding-block":
+    "Vertical padding of `List` and `Menu` items and select options. When unset, `--ui-space-2`. Dense lists keep `--ui-space-1`, and menus and the select picker read `--ui-menu-item-padding-block` first.",
   "--ui-list-item-padding-inline":
     "Horizontal padding of `List` and `Menu` items, headings and select options. When unset, `--ui-space-4`.",
   "--ui-list-item-radius":
     "Corner radius of `List` and `Menu` items and select options, which rounds their hover and selected fills. When unset, `0px`. Horizontal menus keep `--ui-radius-small`.",
   "--ui-list-item-size":
     "Least height of `List` and `Menu` items and select options. When unset, `--ui-control-size`. Dense lists keep `--ui-control-size-small`.",
+  "--ui-list-padding-block":
+    "Vertical padding of a `List`, between its edge and its first and last items. When unset, `--ui-space-2`. Menus and the select picker take `--ui-menu-padding-block` and `--ui-select-picker-padding-block`.",
+  "--ui-menu-divider-gap":
+    "Room a line between `Menu` items or select options takes, split above and below it. When unset, `--ui-list-divider-gap`, then `--ui-space-4`. Dense menus keep `--ui-space-2`.",
   "--ui-menu-heading-font-size":
     "Font size of a group heading (`li.ui-heading`) in a `Menu`. When unset, `--ui-font-size-caption`.",
+  "--ui-menu-item-padding-block":
+    "Vertical padding of `Menu` items and select options. When unset, `--ui-list-item-padding-block`, then `--ui-space-2`. Dense menus keep `--ui-space-1`.",
+  "--ui-menu-item-size":
+    "Least height of `Menu` items and select options. When unset, `--ui-list-item-size`, then `--ui-control-size`. Dense menus keep `--ui-control-size-small`.",
   "--ui-menu-min-inline-size":
     "Least width of a `Menu`. When unset, `12rem`. A menu opened from a wider button is as wide as the button.",
+  "--ui-menu-padding-block":
+    "Vertical padding of a `Menu`, between its edge and its first and last items. When unset, `--ui-space-1`. The select picker takes `--ui-select-picker-padding-block`.",
   "--ui-menu-padding-inline":
     "Horizontal padding of a `Menu` and the select picker, between their edge and the items. When unset, `0px`, so the item fills reach the edges. The lines between items still span the whole width.",
   "--ui-menu-radius":
@@ -618,6 +638,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "The part of the inline start side a notch or a rounded corner covers, as on a phone held sideways: `env(safe-area-inset-left)`, and `env(safe-area-inset-right)` on a right-to-left page. A `Drawer` on that side or at the block start or end pads its content clear of it, and a `Toaster` keeps its toasts clear of it. `0px` unless the viewport meta tag has `viewport-fit=cover`.",
   "--ui-select-arrow-offset":
     "Space between the inline end of a `Select` field and its arrow. When unset, `--ui-space-4`.",
+  "--ui-select-arrow-text-color":
+    "Color of the arrow of a `Select`. When unset, the select's text color: `--ui-select-text-color`, then `--ui-text-strong`.",
   "--ui-select-bg-color":
     "Background of a `Select` field. When unset, `--ui-field-bg-color`, then `--ui-surface`, like the other fields. Filled selects and selects that show several options keep the field background. Pair it with `--ui-select-text-color`.",
   "--ui-select-check-size":

@@ -9,11 +9,23 @@
     --_border-color: var(--ui-border-color-raised, var(--ui-border-color));
     --_border-width: var(--ui-border-width);
     --_divider-border-color: var(--ui-border-color);
+    --_divider-gap: var(
+      --ui-menu-divider-gap,
+      var(--ui-list-divider-gap, var(--ui-space-4))
+    );
     --_duration: calc(var(--ui-duration-slow) * var(--_motion));
     --_ease: var(--ui-ease-exit);
     --_fit-max-block-size: min(
       var(--_max-block-size),
       calc(100% - 2 * var(--_offset))
+    );
+    --_item-min-block-size: var(
+      --ui-menu-item-size,
+      var(--ui-list-item-size, var(--ui-control-size))
+    );
+    --_item-padding-block: var(
+      --ui-menu-item-padding-block,
+      var(--ui-list-item-padding-block, var(--ui-space-2))
     );
     --_margin-block: var(--_offset);
     --_margin-inline: 0;
@@ -21,6 +33,7 @@
     --_min-block-size: min(12rem, 40dvb);
     --_min-inline-size: var(--ui-menu-min-inline-size, 12rem);
     --_offset: var(--ui-space-1);
+    --_padding-block: var(--ui-menu-padding-block, var(--ui-space-1));
     --_padding-inline: var(--ui-menu-padding-inline, 0px);
     --_position-area: var(--_side) var(--_span);
     --_radius: var(--ui-menu-radius, var(--ui-radius));
@@ -41,7 +54,7 @@
     min-inline-size: var(--_min-inline-size);
     overflow-block: auto;
     overscroll-behavior: contain;
-    padding-block: var(--ui-space-1);
+    padding-block: var(--_padding-block);
     padding-inline: var(--_padding-inline);
 
     /* A menu that scrolls shows a shadow at each edge with more beyond it. */
@@ -60,11 +73,11 @@
     }
 
     &::before {
-      inset-block-start: calc(-1 * var(--ui-space-2) - var(--ui-space-1));
+      inset-block-start: calc(-1 * var(--ui-space-2) - var(--_padding-block));
     }
 
     &::after {
-      inset-block-end: calc(-1 * var(--ui-space-2) - var(--ui-space-1));
+      inset-block-end: calc(-1 * var(--ui-space-2) - var(--_padding-block));
       scale: 1 -1;
     }
 

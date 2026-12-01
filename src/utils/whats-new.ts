@@ -1028,6 +1028,7 @@ export const whatsNew = {
     `<a href="#selected"><code>--_selected-indicator-bg-color</code></a> and <code>--_selected-indicator-size</code> style the bar on a selected row, and <code>--_start-image-size</code> and <code>--_start-video-size</code> size the <a href="#image">start media</a>.`,
     `<a href="#clickable-list-item">Clickable rows</a> and <a href="#selected">selected rows</a> fade, and a hovered row changes at once and fades back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
     `Themes can set <a href="#api"><code>--ui-list-item-size</code></a>, <code>--ui-list-item-radius</code>, <code>--ui-list-item-gap</code> and the hover fill, text and border of items with the other <code>--ui-list-item-*</code> tokens, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-list-bg-color</code></a>, <code>--ui-list-border-color</code> for a border around the list, <code>--ui-list-padding-block</code>, <code>--ui-list-divider-gap</code> for the room around the lines between items, and <code>--ui-list-item-font-size</code> and <code>--ui-list-item-padding-block</code> for the items, as the bootstrap, m3 and shadcn themes do.`,
   ],
   menu: [
     routed(
@@ -1088,6 +1089,7 @@ export const whatsNew = {
     `<a href="#basics">Items</a> highlight at once on hover and fade back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
     `Themes can make a menu spring open with <a href="#api"><code>--ui-ease-move</code></a>. It closes with <code>--ui-ease-exit</code>.`,
     `Themes can set <a href="#api"><code>--ui-menu-padding-inline</code></a>, <code>--ui-menu-min-inline-size</code>, <code>--ui-menu-heading-font-size</code> for group headings and the <code>--ui-list-item-*</code> tokens for the items, as the brutalist theme does. Shortcuts follow <code>--ui-font-family-code-inline</code>.`,
+    `Themes can set <a href="#api"><code>--ui-menu-padding-block</code></a>, and <code>--ui-menu-item-size</code>, <code>--ui-menu-item-padding-block</code> and <code>--ui-menu-divider-gap</code> for menus and the select picker apart from lists, as the bootstrap, brutalist, m3 and shadcn themes do.`,
   ],
   message: [
     `Themes can set <a href="#api"><code>--ui-message-bg-color</code></a>, <code>--ui-message-border-color</code>, <code>--ui-message-radius</code>, <code>--ui-message-padding</code>, <code>--ui-message-font-size</code> and <code>--ui-message-avatar-size</code> for the bubbles, and <code>--ui-reactions-checked-border-color</code> for a chosen reaction, as the brutalist theme does.`,
@@ -1279,6 +1281,7 @@ export const whatsNew = {
     `<a href="#select">Filled</a> selects fade their hover background, and options highlight at once and fade back over <code>--ui-duration-fast</code>.`,
     `<a href="#rich-options">Options</a> take avatars, icons, swatches and descriptions, and the field shows the selected one's icon and label.`,
     `Themes can set <a href="#api"><code>--ui-select-bg-color</code></a>, <code>--ui-select-text-color</code> and <code>--ui-select-arrow-offset</code> for the field, and the picker's padding, group labels, chosen option and check with the other <code>--ui-select-*</code> tokens, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-select-arrow-text-color</code></a> for the arrow, as the shadcn theme does.`,
   ],
   spinner: [
     `Themes can set <a href="#api"><code>--ui-spinner-border-width</code></a> and <code>--ui-spinner-opacity</code>, as the brutalist theme does.`,

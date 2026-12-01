@@ -102,11 +102,14 @@
     --ui-letter-spacing-heading: 0;
     --ui-line-height-compact: 1.5;
     --ui-line-height-body: 1.5;
+    --ui-list-bg-color: var(--ui-surface);
     --ui-list-item-hover-bg-color: oklch(
       from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)
     );
-    --ui-list-item-size: calc(48px * var(--ui-density));
+    --ui-list-item-size: calc(56px * var(--ui-density));
+    --ui-menu-item-size: calc(48px * var(--ui-density));
     --ui-menu-min-inline-size: 7rem;
+    --ui-menu-padding-block: calc(0.5rem * var(--ui-space-scale));
     --ui-menu-radius: 0.25rem;
     --ui-on-inverse: light-dark(
       oklch(from var(--ui-palette-source) 0.96 0.012 calc(h + 24)),

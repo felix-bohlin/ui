@@ -26,6 +26,7 @@ const routed = (note: (link: string) => string) => ({
 
 export const whatsNew = {
   accordion: [
+    `Themes can set <a href="#api"><code>--ui-accordion-summary-font-size</code></a>, <code>--ui-accordion-summary-font-weight</code>, <code>--ui-accordion-summary-padding-block</code>, <code>--ui-accordion-padding-inline</code>, and <code>--ui-accordion-summary-open-bg-color</code> and <code>--ui-accordion-summary-open-text-color</code> for an open summary, as the bootstrap, govuk and shadcn themes do.`,
     `Themes can set <a href="#api"><code>--ui-accordion-summary-bg-color</code></a> and <code>--ui-accordion-summary-text-color</code> for a filled summary, <code>--ui-accordion-summary-border-color</code> for a line under it, <code>--ui-accordion-bg-color</code> and <code>--ui-accordion-border-color</code> to box a plain accordion, and <code>--ui-accordion-padding</code>, <code>--ui-accordion-content-font-size</code> and <code>--ui-accordion-icon-size</code>, as the brutalist theme does.`,
     slots(
       `Breaking: no <code>role="region"</code>, <code>aria-labelledby</code> or <code>aria-controls</code>. <a href="#accessibility"><code>details</code> and <code>summary</code></a> announce the disclosure on their own.`,
@@ -109,6 +110,7 @@ export const whatsNew = {
     ),
   ],
   avatar: [
+    `Themes can set <a href="#api"><code>--ui-avatar-size</code></a> for the default size, as the shadcn theme does.`,
     `Themes can set <a href="#api"><code>--ui-avatar-bg-color</code></a>, <code>--ui-avatar-text-color</code> and <code>--ui-avatar-border-color</code> for a ring, and the small and large sizes and the letter sizes, as the brutalist theme does.`,
     routed(
       (link) =>
@@ -172,6 +174,7 @@ export const whatsNew = {
     `<a href="#sizes">Sizes</a> follow <code>--ui-control-size</code> and its <code>-x-small</code>, <code>-small</code> and <code>-large</code> steps, which buttons share by default.`,
   ],
   badge: [
+    `Themes can set <a href="#api"><code>--ui-badge-bg-color</code></a>, <code>--ui-badge-text-color</code>, <code>--ui-badge-size</code>, <code>--ui-badge-font-size</code>, <code>--ui-badge-dot-size</code> and <code>--ui-badge-border-width</code>, as the m3 theme does.`,
     `<a href="#colors"><code>accent</code></a> fills a badge with the current palette, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives it any color.`,
     `Breaking: <code>--_anchor-tx</code> and <code>--_anchor-ty</code> are no longer overrides: the corner classes set <code>--_sign-x</code> and <code>--_sign-y</code> (<a href="#under-the-hood">Under the hood</a>).`,
     {
@@ -211,6 +214,7 @@ export const whatsNew = {
     `Text on a primary <a href="#colors">badge</a> reads <code>--ui-on-primary</code>.`,
   ],
   breadcrumb: [
+    `Themes can set <a href="#api"><code>--ui-breadcrumb-font-size</code></a> and <code>--ui-breadcrumb-text-color</code>, as the govuk and shadcn themes do.`,
     `New: a <a href="#basics">Breadcrumb</a> shows where the page sits in a hierarchy, and long trails can <a href="#overflow">scroll, shrink</a> or <a href="#overflow-menu">collapse into a menu</a>.`,
   ],
   button: [
@@ -400,6 +404,7 @@ export const whatsNew = {
     },
   ],
   carousel: [
+    `Themes can set <a href="#api"><code>--ui-carousel-media-radius</code></a> for the corners of images and videos, as the m3 theme does.`,
     `Themes can set <a href="#api"><code>--ui-carousel-button-size</code></a>, <code>--ui-carousel-button-radius</code> and <code>--ui-carousel-button-icon-size</code> for the scroll buttons, as the brutalist theme does.`,
     `<a href="#whole-photos"><code>--_media-fit: contain</code></a> shows photos whole instead of cropping them to the aspect ratio.`,
     components(
@@ -512,6 +517,7 @@ export const whatsNew = {
     },
   ],
   chip: [
+    `Themes can set <a href="#api"><code>--ui-chip-font-size</code></a>, <code>--ui-chip-font-weight</code>, <code>--ui-chip-gap</code>, <code>--ui-chip-text-color</code> and <code>--ui-chip-border-width</code>, as the govuk, m3 and shadcn themes do.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled outlined chips like the others and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-chip-bg-color</code></a>, <code>--ui-chip-outlined-bg-color</code> and <code>--ui-chip-shadow</code> for the fills and shadow, and <code>--ui-chip-padding-inline</code>, <code>--ui-chip-icon-padding-inline</code> and <code>--ui-chip-icon-size</code>, as the brutalist theme does.`,
     `<a href="#accent">Accent</a> paints a chip in the current palette, with no meaning and no dot shape, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives a tag any color.`,
@@ -1220,6 +1226,7 @@ export const whatsNew = {
     },
   ],
   range: [
+    `Themes can set <a href="#api"><code>--ui-range-thumb-size</code></a>, <code>--ui-range-thumb-bg-color</code>, <code>--ui-range-thumb-border-color</code>, <code>--ui-range-thumb-border-width</code>, <code>--ui-range-thumb-shadow</code>, <code>--ui-range-track-block-size</code> and <code>--ui-range-track-bg-color</code>, as the bootstrap, m3 and shadcn themes do.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to keep the accent on a disabled thumb while the range fades, as the brutalist theme does.`,
     {
       ...components(
@@ -1631,6 +1638,7 @@ export const whatsNew = {
     `Themes can shrink a <a href="#toggle-button">toggle button</a> while it's pressed with <code>--ui-state-active-scale</code>, except in a group.`,
   ],
   tooltip: [
+    `Themes can set <a href="#api"><code>--ui-tooltip-font-size</code></a>, as the m3 and shadcn themes do.`,
     `Themes can set <a href="#api"><code>--ui-tooltip-bg-color</code></a>, <code>--ui-tooltip-text-color</code>, <code>--ui-tooltip-border-color</code>, <code>--ui-tooltip-padding</code> and <code>--ui-tooltip-offset</code>, as the brutalist theme does.`,
     {
       ...slots(
@@ -1673,6 +1681,7 @@ export const whatsNew = {
     `Themes can make a tooltip without an arrow spring open with <a href="#api"><code>--ui-ease-move</code></a>.`,
   ],
   typography: [
+    `Themes can set <a href="#api"><code>--ui-code-text-color</code></a> for inline code, as the bootstrap theme does, and <code>--ui-font-family-kbd</code> for keys, as the shadcn theme does. Themes can set <code>--ui-link-hover-text-color</code> for hovered links, as the govuk theme does.`,
     `Themes can style <a href="#inline-text-elements"><code>kbd</code></a> with <code>--ui-kbd-bg-color</code>, <code>--ui-kbd-text-color</code>, <code>--ui-kbd-border-color</code>, <code>--ui-kbd-font-size</code> and <code>--ui-kbd-font-weight</code>, apart from <code>var</code>, as the brutalist theme does. Its font follows <code>--ui-font-family-code-inline</code>.`,
     `A <a href="#severity">severity class</a> on <code>.ui-p</code>, <code>.ui-caption</code> or <code>.ui-overline</code> colors the text in that tone, and <a href="#tabular-numbers"><code>.ui-tabular-nums</code></a> lines numbers up.`,
     `<a href="#heading-group">Overlines</a> read <code>--ui-text-subtle</code>, so a theme's secondary text color reaches them.`,

@@ -5,13 +5,13 @@
     --_current-text-color: var(--ui-text-strong);
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
-    --_font-size: var(--ui-font-size-body);
+    --_font-size: var(--ui-breadcrumb-font-size, var(--ui-font-size-body));
     --_font-weight: var(--ui-font-weight-body);
     --_gap: var(--ui-space-2);
     --_hover-text-color: var(--ui-text-strong);
     --_separator: "/";
     --_separator-text-color: var(--ui-text-subtle);
-    --_text-color: var(--ui-text-subtle);
+    --_text-color: var(--ui-breadcrumb-text-color, var(--ui-text-subtle));
 
     & > ol {
       align-items: center;

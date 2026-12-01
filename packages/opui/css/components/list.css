@@ -439,8 +439,8 @@ Lists meant to be used stand-alone or as part of Select elements
           border: 0;
           color: var(--_description-text-color);
           font-family: var(
-            --ui-font-family-code-inline,
-            var(--ui-font-family-code)
+            --ui-font-family-kbd,
+            var(--ui-font-family-code-inline, var(--ui-font-family-code))
           );
           padding: 0;
         }

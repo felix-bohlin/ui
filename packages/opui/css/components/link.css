@@ -5,6 +5,13 @@
       --_motion: var(--ui-motion);
       --_duration: calc(var(--ui-duration) * var(--_motion));
       --_ease: var(--ui-ease);
+      --_hover-text-color: var(
+        --ui-link-hover-text-color,
+        light-dark(
+          oklch(from var(--_text-color) calc(l * 0.8) c h),
+          oklch(from var(--_text-color) calc(l * 1.15) c h)
+        )
+      );
       --_text-color: var(--ui-primary-text);
 
       color: var(--_text-color);
@@ -31,20 +38,14 @@
 
       @media (hover: hover) {
         &:hover {
-          color: light-dark(
-            oklch(from var(--_text-color) calc(l * 0.8) c h),
-            oklch(from var(--_text-color) calc(l * 1.15) c h)
-          );
+          color: var(--_hover-text-color);
           text-decoration-color: currentColor;
           text-decoration-thickness: var(--ui-underline-hover-thickness);
         }
       }
 
       &:focus-visible {
-        color: light-dark(
-          oklch(from var(--_text-color) calc(l * 0.8) c h),
-          oklch(from var(--_text-color) calc(l * 1.15) c h)
-        );
+        color: var(--_hover-text-color);
         text-decoration-color: currentColor;
         text-decoration-thickness: var(--ui-underline-hover-thickness);
       }

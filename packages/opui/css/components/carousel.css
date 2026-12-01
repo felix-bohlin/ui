@@ -47,7 +47,7 @@
     --_marker-size: max(var(--ui-target-min-size), var(--ui-space-6));
     --_media-aspect-ratio: 16 / 9;
     --_media-fit: cover;
-    --_media-radius: var(--ui-radius);
+    --_media-radius: var(--ui-carousel-media-radius, var(--ui-radius));
     --_padding-block: 0px;
     --_padding-inline: 0px;
     --_scale-duration: calc(var(--ui-duration-fast) * var(--_motion));

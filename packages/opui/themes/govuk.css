@@ -3,9 +3,16 @@
 
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
+    --ui-accordion-padding-inline: calc(0px * var(--ui-space-scale));
+    --ui-accordion-summary-font-size: var(--ui-font-size-h3);
+    --ui-accordion-summary-padding-block: calc(
+      0.625rem * var(--ui-space-scale) / 1.25
+    );
     --ui-backdrop-blur: 0px;
     --ui-border-color: light-dark(oklch(0.851 0 0), oklch(0.404 0 0));
     --ui-border-color-raised: var(--ui-border-color);
+    --ui-breadcrumb-font-size: var(--ui-font-size-small);
+    --ui-breadcrumb-text-color: var(--ui-text);
     --ui-radius: 0px;
     --ui-button-accent: var(--ui-text-strong);
     --ui-button-accent-filled: oklch(0.514 0.11 161);
@@ -25,8 +32,18 @@
     --ui-callout-content-gap: calc(0.9375rem * var(--ui-space-scale) / 1.25);
     --ui-callout-font-size: var(--ui-font-size-body);
     --ui-callout-title-font-size: var(--ui-font-size-h3);
+    --ui-chip-bg-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.905 0.027 calc(h - 3.5)),
+      oklch(from var(--ui-palette-source) 0.333 0.078 calc(h - 0.8))
+    );
+    --ui-chip-border-width: 0px;
+    --ui-chip-font-size: var(--ui-font-size-body);
     --ui-chip-padding-inline: calc(0.5rem * var(--ui-space-scale) / 1.25);
     --ui-chip-size: calc(1.875rem * var(--ui-density));
+    --ui-chip-text-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.333 0.078 calc(h - 0.8)),
+      oklch(from var(--ui-palette-source) 0.905 0.027 calc(h - 3.5))
+    );
     --ui-choice-accent: var(--ui-text-strong);
     --ui-choice-bg-color: transparent;
     --ui-choice-checked: mark;
@@ -89,6 +106,10 @@
     --ui-line-height-body: 1.3158;
     --ui-link-focus: highlight;
     --ui-link-font-weight: 400;
+    --ui-link-hover-text-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.333 0.078 calc(h - 0.8)),
+      oklch(from var(--ui-primary-text) calc(l * 1.15) c h)
+    );
     --ui-link-visited-text-color: light-dark(
       oklch(0.422 0.168 292.3),
       oklch(0.715 0.081 299.4)

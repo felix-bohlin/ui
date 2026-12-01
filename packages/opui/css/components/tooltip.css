@@ -14,7 +14,7 @@
       background-color: var(--_bg-color);
       border-radius: var(--ui-radius-small);
       color: var(--_text-color);
-      font-size: var(--ui-font-size-small);
+      font-size: var(--ui-tooltip-font-size, var(--ui-font-size-small));
       line-height: var(--ui-line-height-tight);
       margin: var(--_offset);
       max-inline-size: var(--_max-inline-size);

@@ -52,6 +52,7 @@
       Monaco, Droid Sans Mono, Source Code Pro, Cascadia Code, Menlo, Consolas,
       DejaVu Sans Mono, monospace;
     /* --ui-font-family-code-inline: var(--ui-font-family-code); */
+    /* --ui-font-family-kbd: var(--ui-font-family-code-inline); */
     /* --ui-font-family-heading: var(--ui-font-family-body); */
 
     --ui-font-size-100: 0.75rem;
@@ -135,8 +136,14 @@
     /* --ui-accordion-content-font-size: var(--ui-font-size-body); */
     /* --ui-accordion-icon-size: var(--ui-icon-size); */
     /* --ui-accordion-padding: var(--ui-card-padding); */
+    /* --ui-accordion-padding-inline: var(--ui-accordion-padding); */
     /* --ui-accordion-summary-bg-color: transparent; */
     /* --ui-accordion-summary-border-color: var(--ui-border-color); */
+    /* --ui-accordion-summary-font-size: var(--ui-font-size-body); */
+    /* --ui-accordion-summary-font-weight: var(--ui-font-weight-heading); */
+    /* --ui-accordion-summary-open-bg-color: var(--ui-surface-tonal); */
+    /* --ui-accordion-summary-open-text-color: var(--ui-text-strong); */
+    /* --ui-accordion-summary-padding-block: var(--ui-accordion-padding); */
     /* --ui-accordion-summary-text-color: currentColor; */
 
     /* Avatar */
@@ -146,8 +153,21 @@
     /* --ui-avatar-font-size: 1em; */
     /* --ui-avatar-font-size-large: var(--ui-font-size-large); */
     /* --ui-avatar-size-small: var(--ui-control-size-small); */
+    /* --ui-avatar-size: var(--ui-control-size); */
     /* --ui-avatar-size-large: var(--ui-control-size-large); */
     /* --ui-avatar-text-color: var(--ui-on-primary); */
+
+    /* Badge */
+    /* --ui-badge-bg-color: var(--ui-primary); */
+    /* --ui-badge-border-width: var(--ui-border-width-large); */
+    /* --ui-badge-dot-size: var(--ui-space-2); */
+    /* --ui-badge-font-size: var(--ui-font-size-caption); */
+    /* --ui-badge-size: var(--ui-space-5); */
+    /* --ui-badge-text-color: var(--ui-on-primary); */
+
+    /* Breadcrumb */
+    /* --ui-breadcrumb-font-size: var(--ui-font-size-body); */
+    /* --ui-breadcrumb-text-color: var(--ui-text-subtle); */
 
     /* Button */
     /* --ui-button-accent: light-dark(var(--ui-color-16), var(--ui-color-1)); */
@@ -200,14 +220,20 @@
     /* --ui-carousel-button-icon-size: 60%; */
     /* --ui-carousel-button-radius: var(--ui-radius-round); */
     /* --ui-carousel-button-size: var(--ui-button-size-small); */
+    /* --ui-carousel-media-radius: var(--ui-radius); */
 
     /* Chip */
     /* --ui-chip-bg-color: var(--ui-surface-tonal); */
+    /* --ui-chip-border-width: var(--ui-border-width); */
+    /* --ui-chip-font-size: var(--ui-font-size-caption); */
+    /* --ui-chip-font-weight: var(--ui-font-weight-emphasis); */
+    /* --ui-chip-gap: var(--ui-space-1); */
     /* --ui-chip-icon-padding-inline: var(--ui-space-1); */
     /* --ui-chip-icon-size: var(--ui-icon-size-small); */
     /* --ui-chip-outlined-bg-color: var(--ui-surface); */
     /* --ui-chip-padding-inline: var(--ui-space-2); */
     /* --ui-chip-shadow: var(--ui-shadow-control); */
+    /* --ui-chip-text-color: var(--ui-text-strong); */
 
     /* Dialog */
     /* --ui-dialog-bg-color: var(--ui-surface-overlay); */
@@ -271,6 +297,15 @@
     /* Progress */
     /* --ui-progress-block-size: var(--ui-space-1); */
     /* --ui-progress-value-border-color: var(--ui-border-color); */
+
+    /* Range */
+    /* --ui-range-thumb-bg-color: var(--ui-choice-accent); */
+    /* --ui-range-thumb-border-color: var(--ui-surface); */
+    /* --ui-range-thumb-border-width: 3px; */
+    /* --ui-range-thumb-shadow: var(--ui-shadow-control); */
+    /* --ui-range-thumb-size: 3ex; */
+    /* --ui-range-track-bg-color: var(--ui-track-bg-color); */
+    /* --ui-range-track-block-size: 0.75ex; */
 
     /* Rating */
     /* --ui-rating-accent: var(--ui-warning); */
@@ -361,6 +396,7 @@
     /* Tooltip */
     /* --ui-tooltip-bg-color: var(--ui-surface-inverse); */
     /* --ui-tooltip-border-color: var(--ui-border-color); */
+    /* --ui-tooltip-font-size: var(--ui-font-size-small); */
     /* --ui-tooltip-offset: var(--ui-space-2); */
     /* --ui-tooltip-padding: var(--ui-space-1) var(--ui-space-2); */
     /* --ui-tooltip-text-color: var(--ui-on-inverse); */
@@ -601,6 +637,7 @@
       var(--ui-text-strong)
     );
     /* --ui-code-border-color: var(--ui-border-color); */
+    /* --ui-code-text-color: var(--ui-critical-text); */
     /* --ui-kbd-bg-color: var(--ui-surface-inverse); */
     /* --ui-kbd-border-color: var(--ui-border-color); */
     /* --ui-kbd-font-size: var(--ui-font-size-caption); */
@@ -831,6 +868,7 @@
       )
     );
     /* --ui-link-visited-text-color: var(--ui-primary-text); */
+    /* --ui-link-hover-text-color: oklch(from var(--ui-primary-text) calc(l * 0.8) c h); */
     /* --ui-primary-tonal: light-dark(var(--ui-color-6), var(--ui-color-11)); */
     /* --ui-on-primary-tonal: light-dark(var(--ui-gray-15), var(--ui-gray-1)); */
     --ui-selected-strong: var(--ui-primary);

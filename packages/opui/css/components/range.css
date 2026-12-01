@@ -18,7 +18,7 @@
     );
     --_focus-ring-duration: calc(var(--ui-duration) * var(--_motion));
     --_thumb-duration: calc(var(--ui-duration-fast) * var(--_motion));
-    --_thumb-size: 3ex;
+    --_thumb-size: var(--ui-range-thumb-size, 3ex);
 
     @media print {
       print-color-adjust: exact;
@@ -29,10 +29,10 @@
     }
 
     --_track-base-bg-color: var(
-      --ui-track-bg-color,
-      var(--ui-field-border-color)
+      --ui-range-track-bg-color,
+      var(--ui-track-bg-color, var(--ui-field-border-color))
     );
-    --_track-block-size: 0.75ex;
+    --_track-block-size: var(--ui-range-track-block-size, 0.75ex);
     --_track-radius: var(--ui-radius-round);
 
     .ui-field-container {
@@ -128,8 +128,12 @@
         var(--ui-space-2),
         var(--_thumb-size) / 2 + var(--ui-space-2) - var(--ui-space-5) / 2
       );
-      --_thumb-bg-color: var(--_accent);
-      --_thumb-border-width: 3px;
+      --_thumb-bg-color: var(--ui-range-thumb-bg-color, var(--_accent));
+      --_thumb-border-color: var(
+        --ui-range-thumb-border-color,
+        var(--ui-surface)
+      );
+      --_thumb-border-width: var(--ui-range-thumb-border-width, 3px);
       --_thumb-offset: calc(
         (var(--_track-block-size) - var(--_thumb-size)) / 2
       );
@@ -230,7 +234,7 @@
         appearance: none;
         background: var(--_thumb-bg-color);
         block-size: var(--_thumb-size);
-        border: var(--_thumb-border-width) solid var(--ui-surface);
+        border: var(--_thumb-border-width) solid var(--_thumb-border-color);
         border-radius: 50%;
         box-shadow: 0 0 0 var(--_thumb-ripple-size)
           var(--_thumb-ripple-bg-color);
@@ -247,7 +251,7 @@
         appearance: none;
         background: var(--_thumb-bg-color);
         block-size: var(--_thumb-size);
-        border: var(--_thumb-border-width) solid var(--ui-surface);
+        border: var(--_thumb-border-width) solid var(--_thumb-border-color);
         border-radius: 50%;
         box-shadow: 0 0 0 var(--_thumb-ripple-size)
           var(--_thumb-ripple-bg-color);
@@ -256,6 +260,20 @@
         margin-block-start: var(--_thumb-offset);
 
         transition: box-shadow var(--_thumb-duration) var(--_ease);
+      }
+
+      @container style(--ui-range-thumb-shadow) {
+        &::-webkit-slider-thumb {
+          box-shadow:
+            var(--ui-range-thumb-shadow),
+            0 0 0 var(--_thumb-ripple-size) var(--_thumb-ripple-bg-color);
+        }
+
+        &::-moz-range-thumb {
+          box-shadow:
+            var(--ui-range-thumb-shadow),
+            0 0 0 var(--_thumb-ripple-size) var(--_thumb-ripple-bg-color);
+        }
       }
 
       /* Element state */

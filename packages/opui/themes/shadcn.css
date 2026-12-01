@@ -6,16 +6,20 @@
     --ui-accordion-content-font-size: var(--ui-font-size-small);
     --ui-accordion-icon-size: var(--ui-icon-size);
     --ui-accordion-padding: calc(1rem * var(--ui-space-scale));
+    --ui-accordion-summary-font-size: var(--ui-font-size-small);
+    --ui-accordion-summary-font-weight: var(--ui-font-weight-emphasis);
     --ui-avatar-bg-color: var(--ui-surface-tonal);
     --ui-avatar-font-size: var(--ui-font-size-small);
     --ui-avatar-font-size-large: var(--ui-font-size-small);
     --ui-avatar-font-size-small: var(--ui-font-size-caption);
+    --ui-avatar-size: calc(2rem * var(--ui-density) / 0.9);
     --ui-avatar-size-small: calc(1.5rem * var(--ui-density) / 0.9);
     --ui-avatar-text-color: var(--ui-text-subtle);
     --ui-backdrop-bg-color: oklch(0 0 0 / 0.5);
     --ui-backdrop-blur: 0px;
     --ui-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 0.1));
     --ui-border-color-raised: var(--ui-border-color);
+    --ui-breadcrumb-font-size: var(--ui-font-size-small);
     --ui-radius: 0.875rem;
     --ui-radius-small: 0.5rem;
     --ui-radius-x-small: 4px;
@@ -46,6 +50,7 @@
     --ui-card-padding: calc(1.5rem * var(--ui-space-scale));
     --ui-card-title-font-size: var(--ui-font-size-body);
     --ui-carousel-button-icon-size: 50%;
+    --ui-chip-font-weight: var(--ui-font-weight-emphasis);
     --ui-chip-outlined-bg-color: transparent;
     --ui-chip-radius: var(--ui-radius-round);
     --ui-chip-shadow: none;
@@ -88,6 +93,13 @@
     --ui-drawer-radius: var(--ui-dialog-radius);
     --ui-drawer-shadow: var(--ui-dialog-shadow);
     --ui-drawer-title-font-size: var(--ui-font-size-h6);
+    --ui-range-thumb-bg-color: oklch(1 0 0);
+    --ui-range-thumb-border-color: var(--ui-primary);
+    --ui-range-thumb-border-width: 1px;
+    --ui-range-thumb-shadow: var(--ui-shadow-control);
+    --ui-range-thumb-size: 1rem;
+    --ui-range-track-bg-color: var(--ui-surface-tonal);
+    --ui-range-track-block-size: 0.375rem;
     --ui-state-disabled-opacity: 0.5;
     --ui-duration-slow: 0.2s;
     --ui-field-bg-color: light-dark(
@@ -110,6 +122,7 @@
     --ui-font-family-body:
       Geist, Inter, Roboto, Helvetica Neue, Arial Nova, Nimbus Sans, Arial,
       sans-serif;
+    --ui-font-family-kbd: var(--ui-font-family-body);
     --ui-font-size-control: 0.875rem;
     --ui-font-weight-heading: 600;
     --ui-gray-chroma: 0;
@@ -208,6 +221,7 @@
     --ui-toggle-button-font-weight: var(--ui-font-weight-emphasis);
     --ui-toggle-button-hover-bg-color: var(--ui-surface-tonal);
     --ui-tooltip-bg-color: var(--ui-text-strong);
+    --ui-tooltip-font-size: var(--ui-font-size-caption);
     --ui-tooltip-padding: calc(0.375rem * var(--ui-space-scale))
       calc(0.75rem * var(--ui-space-scale));
     --ui-tooltip-text-color: var(--ui-surface);

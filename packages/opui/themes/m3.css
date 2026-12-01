@@ -8,11 +8,18 @@
     --ui-avatar-text-color: var(--ui-on-primary-tonal);
     --ui-backdrop-bg-color: oklch(0 0 0 / 0.32);
     --ui-backdrop-blur: 0px;
+    --ui-badge-bg-color: var(--ui-critical-fill);
+    --ui-badge-border-width: 0px;
+    --ui-badge-dot-size: calc(0.375rem * var(--ui-space-scale));
+    --ui-badge-font-size: 0.6875rem;
+    --ui-badge-size: calc(1rem * var(--ui-space-scale));
+    --ui-badge-text-color: var(--ui-on-fill);
     --ui-border-color: light-dark(
       oklch(from var(--ui-palette-source) 0.83 0.0178 calc(h + 14)),
       oklch(from var(--ui-palette-source) 0.398 0.017 calc(h + 10))
     );
     --ui-border-color-raised: transparent;
+    --ui-carousel-media-radius: 1.75rem;
     --ui-radius: 0.75rem;
     --ui-button-radius: 1e5px;
     --ui-button-font-weight: 500;
@@ -27,6 +34,9 @@
     --ui-button-padding-inline-x-small: 0.75rem;
     --ui-button-text-padding-inline: 0.75rem;
     --ui-card-actions-padding-block: 0 calc(1rem * var(--ui-space-scale));
+    --ui-chip-font-size: var(--ui-font-size-small);
+    --ui-chip-font-weight: var(--ui-font-weight-emphasis);
+    --ui-chip-gap: calc(0.5rem * var(--ui-space-scale));
     --ui-chip-icon-padding-inline: calc(0.5rem * var(--ui-space-scale));
     --ui-chip-icon-size: 1.125rem;
     --ui-chip-padding-inline: calc(1rem * var(--ui-space-scale));
@@ -131,6 +141,9 @@
       oklch(from var(--ui-palette-source) 0.242 0.14 calc(h - 8)),
       oklch(from var(--ui-palette-source) 0.918 0.048 calc(h + 9))
     );
+    --ui-range-thumb-border-width: 0px;
+    --ui-range-thumb-size: 20px;
+    --ui-range-track-block-size: 4px;
     --ui-selected: var(--ui-surface-tonal);
     --ui-on-selected: var(--ui-text-strong);
     --ui-radio-checked-bg-color: transparent;
@@ -222,6 +235,7 @@
     --ui-toggle-button-font-weight: var(--ui-font-weight-label);
     --ui-toggle-button-icon-size: 1.125rem;
     --ui-toggle-button-padding-inline: calc(0.75rem * var(--ui-space-scale));
+    --ui-tooltip-font-size: var(--ui-font-size-caption);
     --ui-tooltip-offset: calc(0.25rem * var(--ui-space-scale));
     --ui-track-bg-color: light-dark(
       oklch(from var(--ui-palette-source) 0.914 0.014 calc(h + 21)),

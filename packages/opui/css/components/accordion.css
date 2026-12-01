@@ -19,7 +19,10 @@
     --_padding-inline: 0em;
     --_radius: var(--ui-radius);
     --_summary-bg-color: transparent;
-    --_summary-padding-block: var(--_padding);
+    --_summary-padding-block: var(
+      --ui-accordion-summary-padding-block,
+      var(--_padding)
+    );
     --_summary-padding-inline: var(--_padding-inline);
     --_summary-text-color: currentColor;
 
@@ -42,7 +45,7 @@
       --_focus-ring-offset: var(--ui-focus-ring-inset);
       --_margin-inline: 0;
       --_overflow: hidden;
-      --_padding-inline: var(--_padding);
+      --_padding-inline: var(--ui-accordion-padding-inline, var(--_padding));
       --_summary-bg-color: var(--ui-accordion-summary-bg-color, transparent);
       --_summary-text-color: var(
         --ui-accordion-summary-text-color,
@@ -51,6 +54,16 @@
 
       @container style(--ui-accordion-summary-bg-color) {
         --_content-padding-block: var(--_padding);
+      }
+
+      &:not(:where(.ui-transparent) > *)[open] {
+        @container style(--ui-accordion-summary-open-bg-color) {
+          --_summary-bg-color: var(--ui-accordion-summary-open-bg-color);
+        }
+
+        @container style(--ui-accordion-summary-open-text-color) {
+          --_summary-text-color: var(--ui-accordion-summary-open-text-color);
+        }
       }
     }
 
@@ -84,11 +97,18 @@
       background-color: var(--_summary-bg-color);
       color: var(--_summary-text-color);
       cursor: pointer;
-      font-weight: var(--ui-font-weight-heading);
+      font-weight: var(
+        --ui-accordion-summary-font-weight,
+        var(--ui-font-weight-heading)
+      );
       padding-block: var(--_summary-padding-block);
       padding-inline: var(--_summary-padding-inline);
       -webkit-user-select: none;
       user-select: none;
+
+      @container style(--ui-accordion-summary-font-size) {
+        font-size: var(--ui-accordion-summary-font-size);
+      }
 
       &:focus-visible {
         border-radius: var(--_radius);
@@ -212,6 +232,10 @@
 
     @container style(--ui-accordion-padding) {
       --_item-padding-inline: var(--ui-accordion-padding);
+    }
+
+    @container style(--ui-accordion-padding-inline) {
+      --_item-padding-inline: var(--ui-accordion-padding-inline);
     }
 
     &.ui-transparent {

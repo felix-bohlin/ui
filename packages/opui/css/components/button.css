@@ -330,13 +330,25 @@
     :where(.ui-control-group.ui-small) > & {
       --_font-size: var(--ui-font-size-small);
       --_padding-inline: var(--ui-button-padding-inline-small, 1.25ex);
+      --_radius: var(
+        --ui-control-radius-small,
+        var(--ui-button-radius, var(--ui-radius))
+      );
       --_size: var(--ui-button-size-small);
       padding-block: 0;
     }
 
     &.ui-large,
     :where(.ui-control-group.ui-large) > & {
+      --_font-size: var(
+        --ui-font-size-control-large,
+        var(--ui-font-size-control)
+      );
       --_padding-inline: var(--ui-button-padding-inline-large, 2.5ex);
+      --_radius: var(
+        --ui-control-radius-large,
+        var(--ui-button-radius, var(--ui-radius))
+      );
       --_size: var(--ui-button-size-large);
     }
 

@@ -81,7 +81,7 @@ export default {
   },
   "--_size": {
     description:
-      "Width and height of the checkbox and radio input, which the label centers on. Defaults to `--ui-choice-size`, set by the size classes. `switch.css` sets it to the track height.",
+      "Width and height of the checkbox and radio input, which the label centers on. Defaults to `--ui-choice-size`, set by the size classes. `radio.css` sets it to `--ui-radio-size` first, and `switch.css` to the track height.",
     kind: "input",
   },
 } satisfies CustomProperties

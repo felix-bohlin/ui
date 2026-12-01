@@ -63,6 +63,7 @@
     --ui-font-size-700: 2rem;
     --ui-font-size-800: 2.5rem;
     --ui-font-size-900: 3.5rem;
+    /* --ui-font-size-control-large: var(--ui-font-size-control); */
 
     --ui-fluid-min-inline-size: 20rem;
     --ui-fluid-max-inline-size: 48rem;
@@ -116,6 +117,16 @@
     /* --ui-field-accent: var(--ui-primary); */
     /* --ui-field-gap: var(--ui-space-1); */
     /* --ui-field-line-height: var(--ui-line-height-tight); */
+    /* --ui-field-affix-bg-color: var(--ui-surface-tonal); */
+    /* --ui-field-disabled-bg-color: var(--ui-surface-tonal); */
+    /* --ui-field-end-text-gap: var(--ui-field-gap); */
+    /* --ui-field-focus-border-color: var(--ui-focus-border-color); */
+    /* --ui-field-font-size: var(--ui-font-size-control); */
+    /* --ui-field-group-gap: var(--ui-space-5); */
+    /* --ui-field-invalid-helper-font-weight: var(--ui-font-weight-label); */
+    /* --ui-field-padding-inline-small: var(--ui-field-padding-inline); */
+    /* --ui-field-start-text-gap: var(--ui-field-gap); */
+    /* --ui-fieldset-legend-margin-block-end: var(--ui-space-4); */
     --ui-field-border-width: 1px;
 
     /* Accordion */
@@ -428,16 +439,22 @@
     /* --ui-choice-checked: fill; */
     /* --ui-choice-bg-color: var(--ui-surface); */
     /* --ui-choice-card-padding: var(--ui-card-padding); */
+    /* --ui-choice-card-radius: var(--ui-radius); */
     /* --ui-choice-card-selected-bg-color: oklch(from var(--ui-choice-accent) l c h / var(--ui-state-selected-alpha-accent)); */
     /* --ui-choice-card-selected-text-color: var(--ui-text-strong); */
     /* --ui-choice-card-shadow: var(--ui-shadow-surface); */
     /* --ui-choice-checked-border-color: var(--ui-choice-accent); */
+    /* --ui-choice-gap: var(--ui-space-2); */
     /* --ui-choice-label-font-weight: var(--ui-font-weight-body); */
     /* --ui-radio-checked-bg-color: var(--ui-choice-accent); */
     /* --ui-radio-dot-bg-color: var(--ui-choice-on-accent); */
+    /* --ui-radio-dot-size: calc(var(--ui-radio-size) / 2); */
+    /* --ui-radio-size: var(--ui-choice-size); */
     /* --ui-switch-thumb-border-color: var(--ui-border-color); */
     /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
+    /* --ui-switch-thumb-checked-size: var(--ui-switch-track-block-size); */
     /* --ui-switch-thumb-offset: 4px; */
+    /* --ui-switch-track-border-color: var(--ui-choice-border-color); */
     --_ui-choice-fill-max-lightness: 0.62;
     --ui-choice-label-offset: 0px;
 
@@ -598,6 +615,8 @@
     /* --ui-control-border-color-filled: oklch(0 0 0); */
     /* --ui-control-disabled: gray; */
     /* --ui-control-on-accent: var(--ui-on-primary); */
+    /* --ui-control-radius-large: var(--ui-radius); */
+    /* --ui-control-radius-small: var(--ui-radius); */
     /* --ui-track-bg-color: var(--ui-surface-tonal); */
 
     /* Control sizes - shared scale for fields and buttons so they line up. */

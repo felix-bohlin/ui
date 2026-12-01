@@ -167,6 +167,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Border width of `Checkbox`, `Radio` and the `Switch` track. When unset, `--ui-field-border-width`. Set it when a design draws its choices with a different border than its fields, like Material 3's 2dp checkbox, radio and switch outlines next to its 1dp outlined fields. The check and the dot fit inside it.",
   "--ui-choice-card-padding":
     "Padding of a `Checkbox` or `Radio` card (`.ui-card`). When unset, `--ui-card-padding`, else `--ui-space-4`. Small and x-small cards pad `--ui-space-2`.",
+  "--ui-choice-card-radius":
+    "Corner radius of a `Checkbox`, `Radio` or `Switch` card (`.ui-card`). When unset, `--ui-radius`, like other cards.",
   "--ui-choice-card-selected-bg-color":
     "Background of a checked `Checkbox` or `Radio` card (`.ui-card`). When unset, the choice accent at `--ui-state-selected-alpha-accent`. Pair it with `--ui-choice-card-selected-text-color`.",
   "--ui-choice-card-selected-text-color":
@@ -179,6 +181,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "The fill of a checked `Checkbox`, `Radio` and `Switch` when no optional accent token is set: `--ui-primary`, with its lightness capped in dark mode so the mark keeps 3:1 against its surface.",
   "--ui-choice-checked-border-color":
     "Border of a checked `Checkbox`, `Radio` and `Switch` track and of a checked choice card. When unset, the choice accent, so the border and the fill are one color. An invalid choice keeps its invalid border.",
+  "--ui-choice-gap":
+    "Space between a `Checkbox`, `Radio` or `Switch` and its label. When unset, `--ui-space-2`.",
   "--ui-choice-invalid-accent":
     "The fill of a checked invalid `Checkbox`, `Radio` and `Switch`: `--ui-invalid`, with its lightness capped in dark mode like `--ui-choice-checked-accent`.",
   "--ui-choice-label-font-weight":
@@ -226,6 +230,10 @@ export const themeTokenDescriptions: Record<string, string> = {
     "How a disabled `Button`, `ToggleButton`, `Chip` and range show it. `fade` fades every one with `--ui-state-disabled-opacity` and keeps its colors, like Bootstrap and shadcn. When unset (`gray`), filled and tonal buttons, checked toggle buttons and chips without `.ui-outlined` fade, while text and outlined buttons, unchecked toggle buttons and outlined chips gray their text and border with `--ui-text-disabled` and a range grays its thumb. `Checkbox`, `Radio`, `Switch` and fields always fade.",
   "--ui-control-on-accent":
     "Text and mark color on a `--ui-control-accent` fill. Set it with `--ui-control-accent`. `--ui-button-on-accent` and `--ui-choice-on-accent` override it per component.",
+  "--ui-control-radius-large":
+    "Corner radius of a `Button` and a `Field` with `.ui-large`. When unset, each keeps its own: `--ui-button-radius` and `--ui-field-radius`, then `--ui-radius`. Round buttons stay round.",
+  "--ui-control-radius-small":
+    "Corner radius of a `Button` and a `Field` with `.ui-small`. When unset, each keeps its own: `--ui-button-radius` and `--ui-field-radius`, then `--ui-radius`. Round buttons stay round.",
   "--ui-control-size":
     "Shared default height for fields and buttons so they line up.",
   "--ui-control-size-large": "Shared large height for fields and buttons.",
@@ -306,6 +314,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Easing for movement a theme may make springy: the `Tabs` indicator, the press scale, and `Menu`, the select picker, `Tooltip` and toasts as they open. Never for anything closing. When unset, each reads its own easing; a `linear()` spring with a little overshoot gives the controls some bounce.",
   "--ui-field-accent":
     "Border of a focused field the pointer focused, such as a `Select`, the focused box of a `OneTimeCode` and, once set, the caret of `TextField`, `Textarea` and `NumberField`. When unset, `--ui-primary`, and the caret keeps the page's caret color. Invalid fields take `--ui-invalid`.",
+  "--ui-field-affix-bg-color":
+    "Background of the text at the start or end of a field (`.ui-start` and `.ui-end` without a button), filling the field's height. When unset, they have none.",
   "--ui-field-bg-color":
     "Background of a `Field` around a text input, select or textarea. When unset, `--ui-surface`, the page color.",
   "--ui-field-border-color":
@@ -314,14 +324,26 @@ export const themeTokenDescriptions: Record<string, string> = {
     "How much of `--ui-text-strong` shows through `--ui-field-border-color`. `50%`, and `70%` with more contrast.",
   "--ui-field-border-width":
     "Border width for fields, `Checkbox`, `Radio` and `Switch`.",
+  "--ui-field-disabled-bg-color":
+    "Background of a disabled `Field` without `.ui-filled`, which still fades with `--ui-state-disabled-opacity`. When unset, it keeps its fill.",
+  "--ui-field-end-text-gap":
+    "Space between a field's control and its end text. When unset, `--ui-field-gap`, then `--ui-space-1`.",
+  "--ui-field-focus-border-color":
+    "Border of a focused field, such as a `TextField`, `Textarea` or `Select`, with the focus ring. When unset, `--ui-focus-border-color`, then the field's border color. Invalid fields keep theirs.",
+  "--ui-field-font-size":
+    "Font size of the text in a default-size field: the input, select or textarea, and the text at its start and end. When unset, `--ui-font-size-control`, the size buttons keep.",
   "--ui-field-gap":
-    "Space between a field's label, start text and control, and between the control and its end text. When unset, `--ui-space-1`.",
+    "Space between a field's label, start text and control, and between the control and its end text. When unset, `--ui-space-1`. `--ui-field-start-text-gap` and `--ui-field-end-text-gap` set the space around the helper texts apart.",
+  "--ui-field-group-gap":
+    "Space between the fields of a `FieldGroup`. When unset, `--ui-space-5`. Groups of only checkboxes, radios or switches, and of only buttons, keep `--ui-space-2`.",
   "--ui-field-helper-font-size":
     "Font size for helper and end text under a field.",
   "--ui-field-helper-line-height":
     "Line height for helper and end text under a field.",
   "--ui-field-helper-text-color":
     "Text color for helper and end text under a field.",
+  "--ui-field-invalid-helper-font-weight":
+    "Font weight of the start and end text of an invalid `Field`, and of the end text of an invalid `Fieldset`. When unset, they keep the weight around them.",
   "--ui-field-label-font-size": "Font size for field labels.",
   "--ui-field-label-font-weight":
     "Font weight for emphasized field labels and legends.",
@@ -332,6 +354,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Horizontal padding inside a `Field` around a text input, select or textarea. When unset, `--ui-space-2`. `.ui-large` reads `--ui-field-padding-inline-large`.",
   "--ui-field-padding-inline-large":
     "Horizontal padding inside a `Field` with `.ui-large`, around a text input, select or textarea. When unset, `--ui-space-4`.",
+  "--ui-field-padding-inline-small":
+    "Horizontal padding inside a `Field` with `.ui-small`. When unset, `--ui-field-padding-inline`, then `--ui-space-2`.",
   "--ui-field-placeholder-text-color":
     "Color of placeholder text in fields. When unset, `--ui-text-subtle`.",
   "--ui-field-radius":
@@ -343,6 +367,10 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-field-size-large": "Field height with `.ui-large`.",
   "--ui-field-size-small": "Field height with `.ui-small`.",
   "--ui-field-size-x-small": "Field height with `.ui-x-small`.",
+  "--ui-field-start-text-gap":
+    "Space between a field's start text and its control. When unset, `--ui-field-gap`, then `--ui-space-1`.",
+  "--ui-fieldset-legend-margin-block-end":
+    "Space under the legend of a `Fieldset` without a description. When unset, `--ui-space-4`.",
   "--ui-fluid-max-inline-size":
     "Viewport inline size where `--ui-fluid-progress` reaches 1 and the fluid heading sizes their maximum, 48rem.",
   "--ui-fluid-min-inline-size":
@@ -394,6 +422,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Font size of captions, `Badge`, `Chip`, `Divider` labels, `List` secondary text, `Menu` shortcuts, overlines, `small`, `figcaption` and x-small buttons, toggles and fields. Defaults to `--ui-font-size-100`.",
   "--ui-font-size-control":
     "Font size of the default `Button`, `Field`, `Tabs` and `ToggleButton`. Small and x-small sizes read `--ui-font-size-small` and `--ui-font-size-caption`. Defaults to `--ui-font-size-300`.",
+  "--ui-font-size-control-large":
+    "Font size of a `Button`, `Field` and `ToggleButton` with `.ui-large`. When unset, each keeps its default size: `--ui-font-size-control`, and for fields `--ui-field-font-size` first.",
   "--ui-font-size-h1":
     "Font size for `h1` and `.ui-h1`. Grows from `--ui-font-size-700` to `--ui-font-size-900` with `--ui-fluid-progress`.",
   "--ui-font-size-h2":
@@ -614,6 +644,10 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Background of a checked `Radio` around its dot. When unset, the choice accent. Set it with `--ui-radio-dot-bg-color` for a ring with a dot.",
   "--ui-radio-dot-bg-color":
     "Color of the dot of a checked `Radio`. When unset, `--ui-choice-on-accent`. `currentColor` takes the label's text color.",
+  "--ui-radio-dot-size":
+    "Size of the dot of a checked `Radio` at the default size. When unset, about half the inside of the radio, rounded down to whole pixels. Small, x-small and large radios, and radios in a dense `List`, keep that.",
+  "--ui-radio-size":
+    "Size of a `Radio` at the default size, apart from `Checkbox`. When unset, `--ui-choice-size`. Small, x-small and large radios, and radios in a dense `List`, keep their `--ui-choice-size-*`.",
   "--ui-radius":
     "Corner radius for every component: cards, callouts, menus, buttons and fields follow it, and small parts like `kbd`, tooltips and checkboxes never get rounder than it. Set it to `0` for square corners. Takes a single length.",
   "--ui-radius-large":
@@ -757,6 +791,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Border of the `Switch` thumb, `--ui-border-width` wide. When unset, the thumb has no border.",
   "--ui-switch-thumb-checked-bg-color":
     "Color of the checked `Switch` thumb. When unset, `--ui-choice-on-accent`.",
+  "--ui-switch-thumb-checked-size":
+    "Size of the thumb of a checked `Switch` at the default size, drawn with an outline in the thumb's color, so the thumb grows when checked. When unset, the track height less four border widths. Small, x-small and large switches, and switches in a `List` or `Menu`, keep that.",
   "--ui-switch-thumb-offset":
     "Space between the `Switch` thumb and the start or end of the track. When unset, the space above and below the thumb, so it sits evenly in the track.",
   "--ui-switch-thumb-size": "Diameter of the `Switch` thumb.",
@@ -775,6 +811,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Height of the `Switch` track with `.ui-small`, and in `List` rows unless the switch has a size class.",
   "--ui-switch-track-block-size-x-small":
     "Height of the `Switch` track with `.ui-x-small`.",
+  "--ui-switch-track-border-color":
+    "Border of the track of an unchecked `Switch`. When unset, `--ui-choice-border-color`, then `--ui-field-border-color`. Checked tracks take `--ui-choice-checked-border-color`.",
   "--ui-switch-track-inline-size":
     "Width of the `Switch` track. Twice `--ui-switch-track-block-size` until a theme sets it.",
   "--ui-switch-track-inline-size-large":

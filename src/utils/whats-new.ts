@@ -223,6 +223,7 @@ export const whatsNew = {
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled buttons of every variant and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
     `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-icon-size</code> and <code>--ui-button-icon-gap</code> for their icons, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> for large buttons, and <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the corners of small and large ones, as the bootstrap theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> and <code>--_min-height</code> is <code>--_size</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `The <a href="#file-upload">file input</a> takes <code>--ui-field-shadow</code> and <code>--ui-radius-small</code> like other fields.`,
@@ -437,6 +438,7 @@ export const whatsNew = {
     `<a href="#component-properties"><code>--_marker-selected-padding</code></a> and <code>--_marker-border-color</code> style the markers.`,
   ],
   checkbox: [
+    `Themes can set <a href="#api"><code>--ui-choice-gap</code></a> for the space between a box and its label and <code>--ui-choice-card-radius</code> for the corners of cards, as the govuk and shadcn themes do.`,
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
     `Themes can set <a href="#basics"><code>--ui-choice-checked: icon</code></a> to fill a checked box and draw <code>--ui-icon-check</code> as its check, so it follows the icon set, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-choice-checked-border-color</code></a> to keep a border on checked boxes, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked box, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
@@ -854,6 +856,7 @@ export const whatsNew = {
     },
     `Placeholders and helper text read <a href="#api"><code>--ui-text-subtle</code></a>. Themes can set <code>--ui-field-bg-color</code>, <code>--ui-field-padding-inline</code>, <code>--ui-field-padding-inline-large</code> and <code>--ui-field-placeholder-text-color</code>.`,
     `Themes can set <a href="#api"><code>--ui-field-gap</code></a> for the space around the control, <code>--ui-field-line-height</code> for its text, and <code>--ui-field-accent</code> for the border of a field the pointer focused and the caret, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-invalid-helper-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and m3 themes do.`,
     components(
       `<a href="#hidden-label">Hidden label</a> with <code>hideLabel</code>.`,
     ),
@@ -903,6 +906,7 @@ export const whatsNew = {
     },
   ],
   form: [
+    `Themes can set <a href="#api"><code>--ui-field-group-gap</code></a> for the space between the fields of a group, <code>--ui-fieldset-legend-margin-block-end</code> for the space under a legend and <code>--ui-field-invalid-helper-font-weight</code> for the end text of an invalid fieldset, as the govuk theme does.`,
     components(
       `A <a href="#without-fieldset"><code>Fieldset</code> rendered as another element</a> names itself from its <code>FieldLegend</code>.`,
     ),
@@ -1146,6 +1150,7 @@ export const whatsNew = {
     `<a href="#component-properties"><code>--_block-size</code></a> sets the height of the track.`,
   ],
   radio: [
+    `Themes can set <a href="#api"><code>--ui-radio-size</code></a> and <code>--ui-radio-dot-size</code> to size radios apart from checkboxes, as the m3 and brutalist themes do, and <code>--ui-choice-gap</code> and <code>--ui-choice-card-radius</code> for the label gap and the corners of cards.`,
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
     `Themes can set <a href="#api"><code>--ui-radio-checked-bg-color</code></a> and <code>--ui-radio-dot-bg-color</code> for a ring with a dot, <code>--ui-choice-checked-border-color</code> to keep the border, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked radio, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
     {
@@ -1293,6 +1298,7 @@ export const whatsNew = {
     `Styles use logical properties only, so the <a href="#sizes">layout</a> follows the writing mode. Horizontal left-to-right rendering is unchanged.`,
   ],
   switch: [
+    `Themes can set <a href="#api"><code>--ui-switch-thumb-checked-size</code></a> for the size of a checked thumb and <code>--ui-switch-track-border-color</code> for the border of an unchecked track, as the m3 theme does, and <code>--ui-choice-gap</code> and <code>--ui-choice-card-radius</code> for the label gap and the corners of cards.`,
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
     `Themes can set <a href="#api"><code>--ui-switch-thumb-border-color</code></a> and <code>--ui-switch-thumb-checked-bg-color</code> for the thumb, <code>--ui-switch-thumb-offset</code> for its space from the track's end, <code>--ui-choice-checked-border-color</code> to keep the track's border, <code>--ui-choice-label-font-weight</code> for the labels, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
     {
@@ -1554,6 +1560,7 @@ export const whatsNew = {
     },
   ],
   toggle: [
+    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> for large toggle buttons, as the bootstrap theme does.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade unchecked disabled toggle buttons like checked ones and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-toggle-button-bg-color</code></a>, <code>--ui-toggle-button-hover-bg-color</code>, <code>--ui-toggle-button-shadow</code>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code>, <code>--ui-toggle-button-gap</code> and <code>--ui-toggle-button-icon-size</code>, as the brutalist theme does.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> on <code>ToggleGroup</code> (<a href="#under-the-hood">Under the hood</a>).`,

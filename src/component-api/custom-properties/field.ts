@@ -86,7 +86,7 @@ export default {
   },
   "--_field-padding-inline": {
     description:
-      "Inline padding of the control and affixes. Defaults to `--ui-field-padding-inline` (else `--ui-space-2`), or `--ui-field-padding-inline-large` (else `--ui-space-4`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`.",
+      "Inline padding of the control and affixes. Defaults to `--ui-field-padding-inline` (else `--ui-space-2`), `--ui-field-padding-inline-small` first in `.ui-small`, or `--ui-field-padding-inline-large` (else `--ui-space-4`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`.",
     kind: "input",
   },
   "--_file-button-inset": {
@@ -99,9 +99,14 @@ export default {
       "Preferred space above and below the `::file-selector-button`, outside `.ui-drop-zone`. `--ui-space-2`, `--ui-space-1` in `.ui-small` and `.ui-x-small`.",
     kind: "input",
   },
+  "--_focus-border-color": {
+    description:
+      "Border of the field container with the focus ring. `--ui-field-focus-border-color`, else `--ui-focus-border-color`, else `--_border-color`; an invalid field skips `--ui-field-focus-border-color`.",
+    kind: "output",
+  },
   "--_font-size": {
     description:
-      "Font size of the control, `.ui-start` and `.ui-end`. Set by `.ui-x-small` and `.ui-small`, at least 16px on iPhone and iPad.",
+      "Font size of the control, `.ui-start` and `.ui-end`. `--ui-field-font-size`, else `--ui-font-size-control`. Set by `.ui-x-small`, `.ui-small` and `.ui-large` (`--ui-font-size-control-large` first), at least 16px on iPhone and iPad.",
     kind: "input",
   },
   "--_helper-text-color": {
@@ -120,7 +125,7 @@ export default {
   },
   "--_radius": {
     description:
-      "Corner radius of `.ui-field-container` and the file button. Defaults to `--ui-field-radius`, else `--ui-radius`.",
+      "Corner radius of `.ui-field-container` and the file button. Defaults to `--ui-field-radius`, else `--ui-radius`, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`.",
     kind: "input",
   },
   "--_select-text-color": {

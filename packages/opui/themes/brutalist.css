@@ -186,6 +186,7 @@
     --ui-primary-text: var(--ui-text);
     --ui-radio-checked-bg-color: transparent;
     --ui-radio-dot-bg-color: currentColor;
+    --ui-radio-dot-size: calc(7px * var(--ui-density));
     --ui-rich-text-line-height: 1.75;
     --ui-select-arrow-offset: calc(0.75rem * var(--ui-space-scale));
     --ui-select-bg-color: var(--ui-primary);

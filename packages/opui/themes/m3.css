@@ -75,6 +75,7 @@
       oklch(from var(--ui-palette-source) 0.567 0.016 calc(h + 14)),
       oklch(from var(--ui-palette-source) 0.657 0.015 calc(h + 10))
     );
+    --ui-field-font-size: var(--ui-font-size-body);
     --ui-field-label-font-weight: var(--ui-font-weight-body);
     --ui-field-label-text-color: var(--ui-text-subtle);
     --ui-field-padding-inline: calc(1rem * var(--ui-space-scale));
@@ -132,6 +133,8 @@
     --ui-on-selected: var(--ui-text-strong);
     --ui-radio-checked-bg-color: transparent;
     --ui-radio-dot-bg-color: var(--ui-primary);
+    --ui-radio-dot-size: calc(10px * var(--ui-density));
+    --ui-radio-size: calc(20px * var(--ui-density));
     --ui-select-arrow-offset: calc(0.75rem * var(--ui-space-scale));
     --ui-shadow-overlay:
       0 1px 2px 0 oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15);
@@ -177,7 +180,9 @@
       oklch(from var(--ui-palette-source) 0.567 0.016 calc(h + 14)),
       oklch(from var(--ui-palette-source) 0.657 0.015 calc(h + 10))
     );
+    --ui-switch-thumb-checked-size: calc(24px * var(--ui-density));
     --ui-switch-track-block-size: calc(2rem * var(--ui-density));
+    --ui-switch-track-border-color: var(--ui-field-border-color);
     --ui-switch-track-inline-size: calc(3.25rem * var(--ui-density));
     --ui-table-cell-padding-block: calc(0.9375rem * var(--ui-space-scale));
     --ui-table-cell-padding-inline: calc(1rem * var(--ui-space-scale));

@@ -164,6 +164,10 @@
 
     &.ui-large,
     :where(.ui-toggle-group.ui-large) > & {
+      --_font-size: var(
+        --ui-font-size-control-large,
+        var(--ui-font-size-control)
+      );
       --_padding-inline: var(--ui-space-4);
       --_size: var(--ui-button-size-large);
     }

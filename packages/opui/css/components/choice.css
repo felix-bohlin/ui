@@ -19,7 +19,7 @@
     color: var(--ui-text-strong);
     cursor: pointer;
     display: inline-grid;
-    gap: 0 var(--ui-space-2);
+    gap: 0 var(--ui-choice-gap, var(--ui-space-2));
     grid-auto-columns: auto;
     grid-auto-flow: column;
     inline-size: fit-content;
@@ -197,6 +197,9 @@
     /* Sizes */
     &.ui-x-small {
       --ui-choice-size: var(--ui-choice-size-x-small);
+      --ui-radio-dot-size: initial;
+      --ui-radio-size: initial;
+      --ui-switch-thumb-checked-size: initial;
       --ui-switch-thumb-size: var(--ui-switch-thumb-size-x-small);
       --ui-switch-track-block-size: var(--ui-switch-track-block-size-x-small);
       --ui-switch-track-inline-size: var(--ui-switch-track-inline-size-x-small);
@@ -204,6 +207,9 @@
 
     &.ui-small {
       --ui-choice-size: var(--ui-choice-size-small);
+      --ui-radio-dot-size: initial;
+      --ui-radio-size: initial;
+      --ui-switch-thumb-checked-size: initial;
       --ui-switch-thumb-size: var(--ui-switch-thumb-size-small);
       --ui-switch-track-block-size: var(--ui-switch-track-block-size-small);
       --ui-switch-track-inline-size: var(--ui-switch-track-inline-size-small);
@@ -211,6 +217,9 @@
 
     &.ui-large {
       --ui-choice-size: var(--ui-choice-size-large);
+      --ui-radio-dot-size: initial;
+      --ui-radio-size: initial;
+      --ui-switch-thumb-checked-size: initial;
       --ui-switch-thumb-size: var(--ui-switch-thumb-size-large);
       --ui-switch-track-block-size: var(--ui-switch-track-block-size-large);
       --ui-switch-track-inline-size: var(--ui-switch-track-inline-size-large);
@@ -271,6 +280,7 @@
         from var(--_accent) l c h / var(--ui-state-selected-alpha-accent)
       );
 
+      border-radius: var(--ui-choice-card-radius, var(--ui-radius));
       display: inline-grid;
       inline-size: 100%;
       overflow: visible;

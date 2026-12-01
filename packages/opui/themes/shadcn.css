@@ -55,6 +55,7 @@
     --ui-choice-bg-color: var(--ui-field-bg-color);
     --ui-choice-border-color: var(--ui-primary);
     --ui-choice-card-padding: calc(1rem * var(--ui-space-scale));
+    --ui-choice-card-radius: 0.5rem;
     --ui-choice-card-shadow: none;
     --ui-choice-checked: icon;
     --ui-choice-ripple-bg-color: transparent;

@@ -41,12 +41,15 @@
     --ui-border-width: 2px;
     --ui-control-border-color: var(--ui-border-color);
     --ui-control-border-color-filled: var(--ui-border-color);
+    --ui-control-disabled: fade;
     --ui-control-size-large: calc(44px * var(--ui-density));
     --ui-control-size-small: calc(36px * var(--ui-density));
     --ui-button-accent-filled: var(--ui-primary);
     --ui-button-on-accent-filled: var(--ui-on-primary);
     --ui-button-font-weight: 500;
-    --ui-button-hover: layer;
+    --ui-button-active-shadow: none;
+    --ui-button-active-translate: 4px 4px;
+    --ui-button-hover: none;
     --ui-button-icon-gap: calc(0.5rem * var(--ui-space-scale));
     --ui-button-icon-size: var(--ui-icon-size-small);
     --ui-button-hover-shadow: none;
@@ -76,6 +79,7 @@
     --ui-choice-card-selected-bg-color: var(--ui-selected);
     --ui-choice-card-selected-text-color: var(--ui-on-selected);
     --ui-choice-card-shadow: none;
+    --ui-choice-checked: icon;
     --ui-choice-checked-border-color: var(--ui-border-color);
     --ui-choice-label-font-weight: var(--ui-font-weight-label);
     --ui-choice-on-accent: var(--ui-on-primary);

@@ -218,7 +218,9 @@ export const whatsNew = {
       (link) =>
         `A link button takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
     ),
-    `Themes can set <a href="#api"><code>--ui-button-hover</code></a> to <code>layer</code> for state-layer hover and pressed states, or to <code>shade-all</code> to shade tonal buttons like filled ones, and <code>--ui-button-padding-inline</code> with its <code>-x-small</code>, <code>-small</code> and <code>-large</code> variants for the horizontal padding per size.`,
+    `Themes can set <a href="#api"><code>--ui-button-hover</code></a> to <code>layer</code> for state-layer hover and pressed states, to <code>shade-all</code> to shade tonal buttons like filled ones, or to <code>none</code> to keep the fill and let the movement show the hover, and <code>--ui-button-padding-inline</code> with its <code>-x-small</code>, <code>-small</code> and <code>-large</code> variants for the horizontal padding per size.`,
+    `Themes can set <a href="#api"><code>--ui-button-active-translate</code></a> and <code>--ui-button-active-shadow</code> to keep a pressed button moved into its shadow, as the brutalist theme does.`,
+    `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled buttons of every variant and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
     `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-icon-size</code> and <code>--ui-button-icon-gap</code> for their icons, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
@@ -434,6 +436,7 @@ export const whatsNew = {
   ],
   checkbox: [
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
+    `Themes can set <a href="#basics"><code>--ui-choice-checked: icon</code></a> to fill a checked box and draw <code>--ui-icon-check</code> as its check, so it follows the icon set, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-choice-checked-border-color</code></a> to keep a border on checked boxes, <code>--ui-choice-label-font-weight</code> for the labels, <code>--ui-choice-bg-color</code> for the unchecked box, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
     {
       default: `<a href="#cards">Cards</a> with the <code>card</code> prop, <code>spread</code> for the input at the end, and <code>variant="tonal"</code> or <code>"elevated"</code>.`,
@@ -504,6 +507,7 @@ export const whatsNew = {
     },
   ],
   chip: [
+    `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled outlined chips like the others and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-chip-bg-color</code></a>, <code>--ui-chip-outlined-bg-color</code> and <code>--ui-chip-shadow</code> for the fills and shadow, and <code>--ui-chip-padding-inline</code>, <code>--ui-chip-icon-padding-inline</code> and <code>--ui-chip-icon-size</code>, as the brutalist theme does.`,
     `<a href="#accent">Accent</a> paints a chip in the current palette, with no meaning and no dot shape, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives a tag any color.`,
     routed(
@@ -579,7 +583,8 @@ export const whatsNew = {
     `<a href="#fields">Fields</a>: a text field, select or number field joins the buttons, and a textarea does in a <a href="#vertical-orientation">vertical group</a>. A text field takes the free space, so the group fills the line like a field.`,
     `<a href="#labels">Labels</a> sit above their control, and the controls line up at the bottom.`,
     `Buttons and fields draw their corners from <code>--_start-start-radius</code>, <code>--_start-end-radius</code>, <code>--_end-start-radius</code> and <code>--_end-end-radius</code>, which the group sets where controls meet, and fields take <code>--_radius</code> and <code>--_shadow</code> like buttons. Controls in a group drop their shadows (<a href="#under-the-hood">Under the hood</a>).`,
-    `Themes can set <a href="#api"><code>--ui-button-hover</code></a> to <code>layer</code> for state-layer hover and pressed states, or to <code>shade-all</code> to shade tonal buttons like filled ones, <code>--ui-button-padding-inline</code> with its size variants, and <code>--ui-button-accent-filled</code> with <code>--ui-button-on-accent-filled</code> for the filled color.`,
+    `Themes can set <a href="#api"><code>--ui-button-hover</code></a> to <code>layer</code> for state-layer hover and pressed states, to <code>shade-all</code> to shade tonal buttons like filled ones, or to <code>none</code> to keep the fill, <code>--ui-button-padding-inline</code> with its size variants, and <code>--ui-button-accent-filled</code> with <code>--ui-button-on-accent-filled</code> for the filled color.`,
+    `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled buttons in a group and keep their colors, as the brutalist theme does.`,
     `Breaking: <code>--_border-radius</code>, <code>--_divider-color</code> and <code>--_min-height</code> are gone. Set <code>--_radius</code> on the buttons and fields and <code>--_size</code> on the buttons, and the lines between buttons follow <code>--_divider-accent</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `Every control keeps its own <a href="#accessibility">focus ring</a> in <code>--ui-focus-ring-color</code>, on top of its neighbours, and the edges between buttons stay visible in forced colors.`,
     `Primary tonal groups read <a href="#api"><code>--ui-primary-tonal</code></a> and <code>--ui-on-primary-tonal</code> when a theme sets them.`,
@@ -1203,6 +1208,7 @@ export const whatsNew = {
     },
   ],
   range: [
+    `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to keep the accent on a disabled thumb while the range fades, as the brutalist theme does.`,
     {
       ...components(
         `Breaking: <code>Range</code> is gone: use a <code>Field</code> around your <a href="#basics"><code>&lt;input type="range"&gt;</code></a>, with <code>for</code> set to its <code>id</code>, <code>aria-invalid="true"</code> when invalid and a <code>&lt;datalist&gt;</code> for <a href="#labels">labels</a>. Show the <a href="#value">value</a> yourself.`,
@@ -1539,6 +1545,7 @@ export const whatsNew = {
     },
   ],
   toggle: [
+    `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade unchecked disabled toggle buttons like checked ones and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-toggle-button-bg-color</code></a>, <code>--ui-toggle-button-hover-bg-color</code>, <code>--ui-toggle-button-shadow</code>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code>, <code>--ui-toggle-button-gap</code> and <code>--ui-toggle-button-icon-size</code>, as the brutalist theme does.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> on <code>ToggleGroup</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `A <a href="#toggle-button">standalone toggle</a> takes <code>--ui-shadow-control</code> like buttons, and corners are capped at half the height so a round radius doesn't clip <a href="#toggle-group">groups</a>.`,

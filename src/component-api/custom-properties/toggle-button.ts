@@ -8,7 +8,7 @@ export default {
   },
   "--_border-color": {
     description:
-      "The current border color. Defaults to `--ui-control-border-color`, or `--ui-border-color` when the theme leaves it unset, `--ui-control-border-color-filled` when selected and `--ui-text-disabled` when disabled and not selected. A focused toggle button draws `--ui-focus-border-color` instead when the theme sets it.",
+      "The current border color. Defaults to `--ui-control-border-color`, or `--ui-border-color` when the theme leaves it unset, `--ui-control-border-color-filled` when selected and `--ui-text-disabled` when disabled and not selected, unless `--ui-control-disabled` is `fade`. A focused toggle button draws `--ui-focus-border-color` instead when the theme sets it.",
     kind: "output",
   },
   "--_duration": {

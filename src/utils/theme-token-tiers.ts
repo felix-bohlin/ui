@@ -71,6 +71,8 @@ const componentTokens = [
   "--ui-avatar-text-color",
   "--ui-button-accent",
   "--ui-button-accent-filled",
+  "--ui-button-active-shadow",
+  "--ui-button-active-translate",
   "--ui-button-focus",
   "--ui-button-font-weight",
   "--ui-button-hover",

@@ -133,6 +133,32 @@
       --_tonal-hover-text-color: var(--_on-accent-tonal);
     }
 
+    @container style(--ui-button-hover: none) {
+      --_filled-active-bg-color: var(--_accent-filled);
+      --_filled-hover-bg-color: var(--_accent-filled);
+      --_outlined-active-bg-color: var(
+        --ui-button-outlined-bg-color,
+        transparent
+      );
+      --_outlined-active-border-color: var(--_accent);
+      --_outlined-active-text-color: var(--_accent-text);
+      --_outlined-hover-bg-color: var(
+        --ui-button-outlined-bg-color,
+        transparent
+      );
+      --_outlined-hover-border-color: var(--_accent);
+      --_outlined-hover-text-color: var(--_accent-text);
+      --_tonal-active-bg-color: var(--_accent-tonal);
+      --_tonal-active-text-color: var(--_on-accent-tonal);
+      --_tonal-hover-bg-color: var(--_accent-tonal);
+      --_tonal-hover-text-color: var(--_on-accent-tonal);
+
+      @container style(--ui-contrast: more) {
+        --_outlined-active-border-color: var(--_accent-text);
+        --_outlined-hover-border-color: var(--_accent-text);
+      }
+    }
+
     -webkit-touch-callout: none;
     align-items: center;
     background-color: var(--_bg-color);
@@ -404,6 +430,15 @@
             translate: var(--ui-button-hover-translate, none);
           }
         }
+
+        &:where(:active) {
+          --_shadow: var(
+            --ui-button-active-shadow,
+            var(--ui-button-shadow, var(--ui-shadow-control))
+          );
+
+          translate: var(--ui-button-active-translate, none);
+        }
       }
     }
 
@@ -498,6 +533,10 @@
     &:is(:disabled, [aria-disabled="true"]) {
       cursor: not-allowed;
 
+      @container style(--ui-control-disabled: fade) {
+        opacity: var(--ui-state-disabled-opacity);
+      }
+
       &:is(
         .ui-filled,
         .ui-tonal,
@@ -506,16 +545,18 @@
         opacity: var(--ui-state-disabled-opacity);
       }
 
-      &:not(
-        .ui-filled,
-        .ui-tonal,
-        :where(.ui-control-group.ui-filled, .ui-control-group.ui-tonal) > *
-      ) {
-        --_text-color: var(--ui-text-disabled);
-      }
+      @container not style(--ui-control-disabled: fade) {
+        &:not(
+          .ui-filled,
+          .ui-tonal,
+          :where(.ui-control-group.ui-filled, .ui-control-group.ui-tonal) > *
+        ) {
+          --_text-color: var(--ui-text-disabled);
+        }
 
-      &:is(.ui-outlined, :where(.ui-control-group.ui-outlined) > *) {
-        --_border-color: var(--ui-text-disabled);
+        &:is(.ui-outlined, :where(.ui-control-group.ui-outlined) > *) {
+          --_border-color: var(--ui-text-disabled);
+        }
       }
 
       &[aria-disabled="true"] {

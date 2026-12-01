@@ -142,6 +142,8 @@
     /* --ui-button-on-accent: light-dark(var(--ui-color-1), var(--ui-color-16)); */
     /* --ui-button-accent-filled: var(--ui-button-accent); */
     /* --ui-button-on-accent-filled: var(--ui-button-on-accent); */
+    /* --ui-button-active-shadow: var(--ui-button-shadow); */
+    /* --ui-button-active-translate: none; */
     /* --ui-button-radius: var(--ui-radius); */
     /* --ui-button-font-weight: var(--ui-font-weight-heading); */
     /* --ui-button-focus: ring; */
@@ -547,6 +549,7 @@
     /* --ui-control-accent: var(--ui-primary); */
     /* --ui-control-border-color: var(--ui-field-border-color); */
     /* --ui-control-border-color-filled: oklch(0 0 0); */
+    /* --ui-control-disabled: gray; */
     /* --ui-control-on-accent: var(--ui-on-primary); */
     /* --ui-track-bg-color: var(--ui-surface-tonal); */
 

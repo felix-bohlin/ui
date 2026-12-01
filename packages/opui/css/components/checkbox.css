@@ -51,6 +51,13 @@
         opacity: 1;
       }
 
+      &:checked:not(:indeterminate)::after {
+        @container style(--ui-choice-checked: icon) {
+          clip-path: none;
+          mask: var(--ui-icon-check) center / contain no-repeat;
+        }
+      }
+
       /* Indeterminate dash */
       &:indeterminate::after {
         clip-path: polygon(20% 45%, 80% 45%, 80% 55%, 20% 55%);

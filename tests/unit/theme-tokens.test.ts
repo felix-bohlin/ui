@@ -283,12 +283,14 @@ describe("theme tokens", () => {
         .map((token) => token.name)
         .toSorted(),
     ).toEqual([
+      "--ui-button-active-translate",
       "--ui-button-focus",
       "--ui-button-hover",
       "--ui-button-hover-translate",
       "--ui-choice-checked",
       "--ui-color-scheme",
       "--ui-contrast",
+      "--ui-control-disabled",
       "--ui-ease-move",
       "--ui-icon-check",
       "--ui-icon-clear",

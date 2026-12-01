@@ -28,7 +28,7 @@ export default {
   },
   "--_thumb-bg-color": {
     description:
-      "Thumb color: `--_accent`, `--ui-text-disabled` when disabled.",
+      "Thumb color: `--_accent`, `--ui-text-disabled` when disabled unless `--ui-control-disabled` is `fade`.",
     kind: "output",
   },
   "--_thumb-border-width": {

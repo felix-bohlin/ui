@@ -26,7 +26,11 @@ const look = async (locator: Locator) => {
   await settle(locator)
   return locator.evaluate((element) => {
     const style = getComputedStyle(element)
-    return { background: style.backgroundColor, color: style.color }
+    return {
+      background: style.backgroundColor,
+      border: style.borderTopColor,
+      color: style.color,
+    }
   })
 }
 
@@ -119,4 +123,59 @@ test("a tonal button fills with the accent on hover when the theme leaves --ui-b
   expect(hover.background).toBe(
     await resolveColor(tonal, "var(--_accent-filled)"),
   )
+})
+
+test("--ui-button-hover: none keeps the fill, text and border of filled, outlined and tonal buttons on hover and press", async ({
+  page,
+}) => {
+  await openProbe(page)
+  await setHover(page, "none")
+  for (const id of ["filled", "outlined", "tonal", "primary-tonal"]) {
+    const { active, hover, rest } = await states(page, page.locator(`#${id}`))
+
+    expect(hover, id).toEqual(rest)
+    expect(active, id).toEqual(rest)
+  }
+  await setHover(page, "shade")
+  const { hover } = await states(page, page.locator("#filled"))
+  expect(hover.background).not.toBe(
+    await resolveColor(page.locator("#filled"), "var(--_accent-filled)"),
+  )
+})
+
+test("--ui-button-active-translate and --ui-button-active-shadow hold a pressed button, which goes back when they are unset", async ({
+  page,
+}) => {
+  await openProbe(page)
+  const probe = page.locator("#probe")
+  const button = page.locator("#filled")
+  await probe.evaluate((element) => {
+    element.style.setProperty("--ui-button-shadow", "0 2px 0 0 black")
+    element.style.setProperty("--ui-button-hover-shadow", "none")
+    element.style.setProperty("--ui-button-hover-translate", "0 2px")
+  })
+  const pressed = async () => {
+    await button.hover()
+    await page.mouse.down()
+    await settle(button)
+    const motion = await button.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return { shadow: style.boxShadow, translate: style.translate }
+    })
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+    return motion
+  }
+  await settle(button)
+  const rest = await button.evaluate(
+    (element) => getComputedStyle(element).boxShadow,
+  )
+
+  expect(rest).not.toBe("none")
+  expect(await pressed()).toEqual({ shadow: rest, translate: "none" })
+  await probe.evaluate((element) => {
+    element.style.setProperty("--ui-button-active-shadow", "none")
+    element.style.setProperty("--ui-button-active-translate", "0 2px")
+  })
+  expect(await pressed()).toEqual({ shadow: "none", translate: "0px 2px" })
 })

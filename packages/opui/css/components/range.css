@@ -276,10 +276,13 @@
       }
 
       &:disabled {
-        --_thumb-bg-color: var(--ui-text-disabled);
         --_track-bg-color: var(--_track-base-bg-color);
 
         cursor: not-allowed;
+
+        @container not style(--ui-control-disabled: fade) {
+          --_thumb-bg-color: var(--ui-text-disabled);
+        }
 
         &::-webkit-slider-thumb {
           cursor: not-allowed;

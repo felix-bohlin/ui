@@ -186,7 +186,13 @@
       }
 
       &.ui-outlined {
-        --_text-color: var(--ui-text-disabled);
+        @container style(--ui-control-disabled: fade) {
+          opacity: var(--ui-state-disabled-opacity);
+        }
+
+        @container not style(--ui-control-disabled: fade) {
+          --_text-color: var(--ui-text-disabled);
+        }
       }
 
       &[aria-disabled="true"] {

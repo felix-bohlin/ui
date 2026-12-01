@@ -60,11 +60,12 @@ export default {
   },
   "--_filled-active-bg-color": {
     description:
-      "Pressed background of filled buttons, from `--_accent-filled`.",
+      "Pressed background of filled buttons, from `--_accent-filled`, or `--_accent-filled` itself with `--ui-button-hover: none`.",
     kind: "output",
   },
   "--_filled-hover-bg-color": {
-    description: "Hover background of filled buttons, from `--_accent-filled`.",
+    description:
+      "Hover background of filled buttons, from `--_accent-filled`, or `--_accent-filled` itself with `--ui-button-hover: none`.",
     kind: "output",
   },
   "--_font-size": {
@@ -96,32 +97,32 @@ export default {
   },
   "--_outlined-active-bg-color": {
     description:
-      "Pressed background of outlined and tonal buttons: `--_filled-active-bg-color`. The pressed state layer with `--ui-button-hover: layer`.",
+      "Pressed background of outlined and tonal buttons: `--_filled-active-bg-color`. The pressed state layer with `--ui-button-hover: layer`, and the outlined background at rest with `none`.",
     kind: "output",
   },
   "--_outlined-active-border-color": {
     description:
-      "Pressed border of outlined buttons. The pressed background, or `--_accent` with `--ui-button-hover: layer`.",
+      "Pressed border of outlined buttons. The pressed background, or `--_accent` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
   "--_outlined-active-text-color": {
     description:
-      "Pressed text color of outlined buttons. `--_on-accent-filled`, or `--_accent-text` with `--ui-button-hover: layer`.",
+      "Pressed text color of outlined buttons. `--_on-accent-filled`, or `--_accent-text` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
   "--_outlined-hover-bg-color": {
     description:
-      "Hover background of outlined buttons. `--_accent-filled`, or the hover state layer with `--ui-button-hover: layer`.",
+      "Hover background of outlined buttons. `--_accent-filled`, the hover state layer with `--ui-button-hover: layer`, or the outlined background at rest with `none`.",
     kind: "output",
   },
   "--_outlined-hover-border-color": {
     description:
-      "Hover border of outlined buttons. `--_accent-filled`, or `--_accent` with `--ui-button-hover: layer`.",
+      "Hover border of outlined buttons. `--_accent-filled`, or `--_accent` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
   "--_outlined-hover-text-color": {
     description:
-      "Hover text color of outlined buttons. `--_on-accent-filled`, or `--_accent-text` with `--ui-button-hover: layer`.",
+      "Hover text color of outlined buttons. `--_on-accent-filled`, or `--_accent-text` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
   "--_padding-inline": {
@@ -146,7 +147,7 @@ export default {
   },
   "--_shadow": {
     description:
-      "The shadow. `--ui-button-shadow`, or `--ui-shadow-control` when the theme leaves it unset, on `.ui-filled`, `.ui-outlined` and `.ui-tonal`, `--ui-button-hover-shadow` on hover when a theme sets it, none on text buttons and in a `ControlGroup`.",
+      "The shadow. `--ui-button-shadow`, or `--ui-shadow-control` when the theme leaves it unset, on `.ui-filled`, `.ui-outlined` and `.ui-tonal`, `--ui-button-hover-shadow` on hover and `--ui-button-active-shadow` while pressed when a theme sets them, none on text buttons and in a `ControlGroup`.",
     kind: "output",
   },
   "--_size": {
@@ -171,22 +172,22 @@ export default {
   },
   "--_tonal-active-bg-color": {
     description:
-      "Pressed background of tonal buttons. `--_outlined-active-bg-color`, the pressed state layer over `--_accent-tonal` with `--ui-button-hover: layer`, or `--_tonal-hover-bg-color` a step further from the page with `shade-all`.",
+      "Pressed background of tonal buttons. `--_outlined-active-bg-color`, the pressed state layer over `--_accent-tonal` with `--ui-button-hover: layer`, `--_tonal-hover-bg-color` a step further from the page with `shade-all`, or `--_accent-tonal` with `none`.",
     kind: "output",
   },
   "--_tonal-active-text-color": {
     description:
-      "Pressed text color of tonal buttons. `--_on-accent-filled`, or `--_on-accent-tonal` with `--ui-button-hover` set to `layer` or `shade-all`.",
+      "Pressed text color of tonal buttons. `--_on-accent-filled`, or `--_on-accent-tonal` with `--ui-button-hover` set to `layer`, `shade-all` or `none`.",
     kind: "output",
   },
   "--_tonal-hover-bg-color": {
     description:
-      "Hover background of tonal buttons. `--_accent-filled`, the hover state layer over `--_accent-tonal` with `--ui-button-hover: layer`, or with `shade-all` `--ui-surface-tonal-hover`, and in `.ui-primary` and `.ui-critical` `--_accent-tonal` shaded the same way.",
+      "Hover background of tonal buttons. `--_accent-filled`, the hover state layer over `--_accent-tonal` with `--ui-button-hover: layer`, with `shade-all` `--ui-surface-tonal-hover`, and in `.ui-primary` and `.ui-critical` `--_accent-tonal` shaded the same way, or `--_accent-tonal` with `none`.",
     kind: "output",
   },
   "--_tonal-hover-text-color": {
     description:
-      "Hover text color of tonal buttons. `--_on-accent-filled`, or `--_on-accent-tonal` with `--ui-button-hover` set to `layer` or `shade-all`.",
+      "Hover text color of tonal buttons. `--_on-accent-filled`, or `--_on-accent-tonal` with `--ui-button-hover` set to `layer`, `shade-all` or `none`.",
     kind: "output",
   },
   "--_tonal-selected-bg-color": {

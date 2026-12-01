@@ -98,9 +98,15 @@
       }
 
       &:not(:has(input:checked)) {
-        --_border-color: var(--ui-text-disabled);
+        @container style(--ui-control-disabled: fade) {
+          opacity: var(--ui-state-disabled-opacity);
+        }
 
-        color: var(--ui-text-disabled);
+        @container not style(--ui-control-disabled: fade) {
+          --_border-color: var(--ui-text-disabled);
+
+          color: var(--ui-text-disabled);
+        }
       }
     }
 

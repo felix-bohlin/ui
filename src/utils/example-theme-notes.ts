@@ -16,7 +16,7 @@ export const EXAMPLE_THEME_NOTES = {
   },
   m3: {
     description:
-      "The baseline purple scheme and its tinted surfaces, the error red, pill buttons with 24px padding that show 8% state layers and lift on hover, outlined ones in the outline gray, 12px cards, 28px dialogs, 4px menus and outlined fields that thicken to 2px when focused, 8px chips, 18px checkboxes with 2px borders, on-surface text with on-surface-variant secondary text, primary tab labels, 52 by 32px switches, Roboto, the type scale, the emphasized easing, the 3px secondary focus ring over a 32% scrim and Material Symbols icons.",
+      "The baseline purple scheme and its tinted surfaces, the error red, pill buttons with 24px padding that show 8% state layers and lift on hover, outlined ones in the outline gray, 12px cards, centered 28px dialogs on the surface container, 4px menus with 48px items and outlined fields that thicken to 2px when focused, 8px chips, 18px checkboxes with 2px borders, on-surface text with on-surface-variant secondary text, primary tab labels, 52 by 32px switches, Roboto, the type scale, the emphasized easing, the 3px secondary focus ring over a 32% scrim and Material Symbols icons.",
     original: "Material 3",
   },
   shadcn: {

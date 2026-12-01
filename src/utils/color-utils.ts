@@ -1,12 +1,20 @@
 /**
  * Minimal hex ↔ OKLCH conversion utilities.
  *
- * Used by the theme configurator / generator to let users pick a source
- * color from a native color picker and have it mapped back to the
- * `--palette-hue` / `--palette-chroma` sliders (and vice-versa).
+ * Used by the theme brand color to move a picked color's lightness until it
+ * reads against the surface.
  *
  * Algorithm: hex → linear sRGB → OKLab → OKLCH  (Björn Ottosson, 2020)
  */
+
+import {
+  formatOklch,
+  oklchGamut,
+  oklchToLinearSrgb,
+  parseOklch,
+} from "../../packages/opui/elements/color-field.js"
+
+export { formatOklch, oklchGamut, oklchToLinearSrgb, parseOklch }
 
 function toLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
@@ -18,10 +26,18 @@ function toGamma(c: number): number {
 
 /** Convert a 6-digit hex string (e.g. "#3b62d9") to OKLCH components. */
 export function hexToOklch(hex: string): { L: number; C: number; H: number } {
-  const r = parseInt(hex.slice(1, 3), 16) / 255
-  const g = parseInt(hex.slice(3, 5), 16) / 255
-  const b = parseInt(hex.slice(5, 7), 16) / 255
+  return srgbToOklch(
+    parseInt(hex.slice(1, 3), 16) / 255,
+    parseInt(hex.slice(3, 5), 16) / 255,
+    parseInt(hex.slice(5, 7), 16) / 255,
+  )
+}
 
+export function srgbToOklch(
+  r: number,
+  g: number,
+  b: number,
+): { L: number; C: number; H: number } {
   const lr = toLinear(r)
   const lg = toLinear(g)
   const lb = toLinear(b)
@@ -53,22 +69,7 @@ export function hexToOklch(hex: string): { L: number; C: number; H: number } {
  * Out-of-gamut values are clamped to [0, 1] per channel.
  */
 export function oklchToHex(L: number, C: number, H: number): string {
-  const hRad = H * (Math.PI / 180)
-  const a = C * Math.cos(hRad)
-  const b = C * Math.sin(hRad)
-
-  // OKLab → linear sRGB (cube stage)
-  const l_ = L + 0.3963377774 * a + 0.2158037573 * b
-  const m_ = L - 0.1055613458 * a - 0.0638541728 * b
-  const s_ = L - 0.0894841775 * a - 1.291485548 * b
-
-  const l = l_ * l_ * l_
-  const m = m_ * m_ * m_
-  const s = s_ * s_ * s_
-
-  const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
-  const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
-  const lb = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  const [lr, lg, lb] = oklchToLinearSrgb(L, C, H)
 
   const clamp = (v: number) => Math.max(0, Math.min(1, v))
   const ri = Math.round(clamp(toGamma(lr)) * 255)
@@ -76,4 +77,43 @@ export function oklchToHex(L: number, C: number, H: number): string {
   const bi = Math.round(clamp(toGamma(lb)) * 255)
 
   return "#" + [ri, gi, bi].map((v) => v.toString(16).padStart(2, "0")).join("")
+}
+
+export type Oklch = { C: number; H: number; L: number }
+
+const SRGB_TO_P3 = [
+  [0.8224621209, 0.177537879, 0],
+  [0.0331941989, 0.9668058011, 0],
+  [0.0170826307, 0.0723974407, 0.9105199286],
+]
+
+const P3_LUMINANCE = [0.2289745641, 0.6917385218, 0.0792869141]
+
+const SRGB_LUMINANCE = [0.2126, 0.7152, 0.0722]
+
+const toP3 = (srgb: number[]) =>
+  SRGB_TO_P3.map((row) =>
+    row.reduce((sum, weight, index) => sum + weight * srgb[index], 0),
+  )
+
+const clippedLuminance = (channels: number[], weights: number[]) =>
+  channels.reduce(
+    (sum, channel, index) =>
+      sum + weights[index] * Math.min(1, Math.max(0, channel)),
+    0,
+  )
+
+export function oklchLuminances(L: number, C: number, H: number) {
+  const srgb = oklchToLinearSrgb(L, C, H)
+  return [
+    clippedLuminance(srgb, SRGB_LUMINANCE),
+    clippedLuminance(toP3(srgb), P3_LUMINANCE),
+  ]
+}
+
+export function colorToOklch(value: string): Oklch | null {
+  const trimmed = value.trim()
+  if (/^#[\da-f]{6}$/i.test(trimmed)) return hexToOklch(trimmed)
+  const parsed = parseOklch(trimmed)
+  return parsed && { C: parsed.C, H: parsed.H, L: parsed.L }
 }

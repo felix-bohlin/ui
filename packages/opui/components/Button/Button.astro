@@ -1,35 +1,42 @@
 ---
 import type { Props } from "./types.astro"
+import type { HTMLAttributes } from "astro/types"
 
 export const title = "Button"
 
-const props = Astro.props as Props
 const {
   as,
   class: className,
   color,
-  size,
-  variant,
   disabled,
   href,
+  iconOnly: _iconOnly,
+  label,
+  rounded,
+  size,
+  variant,
   ...rest
-} = props
+} = Astro.props
 
-const Tag = (as || (href ? "a" : "button")) as any
+const Tag = as || (href ? "a" : "button")
 const isButton = Tag === "button"
 ---
 
 <Tag
   class:list={[
     "ui-button",
+    { "ui-rounded": rounded },
     size && `ui-${size}`,
     variant && `ui-${variant}`,
     color && `ui-${color}`,
     className,
   ]}
+  aria-disabled={!isButton && disabled ? "true" : undefined}
+  aria-label={label}
   disabled={isButton ? disabled : undefined}
   href={href}
-  {...rest as any}
+  type={isButton ? "button" : undefined}
+  {...rest as HTMLAttributes<"button">}
 >
   <slot />
 </Tag>

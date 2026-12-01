@@ -4,10 +4,22 @@ export default {
   component: "Table",
   notes: {
     astro:
-      "Set column widths with `Table.ColumnGroup` and `Table.Column`, which takes a `width`.",
-    vue: "Set column widths with `TableColumnGroup` and `TableColumn`, which takes a `width`.",
+      "Set column widths with `TableColumnGroup` and `TableColumn`. `TableColumn` takes a `width`.",
+    react:
+      "Set column widths with `TableColumnGroup` and `TableColumn`. `TableColumn` takes a `width`.",
+    svelte:
+      "Set column widths with `TableColumnGroup` and `TableColumn`. `TableColumn` takes a `width`.",
+    vue: "Set column widths with `TableColumnGroup` and `TableColumn`. `TableColumn` takes a `width`.",
   },
   options: [
+    {
+      class: ".ui-sticky-header",
+      default: "false",
+      description:
+        "Keeps the header rows at the top of the nearest scroll container. Offset it with `--_sticky-offset`.",
+      group: "Sticky header",
+      prop: "stickyHeader",
+    },
     {
       description: "The variant to use.",
       group: "Variants",
@@ -18,31 +30,56 @@ export default {
   parts: [
     {
       code: "<thead>",
-      component: { astro: "Table.Head", vue: "TableHead" },
+      component: {
+        astro: "TableHead",
+        react: "TableHead",
+        svelte: "TableHead",
+        vue: "TableHead",
+      },
       description: "The header rows.",
       selector: "thead",
     },
     {
       code: "<th>",
-      component: { astro: "Table.HeaderCell", vue: "TableHeaderCell" },
+      component: {
+        astro: "TableHeaderCell",
+        react: "TableHeaderCell",
+        svelte: "TableHeaderCell",
+        vue: "TableHeaderCell",
+      },
       description: "A header cell.",
       selector: "thead th:first-child",
     },
     {
       code: "<tbody>",
-      component: { astro: "Table.Body", vue: "TableBody" },
+      component: {
+        astro: "TableBody",
+        react: "TableBody",
+        svelte: "TableBody",
+        vue: "TableBody",
+      },
       description: "The body rows.",
       selector: "tbody",
     },
     {
       code: "<tr>",
-      component: { astro: "Table.Row", vue: "TableRow" },
+      component: {
+        astro: "TableRow",
+        react: "TableRow",
+        svelte: "TableRow",
+        vue: "TableRow",
+      },
       description: "A row.",
       selector: "tbody tr:first-child",
     },
     {
       code: "<td>",
-      component: { astro: "Table.Cell", vue: "TableCell" },
+      component: {
+        astro: "TableCell",
+        react: "TableCell",
+        svelte: "TableCell",
+        vue: "TableCell",
+      },
       description: "A data cell.",
       selector: "tbody tr:first-child td:last-child",
     },

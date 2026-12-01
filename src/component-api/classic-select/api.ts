@@ -2,6 +2,7 @@ import type { ComponentApi } from "../types"
 
 export default {
   component: "ClassicSelect",
+  css: ["select", "text-field"],
   model: {
     description: "The selected value, or values with `multiple`.",
     prop: "value",
@@ -9,15 +10,20 @@ export default {
   },
   notes: {
     astro:
-      "Other attributes, such as `disabled`, `multiple`, `name` and `required`, go to the `<select>`.",
-    vue: "Attributes that aren't props, such as `disabled` or `name`, go to the `<select>`.",
+      "Other attributes go to the `<select>`, like `disabled`, `multiple`, `name` and `required`.",
+    react:
+      "Attributes that aren't props go to the `<select>`, like `disabled` or `name`. Use `value` with `onChange`, or `defaultValue`.",
+    svelte:
+      "Attributes that aren't props go to the `<select>`, like `disabled` or `name`.",
+    vue: "Attributes that aren't props go to the `<select>`, like `disabled` or `name`.",
   },
   options: [
     {
-      attribute: "[data-invalid]",
+      attribute: '[aria-invalid="true"]',
       default: "false",
-      description: "Shows error styles.",
+      description: "Marks the control invalid and shows error styles.",
       group: "Validation",
+      part: "select",
       prop: "error",
     },
     {
@@ -33,7 +39,11 @@ export default {
       description: "The size of the element.",
       group: "Sizes",
       prop: "size",
-      values: { small: ".ui-small" },
+      values: {
+        large: ".ui-large",
+        small: ".ui-small",
+        "x-small": ".ui-x-small",
+      },
     },
     {
       default: '"outlined"',

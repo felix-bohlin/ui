@@ -7,7 +7,9 @@ export default defineConfig({
     toHaveScreenshot: {
       animations: "disabled",
       caret: "hide",
+      maxDiffPixels: 100,
       scale: "css",
+      threshold: 0.05,
     },
   },
   forbidOnly: !!process.env.CI,
@@ -22,6 +24,22 @@ export default defineConfig({
       testMatch: /(a11y|visual)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], colorScheme: "dark" },
     },
+    ...(process.env.CI
+      ? [
+          {
+            grep: /data grid/,
+            name: "firefox",
+            testMatch: /interaction\.spec\.ts/,
+            use: { ...devices["Desktop Firefox"], launchOptions: {} },
+          },
+          {
+            grep: /data grid/,
+            name: "webkit",
+            testMatch: /interaction\.spec\.ts/,
+            use: { ...devices["Desktop Safari"], launchOptions: {} },
+          },
+        ]
+      : []),
   ],
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   retries: 0,
@@ -38,4 +56,5 @@ export default defineConfig({
     timeout: 180_000,
     url: "http://localhost:4322/html/test/button/",
   },
+  workers: process.env.CI ? "100%" : undefined,
 })

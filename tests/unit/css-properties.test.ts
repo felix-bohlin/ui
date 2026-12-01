@@ -89,7 +89,7 @@ const problem = (name: string) => {
 }
 
 const SUFFIX =
-  /-(bg-color|text-color|border-color|size|radius|gap|shadow|(margin|padding)(-(block|inline)(-start|-end)?)?|font-size|font-weight|line-height|position-area|blur|offset|translate|hover|focus|checked|border-width|accent|on-accent|strength|lightness)$/
+  /-(bg-color|text-color|border-color|size|radius|gap|shadow|(margin|padding)(-(block|inline)(-start|-end)?)?|font-size|font-weight|line-height|opacity|text-align|position-area|blur|offset|translate|hover|focus|checked|border-width|accent|on-accent|strength|lightness)$/
 
 test.each([
   ["--_height", "use -block-size or -inline-size"],
@@ -127,6 +127,8 @@ test.each([
   "--_size",
   "--ui-card-padding",
   "--ui-rich-text-heading-margin-block-start",
+  "--ui-spinner-opacity",
+  "--ui-table-caption-text-align",
 ])("%s follows the suffix rules", (name) => {
   expect(problem(name)).toBeUndefined()
 })

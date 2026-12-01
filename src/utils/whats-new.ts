@@ -394,6 +394,7 @@ export const whatsNew = {
     },
   ],
   carousel: [
+    `Themes can set <a href="#api"><code>--ui-carousel-button-size</code></a>, <code>--ui-carousel-button-radius</code> and <code>--ui-carousel-button-icon-size</code> for the scroll buttons, as the brutalist theme does.`,
     `<a href="#whole-photos"><code>--_media-fit: contain</code></a> shows photos whole instead of cropping them to the aspect ratio.`,
     components(
       `<code>Carousel</code> requires <a href="#accessibility"><code>aria-label</code></a> or <code>aria-labelledby</code> in its types.`,
@@ -1078,13 +1079,15 @@ export const whatsNew = {
     ),
     `<a href="#basics">Items</a> highlight at once on hover and fade back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
     `Themes can make a menu spring open with <a href="#api"><code>--ui-ease-move</code></a>. It closes with <code>--ui-ease-exit</code>.`,
-    `Themes can set <a href="#api"><code>--ui-menu-padding-inline</code></a>, <code>--ui-menu-min-inline-size</code> and the <code>--ui-list-item-*</code> tokens for the items, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-menu-padding-inline</code></a>, <code>--ui-menu-min-inline-size</code>, <code>--ui-menu-heading-font-size</code> for group headings and the <code>--ui-list-item-*</code> tokens for the items, as the brutalist theme does. Shortcuts follow <code>--ui-font-family-code-inline</code>.`,
   ],
   message: [
+    `Themes can set <a href="#api"><code>--ui-message-bg-color</code></a>, <code>--ui-message-border-color</code>, <code>--ui-message-radius</code>, <code>--ui-message-padding</code>, <code>--ui-message-font-size</code> and <code>--ui-message-avatar-size</code> for the bubbles, and <code>--ui-reactions-checked-border-color</code> for a chosen reaction, as the brutalist theme does.`,
     `New: a <a href="#basics">Message</a> is a chat bubble that groups into runs, with <a href="#attachments">attachments</a>, <a href="#reactions">reactions</a> that wait for your server (<a href="#saving-reactions">saving reactions</a>), also on their own under a post with a one-tap <a href="#quick-reaction">quick reaction</a>, and a <a href="#typing">typing indicator</a>.`,
     `A chat between two people can leave out every name and avatar with <a href="#direct"><code>direct</code></a>.`,
   ],
   meter: [
+    `Themes can set <a href="#api"><code>--ui-progress-block-size</code></a> for the height and <code>--ui-progress-value-border-color</code> for a line at the end of the fill, shared with Progress, as the brutalist theme does.`,
     `New: a <a href="#basics">Meter</a> draws the native <code>&lt;meter&gt;</code> like a Progress bar, for a value in a known range. <a href="#ranges"><code>low</code>, <code>high</code> and <code>optimum</code></a> color the fill, and a meter as tall as its row is a <a href="#poll">poll</a> bar.`,
   ],
   "number-field": [
@@ -1099,6 +1102,7 @@ export const whatsNew = {
     `New: a <a href="#basics">One-time code</a> field draws one input as a box per character, with <a href="#grouped">grouped</a> halves, a <a href="#length">length</a> from 4 to 8, <a href="#alphanumeric">alphanumeric</a> codes, a <a href="#hidden-label">hidden label</a> and autofill you can turn off for a code read off <a href="#another-screen">another screen</a>.`,
   ],
   progress: [
+    `Themes can set <a href="#api"><code>--ui-progress-block-size</code></a> for the height of the track and <code>--ui-progress-value-border-color</code> for a line at the end of the fill, as the brutalist theme does.`,
     `The <a href="#determinate">track</a> is always outlined with <code>--ui-field-border-color</code>, so the empty part is visible.`,
     `The track reads <a href="#api"><code>--ui-track-bg-color</code></a> when a theme sets it.`,
     {
@@ -1235,6 +1239,7 @@ export const whatsNew = {
     `An <a href="#validation">invalid</a> range reads <code>--ui-invalid</code>.`,
   ],
   rating: [
+    `Themes can set <a href="#api"><code>--ui-rating-accent</code></a> for the filled stars, as the brutalist theme does.`,
     `New: a <a href="#basics">Rating</a> draws a score as stars in a <code>&lt;meter&gt;</code>, down to a fraction, and with a <a href="#input">name</a> collects one with radios that preview on hover. Empty stars are outlines in the field border color, which reaches 3:1 against the page, so they differ from filled ones by shape as well as color. The stars, the empty stars and the clear icon are masks that <a href="#input"><code>--_star-image</code>, <code>--_star-empty-image</code> and <code>--_clear-image</code></a> replace.`,
     components(
       `<a href="#localization"><code>starLabel</code></a> takes a template per plural form, with <code>{count}</code> where the number goes, and the rating picks the form for its <code>lang</code> with <code>Intl.PluralRules</code>.`,
@@ -1264,9 +1269,10 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-border-color-raised</code></a>, <code>--ui-ease-move</code> to spring open and <code>--ui-menu-radius</code> for the picker, which otherwise takes the field radius.`,
     `<a href="#select">Filled</a> selects fade their hover background, and options highlight at once and fade back over <code>--ui-duration-fast</code>.`,
     `<a href="#rich-options">Options</a> take avatars, icons, swatches and descriptions, and the field shows the selected one's icon and label.`,
-    `Themes can set <a href="#api"><code>--ui-select-bg-color</code></a>, <code>--ui-select-text-color</code> and <code>--ui-select-arrow-offset</code> for the field, and the picker's padding, chosen option and check with the other <code>--ui-select-*</code> tokens, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-select-bg-color</code></a>, <code>--ui-select-text-color</code> and <code>--ui-select-arrow-offset</code> for the field, and the picker's padding, group labels, chosen option and check with the other <code>--ui-select-*</code> tokens, as the brutalist theme does.`,
   ],
   spinner: [
+    `Themes can set <a href="#api"><code>--ui-spinner-border-width</code></a> and <code>--ui-spinner-opacity</code>, as the brutalist theme does.`,
     `Busy buttons and links with <code>aria-describedby</code> <a href="#blocked-by-another-use-case">get a spinner</a> now.`,
     `With more contrast the <a href="#buttons">ring</a> is opaque, so it stands out on filled buttons and links.`,
     `The spinner styles have no specificity (<code>:where()</code>), so your own <code>::before</code> rules override them (<a href="#api">API</a>).`,
@@ -1394,12 +1400,13 @@ export const whatsNew = {
       html: `<a href="#sorting">Sorting</a>: <code>&lt;opui-sortable-table&gt;</code> sorts the rows by a header marked <code>data-sort</code>, sets <code>aria-sort</code> and fires a cancelable <code>sort</code> event. Import <code>opui-css/elements/sortable-table.js</code>. <code>ascending-label</code> and <code>descending-label</code> translate what it announces.`,
     },
     `<a href="#density">Rows</a> highlight at once on hover and fade back over <code>--ui-duration-fast</code>.`,
-    `Themes can set <a href="#api"><code>--ui-table-radius</code></a>, <code>--ui-table-column-border-width</code>, the cell padding, the header and footer background and the footer weight with the other <code>--ui-table-*</code> tokens, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-table-radius</code></a>, <code>--ui-table-column-border-width</code>, the cell padding, the header and footer background, the footer weight, the row hover and the caption with the other <code>--ui-table-*</code> tokens, as the brutalist theme does.`,
   ],
   stat: [
     `New: a <a href="#basics">Stat</a> shows one number with its label and the change behind it, in a row of <a href="#cards">cards</a> on a dashboard.`,
   ],
   stepper: [
+    `Themes can set <a href="#api"><code>--ui-stepper-border-color</code></a> for the current and done markers and the line between done steps, and <code>--ui-stepper-current-bg-color</code> for the current marker, as the brutalist theme does.`,
     `The <a href="#custom-check">check</a> reads <code>--ui-icon-check</code>, shared with menus and selects.`,
     `New: a <a href="#basics">Stepper</a> shows where someone is in a flow of steps, like a checkout, with <a href="#complete">complete</a> steps, steps with an <a href="#errors">error</a> and a <a href="#narrow">vertical</a> layout in narrow containers.`,
   ],
@@ -1509,6 +1516,7 @@ export const whatsNew = {
     },
   ],
   timeline: [
+    `Themes can set <a href="#api"><code>--ui-timeline-border-color</code></a> for the current marker and the tracked line, and <code>--ui-timeline-current-shadow</code> for the halo around the current marker, as the brutalist theme does.`,
     `New: a <a href="#basics">Timeline</a> lists dated events with markers and a connecting line, with <a href="#colors">colors</a>, a <a href="#current">current item</a> and a <a href="#tracked">tracked</a> line.`,
   ],
   toast: [

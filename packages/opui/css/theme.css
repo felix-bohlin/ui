@@ -172,6 +172,11 @@
     /* --ui-card-header-gap: 0px; */
     /* --ui-card-title-font-size: var(--ui-font-size-body); */
 
+    /* Carousel */
+    /* --ui-carousel-button-icon-size: 60%; */
+    /* --ui-carousel-button-radius: var(--ui-radius-round); */
+    /* --ui-carousel-button-size: var(--ui-button-size-small); */
+
     /* Chip */
     /* --ui-chip-bg-color: var(--ui-surface-tonal); */
     /* --ui-chip-icon-padding-inline: var(--ui-space-1); */
@@ -205,19 +210,49 @@
     /* --ui-list-item-size: var(--ui-control-size); */
 
     /* Menu */
+    /* --ui-menu-heading-font-size: var(--ui-font-size-caption); */
     /* --ui-menu-min-inline-size: 12rem; */
     /* --ui-menu-padding-inline: 0px; */
+
+    /* Message */
+    /* --ui-message-avatar-size: var(--ui-control-size-small); */
+    /* --ui-message-bg-color: var(--ui-surface-tonal); */
+    /* --ui-message-border-color: var(--ui-border-color); */
+    /* --ui-message-font-size: var(--ui-font-size-body); */
+    /* --ui-message-padding: var(--ui-space-2) var(--ui-space-4); */
+    /* --ui-message-radius: var(--ui-radius); */
+
+    /* Progress */
+    /* --ui-progress-block-size: var(--ui-space-1); */
+    /* --ui-progress-value-border-color: var(--ui-border-color); */
+
+    /* Rating */
+    /* --ui-rating-accent: var(--ui-warning); */
+
+    /* Reactions */
+    /* --ui-reactions-checked-border-color: var(--ui-selected-strong); */
 
     /* Select */
     /* --ui-select-arrow-offset: var(--ui-space-4); */
     /* --ui-select-bg-color: var(--ui-field-bg-color); */
     /* --ui-select-check-size: var(--ui-icon-size); */
+    /* --ui-select-group-bg-color: color-mix(in oklch, var(--ui-surface-overlay) 94%, var(--ui-text-strong)); */
     /* --ui-select-picker-padding-block: var(--ui-space-2); */
     /* --ui-select-selected-bg-color: var(--ui-selected); */
     /* --ui-select-selected-text-color: var(--ui-on-selected); */
     /* --ui-select-text-color: var(--ui-text-strong); */
 
+    /* Spinner */
+    /* --ui-spinner-border-width: max(var(--ui-border-width-large), 0.1875em); */
+    /* --ui-spinner-opacity: 0.5; */
+
+    /* Stepper */
+    /* --ui-stepper-border-color: var(--ui-selected-strong); */
+    /* --ui-stepper-current-bg-color: transparent; */
+
     /* Table */
+    /* --ui-table-caption-padding: var(--ui-space-2) 0; */
+    /* --ui-table-caption-text-align: start; */
     /* --ui-table-cell-padding-block: var(--ui-space-1); */
     /* --ui-table-cell-padding-inline: var(--ui-space-2); */
     /* --ui-table-column-border-width: var(--ui-border-width); */
@@ -225,6 +260,7 @@
     /* --ui-table-header-bg-color: var(--ui-surface-filled); */
     /* --ui-table-header-padding-block: var(--ui-table-cell-padding-block); */
     /* --ui-table-radius: var(--ui-radius); */
+    /* --ui-table-row-hover-bg-color: oklch(from var(--ui-surface-filled) l c h / 75%); */
 
     /* Tabs */
     /* --ui-tabs-accent: var(--ui-text-strong); */
@@ -239,6 +275,10 @@
     /* --ui-tabs-track-bg-color: var(--ui-surface-tonal); */
     /* --ui-tabs-track-border-color: transparent; */
     /* --ui-tabs-track-padding: var(--ui-space-1); */
+
+    /* Timeline */
+    /* --ui-timeline-border-color: var(--ui-selected-strong); */
+    /* --ui-timeline-current-shadow: 0 0 0 var(--ui-space-1) oklch(from var(--ui-selected-strong) l c h / var(--ui-state-selected-alpha-accent)); */
 
     /* Toggle button */
     /* --ui-toggle-button-bg-color: transparent; */

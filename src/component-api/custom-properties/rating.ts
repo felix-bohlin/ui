@@ -2,7 +2,8 @@ import type { CustomProperties } from "../types"
 
 export default {
   "--_accent": {
-    description: "Color of the filled stars. Defaults to `--ui-warning`.",
+    description:
+      "Color of the filled stars. Defaults to `--ui-rating-accent`, else `--ui-warning`.",
     kind: "input",
   },
   "--_clear-bg-color": {

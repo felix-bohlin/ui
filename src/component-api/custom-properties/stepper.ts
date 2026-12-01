@@ -36,7 +36,7 @@ export default {
   },
   "--_line-border-color": {
     description:
-      "Color of the line to the next step. Defaults to `--ui-border-color`, and `--_accent` after a complete step.",
+      "Color of the line to the next step. Defaults to `--ui-border-color`, and `--ui-stepper-border-color`, else `--_accent`, after a complete step.",
     kind: "output",
   },
   "--_line-border-width": {
@@ -46,12 +46,12 @@ export default {
   },
   "--_marker-bg-color": {
     description:
-      "Fill of the marker. Transparent, `--_accent` on a complete step and `--ui-invalid` on a step with an error.",
+      "Fill of the marker. Transparent, `--ui-stepper-current-bg-color` on the current step when the theme sets it, `--_accent` on a complete step and `--ui-invalid` on a step with an error.",
     kind: "output",
   },
   "--_marker-border-color": {
     description:
-      "Border of the marker. `--ui-field-border-color`, `--_accent` on the current and complete steps and `--ui-invalid` on a step with an error.",
+      "Border of the marker. `--ui-field-border-color`, `--ui-stepper-border-color`, else `--_accent`, on the current and complete steps and `--ui-invalid` on a step with an error.",
     kind: "output",
   },
   "--_marker-border-width": {

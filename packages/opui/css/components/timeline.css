@@ -131,11 +131,18 @@
       &::before,
       & > .ui-marker {
         background-color: var(--_marker-accent);
-        box-shadow: 0 0 0 var(--ui-space-1)
-          oklch(
-            from var(--_marker-accent) l c h /
-              var(--ui-state-selected-alpha-accent)
-          );
+        border-color: var(
+          --ui-timeline-border-color,
+          var(--ui-selected-strong)
+        );
+        box-shadow: var(
+          --ui-timeline-current-shadow,
+          0 0 0 var(--ui-space-1)
+            oklch(
+              from var(--_marker-accent) l c h /
+                var(--ui-state-selected-alpha-accent)
+            )
+        );
         color: var(--ui-on-selected-strong);
 
         @media (forced-colors: active) {
@@ -149,7 +156,10 @@
     }
 
     &.ui-tracked > li:has(~ li[aria-current]) {
-      --_line-border-color: var(--ui-selected-strong);
+      --_line-border-color: var(
+        --ui-timeline-border-color,
+        var(--ui-selected-strong)
+      );
 
       &:not(.ui-critical, .ui-info, .ui-neutral, .ui-success, .ui-warning) {
         --_marker-accent: var(--ui-selected-strong);

@@ -23,6 +23,19 @@
     --ui-backdrop-blur: 0px;
     --ui-border-color: oklch(0 0 0);
     --ui-border-color-raised: var(--ui-border-color);
+    --ui-carousel-button-icon-size: 50%;
+    --ui-carousel-button-radius: var(--ui-radius);
+    --ui-carousel-button-size: var(--ui-button-size-x-small);
+    --ui-menu-heading-font-size: var(--ui-font-size-small);
+    --ui-message-avatar-size: var(--ui-control-size);
+    --ui-message-bg-color: var(--ui-surface-raised);
+    --ui-message-border-color: var(--ui-border-color);
+    --ui-message-font-size: var(--ui-font-size-small);
+    --ui-message-padding: calc(0.625rem * var(--ui-space-scale))
+      calc(0.75rem * var(--ui-space-scale));
+    --ui-message-radius: var(--ui-radius);
+    --ui-progress-block-size: calc(0.75rem * var(--ui-space-scale));
+    --ui-progress-value-border-color: var(--ui-border-color);
     --ui-radius: 5px;
     --ui-radius-x-small: 0px;
     --ui-border-width: 2px;
@@ -92,6 +105,11 @@
     --ui-drawer-inline-size: min(24rem, 75vi);
     --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
     --ui-drawer-radius: var(--ui-radius);
+    --ui-rating-accent: var(--ui-primary);
+    --ui-reactions-checked-border-color: var(--ui-border-color);
+    --ui-select-group-bg-color: transparent;
+    --ui-spinner-border-width: max(var(--ui-border-width), 0.125em);
+    --ui-spinner-opacity: 1;
     --ui-state-disabled-opacity: 0.5;
     --ui-duration-fast: 0.15s;
     --ui-ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -180,6 +198,8 @@
     --ui-shadow-scroll: 0 2px 0 0 oklch(0 0 0);
     --ui-shadow-surface: var(--ui-shadow-control);
     --ui-shadow-selected: none;
+    --ui-stepper-border-color: var(--ui-border-color);
+    --ui-stepper-current-bg-color: var(--ui-surface-raised);
     --ui-surface: light-dark(
       oklch(from var(--ui-palette-source) 0.935 0.0305 calc(h - 4.3)),
       oklch(from var(--ui-palette-source) 0.283 0.019 calc(h + 16.5))
@@ -197,6 +217,8 @@
     --ui-switch-thumb-checked-bg-color: var(--ui-surface-raised);
     --ui-switch-thumb-offset: calc(6px * var(--ui-density));
     --ui-switch-track-inline-size-small: calc(36px * var(--ui-density));
+    --ui-table-caption-padding: calc(1rem * var(--ui-space-scale)) 0 0;
+    --ui-table-caption-text-align: center;
     --ui-table-cell-padding-block: calc(1rem * var(--ui-space-scale));
     --ui-table-cell-padding-inline: calc(1rem * var(--ui-space-scale));
     --ui-table-column-border-width: 0px;
@@ -204,6 +226,7 @@
     --ui-table-header-bg-color: var(--ui-surface);
     --ui-table-header-padding-block: calc(0.75rem * var(--ui-space-scale));
     --ui-table-radius: 0px;
+    --ui-table-row-hover-bg-color: var(--ui-surface);
     --ui-tabs-font-weight: var(--ui-font-weight-heading);
     --ui-tabs-indicator-bg-color: var(--ui-selected-strong);
     --ui-tabs-indicator-size: 4px;
@@ -217,6 +240,8 @@
     --ui-target-min-size: 0px;
     --ui-text: light-dark(oklch(0 0 0), oklch(0.925 0 0));
     --ui-text-strong: var(--ui-text);
+    --ui-timeline-border-color: var(--ui-border-color);
+    --ui-timeline-current-shadow: none;
     --ui-toggle-button-bg-color: var(--ui-surface-raised);
     --ui-toggle-button-font-weight: var(--ui-font-weight-heading);
     --ui-toggle-button-gap: calc(0.25rem * var(--ui-space-scale));

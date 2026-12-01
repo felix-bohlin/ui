@@ -8,12 +8,12 @@ export default {
   },
   "--_avatar-size": {
     description:
-      "Size of the avatar next to the bubble. Defaults to `--ui-control-size-small`.",
+      "Size of the avatar next to the bubble. Defaults to `--ui-message-avatar-size`, else `--ui-control-size-small`.",
     kind: "input",
   },
   "--_bg-color": {
     description:
-      "Background of the bubble. Defaults to `--ui-surface-tonal`, and `--ui-primary` with `.ui-outgoing`.",
+      "Background of the bubble. Defaults to `--ui-message-bg-color`, else `--ui-surface-tonal`, and `--ui-primary` with `.ui-outgoing`.",
     kind: "input",
   },
   "--_block-end-radius": {
@@ -56,7 +56,7 @@ export default {
   },
   "--_radius": {
     description:
-      "Radius of the bubble corners. Defaults to `--ui-radius`, larger with `corner-shape: squircle`.",
+      "Radius of the bubble corners. Defaults to `--ui-message-radius`, else `--ui-radius`, larger with `corner-shape: squircle` when the theme leaves `--ui-message-radius` unset.",
     kind: "input",
   },
   "--_size": {

@@ -13,7 +13,7 @@ export default {
   },
   "--_block-size": {
     description:
-      "Height of the track of a `Progress` or a `Meter`. Defaults to `--ui-space-1`. `.ui-round` reads `--_ring-size` instead.",
+      "Height of the track of a `Progress` or a `Meter`. Defaults to `--ui-progress-block-size`, else `--ui-space-1`. `.ui-round` reads `--_ring-size` instead.",
     kind: "input",
   },
   "--_duration": {

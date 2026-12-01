@@ -22,7 +22,10 @@
     /* Rows */
     @media (hover: hover) {
       tbody > tr:hover > :is(td, th) {
-        background-color: oklch(from var(--ui-surface-filled) l c h / 75%);
+        background-color: var(
+          --ui-table-row-hover-bg-color,
+          oklch(from var(--ui-surface-filled) l c h / 75%)
+        );
         transition-duration: 0s;
       }
     }
@@ -145,9 +148,8 @@
       color: var(--ui-text-subtle);
       font-size: var(--ui-font-size-small);
       margin-inline-start: var(--ui-space-2);
-      padding-block: var(--ui-space-2);
-      padding-inline: 0;
-      text-align: start;
+      padding: var(--ui-table-caption-padding, var(--ui-space-2) 0);
+      text-align: var(--ui-table-caption-text-align, start);
     }
 
     /* Remove bottom border of the row above the footer to stay single-line */

@@ -46,7 +46,8 @@ export default {
     kind: "input",
   },
   "--_button-image-size": {
-    description: "The icon size in the scroll buttons.",
+    description:
+      "The icon size in the scroll buttons. Defaults to `--ui-carousel-button-icon-size`, else `60%`.",
     kind: "input",
   },
   "--_button-inset": {
@@ -74,7 +75,7 @@ export default {
   },
   "--_button-size": {
     description:
-      "Size of the scroll buttons. Defaults to `--ui-button-size-small`.",
+      "Size of the scroll buttons. Defaults to `--ui-carousel-button-size`, else `--ui-button-size-small`.",
     kind: "input",
   },
   "--_button-start-flip": {

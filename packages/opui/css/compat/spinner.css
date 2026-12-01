@@ -10,7 +10,7 @@
         [aria-describedby]:not(button, a)
       )
     )::before {
-      opacity: 0.5;
+      opacity: var(--ui-spinner-opacity, 0.5);
 
       @container style(--ui-contrast: more) {
         opacity: 1;

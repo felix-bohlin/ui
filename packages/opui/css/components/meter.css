@@ -42,6 +42,22 @@
       background: var(--ui-critical);
     }
 
+    @container style(--ui-progress-value-border-color) {
+      &::-webkit-meter-optimum-value,
+      &::-webkit-meter-suboptimum-value,
+      &::-webkit-meter-even-less-good-value {
+        border-inline-end: var(--ui-border-width) solid
+          var(--ui-progress-value-border-color);
+        box-sizing: border-box;
+      }
+
+      &::-moz-meter-bar {
+        border-inline-end: var(--ui-border-width) solid
+          var(--ui-progress-value-border-color);
+        box-sizing: border-box;
+      }
+    }
+
     @media (forced-colors: active) {
       &::-webkit-meter-optimum-value,
       &::-webkit-meter-suboptimum-value,

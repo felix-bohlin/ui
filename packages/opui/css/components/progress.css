@@ -3,7 +3,7 @@
     --_motion: var(--ui-motion);
     --_accent: var(--ui-selected-strong);
     --_bg-color: var(--ui-track-bg-color, var(--ui-surface-tonal));
-    --_block-size: var(--ui-space-1);
+    --_block-size: var(--ui-progress-block-size, var(--ui-space-1));
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease-enter);
     --_loop-duration: 2s;
@@ -53,6 +53,20 @@
 
       &::-moz-progress-bar {
         background-color: var(--_accent);
+      }
+
+      @container style(--ui-progress-value-border-color) {
+        &[value]::-webkit-progress-value {
+          border-inline-end: var(--ui-border-width) solid
+            var(--ui-progress-value-border-color);
+          box-sizing: border-box;
+        }
+
+        &::-moz-progress-bar {
+          border-inline-end: var(--ui-border-width) solid
+            var(--ui-progress-value-border-color);
+          box-sizing: border-box;
+        }
       }
 
       @media (forced-colors: active) {

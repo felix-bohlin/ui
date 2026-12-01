@@ -19,11 +19,16 @@
       border-inline-color: currentColor;
       border-radius: 50%;
       border-style: solid;
-      border-width: max(var(--ui-border-width-large), 0.1875em);
+      border-width: var(
+        --ui-spinner-border-width,
+        max(var(--ui-border-width-large), 0.1875em)
+      );
       content: "";
       display: inline-block;
       inline-size: 1em;
-      opacity: if(style(--ui-contrast: more): 1; else: 0.5);
+      opacity: if(
+        style(--ui-contrast: more): 1; else: var(--ui-spinner-opacity, 0.5)
+      );
       vertical-align: -0.14em;
 
       @media (forced-colors: active) {

@@ -18,12 +18,12 @@
     --_button-disabled-opacity: 0;
     --_button-end-flip: 1;
     --_button-image: var(--ui-icon-next);
-    --_button-image-size: 60%;
+    --_button-image-size: var(--ui-carousel-button-icon-size, 60%);
     --_button-inset: var(--ui-space-2);
     --_button-next-label: "Next";
     --_button-previous-label: "Previous";
     --_button-shadow: var(--ui-shadow-overlay);
-    --_button-size: var(--ui-button-size-small);
+    --_button-size: var(--ui-carousel-button-size, var(--ui-button-size-small));
     --_button-start-flip: -1;
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
@@ -147,7 +147,7 @@
         background-size: 100%, 100%, var(--_button-image-size);
         block-size: var(--_button-size);
         border: var(--ui-border-width) solid var(--_button-border-color);
-        border-radius: var(--ui-radius-round);
+        border-radius: var(--ui-carousel-button-radius, var(--ui-radius-round));
         box-shadow: var(--_button-shadow);
         cursor: pointer;
         inline-size: var(--_button-size);

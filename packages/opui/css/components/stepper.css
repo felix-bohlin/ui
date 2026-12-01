@@ -125,7 +125,8 @@
     /* Current step */
     & > [aria-current="step"] {
       --_label-text-color: var(--ui-text);
-      --_marker-border-color: var(--_accent);
+      --_marker-bg-color: var(--ui-stepper-current-bg-color, transparent);
+      --_marker-border-color: var(--ui-stepper-border-color, var(--_accent));
       --_marker-text-color: var(--ui-text);
 
       font-weight: var(--ui-font-weight-label);
@@ -135,9 +136,9 @@
     & > li:has(~ [aria-current="step"]),
     & > li.ui-state-complete {
       --_label-text-color: var(--ui-text);
-      --_line-border-color: var(--_accent);
+      --_line-border-color: var(--ui-stepper-border-color, var(--_accent));
       --_marker-bg-color: var(--_accent);
-      --_marker-border-color: var(--_accent);
+      --_marker-border-color: var(--ui-stepper-border-color, var(--_accent));
       --_marker-image: var(--_marker-complete-image);
 
       &:not(.ui-state-error):has(> .ui-icon-complete)::before {

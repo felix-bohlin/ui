@@ -1,7 +1,7 @@
 @layer components.root {
   :where(.ui-rating) {
     --_motion: var(--ui-motion);
-    --_accent: var(--ui-warning);
+    --_accent: var(--ui-rating-accent, var(--ui-warning));
     --_clear-image: var(--ui-icon-clear);
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);

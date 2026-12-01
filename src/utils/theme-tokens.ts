@@ -327,7 +327,7 @@ export const themeTokens = () =>
   )
 
 const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
-const EXTENT = /-(gap|margin|padding|size|space)(-|$)/
+const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/
 
 export const scaledTokens = (tokens = themeTokens()) => {
   const scaled = new Map<string, string>()

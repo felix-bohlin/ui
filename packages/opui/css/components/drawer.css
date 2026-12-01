@@ -1,7 +1,10 @@
 @layer components.root {
   :where(dialog.ui-drawer) {
     --_motion: var(--ui-motion);
-    --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
+    --_bg-color: var(
+      --ui-drawer-bg-color,
+      var(--ui-surface-overlay, var(--ui-surface-raised))
+    );
     --_bg-image: var(
       --ui-surface-overlay-image,
       var(--ui-surface-raised-image, none)
@@ -22,13 +25,16 @@
       --ui-drawer-padding,
       var(--ui-card-padding, var(--ui-space-4))
     );
-    --_handle-border-color: var(--ui-border-color);
+    --_handle-border-color: var(
+      --ui-drawer-handle-border-color,
+      var(--ui-border-color)
+    );
     --_header-padding: var(
       --ui-drawer-padding,
       var(--ui-card-padding, var(--ui-space-4))
     );
     --_inline-size: min(var(--ui-drawer-inline-size, 375px), 100vi);
-    --_shadow: var(--ui-shadow-overlay);
+    --_shadow: var(--ui-drawer-shadow, var(--ui-shadow-overlay));
     --_swipe-offset: 0px;
     --_swipe-progress: 0;
     --_text-color: var(--ui-text-strong);
@@ -95,7 +101,9 @@
     }
 
     &:not(.ui-block-end, .ui-block-start, .ui-inline-end) {
+      border-end-end-radius: var(--ui-drawer-inline-radius, 0px);
       border-inline-end: var(--_border-width) solid var(--_edge-border-color);
+      border-start-end-radius: var(--ui-drawer-inline-radius, 0px);
       inset-inline-end: auto;
       inset-inline-start: 0;
       padding-inline-start: var(--ui-safe-area-inset-inline-start);
@@ -104,7 +112,9 @@
     &.ui-inline-end {
       --_closed-translate: calc(100% * var(--_direction)) 0;
 
+      border-end-start-radius: var(--ui-drawer-inline-radius, 0px);
       border-inline-start: var(--_border-width) solid var(--_edge-border-color);
+      border-start-start-radius: var(--ui-drawer-inline-radius, 0px);
       inset-inline-end: 0;
       inset-inline-start: auto;
       padding-inline-end: var(--ui-safe-area-inset-inline-end);

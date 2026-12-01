@@ -41,16 +41,30 @@
     --ui-control-on-accent: var(--ui-on-primary);
     --ui-control-border-color: var(--ui-field-border-color);
     --ui-critical: light-dark(oklch(0.5 0.1783 28.71), oklch(0.834 0.068 22));
+    --ui-dialog-bg-color: light-dark(
+      oklch(from var(--ui-palette-source) 0.933 0.015 calc(h + 18)),
+      oklch(from var(--ui-palette-source) 0.286 0.013 calc(h + 5))
+    );
+    --ui-dialog-content-font-size: var(--ui-font-size-small);
+    --ui-dialog-content-text-color: var(--ui-text-subtle);
     --ui-dialog-gap: calc(1.5rem * var(--ui-space-scale));
     --ui-dialog-margin-block-start: auto;
     --ui-dialog-max-inline-size: 560px;
+    --ui-dialog-padding: calc(1.5rem * var(--ui-space-scale));
     --ui-dialog-radius: 1.75rem;
     --ui-dialog-shadow:
       0 1px 3px 0 oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15);
+    --ui-dialog-title-font-size: var(--ui-font-size-h5);
+    --ui-dialog-title-font-weight: var(--ui-font-weight-body);
+    --ui-drawer-bg-color: var(--ui-surface-raised);
     --ui-drawer-divider-border-width: 0px;
     --ui-drawer-handle-block-size: calc(0.25rem * var(--ui-space-scale));
+    --ui-drawer-handle-border-color: var(--ui-text-subtle);
     --ui-drawer-handle-inline-size: calc(2rem * var(--ui-space-scale));
+    --ui-drawer-inline-radius: 1rem;
     --ui-drawer-radius: var(--ui-dialog-radius);
+    --ui-drawer-shadow: var(--ui-shadow-elevated);
+    --ui-drawer-title-font-size: var(--ui-font-size-h6);
     --ui-duration: 0.3s;
     --ui-duration-slow: 0.5s;
     --ui-ease: cubic-bezier(0.2, 0, 0, 1);

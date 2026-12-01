@@ -327,6 +327,7 @@ export const whatsNew = {
     `<a href="#density"><code>density</code></a> takes <code>spacious</code> for a card that stands alone, such as a sign-in form, and <code>dense</code> for a small stat.`,
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a>.`,
     `Themes can set <a href="#api"><code>--ui-card-gap</code></a>, <code>--ui-card-header-gap</code>, <code>--ui-card-title-font-size</code>, <code>--ui-card-description-font-size</code> and <code>--ui-card-actions-padding-block</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-card-border-color</code></a> to border cards without a variant and outlined cards, as the bootstrap theme does, and <code>--ui-card-description-text-color</code> for the paragraph under a title, as the shadcn theme does.`,
     {
       ...components(
         `<a href="#header"><code>CardHeader</code></a> renders <code>hgroup.ui-header</code>.`,
@@ -694,6 +695,7 @@ export const whatsNew = {
     `Opens over <a href="#api"><code>--ui-duration-slow</code></a>, the overlay duration.`,
     `Themes can set <a href="#api"><code>--ui-dialog-radius</code></a> for a corner radius of its own.`,
     `Themes can set <a href="#api"><code>--ui-dialog-shadow</code></a> to keep a shadow while the other overlays drop theirs, <code>--ui-dialog-max-inline-size</code>, <code>--ui-dialog-margin-block-start</code> (<code>auto</code> centers the dialog), <code>--ui-dialog-gap</code> and <code>--ui-dialog-footer-gap</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-dialog-padding</code></a>, <code>--ui-dialog-bg-color</code>, the title's <code>--ui-dialog-title-font-size</code> and <code>--ui-dialog-title-font-weight</code>, the content's <code>--ui-dialog-content-font-size</code> and <code>--ui-dialog-content-text-color</code>, <code>--ui-dialog-divider-border-width</code> for lines under the header and above the footer, and <code>--ui-dialog-footer-padding-block</code>, as the bootstrap, m3 and shadcn themes do.`,
     {
       ...slots(
         `Breaking: <code>Dialog</code> no longer renders <code>.ui-card</code>. Style <a href="#basics"><code>.ui-dialog</code></a> instead.`,
@@ -764,6 +766,7 @@ export const whatsNew = {
     `The <a href="#basics">footer</a> spaces its items and buttons by <code>--ui-space-2</code>, like Dialog.`,
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a> for the header, content and footer padding.`,
     `Themes can set <a href="#api"><code>--ui-drawer-inline-size</code></a>, <code>--ui-drawer-block-size</code>, <code>--ui-drawer-radius</code>, <code>--ui-drawer-padding</code> and <code>--ui-drawer-divider-border-width</code>, and size the grab handle with <code>--ui-drawer-handle-block-size</code> and <code>--ui-drawer-handle-inline-size</code>, which shows it with every pointer, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-drawer-bg-color</code></a>, <code>--ui-drawer-shadow</code>, <code>--ui-drawer-title-font-size</code>, <code>--ui-drawer-inline-radius</code> for the inner corners of a drawer at the side and <code>--ui-drawer-handle-border-color</code> for the grab handle, as the m3 and shadcn themes do.`,
     {
       ...slots(
         `Breaking: <code>DrawerHeader</code> renders its <a href="#close-button">close button</a> only with <code>closeButton</code>, like <code>DialogHeader</code>. Add it to keep the button: the types take <code>closeLabel</code> and <code>commandfor</code> only with it.`,

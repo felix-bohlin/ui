@@ -34,6 +34,7 @@
     --ui-callout-gap: var(--ui-space-2);
     --ui-callout-icon-size: var(--ui-icon-size-small);
     --ui-callout-title-font-size: var(--ui-font-size-h4);
+    --ui-card-border-color: var(--ui-border-color-raised);
     --ui-card-header-gap: var(--ui-space-1);
     --ui-card-title-font-size: var(--ui-font-size-h5);
     --ui-choice-ripple-bg-color: transparent;
@@ -43,9 +44,12 @@
     --ui-control-size-large: calc(3rem * var(--ui-density) / 0.95);
     --ui-critical: oklch(0.592 0.202 21.2);
     --ui-density: 0.95;
+    --ui-dialog-divider-border-width: var(--ui-border-width);
+    --ui-dialog-footer-padding-block: var(--ui-space-4);
     --ui-dialog-margin-block-start: var(--ui-space-7);
     --ui-dialog-max-inline-size: 500px;
     --ui-dialog-radius: 0.5rem;
+    --ui-dialog-title-font-size: var(--ui-font-size-h5);
     --ui-divider-gap: var(--ui-space-4);
     --ui-drawer-block-size: 30dvb;
     --ui-drawer-divider-border-width: 0px;

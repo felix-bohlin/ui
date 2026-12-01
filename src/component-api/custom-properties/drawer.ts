@@ -12,7 +12,8 @@ export default {
     kind: "input",
   },
   "--_bg-color": {
-    description: "The background. Defaults to `--ui-surface-raised`.",
+    description:
+      "The background. `--ui-drawer-bg-color`, which falls back to `--ui-surface-overlay`, then `--ui-surface-raised`.",
     kind: "input",
   },
   "--_bg-image": {
@@ -71,7 +72,7 @@ export default {
   },
   "--_handle-border-color": {
     description:
-      "Color of the grab handle a drawer at the block start or end shows on a touch screen, or with every pointer when a theme sets `--ui-drawer-handle-block-size` or `--ui-drawer-handle-inline-size`. `--ui-border-color` on the drawer's surface.",
+      "Color of the grab handle a drawer at the block start or end shows on a touch screen, or with every pointer when a theme sets `--ui-drawer-handle-block-size` or `--ui-drawer-handle-inline-size`. `--ui-drawer-handle-border-color`, or `--ui-border-color` when a theme leaves it unset.",
     kind: "input",
   },
   "--_header-padding": {
@@ -89,7 +90,8 @@ export default {
     kind: "input",
   },
   "--_shadow": {
-    description: "The shadow. Defaults to `--ui-shadow-overlay`.",
+    description:
+      "The shadow. `--ui-drawer-shadow`, or `--ui-shadow-overlay` when a theme leaves it unset.",
     kind: "input",
   },
   "--_swipe-offset": {

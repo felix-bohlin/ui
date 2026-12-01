@@ -13,7 +13,7 @@ export default {
   },
   "--_elevated-bg-color": {
     description:
-      "Background of an elevated dialog. `card.css` declares it as `--ui-surface-raised`, and the dialog sets it to `--ui-surface-overlay`, which falls back to it, like `Drawer` and `Menu`.",
+      "Background of an elevated dialog. `card.css` declares it as `--ui-surface-raised`, and the dialog sets it to `--ui-dialog-bg-color`, which falls back to `--ui-surface-overlay`, then to it, like `Drawer` and `Menu`.",
     kind: "input",
   },
   "--_elevated-bg-image": {
@@ -38,6 +38,11 @@ export default {
   },
   "--_motion": {
     description: "Motion multiplier for the transitions. `0` turns them off.",
+    kind: "input",
+  },
+  "--_padding": {
+    description:
+      "Padding of the header, content and footer. `card.css` declares it, and the dialog sets it to `--ui-dialog-padding`, which falls back to `--ui-card-padding`, then `--ui-space-4`.",
     kind: "input",
   },
 } satisfies CustomProperties

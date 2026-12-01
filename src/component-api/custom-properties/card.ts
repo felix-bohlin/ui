@@ -91,7 +91,7 @@ export default {
   },
   "--_outlined-border-color": {
     description:
-      "Border color of `.ui-outlined`. Defaults to `--ui-border-color`.",
+      "Border color of `.ui-outlined`. Defaults to `--ui-border-color`, and on a card to `--ui-card-border-color` when a theme sets it.",
     kind: "input",
   },
   "--_padding": {
@@ -116,7 +116,7 @@ export default {
   },
   "--_title-font-size": {
     description:
-      "Font size of a dialog's or drawer's title, a heading in `.ui-header`. Defaults to `--ui-font-size-h4`.",
+      "Font size of a dialog's or drawer's title, a heading in `.ui-header`. `--ui-dialog-title-font-size` (a drawer reads `--ui-drawer-title-font-size` first), or `--ui-font-size-h4` when a theme leaves it unset.",
     kind: "input",
   },
   "--_tonal-bg-color": {

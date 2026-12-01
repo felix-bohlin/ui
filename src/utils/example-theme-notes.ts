@@ -1,7 +1,7 @@
 export const EXAMPLE_THEME_NOTES = {
   bootstrap: {
     description:
-      "Its <code>oklch(0.578 0.228 260)</code> blue, gray secondary buttons, buttons that shade their own color on hover, the danger, warning, info and success colors with the subtle alert palettes, <code>oklch(0.91 0.007 248)</code> borders, 38px controls, regular weight buttons, labels and links, 16px paragraph spacing with 8px under headings, 16px checks and 32px switches, solid blue selected items with white text, disabled controls that fade, white accordion summaries, 500px modals near the top, 400px offcanvas drawers, tables in body text without column lines or a border around them, the dark <code>kbd</code>, the heading scale, 1.5 line height and the wide translucent focus ring. No shadow on dropdowns and modals.",
+      "Its <code>oklch(0.578 0.228 260)</code> blue, gray secondary buttons, buttons that shade their own color on hover, the danger, warning, info and success colors with the subtle alert palettes, <code>oklch(0.91 0.007 248)</code> borders, 38px controls, regular weight buttons, labels and links, 16px paragraph spacing with 8px under headings, 16px checks and 32px switches, solid blue selected items with white text, disabled controls that fade, white accordion summaries, 500px modals near the top with lines under the header and above the footer, bordered cards, 400px offcanvas drawers, tables in body text without column lines or a border around them, the dark <code>kbd</code>, the heading scale, 1.5 line height and the wide translucent focus ring. No shadow on dropdowns and modals.",
     original: "Bootstrap 5",
   },
   brutalist: {
@@ -16,12 +16,12 @@ export const EXAMPLE_THEME_NOTES = {
   },
   m3: {
     description:
-      "The baseline purple scheme and its tinted surfaces, the error red, pill buttons with 24px padding that show 8% state layers and lift on hover, outlined ones in the outline gray, 12px cards, centered 28px dialogs on the surface container, 4px menus with 48px items and outlined fields that thicken to 2px when focused, 8px chips, 18px checkboxes with 2px borders, on-surface text with on-surface-variant secondary text, primary tab labels, 52 by 32px switches, Roboto, the type scale, the emphasized easing, the 3px secondary focus ring over a 32% scrim and Material Symbols icons.",
+      "The baseline purple scheme and its tinted surfaces, the error red, pill buttons with 24px padding that show 8% state layers and lift on hover, outlined ones in the outline gray, 12px cards, centered 28px dialogs on the high surface container with 24px padding and on-surface-variant supporting text, side sheets with 16px inner corners on the low surface container, 4px menus with 48px items and outlined fields that thicken to 2px when focused, 8px chips, 18px checkboxes with 2px borders, on-surface text with on-surface-variant secondary text, primary tab labels, 52 by 32px switches, Roboto, the type scale, the emphasized easing, the 3px secondary focus ring over a 32% scrim and Material Symbols icons.",
     original: "Material 3",
   },
   shadcn: {
     description:
-      "Neutral grays and foreground text, a near-black primary, the foreground color behind tooltips, 36px controls with 14px text and 16px padding, 32px small and 40px large buttons, light borders with a faint shadow, the accent tint on hover instead of a fill, a 3px gray focus ring over a gray border, 16px checks with 4px corners, a 32px switch with a white thumb, 8px menus with 32px items, pill chips, centered 10px dialogs and 14px cards with 24px padding, disabled controls that fade, checkboxes with the Lucide check, muted secondary text, 500 weight links, the 1.75 line height of Tailwind prose in rich text and Lucide icons.",
+      "Neutral grays and foreground text, a near-black primary, the foreground color behind tooltips, 36px controls with 14px text and 16px padding, 32px small and 40px large buttons, light borders with a faint shadow, the accent tint on hover instead of a fill, a 3px gray focus ring over a gray border, 16px checks with 4px corners, a 32px switch with a white thumb, 8px menus with 32px items, pill chips, centered 10px dialogs and 14px cards with 24px padding and muted descriptions, disabled controls that fade, checkboxes with the Lucide check, muted secondary text, 500 weight links, the 1.75 line height of Tailwind prose in rich text and Lucide icons.",
     original: "shadcn/ui",
   },
   "vice-city": {

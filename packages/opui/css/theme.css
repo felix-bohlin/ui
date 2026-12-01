@@ -169,7 +169,9 @@
 
     /* Card */
     /* --ui-card-actions-padding-block: var(--ui-space-2); */
+    /* --ui-card-border-color: var(--ui-border-color); */
     /* --ui-card-description-font-size: var(--ui-font-size-body); */
+    /* --ui-card-description-text-color: var(--ui-text-subtle); */
     /* --ui-card-gap: var(--ui-space-4); */
     /* --ui-card-header-gap: 0px; */
     /* --ui-card-title-font-size: var(--ui-font-size-body); */
@@ -188,20 +190,33 @@
     /* --ui-chip-shadow: var(--ui-shadow-control); */
 
     /* Dialog */
+    /* --ui-dialog-bg-color: var(--ui-surface-overlay); */
+    /* --ui-dialog-content-font-size: var(--ui-font-size-small); */
+    /* --ui-dialog-content-text-color: var(--ui-text-subtle); */
+    /* --ui-dialog-divider-border-width: var(--ui-border-width); */
     /* --ui-dialog-footer-gap: var(--ui-space-2); */
+    /* --ui-dialog-footer-padding-block: var(--ui-card-actions-padding-block); */
     /* --ui-dialog-gap: var(--ui-card-gap); */
     /* --ui-dialog-margin-block-start: 15dvb; */
     /* --ui-dialog-max-inline-size: 60ch; */
+    /* --ui-dialog-padding: var(--ui-card-padding); */
     /* --ui-dialog-shadow: var(--ui-shadow-overlay); */
+    /* --ui-dialog-title-font-size: var(--ui-font-size-h4); */
+    /* --ui-dialog-title-font-weight: var(--ui-font-weight-heading); */
 
     /* Drawer */
+    /* --ui-drawer-bg-color: var(--ui-surface-overlay); */
     /* --ui-drawer-block-size: min(80dvb, 650px); */
     /* --ui-drawer-divider-border-width: var(--ui-border-width); */
     /* --ui-drawer-handle-block-size: var(--ui-space-1); */
+    /* --ui-drawer-handle-border-color: var(--ui-border-color); */
     /* --ui-drawer-handle-inline-size: var(--ui-space-8); */
+    /* --ui-drawer-inline-radius: 0px; */
     /* --ui-drawer-inline-size: 375px; */
     /* --ui-drawer-padding: var(--ui-card-padding); */
     /* --ui-drawer-radius: 0px; */
+    /* --ui-drawer-shadow: var(--ui-shadow-overlay); */
+    /* --ui-drawer-title-font-size: var(--ui-dialog-title-font-size); */
 
     /* List */
     /* --ui-list-item-gap: var(--ui-space-4); */

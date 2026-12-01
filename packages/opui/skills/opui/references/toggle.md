@@ -87,8 +87,9 @@ Outputs: `--_divider-border-width`, `--_divider-gap` and `--_divider-shadow`.
 
 - `--_ease`: Easing of the hover and selected transitions and the focus ring animation. Defaults to `--ui-ease`.
 - `--_font-size`: The font size. Defaults to `--ui-font-size-control`. Set by the size classes on the button or its group.
-- `--_icon-size`: Size of a direct child `svg`. Defaults to `--ui-icon-size`.
+- `--_icon-size`: Size of a direct child `svg`. Defaults to `--ui-toggle-button-icon-size`, else `--ui-icon-size`.
 - `--_motion`: Motion multiplier for the hover and selected transitions and the focus ring animation. `0` turns them off.
+- `--_padding-inline`: The inline padding. Defaults to `--ui-toggle-button-padding-inline`, else `--ui-space-2`. `--ui-space-2` in a `ToggleGroup`, and `--ui-space-4` with `.ui-large`.
 - `--_selected-bg-color`: Background of the checked button. `--ui-selected` when the theme sets it, otherwise `--ui-primary`.
 - `--_size`: Height and minimum width. Defaults to `--ui-button-size`, set by the size classes on the button or its group.
 
@@ -96,7 +97,7 @@ Outputs: `--_bg-color`, `--_border-color` and `--_duration`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-button-radius`, `--ui-button-size`, `--ui-button-size-large`, `--ui-button-size-small`, `--ui-button-size-x-small`, `--ui-control-border-color`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-ease`, `--ui-ease-move`, `--ui-focus-border-color`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-motion`, `--ui-on-primary`, `--ui-on-selected`, `--ui-primary`, `--ui-radius`, `--ui-selected`, `--ui-shadow-control`, `--ui-space-2`, `--ui-space-4`, `--ui-state-active-scale`, `--ui-state-disabled-opacity`, `--ui-state-hover-alpha-dark`, `--ui-state-hover-alpha-light`, `--ui-surface`, `--ui-text-disabled` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-button-radius`, `--ui-button-size`, `--ui-button-size-large`, `--ui-button-size-small`, `--ui-button-size-x-small`, `--ui-control-border-color`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-ease`, `--ui-ease-move`, `--ui-focus-border-color`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-motion`, `--ui-on-primary`, `--ui-on-selected`, `--ui-primary`, `--ui-radius`, `--ui-selected`, `--ui-shadow-control`, `--ui-space-2`, `--ui-space-4`, `--ui-state-active-scale`, `--ui-state-disabled-opacity`, `--ui-state-hover-alpha-dark`, `--ui-state-hover-alpha-light`, `--ui-surface`, `--ui-text-disabled`, `--ui-text-strong`, `--ui-toggle-button-bg-color`, `--ui-toggle-button-font-weight`, `--ui-toggle-button-gap`, `--ui-toggle-button-hover-bg-color`, `--ui-toggle-button-icon-size`, `--ui-toggle-button-padding-inline` and `--ui-toggle-button-shadow`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

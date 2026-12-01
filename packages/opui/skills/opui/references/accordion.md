@@ -72,12 +72,17 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_focus-ring-offset`: Offset of the `summary` focus ring. Inside the summary, except in `.ui-transparent`.
 - `--_group-radius`: Corner radius of the first and last item in a group. Defaults to `--ui-radius`.
 - `--_item-padding-inline`: Inline padding of the items in a group. `0` when the card is `.ui-transparent`.
+- `--_item-summary-bg-color`: Background of the item `summary` in a group. Defaults to `--ui-accordion-summary-bg-color`, else `transparent`, and `transparent` when the card is `.ui-transparent`.
 - `--_item-summary-padding-inline`: Inline padding of the item `summary` in a group. Defaults to `--_item-padding-inline`.
+- `--_item-summary-text-color`: Text color of the item `summary` in a group. Defaults to `--ui-accordion-summary-text-color`, else `currentColor`, and `currentColor` when the card is `.ui-transparent`.
 - `--_margin-inline`: The inline margin. `0`, except in `.ui-transparent` outside a group.
+- `--_padding`: Padding of `summary`, `.ui-content` and `.ui-actions`. Defaults to `--ui-accordion-padding`, else `--ui-card-padding`, else `--ui-space-4`.
 - `--_padding-inline`: Inline padding of `summary`, `.ui-content` and `.ui-actions`. `0` in `.ui-transparent`.
 - `--_radius`: The corner radius, also of the `summary` focus ring. Defaults to `--ui-radius`.
+- `--_summary-bg-color`: Background of `summary`. `--ui-accordion-summary-bg-color`, else `transparent`, except in `.ui-transparent`.
 - `--_summary-padding-block`: Block padding of `summary`.
 - `--_summary-padding-inline`: Inline padding of `summary`. Defaults to `--_padding-inline`.
+- `--_summary-text-color`: Text color of `summary`. `--ui-accordion-summary-text-color`, else `currentColor`, except in `.ui-transparent`.
 
 Outputs: `--_bg-color`, `--_border-color`, `--_border-width`, `--_overflow` and `--_shadow`.
 
@@ -105,7 +110,7 @@ Outputs: `--_bg-color`, `--_bg-image`, `--_border-color`, `--_border-width`, `--
 
 ## Theme tokens
 
-The stylesheets read `--ui-backdrop-bg-color`, `--ui-backdrop-blur`, `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-border-width-large`, `--ui-card-actions-padding-block`, `--ui-card-description-font-size`, `--ui-card-gap`, `--ui-card-header-gap`, `--ui-card-padding`, `--ui-card-title-font-size`, `--ui-dialog-footer-gap`, `--ui-duration`, `--ui-ease`, `--ui-focus-border-color`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-size-h4`, `--ui-font-weight-heading`, `--ui-icon-close`, `--ui-icon-expand`, `--ui-letter-spacing-heading`, `--ui-line-height-tight`, `--ui-motion`, `--ui-primary`, `--ui-radius`, `--ui-rhythm-step`, `--ui-shadow-elevated`, `--ui-shadow-scroll`, `--ui-shadow-surface`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-6`, `--ui-space-7`, `--ui-surface`, `--ui-surface-raised`, `--ui-surface-raised-image`, `--ui-surface-tonal`, `--ui-text` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-accordion-bg-color`, `--ui-accordion-border-color`, `--ui-accordion-content-font-size`, `--ui-accordion-icon-size`, `--ui-accordion-padding`, `--ui-accordion-summary-bg-color`, `--ui-accordion-summary-border-color`, `--ui-accordion-summary-text-color`, `--ui-backdrop-bg-color`, `--ui-backdrop-blur`, `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-border-width-large`, `--ui-card-actions-padding-block`, `--ui-card-description-font-size`, `--ui-card-gap`, `--ui-card-header-gap`, `--ui-card-padding`, `--ui-card-title-font-size`, `--ui-dialog-footer-gap`, `--ui-duration`, `--ui-ease`, `--ui-focus-border-color`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-size-h4`, `--ui-font-weight-heading`, `--ui-icon-close`, `--ui-icon-expand`, `--ui-letter-spacing-heading`, `--ui-line-height-tight`, `--ui-motion`, `--ui-primary`, `--ui-radius`, `--ui-rhythm-step`, `--ui-shadow-elevated`, `--ui-shadow-scroll`, `--ui-shadow-surface`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-6`, `--ui-space-7`, `--ui-surface`, `--ui-surface-raised`, `--ui-surface-raised-image`, `--ui-surface-tonal`, `--ui-text` and `--ui-text-strong`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

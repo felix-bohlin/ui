@@ -236,8 +236,9 @@
         block-size: var(--_thumb-size);
         border: var(--_thumb-border-width) solid var(--_thumb-border-color);
         border-radius: 50%;
-        box-shadow: 0 0 0 var(--_thumb-ripple-size)
-          var(--_thumb-ripple-bg-color);
+        box-shadow:
+          var(--ui-range-thumb-shadow, 0 0 transparent),
+          0 0 0 var(--_thumb-ripple-size) var(--_thumb-ripple-bg-color);
         cursor: ew-resize;
         inline-size: var(--_thumb-size);
         margin-block-start: var(--_thumb-offset);
@@ -253,27 +254,14 @@
         block-size: var(--_thumb-size);
         border: var(--_thumb-border-width) solid var(--_thumb-border-color);
         border-radius: 50%;
-        box-shadow: 0 0 0 var(--_thumb-ripple-size)
-          var(--_thumb-ripple-bg-color);
+        box-shadow:
+          var(--ui-range-thumb-shadow, 0 0 transparent),
+          0 0 0 var(--_thumb-ripple-size) var(--_thumb-ripple-bg-color);
         cursor: ew-resize;
         inline-size: var(--_thumb-size);
         margin-block-start: var(--_thumb-offset);
 
         transition: box-shadow var(--_thumb-duration) var(--_ease);
-      }
-
-      @container style(--ui-range-thumb-shadow) {
-        &::-webkit-slider-thumb {
-          box-shadow:
-            var(--ui-range-thumb-shadow),
-            0 0 0 var(--_thumb-ripple-size) var(--_thumb-ripple-bg-color);
-        }
-
-        &::-moz-range-thumb {
-          box-shadow:
-            var(--ui-range-thumb-shadow),
-            0 0 0 var(--_thumb-ripple-size) var(--_thumb-ripple-bg-color);
-        }
       }
 
       /* Element state */

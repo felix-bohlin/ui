@@ -51,7 +51,7 @@ Outputs: `--_duration`, `--_ease` and `--_ease-move`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-width`, `--ui-duration`, `--ui-ease-enter`, `--ui-ease-exit`, `--ui-ease-move`, `--ui-font-size-small`, `--ui-line-height-tight`, `--ui-motion`, `--ui-on-inverse`, `--ui-radius-small`, `--ui-space-1`, `--ui-space-2`, `--ui-space-5`, `--ui-surface-inverse`, `--ui-tooltip-bg-color`, `--ui-tooltip-border-color`, `--ui-tooltip-font-size`, `--ui-tooltip-offset`, `--ui-tooltip-padding-block`, `--ui-tooltip-padding-inline` and `--ui-tooltip-text-color`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-duration`, `--ui-ease-enter`, `--ui-ease-exit`, `--ui-ease-move`, `--ui-font-size-small`, `--ui-line-height-tight`, `--ui-motion`, `--ui-on-inverse`, `--ui-radius-small`, `--ui-space-1`, `--ui-space-2`, `--ui-space-5`, `--ui-surface-inverse`, `--ui-tooltip-bg-color`, `--ui-tooltip-border-color`, `--ui-tooltip-border-width`, `--ui-tooltip-font-size`, `--ui-tooltip-offset`, `--ui-tooltip-padding-block`, `--ui-tooltip-padding-inline` and `--ui-tooltip-text-color`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

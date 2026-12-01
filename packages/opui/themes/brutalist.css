@@ -31,6 +31,7 @@
     --ui-message-avatar-size: var(--ui-control-size);
     --ui-message-bg-color: var(--ui-surface-raised);
     --ui-message-border-color: var(--ui-border-color);
+    --ui-message-border-width: var(--ui-border-width);
     --ui-message-font-size: var(--ui-font-size-small);
     --ui-message-padding-block: calc(0.625rem * var(--ui-space-scale));
     --ui-message-padding-inline: calc(0.75rem * var(--ui-space-scale));
@@ -258,6 +259,7 @@
     --ui-toggle-button-shadow: none;
     --ui-tooltip-bg-color: var(--ui-surface-raised);
     --ui-tooltip-border-color: var(--ui-border-color);
+    --ui-tooltip-border-width: var(--ui-border-width);
     --ui-tooltip-offset: calc(0.25rem * var(--ui-space-scale));
     --ui-tooltip-padding-block: calc(0.375rem * var(--ui-space-scale));
     --ui-tooltip-padding-inline: calc(0.75rem * var(--ui-space-scale));

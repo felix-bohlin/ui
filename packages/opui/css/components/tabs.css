@@ -421,19 +421,21 @@
           );
         }
 
-        @container style(--ui-tabs-divider-border-color) {
-          &.ui-line:not(.ui-vertical)::before {
-            background-color: var(--ui-tabs-divider-border-color);
-            block-size: var(--ui-border-width);
-            content: "";
-            inset-block-start: calc(
-              anchor(--ui-tabs-selected end) - var(--ui-border-width)
-            );
-            inset-inline: 0;
-            pointer-events: none;
-            position: absolute;
-            z-index: -3;
-          }
+        &.ui-line:not(.ui-vertical)::before {
+          background-color: var(
+            --ui-tabs-divider-border-color,
+            var(--ui-border-color)
+          );
+          block-size: var(--ui-tabs-divider-border-width, 0px);
+          content: "";
+          inset-block-start: calc(
+            anchor(--ui-tabs-selected end) -
+              var(--ui-tabs-divider-border-width, 0px)
+          );
+          inset-inline: 0;
+          pointer-events: none;
+          position: absolute;
+          z-index: -3;
         }
 
         & > .ui-input[type="radio"] {

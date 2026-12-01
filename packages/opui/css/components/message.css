@@ -76,6 +76,8 @@
 
     & > .ui-content {
       background-color: var(--_bg-color);
+      border: var(--ui-message-border-width, 0px) solid
+        var(--ui-message-border-color, var(--ui-border-color));
       border-end-end-radius: var(--_radius);
       border-end-start-radius: var(--_block-end-radius);
       border-start-end-radius: var(--_radius);
@@ -95,10 +97,6 @@
         @container not style(--ui-message-radius) {
           corner-shape: squircle;
         }
-      }
-
-      @container style(--ui-message-border-color) {
-        border: var(--ui-border-width) solid var(--ui-message-border-color);
       }
 
       @container style(--ui-message-font-size) {

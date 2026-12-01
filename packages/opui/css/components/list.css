@@ -56,12 +56,10 @@ Lists meant to be used stand-alone or as part of Select elements
     &.ui-list {
       --_motion: var(--ui-motion);
 
+      border: var(--ui-list-border-width, 0px) solid
+        var(--ui-list-border-color, var(--ui-border-color));
       border-radius: var(--_radius);
       overflow: clip;
-
-      @container style(--ui-list-border-color) {
-        border: var(--ui-border-width) solid var(--ui-list-border-color);
-      }
 
       :where(.ui-accordion, .ui-card, .ui-dialog) > & {
         --_radius: 0;

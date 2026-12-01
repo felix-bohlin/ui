@@ -160,7 +160,9 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-card-actions-padding-block":
     "Block padding of `Card` actions and of the `Dialog` footer, one value or the start and the end. When unset, `--ui-space-2` on both sides. `0 var(--ui-card-padding)` spaces them like the other parts: the gap above, the card padding below. `Accordion` actions take the start only.",
   "--ui-card-border-color":
-    "Border of a `Card` without a variant, which has none when unset, and of outlined cards, `--ui-border-color` when unset. Other variants keep their own edges, and outlined accordions keep `--ui-border-color`.",
+    "Border color of outlined cards, and of a `Card` without a variant once `--ui-card-border-width` gives it a border. When unset, `--ui-border-color`. Other variants keep their own edges, and outlined accordions keep `--ui-border-color`.",
+  "--ui-card-border-width":
+    "Border width of a `Card` without a variant, in `--ui-card-border-color`. When unset, `0px`: a card without a variant has no border. Outlined cards keep `--ui-border-width`.",
   "--ui-card-description-font-size":
     "Font size of the paragraph under the title in a `Card`, `Dialog` or `Drawer` header. When unset, `--ui-font-size-body`.",
   "--ui-card-description-text-color":
@@ -588,7 +590,9 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-list-bg-color":
     "Background of `List`. When unset, `--ui-surface-filled`. Transparent and tonal lists keep their own, and menus and the select picker sit on `--ui-surface-overlay`.",
   "--ui-list-border-color":
-    "Border around a `List`, at `--ui-border-width`. When unset, a list has no border.",
+    "Color of the border around a `List` that `--ui-list-border-width` draws. When unset, `--ui-border-color`.",
+  "--ui-list-border-width":
+    "Width of the border around a `List`, in `--ui-list-border-color`. When unset, `0px`: a list has no border.",
   "--ui-list-divider-gap":
     "Space on each side of a line between `List` items (`.ui-bordered` lists and `.ui-border-top` items), in lists, menus and the select picker, like `--ui-divider-gap`. When unset, `--ui-space-2`. Dense lists keep `--ui-space-1`, and menus and the picker read `--ui-menu-divider-gap` first. `0px` puts the line between the items' own padding.",
   "--ui-list-item-font-size":
@@ -632,7 +636,9 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-message-bg-color":
     "Background of an incoming `Message` bubble. When unset, `--ui-surface-tonal`. Outgoing bubbles keep `--ui-primary`.",
   "--ui-message-border-color":
-    "Border of every `Message` bubble, at `--ui-border-width`. When unset, there is no border.",
+    "Color of the border of every `Message` bubble that `--ui-message-border-width` draws. When unset, `--ui-border-color`.",
+  "--ui-message-border-width":
+    "Width of the border of every `Message` bubble, in `--ui-message-border-color`. When unset, `0px`: bubbles have no border.",
   "--ui-message-font-size":
     "Font size of the text in a `Message` bubble. When unset, the bubble inherits its size. The header and footer keep `--ui-font-size-caption`.",
   "--ui-message-padding-block":
@@ -679,7 +685,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-palette-on-strong": "Text color on `--ui-palette-strong`.",
   "--ui-palette-on-tonal": "Text color on `--ui-palette-tonal`.",
   "--ui-palette-source":
-    "The source color the palette is derived from. A theme leaves it unset, and `palette.css` builds it from `--ui-palette-hue` and `--ui-palette-chroma`: `oklch(58% 0.105 222.8)` by default. Set it to replace those two primitives. Any color works: the palette keeps its oklch hue, scales its chroma and sets the lightness per step. See [Palette](/guide/theming#palette).",
+    "The source color the palette is derived from. When unset, `palette.css` builds it from `--ui-palette-hue` and `--ui-palette-chroma`: `oklch(58% 0.105 222.8)` by default. Set it to replace those two primitives. Any color works: the palette keeps its oklch hue, scales its chroma and sets the lightness per step. See [Palette](/guide/theming#palette).",
   "--ui-palette-strong":
     "The strongest shade of the current palette, the darkest in light mode and the lightest in dark mode, with the most contrast against the page: `Callout` text, the default `Button` fill when `--ui-button-accent` is unset. Severity `Chip` text reads it. Re-derived inside every severity scope.",
   "--ui-palette-text":
@@ -725,7 +731,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-range-thumb-border-width":
     "Border width of the thumb of a range field. When unset, `3px`.",
   "--ui-range-thumb-shadow":
-    "Shadow of the thumb of a range field, under its hover ring. When unset, none.",
+    "Shadow of the thumb of a range field, under its hover ring. When unset, `0 0 transparent`: no shadow.",
   "--ui-range-thumb-size":
     "Size of the thumb of a default-size range field with a mouse. When unset, `3ex`. Touch screens keep 30px, and small, x-small and large fields their own.",
   "--ui-range-track-bg-color":
@@ -935,7 +941,9 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-tabs-border-color":
     "Border color above and below each `Tabs` label, which together draw the edge of the track, at `--ui-border-width`. When unset, `transparent`. Outlined tabs use `--ui-control-border-color`, and line tabs have no border.",
   "--ui-tabs-divider-border-color":
-    "A line `--ui-border-width` thick under the row of horizontal `Tabs` with `.ui-line`, across the whole width, under the indicator. When unset, there is none. Browsers without anchor positioning draw none either.",
+    "Color of the line under the row of horizontal `Tabs` with `.ui-line` that `--ui-tabs-divider-border-width` draws. When unset, `--ui-border-color`.",
+  "--ui-tabs-divider-border-width":
+    "Thickness of a line under the row of horizontal `Tabs` with `.ui-line`, across the whole width, under the indicator, in `--ui-tabs-divider-border-color`. When unset, `0px`: there is no line. Browsers without anchor positioning draw none either.",
   "--ui-tabs-font-weight":
     "Font weight of the `Tabs` labels. When unset, `--ui-font-weight-emphasis`.",
   "--ui-tabs-gap":
@@ -1015,7 +1023,9 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-tooltip-bg-color":
     "Background of `Tooltip` and its arrow. When unset, `--ui-surface-inverse`. Pair it with `--ui-tooltip-text-color`.",
   "--ui-tooltip-border-color":
-    "Border of `Tooltip`, at `--ui-border-width`. When unset, there is no border. The arrow has none.",
+    "Color of the `Tooltip` border that `--ui-tooltip-border-width` draws. When unset, `--ui-border-color`.",
+  "--ui-tooltip-border-width":
+    "Width of the `Tooltip` border, in `--ui-tooltip-border-color`. When unset, `0px`: there is no border. The arrow has none.",
   "--ui-tooltip-font-size":
     "Font size of a `Tooltip`. When unset, `--ui-font-size-small`.",
   "--ui-tooltip-offset":

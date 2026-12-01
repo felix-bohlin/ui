@@ -76,6 +76,16 @@ const fallbacksOf = (name: string) => {
   return [...fallbacks]
 }
 
+const optInRead = (name: string, css: string) =>
+  css.includes(`var(${name})`) ||
+  css.includes(`style(${name})`) ||
+  !css.includes(`var(${name},`)
+
+const unsetProblem = (description = "") =>
+  /(^|[.:;] )When unset\b/.test(description)
+    ? undefined
+    : 'an opt-in token says what an unset theme gets in a sentence starting "When unset"'
+
 const paletteSourceScopes = (css: string) =>
   [...css.replaceAll(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter(([, , body]) => /--ui-palette-source\s*:/.test(body))
@@ -336,6 +346,31 @@ describe("theme tokens", () => {
       (name) => !steps.has(name),
     )
     expect(written).toEqual(written.toSorted())
+  })
+
+  test("an opt-in token says what an unset theme gets", () => {
+    const missing = tokens
+      .filter((token) => token.optional && optInRead(token.name, componentCss))
+      .filter((token) => unsetProblem(themeTokenDescriptions[token.name]))
+      .map((token) => token.name)
+    expect(missing).toEqual([])
+  })
+
+  test.each([
+    ["a { color: var(--ui-x) }", true],
+    ["@container style(--ui-x) { a { color: var(--ui-x, red) } }", true],
+    ["a { color: var(--ui-y, var(--ui-x)) }", true],
+    ["a { color: var(--ui-x, red) }", false],
+  ])("%s reads --ui-x as an opt-in token: %s", (css, optIn) => {
+    expect(optInRead("--ui-x", css)).toBe(optIn)
+  })
+
+  test.each([
+    ["Border of a thing. Unset, none.", false],
+    ["Border of a thing. When unset, none.", true],
+    ["When unset, the label inherits its weight.", true],
+  ])("%s says what an unset theme gets: %s", (description, ok) => {
+    expect(unsetProblem(description) === undefined).toBe(ok)
   })
 
   test("every promise names declared tokens and is sorted", () => {

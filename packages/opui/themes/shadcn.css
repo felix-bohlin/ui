@@ -91,7 +91,6 @@
     --ui-drawer-inline-size: min(24rem, 75vi);
     --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
     --ui-drawer-radius: var(--ui-dialog-radius);
-    --ui-drawer-shadow: var(--ui-dialog-shadow);
     --ui-drawer-title-font-size: var(--ui-font-size-h6);
     --ui-range-thumb-bg-color: oklch(1 0 0);
     --ui-range-thumb-border-color: var(--ui-primary);

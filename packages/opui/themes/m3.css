@@ -74,6 +74,7 @@
     --ui-drawer-handle-border-color: var(--ui-text-subtle);
     --ui-drawer-handle-inline-size: calc(2rem * var(--ui-space-scale));
     --ui-drawer-inline-radius: 1rem;
+    --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
     --ui-drawer-radius: var(--ui-dialog-radius);
     --ui-drawer-shadow: var(--ui-shadow-elevated);
     --ui-drawer-title-font-size: var(--ui-font-size-h6);

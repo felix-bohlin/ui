@@ -310,7 +310,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-dialog-content-text-color":
     "Text color of a `Dialog` content part, its supporting text. When unset, the content inherits `--ui-text` from the dialog.",
   "--ui-dialog-divider-border-width":
-    "Width of a line under the `Dialog` header and above its footer. When unset, a dialog has no lines; when set, the header also pads its bottom by the dialog padding.",
+    "Width of a line under the `Dialog` header and above its footer, in `--ui-border-color`. When unset, `0px`: a dialog has no lines. Set to another width, the header also pads its bottom by the dialog padding.",
   "--ui-dialog-footer-gap":
     "Gap between the items and buttons in the footer of a `Dialog` or `Drawer`. When unset, `--ui-space-2`.",
   "--ui-dialog-footer-padding-block":
@@ -326,7 +326,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-dialog-radius":
     "Corner radius for `Dialog`. When unset, dialogs follow `--ui-radius`.",
   "--ui-dialog-shadow":
-    "Shadow of an elevated `Dialog`. When unset, `--ui-shadow-overlay`, the shadow of every overlay. Set it to keep a shadow on dialogs while menus and drawers drop theirs.",
+    "Shadow of an elevated `Dialog`. When unset, `--ui-shadow-overlay`, the shadow of every overlay. Drawers take it too unless `--ui-drawer-shadow` is set. Set it to keep a shadow on dialogs while menus drop theirs.",
   "--ui-dialog-title-font-size":
     "Font size of a heading in a `Dialog` or `Drawer` header. When unset, `--ui-font-size-h4`. A drawer reads `--ui-drawer-title-font-size` first.",
   "--ui-dialog-title-font-weight":
@@ -334,7 +334,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-divider-gap":
     "Block margin on each side of a `Divider`, times `--ui-space-scale`. Cards, callouts, dialogs and drawers set it to `--ui-space-4`. A divider that is a direct child of a card has no margin, since the card's gap already spaces it.",
   "--ui-drawer-bg-color":
-    "Background of `Drawer`. When unset, `--ui-surface-overlay`, then `--ui-surface-raised`.",
+    "Background of `Drawer`. When unset, `--ui-dialog-bg-color`, then `--ui-surface-overlay`, then `--ui-surface-raised`.",
   "--ui-drawer-block-size":
     "Height of a `Drawer` at the block start or end. When unset, 80% of the screen, at most `650px`. `calc-size(auto, min(size, 100dvb - 6rem))` fits it to its content.",
   "--ui-drawer-divider-border-width":
@@ -350,11 +350,11 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-drawer-inline-size":
     "Width of a `Drawer` at the inline start or end, capped to the screen. When unset, `375px`.",
   "--ui-drawer-padding":
-    "Padding of the header, content and footer of a `Drawer`. When unset, `--ui-card-padding`.",
+    "Padding of the header, content and footer of a `Drawer`. When unset, `--ui-dialog-padding`, then `--ui-card-padding`, then `--ui-space-4`.",
   "--ui-drawer-radius":
     "Corner radius of the inner corners of a `Drawer` at the block start or end. When unset, `0px`. Drawers at the inline start or end stay square.",
   "--ui-drawer-shadow":
-    "Shadow of `Drawer`. When unset, `--ui-shadow-overlay`.",
+    "Shadow of `Drawer`. When unset, `--ui-dialog-shadow`, then `--ui-shadow-overlay`.",
   "--ui-drawer-title-font-size":
     "Font size of a heading in a `Drawer` header. When unset, `--ui-dialog-title-font-size`, then `--ui-font-size-h4`.",
   "--ui-duration": "Default transition duration. Multiplied by `--ui-motion`.",

@@ -112,6 +112,7 @@
     --ui-drawer-inline-size: min(24rem, 75vi);
     --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
     --ui-drawer-radius: var(--ui-radius);
+    --ui-drawer-shadow: none;
     --ui-rating-accent: var(--ui-primary);
     --ui-reactions-checked-border-color: var(--ui-border-color);
     --ui-select-heading-bg-color: transparent;

@@ -242,7 +242,7 @@
     /* --ui-dialog-bg-color: var(--ui-surface-overlay); */
     /* --ui-dialog-content-font-size: var(--ui-font-size-small); */
     /* --ui-dialog-content-text-color: var(--ui-text-subtle); */
-    /* --ui-dialog-divider-border-width: var(--ui-border-width); */
+    /* --ui-dialog-divider-border-width: 0px; */
     /* --ui-dialog-footer-gap: var(--ui-space-2); */
     /* --ui-dialog-footer-padding-block: var(--ui-card-actions-padding-block); */
     /* --ui-dialog-gap: var(--ui-card-gap); */
@@ -254,7 +254,7 @@
     /* --ui-dialog-title-font-weight: var(--ui-font-weight-heading); */
 
     /* Drawer */
-    /* --ui-drawer-bg-color: var(--ui-surface-overlay); */
+    /* --ui-drawer-bg-color: var(--ui-dialog-bg-color); */
     /* --ui-drawer-block-size: min(80dvb, 650px); */
     /* --ui-drawer-divider-border-width: var(--ui-border-width); */
     /* --ui-drawer-handle-block-size: var(--ui-space-1); */
@@ -262,9 +262,9 @@
     /* --ui-drawer-handle-inline-size: var(--ui-space-8); */
     /* --ui-drawer-inline-radius: 0px; */
     /* --ui-drawer-inline-size: 375px; */
-    /* --ui-drawer-padding: var(--ui-card-padding); */
+    /* --ui-drawer-padding: var(--ui-dialog-padding); */
     /* --ui-drawer-radius: 0px; */
-    /* --ui-drawer-shadow: var(--ui-shadow-overlay); */
+    /* --ui-drawer-shadow: var(--ui-dialog-shadow); */
     /* --ui-drawer-title-font-size: var(--ui-dialog-title-font-size); */
 
     /* List */

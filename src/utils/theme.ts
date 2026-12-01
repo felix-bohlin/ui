@@ -388,7 +388,7 @@ export const themeStore = {
   },
 
   reset() {
-    themeStore.set(emptyTheme())
+    themeStore.set({ preset: themeStore.get().preset, tokens: {} })
   },
 
   subscribe(handler: (theme: Theme) => void) {

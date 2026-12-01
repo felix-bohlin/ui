@@ -115,6 +115,19 @@ test("a preset card switches the starting point", async ({ page }) => {
   ).toHaveValue("m3")
 })
 
+test("Reset clears the changes and keeps the preset", async ({ page }) => {
+  await open(page)
+  await page.locator(".preset-card", { hasText: "M3" }).click()
+  await page.locator('[data-mood="minimal"]').click()
+  await expect(changes(page)).not.toHaveText("No changes")
+  await page.locator("[data-reset-all]").click()
+  await expect(changes(page)).toHaveText("No changes")
+  await expect(page.locator("[data-preset-name]")).toHaveText("M3")
+  await expect(
+    page.locator('[data-presets] input[name="builder-preset"]:checked'),
+  ).toHaveValue("m3")
+})
+
 test("a mood applies a bundle of changes that Undo or a second press takes back", async ({
   page,
 }) => {

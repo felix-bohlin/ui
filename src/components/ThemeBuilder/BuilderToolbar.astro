@@ -332,9 +332,7 @@ import {
     )
 
     resetButton.addEventListener("click", () =>
-      undoable("Theme reset to the default.", resetButton, () =>
-        themeStore.reset(),
-      ),
+      undoable("Theme reset.", resetButton, () => themeStore.reset()),
     )
 
     toolbar

@@ -49,12 +49,12 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_button-bg-color`: Background of the scroll buttons. Defaults to `--ui-surface-inverse`. The icon is drawn in its inverse, so keep it very dark or very light.
 - `--_button-disabled-opacity`: Opacity of disabled scroll buttons. `0` hides them, `.ui-persistent-buttons` sets `1`.
 - `--_button-image`: Icon of the scroll buttons, pointing forward. Defaults to `--ui-icon-next`. Draw it in black, as icon sets do: the button shows it in the inverse of `--_button-bg-color`. The previous button mirrors it.
-- `--_button-image-size`: The icon size in the scroll buttons.
+- `--_button-image-size`: The icon size in the scroll buttons. Defaults to `--ui-carousel-button-icon-size`, else `60%`.
 - `--_button-inset`: Space between the scroll buttons and the carousel edge.
 - `--_button-next-label`: Accessible name of the next button, a CSS string. `nextLabel` sets it.
 - `--_button-previous-label`: Accessible name of the previous button, a CSS string. `previousLabel` sets it.
 - `--_button-shadow`: Shadow of the scroll buttons. Defaults to `--ui-shadow-overlay`.
-- `--_button-size`: Size of the scroll buttons. Defaults to `--ui-button-size-small`.
+- `--_button-size`: Size of the scroll buttons. Defaults to `--ui-carousel-button-size`, else `--ui-button-size-small`.
 - `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
 - `--_gap`: Space between items.
 - `--_items-per-view`: Number of items per view.
@@ -79,7 +79,7 @@ Outputs: `--_block-room`, `--_button-border-color`, `--_button-disabled-border-c
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-width`, `--ui-button-size-small`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-icon-next`, `--ui-motion`, `--ui-radius`, `--ui-radius-round`, `--ui-selected-strong`, `--ui-shadow-overlay`, `--ui-space-1`, `--ui-space-12`, `--ui-space-2`, `--ui-space-4`, `--ui-space-6`, `--ui-surface-inverse`, `--ui-target-min-size` and `--ui-text`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-width`, `--ui-button-size-small`, `--ui-carousel-button-icon-size`, `--ui-carousel-button-radius`, `--ui-carousel-button-size`, `--ui-control-border-color-filled`, `--ui-duration`, `--ui-duration-fast`, `--ui-ease`, `--ui-focus-ring-color`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-icon-next`, `--ui-motion`, `--ui-radius`, `--ui-radius-round`, `--ui-selected-strong`, `--ui-shadow-overlay`, `--ui-space-1`, `--ui-space-12`, `--ui-space-2`, `--ui-space-4`, `--ui-space-6`, `--ui-surface-inverse`, `--ui-target-min-size` and `--ui-text`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

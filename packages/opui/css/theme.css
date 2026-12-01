@@ -35,9 +35,6 @@
     --ui-border-width-large: 2px;
     --ui-radius: 0.5rem;
     --ui-radius-round: 1e5px;
-    /* --ui-chip-radius: var(--ui-radius); */
-    /* --ui-dialog-radius: var(--ui-radius); */
-    /* --ui-menu-radius: var(--ui-radius); */
 
     /* Focus ring */
     /* --ui-focus-border-width: 4px; */
@@ -52,8 +49,8 @@
       Monaco, Droid Sans Mono, Source Code Pro, Cascadia Code, Menlo, Consolas,
       DejaVu Sans Mono, monospace;
     /* --ui-font-family-code-inline: var(--ui-font-family-code); */
-    /* --ui-font-family-kbd: var(--ui-font-family-code-inline); */
     /* --ui-font-family-heading: var(--ui-font-family-body); */
+    /* --ui-font-family-kbd: var(--ui-font-family-code-inline); */
 
     --ui-font-size-100: 0.75rem;
     --ui-font-size-200: 0.875rem;
@@ -64,8 +61,8 @@
     --ui-font-size-700: 2rem;
     --ui-font-size-800: 2.5rem;
     --ui-font-size-900: 3.5rem;
-    /* --ui-font-size-control-large: var(--ui-font-size-control); */
     /* --ui-font-size-control-small: var(--ui-font-size-small); */
+    /* --ui-font-size-control-large: var(--ui-font-size-control); */
 
     --ui-fluid-min-inline-size: 20rem;
     --ui-fluid-max-inline-size: 48rem;
@@ -92,15 +89,14 @@
     --ui-underline-offset: 2px;
     --ui-underline-offset-small: 1px;
     --ui-underline-hover-thickness: 3px;
-    /* --ui-underline-thickness: auto; */
     /* --ui-link-focus: ring; */
     /* --ui-link-font-weight: var(--ui-font-weight-heading); */
+    /* --ui-link-hover-text-color: light-dark(oklch(from var(--ui-primary-text) calc(l * 0.8) c h), oklch(from var(--ui-primary-text) calc(l * 1.15) c h)); */
+    /* --ui-link-visited-text-color: var(--ui-primary-text); */
+    /* --ui-underline-thickness: auto; */
 
     /* Spacing - gaps, padding and margins inside and between components. */
     --ui-space-scale: 1;
-    /* --ui-card-padding: var(--ui-space-4); */
-    /* --ui-list-item-padding-block: var(--ui-space-2); */
-    /* --ui-list-item-padding-inline: var(--ui-space-4); */
 
     /* Control sizes - shared scale for fields and buttons so they line up. */
     --ui-density: 1;
@@ -110,23 +106,23 @@
     --ui-target-min-size: 24px;
 
     /* Field / input */
-    /* --ui-field-radius: var(--ui-radius); */
-    /* --ui-field-bg-color: var(--ui-surface); */
-    /* --ui-field-padding-inline: var(--ui-space-2); */
-    /* --ui-field-padding-inline-large: var(--ui-space-4); */
-    /* --ui-field-placeholder-text-color: var(--ui-text-subtle); */
-    /* --ui-field-shadow: var(--ui-shadow-control); */
     /* --ui-field-accent: var(--ui-primary); */
-    /* --ui-field-gap: var(--ui-space-1); */
-    /* --ui-field-line-height: var(--ui-line-height-tight); */
     /* --ui-field-affix-bg-color: var(--ui-surface-tonal); */
+    /* --ui-field-bg-color: var(--ui-surface); */
     /* --ui-field-disabled-bg-color: var(--ui-surface-tonal); */
     /* --ui-field-end-text-gap: var(--ui-field-gap); */
     /* --ui-field-focus-border-color: var(--ui-focus-border-color); */
     /* --ui-field-font-size: var(--ui-font-size-control); */
+    /* --ui-field-gap: var(--ui-space-1); */
     /* --ui-field-group-gap: var(--ui-space-5); */
     /* --ui-field-invalid-helper-font-weight: var(--ui-font-weight-label); */
+    /* --ui-field-line-height: var(--ui-line-height-tight); */
     /* --ui-field-padding-inline-small: var(--ui-field-padding-inline); */
+    /* --ui-field-padding-inline: var(--ui-space-2); */
+    /* --ui-field-padding-inline-large: var(--ui-space-4); */
+    /* --ui-field-placeholder-text-color: var(--ui-text-subtle); */
+    /* --ui-field-radius: var(--ui-radius); */
+    /* --ui-field-shadow: var(--ui-shadow-control); */
     /* --ui-field-start-text-gap: var(--ui-field-gap); */
     /* --ui-fieldset-legend-gap: var(--ui-space-4); */
     --ui-field-border-width: 1px;
@@ -153,9 +149,6 @@
     /* --ui-avatar-font-size-small: var(--ui-font-size-small); */
     /* --ui-avatar-font-size: 1em; */
     /* --ui-avatar-font-size-large: var(--ui-font-size-large); */
-    /* --ui-avatar-size-small: var(--ui-control-size-small); */
-    /* --ui-avatar-size: var(--ui-control-size); */
-    /* --ui-avatar-size-large: var(--ui-control-size-large); */
     /* --ui-avatar-text-color: var(--ui-on-primary); */
 
     /* Badge */
@@ -177,14 +170,12 @@
     /* --ui-button-on-accent-filled: var(--ui-button-on-accent); */
     /* --ui-button-active-shadow: var(--ui-button-shadow); */
     /* --ui-button-active-translate: none; */
-    /* --ui-button-radius: var(--ui-radius); */
-    /* --ui-button-font-weight: var(--ui-font-weight-heading); */
-    /* --ui-button-focus: ring; */
     /* --ui-button-edge: none; */
+    /* --ui-button-focus: ring; */
+    /* --ui-button-font-weight: var(--ui-font-weight-heading); */
     /* --ui-button-gap: 1ex; */
     /* --ui-button-hover: shade; */
     /* --ui-button-hover-shadow: var(--ui-button-shadow); */
-    /* --ui-button-shadow: var(--ui-shadow-control); */
     /* --ui-button-hover-translate: none; */
     /* --ui-button-icon-padding-inline: calc(var(--ui-button-padding-inline) * 0.75); */
     /* --ui-button-icon-size: 0.7lh; */
@@ -193,6 +184,8 @@
     /* --ui-button-padding-inline-small: 1.25ex; */
     /* --ui-button-padding-inline: 1.5ex; */
     /* --ui-button-padding-inline-large: 2.5ex; */
+    /* --ui-button-radius: var(--ui-radius); */
+    /* --ui-button-shadow: var(--ui-shadow-control); */
     /* --ui-button-text-padding-inline: var(--ui-button-padding-inline); */
 
     /* Callout */
@@ -218,6 +211,7 @@
     /* --ui-card-description-text-color: var(--ui-text-subtle); */
     /* --ui-card-gap: var(--ui-space-4); */
     /* --ui-card-header-gap: 0px; */
+    /* --ui-card-padding: var(--ui-space-4); */
     /* --ui-card-title-font-size: var(--ui-font-size-body); */
 
     /* Carousel */
@@ -236,6 +230,7 @@
     /* --ui-chip-icon-size: var(--ui-icon-size-small); */
     /* --ui-chip-outlined-bg-color: var(--ui-surface); */
     /* --ui-chip-padding-inline: var(--ui-space-2); */
+    /* --ui-chip-radius: var(--ui-radius); */
     /* --ui-chip-shadow: var(--ui-shadow-control); */
     /* --ui-chip-text-color: var(--ui-text-strong); */
 
@@ -250,6 +245,7 @@
     /* --ui-dialog-margin-block-start: 15dvb; */
     /* --ui-dialog-max-inline-size: 60ch; */
     /* --ui-dialog-padding: var(--ui-card-padding); */
+    /* --ui-dialog-radius: var(--ui-radius); */
     /* --ui-dialog-shadow: var(--ui-shadow-overlay); */
     /* --ui-dialog-title-font-size: var(--ui-font-size-h4); */
     /* --ui-dialog-title-font-weight: var(--ui-font-weight-heading); */
@@ -278,6 +274,8 @@
     /* --ui-list-item-hover-bg-color: oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent)); */
     /* --ui-list-item-hover-border-color: var(--ui-border-color); */
     /* --ui-list-item-hover-text-color: var(--ui-text-strong); */
+    /* --ui-list-item-padding-block: var(--ui-space-2); */
+    /* --ui-list-item-padding-inline: var(--ui-space-4); */
     /* --ui-list-item-radius: 0px; */
     /* --ui-list-item-size: var(--ui-control-size); */
     /* --ui-list-padding-block: var(--ui-space-2); */
@@ -290,6 +288,7 @@
     /* --ui-menu-min-inline-size: 12rem; */
     /* --ui-menu-padding-block: var(--ui-space-1); */
     /* --ui-menu-padding-inline: 0px; */
+    /* --ui-menu-radius: var(--ui-radius); */
 
     /* Message */
     /* --ui-message-avatar-size: var(--ui-control-size-small); */
@@ -490,15 +489,15 @@
     /* Choice controls */
     /* --ui-choice-accent: var(--ui-primary); */
     /* --ui-choice-on-accent: var(--ui-on-primary); */
+    /* --ui-choice-bg-color: var(--ui-surface); */
     /* --ui-choice-border-color: var(--ui-field-border-color); */
     /* --ui-choice-border-width: var(--ui-field-border-width); */
-    /* --ui-choice-checked: fill; */
-    /* --ui-choice-bg-color: var(--ui-surface); */
     /* --ui-choice-card-padding: var(--ui-card-padding); */
     /* --ui-choice-card-radius: var(--ui-radius); */
     /* --ui-choice-card-selected-bg-color: oklch(from var(--ui-choice-accent) l c h / var(--ui-state-selected-alpha-accent)); */
     /* --ui-choice-card-selected-text-color: var(--ui-text-strong); */
     /* --ui-choice-card-shadow: var(--ui-shadow-surface); */
+    /* --ui-choice-checked: fill; */
     /* --ui-choice-checked-border-color: var(--ui-choice-accent); */
     /* --ui-choice-gap: var(--ui-space-2); */
     /* --ui-choice-label-font-weight: var(--ui-font-weight-body); */
@@ -668,15 +667,15 @@
 
     /* Controls */
     /* --ui-control-accent: var(--ui-primary); */
+    /* --ui-control-on-accent: var(--ui-on-primary); */
     /* --ui-control-bg-color: var(--ui-surface); */
     /* --ui-control-border-color: var(--ui-field-border-color); */
     /* --ui-control-border-color-filled: oklch(0 0 0); */
     /* --ui-control-disabled: gray; */
     /* --ui-control-icon-size: var(--ui-icon-size); */
-    /* --ui-control-on-accent: var(--ui-on-primary); */
+    /* --ui-control-radius-small: var(--ui-radius); */
     /* --ui-control-radius: var(--ui-radius); */
     /* --ui-control-radius-large: var(--ui-radius); */
-    /* --ui-control-radius-small: var(--ui-radius); */
     /* --ui-track-bg-color: var(--ui-surface-tonal); */
 
     /* Control sizes - shared scale for fields and buttons so they line up. */
@@ -699,6 +698,10 @@
     --ui-chip-size-small: var(--ui-control-size-x-small);
     --ui-chip-size: var(--ui-control-size-small);
     --ui-chip-size-large: var(--ui-control-size);
+
+    /* --ui-avatar-size-small: var(--ui-control-size-small); */
+    /* --ui-avatar-size: var(--ui-control-size); */
+    /* --ui-avatar-size-large: var(--ui-control-size-large); */
 
     /* Field / input */
     --ui-field-helper-text-color: var(--ui-text-subtle);
@@ -881,8 +884,6 @@
           min(c, var(--_ui-text-max-chroma)) h
       )
     );
-    /* --ui-link-visited-text-color: var(--ui-primary-text); */
-    /* --ui-link-hover-text-color: light-dark(oklch(from var(--ui-primary-text) calc(l * 0.8) c h), oklch(from var(--ui-primary-text) calc(l * 1.15) c h)); */
     /* --ui-primary-tonal: light-dark(var(--ui-color-6), var(--ui-color-11)); */
     /* --ui-on-primary-tonal: light-dark(var(--ui-gray-15), var(--ui-gray-1)); */
     --ui-selected-strong: var(--ui-primary);
@@ -922,9 +923,9 @@
       oklch(from var(--ui-surface-tonal) calc(l * 1.1) c h)
     );
     /* --ui-surface-image: none; */
-    /* --ui-surface-raised-image: none; */
     /* --ui-surface-overlay: var(--ui-surface-raised); */
     /* --ui-surface-overlay-image: var(--ui-surface-raised-image); */
+    /* --ui-surface-raised-image: none; */
 
     /* Borders */
     --ui-border-color: light-dark(

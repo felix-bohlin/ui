@@ -174,7 +174,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-card-padding":
     "Padding of `Card`, `Dialog`, `Drawer` and `Accordion` content, headers, footers and actions, and of `Checkbox`, `Radio` and `Switch` cards. When unset, `--ui-space-4`. `--ui-drawer-padding` overrides it for drawers. Card and accordion actions set it to their own inline padding, which caps how far a text button at either end pulls itself out.",
   "--ui-card-title-font-size":
-    "Font size of the heading in a `Card` header. When unset, each heading keeps its own size. Dialog and drawer titles read `--_title-font-size`.",
+    "Font size of the heading in a `Card` header. When unset, each heading keeps its own size. Dialog and drawer titles take `--ui-dialog-title-font-size` and `--ui-drawer-title-font-size` instead.",
   "--ui-carousel-button-icon-size":
     "Size of the arrow in the `Carousel` scroll buttons, a length or a share of the button. When unset, `60%`.",
   "--ui-carousel-button-radius":

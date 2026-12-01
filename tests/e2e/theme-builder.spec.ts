@@ -115,6 +115,24 @@ test("a preset card switches the starting point", async ({ page }) => {
   ).toHaveValue("m3")
 })
 
+test("each preset card keeps its own theme after a preset is picked", async ({
+  page,
+}) => {
+  await open(page)
+  const looks = () =>
+    page.locator(".preset-card .ui-button.ui-filled").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const style = getComputedStyle(button)
+        return `${style.borderRadius} ${style.fontFamily}`
+      }),
+    )
+  const before = await looks()
+  expect(new Set(before).size).toBe(PRESETS)
+  await page.locator(".preset-card", { hasText: "Shadcn" }).click()
+  await expect(page.locator("[data-preset-name]")).toHaveText("Shadcn")
+  expect(await looks()).toEqual(before)
+})
+
 test("a mood applies a bundle of changes that Undo or a second press takes back", async ({
   page,
 }) => {

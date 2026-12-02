@@ -71,10 +71,7 @@
         )
       );
       --_selected-shadow: none;
-      background-image: var(
-        --ui-surface-overlay-image,
-        var(--ui-surface-raised-image, none)
-      );
+      background-image: var(--ui-surface-raised-image, none);
 
       /* Animation on-stage styles */
       border: var(--ui-border-width) solid

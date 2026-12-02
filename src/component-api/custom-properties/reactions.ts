@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_border-color": {
     description:
-      "Border of a reaction pill. The group's `--_border-color`, `--ui-text-subtle` on hover and `--ui-reactions-checked-border-color`, else `--ui-selected-strong`, when checked. A focused pill draws `--ui-focus-border-color` instead when the theme sets it.",
+      "Border of a reaction pill. The group's `--_border-color`, `--ui-text-subtle` on hover and `--ui-control-border-color-filled`, else `--ui-selected-strong`, when checked. A focused pill draws `--ui-focus-border-color` instead when the theme sets it.",
     kind: "output",
   },
   "--_divider-gap": {

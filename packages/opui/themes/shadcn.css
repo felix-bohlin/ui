@@ -28,7 +28,6 @@
     --ui-button-padding-inline-x-small: calc(0.5rem * var(--ui-space-scale));
     --ui-callout-bg-color: var(--ui-surface-raised);
     --ui-callout-content-gap: calc(0.125rem * var(--ui-space-scale));
-    --ui-callout-description-text-color: var(--ui-text-subtle);
     --ui-callout-gap: calc(0.75rem * var(--ui-space-scale));
     --ui-callout-padding-block: calc(0.75rem * var(--ui-space-scale));
     --ui-callout-padding-inline: calc(1rem * var(--ui-space-scale));
@@ -37,7 +36,6 @@
     --ui-callout-title-font-weight: var(--ui-font-weight-emphasis);
     --ui-card-actions-padding-block: 0 var(--ui-card-padding);
     --ui-card-description-font-size: var(--ui-font-size-small);
-    --ui-card-description-text-color: var(--ui-text-subtle);
     --ui-card-gap: calc(1.5rem * var(--ui-space-scale));
     --ui-card-header-gap: calc(0.5rem * var(--ui-space-scale));
     --ui-card-padding: calc(1.5rem * var(--ui-space-scale));
@@ -70,6 +68,7 @@
       oklch(0.704 0.191 22.216)
     );
     --ui-density: 0.9;
+    --ui-description-text-color: var(--ui-text-subtle);
     --ui-dialog-gap: calc(1rem * var(--ui-space-scale));
     --ui-dialog-margin-block-start: auto;
     --ui-dialog-max-inline-size: 32rem;

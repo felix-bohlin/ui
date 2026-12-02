@@ -139,11 +139,11 @@
       }
     }
 
-    @container style(--ui-card-description-text-color) {
+    @container style(--ui-description-text-color) {
       & > :where(hgroup, .ui-header),
       & > .ui-header > :where(hgroup) {
         & > p:last-of-type:last-child:not(:first-child) {
-          color: var(--ui-card-description-text-color);
+          color: var(--ui-description-text-color);
         }
       }
     }
@@ -451,8 +451,8 @@
         margin-block-start: var(--ui-card-header-gap, 0px);
         order: 1;
 
-        @container style(--ui-card-description-text-color) {
-          color: var(--ui-card-description-text-color);
+        @container style(--ui-description-text-color) {
+          color: var(--ui-description-text-color);
         }
       }
 

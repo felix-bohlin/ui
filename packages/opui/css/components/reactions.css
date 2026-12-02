@@ -46,7 +46,7 @@
 
         &:has(input:checked) {
           --_border-color: var(
-            --ui-reactions-checked-border-color,
+            --ui-control-border-color-filled,
             var(--ui-selected-strong)
           );
           --ui-focus-ring-color: inherit;

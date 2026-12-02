@@ -132,7 +132,7 @@
       }
     }
 
-    @container style(--ui-callout-description-text-color) {
+    @container style(--ui-description-text-color) {
       &:not(
           .ui-accent,
           .ui-critical,
@@ -145,7 +145,7 @@
         > .ui-content
         > :is(h1, h2, h3, h4, h5, h6)
         ~ * {
-        color: var(--ui-callout-description-text-color);
+        color: var(--ui-description-text-color);
       }
     }
 

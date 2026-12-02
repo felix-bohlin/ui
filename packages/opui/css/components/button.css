@@ -295,10 +295,7 @@
         color: currentColor;
         flex-shrink: 0;
         inline-size: auto;
-        max-block-size: var(
-          --ui-button-icon-size,
-          var(--ui-control-icon-size, var(--_icon-size))
-        );
+        max-block-size: var(--ui-control-icon-size, var(--_icon-size));
       }
 
       & > :is(.ui-icon-checked, .ui-icon-unchecked):not(svg) {

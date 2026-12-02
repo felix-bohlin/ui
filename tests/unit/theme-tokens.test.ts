@@ -130,7 +130,6 @@ describe("theme tokens", () => {
       "Progress",
       "Range",
       "Rating",
-      "Reactions",
       "Select",
       "Spinner",
       "Stepper",
@@ -326,7 +325,6 @@ describe("theme tokens", () => {
       "--ui-icon-warning",
       "--ui-link-focus",
       "--ui-surface-image",
-      "--ui-surface-overlay-image",
       "--ui-surface-raised-image",
       "--ui-table-caption-text-align",
     ])

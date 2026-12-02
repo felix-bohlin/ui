@@ -40,7 +40,7 @@
       calc(var(--_radius) - var(--_inset) - var(--_track-border-width))
     );
     --_selected-shadow: var(--ui-shadow-selected);
-    --_selected-text-color: var(--ui-tabs-selected-text-color, var(--_accent));
+    --_selected-text-color: var(--_accent);
     --_size: var(--ui-tabs-size, auto);
     --_text-color: var(--ui-tabs-text-color, var(--ui-text-subtle));
     --_track-bg-color: var(--ui-tabs-bg-color, var(--ui-surface-tonal));
@@ -427,10 +427,7 @@
         &.ui-line:not(.ui-vertical, .ui-overflow-wrap):has(
             > .ui-input:checked
           )::before {
-          background-color: var(
-            --ui-tabs-divider-border-color,
-            var(--ui-border-color)
-          );
+          background-color: var(--ui-border-color);
           block-size: var(--ui-tabs-divider-border-width, 0px);
           content: "";
           inset-block-start: calc(

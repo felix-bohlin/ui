@@ -209,7 +209,6 @@
       from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)
     );
     --ui-tabs-accent: var(--ui-primary-text);
-    --ui-tabs-divider-border-color: var(--ui-border-color);
     --ui-tabs-divider-border-width: var(--ui-border-width);
     --ui-tabs-indicator-size: 3px;
     --ui-tabs-line-size: calc(48px * var(--ui-density));

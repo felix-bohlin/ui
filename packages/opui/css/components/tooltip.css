@@ -12,8 +12,7 @@
 
     & > .ui-floating {
       background-color: var(--_bg-color);
-      border: var(--ui-tooltip-border-width, 0px) solid
-        var(--ui-tooltip-border-color, var(--ui-border-color));
+      border: var(--ui-tooltip-border-width, 0px) solid var(--ui-border-color);
       border-radius: var(--ui-radius-small);
       color: var(--_text-color);
       font-size: var(--ui-tooltip-font-size, var(--ui-font-size-small));

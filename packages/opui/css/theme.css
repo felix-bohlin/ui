@@ -178,7 +178,6 @@
     /* --ui-button-hover-shadow: var(--ui-button-shadow); */
     /* --ui-button-hover-translate: none; */
     /* --ui-button-icon-padding-inline: calc(var(--ui-button-padding-inline) * 0.75); */
-    /* --ui-button-icon-size: 0.7lh; */
     /* --ui-button-outlined-bg-color: transparent; */
     /* --ui-button-padding-inline-x-small: 1ex; */
     /* --ui-button-padding-inline-small: 1.25ex; */
@@ -194,7 +193,6 @@
     /* --ui-callout-bg-color: var(--ui-surface-tonal); */
     /* --ui-callout-border-width: var(--ui-border-width); */
     /* --ui-callout-content-gap: var(--ui-space-2); */
-    /* --ui-callout-description-text-color: var(--ui-text-subtle); */
     /* --ui-callout-font-size: var(--ui-font-size-small); */
     /* --ui-callout-gap: var(--ui-space-4); */
     /* --ui-callout-icon-size: var(--ui-icon-size); */
@@ -210,7 +208,6 @@
     /* --ui-card-border-color: var(--ui-border-color); */
     /* --ui-card-border-width: 0px; */
     /* --ui-card-description-font-size: var(--ui-font-size-body); */
-    /* --ui-card-description-text-color: var(--ui-text-subtle); */
     /* --ui-card-gap: var(--ui-space-4); */
     /* --ui-card-header-gap: 0px; */
     /* --ui-card-padding: var(--ui-space-4); */
@@ -268,7 +265,6 @@
 
     /* List */
     /* --ui-list-bg-color: var(--ui-surface-filled); */
-    /* --ui-list-border-color: var(--ui-border-color); */
     /* --ui-list-border-width: 0px; */
     /* --ui-list-divider-gap: var(--ui-space-2); */
     /* --ui-list-item-font-size: var(--ui-font-size-small); */
@@ -295,7 +291,6 @@
     /* Message */
     /* --ui-message-avatar-size: var(--ui-control-size-small); */
     /* --ui-message-bg-color: var(--ui-surface-tonal); */
-    /* --ui-message-border-color: var(--ui-border-color); */
     /* --ui-message-border-width: 0px; */
     /* --ui-message-font-size: var(--ui-font-size-body); */
     /* --ui-message-padding-block: var(--ui-space-2); */
@@ -317,9 +312,6 @@
 
     /* Rating */
     /* --ui-rating-accent: var(--ui-warning); */
-
-    /* Reactions */
-    /* --ui-reactions-checked-border-color: var(--ui-selected-strong); */
 
     /* Select */
     /* --ui-select-arrow-inset: var(--ui-space-4); */
@@ -364,7 +356,6 @@
     /* --ui-tabs-accent: var(--ui-text-strong); */
     /* --ui-tabs-bg-color: var(--ui-surface-tonal); */
     /* --ui-tabs-border-color: transparent; */
-    /* --ui-tabs-divider-border-color: var(--ui-border-color); */
     /* --ui-tabs-divider-border-width: 0px; */
     /* --ui-tabs-font-weight: var(--ui-font-weight-emphasis); */
     /* --ui-tabs-gap: 0px; */
@@ -377,7 +368,6 @@
     /* --ui-tabs-selected-border-color: var(--ui-control-border-color); */
     /* --ui-tabs-selected-inset: var(--ui-space-1); */
     /* --ui-tabs-selected-radius: calc(var(--ui-tabs-radius) - var(--ui-tabs-selected-inset)); */
-    /* --ui-tabs-selected-text-color: var(--ui-tabs-accent); */
     /* --ui-tabs-size: auto; */
     /* --ui-tabs-text-color: var(--ui-text-subtle); */
 
@@ -397,17 +387,13 @@
     /* --ui-toast-text-color: var(--ui-on-inverse); */
 
     /* Toggle button */
-    /* --ui-toggle-button-bg-color: transparent; */
     /* --ui-toggle-button-font-weight: var(--ui-font-weight-heading); */
     /* --ui-toggle-button-gap: var(--ui-space-2); */
     /* --ui-toggle-button-hover-bg-color: light-dark(oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)), oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-dark))); */
-    /* --ui-toggle-button-icon-size: var(--ui-icon-size); */
     /* --ui-toggle-button-padding-inline: var(--ui-space-2); */
-    /* --ui-toggle-button-shadow: var(--ui-shadow-control); */
 
     /* Tooltip */
     /* --ui-tooltip-bg-color: var(--ui-surface-inverse); */
-    /* --ui-tooltip-border-color: var(--ui-border-color); */
     /* --ui-tooltip-border-width: 0px; */
     /* --ui-tooltip-font-size: var(--ui-font-size-small); */
     /* --ui-tooltip-offset: var(--ui-space-2); */
@@ -915,6 +901,7 @@
     );
     --ui-on-inverse: light-dark(var(--ui-gray-1), var(--ui-gray-15));
     --ui-on-fill: var(--ui-gray-1);
+    /* --ui-description-text-color: var(--ui-text-subtle); */
 
     /* Surfaces */
     --ui-surface: light-dark(var(--ui-gray-1), var(--ui-gray-13));
@@ -928,7 +915,6 @@
     );
     /* --ui-surface-image: none; */
     /* --ui-surface-overlay: var(--ui-surface-raised); */
-    /* --ui-surface-overlay-image: var(--ui-surface-raised-image); */
     /* --ui-surface-raised-image: none; */
 
     /* Borders */

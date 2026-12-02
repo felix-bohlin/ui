@@ -1,18 +1,12 @@
 @layer components.root {
   :where(.ui-toggle-button) {
     --_motion: var(--ui-motion);
-    --_bg-color: var(
-      --ui-toggle-button-bg-color,
-      var(--ui-control-bg-color, transparent)
-    );
+    --_bg-color: var(--ui-control-bg-color, transparent);
     --_border-color: var(--ui-control-border-color, var(--ui-border-color));
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
     --_font-size: var(--ui-font-size-control);
-    --_icon-size: var(
-      --ui-toggle-button-icon-size,
-      var(--ui-control-icon-size, var(--ui-icon-size))
-    );
+    --_icon-size: var(--ui-control-icon-size, var(--ui-icon-size));
     --_padding-inline: var(
       --ui-toggle-button-padding-inline,
       var(--ui-space-2)
@@ -27,7 +21,7 @@
       var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))),
       var(--_size) / 2
     );
-    box-shadow: var(--ui-toggle-button-shadow, var(--ui-shadow-control));
+    box-shadow: var(--ui-shadow-control);
     color: var(--ui-text-strong);
     cursor: pointer;
     display: inline-flex;

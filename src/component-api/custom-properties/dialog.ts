@@ -18,7 +18,7 @@ export default {
   },
   "--_elevated-bg-image": {
     description:
-      "Image over the background of an elevated dialog: `--ui-surface-overlay-image`, which falls back to `--ui-surface-raised-image`.",
+      "Image over the background of an elevated dialog. Defaults to `--ui-surface-raised-image`, `none` unless a theme sets it.",
     kind: "input",
   },
   "--_elevated-shadow": {

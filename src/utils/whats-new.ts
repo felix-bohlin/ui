@@ -226,7 +226,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-button-active-translate</code></a> and <code>--ui-button-active-shadow</code> to keep a pressed button moved into its shadow, as the brutalist theme does.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled buttons of every variant and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
-    `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, <code>--ui-button-selected-bg-color</code> and <code>--ui-button-selected-text-color</code> for their current page, and <code>--ui-button-icon-size</code> and <code>--ui-button-gap</code> for their icons, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, <code>--ui-button-selected-bg-color</code> and <code>--ui-button-selected-text-color</code> for their current page, and <code>--ui-button-gap</code> for the space beside their icons, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-edge: shade</code></a> for a bottom edge in each button's own fill, as the govuk theme does, and <code>--ui-button-text-padding-inline</code> and <code>--ui-button-icon-padding-inline</code> for the padding of text buttons and beside an icon, as the material and brutalist themes do.`,
     `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> and <code>--ui-font-size-control-small</code> for large and small buttons, <code>--ui-control-radius</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for their corners, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for the fill and icons of every control at once, as the bootstrap, brutalist, material and shadcn themes do.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
@@ -320,7 +320,7 @@ export const whatsNew = {
       html: `<a href="#filled"><code>.ui-filled</code></a> fills the callout with the color of its severity, or of the current palette, under white text.`,
     },
     `Themes can set <a href="#api"><code>--ui-callout-bg-color</code></a>, <code>--ui-callout-padding</code> (or <code>--ui-callout-padding-block</code> and <code>--ui-callout-padding-inline</code>), <code>--ui-callout-gap</code>, <code>--ui-callout-content-gap</code>, <code>--ui-callout-icon-size</code> and <code>--ui-callout-title-font-size</code>, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-callout-font-size</code></a>, <code>--ui-callout-title-font-weight</code>, <code>--ui-callout-description-text-color</code> for the text under the title, <code>--ui-callout-border-width</code> and <code>--ui-callout-radius</code>, as the bootstrap, govuk and shadcn themes do.`,
+    `Themes can set <a href="#api"><code>--ui-callout-font-size</code></a>, <code>--ui-callout-title-font-weight</code>, <code>--ui-description-text-color</code> for the text under the title, <code>--ui-callout-border-width</code> and <code>--ui-callout-radius</code>, as the bootstrap, govuk and shadcn themes do.`,
     {
       astro: `<a href="#dismissible"><code>closeButton</code></a> adds a close button that hides the callout, moves focus out of it and fires a cancelable <code>dismiss</code> event first. The <code>close-icon</code> slot replaces its icon.`,
       html: `<a href="#dismissible"><code>&lt;opui-callout&gt;</code></a> hides itself on <code>command="--dismiss"</code>, moves focus out of it and fires a cancelable <code>dismiss</code> event first. Import <code>opui-css/elements/callout.js</code>.`,
@@ -334,7 +334,7 @@ export const whatsNew = {
     `<a href="#density"><code>density</code></a> takes <code>spacious</code> for a card that stands alone, such as a sign-in form, and <code>dense</code> for a small stat.`,
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a>.`,
     `Themes can set <a href="#api"><code>--ui-card-gap</code></a>, <code>--ui-card-header-gap</code>, <code>--ui-card-title-font-size</code>, <code>--ui-card-description-font-size</code> and <code>--ui-card-actions-padding-block</code>, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-card-border-width</code></a> to border cards without a variant and <code>--ui-card-border-color</code> to color them and outlined cards, as the bootstrap theme does, and <code>--ui-card-description-text-color</code> for the paragraph under a title, as the shadcn theme does.`,
+    `Themes can set <a href="#api"><code>--ui-card-border-width</code></a> to border cards without a variant and <code>--ui-card-border-color</code> to color them and outlined cards, as the bootstrap theme does, and <code>--ui-description-text-color</code> for the paragraph under a title, as the shadcn theme does.`,
     {
       ...components(
         `<a href="#header"><code>CardHeader</code></a> renders <code>hgroup.ui-header</code>.`,
@@ -1040,7 +1040,7 @@ export const whatsNew = {
     `<a href="#selected"><code>--_selected-indicator-bg-color</code></a> and <code>--_selected-indicator-size</code> style the bar on a selected row, and <code>--_start-image-size</code> and <code>--_start-video-size</code> size the <a href="#image">start media</a>.`,
     `<a href="#clickable-list-item">Clickable rows</a> and <a href="#selected">selected rows</a> fade, and a hovered row changes at once and fades back over <code>--ui-duration-fast</code>, so the highlight trails the pointer.`,
     `Themes can set <a href="#api"><code>--ui-list-item-size</code></a>, <code>--ui-list-item-radius</code>, <code>--ui-list-item-gap</code> and the hover fill, text and border of items with the other <code>--ui-list-item-*</code> tokens, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-list-bg-color</code></a>, <code>--ui-list-border-width</code> and <code>--ui-list-border-color</code> for a border around the list, <code>--ui-list-padding-block</code>, <code>--ui-list-divider-gap</code> for the space on each side of the lines between items, and <code>--ui-list-item-font-size</code> and <code>--ui-list-item-padding-block</code> for the items, as the bootstrap, material and shadcn themes do.`,
+    `Themes can set <a href="#api"><code>--ui-list-bg-color</code></a>, <code>--ui-list-border-width</code> for a border around the list, <code>--ui-list-padding-block</code>, <code>--ui-list-divider-gap</code> for the space on each side of the lines between items, and <code>--ui-list-item-font-size</code> and <code>--ui-list-item-padding-block</code> for the items, as the bootstrap, material and shadcn themes do.`,
   ],
   menu: [
     routed(
@@ -1104,7 +1104,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-menu-padding-block</code></a>, and <code>--ui-menu-item-size</code>, <code>--ui-menu-item-padding-block</code> and <code>--ui-menu-divider-gap</code> for menus and the select picker apart from lists, as the bootstrap, brutalist, material and shadcn themes do.`,
   ],
   message: [
-    `Themes can set <a href="#api"><code>--ui-message-bg-color</code></a>, <code>--ui-message-border-width</code>, <code>--ui-message-border-color</code>, <code>--ui-message-radius</code>, <code>--ui-message-padding-block</code>, <code>--ui-message-padding-inline</code>, <code>--ui-message-font-size</code> and <code>--ui-message-avatar-size</code> for the bubbles, and <code>--ui-reactions-checked-border-color</code> for a chosen reaction, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-message-bg-color</code></a>, <code>--ui-message-border-width</code>, <code>--ui-message-radius</code>, <code>--ui-message-padding-block</code>, <code>--ui-message-padding-inline</code>, <code>--ui-message-font-size</code> and <code>--ui-message-avatar-size</code> for the bubbles, and <code>--ui-control-border-color-filled</code> for a chosen reaction, as the brutalist theme does.`,
     `New: a <a href="#basics">Message</a> is a chat bubble that groups into runs, with <a href="#attachments">attachments</a>, <a href="#reactions">reactions</a> that wait for your server (<a href="#saving-reactions">saving reactions</a>), also on their own under a post with a one-tap <a href="#quick-reaction">quick reaction</a>, and a <a href="#typing">typing indicator</a>.`,
     `A chat between two people can leave out every name and avatar with <a href="#direct"><code>direct</code></a>.`,
   ],
@@ -1439,7 +1439,7 @@ export const whatsNew = {
     `New: a <a href="#basics">Stepper</a> shows where someone is in a flow of steps, like a checkout, with <a href="#complete">complete</a> steps, steps with an <a href="#errors">error</a> and a <a href="#narrow">vertical</a> layout in narrow containers.`,
   ],
   tabs: [
-    `Themes can set <a href="#api"><code>--ui-tabs-text-color</code></a>, <code>--ui-tabs-radius</code>, <code>--ui-tabs-selected-border-color</code>, <code>--ui-tabs-gap</code> to set tabs apart, <code>--ui-tabs-line-size</code>, and <code>--ui-tabs-divider-border-width</code> and <code>--ui-tabs-divider-border-color</code> for a line under <code>.ui-line</code> tabs, as the bootstrap, govuk, material and shadcn themes do.`,
+    `Themes can set <a href="#api"><code>--ui-tabs-text-color</code></a>, <code>--ui-tabs-radius</code>, <code>--ui-tabs-selected-border-color</code>, <code>--ui-tabs-gap</code> to set tabs apart, <code>--ui-tabs-line-size</code>, and <code>--ui-tabs-divider-border-width</code> for a line under <code>.ui-line</code> tabs, as the bootstrap, govuk, material and shadcn themes do.`,
     `<a href="#without-panels">Tabs without panels</a> are a radio group: give them <code>role="radiogroup"</code> and an <code>aria-label</code> that <a href="#accessibility">names the group</a>. Tabs with panels take no role.`,
     `<a href="#without-panels">Tabs without panels</a> size to their labels, also in a row next to a heading.`,
     `<a href="#api"><code>--_panel-gap</code></a> sets the space between the tab list and the panel.`,
@@ -1571,7 +1571,7 @@ export const whatsNew = {
   toggle: [
     `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> and <code>--ui-font-size-control-small</code> for large and small toggle buttons, as the bootstrap theme does, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for every control at once. With <code>--ui-button-hover: none</code>, toggle buttons keep their fill on hover.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade unchecked disabled toggle buttons like checked ones and keep their colors, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-toggle-button-bg-color</code></a>, <code>--ui-toggle-button-hover-bg-color</code>, <code>--ui-toggle-button-shadow</code>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code>, <code>--ui-toggle-button-gap</code> and <code>--ui-toggle-button-icon-size</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-toggle-button-hover-bg-color</code></a>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code> and <code>--ui-toggle-button-gap</code>, as the brutalist theme does.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> on <code>ToggleGroup</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `A <a href="#toggle-button">standalone toggle</a> takes <code>--ui-shadow-control</code> like buttons, and corners are capped at half the height so a round radius doesn't clip <a href="#toggle-group">groups</a>.`,
     `A <a href="#toggle-button">checked <code>ToggleButton</code></a> is filled with <code>--ui-primary</code> in every contrast mode, not only a tint.`,
@@ -1639,7 +1639,7 @@ export const whatsNew = {
   ],
   tooltip: [
     `Themes can set <a href="#api"><code>--ui-tooltip-font-size</code></a>, as the material and shadcn themes do.`,
-    `Themes can set <a href="#api"><code>--ui-tooltip-bg-color</code></a>, <code>--ui-tooltip-text-color</code>, <code>--ui-tooltip-border-width</code>, <code>--ui-tooltip-border-color</code>, <code>--ui-tooltip-padding-block</code>, <code>--ui-tooltip-padding-inline</code> and <code>--ui-tooltip-offset</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-tooltip-bg-color</code></a>, <code>--ui-tooltip-text-color</code>, <code>--ui-tooltip-border-width</code>, <code>--ui-tooltip-padding-block</code>, <code>--ui-tooltip-padding-inline</code> and <code>--ui-tooltip-offset</code>, as the brutalist theme does.`,
     {
       ...slots(
         `Breaking: <code>Tooltip</code> no longer renders <code>.ui-anchor</code>. Style <a href="#basics"><code>.ui-tooltip</code></a> instead.`,

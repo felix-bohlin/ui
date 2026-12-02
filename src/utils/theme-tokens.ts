@@ -61,7 +61,6 @@ const SECTIONS = [
   ["Progress", "progress"],
   ["Range", "range"],
   ["Rating", "rating"],
-  ["Reactions", "reactions"],
   ["Select", "select"],
   ["Spinner", "spinner"],
   ["Stepper", "stepper"],

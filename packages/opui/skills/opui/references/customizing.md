@@ -20,6 +20,8 @@ Set the [primitive, global and component tokens](https://opui.dev/html/guide/con
 
 The [Theme builder](https://opui.dev/theme-builder.md) writes one. Put pinned global tokens, like `--ui-primary`, on `:where(html, .ui-scope, .ui-contrast-more)`.
 
+`npx opui-css check src/theme.css` lists each `--ui-*` property your theme sets that is no token, such as a misspelled one, and each mode token, such as `--ui-button-hover`, set to a value no style query in the components matches. A mode token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. Give properties your own CSS reads a prefix of their own, like `--brand-`.
+
 ### Example themes
 
 Tokens only, no component CSS. They name their fonts but don't load them. Each borrows the look of a design system or site it isn't affiliated with.

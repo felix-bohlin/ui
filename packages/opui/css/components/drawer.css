@@ -8,10 +8,7 @@
         var(--ui-surface-overlay, var(--ui-surface-raised))
       )
     );
-    --_bg-image: var(
-      --ui-surface-overlay-image,
-      var(--ui-surface-raised-image, none)
-    );
+    --_bg-image: var(--ui-surface-raised-image, none);
     --_block-size: var(--ui-drawer-block-size, min(80dvb, 650px));
     --_border-color: var(--ui-border-color);
     --_border-width: var(--ui-border-width);

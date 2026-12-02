@@ -100,7 +100,7 @@ export const GALLERY: GalleryEntry[] = [
     id: "orchid",
     name: "Orchid",
     theme: {
-      preset: "m3",
+      preset: "material",
       tokens: {
         "--ui-gray-chroma": "0.012",
         "--ui-gray-hue": "300",

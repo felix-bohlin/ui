@@ -18,7 +18,7 @@ const corners = Object.fromEntries(
   ),
 )
 
-const m3 = exampleTheme("m3")!.tokens
+const material = exampleTheme("material")!.tokens
 
 describe("isFollow", () => {
   test("matches the corners value however it is spaced", () => {
@@ -59,8 +59,8 @@ describe("isChanged", () => {
   })
 
   test("a radius that follows the corners over a preset value is a change", () => {
-    expect(isChanged(control("dialog-radius"), corners, m3)).toBe(true)
-    expect(isChanged(control("button-shape"), corners, m3)).toBe(true)
+    expect(isChanged(control("dialog-radius"), corners, material)).toBe(true)
+    expect(isChanged(control("button-shape"), corners, material)).toBe(true)
   })
 
   test("the corners count once", () => {
@@ -78,7 +78,7 @@ describe("changeCount", () => {
   })
 
   test("counts the preset radii the corners replace", () => {
-    expect(changeCount({ preset: "m3", tokens: corners })).toBe(6)
+    expect(changeCount({ preset: "material", tokens: corners })).toBe(6)
   })
 
   test("counts tokens no setting shows", () => {

@@ -44,7 +44,7 @@ Load the `theme.css` the Theme builder exports after opui-css:
 Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/themes/m3.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/themes/material.css" />
 ```
 
 [Theme builder](https://opui.dev/theme-builder.md)
@@ -145,7 +145,7 @@ opui
 │  ├─ bootstrap.css
 │  ├─ brutalist.css
 │  ├─ govuk.css
-│  ├─ m3.css
+│  ├─ material.css
 │  ├─ shadcn.css
 │  └─ vice-city.css
 ├─ open-props.css
@@ -340,7 +340,7 @@ import "./theme.css"
 Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
 
 ```ts
-import "opui-css/themes/m3.css"
+import "opui-css/themes/material.css"
 ```
 
 ### What's in the CSS
@@ -477,12 +477,12 @@ Or start from one of the [example themes](https://opui.dev/nunjucks/guide/custom
 
 ```js
 eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/themes/m3.css": "m3.css",
+  "node_modules/opui-css/themes/material.css": "material.css",
 })
 ```
 
 ```html
-<link rel="stylesheet" href="/m3.css" />
+<link rel="stylesheet" href="/material.css" />
 ```
 
 ### What's in the CSS

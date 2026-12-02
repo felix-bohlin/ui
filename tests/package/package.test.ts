@@ -364,7 +364,7 @@ test("the tarball ships the package and nothing else", () => {
     "skills/opui/references/index.md",
     "solid/index.ts",
     "svelte/index.ts",
-    "themes/m3.css",
+    "themes/material.css",
     "tokens.json",
     "vue/index.ts",
   ]) {

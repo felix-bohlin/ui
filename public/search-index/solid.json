@@ -4674,7 +4674,7 @@
     "id": "theme-builder",
     "title": "Theme builder",
     "description": "Start from a preset, pick a mood and your colors, shuffle, check the contrast, and copy one CSS file.",
-    "headings": "bootstrap Brand color brutalist Contrast check Corners Density Export theme.css Fonts Generator govuk Light and dark mode m3 Motion OKLCH Presets shadcn Shadows Share link Spacing Status colors vice-city",
+    "headings": "bootstrap Brand color brutalist Contrast check Corners Density Export theme.css Fonts Generator govuk Light and dark mode material Motion OKLCH Presets shadcn Shadows Share link Spacing Status colors vice-city",
     "category": "Guide",
     "url": "/theme-builder/"
   },

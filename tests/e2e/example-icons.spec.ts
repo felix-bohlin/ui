@@ -69,10 +69,10 @@ for (const framework of FRAMEWORKS) {
         .toBe(0)
     }
 
-    await setPreset(page, "m3")
+    await setPreset(page, "material")
     await expect
       .poll(() => viewBoxes(page), {
-        message: "m3 shows Material Symbols icons",
+        message: "material shows Material Symbols icons",
       })
       .toEqual(["0 -960 960 960"])
 

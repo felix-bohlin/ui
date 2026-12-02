@@ -616,8 +616,8 @@ const CONTRAST_KEPT: Record<string, string> = {
   "govuk --ui-on-inverse": "19.6:1 on its --ui-surface-inverse",
   "govuk --ui-text-subtle":
     "GOV.UK's secondary text, 8.1:1 or more on the page and tonal surfaces",
-  "m3 --ui-on-inverse": "10.2:1 or more on its --ui-surface-inverse",
-  "m3 --ui-on-primary-tonal": "7.2:1 or more on its --ui-primary-tonal",
+  "material --ui-on-inverse": "10.2:1 or more on its --ui-surface-inverse",
+  "material --ui-on-primary-tonal": "7.2:1 or more on its --ui-primary-tonal",
   "shadcn --ui-on-primary": "14.2:1 or more on its --ui-primary",
 }
 

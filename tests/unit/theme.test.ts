@@ -63,8 +63,11 @@ describe("exportCss", () => {
   })
 
   test("puts the user tokens after the preset", () => {
-    const css = exportCss({ preset: "m3", tokens: { "--ui-radius": "0" } })
-    expect(css.startsWith(exampleTheme("m3")!.css.trimEnd())).toBe(true)
+    const css = exportCss({
+      preset: "material",
+      tokens: { "--ui-radius": "0" },
+    })
+    expect(css.startsWith(exampleTheme("material")!.css.trimEnd())).toBe(true)
     expect(css.trimEnd().endsWith("--ui-radius: 0;\n  }\n}")).toBe(true)
   })
 
@@ -162,11 +165,11 @@ describe("migrateLegacy", () => {
             "--ui-radius": "0",
             "enable-grays": "false",
           },
-          "opui-example-theme": "m3",
+          "opui-example-theme": "material",
         }),
       ),
     ).toEqual({
-      preset: "m3",
+      preset: "material",
       tokens: {
         "--ui-palette-source": "oklch(58% 0.105 20)",
         "--ui-primary-source":
@@ -233,7 +236,7 @@ describe("brand", () => {
     expect(presetBrand(null)).toBeUndefined()
     expect(presetBrand("bootstrap")).toBe("oklch(0.578 0.228 260)")
     expect(presetBrand("brutalist")).toBe("oklch(0.675 0.1725 259.5)")
-    expect(presetBrand("m3")).toBe(
+    expect(presetBrand("material")).toBe(
       "light-dark(oklch(0.496 0.13 294), oklch(from oklch(0.496 0.13 294) 0.835 0.095 calc(h + 4)))",
     )
     expect(presetBrand("shadcn")).toBe(

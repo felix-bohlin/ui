@@ -51,29 +51,33 @@ test.describe("a visitor", () => {
   })
 
   test("gets another example theme in a new session", async ({ page }) => {
-    await visit(page, { preset: "m3" }, HOUR)
+    await visit(page, { preset: "material" }, HOUR)
     const theme = await storedTheme(page)
-    expect(theme.preset).not.toBe("m3")
+    expect(theme.preset).not.toBe("material")
     expect(theme.tokens).toEqual({})
     expect(await shownPreset(page)).toBe(theme.preset)
   })
 
   test("keeps the theme within a session", async ({ page }) => {
-    await visit(page, { preset: "m3" }, 60_000)
-    expect((await storedTheme(page)).preset).toBe("m3")
-    expect(await shownPreset(page)).toBe("m3")
+    await visit(page, { preset: "material" }, 60_000)
+    expect((await storedTheme(page)).preset).toBe("material")
+    expect(await shownPreset(page)).toBe("material")
   })
 
   test("keeps a theme with changes of their own in a new session", async ({
     page,
   }) => {
-    await visit(page, { preset: "m3", tokens: { "--ui-radius": "0" } }, HOUR)
+    await visit(
+      page,
+      { preset: "material", tokens: { "--ui-radius": "0" } },
+      HOUR,
+    )
     expect(await storedTheme(page)).toEqual({
       css: "",
-      preset: "m3",
+      preset: "material",
       tokens: { "--ui-radius": "0" },
     })
-    expect(await shownPreset(page)).toBe("m3")
+    expect(await shownPreset(page)).toBe("material")
   })
 
   test("starts a session on the first page view", async ({ page }) => {

@@ -56,22 +56,13 @@ export const THEME_EXCEPTIONS: Record<
   },
 }
 
-const written: Record<string, TokenPromise> = {
-  "--ui-choice-border-color": {
-    against: ["--ui-surface"],
-    fallback: "--ui-field-border-color",
-    ratio: 3,
-  },
-}
-
 export const themeTokenPromises: Record<string, TokenPromise> =
   Object.fromEntries(
-    [
-      ...Object.entries(written),
-      ...specTokens().flatMap((token) =>
+    specTokens()
+      .flatMap((token) =>
         token.promise ? [[token.name, token.promise] as const] : [],
-      ),
-    ].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+      )
+      .toSorted(([a], [b]) => (a < b ? -1 : 1)),
   )
 
 export const promiseColor = (value: string) =>

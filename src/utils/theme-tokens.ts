@@ -93,18 +93,10 @@ export const parseThemeTokens = (css = themeSource): ThemeSection[] =>
     (a, b) => sectionOrder(a.title) - sectionOrder(b.title),
   )
 
-const LEGACY_OPTIONAL_GLOBALS = [
-  "--ui-choice-accent",
-  "--ui-on-selected",
-  "--ui-selected",
-] as const
-
-export const OPTIONAL_GLOBALS: readonly string[] = [
-  ...LEGACY_OPTIONAL_GLOBALS,
-  ...specTokens()
-    .filter((token) => token.perComponent)
-    .map((token) => token.name),
-].toSorted()
+export const OPTIONAL_GLOBALS: readonly string[] = specTokens()
+  .filter((token) => token.perComponent)
+  .map((token) => token.name)
+  .toSorted()
 
 export const LOCAL_TOKENS: ThemeToken[] = [
   {

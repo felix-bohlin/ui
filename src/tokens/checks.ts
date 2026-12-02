@@ -64,6 +64,7 @@ export const themeCssProblems = (
   }
   for (const { title, tokens: lines } of parsed) {
     const key = keyOf.get(title)
+    if (!key && lines.length === 0) continue
     if (!key) {
       problems.push(
         `${THEME} has the section "${title}", which no spec module in src/tokens/sections/ has as its title: add one and list it in src/tokens/sections.ts. Its key names the group in tokens.json, so it never changes once released`,

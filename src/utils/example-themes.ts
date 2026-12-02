@@ -6,6 +6,7 @@ const files = import.meta.glob<string>("../../packages/opui/themes/*.css", {
 
 const LABELS = new Map([
   ["govuk", "GOV.UK"],
+  ["m3", "Material"],
   ["vice-city", "Vice City"],
 ])
 

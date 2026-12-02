@@ -3,11 +3,8 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { scanStylesheet } from "../packages/opui/bin/stylesheet.mjs"
-import {
-  componentSlug,
-  resolveTokens,
-  TOKEN_SPEC_APIS,
-} from "../src/component-api/tokens.ts"
+import { tokenPrefix } from "../src/component-api/token-names.ts"
+import { resolveTokens, TOKEN_SPEC_APIS } from "../src/component-api/tokens.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 export const THEME = "packages/opui/css/theme.css"
@@ -105,7 +102,7 @@ export const generate = ({ apis = TOKEN_SPEC_APIS, read, sheets }) => {
     theme = withThemeSection(
       theme,
       api.component,
-      tokens.filter((token) => token.component === componentSlug(api)),
+      tokens.filter((token) => token.component === tokenPrefix(api.component)),
     )
   }
   return {

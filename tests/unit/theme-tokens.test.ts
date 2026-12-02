@@ -8,6 +8,7 @@ import {
   varOf,
 } from "../../packages/opui/bin/stylesheet.mjs"
 import { cssVarRows, stylesheets } from "../../src/component-api/rows"
+import { sizeFamily, tokenType } from "../../src/component-api/token-names"
 import type { ComponentApi } from "../../src/component-api/types"
 import { BRAND_TOKENS, CORNER_TOKENS, FONT_TOKENS } from "../../src/utils/theme"
 import { paletteSteps } from "../../src/utils/palette-steps"
@@ -25,7 +26,7 @@ import {
   themeTokens,
   tokenTier,
 } from "../../src/utils/theme-tokens"
-import { tokenType, tokensJson } from "../../src/utils/tokens-json"
+import { tokensJson } from "../../src/utils/tokens-json"
 
 const sections = parseThemeTokens()
 const themeSheet = scanStylesheet(themeSource)
@@ -930,8 +931,6 @@ const restatedProblem = (
     : undefined
 }
 
-const SIZE_STEPS = ["x-small", "small", "large", "x-large"]
-
 const chainBases = (reads: Read[]) =>
   new Set(
     reads.flatMap((read) =>
@@ -949,15 +948,7 @@ const unneededProblem = (
   bases: Set<string>,
 ) => {
   if (set.has(name) || bases.has(name)) return undefined
-  const step = SIZE_STEPS.find((size) => name.endsWith(`-${size}`))
-  const stem = step && name.slice(0, -(step.length + 1))
-  if (
-    stem &&
-    [stem, ...SIZE_STEPS.map((size) => `${stem}-${size}`)].some((member) =>
-      set.has(member),
-    )
-  )
-    return undefined
+  if (sizeFamily(name)?.some((member) => set.has(member))) return undefined
   return `${name} is set by no example theme or Theme builder control, and no token falls back to it. Remove it and read what it falls back to: a token is added when a theme needs a value the globals and chains don't give, since one can be added in 6.x but not removed. A size step stays while a theme sets its family, and a token another one falls back to stays as the base of that chain`
 }
 
@@ -1058,24 +1049,24 @@ describe("global first", () => {
   test("samples the unneeded token rule must flag and must keep", () => {
     const bases = chainBases(
       scanStylesheet(
-        "a { padding: var(--ui-x-padding-block, var(--ui-x-padding, 1px)) }",
+        "a { padding: var(--ui-card-padding-block, var(--ui-card-padding, 1px)) }",
       ).reads,
     )
     const set = new Set([
-      "--ui-x-padding-block",
-      "--ui-y-size-large",
-      "--ui-z-size",
+      "--ui-card-padding-block",
+      "--ui-chip-size-large",
+      "--ui-avatar-size",
     ])
-    expect(unneededProblem("--ui-y-gap", set, bases)).toContain("Remove it")
-    expect(unneededProblem("--ui-x-radius-small", set, bases)).toContain(
+    expect(unneededProblem("--ui-chip-gap", set, bases)).toContain("Remove it")
+    expect(unneededProblem("--ui-card-radius-small", set, bases)).toContain(
       "Remove it",
     )
     expect(
       [
-        "--ui-x-padding",
-        "--ui-x-padding-block",
-        "--ui-y-size-small",
-        "--ui-z-size-x-small",
+        "--ui-card-padding",
+        "--ui-card-padding-block",
+        "--ui-chip-size-small",
+        "--ui-avatar-size-x-small",
       ].map((name) => unneededProblem(name, set, bases)),
     ).toEqual([undefined, undefined, undefined, undefined])
   })

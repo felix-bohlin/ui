@@ -2,7 +2,7 @@ import { formatOklch, parseOklch } from "./color-utils"
 import { exampleTheme } from "./example-themes"
 import type { Theme } from "./theme"
 import { themeTokens } from "./theme-tokens"
-import { tokenType } from "./tokens-json"
+import { tokenType } from "../component-api/token-names"
 
 type ResolvedTokens = Record<"dark" | "light", Record<string, string>>
 

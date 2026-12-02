@@ -1,4 +1,5 @@
 import { varOf } from "../../packages/opui/bin/stylesheet.mjs"
+import { tokenType } from "../component-api/token-names"
 import { themeTokenDescriptions } from "./theme-token-descriptions"
 import { themeTokenPromises } from "./theme-token-promises"
 import {
@@ -7,32 +8,6 @@ import {
   themeTokenSections,
   tokenTier,
 } from "./theme-tokens"
-
-const TYPES: [RegExp, string][] = [
-  [
-    /-(alpha-accent|alpha-dark|alpha-light|chroma(-dark|-light)?|hue|hue-rotate-by|lightness(-dark|-light)?|opacity|scale|strength|strength-dark|strength-light)$|^--ui-(density|fluid-progress|motion)$|line-height/,
-    "number",
-  ],
-  [/^--ui-font-family-/, "fontFamily"],
-  [/font-weight/, "fontWeight"],
-  [/^--ui-duration/, "duration"],
-  [/^--ui-ease(?!-move$)/, "cubicBezier"],
-  [/shadow(?!-color$)/, "shadow"],
-  [/-style$/, "strokeStyle"],
-  [
-    /-accent(-|$)|^(?!--ui-color-scheme$).*-color(-|$)|^--ui-(blue|critical|focus-highlight|gray|green|info|invalid|neutral|on|orange|palette|primary|red|selected|success|surface|text|warning)(-|$)/,
-    "color",
-  ],
-  [
-    /blur|gap|height|inset|margin|offset|padding|radius|size|space|spacing|step|thickness|width/,
-    "dimension",
-  ],
-]
-
-export const tokenType = (name: string) =>
-  name.endsWith("-image")
-    ? undefined
-    : TYPES.find(([pattern]) => pattern.test(name))?.[1]
 
 const NUMBER = /^-?\d*\.?\d+$/
 const LENGTH = /^(-?\d*\.?\d+)(px|rem)$/

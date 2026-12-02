@@ -1,6 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { expect, test } from "vitest"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
+import {
+  NAME_EXCEPTIONS,
+  nameProblem,
+} from "../../src/component-api/token-names"
 import { stripComments } from "../../src/utils/package-source"
 import { themeTokens } from "../../src/utils/theme-tokens"
 
@@ -78,16 +82,8 @@ const problem = (name: string) => {
   ) {
     return "say what the color paints: -bg-color, -text-color or -border-color"
   }
-  if (
-    name.startsWith("--ui-") &&
-    !SUFFIX.test(name.replace(/-(x-small|small|large|filled)$/, ""))
-  ) {
-    return "end in the property it sets, a value type, -accent, -strength or -lightness"
-  }
+  if (!(name in NAME_EXCEPTIONS)) return nameProblem(name)
 }
-
-const SUFFIX =
-  /-(bg-color|text-color|border-color|size|radius|gap|shadow|(margin|padding)(-(block|inline)(-start|-end)?)?|font-size|font-weight|line-height|opacity|text-align|position-area|blur|offset|inset|translate|hover|focus|checked|edge|border-width|accent|on-accent|strength|lightness)$/
 
 test.each([
   ["--_height", "use -block-size or -inline-size"],

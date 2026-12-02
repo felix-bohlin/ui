@@ -2,6 +2,7 @@ import { fallbackChain, varOf } from "../../packages/opui/bin/stylesheet.mjs"
 import card from "./card/api.ts"
 import dialog from "./dialog/api.ts"
 import drawer from "./drawer/api.ts"
+import { tokenName, tokenPrefix } from "./token-names.ts"
 import type { ApiToken, ComponentApi } from "./types"
 
 export const TOKEN_SPEC_APIS: ComponentApi[] = [card, dialog, drawer]
@@ -17,27 +18,6 @@ export type SpecToken = {
   tier: NonNullable<ApiToken["tier"]>
 }
 
-export const componentSlug = (api: ComponentApi) =>
-  api.component.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
-
-const ending = (token: ApiToken) => {
-  if (token.property === "size") {
-    return [token.max && "max", token.axis, "size"].filter(Boolean).join("-")
-  }
-  if (token.max) {
-    throw new Error(`max only bounds a size, not -${token.property}`)
-  }
-  if (token.axis && !["margin", "padding"].includes(token.property)) {
-    throw new Error(
-      `an axis names a size, margin or padding, not -${token.property}`,
-    )
-  }
-  return [token.property, token.axis].filter(Boolean).join("-")
-}
-
-export const tokenName = (component: string, token: ApiToken) =>
-  `--ui-${[component, token.part, token.state, ending(token)].filter(Boolean).join("-")}`
-
 const firstLink = (value: string) => {
   const read = varOf(value)
   return read ? `var(${read.token})` : value
@@ -48,7 +28,7 @@ const sentence = (text: string) => (text.endsWith(".") ? text : `${text}.`)
 export const resolveTokens = (apis = TOKEN_SPEC_APIS): SpecToken[] => {
   const entries = apis.flatMap((api) =>
     (api.tokens ?? []).map((token) => {
-      const component = componentSlug(api)
+      const component = tokenPrefix(api.component)
       return { component, name: tokenName(component, token), token }
     }),
   )

@@ -6,7 +6,7 @@ import {
   stylesheets,
   withThemeSection,
 } from "../../scripts/build-tokens.mjs"
-import { resolveTokens, tokenName } from "../../src/component-api/tokens"
+import { resolveTokens } from "../../src/component-api/tokens"
 import type { ApiToken, ComponentApi } from "../../src/component-api/types"
 
 const api = (component: string, tokens: ApiToken[]): ComponentApi => ({
@@ -71,49 +71,6 @@ const sheet = api("SidePanel", [
     property: "bg-color",
   },
 ])
-
-describe("token names", () => {
-  test.each([
-    [{ property: "gap" }, "--ui-card-gap"],
-    [
-      { axis: "block", part: "actions", property: "padding" },
-      "--ui-card-actions-padding-block",
-    ],
-    [
-      { axis: "block-start", property: "margin" },
-      "--ui-card-margin-block-start",
-    ],
-    [
-      { axis: "inline", max: true, property: "size" },
-      "--ui-card-max-inline-size",
-    ],
-    [
-      { axis: "block", part: "handle", property: "size" },
-      "--ui-card-handle-block-size",
-    ],
-    [{ property: "radius", state: "inline" }, "--ui-card-inline-radius"],
-    [{ part: "title", property: "font-weight" }, "--ui-card-title-font-weight"],
-  ] as const)("%o derives %s", (token, name) => {
-    expect(
-      tokenName("card", {
-        ...token,
-        description: { text: "" },
-        fallback: "0px",
-      }),
-    ).toBe(name)
-  })
-
-  test("an axis only names a size, margin or padding", () => {
-    expect(() =>
-      tokenName("card", {
-        axis: "block",
-        description: { text: "" },
-        fallback: "0px",
-        property: "radius",
-      }),
-    ).toThrow("an axis names a size, margin or padding, not -radius")
-  })
-})
 
 describe("the token spec", () => {
   const tokens = resolveTokens([panel, sheet])

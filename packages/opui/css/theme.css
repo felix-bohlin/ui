@@ -318,6 +318,7 @@
     /* --ui-select-bg-color: var(--ui-field-bg-color); */
     /* --ui-select-check-size: var(--ui-icon-size); */
     /* --ui-select-heading-bg-color: color-mix(in oklch, var(--ui-surface-overlay) 94%, var(--ui-text-strong)); */
+    /* --ui-select-heading-font-size: var(--ui-list-item-font-size); */
     /* --ui-select-heading-font-weight: var(--ui-font-weight-emphasis); */
     /* --ui-select-heading-text-color: var(--ui-text); */
     /* --ui-select-selected-bg-color: var(--ui-selected); */

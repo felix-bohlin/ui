@@ -159,6 +159,8 @@
     --ui-select-arrow-inset: calc(0.75rem * var(--ui-space-scale));
     --ui-select-arrow-text-color: oklch(from var(--ui-text-subtle) l c h / 50%);
     --ui-select-heading-bg-color: transparent;
+    --ui-select-heading-font-size: var(--ui-font-size-caption);
+    --ui-select-heading-font-weight: var(--ui-font-weight-body);
     --ui-select-heading-text-color: var(--ui-text-subtle);
     --ui-select-selected-bg-color: transparent;
     --ui-selected: var(--ui-surface-tonal);

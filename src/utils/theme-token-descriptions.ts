@@ -782,6 +782,10 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Size of the check on the chosen option in the select picker. When unset, `--ui-icon-size`, or `--ui-icon-size-small` in a dense field.",
   "--ui-select-heading-bg-color":
     "Background of a group heading (the `label` or `legend` of a group) in the select picker. When unset, a shade of the picker background towards `--ui-text-strong`.",
+  "--ui-select-heading-font-weight":
+    "Weight of a group heading in the select picker. When unset, `--ui-font-weight-emphasis`.",
+  "--ui-select-heading-text-color":
+    "Text color of a group heading in the select picker. When unset, `--ui-text`.",
   "--ui-select-selected-bg-color":
     "Background of the chosen option in the select picker. When unset, `--ui-selected`, then `--ui-primary` at `--ui-state-selected-alpha-accent`. `transparent` leaves the check alone to mark it. Pair it with `--ui-select-selected-text-color`.",
   "--ui-select-selected-text-color":

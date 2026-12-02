@@ -269,6 +269,8 @@ const componentTokens = [
   "--ui-select-bg-color",
   "--ui-select-check-size",
   "--ui-select-heading-bg-color",
+  "--ui-select-heading-font-weight",
+  "--ui-select-heading-text-color",
   "--ui-select-selected-bg-color",
   "--ui-select-selected-text-color",
   "--ui-select-text-color",

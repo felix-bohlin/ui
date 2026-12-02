@@ -102,6 +102,11 @@ export const MODES = [
   { colorScheme: "dark", contrast: "more" },
 ]
 
+export const OVERLAY_POPOVERS = '[popover]:not([popover="hint"])'
+
+export const toasterModule = (root) =>
+  pathToFileURL(path.join(root, "packages/opui/elements/toaster.js")).href
+
 const STILL =
   "*, *::before, *::after { animation-delay: 0s !important; animation-duration: 0s !important; transition-delay: 0s !important; transition-duration: 0s !important; }"
 
@@ -191,7 +196,7 @@ ${themeLink}
 `
 }
 
-const collect = async (properties) => {
+const collect = async ({ prefix, properties, select }) => {
   await document.fonts.ready
   await new Promise((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(resolve)),
@@ -209,7 +214,7 @@ const collect = async (properties) => {
       }
       node = parent
     }
-    return parts.join(" > ")
+    return `${prefix ? `${prefix}: ` : ""}${parts.join(" > ") || "html"}`
   }
   const read = (style) =>
     Object.fromEntries(
@@ -218,12 +223,15 @@ const collect = async (properties) => {
         style.getPropertyValue(property),
       ]),
     )
+  const picked =
+    select === undefined
+      ? undefined
+      : document.querySelectorAll("select")[select]
   const result = {}
-  for (const element of [
-    document.documentElement,
-    ...document.body.querySelectorAll("*"),
-  ]) {
-    const key = keyOf(element) || "html"
+  for (const element of picked
+    ? [picked, ...picked.querySelectorAll("*")]
+    : [document.documentElement, ...document.body.querySelectorAll("*")]) {
+    const key = keyOf(element)
     const rect = element.getBoundingClientRect()
     result[key] = {
       ...read(getComputedStyle(element)),
@@ -231,15 +239,67 @@ const collect = async (properties) => {
         .map((value) => Math.round(value * 100) / 100)
         .join(" "),
     }
-    for (const name of pseudo) {
+    for (const name of [
+      ...pseudo,
+      ...(element === picked ? ["::picker(select)"] : []),
+    ]) {
       const style = getComputedStyle(element, name)
       const content = style.getPropertyValue("content")
-      if (content && content !== "none" && content !== "normal") {
+      if (
+        name.startsWith("::picker") ||
+        (content && content !== "none" && content !== "normal")
+      ) {
         result[`${key}${name}`] = read(style)
       }
     }
   }
   return result
+}
+
+const openOverlays = async ({ popovers, toaster }) => {
+  const toasters = document.querySelectorAll("opui-toaster")
+  if (toasters.length > 0) {
+    await import(toaster)
+    for (const element of toasters) {
+      const limit = Number(element.getAttribute("limit")) || 3
+      const triggers = [
+        ...document.querySelectorAll(
+          `[commandfor="${element.id}"][data-toast]`,
+        ),
+      ].slice(0, limit)
+      for (const trigger of triggers) {
+        element.show(trigger.dataset.toast, {
+          duration: Infinity,
+          severity: trigger.dataset.toastSeverity,
+        })
+      }
+      if (triggers.length === 0) {
+        element.show("Saved", { action: { label: "Undo" }, duration: Infinity })
+      }
+    }
+  }
+  for (const dialog of document.querySelectorAll("dialog")) {
+    try {
+      if (!dialog.open) dialog.showModal()
+    } catch {}
+  }
+  for (const popover of document.querySelectorAll(popovers)) {
+    try {
+      popover.popover = "manual"
+      if (!popover.matches(":popover-open")) popover.showPopover()
+    } catch {}
+  }
+}
+
+const renderedSelects = () =>
+  [...document.querySelectorAll("select")].flatMap((select, index) =>
+    select.checkVisibility() ? [index] : [],
+  )
+
+const showPicker = (index) => {
+  try {
+    document.querySelectorAll("select")[index].showPicker()
+  } catch {}
 }
 
 export const diffStyles = (before, after) => {
@@ -392,7 +452,10 @@ const compare = async ({
       theme,
     })),
   )
-  const browser = await chromium.launch()
+  const toaster = toasterModule(head)
+  const browser = await chromium.launch({
+    args: ["--allow-file-access-from-files"],
+  })
   const results = []
   try {
     for (const mode of modes) {
@@ -408,7 +471,30 @@ const compare = async ({
           for (let job = queue.shift(); job; job = queue.shift()) {
             const measure = async (url) => {
               await tab.goto(url)
-              return tab.evaluate(collect, PROPERTIES)
+              const closed = await tab.evaluate(collect, {
+                properties: PROPERTIES,
+              })
+              await tab.evaluate(openOverlays, {
+                popovers: OVERLAY_POPOVERS,
+                toaster,
+              })
+              const open = await tab.evaluate(collect, {
+                prefix: "open",
+                properties: PROPERTIES,
+              })
+              const pickers = {}
+              for (const select of await tab.evaluate(renderedSelects)) {
+                await tab.evaluate(showPicker, select)
+                Object.assign(
+                  pickers,
+                  await tab.evaluate(collect, {
+                    prefix: "picker",
+                    properties: PROPERTIES,
+                    select,
+                  }),
+                )
+              }
+              return { ...closed, ...open, ...pickers }
             }
             let differences = diffStyles(
               await measure(job.before),
@@ -452,6 +538,10 @@ Compares the computed styles of every element on the stress pages and in
 every HTML example and block, for every theme, in light and dark and at
 normal and more contrast, between the CSS of a base checkout and of this
 one. Both sides render this checkout's markup, so only CSS differences show.
+Each page is measured closed, then again with every dialog and drawer open
+as a modal, every menu and other popover but a tooltip open, and a toast in
+every toaster (keys starting "open:"), then with each select picker open in
+turn (keys starting "picker:").
 
   --expect <theme>   a theme whose differences are intended (repeatable)
   --theme <theme>    only this theme (repeatable)

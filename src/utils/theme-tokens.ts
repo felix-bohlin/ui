@@ -95,8 +95,6 @@ export const parseThemeTokens = (css = themeSource): ThemeSection[] =>
 
 const LEGACY_OPTIONAL_GLOBALS = [
   "--ui-choice-accent",
-  "--ui-menu-padding-block",
-  "--ui-menu-radius",
   "--ui-on-selected",
   "--ui-selected",
 ] as const

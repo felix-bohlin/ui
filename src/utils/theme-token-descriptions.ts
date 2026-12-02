@@ -1,6 +1,7 @@
+import { resolveTokens } from "../component-api/tokens"
 import { paletteSteps } from "./palette-steps"
 
-export const themeTokenDescriptions: Record<string, string> = {
+const written: Record<string, string> = {
   "--ui-accordion-bg-color":
     "Background of an `Accordion` without a variant. When unset, `--ui-surface`.",
   "--ui-accordion-border-color":
@@ -155,22 +156,6 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Font size of the heading in a `Callout`. When unset, `--ui-font-size-body`.",
   "--ui-callout-title-font-weight":
     "Font weight of the heading in a `Callout`. When unset, `--ui-font-weight-label`.",
-  "--ui-card-actions-padding-block":
-    "Block padding of `Card` actions and of the `Dialog` footer, one value or the start and the end. When unset, `--ui-space-2` on both sides. `0 var(--ui-card-padding)` spaces them like the other parts: the gap above, the card padding below. `Accordion` actions take the start only.",
-  "--ui-card-border-color":
-    "Border color of outlined cards, and of a `Card` without a variant once `--ui-card-border-width` gives it a border. When unset, `--ui-border-color`. Other variants keep their own edges, and outlined accordions keep `--ui-border-color`.",
-  "--ui-card-border-width":
-    "Border width of a `Card` without a variant, in `--ui-card-border-color`. When unset, `0px`: a card without a variant has no border. Outlined cards keep `--ui-border-width`.",
-  "--ui-card-description-font-size":
-    "Font size of the paragraph under the title in a `Card`, `Dialog` or `Drawer` header. When unset, `--ui-font-size-body`.",
-  "--ui-card-gap":
-    "Gap between the header, content and actions of a `Card` and the parts of a `Dialog`, which `--ui-dialog-gap` overrides. When unset, `--ui-space-4`. Dense cards keep `--ui-space-2`.",
-  "--ui-card-header-gap":
-    "Space between the title and the paragraph under it in a `Card`, `Dialog` or `Drawer` header. When unset, `0px`.",
-  "--ui-card-padding":
-    "Padding of `Card`, `Dialog`, `Drawer` and `Accordion` content, headers, footers and actions, and of `Checkbox`, `Radio` and `Switch` cards. When unset, `--ui-space-4`. `--ui-drawer-padding` overrides it for drawers. Card and accordion actions set it to their own inline padding, which caps how far a text button at either end pulls itself out.",
-  "--ui-card-title-font-size":
-    "Font size of the heading in a `Card` header. When unset, each heading keeps its own size. Dialog and drawer titles take `--ui-dialog-title-font-size` and `--ui-drawer-title-font-size` instead.",
   "--ui-carousel-button-icon-size":
     "Size of the arrow in the `Carousel` scroll buttons, a length or a share of the button. When unset, `60%`.",
   "--ui-carousel-button-radius":
@@ -307,60 +292,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Multiplier for the control sizes: `--ui-control-size*`, `--ui-chip-size*`, `--ui-choice-size*` and the `Switch` thumb and track sizes. `0.875` is compact, `1.125` is comfortable. See [Density](/guide/theming#density).",
   "--ui-description-text-color":
     "Color of the paragraph under the title in `Card`, `Accordion`, `Dialog` and `Drawer` headers, and of what follows the heading in the content of a `Callout` without a severity. When unset, each keeps its own color: the header paragraph inherits, and severities and filled callouts keep theirs.",
-  "--ui-dialog-bg-color":
-    "Background of `Dialog`. When unset, `--ui-surface-overlay`, then `--ui-surface-raised`.",
-  "--ui-dialog-content-font-size":
-    "Font size of a `Dialog` content part, its supporting text. When unset, the content inherits its size.",
-  "--ui-dialog-content-text-color":
-    "Text color of a `Dialog` content part, its supporting text. When unset, the content inherits `--ui-text` from the dialog.",
-  "--ui-dialog-divider-border-width":
-    "Width of a line under the `Dialog` header and above its footer, in `--ui-border-color`. When unset, `0px`: a dialog has no lines. Set to another width, the header also pads its bottom by the dialog padding.",
-  "--ui-dialog-footer-gap":
-    "Gap between the items and buttons in the footer of a `Dialog` or `Drawer`. When unset, `--ui-space-2`.",
-  "--ui-dialog-footer-padding-block":
-    "Block padding of the `Dialog` footer, one value or start and end. When unset, `--ui-card-actions-padding-block`, then `--ui-space-2`.",
-  "--ui-dialog-gap":
-    "Gap between the header, content and footer of a `Dialog`. When unset, `--ui-card-gap`.",
-  "--ui-dialog-margin-block-start":
-    "Space above a `Dialog`. When unset, `15dvb`, so dialogs open in the upper part of the screen. `auto` centers them.",
-  "--ui-dialog-max-inline-size":
-    "Largest width of a `Dialog`, capped to fit the screen. When unset, `60ch`. `--_max-inline-size` changes it for one dialog.",
-  "--ui-dialog-padding":
-    "Inline padding of the `Dialog` header, content and footer, and the block padding of its outer edges. When unset, `--ui-card-padding`, then `--ui-space-4`.",
-  "--ui-dialog-radius":
-    "Corner radius for `Dialog`. When unset, dialogs follow `--ui-radius`.",
-  "--ui-dialog-shadow":
-    "Shadow of an elevated `Dialog`. When unset, `--ui-shadow-overlay`, the shadow of every overlay. Drawers take it too unless `--ui-drawer-shadow` is set. Set it to keep a shadow on dialogs while menus drop theirs.",
-  "--ui-dialog-title-font-size":
-    "Font size of a heading in a `Dialog` or `Drawer` header. When unset, `--ui-font-size-h4`. A drawer reads `--ui-drawer-title-font-size` first.",
-  "--ui-dialog-title-font-weight":
-    "Font weight of a heading in a `Dialog` or `Drawer` header. When unset, `--ui-font-weight-heading`.",
   "--ui-divider-gap":
     "Block margin on each side of a `Divider`, times `--ui-space-scale`. Cards, callouts, dialogs and drawers set it to `--ui-space-4`. A divider that is a direct child of a card has no margin, since the card's gap already spaces it.",
-  "--ui-drawer-bg-color":
-    "Background of `Drawer`. When unset, `--ui-dialog-bg-color`, then `--ui-surface-overlay`, then `--ui-surface-raised`.",
-  "--ui-drawer-block-size":
-    "Height of a `Drawer` at the block start or end. When unset, 80% of the screen, at most `650px`. `calc-size(auto, min(size, 100dvb - 6rem))` fits it to its content.",
-  "--ui-drawer-divider-border-width":
-    "Width of the lines under the header and above the footer of a `Drawer`. When unset, `--ui-border-width`. The edge keeps its border.",
-  "--ui-drawer-handle-block-size":
-    "Thickness of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-space-1`. Setting it or `--ui-drawer-handle-inline-size` shows the handle with every pointer, not only on touch screens.",
-  "--ui-drawer-handle-border-color":
-    "Color of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-border-color`.",
-  "--ui-drawer-handle-inline-size":
-    "Length of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-space-8`. Setting it or `--ui-drawer-handle-block-size` shows the handle with every pointer, not only on touch screens.",
-  "--ui-drawer-inline-radius":
-    "Radius of the inner corners of a `Drawer` at the inline start or end. When unset, `0px`. Drawers at the block start or end take `--ui-drawer-radius`.",
-  "--ui-drawer-inline-size":
-    "Width of a `Drawer` at the inline start or end, capped to the screen. When unset, `375px`.",
-  "--ui-drawer-padding":
-    "Padding of the header, content and footer of a `Drawer`. When unset, `--ui-dialog-padding`, then `--ui-card-padding`, then `--ui-space-4`.",
-  "--ui-drawer-radius":
-    "Corner radius of the inner corners of a `Drawer` at the block start or end. When unset, `0px`. Drawers at the inline start or end stay square.",
-  "--ui-drawer-shadow":
-    "Shadow of `Drawer`. When unset, `--ui-dialog-shadow`, then `--ui-shadow-overlay`.",
-  "--ui-drawer-title-font-size":
-    "Font size of a heading in a `Drawer` header. When unset, `--ui-dialog-title-font-size`, then `--ui-font-size-h4`.",
   "--ui-duration": "Default transition duration. Multiplied by `--ui-motion`.",
   "--ui-duration-fast": "Transition duration for hover and press feedback.",
   "--ui-duration-slow":
@@ -1049,3 +982,11 @@ export const themeTokenDescriptions: Record<string, string> = {
     ]),
   ),
 }
+
+export const themeTokenDescriptions: Record<string, string> =
+  Object.fromEntries(
+    [
+      ...Object.entries(written),
+      ...resolveTokens().map((token) => [token.name, token.description]),
+    ].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+  )

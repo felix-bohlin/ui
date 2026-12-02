@@ -1,3 +1,4 @@
+import { resolveTokens } from "../component-api/tokens"
 import { paletteSteps } from "./palette-steps"
 import type { TokenTier } from "./theme-tokens"
 
@@ -123,14 +124,6 @@ const componentTokens = [
   "--ui-callout-radius",
   "--ui-callout-title-font-size",
   "--ui-callout-title-font-weight",
-  "--ui-card-actions-padding-block",
-  "--ui-card-border-color",
-  "--ui-card-border-width",
-  "--ui-card-description-font-size",
-  "--ui-card-gap",
-  "--ui-card-header-gap",
-  "--ui-card-padding",
-  "--ui-card-title-font-size",
   "--ui-carousel-button-icon-size",
   "--ui-carousel-button-radius",
   "--ui-carousel-button-size",
@@ -175,33 +168,7 @@ const componentTokens = [
   "--ui-code-block-text-color",
   "--ui-code-border-color",
   "--ui-code-text-color",
-  "--ui-dialog-bg-color",
-  "--ui-dialog-content-font-size",
-  "--ui-dialog-content-text-color",
-  "--ui-dialog-divider-border-width",
-  "--ui-dialog-footer-gap",
-  "--ui-dialog-footer-padding-block",
-  "--ui-dialog-gap",
-  "--ui-dialog-margin-block-start",
-  "--ui-dialog-max-inline-size",
-  "--ui-dialog-padding",
-  "--ui-dialog-radius",
-  "--ui-dialog-shadow",
-  "--ui-dialog-title-font-size",
-  "--ui-dialog-title-font-weight",
   "--ui-divider-gap",
-  "--ui-drawer-bg-color",
-  "--ui-drawer-block-size",
-  "--ui-drawer-divider-border-width",
-  "--ui-drawer-handle-block-size",
-  "--ui-drawer-handle-border-color",
-  "--ui-drawer-handle-inline-size",
-  "--ui-drawer-inline-radius",
-  "--ui-drawer-inline-size",
-  "--ui-drawer-padding",
-  "--ui-drawer-radius",
-  "--ui-drawer-shadow",
-  "--ui-drawer-title-font-size",
   "--ui-field-group-gap",
   "--ui-fieldset-legend-gap",
   "--ui-kbd-bg-color",
@@ -348,9 +315,12 @@ const componentTokens = [
   "--ui-tooltip-text-color",
 ]
 
-export const themeTokenTiers: Record<string, TokenTier> = Object.fromEntries([
-  ...primitives.map((name) => [name, "primitive"]),
-  ...scales.map((name) => [name, "scale"]),
-  ...paletteSteps().map(({ name }) => [name, "scale"]),
-  ...componentTokens.map((name) => [name, "component"]),
-])
+export const themeTokenTiers: Record<string, TokenTier> = Object.fromEntries(
+  [
+    ...primitives.map((name) => [name, "primitive"]),
+    ...scales.map((name) => [name, "scale"]),
+    ...paletteSteps().map(({ name }) => [name, "scale"]),
+    ...componentTokens.map((name) => [name, "component"]),
+    ...resolveTokens().map((token) => [token.name, token.tier]),
+  ].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+)

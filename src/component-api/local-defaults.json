@@ -1,0 +1,2025 @@
+{
+  "accordion": {
+    "--_actions-gap": [
+      "--ui-space-1"
+    ],
+    "--_actions-margin-block-start": [
+      "0"
+    ],
+    "--_actions-padding-block-end": [
+      "--_summary-padding-block"
+    ],
+    "--_actions-padding-inline": [
+      "max(var(--_content-padding-inline), var(--ui-focus-ring-offset) + var(--ui-focus-ring-width))"
+    ],
+    "--_content-padding-block": [
+      "var(--ui-space-2) var(--_padding)"
+    ],
+    "--_content-padding-inline": [
+      "--_padding-inline"
+    ],
+    "--_divider-border-color": [
+      "--ui-border-color"
+    ],
+    "--_group-radius": [
+      "--ui-radius"
+    ],
+    "--_item-padding-inline": [
+      "--_padding"
+    ],
+    "--_item-summary-bg-color": [
+      "--ui-accordion-summary-bg-color",
+      "transparent"
+    ],
+    "--_item-summary-padding-inline": [
+      "--_item-padding-inline"
+    ],
+    "--_item-summary-text-color": [
+      "--ui-accordion-summary-text-color",
+      "currentColor"
+    ],
+    "--_padding": [
+      "--ui-accordion-padding",
+      "--ui-card-padding",
+      "--ui-space-4"
+    ],
+    "--_radius": [
+      "--ui-radius"
+    ],
+    "--_summary-padding-block": [
+      "--ui-accordion-summary-padding-block",
+      "--_padding"
+    ],
+    "--_summary-padding-inline": [
+      "--_padding-inline"
+    ]
+  },
+  "anchor": {
+    "--_shift-x": [
+      "0"
+    ],
+    "--_shift-y": [
+      "0"
+    ]
+  },
+  "avatar": {
+    "--_bg-color": [
+      "--ui-avatar-bg-color",
+      "--ui-primary"
+    ],
+    "--_font-size": [
+      "--ui-avatar-font-size",
+      "--ui-font-size-body"
+    ],
+    "--_icon-size": [
+      "--ui-icon-size-large"
+    ],
+    "--_margin": [
+      "--ui-space-2"
+    ],
+    "--_outline-color": [
+      "--ui-avatar-border-color",
+      "--ui-surface"
+    ],
+    "--_outline-width": [
+      "--ui-border-width-large"
+    ],
+    "--_outlined-border-color": [
+      "--ui-border-color"
+    ],
+    "--_size": [
+      "--ui-avatar-size",
+      "--ui-control-size"
+    ],
+    "--_text-color": [
+      "--ui-avatar-text-color",
+      "--ui-on-primary"
+    ],
+    "--_tonal-bg-color": [
+      "--ui-primary-tonal",
+      "--ui-palette-tonal"
+    ],
+    "--_tonal-text-color": [
+      "--ui-on-primary-tonal",
+      "--ui-palette-on-tonal"
+    ]
+  },
+  "badge": {
+    "--_bg-color": [
+      "--ui-badge-bg-color",
+      "--ui-primary"
+    ],
+    "--_border-color": [
+      "--ui-surface"
+    ],
+    "--_border-width": [
+      "--ui-badge-border-width",
+      "--ui-border-width-large"
+    ],
+    "--_direction": [
+      "1"
+    ],
+    "--_dot-size": [
+      "--ui-badge-dot-size",
+      "--ui-space-2"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-enter"
+    ],
+    "--_indicator-size": [
+      "--ui-badge-size",
+      "--ui-space-5"
+    ],
+    "--_inset": [
+      "100%"
+    ],
+    "--_inset-block": [
+      "auto var(--_inset)"
+    ],
+    "--_inset-inline": [
+      "var(--_inset) auto"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_shift-x": [
+      "calc(50% * var(--_sign-x))"
+    ],
+    "--_shift-y": [
+      "calc(50% * var(--_sign-y))"
+    ],
+    "--_sign-x": [
+      "-1"
+    ],
+    "--_sign-y": [
+      "1"
+    ],
+    "--_text-color": [
+      "--ui-badge-text-color",
+      "--ui-on-primary"
+    ]
+  },
+  "breadcrumb": {
+    "--_current-font-weight": [
+      "--ui-font-weight-emphasis"
+    ],
+    "--_current-text-color": [
+      "--ui-text-strong"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_font-size": [
+      "--ui-breadcrumb-font-size",
+      "--ui-font-size-body"
+    ],
+    "--_font-weight": [
+      "--ui-font-weight-body"
+    ],
+    "--_gap": [
+      "--ui-space-2"
+    ],
+    "--_hover-text-color": [
+      "--ui-text-strong"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_separator": [
+      "\"/\""
+    ],
+    "--_separator-text-color": [
+      "--ui-text-subtle"
+    ],
+    "--_text-color": [
+      "--ui-breadcrumb-text-color",
+      "--ui-text-subtle"
+    ]
+  },
+  "button": {
+    "--_accent": [
+      "--ui-button-accent",
+      "--ui-control-accent",
+      "--ui-palette-strong"
+    ],
+    "--_accent-filled": [
+      "--ui-button-accent-filled",
+      "--_accent"
+    ],
+    "--_accent-text": [
+      "light-dark(var(--_accent), oklch(from var(--_accent) max(l, var(--ui-control-accent-min-lightness-dark)) min(c, var(--ui-control-accent-max-chroma-dark)) h))"
+    ],
+    "--_accent-tonal": [
+      "--ui-surface-tonal"
+    ],
+    "--_actions-shift": [
+      "min(var(--_padding-inline) + var(--_border-width), var(--ui-card-padding, var(--ui-space-4)) - max(var(--ui-focus-ring-offset) + var(--ui-focus-ring-width), var(--ui-space-1)))"
+    ],
+    "--_bg-color": [
+      "transparent"
+    ],
+    "--_border-color": [
+      "transparent"
+    ],
+    "--_border-width": [
+      "--ui-border-width"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration-fast) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_end-end-radius": [
+      "--_radius"
+    ],
+    "--_end-start-radius": [
+      "--_radius"
+    ],
+    "--_filled-active-bg-color": [
+      "light-dark(oklch(from var(--_accent-filled) calc(l + 0.075 + 0.225 * clamp(-1, (0.3 - l) * 1000, 1)) c h), oklch(from var(--_accent-filled) calc(l - 0.15) c h))"
+    ],
+    "--_filled-hover-bg-color": [
+      "light-dark(oklch(from var(--_accent-filled) calc(l + 0.05 + 0.15 * clamp(-1, (0.3 - l) * 1000, 1)) c h), oklch(from var(--_accent-filled) calc(l - 0.1) c h))"
+    ],
+    "--_font-size": [
+      "--ui-font-size-control"
+    ],
+    "--_icon-padding-inline": [
+      "--ui-button-icon-padding-inline",
+      "calc(var(--_padding-inline) * 0.75)"
+    ],
+    "--_icon-size": [
+      "0.7lh"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_on-accent": [
+      "--ui-button-on-accent",
+      "--ui-control-on-accent",
+      "--ui-palette-on-strong"
+    ],
+    "--_on-accent-filled": [
+      "--ui-button-on-accent-filled",
+      "--_on-accent"
+    ],
+    "--_on-accent-tonal": [
+      "--_accent"
+    ],
+    "--_outlined-active-bg-color": [
+      "--_filled-active-bg-color"
+    ],
+    "--_outlined-active-border-color": [
+      "--_outlined-active-bg-color"
+    ],
+    "--_outlined-active-text-color": [
+      "--_on-accent-filled"
+    ],
+    "--_outlined-bg-color": [
+      "--ui-button-outlined-bg-color",
+      "--ui-control-bg-color",
+      "transparent"
+    ],
+    "--_outlined-hover-bg-color": [
+      "--_accent-filled"
+    ],
+    "--_outlined-hover-border-color": [
+      "--_accent-filled"
+    ],
+    "--_outlined-hover-text-color": [
+      "--_on-accent-filled"
+    ],
+    "--_radius": [
+      "--ui-button-radius",
+      "--ui-control-radius",
+      "--ui-radius"
+    ],
+    "--_selected-bg-color": [
+      "--ui-button-selected-bg-color",
+      "--_selected-tint-bg-color"
+    ],
+    "--_selected-text-color": [
+      "--ui-button-selected-text-color",
+      "--ui-text-strong"
+    ],
+    "--_selected-tint-bg-color": [
+      "oklch(from var(--_accent) l c h / var(--ui-state-selected-alpha-accent))"
+    ],
+    "--_shadow": [
+      "none"
+    ],
+    "--_size": [
+      "--ui-button-size"
+    ],
+    "--_start-end-radius": [
+      "--_radius"
+    ],
+    "--_start-start-radius": [
+      "--_radius"
+    ],
+    "--_text-color": [
+      "--_accent-text"
+    ],
+    "--_tonal-active-bg-color": [
+      "--_outlined-active-bg-color"
+    ],
+    "--_tonal-active-text-color": [
+      "--_on-accent-filled"
+    ],
+    "--_tonal-hover-bg-color": [
+      "--_accent-filled"
+    ],
+    "--_tonal-hover-text-color": [
+      "--_on-accent-filled"
+    ],
+    "--_tonal-selected-bg-color": [
+      "color-mix(in srgb, var(--_accent-tonal), light-dark(oklch(from var(--_accent-tonal) clamp(0, (0.9 - l) * 1000, 1) 0 0), oklch(from var(--_accent-tonal) clamp(0, (0.3 - l) * 1000, 1) 0 0)) var(--ui-state-selected-alpha-accent))"
+    ],
+    "--_transparent-active-bg-color": [
+      "light-dark(oklch(from var(--_accent) l 0.06 h / var(--ui-state-active-alpha-light)), oklch(from var(--_accent) l 0.06 h / var(--ui-state-active-alpha-dark)))"
+    ],
+    "--_transparent-hover-bg-color": [
+      "light-dark(oklch(from var(--_accent) l 0.01 h / var(--ui-state-hover-alpha-light)), oklch(from var(--_accent) l 0.01 h / var(--ui-state-hover-alpha-dark)))"
+    ]
+  },
+  "callout": {
+    "--_bg-color": [
+      "--ui-callout-bg-color",
+      "--ui-surface-tonal"
+    ],
+    "--_border-color": [
+      "--ui-border-color-raised",
+      "--ui-surface-tonal"
+    ],
+    "--_border-width": [
+      "--ui-callout-border-width",
+      "--ui-border-width"
+    ],
+    "--_content-gap": [
+      "--ui-callout-content-gap",
+      "--ui-space-2"
+    ],
+    "--_font-size": [
+      "--ui-callout-font-size",
+      "--ui-font-size-small"
+    ],
+    "--_gap": [
+      "--ui-callout-gap",
+      "--ui-space-4"
+    ],
+    "--_icon-size": [
+      "--ui-callout-icon-size",
+      "--ui-icon-size"
+    ],
+    "--_icon-text-color": [
+      "currentColor"
+    ],
+    "--_link-duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_link-ease": [
+      "--ui-ease"
+    ],
+    "--_link-hover-text-color": [
+      "--ui-primary-text"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_outlined-bg-color": [
+      "--ui-surface"
+    ],
+    "--_outlined-border-color": [
+      "--ui-border-color"
+    ],
+    "--_outlined-icon-text-color": [
+      "currentColor"
+    ],
+    "--_outlined-text-color": [
+      "--ui-text-strong"
+    ],
+    "--_padding": [
+      "var(--ui-callout-padding-block, var(--ui-callout-padding, var(--ui-space-4))) var(--ui-callout-padding-inline, var(--ui-callout-padding, var(--ui-space-4)))"
+    ],
+    "--_radius": [
+      "--ui-callout-radius",
+      "--ui-radius"
+    ],
+    "--_shadow": [
+      "--ui-shadow-surface"
+    ],
+    "--_surface-bg-color": [
+      "--ui-surface"
+    ],
+    "--_text-color": [
+      "--ui-text-strong"
+    ],
+    "--_title-font-size": [
+      "--ui-callout-title-font-size",
+      "--ui-font-size-body"
+    ]
+  },
+  "card": {
+    "--_actions-padding-inline": [
+      "--_padding"
+    ],
+    "--_backdrop-bg-color": [
+      "--ui-backdrop-bg-color"
+    ],
+    "--_backdrop-blur": [
+      "blur(var(--ui-backdrop-blur))"
+    ],
+    "--_bg-color": [
+      "--_surface-bg-color"
+    ],
+    "--_bg-image": [
+      "none"
+    ],
+    "--_border-color": [
+      "transparent"
+    ],
+    "--_border-width": [
+      "0"
+    ],
+    "--_content-anchor": [
+      "--ui-dialog-content"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_elevated-bg-color": [
+      "--ui-surface-raised"
+    ],
+    "--_elevated-bg-image": [
+      "--ui-surface-raised-image",
+      "none"
+    ],
+    "--_elevated-shadow": [
+      "--ui-shadow-elevated"
+    ],
+    "--_footer-gap": [
+      "--ui-dialog-footer-gap",
+      "--ui-space-2"
+    ],
+    "--_gap": [
+      "--ui-card-gap",
+      "--ui-space-4"
+    ],
+    "--_media-inline-size": [
+      "40%"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_orientation": [
+      "auto"
+    ],
+    "--_outlined-border-color": [
+      "--ui-border-color"
+    ],
+    "--_padding": [
+      "--ui-card-padding",
+      "--ui-space-4"
+    ],
+    "--_scroll-shadow": [
+      "--ui-shadow-scroll"
+    ],
+    "--_shadow": [
+      "none"
+    ],
+    "--_surface-bg-color": [
+      "--ui-surface"
+    ],
+    "--_title-font-size": [
+      "--ui-dialog-title-font-size",
+      "--ui-font-size-h4"
+    ],
+    "--_tonal-bg-color": [
+      "--ui-surface-tonal"
+    ]
+  },
+  "carousel": {
+    "--_block-room": [
+      "--_shadow-room"
+    ],
+    "--_block-size": [
+      "24rem"
+    ],
+    "--_button-bg-color": [
+      "--ui-surface-inverse"
+    ],
+    "--_button-border-color": [
+      "--ui-control-border-color-filled",
+      "light-dark(oklch(from var(--_button-bg-color) calc(l + 0.3) c h), oklch(from var(--_button-bg-color) calc(l - 0.3) c h))"
+    ],
+    "--_button-disabled-border-color": [
+      "light-dark(oklch(from var(--_button-bg-color) calc(l + 0.12) c h), oklch(from var(--_button-bg-color) calc(l - 0.12) c h))"
+    ],
+    "--_button-disabled-opacity": [
+      "0"
+    ],
+    "--_button-end-flip": [
+      "1"
+    ],
+    "--_button-image": [
+      "--ui-icon-next"
+    ],
+    "--_button-image-size": [
+      "--ui-carousel-button-icon-size",
+      "60%"
+    ],
+    "--_button-inset": [
+      "--ui-space-2"
+    ],
+    "--_button-next-label": [
+      "\"Next\""
+    ],
+    "--_button-previous-label": [
+      "\"Previous\""
+    ],
+    "--_button-shadow": [
+      "--ui-shadow-overlay"
+    ],
+    "--_button-size": [
+      "--ui-carousel-button-size",
+      "--ui-button-size-small"
+    ],
+    "--_button-start-flip": [
+      "-1"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_gap": [
+      "--ui-space-4"
+    ],
+    "--_inline-room": [
+      "min(var(--_gap), max(0px, var(--_shadow-room) - var(--_padding-inline)))"
+    ],
+    "--_item-size": [
+      "calc((100% - (var(--_items-per-view) - 1) * var(--_gap)) / var(--_items-per-view))"
+    ],
+    "--_items-per-view": [
+      "1"
+    ],
+    "--_marker-bg-color": [
+      "transparent"
+    ],
+    "--_marker-border-color": [
+      "--ui-text"
+    ],
+    "--_marker-gap": [
+      "0px"
+    ],
+    "--_marker-group-offset": [
+      "--ui-space-4"
+    ],
+    "--_marker-label": [
+      "\"Slide \" counter(ui-carousel-item)"
+    ],
+    "--_marker-selected-bg-color": [
+      "--ui-selected-strong"
+    ],
+    "--_marker-selected-padding": [
+      "--ui-space-1"
+    ],
+    "--_marker-size": [
+      "max(var(--ui-target-min-size), var(--ui-space-6))"
+    ],
+    "--_media-aspect-ratio": [
+      "16 / 9"
+    ],
+    "--_media-fit": [
+      "cover"
+    ],
+    "--_media-radius": [
+      "--ui-carousel-media-radius",
+      "--ui-radius"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_padding-block": [
+      "0px"
+    ],
+    "--_padding-inline": [
+      "0px"
+    ],
+    "--_scale-duration": [
+      "calc(var(--ui-duration-fast) * var(--_motion))"
+    ],
+    "--_shadow-room": [
+      "--ui-space-4"
+    ],
+    "--_snap-align": [
+      "start"
+    ]
+  },
+  "chip": {
+    "--_bg-color": [
+      "--ui-chip-bg-color",
+      "--ui-surface-tonal"
+    ],
+    "--_border-color": [
+      "--ui-control-border-color-filled",
+      "--ui-border-color"
+    ],
+    "--_dot-bg-color": [
+      "currentColor"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_font-size": [
+      "--ui-chip-font-size",
+      "--ui-font-size-caption"
+    ],
+    "--_icon-padding-inline": [
+      "--ui-chip-icon-padding-inline",
+      "--ui-space-1"
+    ],
+    "--_icon-size": [
+      "--ui-chip-icon-size",
+      "--ui-control-icon-size",
+      "--ui-icon-size-small"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_padding-inline": [
+      "--ui-chip-padding-inline",
+      "--ui-space-2"
+    ],
+    "--_selected-bg-color": [
+      "--ui-selected",
+      "--ui-primary"
+    ],
+    "--_size": [
+      "--ui-chip-size"
+    ],
+    "--_text-color": [
+      "--ui-chip-text-color",
+      "--ui-text-strong"
+    ]
+  },
+  "choice": {
+    "--_accent": [
+      "--ui-choice-accent",
+      "--ui-control-accent",
+      "--ui-choice-checked-accent"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_on-accent": [
+      "--ui-choice-on-accent",
+      "--ui-control-on-accent",
+      "light-dark(var(--ui-on-primary), var(--ui-on-fill))"
+    ]
+  },
+  "control-group": {
+    "--_divider-accent": [
+      "--ui-surface-tonal"
+    ],
+    "--_divider-border-color": [
+      "--_divider-enabled-border-color"
+    ],
+    "--_divider-disabled-border-color": [
+      "color-mix(in oklch, var(--_divider-enabled-border-color) calc(var(--ui-state-disabled-opacity) * 100%), transparent)"
+    ],
+    "--_divider-enabled-border-color": [
+      "--ui-control-border-color-filled",
+      "light-dark(oklch(from var(--_divider-accent) calc(l - 0.1) c h), oklch(from var(--_divider-accent) calc(l + 0.1) c h))"
+    ],
+    "--_divider-gap": [
+      "0px"
+    ],
+    "--_overlap": [
+      "max(var(--ui-border-width), var(--ui-field-border-width))"
+    ],
+    "--_ring-reach": [
+      "calc(var(--ui-focus-ring-width) + max(0px, var(--ui-focus-ring-offset)))"
+    ],
+    "--_shadow": [
+      "none"
+    ],
+    "--_start-border-color": [
+      "--_divider-border-color"
+    ]
+  },
+  "copy": {
+    "--_accent": [
+      "--ui-button-accent",
+      "--ui-control-accent",
+      "--ui-palette-strong"
+    ],
+    "--_bg-color": [
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_border-color": [
+      "--ui-control-border-color",
+      "--_accent"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-exit"
+    ],
+    "--_font-size": [
+      "--ui-font-size-control"
+    ],
+    "--_hidden-clip-path": [
+      "inset(-100vmax -100vmax -100vmax 100%)"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_offset": [
+      "--ui-space-1"
+    ],
+    "--_radius": [
+      "--ui-button-radius",
+      "--ui-control-radius",
+      "--ui-radius"
+    ],
+    "--_shadow": [
+      "--ui-button-shadow",
+      "--ui-shadow-control"
+    ],
+    "--_shown-clip-path": [
+      "inset(-100vmax -100vmax -100vmax calc(-1 * var(--ui-space-5)))"
+    ],
+    "--_text-color": [
+      "light-dark(var(--_accent), oklch(from var(--_accent) max(l, var(--ui-control-accent-min-lightness-dark)) min(c, var(--ui-control-accent-max-chroma-dark)) h))"
+    ]
+  },
+  "description-list": {
+    "--_border-style": [
+      "solid"
+    ],
+    "--_border-width": [
+      "--ui-border-width"
+    ]
+  },
+  "dialog": {
+    "--_duration": [
+      "calc(var(--ui-duration-slow) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-exit"
+    ],
+    "--_elevated-bg-color": [
+      "--ui-dialog-bg-color",
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_elevated-bg-image": [
+      "--ui-surface-raised-image",
+      "none"
+    ],
+    "--_elevated-shadow": [
+      "--ui-dialog-shadow",
+      "--ui-shadow-overlay"
+    ],
+    "--_gap": [
+      "--ui-dialog-gap",
+      "--ui-card-gap",
+      "--ui-space-4"
+    ],
+    "--_max-inline-size": [
+      "--ui-dialog-max-inline-size",
+      "60ch"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_padding": [
+      "--ui-dialog-padding",
+      "--ui-card-padding",
+      "--ui-space-4"
+    ]
+  },
+  "divider": {
+    "--_divider-border-color": [
+      "--ui-border-color"
+    ]
+  },
+  "drawer": {
+    "--_bg-color": [
+      "--ui-drawer-bg-color",
+      "--ui-dialog-bg-color",
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_bg-image": [
+      "--ui-surface-raised-image",
+      "none"
+    ],
+    "--_block-size": [
+      "--ui-drawer-block-size",
+      "min(80dvb, 650px)"
+    ],
+    "--_border-color": [
+      "--ui-border-color"
+    ],
+    "--_border-width": [
+      "--ui-border-width"
+    ],
+    "--_closed-translate": [
+      "calc(-100% * var(--_direction)) 0"
+    ],
+    "--_content-padding": [
+      "--ui-drawer-padding",
+      "--ui-dialog-padding",
+      "--ui-card-padding",
+      "--ui-space-4"
+    ],
+    "--_direction": [
+      "1"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration-slow) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-exit"
+    ],
+    "--_edge-border-color": [
+      "--ui-border-color-raised",
+      "--_border-color"
+    ],
+    "--_footer-padding": [
+      "--ui-drawer-padding",
+      "--ui-dialog-padding",
+      "--ui-card-padding",
+      "--ui-space-4"
+    ],
+    "--_handle-border-color": [
+      "--ui-drawer-handle-bg-color",
+      "--ui-border-color"
+    ],
+    "--_header-padding": [
+      "--ui-drawer-padding",
+      "--ui-dialog-padding",
+      "--ui-card-padding",
+      "--ui-space-4"
+    ],
+    "--_inline-size": [
+      "min(var(--ui-drawer-inline-size, 375px), 100vi)"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_shadow": [
+      "--ui-drawer-shadow",
+      "--ui-dialog-shadow",
+      "--ui-shadow-overlay"
+    ],
+    "--_swipe-offset": [
+      "0px"
+    ],
+    "--_swipe-progress": [
+      "0"
+    ],
+    "--_text-color": [
+      "--ui-text-strong"
+    ]
+  },
+  "field": {
+    "--_accent": [
+      "--ui-field-accent",
+      "--ui-primary"
+    ],
+    "--_affix-block-size": [
+      "calc(var(--_size) - var(--ui-field-border-width) * 2)"
+    ],
+    "--_affix-button-size": [
+      "max(var(--ui-target-min-size), var(--_affix-block-size) - var(--_affix-padding-block) * 2)"
+    ],
+    "--_affix-padding-block": [
+      "clamp(0px, (var(--_affix-block-size) - var(--ui-target-min-size)) / 2, var(--ui-space-1))"
+    ],
+    "--_affix-text-color": [
+      "--ui-text"
+    ],
+    "--_arrow-inset": [
+      "--ui-space-4"
+    ],
+    "--_arrow-padding": [
+      "calc(var(--_arrow-inset) + var(--_chevron-size) + var(--ui-space-4))"
+    ],
+    "--_bg-color": [
+      "--ui-field-bg-color",
+      "--ui-surface"
+    ],
+    "--_border-color": [
+      "--ui-field-border-color"
+    ],
+    "--_chevron-image": [
+      "--ui-icon-expand"
+    ],
+    "--_chevron-size": [
+      "--ui-icon-size-small"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_end-end-radius": [
+      "--_radius"
+    ],
+    "--_end-min-inline-size": [
+      "0px"
+    ],
+    "--_end-start-radius": [
+      "--_radius"
+    ],
+    "--_field-padding-block": [
+      "--ui-space-2"
+    ],
+    "--_field-padding-block-fit": [
+      "min(var(--_field-padding-block), max(0px, (var(--_size) - 1lh - var(--ui-field-border-width) * 2) / 2))"
+    ],
+    "--_field-padding-inline": [
+      "--ui-field-padding-inline",
+      "--ui-space-2"
+    ],
+    "--_focus-border-color": [
+      "--ui-field-focus-border-color",
+      "--ui-focus-border-color",
+      "--_border-color"
+    ],
+    "--_font-size": [
+      "--ui-field-font-size",
+      "--ui-font-size-control"
+    ],
+    "--_helper-text-color": [
+      "--ui-field-helper-text-color"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_radius": [
+      "--ui-field-radius",
+      "--ui-control-radius",
+      "--ui-radius"
+    ],
+    "--_select-text-color": [
+      "--ui-text-strong"
+    ],
+    "--_shadow": [
+      "--ui-field-shadow",
+      "--ui-shadow-control"
+    ],
+    "--_size": [
+      "--ui-field-size"
+    ],
+    "--_start-end-radius": [
+      "--_radius"
+    ],
+    "--_start-min-inline-size": [
+      "0px"
+    ],
+    "--_start-start-radius": [
+      "--_radius"
+    ]
+  },
+  "file-upload": {
+    "--_bg-color": [
+      "--ui-surface"
+    ],
+    "--_description-max-inline-size": [
+      "16rem"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration-fast) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_field-bg-color": [
+      "transparent"
+    ],
+    "--_field-border-color": [
+      "--ui-field-border-color"
+    ],
+    "--_item-size": [
+      "4.75rem"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_preview-bg-color": [
+      "--ui-surface-tonal"
+    ],
+    "--_preview-size": [
+      "--ui-control-size"
+    ],
+    "--_size": [
+      "--ui-button-size-x-small"
+    ]
+  },
+  "form": {
+    "--_field-min-inline-size": [
+      "11rem"
+    ]
+  },
+  "layout": {
+    "--_auto-repeat": [
+      "auto-fill"
+    ],
+    "--_columns": [
+      "1fr 1fr"
+    ],
+    "--_divider-border-color": [
+      "--ui-border-color"
+    ],
+    "--_gap": [
+      "--ui-space-4"
+    ],
+    "--_justify-content": [
+      "flex-start"
+    ],
+    "--_max-columns": [
+      "infinity"
+    ],
+    "--_max-inline-size": [
+      "72rem"
+    ],
+    "--_min-inline-size": [
+      "16rem"
+    ],
+    "--_padding-inline": [
+      "--ui-space-5"
+    ],
+    "--_sticky-inset": [
+      "--ui-space-5"
+    ]
+  },
+  "link": {
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_hover-text-color": [
+      "--ui-link-hover-text-color",
+      "light-dark(oklch(from var(--_text-color) calc(l * 0.8) c h), oklch(from var(--_text-color) calc(l * 1.15) c h))"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_text-color": [
+      "--ui-primary-text"
+    ]
+  },
+  "list": {
+    "--_bg-color": [
+      "--ui-list-bg-color",
+      "--ui-surface-filled"
+    ],
+    "--_check-image": [
+      "--ui-icon-check"
+    ],
+    "--_description-text-color": [
+      "--ui-text-subtle"
+    ],
+    "--_divider-border-color": [
+      "--ui-border-color"
+    ],
+    "--_divider-gap": [
+      "calc(2 * var(--ui-list-divider-gap, var(--ui-space-2)))"
+    ],
+    "--_font-size": [
+      "--ui-font-size-caption"
+    ],
+    "--_hover-bg-color": [
+      "--ui-list-item-hover-bg-color",
+      "oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))"
+    ],
+    "--_hover-text-color": [
+      "--ui-list-item-hover-text-color"
+    ],
+    "--_icon-size": [
+      "--ui-icon-size-small"
+    ],
+    "--_item-duration": [
+      "calc(var(--ui-duration-fast) * var(--_motion))"
+    ],
+    "--_item-ease": [
+      "--ui-ease"
+    ],
+    "--_item-gap": [
+      "--ui-list-item-gap",
+      "--ui-space-4"
+    ],
+    "--_item-min-block-size": [
+      "--ui-list-item-size",
+      "--ui-control-size"
+    ],
+    "--_item-padding-block": [
+      "--ui-list-item-padding-block",
+      "--ui-space-2"
+    ],
+    "--_item-padding-inline": [
+      "--ui-list-item-padding-inline",
+      "--ui-space-4"
+    ],
+    "--_padding-inline": [
+      "0px"
+    ],
+    "--_radius": [
+      "--ui-radius"
+    ],
+    "--_selected-bg-color": [
+      "--ui-selected",
+      "oklch(from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent))"
+    ],
+    "--_selected-indicator-bg-color": [
+      "--ui-selected-strong"
+    ],
+    "--_selected-indicator-offset": [
+      "--_selected-indicator-size"
+    ],
+    "--_selected-indicator-size": [
+      "--ui-border-width-large"
+    ],
+    "--_selected-shadow": [
+      "inset var(--_selected-indicator-offset) 0 0 var(--_selected-indicator-bg-color)"
+    ],
+    "--_selected-text-color": [
+      "--ui-on-selected"
+    ],
+    "--_size": [
+      "--ui-control-size-x-small"
+    ],
+    "--_start-image-size": [
+      "3.5rem"
+    ],
+    "--_start-size": [
+      "--ui-icon-size"
+    ],
+    "--_start-video-size": [
+      "4rem"
+    ]
+  },
+  "menu": {
+    "--_bg-color": [
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_bg-image": [
+      "--ui-surface-raised-image",
+      "none"
+    ],
+    "--_border-color": [
+      "--ui-border-color-raised",
+      "--ui-border-color"
+    ],
+    "--_border-width": [
+      "--ui-border-width"
+    ],
+    "--_divider-border-color": [
+      "--ui-border-color"
+    ],
+    "--_divider-gap": [
+      "calc(2 * var(--ui-menu-divider-gap, var(--ui-list-divider-gap, var(--ui-space-2))))"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration-slow) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-exit"
+    ],
+    "--_fit-max-block-size": [
+      "min(var(--_max-block-size), calc(100% - 2 * var(--_offset)))"
+    ],
+    "--_hover-bg-color": [
+      "oklch(from var(--ui-palette-accent) l c h / var(--ui-state-hover-alpha-accent))"
+    ],
+    "--_hover-text-color": [
+      "--ui-palette-text"
+    ],
+    "--_item-min-block-size": [
+      "--ui-menu-item-size",
+      "--ui-list-item-size",
+      "--ui-control-size"
+    ],
+    "--_item-padding-block": [
+      "--ui-menu-item-padding-block",
+      "--ui-list-item-padding-block",
+      "--ui-space-2"
+    ],
+    "--_margin-block": [
+      "--_offset"
+    ],
+    "--_margin-inline": [
+      "0"
+    ],
+    "--_max-block-size": [
+      "60dvb"
+    ],
+    "--_min-block-size": [
+      "min(12rem, 40dvb)"
+    ],
+    "--_min-inline-size": [
+      "--ui-menu-min-inline-size",
+      "12rem"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_offset": [
+      "--ui-space-1"
+    ],
+    "--_padding-block": [
+      "--ui-menu-padding-block",
+      "--ui-space-1"
+    ],
+    "--_padding-inline": [
+      "--ui-menu-padding-inline",
+      "0px"
+    ],
+    "--_position-area": [
+      "var(--_side) var(--_span)"
+    ],
+    "--_radius": [
+      "--ui-menu-radius",
+      "--ui-radius"
+    ],
+    "--_scroll-shadow": [
+      "--ui-shadow-scroll"
+    ],
+    "--_selected-shadow": [
+      "none"
+    ],
+    "--_shadow": [
+      "--ui-shadow-overlay"
+    ],
+    "--_side": [
+      "self-block-end"
+    ],
+    "--_span": [
+      "span-self-inline-end"
+    ]
+  },
+  "message": {
+    "--_actions-opacity": [
+      "0"
+    ],
+    "--_avatar-size": [
+      "--ui-message-avatar-size",
+      "--ui-control-size-small"
+    ],
+    "--_bg-color": [
+      "--ui-message-bg-color",
+      "--ui-surface-tonal"
+    ],
+    "--_block-end-radius": [
+      "--_radius"
+    ],
+    "--_block-start-radius": [
+      "--_radius"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_font-size": [
+      "--ui-font-size-caption"
+    ],
+    "--_max-inline-size": [
+      "min(36rem, 85cqi)"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_radius": [
+      "--ui-message-radius",
+      "--ui-radius"
+    ],
+    "--_size": [
+      "--_avatar-size"
+    ],
+    "--_text-color": [
+      "--ui-text-strong"
+    ],
+    "--_tight-radius": [
+      "--ui-radius-small"
+    ]
+  },
+  "one-time-code": {
+    "--_box-border-width": [
+      "--ui-field-border-width"
+    ],
+    "--_box-end": [
+      "calc(var(--_cell-size) * 0.875)"
+    ],
+    "--_box-feather": [
+      "0.5px"
+    ],
+    "--_box-radius": [
+      "min(var(--ui-field-radius, var(--ui-control-radius, var(--ui-radius))), var(--_cell-size) * 0.25 - var(--_box-feather))"
+    ],
+    "--_box-start": [
+      "calc(var(--_cell-size) * 0.125)"
+    ],
+    "--_cell-size": [
+      "min(var(--_max-cell-size), 100cqi / (var(--_length) - 0.25))"
+    ],
+    "--_dash-bg-color": [
+      "--ui-text-subtle"
+    ],
+    "--_dash-block-size": [
+      "--ui-border-width-large"
+    ],
+    "--_dash-image": [
+      "none"
+    ],
+    "--_font-size": [
+      "--ui-font-size-large"
+    ],
+    "--_length": [
+      "6"
+    ],
+    "--_max-cell-size": [
+      "round(max(var(--_size) * 1.2, var(--_font-size) * 1.6), var(--ui-space-2))"
+    ]
+  },
+  "progress": {
+    "--_accent": [
+      "--ui-selected-strong"
+    ],
+    "--_bg-color": [
+      "--ui-track-bg-color",
+      "--ui-surface-tonal"
+    ],
+    "--_block-size": [
+      "--ui-progress-block-size",
+      "--ui-space-1"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-enter"
+    ],
+    "--_loop-duration": [
+      "2s"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_ring-border-width": [
+      "--ui-border-width-large"
+    ],
+    "--_ring-fraction": [
+      "calc(attr(value type(<number>), 0) / attr(max type(<number>), 1))"
+    ],
+    "--_ring-size": [
+      "--ui-icon-size-large"
+    ]
+  },
+  "radio": {
+    "--_dot-radius": [
+      "calc(var(--_size) / 2 - var(--_rest-border-width) - round(down, (var(--_size) - 2 * var(--_rest-border-width)) / 4, 1px))"
+    ],
+    "--_dot-size": [
+      "--ui-radio-dot-size",
+      "auto"
+    ],
+    "--_size": [
+      "--ui-radio-size",
+      "--ui-choice-size"
+    ]
+  },
+  "range": {
+    "--_accent": [
+      "--ui-choice-accent",
+      "--ui-control-accent",
+      "--ui-primary"
+    ],
+    "--_focus-ring-duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_padding": [
+      "max(var(--ui-space-2), var(--_thumb-size) / 2 + var(--ui-space-2) - var(--ui-space-5) / 2)"
+    ],
+    "--_thumb-bg-color": [
+      "--ui-range-thumb-bg-color",
+      "--_accent"
+    ],
+    "--_thumb-border-color": [
+      "--ui-range-thumb-border-color",
+      "--ui-surface"
+    ],
+    "--_thumb-border-width": [
+      "--ui-range-thumb-border-width",
+      "3px"
+    ],
+    "--_thumb-duration": [
+      "calc(var(--ui-duration-fast) * var(--_motion))"
+    ],
+    "--_thumb-offset": [
+      "calc((var(--_track-block-size) - var(--_thumb-size)) / 2)"
+    ],
+    "--_thumb-ripple-bg-color": [
+      "light-dark(oklch(from var(--_accent) 70% 100% h / var(--ui-state-active-alpha-light)), oklch(from var(--_accent) 70% 100% h / var(--ui-state-active-alpha-dark)))"
+    ],
+    "--_thumb-ripple-size": [
+      "0px"
+    ],
+    "--_thumb-size": [
+      "--ui-range-thumb-size",
+      "3ex"
+    ],
+    "--_track-base-bg-color": [
+      "--ui-range-track-bg-color",
+      "--ui-track-bg-color",
+      "--ui-field-border-color"
+    ],
+    "--_track-bg-color": [
+      "--_track-base-bg-color"
+    ],
+    "--_track-block-size": [
+      "--ui-range-track-block-size",
+      "0.75ex"
+    ],
+    "--_track-fill-bg-color": [
+      "--_accent"
+    ],
+    "--_track-fill-fraction": [
+      "0%"
+    ],
+    "--_track-radius": [
+      "--ui-radius-round"
+    ]
+  },
+  "rating": {
+    "--_accent": [
+      "--ui-rating-accent",
+      "--ui-warning"
+    ],
+    "--_clear-bg-color": [
+      "--ui-text-subtle"
+    ],
+    "--_clear-hover-bg-color": [
+      "--ui-text"
+    ],
+    "--_clear-image": [
+      "--ui-icon-clear"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_empty-bg-color": [
+      "--ui-field-border-color"
+    ],
+    "--_fill-bg-color": [
+      "--_empty-bg-color"
+    ],
+    "--_fill-image": [
+      "--_star-empty-image"
+    ],
+    "--_max": [
+      "5"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_size": [
+      "--ui-icon-size"
+    ],
+    "--_star-empty-image": [
+      "--ui-icon-rating-empty"
+    ],
+    "--_star-image": [
+      "--ui-icon-rating"
+    ]
+  },
+  "reactions": {
+    "--_divider-gap": [
+      "0px"
+    ],
+    "--_font-size": [
+      "--ui-font-size-caption"
+    ],
+    "--_selected-bg-color": [
+      "--ui-selected",
+      "color-mix(in oklch, var(--ui-primary) var(--ui-state-selected-alpha-accent), var(--ui-surface))"
+    ],
+    "--_size": [
+      "--ui-button-size-x-small"
+    ]
+  },
+  "select": {
+    "--_bg-color": [
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_divider-gap": [
+      "calc(2 * var(--ui-menu-divider-gap, var(--ui-list-divider-gap, var(--ui-space-2))))"
+    ],
+    "--_ease-move": [
+      "--ui-ease-move",
+      "--_ease"
+    ],
+    "--_item-gap": [
+      "--ui-space-2"
+    ],
+    "--_item-min-block-size": [
+      "--ui-menu-item-size",
+      "--ui-list-item-size",
+      "--ui-control-size"
+    ],
+    "--_item-padding-block": [
+      "--ui-menu-item-padding-block",
+      "--ui-list-item-padding-block",
+      "--ui-space-2"
+    ],
+    "--_padding-inline": [
+      "--ui-menu-padding-inline",
+      "0px"
+    ],
+    "--_selected-bg-color": [
+      "--ui-select-selected-bg-color",
+      "--ui-selected",
+      "oklch(from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent))"
+    ],
+    "--_selected-shadow": [
+      "none"
+    ],
+    "--_selected-text-color": [
+      "--ui-select-selected-text-color",
+      "--ui-on-selected"
+    ],
+    "--_start-size": [
+      "--ui-icon-size-small"
+    ]
+  },
+  "sortable-table": {
+    "--_arrow-image": [
+      "--ui-icon-sort"
+    ],
+    "--_arrow-size": [
+      "--ui-icon-size-small"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ]
+  },
+  "spinner": {
+    "--_motion": [
+      "--ui-motion"
+    ]
+  },
+  "stat": {
+    "--_value-font-size": [
+      "--ui-font-size-h4"
+    ]
+  },
+  "step-button": {
+    "--_min-inline-size": [
+      "4ch"
+    ]
+  },
+  "stepper": {
+    "--_accent": [
+      "--ui-selected-strong"
+    ],
+    "--_description-text-color": [
+      "--ui-text-subtle"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_gap": [
+      "--ui-space-2"
+    ],
+    "--_icon-size": [
+      "calc(var(--_marker-size) * 0.6)"
+    ],
+    "--_label-text-color": [
+      "--ui-text-subtle"
+    ],
+    "--_line-border-color": [
+      "--ui-border-color"
+    ],
+    "--_line-border-width": [
+      "--ui-border-width-large"
+    ],
+    "--_marker-bg-color": [
+      "transparent"
+    ],
+    "--_marker-border-color": [
+      "--ui-field-border-color"
+    ],
+    "--_marker-border-width": [
+      "--ui-border-width-large"
+    ],
+    "--_marker-complete-image": [
+      "--ui-icon-check"
+    ],
+    "--_marker-error-image": [
+      "--ui-icon-invalid"
+    ],
+    "--_marker-image": [
+      "--_marker-complete-image"
+    ],
+    "--_marker-size": [
+      "--ui-space-7"
+    ],
+    "--_marker-text-color": [
+      "--ui-text-subtle"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_on-accent": [
+      "--ui-on-selected-strong"
+    ],
+    "--_orientation": [
+      "auto"
+    ]
+  },
+  "switch": {
+    "--_icon-size": [
+      "min(var(--_thumb-size), max(0px, var(--_track-inline-size) - var(--_thumb-size) - var(--_thumb-inset-inline) * 3))"
+    ],
+    "--_size": [
+      "--_track-block-size"
+    ],
+    "--_thumb-bg-color": [
+      "--ui-switch-thumb-bg-color"
+    ],
+    "--_thumb-checked-size": [
+      "--ui-switch-thumb-checked-size",
+      "auto"
+    ],
+    "--_thumb-inset": [
+      "round(down, (var(--_track-block-size) - var(--_thumb-size)) / 2, 1px)"
+    ],
+    "--_thumb-inset-inline": [
+      "--ui-switch-thumb-inset",
+      "--_thumb-inset"
+    ],
+    "--_thumb-outline-width": [
+      "0"
+    ],
+    "--_thumb-size": [
+      "round(var(--ui-switch-thumb-size), 1px)"
+    ],
+    "--_track-bg-color": [
+      "--ui-switch-track-bg-color",
+      "--ui-track-bg-color",
+      "light-dark(var(--ui-surface-tonal), oklch(from var(--ui-surface-tonal) 0.58 c h))"
+    ],
+    "--_track-block-size": [
+      "round(var(--ui-switch-track-block-size), 1px)"
+    ],
+    "--_track-border-color": [
+      "--ui-switch-track-border-color",
+      "--ui-choice-border-color",
+      "--ui-field-border-color"
+    ],
+    "--_track-inline-size": [
+      "round(var(--ui-switch-track-inline-size), 1px)"
+    ]
+  },
+  "table": {
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_radius": [
+      "--ui-table-radius",
+      "--ui-radius"
+    ],
+    "--_row-duration": [
+      "calc(var(--ui-duration-fast) * var(--_motion))"
+    ]
+  },
+  "tabs": {
+    "--_accent": [
+      "--ui-tabs-accent",
+      "--ui-text-strong"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration-fast) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_focus-ring-duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_indicator-bg-color": [
+      "transparent"
+    ],
+    "--_indicator-duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_indicator-size": [
+      "--ui-tabs-indicator-size",
+      "--ui-border-width-large"
+    ],
+    "--_inset": [
+      "calc(var(--ui-tabs-selected-inset, var(--ui-space-1)) - var(--_track-border-width))"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_padding-inline": [
+      "--ui-tabs-padding-inline",
+      "--ui-space-4"
+    ],
+    "--_panel-gap": [
+      "--ui-space-2"
+    ],
+    "--_radius": [
+      "--ui-tabs-radius",
+      "--ui-control-radius",
+      "--ui-radius"
+    ],
+    "--_selected-bg-color": [
+      "--ui-tabs-selected-bg-color",
+      "light-dark(var(--ui-surface), oklch(from var(--ui-text-strong) l c h / var(--ui-state-selected-alpha-accent)))"
+    ],
+    "--_selected-border-color": [
+      "--ui-tabs-selected-border-color",
+      "--ui-control-border-color",
+      "--ui-field-border-color"
+    ],
+    "--_selected-radius": [
+      "--ui-tabs-selected-radius",
+      "calc(var(--_radius) - var(--_inset) - var(--_track-border-width))"
+    ],
+    "--_selected-shadow": [
+      "--ui-shadow-selected"
+    ],
+    "--_selected-text-color": [
+      "--_accent"
+    ],
+    "--_size": [
+      "--ui-tabs-size",
+      "auto"
+    ],
+    "--_text-color": [
+      "--ui-tabs-text-color",
+      "--ui-text-subtle"
+    ],
+    "--_track-bg-color": [
+      "--ui-tabs-bg-color",
+      "--ui-surface-tonal"
+    ],
+    "--_track-border-color": [
+      "--ui-tabs-border-color",
+      "transparent"
+    ],
+    "--_track-border-width": [
+      "--ui-border-width"
+    ]
+  },
+  "textarea": {
+    "--_max-block-size": [
+      "20lh"
+    ]
+  },
+  "timeline": {
+    "--_dot-size": [
+      "--ui-space-4"
+    ],
+    "--_gap": [
+      "--ui-space-4"
+    ],
+    "--_icon-marker-size": [
+      "--ui-space-6"
+    ],
+    "--_item-gap": [
+      "--ui-space-6"
+    ],
+    "--_line-border-color": [
+      "--ui-border-color"
+    ],
+    "--_line-border-width": [
+      "--ui-border-width-large"
+    ],
+    "--_marker-accent": [
+      "--ui-text-subtle"
+    ],
+    "--_marker-size": [
+      "--_dot-size"
+    ],
+    "--_next-marker-size": [
+      "--_dot-size"
+    ]
+  },
+  "toaster": {
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-enter"
+    ],
+    "--_font-size": [
+      "--ui-toast-font-size",
+      "--ui-callout-font-size",
+      "--ui-font-size-small"
+    ],
+    "--_gap": [
+      "--ui-space-2"
+    ],
+    "--_inset": [
+      "--ui-space-5"
+    ],
+    "--_inset-block": [
+      "--_inset"
+    ],
+    "--_inset-inline": [
+      "--_inset"
+    ],
+    "--_max-inline-size": [
+      "--ui-toast-max-inline-size",
+      "24rem"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_padding": [
+      "var(--ui-toast-padding-block, var(--ui-callout-padding-block, var(--ui-callout-padding, var(--ui-space-4)))) var(--ui-toast-padding-inline, var(--ui-callout-padding-inline, var(--ui-callout-padding, var(--ui-space-4))))"
+    ],
+    "--_radius": [
+      "--ui-toast-radius",
+      "--ui-callout-radius",
+      "--ui-radius"
+    ],
+    "--_shadow": [
+      "--ui-toast-shadow",
+      "--ui-shadow-overlay"
+    ]
+  },
+  "toggle-button": {
+    "--_bg-color": [
+      "--ui-control-bg-color",
+      "transparent"
+    ],
+    "--_border-color": [
+      "--ui-control-border-color",
+      "--ui-border-color"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease"
+    ],
+    "--_font-size": [
+      "--ui-font-size-control"
+    ],
+    "--_icon-size": [
+      "--ui-control-icon-size",
+      "--ui-icon-size"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_padding-inline": [
+      "--ui-toggle-button-padding-inline",
+      "--ui-space-2"
+    ],
+    "--_selected-bg-color": [
+      "--ui-selected",
+      "--ui-primary"
+    ],
+    "--_size": [
+      "--ui-button-size"
+    ]
+  },
+  "toggle-group": {
+    "--_bg-color": [
+      "--ui-surface"
+    ],
+    "--_border-color": [
+      "--ui-control-border-color",
+      "--ui-border-color"
+    ],
+    "--_divider-border-width": [
+      "0px"
+    ],
+    "--_divider-gap": [
+      "--ui-border-width"
+    ],
+    "--_divider-shadow": [
+      "none"
+    ],
+    "--_radius": [
+      "min(var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))), var(--_size) / 2)"
+    ],
+    "--_size": [
+      "--ui-button-size"
+    ]
+  },
+  "tooltip": {
+    "--_bg-color": [
+      "--ui-tooltip-bg-color",
+      "--ui-surface-inverse"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-exit"
+    ],
+    "--_ease-move": [
+      "--_ease"
+    ],
+    "--_max-inline-size": [
+      "15rem"
+    ],
+    "--_min-inline-size": [
+      "10rem"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_offset": [
+      "--ui-tooltip-offset",
+      "--ui-space-2"
+    ],
+    "--_shift": [
+      "--ui-space-5"
+    ],
+    "--_text-color": [
+      "--ui-tooltip-text-color",
+      "--ui-on-inverse"
+    ]
+  },
+  "typography": {
+    "--_count-digits": [
+      "2"
+    ],
+    "--_flow-after": [
+      "1"
+    ],
+    "--_flow-before": [
+      "3"
+    ],
+    "--_flow-gap": [
+      "round(var(--ui-rich-text-flow-gap, 1.25em), var(--ui-rhythm-step))"
+    ],
+    "--_line-height": [
+      "1lh"
+    ],
+    "--_start-digits": [
+      "2"
+    ],
+    "--_swatch-bg-color": [
+      "--ui-palette-accent"
+    ]
+  }
+}

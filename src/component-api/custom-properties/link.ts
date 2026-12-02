@@ -2,18 +2,15 @@ import type { CustomProperties } from "../types"
 
 export default {
   "--_duration": {
-    description:
-      "Duration of the hover and focus color transition, `--ui-duration` times `--_motion`.",
+    description: "Duration of the hover and focus color transition.",
     kind: "output",
   },
   "--_ease": {
-    description:
-      "Easing of the hover and focus color transition. Defaults to `--ui-ease`.",
+    description: "Easing of the hover and focus color transition.",
     kind: "input",
   },
   "--_hover-text-color": {
-    description:
-      "Text color of a hovered or focused link. `--ui-link-hover-text-color`, else `--_text-color` 20% darker, or 15% lighter in dark mode.",
+    description: "Text color of a hovered or focused link.",
     kind: "input",
   },
   "--_motion": {
@@ -23,7 +20,7 @@ export default {
   },
   "--_text-color": {
     description:
-      "Text and underline color of `.ui-link` and of links without a `ui-` class in `.ui-rich-text`. Defaults to `--ui-primary-text`.",
+      "Text and underline color of `.ui-link` and of links without a `ui-` class in `.ui-rich-text`.",
     kind: "input",
   },
 } satisfies CustomProperties

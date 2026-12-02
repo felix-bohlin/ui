@@ -25,37 +25,37 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### range.css
 
-- `--_accent`: Color of the thumb, its ripple and the track fill. Defaults to `--ui-choice-accent`, else `--ui-control-accent`, else `--ui-primary`; `--ui-invalid` when invalid.
-- `--_thumb-border-color`: Color of the ring around the thumb, `--ui-range-thumb-border-color`, else `--ui-surface`. Set on the `<input>`.
-- `--_thumb-border-width`: Width of the ring around the thumb, `--ui-range-thumb-border-width`, else `3px`. Set on the `<input>`.
-- `--_thumb-size`: Diameter of the thumb. `--ui-range-thumb-size`, else `3ex`. Set by the size classes, `30px` on touch screens except in `.ui-large`.
-- `--_track-base-bg-color`: Color of the empty track at rest. Defaults to `--ui-range-track-bg-color`, else `--ui-track-bg-color`, else `--ui-field-border-color`; `--ui-surface` with more contrast, `--ui-surface-filled` in `.ui-filled`.
-- `--_track-block-size`: Height of the track. `--ui-range-track-block-size`, else `0.75ex`. Set by the size classes.
-- `--_track-radius`: Corner radius of the track.
+- `--_accent`: Color of the thumb, its ripple and the track fill. `--ui-invalid` when invalid. Default: `--ui-choice-accent`, then `--ui-control-accent`, then `--ui-primary`.
+- `--_thumb-border-color`: Color of the ring around the thumb. Set on the `<input>`. Default: `--ui-range-thumb-border-color`, then `--ui-surface`.
+- `--_thumb-border-width`: Width of the ring around the thumb. Set on the `<input>`. Default: `--ui-range-thumb-border-width`, then `3px`.
+- `--_thumb-size`: Diameter of the thumb. Set by the size classes, `30px` on touch screens except in `.ui-large`. Default: `--ui-range-thumb-size`, then `3ex`.
+- `--_track-base-bg-color`: Color of the empty track at rest. `--ui-surface` with more contrast, `--ui-surface-filled` in `.ui-filled`. Default: `--ui-range-track-bg-color`, then `--ui-track-bg-color`, then `--ui-field-border-color`.
+- `--_track-block-size`: Height of the track. Set by the size classes. Default: `--ui-range-track-block-size`, then `0.75ex`.
+- `--_track-radius`: Corner radius of the track. Default: `--ui-radius-round`.
 
 Outputs: `--_focus-ring-duration`, `--_forced-fill-bg-color`, `--_forced-track-bg-color`, `--_padding`, `--_thumb-bg-color`, `--_thumb-duration`, `--_thumb-offset`, `--_thumb-ripple-bg-color`, `--_thumb-ripple-size`, `--_track-bg-color`, `--_track-fill-bg-color` and `--_track-fill-fraction`.
 
 ### field.css
 
-- `--_accent`: Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. Defaults to `--ui-field-accent`, else `--ui-primary`, and `--ui-invalid` when invalid. Once a theme sets `--ui-field-accent`, it also colors the caret.
-- `--_arrow-inset`: Distance of the select and `datalist` arrow from the inline end. `--ui-space-4`, or `--ui-select-arrow-inset` in a field with a select when a theme sets it.
-- `--_chevron-image`: Mask image of the select and `datalist` arrow. Defaults to `--ui-icon-expand`.
-- `--_chevron-size`: Size of the select and `datalist` arrow.
-- `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
-- `--_end-end-radius`: End-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the next control in a `ControlGroup`.
-- `--_end-start-radius`: End-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.
-- `--_field-padding-block`: Preferred block padding of the control. Set by the size classes.
-- `--_field-padding-inline`: Inline padding of the control and affixes. Defaults to `--ui-field-padding-inline` (else `--ui-space-2`), `--ui-field-padding-inline-small` first in `.ui-small`, or `--ui-field-padding-inline-large` (else `--ui-space-4`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`.
+- `--_accent`: Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. `--ui-invalid` when invalid. Once a theme sets `--ui-field-accent`, it also colors the caret. Default: `--ui-field-accent`, then `--ui-primary`.
+- `--_arrow-inset`: Distance of the select and `datalist` arrow from the inline end. `--ui-select-arrow-inset` in a field with a select when a theme sets it. Default: `--ui-space-4`.
+- `--_chevron-image`: Mask image of the select and `datalist` arrow. Default: `--ui-icon-expand`.
+- `--_chevron-size`: Size of the select and `datalist` arrow. Default: `--ui-icon-size-small`.
+- `--_ease`: Easing of the transitions. Default: `--ui-ease`.
+- `--_end-end-radius`: End-end corner radius of `.ui-field-container`, `0` against the next control in a `ControlGroup`. Default: `--_radius`.
+- `--_end-start-radius`: End-start corner radius of `.ui-field-container`, `0` against another control in a `ControlGroup`. Default: `--_radius`.
+- `--_field-padding-block`: Preferred block padding of the control. Set by the size classes. Default: `--ui-space-2`.
+- `--_field-padding-inline`: Inline padding of the control and affixes. `--ui-field-padding-inline-small` first in `.ui-small`, or `--ui-field-padding-inline-large` (else `--ui-space-4`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`. Default: `--ui-field-padding-inline`, then `--ui-space-2`.
 - `--_file-button-padding`: Preferred space above and below the `::file-selector-button`, outside `.ui-drop-zone`. `--ui-space-2`, `--ui-space-1` in `.ui-small` and `.ui-x-small`.
-- `--_font-size`: Font size of the control, `.ui-start` and `.ui-end`. `--ui-field-font-size`, else `--ui-font-size-control`. Set by `.ui-x-small`, `.ui-small` and `.ui-large` (`--ui-font-size-control-large` first), at least 16px on iPhone and iPad.
+- `--_font-size`: Font size of the control, `.ui-start` and `.ui-end`. Set by `.ui-x-small`, `.ui-small` and `.ui-large` (`--ui-font-size-control-large` first), at least 16px on iPhone and iPad. Default: `--ui-field-font-size`, then `--ui-font-size-control`.
 - `--_min-inline-size`: Minimum width of the control beside `.ui-start` and `.ui-end`, which shrink to keep it, capped at the field's width. Defaults to `8ch`, `4ch` with a `StepButton`.
-- `--_motion`: Motion multiplier for the transitions. `0` turns them off.
-- `--_radius`: Corner radius of `.ui-field-container` and the file button. Defaults to `--ui-field-radius`, else `--ui-radius`, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`.
-- `--_select-text-color`: Text and arrow color of a select. `--ui-text-strong`, or `--ui-select-text-color` around a select that shows one option, unless `.ui-filled`.
-- `--_shadow`: Shadow of `.ui-field-container`. Defaults to `--ui-field-shadow`, else `--ui-shadow-control`; `none` in a `ControlGroup`.
-- `--_size`: Minimum height of `.ui-field-container`, and the width and height of a color field. Defaults to `--ui-field-size`, set by the size classes.
-- `--_start-end-radius`: Start-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.
-- `--_start-start-radius`: Start-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the previous control in a `ControlGroup`.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_radius`: Corner radius of `.ui-field-container` and the file button, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`. Default: `--ui-field-radius`, then `--ui-control-radius`, then `--ui-radius`.
+- `--_select-text-color`: Text and arrow color of a select. `--ui-select-text-color` first around a select that shows one option, unless `.ui-filled`. Default: `--ui-text-strong`.
+- `--_shadow`: Shadow of `.ui-field-container`. `none` in a `ControlGroup`. Default: `--ui-field-shadow`, then `--ui-shadow-control`.
+- `--_size`: Minimum height of `.ui-field-container`, and the width and height of a color field. Set by the size classes. Default: `--ui-field-size`.
+- `--_start-end-radius`: Start-end corner radius of `.ui-field-container`, `0` against another control in a `ControlGroup`. Default: `--_radius`.
+- `--_start-start-radius`: Start-start corner radius of `.ui-field-container`, `0` against the previous control in a `ControlGroup`. Default: `--_radius`.
 
 Outputs: `--_affix-block-size`, `--_affix-button-size`, `--_affix-padding-block`, `--_affix-text-color`, `--_arrow-padding`, `--_bg-color`, `--_border-color`, `--_duration`, `--_end-min-inline-size`, `--_field-padding-block-fit`, `--_file-button-inset`, `--_focus-border-color`, `--_helper-text-color` and `--_start-min-inline-size`.
 

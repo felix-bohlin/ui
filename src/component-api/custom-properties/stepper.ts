@@ -3,21 +3,19 @@ import type { CustomProperties } from "../types"
 export default {
   "--_accent": {
     description:
-      "Fill of a complete marker, border of the current one and color of the line after a complete step. Defaults to `--ui-selected-strong`.",
+      "Fill of a complete marker, border of the current one and color of the line after a complete step.",
     kind: "input",
   },
   "--_description-text-color": {
-    description: "Color of the description. Defaults to `--ui-text-subtle`.",
+    description: "Color of the description.",
     kind: "input",
   },
   "--_duration": {
-    description:
-      "Duration of the marker and line transitions, `--ui-duration` times `--_motion`.",
+    description: "Duration of the marker and line transitions.",
     kind: "output",
   },
   "--_ease": {
-    description:
-      "Easing of the marker and line transitions. Defaults to `--ui-ease`.",
+    description: "Easing of the marker and line transitions.",
     kind: "input",
   },
   "--_gap": {
@@ -26,42 +24,40 @@ export default {
   },
   "--_icon-size": {
     description:
-      "Size of the check, the exclamation mark and a `.ui-icon-complete`. 60% of `--_marker-size`.",
+      "Size of the check, the exclamation mark and a `.ui-icon-complete`.",
     kind: "input",
   },
   "--_label-text-color": {
     description:
-      "Color of the label. `--ui-text-subtle` for a step to come, `--ui-text` for the current and complete steps, `--ui-invalid-text` for a step with an error.",
+      "Color of the label: `--ui-text` for the current and complete steps, `--ui-invalid-text` for a step with an error.",
     kind: "output",
   },
   "--_line-border-color": {
     description:
-      "Color of the line to the next step. Defaults to `--ui-border-color`, and `--ui-stepper-border-color`, else `--_accent`, after a complete step.",
+      "Color of the line to the next step. `--ui-stepper-border-color`, else `--_accent`, after a complete step.",
     kind: "output",
   },
   "--_line-border-width": {
-    description:
-      "Width of the line to the next step. Defaults to `--ui-border-width-large`.",
+    description: "Width of the line to the next step.",
     kind: "input",
   },
   "--_marker-bg-color": {
     description:
-      "Fill of the marker. Transparent, `--ui-stepper-current-bg-color` on the current step when the theme sets it, `--_accent` on a complete step and `--ui-invalid` on a step with an error.",
+      "Fill of the marker. `--ui-stepper-current-bg-color` on the current step when the theme sets it, `--_accent` on a complete step and `--ui-invalid` on a step with an error.",
     kind: "output",
   },
   "--_marker-border-color": {
     description:
-      "Border of the marker. `--ui-field-border-color`, `--ui-stepper-border-color`, else `--_accent`, on the current and complete steps and `--ui-invalid` on a step with an error.",
+      "Border of the marker. `--ui-stepper-border-color`, else `--_accent`, on the current and complete steps and `--ui-invalid` on a step with an error.",
     kind: "output",
   },
   "--_marker-border-width": {
-    description:
-      "Width of the marker border. Defaults to `--ui-border-width-large`.",
+    description: "Width of the marker border.",
     kind: "input",
   },
   "--_marker-complete-image": {
     description:
-      "The check cut out of a complete marker, as an image used as a mask. Defaults to `--ui-icon-check`.",
+      "The check cut out of a complete marker, as an image used as a mask.",
     kind: "input",
   },
   "--_marker-error-image": {
@@ -75,13 +71,11 @@ export default {
     kind: "output",
   },
   "--_marker-size": {
-    description:
-      "Size of the marker. Defaults to `--ui-space-7`, `--ui-space-6` with `.ui-small`.",
+    description: "Size of the marker. `--ui-space-6` with `.ui-small`.",
     kind: "input",
   },
   "--_marker-text-color": {
-    description:
-      "Color of the step number. `--ui-text-subtle`, `--ui-text` on the current step.",
+    description: "Color of the step number. `--ui-text` on the current step.",
     kind: "output",
   },
   "--_motion": {
@@ -89,8 +83,7 @@ export default {
     kind: "input",
   },
   "--_on-accent": {
-    description:
-      "Color of a `.ui-icon-complete` on the `--_accent` fill. Defaults to `--ui-on-selected-strong`.",
+    description: "Color of a `.ui-icon-complete` on the `--_accent` fill.",
     kind: "input",
   },
   "--_orientation": {

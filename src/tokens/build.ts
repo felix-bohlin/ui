@@ -1,11 +1,13 @@
 import { tokenCatalog } from "./catalog.ts"
 import { readProblems, specProblems, themeCssProblems } from "./checks.ts"
+import { localDefaults } from "./local-defaults.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
 import type { TokenSection } from "./spec.ts"
 import { tokensJson } from "./tokens-json.ts"
 
 const TOKENS_JSON = "packages/opui/tokens.json"
 const BUILDER_TOKENS = "src/utils/theme-builder-tokens.json"
+const LOCAL_DEFAULTS = "src/component-api/local-defaults.json"
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
@@ -35,6 +37,7 @@ export const buildTokens = ({
   return {
     outputs: new Map([
       [BUILDER_TOKENS, json(builder)],
+      [LOCAL_DEFAULTS, json(localDefaults(sheets))],
       [
         TOKENS_JSON,
         json(

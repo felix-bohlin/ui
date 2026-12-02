@@ -62,76 +62,76 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### file-upload.css
 
-- `--_description-max-inline-size`: The widest a failed file's message gets when the compact row opens it as a popover. `16rem` by default.
-- `--_ease`: Easing of the drop zone's highlight. Defaults to `--ui-ease`.
-- `--_item-size`: Width and height of the add tile and of each preview in the compact row. `4.75rem` by default.
-- `--_motion`: Motion multiplier for the drop zone's highlight.
-- `--_preview-bg-color`: Color of the placeholder a file shows until it has a preview. Defaults to `--ui-surface-tonal`.
-- `--_preview-size`: Width and height of a file's preview in a List row. Defaults to `--ui-control-size`.
+- `--_description-max-inline-size`: The widest a failed file's message gets when the compact row opens it as a popover. Default: `16rem`.
+- `--_ease`: Easing of the drop zone's highlight. Default: `--ui-ease`.
+- `--_item-size`: Width and height of the add tile and of each preview in the compact row. Default: `4.75rem`.
+- `--_motion`: Motion multiplier for the drop zone's highlight. Default: `--ui-motion`.
+- `--_preview-bg-color`: Color of the placeholder a file shows until it has a preview. Default: `--ui-surface-tonal`.
+- `--_preview-size`: Width and height of a file's preview in a List row. Default: `--ui-control-size`.
 
 Outputs: `--_bg-color`, `--_duration`, `--_field-bg-color`, `--_field-border-color` and `--_size`.
 
 ### button.css
 
-- `--_accent`: The accent color. Fills, borders, text, hover and active states are derived from it. Defaults to `--ui-button-accent` when a theme sets it. `.ui-primary` and `.ui-critical` set it.
-- `--_accent-filled`: Fill of filled buttons, of hovered outlined buttons unless `--ui-button-hover` is `layer`, of hovered tonal ones when it is unset, and the base of the filled hover and pressed shades. `--ui-button-accent-filled` when a theme sets it, else `--_accent`, and in `.ui-critical` `--ui-critical-fill`, so the light text stays readable while the border keeps `--ui-critical`. `.ui-primary` resets it to `--_accent`, so the token applies to default buttons only.
-- `--_accent-tonal`: Background of `.ui-tonal`. `--ui-surface-tonal`, a palette tint in `.ui-critical`, and `--ui-primary-tonal` or the tint in `.ui-primary`.
-- `--_border-width`: The border width.
-- `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
-- `--_end-end-radius`: The radius of the end-end corner. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the button joins the next control.
-- `--_end-start-radius`: The radius of the end-start corner. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the button joins another control.
-- `--_font-size`: The font size. Set by `.ui-x-small` and `.ui-small`.
-- `--_icon-padding-inline`: The inline padding on the side of a leading or trailing icon. `--ui-button-icon-padding-inline` at the default size when a theme sets it, otherwise three quarters of `--_padding-inline`.
-- `--_icon-size`: The largest size of a direct child `svg`. Icon-only buttons scale it with `--_size`. `--ui-control-icon-size` takes its place when a theme sets it.
-- `--_motion`: Motion multiplier for the transitions. `0` turns them off.
-- `--_on-accent`: Text color on a fill of `--_accent`. Defaults to `--ui-button-on-accent` when a theme sets it. `.ui-primary` sets `--ui-on-primary`, `.ui-critical` `--ui-on-fill`.
-- `--_on-accent-filled`: Text color on `--_accent-filled`: filled buttons, hovered outlined ones unless `--ui-button-hover` is `layer`, and hovered tonal ones when it is unset. `--ui-button-on-accent-filled` when a theme sets it, else `--_on-accent`.
-- `--_on-accent-tonal`: Text color of `.ui-tonal`.
+- `--_accent`: The accent color. Fills, borders, text, hover and active states are derived from it. `.ui-primary` and `.ui-critical` set it. Default: `--ui-button-accent`, then `--ui-control-accent`, then `--ui-palette-strong`.
+- `--_accent-filled`: Fill of filled buttons, of hovered outlined buttons unless `--ui-button-hover` is `layer`, of hovered tonal ones when it is unset, and the base of the filled hover and pressed shades. `--ui-critical-fill` in `.ui-critical`, so the light text stays readable while the border keeps `--ui-critical`. `.ui-primary` resets it to `--_accent`, so the token applies to default buttons only. Default: `--ui-button-accent-filled`, then `--_accent`.
+- `--_accent-tonal`: Background of `.ui-tonal`. A palette tint in `.ui-critical`, and `--ui-primary-tonal` or the tint in `.ui-primary`. Default: `--ui-surface-tonal`.
+- `--_border-width`: The border width. Default: `--ui-border-width`.
+- `--_ease`: Easing of the transitions. Default: `--ui-ease`.
+- `--_end-end-radius`: The radius of the end-end corner. A `ControlGroup` sets it to `0` where the button joins the next control. Default: `--_radius`.
+- `--_end-start-radius`: The radius of the end-start corner. A `ControlGroup` sets it to `0` where the button joins another control. Default: `--_radius`.
+- `--_font-size`: The font size. Set by `.ui-x-small` and `.ui-small`. Default: `--ui-font-size-control`.
+- `--_icon-padding-inline`: The inline padding on the side of a leading or trailing icon. The size classes set it to three quarters of `--_padding-inline`. Default: `--ui-button-icon-padding-inline`, then `calc(var(--_padding-inline) * 0.75)`.
+- `--_icon-size`: The largest size of a direct child `svg`. Icon-only buttons scale it with `--_size`. `--ui-control-icon-size` takes its place when a theme sets it. Default: `0.7lh`.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_on-accent`: Text color on a fill of `--_accent`. `.ui-primary` sets `--ui-on-primary`, `.ui-critical` `--ui-on-fill`. Default: `--ui-button-on-accent`, then `--ui-control-on-accent`, then `--ui-palette-on-strong`.
+- `--_on-accent-filled`: Text color on `--_accent-filled`: filled buttons, hovered outlined ones unless `--ui-button-hover` is `layer`, and hovered tonal ones when it is unset. Default: `--ui-button-on-accent-filled`, then `--_on-accent`.
+- `--_on-accent-tonal`: Text color of `.ui-tonal`. Default: `--_accent`.
 - `--_padding-inline`: The inline padding. Set by the size classes from `--ui-button-padding-inline` and its size variants, and on a default-size text button from `--ui-button-text-padding-inline` when a theme sets it.
-- `--_radius`: The corner radius. Defaults to `--ui-button-radius`, or `--ui-radius` when the theme doesn't set it, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`. `.ui-round` makes it round.
-- `--_size`: The height, and the width of an icon-only button. Defaults to `--ui-button-size`, set by the size classes.
-- `--_start-end-radius`: The radius of the start-end corner. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the button joins another control.
-- `--_start-start-radius`: The radius of the start-start corner. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the button joins the control before it.
+- `--_radius`: The corner radius, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`. `.ui-round` makes it round. Default: `--ui-button-radius`, then `--ui-control-radius`, then `--ui-radius`.
+- `--_size`: The height, and the width of an icon-only button. Set by the size classes. Default: `--ui-button-size`.
+- `--_start-end-radius`: The radius of the start-end corner. A `ControlGroup` sets it to `0` where the button joins another control. Default: `--_radius`.
+- `--_start-start-radius`: The radius of the start-start corner. A `ControlGroup` sets it to `0` where the button joins the control before it. Default: `--_radius`.
 
 Outputs: `--_accent-text`, `--_actions-shift`, `--_bg-color`, `--_border-color`, `--_duration`, `--_filled-active-bg-color`, `--_filled-hover-bg-color`, `--_outlined-active-bg-color`, `--_outlined-active-border-color`, `--_outlined-active-text-color`, `--_outlined-bg-color`, `--_outlined-hover-bg-color`, `--_outlined-hover-border-color`, `--_outlined-hover-text-color`, `--_rest-shadow`, `--_selected-bg-color`, `--_selected-text-color`, `--_selected-tint-bg-color`, `--_shadow`, `--_text-color`, `--_tonal-active-bg-color`, `--_tonal-active-text-color`, `--_tonal-hover-bg-color`, `--_tonal-hover-text-color`, `--_tonal-selected-bg-color`, `--_transparent-active-bg-color` and `--_transparent-hover-bg-color`.
 
 ### list.css
 
-- `--_bg-color`: Background of the list and its items. `--ui-list-bg-color`, or `--ui-surface-filled` when a theme leaves it unset; `.ui-transparent` and `.ui-tonal` set it.
-- `--_check-image`: The check on the selected item of a `.ui-menu`, a `[role="listbox"]` list or a select picker, as an image used as a mask in the text color. Defaults to `--ui-icon-check`.
-- `--_description-text-color`: Text color of the description paragraph in an item. `--ui-text-subtle`, and `--ui-on-selected` on a selected or current row when a theme sets it.
-- `--_divider-border-color`: Color of the lines between items in `.ui-bordered` and on `.ui-border-top`. Defaults to `--ui-border-color`, mixed with 20% `--ui-text-strong` in `.ui-tonal`.
-- `--_divider-gap`: Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle: twice `--ui-list-divider-gap`, or `--ui-space-4` when a theme leaves it unset; a menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.
-- `--_hover-bg-color`: Background of hovered items. `--ui-list-item-hover-bg-color`, or `--ui-primary` at `--ui-state-hover-alpha-accent` when a theme leaves it unset.
-- `--_hover-text-color`: Text color of hovered items. `--ui-list-item-hover-text-color`; when a theme leaves it unset, items keep their own color. Critical `Menu` items set it to their own color.
-- `--_item-ease`: Easing of the row transitions. Defaults to `--ui-ease`.
-- `--_item-gap`: Gap between the content of an item. `--ui-list-item-gap`, or `--ui-space-4` when a theme leaves it unset. Smaller in `.ui-dense`.
-- `--_item-min-block-size`: Least height of items and options. `--ui-list-item-size`, or `--ui-control-size` when a theme leaves it unset; a menu reads `--ui-menu-item-size` first. Dense lists set their own.
-- `--_item-padding-block`: Vertical padding of items and options. `--ui-list-item-padding-block`, or `--ui-space-2` when a theme leaves it unset; a menu reads `--ui-menu-item-padding-block` first. Dense lists set their own.
-- `--_item-padding-inline`: Horizontal padding of items, headings and options. `--ui-list-item-padding-inline`, or `--ui-space-4` when a theme leaves it unset.
+- `--_bg-color`: Background of the list and its items. `.ui-transparent` and `.ui-tonal` set it. Default: `--ui-list-bg-color`, then `--ui-surface-filled`.
+- `--_check-image`: The check on the selected item of a `.ui-menu`, a `[role="listbox"]` list or a select picker, as an image used as a mask in the text color. Default: `--ui-icon-check`.
+- `--_description-text-color`: Text color of the description paragraph in an item, and `--ui-on-selected` on a selected or current row when a theme sets it. Default: `--ui-text-subtle`.
+- `--_divider-border-color`: Color of the lines between items in `.ui-bordered` and on `.ui-border-top`, mixed with 20% `--ui-text-strong` in `.ui-tonal`. Default: `--ui-border-color`.
+- `--_divider-gap`: Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle. A menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`. Default: `calc(2 * var(--ui-list-divider-gap, var(--ui-space-2)))`.
+- `--_hover-bg-color`: Background of hovered items. Default: `--ui-list-item-hover-bg-color`, then `oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))`.
+- `--_hover-text-color`: Text color of hovered items. When a theme leaves `--ui-list-item-hover-text-color` unset, items keep their own color. Critical `Menu` items set it to their own color. Default: `--ui-list-item-hover-text-color`.
+- `--_item-ease`: Easing of the row transitions. Default: `--ui-ease`.
+- `--_item-gap`: Gap between the content of an item. Smaller in `.ui-dense`. Default: `--ui-list-item-gap`, then `--ui-space-4`.
+- `--_item-min-block-size`: Least height of items and options. A menu reads `--ui-menu-item-size` first. Dense lists set their own. Default: `--ui-list-item-size`, then `--ui-control-size`.
+- `--_item-padding-block`: Vertical padding of items and options. A menu reads `--ui-menu-item-padding-block` first. Dense lists set their own. Default: `--ui-list-item-padding-block`, then `--ui-space-2`.
+- `--_item-padding-inline`: Horizontal padding of items, headings and options. Default: `--ui-list-item-padding-inline`, then `--ui-space-4`.
 - `--_motion`: Motion multiplier for the row transitions of a `.ui-list`. `0` turns them off. A `Menu` and a select picker read their own.
-- `--_padding-inline`: Horizontal padding between the edge of the list and its items. `0px`; a `Menu` and the select picker set it from `--ui-menu-padding-inline`. The lines between items reach past it to the edges.
-- `--_radius`: The corner radius of a `.ui-list`. Defaults to `--ui-radius`, and `0` when the list is a direct child of a `Card`, `Accordion` or `Dialog`, which round and clip it themselves.
-- `--_selected-bg-color`: Background of selected and current items and options. `--ui-selected` when the theme sets it, otherwise `--ui-primary` at `--ui-state-selected-alpha-accent`, stronger than `--_hover-bg-color`. With more contrast it is `--_hover-bg-color`, so the text keeps 7:1, and the bar marks the row.
-- `--_selected-indicator-bg-color`: Color of the bar on the start edge of selected and current items and options, which marks them without relying on the fill. Defaults to `--ui-selected-strong`.
-- `--_selected-indicator-size`: Width of the bar on selected and current items. Defaults to `--ui-border-width-large`.
-- `--_selected-text-color`: Text color of a chosen select option and its description. `--ui-on-selected`; a select sets it from `--ui-select-selected-text-color` first. When neither is set, the option keeps its own color.
-- `--_start-image-size`: Width of a square image in `.ui-start`.
-- `--_start-size`: Maximum size of leading and trailing icons, and the indent of `.ui-inset` items. Smaller in `.ui-dense`.
-- `--_start-video-size`: Height of a video in `.ui-start`, which keeps a 16:9 ratio.
+- `--_padding-inline`: Horizontal padding between the edge of the list and its items. A `Menu` and the select picker set it from `--ui-menu-padding-inline`. The lines between items reach past it to the edges. Default: `0px`.
+- `--_radius`: The corner radius of a `.ui-list`, `0` when the list is a direct child of a `Card`, `Accordion` or `Dialog`, which round and clip it themselves. Default: `--ui-radius`.
+- `--_selected-bg-color`: Background of selected and current items and options, stronger than `--_hover-bg-color`. With more contrast it is `--_hover-bg-color`, so the text keeps 7:1, and the bar marks the row. Default: `--ui-selected`, then `oklch(from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent))`.
+- `--_selected-indicator-bg-color`: Color of the bar on the start edge of selected and current items and options, which marks them without relying on the fill. Default: `--ui-selected-strong`.
+- `--_selected-indicator-size`: Width of the bar on selected and current items. Default: `--ui-border-width-large`.
+- `--_selected-text-color`: Text color of a chosen select option and its description. A select sets it from `--ui-select-selected-text-color` first. When neither is set, the option keeps its own color. Default: `--ui-on-selected`.
+- `--_start-image-size`: Width of a square image in `.ui-start`. Default: `3.5rem`.
+- `--_start-size`: Maximum size of leading and trailing icons, and the indent of `.ui-inset` items. Smaller in `.ui-dense`. Default: `--ui-icon-size`.
+- `--_start-video-size`: Height of a video in `.ui-start`, which keeps a 16:9 ratio. Default: `4rem`.
 
 Outputs: `--_font-size`, `--_icon-size`, `--_item-duration`, `--_selected-indicator-offset`, `--_selected-shadow` and `--_size`.
 
 ### progress.css
 
-- `--_accent`: Color of the bar, and of a `Meter` fill in its optimum range. Defaults to `--ui-selected-strong`, the global token Stepper and Timeline read for the done part of their track, which is `--ui-primary` unless a theme sets it.
-- `--_bg-color`: Color of the track. `--ui-track-bg-color` when the theme sets it, otherwise `--ui-surface-tonal`; `.ui-filled` sets it to `--ui-surface-filled`.
-- `--_block-size`: Height of the track of a `Progress` or a `Meter`. Defaults to `--ui-progress-block-size`, else `--ui-space-1`. `.ui-round` reads `--_ring-size` instead.
-- `--_ease`: Easing of the value transition. Defaults to `--ui-ease-enter`.
-- `--_loop-duration`: Length of one cycle of the indeterminate animation, and of the pulse that replaces it when `--_motion` is `0`. `2s` by default, multiplied by `--_motion`.
-- `--_motion`: Motion multiplier for the value transition and the indeterminate animation.
-- `--_ring-border-width`: Thickness of the ring of `.ui-round`. Defaults to `--ui-border-width-large`.
-- `--_ring-size`: Width and height of `.ui-round`. Defaults to `--ui-icon-size-large`.
+- `--_accent`: Color of the bar, and of a `Meter` fill in its optimum range, like the done part of the `Stepper` and `Timeline` tracks. Default: `--ui-selected-strong`.
+- `--_bg-color`: Color of the track. `.ui-filled` sets it to `--ui-surface-filled`. Default: `--ui-track-bg-color`, then `--ui-surface-tonal`.
+- `--_block-size`: Height of the track of a `Progress` or a `Meter`. `.ui-round` reads `--_ring-size` instead. Default: `--ui-progress-block-size`, then `--ui-space-1`.
+- `--_ease`: Easing of the value transition. Default: `--ui-ease-enter`.
+- `--_loop-duration`: Length of one cycle of the indeterminate animation, and of the pulse that replaces it when `--_motion` is `0`, multiplied by `--_motion`. Default: `2s`.
+- `--_motion`: Motion multiplier for the value transition and the indeterminate animation. Default: `--ui-motion`.
+- `--_ring-border-width`: Thickness of the ring of `.ui-round`. Default: `--ui-border-width-large`.
+- `--_ring-size`: Width and height of `.ui-round`. Default: `--ui-icon-size-large`.
 
 Outputs: `--_duration` and `--_ring-fraction`.
 

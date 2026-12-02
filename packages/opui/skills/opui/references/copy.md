@@ -43,9 +43,9 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### copy.css
 
-- `--_bg-color`: Background of the label. Defaults to `--ui-surface-raised`.
-- `--_motion`: Motion multiplier for the reveal and the fade. `0` turns them off.
-- `--_offset`: The gap between the label and the button.
+- `--_bg-color`: Background of the label. Default: `--ui-surface-overlay`, then `--ui-surface-raised`.
+- `--_motion`: Motion multiplier for the reveal and the fade. `0` turns them off. Default: `--ui-motion`.
+- `--_offset`: The gap between the label and the button. Default: `--ui-space-1`.
 
 Outputs: `--_accent`, `--_border-color`, `--_duration`, `--_ease`, `--_font-size`, `--_hidden-clip-path`, `--_radius`, `--_shadow`, `--_shown-clip-path` and `--_text-color`.
 

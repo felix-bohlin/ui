@@ -3,12 +3,11 @@ import type { CustomProperties } from "../types"
 export default {
   "--_duration": {
     description:
-      "Duration of the header shadow transition in `.ui-sticky-header`, `--ui-duration` times `--_motion`.",
+      "Duration of the header shadow transition in `.ui-sticky-header`.",
     kind: "output",
   },
   "--_ease": {
-    description:
-      "Easing of the row and header shadow transitions. Defaults to `--ui-ease`.",
+    description: "Easing of the row and header shadow transitions.",
     kind: "input",
   },
   "--_motion": {
@@ -17,13 +16,12 @@ export default {
     kind: "input",
   },
   "--_radius": {
-    description:
-      "Corner radius of the table and its corner cells. `--ui-table-radius`, or `--ui-radius` when a theme leaves it unset.",
+    description: "Corner radius of the table and its corner cells.",
     kind: "input",
   },
   "--_row-duration": {
     description:
-      "Duration of the row hover transition, `--ui-duration-fast` times `--_motion`. A hovered row changes at once and fades back over this duration.",
+      "Duration of the row hover transition. A hovered row changes at once and fades back over this duration.",
     kind: "output",
   },
   "--_scroll-shadow": {

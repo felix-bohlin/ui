@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_accent": {
     description:
-      "Fill and border of the checked input. `--ui-choice-accent` when the theme sets it, else `--ui-control-accent`, otherwise `--ui-primary` with its lightness capped in dark mode, and `--ui-invalid`, capped the same way, when invalid.",
+      "Fill and border of the checked input, and `--ui-invalid`, with its lightness capped in dark mode, when invalid.",
     kind: "input",
   },
   "--_bg-color": {
@@ -22,12 +22,11 @@ export default {
     kind: "output",
   },
   "--_duration": {
-    description:
-      "Duration of the transitions, `--ui-duration` times `--_motion`.",
+    description: "Duration of the transitions.",
     kind: "output",
   },
   "--_ease": {
-    description: "Easing of the transitions. Defaults to `--ui-ease`.",
+    description: "Easing of the transitions.",
     kind: "input",
   },
   "--_hover-bg-color": {
@@ -46,7 +45,7 @@ export default {
   },
   "--_on-accent": {
     description:
-      "Color of the checkmark, dash and dots on `--_accent`. `--ui-choice-on-accent` when the theme sets it, else `--ui-control-on-accent`, otherwise `--ui-on-primary`, or `--ui-on-fill` in dark mode. `--ui-on-fill` when invalid.",
+      "Color of the checkmark, dash and dots on `--_accent`. `--ui-on-fill` when invalid.",
     kind: "input",
   },
   "--_padding": {

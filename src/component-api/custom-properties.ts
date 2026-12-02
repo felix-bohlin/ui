@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import { catalog } from "./catalog.glob"
+import localDefaults from "./local-defaults.json" with { type: "json" }
 import type { CustomProperties } from "./types"
 
 const modules = import.meta.glob<{ default: CustomProperties }>(
@@ -37,7 +38,13 @@ export const declaredCustomProperties = (stylesheet: string) =>
     ),
   ].toSorted()
 
+const defaults: Record<string, Record<string, string[]>> = localDefaults
+
 export const customPropertyRows = (stylesheet: string) =>
   Object.entries(customProperties[stylesheet] ?? {})
-    .map(([name, property]) => ({ name, ...property }))
+    .map(([name, property]) => ({
+      default: defaults[stylesheet]?.[name],
+      name,
+      ...property,
+    }))
     .toSorted((a, b) => a.name.localeCompare(b.name))

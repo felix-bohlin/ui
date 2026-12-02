@@ -95,25 +95,25 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### tabs.css
 
-- `--_accent`: Color of the selected label, and of the indicator of `.ui-line`. `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset.
-- `--_ease`: Easing of the transitions and focus ring. Defaults to `--ui-ease`.
-- `--_indicator-bg-color`: Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-indicator-bg-color` and falls back to `--_accent`.
-- `--_indicator-size`: Thickness of the line under the selected tab. `--ui-tabs-indicator-size`, or `--ui-border-width-large` when a theme leaves it unset.
-- `--_inset`: Gap between the track edge and the selected tab's background. `0px` in `.ui-line`.
-- `--_motion`: Motion multiplier for the transitions. `0` turns them off.
-- `--_padding-inline`: Inline padding of a tab. `--ui-tabs-padding-inline`, or `--ui-space-4` when a theme leaves it unset.
-- `--_panel-gap`: Space between the tab list and the panel. Defaults to `--ui-space-2`.
-- `--_radius`: Corner radius of the track. The selected tab's radius is reduced by `--_inset` and `--_track-border-width`.
-- `--_selected-bg-color`: Background of the selected tab. Defaults to `--ui-surface`, and in dark mode to `--ui-text-strong` at `--ui-state-selected-alpha-accent`; the variant classes set it.
-- `--_selected-border-color`: Border color of the selected tab. `--ui-control-border-color`, or `--ui-field-border-color` when the theme doesn't set it, so the pill reaches 3:1 against the track. `.ui-filled` sets it to `--ui-control-border-color-filled`, `transparent` when the theme doesn't set it, and `.ui-line` and `.ui-outlined` to `transparent`.
-- `--_selected-radius`: Corner radius of the selected tab. `--ui-tabs-selected-radius`, or `--_radius` less `--_inset` and `--_track-border-width`, so the corners nest.
-- `--_selected-shadow`: Shadow of the selected tab. Defaults to `--ui-shadow-selected`. `.ui-line` and `.ui-outlined` remove it.
-- `--_selected-text-color`: Text color of the selected tab. Defaults to `--_accent`, and `.ui-filled` sets it to `--ui-on-selected-strong`.
-- `--_size`: Least height of a tab. `--ui-tabs-size`, or `auto` when a theme leaves it unset. `auto` in `.ui-line` and `.ui-vertical`.
-- `--_text-color`: Text color of the unselected tabs. Defaults to `--ui-text-subtle`.
-- `--_track-bg-color`: Background of each tab label, which together make the track behind the selected pill. `--ui-tabs-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.
-- `--_track-border-color`: Border color of the track. `.ui-outlined` sets it to `--ui-control-border-color`, or `--ui-border-color` when the theme doesn't set it.
-- `--_track-border-width`: Border width of the track. `0px` in `.ui-line`.
+- `--_accent`: Color of the selected label, and of the indicator of `.ui-line`. Default: `--ui-tabs-accent`, then `--ui-text-strong`.
+- `--_ease`: Easing of the transitions and focus ring. Default: `--ui-ease`.
+- `--_indicator-bg-color`: Color of the line under the selected tab. `.ui-line` reads `--ui-tabs-indicator-bg-color` and falls back to `--_accent`. Default: `transparent`.
+- `--_indicator-size`: Thickness of the line under the selected tab. Default: `--ui-tabs-indicator-size`, then `--ui-border-width-large`.
+- `--_inset`: Gap between the track edge and the selected tab's background. `0px` in `.ui-line`. Default: `calc(var(--ui-tabs-selected-inset, var(--ui-space-1)) - var(--_track-border-width))`.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_padding-inline`: Inline padding of a tab. Default: `--ui-tabs-padding-inline`, then `--ui-space-4`.
+- `--_panel-gap`: Space between the tab list and the panel. Default: `--ui-space-2`.
+- `--_radius`: Corner radius of the track. The selected tab's radius is reduced by `--_inset` and `--_track-border-width`. Default: `--ui-tabs-radius`, then `--ui-control-radius`, then `--ui-radius`.
+- `--_selected-bg-color`: Background of the selected tab. The variant classes set it. Default: `--ui-tabs-selected-bg-color`, then `light-dark(var(--ui-surface), oklch(from var(--ui-text-strong) l c h / var(--ui-state-selected-alpha-accent)))`.
+- `--_selected-border-color`: Border color of the selected tab, so the pill reaches 3:1 against the track. `.ui-filled` sets it to `--ui-control-border-color-filled`, `transparent` when the theme doesn't set it, and `.ui-line` and `.ui-outlined` to `transparent`. Default: `--ui-tabs-selected-border-color`, then `--ui-control-border-color`, then `--ui-field-border-color`.
+- `--_selected-radius`: Corner radius of the selected tab, so the corners nest. Default: `--ui-tabs-selected-radius`, then `calc(var(--_radius) - var(--_inset) - var(--_track-border-width))`.
+- `--_selected-shadow`: Shadow of the selected tab. `.ui-line` and `.ui-outlined` remove it. Default: `--ui-shadow-selected`.
+- `--_selected-text-color`: Text color of the selected tab. `.ui-filled` sets it to `--ui-on-selected-strong`. Default: `--_accent`.
+- `--_size`: Least height of a tab. `auto` in `.ui-line` and `.ui-vertical`. Default: `--ui-tabs-size`, then `auto`.
+- `--_text-color`: Text color of the unselected tabs. Default: `--ui-tabs-text-color`, then `--ui-text-subtle`.
+- `--_track-bg-color`: Background of each tab label, which together make the track behind the selected pill. Default: `--ui-tabs-bg-color`, then `--ui-surface-tonal`.
+- `--_track-border-color`: Border color of the track. `.ui-outlined` sets it to `--ui-control-border-color`, or `--ui-border-color` when the theme doesn't set it. Default: `--ui-tabs-border-color`, then `transparent`.
+- `--_track-border-width`: Border width of the track. `0px` in `.ui-line`. Default: `--ui-border-width`.
 
 Outputs: `--_duration`, `--_focus-ring-duration`, `--_indicator-duration` and `--_panel-padding`.
 

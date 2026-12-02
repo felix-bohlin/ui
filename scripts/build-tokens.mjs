@@ -1,4 +1,10 @@
-import { readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
@@ -34,10 +40,12 @@ const main = () => {
     strict: true,
   })
   const read = (file) => readFileSync(join(root, file), "utf8")
+  const written = (file) =>
+    existsSync(join(root, file)) ? read(file) : undefined
   const sheets = stylesheets()
   const { outputs, problems } = generate({ read, sheets })
   const stale = [...outputs]
-    .filter(([file, code]) => read(file) !== code)
+    .filter(([file, code]) => written(file) !== code)
     .map(([file]) => `${file} is stale: run pnpm build-tokens`)
   if (values.check) {
     const errors = [...problems, ...stale]
@@ -51,7 +59,7 @@ const main = () => {
     return
   }
   for (const [file, code] of outputs) {
-    if (read(file) === code) continue
+    if (written(file) === code) continue
     writeFileSync(join(root, file), code)
     console.log(`Wrote ${file}`)
   }

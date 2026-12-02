@@ -45,35 +45,35 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### carousel.css
 
-- `--_block-size`: The height of `.ui-vertical`.
-- `--_button-bg-color`: Background of the scroll buttons. Defaults to `--ui-surface-inverse`. The icon is drawn in its inverse, so keep it very dark or very light.
-- `--_button-disabled-opacity`: Opacity of disabled scroll buttons. `0` hides them, `.ui-persistent-buttons` sets `1`.
-- `--_button-image`: Icon of the scroll buttons, pointing forward. Defaults to `--ui-icon-next`. Draw it in black, as icon sets do: the button shows it in the inverse of `--_button-bg-color`. The previous button mirrors it.
-- `--_button-image-size`: The icon size in the scroll buttons. Defaults to `--ui-carousel-button-icon-size`, else `60%`.
-- `--_button-inset`: Space between the scroll buttons and the carousel edge.
-- `--_button-next-label`: Accessible name of the next button, a CSS string. `nextLabel` sets it.
-- `--_button-previous-label`: Accessible name of the previous button, a CSS string. `previousLabel` sets it.
-- `--_button-shadow`: Shadow of the scroll buttons. Defaults to `--ui-shadow-overlay`.
-- `--_button-size`: Size of the scroll buttons. Defaults to `--ui-carousel-button-size`, else `--ui-button-size-small`.
-- `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
-- `--_gap`: Space between items.
-- `--_items-per-view`: Number of items per view.
-- `--_marker-bg-color`: Fill of the other markers. Defaults to `transparent`.
-- `--_marker-border-color`: Ring of the other markers. Defaults to `--ui-text`, which keeps its contrast against the page in every theme.
-- `--_marker-gap`: Space between markers.
-- `--_marker-group-offset`: Distance from the items to the markers in either orientation: the `margin-block-start` of `::scroll-marker-group`, and in `.ui-vertical` the room at the inline end of the items and the group's `inset-inline-start`.
-- `--_marker-label`: Accessible name of each marker, CSS strings with `counter(ui-carousel-item)` where the item number goes. `markerLabel` sets it.
-- `--_marker-selected-bg-color`: Fill and ring of the current marker. Defaults to `--ui-selected-strong`.
-- `--_marker-selected-padding`: Inset of the current marker's dot, smaller than the `--ui-space-2` of the other markers, so the current dot is larger. Defaults to `--ui-space-1`.
-- `--_marker-size`: Size of the markers: `--ui-space-6`, and at least `--ui-target-min-size`, so they stay pointer targets in a theme with a smaller spacing scale. The dot sits inside, inset by `--ui-space-2`.
-- `--_media-aspect-ratio`: Aspect ratio of `img`, `video` and `iframe` in items.
-- `--_media-fit`: How `img`, `video` and `iframe` in items fill their aspect ratio: `cover` crops them, `contain` shows them whole, like photos of mixed orientation in a viewer.
-- `--_media-radius`: Corner radius of `img`, `video` and `iframe` in items. Defaults to `--ui-radius`.
-- `--_motion`: Motion multiplier for the button and marker transitions. `0` turns them off.
-- `--_padding-block`: Block padding of `.ui-vertical`, showing the neighboring items. Set by `.ui-peek`.
-- `--_padding-inline`: The inline padding, showing the neighboring items. Set by `.ui-peek`.
-- `--_shadow-room`: Room around the items for their box shadows, so the scroll container doesn't clip them: padding that a negative margin cancels, so the layout stays the same. On the scroll axis it is capped by `--_block-room` and `--_inline-room`. Defaults to `--ui-space-4`.
-- `--_snap-align`: Snap alignment of items. `.ui-align-center` sets `center`.
+- `--_block-size`: The height of `.ui-vertical`. Default: `24rem`.
+- `--_button-bg-color`: Background of the scroll buttons. The icon is drawn in its inverse, so keep it very dark or very light. Default: `--ui-surface-inverse`.
+- `--_button-disabled-opacity`: Opacity of disabled scroll buttons. `0` hides them, `.ui-persistent-buttons` sets `1`. Default: `0`.
+- `--_button-image`: Icon of the scroll buttons, pointing forward. Draw it in black, as icon sets do: the button shows it in the inverse of `--_button-bg-color`. The previous button mirrors it. Default: `--ui-icon-next`.
+- `--_button-image-size`: The icon size in the scroll buttons. Default: `--ui-carousel-button-icon-size`, then `60%`.
+- `--_button-inset`: Space between the scroll buttons and the carousel edge. Default: `--ui-space-2`.
+- `--_button-next-label`: Accessible name of the next button, a CSS string. `nextLabel` sets it. Default: `"Next"`.
+- `--_button-previous-label`: Accessible name of the previous button, a CSS string. `previousLabel` sets it. Default: `"Previous"`.
+- `--_button-shadow`: Shadow of the scroll buttons. Default: `--ui-shadow-overlay`.
+- `--_button-size`: Size of the scroll buttons. Default: `--ui-carousel-button-size`, then `--ui-button-size-small`.
+- `--_ease`: Easing of the transitions. Default: `--ui-ease`.
+- `--_gap`: Space between items. Default: `--ui-space-4`.
+- `--_items-per-view`: Number of items per view. Default: `1`.
+- `--_marker-bg-color`: Fill of the other markers. Default: `transparent`.
+- `--_marker-border-color`: Ring of the other markers. Default: `--ui-text`.
+- `--_marker-gap`: Space between markers. Default: `0px`.
+- `--_marker-group-offset`: Distance from the items to the markers in either orientation: the `margin-block-start` of `::scroll-marker-group`, and in `.ui-vertical` the room at the inline end of the items and the group's `inset-inline-start`. Default: `--ui-space-4`.
+- `--_marker-label`: Accessible name of each marker, CSS strings with `counter(ui-carousel-item)` where the item number goes. `markerLabel` sets it. Default: `"Slide " counter(ui-carousel-item)`.
+- `--_marker-selected-bg-color`: Fill and ring of the current marker. Default: `--ui-selected-strong`.
+- `--_marker-selected-padding`: Inset of the current marker's dot, smaller than the `--ui-space-2` of the other markers, so the current dot is larger. Default: `--ui-space-1`.
+- `--_marker-size`: Size of the markers, at least `--ui-target-min-size`, so they stay pointer targets in a theme with a smaller spacing scale. The dot sits inside, inset by `--ui-space-2`. Default: `max(var(--ui-target-min-size), var(--ui-space-6))`.
+- `--_media-aspect-ratio`: Aspect ratio of `img`, `video` and `iframe` in items. Default: `16 / 9`.
+- `--_media-fit`: How `img`, `video` and `iframe` in items fill their aspect ratio: `cover` crops them, `contain` shows them whole, like photos of mixed orientation in a viewer. Default: `cover`.
+- `--_media-radius`: Corner radius of `img`, `video` and `iframe` in items. Default: `--ui-carousel-media-radius`, then `--ui-radius`.
+- `--_motion`: Motion multiplier for the button and marker transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_padding-block`: Block padding of `.ui-vertical`, showing the neighboring items. Set by `.ui-peek`. Default: `0px`.
+- `--_padding-inline`: The inline padding, showing the neighboring items. Set by `.ui-peek`. Default: `0px`.
+- `--_shadow-room`: Room around the items for their box shadows, so the scroll container doesn't clip them: padding that a negative margin cancels, so the layout stays the same. On the scroll axis it is capped by `--_block-room` and `--_inline-room`. Default: `--ui-space-4`.
+- `--_snap-align`: Snap alignment of items. `.ui-align-center` sets `center`. Default: `start`.
 
 Outputs: `--_block-room`, `--_button-border-color`, `--_button-disabled-border-color`, `--_button-end-flip`, `--_button-flip`, `--_button-scale`, `--_button-start-flip`, `--_duration`, `--_inline-room`, `--_item-size` and `--_scale-duration`.
 

@@ -13,6 +13,9 @@ const REFERENCES = path.resolve(ROOT, "packages/opui/skills/opui/references")
 const COMPONENT_API = path.resolve(ROOT, "src/component-api")
 const COMPONENTS = path.resolve(ROOT, "packages/opui/components")
 const EXAMPLES = path.resolve(ROOT, "src/component-examples")
+const LOCAL_DEFAULTS = JSON.parse(
+  fs.readFileSync(path.join(COMPONENT_API, "local-defaults.json"), "utf8"),
+)
 
 process.chdir(ROOT)
 
@@ -90,7 +93,11 @@ async function readCustomProperties(stylesheet) {
   if (!fs.existsSync(file)) return []
   const { default: properties } = await import(pathToFileURL(file).href)
   return Object.entries(properties)
-    .map(([name, property]) => ({ name, ...property }))
+    .map(([name, property]) => ({
+      default: LOCAL_DEFAULTS[stylesheet]?.[name],
+      name,
+      ...property,
+    }))
     .toSorted((a, b) => a.name.localeCompare(b.name, "en"))
 }
 
@@ -474,7 +481,7 @@ async function stylesheetSection(stylesheets) {
         "",
         ...inputs.map(
           (property) =>
-            `- ${code(property.name)}: ${sentenceEnd(property.description)}`,
+            `- ${code(property.name)}: ${sentenceEnd(property.description)}${property.default ? ` Default: ${property.default.map(code).join(", then ")}.` : ""}`,
         ),
         ...(outputs.length > 0
           ? [

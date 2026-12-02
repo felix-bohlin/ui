@@ -87,7 +87,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### form.css
 
-- `--_field-min-inline-size`: Width a field in a horizontal `.ui-field-group` wraps at. Fields grow from it to share the row.
+- `--_field-min-inline-size`: Width a field in a horizontal `.ui-field-group` wraps at. Fields grow from it to share the row. Default: `11rem`.
 
 ## Theme tokens
 

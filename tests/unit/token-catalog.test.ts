@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import { buildTokens } from "../../src/tokens/build"
 import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
+import { localDefaults } from "../../src/tokens/local-defaults"
 import {
   readProblems,
   specProblems,
@@ -484,7 +485,7 @@ describe("the build", () => {
   const { outputs, problems } = buildTokens({
     palette: "",
     sections,
-    sheets: [{ css: sheet, file: "panel.css" }],
+    sheets: [{ css: sheet, file: "packages/opui/css/components/panel.css" }],
     theme,
   })
   const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
@@ -492,13 +493,17 @@ describe("the build", () => {
     outputs.get("src/utils/theme-builder-tokens.json")!,
   )
 
-  test("writes tokens.json and the Theme builder map from a spec that holds", () => {
+  test("writes tokens.json, the Theme builder map and the locals' defaults from a spec that holds", () => {
     expect(problems).toEqual([])
     expect([...outputs.keys()]).toEqual([
       "src/utils/theme-builder-tokens.json",
+      "src/component-api/local-defaults.json",
       "packages/opui/tokens.json",
     ])
     expect(Object.keys(json)).toEqual(["globals", "panel"])
+    expect(
+      JSON.parse(outputs.get("src/component-api/local-defaults.json")!),
+    ).toEqual({ panel: { "--_border-width": ["--ui-border-width"] } })
   })
 
   test("gives each kind of token its facts in tokens.json", () => {
@@ -557,5 +562,107 @@ describe("the build", () => {
       "--ui-panel-hover": {},
       "--ui-panel-accent-filled": { type: "color" },
     })
+  })
+})
+
+describe("the locals' defaults", () => {
+  const defaults = (css: string) =>
+    localDefaults([{ css, file: "packages/opui/css/components/panel.css" }])
+      .panel
+
+  test("reads the chain or the value of each local's first declaration", () => {
+    expect(
+      defaults(`@layer components.root {
+  :where(.ui-panel) {
+    --_radius: 0;
+    --_bg-color: var(--ui-panel-bg-color, var(--ui-surface-raised, white));
+    --_duration: calc(var(--ui-duration) * var(--_motion));
+    --_gap: var(--ui-space-2);
+
+    & > .ui-header {
+      --_title-size: var(--ui-font-size-h4);
+    }
+
+    &::backdrop {
+      --_blur: blur(2px);
+    }
+
+    &.ui-dense {
+      --_gap: var(--ui-space-1);
+    }
+  }
+}`),
+    ).toEqual({
+      "--_bg-color": ["--ui-panel-bg-color", "--ui-surface-raised", "white"],
+      "--_blur": ["blur(2px)"],
+      "--_duration": ["calc(var(--ui-duration) * var(--_motion))"],
+      "--_gap": ["--ui-space-2"],
+      "--_radius": ["0"],
+      "--_title-size": ["--ui-font-size-h4"],
+    })
+  })
+
+  test("gives none to a local a state, modifier, condition, plain negation or shallower rule sets", () => {
+    expect(
+      defaults(`@layer components.root {
+  :where(.ui-panel) {
+    --_inset: 0;
+    --_margin: var(--ui-space-1);
+    --_padding: var(--ui-space-2);
+    --_shadow: none;
+
+    &:not(:has(> .ui-button:not(:disabled))) {
+      --_shadow: var(--ui-shadow-surface);
+    }
+
+    &:where(:not(.ui-filled):has(> select)) {
+      --_padding: var(--ui-space-1);
+    }
+
+    &:not(.ui-transparent) {
+      --_margin: 0;
+    }
+
+    &:hover {
+      --_bg-color: var(--ui-surface-tonal);
+    }
+
+    &.ui-accent {
+      --_accent: var(--ui-palette-accent);
+    }
+
+    @container style(--ui-panel-edge: line) {
+      --_border-width: 1px;
+    }
+
+    @media (forced-colors: active) {
+      --_border-color: CanvasText;
+    }
+
+    & > .ui-header {
+      --_offset: 1px;
+    }
+  }
+
+  :where(.ui-panel-group) {
+    --_offset: 0;
+  }
+}`),
+    ).toEqual({
+      "--_inset": ["0"],
+      "--_padding": ["--ui-space-2"],
+      "--_shadow": ["none"],
+    })
+  })
+
+  test("reads only the component stylesheets", () => {
+    expect(
+      localDefaults([
+        {
+          css: ":root { --_gap: 1px; }",
+          file: "packages/opui/css/compat/panel.css",
+        },
+      ]),
+    ).toEqual({})
   })
 })

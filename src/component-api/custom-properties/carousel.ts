@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_block-room": {
     description:
-      "Shadow room on the block axis. `--_shadow-room`, and in `.ui-vertical` the part of it that the peek doesn't give, at most `--_gap` so the next item stays hidden.",
+      "Shadow room on the block axis. In `.ui-vertical`, the part of `--_shadow-room` that the peek doesn't give, at most `--_gap` so the next item stays hidden.",
     kind: "output",
   },
   "--_block-size": {
@@ -12,12 +12,11 @@ export default {
   },
   "--_button-bg-color": {
     description:
-      "Background of the scroll buttons. Defaults to `--ui-surface-inverse`. The icon is drawn in its inverse, so keep it very dark or very light.",
+      "Background of the scroll buttons. The icon is drawn in its inverse, so keep it very dark or very light.",
     kind: "input",
   },
   "--_button-border-color": {
-    description:
-      "Border color of the scroll buttons. `--ui-control-border-color-filled` when the theme sets it, otherwise a shade of `--_button-bg-color`.",
+    description: "Border color of the scroll buttons.",
     kind: "output",
   },
   "--_button-disabled-border-color": {
@@ -31,8 +30,7 @@ export default {
     kind: "input",
   },
   "--_button-end-flip": {
-    description:
-      "Mirrors the inline-end button. `1`, or `-1` in right-to-left.",
+    description: "Mirrors the inline-end button, `-1` in right-to-left.",
     kind: "output",
   },
   "--_button-flip": {
@@ -42,12 +40,11 @@ export default {
   },
   "--_button-image": {
     description:
-      "Icon of the scroll buttons, pointing forward. Defaults to `--ui-icon-next`. Draw it in black, as icon sets do: the button shows it in the inverse of `--_button-bg-color`. The previous button mirrors it.",
+      "Icon of the scroll buttons, pointing forward. Draw it in black, as icon sets do: the button shows it in the inverse of `--_button-bg-color`. The previous button mirrors it.",
     kind: "input",
   },
   "--_button-image-size": {
-    description:
-      "The icon size in the scroll buttons. Defaults to `--ui-carousel-button-icon-size`, else `60%`.",
+    description: "The icon size in the scroll buttons.",
     kind: "input",
   },
   "--_button-inset": {
@@ -69,27 +66,23 @@ export default {
     kind: "output",
   },
   "--_button-shadow": {
-    description:
-      "Shadow of the scroll buttons. Defaults to `--ui-shadow-overlay`.",
+    description: "Shadow of the scroll buttons.",
     kind: "input",
   },
   "--_button-size": {
-    description:
-      "Size of the scroll buttons. Defaults to `--ui-carousel-button-size`, else `--ui-button-size-small`.",
+    description: "Size of the scroll buttons.",
     kind: "input",
   },
   "--_button-start-flip": {
-    description:
-      "Mirrors the inline-start button. `-1`, or `1` in right-to-left.",
+    description: "Mirrors the inline-start button, `1` in right-to-left.",
     kind: "output",
   },
   "--_duration": {
-    description:
-      "Duration of the transitions and focus ring animation, `--ui-duration` times `--_motion`.",
+    description: "Duration of the transitions and focus ring animation.",
     kind: "output",
   },
   "--_ease": {
-    description: "Easing of the transitions. Defaults to `--ui-ease`.",
+    description: "Easing of the transitions.",
     kind: "input",
   },
   "--_gap": {
@@ -111,12 +104,11 @@ export default {
     kind: "input",
   },
   "--_marker-bg-color": {
-    description: "Fill of the other markers. Defaults to `transparent`.",
+    description: "Fill of the other markers.",
     kind: "input",
   },
   "--_marker-border-color": {
-    description:
-      "Ring of the other markers. Defaults to `--ui-text`, which keeps its contrast against the page in every theme.",
+    description: "Ring of the other markers.",
     kind: "input",
   },
   "--_marker-gap": {
@@ -134,18 +126,17 @@ export default {
     kind: "input",
   },
   "--_marker-selected-bg-color": {
-    description:
-      "Fill and ring of the current marker. Defaults to `--ui-selected-strong`.",
+    description: "Fill and ring of the current marker.",
     kind: "input",
   },
   "--_marker-selected-padding": {
     description:
-      "Inset of the current marker's dot, smaller than the `--ui-space-2` of the other markers, so the current dot is larger. Defaults to `--ui-space-1`.",
+      "Inset of the current marker's dot, smaller than the `--ui-space-2` of the other markers, so the current dot is larger.",
     kind: "input",
   },
   "--_marker-size": {
     description:
-      "Size of the markers: `--ui-space-6`, and at least `--ui-target-min-size`, so they stay pointer targets in a theme with a smaller spacing scale. The dot sits inside, inset by `--ui-space-2`.",
+      "Size of the markers, at least `--ui-target-min-size`, so they stay pointer targets in a theme with a smaller spacing scale. The dot sits inside, inset by `--ui-space-2`.",
     kind: "input",
   },
   "--_media-aspect-ratio": {
@@ -158,8 +149,7 @@ export default {
     kind: "input",
   },
   "--_media-radius": {
-    description:
-      "Corner radius of `img`, `video` and `iframe` in items. Defaults to `--ui-radius`.",
+    description: "Corner radius of `img`, `video` and `iframe` in items.",
     kind: "input",
   },
   "--_motion": {
@@ -178,13 +168,12 @@ export default {
     kind: "input",
   },
   "--_scale-duration": {
-    description:
-      "Duration of the scroll buttons' press scale, `--ui-duration-fast` times `--_motion`.",
+    description: "Duration of the scroll buttons' press scale.",
     kind: "output",
   },
   "--_shadow-room": {
     description:
-      "Room around the items for their box shadows, so the scroll container doesn't clip them: padding that a negative margin cancels, so the layout stays the same. On the scroll axis it is capped by `--_block-room` and `--_inline-room`. Defaults to `--ui-space-4`.",
+      "Room around the items for their box shadows, so the scroll container doesn't clip them: padding that a negative margin cancels, so the layout stays the same. On the scroll axis it is capped by `--_block-room` and `--_inline-room`.",
 
     kind: "input",
   },

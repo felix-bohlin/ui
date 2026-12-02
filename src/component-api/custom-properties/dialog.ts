@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_duration": {
     description:
-      "Duration of the open and close transitions and scroll shadows, `--ui-duration-slow` times `--_motion`.",
+      "Duration of the open and close transitions and scroll shadows.",
     kind: "output",
   },
   "--_ease": {
@@ -13,27 +13,25 @@ export default {
   },
   "--_elevated-bg-color": {
     description:
-      "Background of an elevated dialog. `card.css` declares it as `--ui-surface-raised`, and the dialog sets it to `--ui-dialog-bg-color`, which falls back to `--ui-surface-overlay`, then to it, like `Drawer` and `Menu`.",
+      "Background of an elevated dialog. `card.css` declares it, and the dialog sets its own, like `Drawer` and `Menu`.",
     kind: "input",
   },
   "--_elevated-bg-image": {
-    description:
-      "Image over the background of an elevated dialog. Defaults to `--ui-surface-raised-image`, `none` unless a theme sets it.",
+    description: "Image over the background of an elevated dialog.",
     kind: "input",
   },
   "--_elevated-shadow": {
     description:
-      "Shadow of the dialog. `card.css` declares it for `.ui-elevated` surfaces, and the dialog sets it to `--ui-dialog-shadow`, which falls back to `--ui-shadow-overlay`, like `Drawer` and `Menu`.",
+      "Shadow of the dialog. `card.css` declares it for `.ui-elevated` surfaces, and the dialog sets its own, like `Drawer` and `Menu`.",
     kind: "input",
   },
   "--_gap": {
     description:
-      "Gap between the header, content and footer. `card.css` declares it, and the dialog sets it to `--ui-dialog-gap`, which falls back to `--ui-card-gap`, then `--ui-space-4`.",
+      "Gap between the header, content and footer. `card.css` declares it, and the dialog sets its own.",
     kind: "input",
   },
   "--_max-inline-size": {
-    description:
-      "Maximum width, capped to fit the viewport. `--ui-dialog-max-inline-size`, or `60ch` when a theme leaves it unset.",
+    description: "Maximum width, capped to fit the viewport.",
     kind: "input",
   },
   "--_motion": {
@@ -42,7 +40,7 @@ export default {
   },
   "--_padding": {
     description:
-      "Padding of the header, content and footer. `card.css` declares it, and the dialog sets it to `--ui-dialog-padding`, which falls back to `--ui-card-padding`, then `--ui-space-4`.",
+      "Padding of the header, content and footer. `card.css` declares it, and the dialog sets its own.",
     kind: "input",
   },
 } satisfies CustomProperties

@@ -56,17 +56,17 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### breadcrumb.css
 
-- `--_current-font-weight`: Font weight of the current page. Defaults to `--ui-font-weight-emphasis`.
-- `--_current-text-color`: Color of the current page. Defaults to `--ui-text-strong`.
-- `--_ease`: Easing of the link color transition. Defaults to `--ui-ease`.
-- `--_font-size`: Font size of the trail. `--ui-font-size-body`, `--ui-font-size-caption` with `.ui-small`.
-- `--_font-weight`: Font weight of the levels above the current page. Defaults to `--ui-font-weight-body`.
-- `--_gap`: Space on each side of a separator. `--ui-space-2`, `--ui-space-1` with `.ui-small`.
-- `--_hover-text-color`: Color of a link on hover and keyboard focus, when it also gets its underline. Defaults to `--ui-text-strong`.
-- `--_motion`: Motion multiplier for the link color transition. `0` turns it off.
-- `--_separator`: The separator between two levels, as a string. Defaults to `"/"`. Screen readers skip it.
-- `--_separator-text-color`: Color of the separators, drawn or slotted. Defaults to `--ui-text-subtle`.
-- `--_text-color`: Color of the levels above the current page, and of the button of `.ui-overflow-menu`. Defaults to `--ui-text-subtle`.
+- `--_current-font-weight`: Font weight of the current page. Default: `--ui-font-weight-emphasis`.
+- `--_current-text-color`: Color of the current page. Default: `--ui-text-strong`.
+- `--_ease`: Easing of the link color transition. Default: `--ui-ease`.
+- `--_font-size`: Font size of the trail. `--ui-font-size-caption` with `.ui-small`. Default: `--ui-breadcrumb-font-size`, then `--ui-font-size-body`.
+- `--_font-weight`: Font weight of the levels above the current page. Default: `--ui-font-weight-body`.
+- `--_gap`: Space on each side of a separator. `--ui-space-1` with `.ui-small`. Default: `--ui-space-2`.
+- `--_hover-text-color`: Color of a link on hover and keyboard focus, when it also gets its underline. Default: `--ui-text-strong`.
+- `--_motion`: Motion multiplier for the link color transition. `0` turns it off. Default: `--ui-motion`.
+- `--_separator`: The separator between two levels, as a string. Screen readers skip it. Default: `"/"`.
+- `--_separator-text-color`: Color of the separators, drawn or slotted. Default: `--ui-text-subtle`.
+- `--_text-color`: Color of the levels above the current page, and of the button of `.ui-overflow-menu`. Default: `--ui-breadcrumb-text-color`, then `--ui-text-subtle`.
 
 Outputs: `--_duration`.
 

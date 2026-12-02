@@ -3,17 +3,16 @@ import type { CustomProperties } from "../types"
 export default {
   "--_actions-opacity": {
     description:
-      "Opacity of the actions on a device that can hover, while the message isn't hovered, doesn't hold focus and has no popover open. Defaults to `0`; `1` always shows them.",
+      "Opacity of the actions on a device that can hover, while the message isn't hovered, doesn't hold focus and has no popover open. `1` always shows them.",
     kind: "input",
   },
   "--_avatar-size": {
-    description:
-      "Size of the avatar next to the bubble. Defaults to `--ui-message-avatar-size`, else `--ui-control-size-small`.",
+    description: "Size of the avatar next to the bubble.",
     kind: "input",
   },
   "--_bg-color": {
     description:
-      "Background of the bubble. Defaults to `--ui-message-bg-color`, else `--ui-surface-tonal`, and `--ui-primary` with `.ui-outgoing`.",
+      "Background of the bubble. `--ui-primary` with `.ui-outgoing`.",
     kind: "input",
   },
   "--_block-end-radius": {
@@ -31,47 +30,43 @@ export default {
     kind: "output",
   },
   "--_duration": {
-    description:
-      "Duration of the fade of the actions, `--ui-duration` times `--_motion`.",
+    description: "Duration of the fade of the actions.",
     kind: "output",
   },
   "--_ease": {
-    description: "Easing of the fade of the actions. Defaults to `--ui-ease`.",
+    description: "Easing of the fade of the actions.",
     kind: "input",
   },
   "--_font-size": {
     description:
-      "Font size of the avatar's initials, set to `--ui-font-size-caption` on the `.ui-avatar` in the `start` slot.",
+      "Font size of the avatar's initials, set on the `.ui-avatar` in the `start` slot.",
     kind: "output",
   },
   "--_max-inline-size": {
-    description:
-      "Widest bubble. Defaults to `36rem`, or 85% of the list when that is narrower.",
+    description: "Widest bubble, at most 85% of the list.",
     kind: "input",
   },
   "--_motion": {
     description:
-      "Multiplies the typing animation and the fade of the actions. Defaults to `--ui-motion`, `0` under reduced motion.",
+      "Multiplies the typing animation and the fade of the actions. `0` under reduced motion.",
     kind: "input",
   },
   "--_radius": {
     description:
-      "Radius of the bubble corners. Defaults to `--ui-message-radius`, else `--ui-radius`, larger with `corner-shape: squircle` when the theme leaves `--ui-message-radius` unset.",
+      "Radius of the bubble corners, larger with `corner-shape: squircle` when the theme leaves `--ui-message-radius` unset.",
     kind: "input",
   },
   "--_size": {
-    description:
-      "Size of the `.ui-avatar` in the `start` slot, set to `--_avatar-size`.",
+    description: "Size of the `.ui-avatar` in the `start` slot.",
     kind: "output",
   },
   "--_text-color": {
     description:
-      "Text color in the bubble. Defaults to `--ui-text-strong`, and `--ui-on-primary` with `.ui-outgoing`.",
+      "Text color in the bubble. `--ui-on-primary` with `.ui-outgoing`.",
     kind: "input",
   },
   "--_tight-radius": {
-    description:
-      "Radius of the corners inside a run. Defaults to `--ui-radius-small`.",
+    description: "Radius of the corners inside a run.",
     kind: "input",
   },
 } satisfies CustomProperties

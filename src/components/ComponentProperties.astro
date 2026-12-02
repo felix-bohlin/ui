@@ -43,7 +43,8 @@ const stylesheets = pageStylesheets(slug)
   <p>
     Set these on the component itself, inline or in your own CSS. Inputs are the
     ones to set. Outputs are derived from the inputs and the current state, so
-    overriding one fixes it in every state.{" "}
+    overriding one fixes it in every state. The default comes from the
+    stylesheet, and in a chain the first value that is set wins.{" "}
     <DocLink
       href="/guide/customizing#component-properties"
       set:text="Customizing"
@@ -58,8 +59,9 @@ const stylesheets = pageStylesheets(slug)
     </p>}
     <DocsTable
       columns={[
-        { label: "Property", width: "30%" },
-        { label: "Kind", width: "15%" },
+        { label: "Property", width: "25%" },
+        { label: "Kind", width: "10%" },
+        { label: "Default", width: "25%" },
         { label: "Description" },
       ]}
     >
@@ -70,6 +72,15 @@ const stylesheets = pageStylesheets(slug)
         <TableCell>
           {row.kind === "input" ? "Input" : "Output"}
         </TableCell>
+        <TableCell
+          set:html={
+            row.default
+              ? formatInline(
+                  row.default.map((value) => `\`${value}\``).join(", then "),
+                )
+              : "-"
+          }
+        />
         <TableCell set:html={formatInline(row.description, link)} />
       </TableRow>)}
     </DocsTable>

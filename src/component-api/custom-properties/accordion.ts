@@ -10,13 +10,12 @@ export default {
     kind: "input",
   },
   "--_actions-padding-block-end": {
-    description:
-      "Bottom padding of `.ui-actions`. Defaults to `--_summary-padding-block`.",
+    description: "Bottom padding of `.ui-actions`.",
     kind: "input",
   },
   "--_actions-padding-inline": {
     description:
-      "Inline padding of `.ui-actions`. Defaults to `--_content-padding-inline`, and at least the focus ring's space.",
+      "Inline padding of `.ui-actions`, at least the focus ring's space.",
     kind: "input",
   },
   "--_bg-color": {
@@ -38,13 +37,11 @@ export default {
     kind: "input",
   },
   "--_content-padding-inline": {
-    description:
-      "Inline padding of `.ui-content`. Defaults to `--_padding-inline`.",
+    description: "Inline padding of `.ui-content`.",
     kind: "input",
   },
   "--_divider-border-color": {
-    description:
-      "Color of the border between items in a group. Defaults to `--ui-border-color`.",
+    description: "Color of the border between items in a group.",
     kind: "input",
   },
   "--_focus-ring-offset": {
@@ -53,8 +50,7 @@ export default {
     kind: "input",
   },
   "--_group-radius": {
-    description:
-      "Corner radius of the first and last item in a group. Defaults to `--ui-radius`.",
+    description: "Corner radius of the first and last item in a group.",
     kind: "input",
   },
   "--_item-padding-inline": {
@@ -64,17 +60,16 @@ export default {
   },
   "--_item-summary-bg-color": {
     description:
-      "Background of the item `summary` in a group. Defaults to `--ui-accordion-summary-bg-color`, else `transparent`, and `transparent` when the card is `.ui-transparent`.",
+      "Background of the item `summary` in a group. `transparent` when the card is `.ui-transparent`.",
     kind: "input",
   },
   "--_item-summary-padding-inline": {
-    description:
-      "Inline padding of the item `summary` in a group. Defaults to `--_item-padding-inline`.",
+    description: "Inline padding of the item `summary` in a group.",
     kind: "input",
   },
   "--_item-summary-text-color": {
     description:
-      "Text color of the item `summary` in a group. Defaults to `--ui-accordion-summary-text-color`, else `currentColor`, and `currentColor` when the card is `.ui-transparent`.",
+      "Text color of the item `summary` in a group. `currentColor` when the card is `.ui-transparent`.",
     kind: "input",
   },
   "--_margin-inline": {
@@ -88,8 +83,7 @@ export default {
     kind: "output",
   },
   "--_padding": {
-    description:
-      "Padding of `summary`, `.ui-content` and `.ui-actions`. Defaults to `--ui-accordion-padding`, else `--ui-card-padding`, else `--ui-space-4`.",
+    description: "Padding of `summary`, `.ui-content` and `.ui-actions`.",
     kind: "input",
   },
   "--_padding-inline": {
@@ -98,8 +92,7 @@ export default {
     kind: "input",
   },
   "--_radius": {
-    description:
-      "The corner radius, also of the `summary` focus ring. Defaults to `--ui-radius`.",
+    description: "The corner radius, also of the `summary` focus ring.",
     kind: "input",
   },
   "--_shadow": {
@@ -117,8 +110,7 @@ export default {
     kind: "input",
   },
   "--_summary-padding-inline": {
-    description:
-      "Inline padding of `summary`. Defaults to `--_padding-inline`.",
+    description: "Inline padding of `summary`.",
     kind: "input",
   },
   "--_summary-text-color": {

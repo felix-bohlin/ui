@@ -3,21 +3,19 @@ import type { CustomProperties } from "../types"
 export default {
   "--_accent": {
     description:
-      "Accent of the label's border and text, like an outlined button: `--ui-button-accent`, `--ui-control-accent` or `--ui-palette-strong`.",
+      "Accent of the label's border and text, like an outlined button.",
     kind: "output",
   },
   "--_bg-color": {
-    description: "Background of the label. Defaults to `--ui-surface-raised`.",
+    description: "Background of the label.",
     kind: "input",
   },
   "--_border-color": {
-    description:
-      "Border of the label. `--ui-control-border-color` when a theme sets it, otherwise `--_accent`.",
+    description: "Border of the label.",
     kind: "output",
   },
   "--_duration": {
-    description:
-      "Duration of the reveal and the fade, `--ui-duration` times `--_motion`.",
+    description: "Duration of the reveal and the fade.",
     kind: "output",
   },
   "--_ease": {
@@ -51,7 +49,7 @@ export default {
   },
   "--_shadow": {
     description:
-      "Shadow of the label, like a button's: `--ui-button-shadow`, else `--ui-shadow-control`, or with `--ui-button-edge: shade` a bottom edge in the label's own fill.",
+      "Shadow of the label, like a button's, or with `--ui-button-edge: shade` a bottom edge in the label's own fill.",
     kind: "output",
   },
   "--_shown-clip-path": {

@@ -3,12 +3,12 @@ import type { CustomProperties } from "../types"
 export default {
   "--_accent": {
     description:
-      "The accent color. Fills, borders, text, hover and active states are derived from it. Defaults to `--ui-button-accent` when a theme sets it. `.ui-primary` and `.ui-critical` set it.",
+      "The accent color. Fills, borders, text, hover and active states are derived from it. `.ui-primary` and `.ui-critical` set it.",
     kind: "input",
   },
   "--_accent-filled": {
     description:
-      "Fill of filled buttons, of hovered outlined buttons unless `--ui-button-hover` is `layer`, of hovered tonal ones when it is unset, and the base of the filled hover and pressed shades. `--ui-button-accent-filled` when a theme sets it, else `--_accent`, and in `.ui-critical` `--ui-critical-fill`, so the light text stays readable while the border keeps `--ui-critical`. `.ui-primary` resets it to `--_accent`, so the token applies to default buttons only.",
+      "Fill of filled buttons, of hovered outlined buttons unless `--ui-button-hover` is `layer`, of hovered tonal ones when it is unset, and the base of the filled hover and pressed shades. `--ui-critical-fill` in `.ui-critical`, so the light text stays readable while the border keeps `--ui-critical`. `.ui-primary` resets it to `--_accent`, so the token applies to default buttons only.",
     kind: "input",
   },
   "--_accent-text": {
@@ -18,7 +18,7 @@ export default {
   },
   "--_accent-tonal": {
     description:
-      "Background of `.ui-tonal`. `--ui-surface-tonal`, a palette tint in `.ui-critical`, and `--ui-primary-tonal` or the tint in `.ui-primary`.",
+      "Background of `.ui-tonal`. A palette tint in `.ui-critical`, and `--ui-primary-tonal` or the tint in `.ui-primary`.",
     kind: "input",
   },
   "--_actions-shift": {
@@ -40,22 +40,21 @@ export default {
     kind: "input",
   },
   "--_duration": {
-    description:
-      "Duration of the transitions, `--ui-duration-fast` times `--_motion`.",
+    description: "Duration of the transitions.",
     kind: "output",
   },
   "--_ease": {
-    description: "Easing of the transitions. Defaults to `--ui-ease`.",
+    description: "Easing of the transitions.",
     kind: "input",
   },
   "--_end-end-radius": {
     description:
-      "The radius of the end-end corner. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the button joins the next control.",
+      "The radius of the end-end corner. A `ControlGroup` sets it to `0` where the button joins the next control.",
     kind: "input",
   },
   "--_end-start-radius": {
     description:
-      "The radius of the end-start corner. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the button joins another control.",
+      "The radius of the end-start corner. A `ControlGroup` sets it to `0` where the button joins another control.",
     kind: "input",
   },
   "--_filled-active-bg-color": {
@@ -74,7 +73,7 @@ export default {
   },
   "--_icon-padding-inline": {
     description:
-      "The inline padding on the side of a leading or trailing icon. `--ui-button-icon-padding-inline` at the default size when a theme sets it, otherwise three quarters of `--_padding-inline`.",
+      "The inline padding on the side of a leading or trailing icon. The size classes set it to three quarters of `--_padding-inline`.",
     kind: "input",
   },
   "--_icon-size": {
@@ -88,12 +87,12 @@ export default {
   },
   "--_on-accent": {
     description:
-      "Text color on a fill of `--_accent`. Defaults to `--ui-button-on-accent` when a theme sets it. `.ui-primary` sets `--ui-on-primary`, `.ui-critical` `--ui-on-fill`.",
+      "Text color on a fill of `--_accent`. `.ui-primary` sets `--ui-on-primary`, `.ui-critical` `--ui-on-fill`.",
     kind: "input",
   },
   "--_on-accent-filled": {
     description:
-      "Text color on `--_accent-filled`: filled buttons, hovered outlined ones unless `--ui-button-hover` is `layer`, and hovered tonal ones when it is unset. `--ui-button-on-accent-filled` when a theme sets it, else `--_on-accent`.",
+      "Text color on `--_accent-filled`: filled buttons, hovered outlined ones unless `--ui-button-hover` is `layer`, and hovered tonal ones when it is unset.",
     kind: "input",
   },
   "--_on-accent-tonal": {
@@ -102,37 +101,37 @@ export default {
   },
   "--_outlined-active-bg-color": {
     description:
-      "Pressed background of outlined and tonal buttons: `--_filled-active-bg-color`. The pressed state layer with `--ui-button-hover: layer`, and the outlined background at rest with `none`.",
+      "Pressed background of outlined and tonal buttons. The pressed state layer with `--ui-button-hover: layer`, and the outlined background at rest with `none`.",
     kind: "output",
   },
   "--_outlined-active-border-color": {
     description:
-      "Pressed border of outlined buttons. The pressed background, or `--_accent` with `--ui-button-hover` set to `layer` or `none`.",
+      "Pressed border of outlined buttons. `--_accent` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
   "--_outlined-active-text-color": {
     description:
-      "Pressed text color of outlined buttons. `--_on-accent-filled`, or `--_accent-text` with `--ui-button-hover` set to `layer` or `none`.",
+      "Pressed text color of outlined buttons. `--_accent-text` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
   "--_outlined-bg-color": {
     description:
-      "Background of outlined buttons at rest: `--ui-button-outlined-bg-color`, then `--ui-control-bg-color`, then `transparent`. The current page mixes `--_selected-bg-color` into it.",
+      "Background of outlined buttons at rest. The current page mixes `--_selected-bg-color` into it.",
     kind: "output",
   },
   "--_outlined-hover-bg-color": {
     description:
-      "Hover background of outlined buttons. `--_accent-filled`, the hover state layer with `--ui-button-hover: layer`, or the outlined background at rest with `none`.",
+      "Hover background of outlined buttons. The hover state layer with `--ui-button-hover: layer`, or the outlined background at rest with `none`.",
     kind: "output",
   },
   "--_outlined-hover-border-color": {
     description:
-      "Hover border of outlined buttons. `--_accent-filled`, or `--_accent` with `--ui-button-hover` set to `layer` or `none`.",
+      "Hover border of outlined buttons. `--_accent` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
   "--_outlined-hover-text-color": {
     description:
-      "Hover text color of outlined buttons. `--_on-accent-filled`, or `--_accent-text` with `--ui-button-hover` set to `layer` or `none`.",
+      "Hover text color of outlined buttons. `--_accent-text` with `--ui-button-hover` set to `layer` or `none`.",
     kind: "output",
   },
   "--_padding-inline": {
@@ -142,7 +141,7 @@ export default {
   },
   "--_radius": {
     description:
-      "The corner radius. Defaults to `--ui-button-radius`, or `--ui-radius` when the theme doesn't set it, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`. `.ui-round` makes it round.",
+      "The corner radius, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`. `.ui-round` makes it round.",
     kind: "input",
   },
   "--_rest-shadow": {
@@ -152,17 +151,17 @@ export default {
   },
   "--_selected-bg-color": {
     description:
-      'Background of the current page (`aria-current="page"`) in text and outlined buttons: `--ui-button-selected-bg-color`, else `--_accent` at `--ui-state-selected-alpha-accent`, the tint of the current `List` row, so a theme tunes it apart from the hover and press feedback. Outlined buttons mix it into their rest fill, `--_outlined-bg-color`, so the current page stands out from any fill a theme gives them.',
+      'Background of the current page (`aria-current="page"`) in text and outlined buttons, with its own token so a theme tunes it apart from the hover and press feedback. Outlined buttons mix it into their rest fill, `--_outlined-bg-color`, so the current page stands out from any fill a theme gives them.',
     kind: "output",
   },
   "--_selected-text-color": {
     description:
-      "Text color of the current page in text and outlined buttons: `--ui-button-selected-text-color`, else `--ui-text-strong`, which stays readable on the tint in every theme. Tonal buttons keep `--ui-text-strong`.",
+      "Text color of the current page in text and outlined buttons. Tonal buttons keep `--ui-text-strong`.",
     kind: "output",
   },
   "--_selected-tint-bg-color": {
     description:
-      "The current page's fill when a theme sets no `--ui-button-selected-bg-color`: `--_accent` at `--ui-state-selected-alpha-accent`, mixed into `--_outlined-bg-color` on outlined buttons.",
+      "The current page's fill when a theme sets no `--ui-button-selected-bg-color`, mixed into `--_outlined-bg-color` on outlined buttons.",
     kind: "output",
   },
   "--_shadow": {
@@ -172,17 +171,17 @@ export default {
   },
   "--_size": {
     description:
-      "The height, and the width of an icon-only button. Defaults to `--ui-button-size`, set by the size classes.",
+      "The height, and the width of an icon-only button. Set by the size classes.",
     kind: "input",
   },
   "--_start-end-radius": {
     description:
-      "The radius of the start-end corner. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the button joins another control.",
+      "The radius of the start-end corner. A `ControlGroup` sets it to `0` where the button joins another control.",
     kind: "input",
   },
   "--_start-start-radius": {
     description:
-      "The radius of the start-start corner. Defaults to `--_radius`. A `ControlGroup` sets it to `0` where the button joins the control before it.",
+      "The radius of the start-start corner. A `ControlGroup` sets it to `0` where the button joins the control before it.",
     kind: "input",
   },
   "--_text-color": {
@@ -192,22 +191,22 @@ export default {
   },
   "--_tonal-active-bg-color": {
     description:
-      "Pressed background of tonal buttons. `--_outlined-active-bg-color`, the pressed state layer over `--_accent-tonal` with `--ui-button-hover: layer`, `--_tonal-hover-bg-color` a step further from the page with `shade-all`, or `--_accent-tonal` with `none`.",
+      "Pressed background of tonal buttons. The pressed state layer over `--_accent-tonal` with `--ui-button-hover: layer`, `--_tonal-hover-bg-color` a step further from the page with `shade-all`, or `--_accent-tonal` with `none`.",
     kind: "output",
   },
   "--_tonal-active-text-color": {
     description:
-      "Pressed text color of tonal buttons. `--_on-accent-filled`, or `--_on-accent-tonal` with `--ui-button-hover` set to `layer`, `shade-all` or `none`.",
+      "Pressed text color of tonal buttons. `--_on-accent-tonal` with `--ui-button-hover` set to `layer`, `shade-all` or `none`.",
     kind: "output",
   },
   "--_tonal-hover-bg-color": {
     description:
-      "Hover background of tonal buttons. `--_accent-filled`, the hover state layer over `--_accent-tonal` with `--ui-button-hover: layer`, with `shade-all` `--ui-surface-tonal-hover`, and in `.ui-primary` and `.ui-critical` `--_accent-tonal` shaded the same way, or `--_accent-tonal` with `none`.",
+      "Hover background of tonal buttons. The hover state layer over `--_accent-tonal` with `--ui-button-hover: layer`, with `shade-all` `--ui-surface-tonal-hover`, and in `.ui-primary` and `.ui-critical` `--_accent-tonal` shaded the same way, or `--_accent-tonal` with `none`.",
     kind: "output",
   },
   "--_tonal-hover-text-color": {
     description:
-      "Hover text color of tonal buttons. `--_on-accent-filled`, or `--_on-accent-tonal` with `--ui-button-hover` set to `layer`, `shade-all` or `none`.",
+      "Hover text color of tonal buttons. `--_on-accent-tonal` with `--ui-button-hover` set to `layer`, `shade-all` or `none`.",
     kind: "output",
   },
   "--_tonal-selected-bg-color": {

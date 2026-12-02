@@ -54,27 +54,29 @@ const componentCss = [
   .replaceAll(/\s+/g, " ")
   .replaceAll(/\( /g, "(")
 
-const fallbacksOf = (name: string) => {
+const fallbacksIn = (css: string, name: string) => {
   const fallbacks = new Set<string>()
   const needle = `var(${name},`
-  let from = componentCss.indexOf(needle)
+  let from = css.indexOf(needle)
   while (from >= 0) {
     let depth = 1
     let index = from + needle.length
-    for (; depth > 0 && index < componentCss.length; index++) {
-      if (componentCss[index] === "(") depth++
-      if (componentCss[index] === ")") depth--
+    for (; depth > 0 && index < css.length; index++) {
+      if (css[index] === "(") depth++
+      if (css[index] === ")") depth--
     }
     fallbacks.add(
-      componentCss
+      css
         .slice(from + needle.length, index - 1)
         .replaceAll(/\s+/g, " ")
         .trim(),
     )
-    from = componentCss.indexOf(needle, index)
+    from = css.indexOf(needle, index)
   }
   return [...fallbacks]
 }
+
+const fallbacksOf = (name: string) => fallbacksIn(componentCss, name)
 
 const optInRead = (name: string, css: string) =>
   css.includes(`var(${name})`) ||
@@ -862,5 +864,212 @@ describe("scaled tokens", () => {
         scaled,
       ),
     ).toBeUndefined()
+  })
+})
+
+const tidy = (value: string) =>
+  value
+    .replaceAll(/\s+/g, " ")
+    .replaceAll(/\( /g, "(")
+    .replaceAll(/ \)/g, ")")
+    .trim()
+
+const readOf = (value: string) => {
+  const match = /^var\((--ui-[\w-]+)(?:,\s*([\s\S]*))?\)$/.exec(value)
+  if (!match) return undefined
+  let depth = 0
+  for (const char of match[2] ?? "") {
+    if (char === "(") depth++
+    if (char === ")") depth--
+    if (depth < 0) return undefined
+  }
+  return depth === 0 ? { inner: match[2], name: match[1] } : undefined
+}
+
+const plainFallback =
+  (css: string, optional: (name: string) => boolean) => (name: string) => {
+    if (!optional(name) || optInRead(name, css)) return undefined
+    const fallbacks = fallbacksIn(css, name)
+    return fallbacks.length === 1 ? fallbacks[0] : undefined
+  }
+
+const unsetValues = (
+  fallback: string,
+  set: Set<string>,
+  fallbackOf: (name: string) => string | undefined,
+): string[] => {
+  const value = tidy(fallback)
+  const read = readOf(value)
+  if (!read) return [value]
+  const next = set.has(read.name)
+    ? undefined
+    : (read.inner ?? fallbackOf(read.name))
+  return [
+    value,
+    `var(${read.name})`,
+    ...(next === undefined ? [] : unsetValues(next, set, fallbackOf)),
+  ]
+}
+
+const restatedProblem = (
+  theme: string,
+  name: string,
+  value: string,
+  set: Set<string>,
+  fallbackOf: (name: string) => string | undefined,
+) => {
+  const fallback = fallbackOf(name)
+  if (fallback === undefined) return undefined
+  return unsetValues(fallback, set, fallbackOf).includes(tidy(value))
+    ? `${theme} sets ${name}: ${tidy(value)}, which is what the components read when it is unset (${tidy(fallback)}). Drop the line: a theme sets a component token only where it differs from the global or the chain the token already falls back to`
+    : undefined
+}
+
+const SIZE_STEPS = ["x-small", "small", "large", "x-large"]
+
+const chainBases = (css: string) =>
+  new Set(
+    [...new Set(css.match(/(?<=var\()--ui-[\w-]+(?=,)/g))].flatMap((name) =>
+      fallbacksIn(css, name).flatMap(
+        (fallback) => fallback.match(/--ui-[\w-]+/g) ?? [],
+      ),
+    ),
+  )
+
+const unneededProblem = (
+  name: string,
+  set: Set<string>,
+  bases: Set<string>,
+) => {
+  if (set.has(name) || bases.has(name)) return undefined
+  const step = SIZE_STEPS.find((size) => name.endsWith(`-${size}`))
+  const stem = step && name.slice(0, -(step.length + 1))
+  if (
+    stem &&
+    [stem, ...SIZE_STEPS.map((size) => `${stem}-${size}`)].some((member) =>
+      set.has(member),
+    )
+  )
+    return undefined
+  return `${name} is set by no example theme or Theme builder control, and no token falls back to it. Remove it and read what it falls back to: a token is added when a theme needs a value the globals and chains don't give, since one can be added in 6.x but not removed. A size step stays while a theme sets its family, and a token another one falls back to stays as the base of that chain`
+}
+
+const exampleThemes = readdirSync("packages/opui/themes")
+  .filter((file) => file.endsWith(".css"))
+  .map((file) => ({
+    file,
+    overrides: overridesIn(
+      readFileSync(`packages/opui/themes/${file}`, "utf8"),
+    ),
+  }))
+
+const builderTokens = new Set(
+  readFileSync("src/utils/theme-builder-controls.ts", "utf8").match(
+    /(?<=")--ui-[\w-]+(?=")/g,
+  ),
+)
+
+describe("global first", () => {
+  const optional = (name: string) =>
+    find(name)?.optional === true &&
+    !(OPTIONAL_GLOBALS as readonly string[]).includes(name)
+  const fallbackOf = plainFallback(componentCss, optional)
+
+  test("an example theme sets no component token to what the components read when it is unset", () => {
+    const problems = exampleThemes.flatMap(({ file, overrides }) => {
+      const set = new Set(overrides.map(({ name }) => name))
+      return overrides
+        .map(({ name, value }) =>
+          restatedProblem(file, name, value, set, fallbackOf),
+        )
+        .filter(Boolean)
+    })
+    expect(problems).toEqual([])
+  })
+
+  test("every optional token is set by an example theme or the Theme builder, or is the base of a chain", () => {
+    const set = new Set([
+      ...builderTokens,
+      ...exampleThemes.flatMap(({ overrides }) =>
+        overrides.map(({ name }) => name),
+      ),
+    ])
+    const bases = chainBases(componentCss)
+    expect(
+      tokens
+        .filter((token) => token.optional)
+        .map((token) => unneededProblem(token.name, set, bases))
+        .filter(Boolean),
+    ).toEqual([])
+  })
+
+  test("samples the restated value rule must flag and must keep", () => {
+    const css = tidy(`
+      a { color: var(--ui-x-text-color, var(--ui-text-subtle)) }
+      a { padding: var(--ui-x-padding, var(--ui-y-padding, var(--ui-space-2))) }
+      a { gap: var(--ui-y-gap, var(--ui-space-2)) }
+      a { margin: var(--ui-x-gap, var(--ui-y-gap, var(--ui-space-2))) }
+      a { color: var(--ui-x-border-color) }
+      a { color: var(--ui-z-bg-color, red) } b { color: var(--ui-z-bg-color, blue) }
+    `)
+    const names = [
+      "--ui-x-border-color",
+      "--ui-x-gap",
+      "--ui-x-padding",
+      "--ui-x-text-color",
+      "--ui-y-gap",
+      "--ui-y-padding",
+      "--ui-z-bg-color",
+    ]
+    const of = plainFallback(css, (name) => names.includes(name))
+    const problem = (name: string, value: string, set: string[] = []) =>
+      restatedProblem("a.css", name, value, new Set(set), of)
+    expect(problem("--ui-x-text-color", "var(--ui-text-subtle)")).toContain(
+      "Drop the line",
+    )
+    expect(problem("--ui-x-padding", "var( --ui-space-2 )")).toContain(
+      "Drop the line",
+    )
+    expect(problem("--ui-x-padding", "var(--ui-y-padding)")).toContain(
+      "Drop the line",
+    )
+    expect(problem("--ui-x-gap", "var(--ui-space-2)")).toContain(
+      "Drop the line",
+    )
+    expect(
+      [
+        problem("--ui-x-text-color", "var(--ui-text)"),
+        problem("--ui-x-padding", "var(--ui-space-2)", ["--ui-y-padding"]),
+        problem("--ui-x-gap", "var(--ui-space-2)", ["--ui-y-gap"]),
+        problem("--ui-x-border-color", "var(--ui-border-color)"),
+        problem("--ui-z-bg-color", "red"),
+        problem("--ui-text-subtle", "var(--ui-text-subtle)"),
+      ].filter(Boolean),
+    ).toEqual([])
+  })
+
+  test("samples the unneeded token rule must flag and must keep", () => {
+    const bases = chainBases(
+      tidy(
+        "a { padding: var(--ui-x-padding-block, var(--ui-x-padding, 1px)) }",
+      ),
+    )
+    const set = new Set([
+      "--ui-x-padding-block",
+      "--ui-y-size-large",
+      "--ui-z-size",
+    ])
+    expect(unneededProblem("--ui-y-gap", set, bases)).toContain("Remove it")
+    expect(unneededProblem("--ui-x-radius-small", set, bases)).toContain(
+      "Remove it",
+    )
+    expect(
+      [
+        "--ui-x-padding",
+        "--ui-x-padding-block",
+        "--ui-y-size-small",
+        "--ui-z-size-x-small",
+      ].map((name) => unneededProblem(name, set, bases)),
+    ).toEqual([undefined, undefined, undefined, undefined])
   })
 })

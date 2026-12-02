@@ -1,5 +1,4 @@
 import type { ComponentFramework, Framework } from "./frameworks"
-import type { TokenTier } from "../tokens/spec"
 import type { ApiKey } from "./keyboard"
 
 export type ApiKeyboard = {
@@ -66,40 +65,6 @@ export type DocsPage = {
   uses?: string[]
 }
 
-type ApiTokenProperty =
-  | "bg-color"
-  | "border-color"
-  | "border-width"
-  | "font-size"
-  | "font-weight"
-  | "gap"
-  | "margin"
-  | "padding"
-  | "radius"
-  | "shadow"
-  | "size"
-  | "text-color"
-
-type ApiTokenDescription =
-  | { note?: string; unset?: string; what: string }
-  | { text: string }
-
-type ApiTokenValue =
-  | { extends: string; presence?: true }
-  | { fallback: string; presence?: true; read?: string }
-  | { example: string; kind: "opt-in" }
-  | { example: string; kind: "mode"; values: string[] }
-
-export type ApiToken = {
-  axis?: "block" | "block-start" | "inline"
-  description: ApiTokenDescription
-  max?: true
-  part?: string
-  property: ApiTokenProperty
-  state?: string
-  tier?: TokenTier
-} & ApiTokenValue
-
 export type ComponentApi = {
   component: string
   css?: string[]
@@ -121,5 +86,4 @@ export type ComponentApi = {
   >
   slots?: { description: string; name: string }[]
   source?: string
-  tokens?: ApiToken[]
 }

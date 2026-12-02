@@ -1,8 +1,19 @@
+import accordion from "./sections/accordion.ts"
+import avatar from "./sections/avatar.ts"
+import badge from "./sections/badge.ts"
 import borders from "./sections/borders.ts"
+import breadcrumb from "./sections/breadcrumb.ts"
+import button from "./sections/button.ts"
+import callout from "./sections/callout.ts"
+import card from "./sections/card.ts"
+import carousel from "./sections/carousel.ts"
+import chip from "./sections/chip.ts"
 import code from "./sections/code.ts"
 import colorScheme from "./sections/color-scheme.ts"
 import controlSizes from "./sections/control-sizes.ts"
 import controls from "./sections/controls.ts"
+import dialog from "./sections/dialog.ts"
+import drawer from "./sections/drawer.ts"
 import field from "./sections/field.ts"
 import focusRing from "./sections/focus-ring.ts"
 import intent from "./sections/intent.ts"
@@ -31,4 +42,15 @@ export const TOKEN_SECTIONS: TokenSection[] = [
   spacing,
   controls,
   controlSizes,
+  accordion,
+  avatar,
+  badge,
+  breadcrumb,
+  button,
+  callout,
+  card,
+  carousel,
+  chip,
+  dialog,
+  drawer,
 ]

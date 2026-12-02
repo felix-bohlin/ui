@@ -153,17 +153,17 @@ export default {
     "--ui-rich-text-heading-margin-block-start": {
       description:
         "Space above `h1` to `h6` in `.ui-rich-text`, rounded to `--ui-rhythm-step`. It overlaps the margin of the block before, so `0px` leaves the paragraph gap. Give a length: a unitless `0` drops both margins. `em` is the heading's own font size, so larger headings get more room, and `rem` gives every level the same space. When unset, each level takes a multiple of `--ui-rich-text-flow-gap`: 3 above `h1` and `h2`, 2 above `h3` and 1.5 above `h4` to `h6`. A heading group keeps its own spacing.",
-      fallback: "1.5em",
+      example: "1.5em",
+      fallback: "var(--_flow-gap) * var(--_flow-before)",
       kind: "optional",
-      read: "var(--_flow-gap) * var(--_flow-before)",
       tier: "component",
     },
     "--ui-rich-text-heading-margin-block-end": {
       description:
         "Space below `h1` to `h6` in `.ui-rich-text`, rounded to `--ui-rhythm-step`. `em` is the heading's own font size, so larger headings get more room, and `rem` gives every level the same space. When unset, each level takes a multiple of `--ui-rich-text-flow-gap`: 1 under `h1`, 0.75 under `h2` and 0.5 under `h3` to `h6`. A heading group keeps its own spacing.",
-      fallback: "0.5em",
+      example: "0.5em",
+      fallback: "var(--_flow-gap) * var(--_flow-after)",
       kind: "optional",
-      read: "var(--_flow-gap) * var(--_flow-after)",
       tier: "component",
     },
     "--ui-underline-offset": {

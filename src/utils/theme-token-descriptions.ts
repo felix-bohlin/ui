@@ -1,175 +1,16 @@
-import { resolveTokens } from "../component-api/tokens"
 import { specTokens } from "../tokens/catalog"
 import { paletteSteps } from "./palette-steps"
 
 const written: Record<string, string> = {
-  "--ui-accordion-bg-color":
-    "Background of an `Accordion` without a variant. When unset, `--ui-surface`.",
-  "--ui-accordion-border-color":
-    "Border of an `Accordion` without a variant, at `--ui-border-width`, with the `--ui-shadow-surface` shadow of the outlined variant. When unset, the accordion has no border. Items in a group take the group's edge instead.",
-  "--ui-accordion-content-font-size":
-    "Font size of the `.ui-content` panel of an `Accordion`. When unset, the panel inherits its size.",
-  "--ui-accordion-icon-size":
-    "Size of the marker in an `Accordion` summary. When unset, `--ui-control-icon-size`; when both are unset, the marker keeps the size of its `width` and `height` attributes.",
-  "--ui-accordion-padding":
-    "Padding of the summary, panel and actions of an `Accordion`, also in a group. When unset, `--ui-card-padding`, else `--ui-space-4`.",
-  "--ui-accordion-padding-inline":
-    "Horizontal padding of the summary, content and actions of an `Accordion` with a fill or border, also in a group. When unset, `--ui-accordion-padding`, then `--ui-card-padding`. Transparent accordions have none.",
-  "--ui-accordion-summary-bg-color":
-    "Background of the `summary` of an `Accordion`, except in `.ui-transparent`. When unset, `transparent`. Once a theme sets it, the panel pads its top like its sides, since the filled summary marks its own edge.",
-  "--ui-accordion-summary-border-color":
-    "Line under the `summary` of an open `Accordion`, at `--ui-border-width`. When unset, there is no line.",
-  "--ui-accordion-summary-font-size":
-    "Font size of the `summary` of an `Accordion`. When unset, it inherits its size.",
-  "--ui-accordion-summary-font-weight":
-    "Font weight of the `summary` of an `Accordion`. When unset, `--ui-font-weight-heading`.",
-  "--ui-accordion-summary-open-bg-color":
-    "Fill of the `summary` of an open `Accordion` outside `.ui-transparent`. When unset, it keeps `--ui-accordion-summary-bg-color`.",
-  "--ui-accordion-summary-open-text-color":
-    "Text color of the `summary` of an open `Accordion` outside `.ui-transparent`. When unset, it keeps `--ui-accordion-summary-text-color`.",
-  "--ui-accordion-summary-padding-block":
-    "Vertical padding of the `summary` of an `Accordion`, and the space under its actions. When unset, `--ui-accordion-padding`, then `--ui-card-padding`.",
-  "--ui-accordion-summary-text-color":
-    "Text color of the `summary` of an `Accordion`, except in `.ui-transparent`. Pair it with `--ui-accordion-summary-bg-color`. When unset, the summary inherits its color.",
   "--ui-anchor-position-area":
     "The `position-area` of the floating content of an `Anchor`, a popover `Menu` or a `Tooltip`. Set it on one instance, or on an element for everything inside it. When unset, each keeps its own: `self-start self-end` for `Anchor`, its `side` and `span` for `Menu` (`self-block-end span-self-inline-end`), `self-block-start` for `Tooltip` and `self-inline-start` for the `Copy` label.",
-  "--ui-avatar-bg-color":
-    "Background of an `Avatar` without a variant. When unset, `--ui-primary`. Pair it with `--ui-avatar-text-color`.",
-  "--ui-avatar-border-color":
-    "Ring outside an `Avatar`, drawn at `--ui-border-width` as a shadow so it takes no space, and the ring around each avatar in a group. When unset, a lone avatar has no ring and a group separates its avatars with `--ui-surface`. An outlined avatar keeps its own border.",
-  "--ui-avatar-font-size":
-    "Font size of the letters in a default `Avatar`. When unset, `--ui-font-size-body`.",
-  "--ui-avatar-font-size-large":
-    "Font size of the letters in an `Avatar` with `.ui-large`. When unset, `--ui-font-size-large`.",
-  "--ui-avatar-font-size-small":
-    "Font size of the letters in an `Avatar` with `.ui-small`. When unset, `--ui-font-size-small`.",
-  "--ui-avatar-text-color":
-    "Text and icon color of an `Avatar` without a variant. When unset, `--ui-on-primary`.",
   "--ui-backdrop-bg-color":
     "Overlay color behind an open `Dialog` or `Drawer`. `--ui-text` at 50% in light mode, and half the lightness of `--ui-surface` at 50% in dark mode.",
   "--ui-backdrop-blur": "Blur radius behind an open `Dialog` or `Drawer`.",
-  "--ui-badge-bg-color":
-    "Fill of a `Badge` without a color. When unset, `--ui-primary`. Pair it with `--ui-badge-text-color`.",
-  "--ui-badge-border-width":
-    "Width of the ring a `Badge` draws in the page color to stand off what it sits on. When unset, `--ui-border-width-large`.",
-  "--ui-badge-dot-size":
-    "Size of a `Badge` with `.ui-dot`. When unset, `--ui-space-2`.",
-  "--ui-badge-font-size":
-    "Font size of a `Badge`'s count. When unset, `--ui-font-size-caption`.",
-  "--ui-badge-size":
-    "Height and least width of a `Badge` with a count. When unset, `--ui-space-5`.",
-  "--ui-badge-text-color":
-    "Text color of a `Badge` without a color. When unset, `--ui-on-primary`.",
   "--ui-border-strength-dark":
     "How much of `--ui-text-strong` shows through `--ui-border-color` in dark mode. `11%`, and `55%` with more contrast.",
   "--ui-border-strength-light":
     "How much of `--ui-text-strong` shows through `--ui-border-color` in light mode. `17%`, and `55%` with more contrast.",
-  "--ui-breadcrumb-font-size":
-    "Font size of a `Breadcrumb`. When unset, `--ui-font-size-body`.",
-  "--ui-breadcrumb-text-color":
-    "Text color of the links and items of a `Breadcrumb` before the current page. When unset, `--ui-text-subtle`. The current page takes `--ui-text-strong`.",
-  "--ui-button-accent":
-    "Color of `Button` and `ControlGroup` without `.ui-primary` or `.ui-critical`: the fill of filled buttons, the text and border of outlined and text buttons. When unset, `--ui-control-accent`, else the darkest palette color in light mode and the lightest in dark mode.",
-  "--ui-button-accent-filled":
-    "Fill of `Button` and `ControlGroup` with `.ui-filled` and no `.ui-primary` or `.ui-critical`, of hovered outlined ones unless `--ui-button-hover` is `layer`, and of hovered tonal ones when it is unset. When unset, `--ui-button-accent`, so text, outlined and filled buttons share one color.",
-  "--ui-button-active-shadow":
-    "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` while pressed. When unset, it keeps `--ui-button-shadow`.",
-  "--ui-button-active-translate":
-    "Moves `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` while pressed, as a `translate` value. Set it to `--ui-button-hover-translate` with `--ui-button-active-shadow: none` to keep a pressed button in its shadow. `none` when unset, so a pressed button goes back to its place.",
-  "--ui-button-edge":
-    "How filled, outlined and tonal `Button`s and the `Copy` confirmation draw their shadow. `shade` turns it into a bottom edge `--ui-border-width-large` tall in each one's own fill, mixed in OKLCH with 40% black, like GOV.UK's buttons; it stands in for `--ui-button-shadow`, and for the hover and press shadows unless `--ui-button-hover-shadow` or `--ui-button-active-shadow` is set. When unset (`none`), they take `--ui-button-shadow`.",
-  "--ui-button-focus":
-    'How a focused `Button` and `ControlGroup` button show focus. `highlight` fills the button with `--ui-focus-highlight` and `--ui-on-focus-highlight` text instead of the ring, like GOV.UK. The outline stays, transparent, so forced colors still draw the ring, and a button with `aria-disabled="true"` keeps the ring. When unset (`ring`), the focus ring shows.',
-  "--ui-button-font-weight":
-    "Font weight of `Button`. When unset, buttons follow `--ui-font-weight-heading`.",
-  "--ui-button-hover":
-    "How `Button` and `ControlGroup` show hover and pressed states. `layer` draws a translucent state layer: the text color over filled and tonal buttons, the accent over outlined ones, which keep their text and border. Filled, tonal, primary and critical buttons use `--ui-state-hover-alpha-accent` and `--ui-state-active-alpha-accent`, and neutral outlined buttons the light and dark alphas. `shade-all` shades the fill of every button that has one, filled and tonal: filled buttons as when unset, tonal ones with `--ui-surface-tonal-hover`, darker in light mode and lighter in dark mode, and a step further when pressed. Outlined buttons fill with the accent, as when unset. `none` changes no fill, text or border on filled, outlined and tonal buttons and on `ToggleButton`, so `--ui-button-hover-translate` and `--ui-button-hover-shadow` carry the hover; text buttons, which don't move, keep their tint. When unset (`shade`), filled buttons shade their fill and outlined and tonal buttons fill with the accent.",
-  "--ui-button-hover-shadow":
-    "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover. When unset, it keeps `--ui-button-shadow`.",
-  "--ui-button-hover-translate":
-    "Moves `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover, as a `translate` value. Pair it with `--ui-button-hover-shadow` to press buttons into their shadow. `none` when unset.",
-  "--ui-button-icon-padding-inline":
-    "Horizontal padding of a default-size `Button` on the side of a leading or trailing icon. When unset, three quarters of its padding. Small, x-small and large buttons keep that.",
-  "--ui-button-on-accent":
-    "Text color on a filled `--ui-button-accent` button. Set it with `--ui-button-accent`. When unset, `--ui-control-on-accent`, else `--ui-palette-on-strong`.",
-  "--ui-button-on-accent-filled":
-    "Text color on a `--ui-button-accent-filled` fill. Set it with `--ui-button-accent-filled`. When unset, `--ui-button-on-accent`.",
-  "--ui-button-outlined-bg-color":
-    "Background of an outlined `Button`, also in a `ControlGroup`. When unset, `--ui-control-bg-color`, then `transparent`. Hover and press keep their own fills, and the current page mixes the selected tint into it, so it stands out from any fill.",
-  "--ui-button-padding-inline":
-    "Horizontal padding of `Button`. When unset, `1.5ex`, which scales with the font.",
-  "--ui-button-padding-inline-large":
-    "Horizontal padding of `Button` with `.ui-large`. When unset, `2.5ex`.",
-  "--ui-button-padding-inline-small":
-    "Horizontal padding of `Button` with `.ui-small`. When unset, `1.25ex`.",
-  "--ui-button-padding-inline-x-small":
-    "Horizontal padding of `Button` with `.ui-x-small`. When unset, `1ex`.",
-  "--ui-button-radius":
-    "Corner radius for `Button`, `ControlGroup`, `ToggleButton` and `ToggleGroup`. When unset, they follow `--ui-control-radius`, then `--ui-radius`, also where it's set on a part of the page.",
-  "--ui-button-selected-bg-color":
-    "Background of the current page (`aria-current=\"page\"`) in a text or outlined `Button`, also in a `ControlGroup`. When unset, the button's accent at `--ui-state-selected-alpha-accent`, mixed into an outlined button's own fill. Tonal and filled buttons keep their own current page.",
-  "--ui-button-selected-text-color":
-    "Text color of the current page in a text or outlined `Button`, on `--ui-button-selected-bg-color`. When unset, `--ui-text-strong`.",
-  "--ui-button-shadow":
-    "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal`, and of the `Copy` confirmation. Buttons in a `ControlGroup` have none. When unset, `--ui-shadow-control`, the shadow buttons share with toggle buttons, outlined chips and fields. Set it to give buttons alone a shadow, like a pressable edge, while toggle buttons, chips and fields keep `--ui-shadow-control`.",
-  "--ui-button-text-padding-inline":
-    "Horizontal padding of a `Button` without a variant (a text button) at the default size. When unset, `--ui-button-padding-inline`, then `1.5ex`.",
-  "--ui-callout-bg-color":
-    "Background of a tonal `Callout` without a severity, and of a toast without one. When unset, `--ui-surface-tonal`. Severities keep their tint.",
-  "--ui-callout-border-width":
-    "Border width of a `Callout` and a toast. When unset, `--ui-border-width`.",
-  "--ui-callout-content-gap":
-    "Space between the parts of a `Callout`'s content, such as its title and the paragraph under it. When unset, `--ui-space-2`.",
-  "--ui-callout-font-size":
-    "Font size of the content of a `Callout`, and of a toast's text unless `--ui-toast-font-size` is set. When unset, `--ui-font-size-small`.",
-  "--ui-callout-gap":
-    "Gap between the icon and the content of a `Callout`, and between its content and actions. When unset, `--ui-space-4`. Toasts take `--ui-toast-gap`.",
-  "--ui-callout-icon-size":
-    "Size of the icon in a `Callout` and a toast. When unset, `--ui-icon-size`.",
-  "--ui-callout-padding":
-    "Padding of a `Callout` and a toast on every side, one length. When unset, `--ui-space-4`. `--ui-callout-padding-block` and `--ui-callout-padding-inline` come first for one axis, and a toast reads `--ui-toast-padding-block` and `--ui-toast-padding-inline` before them.",
-  "--ui-callout-padding-block":
-    "Block padding of a `Callout` and a toast. When unset, `--ui-callout-padding`, then `--ui-space-4`. A toast reads `--ui-toast-padding-block` first.",
-  "--ui-callout-padding-inline":
-    "Inline padding of a `Callout` and a toast. When unset, `--ui-callout-padding`, then `--ui-space-4`. A toast reads `--ui-toast-padding-inline` first.",
-  "--ui-callout-radius":
-    "Corner radius of a `Callout`, and of a toast unless `--ui-toast-radius` is set. When unset, `--ui-radius`.",
-  "--ui-callout-title-font-size":
-    "Font size of the heading in a `Callout`. When unset, `--ui-font-size-body`.",
-  "--ui-callout-title-font-weight":
-    "Font weight of the heading in a `Callout`. When unset, `--ui-font-weight-label`.",
-  "--ui-carousel-button-icon-size":
-    "Size of the arrow in the `Carousel` scroll buttons, a length or a share of the button. When unset, `60%`.",
-  "--ui-carousel-button-radius":
-    "Corner radius of the `Carousel` scroll buttons. When unset, `--ui-radius-round`.",
-  "--ui-carousel-button-size":
-    "Width and height of the `Carousel` scroll buttons. When unset, `--ui-button-size-small`.",
-  "--ui-carousel-media-radius":
-    "Corner radius of the images, videos and iframes in a `Carousel`'s items. When unset, `--ui-radius`.",
-  "--ui-chip-bg-color":
-    "Background of a `Chip` without a variant or severity. When unset, `--ui-surface-tonal`.",
-  "--ui-chip-border-width":
-    "Border width of a `Chip` without `.ui-outlined`, which keeps `--ui-border-width`. When unset, `--ui-border-width`.",
-  "--ui-chip-font-size":
-    "Font size of a default-size `Chip`. When unset, `--ui-font-size-caption`. Large chips keep `--ui-font-size-small`.",
-  "--ui-chip-font-weight":
-    "Font weight of a `Chip`. When unset, it inherits its weight.",
-  "--ui-chip-gap":
-    "Space between a `Chip`'s icon, text and close button. When unset, `--ui-space-1`.",
-  "--ui-chip-icon-padding-inline":
-    "Padding of a `Chip` on the side of its icon. When unset, `--ui-space-1`, and `--ui-space-2` with `.ui-large`.",
-  "--ui-chip-icon-size":
-    "Size of the icon in a `Chip`. When unset, `--ui-control-icon-size`, then `--ui-icon-size-small`, and `--ui-icon-size` with `.ui-large`.",
-  "--ui-chip-outlined-bg-color":
-    "Background of an outlined `Chip`. When unset, `--ui-control-bg-color`, then `--ui-surface`.",
-  "--ui-chip-padding-inline":
-    "Horizontal padding of a `Chip`. When unset, `--ui-space-2`, and `--ui-space-4` with `.ui-large`.",
-  "--ui-chip-radius":
-    "Corner radius for `Chip`. When unset, chips follow `--ui-control-radius`, then `--ui-radius`.",
-  "--ui-chip-shadow":
-    "Shadow of an outlined `Chip`. When unset, `--ui-shadow-control`.",
-  "--ui-chip-text-color":
-    "Text color of a `Chip` without a variant or color. When unset, `--ui-text-strong`. Pair it with `--ui-chip-bg-color`.",
   "--ui-choice-accent":
     "Fill of a checked `Checkbox`, `Radio` and `Switch`, and the thumb and fill of a range. When unset, `--ui-control-accent`, else `--ui-primary`, with its lightness capped in dark mode for the choice controls. Set it, or `--ui-control-accent`, to `--ui-primary` for the plain primary, like Material and shadcn.",
   "--ui-choice-bg-color":
@@ -603,7 +444,6 @@ export const themeTokenDescriptions: Record<string, string> =
   Object.fromEntries(
     [
       ...Object.entries(written),
-      ...resolveTokens().map((token) => [token.name, token.description]),
       ...specTokens().map((token) => [token.name, token.description]),
     ].toSorted(([a], [b]) => (a < b ? -1 : 1)),
   )

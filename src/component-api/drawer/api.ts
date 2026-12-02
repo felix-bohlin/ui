@@ -104,6 +104,15 @@ export default {
       property: "bg-color",
     },
     {
+      description: {
+        note: "Drawers at the inline start or end take `--ui-drawer-inline-radius`.",
+        what: "Corner radius of the inner corners of a `Drawer` at the block start or end",
+      },
+      fallback: "0px",
+      property: "radius",
+      state: "block",
+    },
+    {
       axis: "block",
       description: {
         note: "`calc-size(auto, min(size, 100dvb - 6rem))` fits it to its content.",
@@ -124,6 +133,14 @@ export default {
       read: "var(--_border-width)",
     },
     {
+      description: {
+        what: "Color of the grab handle of a `Drawer` at the block start or end",
+      },
+      fallback: "var(--ui-border-color)",
+      part: "handle",
+      property: "bg-color",
+    },
+    {
       axis: "block",
       description: {
         note: "Setting it or `--ui-drawer-handle-inline-size` shows the handle with every pointer, not only on touch screens.",
@@ -133,14 +150,6 @@ export default {
       part: "handle",
       presence: true,
       property: "size",
-    },
-    {
-      description: {
-        what: "Color of the grab handle of a `Drawer` at the block start or end",
-      },
-      fallback: "var(--ui-border-color)",
-      part: "handle",
-      property: "border-color",
     },
     {
       axis: "inline",
@@ -155,7 +164,7 @@ export default {
     },
     {
       description: {
-        note: "Drawers at the block start or end take `--ui-drawer-radius`.",
+        note: "Drawers at the block start or end take `--ui-drawer-block-radius`.",
         what: "Radius of the inner corners of a `Drawer` at the inline start or end",
       },
       fallback: "0px",
@@ -176,14 +185,6 @@ export default {
       },
       extends: "dialog-padding",
       property: "padding",
-    },
-    {
-      description: {
-        note: "Drawers at the inline start or end stay square.",
-        what: "Corner radius of the inner corners of a `Drawer` at the block start or end",
-      },
-      fallback: "0px",
-      property: "radius",
     },
     {
       description: { what: "Shadow of `Drawer`" },

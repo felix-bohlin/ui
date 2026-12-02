@@ -68,13 +68,13 @@
     --ui-dialog-title-font-size: var(--ui-font-size-h5);
     --ui-dialog-title-font-weight: var(--ui-font-weight-body);
     --ui-drawer-bg-color: var(--ui-surface-raised);
+    --ui-drawer-block-radius: var(--ui-dialog-radius);
     --ui-drawer-divider-border-width: 0px;
+    --ui-drawer-handle-bg-color: var(--ui-text-subtle);
     --ui-drawer-handle-block-size: calc(0.25rem * var(--ui-space-scale));
-    --ui-drawer-handle-border-color: var(--ui-text-subtle);
     --ui-drawer-handle-inline-size: calc(2rem * var(--ui-space-scale));
     --ui-drawer-inline-radius: 1rem;
     --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
-    --ui-drawer-radius: var(--ui-dialog-radius);
     --ui-drawer-shadow: var(--ui-shadow-elevated);
     --ui-drawer-title-font-size: var(--ui-font-size-h6);
     --ui-duration: 0.3s;

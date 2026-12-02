@@ -250,15 +250,15 @@
 
     /* Drawer */
     /* --ui-drawer-bg-color: var(--ui-dialog-bg-color); */
+    /* --ui-drawer-block-radius: 0px; */
     /* --ui-drawer-block-size: min(80dvb, 650px); */
     /* --ui-drawer-divider-border-width: var(--ui-border-width); */
+    /* --ui-drawer-handle-bg-color: var(--ui-border-color); */
     /* --ui-drawer-handle-block-size: var(--ui-space-1); */
-    /* --ui-drawer-handle-border-color: var(--ui-border-color); */
     /* --ui-drawer-handle-inline-size: var(--ui-space-8); */
     /* --ui-drawer-inline-radius: 0px; */
     /* --ui-drawer-inline-size: 375px; */
     /* --ui-drawer-padding: var(--ui-dialog-padding); */
-    /* --ui-drawer-radius: 0px; */
     /* --ui-drawer-shadow: var(--ui-dialog-shadow); */
     /* --ui-drawer-title-font-size: var(--ui-dialog-title-font-size); */
 

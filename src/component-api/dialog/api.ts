@@ -111,7 +111,6 @@ export default {
     },
     {
       description: {
-        unset: "`--ui-card-gap`",
         what: "Gap between the header, content and footer of a `Dialog`",
       },
       extends: "card-gap",
@@ -145,10 +144,7 @@ export default {
       property: "padding",
     },
     {
-      description: {
-        unset: "dialogs follow `--ui-radius`",
-        what: "Corner radius for `Dialog`",
-      },
+      description: { what: "Corner radius for `Dialog`" },
       fallback: "var(--ui-radius)",
       property: "radius",
     },

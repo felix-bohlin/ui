@@ -72,7 +72,7 @@ export default {
   },
   "--_handle-border-color": {
     description:
-      "Color of the grab handle a drawer at the block start or end shows on a touch screen, or with every pointer when a theme sets `--ui-drawer-handle-block-size` or `--ui-drawer-handle-inline-size`. `--ui-drawer-handle-border-color`, or `--ui-border-color` when a theme leaves it unset.",
+      "Color of the grab handle a drawer at the block start or end shows on a touch screen, or with every pointer when a theme sets `--ui-drawer-handle-block-size` or `--ui-drawer-handle-inline-size`. `--ui-drawer-handle-bg-color`, or `--ui-border-color` when a theme leaves it unset.",
     kind: "input",
   },
   "--_header-padding": {

@@ -26,7 +26,7 @@
       var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
     );
     --_handle-border-color: var(
-      --ui-drawer-handle-border-color,
+      --ui-drawer-handle-bg-color,
       var(--ui-border-color)
     );
     --_header-padding: var(
@@ -137,8 +137,8 @@
       --_closed-translate: 0 -100%;
 
       border-block-end: var(--_border-width) solid var(--_edge-border-color);
-      border-end-end-radius: var(--ui-drawer-radius, 0px);
-      border-end-start-radius: var(--ui-drawer-radius, 0px);
+      border-end-end-radius: var(--ui-drawer-block-radius, 0px);
+      border-end-start-radius: var(--ui-drawer-block-radius, 0px);
       inset-block-end: auto;
       inset-block-start: 0;
       padding-block-start: var(--ui-safe-area-inset-block-start);
@@ -148,8 +148,8 @@
       --_closed-translate: 0 100%;
 
       border-block-start: var(--_border-width) solid var(--_edge-border-color);
-      border-start-end-radius: var(--ui-drawer-radius, 0px);
-      border-start-start-radius: var(--ui-drawer-radius, 0px);
+      border-start-end-radius: var(--ui-drawer-block-radius, 0px);
+      border-start-start-radius: var(--ui-drawer-block-radius, 0px);
       inset-block-end: 0;
       inset-block-start: auto;
       padding-block-end: var(--ui-safe-area-inset-block-end);

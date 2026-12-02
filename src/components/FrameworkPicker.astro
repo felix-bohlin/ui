@@ -27,20 +27,25 @@ const LOGOS = {
   svelte: SvelteLogo,
   vue: VueLogo,
 }
-const Logo = LOGOS[currentFramework]
 ---
 
 <Field class="framework-picker" for={frameworkId} size={size}>
   <select aria-label="Framework" id={frameworkId}>
     <SelectButton />
-    {FRAMEWORKS.map((framework) => <option
-      value={framework.id}
-      selected={framework.id === currentFramework}
-    >
-      {framework.label}
-    </option>)}
+    {FRAMEWORKS.map((framework) => {
+      const Logo = LOGOS[framework.id]
+      return <option
+        value={framework.id}
+        selected={framework.id === currentFramework}
+      >
+        <span class="ui-start">
+          <Logo size={16} />
+        </span
+        >{" "}
+        <span class="ui-text">{framework.label}</span>
+      </option>
+    })}
   </select>
-  <Logo size={16} slot="start" />
 </Field>
 
 <script>

@@ -8,7 +8,7 @@ export default {
   },
   "--_divider-gap": {
     description:
-      "Space around the lines of `.ui-border-top` options. Set on `::picker(select)`, smaller in `.ui-dense`.",
+      "Room the lines of `.ui-border-top` options take, with the line in its middle. Set on `::picker(select)` to twice `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-2`; smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_ease-move": {
@@ -19,6 +19,16 @@ export default {
   "--_item-gap": {
     description:
       "Gap between the parts of an option. Set on `::picker(select)`, smaller in `.ui-dense`.",
+    kind: "input",
+  },
+  "--_item-min-block-size": {
+    description:
+      "Least height of the options. Set on `::picker(select)` to `--ui-menu-item-size`, which falls back to `--ui-list-item-size`, then `--ui-control-size`.",
+    kind: "input",
+  },
+  "--_item-padding-block": {
+    description:
+      "Vertical padding of the options. Set on `::picker(select)` to `--ui-menu-item-padding-block`, which falls back to `--ui-list-item-padding-block`, then `--ui-space-2`.",
     kind: "input",
   },
   "--_padding-inline": {

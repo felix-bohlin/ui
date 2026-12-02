@@ -4,7 +4,7 @@
     --_box-end: calc(var(--_cell-size) * 0.875);
     --_box-feather: 0.5px;
     --_box-radius: min(
-      var(--ui-field-radius, var(--ui-radius)),
+      var(--ui-field-radius, var(--ui-control-radius, var(--ui-radius))),
       var(--_cell-size) * 0.25 - var(--_box-feather)
     );
     --_box-start: calc(var(--_cell-size) * 0.125);

@@ -7,7 +7,7 @@
     --_inset: var(--ui-space-5);
     --_inset-block: var(--_inset);
     --_inset-inline: var(--_inset);
-    --_max-inline-size: 24rem;
+    --_max-inline-size: var(--ui-toast-max-inline-size, 24rem);
 
     display: contents;
 
@@ -61,11 +61,33 @@
       }
 
       & > .ui-callout {
-        --_shadow: var(--ui-shadow-overlay);
+        --_font-size: var(
+          --ui-toast-font-size,
+          var(--ui-callout-font-size, var(--ui-font-size-small))
+        );
+        --_padding: var(
+            --ui-toast-padding-block,
+            var(
+              --ui-callout-padding-block,
+              var(--ui-callout-padding, var(--ui-space-4))
+            )
+          )
+          var(
+            --ui-toast-padding-inline,
+            var(
+              --ui-callout-padding-inline,
+              var(--ui-callout-padding, var(--ui-space-4))
+            )
+          );
+        --_radius: var(
+          --ui-toast-radius,
+          var(--ui-callout-radius, var(--ui-radius))
+        );
+        --_shadow: var(--ui-toast-shadow, var(--ui-shadow-overlay));
 
         align-items: center;
         display: grid;
-        gap: var(--ui-callout-gap, var(--ui-space-2));
+        gap: var(--ui-toast-gap, var(--ui-space-2));
         grid-template-columns: 1fr auto;
         interpolate-size: allow-keywords;
         transition:
@@ -86,6 +108,24 @@
 
         &:has(> svg):has(> .ui-button + .ui-button) {
           grid-template-columns: auto 1fr auto auto;
+        }
+
+        @container style(--ui-toast-bg-color) {
+          --_bg-color: var(--ui-toast-bg-color);
+          --_border-color: var(
+            --ui-border-color-raised,
+            var(--ui-toast-bg-color)
+          );
+        }
+
+        @container style(--ui-toast-text-color) {
+          --_icon-text-color: currentColor;
+          --_text-color: var(--ui-toast-text-color);
+
+          & > .ui-button {
+            --_accent: var(--ui-toast-text-color);
+            --_accent-text: var(--ui-toast-text-color);
+          }
         }
 
         @starting-style {

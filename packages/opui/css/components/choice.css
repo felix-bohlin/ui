@@ -19,7 +19,7 @@
     color: var(--ui-text-strong);
     cursor: pointer;
     display: inline-grid;
-    gap: 0 var(--ui-space-2);
+    gap: 0 var(--ui-choice-gap, var(--ui-space-2));
     grid-auto-columns: auto;
     grid-auto-flow: column;
     inline-size: fit-content;
@@ -123,7 +123,10 @@
 
         appearance: none;
         aspect-ratio: 1;
-        background-color: var(--ui-choice-bg-color, var(--ui-surface));
+        background-color: var(
+          --ui-choice-bg-color,
+          var(--ui-control-bg-color, var(--ui-surface))
+        );
         block-size: var(--_size);
         border: var(--_border-width) solid var(--_border-color);
         cursor: pointer;
@@ -195,6 +198,21 @@
     }
 
     /* Sizes */
+    &:where(.ui-x-small, .ui-small, .ui-large) {
+      --ui-radio-dot-size: auto;
+      --ui-radio-size: var(--ui-choice-size);
+      --ui-switch-thumb-checked-size: auto;
+      --ui-switch-thumb-inset: round(
+        down,
+        (
+            round(var(--ui-switch-track-block-size), 1px) -
+              round(var(--ui-switch-thumb-size), 1px)
+          ) /
+          2,
+        1px
+      );
+    }
+
     &.ui-x-small {
       --ui-choice-size: var(--ui-choice-size-x-small);
       --ui-switch-thumb-size: var(--ui-switch-thumb-size-x-small);
@@ -271,6 +289,7 @@
         from var(--_accent) l c h / var(--ui-state-selected-alpha-accent)
       );
 
+      border-radius: var(--ui-choice-card-radius, var(--ui-radius));
       display: inline-grid;
       inline-size: 100%;
       overflow: visible;
@@ -306,6 +325,11 @@
         --_border-color: var(--ui-choice-checked-border-color, var(--_accent));
 
         @container style(--ui-choice-card-selected-text-color) {
+          &:not(:has([aria-invalid="true"], :user-invalid)) {
+            --_accent: var(--ui-choice-card-selected-text-color);
+            --_on-accent: var(--_bg-color);
+          }
+
           &,
           .ui-label,
           &:not(:has([aria-invalid="true"], :user-invalid))

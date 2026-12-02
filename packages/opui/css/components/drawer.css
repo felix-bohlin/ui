@@ -3,7 +3,10 @@
     --_motion: var(--ui-motion);
     --_bg-color: var(
       --ui-drawer-bg-color,
-      var(--ui-surface-overlay, var(--ui-surface-raised))
+      var(
+        --ui-dialog-bg-color,
+        var(--ui-surface-overlay, var(--ui-surface-raised))
+      )
     );
     --_bg-image: var(
       --ui-surface-overlay-image,
@@ -15,7 +18,7 @@
     --_closed-translate: calc(-100% * var(--_direction)) 0;
     --_content-padding: var(
       --ui-drawer-padding,
-      var(--ui-card-padding, var(--ui-space-4))
+      var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
     );
     --_direction: 1;
     --_duration: calc(var(--ui-duration-slow) * var(--_motion));
@@ -23,7 +26,7 @@
     --_edge-border-color: var(--ui-border-color-raised, var(--_border-color));
     --_footer-padding: var(
       --ui-drawer-padding,
-      var(--ui-card-padding, var(--ui-space-4))
+      var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
     );
     --_handle-border-color: var(
       --ui-drawer-handle-border-color,
@@ -31,10 +34,13 @@
     );
     --_header-padding: var(
       --ui-drawer-padding,
-      var(--ui-card-padding, var(--ui-space-4))
+      var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
     );
     --_inline-size: min(var(--ui-drawer-inline-size, 375px), 100vi);
-    --_shadow: var(--ui-drawer-shadow, var(--ui-shadow-overlay));
+    --_shadow: var(
+      --ui-drawer-shadow,
+      var(--ui-dialog-shadow, var(--ui-shadow-overlay))
+    );
     --_swipe-offset: 0px;
     --_swipe-progress: 0;
     --_text-color: var(--ui-text-strong);

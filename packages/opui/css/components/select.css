@@ -178,6 +178,10 @@
           color-mix(in oklch, var(--_bg-color) 94%, var(--ui-text-strong))
         );
         color: var(--ui-select-heading-text-color, var(--ui-text));
+        font-size: var(
+          --ui-select-heading-font-size,
+          var(--ui-list-item-font-size, var(--ui-font-size-small))
+        );
         font-weight: var(
           --ui-select-heading-font-weight,
           var(--ui-font-weight-emphasis)
@@ -191,6 +195,18 @@
       :where(:not(button)) ~ &,
       option:first-of-type {
         margin-block-start: var(--ui-space-2);
+      }
+
+      @container style(--ui-select-heading-bg-color: transparent) {
+        :is(label, legend) {
+          min-block-size: auto;
+          padding-inline: var(--_item-padding-inline);
+        }
+
+        :where(:not(button)) ~ &,
+        option:first-of-type {
+          margin-block-start: 0;
+        }
       }
     }
 

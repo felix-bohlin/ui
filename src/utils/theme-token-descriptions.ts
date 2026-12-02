@@ -770,6 +770,8 @@ export const themeTokenDescriptions: Record<string, string> = {
     "Size of the check on the chosen option in the select picker. When unset, `--ui-icon-size`, or `--ui-icon-size-small` in a dense field.",
   "--ui-select-heading-bg-color":
     "Background of a group heading (the `label` or `legend` of a group) in the select picker. When unset, a shade of the picker background towards `--ui-text-strong`.",
+  "--ui-select-heading-font-size":
+    "Font size of a group heading in the select picker. When unset, the option size: `--ui-list-item-font-size`, then `--ui-font-size-small`.",
   "--ui-select-heading-font-weight":
     "Weight of a group heading in the select picker. When unset, `--ui-font-weight-emphasis`.",
   "--ui-select-heading-text-color":

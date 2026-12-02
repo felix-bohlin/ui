@@ -1,5 +1,5 @@
 import type { ComponentFramework, Framework } from "./frameworks"
-import type { TokenTier } from "../utils/theme-tokens"
+import type { TokenTier } from "../tokens/spec"
 import type { ApiKey } from "./keyboard"
 
 export type ApiKeyboard = {

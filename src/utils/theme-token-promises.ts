@@ -1,15 +1,10 @@
+import { specTokens } from "../tokens/catalog"
+
 type TokenPromise = {
   against: string[]
   fallback?: string
   ratio: 3 | 4.5
 }
-
-const SURFACES = [
-  "--ui-surface",
-  "--ui-surface-filled",
-  "--ui-surface-raised",
-  "--ui-surface-tonal",
-]
 
 export const THEME_EXCEPTIONS: Record<
   string,
@@ -61,59 +56,23 @@ export const THEME_EXCEPTIONS: Record<
   },
 }
 
-export const themeTokenPromises: Record<string, TokenPromise> = {
+const written: Record<string, TokenPromise> = {
   "--ui-choice-border-color": {
     against: ["--ui-surface"],
     fallback: "--ui-field-border-color",
     ratio: 3,
   },
-  "--ui-code-block-text-color": {
-    against: ["--ui-code-block-bg-color"],
-    ratio: 4.5,
-  },
-  "--ui-critical-text": { against: SURFACES, ratio: 4.5 },
-  "--ui-field-border-color": { against: ["--ui-surface"], ratio: 3 },
-  "--ui-field-helper-text-color": { against: SURFACES, ratio: 4.5 },
-  "--ui-field-label-text-color": { against: SURFACES, ratio: 4.5 },
-  "--ui-field-required-text-color": { against: SURFACES, ratio: 4.5 },
-  "--ui-focus-ring-color": {
-    against: ["var(--ui-focus-border-color, var(--ui-surface))"],
-    ratio: 3,
-  },
-  "--ui-info-text": { against: SURFACES, ratio: 4.5 },
-  "--ui-invalid-text": { against: SURFACES, ratio: 4.5 },
-  "--ui-link-visited-text-color": {
-    against: SURFACES,
-    fallback: "--ui-primary-text",
-    ratio: 4.5,
-  },
-  "--ui-neutral-text": { against: SURFACES, ratio: 4.5 },
-  "--ui-on-fill": {
-    against: [
-      "--ui-critical-fill",
-      "--ui-info-fill",
-      "--ui-neutral-fill",
-      "--ui-palette-fill",
-      "--ui-success-fill",
-    ],
-    ratio: 4.5,
-  },
-  "--ui-on-focus-highlight": { against: ["--ui-focus-highlight"], ratio: 4.5 },
-  "--ui-on-inverse": { against: ["--ui-surface-inverse"], ratio: 4.5 },
-  "--ui-on-primary": { against: ["--ui-primary"], ratio: 4.5 },
-  "--ui-on-selected-strong": { against: ["--ui-selected-strong"], ratio: 4.5 },
-  "--ui-on-warning": { against: ["--ui-warning"], ratio: 4.5 },
-  "--ui-palette-on-strong": { against: ["--ui-palette-strong"], ratio: 4.5 },
-  "--ui-palette-on-tonal": { against: ["--ui-palette-tonal"], ratio: 4.5 },
-  "--ui-palette-text": { against: SURFACES, ratio: 4.5 },
-  "--ui-primary-text": { against: SURFACES, ratio: 4.5 },
-  "--ui-selected-strong": { against: ["--ui-surface"], ratio: 3 },
-  "--ui-success-text": { against: SURFACES, ratio: 4.5 },
-  "--ui-text": { against: ["--ui-surface"], ratio: 4.5 },
-  "--ui-text-strong": { against: ["--ui-surface"], ratio: 4.5 },
-  "--ui-text-subtle": { against: ["--ui-surface"], ratio: 4.5 },
-  "--ui-warning-text": { against: SURFACES, ratio: 4.5 },
 }
+
+export const themeTokenPromises: Record<string, TokenPromise> =
+  Object.fromEntries(
+    [
+      ...Object.entries(written),
+      ...specTokens().flatMap((token) =>
+        token.promise ? [[token.name, token.promise] as const] : [],
+      ),
+    ].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+  )
 
 export const promiseColor = (value: string) =>
   value.startsWith("--") ? `var(${value})` : value

@@ -7,12 +7,8 @@ import Guide from "../../layouts/Guide.astro"
 import { formatInline } from "../../utils/format-inline"
 import { themeTokenDescriptions } from "../../utils/theme-token-descriptions"
 import { themeTokenPromises } from "../../utils/theme-token-promises"
-import {
-  themeTokenSections,
-  tokenTier,
-  tokenTierNotes,
-  tokenTiers,
-} from "../../utils/theme-tokens"
+import { tokenTierNotes, tokenTiers } from "../../tokens/spec"
+import { themeTokenSections, tokenTier } from "../../utils/theme-tokens"
 import { tokenType } from "../../component-api/token-names"
 import { leadSentence } from "../../utils/lead-sentence"
 

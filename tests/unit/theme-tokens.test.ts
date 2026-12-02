@@ -21,7 +21,6 @@ import {
   parseThemeTokens,
   scaledTokens,
   sectionKey,
-  setThemeToken,
   themeTokenSections,
   themeTokens,
   tokenTier,
@@ -203,93 +202,6 @@ describe("theme tokens", () => {
     expect(new Set(names).size).toBe(names.length)
     expect(find("--ui-border-color")).toBeDefined()
     expect(find("--ui-radius")).toBeDefined()
-  })
-
-  test("the parser skips print-only values", () => {
-    const parsed = parseThemeTokens(`@layer theme.base {
-  :where(html) {
-    /* Color scheme */
-    --x-scheme: light;
-  }
-
-  :where(html.ui-dark) {
-    --x-scheme: dark;
-  }
-
-  @media print {
-    :where(html),
-    .ui-dark {
-      --x-scheme: print;
-    }
-  }
-}
-`)
-    expect(parsed.flatMap(({ tokens }) => tokens)).toEqual([
-      { dark: "dark", name: "--x-scheme", value: "light" },
-    ])
-  })
-
-  test("the parser reads light, dark, more-contrast and optional values", () => {
-    const parsed = parseThemeTokens(`@layer theme.base {
-  :where(html) {
-    /* Text - text colors */
-    --x-text: var(--x-ink);
-    /* --x-source: red; */
-    --x-shadow:
-      0 1px red,
-      0 2px blue;
-
-    /* Motion */
-    --x-motion: 1;
-  }
-
-  :where(html.ui-dark) {
-    --x-text: white;
-    --x-dark-only: 1;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :where(html:not(.ui-light)) {
-      --x-text: white;
-    }
-  }
-
-  .ui-card {
-    --x-card: 1;
-  }
-
-  :where(html:dir(rtl)) {
-    --x-motion: -1;
-  }
-
-  @container style(--ui-contrast: more) {
-    :where(*) {
-      --x-text: black;
-    }
-  }
-}
-`)
-    expect(parsed).toEqual([
-      {
-        note: "text colors",
-        title: "Text",
-        tokens: [
-          {
-            dark: "white",
-            moreContrast: "black",
-            name: "--x-text",
-            value: "var(--x-ink)",
-          },
-          { name: "--x-source", optional: true, value: "red" },
-          { name: "--x-shadow", value: "0 1px red, 0 2px blue" },
-        ],
-      },
-      {
-        note: undefined,
-        title: "Motion",
-        tokens: [{ name: "--x-motion", value: "1" }],
-      },
-    ])
   })
 
   test("theme.css has dark and more-contrast overrides, and optional tokens", () => {
@@ -543,16 +455,6 @@ describe("theme tokens", () => {
     )
     expect(scopes).toContain(".ui-warning")
     for (const scope of scopes) expect(derived, scope).toContain(scope)
-  })
-
-  test("setThemeToken replaces the light declaration only", () => {
-    const css = setThemeToken(
-      "html {\n  --x: 1;\n}\nhtml.ui-dark {\n  --x: 2;\n}\n",
-      "--x",
-      "3",
-    )
-    expect(css).toBe("html {\n  --x: 3;\n}\nhtml.ui-dark {\n  --x: 2;\n}\n")
-    expect(() => setThemeToken(css, "--missing", "1")).toThrow()
   })
 })
 

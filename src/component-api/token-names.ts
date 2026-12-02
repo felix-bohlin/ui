@@ -378,16 +378,15 @@ const FAMILY_TYPES: Record<string, string> = {
   warning: "color",
 }
 
+const endingType = (ending: string) =>
+  /^(margin|padding)|size$/.test(ending) ? "dimension" : ENDING_TYPES[ending]
+
 export const tokenType = (name: string) => {
   const parsed = parseTokenName(NAME_EXCEPTIONS[name]?.renamed ?? name)
   if (!parsed) return undefined
   const { ending, family = "", role, tuning } = parsed
   if (tuning) return tuning === "source" ? "color" : "number"
-  if (ending) {
-    return /^(margin|padding)|size$/.test(ending)
-      ? "dimension"
-      : ENDING_TYPES[ending]
-  }
+  if (ending) return endingType(ending)
   return family === "ease" && role === "move" ? undefined : FAMILY_TYPES[family]
 }
 
@@ -399,7 +398,7 @@ export const tokenPrefix = (component: string) => {
   return prefixes.includes(slug) || prefixes.length !== 1 ? slug : prefixes[0]
 }
 
-type NameFields = {
+export type NameFields = {
   axis?: string
   max?: true
   part?: string
@@ -418,6 +417,8 @@ const endingOf = ({ axis, max, property }: NameFields) => {
   }
   return [property, axis].filter(Boolean).join("-")
 }
+
+export const propertyType = (fields: NameFields) => endingType(endingOf(fields))
 
 export const tokenName = (prefix: string, fields: NameFields) =>
   `--ui-${[prefix, fields.part, fields.state, endingOf(fields), fields.step].filter(Boolean).join("-")}`

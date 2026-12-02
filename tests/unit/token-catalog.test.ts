@@ -1,0 +1,478 @@
+import { describe, expect, test } from "vitest"
+import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
+import {
+  readProblems,
+  specProblems,
+  themeCssProblems,
+} from "../../src/tokens/checks"
+import type { TokenSection } from "../../src/tokens/spec"
+import { parseThemeTokens, setThemeToken } from "../../src/tokens/theme-css"
+
+const panel = {
+  key: "panel",
+  tier: "component",
+  title: "Panel",
+  tokens: [
+    {
+      description: "Padding of `Panel`.",
+      fallback: "var(--ui-space-4)",
+      kind: "optional",
+      property: "padding",
+    },
+    {
+      axis: "block",
+      description: "Block padding of `Panel`.",
+      extends: "--ui-panel-padding",
+      kind: "optional",
+      property: "padding",
+    },
+    {
+      description: "Width of the `Panel` edge, read from a local.",
+      fallback: "var(--ui-border-width)",
+      kind: "optional",
+      property: "border-width",
+      read: "var(--_border-width)",
+    },
+    {
+      description:
+        "Font size of the `Panel` title. When unset, it keeps its own.",
+      example: "var(--ui-font-size-body)",
+      kind: "opt-in",
+      part: "title",
+      property: "font-size",
+    },
+    {
+      description: "How a `Panel` shows hover. When unset (`shade`), shaded.",
+      fallback: "shade",
+      kind: "switch",
+      options: ["none", "shade"],
+      property: "hover",
+    },
+    {
+      description: "Accent of `Panel`, with -filled in the name.",
+      fallback: "var(--ui-primary)",
+      kind: "optional",
+      override: { name: "--ui-panel-accent-filled", reason: "a sample" },
+      property: "accent",
+    },
+  ],
+} satisfies TokenSection
+
+const globals = {
+  key: "globals",
+  tier: "global",
+  title: "Globals",
+  tokens: {
+    "--ui-border-width": {
+      description: "Width of a border.",
+      tier: "scale",
+    },
+    "--ui-control-bg-color": {
+      description: "Fill of a control.",
+      example: "var(--ui-surface)",
+      kind: "optional",
+      perComponent: true,
+    },
+    "--ui-font-size-body": { description: "Size of body text." },
+    "--ui-primary": { description: "The brand color." },
+    "--ui-space-4": { description: "A space step." },
+  },
+} satisfies TokenSection
+
+const sections = [globals, panel]
+const tokens = specTokens("", sections)
+const byName = (name: string) => tokens.find((token) => token.name === name)
+
+const theme = `@layer theme.base {
+  :where(html) {
+    /* Globals */
+    --ui-border-width: 1px;
+    /* --ui-control-bg-color: var(--ui-surface); */
+    --ui-font-size-body: 1rem;
+    --ui-primary: blue;
+    --ui-space-4: 1rem;
+
+    /* Panel */
+    /* --ui-panel-padding: var(--ui-space-4); */
+    /* --ui-panel-padding-block: var(--ui-panel-padding); */
+    /* --ui-panel-border-width: var(--ui-border-width); */
+    /* --ui-panel-title-font-size: var(--ui-font-size-body); */
+    /* --ui-panel-hover: shade; */
+    /* --ui-panel-accent-filled: var(--ui-primary); */
+  }
+}
+`
+
+const sheet = `.ui-panel {
+  --_border-width: var(--ui-border-width);
+  accent-color: var(--ui-panel-accent-filled, var(--ui-primary));
+  background: var(--ui-control-bg-color, transparent);
+  border-width: var(--ui-panel-border-width, var(--_border-width));
+  font-size: var(--ui-panel-title-font-size);
+  padding: var(--ui-panel-padding, var(--ui-space-4));
+  padding-block: var(--ui-panel-padding-block, var(--ui-panel-padding, var(--ui-space-4)));
+
+  @container style(--ui-panel-hover: none) {
+    color: red;
+  }
+}
+
+.ui-field {
+  background: var(--ui-control-bg-color, var(--ui-primary));
+}
+`
+
+describe("the theme.css reader", () => {
+  test("skips print-only values", () => {
+    const parsed = parseThemeTokens(`@layer theme.base {
+  :where(html) {
+    /* Color scheme */
+    --x-scheme: light;
+  }
+
+  :where(html.ui-dark) {
+    --x-scheme: dark;
+  }
+
+  @media print {
+    :where(html),
+    .ui-dark {
+      --x-scheme: print;
+    }
+  }
+}
+`)
+    expect(parsed.flatMap(({ tokens }) => tokens)).toEqual([
+      { dark: "dark", line: 4, name: "--x-scheme", value: "light" },
+    ])
+  })
+
+  test("reads light, dark, more-contrast and optional values", () => {
+    const parsed = parseThemeTokens(`@layer theme.base {
+  :where(html) {
+    /* Text - text colors */
+    --x-text: var(--x-ink);
+    /* --x-source: red; */
+    --x-shadow:
+      0 1px red,
+      0 2px blue;
+
+    /* Motion */
+    --x-motion: 1;
+  }
+
+  :where(html.ui-dark) {
+    --x-text: white;
+    --x-dark-only: 1;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :where(html:not(.ui-light)) {
+      --x-text: white;
+    }
+  }
+
+  .ui-card {
+    --x-card: 1;
+  }
+
+  :where(html:dir(rtl)) {
+    --x-motion: -1;
+  }
+
+  @container style(--ui-contrast: more) {
+    :where(*) {
+      --x-text: black;
+    }
+  }
+}
+`)
+    expect(parsed).toEqual([
+      {
+        note: "text colors",
+        title: "Text",
+        tokens: [
+          {
+            dark: "white",
+            line: 4,
+            moreContrast: "black",
+            name: "--x-text",
+            value: "var(--x-ink)",
+          },
+          { line: 5, name: "--x-source", optional: true, value: "red" },
+          { line: 6, name: "--x-shadow", value: "0 1px red, 0 2px blue" },
+        ],
+      },
+      {
+        note: undefined,
+        title: "Motion",
+        tokens: [{ line: 11, name: "--x-motion", value: "1" }],
+      },
+    ])
+  })
+
+  test("setThemeToken replaces the light declaration only", () => {
+    const css = setThemeToken(
+      "html {\n  --x: 1;\n}\nhtml.ui-dark {\n  --x: 2;\n}\n",
+      "--x",
+      "3",
+    )
+    expect(css).toBe("html {\n  --x: 3;\n}\nhtml.ui-dark {\n  --x: 2;\n}\n")
+    expect(() => setThemeToken(css, "--missing", "1")).toThrow()
+  })
+})
+
+describe("the token spec", () => {
+  test("derives names in component sections and keys them elsewhere", () => {
+    expect(tokens.map((token) => token.name)).toEqual([
+      "--ui-border-width",
+      "--ui-control-bg-color",
+      "--ui-font-size-body",
+      "--ui-primary",
+      "--ui-space-4",
+      "--ui-panel-padding",
+      "--ui-panel-padding-block",
+      "--ui-panel-border-width",
+      "--ui-panel-title-font-size",
+      "--ui-panel-hover",
+      "--ui-panel-accent-filled",
+    ])
+  })
+
+  test("resolves kinds, tiers, types, chains, reads and theme lines", () => {
+    expect(byName("--ui-border-width")).toMatchObject({
+      kind: "declared",
+      tier: "scale",
+      type: "dimension",
+    })
+    expect(byName("--ui-primary")).toMatchObject({
+      chain: [],
+      tier: "global",
+    })
+    expect(byName("--ui-panel-padding-block")).toMatchObject({
+      chain: ["--ui-panel-padding", "--ui-space-4"],
+      fallback: "var(--ui-panel-padding, var(--ui-space-4))",
+      line: "var(--ui-panel-padding)",
+      read: "var(--ui-panel-padding-block, var(--ui-panel-padding, var(--ui-space-4)))",
+      tier: "component",
+      type: "dimension",
+    })
+    expect(byName("--ui-panel-border-width")).toMatchObject({
+      chain: ["--ui-border-width"],
+      line: "var(--ui-border-width)",
+      read: "var(--ui-panel-border-width, var(--_border-width))",
+    })
+    expect(byName("--ui-panel-title-font-size")).toMatchObject({
+      chain: [],
+      kind: "opt-in",
+      line: "var(--ui-font-size-body)",
+    })
+    expect(byName("--ui-panel-title-font-size")?.read).toBeUndefined()
+    expect(byName("--ui-panel-hover")).toMatchObject({
+      chain: ["shade"],
+      line: "shade",
+      options: ["none", "shade"],
+    })
+    expect(byName("--ui-control-bg-color")).toMatchObject({
+      line: "var(--ui-surface)",
+      perComponent: true,
+    })
+    expect(byName("--ui-panel-accent-filled")).toMatchObject({
+      override: { name: "--ui-panel-accent-filled", reason: "a sample" },
+      type: "color",
+    })
+  })
+
+  test("refuses a name it lists twice and a token it can't extend", () => {
+    expect(() => specTokens("", [globals, globals])).toThrow(
+      "the token spec lists --ui-border-width",
+    )
+    expect(() =>
+      specTokens("", [
+        {
+          ...panel,
+          tokens: [
+            {
+              description: "Gap of `Panel`.",
+              extends: "--ui-missing-gap",
+              kind: "optional",
+              property: "gap",
+            },
+          ],
+        },
+      ]),
+    ).toThrow("--ui-panel-gap extends --ui-missing-gap")
+  })
+
+  test("flags a description without When unset and a switch fallback outside its options", () => {
+    expect(
+      specProblems(
+        specTokens("", [
+          {
+            ...panel,
+            tokens: [
+              {
+                description: "Font size of the title. Unset, it inherits.",
+                example: "1rem",
+                kind: "opt-in",
+                property: "font-size",
+              },
+              {
+                description: "How it hovers. When unset, shaded.",
+                fallback: "tint",
+                kind: "switch",
+                options: ["none", "shade"],
+                property: "hover",
+              },
+            ],
+          },
+        ]),
+      ),
+    ).toEqual([
+      'src/tokens/sections/panel.ts: --ui-panel-font-size changes output by being set at all, so its description says what an unset theme gets in a sentence starting "When unset"',
+      "src/tokens/sections/panel.ts: --ui-panel-hover falls back to tint, which is none of its options",
+    ])
+    expect(specProblems(tokens)).toEqual([])
+  })
+})
+
+describe("the theme.css check", () => {
+  test("keeps a theme.css that follows the spec", () => {
+    expect(themeCssProblems(theme, tokens, sections)).toEqual([])
+  })
+
+  test("flags a missing entry, a missing line, a wrong kind, a wrong line and the order", () => {
+    const changed = theme
+      .replace("--ui-space-4: 1rem;", "--ui-space-5: 1rem;")
+      .replace(
+        "/* --ui-panel-padding-block: var(--ui-panel-padding); */",
+        "/* --ui-panel-padding-block: var(--ui-space-4); */",
+      )
+      .replace("--ui-primary: blue;", "/* --ui-primary: blue; */")
+      .replace(
+        "/* --ui-panel-title-font-size: var(--ui-font-size-body); */\n    /* --ui-panel-hover: shade; */",
+        "/* --ui-panel-hover: shade; */\n    /* --ui-panel-title-font-size: var(--ui-font-size-body); */",
+      )
+    expect(themeCssProblems(changed, tokens, sections)).toEqual([
+      "packages/opui/css/theme.css:7 lists --ui-primary as optional, but its spec says a theme always has it: declare it, or give its entry a fallback or an example",
+      "packages/opui/css/theme.css:8 declares --ui-space-5, which no entry in src/tokens/sections/globals.ts lists: add one",
+      'src/tokens/sections/globals.ts lists --ui-space-4, which theme.css neither declares nor lists under "Globals"',
+      "packages/opui/css/theme.css:12 lists --ui-panel-padding-block: var(--ui-space-4), but its spec gives var(--ui-panel-padding): the line holds the first link of its fallback, or the entry's example",
+      "src/tokens/sections/panel.ts lists --ui-panel-title-font-size where theme.css has --ui-panel-hover: list the entries in theme.css order",
+    ])
+  })
+
+  test("flags a section no spec module covers", () => {
+    expect(
+      themeCssProblems(`html {\n  /* Extras */\n  --ui-x: 1;\n}\n`, [], []),
+    ).toEqual([
+      'packages/opui/css/theme.css has the section "Extras", which no spec module in src/tokens/sections/ has as its title: add one and list it in src/tokens/sections.ts. Its key names the group in tokens.json, so it never changes once released',
+    ])
+  })
+})
+
+describe("the read check", () => {
+  test("keeps stylesheets that read every token as its spec says", () => {
+    expect(readProblems(tokens, [{ css: sheet, file: "panel.css" }])).toEqual(
+      [],
+    )
+  })
+
+  test("flags wrong reads, unknown names, switch values, presence and one-fallback globals", () => {
+    expect(
+      readProblems(tokens, [
+        {
+          css: `.ui-panel {
+  padding: var(--ui-panel-padding, 2px);
+  margin: var(--ui-panel-padding);
+  font-size: var(--ui-panel-title-font-size, 1rem);
+  border-width: var(--ui-border-width, 1px);
+  color: var(--ui-panel-color);
+  background: var(--ui-control-bg-color, transparent);
+
+  @container style(--ui-panel-hover: tint) {
+    color: red;
+  }
+
+  @container style(--ui-panel-border-width) {
+    color: red;
+  }
+}
+`,
+          file: "panel.css",
+        },
+      ]),
+    ).toEqual([
+      "panel.css:2 reads var(--ui-panel-padding, 2px): its spec gives var(--ui-panel-padding, var(--ui-space-4))",
+      "panel.css:3 reads --ui-panel-padding bare: an optional token is read with its fallback, var(--ui-panel-padding, var(--ui-space-4))",
+      "panel.css:4 reads var(--ui-panel-title-font-size, 1rem): an opt-in token is read bare or tested with style(), since setting it at all changes the output",
+      "panel.css:5 reads var(--ui-border-width, 1px): a declared token always has a value, so it is read without a fallback",
+      "panel.css:6 reads --ui-panel-color, which no token spec lists: read a token of src/tokens/sections/, or add it there",
+      "panel.css:9 queries --ui-panel-hover: tint, which is none of the options its spec lists (none, shade)",
+      "panel.css:13 queries --ui-panel-border-width, which a theme that leaves it unset gets the fallback of, though the query is false: mark it presence in its spec when setting it at all switches something on",
+      "--ui-control-bg-color has a default per component in its spec, but every stylesheet reads it with one fallback: give it that fallback instead",
+      "--ui-panel-padding-block is in the token spec, but no stylesheet reads it: read it, or remove it from the spec",
+      "--ui-panel-accent-filled is in the token spec, but no stylesheet reads it: read it, or remove it from the spec",
+    ])
+  })
+})
+
+describe("the catalog", () => {
+  const steps = {
+    describe: ({ family, lightness, step }) =>
+      `Step ${step} of the ${family} palette, at ${lightness} lightness.`,
+    key: "steps",
+    source: "palette",
+    tier: "scale",
+    title: "Steps",
+  } satisfies TokenSection
+  const local = {
+    key: "local",
+    tier: "local",
+    title: "Local",
+    tokens: {
+      "--ui-anchor-position-area": {
+        description: "Where a menu opens.",
+        example: "self-start self-end",
+        kind: "local",
+      },
+    },
+  } satisfies TokenSection
+  const catalog = tokenCatalog({
+    palette: `:root {
+  --ui-color-1: oklch(from var(--ui-palette-source) 98% c h);
+}
+`,
+    sections: [globals, steps, panel, local],
+    theme: theme.replace(
+      /\n}\n$/,
+      "\n\n  :where(html.ui-dark) {\n    --ui-primary: navy;\n  }\n}\n",
+    ),
+  })
+  const find = (name: string) => catalog.find((token) => token.name === name)
+
+  test("joins the values theme.css and the palette give", () => {
+    expect(find("--ui-primary")).toMatchObject({
+      dark: "navy",
+      kind: "declared",
+      value: "blue",
+    })
+    expect(find("--ui-panel-padding")).toMatchObject({
+      optional: true,
+      value: "var(--ui-space-4)",
+    })
+    expect(find("--ui-color-1")).toMatchObject({
+      description: "Step 1 of the color palette, at 98% lightness.",
+      kind: "palette",
+      section: "steps",
+      tier: "scale",
+      value: "oklch(from var(--ui-palette-source) 98% c h)",
+    })
+    expect(find("--ui-anchor-position-area")).toMatchObject({
+      kind: "local",
+      optional: true,
+      tier: "local",
+      value: "self-start self-end",
+    })
+  })
+})

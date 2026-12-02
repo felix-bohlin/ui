@@ -5,10 +5,19 @@ import { parseArgs } from "node:util"
 import { scanStylesheet } from "../packages/opui/bin/stylesheet.mjs"
 import { tokenPrefix } from "../src/component-api/token-names.ts"
 import { resolveTokens, TOKEN_SPEC_APIS } from "../src/component-api/tokens.ts"
+import { specTokens } from "../src/tokens/catalog.ts"
+import {
+  readProblems as specReadProblems,
+  specProblems,
+  themeCssProblems,
+} from "../src/tokens/checks.ts"
+import { TOKEN_SECTIONS } from "../src/tokens/sections.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 export const THEME = "packages/opui/css/theme.css"
+const PALETTE = "packages/opui/core/palette.css"
 const STYLESHEET_DIRS = [
+  "packages/opui/core",
   "packages/opui/css/compat",
   "packages/opui/css/components",
 ]
@@ -105,12 +114,20 @@ export const generate = ({ apis = TOKEN_SPEC_APIS, read, sheets }) => {
       tokens.filter((token) => token.component === tokenPrefix(api.component)),
     )
   }
+  const css = sheets.map((file) => ({ css: read(file), file }))
+  const spec = specTokens(read(PALETTE))
   return {
     outputs: new Map([[THEME, theme]]),
-    problems: readProblems(
-      tokens,
-      sheets.map((file) => ({ css: read(file), file })),
-    ),
+    problems: [
+      ...readProblems(tokens, css),
+      ...specProblems(spec),
+      ...themeCssProblems(read(THEME), spec, TOKEN_SECTIONS).filter(
+        (problem) => !problem.includes("no spec module"),
+      ),
+      ...specReadProblems(spec, css).filter(
+        (problem) => !problem.includes("which no token spec lists:"),
+      ),
+    ],
   }
 }
 

@@ -1,0 +1,233 @@
+import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
+import type { SpecToken } from "./catalog.ts"
+import type { TokenSection } from "./spec.ts"
+import { parseThemeTokens } from "./theme-css.ts"
+
+const THEME = "packages/opui/css/theme.css"
+const specFile = (key: string) => `src/tokens/sections/${key}.ts`
+const UNSET = /(^|[.:;] )When unset\b/
+
+const inTheme = (token: SpecToken) =>
+  token.kind !== "local" && token.kind !== "palette"
+
+const optionalLine = (token: SpecToken) => token.line !== undefined
+
+export const specProblems = (tokens: SpecToken[]) => {
+  const names = new Set(tokens.map((token) => token.name))
+  return tokens.flatMap((token) => {
+    const problems: string[] = []
+    const at = `${specFile(token.section)}: ${token.name}`
+    if (
+      (token.kind === "opt-in" || token.presence || token.kind === "switch") &&
+      optionalLine(token) &&
+      !UNSET.test(token.description)
+    ) {
+      problems.push(
+        `${at} changes output by being set at all, so its description says what an unset theme gets in a sentence starting "When unset"`,
+      )
+    }
+    if (token.kind === "switch" && token.fallback !== undefined) {
+      if (!token.options?.includes(token.fallback)) {
+        problems.push(
+          `${at} falls back to ${token.fallback}, which is none of its options`,
+        )
+      }
+    }
+    for (const against of token.promise?.against ?? []) {
+      for (const name of against.match(/--ui-[\w-]+/g) ?? []) {
+        if (!names.has(name)) {
+          problems.push(`${at} promises contrast against ${name}, no token`)
+        }
+      }
+    }
+    return problems
+  })
+}
+
+export const themeCssProblems = (
+  theme: string,
+  tokens: SpecToken[],
+  sections: TokenSection[],
+) => {
+  const problems: string[] = []
+  const byName = new Map(tokens.map((token) => [token.name, token]))
+  const parsed = parseThemeTokens(theme)
+  const keyOf = new Map(sections.map(({ key, title }) => [title, key]))
+  for (const { key, title } of sections) {
+    if (parsed.some((section) => section.title === title)) continue
+    for (const token of tokens) {
+      if (token.section !== key || !inTheme(token)) continue
+      problems.push(
+        `${specFile(key)} lists ${token.name}, which theme.css neither declares nor lists under "${title}"`,
+      )
+    }
+  }
+  for (const { title, tokens: lines } of parsed) {
+    const key = keyOf.get(title)
+    if (!key) {
+      problems.push(
+        `${THEME} has the section "${title}", which no spec module in src/tokens/sections/ has as its title: add one and list it in src/tokens/sections.ts. Its key names the group in tokens.json, so it never changes once released`,
+      )
+      continue
+    }
+    const listed = tokens.filter(
+      (token) => token.section === key && inTheme(token),
+    )
+    for (const line of lines) {
+      const at = `${THEME}:${line.line}`
+      const token = byName.get(line.name)
+      if (!token) {
+        problems.push(
+          `${at} ${line.optional ? "lists" : "declares"} ${line.name}, which no entry in ${specFile(key)} lists: add one`,
+        )
+        continue
+      }
+      if (token.section !== key) {
+        problems.push(
+          `${at} ${line.name} sits under "${title}", but ${specFile(token.section)} lists it: move the line or the entry`,
+        )
+        continue
+      }
+      if (!inTheme(token)) {
+        problems.push(
+          `${at} ${line.name} is a ${token.kind} token in its spec, which theme.css neither declares nor lists`,
+        )
+        continue
+      }
+      if (line.optional && !optionalLine(token)) {
+        problems.push(
+          `${at} lists ${line.name} as optional, but its spec says a theme always has it: declare it, or give its entry a fallback or an example`,
+        )
+      } else if (!line.optional && optionalLine(token)) {
+        problems.push(
+          `${at} declares ${line.name}, but its spec says a theme leaves it unset: make the line a comment, or drop the entry's fallback and example`,
+        )
+      } else if (line.optional && tidy(line.value) !== tidy(token.line!)) {
+        problems.push(
+          `${at} lists ${line.name}: ${line.value}, but its spec gives ${token.line}: the line holds the first link of its fallback, or the entry's example`,
+        )
+      }
+    }
+    const order = lines
+      .map((line) => line.name)
+      .filter((name) => byName.get(name)?.section === key)
+    const expected = listed
+      .map((token) => token.name)
+      .filter((name) => order.includes(name))
+    const moved = order.findIndex((name, index) => expected[index] !== name)
+    if (moved >= 0) {
+      problems.push(
+        `${specFile(key)} lists ${expected[moved]} where theme.css has ${order[moved]}: list the entries in theme.css order`,
+      )
+    }
+    for (const token of listed) {
+      if (!order.includes(token.name)) {
+        problems.push(
+          `${specFile(key)} lists ${token.name}, which theme.css neither declares nor lists under "${title}"`,
+        )
+      }
+    }
+  }
+  return problems
+}
+
+export const readProblems = (
+  tokens: SpecToken[],
+  sheets: { css: string; file: string }[],
+) => {
+  const byName = new Map(tokens.map((token) => [token.name, token]))
+  const problems: string[] = []
+  const read = new Set<string>()
+  const queried = new Set<string>()
+  const fallbacks = new Map<string, Set<string>>()
+  for (const { css, file } of sheets) {
+    for (const found of scanStylesheet(css).reads) {
+      const { line, token: name } = found
+      if (!name.startsWith("--ui-")) continue
+      const at = `${file}:${line}`
+      const token = byName.get(name)
+      if (!token) {
+        problems.push(
+          `${at} reads ${name}, which no token spec lists: read a token of src/tokens/sections/, or add it there`,
+        )
+        continue
+      }
+      read.add(name)
+      if (found.kind === "style") {
+        if (found.value === undefined) {
+          queried.add(name)
+          if (
+            token.kind === "optional" &&
+            !token.perComponent &&
+            !token.presence
+          ) {
+            problems.push(
+              `${at} queries ${name}, which a theme that leaves it unset gets the fallback of, though the query is false: mark it presence in its spec when setting it at all switches something on`,
+            )
+          }
+        } else if (
+          token.kind === "switch" &&
+          !found.value.includes("(") &&
+          !token.options?.includes(found.value)
+        ) {
+          problems.push(
+            `${at} queries ${name}: ${found.value}, which is none of the options its spec lists (${token.options?.join(", ")})`,
+          )
+        }
+        continue
+      }
+      if (found.fallback === undefined) {
+        if (
+          token.kind === "optional" &&
+          !token.perComponent &&
+          !token.presence &&
+          !(token.override && "bareRead" in token.override)
+        ) {
+          problems.push(
+            `${at} reads ${name} bare: an optional token is read with its fallback, ${token.read}`,
+          )
+        }
+        continue
+      }
+      if (token.kind === "declared" || token.kind === "palette") {
+        problems.push(
+          `${at} reads ${found.call}: a declared token always has a value, so it is read without a fallback`,
+        )
+      } else if (token.kind === "opt-in") {
+        problems.push(
+          `${at} reads ${found.call}: an opt-in token is read bare or tested with style(), since setting it at all changes the output`,
+        )
+      } else if (token.perComponent) {
+        fallbacks.set(
+          name,
+          (fallbacks.get(name) ?? new Set()).add(tidy(found.fallback)),
+        )
+      } else if (
+        token.kind === "optional" &&
+        tidy(found.call) !== tidy(token.read!)
+      ) {
+        problems.push(`${at} reads ${found.call}: its spec gives ${token.read}`)
+      }
+    }
+  }
+  for (const token of tokens) {
+    if (token.kind === "declared" || token.kind === "palette") continue
+    if (!read.has(token.name)) {
+      problems.push(
+        `${token.name} is in the token spec, but no stylesheet reads it: read it, or remove it from the spec`,
+      )
+    } else if (token.presence && !queried.has(token.name)) {
+      problems.push(
+        `${token.name} is marked presence in the token spec, but no style query tests it: remove presence`,
+      )
+    } else if (
+      token.perComponent &&
+      (fallbacks.get(token.name)?.size ?? 0) < 2
+    ) {
+      problems.push(
+        `${token.name} has a default per component in its spec, but every stylesheet reads it with one fallback: give it that fallback instead`,
+      )
+    }
+  }
+  return problems
+}

@@ -1,5 +1,7 @@
 import themeSource from "@opui/css/theme.css?raw"
-import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
+import { specTokens } from "../tokens/catalog"
+import type { TokenTier } from "../tokens/spec"
+import { parseThemeTokens as parseTheme } from "../tokens/theme-css"
 import { paletteSteps } from "./palette-steps"
 import { themeTokenTiers } from "./theme-token-tiers"
 
@@ -17,9 +19,6 @@ type ThemeSection = {
   tokens: ThemeToken[]
 }
 
-const HEADER = /^\s*\/\*\s*([^-.\s][^.]*?)(?:\s+-\s+(.*?))?\s*\*\/\s*$/
-const OPTIONAL = /^\s*\/\*\s*(--[\w-]+):\s*(.*?);?\s*\*\/\s*$/
-const THEME_SCOPE = /\bhtml\b/
 const SECTIONS = [
   ["Color scheme", "color-scheme"],
   ["Palette", "palette"],
@@ -89,142 +88,25 @@ export const sectionKey = (title: string) => {
   return key
 }
 
-type Line =
-  | {
-      kind: "declaration"
-      contrast: boolean
-      dark: boolean
-      end: number
-      name: string
-      start: number
-      value: string
-    }
-  | { kind: "header"; note?: string; title: string }
-  | { kind: "optional"; name: string; value: string }
-
-const themeLines = (css: string): Line[] => {
-  const lines = css.split("\n")
-  const { comments, declarations } = scanStylesheet(css)
-  const commented = comments
-    .filter((comment, index) => comments[index - 1]?.line !== comment.line)
-    .flatMap(({ line, rules }): [number, Line][] => {
-      const text = lines[line - 1]
-      const header = text.match(HEADER)
-      if (header) {
-        return [[line, { kind: "header", note: header[2], title: header[1] }]]
-      }
-      const optional = text.match(OPTIONAL)
-      return optional && rules.some((rule) => THEME_SCOPE.test(rule))
-        ? [
-            [
-              line,
-              {
-                kind: "optional",
-                name: optional[1],
-                value: optional[2].trim(),
-              },
-            ],
-          ]
-        : []
-    })
-  const declared = declarations
-    .filter(
-      ({ property, rules, scope }) =>
-        property.startsWith("--") &&
-        !property.startsWith("--_") &&
-        scope.supportsNot.length === 0 &&
-        !scope.print &&
-        // The right-to-left swap of a token, not another value of it.
-        !scope.rtl &&
-        (scope.contrast || rules.some((rule) => THEME_SCOPE.test(rule))),
-    )
-    .map(({ end, line, property, scope, start, value }): [number, Line] => [
-      line,
-      {
-        contrast: scope.contrast,
-        dark: scope.dark,
-        end,
-        kind: "declaration",
-        name: property,
-        start,
-        value,
-      },
-    ])
-  return [...commented, ...declared]
-    .toSorted(([a], [b]) => a - b)
-    .map(([, line]) => line)
-}
-
-export const parseThemeTokens = (css = themeSource): ThemeSection[] => {
-  const sections: ThemeSection[] = []
-  let section: ThemeSection | undefined
-  for (const line of themeLines(css)) {
-    if (line.kind === "header") {
-      section = sections.find((candidate) => candidate.title === line.title)
-      if (!section) {
-        section = {
-          note: line.note,
-          title: line.title,
-          tokens: [],
-        }
-        sections.push(section)
-      }
-      continue
-    }
-    if (line.kind === "optional" && section) {
-      if (!themeTokensIn(sections).some((token) => token.name === line.name)) {
-        section.tokens.push({
-          name: line.name,
-          optional: true,
-          value: line.value,
-        })
-      }
-      continue
-    }
-    if (line.kind !== "declaration" || !section) continue
-    const existing = sections
-      .flatMap((candidate) => candidate.tokens)
-      .find((token) => token.name === line.name)
-    if (line.contrast) {
-      if (existing && !existing.moreContrast) existing.moreContrast = line.value
-      continue
-    }
-    if (existing?.optional && !line.dark) {
-      existing.optional = undefined
-      existing.value = line.value
-      continue
-    }
-    if (existing) {
-      if (line.dark) existing.dark = line.value
-      continue
-    }
-    if (line.dark) continue
-    section.tokens.push({ name: line.name, value: line.value })
-  }
-  return sections.toSorted(
+export const parseThemeTokens = (css = themeSource): ThemeSection[] =>
+  parseTheme(css).toSorted(
     (a, b) => sectionOrder(a.title) - sectionOrder(b.title),
   )
-}
 
-export const OPTIONAL_GLOBALS = [
-  "--ui-border-color-raised",
+const LEGACY_OPTIONAL_GLOBALS = [
   "--ui-choice-accent",
-  "--ui-control-accent",
-  "--ui-control-bg-color",
-  "--ui-control-border-color",
-  "--ui-control-border-color-filled",
-  "--ui-control-icon-size",
-  "--ui-control-on-accent",
-  "--ui-control-radius-large",
-  "--ui-control-radius-small",
-  "--ui-focus-border-color",
-  "--ui-font-size-control-large",
   "--ui-menu-padding-block",
   "--ui-menu-radius",
   "--ui-on-selected",
   "--ui-selected",
-  "--ui-track-bg-color",
 ] as const
+
+export const OPTIONAL_GLOBALS: readonly string[] = [
+  ...LEGACY_OPTIONAL_GLOBALS,
+  ...specTokens()
+    .filter((token) => token.perComponent)
+    .map((token) => token.name),
+].toSorted()
 
 export const LOCAL_TOKENS: ThemeToken[] = [
   {
@@ -233,25 +115,6 @@ export const LOCAL_TOKENS: ThemeToken[] = [
     value: "self-start self-end",
   },
 ]
-
-export type TokenTier = "component" | "global" | "local" | "primitive" | "scale"
-
-export const tokenTiers = [
-  "primitive",
-  "scale",
-  "global",
-  "component",
-  "local",
-] as const satisfies TokenTier[]
-
-export const tokenTierNotes = {
-  component: "Changes one component, like the button's corners.",
-  global:
-    "Changes one job everywhere, like the corners of every component. Some are unset until you set them.",
-  local: "Changes one element. Set by a prop or a style, never by a theme.",
-  primitive: "Changes many things at once, like the brand color.",
-  scale: "A ready-made step for your own CSS. Components don't use it.",
-} satisfies Record<TokenTier, string>
 
 export const tokenTier = (name: string): TokenTier =>
   LOCAL_TOKENS.some((token) => token.name === name)
@@ -304,18 +167,4 @@ export const scaledTokens = (tokens = themeTokens()) => {
     }
   }
   return scaled
-}
-
-export const setThemeToken = (css: string, name: string, value: string) => {
-  for (const line of themeLines(css)) {
-    if (
-      line.kind !== "declaration" ||
-      line.contrast ||
-      line.dark ||
-      line.name !== name
-    )
-      continue
-    return `${css.slice(0, line.start)}${name}: ${value}${css.slice(line.end)}`
-  }
-  throw new Error(`${name} is not declared in theme.css`)
 }

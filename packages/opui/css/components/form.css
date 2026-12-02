@@ -16,6 +16,7 @@
     :where(legend, .ui-legend) {
       all: unset;
       color: var(--ui-field-label-text-color);
+      font-size: var(--ui-font-size-body);
       font-weight: var(--ui-field-label-font-weight);
       margin-block-end: var(--ui-fieldset-legend-gap, var(--ui-space-4));
 

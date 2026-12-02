@@ -10,7 +10,6 @@ import {
   slotNames,
   stylesheets,
 } from "../utils/component-source"
-import { themeTokenDescriptions } from "../utils/theme-token-descriptions"
 import { themeTokens } from "../utils/theme-tokens"
 import {
   frameworks,
@@ -152,7 +151,7 @@ export const cssVarRows = (...apis: ComponentApi[]) => {
     .map((token) => ({
       dark: token.dark,
       default: token.optional ? undefined : token.value,
-      description: themeTokenDescriptions[token.name] ?? "",
+      description: token.description,
       name: token.name,
     }))
     .sort(byName)

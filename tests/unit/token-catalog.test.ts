@@ -362,7 +362,8 @@ describe("the theme.css check", () => {
     ])
   })
 
-  test("flags a section no spec module covers", () => {
+  test("flags a section no spec module covers, unless it declares no token", () => {
+    expect(themeCssProblems(`html {\n  /* Extras */\n}\n`, [], [])).toEqual([])
     expect(
       themeCssProblems(`html {\n  /* Extras */\n  --ui-x: 1;\n}\n`, [], []),
     ).toEqual([
@@ -466,6 +467,7 @@ describe("the catalog", () => {
       kind: "palette",
       section: "steps",
       tier: "scale",
+      type: "color",
       value: "oklch(from var(--ui-palette-source) 98% c h)",
     })
     expect(find("--ui-anchor-position-area")).toMatchObject({

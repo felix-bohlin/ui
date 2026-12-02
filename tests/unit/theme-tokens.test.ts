@@ -8,32 +8,17 @@ import {
   varOf,
 } from "../../packages/opui/bin/stylesheet.mjs"
 import { cssVarRows, stylesheets } from "../../src/component-api/rows"
-import { sizeFamily, tokenType } from "../../src/component-api/token-names"
+import { sizeFamily } from "../../src/component-api/token-names"
 import type { ComponentApi } from "../../src/component-api/types"
 import { BRAND_TOKENS, CORNER_TOKENS, FONT_TOKENS } from "../../src/utils/theme"
-import { paletteSteps } from "../../src/utils/palette-steps"
-import { themeTokenDescriptions } from "../../src/utils/theme-token-descriptions"
-import { themeTokenPromises } from "../../src/utils/theme-token-promises"
-import { themeTokenTiers } from "../../src/utils/theme-token-tiers"
-import {
-  LOCAL_TOKENS,
-  OPTIONAL_GLOBALS,
-  parseThemeTokens,
-  scaledTokens,
-  sectionKey,
-  themeTokenSections,
-  themeTokens,
-  tokenTier,
-} from "../../src/utils/theme-tokens"
+import { scaledTokens, themeTokens } from "../../src/utils/theme-tokens"
 import { tokensJson } from "../../src/utils/tokens-json"
 
-const sections = parseThemeTokens()
 const themeSheet = scanStylesheet(themeSource)
 const primitiveBlock = ({ rules }: { rules: string[] }) =>
   rules.join(" > ") === "@layer theme.base > :where(html)"
 const tokens = themeTokens()
 const find = (name: string) => tokens.find((token) => token.name === name)
-const steps = new Set(paletteSteps().map((step) => step.name))
 
 const selectorList = (selector: string) => {
   const list = selector.trim().replace(/^:where\(([\s\S]*)\)$/, "$1")
@@ -71,8 +56,6 @@ const fallbacksIn = (reads: Read[], name: string) => [
   ),
 ]
 
-const fallbacksOf = (name: string) => fallbacksIn(componentReads, name)
-
 const optInRead = (name: string, reads: Read[]) =>
   reads.some(
     (read) =>
@@ -81,11 +64,6 @@ const optInRead = (name: string, reads: Read[]) =>
         ? read.fallback === undefined
         : read.value === undefined),
   ) || fallbacksIn(reads, name).length === 0
-
-const unsetProblem = (description = "") =>
-  /(^|[.:;] )When unset\b/.test(description)
-    ? undefined
-    : 'an opt-in token says what an unset theme gets in a sentence starting "When unset"'
 
 const paletteSourceScopes = (css: string) => {
   const blocks = Map.groupBy(scanStylesheet(css).declarations, ({ rules }) =>
@@ -100,216 +78,6 @@ const paletteSourceScopes = (css: string) => {
 }
 
 describe("theme tokens", () => {
-  test("sections follow the headers in theme.css", () => {
-    expect(
-      sections
-        .filter((section) => section.tokens.length > 0)
-        .map((section) => section.title),
-    ).toEqual([
-      "Color scheme",
-      "Palette",
-      "Palette shades",
-      "Intent tokens",
-      "Primary",
-      "Text",
-      "Surfaces",
-      "Borders",
-      "Field / input",
-      "Focus ring",
-      "Typography",
-      "Code",
-      "Spacing",
-      "Controls",
-      "Control sizes",
-      "Accordion",
-      "Avatar",
-      "Badge",
-      "Breadcrumb",
-      "Button",
-      "Callout",
-      "Card",
-      "Carousel",
-      "Chip",
-      "Dialog",
-      "Drawer",
-      "List",
-      "Menu",
-      "Message",
-      "Progress",
-      "Range",
-      "Rating",
-      "Select",
-      "Spinner",
-      "Stepper",
-      "Table",
-      "Tabs",
-      "Timeline",
-      "Toast",
-      "Toggle button",
-      "Tooltip",
-      "Divider",
-      "Motion",
-      "Contrast",
-      "State",
-      "Icons",
-      "Choice controls",
-      "Elevation",
-      "Overlays",
-      "Safe areas",
-    ])
-  })
-
-  test("the table adds the palette steps and the local tokens", () => {
-    const titles = themeTokenSections().map((section) => section.title)
-    expect(titles.indexOf("Palette steps")).toBe(titles.indexOf("Palette") + 1)
-    expect(titles.at(-1)).toBe("Local tokens")
-    const names = (title: string) =>
-      themeTokenSections()
-        .find((section) => section.title === title)!
-        .tokens.map((token) => token.name)
-    expect(names("Palette steps")).toEqual(
-      ["color", "gray"].flatMap((family) =>
-        Array.from({ length: 16 }, (_, index) => `--ui-${family}-${index + 1}`),
-      ),
-    )
-    expect(names("Palette steps").every((name) => find(name))).toBe(true)
-    expect(names("Local tokens")).toEqual(
-      LOCAL_TOKENS.map((token) => token.name),
-    )
-    expect(names("Local tokens").some((name) => find(name))).toBe(false)
-  })
-
-  test("every token a stylesheet reads is a theme token or a local token", () => {
-    const reads = new Set(
-      componentReads
-        .filter(
-          ({ kind, token }) => kind === "var" && token.startsWith("--ui-"),
-        )
-        .map(({ token }) => token),
-    )
-    const inputs = LOCAL_TOKENS.map((token) => token.name)
-    expect(
-      [...reads].filter((name) => !find(name) && !inputs.includes(name)),
-    ).toEqual([])
-    for (const name of inputs) {
-      expect(reads, name).toContain(name)
-      expect(themeSource, name).not.toContain(`${name}:`)
-    }
-  })
-
-  test("every token is declared once", () => {
-    const names = tokens.map((token) => token.name)
-    expect(new Set(names).size).toBe(names.length)
-    expect(find("--ui-border-color")).toBeDefined()
-    expect(find("--ui-radius")).toBeDefined()
-  })
-
-  test("theme.css has dark and more-contrast overrides, and optional tokens", () => {
-    expect(tokens.filter((token) => token.dark).length).toBeGreaterThan(0)
-    expect(tokens.filter((token) => token.moreContrast).length).toBeGreaterThan(
-      0,
-    )
-    expect(tokens.filter((token) => token.optional).length).toBeGreaterThan(0)
-  })
-
-  test("every token has a design token type, unless the format has none for it", () => {
-    expect(
-      tokens
-        .filter((token) => !tokenType(token.name))
-        .map((token) => token.name)
-        .toSorted(),
-    ).toEqual([
-      "--ui-button-active-translate",
-      "--ui-button-edge",
-      "--ui-button-focus",
-      "--ui-button-hover",
-      "--ui-button-hover-translate",
-      "--ui-choice-checked",
-      "--ui-color-scheme",
-      "--ui-contrast",
-      "--ui-control-disabled",
-      "--ui-ease-move",
-      "--ui-icon-check",
-      "--ui-icon-clear",
-      "--ui-icon-close",
-      "--ui-icon-critical",
-      "--ui-icon-decrease",
-      "--ui-icon-expand",
-      "--ui-icon-hide",
-      "--ui-icon-increase",
-      "--ui-icon-info",
-      "--ui-icon-invalid",
-      "--ui-icon-next",
-      "--ui-icon-rating",
-      "--ui-icon-rating-empty",
-      "--ui-icon-show",
-      "--ui-icon-sort",
-      "--ui-icon-success",
-      "--ui-icon-warning",
-      "--ui-link-focus",
-      "--ui-surface-image",
-      "--ui-surface-raised-image",
-      "--ui-table-caption-text-align",
-    ])
-  })
-
-  test("every token has a description and no description is stale", () => {
-    const names = themeTokenSections()
-      .flatMap((section) => section.tokens)
-      .map((token) => token.name)
-    for (const name of names) {
-      expect(themeTokenDescriptions[name], name).toBeTruthy()
-      expect(themeTokenDescriptions[name], name).not.toContain("undefined")
-    }
-    for (const name of Object.keys(themeTokenDescriptions)) {
-      expect(names, name).toContain(name)
-    }
-    const written = Object.keys(themeTokenDescriptions).filter(
-      (name) => !steps.has(name),
-    )
-    expect(written).toEqual(written.toSorted())
-  })
-
-  test("an opt-in token says what an unset theme gets", () => {
-    const missing = tokens
-      .filter(
-        (token) => token.optional && optInRead(token.name, componentReads),
-      )
-      .filter((token) => unsetProblem(themeTokenDescriptions[token.name]))
-      .map((token) => token.name)
-    expect(missing).toEqual([])
-  })
-
-  test.each([
-    ["a { color: var(--ui-x) }", true],
-    ["@container style(--ui-x) { a { color: var(--ui-x, red) } }", true],
-    ["a { color: var(--ui-y, var(--ui-x)) }", true],
-    ["a { color: var(--ui-x, red) }", false],
-  ])("%s reads --ui-x as an opt-in token: %s", (css, optIn) => {
-    expect(optInRead("--ui-x", scanStylesheet(css).reads)).toBe(optIn)
-  })
-
-  test.each([
-    ["Border of a thing. Unset, none.", false],
-    ["Border of a thing. When unset, none.", true],
-    ["When unset, the label inherits its weight.", true],
-  ])("%s says what an unset theme gets: %s", (description, ok) => {
-    expect(unsetProblem(description) === undefined).toBe(ok)
-  })
-
-  test("every promise names declared tokens and is sorted", () => {
-    for (const [name, promise] of Object.entries(themeTokenPromises)) {
-      expect(find(name), name).toBeDefined()
-      for (const against of promise.against) {
-        for (const read of against.match(/--ui-[\w-]+/g) ?? [])
-          expect(find(read), read).toBeDefined()
-      }
-    }
-    expect(Object.keys(themeTokenPromises)).toEqual(
-      Object.keys(themeTokenPromises).toSorted(),
-    )
-  })
-
   test("every token the quick theme controls write exists in theme.css", () => {
     for (const token of [...BRAND_TOKENS, ...CORNER_TOKENS, ...FONT_TOKENS]) {
       expect(find(token)).toBeDefined()
@@ -343,44 +111,7 @@ describe("theme tokens", () => {
     expect(bodies[0]).not.toMatch(/var\(--(?:ui-|_)/)
   })
 
-  test("an optional token has one fallback, unless it is an optional global with a default per component", () => {
-    const optional = tokens.filter((token) => token.optional)
-    for (const token of optional) {
-      const fallbacks = fallbacksOf(token.name)
-      if ((OPTIONAL_GLOBALS as readonly string[]).includes(token.name)) {
-        expect(fallbacks.length, token.name).toBeGreaterThan(1)
-      } else {
-        expect(fallbacks.length, token.name).toBeLessThanOrEqual(1)
-      }
-    }
-    for (const name of OPTIONAL_GLOBALS) {
-      expect(find(name)?.optional, name).toBe(true)
-    }
-    expect([...OPTIONAL_GLOBALS]).toEqual([...OPTIONAL_GLOBALS].toSorted())
-  })
-
-  test("every token has a tier, and no tier is stale", () => {
-    const names = new Set(tokens.map((token) => token.name))
-    for (const name of Object.keys(themeTokenTiers)) {
-      expect(names, name).toContain(name)
-      expect(OPTIONAL_GLOBALS, name).not.toContain(name)
-    }
-    for (const tier of ["component", "primitive", "scale"]) {
-      const names = Object.entries(themeTokenTiers)
-        .filter(([name, candidate]) => candidate === tier && !steps.has(name))
-        .map(([name]) => name)
-      expect(names, tier).toEqual(names.toSorted())
-    }
-    expect(tokenTier("--ui-palette-hue")).toBe("primitive")
-    expect(tokenTier("--ui-font-size-300")).toBe("scale")
-    for (const name of steps) expect(tokenTier(name), name).toBe("scale")
-    expect(tokenTier("--ui-anchor-position-area")).toBe("local")
-    expect(tokenTier("--ui-primary")).toBe("global")
-    expect(tokenTier("--ui-selected")).toBe("global")
-    expect(tokenTier("--ui-button-size")).toBe("component")
-    expect(tokenTier("--ui-code-bg-color")).toBe("component")
-    expect(tokenTier("--ui-backdrop-bg-color")).toBe("global")
-    expect(tokenTier("--ui-control-size")).toBe("global")
+  test("every primitive token is set in the primitive block", () => {
     const primitives = new Set(
       [
         ...themeSheet.declarations.filter(primitiveBlock),
@@ -390,20 +121,12 @@ describe("theme tokens", () => {
       ].map(({ property }) => property),
     )
     for (const token of tokens) {
-      if (tokenTier(token.name) !== "primitive") continue
+      if (token.tier !== "primitive") continue
       expect(
         primitives.has(token.name) || token.name === "--ui-primary-source",
         token.name,
       ).toBe(true)
     }
-  })
-
-  test("a declared token is read without a fallback", () => {
-    const declared = tokens.filter((token) => !token.optional)
-    const withFallback = declared
-      .filter((token) => fallbacksOf(token.name).length > 0)
-      .map((token) => token.name)
-    expect(withFallback).toEqual([])
   })
 
   test("tokens.json holds native values where the CSS allows and the CSS beside them", () => {
@@ -435,15 +158,6 @@ describe("theme tokens", () => {
       $extensions: { opui: { optional: true, tier: "global" } },
     })
     expect(json.state["ui-selected"].$value).toBeUndefined()
-  })
-
-  test("tokens.json groups have fixed keys, not slugs of the theme.css comments", () => {
-    expect(Object.keys(tokensJson())).toEqual(
-      expect.arrayContaining(["field", "intent", "local-tokens"]),
-    )
-    expect(() => sectionKey("Field and input")).toThrow(
-      'The theme.css section "Field and input" has no key',
-    )
   })
 
   test("every scope that sets --ui-palette-source re-derives the palette", () => {
@@ -871,8 +585,7 @@ const builderTokens = new Set(
 
 describe("global first", () => {
   const optional = (name: string) =>
-    find(name)?.optional === true &&
-    !(OPTIONAL_GLOBALS as readonly string[]).includes(name)
+    find(name)?.optional === true && !find(name)?.perComponent
   const fallbackOf = plainFallback(componentReads, optional)
 
   test("an example theme sets no component token to what the components read when it is unset", () => {

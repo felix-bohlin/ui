@@ -51,14 +51,14 @@ export type CatalogToken = SpecToken & {
   dark?: string
   moreContrast?: string
   optional?: true
-  value?: string
+  value: string
 }
 
 const SIZE_STEPS = ["x-small", "small", "large", "x-large"]
 const PALETTE_STEP = /^--ui-(color|gray)-(\d+)$/
 const LIGHTNESS = /^oklch\(\s*from var\(--ui-palette-source\)\s+([\d.]+%)/
 
-export const paletteSteps = (css: string) =>
+const paletteSteps = (css: string) =>
   scanStylesheet(css).declarations.flatMap(({ property, value }) => {
     const [, family, step] = property.match(PALETTE_STEP) ?? []
     return family
@@ -93,6 +93,7 @@ const entriesOf = (section: TokenSection, palette: string): Resolved[] => {
       entry: { description: section.describe(step) },
       name: step.name,
       section,
+      type: tokenType(step.name),
     }))
   }
   if (Array.isArray(section.tokens)) {
@@ -211,17 +212,17 @@ export const tokenCatalog = ({
   return specTokens(palette, sections).map((token) => {
     const found = declared.get(token.name)
     if (token.kind === "palette") {
-      return { ...token, value: steps.get(token.name) }
+      return { ...token, value: steps.get(token.name) ?? "" }
     }
     if (token.kind === "local") {
-      return { ...token, optional: true, value: token.example }
+      return { ...token, optional: true, value: token.example ?? "" }
     }
     return {
       ...token,
       ...(found?.dark && { dark: found.dark }),
       ...(found?.moreContrast && { moreContrast: found.moreContrast }),
       ...(found?.optional && { optional: true }),
-      value: found?.value,
+      value: found?.value ?? "",
     }
   })
 }

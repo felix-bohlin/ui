@@ -1,13 +1,5 @@
 import { varOf } from "../../packages/opui/bin/stylesheet.mjs"
-import { tokenType } from "../component-api/token-names"
-import { themeTokenDescriptions } from "./theme-token-descriptions"
-import { themeTokenPromises } from "./theme-token-promises"
-import {
-  scaledTokens,
-  sectionKey,
-  themeTokenSections,
-  tokenTier,
-} from "./theme-tokens"
+import { scaledTokens, themeTokenSections } from "./theme-tokens"
 
 const NUMBER = /^-?\d*\.?\d+$/
 const LENGTH = /^(-?\d*\.?\d+)(px|rem)$/
@@ -35,16 +27,16 @@ export const tokensJson = () => {
     sections.flatMap((section) =>
       section.tokens.map((token) => [
         token.name,
-        `${sectionKey(section.title)}.${token.name.replace(/^--/, "")}`,
+        `${section.key}.${token.name.replace(/^--/, "")}`,
       ]),
     ),
   )
   return Object.fromEntries(
     sections.map((section) => [
-      sectionKey(section.title),
+      section.key,
       Object.fromEntries(
         section.tokens.map((token) => {
-          const type = tokenType(token.name)
+          const { type } = token
           const value = tokenValue(token.value, type, paths)
           const modes = {
             ...(token.dark && { dark: token.dark }),
@@ -56,7 +48,7 @@ export const tokensJson = () => {
           return [
             token.name.replace(/^--/, ""),
             {
-              $description: themeTokenDescriptions[token.name] ?? "",
+              $description: token.description,
               $extensions: {
                 opui: {
                   ...(!token.optional &&
@@ -65,13 +57,11 @@ export const tokensJson = () => {
                   ...(token.optional && { example: token.value }),
                   ...(Object.keys(modes).length > 0 && { modes }),
                   ...(token.optional && { optional: true }),
-                  ...(themeTokenPromises[token.name] && {
-                    promise: themeTokenPromises[token.name],
-                  }),
+                  ...(token.promise && { promise: token.promise }),
                   ...(scaled.has(token.name) && {
                     scaledBy: scaled.get(token.name),
                   }),
-                  tier: tokenTier(token.name),
+                  tier: token.tier,
                 },
               },
               ...(type && { $type: type }),

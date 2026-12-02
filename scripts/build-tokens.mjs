@@ -34,12 +34,8 @@ export const generate = ({ read, sheets }) => {
     outputs: new Map(),
     problems: [
       ...specProblems(spec),
-      ...themeCssProblems(read(THEME), spec, TOKEN_SECTIONS).filter(
-        (problem) => !problem.includes("no spec module"),
-      ),
-      ...readProblems(spec, css).filter(
-        (problem) => !problem.includes("which no token spec lists:"),
-      ),
+      ...themeCssProblems(read(THEME), spec, TOKEN_SECTIONS),
+      ...readProblems(spec, css),
     ],
   }
 }

@@ -5,11 +5,8 @@ import DocLink from "../../components/DocLink.astro"
 import DocsTable from "../../components/DocsTable.astro"
 import Guide from "../../layouts/Guide.astro"
 import { formatInline } from "../../utils/format-inline"
-import { themeTokenDescriptions } from "../../utils/theme-token-descriptions"
-import { themeTokenPromises } from "../../utils/theme-token-promises"
 import { tokenTierNotes, tokenTiers } from "../../tokens/spec"
-import { themeTokenSections, tokenTier } from "../../utils/theme-tokens"
-import { tokenType } from "../../component-api/token-names"
+import { themeTokenSections } from "../../utils/theme-tokens"
 import { leadSentence } from "../../utils/lead-sentence"
 
 const html = (text: string) => formatInline(text, Astro.locals.link)
@@ -19,16 +16,12 @@ const sections = themeTokenSections()
   .map((section) => ({
     ...section,
     tokens: section.tokens.map((token) => {
-      const [lead, rest] = leadSentence(
-        themeTokenDescriptions[token.name] ?? "",
-      )
+      const [lead, rest] = leadSentence(token.description)
       return {
         ...token,
         lead,
-        promise: themeTokenPromises[token.name],
         rest,
-        swatch: tokenType(token.name) === "color" && !token.optional,
-        tier: tokenTier(token.name),
+        swatch: token.type === "color" && !token.optional,
       }
     }),
   }))

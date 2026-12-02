@@ -47,6 +47,15 @@ export const keywords = [
       pinned global tokens, like <code>--ui-primary</code>, on
       <code>:where(html, .ui-scope, .ui-contrast-more)</code>.
     </p>
+    <p>
+      <code>npx opui-css check src/theme.css</code> lists each
+      <code>--ui-*</code> property your theme sets that is no token, such as a
+      misspelled one, and each mode token, such as <code>--ui-button-hover</code
+      >, set to a value no style query in the components matches. A mode token
+      also takes a CSS-wide keyword, such as <code>revert-layer</code>, or a
+      <code>var()</code>. Give properties your own CSS reads a prefix of their
+      own, like <code>--brand-</code>.
+    </p>
     <h3 id="example-themes">Example themes</h3>
     <p>
       Tokens only, no component CSS. They name their fonts but don't load them.

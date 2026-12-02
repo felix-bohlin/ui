@@ -316,6 +316,14 @@ Put your own tokens in `@layer theme.custom`, which beats the defaults and loses
 @import "opui-css/themes/brutalist.css";
 ```
 
+Check the tokens your theme sets:
+
+```bash
+npx opui-css check src/theme.css
+```
+
+It reads the `.css` files you name, and those in the folders you name, and lists each `--ui-*` property that is no opui token, such as a misspelled one, and each mode token, such as `--ui-button-hover`, set to a value that no style query in the components matches, with the file and line, and fails when it finds one. A mode token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. Give the properties your own CSS reads a prefix of their own, like `--brand-`. The check needs no other package.
+
 ## Design tokens
 
 `opui-css/tokens.json` lists every theme token in the [W3C design tokens](https://www.designtokens.org/) format: its `$type`, description and default as `$value`, and under `$extensions.opui` its CSS variable, tier (`role`, `component` or `hook`), contrast promise and dark and more-contrast values. A plain number, a `px` or `rem` length and an alias of another token are native values (`0.41`, `{"unit": "px", "value": 1}`, `{typography.ui-font-size-100}`) with the CSS beside them as `$extensions.opui.css`. Every other value is the CSS expression, since a color or size that follows another token or the color scheme has no single resolved value, so a design tool resolves those first. Tokens that are unset by default have no `$value`, only an `example`.
@@ -336,7 +344,7 @@ After a build, check the fields in the HTML it wrote:
 npx opui-css check dist
 ```
 
-It reads the `.html` files you name, and those in the folders you name, and lists each field whose label, part ids, `aria-describedby` or step and password buttons don't follow its control's `id`, with the file and line, and fails when it finds one. It reads HTML with `parse5`, an optional peer dependency: `npm install --save-dev parse5`. A page that renders in the browser has no fields in its HTML file, and the fields that matter most, those showing an error, only render after a failed submit. Check them in an end-to-end test with `checkHtml` from `opui-css/check`, which takes HTML and returns the problems the command prints:
+It reads the `.html` files you name, and those in the folders you name, where it also checks the `.css` files as [themes](#themes), and lists each field whose label, part ids, `aria-describedby` or step and password buttons don't follow its control's `id`, with the file and line, and fails when it finds one. It reads HTML with `parse5`, an optional peer dependency: `npm install --save-dev parse5`. A page that renders in the browser has no fields in its HTML file, and the fields that matter most, those showing an error, only render after a failed submit. Check them in an end-to-end test with `checkHtml` from `opui-css/check`, which takes HTML and returns the problems the command prints:
 
 ```ts
 import { checkHtml } from "opui-css/check"

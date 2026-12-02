@@ -153,6 +153,7 @@ Observations only; the pilot adds no token.
 - **Docs and checks.** The intake locals would add 34 rows to the custom properties tables, so `declaredCustomProperties` hides them, and `check-css-vars` exempts them from the literal length rule for `375px` and `650px`.
 - **Partly generated stylesheets.** `card.css`, `dialog.css` and `drawer.css` now start with a block a person must not edit, found by its layer and selector, with no marker, since the repo writes no generated markers. Each file opens its layer twice.
 - **Code.** `tokens.ts` 158 lines, `build-tokens.mjs` 187, the test 398, the types 42. The spec data is 310 lines across three `api.ts` files, replacing 102 lines in the description and tier tables. The three stylesheets grow from 99 changed lines to 139, since the generated intake is longer than the fallbacks the hand-written rules no longer spell out.
+- **API scans.** Two checks read every `.ui-*` class an `api.ts` names: the browser features of a docs page (`src/component-api/catalog.ts`) and `checkClasses`. Card's intake selector names `.ui-dialog` and `.ui-drawer`, which put the Dialog features on the Card page until both scans skipped `tokens`. A spec next to the API is read by code that never expected it.
 - **Time.** `pnpm check-tokens` takes 0.2s.
 
 ## 8. Checks it makes redundant for these components

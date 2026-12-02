@@ -91,7 +91,6 @@ const componentTokens = [
   "--ui-button-edge",
   "--ui-button-focus",
   "--ui-button-font-weight",
-  "--ui-button-gap",
   "--ui-button-hover",
   "--ui-button-hover-shadow",
   "--ui-button-hover-translate",

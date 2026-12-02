@@ -224,11 +224,9 @@ export const catalogOf = ({
           classes: [
             ...new Set(
               apisOf(page).flatMap(({ api }) =>
-                [
-                  ...JSON.stringify({ ...api, tokens: undefined }).matchAll(
-                    /\.ui-[a-z0-9-]+/g,
-                  ),
-                ].map(([name]) => name),
+                [...JSON.stringify(api).matchAll(/\.ui-[a-z0-9-]+/g)].map(
+                  ([name]) => name,
+                ),
               ),
             ),
           ],

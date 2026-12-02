@@ -96,15 +96,9 @@ export type ApiToken = {
   max?: true
   part?: string
   property: ApiTokenProperty
-  sheet?: string
   state?: string
   tier?: TokenTier
 } & ApiTokenValue
-
-type ApiTokens = {
-  intake: string
-  list: ApiToken[]
-}
 
 export type ComponentApi = {
   component: string
@@ -127,5 +121,5 @@ export type ComponentApi = {
   >
   slots?: { description: string; name: string }[]
   source?: string
-  tokens?: ApiTokens
+  tokens?: ApiToken[]
 }

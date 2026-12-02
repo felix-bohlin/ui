@@ -55,134 +55,128 @@ export default {
     },
   ],
   source: "Dialog",
-  tokens: {
-    intake: ":where(.ui-dialog)",
-    list: [
-      {
-        description: { what: "Background of `Dialog`" },
-        fallback: "var(--ui-surface-overlay, var(--ui-surface-raised))",
-        property: "bg-color",
+  tokens: [
+    {
+      description: { what: "Background of `Dialog`" },
+      fallback: "var(--ui-surface-overlay, var(--ui-surface-raised))",
+      property: "bg-color",
+    },
+    {
+      description: {
+        unset: "the content inherits its size",
+        what: "Font size of a `Dialog` content part, its supporting text",
       },
-      {
-        description: {
-          unset: "the content inherits its size",
-          what: "Font size of a `Dialog` content part, its supporting text",
-        },
-        example: "var(--ui-font-size-small)",
-        kind: "opt-in",
-        part: "content",
-        property: "font-size",
+      example: "var(--ui-font-size-small)",
+      kind: "opt-in",
+      part: "content",
+      property: "font-size",
+    },
+    {
+      description: {
+        unset: "the content inherits `--ui-text` from the dialog",
+        what: "Text color of a `Dialog` content part, its supporting text",
       },
-      {
-        description: {
-          unset: "the content inherits `--ui-text` from the dialog",
-          what: "Text color of a `Dialog` content part, its supporting text",
-        },
-        example: "var(--ui-text-subtle)",
-        kind: "opt-in",
-        part: "content",
-        property: "text-color",
+      example: "var(--ui-text-subtle)",
+      kind: "opt-in",
+      part: "content",
+      property: "text-color",
+    },
+    {
+      description: {
+        note: "Set to another width, the header also pads its bottom by the dialog padding.",
+        unset: "`0px`: a dialog has no lines",
+        what: "Width of a line under the `Dialog` header and above its footer, in `--ui-border-color`",
       },
-      {
-        description: {
-          note: "Set to another width, the header also pads its bottom by the dialog padding.",
-          unset: "`0px`: a dialog has no lines",
-          what: "Width of a line under the `Dialog` header and above its footer, in `--ui-border-color`",
-        },
-        fallback: "0px",
-        part: "divider",
-        presence: true,
-        property: "border-width",
+      fallback: "0px",
+      part: "divider",
+      presence: true,
+      property: "border-width",
+    },
+    {
+      description: {
+        what: "Gap between the items and buttons in the footer of a `Dialog` or `Drawer`",
       },
-      {
-        description: {
-          what: "Gap between the items and buttons in the footer of a `Dialog` or `Drawer`",
-        },
-        fallback: "var(--ui-space-2)",
-        part: "footer",
-        property: "gap",
-        sheet: "card",
+      fallback: "var(--ui-space-2)",
+      part: "footer",
+      property: "gap",
+    },
+    {
+      axis: "block",
+      description: {
+        what: "Block padding of the `Dialog` footer, one value or start and end",
       },
-      {
-        axis: "block",
-        description: {
-          what: "Block padding of the `Dialog` footer, one value or start and end",
-        },
-        extends: "card-actions-padding-block",
-        part: "footer",
-        property: "padding",
+      extends: "card-actions-padding-block",
+      part: "footer",
+      property: "padding",
+    },
+    {
+      description: {
+        unset: "`--ui-card-gap`",
+        what: "Gap between the header, content and footer of a `Dialog`",
       },
-      {
-        description: {
-          unset: "`--ui-card-gap`",
-          what: "Gap between the header, content and footer of a `Dialog`",
-        },
-        extends: "card-gap",
-        property: "gap",
+      extends: "card-gap",
+      property: "gap",
+    },
+    {
+      axis: "block-start",
+      description: {
+        note: "`auto` centers them.",
+        unset: "`15dvb`, so dialogs open in the upper part of the screen",
+        what: "Space above a `Dialog`",
       },
-      {
-        axis: "block-start",
-        description: {
-          note: "`auto` centers them.",
-          unset: "`15dvb`, so dialogs open in the upper part of the screen",
-          what: "Space above a `Dialog`",
-        },
-        fallback: "15dvb",
-        property: "margin",
+      fallback: "15dvb",
+      property: "margin",
+    },
+    {
+      axis: "inline",
+      description: {
+        note: "`--_max-inline-size` changes it for one dialog.",
+        what: "Largest width of a `Dialog`, capped to fit the screen",
       },
-      {
-        axis: "inline",
-        description: {
-          note: "`--_max-inline-size` changes it for one dialog.",
-          what: "Largest width of a `Dialog`, capped to fit the screen",
-        },
-        fallback: "60ch",
-        max: true,
-        property: "size",
+      fallback: "60ch",
+      max: true,
+      property: "size",
+    },
+    {
+      description: {
+        what: "Inline padding of the `Dialog` header, content and footer, and the block padding of its outer edges",
       },
-      {
-        description: {
-          what: "Inline padding of the `Dialog` header, content and footer, and the block padding of its outer edges",
-        },
-        extends: "card-padding",
-        property: "padding",
+      extends: "card-padding",
+      property: "padding",
+    },
+    {
+      description: {
+        unset: "dialogs follow `--ui-radius`",
+        what: "Corner radius for `Dialog`",
       },
-      {
-        description: {
-          unset: "dialogs follow `--ui-radius`",
-          what: "Corner radius for `Dialog`",
-        },
-        fallback: "var(--ui-radius)",
-        property: "radius",
+      fallback: "var(--ui-radius)",
+      property: "radius",
+    },
+    {
+      description: {
+        note: "Drawers take it too unless `--ui-drawer-shadow` is set. Set it to keep a shadow on dialogs while menus drop theirs.",
+        unset: "`--ui-shadow-overlay`, the shadow of every overlay",
+        what: "Shadow of an elevated `Dialog`",
       },
-      {
-        description: {
-          note: "Drawers take it too unless `--ui-drawer-shadow` is set. Set it to keep a shadow on dialogs while menus drop theirs.",
-          unset: "`--ui-shadow-overlay`, the shadow of every overlay",
-          what: "Shadow of an elevated `Dialog`",
-        },
-        fallback: "var(--ui-shadow-overlay)",
-        property: "shadow",
+      fallback: "var(--ui-shadow-overlay)",
+      property: "shadow",
+    },
+    {
+      description: {
+        note: "A drawer reads `--ui-drawer-title-font-size` first.",
+        what: "Font size of a heading in a `Dialog` or `Drawer` header",
       },
-      {
-        description: {
-          note: "A drawer reads `--ui-drawer-title-font-size` first.",
-          what: "Font size of a heading in a `Dialog` or `Drawer` header",
-        },
-        fallback: "var(--ui-font-size-h4)",
-        part: "title",
-        property: "font-size",
-        sheet: "card",
+      fallback: "var(--ui-font-size-h4)",
+      part: "title",
+      property: "font-size",
+    },
+    {
+      description: {
+        what: "Font weight of a heading in a `Dialog` or `Drawer` header",
       },
-      {
-        description: {
-          what: "Font weight of a heading in a `Dialog` or `Drawer` header",
-        },
-        fallback: "var(--ui-font-weight-heading)",
-        part: "title",
-        property: "font-weight",
-        sheet: "card",
-      },
-    ],
-  },
+      fallback: "var(--ui-font-weight-heading)",
+      part: "title",
+      property: "font-weight",
+    },
+  ],
 } satisfies ComponentApi

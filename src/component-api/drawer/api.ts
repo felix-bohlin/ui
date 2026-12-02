@@ -97,108 +97,104 @@ export default {
     },
   ],
   source: "Drawer",
-  tokens: {
-    intake: ":where(dialog.ui-drawer)",
-    list: [
-      {
-        description: { what: "Background of `Drawer`" },
-        extends: "dialog-bg-color",
-        property: "bg-color",
+  tokens: [
+    {
+      description: { what: "Background of `Drawer`" },
+      extends: "dialog-bg-color",
+      property: "bg-color",
+    },
+    {
+      axis: "block",
+      description: {
+        note: "`calc-size(auto, min(size, 100dvb - 6rem))` fits it to its content.",
+        unset: "80% of the screen, at most `650px`",
+        what: "Height of a `Drawer` at the block start or end",
       },
-      {
-        axis: "block",
-        description: {
-          note: "`calc-size(auto, min(size, 100dvb - 6rem))` fits it to its content.",
-          unset: "80% of the screen, at most `650px`",
-          what: "Height of a `Drawer` at the block start or end",
-        },
-        fallback: "min(80dvb, 650px)",
-        property: "size",
+      fallback: "min(80dvb, 650px)",
+      property: "size",
+    },
+    {
+      description: {
+        note: "The edge keeps its border.",
+        what: "Width of the lines under the header and above the footer of a `Drawer`",
       },
-      {
-        description: {
-          note: "The edge keeps its border.",
-          what: "Width of the lines under the header and above the footer of a `Drawer`",
-        },
-        fallback: "var(--ui-border-width)",
-        part: "divider",
-        property: "border-width",
-        read: "var(--_border-width)",
+      fallback: "var(--ui-border-width)",
+      part: "divider",
+      property: "border-width",
+      read: "var(--_border-width)",
+    },
+    {
+      axis: "block",
+      description: {
+        note: "Setting it or `--ui-drawer-handle-inline-size` shows the handle with every pointer, not only on touch screens.",
+        what: "Thickness of the grab handle of a `Drawer` at the block start or end",
       },
-      {
-        axis: "block",
-        description: {
-          note: "Setting it or `--ui-drawer-handle-inline-size` shows the handle with every pointer, not only on touch screens.",
-          what: "Thickness of the grab handle of a `Drawer` at the block start or end",
-        },
-        fallback: "var(--ui-space-1)",
-        part: "handle",
-        presence: true,
-        property: "size",
+      fallback: "var(--ui-space-1)",
+      part: "handle",
+      presence: true,
+      property: "size",
+    },
+    {
+      description: {
+        what: "Color of the grab handle of a `Drawer` at the block start or end",
       },
-      {
-        description: {
-          what: "Color of the grab handle of a `Drawer` at the block start or end",
-        },
-        fallback: "var(--ui-border-color)",
-        part: "handle",
-        property: "border-color",
+      fallback: "var(--ui-border-color)",
+      part: "handle",
+      property: "border-color",
+    },
+    {
+      axis: "inline",
+      description: {
+        note: "Setting it or `--ui-drawer-handle-block-size` shows the handle with every pointer, not only on touch screens.",
+        what: "Length of the grab handle of a `Drawer` at the block start or end",
       },
-      {
-        axis: "inline",
-        description: {
-          note: "Setting it or `--ui-drawer-handle-block-size` shows the handle with every pointer, not only on touch screens.",
-          what: "Length of the grab handle of a `Drawer` at the block start or end",
-        },
-        fallback: "var(--ui-space-8)",
-        part: "handle",
-        presence: true,
-        property: "size",
+      fallback: "var(--ui-space-8)",
+      part: "handle",
+      presence: true,
+      property: "size",
+    },
+    {
+      description: {
+        note: "Drawers at the block start or end take `--ui-drawer-radius`.",
+        what: "Radius of the inner corners of a `Drawer` at the inline start or end",
       },
-      {
-        description: {
-          note: "Drawers at the block start or end take `--ui-drawer-radius`.",
-          what: "Radius of the inner corners of a `Drawer` at the inline start or end",
-        },
-        fallback: "0px",
-        property: "radius",
-        state: "inline",
+      fallback: "0px",
+      property: "radius",
+      state: "inline",
+    },
+    {
+      axis: "inline",
+      description: {
+        what: "Width of a `Drawer` at the inline start or end, capped to the screen",
       },
-      {
-        axis: "inline",
-        description: {
-          what: "Width of a `Drawer` at the inline start or end, capped to the screen",
-        },
-        fallback: "375px",
-        property: "size",
+      fallback: "375px",
+      property: "size",
+    },
+    {
+      description: {
+        what: "Padding of the header, content and footer of a `Drawer`",
       },
-      {
-        description: {
-          what: "Padding of the header, content and footer of a `Drawer`",
-        },
-        extends: "dialog-padding",
-        property: "padding",
+      extends: "dialog-padding",
+      property: "padding",
+    },
+    {
+      description: {
+        note: "Drawers at the inline start or end stay square.",
+        what: "Corner radius of the inner corners of a `Drawer` at the block start or end",
       },
-      {
-        description: {
-          note: "Drawers at the inline start or end stay square.",
-          what: "Corner radius of the inner corners of a `Drawer` at the block start or end",
-        },
-        fallback: "0px",
-        property: "radius",
-      },
-      {
-        description: { what: "Shadow of `Drawer`" },
-        extends: "dialog-shadow",
-        property: "shadow",
-      },
-      {
-        description: { what: "Font size of a heading in a `Drawer` header" },
-        extends: "dialog-title-font-size",
-        part: "title",
-        property: "font-size",
-        sheet: "card",
-      },
-    ],
-  },
+      fallback: "0px",
+      property: "radius",
+    },
+    {
+      description: { what: "Shadow of `Drawer`" },
+      extends: "dialog-shadow",
+      property: "shadow",
+    },
+    {
+      description: { what: "Font size of a heading in a `Drawer` header" },
+      extends: "dialog-title-font-size",
+      part: "title",
+      property: "font-size",
+    },
+  ],
 } satisfies ComponentApi

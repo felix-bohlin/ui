@@ -1,62 +1,43 @@
 @layer components.root {
   :where(dialog.ui-drawer) {
-    --_drawer-bg-color: var(
+    --_motion: var(--ui-motion);
+    --_bg-color: var(
       --ui-drawer-bg-color,
       var(
         --ui-dialog-bg-color,
         var(--ui-surface-overlay, var(--ui-surface-raised))
       )
     );
-    --_drawer-block-size: var(--ui-drawer-block-size, min(80dvb, 650px));
-    --_drawer-divider-border-width: var(
-      --ui-drawer-divider-border-width,
-      var(--_border-width)
-    );
-    --_drawer-handle-block-size: var(
-      --ui-drawer-handle-block-size,
-      var(--ui-space-1)
-    );
-    --_drawer-handle-border-color: var(
-      --ui-drawer-handle-border-color,
-      var(--ui-border-color)
-    );
-    --_drawer-handle-inline-size: var(
-      --ui-drawer-handle-inline-size,
-      var(--ui-space-8)
-    );
-    --_drawer-inline-radius: var(--ui-drawer-inline-radius, 0px);
-    --_drawer-inline-size: var(--ui-drawer-inline-size, 375px);
-    --_drawer-padding: var(
-      --ui-drawer-padding,
-      var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
-    );
-    --_drawer-radius: var(--ui-drawer-radius, 0px);
-    --_drawer-shadow: var(
-      --ui-drawer-shadow,
-      var(--ui-dialog-shadow, var(--ui-shadow-overlay))
-    );
-  }
-}
-
-@layer components.root {
-  :where(dialog.ui-drawer) {
-    --_motion: var(--ui-motion);
-    --_bg-color: var(--_drawer-bg-color);
     --_bg-image: var(--ui-surface-raised-image, none);
-    --_block-size: var(--_drawer-block-size);
+    --_block-size: var(--ui-drawer-block-size, min(80dvb, 650px));
     --_border-color: var(--ui-border-color);
     --_border-width: var(--ui-border-width);
     --_closed-translate: calc(-100% * var(--_direction)) 0;
-    --_content-padding: var(--_drawer-padding);
+    --_content-padding: var(
+      --ui-drawer-padding,
+      var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
+    );
     --_direction: 1;
     --_duration: calc(var(--ui-duration-slow) * var(--_motion));
     --_ease: var(--ui-ease-exit);
     --_edge-border-color: var(--ui-border-color-raised, var(--_border-color));
-    --_footer-padding: var(--_drawer-padding);
-    --_handle-border-color: var(--_drawer-handle-border-color);
-    --_header-padding: var(--_drawer-padding);
-    --_inline-size: min(var(--_drawer-inline-size), 100vi);
-    --_shadow: var(--_drawer-shadow);
+    --_footer-padding: var(
+      --ui-drawer-padding,
+      var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
+    );
+    --_handle-border-color: var(
+      --ui-drawer-handle-border-color,
+      var(--ui-border-color)
+    );
+    --_header-padding: var(
+      --ui-drawer-padding,
+      var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
+    );
+    --_inline-size: min(var(--ui-drawer-inline-size, 375px), 100vi);
+    --_shadow: var(
+      --ui-drawer-shadow,
+      var(--ui-dialog-shadow, var(--ui-shadow-overlay))
+    );
     --_swipe-offset: 0px;
     --_swipe-progress: 0;
     --_text-color: var(--ui-text-strong);
@@ -90,8 +71,11 @@
     }
 
     & > .ui-header {
-      border-block-end: var(--_drawer-divider-border-width) solid
-        var(--_border-color);
+      border-block-end: var(
+          --ui-drawer-divider-border-width,
+          var(--_border-width)
+        )
+        solid var(--_border-color);
       padding: var(--_header-padding);
     }
 
@@ -101,8 +85,11 @@
     }
 
     & > .ui-footer {
-      border-block-start: var(--_drawer-divider-border-width) solid
-        var(--_border-color);
+      border-block-start: var(
+          --ui-drawer-divider-border-width,
+          var(--_border-width)
+        )
+        solid var(--_border-color);
       padding: var(--_footer-padding);
     }
 
@@ -117,9 +104,9 @@
     }
 
     &:not(.ui-block-end, .ui-block-start, .ui-inline-end) {
-      border-end-end-radius: var(--_drawer-inline-radius);
+      border-end-end-radius: var(--ui-drawer-inline-radius, 0px);
       border-inline-end: var(--_border-width) solid var(--_edge-border-color);
-      border-start-end-radius: var(--_drawer-inline-radius);
+      border-start-end-radius: var(--ui-drawer-inline-radius, 0px);
       inset-inline-end: auto;
       inset-inline-start: 0;
       padding-inline-start: var(--ui-safe-area-inset-inline-start);
@@ -128,9 +115,9 @@
     &.ui-inline-end {
       --_closed-translate: calc(100% * var(--_direction)) 0;
 
-      border-end-start-radius: var(--_drawer-inline-radius);
+      border-end-start-radius: var(--ui-drawer-inline-radius, 0px);
       border-inline-start: var(--_border-width) solid var(--_edge-border-color);
-      border-start-start-radius: var(--_drawer-inline-radius);
+      border-start-start-radius: var(--ui-drawer-inline-radius, 0px);
       inset-inline-end: 0;
       inset-inline-start: auto;
       padding-inline-end: var(--ui-safe-area-inset-inline-end);
@@ -150,8 +137,8 @@
       --_closed-translate: 0 -100%;
 
       border-block-end: var(--_border-width) solid var(--_edge-border-color);
-      border-end-end-radius: var(--_drawer-radius);
-      border-end-start-radius: var(--_drawer-radius);
+      border-end-end-radius: var(--ui-drawer-radius, 0px);
+      border-end-start-radius: var(--ui-drawer-radius, 0px);
       inset-block-end: auto;
       inset-block-start: 0;
       padding-block-start: var(--ui-safe-area-inset-block-start);
@@ -161,8 +148,8 @@
       --_closed-translate: 0 100%;
 
       border-block-start: var(--_border-width) solid var(--_edge-border-color);
-      border-start-end-radius: var(--_drawer-radius);
-      border-start-start-radius: var(--_drawer-radius);
+      border-start-end-radius: var(--ui-drawer-radius, 0px);
+      border-start-start-radius: var(--ui-drawer-radius, 0px);
       inset-block-end: 0;
       inset-block-start: auto;
       padding-block-end: var(--ui-safe-area-inset-block-end);
@@ -184,11 +171,14 @@
       &.ui-block-start::after {
         align-self: center;
         block-size: 0;
-        border-block-start: var(--_drawer-handle-block-size) solid
-          var(--_handle-border-color);
+        border-block-start: var(
+            --ui-drawer-handle-block-size,
+            var(--ui-space-1)
+          )
+          solid var(--_handle-border-color);
         border-radius: var(--ui-radius-round);
         flex: none;
-        inline-size: var(--_drawer-handle-inline-size);
+        inline-size: var(--ui-drawer-handle-inline-size, var(--ui-space-8));
         margin-block: var(--ui-space-2);
       }
 

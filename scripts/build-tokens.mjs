@@ -1,22 +1,22 @@
-import { readFileSync, realpathSync, writeFileSync } from "node:fs"
+import { readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import postcss from "postcss"
 import {
   componentSlug,
-  intakeRules,
   resolveTokens,
   TOKEN_SPEC_APIS,
 } from "../src/component-api/tokens.ts"
-import { formatCode } from "./format.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 export const THEME = "packages/opui/css/theme.css"
-export const sheetFile = (sheet) => `packages/opui/css/components/${sheet}.css`
+const STYLESHEET_DIRS = [
+  "packages/opui/css/compat",
+  "packages/opui/css/components",
+]
 
 const escape = (text) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")
-const squash = (text) => text.replaceAll(/\s+/g, " ").trim()
 
 export const withThemeSection = (css, title, tokens) => {
   const header = new RegExp(
@@ -40,89 +40,127 @@ export const withThemeSection = (css, title, tokens) => {
   )
 }
 
-const isIntake = (node, rule) =>
-  node.type === "rule" &&
-  squash(node.selector) === squash(rule.selector) &&
-  node.nodes.length > 0 &&
-  node.nodes.every(
-    (child) => child.type === "decl" && child.prop.startsWith("--_"),
-  ) &&
-  node.nodes.some((child) => rule.tokens.some((t) => t.local === child.prop))
+const tidy = (text) =>
+  text
+    .replaceAll(/\s+/g, " ")
+    .replaceAll(/\(\s/g, "(")
+    .replaceAll(/\s\)/g, ")")
+    .replaceAll(/\s?,\s?/g, ", ")
+    .trim()
 
-const intakeOf = (sheet, rule) =>
-  sheet.nodes.find(
-    (node) =>
-      node.type === "atrule" &&
-      node.name === "layer" &&
-      node.nodes?.length === 1 &&
-      isIntake(node.nodes[0], rule),
-  )
-
-export const withIntake = async (css, rule, file) => {
-  const sheet = postcss.parse(css)
-  const existing = intakeOf(sheet, rule)
-  const layer = sheet.nodes.find(
-    (node) => node.type === "atrule" && node.name === "layer" && node.nodes,
-  )
-  if (!layer) {
-    throw new Error(`${file} has no @layer block for the token intake`)
+export const calls = (text, names) => {
+  const found = []
+  let quote = ""
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]
+    if (quote) {
+      if (char === "\\") index++
+      else if (char === quote) quote = ""
+      continue
+    }
+    if (char === '"' || char === "'") {
+      quote = char
+      continue
+    }
+    const name = names.find((candidate) =>
+      text.startsWith(`${candidate}(`, index),
+    )
+    if (!name || /[\w-]/.test(text[index - 1] ?? "")) continue
+    let depth = 0
+    let end = index + name.length
+    for (; end < text.length; end++) {
+      if (text[end] === "(") depth++
+      else if (text[end] === ")" && --depth === 0) break
+    }
+    found.push({ call: text.slice(index, end + 1), name })
   }
-  const intake = postcss.atRule({
-    name: "layer",
-    nodes: [
-      postcss.rule({
-        nodes: rule.tokens.map((token) =>
-          postcss.decl({ prop: token.local, value: token.read }),
-        ),
-        selector: rule.selector,
-      }),
-    ],
-    params: layer.params,
-  })
-  if (existing) existing.replaceWith(intake)
-  else sheet.prepend(intake)
-  const next = intake.next()
-  if (next) next.raws.before = "\n\n"
-  return formatCode(sheet.toString(), file)
+  return found
 }
 
-export const strayReads = (css, rule, tokens, file) => {
+export const tokenReads = (css) => {
+  const reads = []
+  postcss.parse(css).walk((node) => {
+    const text =
+      node.type === "decl"
+        ? node.value
+        : node.type === "atrule"
+          ? node.params
+          : undefined
+    if (text === undefined) return
+    for (const { call, name: kind } of calls(text, ["style", "var"])) {
+      const name = call.match(/^[a-z]+\(\s*(--[\w-]+)/)?.[1]
+      if (name) {
+        reads.push({
+          call: tidy(call),
+          kind,
+          line: node.source.start.line,
+          name,
+        })
+      }
+    }
+  })
+  return reads
+}
+
+export const readProblems = (tokens, sheets) => {
+  const byName = new Map(tokens.map((token) => [token.name, token]))
+  const prefixes = [...new Set(tokens.map(({ component }) => component))].map(
+    (component) => `--ui-${component}-`,
+  )
   const problems = []
-  const sheet = postcss.parse(css)
-  const intake = intakeOf(sheet, rule)
-  const inIntake = (node) => {
-    for (let parent = node.parent; parent; parent = parent.parent) {
-      if (parent === intake) return true
+  const read = new Set()
+  const queried = new Set()
+  for (const { css, file } of sheets) {
+    for (const { call, kind, line, name } of tokenReads(css)) {
+      const at = `${file}:${line}`
+      const token = byName.get(name)
+      if (!token) {
+        if (prefixes.some((prefix) => name.startsWith(prefix))) {
+          problems.push(
+            `${at} reads ${name}, which no token spec derives: read a token src/component-api/<component>/api.ts lists, or add it there`,
+          )
+        }
+        continue
+      }
+      read.add(name)
+      if (kind === "style") {
+        queried.add(name)
+        if (token.kind === "optional" && !token.presence) {
+          problems.push(
+            `${at} queries ${name}, which a theme that leaves it unset gets the fallback of, though the query is false: mark it presence in its spec when setting it at all switches something on`,
+          )
+        }
+      } else if (call !== token.read) {
+        problems.push(
+          `${at} reads ${call}: the token spec derives ${token.read}`,
+        )
+      }
     }
-    return false
   }
-  const reads = (text, kind) =>
-    tokens.filter((token) =>
-      new RegExp(`${kind}\\(\\s*${escape(token.name)}(?![\\w-])`).test(text),
-    )
-  sheet.walkDecls((decl) => {
-    if (inIntake(decl)) return
-    for (const token of reads(decl.value, "var")) {
+  for (const token of tokens) {
+    if (!read.has(token.name)) {
       problems.push(
-        `${file} reads ${token.name} outside its token intake: read ${token.local}, which scripts/build-tokens.mjs sets from the token spec`,
+        `${token.name} is in the token spec, but no component stylesheet reads it: read it, or remove it from the spec`,
+      )
+    } else if (token.presence && !queried.has(token.name)) {
+      problems.push(
+        `${token.name} is marked presence in the token spec, but no style query tests it: remove presence`,
       )
     }
-  })
-  sheet.walkAtRules("container", (atRule) => {
-    for (const token of reads(atRule.params, "style")) {
-      if (token.presence) continue
-      problems.push(
-        `${file} queries ${token.name} outside its token intake: query ${token.local}, or mark the token presence in its spec when setting it at all switches something on`,
-      )
-    }
-  })
+  }
   return problems
 }
 
-export const generate = async ({ apis = TOKEN_SPEC_APIS, read }) => {
+export const stylesheets = (read = (dir) => readdirSync(join(root, dir))) =>
+  STYLESHEET_DIRS.flatMap((dir) =>
+    read(dir)
+      .filter((file) => file.endsWith(".css"))
+      .toSorted()
+      .map((file) => `${dir}/${file}`),
+  )
+
+export const generate = ({ apis = TOKEN_SPEC_APIS, read, sheets }) => {
   const tokens = resolveTokens(apis)
-  const outputs = new Map()
-  const problems = []
   let theme = read(THEME)
   for (const api of apis) {
     if (!api.tokens) continue
@@ -132,23 +170,23 @@ export const generate = async ({ apis = TOKEN_SPEC_APIS, read }) => {
       tokens.filter((token) => token.component === componentSlug(api)),
     )
   }
-  outputs.set(THEME, theme)
-  for (const rule of intakeRules(apis)) {
-    const file = sheetFile(rule.sheet)
-    const css = await withIntake(read(file), rule, file)
-    outputs.set(file, css)
-    problems.push(...strayReads(css, rule, tokens, file))
+  return {
+    outputs: new Map([[THEME, theme]]),
+    problems: readProblems(
+      tokens,
+      sheets.map((file) => ({ css: read(file), file })),
+    ),
   }
-  return { outputs, problems }
 }
 
-const main = async () => {
+const main = () => {
   const { values } = parseArgs({
     options: { check: { type: "boolean" } },
     strict: true,
   })
   const read = (file) => readFileSync(join(root, file), "utf8")
-  const { outputs, problems } = await generate({ read })
+  const sheets = stylesheets()
+  const { outputs, problems } = generate({ read, sheets })
   const stale = [...outputs]
     .filter(([file, code]) => read(file) !== code)
     .map(
@@ -161,7 +199,9 @@ const main = async () => {
       console.error(errors.join("\n"))
       process.exit(1)
     }
-    console.log(`Checked ${outputs.size} token files.`)
+    console.log(
+      `Checked ${THEME} and the token reads of ${sheets.length} stylesheets.`,
+    )
     return
   }
   for (const [file, code] of outputs) {
@@ -173,15 +213,17 @@ const main = async () => {
     console.error(problems.join("\n"))
     process.exit(1)
   }
-  console.log(`Generated the tokens of ${outputs.size} files.`)
+  console.log(`Generated the tokens of ${THEME}.`)
 }
 
 if (
   process.argv[1] &&
   realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  await main().catch((error) => {
+  try {
+    main()
+  } catch (error) {
     console.error(error.message)
     process.exit(1)
-  })
+  }
 }

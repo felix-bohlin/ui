@@ -1,29 +1,26 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import {
+  calls,
   generate,
-  strayReads,
-  withIntake,
+  readProblems,
+  stylesheets,
+  tokenReads,
   withThemeSection,
 } from "../../scripts/build-tokens.mjs"
 import {
   fallbackChain,
-  intakeRules,
   resolveTokens,
   tokenName,
 } from "../../src/component-api/tokens"
 import type { ApiToken, ComponentApi } from "../../src/component-api/types"
 
-const api = (
-  component: string,
-  list: ApiToken[],
-  intake = `:where(.ui-${component.toLowerCase()})`,
-): ComponentApi => ({
+const api = (component: string, tokens: ApiToken[]): ComponentApi => ({
   component,
   options: [],
   parts: [],
   root: { description: "Container element.", selector: `.ui-${component}` },
-  tokens: { intake, list },
+  tokens,
 })
 
 const panel = api("Panel", [
@@ -61,32 +58,25 @@ const panel = api("Panel", [
     fallback: "var(--ui-border-width)",
     property: "border-width",
     read: "var(--_border-width)",
-    sheet: "sheet",
   },
 ])
 
-const host = api("Sheet", [], ":where(.ui-sheet)")
-
-const sheet = api(
-  "SidePanel",
-  [
-    {
-      axis: "inline",
-      description: { what: "Largest width of `SidePanel`" },
-      fallback: "60ch",
-      max: true,
-      presence: true,
-      property: "size",
-      state: "open",
-    },
-    {
-      description: { what: "Background of `SidePanel`" },
-      extends: "panel-bg-color",
-      property: "bg-color",
-    },
-  ],
-  ":where(.ui-side-panel)",
-)
+const sheet = api("SidePanel", [
+  {
+    axis: "inline",
+    description: { what: "Largest width of `SidePanel`" },
+    fallback: "60ch",
+    max: true,
+    presence: true,
+    property: "size",
+    state: "open",
+  },
+  {
+    description: { what: "Background of `SidePanel`" },
+    extends: "panel-bg-color",
+    property: "bg-color",
+  },
+])
 
 describe("token names", () => {
   test.each([
@@ -147,53 +137,45 @@ describe("the token spec", () => {
   const tokens = resolveTokens([panel, sheet])
   const find = (name: string) => tokens.find((token) => token.name === name)
 
-  test("derives names, theme lines, reads and locals", () => {
+  test("derives names, theme lines and reads", () => {
     expect(
-      tokens.map(({ local, name, read, theme }) => ({
-        local,
+      tokens.map(({ name, read, theme }) => ({
         name,
         read,
         theme,
       })),
     ).toEqual([
       {
-        local: "--_panel-padding",
         name: "--ui-panel-padding",
         read: "var(--ui-panel-padding, var(--ui-space-4))",
         theme: "var(--ui-space-4)",
       },
       {
-        local: "--_panel-padding-block",
         name: "--ui-panel-padding-block",
         read: "var(--ui-panel-padding-block, var(--ui-panel-padding, var(--ui-space-4)))",
         theme: "var(--ui-panel-padding)",
       },
       {
-        local: "--_panel-bg-color",
         name: "--ui-panel-bg-color",
         read: "var(--ui-panel-bg-color, var(--ui-surface-overlay, var(--ui-surface-raised)))",
         theme: "var(--ui-surface-overlay)",
       },
       {
-        local: "--_panel-title-font-size",
         name: "--ui-panel-title-font-size",
         read: "var(--ui-panel-title-font-size)",
         theme: "var(--ui-font-size-body)",
       },
       {
-        local: "--_panel-border-width",
         name: "--ui-panel-border-width",
         read: "var(--ui-panel-border-width, var(--_border-width))",
         theme: "var(--ui-border-width)",
       },
       {
-        local: "--_side-panel-open-max-inline-size",
         name: "--ui-side-panel-open-max-inline-size",
         read: "var(--ui-side-panel-open-max-inline-size, 60ch)",
         theme: "60ch",
       },
       {
-        local: "--_side-panel-bg-color",
         name: "--ui-side-panel-bg-color",
         read: "var(--ui-side-panel-bg-color, var(--ui-panel-bg-color, var(--ui-surface-overlay, var(--ui-surface-raised))))",
         theme: "var(--ui-panel-bg-color)",
@@ -217,33 +199,6 @@ describe("the token spec", () => {
     expect(find("--ui-side-panel-bg-color")?.description).toBe(
       "Background of `SidePanel`. When unset, `--ui-panel-bg-color`, then `--ui-surface-overlay`, then `--ui-surface-raised`.",
     )
-  })
-
-  test("groups the intake by the stylesheet that reads each token", () => {
-    expect(
-      intakeRules([panel, host, sheet]).map((rule) => [
-        rule.sheet,
-        rule.selector,
-        rule.tokens.map((token) => token.local),
-      ]),
-    ).toEqual([
-      [
-        "panel",
-        ":where(.ui-panel)",
-        [
-          "--_panel-bg-color",
-          "--_panel-padding",
-          "--_panel-padding-block",
-          "--_panel-title-font-size",
-        ],
-      ],
-      ["sheet", ":where(.ui-sheet)", ["--_panel-border-width"]],
-      [
-        "side-panel",
-        ":where(.ui-side-panel)",
-        ["--_side-panel-bg-color", "--_side-panel-open-max-inline-size"],
-      ],
-    ])
   })
 
   test("refuses a spec it can't resolve", () => {
@@ -270,11 +225,6 @@ describe("the token spec", () => {
     expect(() =>
       resolveTokens([api("A", [opt({ text: "" }), opt({ text: "" })])]),
     ).toThrow("the token spec derives --ui-a-gap twice")
-    expect(() =>
-      intakeRules([api("A", [{ ...opt({ text: "" }), sheet: "b" }])]),
-    ).toThrow(
-      "tokens are read in b.css, but no token spec gives its intake selector",
-    )
   })
 })
 
@@ -323,70 +273,155 @@ describe("theme.css sections", () => {
   })
 })
 
-const [rule] = intakeRules([panel, host])
-const hand = `@layer components.root {
+describe("the token reads", () => {
+  const tokens = resolveTokens([panel, sheet])
+  const panelSheet = `@layer components.root {
   :where(.ui-panel) {
-    --_padding: var(--_panel-padding);
+    /* var(--ui-panel-padding, 0px) in a comment is no read */
+    --_bg-color: var(
+      --ui-panel-bg-color,
+      var(--ui-surface-overlay, var(--ui-surface-raised))
+    );
+    --_border-width: var(--ui-border-width);
+    --_padding: var(--ui-panel-padding,var(--ui-space-4));
+    --_title: "var(--ui-panel-gap, 0px)";
+    --ui-panel-padding: var(--_padding);
 
-    padding: var(--_padding);
+    border: var(--ui-panel-border-width, var(--_border-width)) solid;
+    padding-block: var(
+      --ui-panel-padding-block,
+      var(--ui-panel-padding, var(--ui-space-4))
+    );
+
+    @container style(--ui-panel-title-font-size) {
+      font-size: var(--ui-panel-title-font-size);
+    }
+  }
+}
+`
+  const sidePanelSheet = `:where(.ui-side-panel) {
+  anchor-name: --ui-side-panel-content;
+  background: var(
+    --ui-side-panel-bg-color,
+    var(--ui-panel-bg-color, var(--ui-surface-overlay, var(--ui-surface-raised)))
+  );
+  max-inline-size: min(var(--ui-side-panel-open-max-inline-size, 60ch), 100vi);
+
+  @container style(--ui-side-panel-open-max-inline-size) {
+    content: "";
   }
 }
 `
 
-describe("the token intake", () => {
-  test("goes first, in a block of the same layer, and replaces itself", async () => {
-    const once = await withIntake(hand, rule, "panel.css")
-    expect(once).toBe(`@layer components.root {
-  :where(.ui-panel) {
-    --_panel-bg-color: var(
-      --ui-panel-bg-color,
-      var(--ui-surface-overlay, var(--ui-surface-raised))
-    );
-    --_panel-padding: var(--ui-panel-padding, var(--ui-space-4));
-    --_panel-padding-block: var(
-      --ui-panel-padding-block,
-      var(--ui-panel-padding, var(--ui-space-4))
-    );
-    --_panel-title-font-size: var(--ui-panel-title-font-size);
-  }
-}
-
-${hand}`)
-    expect(await withIntake(once, rule, "panel.css")).toBe(once)
+  test("finds every call with its arguments, past nesting, quotes and longer names", () => {
+    expect(
+      calls(
+        'min(var(--a, var(--b, 1px)), 2px) "var(--c)" font-style(x) style(--d: var(--e))',
+        ["style", "var"],
+      ),
+    ).toEqual([
+      { call: "var(--a, var(--b, 1px))", name: "var" },
+      { call: "var(--b, 1px)", name: "var" },
+      { call: "style(--d: var(--e))", name: "style" },
+      { call: "var(--e)", name: "var" },
+    ])
   })
 
-  test("flags a token the hand-written rules read past the intake", async () => {
-    const tokens = resolveTokens([panel, sheet])
-    const css = await withIntake(
-      `@layer components.root {
-  :where(.ui-panel) {
-    gap: var(--ui-panel-padding, var(--ui-space-4));
-    padding: var(--ui-panel-padding-blockish, 0px);
+  test("reads declarations and at-rule params, not comments or dashed idents", () => {
+    expect(
+      tokenReads(panelSheet)
+        .filter(({ name }) => name.startsWith("--ui-panel"))
+        .map(({ call, kind, line, name }) => [line, kind, name, call]),
+    ).toEqual([
+      [
+        4,
+        "var",
+        "--ui-panel-bg-color",
+        "var(--ui-panel-bg-color, var(--ui-surface-overlay, var(--ui-surface-raised)))",
+      ],
+      [
+        9,
+        "var",
+        "--ui-panel-padding",
+        "var(--ui-panel-padding, var(--ui-space-4))",
+      ],
+      [
+        13,
+        "var",
+        "--ui-panel-border-width",
+        "var(--ui-panel-border-width, var(--_border-width))",
+      ],
+      [
+        14,
+        "var",
+        "--ui-panel-padding-block",
+        "var(--ui-panel-padding-block, var(--ui-panel-padding, var(--ui-space-4)))",
+      ],
+      [
+        14,
+        "var",
+        "--ui-panel-padding",
+        "var(--ui-panel-padding, var(--ui-space-4))",
+      ],
+      [
+        19,
+        "style",
+        "--ui-panel-title-font-size",
+        "style(--ui-panel-title-font-size)",
+      ],
+      [
+        20,
+        "var",
+        "--ui-panel-title-font-size",
+        "var(--ui-panel-title-font-size)",
+      ],
+    ])
+  })
 
-    @container style(--ui-panel-title-font-size) {
-      font-size: var(--_panel-title-font-size);
-    }
+  test("keeps stylesheets that read every token as the spec derives", () => {
+    expect(
+      readProblems(tokens, [
+        { css: panelSheet, file: "panel.css" },
+        { css: sidePanelSheet, file: "side-panel.css" },
+      ]),
+    ).toEqual([])
+  })
 
-    @container style(--ui-side-panel-open-max-inline-size) {
-      content: "";
-    }
+  test("flags a wrong fallback, an unknown name, a stray style query and a token nobody reads", () => {
+    const bad = `:where(.ui-panel) {
+  gap: var(--ui-panel-gap, 0px);
+  padding: var(--ui-panel-padding, var(--ui-space-3));
+  padding-block: var(--ui-panel-padding-block, var(--ui-space-4));
+  font-size: var(--ui-panel-title-font-size, 1rem);
+  border-width: var(--ui-panel-border-width, var(--ui-border-width));
+  max-inline-size: var(--ui-side-panel-open-max-inline-size, 60ch);
+
+  @container style(--ui-panel-padding: 0px) {
+    color: red;
   }
 }
-`,
-      rule,
-      "panel.css",
-    )
-    expect(strayReads(css, rule, tokens, "panel.css")).toEqual([
-      "panel.css reads --ui-panel-padding outside its token intake: read --_panel-padding, which scripts/build-tokens.mjs sets from the token spec",
-      "panel.css queries --ui-panel-title-font-size outside its token intake: query --_panel-title-font-size, or mark the token presence in its spec when setting it at all switches something on",
+`
+    expect(readProblems(tokens, [{ css: bad, file: "panel.css" }])).toEqual([
+      "panel.css:2 reads --ui-panel-gap, which no token spec derives: read a token src/component-api/<component>/api.ts lists, or add it there",
+      "panel.css:3 reads var(--ui-panel-padding, var(--ui-space-3)): the token spec derives var(--ui-panel-padding, var(--ui-space-4))",
+      "panel.css:4 reads var(--ui-panel-padding-block, var(--ui-space-4)): the token spec derives var(--ui-panel-padding-block, var(--ui-panel-padding, var(--ui-space-4)))",
+      "panel.css:5 reads var(--ui-panel-title-font-size, 1rem): the token spec derives var(--ui-panel-title-font-size)",
+      "panel.css:6 reads var(--ui-panel-border-width, var(--ui-border-width)): the token spec derives var(--ui-panel-border-width, var(--_border-width))",
+      "panel.css:9 queries --ui-panel-padding, which a theme that leaves it unset gets the fallback of, though the query is false: mark it presence in its spec when setting it at all switches something on",
+      "--ui-panel-bg-color is in the token spec, but no component stylesheet reads it: read it, or remove it from the spec",
+      "--ui-side-panel-open-max-inline-size is marked presence in the token spec, but no style query tests it: remove presence",
+      "--ui-side-panel-bg-color is in the token spec, but no component stylesheet reads it: read it, or remove it from the spec",
     ])
-    expect(strayReads(hand, rule, tokens, "panel.css")).toEqual([])
   })
 })
 
-test("theme.css and the component stylesheets follow the token spec", async () => {
-  const { outputs, problems } = await generate({
+test("theme.css and the component stylesheets follow the token spec", () => {
+  const sheets = stylesheets()
+  expect(sheets).toContain("packages/opui/css/components/drawer.css")
+  expect(sheets).toContain("packages/opui/css/compat/drawer.css")
+  const { outputs, problems } = generate({
     read: (file: string) => readFileSync(file, "utf8"),
+    sheets,
   })
   expect(problems).toEqual([])
   for (const [file, code] of outputs) {

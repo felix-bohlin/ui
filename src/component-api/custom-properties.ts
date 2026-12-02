@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { catalog } from "./catalog.glob"
-import { intakeLocals } from "./tokens"
 import type { CustomProperties } from "./types"
 
 const modules = import.meta.glob<{ default: CustomProperties }>(
@@ -35,9 +34,7 @@ export const declaredCustomProperties = (stylesheet: string) =>
         ...readFileSync(stylesheetPath(stylesheet), "utf8").matchAll(
           /^\s*(--_[\w-]+)\s*:/gm,
         ),
-      ]
-        .map((match) => match[1])
-        .filter((name) => !intakeLocals().has(name)),
+      ].map((match) => match[1]),
     ),
   ].toSorted()
 

@@ -4,7 +4,6 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "parse5"
 import postcss from "postcss"
-import { intakeLocals } from "../src/component-api/tokens.ts"
 import { declaredProperties } from "../src/utils/package-source.js"
 import { formatCode } from "./format.mjs"
 
@@ -249,7 +248,7 @@ export const allowlistErrors = (found, allowed) => {
           errors.push(
             kind === "primitives"
               ? `${entry} is read in ${file}: components read --ui-* global tokens, not scale tokens or Open Props`
-              : `${entry} in ${file} is a literal length: use a --ui-* global token, an em, ex, lh or ch value, or a documented --_* input or a token intake local in its :where() default rule`,
+              : `${entry} in ${file} is a literal length: use a --ui-* global token, an em, ex, lh or ch value, or a documented --_* input in its :where() default rule`,
           )
         }
       }
@@ -334,12 +333,11 @@ const main = async () => {
     const sources = await Promise.all(
       docs.map((doc) => readFile(doc, "utf8").catch(() => "")),
     )
-    return new Set([
-      ...sources.flatMap((source) =>
+    return new Set(
+      sources.flatMap((source) =>
         [...source.matchAll(INPUT)].map(([, name]) => name),
       ),
-      ...intakeLocals(),
-    ])
+    )
   }
 
   const found = Object.fromEntries(

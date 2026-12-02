@@ -9,11 +9,9 @@ export type SpecToken = {
   component: string
   description: string
   kind: "mode" | "opt-in" | "optional"
-  local: string
   name: string
   presence: boolean
   read: string
-  sheet: string
   theme: string
   tier: NonNullable<ApiToken["tier"]>
 }
@@ -56,7 +54,7 @@ const sentence = (text: string) => (text.endsWith(".") ? text : `${text}.`)
 
 export const resolveTokens = (apis = TOKEN_SPEC_APIS): SpecToken[] => {
   const entries = apis.flatMap((api) =>
-    (api.tokens?.list ?? []).map((token) => {
+    (api.tokens ?? []).map((token) => {
       const component = componentSlug(api)
       return { component, name: tokenName(component, token), token }
     }),
@@ -119,11 +117,9 @@ export const resolveTokens = (apis = TOKEN_SPEC_APIS): SpecToken[] => {
     component,
     description: describe(name),
     kind: "kind" in token ? token.kind : "optional",
-    local: `--_${name.slice("--ui-".length)}`,
     name,
     presence: "presence" in token && token.presence === true,
     read: readOf(name),
-    sheet: token.sheet ?? component,
     theme:
       "example" in token
         ? token.example
@@ -133,26 +129,3 @@ export const resolveTokens = (apis = TOKEN_SPEC_APIS): SpecToken[] => {
     tier: token.tier ?? "component",
   }))
 }
-
-export const intakeRules = (apis = TOKEN_SPEC_APIS) => {
-  const tokens = resolveTokens(apis)
-  const sheets = [...new Set(tokens.map((token) => token.sheet))].toSorted()
-  return sheets.map((sheet) => {
-    const owner = apis.find((api) => componentSlug(api) === sheet)
-    if (!owner?.tokens) {
-      throw new Error(
-        `tokens are read in ${sheet}.css, but no token spec gives its intake selector`,
-      )
-    }
-    return {
-      selector: owner.tokens.intake,
-      sheet,
-      tokens: tokens
-        .filter((token) => token.sheet === sheet)
-        .toSorted((a, b) => (a.local < b.local ? -1 : 1)),
-    }
-  })
-}
-
-export const intakeLocals = () =>
-  new Set(resolveTokens().map((token) => token.local))

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { scanStylesheet } from "./stylesheet.mjs"
@@ -34,63 +34,21 @@ const listed = (values) =>
     ? `${values.slice(0, -1).join(", ")} or ${values.at(-1)}`
     : values[0]
 
-export const themeRules = ({ stylesheets, tokens }) => {
-  const found = stylesheets
-    .flatMap((css) => scanStylesheet(css).reads)
-    .filter(({ token }) => token.startsWith("--ui-"))
-  const reads = new Set(
-    found.filter(({ kind }) => kind === "var").map(({ token }) => token),
-  )
-  const queried = new Map()
-  const open = new Set()
-  for (const read of found) {
-    if (read.kind !== "style") continue
-    const { token: name, value } = read
-    if (value === undefined || value.includes("(")) open.add(name)
-    else queried.set(name, [...(queried.get(name) ?? []), value])
-  }
-  const documented = new Map(
-    Object.values(tokens)
-      .flatMap((group) => Object.values(group))
-      .map((token) => {
-        const opui = token.$extensions?.opui ?? {}
-        return [
-          opui.cssVar,
-          [
-            opui.example,
-            opui.css,
-            typeof token.$value === "string" ? token.$value : undefined,
-            ...Object.values(opui.modes ?? {}),
-          ].filter((value) => typeof value === "string"),
-        ]
-      })
-      .filter(([name]) => name),
-  )
+export const themeRules = ({ tokens }) => {
+  const entries = Object.values(tokens)
+    .flatMap((group) => Object.values(group))
+    .map((token) => token.$extensions?.opui ?? {})
+    .filter((opui) => opui.cssVar)
   return {
     modes: new Map(
-      [...queried]
-        .filter(([name]) => !reads.has(name) && !open.has(name))
-        .map(([name, values]) => [
-          name,
-          [...new Set([...values, ...(documented.get(name) ?? [])])].toSorted(),
-        ])
+      entries
+        .filter((opui) => opui.options)
+        .map((opui) => [opui.cssVar, opui.options.toSorted()])
         .toSorted(([a], [b]) => a.localeCompare(b)),
     ),
-    names: new Set([
-      ...documented.keys(),
-      ...reads,
-      ...queried.keys(),
-      ...open,
-    ]),
+    names: new Set(entries.map((opui) => opui.cssVar)),
   }
 }
-
-const stylesheetsIn = (folder) =>
-  readdirSync(folder, { recursive: true })
-    .map(String)
-    .filter((file) => file.endsWith(".css"))
-    .toSorted()
-    .map((file) => readFileSync(path.join(folder, file), "utf8"))
 
 let packageRules
 
@@ -98,9 +56,6 @@ export const packageThemeRules = () => {
   if (!packageRules) {
     const packageDir = fileURLToPath(new URL("..", import.meta.url))
     packageRules = themeRules({
-      stylesheets: ["core", "css"].flatMap((folder) =>
-        stylesheetsIn(path.join(packageDir, folder)),
-      ),
       tokens: JSON.parse(
         readFileSync(path.join(packageDir, "tokens.json"), "utf8"),
       ),

@@ -17,6 +17,7 @@
     "public/search-index",
     "src/utils/icon-samples.json",
     "src/utils/icon-sets.json",
+    "src/utils/theme-builder-tokens.json",
     "test-results",
     "tests/e2e/a11y-known-violations.json",
     "tests/unit/__snapshots__"

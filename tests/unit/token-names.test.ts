@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import {
   NAME_EXCEPTIONS,
@@ -8,10 +9,10 @@ import {
   tokenPrefix,
   tokenType,
 } from "../../src/component-api/token-names"
-import { tokensJson } from "../../src/utils/tokens-json"
-
-const names = Object.values(tokensJson()).flatMap((group) =>
-  Object.values(group).map((token) => token.$extensions.opui.cssVar),
+const names = Object.values(
+  JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")),
+).flatMap((group) =>
+  Object.values(group as object).map((token) => token.$extensions.opui.cssVar),
 )
 
 describe("deriving a name", () => {

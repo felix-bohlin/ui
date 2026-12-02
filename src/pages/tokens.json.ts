@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro"
-import { tokensJson } from "../utils/tokens-json"
+import tokens from "@opui/tokens.json?raw"
 
 export const GET: APIRoute = () =>
-  new Response(`${JSON.stringify(tokensJson(), null, 2)}\n`, {
+  new Response(tokens, {
     headers: { "Content-Type": "application/json" },
   })

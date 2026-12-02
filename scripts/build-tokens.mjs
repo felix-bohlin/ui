@@ -2,13 +2,7 @@ import { readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
-import { specTokens } from "../src/tokens/catalog.ts"
-import {
-  readProblems,
-  specProblems,
-  themeCssProblems,
-} from "../src/tokens/checks.ts"
-import { TOKEN_SECTIONS } from "../src/tokens/sections.ts"
+import { buildTokens } from "../src/tokens/build.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const THEME = "packages/opui/css/theme.css"
@@ -27,18 +21,12 @@ export const stylesheets = (read = (dir) => readdirSync(join(root, dir))) =>
       .map((file) => `${dir}/${file}`),
   )
 
-export const generate = ({ read, sheets }) => {
-  const css = sheets.map((file) => ({ css: read(file), file }))
-  const spec = specTokens(read(PALETTE))
-  return {
-    outputs: new Map(),
-    problems: [
-      ...specProblems(spec),
-      ...themeCssProblems(read(THEME), spec, TOKEN_SECTIONS),
-      ...readProblems(spec, css),
-    ],
-  }
-}
+export const generate = ({ read, sheets }) =>
+  buildTokens({
+    palette: read(PALETTE),
+    sheets: sheets.map((file) => ({ css: read(file), file })),
+    theme: read(THEME),
+  })
 
 const main = () => {
   const { values } = parseArgs({
@@ -58,7 +46,7 @@ const main = () => {
       process.exit(1)
     }
     console.log(
-      `Checked ${THEME} and the token reads of ${sheets.length} stylesheets.`,
+      `Checked ${THEME}, the token reads of ${sheets.length} stylesheets and ${outputs.size} generated files.`,
     )
     return
   }

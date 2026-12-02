@@ -25,26 +25,3 @@ export const themeTokenSections = () => {
 
 export const themeTokens = () =>
   catalogTokens().filter((token) => token.kind !== "local")
-
-const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
-const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/
-
-export const scaledTokens = (tokens = themeTokens()) => {
-  const scaled = new Map<string, string>()
-  const primitiveOf = (value: string) =>
-    SCALE_PRIMITIVES.find((primitive) => value.includes(`var(${primitive})`)) ??
-    [...scaled].find(([name]) => value.includes(`var(${name})`))?.[1]
-  let grew = true
-  while (grew) {
-    grew = false
-    for (const token of tokens) {
-      if (scaled.has(token.name) || !EXTENT.test(token.name)) continue
-      const primitive = primitiveOf(token.value)
-      if (primitive) {
-        scaled.set(token.name, primitive)
-        grew = true
-      }
-    }
-  }
-  return scaled
-}

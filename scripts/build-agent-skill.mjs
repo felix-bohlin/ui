@@ -13,7 +13,6 @@ const REFERENCES = path.resolve(ROOT, "packages/opui/skills/opui/references")
 const COMPONENT_API = path.resolve(ROOT, "src/component-api")
 const COMPONENTS = path.resolve(ROOT, "packages/opui/components")
 const EXAMPLES = path.resolve(ROOT, "src/component-examples")
-const TOKENS = path.resolve(ROOT, "packages/opui/tokens.json")
 
 process.chdir(ROOT)
 
@@ -744,7 +743,6 @@ async function buildSkill() {
   ].join("\n")
 
   fs.writeFileSync(path.join(REFERENCES, "index.md"), index)
-  fs.copyFileSync(path.join(DIST, "tokens.json"), TOKENS)
   console.log(
     `Wrote ${components.length} component references and ${GUIDES.length + 1} guides to ${REFERENCES}`,
   )

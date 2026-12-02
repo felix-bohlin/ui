@@ -5,9 +5,10 @@ import {
   realpathSync,
   statSync,
 } from "node:fs"
-import { join, relative, sep } from "node:path"
+import { join, posix, relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "parse5"
+import { specTokens } from "../src/tokens/catalog.ts"
 import {
   FRAMEWORK_FREE_PREFIXES,
   FRAMEWORK_IDS,
@@ -83,6 +84,15 @@ const resolveImport = (map, base, specifier, referrer) => {
   return mapped(map.imports, url, base) ?? url
 }
 
+const BUILDER_PAGE = "/theme-builder/"
+const MODULE_IMPORT =
+  /\bimport\s*\(?\s*["']([^"']+)["']|\bfrom\s*["']([^"']+)["']/g
+
+const descriptionProbes = (descriptions) =>
+  descriptions
+    .map((description) => description.slice(0, 40))
+    .filter((probe) => probe.length === 40 && !/["'\\\n]/.test(probe))
+
 const timelineShorthands = (css) =>
   [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(ANIMATION_SHORTHAND)]
     .filter(([, value]) => TIMELINE.test(value.replace(VAR_CALL, "")))
@@ -93,6 +103,7 @@ export const distProblems = ({
   searchIndex,
   site,
   standardSite = { documents: {} },
+  tokenDescriptions,
 }) => {
   const files = walk(dist).toSorted()
   const urlPath = (file) =>
@@ -106,6 +117,7 @@ export const distProblems = ({
     const ids = []
     const importMaps = []
     const links = []
+    const scripts = []
     const standardSite = {}
     const styles = []
     let noindex = false
@@ -121,6 +133,13 @@ export const distProblems = ({
         importMaps.push(
           node.childNodes.map((child) => child.value ?? "").join(""),
         )
+      }
+      if (
+        node.tagName === "script" &&
+        attr(node, "type") === "module" &&
+        attr(node, "src")
+      ) {
+        scripts.push(attr(node, "src"))
       }
       if (node.tagName === "a" && attr(node, "href") !== undefined) {
         links.push({ href: attr(node, "href"), inExample })
@@ -162,6 +181,7 @@ export const distProblems = ({
       links,
       noindex,
       redirect,
+      scripts,
       standardSite,
       styles,
       all: ids,
@@ -401,6 +421,33 @@ export const distProblems = ({
     }
   }
 
+  const probes = descriptionProbes(tokenDescriptions ?? [])
+  if (probes.length > 0 && !pages.has(BUILDER_PAGE)) {
+    problem(
+      `${BUILDER_PAGE} is missing, so no check finds token descriptions in the Theme builder chunks`,
+      BUILDER_PAGE,
+    )
+  }
+  if (probes.length > 0) {
+    const chunks = [...(pages.get(BUILDER_PAGE)?.scripts ?? [])]
+    for (const chunk of chunks) {
+      if (!isFile(chunk)) continue
+      const code = readFileSync(join(dist, chunk), "utf-8")
+      if (probes.some((probe) => code.includes(probe))) {
+        problem(
+          `${chunk}, a chunk of the Theme builder, holds token descriptions: its client code reads token names, types and promises from src/utils/theme-builder-tokens.json, which pnpm build-tokens writes, and imports nothing from src/tokens/`,
+          BUILDER_PAGE,
+        )
+      }
+      for (const [, call, from] of code.matchAll(MODULE_IMPORT)) {
+        const specifier = call ?? from
+        if (!/^\.{0,2}\//.test(specifier)) continue
+        const next = posix.resolve(posix.dirname(chunk), specifier)
+        if (!chunks.includes(next)) chunks.push(next)
+      }
+    }
+  }
+
   return {
     pages: pages.size,
     problems: [...problems]
@@ -426,6 +473,9 @@ const main = () => {
     standardSite: JSON.parse(
       readFileSync(join(root, "src/utils/standard-site.json"), "utf-8"),
     ),
+    tokenDescriptions: specTokens(
+      readFileSync(join(root, "packages/opui/core/palette.css"), "utf-8"),
+    ).map((token) => token.description),
   })
   if (problems.length > 0) {
     for (const [message, list] of problems) {

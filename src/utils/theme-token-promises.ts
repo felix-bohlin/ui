@@ -1,10 +1,5 @@
-import { specTokens } from "../tokens/catalog"
-
-type TokenPromise = {
-  against: string[]
-  fallback?: string
-  ratio: 3 | 4.5
-}
+import type { TokenPromise } from "../tokens/spec"
+import builderTokens from "./theme-builder-tokens.json" with { type: "json" }
 
 export const THEME_EXCEPTIONS: Record<
   string,
@@ -58,9 +53,9 @@ export const THEME_EXCEPTIONS: Record<
 
 export const themeTokenPromises: Record<string, TokenPromise> =
   Object.fromEntries(
-    specTokens()
-      .flatMap((token) =>
-        token.promise ? [[token.name, token.promise] as const] : [],
+    Object.entries(builderTokens as Record<string, { promise?: TokenPromise }>)
+      .flatMap(([name, { promise }]) =>
+        promise ? [[name, promise] as const] : [],
       )
       .toSorted(([a], [b]) => (a < b ? -1 : 1)),
   )

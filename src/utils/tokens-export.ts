@@ -1,13 +1,17 @@
 import { formatOklch, parseOklch } from "./color-utils"
 import { exampleTheme } from "./example-themes"
 import type { Theme } from "./theme"
-import { themeTokens } from "./theme-tokens"
-import { tokenType } from "../component-api/token-names"
+import builderTokens from "./theme-builder-tokens.json" with { type: "json" }
 
 type ResolvedTokens = Record<"dark" | "light", Record<string, string>>
 
 export const resolveTokens = (root: Element): ResolvedTokens => {
-  const names = themeTokens().map((token) => token.name)
+  const types = new Map(
+    Object.entries(builderTokens as Record<string, { type?: string }>).map(
+      ([name, { type }]) => [name, type],
+    ),
+  )
+  const names = [...types.keys()]
   const result: ResolvedTokens = { dark: {}, light: {} }
   for (const scheme of ["dark", "light"] as const) {
     const host = document.createElement("div")
@@ -17,7 +21,7 @@ export const resolveTokens = (root: Element): ResolvedTokens => {
     host.style.forcedColorAdjust = "none"
     const probes = names.map((name) => {
       const probe = document.createElement("div")
-      if (tokenType(name) === "color") {
+      if (types.get(name) === "color") {
         probe.style.color = `oklch(from var(${name}) l c h / alpha)`
       }
       host.append(probe)
@@ -27,7 +31,7 @@ export const resolveTokens = (root: Element): ResolvedTokens => {
     const hostStyle = getComputedStyle(host)
     names.forEach((name, index) => {
       const probe = probes[index]
-      if (tokenType(name) === "color") {
+      if (types.get(name) === "color") {
         const parsed = parseOklch(getComputedStyle(probe).color)
         result[scheme][name] = parsed
           ? formatOklch(parsed, parsed.alpha)

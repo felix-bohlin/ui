@@ -5,7 +5,8 @@
     "packages/opui/tokens.json",
     "public/search-index",
     "src/utils/icon-samples.json",
-    "src/utils/icon-sets.json"
+    "src/utils/icon-sets.json",
+    "src/utils/theme-builder-tokens.json"
   ],
   "sections": [
     "packages/opui/README.md",

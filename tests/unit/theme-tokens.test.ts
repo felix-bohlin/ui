@@ -11,8 +11,8 @@ import { cssVarRows, stylesheets } from "../../src/component-api/rows"
 import { sizeFamily } from "../../src/component-api/token-names"
 import type { ComponentApi } from "../../src/component-api/types"
 import { BRAND_TOKENS, CORNER_TOKENS, FONT_TOKENS } from "../../src/utils/theme"
-import { scaledTokens, themeTokens } from "../../src/utils/theme-tokens"
-import { tokensJson } from "../../src/utils/tokens-json"
+import { scaledTokens } from "../../src/tokens/tokens-json"
+import { themeTokens } from "../../src/utils/theme-tokens"
 
 const themeSheet = scanStylesheet(themeSource)
 const primitiveBlock = ({ rules }: { rules: string[] }) =>
@@ -127,37 +127,6 @@ describe("theme tokens", () => {
         token.name,
       ).toBe(true)
     }
-  })
-
-  test("tokens.json holds native values where the CSS allows and the CSS beside them", () => {
-    const json = tokensJson()
-    expect(json.contrast["ui-control-accent-min-lightness-dark"]).toMatchObject(
-      {
-        $type: "number",
-        $value: 0.8,
-      },
-    )
-    expect(
-      json.contrast["ui-control-accent-min-lightness-dark"].$extensions.opui,
-    ).toMatchObject({ css: "0.8", modes: { "more-contrast": "0.9" } })
-    expect(json.borders["ui-border-width"]).toMatchObject({
-      $type: "dimension",
-      $value: { unit: "px", value: 1 },
-    })
-    expect(json.typography["ui-font-size-caption"]).toMatchObject({
-      $type: "dimension",
-      $value: "{typography.ui-font-size-100}",
-    })
-    expect(json.contrast["ui-text-strength-light"]).toMatchObject({
-      $value: "87%",
-    })
-    expect(
-      json.contrast["ui-text-strength-light"].$extensions.opui.css,
-    ).toBeUndefined()
-    expect(json.state["ui-selected"]).toMatchObject({
-      $extensions: { opui: { optional: true, tier: "global" } },
-    })
-    expect(json.state["ui-selected"].$value).toBeUndefined()
   })
 
   test("every scope that sets --ui-palette-source re-derives the palette", () => {
@@ -430,7 +399,7 @@ describe("example themes with more contrast", () => {
 })
 
 describe("scaled tokens", () => {
-  const scaled = scaledTokens()
+  const scaled = scaledTokens(tokens)
 
   test("follow the primitive they are scaled by", () => {
     expect(scaled.get("--ui-control-size")).toBe("--ui-density")
@@ -439,10 +408,6 @@ describe("scaled tokens", () => {
     expect(scaled.has("--ui-radius")).toBe(false)
     expect(scaled.get("--ui-card-padding")).toBe("--ui-space-scale")
     expect(scaled.has("--ui-tabs-selected-radius")).toBe(false)
-    const controlSize = Object.values(tokensJson())
-      .flatMap((section) => Object.entries(section))
-      .find(([key]) => key === "ui-control-size")?.[1]
-    expect(controlSize?.$extensions.opui.scaledBy).toBe("--ui-density")
   })
 
   test("an example theme or a Theme builder preset that sets one keeps its primitive", () => {

@@ -78,7 +78,17 @@ const sample = JSON.stringify(
       $type: "dimension",
       $value: { unit: "rem", value: 0.5 },
       $extensions: {
-        opui: { css: "0.5rem", cssVar: "--ui-radius", tier: "global" },
+        opui: {
+          css: "0.5rem",
+          cssVar: "--ui-radius",
+          kind: "declared",
+          sizes: {
+            "x-small": "--ui-radius-x-small",
+            small: "--ui-radius-small",
+            large: "--ui-radius-large",
+          },
+          tier: "global",
+        },
       },
     },
   },
@@ -154,7 +164,19 @@ export const keywords = [
       </li>
       <li>Other values are the CSS expression. Resolve them first.</li>
       <li>
-        Unset tokens have no <code>$value</code>, only an <code>example</code>.
+        <code>kind</code> says how a theme sets the token: <code>declared</code
+        >, <code>optional</code>, <code>opt-in</code>, <code>switch</code>,
+        <code>local</code> or <code>palette</code>.
+      </li>
+      <li>
+        Unset tokens have no <code>$value</code>. An optional token has its
+        <code>fallback</code>, the tokens and the value it falls back to in
+        order, unless each component that reads it has a default of its own.
+        Those, opt-in and local tokens have an <code>example</code>.
+      </li>
+      <li>
+        A switch token lists its <code>options</code>, and the first token of a
+        size scale its steps in <code>sizes</code>.
       </li>
       <li>
         Each group has a fixed key, such as <code>intent</code> or

@@ -1,17 +1,23 @@
 import { readFileSync } from "node:fs"
 import { expect, test } from "vitest"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
-import { specTokens } from "../../src/tokens/catalog"
+
+const sheets = stylesheets()
+const { outputs, problems } = generate({
+  read: (file: string) => readFileSync(file, "utf8"),
+  sheets,
+})
+const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
+const builder = JSON.parse(outputs.get("src/utils/theme-builder-tokens.json")!)
+const opui = (name: string) =>
+  Object.values(json)
+    .flatMap((group) => Object.values(group as object))
+    .find((token) => token.$extensions.opui.cssVar === name)?.$extensions.opui
 
 test("theme.css and the stylesheets follow the token spec", () => {
-  const sheets = stylesheets()
   expect(sheets).toContain("packages/opui/css/components/drawer.css")
   expect(sheets).toContain("packages/opui/css/compat/drawer.css")
   expect(sheets).toContain("packages/opui/core/normalize.css")
-  const { outputs, problems } = generate({
-    read: (file: string) => readFileSync(file, "utf8"),
-    sheets,
-  })
   expect(problems).toEqual([])
   for (const [file, code] of outputs) {
     expect(
@@ -23,9 +29,12 @@ test("theme.css and the stylesheets follow the token spec", () => {
 
 test("every token has a design token type, unless the format has none for it", () => {
   expect(
-    specTokens(readFileSync("packages/opui/core/palette.css", "utf8"))
-      .filter((token) => !token.type && token.kind !== "local")
-      .map((token) => token.name)
+    Object.values(json)
+      .flatMap((group) => Object.values(group as object))
+      .filter(
+        (token) => !token.$type && token.$extensions.opui.kind !== "local",
+      )
+      .map((token) => token.$extensions.opui.cssVar)
       .toSorted(),
   ).toEqual([
     "--ui-button-active-translate",
@@ -60,4 +69,84 @@ test("every token has a design token type, unless the format has none for it", (
     "--ui-surface-raised-image",
     "--ui-table-caption-text-align",
   ])
+})
+
+test("tokens.json holds native values where the CSS allows and the CSS beside them", () => {
+  expect(json.contrast["ui-control-accent-min-lightness-dark"]).toMatchObject({
+    $type: "number",
+    $value: 0.8,
+  })
+  expect(
+    json.contrast["ui-control-accent-min-lightness-dark"].$extensions.opui,
+  ).toMatchObject({ css: "0.8", modes: { "more-contrast": "0.9" } })
+  expect(json.borders["ui-border-width"]).toMatchObject({
+    $type: "dimension",
+    $value: { unit: "px", value: 1 },
+  })
+  expect(json.typography["ui-font-size-caption"]).toMatchObject({
+    $type: "dimension",
+    $value: "{typography.ui-font-size-100}",
+  })
+  expect(json.contrast["ui-text-strength-light"]).toMatchObject({
+    $value: "87%",
+  })
+  expect(
+    json.contrast["ui-text-strength-light"].$extensions.opui.css,
+  ).toBeUndefined()
+  expect(json.state["ui-selected"]).toMatchObject({
+    $extensions: { opui: { kind: "optional", tier: "global" } },
+  })
+  expect(json.state["ui-selected"].$value).toBeUndefined()
+})
+
+test("tokens.json gives each token its kind, fallback chain, options and size steps", () => {
+  expect(opui("--ui-radius")).toMatchObject({
+    kind: "declared",
+    sizes: {
+      "x-small": "--ui-radius-x-small",
+      small: "--ui-radius-small",
+      large: "--ui-radius-large",
+    },
+  })
+  expect(opui("--ui-control-size")).toMatchObject({ scaledBy: "--ui-density" })
+  expect(opui("--ui-button-radius")).toMatchObject({
+    fallback: ["--ui-control-radius", "--ui-radius"],
+    kind: "optional",
+  })
+  expect(opui("--ui-card-padding")).toEqual({
+    cssVar: "--ui-card-padding",
+    fallback: ["--ui-space-4"],
+    kind: "optional",
+    scaledBy: "--ui-space-scale",
+    tier: "component",
+  })
+  expect(opui("--ui-button-hover")).toMatchObject({
+    fallback: ["shade"],
+    kind: "switch",
+    options: ["layer", "none", "shade", "shade-all"],
+  })
+  expect(opui("--ui-palette-source")).toMatchObject({
+    example: "oklch(0.58 calc(0.21 * 0.5) 240)",
+    kind: "opt-in",
+  })
+  expect(opui("--ui-selected")).not.toHaveProperty("fallback")
+  expect(opui("--ui-anchor-position-area")).toMatchObject({ kind: "local" })
+  expect(opui("--ui-color-1")).toMatchObject({ kind: "palette" })
+})
+
+test("the Theme builder map holds the type and promise of every theme token, and no description", () => {
+  const tokens = Object.values(json)
+    .flatMap((group) => Object.values(group as object))
+    .filter((token) => token.$extensions.opui.kind !== "local")
+  expect(Object.keys(builder)).toEqual(
+    tokens.map((token) => token.$extensions.opui.cssVar),
+  )
+  for (const token of tokens) {
+    const { cssVar, promise } = token.$extensions.opui
+    expect(builder[cssVar], cssVar).toEqual({
+      ...(promise && { promise }),
+      ...(token.$type && { type: token.$type }),
+    })
+  }
+  expect(JSON.stringify(builder)).not.toContain("$description")
 })

@@ -5666,7 +5666,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
   - Summary: A new example theme can go missing from the getting started tree and the customizing guide without any test noticing.
   - Recommended: Fix. The lists can come from the themes folder, like the README's.
   - Fix: build the tree's `themes/` lines and the derive list from `EXAMPLE_THEMES` (`src/utils/example-themes.ts`), the derive list from the themes whose tokens read `--ui-palette-source`, and have `tests/unit/changelog.test.ts` check the count in the summary against `packages/opui/themes/`.
-- [ ] (1) Tokens: `tokenType` reads a token's design token type from its name, so any `--ui-surface-*` name is a `color`: `--ui-surface-image` was typed as one until an `-image` exception went in (`src/utils/tokens-json.ts:5-29`)
+- [ ] (1) Tokens: `tokenType` reads a token's design token type from its name, so any `--ui-surface-*` name is a `color`: `--ui-surface-image` was typed as one until an `-image` exception went in (`src/component-api/token-names.ts:381-391`)
   - Summary: A new token whose name starts like a color one gets the wrong type in tokens.json unless someone notices.
   - Recommended: Fix with option B. It is small and catches the next collision.
   - Options:
@@ -5691,7 +5691,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
   - Recommended: Explain further. It needs a Menu inside the list and a rule for which levels collapse, and `overflow="shrink"` covers long trails for now.
   - Fix: a `BreadcrumbItem` that holds a `Menu` trigger (`aria-label` from the caller) with the hidden levels as link items, and a `collapse` count on `Breadcrumb` that renders the first level, that item and the last levels from `items`.
   - Fixed: `overflow="menu"` (`.ui-overflow-menu`) keeps the first level, the parent and the current page and hides the levels between them with `:has()` and `:nth-last-child()`, showing the second `li` that holds a `Menu` only when there are more than three levels. With `items`, `Breadcrumb` renders that item with a `…` `Button` named by `menuLabel` that toggles a `Menu` of the collapsed levels; with `BreadcrumbItem` parts the author writes it (`src/component-examples/breadcrumb/OverflowMenuParts.astro`).
-- [ ] (2) Tokens: there is no Figma kit. Peers build one from their tokens: Primer generates Figma variables from its token files, Material has Theme Builder, and Carbon, Spectrum and Nord ship kits. `tokens.json` is the starting point, but its values are CSS expressions (`var()`, `light-dark()`, relative colors), so a kit needs them resolved per mode first (`packages/opui/tokens.json`, `src/utils/tokens-json.ts`)
+- [ ] (2) Tokens: there is no Figma kit. Peers build one from their tokens: Primer generates Figma variables from its token files, Material has Theme Builder, and Carbon, Spectrum and Nord ship kits. `tokens.json` is the starting point, but its values are CSS expressions (`var()`, `light-dark()`, relative colors), so a kit needs them resolved per mode first (`packages/opui/tokens.json`, `src/tokens/tokens-json.ts`)
   - Summary: There is no Figma kit, and tokens.json holds CSS expressions that a kit would need resolved per mode first.
   - Recommended: Fix with option A. A resolved-tokens export is a small script over the existing `tokens.json` and is what every Figma variables importer needs.
   > Explain further
@@ -5895,7 +5895,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
 - [x] (2) Timeline: the current marker, its halo and the tracked line read `--ui-primary` and `--ui-on-primary` directly, while the guide names `--ui-selected-strong` and `--ui-on-selected-strong` for a current marker, which Stepper and Carousel read, so a theme that sets `--ui-selected-strong` recolors the Stepper but not the Timeline; the halo also uses `--ui-state-active-alpha-accent`, the pressed-state alpha, for a resting ring (`packages/opui/css/components/timeline.css:125-135`, `packages/opui/css/components/timeline.css:147-152`, `packages/opui/css/components/stepper.css:4`, `packages/opui/css/components/stepper.css:16`, `src/component-api/custom-properties/timeline.ts:27-30`)
   - Summary: A theme that changes the selected mark color recolors the Stepper's current step but not the Timeline's current item.
   - Recommended: Fix. The default of `--ui-selected-strong` is `--ui-primary`, so nothing changes in the default theme.
-  - Fix: read the role, draw the fill from `--_marker-accent` like the severity rule does, and update the `--_line-border-color` description in `custom-properties/timeline.ts` and the `--ui-selected-strong` description in `src/utils/theme-token-descriptions.ts:366-367` to name Timeline (and Stepper, which it also leaves out).
+  - Fix: read the role, draw the fill from `--_marker-accent` like the severity rule does, and update the `--_line-border-color` description in `custom-properties/timeline.ts` and the `--ui-selected-strong` description in `src/tokens/sections/primary.ts:47-54` to name Timeline (and Stepper, which it also leaves out).
     ```css
     & > li[aria-current] {
       --_marker-accent: var(--ui-selected-strong);
@@ -6578,7 +6578,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
   - Options:
     - A (recommended): the library ignores both images under more contrast. Read them as `if(style(--ui-contrast: more): none; else: var(--ui-surface-image, none))` in `normalize.css`, `card.css`, `drawer.css`, `menu.css` and `select.css`, with the plain `var()` as the `@supports` fallback, and drop the image handback from `themes/vice-city.css`.
     - B: `tests/e2e/contrast.spec.ts` resolves each color stop of a theme's image tokens and holds the text promises against them as well as against the surface.
-    - C: leave it to the themes and say in both token descriptions (`src/utils/theme-token-descriptions.ts`) that a theme hands them back with `revert-layer` under more contrast.
+    - C: leave it to the themes and say in both token descriptions (`src/tokens/sections/surfaces.ts`) that a theme hands them back with `revert-layer` under more contrast.
 - [x] (2) Checkbox, Radio, Switch: In dark mode a checked choice control caps the primary at `--ui-choice-fill-max-lightness` (0.62) so its white check reads, which turns a pastel brand color muddy: the gta-vi pink `oklch(0.86 0.07 355)` fills checkboxes and switches with a dusty mauve while its buttons stay pink (`packages/opui/css/components/choice.css:4-24`, `packages/opui/css/theme.css:215`)
   - Summary: With a light brand color in dark mode, checked checkboxes, radios and switches look darker and duller than the buttons in the same color.
   - Recommended: Fix with option B. It fixes the theme now without changing the dark mode of the other themes.

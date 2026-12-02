@@ -5,21 +5,15 @@ import {
   packageThemeRules,
   themeRules,
 } from "../../packages/opui/bin/check-theme.mjs"
-import { tokensJson } from "../../src/utils/tokens-json"
-
-const stylesheetsIn = (folder: string) =>
-  readdirSync(folder, { recursive: true })
-    .map(String)
-    .filter((file) => file.endsWith(".css"))
-    .toSorted()
-    .map((file) => readFileSync(`${folder}/${file}`, "utf8"))
+import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
 
 const rules = themeRules({
-  stylesheets: [
-    ...stylesheetsIn("packages/opui/core"),
-    ...stylesheetsIn("packages/opui/css"),
-  ],
-  tokens: tokensJson(),
+  tokens: JSON.parse(
+    generate({
+      read: (file: string) => readFileSync(file, "utf8"),
+      sheets: stylesheets(),
+    }).outputs.get("packages/opui/tokens.json")!,
+  ),
 })
 
 const theme = (declarations: string) =>
@@ -60,7 +54,7 @@ describe("theme check", () => {
     ).toEqual([])
   })
 
-  test("the modes come from the style queries, with the unset value theme.css documents", () => {
+  test("the modes are the options of the switch tokens in tokens.json", () => {
     expect(rules.modes.get("--ui-button-hover")).toEqual([
       "layer",
       "none",
@@ -72,6 +66,29 @@ describe("theme check", () => {
     expect(rules.modes.has("--ui-motion")).toBe(false)
     expect(rules.modes.has("--ui-anchor-position-area")).toBe(false)
     expect([...rules.modes.keys()]).toEqual([...rules.modes.keys()].toSorted())
+  })
+
+  test("samples the modes rule must read: a switch token's options, sorted", () => {
+    const sample = themeRules({
+      tokens: {
+        x: {
+          "ui-x-gap": {
+            $extensions: { opui: { cssVar: "--ui-x-gap", kind: "optional" } },
+          },
+          "ui-x-hover": {
+            $extensions: {
+              opui: {
+                cssVar: "--ui-x-hover",
+                kind: "switch",
+                options: ["shade", "none"],
+              },
+            },
+          },
+        },
+      },
+    })
+    expect([...sample.modes]).toEqual([["--ui-x-hover", ["none", "shade"]]])
+    expect([...sample.names]).toEqual(["--ui-x-gap", "--ui-x-hover"])
   })
 
   test("the command's rules, read from the package, flag the same samples", () => {

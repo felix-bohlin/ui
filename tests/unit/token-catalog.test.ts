@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest"
+import { buildTokens } from "../../src/tokens/build"
 import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
 import {
   readProblems,
@@ -475,6 +476,86 @@ describe("the catalog", () => {
       optional: true,
       tier: "local",
       value: "self-start self-end",
+    })
+  })
+})
+
+describe("the build", () => {
+  const { outputs, problems } = buildTokens({
+    palette: "",
+    sections,
+    sheets: [{ css: sheet, file: "panel.css" }],
+    theme,
+  })
+  const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
+  const builder = JSON.parse(
+    outputs.get("src/utils/theme-builder-tokens.json")!,
+  )
+
+  test("writes tokens.json and the Theme builder map from a spec that holds", () => {
+    expect(problems).toEqual([])
+    expect([...outputs.keys()]).toEqual([
+      "src/utils/theme-builder-tokens.json",
+      "packages/opui/tokens.json",
+    ])
+    expect(Object.keys(json)).toEqual(["globals", "panel"])
+  })
+
+  test("gives each kind of token its facts in tokens.json", () => {
+    expect(json.globals["ui-border-width"]).toEqual({
+      $description: "Width of a border.",
+      $extensions: {
+        opui: {
+          css: "1px",
+          cssVar: "--ui-border-width",
+          kind: "declared",
+          tier: "scale",
+        },
+      },
+      $type: "dimension",
+      $value: { unit: "px", value: 1 },
+    })
+    expect(json.globals["ui-control-bg-color"].$extensions.opui).toEqual({
+      cssVar: "--ui-control-bg-color",
+      example: "var(--ui-surface)",
+      kind: "optional",
+      tier: "global",
+    })
+    expect(json.panel["ui-panel-padding-block"].$extensions.opui).toEqual({
+      cssVar: "--ui-panel-padding-block",
+      fallback: ["--ui-panel-padding", "--ui-space-4"],
+      kind: "optional",
+      tier: "component",
+    })
+    expect(json.panel["ui-panel-title-font-size"].$extensions.opui).toEqual({
+      cssVar: "--ui-panel-title-font-size",
+      example: "var(--ui-font-size-body)",
+      kind: "opt-in",
+      tier: "component",
+    })
+    expect(json.panel["ui-panel-hover"].$extensions.opui).toEqual({
+      cssVar: "--ui-panel-hover",
+      fallback: ["shade"],
+      kind: "switch",
+      options: ["none", "shade"],
+      tier: "component",
+    })
+    expect(json.panel["ui-panel-padding-block"]).not.toHaveProperty("$value")
+  })
+
+  test("maps every theme token to its type and promise for the Theme builder, without descriptions", () => {
+    expect(builder).toEqual({
+      "--ui-border-width": { type: "dimension" },
+      "--ui-control-bg-color": { type: "color" },
+      "--ui-font-size-body": { type: "dimension" },
+      "--ui-primary": { type: "color" },
+      "--ui-space-4": { type: "dimension" },
+      "--ui-panel-padding": { type: "dimension" },
+      "--ui-panel-padding-block": { type: "dimension" },
+      "--ui-panel-border-width": { type: "dimension" },
+      "--ui-panel-title-font-size": { type: "dimension" },
+      "--ui-panel-hover": {},
+      "--ui-panel-accent-filled": { type: "color" },
     })
   })
 })

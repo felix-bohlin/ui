@@ -541,7 +541,9 @@ export const checkExports = (apis: ComponentApi[]) => {
 
 export const checkClasses = (apis: ComponentApi[]) => {
   const documented = new Set(
-    apis.flatMap((api) => classNames(JSON.stringify(api))),
+    apis.flatMap((api) =>
+      classNames(JSON.stringify({ ...api, tokens: undefined })),
+    ),
   )
   return fs
     .readdirSync(stylesheetRoot)

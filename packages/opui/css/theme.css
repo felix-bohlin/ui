@@ -147,7 +147,7 @@
     /* --ui-avatar-bg-color: var(--ui-primary); */
     /* --ui-avatar-border-color: var(--ui-border-color); */
     /* --ui-avatar-font-size-small: var(--ui-font-size-small); */
-    /* --ui-avatar-font-size: 1em; */
+    /* --ui-avatar-font-size: var(--ui-font-size-body); */
     /* --ui-avatar-font-size-large: var(--ui-font-size-large); */
     /* --ui-avatar-text-color: var(--ui-on-primary); */
 

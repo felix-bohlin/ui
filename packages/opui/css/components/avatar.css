@@ -1,7 +1,7 @@
 @layer components.root {
   :where(.ui-avatar) {
     --_bg-color: var(--ui-avatar-bg-color, var(--ui-primary));
-    --_font-size: var(--ui-avatar-font-size, 1em);
+    --_font-size: var(--ui-avatar-font-size, var(--ui-font-size-body));
     --_icon-size: var(--ui-icon-size-large);
     --_outlined-border-color: var(--ui-border-color);
     --_size: var(--ui-avatar-size, var(--ui-control-size));

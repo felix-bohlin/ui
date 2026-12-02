@@ -36,7 +36,7 @@ export const themeTokenDescriptions: Record<string, string> = {
   "--ui-avatar-border-color":
     "Ring outside an `Avatar`, drawn at `--ui-border-width` as a shadow so it takes no space, and the ring around each avatar in a group. When unset, a lone avatar has no ring and a group separates its avatars with `--ui-surface`. An outlined avatar keeps its own border.",
   "--ui-avatar-font-size":
-    "Font size of the letters in a default `Avatar`. When unset, the avatar inherits its size.",
+    "Font size of the letters in a default `Avatar`. When unset, `--ui-font-size-body`.",
   "--ui-avatar-font-size-large":
     "Font size of the letters in an `Avatar` with `.ui-large`. When unset, `--ui-font-size-large`.",
   "--ui-avatar-font-size-small":

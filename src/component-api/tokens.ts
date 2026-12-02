@@ -1,3 +1,4 @@
+import { fallbackChain, varOf } from "../../packages/opui/bin/stylesheet.mjs"
 import card from "./card/api.ts"
 import dialog from "./dialog/api.ts"
 import drawer from "./drawer/api.ts"
@@ -37,17 +38,9 @@ const ending = (token: ApiToken) => {
 export const tokenName = (component: string, token: ApiToken) =>
   `--ui-${[component, token.part, token.state, ending(token)].filter(Boolean).join("-")}`
 
-const VAR = /^var\((--[\w-]+)(?:,\s*([\s\S]*))?\)$/
-
-export const fallbackChain = (value: string): string[] => {
-  const match = value.trim().match(VAR)
-  if (!match) return [value.trim()]
-  return [match[1], ...(match[2] ? fallbackChain(match[2]) : [])]
-}
-
 const firstLink = (value: string) => {
-  const match = value.trim().match(VAR)
-  return match ? `var(${match[1]})` : value
+  const read = varOf(value)
+  return read ? `var(${read.token})` : value
 }
 
 const sentence = (text: string) => (text.endsWith(".") ? text : `${text}.`)

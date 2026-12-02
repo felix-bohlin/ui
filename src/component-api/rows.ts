@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
   appliesTo,
   describe,
@@ -141,11 +142,9 @@ export const cssVarRows = (...apis: ComponentApi[]) => {
       .flatMap(stylesheets)
       .flatMap((file) =>
         existsSync(file)
-          ? [
-              ...readFileSync(file, "utf8").matchAll(
-                /(?:var|style)\(\s*(--[a-z][\w-]*)/g,
-              ),
-            ].map((match) => match[1])
+          ? scanStylesheet(readFileSync(file, "utf8")).reads.map(
+              (read) => read.token,
+            )
           : [],
       ),
   )

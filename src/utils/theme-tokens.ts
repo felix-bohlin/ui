@@ -1,4 +1,5 @@
 import themeSource from "@opui/css/theme.css?raw"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import { paletteSteps } from "./palette-steps"
 import { themeTokenTiers } from "./theme-token-tiers"
 
@@ -17,15 +18,7 @@ type ThemeSection = {
 }
 
 const HEADER = /^\s*\/\*\s*([^-.\s][^.]*?)(?:\s+-\s+(.*?))?\s*\*\/\s*$/
-const DECLARATION = /^(\s*)(--(?!_)[\w-]+):\s*(.*)$/
 const OPTIONAL = /^\s*\/\*\s*(--[\w-]+):\s*(.*?);?\s*\*\/\s*$/
-const CONTRAST_SCOPE =
-  /prefers-contrast:\s*more|:where\(\.ui-contrast-more\)|--ui-contrast:\s*more/
-const DARK_SCOPE = /\.ui-dark|prefers-color-scheme:\s*dark/
-const FALLBACK_SCOPE = /@supports not\b/
-// The right-to-left swap of a token, not another value of it.
-const RTL_SCOPE = /:dir\(rtl\)/
-const PRINT_SCOPE = /@media print\b/
 const THEME_SCOPE = /\bhtml\b/
 const SECTIONS = [
   ["Color scheme", "color-scheme"],
@@ -97,110 +90,75 @@ export const sectionKey = (title: string) => {
 }
 
 type Line =
-  | { kind: "comment" }
-  | { kind: "close" }
   | {
       kind: "declaration"
       contrast: boolean
       dark: boolean
       end: number
-      indent: string
       name: string
+      start: number
       value: string
     }
   | { kind: "header"; note?: string; title: string }
   | { kind: "optional"; name: string; value: string }
-  | { kind: "open" }
-  | { kind: "other" }
 
-function* walk(lines: string[]): Generator<[number, Line]> {
-  const scopes: string[] = []
-  let inComment = false
-  let prelude = ""
-  for (let index = 0; index < lines.length; index++) {
-    const line = lines[index]
-    if (inComment) {
-      if (line.includes("*/")) inComment = false
-      yield [index, { kind: "comment" }]
-      continue
-    }
-    const header = line.match(HEADER)
-    if (header) {
-      yield [index, { kind: "header", note: header[2], title: header[1] }]
-      continue
-    }
-    if (line.includes("/*") && !line.includes("*/")) {
-      inComment = true
-      yield [index, { kind: "comment" }]
-      continue
-    }
-    const optional = line.match(OPTIONAL)
-    if (optional && scopes.some((scope) => THEME_SCOPE.test(scope))) {
-      yield [
-        index,
-        { kind: "optional", name: optional[1], value: optional[2].trim() },
-      ]
-      continue
-    }
-    if (/^\s*\/\*.*\*\/\s*$/.test(line)) {
-      yield [index, { kind: "comment" }]
-      continue
-    }
-    if (line.trimEnd().endsWith("{")) {
-      scopes.push(`${prelude} ${line}`)
-      prelude = ""
-      yield [index, { kind: "open" }]
-      continue
-    }
-    if (line.trim() === "}") {
-      scopes.pop()
-      prelude = ""
-      yield [index, { kind: "close" }]
-      continue
-    }
-    const declaration = line.match(DECLARATION)
-    const contrast = scopes.some((scope) => CONTRAST_SCOPE.test(scope))
-    if (
-      !declaration ||
-      scopes.some(
-        (scope) =>
-          FALLBACK_SCOPE.test(scope) ||
-          PRINT_SCOPE.test(scope) ||
-          RTL_SCOPE.test(scope),
-      ) ||
-      !(contrast || scopes.some((scope) => THEME_SCOPE.test(scope)))
-    ) {
-      prelude =
-        !declaration && line.trim() !== "" && !line.trimEnd().endsWith(";")
-          ? `${prelude} ${line.trim()}`
-          : ""
-      yield [index, { kind: "other" }]
-      continue
-    }
-    const start = index
-    let value = declaration[3]
-    while (!value.trimEnd().endsWith(";") && index + 1 < lines.length) {
-      value += ` ${lines[++index].trim()}`
-    }
-    yield [
-      start,
+const themeLines = (css: string): Line[] => {
+  const lines = css.split("\n")
+  const { comments, declarations } = scanStylesheet(css)
+  const commented = comments
+    .filter((comment, index) => comments[index - 1]?.line !== comment.line)
+    .flatMap(({ line, rules }): [number, Line][] => {
+      const text = lines[line - 1]
+      const header = text.match(HEADER)
+      if (header) {
+        return [[line, { kind: "header", note: header[2], title: header[1] }]]
+      }
+      const optional = text.match(OPTIONAL)
+      return optional && rules.some((rule) => THEME_SCOPE.test(rule))
+        ? [
+            [
+              line,
+              {
+                kind: "optional",
+                name: optional[1],
+                value: optional[2].trim(),
+              },
+            ],
+          ]
+        : []
+    })
+  const declared = declarations
+    .filter(
+      ({ property, rules, scope }) =>
+        property.startsWith("--") &&
+        !property.startsWith("--_") &&
+        scope.supportsNot.length === 0 &&
+        !scope.print &&
+        // The right-to-left swap of a token, not another value of it.
+        !scope.rtl &&
+        (scope.contrast || rules.some((rule) => THEME_SCOPE.test(rule))),
+    )
+    .map(({ end, line, property, scope, start, value }): [number, Line] => [
+      line,
       {
-        contrast,
-        dark: scopes.some((scope) => DARK_SCOPE.test(scope)),
-        end: index,
-        indent: declaration[1],
+        contrast: scope.contrast,
+        dark: scope.dark,
+        end,
         kind: "declaration",
-        name: declaration[2],
-        value: value.trim().replace(/;$/, ""),
+        name: property,
+        start,
+        value,
       },
-    ]
-  }
+    ])
+  return [...commented, ...declared]
+    .toSorted(([a], [b]) => a - b)
+    .map(([, line]) => line)
 }
 
 export const parseThemeTokens = (css = themeSource): ThemeSection[] => {
   const sections: ThemeSection[] = []
   let section: ThemeSection | undefined
-  for (const [, line] of walk(css.split("\n"))) {
+  for (const line of themeLines(css)) {
     if (line.kind === "header") {
       section = sections.find((candidate) => candidate.title === line.title)
       if (!section) {
@@ -349,8 +307,7 @@ export const scaledTokens = (tokens = themeTokens()) => {
 }
 
 export const setThemeToken = (css: string, name: string, value: string) => {
-  const lines = css.split("\n")
-  for (const [index, line] of walk(lines)) {
+  for (const line of themeLines(css)) {
     if (
       line.kind !== "declaration" ||
       line.contrast ||
@@ -358,12 +315,7 @@ export const setThemeToken = (css: string, name: string, value: string) => {
       line.name !== name
     )
       continue
-    lines.splice(
-      index,
-      line.end - index + 1,
-      `${line.indent}${name}: ${value};`,
-    )
-    return lines.join("\n")
+    return `${css.slice(0, line.start)}${name}: ${value}${css.slice(line.end)}`
   }
   throw new Error(`${name} is not declared in theme.css`)
 }

@@ -1,9 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { expect, test } from "vitest"
-import {
-  declaredProperties,
-  stripComments,
-} from "../../src/utils/package-source"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
+import { stripComments } from "../../src/utils/package-source"
 import { themeTokens } from "../../src/utils/theme-tokens"
 
 const sheets = [
@@ -28,9 +26,9 @@ const sources = sheets.map((file) => stripComments(readFileSync(file, "utf8")))
 
 const names = new Set(
   sources.flatMap((source) =>
-    declaredProperties(source).filter((name) =>
-      /^--(?:_|ui-)[a-z0-9-]+$/.test(name),
-    ),
+    scanStylesheet(source)
+      .declarations.map(({ property }) => property)
+      .filter((name) => /^--(?:_|ui-)[a-z0-9-]+$/.test(name)),
   ),
 )
 

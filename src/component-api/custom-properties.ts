@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import { catalog } from "./catalog.glob"
 import type { CustomProperties } from "./types"
 
@@ -30,11 +31,9 @@ export const pageStylesheets = (slug: string) => {
 export const declaredCustomProperties = (stylesheet: string) =>
   [
     ...new Set(
-      [
-        ...readFileSync(stylesheetPath(stylesheet), "utf8").matchAll(
-          /^\s*(--_[\w-]+)\s*:/gm,
-        ),
-      ].map((match) => match[1]),
+      scanStylesheet(readFileSync(stylesheetPath(stylesheet), "utf8"))
+        .declarations.map(({ property }) => property)
+        .filter((property) => property.startsWith("--_")),
     ),
   ].toSorted()
 

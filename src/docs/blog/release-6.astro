@@ -1,5 +1,6 @@
 ---
 import { readdirSync, readFileSync } from "node:fs"
+import { scanStylesheet } from "../../../packages/opui/bin/stylesheet.mjs"
 import TechniquePost from "../../layouts/TechniquePost.astro"
 import { Callout, CalloutContent, CalloutIcon } from "opui-css/astro"
 import DocLink from "../../components/DocLink.astro"
@@ -72,11 +73,14 @@ const bindingLines = PACKAGE_FRAMEWORK_IDS.map((id) =>
 const roughly = (lines: number) =>
   (Math.round(lines / 100) * 100).toLocaleString("en-GB")
 
-const contrastKnobs = (
-  readFileSync("packages/opui/css/theme.css", "utf8")
-    .match(/:where\(\.ui-contrast-more\) \{([^}]*)\}/)?.[1]
-    .match(/^\s*--ui-[\w-]+:/gm) ?? []
-).filter((line) => line.trim() !== "--ui-contrast:").length
+const contrastKnobs = scanStylesheet(
+  readFileSync("packages/opui/css/theme.css", "utf8"),
+).declarations.filter(
+  ({ property, rules }) =>
+    rules.at(-1) === ":where(.ui-contrast-more)" &&
+    property.startsWith("--ui-") &&
+    property !== "--ui-contrast",
+).length
 
 const reviewAgents = readdirSync(".claude/agents").filter((file) =>
   file.endsWith(".md"),

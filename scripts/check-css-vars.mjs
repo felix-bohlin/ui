@@ -3,8 +3,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises"
 import { basename, dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "parse5"
-import postcss from "postcss"
-import { declaredProperties } from "../src/utils/package-source.js"
+import { scanStylesheet } from "../packages/opui/bin/stylesheet.mjs"
 import { formatCode } from "./format.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
@@ -19,7 +18,6 @@ const allowlistFile = join(root, "scripts/css-vars-allowlist.json")
 
 const CONSUMER_SET = ["--ui-anchor-position-area"]
 const PALETTE_STEP = /^--ui-(?:color|font-size|gray)-\d+$/
-const AT_PROPERTY = /@property\s+[\w-]+\s*\{[^}]*\}/g
 const LENGTH = /(?<![\w.-]|\/\s*)(-?\d*\.?\d+)(cm|in|mm|pc|pt|px|q|rem)\b/gi
 const INPUT = /"(--_[\w-]+)":\s*\{[^}]*kind:\s*"input"/g
 const PIXEL_STEP = /^\s*\d*\.?\d+px\s*$/
@@ -50,7 +48,7 @@ const STYLE_EXPRESSION = /\bstyle=\{`([^`]*)`\}/g
 const SCRIPT_DECLARATION =
   /["'`](--[\w-]+)["'`]\s*:|\b(?:setProperty\(\s*|property:\s*|cssVariable=)["'`](--[\w-]+)["'`]/g
 const STYLE_DIRECTIVE = /^style:(--[\w-]+)$/
-const OPTIONAL_TOKEN = /^\s*(--[\w-]+)\s*:[^;]*;?\s*$/
+const OPTIONAL_TOKEN = /^\s*--[\w-]+\s*:[^;]*;?\s*$/
 
 const listFiles = async (dir, extensions) => {
   const entries = await readdir(dir, { withFileTypes: true })
@@ -109,20 +107,24 @@ const markupStyles = (source) => {
 
 const declarations = (list) => `a{${list.replaceAll(INTERPOLATION, "0")}}`
 
-const optionalTokens = (css) => {
-  const names = []
-  postcss.parse(css).walkComments(({ text }) => {
-    const match = text.match(OPTIONAL_TOKEN)
-    if (match) names.push(match[1])
-  })
-  return names
-}
+const declaredProperties = (css) =>
+  scanStylesheet(css)
+    .declarations.map(({ property }) => property)
+    .filter((property) => property.startsWith("--"))
+
+const optionalLines = (css) =>
+  scanStylesheet(css)
+    .comments.map(({ text }) => text)
+    .filter((text) => OPTIONAL_TOKEN.test(text))
 
 const styleSources = (file, source) => {
   if (extname(file) === ".css") {
     return {
-      css: [source],
-      declared: basename(file) === "theme.css" ? optionalTokens(source) : [],
+      css:
+        basename(file) === "theme.css"
+          ? [...optionalLines(source), source]
+          : [source],
+      declared: [],
       inline: [],
     }
   }
@@ -154,19 +156,18 @@ const styleSources = (file, source) => {
 const readsOf = (text) =>
   [...text.matchAll(READ)].map(([, name, queried]) => name ?? queried)
 
+const sheetReads = (css) => scanStylesheet(css).reads.map(({ token }) => token)
+
 export const customProperties = (file, source, readEverywhere = false) => {
   const { css, declared, inline } = styleSources(file, source)
   const sheets = [...css, ...inline]
-  const parsed = (sheet) => {
-    try {
-      return declaredProperties(sheet)
-    } catch (error) {
-      throw new Error(`${file}: can't parse its CSS: ${error.message}`)
-    }
-  }
   return {
-    declared: new Set([...declared, ...sheets.flatMap(parsed)]),
-    read: new Set(readEverywhere ? readsOf(source) : sheets.flatMap(readsOf)),
+    declared: new Set([...declared, ...sheets.flatMap(declaredProperties)]),
+    read: new Set(
+      readEverywhere && extname(file) !== ".css"
+        ? readsOf(source)
+        : sheets.flatMap(sheetReads),
+    ),
   }
 }
 
@@ -210,24 +211,19 @@ const withoutRoundSteps = (value) => {
   }
   return result
 }
-const ruleOf = (node) =>
-  node.parent?.type === "rule"
-    ? node.parent
-    : node.parent && ruleOf(node.parent)
-export const literals = (source, inputs) => {
-  const result = []
-  postcss.parse(source.replaceAll(AT_PROPERTY, "")).walkDecls((declaration) => {
-    const { prop, value } = declaration
-    if (inputs.has(prop) && ruleOf(declaration)?.selector.startsWith(":where("))
-      return
-    result.push(
-      ...[...withoutRoundSteps(value).matchAll(LENGTH)]
-        .filter(([, number]) => Number(number) !== 0)
-        .map(([, number, unit]) => `${prop}: ${number}${unit}`),
+const ruleOf = (rules) => rules.findLast((rule) => !rule.startsWith("@"))
+export const literals = (source, inputs) =>
+  scanStylesheet(source)
+    .declarations.filter(
+      ({ property, rules }) =>
+        !rules.some((rule) => rule.startsWith("@property")) &&
+        !(inputs.has(property) && ruleOf(rules)?.startsWith(":where(")),
     )
-  })
-  return result
-}
+    .flatMap(({ property, value }) =>
+      [...withoutRoundSteps(value).matchAll(LENGTH)]
+        .filter(([, number]) => Number(number) !== 0)
+        .map(([, number, unit]) => `${property}: ${number}${unit}`),
+    )
 
 export const primitives = (read, openPropsNames) =>
   [...read]

@@ -1,3 +1,4 @@
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import { srgbToOklch, formatOklch } from "./color-utils"
 import { EXAMPLE_THEMES } from "./example-themes"
 import { isSafeToken, type Theme, type ThemeTokens } from "./theme"
@@ -6,8 +7,6 @@ export type Paste =
   | { colors: string[]; kind: "colors" }
   | { kind: "css"; theme: Theme }
   | { kind: "none" }
-
-const DECLARATION = /(--ui-[a-z\d-]+)\s*:\s*([^;{}]+)(?:;|(?=\})|$)/g
 
 const COLOR =
   /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?:[^()]|\([^()]*\))*\)/gi
@@ -23,9 +22,8 @@ const expandHex = (hex: string) => {
 
 const tokensIn = (css: string) => {
   const tokens: ThemeTokens = {}
-  for (const [, name, raw] of css.matchAll(DECLARATION)) {
-    const value = raw.replace(/\s+/g, " ").trim()
-    if (isSafeToken(name, value)) tokens[name] = value
+  for (const { property, value } of scanStylesheet(css).declarations) {
+    if (isSafeToken(property, value)) tokens[property] = value
   }
   return tokens
 }

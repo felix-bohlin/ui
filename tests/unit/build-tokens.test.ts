@@ -1,18 +1,12 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import {
-  calls,
   generate,
   readProblems,
   stylesheets,
-  tokenReads,
   withThemeSection,
 } from "../../scripts/build-tokens.mjs"
-import {
-  fallbackChain,
-  resolveTokens,
-  tokenName,
-} from "../../src/component-api/tokens"
+import { resolveTokens, tokenName } from "../../src/component-api/tokens"
 import type { ApiToken, ComponentApi } from "../../src/component-api/types"
 
 const api = (component: string, tokens: ApiToken[]): ComponentApi => ({
@@ -118,18 +112,6 @@ describe("token names", () => {
         property: "radius",
       }),
     ).toThrow("an axis names a size, margin or padding, not -radius")
-  })
-
-  test.each([
-    ["0px", ["0px"]],
-    ["var(--ui-space-4)", ["--ui-space-4"]],
-    [
-      "var(--ui-surface-overlay, var(--ui-surface-raised))",
-      ["--ui-surface-overlay", "--ui-surface-raised"],
-    ],
-    ["min(80dvb, 650px)", ["min(80dvb, 650px)"]],
-  ])("the fallback %s chains %o", (value, chain) => {
-    expect(fallbackChain(value)).toEqual(chain)
   })
 })
 
@@ -312,71 +294,6 @@ describe("the token reads", () => {
   }
 }
 `
-
-  test("finds every call with its arguments, past nesting, quotes and longer names", () => {
-    expect(
-      calls(
-        'min(var(--a, var(--b, 1px)), 2px) "var(--c)" font-style(x) style(--d: var(--e))',
-        ["style", "var"],
-      ),
-    ).toEqual([
-      { call: "var(--a, var(--b, 1px))", name: "var" },
-      { call: "var(--b, 1px)", name: "var" },
-      { call: "style(--d: var(--e))", name: "style" },
-      { call: "var(--e)", name: "var" },
-    ])
-  })
-
-  test("reads declarations and at-rule params, not comments or dashed idents", () => {
-    expect(
-      tokenReads(panelSheet)
-        .filter(({ name }) => name.startsWith("--ui-panel"))
-        .map(({ call, kind, line, name }) => [line, kind, name, call]),
-    ).toEqual([
-      [
-        4,
-        "var",
-        "--ui-panel-bg-color",
-        "var(--ui-panel-bg-color, var(--ui-surface-overlay, var(--ui-surface-raised)))",
-      ],
-      [
-        9,
-        "var",
-        "--ui-panel-padding",
-        "var(--ui-panel-padding, var(--ui-space-4))",
-      ],
-      [
-        13,
-        "var",
-        "--ui-panel-border-width",
-        "var(--ui-panel-border-width, var(--_border-width))",
-      ],
-      [
-        14,
-        "var",
-        "--ui-panel-padding-block",
-        "var(--ui-panel-padding-block, var(--ui-panel-padding, var(--ui-space-4)))",
-      ],
-      [
-        14,
-        "var",
-        "--ui-panel-padding",
-        "var(--ui-panel-padding, var(--ui-space-4))",
-      ],
-      [
-        19,
-        "style",
-        "--ui-panel-title-font-size",
-        "style(--ui-panel-title-font-size)",
-      ],
-      [
-        20,
-        "var",
-        "--ui-panel-title-font-size",
-        "var(--ui-panel-title-font-size)",
-      ],
-    ])
-  })
 
   test("keeps stylesheets that read every token as the spec derives", () => {
     expect(

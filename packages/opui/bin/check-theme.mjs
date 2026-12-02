@@ -1,53 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { scanStylesheet } from "./stylesheet.mjs"
 
 const CSS_WIDE = ["inherit", "initial", "revert", "revert-layer", "unset"]
-
-const withoutComments = (css) =>
-  css.replaceAll(/\/\*[\s\S]*?\*\//g, (comment) =>
-    comment.replaceAll(/[^\n]/g, " "),
-  )
-
-const declarations = (css) => {
-  const text = withoutComments(css)
-  const found = []
-  let line = 1
-  let start = 0
-  let startLine = 1
-  let depth = 0
-  let quote = ""
-  for (let index = 0; index < text.length; index++) {
-    const char = text[index]
-    if (char === "\n") line++
-    if (quote) {
-      if (char === "\\") index++
-      else if (char === quote) quote = ""
-      continue
-    }
-    if (char === '"' || char === "'") quote = char
-    else if (char === "(") depth++
-    else if (char === ")") depth = Math.max(0, depth - 1)
-    else if (depth === 0 && (char === ";" || char === "{" || char === "}")) {
-      const segment = text.slice(start, index)
-      const match = char !== "{" && segment.match(/^(\s*)(--[\w-]+)\s*:/)
-      if (match) {
-        found.push({
-          line: startLine + (match[1].match(/\n/g)?.length ?? 0),
-          name: match[2],
-          value: segment
-            .slice(match[0].length)
-            .replace(/!\s*important\s*$/i, "")
-            .replaceAll(/\s+/g, " ")
-            .trim(),
-        })
-      }
-      start = index + 1
-      startLine = line
-    }
-  }
-  return found
-}
 
 const distance = (a, b) => {
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
@@ -79,15 +35,17 @@ const listed = (values) =>
     : values[0]
 
 export const themeRules = ({ stylesheets, tokens }) => {
-  const css = stylesheets.map(withoutComments).join("\n")
+  const found = stylesheets
+    .flatMap((css) => scanStylesheet(css).reads)
+    .filter(({ token }) => token.startsWith("--ui-"))
   const reads = new Set(
-    [...css.matchAll(/var\(\s*(--ui-[\w-]+)/g)].map(([, name]) => name),
+    found.filter(({ kind }) => kind === "var").map(({ token }) => token),
   )
   const queried = new Map()
   const open = new Set()
-  for (const [, name, value] of css.matchAll(
-    /style\(\s*(--ui-[\w-]+)\s*(?::\s*([^)]*?))?\s*\)/g,
-  )) {
+  for (const read of found) {
+    if (read.kind !== "style") continue
+    const { token: name, value } = read
     if (value === undefined || value.includes("(")) open.add(name)
     else queried.set(name, [...(queried.get(name) ?? []), value])
   }
@@ -169,7 +127,9 @@ const problemOf = ({ name, value }, { modes, names }) => {
 }
 
 export const checkTheme = (css, rules = packageThemeRules()) => {
-  const set = declarations(css).filter(({ name }) => name.startsWith("--ui-"))
+  const set = scanStylesheet(css)
+    .declarations.filter(({ property }) => property.startsWith("--ui-"))
+    .map(({ line, property, value }) => ({ line, name: property, value }))
   return {
     problems: set.flatMap((declaration) => {
       const message = problemOf(declaration, rules)

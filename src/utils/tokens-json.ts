@@ -1,3 +1,4 @@
+import { varOf } from "../../packages/opui/bin/stylesheet.mjs"
 import { themeTokenDescriptions } from "./theme-token-descriptions"
 import { themeTokenPromises } from "./theme-token-promises"
 import {
@@ -35,7 +36,6 @@ export const tokenType = (name: string) =>
 
 const NUMBER = /^-?\d*\.?\d+$/
 const LENGTH = /^(-?\d*\.?\d+)(px|rem)$/
-const ALIAS = /^var\((--ui-[\w-]+)\)$/
 
 const tokenValue = (
   value: string,
@@ -45,8 +45,9 @@ const tokenValue = (
   if (type === "number" && NUMBER.test(value)) return Number(value)
   const length = type === "dimension" ? value.match(LENGTH) : null
   if (length) return { unit: length[2], value: Number(length[1]) }
-  const alias = value.match(ALIAS)
-  if (alias && paths.has(alias[1])) return `{${paths.get(alias[1])}}`
+  const alias = varOf(value)
+  if (alias && alias.fallback === undefined && paths.has(alias.token))
+    return `{${paths.get(alias.token)}}`
   return value
 }
 

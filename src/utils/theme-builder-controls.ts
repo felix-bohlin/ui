@@ -1,3 +1,4 @@
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import { exampleTheme } from "./example-themes"
 import { iconUrl } from "./icon-libraries"
 import ICON_SETS from "./icon-sets.json" with { type: "json" }
@@ -1615,28 +1616,24 @@ export const BUILDER_TOKENS = [
   ...new Set(CONTROLS.flatMap(controlTokens)),
 ].toSorted()
 
-const block = (css: string, selector: string) => {
-  const start = css.indexOf(`${selector} {`)
-  if (start === -1) return ""
-  let depth = 0
-  for (let index = css.indexOf("{", start); index < css.length; index++) {
-    if (css[index] === "{") depth++
-    if (css[index] === "}" && --depth === 0) return css.slice(start, index)
-  }
-  return ""
-}
-
 export const libraryDefaults = (css: string) => {
+  const { declarations } = scanStylesheet(css)
   const defaults: ThemeTokens = {}
   for (const selector of [
     ":where(html)",
     ":where(html, .ui-scope, .ui-contrast-more)",
   ]) {
-    for (const [, token, value] of block(css, selector).matchAll(
-      /^\s*(--ui-[\w-]+):\s*([^;]+);/gm,
-    )) {
-      if (BUILDER_TOKENS.includes(token) && !(token in defaults)) {
-        defaults[token] = value.replace(/\s+/g, " ").trim()
+    const first = declarations.find(({ rules }) => rules.includes(selector))
+    if (!first) continue
+    const block = first.rules.slice(0, first.rules.indexOf(selector) + 1)
+    for (const { property, rules, value } of declarations) {
+      if (
+        block.every((rule, index) => rules[index] === rule) &&
+        property.startsWith("--ui-") &&
+        BUILDER_TOKENS.includes(property) &&
+        !(property in defaults)
+      ) {
+        defaults[property] = value
       }
     }
   }

@@ -2,6 +2,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import paletteSource from "@opui/core/palette.css?raw"
 import themeSource from "@opui/css/theme.css?raw"
 import { describe, expect, test } from "vitest"
+import {
+  scanStylesheet,
+  tidy,
+  varOf,
+} from "../../packages/opui/bin/stylesheet.mjs"
 import { cssVarRows, stylesheets } from "../../src/component-api/rows"
 import type { ComponentApi } from "../../src/component-api/types"
 import { BRAND_TOKENS, CORNER_TOKENS, FONT_TOKENS } from "../../src/utils/theme"
@@ -23,6 +28,9 @@ import {
 import { tokenType, tokensJson } from "../../src/utils/tokens-json"
 
 const sections = parseThemeTokens()
+const themeSheet = scanStylesheet(themeSource)
+const primitiveBlock = ({ rules }: { rules: string[] }) =>
+  rules.join(" > ") === "@layer theme.base > :where(html)"
 const tokens = themeTokens()
 const find = (name: string) => tokens.find((token) => token.name === name)
 const steps = new Set(paletteSteps().map((step) => step.name))
@@ -40,7 +48,7 @@ const selectorList = (selector: string) => {
   return parts.map((part) => part.replaceAll(/\s+/g, ""))
 }
 
-const componentCss = [
+const componentReads = [
   ...readdirSync("packages/opui/css/components").map(
     (file) => `packages/opui/css/components/${file}`,
   ),
@@ -49,49 +57,47 @@ const componentCss = [
   ),
 ]
   .filter((file) => file.endsWith(".css"))
-  .map((file) => readFileSync(file, "utf8"))
-  .join("\n")
-  .replaceAll(/\s+/g, " ")
-  .replaceAll(/\( /g, "(")
+  .flatMap((file) => scanStylesheet(readFileSync(file, "utf8")).reads)
 
-const fallbacksIn = (css: string, name: string) => {
-  const fallbacks = new Set<string>()
-  const needle = `var(${name},`
-  let from = css.indexOf(needle)
-  while (from >= 0) {
-    let depth = 1
-    let index = from + needle.length
-    for (; depth > 0 && index < css.length; index++) {
-      if (css[index] === "(") depth++
-      if (css[index] === ")") depth--
-    }
-    fallbacks.add(
-      css
-        .slice(from + needle.length, index - 1)
-        .replaceAll(/\s+/g, " ")
-        .trim(),
-    )
-    from = css.indexOf(needle, index)
-  }
-  return [...fallbacks]
-}
+type Read = (typeof componentReads)[number]
 
-const fallbacksOf = (name: string) => fallbacksIn(componentCss, name)
+const fallbacksIn = (reads: Read[], name: string) => [
+  ...new Set(
+    reads.flatMap((read) =>
+      read.kind === "var" && read.token === name && read.fallback !== undefined
+        ? [read.fallback]
+        : [],
+    ),
+  ),
+]
 
-const optInRead = (name: string, css: string) =>
-  css.includes(`var(${name})`) ||
-  css.includes(`style(${name})`) ||
-  !css.includes(`var(${name},`)
+const fallbacksOf = (name: string) => fallbacksIn(componentReads, name)
+
+const optInRead = (name: string, reads: Read[]) =>
+  reads.some(
+    (read) =>
+      read.token === name &&
+      (read.kind === "var"
+        ? read.fallback === undefined
+        : read.value === undefined),
+  ) || fallbacksIn(reads, name).length === 0
 
 const unsetProblem = (description = "") =>
   /(^|[.:;] )When unset\b/.test(description)
     ? undefined
     : 'an opt-in token says what an unset theme gets in a sentence starting "When unset"'
 
-const paletteSourceScopes = (css: string) =>
-  [...css.replaceAll(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter(([, , body]) => /--ui-palette-source\s*:/.test(body))
-    .map(([, selector, body]) => ({ body, selectors: selectorList(selector) }))
+const paletteSourceScopes = (css: string) => {
+  const blocks = Map.groupBy(scanStylesheet(css).declarations, ({ rules }) =>
+    rules.join(" > "),
+  )
+  return [...blocks.values()]
+    .map((declarations) => ({
+      properties: declarations.map(({ property }) => property),
+      selectors: selectorList(declarations[0].rules.at(-1) ?? ""),
+    }))
+    .filter(({ properties }) => properties.includes("--ui-palette-source"))
+}
 
 describe("theme tokens", () => {
   test("sections follow the headers in theme.css", () => {
@@ -175,9 +181,11 @@ describe("theme tokens", () => {
 
   test("every token a stylesheet reads is a theme token or a local token", () => {
     const reads = new Set(
-      [...componentCss.matchAll(/var\((--ui-[\w-]+)/g)].map(
-        (match) => match[1],
-      ),
+      componentReads
+        .filter(
+          ({ kind, token }) => kind === "var" && token.startsWith("--ui-"),
+        )
+        .map(({ token }) => token),
     )
     const inputs = LOCAL_TOKENS.map((token) => token.name)
     expect(
@@ -351,7 +359,9 @@ describe("theme tokens", () => {
 
   test("an opt-in token says what an unset theme gets", () => {
     const missing = tokens
-      .filter((token) => token.optional && optInRead(token.name, componentCss))
+      .filter(
+        (token) => token.optional && optInRead(token.name, componentReads),
+      )
       .filter((token) => unsetProblem(themeTokenDescriptions[token.name]))
       .map((token) => token.name)
     expect(missing).toEqual([])
@@ -363,7 +373,7 @@ describe("theme tokens", () => {
     ["a { color: var(--ui-y, var(--ui-x)) }", true],
     ["a { color: var(--ui-x, red) }", false],
   ])("%s reads --ui-x as an opt-in token: %s", (css, optIn) => {
-    expect(optInRead("--ui-x", css)).toBe(optIn)
+    expect(optInRead("--ui-x", scanStylesheet(css).reads)).toBe(optIn)
   })
 
   test.each([
@@ -394,22 +404,28 @@ describe("theme tokens", () => {
   })
 
   test("the primitive block reads no other token, so primitives inherit into every scope", () => {
-    const start = themeSource.indexOf(":where(html) {")
-    const end = themeSource.indexOf("\n  }\n", start)
-    const block = themeSource.slice(start, end)
-    const reads = [
-      ...block.matchAll(/^\s*(--ui-[\w-]+):[^;]*var\(--(?:ui-|_)[^;]*;/gm),
-    ].map((match) => match[1])
+    const reads = themeSheet.declarations
+      .filter(
+        (declaration) =>
+          primitiveBlock(declaration) &&
+          declaration.property.startsWith("--ui-") &&
+          /var\(--(?:ui-|_)/.test(declaration.value),
+      )
+      .map(({ property }) => property)
     expect(reads).toEqual([])
   })
 
   test("the contrast rules set primitives only, and both set the same ones", () => {
     const bodies = [
-      ...themeSource.matchAll(
-        /:where\((?:html:not\(\.ui-contrast-normal\)|\.ui-contrast-more)\) \{([^}]*)\}/g,
-      ),
-    ].map((match) => match[1].replaceAll(/\s+/g, " ").trim())
-    expect(bodies).toHaveLength(2)
+      ":where(html:not(.ui-contrast-normal))",
+      ":where(.ui-contrast-more)",
+    ].map((selector) =>
+      themeSheet.declarations
+        .filter(({ rules }) => rules.at(-1) === selector)
+        .map(({ property, value }) => `${property}: ${value}`)
+        .join("; "),
+    )
+    expect(bodies[0]).not.toBe("")
     expect(bodies[0]).toBe(bodies[1])
     expect(bodies[0]).not.toMatch(/var\(--(?:ui-|_)/)
   })
@@ -452,15 +468,18 @@ describe("theme tokens", () => {
     expect(tokenTier("--ui-code-bg-color")).toBe("component")
     expect(tokenTier("--ui-backdrop-bg-color")).toBe("global")
     expect(tokenTier("--ui-control-size")).toBe("global")
-    const primitiveBlock = themeSource.slice(
-      themeSource.indexOf(":where(html) {"),
-      themeSource.indexOf("\n  }\n", themeSource.indexOf(":where(html) {")),
+    const primitives = new Set(
+      [
+        ...themeSheet.declarations.filter(primitiveBlock),
+        ...themeSheet.comments
+          .filter(primitiveBlock)
+          .flatMap(({ text }) => scanStylesheet(text).declarations),
+      ].map(({ property }) => property),
     )
     for (const token of tokens) {
       if (tokenTier(token.name) !== "primitive") continue
       expect(
-        primitiveBlock.includes(`${token.name}:`) ||
-          token.name === "--ui-primary-source",
+        primitives.has(token.name) || token.name === "--ui-primary-source",
         token.name,
       ).toBe(true)
     }
@@ -515,8 +534,8 @@ describe("theme tokens", () => {
   })
 
   test("every scope that sets --ui-palette-source re-derives the palette", () => {
-    const derived = paletteSourceScopes(paletteSource).find(({ body }) =>
-      /--ui-color-1\s*:/.test(body),
+    const derived = paletteSourceScopes(paletteSource).find(({ properties }) =>
+      properties.includes("--ui-color-1"),
     )?.selectors
     const scopes = paletteSourceScopes(themeSource).flatMap(
       ({ selectors }) => selectors,
@@ -596,11 +615,9 @@ const scaledOverrideProblem = (
 }
 
 const overridesIn = (css: string) =>
-  [
-    ...css
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .matchAll(/(--ui-[\w-]+)\s*:\s*([^;{}]+);/g),
-  ].map(([, name, value]) => ({ name, value: value.replace(/\s+/g, " ") }))
+  scanStylesheet(css)
+    .declarations.filter(({ property }) => property.startsWith("--ui-"))
+    .map(({ property, value }) => ({ name: property, value }))
 
 const COLOR_ROLE =
   /^--ui-(text(-strong|-subtle)?|on-[\w-]+)$|-(text-color|border-color)$|-text$/
@@ -622,7 +639,9 @@ const CONTRAST_KEPT: Record<string, string> = {
 }
 
 const lightnessLimit = (name: string) =>
-  Number(themeSource.match(new RegExp(`${name}:\\s*([\\d.]+)`))?.[1])
+  Number(
+    themeSheet.declarations.find(({ property }) => property === name)?.value,
+  )
 
 const branches = (value: string) => {
   const inner = value.match(/^light-dark\(([\s\S]*)\)$/)?.[1]
@@ -644,31 +663,36 @@ const lightnessOf = (color: string) =>
   )
 
 const contrastProblems = (css: string, theme: string) => {
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
-  const block = (selector: RegExp) =>
+  const { declarations } = scanStylesheet(css)
+  const block = (...rules: string[]) =>
     new Set(
-      [...(text.match(selector)?.[1] ?? "").matchAll(/(--ui-[\w-]+)\s*:/g)].map(
-        ([, name]) => name,
-      ),
+      declarations
+        .filter((declaration) =>
+          declaration.rules.join(" > ").endsWith(rules.join(" > ")),
+        )
+        .map(({ property }) => property)
+        .filter((name) => name.startsWith("--ui-")),
     )
   const media = block(
-    /@media \(prefers-contrast: more\) \{\s*:where\(\s*html:not\(\.ui-contrast-normal\),\s*html:not\(\.ui-contrast-normal\) \.ui-scope\s*\) \{([\s\S]*?)\}/,
+    "@media (prefers-contrast: more)",
+    ":where(html:not(.ui-contrast-normal), html:not(.ui-contrast-normal) .ui-scope)",
   )
-  const scope = block(
-    /:where\(\.ui-contrast-more, \.ui-contrast-more \.ui-scope\) \{([\s\S]*?)\}/,
-  )
-  const main =
-    text.match(
-      /:where\(html, \.ui-scope, \.ui-contrast-more\) \{([\s\S]*?)\n {2}\}/,
-    )?.[1] ?? ""
+  const scope = block(":where(.ui-contrast-more, .ui-contrast-more .ui-scope)")
+  const main = declarations
+    .filter(
+      ({ property, rules }) =>
+        property.startsWith("--ui-") &&
+        rules.includes(":where(html, .ui-scope, .ui-contrast-more)"),
+    )
+    .map(({ property, value }) => [property, value])
   const maxLight = lightnessLimit("--_ui-text-max-lightness")
   const minDark = lightnessLimit("--_ui-text-min-lightness")
-  return [...main.matchAll(/(--ui-[\w-]+)\s*:\s*([^;]+);/g)]
-    .filter(([, name, value]) => {
+  return main
+    .filter(([name, value]) => {
       if (!COLOR_ROLE.test(name) || !LITERAL_COLOR.test(value)) return false
       if (media.has(name) && scope.has(name)) return false
       if (CONTRAST_KEPT[`${theme} ${name}`]) return false
-      const [light, dark] = branches(value.replace(/\s+/g, " ").trim())
+      const [light, dark] = branches(value)
       return !(
         /^--ui-text(-strong)?$/.test(name) &&
         lightnessOf(light) <= maxLight &&
@@ -676,7 +700,7 @@ const contrastProblems = (css: string, theme: string) => {
       )
     })
     .map(
-      ([, name]) =>
+      ([name]) =>
         `${theme}: ${name} is a literal color, so it keeps its value with more contrast. Revert it (revert-layer) or set it again in both contrast blocks, or list it in CONTRAST_KEPT with the ratio that proves it`,
     )
 }
@@ -867,29 +891,10 @@ describe("scaled tokens", () => {
   })
 })
 
-const tidy = (value: string) =>
-  value
-    .replaceAll(/\s+/g, " ")
-    .replaceAll(/\( /g, "(")
-    .replaceAll(/ \)/g, ")")
-    .trim()
-
-const readOf = (value: string) => {
-  const match = /^var\((--ui-[\w-]+)(?:,\s*([\s\S]*))?\)$/.exec(value)
-  if (!match) return undefined
-  let depth = 0
-  for (const char of match[2] ?? "") {
-    if (char === "(") depth++
-    if (char === ")") depth--
-    if (depth < 0) return undefined
-  }
-  return depth === 0 ? { inner: match[2], name: match[1] } : undefined
-}
-
 const plainFallback =
-  (css: string, optional: (name: string) => boolean) => (name: string) => {
-    if (!optional(name) || optInRead(name, css)) return undefined
-    const fallbacks = fallbacksIn(css, name)
+  (reads: Read[], optional: (name: string) => boolean) => (name: string) => {
+    if (!optional(name) || optInRead(name, reads)) return undefined
+    const fallbacks = fallbacksIn(reads, name)
     return fallbacks.length === 1 ? fallbacks[0] : undefined
   }
 
@@ -899,14 +904,14 @@ const unsetValues = (
   fallbackOf: (name: string) => string | undefined,
 ): string[] => {
   const value = tidy(fallback)
-  const read = readOf(value)
-  if (!read) return [value]
-  const next = set.has(read.name)
+  const read = varOf(value)
+  if (!read?.token.startsWith("--ui-")) return [value]
+  const next = set.has(read.token)
     ? undefined
-    : (read.inner ?? fallbackOf(read.name))
+    : (read.fallback ?? fallbackOf(read.token))
   return [
     value,
-    `var(${read.name})`,
+    `var(${read.token})`,
     ...(next === undefined ? [] : unsetValues(next, set, fallbackOf)),
   ]
 }
@@ -927,12 +932,14 @@ const restatedProblem = (
 
 const SIZE_STEPS = ["x-small", "small", "large", "x-large"]
 
-const chainBases = (css: string) =>
+const chainBases = (reads: Read[]) =>
   new Set(
-    [...new Set(css.match(/(?<=var\()--ui-[\w-]+(?=,)/g))].flatMap((name) =>
-      fallbacksIn(css, name).flatMap(
-        (fallback) => fallback.match(/--ui-[\w-]+/g) ?? [],
-      ),
+    reads.flatMap((read) =>
+      read.kind === "var" &&
+      read.token.startsWith("--ui-") &&
+      read.fallback !== undefined
+        ? (read.fallback.match(/--ui-[\w-]+/g) ?? [])
+        : [],
     ),
   )
 
@@ -973,7 +980,7 @@ describe("global first", () => {
   const optional = (name: string) =>
     find(name)?.optional === true &&
     !(OPTIONAL_GLOBALS as readonly string[]).includes(name)
-  const fallbackOf = plainFallback(componentCss, optional)
+  const fallbackOf = plainFallback(componentReads, optional)
 
   test("an example theme sets no component token to what the components read when it is unset", () => {
     const problems = exampleThemes.flatMap(({ file, overrides }) => {
@@ -994,7 +1001,7 @@ describe("global first", () => {
         overrides.map(({ name }) => name),
       ),
     ])
-    const bases = chainBases(componentCss)
+    const bases = chainBases(componentReads)
     expect(
       tokens
         .filter((token) => token.optional)
@@ -1004,7 +1011,7 @@ describe("global first", () => {
   })
 
   test("samples the restated value rule must flag and must keep", () => {
-    const css = tidy(`
+    const { reads } = scanStylesheet(`
       a { color: var(--ui-x-text-color, var(--ui-text-subtle)) }
       a { padding: var(--ui-x-padding, var(--ui-y-padding, var(--ui-space-2))) }
       a { gap: var(--ui-y-gap, var(--ui-space-2)) }
@@ -1021,7 +1028,7 @@ describe("global first", () => {
       "--ui-y-padding",
       "--ui-z-bg-color",
     ]
-    const of = plainFallback(css, (name) => names.includes(name))
+    const of = plainFallback(reads, (name) => names.includes(name))
     const problem = (name: string, value: string, set: string[] = []) =>
       restatedProblem("a.css", name, value, new Set(set), of)
     expect(problem("--ui-x-text-color", "var(--ui-text-subtle)")).toContain(
@@ -1050,9 +1057,9 @@ describe("global first", () => {
 
   test("samples the unneeded token rule must flag and must keep", () => {
     const bases = chainBases(
-      tidy(
+      scanStylesheet(
         "a { padding: var(--ui-x-padding-block, var(--ui-x-padding, 1px)) }",
-      ),
+      ).reads,
     )
     const set = new Set([
       "--ui-x-padding-block",

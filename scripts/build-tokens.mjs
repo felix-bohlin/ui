@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
-import postcss from "postcss"
+import { scanStylesheet } from "../packages/opui/bin/stylesheet.mjs"
 import {
   componentSlug,
   resolveTokens,
@@ -40,68 +40,6 @@ export const withThemeSection = (css, title, tokens) => {
   )
 }
 
-const tidy = (text) =>
-  text
-    .replaceAll(/\s+/g, " ")
-    .replaceAll(/\(\s/g, "(")
-    .replaceAll(/\s\)/g, ")")
-    .replaceAll(/\s?,\s?/g, ", ")
-    .trim()
-
-export const calls = (text, names) => {
-  const found = []
-  let quote = ""
-  for (let index = 0; index < text.length; index++) {
-    const char = text[index]
-    if (quote) {
-      if (char === "\\") index++
-      else if (char === quote) quote = ""
-      continue
-    }
-    if (char === '"' || char === "'") {
-      quote = char
-      continue
-    }
-    const name = names.find((candidate) =>
-      text.startsWith(`${candidate}(`, index),
-    )
-    if (!name || /[\w-]/.test(text[index - 1] ?? "")) continue
-    let depth = 0
-    let end = index + name.length
-    for (; end < text.length; end++) {
-      if (text[end] === "(") depth++
-      else if (text[end] === ")" && --depth === 0) break
-    }
-    found.push({ call: text.slice(index, end + 1), name })
-  }
-  return found
-}
-
-export const tokenReads = (css) => {
-  const reads = []
-  postcss.parse(css).walk((node) => {
-    const text =
-      node.type === "decl"
-        ? node.value
-        : node.type === "atrule"
-          ? node.params
-          : undefined
-    if (text === undefined) return
-    for (const { call, name: kind } of calls(text, ["style", "var"])) {
-      const name = call.match(/^[a-z]+\(\s*(--[\w-]+)/)?.[1]
-      if (name) {
-        reads.push({
-          call: tidy(call),
-          kind,
-          line: node.source.start.line,
-          name,
-        })
-      }
-    }
-  })
-  return reads
-}
-
 export const readProblems = (tokens, sheets) => {
   const byName = new Map(tokens.map((token) => [token.name, token]))
   const prefixes = [...new Set(tokens.map(({ component }) => component))].map(
@@ -111,7 +49,7 @@ export const readProblems = (tokens, sheets) => {
   const read = new Set()
   const queried = new Set()
   for (const { css, file } of sheets) {
-    for (const { call, kind, line, name } of tokenReads(css)) {
+    for (const { call, kind, line, token: name } of scanStylesheet(css).reads) {
       const at = `${file}:${line}`
       const token = byName.get(name)
       if (!token) {

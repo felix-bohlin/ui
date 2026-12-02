@@ -1,26 +1,45 @@
 @layer components.extended {
   :where(.ui-dialog) {
-    --_motion: var(--ui-motion);
-    --_duration: calc(var(--ui-duration-slow) * var(--_motion));
-    --_ease: var(--ui-ease-exit);
-    --_elevated-bg-color: var(
+    --_dialog-bg-color: var(
       --ui-dialog-bg-color,
       var(--ui-surface-overlay, var(--ui-surface-raised))
     );
-    --_elevated-bg-image: var(--ui-surface-raised-image, none);
-    --_elevated-shadow: var(--ui-dialog-shadow, var(--ui-shadow-overlay));
-    --_gap: var(--ui-dialog-gap, var(--ui-card-gap, var(--ui-space-4)));
-    --_max-inline-size: var(--ui-dialog-max-inline-size, 60ch);
-    --_padding: var(
+    --_dialog-content-font-size: var(--ui-dialog-content-font-size);
+    --_dialog-content-text-color: var(--ui-dialog-content-text-color);
+    --_dialog-divider-border-width: var(--ui-dialog-divider-border-width, 0px);
+    --_dialog-footer-padding-block: var(
+      --ui-dialog-footer-padding-block,
+      var(--ui-card-actions-padding-block, var(--ui-space-2))
+    );
+    --_dialog-gap: var(--ui-dialog-gap, var(--ui-card-gap, var(--ui-space-4)));
+    --_dialog-margin-block-start: var(--ui-dialog-margin-block-start, 15dvb);
+    --_dialog-max-inline-size: var(--ui-dialog-max-inline-size, 60ch);
+    --_dialog-padding: var(
       --ui-dialog-padding,
       var(--ui-card-padding, var(--ui-space-4))
     );
-    border-radius: var(--ui-dialog-radius, var(--ui-radius));
+    --_dialog-radius: var(--ui-dialog-radius, var(--ui-radius));
+    --_dialog-shadow: var(--ui-dialog-shadow, var(--ui-shadow-overlay));
+  }
+}
+
+@layer components.extended {
+  :where(.ui-dialog) {
+    --_motion: var(--ui-motion);
+    --_duration: calc(var(--ui-duration-slow) * var(--_motion));
+    --_ease: var(--ui-ease-exit);
+    --_elevated-bg-color: var(--_dialog-bg-color);
+    --_elevated-bg-image: var(--ui-surface-raised-image, none);
+    --_elevated-shadow: var(--_dialog-shadow);
+    --_gap: var(--_dialog-gap);
+    --_max-inline-size: var(--_dialog-max-inline-size);
+    --_padding: var(--_dialog-padding);
+    border-radius: var(--_dialog-radius);
     color: var(--ui-text);
     inline-size: 100%;
     inset: 0;
     margin: auto;
-    margin-block-start: var(--ui-dialog-margin-block-start, 15dvb);
+    margin-block-start: var(--_dialog-margin-block-start);
     max-block-size: calc(85dvb - var(--ui-space-5));
     max-inline-size: min(var(--_max-inline-size), 100% - var(--ui-space-5));
 
@@ -41,31 +60,28 @@
       flex-shrink: 0;
     }
 
-    @container style(--ui-dialog-content-font-size) {
+    @container style(--_dialog-content-font-size) {
       & > .ui-content {
-        font-size: var(--ui-dialog-content-font-size);
+        font-size: var(--_dialog-content-font-size);
       }
     }
 
-    @container style(--ui-dialog-content-text-color) {
+    @container style(--_dialog-content-text-color) {
       & > .ui-content {
-        color: var(--ui-dialog-content-text-color);
+        color: var(--_dialog-content-text-color);
       }
     }
 
     & > .ui-header {
-      border-block-end: var(--ui-dialog-divider-border-width, 0px) solid
+      border-block-end: var(--_dialog-divider-border-width) solid
         var(--ui-border-color);
     }
 
     & > .ui-footer {
-      border-block-start: var(--ui-dialog-divider-border-width, 0px) solid
+      border-block-start: var(--_dialog-divider-border-width) solid
         var(--ui-border-color);
       margin-block-start: auto;
-      padding-block: var(
-        --ui-dialog-footer-padding-block,
-        var(--ui-card-actions-padding-block, var(--ui-space-2))
-      );
+      padding-block: var(--_dialog-footer-padding-block);
       padding-inline: var(--_padding);
     }
 

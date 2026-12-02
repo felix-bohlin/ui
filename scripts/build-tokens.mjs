@@ -2,16 +2,21 @@ import { readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
+import postcss from "postcss"
 import {
   componentSlug,
+  intakeRules,
   resolveTokens,
   TOKEN_SPEC_APIS,
 } from "../src/component-api/tokens.ts"
+import { formatCode } from "./format.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 export const THEME = "packages/opui/css/theme.css"
+export const sheetFile = (sheet) => `packages/opui/css/components/${sheet}.css`
 
 const escape = (text) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const squash = (text) => text.replaceAll(/\s+/g, " ").trim()
 
 export const withThemeSection = (css, title, tokens) => {
   const header = new RegExp(
@@ -35,6 +40,85 @@ export const withThemeSection = (css, title, tokens) => {
   )
 }
 
+const isIntake = (node, rule) =>
+  node.type === "rule" &&
+  squash(node.selector) === squash(rule.selector) &&
+  node.nodes.length > 0 &&
+  node.nodes.every(
+    (child) => child.type === "decl" && child.prop.startsWith("--_"),
+  ) &&
+  node.nodes.some((child) => rule.tokens.some((t) => t.local === child.prop))
+
+const intakeOf = (sheet, rule) =>
+  sheet.nodes.find(
+    (node) =>
+      node.type === "atrule" &&
+      node.name === "layer" &&
+      node.nodes?.length === 1 &&
+      isIntake(node.nodes[0], rule),
+  )
+
+export const withIntake = async (css, rule, file) => {
+  const sheet = postcss.parse(css)
+  const existing = intakeOf(sheet, rule)
+  const layer = sheet.nodes.find(
+    (node) => node.type === "atrule" && node.name === "layer" && node.nodes,
+  )
+  if (!layer) {
+    throw new Error(`${file} has no @layer block for the token intake`)
+  }
+  const intake = postcss.atRule({
+    name: "layer",
+    nodes: [
+      postcss.rule({
+        nodes: rule.tokens.map((token) =>
+          postcss.decl({ prop: token.local, value: token.read }),
+        ),
+        selector: rule.selector,
+      }),
+    ],
+    params: layer.params,
+  })
+  if (existing) existing.replaceWith(intake)
+  else sheet.prepend(intake)
+  const next = intake.next()
+  if (next) next.raws.before = "\n\n"
+  return formatCode(sheet.toString(), file)
+}
+
+export const strayReads = (css, rule, tokens, file) => {
+  const problems = []
+  const sheet = postcss.parse(css)
+  const intake = intakeOf(sheet, rule)
+  const inIntake = (node) => {
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (parent === intake) return true
+    }
+    return false
+  }
+  const reads = (text, kind) =>
+    tokens.filter((token) =>
+      new RegExp(`${kind}\\(\\s*${escape(token.name)}(?![\\w-])`).test(text),
+    )
+  sheet.walkDecls((decl) => {
+    if (inIntake(decl)) return
+    for (const token of reads(decl.value, "var")) {
+      problems.push(
+        `${file} reads ${token.name} outside its token intake: read ${token.local}, which scripts/build-tokens.mjs sets from the token spec`,
+      )
+    }
+  })
+  sheet.walkAtRules("container", (atRule) => {
+    for (const token of reads(atRule.params, "style")) {
+      if (token.presence) continue
+      problems.push(
+        `${file} queries ${token.name} outside its token intake: query ${token.local}, or mark the token presence in its spec when setting it at all switches something on`,
+      )
+    }
+  })
+  return problems
+}
+
 export const generate = async ({ apis = TOKEN_SPEC_APIS, read }) => {
   const tokens = resolveTokens(apis)
   const outputs = new Map()
@@ -49,6 +133,12 @@ export const generate = async ({ apis = TOKEN_SPEC_APIS, read }) => {
     )
   }
   outputs.set(THEME, theme)
+  for (const rule of intakeRules(apis)) {
+    const file = sheetFile(rule.sheet)
+    const css = await withIntake(read(file), rule, file)
+    outputs.set(file, css)
+    problems.push(...strayReads(css, rule, tokens, file))
+  }
   return { outputs, problems }
 }
 

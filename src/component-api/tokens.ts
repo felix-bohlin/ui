@@ -133,3 +133,26 @@ export const resolveTokens = (apis = TOKEN_SPEC_APIS): SpecToken[] => {
     tier: token.tier ?? "component",
   }))
 }
+
+export const intakeRules = (apis = TOKEN_SPEC_APIS) => {
+  const tokens = resolveTokens(apis)
+  const sheets = [...new Set(tokens.map((token) => token.sheet))].toSorted()
+  return sheets.map((sheet) => {
+    const owner = apis.find((api) => componentSlug(api) === sheet)
+    if (!owner?.tokens) {
+      throw new Error(
+        `tokens are read in ${sheet}.css, but no token spec gives its intake selector`,
+      )
+    }
+    return {
+      selector: owner.tokens.intake,
+      sheet,
+      tokens: tokens
+        .filter((token) => token.sheet === sheet)
+        .toSorted((a, b) => (a.local < b.local ? -1 : 1)),
+    }
+  })
+}
+
+export const intakeLocals = () =>
+  new Set(resolveTokens().map((token) => token.local))

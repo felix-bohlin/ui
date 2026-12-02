@@ -1,8 +1,14 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
-import { generate, withThemeSection } from "../../scripts/build-tokens.mjs"
+import {
+  generate,
+  strayReads,
+  withIntake,
+  withThemeSection,
+} from "../../scripts/build-tokens.mjs"
 import {
   fallbackChain,
+  intakeRules,
   resolveTokens,
   tokenName,
 } from "../../src/component-api/tokens"
@@ -58,6 +64,8 @@ const panel = api("Panel", [
     sheet: "sheet",
   },
 ])
+
+const host = api("Sheet", [], ":where(.ui-sheet)")
 
 const sheet = api(
   "SidePanel",
@@ -211,6 +219,33 @@ describe("the token spec", () => {
     )
   })
 
+  test("groups the intake by the stylesheet that reads each token", () => {
+    expect(
+      intakeRules([panel, host, sheet]).map((rule) => [
+        rule.sheet,
+        rule.selector,
+        rule.tokens.map((token) => token.local),
+      ]),
+    ).toEqual([
+      [
+        "panel",
+        ":where(.ui-panel)",
+        [
+          "--_panel-bg-color",
+          "--_panel-padding",
+          "--_panel-padding-block",
+          "--_panel-title-font-size",
+        ],
+      ],
+      ["sheet", ":where(.ui-sheet)", ["--_panel-border-width"]],
+      [
+        "side-panel",
+        ":where(.ui-side-panel)",
+        ["--_side-panel-bg-color", "--_side-panel-open-max-inline-size"],
+      ],
+    ])
+  })
+
   test("refuses a spec it can't resolve", () => {
     const opt = (description: ApiToken["description"]): ApiToken => ({
       description,
@@ -235,6 +270,11 @@ describe("the token spec", () => {
     expect(() =>
       resolveTokens([api("A", [opt({ text: "" }), opt({ text: "" })])]),
     ).toThrow("the token spec derives --ui-a-gap twice")
+    expect(() =>
+      intakeRules([api("A", [{ ...opt({ text: "" }), sheet: "b" }])]),
+    ).toThrow(
+      "tokens are read in b.css, but no token spec gives its intake selector",
+    )
   })
 })
 
@@ -283,7 +323,68 @@ describe("theme.css sections", () => {
   })
 })
 
-test("theme.css follows the token spec", async () => {
+const [rule] = intakeRules([panel, host])
+const hand = `@layer components.root {
+  :where(.ui-panel) {
+    --_padding: var(--_panel-padding);
+
+    padding: var(--_padding);
+  }
+}
+`
+
+describe("the token intake", () => {
+  test("goes first, in a block of the same layer, and replaces itself", async () => {
+    const once = await withIntake(hand, rule, "panel.css")
+    expect(once).toBe(`@layer components.root {
+  :where(.ui-panel) {
+    --_panel-bg-color: var(
+      --ui-panel-bg-color,
+      var(--ui-surface-overlay, var(--ui-surface-raised))
+    );
+    --_panel-padding: var(--ui-panel-padding, var(--ui-space-4));
+    --_panel-padding-block: var(
+      --ui-panel-padding-block,
+      var(--ui-panel-padding, var(--ui-space-4))
+    );
+    --_panel-title-font-size: var(--ui-panel-title-font-size);
+  }
+}
+
+${hand}`)
+    expect(await withIntake(once, rule, "panel.css")).toBe(once)
+  })
+
+  test("flags a token the hand-written rules read past the intake", async () => {
+    const tokens = resolveTokens([panel, sheet])
+    const css = await withIntake(
+      `@layer components.root {
+  :where(.ui-panel) {
+    gap: var(--ui-panel-padding, var(--ui-space-4));
+    padding: var(--ui-panel-padding-blockish, 0px);
+
+    @container style(--ui-panel-title-font-size) {
+      font-size: var(--_panel-title-font-size);
+    }
+
+    @container style(--ui-side-panel-open-max-inline-size) {
+      content: "";
+    }
+  }
+}
+`,
+      rule,
+      "panel.css",
+    )
+    expect(strayReads(css, rule, tokens, "panel.css")).toEqual([
+      "panel.css reads --ui-panel-padding outside its token intake: read --_panel-padding, which scripts/build-tokens.mjs sets from the token spec",
+      "panel.css queries --ui-panel-title-font-size outside its token intake: query --_panel-title-font-size, or mark the token presence in its spec when setting it at all switches something on",
+    ])
+    expect(strayReads(hand, rule, tokens, "panel.css")).toEqual([])
+  })
+})
+
+test("theme.css and the component stylesheets follow the token spec", async () => {
   const { outputs, problems } = await generate({
     read: (file: string) => readFileSync(file, "utf8"),
   })

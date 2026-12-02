@@ -44,7 +44,7 @@ import "./theme.css"`
 const exampleTheme = html
   ? [
       {
-        code: `<link rel="stylesheet" href="${cdn}/themes/m3.css" />`,
+        code: `<link rel="stylesheet" href="${cdn}/themes/material.css" />`,
         lang: "html",
       },
     ]
@@ -53,13 +53,16 @@ const exampleTheme = html
         {
           code: `// eleventy.config.mjs
 eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/themes/m3.css": "m3.css",
+  "node_modules/opui-css/themes/material.css": "material.css",
 })`,
           lang: "js",
         },
-        { code: `<link rel="stylesheet" href="/m3.css" />`, lang: "html" },
+        {
+          code: `<link rel="stylesheet" href="/material.css" />`,
+          lang: "html",
+        },
       ]
-    : [{ code: `import "opui-css/themes/m3.css"`, lang: "ts" }]
+    : [{ code: `import "opui-css/themes/material.css"`, lang: "ts" }]
 const several = templateCss.length > 1
 
 const steps = Array.from({ length: 16 }, (_, index) => index + 1)

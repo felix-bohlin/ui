@@ -168,7 +168,7 @@ describe("exceptions", () => {
     expect(
       exceptionFor({ preset: "shadcn", tokens: {} }, lightMore, token),
     ).toBeUndefined()
-    expect(exceptionFor({ preset: "m3", tokens: {} }, light, token)).toBe(
+    expect(exceptionFor({ preset: "material", tokens: {} }, light, token)).toBe(
       undefined,
     )
     expect(exceptionFor({ preset: null, tokens: {} }, light, token)).toBe(

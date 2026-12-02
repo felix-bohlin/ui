@@ -111,7 +111,7 @@ test("a preset card switches the starting point", async ({ page }) => {
   )
   await expect(
     page.locator('[data-presets] input[name="builder-preset"]:checked'),
-  ).toHaveValue("m3")
+  ).toHaveValue("material")
 })
 
 test("each preset card keeps its own theme after a preset is picked", async ({
@@ -142,7 +142,7 @@ test("Reset clears the changes and keeps the preset", async ({ page }) => {
   await expect(page.locator("[data-preset-name]")).toHaveText("Material")
   await expect(
     page.locator('[data-presets] input[name="builder-preset"]:checked'),
-  ).toHaveValue("m3")
+  ).toHaveValue("material")
 })
 
 test("a mood applies a bundle of changes that Undo or a second press takes back", async ({

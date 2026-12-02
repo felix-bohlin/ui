@@ -14,10 +14,10 @@ export const EXAMPLE_THEME_NOTES = {
       "Black text on white, the brand blue, regular weight links in the darker link blue and purple once visited, the error red and the success green as they are, 2px black field borders with gray prefix boxes and bold error messages, square corners, green default buttons with a 2px bottom edge in a darker shade of their fill and gray secondary buttons that darken on hover, 40px checkboxes and radios that draw a black check and dot on white, with the gray hover ring, 19px body, label, hint and control text on 25px lines, the bold heading scale up to 48px on a 2px line height step, callouts in body text with a 5px border, blue tags, 24px accordion headings, plain tables in body text without column lines or a border around them and with a bold caption, 45px tabs set apart, 15px to 20px paragraph spacing, headings spaced from their own size, 5px spacing steps, the 3px yellow focus ring on a black edge, 4px on checkboxes, radios and fields, links and buttons that turn yellow with black text when focused, no shadows, and Arial, its font off GOV.UK. GOV.UK has no dark mode, so the theme swaps its black and white.",
     original: "GOV.UK Design System",
   },
-  m3: {
+  material: {
     description:
       "The baseline purple scheme and its tinted surfaces, the error red, pill buttons with 24px padding that show 8% state layers and lift on hover, outlined ones in the outline gray, 12px cards, centered 28px dialogs on the high surface container with 24px padding and on-surface-variant supporting text, side sheets with 16px inner corners on the low surface container, 4px menus with 48px items, 56px list rows and outlined fields that thicken to 2px when focused, 8px chips, toasts as snackbars on the inverse surface, red badges, 18px checkboxes and 20px radios with 2px borders, 16px field text, switches whose thumb grows to 24px, on-surface text with on-surface-variant secondary text, primary tab labels, 48px line tabs over a divider, 52 by 32px switches, Roboto, the type scale, the emphasized easing, the 3px secondary focus ring over a 32% scrim and Material Symbols icons.",
-    original: "Material 3",
+    original: "Material Design",
   },
   shadcn: {
     description:

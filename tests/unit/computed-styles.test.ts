@@ -89,14 +89,14 @@ describe("summarize", () => {
       differences: [difference],
       mode: "dark",
       page: "examples/tabs",
-      theme: "m3",
+      theme: "material",
     },
     { differences: [], mode: "light", page: "examples/tabs", theme: "default" },
   ]
 
   test("flags a theme with differences that isn't expected", () => {
     const { text, unexpected } = summarize(results, { expect: ["brutalist"] })
-    expect(unexpected).toEqual(["m3"])
+    expect(unexpected).toEqual(["material"])
     expect(text).toContain("brutalist: 1 differences (expected)")
     expect(text).toContain("default: 0 differences")
     expect(text).toContain(
@@ -106,7 +106,7 @@ describe("summarize", () => {
 
   test("flags nothing when every changed theme is expected", () => {
     expect(
-      summarize(results, { expect: ["brutalist", "m3"] }).unexpected,
+      summarize(results, { expect: ["brutalist", "material"] }).unexpected,
     ).toEqual([])
   })
 })
@@ -125,9 +125,14 @@ describe("jsonLines", () => {
           differences: [difference, { ...difference, property: "color" }],
           mode: "dark",
           page: "examples/tabs",
-          theme: "m3",
+          theme: "material",
         },
-        { differences: [], mode: "light", page: "stress/forms", theme: "m3" },
+        {
+          differences: [],
+          mode: "light",
+          page: "stress/forms",
+          theme: "material",
+        },
       ]),
     ]
     expect(lines).toHaveLength(2)
@@ -136,7 +141,7 @@ describe("jsonLines", () => {
       ...difference,
       mode: "dark",
       page: "examples/tabs",
-      theme: "m3",
+      theme: "material",
     })
   })
 })
@@ -169,8 +174,8 @@ describe("the pages and themes it renders", () => {
     const html = (theme: string) =>
       pageHtml({ body: "<p>Text</p>", pageCss: "", root, theme })
     expect(html("default")).not.toContain("/themes/")
-    expect(html("m3")).toContain("/packages/opui/themes/m3.css")
-    expect(html("m3")).toContain("transition-duration: 0s !important")
+    expect(html("material")).toContain("/packages/opui/themes/material.css")
+    expect(html("material")).toContain("transition-duration: 0s !important")
   })
 
   test("the stress pages keep their own layout styles", () => {

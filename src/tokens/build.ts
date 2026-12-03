@@ -3,9 +3,11 @@ import {
   fallbackProblems,
   readProblems,
   renameProblems,
+  scaleProblems,
   specProblems,
   themeCssProblems,
 } from "./checks.ts"
+import { contrastTokens } from "./contrast.ts"
 import { localDefaults } from "./local-defaults.ts"
 import { RENAMED_TOKENS } from "./renamed.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
@@ -70,6 +72,11 @@ export const buildTokens = ({
             })),
             renamed,
             {
+              followsContrast: contrastTokens({
+                sheets,
+                themes: [theme, palette],
+                tokens: tokens.filter((token) => token.kind !== "local"),
+              }),
               queriedBy: switchQueries(
                 sheets.map(({ css }) => css),
                 new Set(
@@ -90,6 +97,7 @@ export const buildTokens = ({
       ...readProblems(tokens, sheets),
       ...fallbackProblems(tokens, sheets),
       ...renameProblems(tokens, renamed),
+      ...scaleProblems(tokens),
     ],
   }
 }

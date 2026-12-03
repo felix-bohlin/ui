@@ -1,28 +1,49 @@
 import { varOf } from "../../packages/opui/bin/stylesheet.mjs"
-import { parseTokenName, sizeFamily } from "../component-api/token-names.ts"
+import {
+  nameScale,
+  parseTokenName,
+  sizeFamily,
+} from "../component-api/token-names.ts"
 import type { CatalogToken } from "./catalog.ts"
 
 const NUMBER = /^-?\d*\.?\d+$/
 const LENGTH = /^(-?\d*\.?\d+)(px|rem)$/
 const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
 const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/
+const ABSOLUTE_LENGTH = /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem)\b/g
 
-export const scaledTokens = (tokens: { name: string; value: string }[]) => {
+export const absoluteLength = (value: string) =>
+  [...value.matchAll(ABSOLUTE_LENGTH)].some(
+    ([, number]) => Number(number) !== 0,
+  )
+
+export const readsScale = (value: string, scaled: Map<string, string>) =>
+  SCALE_PRIMITIVES.find((primitive) => value.includes(`var(${primitive})`)) ??
+  [...scaled].find(([name]) => value.includes(`var(${name})`))?.[1]
+
+export const scaledTokens = (
+  tokens: { name: string; unscaled?: string; value: string }[],
+) => {
   const scaled = new Map<string, string>()
-  const primitiveOf = (value: string) =>
-    SCALE_PRIMITIVES.find((primitive) => value.includes(`var(${primitive})`)) ??
-    [...scaled].find(([name]) => value.includes(`var(${name})`))?.[1]
+  const scalable = tokens.filter((token) => token.unscaled === undefined)
   let grew = true
   while (grew) {
     grew = false
-    for (const token of tokens) {
+    for (const token of scalable) {
       if (scaled.has(token.name) || !EXTENT.test(token.name)) continue
-      const primitive = primitiveOf(token.value)
+      const primitive = readsScale(token.value, scaled)
       if (primitive) {
         scaled.set(token.name, primitive)
         grew = true
       }
     }
+  }
+  for (const token of scalable) {
+    const primitive = nameScale(token.name)
+    if (scaled.has(token.name) || !primitive || absoluteLength(token.value)) {
+      continue
+    }
+    scaled.set(token.name, primitive)
   }
   return scaled
 }
@@ -93,7 +114,8 @@ const aliasesOf = (tokens: CatalogToken[], paths: Map<string, string>) => {
 export const tokensJson = (
   sections: { key: string; tokens: CatalogToken[] }[],
   renamed: Record<string, string> = {},
-  selectors: {
+  derived: {
+    followsContrast?: Set<string>
     queriedBy?: Map<string, string[]>
     scopes?: Map<string, string[]>
   } = {},
@@ -157,19 +179,22 @@ export const tokensJson = (
                       example: token.example,
                     }),
                     ...(token.chain.length > 0 && { fallback: token.chain }),
+                    ...(derived.followsContrast?.has(token.name) && {
+                      followsContrast: true,
+                    }),
                     kind: token.kind,
                     ...(Object.keys(modes).length > 0 && { modes }),
                     ...(token.options && { options: token.options }),
                     ...(token.presence && { presence: true }),
                     ...(token.promise && { promise: token.promise }),
-                    ...(selectors.queriedBy?.has(token.name) && {
-                      queriedBy: selectors.queriedBy.get(token.name),
+                    ...(derived.queriedBy?.has(token.name) && {
+                      queriedBy: derived.queriedBy.get(token.name),
                     }),
                     ...(scaled.has(token.name) && {
                       scaledBy: scaled.get(token.name),
                     }),
-                    ...(selectors.scopes?.has(token.name) && {
-                      scopes: selectors.scopes.get(token.name),
+                    ...(derived.scopes?.has(token.name) && {
+                      scopes: derived.scopes.get(token.name),
                     }),
                     ...(sizes.has(token.name) && {
                       sizes: sizes.get(token.name),

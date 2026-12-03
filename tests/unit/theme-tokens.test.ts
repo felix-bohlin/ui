@@ -253,8 +253,38 @@ describe("global first", () => {
 const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
   bootstrap: {
     "contrast-revert": {
+      "--ui-backdrop-bg-color":
+        "Bootstrap's modal backdrop, black at 50%, darker than theme.css's, which more contrast changes only through --ui-text's 87% to 90% mix",
       "--ui-button-on-accent":
         "white, 5.4:1 on the gray and 11.5:1 on the darker gray the theme sets under more contrast, and black, 10.2:1 on the dark mode gray",
+      "--ui-choice-ripple-bg-color":
+        "Bootstrap's checks and radios have no hover circle, in any mode",
+      "--ui-code-bg-color":
+        "Bootstrap's inline code has no background, lighter than the 6% theme.css lowers it to under more contrast",
+      "--ui-critical":
+        "Bootstrap's danger red; components draw text and fills from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+      "--ui-focus-ring-width":
+        "0.25rem, wider than theme.css's 3px under more contrast",
+      "--ui-info":
+        "Bootstrap's info cyan; components draw text and fills from --ui-info-text and --ui-info-fill, which theme.css still clamps from it under more contrast",
+      "--ui-neutral":
+        "Bootstrap's secondary gray; components draw text and fills from --ui-neutral-text and --ui-neutral-fill, which theme.css still clamps from it under more contrast",
+      "--ui-success":
+        "Bootstrap's success green; components draw text and fills from --ui-success-text and --ui-success-fill, which theme.css still clamps from it under more contrast",
+    },
+  },
+  brutalist: {
+    "contrast-revert": {
+      "--ui-backdrop-bg-color":
+        "black at 80%, darker than theme.css's 50% backdrop, which more contrast changes only through --ui-text's 87% to 90% mix",
+      "--ui-choice-ripple-bg-color":
+        "the brutalist checks and radios have no hover circle, in any mode",
+      "--ui-radio-checked-bg-color":
+        "the brutalist radio shows its checked state with a currentColor dot and no fill, in every mode",
+      "--ui-select-selected-bg-color":
+        "the brutalist select marks the selected option with --ui-text-strong text and no fill, in every mode",
+      "--ui-timeline-current-shadow":
+        "the brutalist timeline marks the current step without the glow, in every mode",
     },
   },
   govuk: {
@@ -262,11 +292,64 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
       "--ui-button-on-accent-filled":
         "white, 5.3:1 on GOV.UK's green and 8.4:1 on the darker green the theme sets under more contrast",
       "--ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
+      "--ui-critical":
+        "GOV.UK's error red; the theme hands --ui-critical-text and --ui-critical-fill back under more contrast, where theme.css clamps them from it",
+      "--ui-focus-ring-width": "3px, theme.css's own width under more contrast",
+      "--ui-info":
+        "GOV.UK's blue; the theme hands --ui-info-text and --ui-info-fill back under more contrast, where theme.css clamps them from it",
+      "--ui-success":
+        "GOV.UK's green; the theme hands --ui-success-text and --ui-success-fill back under more contrast, where theme.css clamps them from it",
+    },
+  },
+  material: {
+    "contrast-revert": {
+      "--ui-backdrop-bg-color":
+        "Material's 32% black scrim, the same in every mode: theme.css's changes under more contrast only through --ui-text's 87% to 90% mix, and no text sits on it",
+      "--ui-border-color-raised":
+        "Material raises surfaces with elevation and no edge, in every mode",
+      "--ui-choice-ripple-bg-color":
+        "Material's 8% state layer: theme.css's changes under more contrast only through --ui-text's 87% to 90% mix",
+      "--ui-critical":
+        "Material's error red; components draw text and fills from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+      "--ui-focus-ring-width": "3px, theme.css's own width under more contrast",
+      "--ui-primary-tonal":
+        "Material's secondary container: --ui-on-primary-tonal reads 13.3:1 on it in light and 7.2:1 in dark",
+      "--ui-radio-checked-bg-color":
+        "Material's radio shows its checked state with a --ui-primary dot and no fill, in every mode",
+      "--ui-state-active-alpha-dark":
+        "Material's 10% pressed layer, below the 20% theme.css lowers it to under more contrast",
+      "--ui-state-selected-alpha-accent":
+        "Material's 10% selected layer, below the 15% theme.css lowers it to under more contrast",
     },
   },
   shadcn: {
     "contrast-revert": {
+      "--ui-backdrop-bg-color":
+        "shadcn's overlay, black at 50%, darker than theme.css's, which more contrast changes only through --ui-text's 87% to 90% mix",
+      "--ui-choice-ripple-bg-color":
+        "shadcn's checkboxes and radios have no hover circle, in any mode",
+      "--ui-critical":
+        "shadcn's destructive red; components draw text and fills from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+      "--ui-focus-ring-width": "3px, theme.css's own width under more contrast",
       "--ui-on-primary": "14.2:1 or more on its --ui-primary",
+      "--ui-radio-checked-bg-color":
+        "shadcn's radio shows its checked state with a --ui-primary dot and no fill, in every mode",
+      "--ui-range-thumb-bg-color":
+        "shadcn's white slider thumb, outlined in --ui-range-thumb-border-color: var(--ui-primary), which follows more contrast",
+      "--ui-select-selected-bg-color":
+        "shadcn's select marks the selected option with its check and no fill, in every mode",
+      "--ui-state-active-alpha-dark":
+        "shadcn's 10% pressed tint, below the 20% theme.css lowers it to under more contrast",
+      "--ui-state-selected-alpha-accent":
+        "shadcn's 8% selected tint, below the 15% theme.css lowers it to under more contrast",
+    },
+  },
+  "vice-city": {
+    "contrast-revert": {
+      "--ui-backdrop-bg-color":
+        "Vice City's tinted backdrop at 45% and 65%: theme.css's changes under more contrast only through --ui-text's 87% to 90% mix, and no text sits on it",
+      "--ui-button-accent-filled":
+        "Vice City's pastel fill: --ui-button-on-accent-filled reads 10.0:1 on it in light and 11.5:1 in dark",
     },
   },
 }

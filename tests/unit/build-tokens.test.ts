@@ -2,8 +2,11 @@ import { readFileSync } from "node:fs"
 import { expect, test } from "vitest"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
 import { fallbackChain } from "../../packages/opui/bin/stylesheet.mjs"
-import { specTokens } from "../../src/tokens/catalog"
+import { type CatalogToken, specTokens } from "../../src/tokens/catalog"
+import { scaleProblems } from "../../src/tokens/checks"
+import { contrastTokens } from "../../src/tokens/contrast"
 import { switchQueries, tokenScopes } from "../../src/tokens/selectors"
+import { scaledTokens } from "../../src/tokens/tokens-json"
 
 const sheets = stylesheets()
 const { outputs, problems } = generate({
@@ -224,6 +227,215 @@ test("tokens.json lists the scopes theme.css derives a token on again, the compo
   expect(opui("--ui-motion")).not.toHaveProperty("queriedBy")
   expect(opui("--ui-kbd-font-size")?.unit).toBe("em")
   expect(opui("--ui-chip-font-size")).not.toHaveProperty("unit")
+})
+
+test("tokens.json gives each length token whose name names a space or the size of a part the primitive it follows, unless its spec says why it follows neither", () => {
+  expect(opui("--ui-button-padding-inline")?.scaledBy).toBe("--ui-space-scale")
+  expect(opui("--ui-tabs-size")?.scaledBy).toBe("--ui-density")
+  expect(opui("--ui-badge-size")?.scaledBy).toBe("--ui-space-scale")
+  expect(opui("--ui-safe-area-inset-block-start")).not.toHaveProperty(
+    "scaledBy",
+  )
+  expect(opui("--ui-drawer-inline-size")).not.toHaveProperty("scaledBy")
+  expect(opui("--ui-radius")).not.toHaveProperty("scaledBy")
+  expect(
+    specTokens()
+      .filter(({ unscaled }) => unscaled !== undefined)
+      .map(({ name }) => name)
+      .toSorted(),
+  ).toEqual([
+    "--ui-accordion-icon-size",
+    "--ui-callout-icon-size",
+    "--ui-carousel-button-icon-size",
+    "--ui-chip-icon-size",
+    "--ui-drawer-block-size",
+    "--ui-drawer-inline-size",
+    "--ui-focus-ring-inset",
+    "--ui-safe-area-inset-block-end",
+    "--ui-safe-area-inset-block-start",
+    "--ui-safe-area-inset-inline-end",
+    "--ui-safe-area-inset-inline-start",
+    "--ui-select-check-size",
+    "--ui-tabs-indicator-size",
+  ])
+})
+
+test("samples the scale check must flag and must keep", () => {
+  const token = (
+    name: string,
+    value: string,
+    unscaled?: string,
+  ): CatalogToken => ({
+    chain: [],
+    description: "",
+    kind: "optional",
+    name,
+    section: "card",
+    tier: "component",
+    value,
+    ...(unscaled !== undefined && { unscaled }),
+  })
+  const problemsOf = (tokens: CatalogToken[]) =>
+    scaleProblems(tokens).map((problem) => problem.split(" ")[1])
+  expect(
+    [
+      [token("--ui-card-gap", "12px")],
+      [token("--ui-tabs-size", "calc(48px + 1ex)")],
+      [token("--ui-card-radius", "4px", "a reason")],
+      [
+        token(
+          "--ui-card-padding",
+          "calc(1rem * var(--ui-space-scale))",
+          "a reason",
+        ),
+      ],
+      [
+        token("--ui-card-gap", "var(--ui-space-4)"),
+        token("--ui-card-padding", "var(--ui-card-gap)", "a reason"),
+      ],
+    ].flatMap(problemsOf),
+  ).toEqual([
+    "--ui-card-gap",
+    "--ui-tabs-size",
+    "--ui-card-radius",
+    "--ui-card-padding",
+    "--ui-card-padding",
+  ])
+  expect(scaleProblems([token("--ui-card-gap", "12px")])).toEqual([
+    expect.stringContaining(
+      "names a space, so tokens.json says a length a theme gives it follows --ui-space-scale",
+    ),
+  ])
+  expect(
+    [
+      [token("--ui-card-gap", "var(--ui-space-4)")],
+      [token("--ui-tabs-size", "auto")],
+      [token("--ui-card-header-gap", "0px")],
+      [token("--ui-button-padding-inline", "1.5ex")],
+      [token("--ui-drawer-inline-size", "375px", "a reason")],
+      [token("--ui-card-radius", "4px")],
+      [{ ...token("--ui-card-gap", "12px"), kind: "local" }],
+    ].flatMap(problemsOf),
+  ).toEqual([])
+  expect([
+    ...scaledTokens([
+      token("--ui-space-4", "calc(1rem * var(--ui-space-scale))"),
+      token("--ui-card-padding", "var(--ui-space-4)"),
+      token("--ui-badge-size", "var(--ui-card-padding)"),
+      token("--ui-tabs-size", "auto"),
+      token("--ui-card-gap", "1.5ex"),
+      token("--ui-card-header-gap", "12px"),
+      token("--ui-drawer-inline-size", "auto", "a reason"),
+      token("--ui-card-radius", "var(--ui-space-4)"),
+    ]),
+  ]).toEqual([
+    ["--ui-space-4", "--ui-space-scale"],
+    ["--ui-card-padding", "--ui-space-scale"],
+    ["--ui-badge-size", "--ui-space-scale"],
+    ["--ui-tabs-size", "--ui-density"],
+    ["--ui-card-gap", "--ui-space-scale"],
+  ])
+})
+
+test("tokens.json marks the tokens whose value more contrast changes, colors or not", () => {
+  expect(opui("--ui-text")?.followsContrast).toBe(true)
+  expect(opui("--ui-backdrop-bg-color")?.followsContrast).toBe(true)
+  expect(opui("--ui-timeline-current-shadow")?.followsContrast).toBe(true)
+  expect(opui("--ui-on-warning")).not.toHaveProperty("followsContrast")
+  expect(opui("--ui-tabs-border-color")).not.toHaveProperty("followsContrast")
+  expect(opui("--ui-radius")).not.toHaveProperty("followsContrast")
+  expect(
+    Object.values(json)
+      .flatMap((group) => Object.values(group as object))
+      .filter(
+        (token) =>
+          token.$extensions.opui.followsContrast && token.$type !== "color",
+      )
+      .map((token) => token.$extensions.opui.cssVar)
+      .toSorted(),
+  ).toEqual([
+    "--ui-border-strength-dark",
+    "--ui-border-strength-light",
+    "--ui-code-bg-strength-dark",
+    "--ui-code-bg-strength-light",
+    "--ui-contrast",
+    "--ui-control-accent-min-lightness-dark",
+    "--ui-field-border-strength",
+    "--ui-focus-ring-inset",
+    "--ui-focus-ring-width",
+    "--ui-state-active-alpha-dark",
+    "--ui-state-selected-alpha-accent",
+    "--ui-text-disabled-strength",
+    "--ui-text-strength-dark",
+    "--ui-text-strength-light",
+    "--ui-timeline-current-shadow",
+  ])
+})
+
+test("samples the contrast reader must find and must skip", () => {
+  const token = (
+    name: string,
+    kind: CatalogToken["kind"],
+    fallback?: string,
+    perComponent?: true,
+  ): CatalogToken => ({
+    chain: [],
+    description: "",
+    kind,
+    name,
+    section: "panel",
+    tier: "component",
+    value: "",
+    ...(fallback !== undefined && { fallback }),
+    ...(perComponent && { perComponent }),
+  })
+  const theme = `:where(html, .ui-scope, .ui-contrast-more) {
+    --ui-a: 1;
+    --ui-b: var(--ui-a);
+    --ui-c: oklch(0.5 0 0);
+    --ui-d: var(--ui-c);
+  }
+  @media (prefers-contrast: more) {
+    :where(html:not(.ui-contrast-normal)) { --ui-a: 2; }
+  }
+  :where(.ui-contrast-more) { --ui-a: 2; }
+  :where(.ui-critical) { --ui-c: var(--ui-a); }
+  @media print { :where(html) { --ui-d: var(--ui-a); } }`
+  const panel = `:where(.ui-panel) {
+    --_border: var(--ui-b);
+    color: var(--ui-c);
+    background: var(--ui-f, var(--ui-a));
+    border-color: var(--ui-i, var(--ui-a));
+    outline-color: var(--ui-j);
+
+    @container style(--ui-g) { --_border: var(--ui-g); }
+    @container style(--ui-h) { color: var(--ui-h); }
+  }
+  :where(.ui-panel.ui-dense) { color: var(--ui-b); }
+  :where(.ui-note) {
+    color: var(--ui-b);
+
+    @container style(--ui-k) { color: var(--ui-k); }
+  }`
+  expect([
+    ...contrastTokens({
+      sheets: [{ css: panel, file: "packages/opui/css/components/panel.css" }],
+      themes: [theme],
+      tokens: [
+        token("--ui-a", "declared"),
+        token("--ui-b", "declared"),
+        token("--ui-c", "declared"),
+        token("--ui-d", "declared"),
+        token("--ui-e", "optional", "var(--ui-b)"),
+        token("--ui-f", "optional"),
+        token("--ui-g", "optional", undefined, true),
+        token("--ui-h", "opt-in"),
+        token("--ui-i", "optional", "transparent"),
+        token("--ui-j", "optional"),
+        token("--ui-k", "opt-in"),
+      ],
+    }),
+  ]).toEqual(["--ui-a", "--ui-b", "--ui-e", "--ui-f", "--ui-g", "--ui-k"])
 })
 
 test("samples the scope and switch readers must find and must skip", () => {

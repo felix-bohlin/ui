@@ -52,6 +52,8 @@ export default {
       part: "check",
       property: "size",
       read: "var(--_start-size)",
+      unscaled:
+        "the checkmark, an icon sized like the `--ui-icon-size` steps, which follow neither primitive",
     },
     {
       description: {

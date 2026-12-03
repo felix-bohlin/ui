@@ -413,6 +413,17 @@ export const nameProblem = (name: string) => {
   return "a global token is a family and the words the global grammar in src/component-api/token-names.ts allows after it: a primitive ends in what it tunes, then the scheme (--ui-text-strength-dark)"
 }
 
+const PART_SIZES = ["block-size", "inline-size", "size"]
+
+export const nameScale = (name: string) => {
+  const ending = parseTokenName(name)?.ending
+  if (ending === undefined) return undefined
+  if (/^(?:gap|inset|margin|padding)(?:-|$)/.test(ending)) {
+    return "--ui-space-scale"
+  }
+  return PART_SIZES.includes(ending) ? "--ui-density" : undefined
+}
+
 export const sizeFamily = (name: string) => {
   const step = SIZE_STEPS.find((size) => size === parseTokenName(name)?.step)
   if (!step) return undefined

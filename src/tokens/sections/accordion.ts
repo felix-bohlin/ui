@@ -47,6 +47,8 @@ export default {
       part: "icon",
       presence: true,
       property: "size",
+      unscaled:
+        "an icon, sized like the `--ui-icon-size` steps, which follow neither primitive",
     },
     {
       description: {

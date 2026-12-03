@@ -1,8 +1,10 @@
 import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
-import type { SpecToken } from "./catalog.ts"
+import { nameScale } from "../component-api/token-names.ts"
+import type { CatalogToken, SpecToken } from "./catalog.ts"
 import { localResolver } from "./local-defaults.ts"
 import type { TokenSection } from "./spec.ts"
 import { parseThemeTokens } from "./theme-css.ts"
+import { readsScale, scaledTokens } from "./tokens-json.ts"
 
 const THEME = "packages/opui/css/theme.css"
 const specFile = (key: string) => `src/tokens/sections/${key}.ts`
@@ -372,4 +374,30 @@ export const renameProblems = (
           `src/tokens/renamed.ts: ${from} is renamed to ${to}, which is no token: give the name it has now`,
         ]),
   ])
+}
+
+export const scaleProblems = (tokens: CatalogToken[]) => {
+  const themed = tokens.filter(inTheme)
+  const scaled = scaledTokens(themed)
+  return themed.flatMap((token) => {
+    const at = `${specFile(token.section)}: ${token.name}`
+    const named = nameScale(token.name)
+    if (token.unscaled !== undefined) {
+      if (!named) {
+        return [
+          `${at} says why it follows neither --ui-density nor --ui-space-scale, but its name names neither a space nor the size of a part, so tokens.json gives it no scaledBy anyway: remove unscaled`,
+        ]
+      }
+      const read = readsScale(token.value, scaled)
+      return read
+        ? [
+            `${at} says why it follows neither --ui-density nor --ui-space-scale, but its default ${token.value} follows ${read}: remove unscaled`,
+          ]
+        : []
+    }
+    if (!named || scaled.has(token.name)) return []
+    return [
+      `${at} names ${named === "--ui-space-scale" ? "a space" : "the size of a part"}, so tokens.json says a length a theme gives it follows ${named} (scaledBy), but its default ${token.value} is an absolute length that doesn't: scale the default by ${named}, or say in the entry's unscaled why it follows neither`,
+    ]
+  })
 }

@@ -74,6 +74,8 @@ export default {
       kind: "optional",
       part: "indicator",
       property: "size",
+      unscaled:
+        "the thickness of the line that marks the selected tab, a width like `--ui-border-width-large`, which follows neither primitive",
     },
     {
       description: {

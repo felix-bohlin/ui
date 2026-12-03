@@ -43,6 +43,8 @@ export default {
     "--ui-focus-ring-inset": {
       description:
         "Negative offset for focus rings drawn inside a control, such as `List` items and select options: `--ui-focus-ring-width`, or twice `--ui-border-width` when that is wider, so a ring inside a bordered box clears a border as wide as the ring instead of covering it.",
+      unscaled:
+        "computed from `--ui-focus-ring-width` and `--ui-border-width`, widths that follow neither primitive",
     },
     "--ui-focus-highlight": {
       description:

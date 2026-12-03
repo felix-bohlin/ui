@@ -13,6 +13,8 @@ export default {
       kind: "optional",
       part: "button-icon",
       property: "size",
+      unscaled:
+        "the arrow, a share of the button by default, which follows `--ui-density` through the button, or a length like the `--ui-icon-size` steps, which follow neither primitive",
     },
     {
       description: { what: "Corner radius of the `Carousel` scroll buttons" },

@@ -30,6 +30,8 @@ export default {
       fallback: "min(80dvb, 650px)",
       kind: "optional",
       property: "size",
+      unscaled:
+        "the size of the drawer panel, a layout length the screen caps, like `--ui-dialog-max-inline-size`, which follows neither primitive",
     },
     {
       description: {
@@ -93,6 +95,8 @@ export default {
       fallback: "375px",
       kind: "optional",
       property: "size",
+      unscaled:
+        "the size of the drawer panel, a layout length the screen caps, like `--ui-dialog-max-inline-size`, which follows neither primitive",
     },
     {
       description: {

@@ -38,10 +38,29 @@ const flagged = (rule: (typeof THEME_RULES)[number], css: string) =>
 const messages = (css: string) =>
   checkTheme(css, { tokens }).problems.map(({ message }) => message)
 
+const ruleMessages = (rule: (typeof THEME_RULES)[number], css: string) =>
+  rule(scanStylesheet(css), data).map(({ message }) => message)
+
 const BUILDER_EXCEPTIONS = {
   "contrast-revert": {
+    "--ui-border-color-raised":
+      "the Raised edges control's None takes the edge off raised surfaces in every mode",
     "--ui-button-on-accent":
       "the Gray option of Default controls writes white, 5.3:1 on --ui-neutral and 8.5:1 under more contrast, and black, 11.3:1 on --ui-neutral-text in dark mode and 15.6:1 under more contrast",
+    "--ui-choice-ripple-bg-color":
+      "the Hover circle control's Hide turns the circle off in every mode",
+    "--ui-code-bg-color":
+      "the Inline code background control's None is lighter than the 6% theme.css lowers the background to under more contrast",
+    "--ui-critical":
+      "the Error color control writes the brand's color; components draw text and fills from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+    "--ui-info":
+      "the Info color control writes the brand's color; components draw text and fills from --ui-info-text and --ui-info-fill, which theme.css still clamps from it under more contrast",
+    "--ui-neutral":
+      "the Neutral color control writes the brand's color; components draw text and fills from --ui-neutral-text and --ui-neutral-fill, which theme.css still clamps from it under more contrast",
+    "--ui-state-active-alpha-dark":
+      "the Feedback strength control's Minimal and Subtle write 10%, below the 20% theme.css lowers the pressed tint to under more contrast",
+    "--ui-success":
+      "the Success color control writes the brand's color; components draw text and fills from --ui-success-text and --ui-success-fill, which theme.css still clamps from it under more contrast",
     "--ui-text":
       "the Theme builder hands back only the border, helper text, focus and subtle text colors under more contrast (HANDBACK in src/utils/theme.ts), and holds the text colors it writes to their promise in normal mode",
     "--ui-text-strong":
@@ -163,7 +182,7 @@ describe("theme check", () => {
     })
   })
 
-  test("samples tokenData must read: the facts under $extensions.opui and the default as CSS, an alias as a var()", () => {
+  test("samples tokenData must read: the facts under $extensions.opui, the type, and the default as CSS, an alias as a var()", () => {
     const sample = tokenData({
       x: {
         "ui-x-gap": {
@@ -188,7 +207,14 @@ describe("theme check", () => {
           $value: "{z.ui-z-gap}",
         },
         "ui-x-size": {
-          $extensions: { opui: { cssVar: "--ui-x-size", kind: "declared" } },
+          $extensions: {
+            opui: {
+              cssVar: "--ui-x-size",
+              followsContrast: true,
+              kind: "declared",
+            },
+          },
+          $type: "dimension",
           $value: { unit: "rem", value: 2 },
         },
         "ui-x-space": {
@@ -232,7 +258,13 @@ describe("theme check", () => {
       ["--ui-x-margin", { cssVar: "--ui-x-margin", kind: "optional" }],
       [
         "--ui-x-size",
-        { cssVar: "--ui-x-size", kind: "declared", value: "2rem" },
+        {
+          cssVar: "--ui-x-size",
+          followsContrast: true,
+          kind: "declared",
+          type: "dimension",
+          value: "2rem",
+        },
       ],
       [
         "--ui-x-space",
@@ -447,7 +479,9 @@ describe("theme rules", () => {
       "1 --ui-primary",
       "2 --ui-primary",
     ])
-    expect(messages(":root { --ui-primary: oklch(0.5 0.2 250); }")).toEqual([
+    expect(
+      ruleMessages(everyScope, ":root { --ui-primary: oklch(0.5 0.2 250); }"),
+    ).toEqual([
       expect.stringContaining(
         "Set it on :where(html, .ui-contrast-more, .ui-scope)",
       ),
@@ -479,6 +513,14 @@ describe("theme rules", () => {
         theme("    --ui-button-on-accent: oklch(1 0 0);"),
         theme("    --ui-focus-ring-color: oklch(0.4 0.1 250);"),
         `@media (prefers-color-scheme: dark) { :where(html, .ui-scope, .ui-contrast-more) { --ui-on-inverse: oklch(0 0 0); } }`,
+        theme("    --ui-link-hover-text-color: oklch(0.333 0.078 249);"),
+        theme("    --ui-focus-ring-width: 1px;"),
+        theme("    --ui-border-strength-light: 20%;"),
+        theme("    --ui-border-color: oklch(0.95 0 0);"),
+        theme(
+          "    --ui-button-on-accent: oklch(1 0 0);\n    --ui-button-accent: oklch(0.4 0.1 250);",
+        ),
+        `${theme("    --ui-focus-ring-width: 1px;")}\n@media (prefers-contrast: more) { :where(html, .ui-scope) { --ui-focus-ring-width: 3px; } }`,
       ].flatMap((css) => flagged(contrastRevert, css)),
     ).toEqual([
       "3 --ui-text",
@@ -489,6 +531,19 @@ describe("theme rules", () => {
       "3 --ui-button-on-accent",
       "3 --ui-focus-ring-color",
       "1 --ui-on-inverse",
+      "3 --ui-link-hover-text-color",
+      "3 --ui-focus-ring-width",
+      "3 --ui-border-strength-light",
+      "3 --ui-border-color",
+      "4 --ui-button-accent",
+      "3 --ui-focus-ring-width",
+    ])
+    expect(
+      ruleMessages(contrastRevert, theme("    --ui-focus-ring-width: 1px;")),
+    ).toEqual([
+      expect.stringContaining(
+        "keeps this value under @media (prefers-contrast: more) and .ui-contrast-more, where more contrast changes what --ui-focus-ring-width resolves to",
+      ),
     ])
     expect(
       messages(
@@ -507,18 +562,22 @@ describe("theme rules", () => {
           "    --ui-text: oklch(0.3 0 0);\n    --ui-surface: oklch(1 0 0);",
         ),
         theme(
-          "    --ui-button-on-accent: oklch(1 0 0);\n    --ui-button-accent: oklch(0.4 0.1 250);",
-        ),
-        theme(
-          "    --ui-focus-ring-color: oklch(0.4 0.1 250);\n    --ui-focus-border-color: oklch(1 0 0);",
+          "    --ui-text: oklch(0.3 0 0);\n    --ui-surface: oklch(1 0 0);\n    --ui-text-strong: oklch(0.2 0 0);",
         ),
         theme("    --ui-text: var(--ui-gray-12);"),
         theme(
           "    --ui-text: oklch(from var(--ui-primary) calc(l * 0.5) c h);",
         ),
         theme("    --ui-text: currentcolor;"),
-        theme("    --ui-link-hover-text-color: oklch(0.333 0.078 249);"),
         theme("    --ui-surface: oklch(1 0 0);"),
+        theme("    --ui-focus-ring-width: var(--brand-ring);"),
+        theme("    --ui-focus-ring-width: revert-layer;"),
+        kept(
+          "    --ui-focus-ring-width: 1px;",
+          "    --ui-focus-ring-width: 3px;",
+        ),
+        `@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-border-strength-light: 20%;\n    @media (prefers-contrast: more) { --ui-border-strength-light: revert-layer; }\n  }\n  :where(.ui-contrast-more, .ui-contrast-more .ui-scope) { --ui-border-strength-light: revert-layer; }\n}`,
+        theme("    --ui-radius: 4px;"),
       ].flatMap((css) => flagged(contrastRevert, css)),
     ).toEqual([])
     expect(

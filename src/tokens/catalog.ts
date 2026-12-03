@@ -47,6 +47,7 @@ export type SpecToken = {
   tier: TokenTier
   type?: string
   unit?: "em"
+  unscaled?: string
   unset?: string
 }
 
@@ -210,6 +211,7 @@ export const specTokens = (
       ...(typeof description !== "string" &&
         description.unset !== undefined && { unset: description.unset }),
       ...(entry.unit && { unit: entry.unit }),
+      ...(entry.unscaled && { unscaled: entry.unscaled }),
     }
   })
 }

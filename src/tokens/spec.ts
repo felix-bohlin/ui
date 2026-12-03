@@ -50,6 +50,7 @@ type Facts = {
   promise?: TokenPromise
   tier?: TokenTier
   unit?: "em"
+  unscaled?: string
 }
 
 type Unset = { description: TokenDescription & { unset: string } }

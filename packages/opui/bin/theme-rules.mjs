@@ -14,7 +14,7 @@ import {
  * @typedef {"contrast-revert" | "em-unit" | "every-scope" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token"} RuleId
  * @typedef {"error" | "warning"} Severity
  * @typedef {{ against: string[], ratio: number }} ContrastPromise
- * @typedef {{ fallback?: string[], kind: string, options?: string[], presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], renamedTo?: string, scaledBy?: string, scopes?: string[], unit?: string, value?: string }} TokenFacts
+ * @typedef {{ fallback?: string[], followsContrast?: boolean, kind: string, options?: string[], presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], renamedTo?: string, scaledBy?: string, scopes?: string[], type?: string, unit?: string, value?: string }} TokenFacts
  * @typedef {Map<string, TokenFacts>} TokenData
  * @typedef {Partial<Record<RuleId, Record<string, string>>>} Exceptions
  * @typedef {{ exceptions?: Exceptions }} RuleOptions
@@ -56,6 +56,15 @@ const literalColor = (value) => {
   if (cssWide(text) || /^currentcolor$/i.test(text)) return false
   return !/\bvar\(/i.test(text.replaceAll(RELATIVE_ORIGIN, "from none "))
 }
+
+/**
+ * @param {string} value
+ * @param {string | undefined} type
+ */
+const literal = (value, type) =>
+  type === "color"
+    ? literalColor(value)
+    : !cssWide(tidy(value)) && !/\bvar\(/i.test(value)
 
 /** @param {string} selector */
 const classesOf = (selector) =>
@@ -167,7 +176,11 @@ export const tokenData = (tokens) => {
   for (const { token } of groups) {
     const { opui } = token.$extensions
     const value = cssValue(token, paths)
-    data.set(opui.cssVar, { ...opui, ...(value !== undefined && { value }) })
+    data.set(opui.cssVar, {
+      ...opui,
+      ...(typeof token.$type === "string" && { type: token.$type }),
+      ...(value !== undefined && { value }),
+    })
   }
   return data
 }
@@ -366,21 +379,32 @@ export const contrastRevert = rule(
       )
     }
     return [...set].flatMap(([name, declarations]) => {
+      const facts = data.get(name)
       const found = promiseOf(name, data)
-      if (!found) return []
+      if (!found && !facts?.followsContrast) return []
       const missing = TRIGGERS.filter(
         ([trigger]) => !coversTrigger(declarations, trigger),
       ).map(([, shown]) => shown)
       if (missing.length === 0) return []
-      const { depth, from, promise } = found
-      if (promise.against.every((entry) => pinnedAgainst(entry, depth))) {
+      if (
+        found &&
+        found.promise.against.every((entry) =>
+          pinnedAgainst(entry, found.depth),
+        )
+      ) {
         return []
       }
+      const fix = `Set it again, or to revert-layer, under ${both(missing)}`
       return declarations
-        .filter(({ scope, value }) => !scope.contrast && literalColor(value))
+        .filter(
+          ({ scope, value }) =>
+            !scope.contrast && literal(value, found ? "color" : facts?.type),
+        )
         .map(({ line, value }) => ({
           line,
-          message: `${name}: ${value} is a literal color, so it keeps this value under ${both(missing)}, where the colors theme.css derives get more contrast. ${from === name ? name : `${name}, which stands in for ${from},`} promises ${promise.ratio}:1 against ${both(promise.against)}. Set it again, or to revert-layer, under ${both(missing)}, set what it sits on to a literal color too, or except it with the ratio you measured`,
+          message: found
+            ? `${name}: ${value} is a literal color, so it keeps this value under ${both(missing)}, where the colors theme.css derives get more contrast. ${found.from === name ? name : `${name}, which stands in for ${found.from},`} promises ${found.promise.ratio}:1 against ${both(found.promise.against)}. ${fix}, set what it sits on to a literal color too, or except it with the ratio you measured`
+            : `${name}: ${value} is a literal, so it keeps this value under ${both(missing)}, where more contrast changes what ${name} resolves to: theme.css sets it, or what it reads, again there, and a literal freezes it. ${fix}, or except it with the reason it may stay`,
           token: name,
         }))
     })

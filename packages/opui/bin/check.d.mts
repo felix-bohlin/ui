@@ -28,7 +28,7 @@ export type ThemeExceptions = Partial<Record<ThemeRule, Record<string, string>>>
 
 export declare function checkTheme(
   css: string,
-  options?: { exceptions?: ThemeExceptions; tokens?: object },
+  options?: { base?: string; exceptions?: ThemeExceptions; tokens?: object },
 ): {
   excepted: (ThemeProblem & { reason: string })[]
   problems: ThemeProblem[]

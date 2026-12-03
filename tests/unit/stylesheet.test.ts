@@ -3,8 +3,10 @@ import {
   calls,
   fallbackChain,
   isRootSelector,
+  outranks,
   ruleSelectors,
   scanStylesheet,
+  specificity,
   subjectClasses,
   subjectOf,
   tidy,
@@ -385,6 +387,76 @@ describe("selectors", () => {
       ".card .ui-button",
     ])
     expect(ruleSelectors(["@media (min-width: 40em)"])).toEqual([])
+  })
+})
+
+describe("the cascade", () => {
+  test("names each layer in the order it first appears, with its parents, and puts each declaration in its layer", () => {
+    const { declarations, layers } = scanStylesheet(`
+      @layer theme.custom, utils;
+      @layer theme {
+        @layer base { :root { --a: base; } }
+        :root { --a: theme; }
+      }
+      @layer { :root { --a: anonymous; } }
+      :root { --a: unlayered; }
+    `)
+    expect(layers).toEqual([
+      "theme",
+      "theme.custom",
+      "utils",
+      "theme.base",
+      "(anonymous 1)",
+    ])
+    expect(declarations.map(({ layer, value }) => [value, layer])).toEqual([
+      ["base", "theme.base"],
+      ["theme", "theme"],
+      ["anonymous", "(anonymous 1)"],
+      ["unlayered", undefined],
+    ])
+  })
+
+  test.each([
+    ["html", [0, 0, 1]],
+    [":root", [0, 1, 0]],
+    [":where(html, .ui-scope)", [0, 0, 0]],
+    [":is(.a, #b) .c", [1, 1, 0]],
+    ["a:not(.b, .c .d)", [0, 2, 1]],
+    ['.x[data-y="a.b"]::before', [0, 2, 1]],
+    ["li:nth-child(2n of .x)", [0, 2, 1]],
+    ["html:not(.ui-contrast-normal) .ui-scope", [0, 2, 1]],
+  ])("%s has the specificity %o", (selector, expected) => {
+    expect(specificity(selector)).toEqual(expected)
+  })
+
+  test("samples a declaration must outrank and must not", () => {
+    const pair = (css: string) => {
+      const { declarations, layers } = scanStylesheet(css)
+      return outranks(declarations[1], declarations[0], layers)
+    }
+    expect(
+      [
+        ":where(html) { --a: 1; } :where(.x) { --a: 2; }",
+        "@layer a, b; @layer a { :root { --a: 1; } } @layer b { :where(.x) { --a: 2; } }",
+        "@layer a { :root { --a: 1; } } :where(.x) { --a: 2; }",
+        "@layer a { @layer b { :root { --a: 1; } } :where(.x) { --a: 2; } }",
+        ":root { --a: 1; } .x:is(html, .y) { --a: 2; }",
+        ".x { --a: 1 !important; } @layer a { :where(.y) { --a: 2 !important; } }",
+        ":where(html) { --a: 1; } .x { & { --a: 2; } }",
+      ].map(pair),
+    ).toEqual(Array.from({ length: 7 }, () => true))
+    expect(
+      [
+        ":root { --a: 1; } :where(.x) { --a: 2; }",
+        "@layer b, a; @layer a { :root { --a: 1; } } @layer b { .x .y { --a: 2; } }",
+        ":where(.x) { --a: 1; } @layer a { .x .y { --a: 2; } }",
+        "@layer a { :root { --a: 1; } @layer b { .x .y { --a: 2; } } }",
+        ".x, #y { --a: 1; } .x.z { --a: 2; }",
+        ":where(.x) { --a: 1 !important; } .y { --a: 2; }",
+        "@layer a { .x { --a: 1 !important; } } :where(.y) { --a: 2 !important; }",
+        "@scope (.card) { .x { --a: 1; } } :where(.card) .x { --a: 2; }",
+      ].map(pair),
+    ).toEqual(Array.from({ length: 8 }, () => false))
   })
 })
 

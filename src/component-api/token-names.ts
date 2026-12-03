@@ -82,7 +82,7 @@ const PREFIXES: Record<string, string[]> = {
   dialog: ["Dialog"],
   divider: ["Divider"],
   drawer: ["Drawer"],
-  field: ["Field"],
+  field: ["Field", "FieldGroup"],
   fieldset: ["Fieldset"],
   kbd: ["Typography"],
   link: ["Typography"],
@@ -203,6 +203,7 @@ const TUNINGS = {
 }
 
 const INTENTS = ["critical", "info", "invalid", "neutral", "success", "warning"]
+export const SPACE_STEPS = ["1", "2", "3", "4", "5", "6", "7", "8", "12"]
 const STEP = `(?<step>${alternatives(SIZE_STEPS)})`
 const SCHEME = "(?<scheme>dark|light)"
 
@@ -219,7 +220,7 @@ const GLOBAL_GRAMMAR = [
   ],
   ["palette step", "(?<family>color|gray)-(?<step>[1-9]|1[0-6])"],
   ["scale step", "(?<family>font-size)-(?<step>[1-9]00)"],
-  ["space step", "(?<family>space)-(?<step>[0-9]+(?:-[0-9]+)?)"],
+  ["space step", `(?<family>space)-(?<step>${alternatives(SPACE_STEPS)})`],
   [
     "palette shade",
     "(?<family>palette)-(?:(?<on>on)-)?(?<role>accent|border|fill|strong|text|tonal)(?:-(?<variant>subtle))?",

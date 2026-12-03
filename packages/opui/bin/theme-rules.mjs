@@ -3,6 +3,7 @@ import {
   calls,
   fallbackChain,
   isRootSelector,
+  outranks,
   ruleSelectors,
   subjectClasses,
   tidy,
@@ -14,10 +15,10 @@ import {
  * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token"} RuleId
  * @typedef {"error" | "warning"} Severity
  * @typedef {{ against: string[], ratio: number }} ContrastPromise
- * @typedef {{ css?: string, fallback?: string[], followsContrast?: boolean, kind: string, options?: string[], perComponent?: boolean, presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], removeIn?: string, renamedTo?: string, scaledBy?: string, scopes?: string[], since?: string, status?: string, type?: string, unit?: string, value?: string }} TokenFacts
+ * @typedef {{ css?: string, fallback?: string[], followsContrast?: boolean, kind?: string, modes?: Record<string, string>, options?: string[], perComponent?: boolean, presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], removeIn?: string, renamedTo?: string, scaledBy?: string, scopes?: string[], since?: string, status?: string, type?: string, unit?: string, value?: string }} TokenFacts
  * @typedef {Map<string, TokenFacts>} TokenData
  * @typedef {Partial<Record<RuleId, Record<string, string>>>} Exceptions
- * @typedef {{ exceptions?: Exceptions }} RuleOptions
+ * @typedef {{ base?: Stylesheet, exceptions?: Exceptions }} RuleOptions
  * @typedef {{ line: number, message: string, token: string }} Finding
  * @typedef {{ line: number, message: string, rule: RuleId, severity: Severity, token: string, url: string }} Problem
  * @typedef {((sheet: Stylesheet, data: TokenData, options?: RuleOptions) => Problem[]) & { id: RuleId, severity: Severity }} ThemeRule
@@ -31,6 +32,13 @@ const ABSOLUTE_LENGTH =
   /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem|pt|pc|in|cm|mm|q)\b/gi
 
 const FONT_RELATIVE = /(?<![\w.]|\w-)\d*\.?\d+(?:em|ex|ch|cap|ic|lh)\b|%/i
+
+const RELATIVE_LENGTH =
+  /(?<![\w.]|\w-)\d*\.?\d+(em|ex|cap|ic|lh|[sld]?v(?:[whib]|min|max)|cq(?:[whib]|min|max)|%)(?![\w-])/gi
+
+const DIMENSION = /^(-?\d*\.?\d+)([a-z%]*)$/i
+
+const WEAK = ["none", "transparent"]
 
 const RELATIVE_ORIGIN =
   /\bfrom\s+var\((?:[^()]|\([^()]*\))*\)\s+(?=-?\d*\.?\d+%?[\s)])/gi
@@ -112,17 +120,58 @@ const distance = (a, b) => {
   return previous[b.length]
 }
 
+/** @param {string} name */
+const partsOf = (name) =>
+  name
+    .replace(/^--ui-/, "")
+    .split("-")
+    .filter(Boolean)
+
+/**
+ * @param {string} a
+ * @param {string} b
+ */
+const close = (a, b) => {
+  const shorter = Math.min(a.length, b.length)
+  return distance(a, b) <= (shorter < 3 ? 0 : shorter < 5 ? 1 : 2)
+}
+
 /**
  * @param {string} name
  * @param {string[]} names
+ * @returns {string[]}
  */
-const nearest = (name, names) =>
-  names
-    .map((candidate) => ({ candidate, steps: distance(name, candidate) }))
-    .filter(({ steps }) => steps <= 3)
-    .toSorted(
-      (a, b) => a.steps - b.steps || a.candidate.localeCompare(b.candidate),
-    )[0]?.candidate
+const nearest = (name, names) => {
+  const own = partsOf(name)
+  const ranked = names.flatMap((candidate) => {
+    const free = partsOf(candidate)
+    let near = 0
+    let matched = 0
+    for (const part of own) {
+      const exact = free.indexOf(part)
+      const index =
+        exact === -1 ? free.findIndex((other) => close(part, other)) : exact
+      if (index === -1) continue
+      matched++
+      if (exact === -1) near++
+      free.splice(index, 1)
+    }
+    const unmatched = own.length - matched + free.length
+    return matched > 0 && unmatched <= 1 ? [{ candidate, near, unmatched }] : []
+  })
+  const [best] = ranked.toSorted(
+    (a, b) => a.unmatched - b.unmatched || a.near - b.near,
+  )
+  if (!best) return []
+  const tied = ranked
+    .filter(
+      ({ near, unmatched }) =>
+        unmatched === best.unmatched && near === best.near,
+    )
+    .map(({ candidate }) => candidate)
+    .toSorted()
+  return tied.length <= 3 ? tied : []
+}
 
 /** @param {Stylesheet} sheet */
 const themeTokens = (sheet) =>
@@ -182,7 +231,6 @@ export const tokenData = (tokens) => {
     const value = cssValue(facts, token.$value, paths)
     data.set(facts.cssVar, {
       ...facts,
-      kind: facts.kind ?? "renamed",
       ...(typeof token.$type === "string" && { type: token.$type }),
       ...(value !== undefined && { value }),
     })
@@ -193,7 +241,7 @@ export const tokenData = (tokens) => {
 /**
  * @param {RuleId} id
  * @param {Severity} severity
- * @param {(sheet: Stylesheet, data: TokenData) => Finding[]} find
+ * @param {(sheet: Stylesheet, data: TokenData, options: RuleOptions) => Finding[]} find
  * @returns {ThemeRule}
  */
 const rule = (id, severity, find) =>
@@ -205,7 +253,7 @@ const rule = (id, severity, find) =>
      * @returns {Problem[]}
      */
     (sheet, data, options = {}) =>
-      find(sheet, data)
+      find(sheet, data, options)
         .filter(({ token }) => options.exceptions?.[id]?.[token] === undefined)
         .map(({ line, message, token }) => ({
           line,
@@ -220,7 +268,7 @@ const rule = (id, severity, find) =>
 
 export const unknownToken = rule("unknown-token", "error", (sheet, data) => {
   const names = [...data]
-    .filter(([, facts]) => facts.kind !== "renamed")
+    .filter(([, facts]) => facts.status === undefined)
     .map(([name]) => name)
   return themeTokens(sheet)
     .filter(({ property }) => !data.has(property))
@@ -228,7 +276,7 @@ export const unknownToken = rule("unknown-token", "error", (sheet, data) => {
       const near = nearest(property, names)
       return {
         line,
-        message: `${property} is no opui token: theme.css neither declares it nor lists it as optional, and no stylesheet reads it, so setting it changes nothing.${near ? ` Did you mean ${near}?` : ""} A property your own CSS reads takes a prefix of its own, like --brand-, since --ui- names the library's tokens`,
+        message: `${property} is no opui token: theme.css neither declares it nor lists it as optional, and no stylesheet reads it, so setting it changes nothing.${near.length > 0 ? ` Did you mean ${listed(near)}?` : ""} A property your own CSS reads takes a prefix of its own, like --brand-, since --ui- names the library's tokens`,
         token: property,
       }
     })
@@ -308,14 +356,25 @@ export const switchAncestor = rule("switch-ancestor", "error", (sheet, data) =>
   }),
 )
 
-export const everyScope = rule("every-scope", "error", (sheet, data) => {
+/** @param {Declaration["scope"]} scope */
+const conditions = ({ dark, print, rtl, styles, supportsNot }) =>
+  JSON.stringify({
+    dark,
+    print,
+    rtl,
+    styles: styles.filter(
+      ({ token, value }) => token !== "--ui-contrast" || value !== "more",
+    ),
+    supportsNot,
+  })
+
+export const everyScope = rule("every-scope", "warning", (sheet, data) => {
   const set = themeTokens(sheet).filter(
-    ({ property, scope, value }) =>
-      data.get(property)?.scopes && !scope.contrast && !cssWide(value),
+    ({ property }) => data.get(property)?.scopes,
   )
   const groups = Map.groupBy(
     set,
-    ({ property, scope }) => `${property} ${JSON.stringify(scope)}`,
+    ({ property, scope }) => `${property} ${conditions(scope)}`,
   )
   return [...groups.values()].flatMap((declarations) => {
     const { property } = declarations[0]
@@ -329,31 +388,46 @@ export const everyScope = rule("every-scope", "error", (sheet, data) => {
       (scope) => !classesOf(scope).every((name) => covered.has(name)),
     )
     if (missing.length === 0) return []
-    return declarations
-      .filter(({ rules }) => ruleSelectors(rules).some(isRootSelector))
-      .map(({ line }) => ({
-        line,
-        message: `${property} is set on the root element but not on ${both(missing)}, where theme.css sets it again from the primitives, so inside ${missing.length > 1 ? "those elements" : `a ${missing[0]} element`} it takes the default. Set it on :where(html, ${scopes.join(", ")}), as the example themes do`,
-        token: property,
-      }))
+    const root = declarations.filter(
+      ({ rules, value }) =>
+        !cssWide(value) && ruleSelectors(rules).some(isRootSelector),
+    )
+    const base = root.filter(({ scope }) => !scope.contrast)
+    return (base.length > 0 ? base : root).map(({ line }) => ({
+      line,
+      message: `${property} is set on the root element but not on ${both(missing)}, where theme.css sets it again from the primitives, so inside ${missing.length > 1 ? "those elements" : `a ${missing[0]} element`} it takes the default. Set it on :where(html, ${scopes.join(", ")}), as the example themes do`,
+      token: property,
+    }))
   })
 })
-
-/**
- * @param {Declaration[]} declarations
- * @param {"class" | "media"} trigger
- */
-const coversTrigger = (declarations, trigger) =>
-  declarations.some(
-    ({ scope }) =>
-      scope.contrast &&
-      scope.contrastBy.every((by) => by === trigger || by === "style"),
-  )
 
 const TRIGGERS = /** @type {const} */ ([
   ["media", "@media (prefers-contrast: more)"],
   ["class", ".ui-contrast-more"],
 ])
+
+/**
+ * @param {Declaration} contrast
+ * @param {Declaration} line
+ */
+const appliesWherever = (contrast, line) => {
+  const own = JSON.parse(conditions(contrast.scope))
+  const other = JSON.parse(conditions(line.scope))
+  return (
+    (!own.dark || other.dark) &&
+    (!own.print || other.print) &&
+    (!own.rtl || other.rtl) &&
+    own.supportsNot.every((/** @type {string} */ test) =>
+      other.supportsNot.includes(test),
+    ) &&
+    own.styles.every((/** @type {{ token: string, value?: string }} */ style) =>
+      other.styles.some(
+        (/** @type {{ token: string, value?: string }} */ test) =>
+          test.token === style.token && test.value === style.value,
+      ),
+    )
+  )
+}
 
 /**
  * @param {string} name
@@ -368,6 +442,24 @@ const promiseOf = (name, data) => {
     if (promise) return { depth, from: link, promise }
   }
   return undefined
+}
+
+/**
+ * @param {string} value
+ * @param {TokenFacts | undefined} facts
+ */
+const asStrong = (value, facts) => {
+  const more = facts?.modes?.["more-contrast"]
+  if (more === undefined || facts?.value === undefined) return false
+  const [own, normal, strong] = [value, facts.value, more].map((text) =>
+    tidy(text).toLowerCase().match(DIMENSION),
+  )
+  if (!own || !normal || !strong) return false
+  if (own[2] !== normal[2] || normal[2] !== strong[2]) return false
+  const direction = Math.sign(Number(strong[1]) - Number(normal[1]))
+  return (
+    direction !== 0 && (Number(own[1]) - Number(strong[1])) * direction >= 0
+  )
 }
 
 export const contrastRevert = rule(
@@ -400,35 +492,88 @@ export const contrastRevert = rule(
           pinned(name),
       )
     }
+    /**
+     * @param {string} name
+     * @param {string} entry
+     * @param {number} depth
+     */
+    const standsFor = (name, entry, depth) => {
+      const links = fallbackChain(entry).filter((link) => link.startsWith("--"))
+      const link = depth === -1 ? name : data.get(name)?.fallback?.[depth]
+      return link !== undefined && links.includes(link)
+    }
+    /** @param {string} name */
+    const fillOfPinned = (name) =>
+      [...set.keys()].some((other) => {
+        if (other === name || !pinned(other)) return false
+        const found = promiseOf(other, data)
+        return (
+          found !== undefined &&
+          found.promise.against.some((entry) =>
+            standsFor(name, entry, found.depth),
+          )
+        )
+      })
     return [...set].flatMap(([name, declarations]) => {
       const facts = data.get(name)
       const found = promiseOf(name, data)
       if (!found && !facts?.followsContrast) return []
-      const missing = TRIGGERS.filter(
-        ([trigger]) => !coversTrigger(declarations, trigger),
-      ).map(([, shown]) => shown)
-      if (missing.length === 0) return []
       if (
-        found &&
-        found.promise.against.every((entry) =>
+        found?.promise.against.every((entry) =>
           pinnedAgainst(entry, found.depth),
-        )
+        ) ||
+        fillOfPinned(name)
       ) {
         return []
       }
-      const fix = `Set it again, or to revert-layer, under ${both(missing)}`
-      return declarations
-        .filter(
-          ({ scope, value }) =>
-            !scope.contrast && literal(value, found ? "color" : facts?.type),
+      return declarations.flatMap((line) => {
+        const { scope, value } = line
+        if (
+          scope.contrast ||
+          !literal(value, found ? "color" : facts?.type) ||
+          WEAK.includes(tidy(value).toLowerCase()) ||
+          asStrong(value, facts)
+        ) {
+          return []
+        }
+        const under = TRIGGERS.map(([trigger, shown]) => {
+          const lines = declarations.filter(
+            (other) =>
+              other.scope.contrast &&
+              other.scope.contrastBy.every(
+                (by) => by === trigger || by === "style",
+              ) &&
+              appliesWherever(other, line),
+          )
+          return {
+            losing: lines.at(-1),
+            shown,
+            wins: lines.some((other) => outranks(other, line, sheet.layers)),
+          }
+        }).filter(({ wins }) => !wins)
+        if (under.length === 0) return []
+        const missing = under.map(({ shown }) => shown)
+        const losing = under.flatMap(({ losing, shown }) =>
+          losing ? [`${shown} on line ${losing.line}`] : [],
         )
-        .map(({ line, value }) => ({
-          line,
-          message: found
-            ? `${name}: ${value} is a literal color, so it keeps this value under ${both(missing)}, where the colors theme.css derives get more contrast. ${found.from === name ? name : `${name}, which stands in for ${found.from},`} promises ${found.promise.ratio}:1 against ${both(found.promise.against)}. ${fix}, set what it sits on to a literal color too, or except it with the ratio you measured`
-            : `${name}: ${value} is a literal, so it keeps this value under ${both(missing)}, where more contrast changes what ${name} resolves to: theme.css sets it, or what it reads, again there, and a literal freezes it. ${fix}, or except it with the reason it may stay`,
-          token: name,
-        }))
+        const fix =
+          losing.length === under.length
+            ? `Move ${losing.length > 1 ? "those lines" : "that line"} after this one, in the same or a later layer, at the same or a higher specificity`
+            : `Set it again, or to revert-layer, under ${both(missing)}`
+        const loses =
+          losing.length > 0
+            ? ` The ${losing.length > 1 ? "lines" : "line"} under ${both(losing)} ${losing.length > 1 ? "lose" : "loses"} to this one in the cascade.`
+            : ""
+        return [
+          {
+            line: line.line,
+            message: found
+              ? `${name}: ${value} is a literal color, so it keeps this value under ${both(missing)}, where the colors theme.css derives get more contrast.${loses} ${found.from === name ? name : `${name}, which stands in for ${found.from},`} promises ${found.promise.ratio}:1 against ${both(found.promise.against)}. ${fix}, set what it sits on to a literal color too, or except it with the ratio you measured`
+              : `${name}: ${value} is a literal, so it keeps this value under ${both(missing)}, where more contrast changes what ${name} resolves to: theme.css sets it, or what it reads, again there, and a literal freezes it.${loses} ${fix}, or except it with the reason it may stay`,
+            token: name,
+          },
+        ]
+      })
     })
   },
 )
@@ -499,8 +644,10 @@ const unsetValues = (chain, set, data) => {
 export const restatedFallback = rule(
   "restated-fallback",
   "warning",
-  (sheet, data) => {
+  (sheet, data, { base }) => {
     const set = byToken(sheet)
+    const below = byToken(base ?? { ...sheet, declarations: [] })
+    const known = new Set([...set.keys(), ...below.keys()])
     return [...set].flatMap(([name, declarations]) => {
       const facts = data.get(name)
       const chain = facts?.fallback
@@ -512,7 +659,23 @@ export const restatedFallback = rule(
       ) {
         return []
       }
-      const same = new Set(unsetValues(chain, new Set(set.keys()), data))
+      const lines = below.get(name)
+      if (lines) {
+        const repeated = declarations.map(({ scope, value }) =>
+          lines.find(
+            (line) =>
+              tidy(line.value) === tidy(value) &&
+              JSON.stringify(line.scope) === JSON.stringify(scope),
+          ),
+        )
+        if (!repeated.every(Boolean)) return []
+        return declarations.map(({ line, value }, index) => ({
+          line,
+          message: `${name}: ${tidy(value)} repeats what the base theme sets on its line ${repeated[index]?.line}. Drop the line: the base's value applies without it`,
+          token: name,
+        }))
+      }
+      const same = new Set(unsetValues(chain, known, data))
       if (!declarations.every(({ value }) => same.has(tidy(value)))) return []
       return declarations.map(({ line, value }) => ({
         line,
@@ -523,21 +686,80 @@ export const restatedFallback = rule(
   },
 )
 
+/**
+ * @param {TokenFacts} facts
+ * @param {TokenData} data
+ * @returns {string | undefined}
+ */
+const unsetValue = (facts, data) => {
+  if (facts.value !== undefined) return facts.value
+  for (const link of facts.fallback ?? []) {
+    if (!link.startsWith("--")) return link
+    const value = data.get(link)?.value
+    if (value !== undefined) return value
+  }
+  return undefined
+}
+
+const FOLLOWS = /** @type {const} */ ([
+  [/^(?:em|ex|cap|ic|lh)$/, "the font size"],
+  [/^[sld]?v/, "the viewport"],
+  [/^cq/, "the container"],
+  [/^%$/, "the size it is a percentage of"],
+])
+
 export const scaledSize = rule("scaled-size", "warning", (sheet, data) =>
   themeTokens(sheet).flatMap(({ line, property, value }) => {
-    const primitive = data.get(property)?.scaledBy
-    if (!primitive || cssWide(value) || !absoluteLength(value)) return []
+    const facts = data.get(property)
+    if (!facts || cssWide(value) || !absoluteLength(value)) return []
+    const primitive = facts.scaledBy
+    if (primitive) {
+      if (
+        varsIn(value).some(
+          (token) => token === primitive || data.get(token)?.scaledBy,
+        )
+      ) {
+        return []
+      }
+      return [
+        {
+          line,
+          message: `${property}: ${value} drops ${primitive}, so the size stops following it. Multiply the length by var(${primitive}), or build it from another scaled token. The scaled-size section of the Customizing guide shows how to keep the length you want at the ${primitive} your theme sets`,
+          token: property,
+        },
+      ]
+    }
     if (
-      varsIn(value).some(
-        (token) => token === primitive || data.get(token)?.scaledBy,
-      )
+      facts.type !== "dimension" ||
+      facts.unit === "em" ||
+      /\bvar\(/i.test(value) ||
+      value.match(RELATIVE_LENGTH)
     ) {
       return []
     }
+    const unset = unsetValue(facts, data)
+    const shown = unset === undefined ? "" : expanded(unset, data)
+    const units = [
+      ...new Set(
+        [...shown.matchAll(RELATIVE_LENGTH)].map(([, unit]) =>
+          unit.toLowerCase(),
+        ),
+      ),
+    ]
+    if (units.length === 0 || absoluteLength(shown) || /\bvar\(/i.test(shown)) {
+      return []
+    }
+    const follows = [
+      ...new Set(
+        units.flatMap(
+          (unit) => FOLLOWS.find(([pattern]) => pattern.test(unit))?.[1] ?? [],
+        ),
+      ),
+    ]
     return [
       {
         line,
-        message: `${property}: ${value} drops ${primitive}, so the size stops following it. Write calc(<length> * var(${primitive})), or calc(<length> * var(${primitive}) / <your ${primitive}>) for the length it has at the value your theme sets, or build it from another scaled token`,
+        message: `${property}: ${value} is a fixed length, but its default, ${tidy(shown)}, follows ${both(follows)}, which ${value} doesn't. Write it in ${listed(units)}, as the default does`,
         token: property,
       },
     ]

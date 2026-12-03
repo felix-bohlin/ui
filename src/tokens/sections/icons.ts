@@ -77,6 +77,8 @@ export default {
       description:
         "Smallest step of the icon size scale, for your own icons in x-small controls. No component reads it.",
       tier: "scale",
+      tierReason:
+        "no component reads this step: it is there for your own icons in x-small controls, a scale step beside the steps the components read",
     },
     "--ui-icon-size-small": {
       description:

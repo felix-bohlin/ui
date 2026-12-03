@@ -2,6 +2,7 @@ import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 
 type ThemeToken = {
   dark?: string
+  example?: boolean
   line: number
   moreContrast?: string
   name: string
@@ -16,7 +17,7 @@ export type ThemeSection = {
 }
 
 const HEADER = /^\s*\/\*\s*([^-.\s][^.]*?)(?:\s+-\s+(.*?))?\s*\*\/\s*$/
-const OPTIONAL = /^\s*\/\*\s*(--[\w-]+):\s*(.*?);?\s*\*\/\s*$/
+const OPTIONAL = /^\s*\/\*\s*(Example:\s*)?(--[\w-]+):\s*(.*?);?\s*\*\/\s*$/
 const THEME_SCOPE = /\bhtml\b/
 
 type Line = { line: number } & (
@@ -30,7 +31,7 @@ type Line = { line: number } & (
       value: string
     }
   | { kind: "header"; note?: string; title: string }
-  | { kind: "optional"; name: string; value: string }
+  | { example: boolean; kind: "optional"; name: string; value: string }
 )
 
 const themeLines = (css: string): Line[] => {
@@ -40,20 +41,23 @@ const themeLines = (css: string): Line[] => {
     .filter((comment, index) => comments[index - 1]?.line !== comment.line)
     .flatMap(({ line, rules }): Line[] => {
       const text = lines[line - 1]
-      const header = text.match(HEADER)
-      if (header) {
-        return [{ kind: "header", line, note: header[2], title: header[1] }]
-      }
       const optional = text.match(OPTIONAL)
-      return optional && rules.some((rule) => THEME_SCOPE.test(rule))
-        ? [
-            {
-              kind: "optional",
-              line,
-              name: optional[1],
-              value: optional[2].trim(),
-            },
-          ]
+      if (optional) {
+        return rules.some((rule) => THEME_SCOPE.test(rule))
+          ? [
+              {
+                example: optional[1] !== undefined,
+                kind: "optional",
+                line,
+                name: optional[2],
+                value: optional[3].trim(),
+              },
+            ]
+          : []
+      }
+      const header = text.match(HEADER)
+      return header
+        ? [{ kind: "header", line, note: header[2], title: header[1] }]
         : []
     })
   const declared = declarations
@@ -98,6 +102,7 @@ export const parseThemeTokens = (css: string): ThemeSection[] => {
     if (line.kind === "optional") {
       if (existing) continue
       const token = {
+        ...(line.example && { example: true }),
         line: line.line,
         name: line.name,
         optional: true,
@@ -112,6 +117,7 @@ export const parseThemeTokens = (css: string): ThemeSection[] => {
       continue
     }
     if (existing?.optional && !line.dark) {
+      existing.example = undefined
       existing.optional = undefined
       existing.value = line.value
       continue

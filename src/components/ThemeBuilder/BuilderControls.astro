@@ -164,6 +164,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     isChanged,
     isFollow,
     matchOption,
+    nullIfBase,
     ownTokens,
     scaledValue,
     tidy,
@@ -768,17 +769,10 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       }
     }
 
-    const nullIfBase = (part: Update) =>
-      Object.entries(part).every(([token, written]) =>
-        same(token, written ?? undefined, baseOf(token)),
-      )
-        ? Object.fromEntries(Object.keys(part).map((token) => [token, null]))
-        : part
-
     const applyRemix = (remix: Remix) => {
       const update: Update = {}
       for (const part of remix.parts) {
-        Object.assign(update, nullIfBase(part.tokens))
+        Object.assign(update, nullIfBase(part.tokens, presetTokens(), defaults))
       }
       if (remix.brand) {
         dual.delete("brand")
@@ -971,7 +965,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       } else if (control.kind === "choice" && event.type === "change") {
         const value = (target as HTMLInputElement | HTMLSelectElement).value
         if (target instanceof HTMLInputElement && !target.checked) return
-        write(nullIfBase(choiceTokens(control, value)))
+        write(
+          nullIfBase(choiceTokens(control, value), presetTokens(), defaults),
+        )
       } else if (control.kind === "range") {
         const number = Number((target as HTMLInputElement).value)
         target.setAttribute("aria-valuetext", formatRange(control, number))

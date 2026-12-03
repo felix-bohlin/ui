@@ -5,11 +5,11 @@
  * @typedef {"class" | "media" | "style"} ContrastTrigger
  * @typedef {{ contrast: boolean, contrastBy: ContrastTrigger[], dark: boolean, print: boolean, rtl: boolean, styles: StyleTest[], supportsNot: string[] }} Scope
  * @typedef {{ line: number, rules: string[], scope: Scope, text: string }} Comment
- * @typedef {{ end: number, important: boolean, line: number, property: string, rules: string[], scope: Scope, start: number, value: string }} Declaration
+ * @typedef {{ end: number, important: boolean, layer: string | undefined, line: number, property: string, rules: string[], scope: Scope, start: number, value: string }} Declaration
  * @typedef {{ call: string, chain: string[], fallback: string | undefined, kind: "var", line: number, token: string }} VarRead
  * @typedef {{ call: string, kind: "style", line: number, token: string, value: string | undefined }} StyleRead
  * @typedef {VarRead | StyleRead} Read
- * @typedef {{ comments: Comment[], declarations: Declaration[], reads: Read[] }} Stylesheet
+ * @typedef {{ comments: Comment[], declarations: Declaration[], layers: string[], reads: Read[] }} Stylesheet
  */
 
 /** @param {string} text */
@@ -385,6 +385,160 @@ export const ruleSelectors = (rules) => {
   return selectors
 }
 
+const PSEUDO_ELEMENTS = ["after", "before", "first-letter", "first-line"]
+
+/**
+ * @typedef {[number, number, number]} Specificity
+ */
+
+/**
+ * @param {Specificity} a
+ * @param {Specificity} b
+ */
+const bySpecificity = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
+
+/**
+ * @param {string} selector
+ * @returns {Specificity}
+ */
+export const specificity = (selector) => {
+  /** @type {Specificity} */
+  const total = [0, 0, 0]
+  /** @param {Specificity} part */
+  const add = (part) => part.forEach((count, index) => (total[index] += count))
+  /** @param {string} list */
+  const most = (list) =>
+    listOf(list).map(specificity).toSorted(bySpecificity).at(-1) ?? [0, 0, 0]
+  let index = 0
+  while (index < selector.length) {
+    if (selector[index] === "[") {
+      total[1]++
+      index = closingBracket(selector, index) + 1
+      continue
+    }
+    const head = selector
+      .slice(index)
+      .match(/^(::?|\.|#)?((?:\\.|[\w-])+)(\()?/)
+    if (!head) {
+      index++
+      continue
+    }
+    const [whole, mark = "", name, open] = head
+    let argument = ""
+    if (open) {
+      const end = closing(selector, index + whole.length - 1)
+      argument = selector.slice(index + whole.length, end)
+      index = end + 1
+    } else index += whole.length
+    const lower = name.toLowerCase()
+    if (mark === "#") total[0]++
+    else if (mark === ".") total[1]++
+    else if (
+      mark === "::" ||
+      (mark === ":" && PSEUDO_ELEMENTS.includes(lower))
+    ) {
+      total[2]++
+    } else if (mark === "") total[2]++
+    else if (/^(?:is|matches|not|has)$/.test(lower)) add(most(argument))
+    else if (/^nth-(?:last-)?child$/.test(lower)) {
+      total[1]++
+      const of = argument.match(/\bof\s+([\s\S]*)$/)?.[1]
+      if (of !== undefined) add(most(of))
+    } else if (lower !== "where") total[1]++
+  }
+  return total
+}
+
+/**
+ * @param {string | undefined} layer
+ * @param {string[]} layers
+ * @returns {number[]}
+ */
+const layerRank = (layer, layers) => {
+  if (layer === undefined) return [Infinity]
+  const parts = layer.split(".")
+  return [
+    ...parts.map((_, depth) => {
+      const parent = parts.slice(0, depth).join(".")
+      return layers
+        .filter(
+          (name) =>
+            name.split(".").length === depth + 1 &&
+            (depth === 0 || name.startsWith(`${parent}.`)),
+        )
+        .indexOf(parts.slice(0, depth + 1).join("."))
+    }),
+    Infinity,
+  ]
+}
+
+/**
+ * @param {number[]} a
+ * @param {number[]} b
+ */
+const byRank = (a, b) => {
+  for (let index = 0; index < Math.min(a.length, b.length); index++) {
+    if (a[index] !== b[index]) return a[index] < b[index] ? -1 : 1
+  }
+  return 0
+}
+
+/**
+ * @param {string[]} rules
+ * @returns {Specificity[]}
+ */
+const ruleSpecificities = (rules) => {
+  /** @type {Specificity[]} */
+  let found = []
+  for (const rule of rules) {
+    if (/^@scope\b/.test(rule)) found = []
+    if (rule === "" || rule.startsWith("@")) continue
+    const [parent] = found.toSorted(bySpecificity).toReversed()
+    found = listOf(rule).map((part) => {
+      const own = specificity(part.replaceAll("&", " "))
+      return parent
+        ? /** @type {Specificity} */ (
+            own.map((count, index) => count + parent[index])
+          )
+        : own
+    })
+  }
+  return found
+}
+
+/**
+ * @param {Declaration} declaration
+ * @param {"least" | "most"} end
+ * @returns {Specificity}
+ */
+const specificityOf = (declaration, end) => {
+  const sorted = ruleSpecificities(declaration.rules).toSorted(bySpecificity)
+  return (end === "least" ? sorted[0] : sorted.at(-1)) ?? [0, 0, 0]
+}
+
+/**
+ * @param {Declaration} later
+ * @param {Declaration} earlier
+ * @param {string[]} layers
+ */
+export const outranks = (later, earlier, layers) => {
+  if (later.important !== earlier.important) return later.important
+  const layer = byRank(
+    layerRank(later.layer, layers),
+    layerRank(earlier.layer, layers),
+  )
+  if (layer !== 0) return later.important ? layer < 0 : layer > 0
+  const [scoped, scopedBefore] = [later, earlier].map(({ rules }) =>
+    rules.some((rule) => /^@scope\b/.test(rule)),
+  )
+  if (scoped !== scopedBefore) return scoped
+  const order = bySpecificity(
+    specificityOf(later, "least"),
+    specificityOf(earlier, "most"),
+  )
+  return order === 0 ? later.start > earlier.start : order > 0
+}
+
 /** @param {string} selector */
 const withoutNot = (selector) => {
   let text = selector
@@ -544,9 +698,21 @@ export const scanStylesheet = (css) => {
   const declarations = []
   /** @type {Read[]} */
   const reads = []
-  /** @type {{ rules: string[], scope: Scope }[]} */
-  const stack = [{ rules: [], scope: ROOT_SCOPE }]
+  /** @type {string[]} */
+  const layers = []
+  let anonymous = 0
+  /** @type {{ layer: string | undefined, rules: string[], scope: Scope }[]} */
+  const stack = [{ layer: undefined, rules: [], scope: ROOT_SCOPE }]
   const current = () => stack[stack.length - 1]
+  /** @param {string} name */
+  const layerOf = (name) => {
+    let full = current().layer
+    for (const part of name.split(".")) {
+      full = full === undefined ? part : `${full}.${part}`
+      if (!layers.includes(full)) layers.push(full)
+    }
+    return full
+  }
 
   /**
    * @param {number} from
@@ -558,7 +724,7 @@ export const scanStylesheet = (css) => {
     const lead = text.search(/\S/)
     if (lead === -1) {
       if (terminator === "{") {
-        stack.push({ rules: [...current().rules, ""], scope: current().scope })
+        stack.push({ ...current(), rules: [...current().rules, ""] })
       }
       return
     }
@@ -567,7 +733,12 @@ export const scanStylesheet = (css) => {
     if (terminator === "{") {
       const prelude = tidy(body)
       if (prelude.startsWith("@")) reads.push(...readsIn(body, start, lineOf))
+      const layer = prelude.match(/^@layer\b\s*(.*)$/)?.[1]
       stack.push({
+        layer:
+          layer === undefined
+            ? current().layer
+            : layerOf(layer || `(anonymous ${++anonymous})`),
         rules: [...current().rules, prelude],
         scope: within(current().scope, prelude),
       })
@@ -575,6 +746,8 @@ export const scanStylesheet = (css) => {
     }
     if (body.startsWith("@")) {
       reads.push(...readsIn(body, start, lineOf))
+      const names = tidy(body).match(/^@layer\b\s*(.*)$/)?.[1]
+      for (const name of names ? listOf(names) : []) layerOf(name)
       return
     }
     const head = body.match(/^(--[\w-]*|-?[A-Za-z_][\w-]*)\s*:/)
@@ -584,6 +757,7 @@ export const scanStylesheet = (css) => {
     declarations.push({
       end: start + body.length,
       important,
+      layer: current().layer,
       line: lineOf(start),
       property: head[1],
       rules: current().rules,
@@ -629,5 +803,5 @@ export const scanStylesheet = (css) => {
   }
   segment(from, clean.length, "")
   commentsBefore(clean.length)
-  return { comments, declarations, reads }
+  return { comments, declarations, layers, reads }
 }

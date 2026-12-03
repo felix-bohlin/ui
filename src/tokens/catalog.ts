@@ -45,6 +45,7 @@ export type SpecToken = {
   section: string
   sizeStep?: string
   tier: TokenTier
+  tierReason?: string
   type?: string
   unit?: "em"
   unscaled?: string
@@ -206,6 +207,7 @@ export const specTokens = (
       section: section.key,
       ...(sizeStep && { sizeStep }),
       tier: entry.tier ?? section.tier,
+      ...(entry.tierReason && { tierReason: entry.tierReason }),
       type:
         entry.override && "type" in entry.override ? entry.override.type : type,
       ...(typeof description !== "string" &&

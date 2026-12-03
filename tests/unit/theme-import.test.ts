@@ -67,6 +67,36 @@ describe("parsePaste", () => {
     })
   })
 
+  test("reads a dark line into the dark side of a color, and leaves out one the builder holds no dark side for", () => {
+    expect(
+      parsePaste(`
+        :root {
+          --ui-primary: oklch(0.5 0.2 250);
+          --ui-radius: 4px;
+          --ui-surface: light-dark(oklch(1 0 0), oklch(0.2 0 0));
+        }
+        @media (prefers-color-scheme: dark) {
+          :root {
+            --ui-primary: oklch(0.7 0.15 250);
+            --ui-radius: 8px;
+            --ui-text: oklch(0.9 0 0);
+          }
+        }
+        .ui-dark { --ui-surface: light-dark(oklch(0.9 0 0), oklch(0.1 0 0)); }
+        @media print { :root { --ui-surface: oklch(1 0 0); } }`),
+    ).toEqual({
+      kind: "css",
+      theme: {
+        preset: null,
+        tokens: {
+          "--ui-primary": "light-dark(oklch(0.5 0.2 250), oklch(0.7 0.15 250))",
+          "--ui-radius": "4px",
+          "--ui-surface": "light-dark(oklch(1 0 0), oklch(0.1 0 0))",
+        },
+      },
+    })
+  })
+
   test("recognizes an export built on a preset", () => {
     const paste = parsePaste(
       exportCss({ preset: "material", tokens: { "--ui-radius": "0" } }),

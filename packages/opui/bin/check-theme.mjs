@@ -12,6 +12,12 @@ import { THEME_RULES, exceptionProblems, tokenData } from "./theme-rules.mjs"
 /** @type {TokenData | undefined} */
 let packageData
 
+/** @type {string[] | undefined} */
+let libraryLayers
+
+/** @type {Map<string, import("./stylesheet.mjs").Stylesheet>} */
+const bases = new Map()
+
 /** @type {WeakMap<object, TokenData>} */
 const parsed = new WeakMap()
 
@@ -32,17 +38,38 @@ const dataOf = (tokens) => {
   return /** @type {TokenData} */ (parsed.get(tokens))
 }
 
+/** @param {string} css */
+const layered = (css) => {
+  libraryLayers ??= scanStylesheet(
+    readFileSync(new URL("../css/layers.css", import.meta.url), "utf8"),
+  ).layers
+  const sheet = scanStylesheet(css)
+  return { ...sheet, layers: [...new Set([...libraryLayers, ...sheet.layers])] }
+}
+
+/** @param {string} css */
+const baseOf = (css) => {
+  if (!bases.has(css)) {
+    bases.clear()
+    bases.set(css, layered(css))
+  }
+  return bases.get(css)
+}
+
 /**
  * @param {string} css
- * @param {{ exceptions?: Exceptions, tokens?: object }} [options]
+ * @param {{ base?: string, exceptions?: Exceptions, tokens?: object }} [options]
  * @returns {{ excepted: (Problem & { reason: string })[], problems: Problem[], tokens: number }}
  */
-export const checkTheme = (css, { exceptions = {}, tokens } = {}) => {
+export const checkTheme = (css, { base, exceptions = {}, tokens } = {}) => {
   const invalid = exceptionProblems(exceptions)
   if (invalid.length > 0) throw new TypeError(invalid.join("\n"))
   const data = dataOf(tokens)
-  const sheet = scanStylesheet(css)
-  const found = THEME_RULES.flatMap((check) => check(sheet, data)).toSorted(
+  const sheet = layered(css)
+  const options = { base: base === undefined ? undefined : baseOf(base) }
+  const found = THEME_RULES.flatMap((check) =>
+    check(sheet, data, options),
+  ).toSorted(
     (a, b) =>
       a.line - b.line ||
       a.rule.localeCompare(b.rule) ||

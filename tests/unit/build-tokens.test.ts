@@ -234,10 +234,13 @@ test("tokens.json lists the scopes theme.css derives a token on again, the compo
   expect(opui("--ui-chip-font-size")).not.toHaveProperty("unit")
 })
 
-test("tokens.json gives each length token whose name names a space or the size of a part the primitive it follows, unless its spec says why it follows neither", () => {
-  expect(opui("--ui-button-padding-inline")?.scaledBy).toBe("--ui-space-scale")
-  expect(opui("--ui-tabs-size")?.scaledBy).toBe("--ui-density")
+test("tokens.json gives a length token the primitive its default reads as scaledBy, and none to one whose default reads neither", () => {
+  expect(opui("--ui-card-padding")?.scaledBy).toBe("--ui-space-scale")
+  expect(opui("--ui-button-size")?.scaledBy).toBe("--ui-density")
   expect(opui("--ui-badge-size")?.scaledBy).toBe("--ui-space-scale")
+  expect(opui("--ui-button-padding-inline")).not.toHaveProperty("scaledBy")
+  expect(opui("--ui-tabs-size")).not.toHaveProperty("scaledBy")
+  expect(opui("--ui-range-thumb-size")).not.toHaveProperty("scaledBy")
   expect(opui("--ui-safe-area-inset-block-start")).not.toHaveProperty(
     "scaledBy",
   )
@@ -295,6 +298,7 @@ test("samples the scale check must flag and must keep", () => {
         ),
       ],
       [
+        token("--ui-space-4", "calc(1rem * var(--ui-space-scale))"),
         token("--ui-card-gap", "var(--ui-space-4)"),
         token("--ui-card-padding", "var(--ui-card-gap)", "a reason"),
       ],
@@ -308,7 +312,7 @@ test("samples the scale check must flag and must keep", () => {
   ])
   expect(scaleProblems([token("--ui-card-gap", "12px")])).toEqual([
     expect.stringContaining(
-      "names a space, so tokens.json says a length a theme gives it follows --ui-space-scale",
+      "names a space, so a theme expects it to follow --ui-space-scale, but its default 12px is an absolute length that doesn't",
     ),
   ])
   expect(
@@ -337,8 +341,6 @@ test("samples the scale check must flag and must keep", () => {
     ["--ui-space-4", "--ui-space-scale"],
     ["--ui-card-padding", "--ui-space-scale"],
     ["--ui-badge-size", "--ui-space-scale"],
-    ["--ui-tabs-size", "--ui-density"],
-    ["--ui-card-gap", "--ui-space-scale"],
   ])
 })
 

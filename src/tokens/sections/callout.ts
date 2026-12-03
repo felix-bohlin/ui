@@ -2,6 +2,10 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "callout",
+  readBy: {
+    toaster:
+      "a toast is a callout, so its font size, padding and radius fall back to the callout's before the toast tokens",
+  },
   tier: "component",
   title: "Callout",
   tokens: [

@@ -2,6 +2,10 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "progress",
+  readBy: {
+    meter:
+      "a meter draws its value as a progress bar does, so the edge at the end of the value follows the progress bar's",
+  },
   tier: "component",
   title: "Progress",
   tokens: [

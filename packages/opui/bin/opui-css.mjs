@@ -19,7 +19,7 @@ const { version } = JSON.parse(
 const USAGE = `opui-css ${version}
 
 Usage: npx opui-css skill [--dir <path>] [--force]
-       npx opui-css check <file or folder>... [--exceptions <file>]
+       npx opui-css check <file or folder>... [--base <file>] [--exceptions <file>]
 
 Commands:
   skill                Copy the opui agent skill into .claude/skills/opui
@@ -27,6 +27,7 @@ Commands:
                        and in the .html and .css files of a folder
 
 Options:
+  --base <file>        Compare each theme with the theme it builds on, such as an example theme
   --dir <path>         Copy the skill into <path>/opui instead, for another agent's skills folder
   --exceptions <file>  Skip the theme problems a JSON file lists by rule and token, with the reason
   --force              Replace an existing copy of the skill
@@ -43,6 +44,7 @@ try {
   parsed = parseArgs({
     allowPositionals: true,
     options: {
+      base: { type: "string" },
       dir: { type: "string" },
       exceptions: { type: "string" },
       force: { type: "boolean" },
@@ -116,6 +118,19 @@ if (positionals[0] === "check") {
       process.exit(1)
     }
   }
+  const baseFile =
+    values.base === undefined ? undefined : path.resolve(values.base)
+  let base
+  if (baseFile !== undefined) {
+    try {
+      base = readFileSync(baseFile, "utf8")
+    } catch (error) {
+      console.error(
+        `${shownPath(baseFile)}: ${error.code === "ENOENT" ? "not found" : error.message}`,
+      )
+      process.exit(1)
+    }
+  }
   const { checkHtml, checkTheme } = await import("./check.mjs")
   if (pages.length > 0 || stylesheets.length === 0) {
     try {
@@ -142,7 +157,10 @@ if (positionals[0] === "check") {
   for (const file of files) {
     const css = file.endsWith(".css")
     const result = css
-      ? checkTheme(readFileSync(file, "utf8"), { exceptions })
+      ? checkTheme(readFileSync(file, "utf8"), {
+          base: file === baseFile ? undefined : base,
+          exceptions,
+        })
       : checkHtml(readFileSync(file, "utf8"))
     if (css) {
       tokens += result.tokens
@@ -215,7 +233,14 @@ if (positionals[0] !== "skill" || positionals.length > 1) {
   fail(`Unknown command: ${positionals.join(" ")}`)
 }
 
-if (values.exceptions !== undefined) fail("--exceptions is an option of check.")
+const checkOptions = ["base", "exceptions"].filter(
+  (name) => values[name] !== undefined,
+)
+if (checkOptions.length > 0) {
+  fail(
+    `${checkOptions.map((name) => `--${name}`).join(" and ")} ${checkOptions.length > 1 ? "are options" : "is an option"} of check.`,
+  )
+}
 
 const source = path.join(packageDir, "skills", "opui")
 const target = path.resolve(

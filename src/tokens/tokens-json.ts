@@ -1,9 +1,5 @@
 import { varOf } from "../../packages/opui/bin/stylesheet.mjs"
-import {
-  nameScale,
-  parseTokenName,
-  sizeFamily,
-} from "../component-api/token-names.ts"
+import { parseTokenName, sizeFamily } from "../component-api/token-names.ts"
 import type { DtcgToken } from "../utils/dtcg-tokens.ts"
 import type { CatalogToken } from "./catalog.ts"
 import { deprecationNote, type DeprecatedToken } from "./deprecated.ts"
@@ -16,7 +12,7 @@ const ABSOLUTE_LENGTH = /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem)\b/g
 export const tokenPath = (group: string, name: string) =>
   `${group}.${name.replace(/^--/, "")}`
 
-const absoluteLength = (value: string) =>
+export const absoluteLength = (value: string) =>
   [...value.matchAll(ABSOLUTE_LENGTH)].some(
     ([, number]) => Number(number) !== 0,
   )
@@ -41,13 +37,6 @@ export const scaledTokens = (
         grew = true
       }
     }
-  }
-  for (const token of scalable) {
-    const primitive = nameScale(token.name)
-    if (scaled.has(token.name) || !primitive || absoluteLength(token.value)) {
-      continue
-    }
-    scaled.set(token.name, primitive)
   }
   return scaled
 }

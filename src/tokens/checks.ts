@@ -1,12 +1,22 @@
 import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
-import { nameScale } from "../component-api/token-names.ts"
+import {
+  kebab,
+  nameScale,
+  parseTokenName,
+  sizeFamily,
+} from "../component-api/token-names.ts"
 import type { DtcgToken } from "../utils/dtcg-tokens.ts"
 import type { CatalogToken, SpecToken } from "./catalog.ts"
 import { TOKEN_FORMAT, VENDOR } from "./format.ts"
 import { localResolver } from "./local-defaults.ts"
 import type { TokenSection } from "./spec.ts"
 import { parseThemeTokens } from "./theme-css.ts"
-import { readsScale, scaledTokens, tokenPath } from "./tokens-json.ts"
+import {
+  absoluteLength,
+  readsScale,
+  scaledTokens,
+  tokenPath,
+} from "./tokens-json.ts"
 
 const THEME = "packages/opui/css/theme.css"
 const specFile = (key: string) => `src/tokens/sections/${key}.ts`
@@ -135,6 +145,14 @@ export const themeCssProblems = (
       } else if (line.optional && tidy(line.value) !== tidy(token.line!)) {
         problems.push(
           `${at} lists ${line.name}: ${line.value}, but its spec gives ${token.line}: the line holds the first link of its fallback, or the entry's example`,
+        )
+      } else if (line.optional && !line.example && token.example) {
+        problems.push(
+          `${at} lists ${line.name}: ${line.value} as if an unset theme got it, but it is the entry's example: write /* Example: ${line.name}: ${line.value}; */`,
+        )
+      } else if (line.example && !token.example) {
+        problems.push(
+          `${at} marks ${line.name}: ${line.value} as an example, but it is what an unset theme gets, the first link of its fallback: drop "Example:"`,
         )
       }
     }
@@ -384,22 +402,22 @@ export const scaleProblems = (tokens: CatalogToken[]) => {
   return themed.flatMap((token) => {
     const at = `${specFile(token.section)}: ${token.name}`
     const named = nameScale(token.name)
+    const read = readsScale(token.value, scaled)
     if (token.unscaled !== undefined) {
       if (!named) {
         return [
-          `${at} says why it follows neither --ui-density nor --ui-space-scale, but its name names neither a space nor the size of a part, so tokens.json gives it no scaledBy anyway: remove unscaled`,
+          `${at} says why it follows neither --ui-density nor --ui-space-scale, but its name names neither a space nor the size of a part, so no theme expects it to: remove unscaled`,
         ]
       }
-      const read = readsScale(token.value, scaled)
       return read
         ? [
             `${at} says why it follows neither --ui-density nor --ui-space-scale, but its default ${token.value} follows ${read}: remove unscaled`,
           ]
         : []
     }
-    if (!named || scaled.has(token.name)) return []
+    if (!named || read || !absoluteLength(token.value)) return []
     return [
-      `${at} names ${named === "--ui-space-scale" ? "a space" : "the size of a part"}, so tokens.json says a length a theme gives it follows ${named} (scaledBy), but its default ${token.value} is an absolute length that doesn't: scale the default by ${named}, or say in the entry's unscaled why it follows neither`,
+      `${at} names ${named === "--ui-space-scale" ? "a space" : "the size of a part"}, so a theme expects it to follow ${named}, but its default ${token.value} is an absolute length that doesn't: scale the default by ${named}, make it relative to the text, or say in the entry's unscaled why it follows neither`,
     ]
   })
 }
@@ -511,4 +529,169 @@ export const exportedTokens = (resolver: unknown) => {
     ),
     version,
   }
+}
+
+const sheetName = (file: string) =>
+  file.replace(/^.*\//, "").replace(/\.css$/, "")
+
+const listed = (items: string[]) =>
+  items.length > 1
+    ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`
+    : (items[0] ?? "")
+
+const mostOf = (items: string[]) =>
+  [...Map.groupBy(items, (item) => item)].toSorted(
+    ([, a], [, b]) => b.length - a.length,
+  )[0]?.[0]
+
+export const tierProblems = ({
+  components,
+  sections,
+  sheets,
+  themes,
+  tokens,
+}: {
+  components: { name: string; page: string; stylesheets: string[] }[]
+  sections: TokenSection[]
+  sheets: { css: string; file: string }[]
+  themes: string[]
+  tokens: SpecToken[]
+}) => {
+  const themed = tokens.filter(inTheme)
+  const byName = new Map(themed.map((token) => [token.name, token]))
+  const reads = new Map<string, Map<string, string>>()
+  for (const { css, file } of sheets) {
+    const sheet = sheetName(file)
+    for (const { line, token } of scanStylesheet(css).reads) {
+      const at = reads.get(token) ?? new Map<string, string>()
+      if (!at.has(sheet)) at.set(sheet, `${file}:${line}`)
+      reads.set(token, at)
+    }
+  }
+  const readers = new Map<string, Set<string>>()
+  const link = (from: string, value: string) => {
+    for (const name of value.match(/--ui-[\w-]+/g) ?? []) {
+      if (name !== from) {
+        readers.set(name, (readers.get(name) ?? new Set()).add(from))
+      }
+    }
+  }
+  for (const css of themes) {
+    for (const { property, value } of scanStylesheet(css).declarations) {
+      if (property.startsWith("--ui-")) link(property, value)
+    }
+  }
+  for (const token of themed) {
+    if (token.fallback !== undefined) link(token.name, token.fallback)
+  }
+  const sheetsOf = (name: string, seen = new Set([name])) => {
+    const found = new Set(reads.get(name)?.keys())
+    for (const by of readers.get(name) ?? []) {
+      if (seen.has(by)) continue
+      seen.add(by)
+      for (const sheet of sheetsOf(by, seen)) found.add(sheet)
+    }
+    return found
+  }
+  const pages = new Map<string, Set<string>>()
+  for (const { page, stylesheets } of components) {
+    for (const sheet of stylesheets) {
+      pages.set(sheet, (pages.get(sheet) ?? new Set()).add(page))
+    }
+  }
+  const pagesOf = (sheets: Iterable<string>) =>
+    new Set([...sheets].flatMap((sheet) => [...(pages.get(sheet) ?? [sheet])]))
+  const homes = new Map(
+    components.map((component) => [component.name, component.stylesheets]),
+  )
+  const sectionOf = new Map(sections.map((section) => [section.key, section]))
+  const files = (sheets: Iterable<string>) =>
+    listed([...sheets].toSorted().map((sheet) => `${sheet}.css`))
+  const problems: string[] = []
+  const explained = new Set<string>()
+
+  const families = Map.groupBy(
+    themed.filter((token) => token.tier === "global"),
+    (token) => parseTokenName(token.name)?.family ?? token.name,
+  )
+  for (const members of families.values()) {
+    const read = new Set(members.flatMap((token) => [...sheetsOf(token.name)]))
+    if (pagesOf(read).size !== 1) continue
+    for (const token of members) explained.add(token.name)
+    const left = members.filter((token) => token.tierReason === undefined)
+    if (left.length === 0) continue
+    const [them, they, stay] =
+      left.length > 1 ? ["them", "they", "stay"] : ["it", "it", "stays"]
+    problems.push(
+      `${specFile(left[0]!.section)}: ${listed(left.map((token) => token.name))} ${left.length > 1 ? "are global tokens" : "is a global token"}, but only ${files(read)}, which one component uses, read${read.size > 1 ? "" : "s"} ${them}: give ${them} the tier component, or say in tierReason why ${they} ${stay} global`,
+    )
+  }
+
+  const steps = Map.groupBy(
+    themed,
+    (token) => sizeFamily(token.name)?.[0] ?? token.name,
+  )
+  for (const [stem, members] of steps) {
+    const tier =
+      byName.get(stem)?.tier ?? mostOf(members.map((token) => token.tier))
+    for (const token of members) {
+      if (token.tier === tier) continue
+      explained.add(token.name)
+      if (token.tierReason !== undefined) continue
+      problems.push(
+        `${specFile(token.section)}: ${token.name} is a ${token.tier} token, but the other steps of ${stem} are ${tier}: give it their tier, or say in tierReason why it differs`,
+      )
+    }
+  }
+
+  const used = new Set<string>()
+  for (const token of themed) {
+    if (token.tier === "scale") {
+      for (const at of reads.get(token.name)?.values() ?? []) {
+        problems.push(
+          `${at} reads ${token.name}, a scale token, which no component reads: read a global token, or make it global`,
+        )
+      }
+    }
+    if (token.tier !== "component") continue
+    const read = reads.get(token.name) ?? new Map<string, string>()
+    const parsed = parseTokenName(token.name)
+    if (parsed?.kind !== "component") {
+      if (pagesOf(read.keys()).size > 1) {
+        problems.push(
+          `${specFile(token.section)}: ${token.name} is a component token, but ${files(read.keys())}, which several components use, read it: make it global`,
+        )
+      }
+      continue
+    }
+    const owners = parsed.components ?? []
+    const home = new Set(
+      owners.flatMap((owner) => homes.get(owner) ?? [kebab(owner)]),
+    )
+    for (const [sheet, at] of read) {
+      if (home.has(sheet)) continue
+      if (sectionOf.get(token.section)?.readBy?.[sheet] !== undefined) {
+        used.add(`${token.section} ${sheet}`)
+        continue
+      }
+      problems.push(
+        `${at} reads ${token.name}, a component token of ${listed(owners)}: make it global, or list ${sheet} in the readBy of ${specFile(token.section)} with the reason another component reads it`,
+      )
+    }
+  }
+  for (const section of sections) {
+    for (const sheet of Object.keys(section.readBy ?? {})) {
+      if (used.has(`${section.key} ${sheet}`)) continue
+      problems.push(
+        `${specFile(section.key)}: readBy lists ${sheet}, but ${sheet}.css reads none of the section's component tokens from outside their components: drop the entry`,
+      )
+    }
+  }
+  for (const token of themed) {
+    if (token.tierReason === undefined || explained.has(token.name)) continue
+    problems.push(
+      `${specFile(token.section)}: ${token.name} says why its tier differs, but its readers and its steps agree with it: remove tierReason`,
+    )
+  }
+  return problems
 }

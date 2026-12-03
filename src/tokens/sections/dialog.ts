@@ -2,6 +2,10 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "dialog",
+  readBy: {
+    drawer:
+      "a drawer is a dialog, so its background, padding and shadow fall back to the dialog's",
+  },
   tier: "component",
   title: "Dialog",
   tokens: [

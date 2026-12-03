@@ -2,6 +2,13 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "button",
+  readBy: {
+    copy: "the label that shows over the copy button is drawn as a button, so it takes the button's accent, edge, font weight, inline padding, radius and shadow",
+    "toggle-button":
+      "a toggle button is drawn as a button, so it follows the button's radius and `--ui-button-hover`",
+    "toggle-group":
+      "the toggle buttons of a group are drawn as buttons, so the group's corners follow the button's radius",
+  },
   tier: "component",
   title: "Button",
   tokens: [

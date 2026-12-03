@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs"
+import paletteSource from "@opui/core/palette.css?raw"
+import themeSource from "@opui/css/theme.css?raw"
 import { describe, expect, expectTypeOf, test } from "vitest"
+import { stylesheets } from "../../scripts/build-tokens.mjs"
+import { stylesheetsOf } from "../../src/component-api/catalog"
+import type { ComponentApi } from "../../src/component-api/types"
 import { buildTokens } from "../../src/tokens/build"
 import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
 import { deprecationProblems } from "../../src/tokens/deprecated"
@@ -9,7 +15,9 @@ import {
   renameProblems,
   specProblems,
   themeCssProblems,
+  tierProblems,
 } from "../../src/tokens/checks"
+import { TOKEN_SECTIONS } from "../../src/tokens/sections"
 import type { TokenEntry, TokenSection } from "../../src/tokens/spec"
 import { parseThemeTokens, setThemeToken } from "../../src/tokens/theme-css"
 
@@ -97,7 +105,7 @@ const theme = `@layer theme.base {
   :where(html) {
     /* Globals */
     --ui-border-width: 1px;
-    /* --ui-control-bg-color: var(--ui-surface); */
+    /* Example: --ui-control-bg-color: var(--ui-surface); */
     --ui-font-size-body: 1rem;
     --ui-primary: blue;
     --ui-space-4: 1rem;
@@ -106,7 +114,7 @@ const theme = `@layer theme.base {
     /* --ui-panel-padding: var(--ui-space-4); */
     /* --ui-panel-padding-block: var(--ui-panel-padding); */
     /* --ui-panel-border-width: var(--ui-border-width); */
-    /* --ui-panel-title-font-size: var(--ui-font-size-body); */
+    /* Example: --ui-panel-title-font-size: var(--ui-font-size-body); */
     /* --ui-panel-hover: shade; */
     /* --ui-panel-accent-filled: var(--ui-primary); */
   }
@@ -157,7 +165,7 @@ describe("the theme.css reader", () => {
     ])
   })
 
-  test("reads light, dark, more-contrast and optional values", () => {
+  test("reads light, dark, more-contrast, optional and example values", () => {
     const parsed = parseThemeTokens(`@layer theme.base {
   :where(html) {
     /* Text - text colors */
@@ -169,6 +177,7 @@ describe("the theme.css reader", () => {
 
     /* Motion */
     --x-motion: 1;
+    /* Example: --x-ease: linear; */
   }
 
   :where(html.ui-dark) {
@@ -216,7 +225,16 @@ describe("the theme.css reader", () => {
       {
         note: undefined,
         title: "Motion",
-        tokens: [{ line: 11, name: "--x-motion", value: "1" }],
+        tokens: [
+          { line: 11, name: "--x-motion", value: "1" },
+          {
+            example: true,
+            line: 12,
+            name: "--x-ease",
+            optional: true,
+            value: "linear",
+          },
+        ],
       },
     ])
   })
@@ -560,8 +578,8 @@ describe("the theme.css check", () => {
       )
       .replace("--ui-primary: blue;", "/* --ui-primary: blue; */")
       .replace(
-        "/* --ui-panel-title-font-size: var(--ui-font-size-body); */\n    /* --ui-panel-hover: shade; */",
-        "/* --ui-panel-hover: shade; */\n    /* --ui-panel-title-font-size: var(--ui-font-size-body); */",
+        "/* Example: --ui-panel-title-font-size: var(--ui-font-size-body); */\n    /* --ui-panel-hover: shade; */",
+        "/* --ui-panel-hover: shade; */\n    /* Example: --ui-panel-title-font-size: var(--ui-font-size-body); */",
       )
     expect(themeCssProblems(changed, tokens, sections)).toEqual([
       "packages/opui/css/theme.css:7 lists --ui-primary as optional, but its spec says a theme always has it: declare it, or give its entry a fallback or an example",
@@ -569,6 +587,27 @@ describe("the theme.css check", () => {
       'src/tokens/sections/globals.ts lists --ui-space-4, which theme.css neither declares nor lists under "Globals"',
       "packages/opui/css/theme.css:12 lists --ui-panel-padding-block: var(--ui-space-4), but its spec gives var(--ui-panel-padding): the line holds the first link of its fallback, or the entry's example",
       "src/tokens/sections/panel.ts lists --ui-panel-title-font-size where theme.css has --ui-panel-hover: list the entries in theme.css order",
+    ])
+  })
+
+  test("flags an example line without its mark, and a mark on the value an unset theme gets", () => {
+    expect(
+      themeCssProblems(
+        theme
+          .replace(
+            "/* Example: --ui-control-bg-color: var(--ui-surface); */",
+            "/* --ui-control-bg-color: var(--ui-surface); */",
+          )
+          .replace(
+            "/* --ui-panel-hover: shade; */",
+            "/* Example: --ui-panel-hover: shade; */",
+          ),
+        tokens,
+        sections,
+      ),
+    ).toEqual([
+      "packages/opui/css/theme.css:5 lists --ui-control-bg-color: var(--ui-surface) as if an unset theme got it, but it is the entry's example: write /* Example: --ui-control-bg-color: var(--ui-surface); */",
+      'packages/opui/css/theme.css:15 marks --ui-panel-hover: shade as an example, but it is what an unset theme gets, the first link of its fallback: drop "Example:"',
     ])
   })
 
@@ -624,6 +663,126 @@ describe("the read check", () => {
       "--ui-control-bg-color has a default per component in its spec, but every stylesheet reads it with one fallback: give it that fallback instead",
       "--ui-panel-padding-block is in the token spec, but no stylesheet reads it: read it, or remove it from the spec",
       "--ui-panel-accent-filled is in the token spec, but no stylesheet reads it: read it, or remove it from the spec",
+    ])
+  })
+})
+
+describe("the tier check", () => {
+  test("keeps the repo's tiers, which follow the stylesheets that read each token", () => {
+    const apis = Object.entries(
+      import.meta.glob<ComponentApi>("../../src/component-api/*/api.ts", {
+        eager: true,
+        import: "default",
+      }),
+    )
+    expect(apis.length).toBeGreaterThan(50)
+    expect(
+      tierProblems({
+        components: apis.map(([file, api]) => ({
+          name: api.component,
+          page: api.page ?? file.split("/").at(-2)!,
+          stylesheets: stylesheetsOf(api),
+        })),
+        sections: TOKEN_SECTIONS,
+        sheets: stylesheets()
+          .filter((file: string) => !file.endsWith("/palette.css"))
+          .map((file: string) => ({ css: readFileSync(file, "utf8"), file })),
+        themes: [themeSource, paletteSource],
+        tokens: tokenCatalog({ palette: paletteSource, theme: themeSource }),
+      }),
+    ).toEqual([])
+  })
+
+  test("flags a global read by one component, a component token another component reads, mixed steps, a scale read and stale reasons", () => {
+    const card = {
+      key: "card",
+      readBy: {
+        accordion: "a sample",
+        dialog: "a dialog is a card surface",
+      },
+      tier: "component",
+      title: "Card",
+      tokens: {
+        "--ui-card-gap": {
+          description: { what: "Gap of `Card`" },
+          fallback: "var(--ui-space-4)",
+          kind: "optional",
+        },
+        "--ui-card-padding": {
+          description: { what: "Padding of `Card`" },
+          fallback: "var(--ui-space-4)",
+          kind: "optional",
+        },
+      },
+    } satisfies TokenSection
+    const shared = {
+      key: "shared",
+      tier: "global",
+      title: "Shared",
+      tokens: {
+        "--ui-icon-size-x-small": {
+          description: "An icon step.",
+          tier: "scale",
+          tierReason: "a sample",
+        },
+        "--ui-radius": { description: "Corners." },
+        "--ui-radius-large": { description: "Large corners.", tier: "scale" },
+        "--ui-radius-small": { description: "Small corners." },
+        "--ui-space-4": { description: "A space step." },
+        "--ui-underline-offset": {
+          description: "Gap under a link.",
+          tier: "component",
+        },
+        "--ui-underline-thickness": { description: "Link underline." },
+      },
+    } satisfies TokenSection
+    expect(
+      tierProblems({
+        components: [
+          { name: "Card", page: "card", stylesheets: ["card"] },
+          { name: "Dialog", page: "dialog", stylesheets: ["card", "dialog"] },
+          {
+            name: "Typography",
+            page: "typography",
+            stylesheets: ["link", "typography"],
+          },
+        ],
+        sections: [card, shared],
+        sheets: [
+          {
+            css: ".ui-card { padding: var(--ui-card-padding, var(--ui-space-4)); border-radius: var(--ui-radius); text-underline-offset: var(--ui-underline-offset); }",
+            file: "card.css",
+          },
+          {
+            css: ".ui-dialog { padding: var(--ui-card-padding, var(--ui-space-4)); gap: var(--ui-card-gap, var(--ui-space-4)); }",
+            file: "dialog.css",
+          },
+          {
+            css: ".ui-drawer {\n  gap: var(--ui-card-gap, var(--ui-space-4));\n}",
+            file: "drawer.css",
+          },
+          {
+            css: ".ui-link { text-decoration-thickness: var(--ui-underline-thickness); text-underline-offset: var(--ui-underline-offset); }",
+            file: "link.css",
+          },
+          {
+            css: "kbd {\n  border-radius: var(--ui-radius-small);\n}\n.ui-panel {\n  border-radius: var(--ui-radius-large);\n}",
+            file: "typography.css",
+          },
+        ],
+        themes: [
+          ":where(html) { --ui-radius-small: min(var(--ui-radius), 5px); }",
+        ],
+        tokens: specTokens("", [card, shared]),
+      }),
+    ).toEqual([
+      "src/tokens/sections/shared.ts: --ui-underline-thickness is a global token, but only link.css, which one component uses, reads it: give it the tier component, or say in tierReason why it stays global",
+      "src/tokens/sections/shared.ts: --ui-radius-large is a scale token, but the other steps of --ui-radius are global: give it their tier, or say in tierReason why it differs",
+      "drawer.css:2 reads --ui-card-gap, a component token of Card: make it global, or list drawer in the readBy of src/tokens/sections/card.ts with the reason another component reads it",
+      "typography.css:5 reads --ui-radius-large, a scale token, which no component reads: read a global token, or make it global",
+      "src/tokens/sections/shared.ts: --ui-underline-offset is a component token, but card.css and link.css, which several components use, read it: make it global",
+      "src/tokens/sections/card.ts: readBy lists accordion, but accordion.css reads none of the section's component tokens from outside their components: drop the entry",
+      "src/tokens/sections/shared.ts: --ui-icon-size-x-small says why its tier differs, but its readers and its steps agree with it: remove tierReason",
     ])
   })
 })

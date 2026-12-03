@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
   NAME_EXCEPTIONS,
   nameProblem,
@@ -7,6 +8,7 @@ import {
   parseTokenName,
   partProblem,
   sizeFamily,
+  SPACE_STEPS,
   tokenName,
   tokenPrefix,
   tokenType,
@@ -141,7 +143,7 @@ describe("parsing a name", () => {
         "--ui-on-primary-tonal",
         "--ui-palette-on-tonal",
         "--ui-radius-round",
-        "--ui-space-0-5",
+        "--ui-space-12",
         "--ui-state-hover-alpha-light",
         "--ui-surface-tonal-hover",
         "--ui-text-strength-dark",
@@ -198,7 +200,7 @@ describe("parsing a name", () => {
       [
         "global",
         "space step",
-        { family: "space", name: "--ui-space-0-5", step: "0-5" },
+        { family: "space", name: "--ui-space-12", step: "12" },
       ],
       [
         "global",
@@ -270,9 +272,21 @@ describe("parsing a name", () => {
         "--ui-button-small-radius",
         "--ui-duration-h1",
         "--ui-shadow-kbd",
+        "--ui-space-0-5",
+        "--ui-space-999",
         "--ui-space-hue",
       ].map(parseTokenName),
-    ).toEqual(Array(6).fill(undefined))
+    ).toEqual(Array(8).fill(undefined))
+  })
+
+  test("SPACE_STEPS are the space steps theme.css declares, in order", () => {
+    expect(
+      scanStylesheet(
+        readFileSync("packages/opui/css/theme.css", "utf8"),
+      ).declarations.flatMap(
+        ({ property }) => property.match(/^--ui-space-(\d+)$/)?.slice(1) ?? [],
+      ),
+    ).toEqual(SPACE_STEPS)
   })
 
   test("PARTS lists the parts the catalog's component entries use, and only those", () => {

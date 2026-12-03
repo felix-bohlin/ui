@@ -23,7 +23,6 @@ export default {
           "`--ui-control-on-accent`, else `--ui-on-primary` in light mode and near-white in dark mode",
         what: "Color of the mark on a checked `Checkbox`, `Radio` and `Switch`. Set it with `--ui-choice-accent`",
       },
-      example: "var(--ui-on-primary)",
       fallback:
         "var(--ui-control-on-accent, light-dark(var(--ui-on-primary), var(--ui-on-fill)))",
       kind: "optional",
@@ -32,7 +31,6 @@ export default {
       description: {
         what: "Background of the unchecked `Checkbox` and `Radio` input",
       },
-      example: "var(--ui-surface)",
       fallback: "var(--ui-control-bg-color, var(--ui-surface))",
       kind: "optional",
     },
@@ -174,10 +172,10 @@ export default {
     },
     "--ui-switch-thumb-border-color": {
       description: {
+        note: "`--ui-border-color` outlines it.",
         unset: "the thumb has no border",
         what: "Border of the `Switch` thumb, `--ui-border-width` wide",
       },
-      example: "var(--ui-border-color)",
       fallback: "var(--_thumb-bg-color)",
       kind: "optional",
       presence: true,
@@ -303,7 +301,6 @@ export default {
           "`--ui-track-bg-color`, then `--ui-surface-tonal`, at `0.58` lightness in dark mode",
         what: "Background of the unchecked `Switch` track, ahead of `--ui-track-bg-color`",
       },
-      example: "light-dark(var(--ui-gray-3), var(--ui-gray-8))",
       fallback:
         "var(--ui-track-bg-color, light-dark(var(--ui-surface-tonal), oklch(from var(--ui-surface-tonal) 0.58 c h)))",
       kind: "optional",

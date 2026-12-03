@@ -126,7 +126,6 @@ export default {
           "they follow `--ui-control-radius`, then `--ui-radius`, also where it's set on a part of the page",
         what: "Corner radius for fields",
       },
-      example: "var(--ui-radius)",
       extends: "--ui-control-radius",
       kind: "optional",
     },

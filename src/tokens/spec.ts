@@ -53,7 +53,7 @@ type Unset = { description: TokenDescription & { unset: string } }
 
 type Optional = {
   description: TokenDescription
-  example?: string
+  example?: never
   kind: "optional"
   presence?: true
   read?: string

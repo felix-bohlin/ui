@@ -361,6 +361,27 @@ describe("the token spec", () => {
     )
   })
 
+  test("takes an example only where there is no chain, so a theme.css line beside a fallback is what an unset theme gets", () => {
+    expectTypeOf<{
+      description: { what: string }
+      example: string
+      fallback: string
+      kind: "optional"
+    }>().not.toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { what: string }
+      example: string
+      extends: string
+      kind: "optional"
+    }>().not.toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { unset: string; what: string }
+      example: string
+      kind: "optional"
+      perComponent: true
+    }>().toExtend<TokenEntry>()
+  })
+
   test("needs the entry's own words for an unset theme where there is no chain", () => {
     expectTypeOf<{
       description: { unset: string; what: string }

@@ -240,6 +240,10 @@ export const keywords = [
               aria-label={token.name.replace("--ui-icon-", "")}
               style={`mask-image: var(${token.name})`}
             />
+          ) : token.optional && token.example === undefined ? (
+            <Fragment>
+              Unset. Falls back to <code>{token.value}</code>
+            </Fragment>
           ) : token.optional ? (
             <Fragment> Unset. For example <code>{token.value}</code> </Fragment>
           ) : (

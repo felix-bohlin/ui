@@ -9,7 +9,6 @@ export default {
       description: {
         what: "Color of `Button` and `ControlGroup` without `.ui-primary` or `.ui-critical`: the fill of filled buttons, the text and border of outlined and text buttons",
       },
-      example: "light-dark(var(--ui-color-16), var(--ui-color-1))",
       fallback: "var(--ui-control-accent, var(--ui-palette-strong))",
       kind: "optional",
       property: "accent",
@@ -18,7 +17,6 @@ export default {
       description: {
         what: "Text color on a filled `--ui-button-accent` button. Set it with `--ui-button-accent`",
       },
-      example: "light-dark(var(--ui-color-1), var(--ui-color-16))",
       fallback: "var(--ui-control-on-accent, var(--ui-palette-on-strong))",
       kind: "optional",
       property: "on-accent",
@@ -147,7 +145,6 @@ export default {
         note: "Hover and press keep their own fills, and the current page mixes the selected tint into it, so it stands out from any fill.",
         what: "Background of an outlined `Button`, also in a `ControlGroup`",
       },
-      example: "transparent",
       fallback: "var(--ui-control-bg-color, transparent)",
       kind: "optional",
       property: "bg-color",
@@ -192,7 +189,6 @@ export default {
           "they follow `--ui-control-radius`, then `--ui-radius`, also where it's set on a part of the page",
         what: "Corner radius for `Button`, `ControlGroup`, `ToggleButton` and `ToggleGroup`",
       },
-      example: "var(--ui-radius)",
       extends: "--ui-control-radius",
       kind: "optional",
       property: "radius",

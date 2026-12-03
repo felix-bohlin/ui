@@ -16,12 +16,11 @@ export default {
     },
     {
       description: {
-        note: "An outlined avatar keeps its own border.",
+        note: "An outlined avatar keeps its own border. `--ui-border-color` gives every avatar a ring.",
         unset:
           "a lone avatar has no ring and a group separates its avatars with `--ui-surface`",
         what: "Ring outside an `Avatar`, drawn at `--ui-border-width` as a shadow so it takes no space, and the ring around each avatar in a group",
       },
-      example: "var(--ui-border-color)",
       fallback: "var(--ui-surface)",
       kind: "optional",
       override: {

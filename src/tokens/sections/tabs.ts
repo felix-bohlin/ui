@@ -95,7 +95,6 @@ export default {
       description: {
         what: "Corner radius of the `Tabs` track, and the radius the selected tab's corners follow unless `--ui-tabs-selected-radius` is set",
       },
-      example: "var(--ui-radius)",
       extends: "--ui-control-radius",
       kind: "optional",
       property: "radius",

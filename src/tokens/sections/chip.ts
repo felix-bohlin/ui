@@ -64,7 +64,6 @@ export default {
           "`--ui-control-icon-size`, then `--ui-icon-size-small`, and `--ui-icon-size` with `.ui-large`",
         what: "Size of the icon in a `Chip`",
       },
-      example: "var(--ui-icon-size-small)",
       fallback: "var(--ui-control-icon-size, var(--ui-icon-size-small))",
       kind: "optional",
       part: "icon",
@@ -72,7 +71,6 @@ export default {
     },
     {
       description: { what: "Background of an outlined `Chip`" },
-      example: "var(--ui-surface)",
       fallback: "var(--ui-control-bg-color, var(--ui-surface))",
       kind: "optional",
       property: "bg-color",
@@ -90,7 +88,6 @@ export default {
     },
     {
       description: { what: "Corner radius for `Chip`" },
-      example: "var(--ui-radius)",
       extends: "--ui-control-radius",
       kind: "optional",
       property: "radius",

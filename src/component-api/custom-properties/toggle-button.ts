@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_bg-color": {
     description:
-      "The current background. `--ui-toggle-button-bg-color`, else `transparent`, at rest. Set by the hover state, `--ui-toggle-button-hover-bg-color`, else `--ui-text-strong` at `--ui-state-hover-alpha-light` or `--ui-state-hover-alpha-dark`, and the selected state.",
+      "The current background. `--ui-control-bg-color`, else `transparent`, at rest. Set by the hover state, `--ui-toggle-button-hover-bg-color`, else `--ui-text-strong` at `--ui-state-hover-alpha-light` or `--ui-state-hover-alpha-dark`, and the selected state.",
     kind: "output",
   },
   "--_border-color": {
@@ -28,7 +28,7 @@ export default {
   },
   "--_icon-size": {
     description:
-      "Size of a direct child `svg`. Defaults to `--ui-toggle-button-icon-size`, else `--ui-icon-size`.",
+      "Size of a direct child `svg`. Defaults to `--ui-control-icon-size`, else `--ui-icon-size`.",
     kind: "input",
   },
   "--_motion": {

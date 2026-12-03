@@ -29,7 +29,7 @@ Groups follow the order of the brief. Within a group, findings go from highest s
 | bootstrap | oklch(0.91 0.007 248)  | oklch(0.875 0.002 341) | oklch(0.91 0.007 248)  | oklch(0.631 0.005 304) |
 | brutalist | oklch(0 0 0)           | oklch(0.83 0 0)        | oklch(0 0 0)           | oklch(0.5 0 0)         |
 | shadcn    | oklch(0.922 0 0)       | oklch(0.855 0 0)       | oklch(0.922 0 0)       | oklch(0.573 0 0)       |
-| m3        | oklch(0.83 0.018 308)  | oklch(0.841 0.012 311) | oklch(0.567 0.016 308) | oklch(0.597 0.011 309) |
+| material  | oklch(0.83 0.018 308)  | oklch(0.841 0.012 311) | oklch(0.567 0.016 308) | oklch(0.597 0.011 309) |
 
 Brutalist's black field borders turn mid-gray inside every card, dialog, drawer and menu, and shadcn's faint inputs turn dark there. In dark mode, shadcn's translucent `oklch(1 0 0 / 0.15)` field border becomes an opaque `oklch(0.595 0 0)`. The `-on-filled` pair has the same shape (`theme.css:401-405,616-619`), and four themes patch it by hand (`--ui-border-color-on-filled: var(--ui-border-color)` in bootstrap, brutalist, govuk and shadcn).
 
@@ -55,7 +55,7 @@ Wrap it in `light-dark()` with the `-dark` strength, and the same goes for `--ui
 
 ### 3.2 Derivation: density is baked into token values (severity 3)
 
-**Evidence.** `--ui-control-size*`, `--ui-chip-size-x-small`, `--ui-choice-size*` and all twelve `--ui-switch-*-size*` tokens are `calc(<length> * var(--ui-density))` (`theme.css:368-438`). A theme that sets a literal value drops density for that step and nothing warns it. m3 and brutalist remembered to write `calc(18px * var(--ui-density))`. shadcn, bootstrap and govuk didn't. With `--ui-density: 1.25` added on top of each theme, Chromium computes:
+**Evidence.** `--ui-control-size*`, `--ui-chip-size-x-small`, `--ui-choice-size*` and all twelve `--ui-switch-*-size*` tokens are `calc(<length> * var(--ui-density))` (`theme.css:368-438`). A theme that sets a literal value drops density for that step and nothing warns it. material and brutalist remembered to write `calc(18px * var(--ui-density))`. shadcn, bootstrap and govuk didn't. With `--ui-density: 1.25` added on top of each theme, Chromium computes:
 
 | Theme     | control-size-small | control-size | control-size-large | choice-size | switch track |
 | --------- | ------------------ | ------------ | ------------------ | ----------- | ------------ |
@@ -73,13 +73,13 @@ In shadcn the default control becomes taller than the large one, and in bootstra
 
 In neither system is the multiplier part of the token's value.
 
-**Recommendation.** Before 6.0, change what the tokens mean: `--ui-control-size: 2.5rem` (the base length), and each component multiplies once in its private size, `--_size: calc(var(--ui-button-size) * var(--ui-density))`. Do the same for spacing (`--ui-space-3: 1rem`, multiplied by `--ui-space-scale` at the read site, or in one `--_gap`/`--_padding` per component). The names stay; only the values change. That is exactly why it has to happen before the API freezes. Then simplify the m3 and brutalist overrides to plain lengths.
+**Recommendation.** Before 6.0, change what the tokens mean: `--ui-control-size: 2.5rem` (the base length), and each component multiplies once in its private size, `--_size: calc(var(--ui-button-size) * var(--ui-density))`. Do the same for spacing (`--ui-space-3: 1rem`, multiplied by `--ui-space-scale` at the read site, or in one `--_gap`/`--_padding` per component). The names stay; only the values change. That is exactly why it has to happen before the API freezes. Then simplify the material and brutalist overrides to plain lengths.
 
 ### 3.3 Derivation: literal theme values opt out of more contrast, and every theme repeats the same boilerplate (severity 2)
 
 **Evidence.** Under more contrast, the library tightens knobs (`theme.css:674-735`). A theme that pins a role to a literal keeps its literal, unless it reverts it. Every example theme does that twice, once in `@media (prefers-contrast: more)` and once in `:where(.ui-contrast-more, ...)`:
 
-- m3: `themes/m3.css:166-183`
+- material: `themes/material.css:166-183`
 - shadcn: `themes/shadcn.css:126-146`
 - bootstrap: `themes/bootstrap.css:209-249`, with eight blocks once its severity overrides are counted
 
@@ -158,7 +158,7 @@ Usage is front-heavy: steps 1 to 3 are read 86, 101 and 62 times, steps 5 to 8 o
 
 ### 3.7 Naming: `--ui-line-height` is not the page line height (severity 2)
 
-**Evidence.** The naming model says "The default of a family is the bare name ... `--ui-line-height` and `--ui-line-height-control`". But `html` reads `--ui-line-height-relaxed` (`core/normalize.css:22`), and the bare `--ui-line-height` (1.6) is documented for "captions, List text, the Stat label and description and the Stepper description". Five of six themes set both to 1.5 (bootstrap, brutalist, m3 and shadcn; govuk sets all three to 1.3158), which suggests authors can't tell them apart. The family also mixes scale words (`tight`, `relaxed`) with role words (`control`).
+**Evidence.** The naming model says "The default of a family is the bare name ... `--ui-line-height` and `--ui-line-height-control`". But `html` reads `--ui-line-height-relaxed` (`core/normalize.css:22`), and the bare `--ui-line-height` (1.6) is documented for "captions, List text, the Stat label and description and the Stepper description". Five of six themes set both to 1.5 (bootstrap, brutalist, material and shadcn; govuk sets all three to 1.3158), which suggests authors can't tell them apart. The family also mixes scale words (`tight`, `relaxed`) with role words (`control`).
 
 **Peers.**
 
@@ -178,7 +178,7 @@ Drop the bare name, so no token pretends to be the family default.
 **Evidence.** `--ui-font-weight-normal`, `-medium`, `-semibold` and `-bold` (`theme.css:69-72`) are what components read for body, badges and overlines, labels and table headers, and headings, buttons and terms. Themes remap them by role, which breaks the names:
 
 - bootstrap: `--ui-font-weight-bold: 500` and `--ui-font-weight-semibold: 700`, so semibold is heavier than bold
-- m3: bold and semibold are both 500
+- material: bold and semibold are both 500
 - govuk: `--ui-font-weight-medium: 400`
 - brutalist: `--ui-font-weight-normal: 500`
 

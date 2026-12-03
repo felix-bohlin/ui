@@ -1,12 +1,12 @@
 <p class="todo-note">
-  Each row sets a theme's light mode tokens on a wrapper: shadcn, m3 and
+  Each row sets a theme's light mode tokens on a wrapper: shadcn, material and
   Bootstrap. In each cell, page 1 is the current page
   (<code>aria-current="page"</code>) in a text, an outlined and a tonal
   pagination. Today the current page gets the pressed tint,
   <code>--_default-active-bg-color</code>: the accent at a low chroma and
   <code>--ui-state-active-alpha-light</code>, the alpha a press flashes for a
-  moment. shadcn sets it to 4% and m3 to 10%, so the current page is about as
-  light as the tonal buttons next to it, and in the tonal group it replaces
+  moment. shadcn sets it to 4% and material to 10%, so the current page is about
+  as light as the tonal buttons next to it, and in the tonal group it replaces
   their tonal fill with a tint of the same lightness. Bootstrap sets 20%, which
   darkens the background under its gray button text until the text falls under
   4.5:1. A tints the current page with
@@ -97,18 +97,21 @@
       </div>
     </div>
   </section>
-  <section class="todo-current-theme todo-current-m3">
-    <p class="todo-label">m3</p>
+  <section class="todo-current-theme todo-current-material">
+    <p class="todo-label">material</p>
     <div class="todo-current-cols">
       <div class="todo-current-col todo-current-today">
         <p class="todo-label">Today: the pressed tint</p>
-        <nav aria-label="Pages, text, m3, today" class="todo-current-text">
+        <nav
+          aria-label="Pages, text, material, today"
+          class="todo-current-text"
+        >
           <a class="ui-button" href="#button-current-page" aria-current="page"
             >1</a
           ><a class="ui-button" href="#button-current-page">2</a
           ><a class="ui-button" href="#button-current-page">3</a>
         </nav>
-        <nav aria-label="Pages, outlined, m3, today">
+        <nav aria-label="Pages, outlined, material, today">
           <div role="group" class="ui-control-group ui-outlined">
             <a class="ui-button" href="#button-current-page" aria-current="page"
               >1</a
@@ -116,7 +119,7 @@
             ><a class="ui-button" href="#button-current-page">3</a>
           </div>
         </nav>
-        <nav aria-label="Pages, tonal, m3, today">
+        <nav aria-label="Pages, tonal, material, today">
           <div role="group" class="ui-control-group ui-tonal">
             <a class="ui-button" href="#button-current-page" aria-current="page"
               >1</a
@@ -127,13 +130,13 @@
       </div>
       <div class="todo-current-col todo-current-a">
         <p class="todo-label">A: the selected tint</p>
-        <nav aria-label="Pages, text, m3, a" class="todo-current-text">
+        <nav aria-label="Pages, text, material, a" class="todo-current-text">
           <a class="ui-button" href="#button-current-page" aria-current="page"
             >1</a
           ><a class="ui-button" href="#button-current-page">2</a
           ><a class="ui-button" href="#button-current-page">3</a>
         </nav>
-        <nav aria-label="Pages, outlined, m3, a">
+        <nav aria-label="Pages, outlined, material, a">
           <div role="group" class="ui-control-group ui-outlined">
             <a class="ui-button" href="#button-current-page" aria-current="page"
               >1</a
@@ -141,7 +144,7 @@
             ><a class="ui-button" href="#button-current-page">3</a>
           </div>
         </nav>
-        <nav aria-label="Pages, tonal, m3, a">
+        <nav aria-label="Pages, tonal, material, a">
           <div role="group" class="ui-control-group ui-tonal">
             <a class="ui-button" href="#button-current-page" aria-current="page"
               >1</a
@@ -152,13 +155,13 @@
       </div>
       <div class="todo-current-col todo-current-b">
         <p class="todo-label">B: the strong selected fill</p>
-        <nav aria-label="Pages, text, m3, b" class="todo-current-text">
+        <nav aria-label="Pages, text, material, b" class="todo-current-text">
           <a class="ui-button" href="#button-current-page" aria-current="page"
             >1</a
           ><a class="ui-button" href="#button-current-page">2</a
           ><a class="ui-button" href="#button-current-page">3</a>
         </nav>
-        <nav aria-label="Pages, outlined, m3, b">
+        <nav aria-label="Pages, outlined, material, b">
           <div role="group" class="ui-control-group ui-outlined">
             <a class="ui-button" href="#button-current-page" aria-current="page"
               >1</a
@@ -166,7 +169,7 @@
             ><a class="ui-button" href="#button-current-page">3</a>
           </div>
         </nav>
-        <nav aria-label="Pages, tonal, m3, b">
+        <nav aria-label="Pages, tonal, material, b">
           <div role="group" class="ui-control-group ui-tonal">
             <a class="ui-button" href="#button-current-page" aria-current="page"
               >1</a
@@ -309,7 +312,7 @@
     --ui-text: oklch(0.269 0 0);
   }
 
-  .todo-current-m3 {
+  .todo-current-material {
     --ui-button-radius: 1e5px;
     --ui-control-accent: oklch(0.496 0.13 294);
     --ui-control-on-accent: oklch(1 0 0);

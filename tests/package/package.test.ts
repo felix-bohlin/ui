@@ -364,7 +364,7 @@ test("the tarball ships the package and nothing else", () => {
     "skills/opui/references/index.md",
     "solid/index.ts",
     "svelte/index.ts",
-    "themes/m3.css",
+    "themes/material.css",
     "tokens.json",
     "vue/index.ts",
   ]) {
@@ -818,6 +818,29 @@ describe("the opui-css command", () => {
     const { output, status } = opui("check", "page.html")
     expect(status).not.toBe(0)
     expect(output).toContain("npm install --save-dev parse5")
+  })
+
+  test("check reads a theme without parse5, and names each token no style reads or mode value no style query matches", () => {
+    writeFileSync(
+      path.join(dir, "theme.css"),
+      "@layer theme.custom {\n  :where(html) {\n    --ui-button-hover: layer;\n    --brand-accent: oklch(0.5 0.1 250);\n  }\n}",
+    )
+    const passed = opui("check", "theme.css")
+    expect(passed.status).toBe(0)
+    expect(passed.output).toContain("Checked 1 token in 1 stylesheet")
+    writeFileSync(
+      path.join(dir, "broken.css"),
+      ":where(html) {\n  --ui-buton-hover: shade-all;\n  --ui-button-edge: shaed;\n}",
+    )
+    const { output, status } = opui("check", "broken.css")
+    expect(status).not.toBe(0)
+    expect(output).toContain("broken.css:2: --ui-buton-hover is no opui token")
+    expect(output).toContain("Did you mean --ui-button-hover?")
+    expect(output).toContain(
+      "broken.css:3: --ui-button-edge: shaed matches no style query",
+    )
+    expect(output).toContain("2 problems in 2 tokens in 1 stylesheet.")
+    rmSync(path.join(dir, "broken.css"))
   })
 
   describe("with parse5 installed", () => {

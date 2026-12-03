@@ -80,7 +80,7 @@ SOFTWARE.
 
 ---
 
-The icon tokens in themes/m3.css and icons/material-symbols.css (--ui-icon-*)
+The icon tokens in themes/material.css and icons/material-symbols.css (--ui-icon-*)
 are icons from Material Symbols by Google
 (https://github.com/google/material-design-icons), published as
 @material-symbols/svg-400, under the Apache License, Version 2.0.

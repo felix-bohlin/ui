@@ -72,7 +72,7 @@ Outputs: `--_duration`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-duration`, `--ui-ease`, `--ui-focus-ring-offset`, `--ui-focus-ring-width`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-weight-body`, `--ui-font-weight-emphasis`, `--ui-icon-size-small`, `--ui-motion`, `--ui-space-1`, `--ui-space-2`, `--ui-text-strong`, `--ui-text-subtle` and `--ui-underline-offset`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-breadcrumb-font-size`, `--ui-breadcrumb-text-color`, `--ui-duration`, `--ui-ease`, `--ui-focus-ring-offset`, `--ui-focus-ring-width`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-weight-body`, `--ui-font-weight-emphasis`, `--ui-icon-size-small`, `--ui-motion`, `--ui-space-1`, `--ui-space-2`, `--ui-text-strong`, `--ui-text-subtle` and `--ui-underline-offset`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

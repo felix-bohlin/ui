@@ -104,14 +104,14 @@ test("search lists matching settings from every room", async ({ page }) => {
 
 test("a preset card switches the starting point", async ({ page }) => {
   await open(page)
-  await page.locator(".preset-card", { hasText: "M3" }).click()
-  await expect(page.locator("[data-preset-name]")).toHaveText("M3")
+  await page.locator(".preset-card", { hasText: "Material" }).click()
+  await expect(page.locator("[data-preset-name]")).toHaveText("Material")
   await expect(toast(page)).toHaveText(
-    "Starting from M3. Your changes are kept.",
+    "Starting from Material. Your changes are kept.",
   )
   await expect(
     page.locator('[data-presets] input[name="builder-preset"]:checked'),
-  ).toHaveValue("m3")
+  ).toHaveValue("material")
 })
 
 test("each preset card keeps its own theme after a preset is picked", async ({
@@ -134,15 +134,15 @@ test("each preset card keeps its own theme after a preset is picked", async ({
 
 test("Reset clears the changes and keeps the preset", async ({ page }) => {
   await open(page)
-  await page.locator(".preset-card", { hasText: "M3" }).click()
+  await page.locator(".preset-card", { hasText: "Material" }).click()
   await page.locator('[data-mood="minimal"]').click()
   await expect(changes(page)).not.toHaveText("No changes")
   await page.locator("[data-reset-all]").click()
   await expect(changes(page)).toHaveText("No changes")
-  await expect(page.locator("[data-preset-name]")).toHaveText("M3")
+  await expect(page.locator("[data-preset-name]")).toHaveText("Material")
   await expect(
     page.locator('[data-presets] input[name="builder-preset"]:checked'),
-  ).toHaveValue("m3")
+  ).toHaveValue("material")
 })
 
 test("a mood applies a bundle of changes that Undo or a second press takes back", async ({

@@ -24,6 +24,11 @@ export default {
       "Color of the item separators. Defaults to `--ui-border-color`.",
     kind: "input",
   },
+  "--_divider-gap": {
+    description:
+      "Room the lines between items take, with the line in its middle: twice `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-2`. Smaller in `.ui-dense`.",
+    kind: "input",
+  },
   "--_duration": {
     description:
       "Duration of the transitions, `--ui-duration-slow` times `--_motion`.",
@@ -53,6 +58,16 @@ export default {
     description:
       "Hover text color of `.ui-critical` items, `--ui-palette-text` of the critical palette, so they keep their color when a theme sets `--ui-list-item-hover-text-color`.",
     kind: "output",
+  },
+  "--_item-min-block-size": {
+    description:
+      "Least height of the items. `--ui-menu-item-size`, which falls back to `--ui-list-item-size`, then `--ui-control-size`.",
+    kind: "input",
+  },
+  "--_item-padding-block": {
+    description:
+      "Vertical padding of the items. `--ui-menu-item-padding-block`, which falls back to `--ui-list-item-padding-block`, then `--ui-space-2`.",
+    kind: "input",
   },
   "--_margin-block": {
     description:
@@ -84,6 +99,11 @@ export default {
   },
   "--_offset": {
     description: "Gap between a popover menu and its invoker.",
+    kind: "input",
+  },
+  "--_padding-block": {
+    description:
+      "Vertical padding of the menu, which also places its scroll shadows. `--ui-menu-padding-block`, or `--ui-space-1` when a theme leaves it unset.",
     kind: "input",
   },
   "--_padding-inline": {

@@ -173,7 +173,7 @@ The `.d.ts` files work with TypeScript 6 and 7. The TypeScript version a project
 
 The Astro components import their `.ts` sources, which your `tsconfig.json` type-checks with your own `compilerOptions`. They are checked with `strict: true`, `verbatimModuleSyntax` and `isolatedModules`. `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess` aren't checked, so they can report errors in the package, and `skipLibCheck` doesn't skip its `.ts` files. They need `moduleResolution: "bundler"`, which Astro's `tsconfig.json` presets set: the sources import without file extensions, so with `"node16"` or `"nodenext"` the props aren't checked.
 
-In a script, import the CSS by a path that ends in `.css`, such as `opui-css/css/imports.css` or `opui-css/dist/opui.css`, not `opui-css` or `opui-css/themes/m3`. TypeScript 6 and later check side-effect imports (`noUncheckedSideEffectImports`), and a `*.css` module declaration, like the one in `vite/client`, only matches paths that end in `.css`.
+In a script, import the CSS by a path that ends in `.css`, such as `opui-css/css/imports.css` or `opui-css/dist/opui.css`, not `opui-css` or `opui-css/themes/material`. TypeScript 6 and later check side-effect imports (`noUncheckedSideEffectImports`), and a `*.css` module declaration, like the one in `vite/client`, only matches paths that end in `.css`.
 
 #### Ids in Astro
 
@@ -288,7 +288,7 @@ Breaking changes and how to update your code are in [MIGRATING.md](https://githu
 | `opui-css/css/js/checkbox.js`            | `activateIndeterminate()`, `initCheckbox()` and `syncIndeterminate()` for indeterminate checkboxes without a framework                                                                                                                                                                                                                   |
 | `opui-css/elements/*.js`                 | Custom elements, one module per component that needs one, like `step-button.js`, which exports `StepButtonElement`. `close-on-navigate.js` defines no element: importing it closes open menus and `[data-close-on-navigate]` drawers when the page navigates. The modules in `internal/` are internal                                    |
 | `opui-css/icons/*`                       | Icon sets for the `--ui-icon-*` tokens (`fluent`, `lucide`, `material-symbols`, `phosphor`, `tabler`), with or without `.css`                                                                                                                                                                                                            |
-| `opui-css/themes/*`                      | Example themes (`bootstrap`, `brutalist`, `govuk`, `m3`, `shadcn`, `vice-city`), with or without `.css`                                                                                                                                                                                                                                  |
+| `opui-css/themes/*`                      | Example themes (`bootstrap`, `brutalist`, `govuk`, `material`, `shadcn`, `vice-city`), with or without `.css`                                                                                                                                                                                                                            |
 | `opui-css/tokens.json`                   | Every theme token in the W3C design tokens format                                                                                                                                                                                                                                                                                        |
 | `opui-css/astro`                         | All Astro components                                                                                                                                                                                                                                                                                                                     |
 | `opui-css/nunjucks`                      | `configure(env)`, which adds the Nunjucks macros under `opui/`, their filters and the `opui` global to an environment, with its types                                                                                                                                                                                                    |
@@ -309,12 +309,20 @@ Importing a React component from `opui-css/components/*.react` skips the type au
 
 ## Themes
 
-Put your own tokens in `@layer theme.custom`, which beats the defaults and loses to everything else. Example themes ship in `themes/`: `bootstrap` (Bootstrap 5), `brutalist` (neobrutalism), `govuk` (GOV.UK Design System), `m3` (Material 3), `shadcn` (shadcn/ui) and `vice-city` (the Grand Theft Auto VI site). They borrow those looks and aren't affiliated with the projects behind them. They name their fonts (DM Sans, Figtree, GTAArtDeco, Roboto and Geist) but don't load them.
+Put your own tokens in `@layer theme.custom`, which beats the defaults and loses to everything else. Example themes ship in `themes/`: `bootstrap` (Bootstrap 5), `brutalist` (neobrutalism), `govuk` (GOV.UK Design System), `material` (Material Design), `shadcn` (shadcn/ui) and `vice-city` (the Grand Theft Auto VI site). They borrow those looks and aren't affiliated with the projects behind them. They name their fonts (DM Sans, Figtree, GTAArtDeco, Roboto and Geist) but don't load them.
 
 ```css
 @import "opui-css/css/imports.css";
 @import "opui-css/themes/brutalist.css";
 ```
+
+Check the tokens your theme sets:
+
+```bash
+npx opui-css check src/theme.css
+```
+
+It reads the `.css` files you name, and those in the folders you name, and lists each `--ui-*` property that is no opui token, such as a misspelled one, and each mode token, such as `--ui-button-hover`, set to a value that no style query in the components matches, with the file and line, and fails when it finds one. A mode token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. Give the properties your own CSS reads a prefix of their own, like `--brand-`. The check needs no other package.
 
 ## Design tokens
 
@@ -336,7 +344,7 @@ After a build, check the fields in the HTML it wrote:
 npx opui-css check dist
 ```
 
-It reads the `.html` files you name, and those in the folders you name, and lists each field whose label, part ids, `aria-describedby` or step and password buttons don't follow its control's `id`, with the file and line, and fails when it finds one. It reads HTML with `parse5`, an optional peer dependency: `npm install --save-dev parse5`. A page that renders in the browser has no fields in its HTML file, and the fields that matter most, those showing an error, only render after a failed submit. Check them in an end-to-end test with `checkHtml` from `opui-css/check`, which takes HTML and returns the problems the command prints:
+It reads the `.html` files you name, and those in the folders you name, where it also checks the `.css` files as [themes](#themes), and lists each field whose label, part ids, `aria-describedby` or step and password buttons don't follow its control's `id`, with the file and line, and fails when it finds one. It reads HTML with `parse5`, an optional peer dependency: `npm install --save-dev parse5`. A page that renders in the browser has no fields in its HTML file, and the fields that matter most, those showing an error, only render after a failed submit. Check them in an end-to-end test with `checkHtml` from `opui-css/check`, which takes HTML and returns the problems the command prints:
 
 ```ts
 import { checkHtml } from "opui-css/check"

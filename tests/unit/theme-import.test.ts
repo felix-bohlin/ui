@@ -58,11 +58,11 @@ describe("parsePaste", () => {
 
   test("recognizes an export built on a preset", () => {
     const paste = parsePaste(
-      exportCss({ preset: "m3", tokens: { "--ui-radius": "0" } }),
+      exportCss({ preset: "material", tokens: { "--ui-radius": "0" } }),
     )
     expect(paste).toEqual({
       kind: "css",
-      theme: { preset: "m3", tokens: { "--ui-radius": "0" } },
+      theme: { preset: "material", tokens: { "--ui-radius": "0" } },
     })
     expect(parsePaste(exampleTheme("shadcn")!.css)).toEqual({
       kind: "css",

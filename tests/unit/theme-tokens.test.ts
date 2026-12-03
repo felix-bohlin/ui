@@ -54,27 +54,39 @@ const componentCss = [
   .replaceAll(/\s+/g, " ")
   .replaceAll(/\( /g, "(")
 
-const fallbacksOf = (name: string) => {
+const fallbacksIn = (css: string, name: string) => {
   const fallbacks = new Set<string>()
   const needle = `var(${name},`
-  let from = componentCss.indexOf(needle)
+  let from = css.indexOf(needle)
   while (from >= 0) {
     let depth = 1
     let index = from + needle.length
-    for (; depth > 0 && index < componentCss.length; index++) {
-      if (componentCss[index] === "(") depth++
-      if (componentCss[index] === ")") depth--
+    for (; depth > 0 && index < css.length; index++) {
+      if (css[index] === "(") depth++
+      if (css[index] === ")") depth--
     }
     fallbacks.add(
-      componentCss
+      css
         .slice(from + needle.length, index - 1)
         .replaceAll(/\s+/g, " ")
         .trim(),
     )
-    from = componentCss.indexOf(needle, index)
+    from = css.indexOf(needle, index)
   }
   return [...fallbacks]
 }
+
+const fallbacksOf = (name: string) => fallbacksIn(componentCss, name)
+
+const optInRead = (name: string, css: string) =>
+  css.includes(`var(${name})`) ||
+  css.includes(`style(${name})`) ||
+  !css.includes(`var(${name},`)
+
+const unsetProblem = (description = "") =>
+  /(^|[.:;] )When unset\b/.test(description)
+    ? undefined
+    : 'an opt-in token says what an unset theme gets in a sentence starting "When unset"'
 
 const paletteSourceScopes = (css: string) =>
   [...css.replaceAll(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -105,6 +117,8 @@ describe("theme tokens", () => {
       "Control sizes",
       "Accordion",
       "Avatar",
+      "Badge",
+      "Breadcrumb",
       "Button",
       "Callout",
       "Card",
@@ -116,14 +130,15 @@ describe("theme tokens", () => {
       "Menu",
       "Message",
       "Progress",
+      "Range",
       "Rating",
-      "Reactions",
       "Select",
       "Spinner",
       "Stepper",
       "Table",
       "Tabs",
       "Timeline",
+      "Toast",
       "Toggle button",
       "Tooltip",
       "Divider",
@@ -284,6 +299,7 @@ describe("theme tokens", () => {
         .toSorted(),
     ).toEqual([
       "--ui-button-active-translate",
+      "--ui-button-edge",
       "--ui-button-focus",
       "--ui-button-hover",
       "--ui-button-hover-translate",
@@ -311,7 +327,6 @@ describe("theme tokens", () => {
       "--ui-icon-warning",
       "--ui-link-focus",
       "--ui-surface-image",
-      "--ui-surface-overlay-image",
       "--ui-surface-raised-image",
       "--ui-table-caption-text-align",
     ])
@@ -332,6 +347,31 @@ describe("theme tokens", () => {
       (name) => !steps.has(name),
     )
     expect(written).toEqual(written.toSorted())
+  })
+
+  test("an opt-in token says what an unset theme gets", () => {
+    const missing = tokens
+      .filter((token) => token.optional && optInRead(token.name, componentCss))
+      .filter((token) => unsetProblem(themeTokenDescriptions[token.name]))
+      .map((token) => token.name)
+    expect(missing).toEqual([])
+  })
+
+  test.each([
+    ["a { color: var(--ui-x) }", true],
+    ["@container style(--ui-x) { a { color: var(--ui-x, red) } }", true],
+    ["a { color: var(--ui-y, var(--ui-x)) }", true],
+    ["a { color: var(--ui-x, red) }", false],
+  ])("%s reads --ui-x as an opt-in token: %s", (css, optIn) => {
+    expect(optInRead("--ui-x", css)).toBe(optIn)
+  })
+
+  test.each([
+    ["Border of a thing. Unset, none.", false],
+    ["Border of a thing. When unset, none.", true],
+    ["When unset, the label inherits its weight.", true],
+  ])("%s says what an unset theme gets: %s", (description, ok) => {
+    expect(unsetProblem(description) === undefined).toBe(ok)
   })
 
   test("every promise names declared tokens and is sorted", () => {
@@ -522,18 +562,37 @@ describe("component css variables", () => {
   })
 })
 
+const SPACE_SUFFIX = /-(gap|padding|margin|inset)(-|$)/
+const PART_SIZE_SUFFIX = /-size(-|$)/
+const UNSCALED_SIZE =
+  /-(font|icon|indicator)-size|-(max|min)-inline-size$|-min-size$|^--ui-(dialog|drawer|fluid|menu|toast)-/
+
+const scaledBy = (name: string, scaled: Map<string, string>) =>
+  scaled.get(name) ??
+  (SPACE_SUFFIX.test(name)
+    ? "--ui-space-scale"
+    : PART_SIZE_SUFFIX.test(name) && !UNSCALED_SIZE.test(name)
+      ? "--ui-density"
+      : undefined)
+
+const absoluteLength = (value: string) =>
+  [...value.matchAll(/(\d*\.?\d+)(px|rem)\b/g)].some(
+    ([, number]) => Number(number) !== 0,
+  )
+
 const scaledOverrideProblem = (
   name: string,
   value: string,
   scaled: Map<string, string>,
 ) => {
-  const primitive = scaled.get(name)
-  if (!primitive || value.trim() === "revert-layer") return undefined
+  const primitive = scaledBy(name, scaled)
+  if (!primitive || value.trim() === "revert-layer" || !absoluteLength(value))
+    return undefined
   return [primitive, ...scaled.keys()].some((token) =>
     value.includes(`var(${token})`),
   )
     ? undefined
-    : `${name}: ${value} drops ${primitive}, so the size stops following it. Write calc(<length> * var(${primitive})), or calc(<length> * var(${primitive}) / <your ${primitive}>) for the length it has at a value your theme sets, or build it from another scaled token`
+    : `${name}: ${value} drops ${primitive}, so the size stops following it. Write calc(<length> * var(${primitive})), or calc(<length> * var(${primitive}) / <your ${primitive}>) for the length it has at a value your theme sets, or build it from another scaled token. A gap, padding, margin or inset follows --ui-space-scale and the size of a control part --ui-density, unless the token's default follows another; a plain 0, a font-relative length and a container width need neither`
 }
 
 const overridesIn = (css: string) =>
@@ -542,6 +601,192 @@ const overridesIn = (css: string) =>
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .matchAll(/(--ui-[\w-]+)\s*:\s*([^;{}]+);/g),
   ].map(([, name, value]) => ({ name, value: value.replace(/\s+/g, " ") }))
+
+const COLOR_ROLE =
+  /^--ui-(text(-strong|-subtle)?|on-[\w-]+)$|-(text-color|border-color)$|-text$/
+const LITERAL_COLOR =
+  /oklch\(\s*(from\s+var\([^)]*\)\s+)?-?[\d.]|#[\da-f]{3,8}\b|\b(black|white)\b/i
+
+const CONTRAST_KEPT: Record<string, string> = {
+  "bootstrap --ui-button-on-accent":
+    "white and black on its own secondary gray --ui-button-accent, which more contrast doesn't change either: 5.4:1 and 10.1:1",
+  "bootstrap --ui-on-inverse": "15.4:1 or more on its --ui-surface-inverse",
+  "govuk --ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
+  "govuk --ui-field-border-color": "black and white, 19.6:1 on the page",
+  "govuk --ui-on-inverse": "19.6:1 on its --ui-surface-inverse",
+  "govuk --ui-text-subtle":
+    "GOV.UK's secondary text, 8.1:1 or more on the page and tonal surfaces",
+  "material --ui-on-inverse": "10.2:1 or more on its --ui-surface-inverse",
+  "material --ui-on-primary-tonal": "7.2:1 or more on its --ui-primary-tonal",
+  "shadcn --ui-on-primary": "14.2:1 or more on its --ui-primary",
+}
+
+const lightnessLimit = (name: string) =>
+  Number(themeSource.match(new RegExp(`${name}:\\s*([\\d.]+)`))?.[1])
+
+const branches = (value: string) => {
+  const inner = value.match(/^light-dark\(([\s\S]*)\)$/)?.[1]
+  if (!inner) return [value, value]
+  let depth = 0
+  for (let index = 0; index < inner.length; index++) {
+    if (inner[index] === "(") depth++
+    if (inner[index] === ")") depth--
+    if (inner[index] === "," && depth === 0)
+      return [inner.slice(0, index), inner.slice(index + 1)]
+  }
+  return [inner, inner]
+}
+
+const lightnessOf = (color: string) =>
+  Number(
+    color.match(/oklch\(\s*(?:from\s+var\([^)]*\)\s+)?(-?[\d.]+)/)?.[1] ??
+      Number.NaN,
+  )
+
+const contrastProblems = (css: string, theme: string) => {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const block = (selector: RegExp) =>
+    new Set(
+      [...(text.match(selector)?.[1] ?? "").matchAll(/(--ui-[\w-]+)\s*:/g)].map(
+        ([, name]) => name,
+      ),
+    )
+  const media = block(
+    /@media \(prefers-contrast: more\) \{\s*:where\(\s*html:not\(\.ui-contrast-normal\),\s*html:not\(\.ui-contrast-normal\) \.ui-scope\s*\) \{([\s\S]*?)\}/,
+  )
+  const scope = block(
+    /:where\(\.ui-contrast-more, \.ui-contrast-more \.ui-scope\) \{([\s\S]*?)\}/,
+  )
+  const main =
+    text.match(
+      /:where\(html, \.ui-scope, \.ui-contrast-more\) \{([\s\S]*?)\n {2}\}/,
+    )?.[1] ?? ""
+  const maxLight = lightnessLimit("--_ui-text-max-lightness")
+  const minDark = lightnessLimit("--_ui-text-min-lightness")
+  return [...main.matchAll(/(--ui-[\w-]+)\s*:\s*([^;]+);/g)]
+    .filter(([, name, value]) => {
+      if (!COLOR_ROLE.test(name) || !LITERAL_COLOR.test(value)) return false
+      if (media.has(name) && scope.has(name)) return false
+      if (CONTRAST_KEPT[`${theme} ${name}`]) return false
+      const [light, dark] = branches(value.replace(/\s+/g, " ").trim())
+      return !(
+        /^--ui-text(-strong)?$/.test(name) &&
+        lightnessOf(light) <= maxLight &&
+        lightnessOf(dark) >= minDark
+      )
+    })
+    .map(
+      ([, name]) =>
+        `${theme}: ${name} is a literal color, so it keeps its value with more contrast. Revert it (revert-layer) or set it again in both contrast blocks, or list it in CONTRAST_KEPT with the ratio that proves it`,
+    )
+}
+
+const INLINE_FONT_SIZES = ["--ui-kbd-font-size"]
+
+const inlineFontSizeProblem = (name: string, value: string) =>
+  INLINE_FONT_SIZES.includes(name) &&
+  !/^(\d*\.?\d+em|revert-layer)$/.test(value.trim())
+    ? `${name}: ${value} sizes text that sits inside other text, so it is a multiple of em, like 0.875em, and scales with its context`
+    : undefined
+
+describe("inline text sizes", () => {
+  test("an example theme sizes inline text in em", () => {
+    expect(
+      readdirSync("packages/opui/themes")
+        .filter((file) => file.endsWith(".css"))
+        .flatMap((file) =>
+          overridesIn(readFileSync(`packages/opui/themes/${file}`, "utf8")).map(
+            ({ name, value }) => inlineFontSizeProblem(name, value),
+          ),
+        )
+        .filter(Boolean),
+    ).toEqual([])
+    expect(
+      inlineFontSizeProblem(
+        "--ui-kbd-font-size",
+        find("--ui-kbd-font-size")?.value ?? "",
+      ),
+    ).toBeUndefined()
+  })
+
+  test("samples the inline text size rule must flag and must keep", () => {
+    expect(
+      inlineFontSizeProblem(
+        "--ui-kbd-font-size",
+        "var(--ui-font-size-caption)",
+      ),
+    ).toContain("multiple of em")
+    expect(inlineFontSizeProblem("--ui-kbd-font-size", "12px")).toContain(
+      "multiple of em",
+    )
+    expect(
+      inlineFontSizeProblem("--ui-kbd-font-size", "0.75em"),
+    ).toBeUndefined()
+    expect(
+      inlineFontSizeProblem(
+        "--ui-chip-font-size",
+        "var(--ui-font-size-caption)",
+      ),
+    ).toBeUndefined()
+  })
+})
+
+describe("example themes with more contrast", () => {
+  test("a literal text, border or on color is reverted or proven in both contrast blocks", () => {
+    const themes = readdirSync("packages/opui/themes").filter((file) =>
+      file.endsWith(".css"),
+    )
+    expect(
+      themes.flatMap((file) =>
+        contrastProblems(
+          readFileSync(`packages/opui/themes/${file}`, "utf8"),
+          file.replace(/\.css$/, ""),
+        ),
+      ),
+    ).toEqual([])
+    const kept = new Set(
+      themes.flatMap((file) => {
+        const css = readFileSync(`packages/opui/themes/${file}`, "utf8")
+        return Object.keys(CONTRAST_KEPT).filter(
+          (key) =>
+            key.startsWith(`${file.replace(/\.css$/, "")} `) &&
+            css.includes(`${key.split(" ")[1]}:`),
+        )
+      }),
+    )
+    expect(Object.keys(CONTRAST_KEPT).filter((key) => !kept.has(key))).toEqual(
+      [],
+    )
+  })
+
+  test("samples the contrast rule must flag and must keep", () => {
+    const theme = (main: string, kept = "") =>
+      `:where(html, .ui-scope, .ui-contrast-more) {\n${main}\n  }\n@media (prefers-contrast: more) {\n:where(\nhtml:not(.ui-contrast-normal),\nhtml:not(.ui-contrast-normal) .ui-scope\n) {\n${kept}\n}\n}\n:where(.ui-contrast-more, .ui-contrast-more .ui-scope) {\n${kept}\n}`
+    expect(
+      contrastProblems(
+        theme("    --ui-link-hover-text-color: oklch(0.333 0.078 249);"),
+        "sample",
+      ),
+    ).toHaveLength(1)
+    expect(
+      contrastProblems(
+        theme("    --ui-text: light-dark(oklch(0.5 0 0), oklch(0.95 0 0));"),
+        "sample",
+      ),
+    ).toHaveLength(1)
+    expect(
+      [
+        theme(
+          "    --ui-link-hover-text-color: oklch(0.333 0.078 249);",
+          "--ui-link-hover-text-color: revert-layer;",
+        ),
+        theme("    --ui-text: light-dark(oklch(0.2 0 0), oklch(0.95 0 0));"),
+        theme("    --ui-link-hover-text-color: var(--ui-primary-text);"),
+        theme("    --ui-surface: oklch(1 0 0);"),
+      ].flatMap((css) => contrastProblems(css, "sample")),
+    ).toEqual([])
+  })
+})
 
 describe("scaled tokens", () => {
   const scaled = scaledTokens()
@@ -599,14 +844,232 @@ describe("scaled tokens", () => {
         ["--ui-control-size", "revert-layer"],
         ["--ui-radius", "4px"],
         ["--ui-tabs-selected-radius", "var(--ui-radius)"],
+        ["--ui-accordion-padding-inline", "0px"],
+        ["--ui-dialog-max-inline-size", "560px"],
+        ["--ui-control-icon-size", "1.125rem"],
+        ["--ui-rich-text-heading-margin-block-end", "0.8em"],
+        ["--ui-button-padding-inline", "calc(1rem * var(--ui-space-scale))"],
       ].map(([name, value]) => scaledOverrideProblem(name, value, scaled)),
-    ).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
+    ).toEqual(Array.from({ length: 11 }, () => undefined))
+    expect(
+      scaledOverrideProblem("--ui-button-padding-inline", "0.75rem", scaled),
+    ).toContain("drops --ui-space-scale")
+    expect(
+      scaledOverrideProblem("--ui-range-thumb-size", "20px", scaled),
+    ).toContain("drops --ui-density")
+    expect(
+      scaledOverrideProblem(
+        "--ui-accordion-padding-inline",
+        "calc(0px * var(--ui-space-scale))",
+        scaled,
+      ),
+    ).toBeUndefined()
+  })
+})
+
+const tidy = (value: string) =>
+  value
+    .replaceAll(/\s+/g, " ")
+    .replaceAll(/\( /g, "(")
+    .replaceAll(/ \)/g, ")")
+    .trim()
+
+const readOf = (value: string) => {
+  const match = /^var\((--ui-[\w-]+)(?:,\s*([\s\S]*))?\)$/.exec(value)
+  if (!match) return undefined
+  let depth = 0
+  for (const char of match[2] ?? "") {
+    if (char === "(") depth++
+    if (char === ")") depth--
+    if (depth < 0) return undefined
+  }
+  return depth === 0 ? { inner: match[2], name: match[1] } : undefined
+}
+
+const plainFallback =
+  (css: string, optional: (name: string) => boolean) => (name: string) => {
+    if (!optional(name) || optInRead(name, css)) return undefined
+    const fallbacks = fallbacksIn(css, name)
+    return fallbacks.length === 1 ? fallbacks[0] : undefined
+  }
+
+const unsetValues = (
+  fallback: string,
+  set: Set<string>,
+  fallbackOf: (name: string) => string | undefined,
+): string[] => {
+  const value = tidy(fallback)
+  const read = readOf(value)
+  if (!read) return [value]
+  const next = set.has(read.name)
+    ? undefined
+    : (read.inner ?? fallbackOf(read.name))
+  return [
+    value,
+    `var(${read.name})`,
+    ...(next === undefined ? [] : unsetValues(next, set, fallbackOf)),
+  ]
+}
+
+const restatedProblem = (
+  theme: string,
+  name: string,
+  value: string,
+  set: Set<string>,
+  fallbackOf: (name: string) => string | undefined,
+) => {
+  const fallback = fallbackOf(name)
+  if (fallback === undefined) return undefined
+  return unsetValues(fallback, set, fallbackOf).includes(tidy(value))
+    ? `${theme} sets ${name}: ${tidy(value)}, which is what the components read when it is unset (${tidy(fallback)}). Drop the line: a theme sets a component token only where it differs from the global or the chain the token already falls back to`
+    : undefined
+}
+
+const SIZE_STEPS = ["x-small", "small", "large", "x-large"]
+
+const chainBases = (css: string) =>
+  new Set(
+    [...new Set(css.match(/(?<=var\()--ui-[\w-]+(?=,)/g))].flatMap((name) =>
+      fallbacksIn(css, name).flatMap(
+        (fallback) => fallback.match(/--ui-[\w-]+/g) ?? [],
+      ),
+    ),
+  )
+
+const unneededProblem = (
+  name: string,
+  set: Set<string>,
+  bases: Set<string>,
+) => {
+  if (set.has(name) || bases.has(name)) return undefined
+  const step = SIZE_STEPS.find((size) => name.endsWith(`-${size}`))
+  const stem = step && name.slice(0, -(step.length + 1))
+  if (
+    stem &&
+    [stem, ...SIZE_STEPS.map((size) => `${stem}-${size}`)].some((member) =>
+      set.has(member),
+    )
+  )
+    return undefined
+  return `${name} is set by no example theme or Theme builder control, and no token falls back to it. Remove it and read what it falls back to: a token is added when a theme needs a value the globals and chains don't give, since one can be added in 6.x but not removed. A size step stays while a theme sets its family, and a token another one falls back to stays as the base of that chain`
+}
+
+const exampleThemes = readdirSync("packages/opui/themes")
+  .filter((file) => file.endsWith(".css"))
+  .map((file) => ({
+    file,
+    overrides: overridesIn(
+      readFileSync(`packages/opui/themes/${file}`, "utf8"),
+    ),
+  }))
+
+const builderTokens = new Set(
+  readFileSync("src/utils/theme-builder-controls.ts", "utf8").match(
+    /(?<=")--ui-[\w-]+(?=")/g,
+  ),
+)
+
+describe("global first", () => {
+  const optional = (name: string) =>
+    find(name)?.optional === true &&
+    !(OPTIONAL_GLOBALS as readonly string[]).includes(name)
+  const fallbackOf = plainFallback(componentCss, optional)
+
+  test("an example theme sets no component token to what the components read when it is unset", () => {
+    const problems = exampleThemes.flatMap(({ file, overrides }) => {
+      const set = new Set(overrides.map(({ name }) => name))
+      return overrides
+        .map(({ name, value }) =>
+          restatedProblem(file, name, value, set, fallbackOf),
+        )
+        .filter(Boolean)
+    })
+    expect(problems).toEqual([])
+  })
+
+  test("every optional token is set by an example theme or the Theme builder, or is the base of a chain", () => {
+    const set = new Set([
+      ...builderTokens,
+      ...exampleThemes.flatMap(({ overrides }) =>
+        overrides.map(({ name }) => name),
+      ),
     ])
+    const bases = chainBases(componentCss)
+    expect(
+      tokens
+        .filter((token) => token.optional)
+        .map((token) => unneededProblem(token.name, set, bases))
+        .filter(Boolean),
+    ).toEqual([])
+  })
+
+  test("samples the restated value rule must flag and must keep", () => {
+    const css = tidy(`
+      a { color: var(--ui-x-text-color, var(--ui-text-subtle)) }
+      a { padding: var(--ui-x-padding, var(--ui-y-padding, var(--ui-space-2))) }
+      a { gap: var(--ui-y-gap, var(--ui-space-2)) }
+      a { margin: var(--ui-x-gap, var(--ui-y-gap, var(--ui-space-2))) }
+      a { color: var(--ui-x-border-color) }
+      a { color: var(--ui-z-bg-color, red) } b { color: var(--ui-z-bg-color, blue) }
+    `)
+    const names = [
+      "--ui-x-border-color",
+      "--ui-x-gap",
+      "--ui-x-padding",
+      "--ui-x-text-color",
+      "--ui-y-gap",
+      "--ui-y-padding",
+      "--ui-z-bg-color",
+    ]
+    const of = plainFallback(css, (name) => names.includes(name))
+    const problem = (name: string, value: string, set: string[] = []) =>
+      restatedProblem("a.css", name, value, new Set(set), of)
+    expect(problem("--ui-x-text-color", "var(--ui-text-subtle)")).toContain(
+      "Drop the line",
+    )
+    expect(problem("--ui-x-padding", "var( --ui-space-2 )")).toContain(
+      "Drop the line",
+    )
+    expect(problem("--ui-x-padding", "var(--ui-y-padding)")).toContain(
+      "Drop the line",
+    )
+    expect(problem("--ui-x-gap", "var(--ui-space-2)")).toContain(
+      "Drop the line",
+    )
+    expect(
+      [
+        problem("--ui-x-text-color", "var(--ui-text)"),
+        problem("--ui-x-padding", "var(--ui-space-2)", ["--ui-y-padding"]),
+        problem("--ui-x-gap", "var(--ui-space-2)", ["--ui-y-gap"]),
+        problem("--ui-x-border-color", "var(--ui-border-color)"),
+        problem("--ui-z-bg-color", "red"),
+        problem("--ui-text-subtle", "var(--ui-text-subtle)"),
+      ].filter(Boolean),
+    ).toEqual([])
+  })
+
+  test("samples the unneeded token rule must flag and must keep", () => {
+    const bases = chainBases(
+      tidy(
+        "a { padding: var(--ui-x-padding-block, var(--ui-x-padding, 1px)) }",
+      ),
+    )
+    const set = new Set([
+      "--ui-x-padding-block",
+      "--ui-y-size-large",
+      "--ui-z-size",
+    ])
+    expect(unneededProblem("--ui-y-gap", set, bases)).toContain("Remove it")
+    expect(unneededProblem("--ui-x-radius-small", set, bases)).toContain(
+      "Remove it",
+    )
+    expect(
+      [
+        "--ui-x-padding",
+        "--ui-x-padding-block",
+        "--ui-y-size-small",
+        "--ui-z-size-x-small",
+      ].map((name) => unneededProblem(name, set, bases)),
+    ).toEqual([undefined, undefined, undefined, undefined])
   })
 })

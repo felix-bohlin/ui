@@ -46,6 +46,10 @@
       oklch(from var(--_accent-filled) calc(l - 0.1) c h)
     );
     --_font-size: var(--ui-font-size-control);
+    --_icon-padding-inline: var(
+      --ui-button-icon-padding-inline,
+      calc(var(--_padding-inline) * 0.75)
+    );
     --_icon-size: 0.7lh;
     --_on-accent: var(
       --ui-button-on-accent,
@@ -56,15 +60,29 @@
     --_outlined-active-bg-color: var(--_filled-active-bg-color);
     --_outlined-active-border-color: var(--_outlined-active-bg-color);
     --_outlined-active-text-color: var(--_on-accent-filled);
+    --_outlined-bg-color: var(
+      --ui-button-outlined-bg-color,
+      var(--ui-control-bg-color, transparent)
+    );
     --_outlined-hover-bg-color: var(--_accent-filled);
     --_outlined-hover-border-color: var(--_accent-filled);
     --_outlined-hover-text-color: var(--_on-accent-filled);
     --_padding-inline: var(--ui-button-padding-inline, 1.5ex);
-    --_radius: var(--ui-button-radius, var(--ui-radius));
-    --_selected-bg-color: oklch(
+    --_radius: var(
+      --ui-button-radius,
+      var(--ui-control-radius, var(--ui-radius))
+    );
+    --_selected-bg-color: var(
+      --ui-button-selected-bg-color,
+      var(--_selected-tint-bg-color)
+    );
+    --_selected-text-color: var(
+      --ui-button-selected-text-color,
+      var(--ui-text-strong)
+    );
+    --_selected-tint-bg-color: oklch(
       from var(--_accent) l c h / var(--ui-state-selected-alpha-accent)
     );
-    --_selected-text-color: var(--ui-text-strong);
     --_shadow: none;
     --_size: var(--ui-button-size);
     --_start-end-radius: var(--_radius);
@@ -136,16 +154,10 @@
     @container style(--ui-button-hover: none) {
       --_filled-active-bg-color: var(--_accent-filled);
       --_filled-hover-bg-color: var(--_accent-filled);
-      --_outlined-active-bg-color: var(
-        --ui-button-outlined-bg-color,
-        transparent
-      );
+      --_outlined-active-bg-color: var(--_outlined-bg-color);
       --_outlined-active-border-color: var(--_accent);
       --_outlined-active-text-color: var(--_accent-text);
-      --_outlined-hover-bg-color: var(
-        --ui-button-outlined-bg-color,
-        transparent
-      );
+      --_outlined-hover-bg-color: var(--_outlined-bg-color);
       --_outlined-hover-border-color: var(--_accent);
       --_outlined-hover-text-color: var(--_accent-text);
       --_tonal-active-bg-color: var(--_accent-tonal);
@@ -275,7 +287,7 @@
 
     /* Icons / Keyboard */
     &:where(:has(> :is(svg, .ui-icon-checked, .ui-icon-unchecked))) {
-      gap: var(--ui-button-icon-gap, 1ex);
+      gap: 1ex;
 
       & > svg,
       & > :is(.ui-icon-checked, .ui-icon-unchecked) > svg {
@@ -283,7 +295,7 @@
         color: currentColor;
         flex-shrink: 0;
         inline-size: auto;
-        max-block-size: var(--ui-button-icon-size, var(--_icon-size));
+        max-block-size: var(--ui-control-icon-size, var(--_icon-size));
       }
 
       & > :is(.ui-icon-checked, .ui-icon-unchecked):not(svg) {
@@ -294,13 +306,13 @@
     &:where(
       :has(> :is(svg, .ui-icon-checked, .ui-icon-unchecked):first-child + *)
     ) {
-      padding-inline-start: calc(var(--_padding-inline) * 0.75);
+      padding-inline-start: var(--_icon-padding-inline);
     }
 
     &:where(
       :has(> * + :is(svg, .ui-icon-checked, .ui-icon-unchecked):last-child)
     ) {
-      padding-inline-end: calc(var(--_padding-inline) * 0.75);
+      padding-inline-end: var(--_icon-padding-inline);
     }
 
     /* Keyboard input */
@@ -317,10 +329,25 @@
       padding-inline: 0.3ex;
     }
 
+    &:where(
+      :not(
+        .ui-filled,
+        .ui-outlined,
+        .ui-tonal,
+        :where(.ui-control-group:is(.ui-filled, .ui-outlined, .ui-tonal)) > *
+      )
+    ) {
+      --_padding-inline: var(
+        --ui-button-text-padding-inline,
+        var(--ui-button-padding-inline, 1.5ex)
+      );
+    }
+
     /* Sizes */
     &.ui-x-small,
     :where(.ui-control-group.ui-x-small) > & {
       --_font-size: var(--ui-font-size-caption);
+      --_icon-padding-inline: calc(var(--_padding-inline) * 0.75);
       --_padding-inline: var(--ui-button-padding-inline-x-small, 1ex);
       --_size: var(--ui-button-size-x-small);
       padding-block: 0;
@@ -328,15 +355,32 @@
 
     &.ui-small,
     :where(.ui-control-group.ui-small) > & {
-      --_font-size: var(--ui-font-size-small);
+      --_font-size: var(
+        --ui-font-size-control-small,
+        var(--ui-font-size-small)
+      );
+      --_icon-padding-inline: calc(var(--_padding-inline) * 0.75);
       --_padding-inline: var(--ui-button-padding-inline-small, 1.25ex);
+      --_radius: var(
+        --ui-control-radius-small,
+        var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius)))
+      );
       --_size: var(--ui-button-size-small);
       padding-block: 0;
     }
 
     &.ui-large,
     :where(.ui-control-group.ui-large) > & {
+      --_font-size: var(
+        --ui-font-size-control-large,
+        var(--ui-font-size-control)
+      );
+      --_icon-padding-inline: calc(var(--_padding-inline) * 0.75);
       --_padding-inline: var(--ui-button-padding-inline-large, 2.5ex);
+      --_radius: var(
+        --ui-control-radius-large,
+        var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius)))
+      );
       --_size: var(--ui-button-size-large);
     }
 
@@ -376,8 +420,13 @@
     /* Variants */
     &.ui-outlined,
     :where(.ui-control-group.ui-outlined) > & {
-      --_bg-color: var(--ui-button-outlined-bg-color, transparent);
+      --_bg-color: var(--_outlined-bg-color);
       --_border-color: var(--ui-control-border-color, var(--_accent));
+      --_selected-tint-bg-color: color-mix(
+        in oklch,
+        var(--_accent) var(--ui-state-selected-alpha-accent),
+        var(--_outlined-bg-color)
+      );
       --_text-color: var(--_accent-text);
 
       @container style(--ui-contrast: more) {
@@ -418,24 +467,24 @@
     }
 
     &:is(.ui-filled, .ui-outlined, .ui-tonal) {
-      --_shadow: var(--ui-button-shadow, var(--ui-shadow-control));
+      --_rest-shadow: var(--ui-button-shadow, var(--ui-shadow-control));
+      --_shadow: var(--_rest-shadow);
+
+      @container style(--ui-button-edge: shade) {
+        --_rest-shadow: 0 var(--ui-border-width-large) 0
+          color-mix(in oklch, var(--_bg-color) 60%, oklch(0 0 none));
+      }
 
       &:where(:not(:disabled, [aria-disabled="true"])) {
         @media (hover: hover) {
           &:where(:not(:active):hover) {
-            --_shadow: var(
-              --ui-button-hover-shadow,
-              var(--ui-button-shadow, var(--ui-shadow-control))
-            );
+            --_shadow: var(--ui-button-hover-shadow, var(--_rest-shadow));
             translate: var(--ui-button-hover-translate, none);
           }
         }
 
         &:where(:active) {
-          --_shadow: var(
-            --ui-button-active-shadow,
-            var(--ui-button-shadow, var(--ui-shadow-control))
-          );
+          --_shadow: var(--ui-button-active-shadow, var(--_rest-shadow));
 
           translate: var(--ui-button-active-translate, none);
         }
@@ -472,7 +521,7 @@
 
         &[aria-current="page"] {
           --_bg-color: var(--_tonal-selected-bg-color);
-          --_text-color: var(--_selected-text-color);
+          --_text-color: var(--ui-text-strong);
         }
       }
     }

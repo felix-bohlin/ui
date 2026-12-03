@@ -9,26 +9,33 @@
     --_dot-bg-color: currentColor;
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
-    --_font-size: var(--ui-font-size-caption);
+    --_font-size: var(--ui-chip-font-size, var(--ui-font-size-caption));
     --_icon-padding-inline: var(
       --ui-chip-icon-padding-inline,
       var(--ui-space-1)
     );
-    --_icon-size: var(--ui-chip-icon-size, var(--ui-icon-size-small));
+    --_icon-size: var(
+      --ui-chip-icon-size,
+      var(--ui-control-icon-size, var(--ui-icon-size-small))
+    );
     --_padding-inline: var(--ui-chip-padding-inline, var(--ui-space-2));
     --_selected-bg-color: var(--ui-selected, var(--ui-primary));
     --_size: var(--ui-chip-size);
-    --_text-color: var(--ui-text-strong);
+    --_text-color: var(--ui-chip-text-color, var(--ui-text-strong));
 
     align-items: center;
     background-color: var(--_bg-color);
     block-size: var(--_size);
-    border: var(--ui-border-width) solid var(--_border-color);
-    border-radius: var(--ui-chip-radius, var(--ui-radius));
+    border: var(--ui-chip-border-width, var(--ui-border-width)) solid
+      var(--_border-color);
+    border-radius: var(
+      --ui-chip-radius,
+      var(--ui-control-radius, var(--ui-radius))
+    );
     color: var(--_text-color);
     display: inline-flex;
     font-size: var(--_font-size);
-    gap: var(--ui-space-1);
+    gap: var(--ui-chip-gap, var(--ui-space-1));
     max-inline-size: 100%;
     padding-inline: var(--_padding-inline);
     text-decoration: none;
@@ -42,6 +49,10 @@
       print-color-adjust: exact;
     }
 
+    @container style(--ui-chip-font-weight) {
+      font-weight: var(--ui-chip-font-weight);
+    }
+
     &:not(.ui-multiline) > .ui-text {
       min-inline-size: 0;
       overflow: hidden;
@@ -51,10 +62,14 @@
 
     /* Variants */
     &.ui-outlined {
-      --_bg-color: var(--ui-chip-outlined-bg-color, var(--ui-surface));
+      --_bg-color: var(
+        --ui-chip-outlined-bg-color,
+        var(--ui-control-bg-color, var(--ui-surface))
+      );
       --_border-color: var(--ui-control-border-color, var(--ui-border-color));
       --_text-color: var(--ui-text-strong);
 
+      border-width: var(--ui-border-width);
       box-shadow: var(--ui-chip-shadow, var(--ui-shadow-control));
     }
 

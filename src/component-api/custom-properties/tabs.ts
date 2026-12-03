@@ -87,7 +87,7 @@ export default {
   },
   "--_selected-text-color": {
     description:
-      "Text color of the selected tab. `--ui-tabs-selected-text-color`, or `--_accent` when a theme leaves it unset. `.ui-line` and `.ui-outlined` set it to `--_accent`, and `.ui-filled` to `--ui-on-selected-strong`.",
+      "Text color of the selected tab. Defaults to `--_accent`, and `.ui-filled` sets it to `--ui-on-selected-strong`.",
     kind: "input",
   },
   "--_size": {
@@ -102,7 +102,7 @@ export default {
   },
   "--_track-bg-color": {
     description:
-      "Background of the track behind the tabs. `--ui-tabs-track-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.",
+      "Background of each tab label, which together make the track behind the selected pill. `--ui-tabs-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.",
     kind: "input",
   },
   "--_track-border-color": {

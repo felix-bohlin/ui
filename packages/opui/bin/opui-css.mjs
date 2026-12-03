@@ -23,7 +23,8 @@ Usage: npx opui-css skill [--dir <path>] [--force]
 
 Commands:
   skill         Copy the opui agent skill into .claude/skills/opui
-  check         Check the fields in HTML files, and in the .html files of a folder
+  check         Check the fields in HTML files and the theme tokens in CSS files,
+                and in the .html and .css files of a folder
 
 Options:
   --dir <path>  Copy the skill into <path>/opui instead, for another agent's skills folder
@@ -59,13 +60,13 @@ const shownPath = (target) => {
   return relative && !relative.startsWith("..") ? relative : target
 }
 
-const htmlFiles = (target) =>
+const checkedFiles = (target) =>
   statSync(target).isDirectory()
     ? readdirSync(target, { recursive: true })
         .map(String)
         .filter(
           (file) =>
-            file.endsWith(".html") &&
+            (file.endsWith(".html") || file.endsWith(".css")) &&
             !file
               .split(path.sep)
               .some((part) => part === "node_modules" || part.startsWith(".")),
@@ -80,48 +81,77 @@ if (positionals[0] === "check") {
   if (positionals.length === 1) fail("Missing a file or folder to check.")
   const missing = positionals.slice(1).filter((target) => !existsSync(target))
   if (missing.length > 0) fail(`Not found: ${missing.join(", ")}`)
-  let checkHtml
-  try {
-    ;({ checkHtml } = await import("./check.mjs"))
-  } catch (error) {
-    if (
-      error?.code !== "ERR_MODULE_NOT_FOUND" ||
-      !/parse5/.test(error.message)
-    ) {
-      throw error
-    }
-    console.error(
-      "The check reads HTML with parse5. Install it with npm install --save-dev parse5, then run the command again.",
-    )
-    process.exit(1)
-  }
   const files = [
     ...new Set(
-      positionals.slice(1).flatMap((target) => htmlFiles(path.resolve(target))),
+      positionals
+        .slice(1)
+        .flatMap((target) => checkedFiles(path.resolve(target))),
     ),
   ].toSorted()
+  const stylesheets = files.filter((file) => file.endsWith(".css"))
+  const pages = files.filter((file) => !file.endsWith(".css"))
+  const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
+  let checkHtml
+  if (pages.length > 0 || stylesheets.length === 0) {
+    try {
+      ;({ checkHtml } = await import("./check.mjs"))
+    } catch (error) {
+      if (
+        error?.code !== "ERR_MODULE_NOT_FOUND" ||
+        !/parse5/.test(error.message)
+      ) {
+        throw error
+      }
+      console.error(
+        "The check reads HTML with parse5. Install it with npm install --save-dev parse5, then run the command again.",
+      )
+      process.exit(1)
+    }
+  }
+  const { checkTheme } = await import("./check-theme.mjs")
   let fields = 0
+  let tokens = 0
   let problems = 0
   for (const file of files) {
-    const result = checkHtml(readFileSync(file, "utf8"))
-    fields += result.fields
+    const css = file.endsWith(".css")
+    const result = css
+      ? checkTheme(readFileSync(file, "utf8"))
+      : checkHtml(readFileSync(file, "utf8"))
+    if (css) tokens += result.tokens
+    else fields += result.fields
     problems += result.problems.length
     for (const { line, message } of result.problems) {
       console.error(`${shownPath(file)}:${line}: ${message}`)
     }
   }
-  const checked = `${fields} ${fields === 1 ? "field" : "fields"} in ${files.length} ${files.length === 1 ? "file" : "files"}`
+  const checked = [
+    pages.length > 0 || stylesheets.length === 0
+      ? `${plural(fields, "field", "fields")} in ${plural(pages.length, "file", "files")}`
+      : undefined,
+    stylesheets.length > 0
+      ? `${plural(tokens, "token", "tokens")} in ${plural(stylesheets.length, "stylesheet", "stylesheets")}`
+      : undefined,
+  ].filter(Boolean)
   if (problems > 0) {
     console.error(
-      `\n${problems} ${problems === 1 ? "problem" : "problems"} in ${checked}.`,
+      `\n${plural(problems, "problem", "problems")} in ${checked.join(" and ")}.`,
     )
     process.exit(1)
   }
-  console.log(
-    fields > 0
-      ? `Checked ${checked}: each one follows its control's id.`
-      : `Found no fields in ${files.length} ${files.length === 1 ? "file" : "files"}. A page that renders in the browser has no fields in its HTML file: save the rendered page, document.documentElement.outerHTML, to a file and check that.`,
-  )
+  if (pages.length > 0 || stylesheets.length === 0) {
+    console.log(
+      fields > 0
+        ? `Checked ${checked[0]}: each one follows its control's id.`
+        : `Found no fields in ${plural(pages.length, "file", "files")}. A page that renders in the browser has no fields in its HTML file: save the rendered page, document.documentElement.outerHTML, to a file and check that.`,
+    )
+  }
+  if (stylesheets.length > 0) {
+    console.log(
+      tokens > 0
+        ? `Checked ${checked.at(-1)}: each one is an opui token, and each mode token takes a value its style queries match.`
+        : `Found no --ui- tokens in ${plural(stylesheets.length, "stylesheet", "stylesheets")}.`,
+    )
+  }
   process.exit(0)
 }
 

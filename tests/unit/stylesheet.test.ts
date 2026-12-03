@@ -2,13 +2,18 @@ import { describe, expect, test } from "vitest"
 import {
   calls,
   fallbackChain,
+  isRootSelector,
+  ruleSelectors,
   scanStylesheet,
+  subjectClasses,
+  subjectOf,
   tidy,
   varOf,
 } from "../../packages/opui/bin/stylesheet.mjs"
 
 const ROOT = {
   contrast: false,
+  contrastBy: [],
   dark: false,
   print: false,
   rtl: false,
@@ -217,6 +222,9 @@ describe("scanStylesheet", () => {
       @media (prefers-color-scheme: dark) {
         @media (prefers-contrast: more) { :where(html) { --a: dark-contrast; } }
       }
+      @media (prefers-contrast: more) {
+        .ui-contrast-more { --a: media-and-class; }
+      }
       :where(html) { --a: root-again; }
     `).declarations.map(({ scope, value }) => [value, scope])
     expect(scopes).toEqual([
@@ -224,13 +232,14 @@ describe("scanStylesheet", () => {
       ["dark-class", { ...ROOT, dark: true }],
       ["not-every-selector", ROOT],
       ["dark-media", { ...ROOT, dark: true }],
-      ["contrast-class", { ...ROOT, contrast: true }],
-      ["contrast-media", { ...ROOT, contrast: true }],
+      ["contrast-class", { ...ROOT, contrast: true, contrastBy: ["class"] }],
+      ["contrast-media", { ...ROOT, contrast: true, contrastBy: ["media"] }],
       [
         "contrast-query",
         {
           ...ROOT,
           contrast: true,
+          contrastBy: ["style"],
           styles: [{ token: "--ui-contrast", value: "more" }],
         },
       ],
@@ -249,7 +258,14 @@ describe("scanStylesheet", () => {
           ],
         },
       ],
-      ["dark-contrast", { ...ROOT, contrast: true, dark: true }],
+      [
+        "dark-contrast",
+        { ...ROOT, contrast: true, contrastBy: ["media"], dark: true },
+      ],
+      [
+        "media-and-class",
+        { ...ROOT, contrast: true, contrastBy: ["media", "class"] },
+      ],
       ["root-again", ROOT],
     ])
   })
@@ -294,6 +310,81 @@ describe("varOf and fallbackChain", () => {
     })
     expect(varOf("var(--a, 1px) var(--b, 2px)")).toBeUndefined()
     expect(varOf("calc(var(--a) * 2)")).toBeUndefined()
+  })
+})
+
+describe("selectors", () => {
+  test("the subject is the compound after the last combinator, outside parentheses, brackets and quotes", () => {
+    expect(subjectOf(".a .b > .c")).toBe(".c")
+    expect(subjectOf(".a:is(.b .c)")).toBe(".a:is(.b .c)")
+    expect(subjectOf('.a[data-x="a b"]')).toBe('.a[data-x="a b"]')
+    expect(subjectOf(".a ~ .b + .c.d")).toBe(".c.d")
+  })
+
+  test("the subject's classes include the classes every :is() or :where() alternative requires", () => {
+    expect(subjectClasses(".toolbar .ui-button:hover")).toEqual(["ui-button"])
+    expect(subjectClasses(".ui-button.ui-critical")).toEqual([
+      "ui-button",
+      "ui-critical",
+    ])
+    expect(subjectClasses(":where(.ui-button.ui-x, .ui-button.ui-y)")).toEqual([
+      "ui-button",
+    ])
+    expect(subjectClasses(":is(.ui-button, .ui-chip)")).toEqual([])
+    expect(subjectClasses(".ui-button:not(.ui-chip)")).toEqual(["ui-button"])
+    expect(subjectClasses('.x[class~=".ui-button"]')).toEqual(["x"])
+    expect(subjectClasses(".ui-button::before")).toEqual([])
+    expect(subjectClasses(".ui-button > *")).toEqual([])
+  })
+
+  test("a root selector is one compound that names html or :root", () => {
+    expect(
+      [
+        "html",
+        ":root",
+        "html:not(.ui-contrast-normal)",
+        ":where(html)",
+        "html.ui-dark",
+      ].map(isRootSelector),
+    ).toEqual([true, true, true, true, true])
+    expect(
+      [
+        "html .ui-scope",
+        ".ui-scope",
+        ":where(html, .ui-scope)",
+        "body",
+        ".html",
+      ].map(isRootSelector),
+    ).toEqual([false, false, false, false, false])
+  })
+
+  test("resolves nesting, & and @scope into the selectors a declaration applies to", () => {
+    expect(ruleSelectors([":where(html, .ui-scope)"])).toEqual([
+      "html",
+      ".ui-scope",
+    ])
+    expect(ruleSelectors([".toolbar", "& .ui-button:hover"])).toEqual([
+      ".toolbar .ui-button:hover",
+    ])
+    expect(ruleSelectors([".ui-button", ".toolbar &"])).toEqual([
+      ".toolbar .ui-button",
+    ])
+    expect(ruleSelectors([".a, .b", ".c"])).toEqual([".a .c", ".b .c"])
+    expect(
+      ruleSelectors([
+        "@layer theme.custom",
+        "html",
+        "@media (prefers-contrast: more)",
+        "&, & .ui-scope",
+      ]),
+    ).toEqual(["html", "html .ui-scope"])
+    expect(ruleSelectors(["@scope (.card)", ":scope > .ui-button"])).toEqual([
+      ".card > .ui-button",
+    ])
+    expect(ruleSelectors(["@scope (.card)", ".ui-button"])).toEqual([
+      ".card .ui-button",
+    ])
+    expect(ruleSelectors(["@media (min-width: 40em)"])).toEqual([])
   })
 })
 

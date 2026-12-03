@@ -63,6 +63,10 @@ const sizesOf = (tokens: CatalogToken[]) => {
 export const tokensJson = (
   sections: { key: string; tokens: CatalogToken[] }[],
   renamed: Record<string, string> = {},
+  selectors: {
+    queriedBy?: Map<string, string[]>
+    scopes?: Map<string, string[]>
+  } = {},
 ) => {
   const groups = sections.filter((section) => section.tokens.length > 0)
   const tokens = groups.flatMap((section) => section.tokens)
@@ -127,13 +131,20 @@ export const tokensJson = (
                     ...(token.options && { options: token.options }),
                     ...(token.presence && { presence: true }),
                     ...(token.promise && { promise: token.promise }),
+                    ...(selectors.queriedBy?.has(token.name) && {
+                      queriedBy: selectors.queriedBy.get(token.name),
+                    }),
                     ...(scaled.has(token.name) && {
                       scaledBy: scaled.get(token.name),
+                    }),
+                    ...(selectors.scopes?.has(token.name) && {
+                      scopes: selectors.scopes.get(token.name),
                     }),
                     ...(sizes.has(token.name) && {
                       sizes: sizes.get(token.name),
                     }),
                     tier: token.tier,
+                    ...(token.unit && { unit: token.unit }),
                   },
                 },
                 ...(type && { $type: type }),

@@ -46,6 +46,7 @@ export type SpecToken = {
   sizeStep?: string
   tier: TokenTier
   type?: string
+  unit?: "em"
   unset?: string
 }
 
@@ -208,6 +209,7 @@ export const specTokens = (
         entry.override && "type" in entry.override ? entry.override.type : type,
       ...(typeof description !== "string" &&
         description.unset !== undefined && { unset: description.unset }),
+      ...(entry.unit && { unit: entry.unit }),
     }
   })
 }

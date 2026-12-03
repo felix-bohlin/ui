@@ -982,6 +982,7 @@ describe("the build", () => {
       fallback: ["shade"],
       kind: "switch",
       options: ["none", "shade"],
+      queriedBy: [".ui-panel"],
       tier: "component",
     })
     expect(json.panel["ui-panel-padding-block"]).not.toHaveProperty("$value")

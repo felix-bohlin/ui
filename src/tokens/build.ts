@@ -9,6 +9,7 @@ import {
 import { localDefaults } from "./local-defaults.ts"
 import { RENAMED_TOKENS } from "./renamed.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
+import { switchQueries, tokenScopes } from "./selectors.ts"
 import type { TokenSection } from "./spec.ts"
 import { tokensJson } from "./tokens-json.ts"
 
@@ -58,6 +59,17 @@ export const buildTokens = ({
               tokens: tokens.filter((token) => token.section === section.key),
             })),
             renamed,
+            {
+              queriedBy: switchQueries(
+                sheets.map(({ css }) => css),
+                new Set(
+                  tokens
+                    .filter((token) => token.kind === "switch")
+                    .map((token) => token.name),
+                ),
+              ),
+              scopes: tokenScopes([theme, palette]),
+            },
           ),
         ),
       ],

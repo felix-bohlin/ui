@@ -49,6 +49,7 @@ type Facts = {
   override?: TokenOverride
   promise?: TokenPromise
   tier?: TokenTier
+  unit?: "em"
 }
 
 type Unset = { description: TokenDescription & { unset: string } }

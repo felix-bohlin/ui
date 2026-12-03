@@ -60,6 +60,7 @@ export default {
       },
       example: "0.875em",
       kind: "opt-in",
+      unit: "em",
     },
     "--ui-kbd-font-weight": {
       description: {

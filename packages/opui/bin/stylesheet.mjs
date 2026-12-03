@@ -2,7 +2,8 @@
 
 /**
  * @typedef {{ token: string, value: string | undefined }} StyleTest
- * @typedef {{ contrast: boolean, dark: boolean, print: boolean, rtl: boolean, styles: StyleTest[], supportsNot: string[] }} Scope
+ * @typedef {"class" | "media" | "style"} ContrastTrigger
+ * @typedef {{ contrast: boolean, contrastBy: ContrastTrigger[], dark: boolean, print: boolean, rtl: boolean, styles: StyleTest[], supportsNot: string[] }} Scope
  * @typedef {{ line: number, rules: string[], scope: Scope, text: string }} Comment
  * @typedef {{ end: number, important: boolean, line: number, property: string, rules: string[], scope: Scope, start: number, value: string }} Declaration
  * @typedef {{ call: string, chain: string[], fallback: string | undefined, kind: "var", line: number, token: string }} VarRead
@@ -161,25 +162,227 @@ const readsIn = (text, offset, lineOf) =>
   )
 
 /**
+ * @param {string} text
+ * @param {(char: string, index: number) => boolean} at
+ * @returns {number[]}
+ */
+const topLevel = (text, at) => {
+  /** @type {number[]} */
+  const found = []
+  let depth = 0
+  let quote = ""
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]
+    if (quote) {
+      if (char === "\\") index++
+      else if (char === quote) quote = ""
+    } else if (char === '"' || char === "'") quote = char
+    else if (char === "(" || char === "[") depth++
+    else if (char === ")" || char === "]") depth = Math.max(0, depth - 1)
+    else if (depth === 0 && at(char, index)) found.push(index)
+  }
+  return found
+}
+
+/**
  * @param {string} list
  * @returns {string[]}
  */
-const selectorsOf = (list) => {
-  const parts = [""]
-  let depth = 0
-  for (const char of list) {
-    if (char === "(") depth++
-    if (char === ")") depth--
-    if (char === "," && depth === 0) parts.push("")
-    else parts[parts.length - 1] += char
-  }
-  return parts.flatMap((part) => {
-    const inner = part.trim().match(/^:(?:where|is)\(([\s\S]*)\)$/)?.[1]
-    return inner !== undefined &&
-      closing(part.trim(), 0) === part.trim().length - 1
+const listOf = (list) => {
+  const commas = topLevel(list, (char) => char === ",")
+  return [-1, ...commas]
+    .map((comma, index) => list.slice(comma + 1, commas[index]).trim())
+    .filter(Boolean)
+}
+
+/**
+ * @param {string} list
+ * @returns {string[]}
+ */
+const selectorsOf = (list) =>
+  listOf(list).flatMap((part) => {
+    const inner = part.match(/^:(?:where|is)\(([\s\S]*)\)$/)?.[1]
+    return inner !== undefined && closing(part, 0) === part.length - 1
       ? selectorsOf(inner)
-      : [part.trim()]
+      : [part]
   })
+
+/**
+ * @param {string} selector
+ */
+export const subjectOf = (selector) => {
+  const text = selector.trim()
+  const combinators = topLevel(text, (char) => /[\s>+~]/.test(char))
+  return text.slice((combinators.at(-1) ?? -1) + 1)
+}
+
+/**
+ * @param {string} text
+ * @param {number} open
+ */
+const closingBracket = (text, open) => {
+  let quote = ""
+  for (let index = open + 1; index < text.length; index++) {
+    const char = text[index]
+    if (quote) {
+      if (char === "\\") index++
+      else if (char === quote) quote = ""
+    } else if (char === '"' || char === "'") quote = char
+    else if (char === "]") return index
+  }
+  return text.length
+}
+
+/**
+ * @param {string} compound
+ * @returns {{ argument?: string, name: string }[]}
+ */
+const simpleSelectors = (compound) => {
+  /** @type {{ argument?: string, name: string }[]} */
+  const found = []
+  let index = 0
+  while (index < compound.length) {
+    if (compound[index] === "[") {
+      index = closingBracket(compound, index) + 1
+      continue
+    }
+    const head = compound
+      .slice(index)
+      .match(/^(?:::?|\.|#)?(?:\\.|[\w-])+(\()?|^\*/)
+    if (!head) {
+      index++
+      continue
+    }
+    if (!head[1]) {
+      found.push({ name: head[0] })
+      index += head[0].length
+      continue
+    }
+    const end = closing(compound, index + head[0].length - 1)
+    found.push({
+      argument: compound.slice(index + head[0].length, end),
+      name: head[0].slice(0, -1),
+    })
+    index = end + 1
+  }
+  return found
+}
+
+/**
+ * @param {string} selector
+ * @returns {string[]}
+ */
+export const subjectClasses = (selector) => {
+  const simple = simpleSelectors(subjectOf(selector))
+  if (simple.some(({ name }) => name.startsWith("::"))) return []
+  return [
+    ...new Set(
+      simple.flatMap(({ argument, name }) => {
+        if (name.startsWith(".")) return [name.slice(1)]
+        if (argument === undefined || !/^:(?:is|where)$/.test(name)) return []
+        const [first = [], ...rest] = listOf(argument).map(subjectClasses)
+        return first.filter((value) =>
+          rest.every((classes) => classes.includes(value)),
+        )
+      }),
+    ),
+  ].toSorted()
+}
+
+/**
+ * @param {string} selector
+ * @returns {boolean}
+ */
+export const isRootSelector = (selector) => {
+  const text = selector.trim()
+  if (subjectOf(text) !== text) return false
+  return simpleSelectors(text).some(
+    ({ argument, name }) =>
+      /^html$/i.test(name) ||
+      name === ":root" ||
+      (argument !== undefined &&
+        /^:(?:is|where)$/.test(name) &&
+        listOf(argument).every(isRootSelector)),
+  )
+}
+
+const QUOTED = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/
+
+/**
+ * @param {string} selector
+ * @param {RegExp} mark
+ * @param {string} replacement
+ */
+const replaceMark = (selector, mark, replacement) =>
+  selector
+    .split(QUOTED)
+    .map((part, index) =>
+      index % 2 ? part : part.replaceAll(mark, replacement),
+    )
+    .join("")
+
+/**
+ * @param {string} selector
+ * @param {RegExp} mark
+ */
+const hasMark = (selector, mark) =>
+  selector
+    .split(QUOTED)
+    .some(
+      (part, index) => index % 2 === 0 && new RegExp(mark.source).test(part),
+    )
+
+/**
+ * @param {string[]} selectors
+ */
+const asOne = (selectors) =>
+  selectors.length === 1 && subjectOf(selectors[0]) === selectors[0]
+    ? selectors[0]
+    : `:is(${selectors.join(", ")})`
+
+const NESTING = /&/g
+const SCOPE = /:scope(?![\w-])/g
+
+/**
+ * @param {string[]} rules
+ * @returns {string[]}
+ */
+export const ruleSelectors = (rules) => {
+  /** @type {string[]} */
+  let selectors = []
+  /** @type {string[]} */
+  let roots = []
+  /**
+   * @param {string} list
+   * @returns {string[]}
+   */
+  const nested = (list) =>
+    selectorsOf(list).flatMap((child) => {
+      const own =
+        roots.length > 0 && hasMark(child, SCOPE)
+          ? replaceMark(child, SCOPE, asOne(roots))
+          : child
+      if (selectors.length > 0 && hasMark(own, NESTING)) {
+        return selectors.map((parent) =>
+          replaceMark(own, NESTING, asOne([parent])),
+        )
+      }
+      return selectors.length === 0 || own !== child
+        ? [own]
+        : selectors.map((parent) => `${parent} ${own}`)
+    })
+  for (const rule of rules) {
+    const scope = rule.match(/^@scope\s*\(/)
+    if (scope) {
+      const open = rule.indexOf("(")
+      roots = nested(rule.slice(open + 1, closing(rule, open)))
+      selectors = roots
+      continue
+    }
+    if (rule === "" || rule.startsWith("@")) continue
+    selectors = nested(rule)
+  }
+  return selectors
 }
 
 /** @param {string} selector */
@@ -203,12 +406,29 @@ const everySelector = (list, mark) =>
 /** @type {Scope} */
 const ROOT_SCOPE = {
   contrast: false,
+  contrastBy: [],
   dark: false,
   print: false,
   rtl: false,
   styles: [],
   supportsNot: [],
 }
+
+/**
+ * @param {Scope} scope
+ * @param {ContrastTrigger} trigger
+ * @param {boolean} met
+ * @returns {Partial<Scope>}
+ */
+const contrastBy = (scope, trigger, met) =>
+  met
+    ? {
+        contrast: true,
+        contrastBy: scope.contrastBy.includes(trigger)
+          ? scope.contrastBy
+          : [...scope.contrastBy, trigger],
+      }
+    : {}
 
 /**
  * @param {Scope} scope
@@ -220,8 +440,11 @@ const within = (scope, prelude) => {
   if (!at) {
     return {
       ...scope,
-      contrast:
-        scope.contrast || everySelector(prelude, /\.ui-contrast-more\b/),
+      ...contrastBy(
+        scope,
+        "class",
+        everySelector(prelude, /\.ui-contrast-more\b/),
+      ),
       dark: scope.dark || everySelector(prelude, /\.ui-dark\b/),
       rtl: scope.rtl || everySelector(prelude, /:dir\(rtl\)/),
     }
@@ -230,7 +453,7 @@ const within = (scope, prelude) => {
   if (name === "media") {
     return {
       ...scope,
-      contrast: scope.contrast || /prefers-contrast:\s*more\b/.test(params),
+      ...contrastBy(scope, "media", /prefers-contrast:\s*more\b/.test(params)),
       dark: scope.dark || /prefers-color-scheme:\s*dark\b/.test(params),
       print:
         scope.print ||
@@ -251,11 +474,13 @@ const within = (scope, prelude) => {
     )
     return {
       ...scope,
-      contrast:
-        scope.contrast ||
+      ...contrastBy(
+        scope,
+        "style",
         styles.some(
           ({ token, value }) => token === "--ui-contrast" && value === "more",
         ),
+      ),
       styles: [...scope.styles, ...styles],
     }
   }

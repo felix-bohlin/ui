@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { expect, test } from "vitest"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
 import { specTokens } from "../../src/tokens/catalog"
+import { switchQueries, tokenScopes } from "../../src/tokens/selectors"
 
 const sheets = stylesheets()
 const { outputs, problems } = generate({
@@ -205,6 +206,58 @@ test("tokens.json gives each token its kind, fallback chain, options and size st
   expect(opui("--ui-selected")).not.toHaveProperty("fallback")
   expect(opui("--ui-anchor-position-area")).toMatchObject({ kind: "local" })
   expect(opui("--ui-color-1")).toMatchObject({ kind: "palette" })
+})
+
+test("tokens.json lists the scopes theme.css derives a token on again, the components that test each switch and the unit of a size", () => {
+  expect(opui("--ui-primary")?.scopes).toEqual([
+    ".ui-contrast-more",
+    ".ui-scope",
+  ])
+  expect(opui("--ui-color-9")?.scopes).toEqual([".ui-scope"])
+  expect(opui("--ui-density")).not.toHaveProperty("scopes")
+  expect(opui("--ui-button-hover")?.queriedBy).toEqual([
+    ".ui-button",
+    ".ui-toggle-button",
+  ])
+  expect(opui("--ui-contrast")?.queriedBy).toContain(".ui-field")
+  expect(opui("--ui-motion")).not.toHaveProperty("queriedBy")
+  expect(opui("--ui-kbd-font-size")?.unit).toBe("em")
+  expect(opui("--ui-chip-font-size")).not.toHaveProperty("unit")
+})
+
+test("samples the scope and switch readers must find and must skip", () => {
+  expect([
+    ...tokenScopes([
+      `:where(html, .ui-scope, .ui-contrast-more) { --ui-a: 1; }
+      :where(html) { --ui-b: 1; }
+      @layer x { .ui-scope { & { --ui-c: 1; } } }
+      :where(.ui-contrast-more) { --ui-d: 1; }
+      .ui-scope .ui-button { --ui-e: 1; }
+      :where(.ui-scope) { --_f: 1; }`,
+    ]),
+  ]).toEqual([
+    ["--ui-a", [".ui-contrast-more", ".ui-scope"]],
+    ["--ui-c", [".ui-scope"]],
+  ])
+  const switches = new Set(["--ui-x-edge", "--ui-x-hover"])
+  expect([
+    ...switchQueries(
+      [
+        `:where(.ui-x) {
+          @container style(--ui-x-edge: shade) { &:hover { color: red; } }
+        }
+        @container style(--ui-x-hover: none) { .ui-y > .ui-label { color: red; } }
+        @container style(--ui-x-hover: none) { .ui-z.ui-big { color: red; } }
+        .ui-w { color: if(style(--ui-x-edge: shade): red; else: blue); }
+        @container style(--ui-x-edge: shade) { .ui-w { color: red; } }
+        @container style(--ui-motion: 0) { .ui-v { color: red; } }`,
+      ],
+      switches,
+    ),
+  ]).toEqual([
+    ["--ui-x-edge", [".ui-x"]],
+    ["--ui-x-hover", [".ui-big.ui-z", ".ui-label"]],
+  ])
 })
 
 test("the Theme builder map holds the type and promise of every theme token, and no description", () => {

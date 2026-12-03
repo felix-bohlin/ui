@@ -130,6 +130,13 @@ const prepare = (argument) => {
   )
 
   try {
+    run("pnpm", ["build-token-export"])
+  } catch {
+    fail(
+      `pnpm build-token-export failed and nothing was pushed. It writes the version into tokens.json and the token exports in Chromium (pnpm exec playwright install chromium). Fix it, then run git switch --discard-changes main && git branch -D ${branch}`,
+    )
+  }
+  try {
     run("pnpm", ["check"])
   } catch {
     fail(

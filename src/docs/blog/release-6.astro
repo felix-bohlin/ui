@@ -7,7 +7,6 @@ import DocLink from "../../components/DocLink.astro"
 import BlockShuffle from "../../components/Release/BlockShuffle.astro"
 import ContrastLab from "../../components/Release/ContrastLab.astro"
 import NewComponents from "../../components/Release/NewComponents.astro"
-import Numbers from "../../components/Release/Numbers.astro"
 import Ratchets from "../../components/Release/Ratchets.astro"
 import Renames from "../../components/Release/Renames.astro"
 import Shells from "../../components/Release/Shells.astro"
@@ -70,13 +69,17 @@ const bindingLines = PACKAGE_FRAMEWORK_IDS.map((id) =>
 const roughly = (lines: number) =>
   (Math.round(lines / 100) * 100).toLocaleString("en-GB")
 
-const contrastKnobs = scanStylesheet(
+const contrastMore = scanStylesheet(
   readFileSync("packages/opui/css/theme.css", "utf8"),
 ).declarations.filter(
-  ({ property, rules }) =>
-    rules.at(-1) === ":where(.ui-contrast-more)" &&
-    property.startsWith("--ui-") &&
-    property !== "--ui-contrast",
+  ({ rules }) => rules.at(-1) === ":where(.ui-contrast-more)",
+)
+const contrastKnobs = contrastMore.filter(
+  ({ property }) =>
+    property.startsWith("--ui-") && property !== "--ui-contrast",
+).length
+const contrastLimits = contrastMore.filter(({ property }) =>
+  property.startsWith("--_ui-"),
 ).length
 
 const reviewAgents = readdirSync(".claude/agents").filter((file) =>
@@ -226,20 +229,22 @@ const openTodos = itemCount(todo.sections)
       has the rename table.
     </p>
 
-    <h3 id="contrast-guarantee">Contrast as a guarantee</h3>
+    <h3 id="contrast-promise">Contrast as a promise</h3>
     <p>
       Pick any brand hue and the text should still be readable. The
-      <code>-text</code> global tokens promise 4.5:1 on every surface, the
+      <code>-text</code> global tokens promise 4.5:1 on the four surfaces, the
       promise is recorded in <code>tokens.json</code>, and the tests check it at
-      the default hue. Drag the hue and watch the lowest contrast on the card:
+      the default hue. Other hues mostly keep it, not always. Drag the hue and
+      watch the lowest contrast on the card:
     </p>
     <ContrastLab />
     <p>
       The colors that sit on top of others are computed, not picked.
       <code>--ui-on-primary</code> comes from the fill's luminance with relative
       color, and the focus ring turns black or white by the lightness of the
-      surface. <code>--ui-contrast: more</code> tightens {contrastKnobs}
-      primitive tokens, lightness, strength, alpha and widths, and never sets a
+      surface. <code>--ui-contrast: more</code> tightens {contrastKnobs} public
+      tokens (strengths, alphas, a lightness and the focus ring width) and
+      {contrastLimits} private lightness and chroma limits, and never sets a
       color directly.
     </p>
   </section>
@@ -298,8 +303,8 @@ const openTodos = itemCount(todo.sections)
         file.
       </li>
       <li>
-        <DocLink href="/components/layout">Layout</DocLink>: rows, grids and
-        columns that wrap without breakpoints.
+        <DocLink href="/components/layout">Layout</DocLink>: rows and grids that
+        wrap without breakpoints, and columns that split at a container width.
       </li>
       <li>
         <DocLink href="/components/menu">Menu</DocLink>: a popover with
@@ -307,7 +312,9 @@ const openTodos = itemCount(todo.sections)
       </li>
       <li>
         <DocLink href="/components/message">Message</DocLink>: chat bubbles that
-        group themselves into runs with <code>:has()</code>.
+        group themselves into runs with <code>:has()</code>, with
+        <DocLink href="/components/message#reactions">Reactions</DocLink> under
+        them.
       </li>
       <li>
         <DocLink href="/components/meter">Meter</DocLink>: the native
@@ -404,7 +411,7 @@ const openTodos = itemCount(todo.sections)
     </ul>
     <p>
       The build-ups are my answer to the less readable CSS. Here's the Button,
-      one rule at a time:
+      one step at a time:
     </p>
     <ButtonBuild />
   </section>
@@ -420,7 +427,7 @@ const openTodos = itemCount(todo.sections)
     </p>
     <p>
       There are {allBlocks.length} of them in {blockGroups.length} categories,
-      plain HTML and CSS, the same in every framework.
+      built from the components, in every framework and in plain HTML.
     </p>
     <BlockShuffle />
   </section>
@@ -446,7 +453,7 @@ const openTodos = itemCount(todo.sections)
       components that need context, state or effects; Solid 2 with props read
       through signals, so a component runs once and only what changed updates;
       Svelte 5 with <code>bind:value</code>, <code>bind:checked</code> and
-      <code>bind:group</code>; and Astro and Vue with parts instead of slots.
+      <code>bind:group</code>.
     </p>
     <p>
       The parity test keeps the bindings honest: every example is rendered in
@@ -477,8 +484,8 @@ const openTodos = itemCount(todo.sections)
   <section id="platform-did-the-work">
     <h2>The platform did the work</h2>
     <p>
-      A lot of what's new in 6.0 is HTML and CSS doing a job that used to take
-      JavaScript. Each of these has a post on the blog:
+      A lot of what's new in 6.0 is HTML and CSS doing the work, often a job
+      that used to take JavaScript. Each of these has a post on the blog:
     </p>
     <ul>
       <li>
@@ -521,10 +528,10 @@ const openTodos = itemCount(todo.sections)
         Headings are fluid with
         <DocLink href="/blog/fluid-type-progress"
           ><code>progress()</code></DocLink
-        >, line heights snap to a rhythm with
+        >, and line heights snap to a rhythm with
         <DocLink href="/blog/vertical-rhythm-round"
           ><code>round()</code></DocLink
-        >, and rich text has its own <code>components.prose</code> layer.
+        >.
       </li>
       <li>
         Tabs are
@@ -534,10 +541,14 @@ const openTodos = itemCount(todo.sections)
         <DocLink href="/blog/text-field-user-invalid"
           ><code>aria-invalid</code></DocLink
         >
-        replaces <code>data-invalid</code>, and forced colors got fixes across
-        the board.
+        replaces <code>data-invalid</code>.
       </li>
     </ul>
+    <p>
+      Without a post of their own: rich text has its own
+      <code>components.prose</code> layer, and forced colors got fixes across
+      the board.
+    </p>
   </section>
 
   <section id="browser-support">
@@ -545,26 +556,26 @@ const openTodos = itemCount(todo.sections)
     <p>
       Building on the platform has a cost. The library uses a new feature as
       soon as one engine ships it, so not everything works everywhere yet.
-      Here's every feature it uses, engine by engine:
+      Here's every feature a component page lists, engine by engine:
     </p>
     <SupportMatrix />
     <p>
       When an engine fails a test, the component CSS gets no workaround. The
       test records an expected failure with a plain-HTML repro, and the day the
       engine catches up, it fails until the entry is removed. A fallback that
-      takes more than the browser default goes in the compat layer, and
+      takes more than the browser default goes in the compat layer: switch the
+      table above to <strong>What the compat layer covers</strong> to see each
+      fallback, the engines that still need it and the bundles that include it.
+    </p>
+    <p>
+      Pick the bundle by audience, as the
       <DocLink class="ui-link" href="/guide/browser-support"
         >Browser support</DocLink
       >
-      lists what it covers today.
-    </p>
-    <p>
-      Pick the bundle by audience: <code>opui.no-compat.css</code> has no
-      fallbacks, and <code>opui.baseline-&lt;year&gt;.css</code> has only the
-      ones the browsers of that Baseline year need. Two gaps I know of: the
-      tests don't run on iOS, so its fixes are checked by hand, and without
-      logical <code>overflow-inline</code> a few components scroll through
-      <code>overflow-x</code>.
+      guide explains: <code>opui.no-compat.css</code> has no fallbacks, and
+      <code>opui.baseline-&lt;year&gt;.css</code> has only the ones the browsers
+      of that Baseline year need. One gap I know of: the tests don't run on iOS,
+      so its fixes are checked by hand.
     </p>
   </section>
 
@@ -612,18 +623,18 @@ const openTodos = itemCount(todo.sections)
     </p>
     <ul>
       <li>
-        <code>/todo</code> renders <code>TODO.md</code>. Each item shows its
+        <code>/dev/todo</code> renders <code>TODO.md</code>. Each item shows its
         summary as the headline and the recommendation with an Accept button.
         When there is more than one way to fix it the options are a radio group,
         and there is a comment field when I want something else.
       </li>
       <li>
-        <code>/checks</code> holds the manual checks before the release, the
+        <code>/dev/checks</code> holds the manual checks before the release, the
         things no test can see: real fonts, screen readers, touch.
       </li>
       <li>
-        <code>/checklist</code> holds the polish and launch work, and shows what
-        is done, in progress or skipped.
+        <code>/dev/checklist</code> holds the polish and launch work, and shows
+        what is done, in progress or skipped.
       </li>
     </ul>
     <p>The loop:</p>
@@ -651,32 +662,24 @@ const openTodos = itemCount(todo.sections)
       page has to read the file, a unit test checks its format.
     </p>
     <p>
-      As I write this, {doneTodos} items are closed and {openTodos} are still
-      open. I would not have kept track of a tenth of that in an issue tracker
-      on a hobby project.
+      When this page was built, {doneTodos} items were closed and {openTodos}
+      still open. I would not have kept track of a tenth of that in an issue
+      tracker on a hobby project.
     </p>
-  </section>
-
-  <section id="where-it-landed">
-    <h2>Where it landed</h2>
-    <p>
-      Counted from the changelog, the docs and the package when this page was
-      built:
-    </p>
-    <Numbers />
   </section>
 
   <section id="one-naming-model">
     <h2>Slots become parts, props get one naming model</h2>
     <p>
       A lot of the upgrade is find and replace. Slots became parts: CardHeader,
-      CardContent, CardActions, DialogTitle, DialogFooter, AnchorContent,
-      TooltipContent and AccordionSummary. Props are named after the native
-      attribute or the CSS they set, like <code>positionArea</code>,
-      <code>checked</code>, <code>orientation</code>, <code>start</code> and
-      <code>end</code>, and <code>size="small"</code>, and a Button is
-      <code>type="button"</code> by default. Local tokens follow one shape:
-      <code>--_accent</code>, <code>--_text-color</code>,
+      CardContent, CardActions, CalloutContent, DrawerContent, DialogTitle,
+      DialogFooter, AnchorContent, TooltipContent and AccordionSummary. Props
+      are named after the native attribute or the CSS they set, like
+      <code>positionArea</code>, <code>checked</code>, <code>orientation</code>
+      and <code>size="small"</code>, field slots are <code>start</code> and
+      <code>end</code> instead of <code>prefix</code> and <code>suffix</code>,
+      and a Button is <code>type="button"</code> by default. Local tokens follow
+      one shape: <code>--_accent</code>, <code>--_text-color</code>,
       <code>--_bg-color</code>, <code>--_size</code>, <code>--_radius</code>.
       The naming model is a written rule in the components guide now, and a unit
       test enforces it.
@@ -694,13 +697,14 @@ const openTodos = itemCount(todo.sections)
   <section id="migrating">
     <h2>Migrating</h2>
     <p>
-      Start with the imports: <code>layers.css</code> comes first, and
-      <code>choice.css</code>, <code>utils.css</code> and
+      Start with Node 26.10 or later, then the imports: <code>layers.css</code>
+      comes first, and <code>choice.css</code>, <code>utils.css</code> and
       <code>compat.css</code> come in as single-file imports. Types come from
       the framework entry, and Vue's type files are
-      <code>types.vue-props.ts</code> now. Then work through the
-      <a href="#one-naming-model">rename explorer</a> for props, classes, tokens
-      and local tokens.
+      <code>types.vue-props.ts</code> now. Then add <code>ui-</code> to your
+      theme tokens with the regular expressions in the guide, and work through
+      the <a href="#one-naming-model">rename explorer</a> for props, classes,
+      tokens and local tokens.
     </p>
     <p>
       Expect a few visual shifts: rich text spacing and heading sizes, the Tabs

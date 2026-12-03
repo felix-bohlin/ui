@@ -324,6 +324,10 @@ const sectionHref = (anchor: string) => link(`/guide/migrating#${anchor}`)
     color: var(--_text-color);
   }
 
+  .renames-pair > [aria-hidden="true"] {
+    user-select: none;
+  }
+
   .renames:has([name="renames-version"][value="5"]:checked) {
     & .renames-pair {
       inline-size: var(--_from);

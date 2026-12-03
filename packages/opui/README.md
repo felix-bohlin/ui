@@ -322,7 +322,7 @@ Check the tokens your theme sets:
 npx opui-css check src/theme.css
 ```
 
-It reads the `.css` files you name, and those in the folders you name, and lists each `--ui-*` property that is no opui token, such as a misspelled one, and each mode token, such as `--ui-button-hover`, set to a value that no style query in the components matches, with the file and line, and fails when it finds one. A mode token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. Give the properties your own CSS reads a prefix of their own, like `--brand-`. The check needs no other package.
+It reads the `.css` files you name, and those in the folders you name, and lists each `--ui-*` property that is no opui token, such as a misspelled one, each switch token, such as `--ui-button-hover`, set to a value that no style query in the components matches, and each name a 6.0 prerelease used, with its new name, with the file and line, and fails when it finds one. A switch token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. The components test it with `@container style()`, which reads the parent's value, so set it on an ancestor, such as `html`, never on the component itself. Give the properties your own CSS reads a prefix of their own, like `--brand-`. The check needs no other package.
 
 ## Design tokens
 

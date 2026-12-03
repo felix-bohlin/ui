@@ -50,12 +50,30 @@ export const keywords = [
     <p>
       <code>npx opui-css check src/theme.css</code> lists each
       <code>--ui-*</code> property your theme sets that is no token, such as a
-      misspelled one, and each mode token, such as <code>--ui-button-hover</code
-      >, set to a value no style query in the components matches. A mode token
-      also takes a CSS-wide keyword, such as <code>revert-layer</code>, or a
-      <code>var()</code>. Give properties your own CSS reads a prefix of their
-      own, like <code>--brand-</code>.
+      misspelled one, and each switch token, such as
+      <code>--ui-button-hover</code>, set to a value no style query in the
+      components matches. A switch token also takes a CSS-wide keyword, such as
+      <code>revert-layer</code>, or a <code>var()</code>. Give properties your
+      own CSS reads a prefix of their own, like <code>--brand-</code>.
     </p>
+    <p>
+      The components test a switch token with <code>@container style()</code>,
+      which reads the value of the parent element. Set it on an ancestor, as a
+      theme does on <code>html</code>: set on the component itself, it does
+      nothing. A checkbox, radio or switch tests it on its label.
+    </p>
+    <Code
+      code={`/* Works: the toolbar is an ancestor of its buttons */
+.toolbar {
+  --ui-button-edge: shade;
+}
+
+/* Does nothing: no query reads the button's own value */
+.toolbar .ui-button {
+  --ui-button-edge: shade;
+}`}
+      lang="css"
+    />
     <h3 id="example-themes">Example themes</h3>
     <p>
       Tokens only, no component CSS. They name their fonts but don't load them.

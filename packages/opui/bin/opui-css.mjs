@@ -148,7 +148,7 @@ if (positionals[0] === "check") {
   if (stylesheets.length > 0) {
     console.log(
       tokens > 0
-        ? `Checked ${checked.at(-1)}: each one is an opui token, and each mode token takes a value its style queries match.`
+        ? `Checked ${checked.at(-1)}: each one is an opui token, and each switch token takes a value its style queries match.`
         : `Found no --ui- tokens in ${plural(stylesheets.length, "stylesheet", "stylesheets")}.`,
     )
   }

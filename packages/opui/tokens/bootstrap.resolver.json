@@ -969,6 +969,8 @@
             "ui-breadcrumb-text-color": { "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.262, 0.01, 248], "hex": "#212529" } }
           },
           "button": {
+            "ui-button-accent": { "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.345, 0.013, 248], "hex": "#343a40" } },
+            "ui-button-accent-filled": { "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.345, 0.013, 248], "hex": "#343a40" } },
             "ui-button-selected-bg-color": { "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.35, 0.228, 260], "hex": "#0019ad" } }
           },
           "card": {

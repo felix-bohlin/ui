@@ -955,6 +955,7 @@
             "ui-badge-bg-color": { "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.35, 0.136, 249.9], "hex": "#003a7d" } }
           },
           "button": {
+            "ui-button-accent-filled": { "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.411, 0.102, 154.5], "hex": "#015a30" } },
             "ui-button-selected-bg-color": { "$type": "color", "$value": { "alpha": 0.15, "colorSpace": "oklch", "components": [0.153, 0, "none"], "hex": "#0c0c0c" } }
           },
           "card": {
@@ -1048,6 +1049,7 @@
             "ui-badge-text-color": { "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.1063, 0, "none"], "hex": "#040404" } }
           },
           "button": {
+            "ui-button-accent-filled": { "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.411, 0.102, 154.5], "hex": "#015a30" } },
             "ui-button-selected-bg-color": { "$type": "color", "$value": { "alpha": 0.15, "colorSpace": "oklch", "components": [1, 0, "none"], "hex": "#ffffff" } }
           },
           "card": {

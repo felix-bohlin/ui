@@ -125,6 +125,7 @@ export const tokensJson = (
                     kind: token.kind,
                     ...(Object.keys(modes).length > 0 && { modes }),
                     ...(token.options && { options: token.options }),
+                    ...(token.presence && { presence: true }),
                     ...(token.promise && { promise: token.promise }),
                     ...(scaled.has(token.name) && {
                       scaledBy: scaled.get(token.name),

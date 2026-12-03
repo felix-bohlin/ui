@@ -127,6 +127,23 @@ test("lists every token that says in its own words what an unset theme gets, tho
   ])
 })
 
+test("tokens.json marks the optional tokens that change the output by being set at all as presence", () => {
+  const presence = specTokens(
+    readFileSync("packages/opui/core/palette.css", "utf8"),
+  )
+    .filter((token) => token.presence)
+    .map((token) => token.name)
+  expect(presence.length).toBeGreaterThan(0)
+  expect(
+    Object.values(json)
+      .flatMap((group) => Object.values(group as object))
+      .filter((token) => token.$extensions.opui.presence)
+      .map((token) => token.$extensions.opui.cssVar),
+  ).toEqual(presence)
+  expect(opui("--ui-accordion-padding")?.presence).toBe(true)
+  expect(opui("--ui-card-padding")).not.toHaveProperty("presence")
+})
+
 test("tokens.json holds native values where the CSS allows and the CSS beside them", () => {
   expect(json.contrast["ui-control-accent-min-lightness-dark"]).toMatchObject({
     $type: "number",

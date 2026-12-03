@@ -15,18 +15,46 @@ type Props = {
 }
 
 const LIMIT = 6
+const GROUP = 3
 
 const { collapsible: allowCollapse = true, columns } = Astro.props
-const rows = (await Astro.slots.render("default"))
-  .replace(/<td([^>]*)>\s*-\s*<\/td>/g, "<td$1 data-empty>-</td>")
-  .replace(/<tr\b[\s\S]*?<\/tr>/g, (row) => {
-    let column = 0
-    return row.replace(
-      /<t([dh])\b/g,
-      (cell) => `${cell} data-label="${columns[column++]?.label ?? ""}"`,
-    )
-  })
-const count = rows.match(/<tr\b/g)?.length ?? 0
+const list =
+  (await Astro.slots.render("default"))
+    .replace(/<td([^>]*)>\s*-\s*<\/td>/g, "<td$1 data-empty>-</td>")
+    .match(/<tr\b[\s\S]*?<\/tr>/g)
+    ?.map((row) => {
+      let column = 0
+      return row.replace(
+        /<t([dh])\b/g,
+        (cell) => `${cell} data-label="${columns[column++]?.label ?? ""}"`,
+      )
+    }) ?? []
+const family = (row: string) =>
+  row.match(
+    /^<tr\b[^>]*>\s*<td\b[^>]*>\s*<code\b[^>]*>(--ui-[a-z0-9]+-)[^<]/,
+  )?.[1]
+const runs = list.reduce<{ prefix?: string; rows: string[] }[]>((all, row) => {
+  const prefix = family(row)
+  const last = all.at(-1)
+  if (last && prefix && last.prefix === prefix) last.rows.push(row)
+  else all.push({ prefix, rows: [row] })
+  return all
+}, [])
+const rows = runs
+  .map(({ prefix, rows: run }) =>
+    prefix && run.length >= GROUP
+      ? `<tr class="docs-table-group" aria-hidden="true"><td colspan="${columns.length}"><code>${prefix}*</code></td></tr>${run
+          .map((row) =>
+            row.replace(
+              `>${prefix}`,
+              `><span class="docs-table-prefix">${prefix}</span>`,
+            ),
+          )
+          .join("")}`
+      : run.join(""),
+  )
+  .join("")
+const count = list.length
 const collapsible = allowCollapse && count > LIMIT + 2
 ---
 
@@ -84,6 +112,64 @@ const collapsible = allowCollapse && count > LIMIT + 2
       if (collapsed) button.scrollIntoView({ block: "nearest" })
     })
   })
+
+  const clamp = (table: Element) => {
+    const row = table.querySelector("tbody > tr:not(.docs-table-group)")
+    const narrow = !!row && getComputedStyle(row).display === "flex"
+    table
+      .querySelectorAll<HTMLElement>(
+        "tbody > tr > :not(:first-child, :last-child, [data-expanded])",
+      )
+      .forEach((cell) => {
+        const toggle = cell.querySelector(":scope > [data-clamp]")
+        const box = toggle ?? cell
+        const overflows = box.scrollHeight > box.clientHeight + 1
+        if (toggle && (!narrow || !overflows)) {
+          toggle.replaceWith(...toggle.childNodes)
+          delete cell.dataset.clamped
+        } else if (
+          !toggle &&
+          narrow &&
+          overflows &&
+          !cell.querySelector("a, button, details, input")
+        ) {
+          const button = document.createElement("button")
+          button.type = "button"
+          button.dataset.clamp = ""
+          button.setAttribute("aria-expanded", "false")
+          button.append(...cell.childNodes)
+          cell.append(button)
+          cell.dataset.clamped = ""
+        }
+      })
+  }
+
+  let frame = 0
+  const pending = new Set<Element>()
+  const resize = new ResizeObserver((entries) => {
+    entries.forEach((entry) => pending.add(entry.target))
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      pending.forEach(clamp)
+      pending.clear()
+    })
+  })
+  document
+    .querySelectorAll(".docs-table")
+    .forEach((table) => resize.observe(table))
+
+  document.addEventListener("click", (event) => {
+    const button =
+      event.target instanceof Element &&
+      event.target.closest(".docs-table [data-clamp]")
+    const cell = button && button.parentElement
+    if (!button || !cell) return
+    button.replaceWith(...button.childNodes)
+    delete cell.dataset.clamped
+    cell.dataset.expanded = ""
+    cell.tabIndex = -1
+    cell.focus()
+  })
 </script>
 
 <style>
@@ -108,6 +194,10 @@ const collapsible = allowCollapse && count > LIMIT + 2
       margin: 0;
       table-layout: fixed;
     }
+
+    :global(.docs-table-group) {
+      display: none;
+    }
   }
 
   .docs-table[data-collapsed] {
@@ -118,7 +208,13 @@ const collapsible = allowCollapse && count > LIMIT + 2
       );
     }
 
-    :global(tbody > tr:nth-child(n + 7)) {
+    :global(tbody > tr:nth-child(n + 7 of :not(.docs-table-group))),
+    :global(
+      tbody
+        > .docs-table-group:has(
+          + tr:nth-child(n + 7 of :not(.docs-table-group))
+        )
+    ) {
       display: none;
     }
   }
@@ -144,18 +240,44 @@ const collapsible = allowCollapse && count > LIMIT + 2
         white-space: nowrap;
       }
 
-      :global(tbody),
-      :global(tr) {
+      :global(tbody) {
         display: block;
       }
 
       :global(tr) {
+        align-items: baseline;
         border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+        column-gap: var(--size-3);
+        display: flex;
+        flex-wrap: wrap;
         padding-block: var(--size-2);
+        padding-inline: var(--size-3);
+        row-gap: var(--size-1);
       }
 
       :global(tbody > tr:last-child) {
         border-block-end: none;
+      }
+
+      :global(tr.docs-table-group) {
+        background-color: var(--ui-surface-filled);
+        display: block;
+        padding-block: var(--size-1);
+      }
+
+      :global(.docs-table-group code) {
+        background-color: transparent;
+        color: var(--ui-text);
+        padding: 0;
+      }
+
+      :global(.docs-table-prefix) {
+        block-size: 1px;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
       }
 
       :global(tr > *) {
@@ -163,27 +285,65 @@ const collapsible = allowCollapse && count > LIMIT + 2
         border: none;
         border-radius: 0;
         display: block;
-        padding-block: var(--size-1);
-        padding-inline: var(--size-3);
+        padding: 0;
+      }
+
+      :global(tr > :not(:first-child, :last-child)) {
+        -webkit-box-orient: vertical;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+      }
+
+      :global(tr > [data-clamped]) {
+        align-items: baseline;
+        display: flex;
+        overflow: visible;
+      }
+
+      :global(tr > [data-clamped]::before) {
+        flex: none;
+      }
+
+      :global([data-clamped] > button) {
+        -webkit-box-orient: vertical;
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        display: -webkit-box;
+        font: inherit;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        padding: 0;
+        text-align: start;
+      }
+
+      :global(tr > [data-expanded]) {
+        display: block;
       }
 
       :global(tr > [data-empty]) {
         display: none;
       }
 
+      :global(tbody > tr[hidden]) {
+        display: none;
+      }
+
       :global(tr > :first-child) {
+        flex-grow: 1;
         font-weight: var(--ui-font-weight-label);
+      }
+
+      :global(tr > :last-child) {
+        flex-basis: 100%;
       }
 
       :global(tr > :not(:first-child, :last-child)::before) {
         color: var(--ui-text);
         content: attr(data-label) / "";
-        display: inline-block;
-        font-size: var(--ui-font-size-caption);
-        font-weight: var(--ui-font-weight-emphasis);
-        letter-spacing: var(--ui-letter-spacing-caps);
-        margin-inline-end: var(--size-2);
-        text-transform: uppercase;
+        margin-inline-end: var(--size-1);
       }
     }
   }

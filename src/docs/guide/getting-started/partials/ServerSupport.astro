@@ -160,5 +160,9 @@ const columns = [
     color: var(--ui-text);
     inline-size: 1.25em;
     vertical-align: middle;
+
+    @container (width < 36rem) {
+      display: inline-block;
+    }
   }
 </style>

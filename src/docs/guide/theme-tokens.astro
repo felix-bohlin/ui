@@ -186,12 +186,12 @@ export const keywords = [
       <figcaption><code>--ui-primary-text</code></figcaption>
     </figure>
     <DocsTable
-      columns={[{ label: "Part" }, { label: "Means" }, { label: "Example" }]}
+      columns={[{ label: "Part" }, { label: "Example" }, { label: "Means" }]}
     >
       {parts.map(([part, means, example]) => <TableRow>
         <TableCell set:html={part} />
-        <TableCell>{means}</TableCell>
         <TableCell set:html={example} />
+        <TableCell>{means}</TableCell>
       </TableRow>)}
     </DocsTable>
   </section>
@@ -323,6 +323,11 @@ export const keywords = [
     mask-repeat: no-repeat;
     mask-size: contain;
 
+    @container (width < 36rem) {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
     @media (forced-colors: active) {
       background-color: CanvasText;
     }
@@ -335,6 +340,15 @@ export const keywords = [
     display: block;
     inline-size: var(--size-8);
     margin-block-end: var(--size-1);
+
+    @container (width < 36rem) {
+      block-size: 1em;
+      display: inline-block;
+      inline-size: 1em;
+      margin-block-end: 0;
+      margin-inline-end: var(--size-1);
+      vertical-align: -0.125em;
+    }
   }
 
   .more summary {

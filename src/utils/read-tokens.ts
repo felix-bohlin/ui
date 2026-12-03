@@ -35,15 +35,20 @@ export const readTokens = ({
     },
   ]
   const html = document.documentElement
-  const style = document.createElement("style")
-  style.textContent = Object.entries(REGISTERED)
-    .flatMap(([type, [syntax, ...initial]]) =>
-      initial.map(
-        (value, pass) =>
-          `@property --opui-probe-${pass}-${type} { syntax: "${syntax}"; inherits: false; initial-value: ${value}; }`,
-      ),
-    )
-    .join("\n")
+  const PROPERTY_SHEET = "opui-token-probes"
+  if (!document.getElementById(PROPERTY_SHEET)) {
+    const style = document.createElement("style")
+    style.id = PROPERTY_SHEET
+    style.textContent = Object.entries(REGISTERED)
+      .flatMap(([type, [syntax, ...initial]]) =>
+        initial.map(
+          (value, pass) =>
+            `@property --opui-probe-${pass}-${type} { syntax: "${syntax}"; inherits: false; initial-value: ${value}; }`,
+        ),
+      )
+      .join("\n")
+    document.head.append(style)
+  }
   const read = ({ fallback, name }: TokenProbe) =>
     `var(${name}${fallback === undefined ? "" : `, ${fallback}`})`
   const hosts = modes.map((mode) => {
@@ -83,10 +88,16 @@ export const readTokens = ({
   const classes = ["ui-contrast-more", "ui-contrast-normal"].filter((name) =>
     html.classList.contains(name),
   )
-  document.head.append(style)
-  html.style.setProperty("font-size", "16px", "important")
-  html.classList.remove("ui-contrast-more")
-  html.classList.add("ui-contrast-normal")
+  const neutral =
+    !html.classList.contains("ui-contrast-more") &&
+    (html.classList.contains("ui-contrast-normal") ||
+      !matchMedia("(prefers-contrast: more)").matches)
+  const sized = getComputedStyle(html).fontSize === "16px"
+  if (!sized) html.style.setProperty("font-size", "16px", "important")
+  if (!neutral) {
+    html.classList.remove("ui-contrast-more")
+    html.classList.add("ui-contrast-normal")
+  }
   for (const { host } of hosts) document.body.append(host)
   try {
     const computed = hosts.map(({ elements, host }) => {
@@ -109,7 +120,11 @@ export const readTokens = ({
           a === b &&
           (!UNINHERITED.includes(type) || CSS.supports(PROPERTIES[type], css))
         const value = valid ? a.trim() : ""
-        const layers: { element: HTMLElement; rest: string }[] = []
+        const layers: {
+          element: HTMLElement
+          parent: HTMLElement
+          rest: string
+        }[] = []
         if (type === "shadow" && value !== "" && value !== "none") {
           let depth = 0
           let start = 0
@@ -127,8 +142,11 @@ export const readTokens = ({
             const match = /^([a-z-]+\([^)]*\)|[a-z]+)\s*(.*)$/i.exec(part)
             const element = document.createElement("div")
             element.style.color = `oklch(from ${match?.[1]} l c h / alpha)`
-            elements[index][0].append(element)
-            layers.push({ element, rest: match?.[2] ?? part })
+            layers.push({
+              element,
+              parent: elements[index][0],
+              rest: match?.[2] ?? part,
+            })
           }
         }
         return {
@@ -140,6 +158,11 @@ export const readTokens = ({
         }
       })
     })
+    for (const { element, parent } of computed
+      .flat()
+      .flatMap(({ layers }) => layers)) {
+      parent.append(element)
+    }
     return Object.fromEntries(
       modes.map((mode, index) => [
         mode.name,
@@ -164,9 +187,10 @@ export const readTokens = ({
     )
   } finally {
     for (const { host } of hosts) host.remove()
-    style.remove()
-    html.classList.remove("ui-contrast-normal")
-    html.classList.add(...classes)
-    html.style.setProperty("font-size", fontSize[0], fontSize[1])
+    if (!neutral) {
+      html.classList.remove("ui-contrast-normal")
+      html.classList.add(...classes)
+    }
+    if (!sized) html.style.setProperty("font-size", fontSize[0], fontSize[1])
   }
 }

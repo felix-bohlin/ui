@@ -18,24 +18,30 @@ const LIMIT = 6
 const GROUP = 3
 
 const { collapsible: allowCollapse = true, columns } = Astro.props
-const list =
+const source =
   (await Astro.slots.render("default"))
     .replace(/<td([^>]*)>\s*-\s*<\/td>/g, "<td$1 data-empty>-</td>")
-    .match(/<tr\b[\s\S]*?<\/tr>/g)
-    ?.map((row) => {
-      let index = 0
-      return row.replace(
-        /<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/g,
-        (_, tag, attributes, content) => {
-          const column = columns[index++]
-          const label = column?.labelled ? ` data-label="${column.label}"` : ""
-          const body = /\sdata-fold\b/.test(attributes)
-            ? `<details class="docs-table-fold"><summary>${column?.label}</summary>${content}</details>`
-            : content
-          return `<${tag}${attributes}${label}>${body}</${tag}>`
-        },
-      )
-    }) ?? []
+    .match(/<tr\b[\s\S]*?<\/tr>/g) ?? []
+const count = source.length
+const collapsible = allowCollapse && count > LIMIT + 2
+const list = source.map((row, position) => {
+  const beyond = collapsible && position >= LIMIT
+  let index = 0
+  return row
+    .replace(/^<tr\b/, beyond ? "<tr data-beyond" : "<tr")
+    .replace(
+      /<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/g,
+      (_, tag, attributes, content) => {
+        const column = columns[index++]
+        const label = column?.labelled ? ` data-label="${column.label}"` : ""
+        const hidden = beyond ? ' hidden="until-found"' : ""
+        const body = /\sdata-fold\b/.test(attributes)
+          ? `<details class="docs-table-fold"><summary>${column?.label}</summary>${content}</details>`
+          : content
+        return `<${tag}${attributes}${label}${hidden}>${body}</${tag}>`
+      },
+    )
+})
 const family = (row: string) =>
   row.match(
     /^<tr\b[^>]*>\s*<td\b[^>]*>\s*<code\b[^>]*>(--ui-[a-z0-9]+-)[^<]/,
@@ -61,8 +67,6 @@ const rows = runs
       : run.join(""),
   )
   .join("")
-const count = list.length
-const collapsible = allowCollapse && count > LIMIT + 2
 ---
 
 <div
@@ -101,14 +105,29 @@ const collapsible = allowCollapse && count > LIMIT + 2
 
 <script>
   const sync = (table: Element) => {
+    const collapsed = table.hasAttribute("data-collapsed")
+    table.querySelectorAll("tr[data-beyond] > *").forEach((cell) => {
+      if (collapsed) cell.setAttribute("hidden", "until-found")
+      else cell.removeAttribute("hidden")
+    })
     const button = table.querySelector("[data-table-toggle]")
     if (!button) return
-    const collapsed = table.hasAttribute("data-collapsed")
     button.setAttribute("aria-expanded", String(!collapsed))
     button.textContent = collapsed
       ? `Show all ${table.getAttribute("data-count")} rows`
       : "Show fewer rows"
   }
+
+  const collapse = new MutationObserver((records) =>
+    records.forEach(({ target }) => {
+      if (target instanceof Element) sync(target)
+    }),
+  )
+  document
+    .querySelectorAll(".docs-table[data-count]")
+    .forEach((table) =>
+      collapse.observe(table, { attributeFilter: ["data-collapsed"] }),
+    )
 
   document.querySelectorAll("[data-table-toggle]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -119,6 +138,17 @@ const collapsible = allowCollapse && count > LIMIT + 2
       if (collapsed) button.scrollIntoView({ block: "nearest" })
     })
   })
+
+  document.addEventListener(
+    "beforematch",
+    (event) => {
+      if (event.target instanceof Element)
+        event.target
+          .closest(".docs-table[data-collapsed]")
+          ?.removeAttribute("data-collapsed")
+    },
+    true,
+  )
 
   const expand = (row: Element, expanded: boolean) => {
     row.toggleAttribute("data-expanded", expanded)
@@ -254,6 +284,11 @@ const collapsible = allowCollapse && count > LIMIT + 2
     :global(.docs-table-group) {
       display: none;
     }
+
+    :global(tr > [hidden="until-found"]) {
+      border-block: none;
+      padding-block: 0;
+    }
   }
 
   .docs-table[data-collapsed] {
@@ -264,13 +299,7 @@ const collapsible = allowCollapse && count > LIMIT + 2
       );
     }
 
-    :global(tbody > tr:nth-child(n + 7 of :not(.docs-table-group))),
-    :global(
-      tbody
-        > .docs-table-group:has(
-          + tr:nth-child(n + 7 of :not(.docs-table-group))
-        )
-    ) {
+    :global(tbody > .docs-table-group:has(+ tr[data-beyond])) {
       display: none;
     }
   }
@@ -325,6 +354,12 @@ const collapsible = allowCollapse && count > LIMIT + 2
 
       :global(tbody > tr:last-child) {
         border-block-end: none;
+      }
+
+      :global(tr:has(> [hidden="until-found"])) {
+        border-block-end: none;
+        padding-block: 0;
+        row-gap: 0;
       }
 
       :global(tr.docs-table-group) {

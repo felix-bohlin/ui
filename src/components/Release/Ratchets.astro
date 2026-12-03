@@ -97,53 +97,13 @@ if (!historyJob) {
   )
 }
 const command = historyJob[1]
-
-const center = { x: 50, y: 58 }
-const teeth = 12
-const outer = 34
-const root = 26
-
-const point = (radius: number, degrees: number) => {
-  const angle = (degrees * Math.PI) / 180
-  const x = center.x + radius * Math.cos(angle)
-  const y = center.y + radius * Math.sin(angle)
-  return `${Math.round(x * 100) / 100} ${Math.round(y * 100) / 100}`
-}
-
-const step = 360 / teeth
-const gear = `M ${point(root, 0)} ${Array.from(
-  { length: teeth },
-  (_, tooth) =>
-    `L ${point(outer, tooth * step)} L ${point(root, (tooth + 1) * step)}`,
-).join(" ")} Z`
 ---
 
 <div class="ratchets ui-not-rich-text" id={id}>
   <ul class="ratchets-tiles">
-    {ledgers.map(({ count, detail, file, holds, label, unit }, index) => <li
+    {ledgers.map(({ count, detail, file, holds, label, unit }) => <li
       class="ratchets-tile"
-      style={`--ratchets-i: ${index}`}
     >
-      <svg
-        aria-hidden="true"
-        class="ratchets-wheel"
-        focusable="false"
-        viewBox="0 0 100 100"
-      >
-        <g class="ratchets-gear">
-          <path class="ratchets-teeth" d={gear} />
-          <circle class="ratchets-hub" cx={center.x} cy={center.y} r="9" />
-          <circle class="ratchets-axle" cx={center.x} cy={center.y} r="3" />
-        </g>
-        <g class="ratchets-pawl">
-          <path
-            class="ratchets-pawl-arm"
-            d="M 19.5 10.2 L 49.2 25.5 L 49.2 31.2 L 36 28.6 L 15.5 21.5 Z"
-          />
-          <circle class="ratchets-pivot" cx="18" cy="16" r="6.5" />
-          <circle class="ratchets-axle" cx="18" cy="16" r="2" />
-        </g>
-      </svg>
       <p class="ratchets-label">{label}</p>
       <p class="ratchets-count">
         <span class="ratchets-number">{count.toLocaleString("en")}</span>
@@ -188,74 +148,17 @@ const gear = `M ${point(root, 0)} ${Array.from(
     background-color: var(--ui-surface);
     border: var(--ui-border-width) solid var(--ui-border-color);
     border-radius: var(--ui-radius-large);
-    column-gap: var(--ui-space-4);
     display: grid;
     font-family: var(--ui-font-family-body);
-    grid-template-areas:
-      "wheel label"
-      "wheel count"
-      "holds holds"
-      "file file";
-    grid-template-columns: 4.5rem minmax(0, 1fr);
     min-inline-size: 0;
     padding: var(--ui-space-4);
     row-gap: var(--ui-space-1);
-    view-timeline: --ratchets-tile block;
-  }
-
-  .ratchets-wheel {
-    align-self: center;
-    block-size: 4.5rem;
-    grid-area: wheel;
-    inline-size: 4.5rem;
-    overflow: visible;
-  }
-
-  .ratchets-teeth {
-    fill: var(--ui-surface-tonal);
-    stroke: var(--ui-text-subtle);
-    stroke-linejoin: round;
-    stroke-width: 2;
-  }
-
-  .ratchets-hub {
-    fill: var(--ui-surface);
-    stroke: var(--ui-text-subtle);
-    stroke-width: 2;
-  }
-
-  .ratchets-axle {
-    fill: var(--ui-text-subtle);
-  }
-
-  .ratchets-gear {
-    transform-box: view-box;
-    transform-origin: 50px 58px;
-  }
-
-  .ratchets-pawl {
-    transform-box: view-box;
-    transform-origin: 18px 16px;
-  }
-
-  .ratchets-pawl-arm,
-  .ratchets-pivot {
-    fill: var(--ui-primary);
-    stroke: var(--ui-text-strong);
-    stroke-linejoin: round;
-    stroke-width: 1.5;
-  }
-
-  .ratchets-pawl .ratchets-axle {
-    fill: var(--ui-surface);
   }
 
   .ratchets-label {
-    align-self: end;
     color: var(--ui-text-strong);
     font-size: var(--ui-font-size-small);
     font-weight: var(--ui-font-weight-label);
-    grid-area: label;
     margin: 0;
   }
 
@@ -264,7 +167,6 @@ const gear = `M ${point(root, 0)} ${Array.from(
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--ui-space-2);
-    grid-area: count;
     margin: 0;
   }
 
@@ -285,7 +187,6 @@ const gear = `M ${point(root, 0)} ${Array.from(
   .ratchets-holds {
     color: var(--ui-text);
     font-size: var(--ui-font-size-small);
-    grid-area: holds;
     margin: var(--ui-space-2) 0 0;
   }
 
@@ -293,7 +194,6 @@ const gear = `M ${point(root, 0)} ${Array.from(
     color: var(--ui-text-subtle);
     font-family: var(--ui-font-family-code);
     font-size: var(--ui-font-size-caption);
-    grid-area: file;
   }
 
   .ratchets-segment {
@@ -310,93 +210,6 @@ const gear = `M ${point(root, 0)} ${Array.from(
 
     & code {
       overflow-wrap: anywhere;
-    }
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .ratchets-gear,
-      .ratchets-pawl {
-        animation-fill-mode: both;
-        animation-range: entry calc(var(--ratchets-i) * 3%) cover
-          calc(28% + var(--ratchets-i) * 3%);
-        animation-timeline: --ratchets-tile;
-        animation-timing-function: linear;
-      }
-
-      .ratchets-gear {
-        animation-name: ratchets-turn;
-      }
-
-      .ratchets-pawl {
-        animation-name: ratchets-click;
-      }
-    }
-  }
-
-  @keyframes ratchets-turn {
-    0% {
-      rotate: 0deg;
-    }
-
-    25%,
-    33.33% {
-      rotate: 30deg;
-    }
-
-    58.33%,
-    66.67% {
-      rotate: 60deg;
-    }
-
-    91.67%,
-    100% {
-      rotate: 90deg;
-    }
-  }
-
-  @keyframes ratchets-click {
-    0% {
-      rotate: 0deg;
-    }
-
-    23.5% {
-      rotate: -16deg;
-    }
-
-    24.5% {
-      rotate: 2deg;
-    }
-
-    27%,
-    33.33% {
-      rotate: 0deg;
-    }
-
-    56.83% {
-      rotate: -16deg;
-    }
-
-    57.83% {
-      rotate: 2deg;
-    }
-
-    60.33%,
-    66.67% {
-      rotate: 0deg;
-    }
-
-    90.17% {
-      rotate: -16deg;
-    }
-
-    91.17% {
-      rotate: 2deg;
-    }
-
-    93.67%,
-    100% {
-      rotate: 0deg;
     }
   }
 </style>

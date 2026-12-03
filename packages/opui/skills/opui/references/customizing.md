@@ -20,7 +20,21 @@ Set the [primitive, global and component tokens](https://opui.dev/html/guide/con
 
 The [Theme builder](https://opui.dev/theme-builder.md) writes one. Put pinned global tokens, like `--ui-primary`, on `:where(html, .ui-scope, .ui-contrast-more)`.
 
-`npx opui-css check src/theme.css` lists each `--ui-*` property your theme sets that is no token, such as a misspelled one, and each mode token, such as `--ui-button-hover`, set to a value no style query in the components matches. A mode token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. Give properties your own CSS reads a prefix of their own, like `--brand-`.
+`npx opui-css check src/theme.css` lists each `--ui-*` property your theme sets that is no token, such as a misspelled one, and each switch token, such as `--ui-button-hover`, set to a value no style query in the components matches. A switch token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. Give properties your own CSS reads a prefix of their own, like `--brand-`.
+
+The components test a switch token with `@container style()`, which reads the value of the parent element. Set it on an ancestor, as a theme does on `html`: set on the component itself, it does nothing. A checkbox, radio or switch tests it on its label.
+
+```css
+/* Works: the toolbar is an ancestor of its buttons */
+.toolbar {
+  --ui-button-edge: shade;
+}
+
+/* Does nothing: no query reads the button's own value */
+.toolbar .ui-button {
+  --ui-button-edge: shade;
+}
+```
 
 ### Example themes
 

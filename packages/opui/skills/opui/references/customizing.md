@@ -52,10 +52,10 @@ Tokens only, no component CSS. They name their fonts but don't load them. Each b
 @import "opui-css/themes/brutalist.css";
 ```
 
-The bootstrap, brutalist, govuk, material and vice-city themes derive their primary color and their tinted surfaces, text and borders from `--ui-palette-source`, so setting it recolors them, on the page or in a [`.ui-scope`](https://opui.dev/html/guide/theming.md#scopes) scope. The shadcn theme stays black, white and gray. The gray ramp keeps `--ui-gray-hue`, so set it too:
+The bootstrap, brutalist, govuk, material and vice-city themes derive their primary color and their tinted surfaces, text and borders from `--ui-palette-source`, so setting it recolors them, on the page or in a [`.ui-scope`](https://opui.dev/html/guide/theming.md#scopes) scope. The shadcn theme stays black, white and gray. The gray ramp keeps `--ui-gray-hue`, so set it too. `palette.css` derives the source again on `.ui-scope`, so set both on the scopes as well as on `html`:
 
 ```css
-:where(html) {
+:where(html, .ui-scope, .ui-contrast-more) {
   --ui-palette-source: oklch(0.65 0.15 30);
   --ui-gray-hue: 30;
 }
@@ -91,11 +91,17 @@ To keep a line a rule flags, list it with the reason in a JSON file and pass it 
 npx opui-css check src/theme.css --exceptions theme-exceptions.json
 ```
 
-`checkTheme(css, { exceptions })` from `opui-css/check` runs the same rules on a string of CSS and returns the `problems`, each with its `line`, `rule`, `severity`, `token`, `message` and `url`, and the `excepted` ones with their `reason`.
+A theme that builds on another, such as one of the [example themes](#example-themes), passes it with `--base`, and [restated-fallback](#check-restated-fallback) then compares each line with the base's line instead of the default.
+
+```sh
+npx opui-css check src/theme.css --base node_modules/opui-css/themes/material.css
+```
+
+`checkTheme(css, { base, exceptions })` from `opui-css/check` runs the same rules on a string of CSS and returns the `problems`, each with its `line`, `rule`, `severity`, `token`, `message` and `url`, and the `excepted` ones with their `reason`. `base` is the CSS of the base theme.
 
 ### contrast-revert
 
-Warning. A token whose value more contrast changes, which `tokens.json` marks `followsContrast`, such as `--ui-border-color` or `--ui-focus-ring-width`, or a color token with a `promise`, such as `--ui-text-strong`, or one that stands in for it, such as `--ui-button-on-accent` for `--ui-palette-on-strong`, is set to a literal: a color with no `var()`, or a relative color with a fixed lightness, or for another type any value with no `var()`. More contrast, `@media (prefers-contrast: more)` and `.ui-contrast-more`, changes what `theme.css` sets for the token, or what it reads, and a literal keeps its value there. Set it again, or to `revert-layer`, under both, as the example themes do. The rule checks that a line under each exists, not where it sits: with the same `:where()` selectors the later line wins, so put the more-contrast blocks after the lines they override. For a token with a promise it stays quiet when the colors the token promises contrast against are literals your theme keeps under more contrast too, since the pair you measured doesn't change. A literal that is already as strong as more contrast asks, such as a 3px focus ring, is one to except with the reason.
+Warning. A token whose value more contrast changes, which `tokens.json` marks `followsContrast`, such as `--ui-border-color` or `--ui-focus-ring-width`, or a color token with a `promise`, such as `--ui-text-strong`, or one that stands in for it, such as `--ui-button-on-accent` for `--ui-palette-on-strong`, is set to a literal: a color with no `var()`, or a relative color with a fixed lightness, or for another type any value with no `var()`. More contrast, `@media (prefers-contrast: more)` and `.ui-contrast-more`, changes what `theme.css` sets for the token, or what it reads, and a literal keeps its value there. Set it again, or to `revert-layer`, under both, as the example themes do. The line under each has to win the cascade over the literal: in a later layer, or later in the same layer at the same or a higher specificity, and the message names a line that loses. The rule stays quiet for `transparent` and `none`, which have nothing for more contrast to strengthen, and for a length or number at least as strong as the more-contrast value in `modes`, such as a 3px focus ring where more contrast sets 2px: it compares only values in the same unit as the default, and reads which way is stronger from the default and the more-contrast value. A color and what it sits on go together: for a token with a promise it stays quiet when the colors the token promises contrast against are literals your theme keeps under more contrast too, and for a fill, such as `--ui-primary-tonal`, when the literal color your theme sets on it promises contrast against it, since the pair you measured doesn't change.
 
 ### em-unit
 
@@ -103,7 +109,7 @@ Warning. A token with `unit: "em"` in `tokens.json`, `--ui-kbd-font-size`, sizes
 
 ### every-scope
 
-Error. A token with `scopes` in `tokens.json` is derived again on `.ui-scope` and `.ui-contrast-more`, so a value set on `html` or `:root` alone doesn't reach inside them. Set it on `:where(html, .ui-scope, .ui-contrast-more)`, as the Theme builder does. The rule compares the selectors under the same conditions, so a dark block on `:root` alone is flagged too, and leaves alone the more-contrast blocks and a token set on other elements.
+Warning. A token with `scopes` in `tokens.json` is derived again on `.ui-scope` and `.ui-contrast-more`, so a value set on `html` or `:root` alone doesn't reach inside them. Set it on `:where(html, .ui-scope, .ui-contrast-more)`, as the Theme builder does. The rule compares the selectors under the same conditions, so a dark block on `:root` alone is flagged too. A line under more contrast counts toward `.ui-contrast-more`, so a theme that sets the token on `html` and `.ui-scope`, and again under `.ui-contrast-more`, passes. It leaves alone a CSS-wide keyword, such as `revert-layer`, and a token set on other elements.
 
 ### renamed-token
 
@@ -111,11 +117,11 @@ Error. A token a 6.0 prerelease named otherwise, which `tokens.json` keeps with 
 
 ### restated-fallback
 
-Warning. An optional or switch token is set to what the components read when it is unset: its `fallback` chain in `tokens.json`, or a later step of it, such as `--ui-chip-text-color: var(--ui-text-strong)`. Drop the line: it repeats the default, and set on `html` alone it stops following `--ui-text-strong` inside a `.ui-scope`. The rule stays quiet when your theme sets the token to another value elsewhere, such as a reset inside a section, or sets an earlier step of the chain.
+Warning. An optional or switch token is set to what the components read when it is unset: its `fallback` chain in `tokens.json`, or a later step of it, such as `--ui-chip-text-color: var(--ui-text-strong)`. Drop the line: it repeats the default, and set on `html` alone it stops following `--ui-text-strong` inside a `.ui-scope`. The rule stays quiet when your theme sets the token to another value elsewhere, such as a reset inside a section, or sets an earlier step of the chain. With `--base`, a token the base theme sets is flagged when your line repeats the base's line in the same scope, since the base's value applies without it.
 
 ### scaled-size
 
-Warning. `tokens.json` gives each length token a theme sets the primitive it follows as `scaledBy`: `--ui-space-scale` for a gap, padding, margin or inset, and `--ui-density` for the size of a control part. A `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, or `calc(2rem * var(--ui-density) / 0.9)` for 2rem at a density of 0.9. A length in `em` or `ex` follows the text and passes. The few lengths that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets, have no `scaledBy`.
+Warning. `tokens.json` gives a length token the primitive its default reads as `scaledBy`: `--ui-space-scale` or `--ui-density`, directly or through another scaled token. A `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, or `calc(2rem * var(--ui-density) / 0.9)` for 2rem at a density of 0.9. A length in `em` or `ex` follows the text and passes. A token whose default is relative, in `em`, `ex`, `lh`, a viewport or container unit or a percentage, is flagged too when your theme sets a `px` or `rem` length, since it stops following what the default follows. `ch` is left out: a width in characters, such as the dialog's `60ch`, is a measure a theme may fix. The lengths that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets, have no `scaledBy`.
 
 ### switch-ancestor
 
@@ -127,7 +133,7 @@ Error. A switch token, such as `--ui-button-hover`, is set to a value none of it
 
 ### unknown-token
 
-Error. A `--ui-*` property `tokens.json` doesn't list, such as a misspelled one, which no stylesheet reads. The message names the nearest token, when one is close.
+Error. A `--ui-*` property `tokens.json` doesn't list, such as a misspelled one, which no stylesheet reads. The message names up to three tokens that share the most words with it, with small typos allowed, such as `--ui-button-hover` for `--ui-buton-hover`, and none when no token is close.
 
 ## Local tokens
 

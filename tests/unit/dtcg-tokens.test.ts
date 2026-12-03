@@ -112,6 +112,9 @@ describe("dtcgValue", () => {
     })
     expect(dtcgValue("number", "0.123456")).toEqual({ value: 0.1235 })
     expect(dtcgValue("number", "-0.00001")).toEqual({ value: 0 })
+    expect(dtcgValue("number", "87%")).toEqual({ value: 0.87 })
+    expect(dtcgValue("number", "12.345%")).toEqual({ value: 0.1235 })
+    expect(dtcgValue("number", "%")).toEqual({ reason: "unresolved" })
     expect(dtcgValue("fontWeight", "600")).toEqual({ value: 600 })
     expect(dtcgValue("fontWeight", "0")).toEqual({ reason: "unresolved" })
   })
@@ -161,7 +164,18 @@ describe("dtcgValue", () => {
         "oklch(0 0 none / 0.1) 0px 1px 2px -1px, oklch(0 0 none / 0.2) 0px 4px 8px -1px inset",
       ),
     ).toEqual({ value: [layer(0.1, 1), layer(0.2, 4, true)] })
-    expect(dtcgValue("shadow", "none")).toEqual({ reason: "keyword" })
+    const zero = { unit: "px", value: 0 }
+    expect(dtcgValue("shadow", "none")).toEqual({
+      value: [
+        {
+          blur: zero,
+          color: { ...color(0, 0, "none", 0), hex: "#000000" },
+          offsetX: zero,
+          offsetY: zero,
+          spread: zero,
+        },
+      ],
+    })
     expect(dtcgValue("shadow", "rgba(0, 0, 0, 0.1) 0px 1px 2px 0px")).toEqual({
       reason: "unresolved",
     })
@@ -301,8 +315,7 @@ describe("what the export leaves out", () => {
       "--ui-mixed": declared("dimension"),
       "--ui-odd": declared("color"),
       "--ui-padding": declared("dimension"),
-      "--ui-shadow": declared("shadow"),
-      "--ui-strength": declared("number"),
+      "--ui-share": declared("dimension"),
       "--ui-viewport": declared("dimension"),
     }
     expect(
@@ -320,18 +333,41 @@ describe("what the export leaves out", () => {
         },
         "--ui-odd": reading("", { css: "oklch(from nothing l c h)" }),
         "--ui-padding": reading("", { css: "0 calc(1.5rem * 1)" }),
-        "--ui-shadow": reading("none"),
-        "--ui-strength": reading("", { css: "11%" }),
+        "--ui-share": reading("", { css: "60%" }),
         "--ui-viewport": reading("1280px", { css: "100vi" }),
       }),
     ).toEqual({
-      keyword: ["--ui-auto", "--ui-current", "--ui-mixed", "--ui-shadow"],
+      keyword: ["--ui-auto", "--ui-current", "--ui-mixed"],
       list: ["--ui-padding"],
-      percentage: ["--ui-strength"],
+      percentage: ["--ui-share"],
       relative: ["--ui-env", "--ui-fluid", "--ui-gap", "--ui-viewport"],
       unresolved: ["--ui-odd"],
     })
   })
+})
+
+test("exports a percentage strength as a number from 0 to 1 and a none shadow as one transparent layer", () => {
+  const { modes, omitted } = modeTokens(
+    {
+      "--ui-shadow": declared("shadow"),
+      "--ui-strength": declared("number"),
+    },
+    readingsOf({
+      "--ui-shadow": reading("none"),
+      "--ui-strength": reading("87%"),
+    }),
+  )
+  expect(omitted).toEqual({})
+  for (const mode of MODES) {
+    expect(modes[mode].get("sample.ui-strength"), mode).toEqual({
+      $type: "number",
+      $value: 0.87,
+    })
+    expect(modes[mode].get("sample.ui-shadow"), mode).toEqual({
+      $type: "shadow",
+      $value: dtcgValue("shadow", "none").value,
+    })
+  }
 })
 
 describe("the Resolver document", () => {
@@ -366,6 +402,7 @@ describe("the Resolver document", () => {
     facts,
     name: "sample",
     readings,
+    version: "6.1.0",
   })
   const tokenNames = (set: string) =>
     Object.keys(
@@ -415,9 +452,11 @@ describe("the Resolver document", () => {
     )
   })
 
-  test("lists what it leaves out, with the reason, on the base set", () => {
+  test("says on the base set which package version and file format it is, and lists what it leaves out, with the reason", () => {
     expect(document.sets.base.$extensions).toEqual({
       "dev.opui": {
+        format: 1,
+        version: "6.1.0",
         omitted: {
           switch: {
             description: OMISSION_REASONS.switch,
@@ -426,6 +465,69 @@ describe("the Resolver document", () => {
         },
       },
     })
+  })
+
+  test("gives each token in every set the description it is given", () => {
+    const described = resolverDocument({
+      description: "A sample.",
+      descriptions: { "--ui-both": "Both.", "--ui-same": "Same." },
+      facts,
+      name: "sample",
+      readings,
+      version: "6.1.0",
+    })
+    const sets = described.sets as Record<
+      string,
+      { sources: Record<string, Record<string, { $description?: string }>>[] }
+    >
+    expect(sets.base.sources[0].sample["ui-both"].$description).toBe("Both.")
+    expect(sets.base.sources[0].sample["ui-same"].$description).toBe("Same.")
+    expect(sets.base.sources[0].sample["ui-dark-only"]).not.toHaveProperty(
+      "$description",
+    )
+    for (const set of ["dark", "light-more-contrast", "dark-more-contrast"]) {
+      expect(sets[set].sources[0].sample["ui-both"].$description, set).toBe(
+        "Both.",
+      )
+    }
+    for (const mode of MODES) {
+      expect(
+        resolveDocument(described, { mode }).get("sample.ui-both"),
+        mode,
+      ).toMatchObject({ $description: "Both." })
+    }
+  })
+
+  test("adds a deprecated name as an alias of the token it was renamed to, with $deprecated, when that token is exported", () => {
+    const aliased = resolverDocument({
+      deprecated: {
+        "--ui-old-both": { note: "Renamed to --ui-both.", to: "--ui-both" },
+        "--ui-old-switch": {
+          note: "Renamed to --ui-switch.",
+          to: "--ui-switch",
+        },
+      },
+      description: "A sample.",
+      facts,
+      name: "sample",
+      readings,
+      version: "6.1.0",
+    })
+    const base = (
+      aliased.sets as Record<string, { sources: Record<string, object>[] }>
+    ).base.sources[0].sample
+    expect(base).toHaveProperty("ui-old-both", {
+      $deprecated: "Renamed to --ui-both.",
+      $type: "dimension",
+      $value: "{sample.ui-both}",
+    })
+    expect(base).not.toHaveProperty("ui-old-switch")
+    for (const mode of MODES) {
+      const resolved = resolveDocument(aliased, { mode })
+      expect(resolved.get("sample.ui-old-both")?.$value, mode).toEqual(
+        resolved.get("sample.ui-both")?.$value,
+      )
+    }
   })
 
   test("writes each token on one line", () => {
@@ -498,7 +600,9 @@ describe("the shipped token exports", () => {
   test.each(shipped)(
     "$theme lists every theme token once, exported or left out with a reason",
     ({ document }) => {
-      const exported = [...flattenTokens(document.sets.base.sources[0]).keys()]
+      const exported = [...flattenTokens(document.sets.base.sources[0])]
+        .filter(([, token]) => !("$deprecated" in token))
+        .map(([path]) => path)
       const omitted = Object.entries(
         document.sets.base.$extensions["dev.opui"].omitted as Record<
           string,
@@ -590,6 +694,7 @@ describe("Terrazzo", () => {
         for (const [path, token] of tokens) {
           expect(
             {
+              $description: resolved[path].$description,
               $type: resolved[path].$type,
               $value: like(resolved[path].$value, token.$value),
             },
@@ -620,7 +725,9 @@ describe("tokens.json", () => {
       for (const [path, { $value }] of aliases) {
         const source = resolved.get(path)
         const target = resolved.get(String($value).slice(1, -1))
-        if (source && target) expect(source, `${mode} ${path}`).toEqual(target)
+        if (source && target) {
+          expect(source.$value, `${mode} ${path}`).toEqual(target.$value)
+        }
       }
     }
   })

@@ -13,7 +13,10 @@ const read = (file: string) => readFileSync(file, "utf8")
 test("the token exports hold the values Chromium computes for every theme, scheme and contrast", async ({
   page,
 }) => {
-  const { facts, outputs, readings } = await generate({ page, read })
+  const { descriptions, facts, outputs, readings } = await generate({
+    page,
+    read,
+  })
   expect([...outputs.keys()]).toEqual(themes().map(exportFile))
   for (const [file, code] of outputs) {
     expect(read(file), `${file} is stale: run pnpm build-token-export`).toBe(
@@ -22,7 +25,7 @@ test("the token exports hold the values Chromium computes for every theme, schem
   }
   for (const theme of themes()) {
     const document = JSON.parse(read(exportFile(theme)))
-    const { modes } = modeTokens(facts, readings.get(theme))
+    const { modes } = modeTokens(facts, readings.get(theme), descriptions)
     for (const mode of TOKEN_MODES) {
       const resolved = resolveDocument(document, { mode: mode.name })
       expect(

@@ -14,7 +14,7 @@ export const readTokens = ({
   const REGISTERED: Record<string, string[]> = {
     dimension: ["<length>", "0px", "1px"],
     duration: ["<time>", "0s", "1s"],
-    number: ["<number>", "0", "1"],
+    number: ["<number> | <percentage>", "0", "1"],
   }
   const PROPERTIES: Record<string, string> = {
     color: "color",

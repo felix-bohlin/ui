@@ -1,3 +1,4 @@
+import { fileFacts, VENDOR } from "../tokens/format.ts"
 import { oklchToHex } from "./color-utils.ts"
 
 export type TokenFacts = {
@@ -39,7 +40,8 @@ export const OMISSION_REASONS = {
   "opt-in": "An opt-in token the theme doesn't set.",
   "per-component":
     "Unset in the theme, so each component falls back to a value of its own.",
-  percentage: "A percentage, which the number and dimension types don't take.",
+  percentage:
+    "A percentage of the element's size, which the dimension type doesn't take.",
   presence:
     "Setting it changes what a component draws, and the theme doesn't set it.",
   relative:
@@ -82,7 +84,12 @@ type DtcgValue =
   | string[]
   | { unit: "ms"; value: number }
 
-export type DtcgToken = { $type: string; $value: DtcgValue }
+export type DtcgToken = {
+  $deprecated?: string
+  $description?: string
+  $type: string
+  $value: DtcgValue
+}
 
 const round = (value: number, digits: number) => {
   const rounded = Math.round(value * 10 ** digits) / 10 ** digits
@@ -191,6 +198,16 @@ const shadowLayer = (layer: string): Shadow | undefined => {
   }
 }
 
+const ZERO: Dimension = { unit: "px", value: 0 }
+
+const NO_SHADOW: Shadow = {
+  blur: ZERO,
+  color: dtcgColor("oklch(0 0 none / 0)")!,
+  offsetX: ZERO,
+  offsetY: ZERO,
+  spread: ZERO,
+}
+
 type Converted = { value: DtcgValue } | { reason: OmissionReason }
 
 const converted = (value: DtcgValue | undefined): Converted =>
@@ -201,8 +218,11 @@ export const dtcgValue = (type: string, computed: string): Converted => {
   if (type === "color") return converted(dtcgColor(text))
   if (type === "dimension") return converted(dimension(text))
   if (type === "number") {
+    const match = new RegExp(`^(${NUMBER})(%?)$`).exec(text)
     return converted(
-      new RegExp(`^${NUMBER}$`).test(text) ? round(Number(text), 4) : undefined,
+      match
+        ? round(Number(match[1]) / (match[2] === "%" ? 100 : 1), 4)
+        : undefined,
     )
   }
   if (type === "duration") {
@@ -240,7 +260,7 @@ export const dtcgValue = (type: string, computed: string): Converted => {
       : { reason: "keyword" }
   }
   if (type === "shadow") {
-    if (text === "none") return { reason: "keyword" }
+    if (text === "none") return { value: [NO_SHADOW] }
     const layers = topLevel(text, ",").map(shadowLayer)
     return converted(
       layers.length > 0 && layers.every(Boolean)
@@ -347,6 +367,7 @@ const tokenReason = (
 export const modeTokens = (
   facts: Record<string, TokenFacts>,
   readings: TokenReadings,
+  descriptions: Record<string, string> = {},
 ) => {
   const omitted: Partial<Record<OmissionReason, string[]>> = {}
   const modes = Object.fromEntries(
@@ -367,6 +388,9 @@ export const modeTokens = (
       const result = valueReason(token.type!, perMode[index])
       if ("value" in result) {
         modes[mode.name].set(pathOf(name, token), {
+          ...(descriptions[name] !== undefined && {
+            $description: descriptions[name],
+          }),
           $type: token.type!,
           $value: result.value,
         })
@@ -403,19 +427,52 @@ const SET_DESCRIPTIONS: Record<string, string> = {
   "light-more-contrast": "The tokens more contrast changes in light mode.",
 }
 
+export type DeprecatedName = { note: string; to: string }
+
+const deprecatedAliases = (
+  facts: Record<string, TokenFacts>,
+  exported: Map<string, DtcgToken>,
+  deprecated: Record<string, DeprecatedName>,
+) =>
+  Object.entries(deprecated).flatMap(([from, { note, to }]) => {
+    const token = facts[to]
+    const path = token && pathOf(to, token)
+    if (!path || !exported.has(path)) return []
+    return [
+      [
+        pathOf(from, token),
+        { $deprecated: note, $type: token.type!, $value: `{${path}}` },
+      ] satisfies [string, DtcgToken],
+    ]
+  })
+
 export const resolverDocument = ({
+  deprecated = {},
   description,
+  descriptions,
   facts,
   name,
   readings,
+  version,
 }: {
+  deprecated?: Record<string, DeprecatedName>
   description: string
+  descriptions?: Record<string, string>
   facts: Record<string, TokenFacts>
   name: string
   readings: TokenReadings
+  version: string
 }) => {
-  const { modes, omitted } = modeTokens(facts, readings)
-  const sets = new Map([["base", modes.light]])
+  const { modes, omitted } = modeTokens(facts, readings, descriptions)
+  const sets = new Map<string, Map<string, DtcgToken>>([
+    [
+      "base",
+      new Map([
+        ...modes.light,
+        ...deprecatedAliases(facts, modes.light, deprecated),
+      ]),
+    ],
+  ])
   for (const mode of TOKEN_MODES.slice(1)) {
     const own = mode.sets.at(-1)!
     const parent = new Map(modes.light)
@@ -455,7 +512,8 @@ export const resolverDocument = ({
         {
           ...(set === "base" && {
             $extensions: {
-              "dev.opui": {
+              [VENDOR]: {
+                ...fileFacts(version),
                 omitted: Object.fromEntries(
                   Object.entries(omitted).map(([reason, names]) => [
                     reason,

@@ -100,6 +100,7 @@ const setup = `@import "opui-css/css/imports.css";
   } from "../../utils/dtcg-tokens"
   import { readTokens } from "../../utils/read-tokens"
   import builderTokens from "../../utils/theme-builder-tokens.json"
+  import opui from "../../../packages/opui/package.json"
 
   const section = document.querySelector<HTMLElement>(".builder-export")
   const drawer = section?.closest("dialog")
@@ -231,6 +232,7 @@ const setup = `@import "opui-css/css/imports.css";
                 modes: TOKEN_MODES,
                 probes: tokenProbes(facts),
               }),
+              version: opui.version,
             }),
           ),
           "application/json",

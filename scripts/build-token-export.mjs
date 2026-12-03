@@ -37,16 +37,19 @@ export const themes = (read = (dir) => readdirSync(join(root, dir))) => [
 
 export const exportFile = (theme) => `${TOKENS}/${theme}.resolver.json`
 
-export const exportFacts = (read) =>
-  builderTokens(
-    tokenCatalog({
-      palette: read(`${PACKAGE}/core/palette.css`),
-      theme: read(`${PACKAGE}/css/theme.css`),
-    }),
-  )
+const catalogOf = (read) =>
+  tokenCatalog({
+    palette: read(`${PACKAGE}/core/palette.css`),
+    theme: read(`${PACKAGE}/css/theme.css`),
+  })
 
 export const generate = async ({ page, read, themes: names = themes() }) => {
-  const facts = exportFacts(read)
+  const catalog = catalogOf(read)
+  const facts = builderTokens(catalog)
+  const descriptions = Object.fromEntries(
+    catalog.map((token) => [token.name, token.description]),
+  )
+  const { version } = JSON.parse(read(`${PACKAGE}/package.json`))
   const probes = tokenProbes(facts)
   await page.route(`${HOST}/**`, (route) =>
     route.fulfill({
@@ -74,14 +77,16 @@ export const generate = async ({ page, read, themes: names = themes() }) => {
       formatTokens(
         resolverDocument({
           description: exportDescription(`the ${theme} theme`, "Chromium"),
+          descriptions,
           facts,
           name: `opui ${theme} theme`,
           readings: reading,
+          version,
         }),
       ),
     )
   }
-  return { facts, outputs, readings }
+  return { descriptions, facts, outputs, readings }
 }
 
 const main = async () => {

@@ -509,6 +509,7 @@ const frameworkId = Astro.locals.$id("shells-framework")
 
 <script>
   import { diffLines } from "diff"
+  import { FRAMEWORK_STORAGE_KEY } from "../../utils/framework"
 
   const DROPPED_ELEMENTS = new Set(["script", "style"])
 
@@ -811,6 +812,23 @@ const frameworkId = Astro.locals.$id("shells-framework")
     const select = root.querySelector<HTMLSelectElement>(
       ".shells-toggle select",
     )
+    const preferred = (() => {
+      try {
+        return (
+          sessionStorage.getItem(FRAMEWORK_STORAGE_KEY) ??
+          localStorage.getItem(FRAMEWORK_STORAGE_KEY)
+        )
+      } catch {
+        return null
+      }
+    })()
+    if (
+      select &&
+      preferred &&
+      Array.from(select.options).some((option) => option.value === preferred)
+    ) {
+      select.value = preferred
+    }
     root.dataset.framework = select?.value ?? "astro"
     let running = 0
     root.addEventListener("change", (event) => {

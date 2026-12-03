@@ -6,7 +6,6 @@ import DocLink from "../../components/DocLink.astro"
 import BlockShuffle from "../../components/Release/BlockShuffle.astro"
 import ContrastLab from "../../components/Release/ContrastLab.astro"
 import NewComponents from "../../components/Release/NewComponents.astro"
-import Numbers from "../../components/Release/Numbers.astro"
 import Ratchets from "../../components/Release/Ratchets.astro"
 import Renames from "../../components/Release/Renames.astro"
 import Shells from "../../components/Release/Shells.astro"
@@ -558,17 +557,19 @@ const openTodos = itemCount(todo.sections)
       When an engine fails a test, the component CSS gets no workaround. The
       test records an expected failure with a plain-HTML repro, and the day the
       engine catches up, it fails until the entry is removed. A fallback that
-      takes more than the browser default goes in the compat layer, and
+      takes more than the browser default goes in the compat layer: switch the
+      table above to <strong>What the compat layer covers</strong> to see each
+      fallback, the engines that still need it and the bundles that include it.
+    </p>
+    <p>
+      Pick the bundle by audience, as the
       <DocLink class="ui-link" href="/guide/browser-support"
         >Browser support</DocLink
       >
-      lists what it covers today.
-    </p>
-    <p>
-      Pick the bundle by audience: <code>opui.no-compat.css</code> has no
-      fallbacks, and <code>opui.baseline-&lt;year&gt;.css</code> has only the
-      ones the browsers of that Baseline year need. One gap I know of: the tests
-      don't run on iOS, so its fixes are checked by hand.
+      guide explains: <code>opui.no-compat.css</code> has no fallbacks, and
+      <code>opui.baseline-&lt;year&gt;.css</code> has only the ones the browsers
+      of that Baseline year need. One gap I know of: the tests don't run on iOS,
+      so its fixes are checked by hand.
     </p>
   </section>
 
@@ -659,15 +660,6 @@ const openTodos = itemCount(todo.sections)
       still open. I would not have kept track of a tenth of that in an issue
       tracker on a hobby project.
     </p>
-  </section>
-
-  <section id="where-it-landed">
-    <h2>Where it landed</h2>
-    <p>
-      Counted from the changelog, the docs and the package when this page was
-      built:
-    </p>
-    <Numbers />
   </section>
 
   <section id="one-naming-model">

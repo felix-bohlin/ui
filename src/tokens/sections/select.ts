@@ -15,11 +15,7 @@ export default {
       property: "inset",
     },
     {
-      description: {
-        unset:
-          "the select's text color: `--ui-select-text-color`, then `--ui-text-strong`",
-        what: "Color of the arrow of a `Select`",
-      },
+      description: { what: "Color of the arrow of a `Select`" },
       extends: "--ui-select-text-color",
       kind: "optional",
       part: "arrow",
@@ -29,8 +25,6 @@ export default {
     {
       description: {
         note: "Filled selects and selects that show several options keep the field background. Pair it with `--ui-select-text-color`.",
-        unset:
-          "`--ui-field-bg-color`, then `--ui-surface`, like the other fields",
         what: "Background of a `Select` field",
       },
       extends: "--ui-field-bg-color",
@@ -62,8 +56,6 @@ export default {
     },
     {
       description: {
-        unset:
-          "the option size: `--ui-list-item-font-size`, then `--ui-font-size-small`",
         what: "Font size of a group heading in the select picker",
       },
       extends: "--ui-list-item-font-size",

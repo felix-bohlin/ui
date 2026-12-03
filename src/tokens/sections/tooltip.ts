@@ -17,7 +17,6 @@ export default {
     {
       description: {
         note: "The arrow has none.",
-        unset: "`0px`: there is no border",
         what: "Width of the `Tooltip` border, in `--ui-border-color`",
       },
       fallback: "0px",

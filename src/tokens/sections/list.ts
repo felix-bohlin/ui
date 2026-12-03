@@ -16,7 +16,6 @@ export default {
     },
     {
       description: {
-        unset: "`0px`: a list has no border",
         what: "Width of the border around a `List`, in `--ui-border-color`",
       },
       fallback: "0px",

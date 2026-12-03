@@ -60,7 +60,6 @@ export default {
     "--ui-choice-card-padding": {
       description: {
         note: "Small and x-small cards pad `--ui-space-2`.",
-        unset: "`--ui-card-padding`, else `--ui-space-4`",
         what: "Padding of a `Checkbox` or `Radio` card (`.ui-card`)",
       },
       extends: "--ui-card-padding",
@@ -68,7 +67,6 @@ export default {
     },
     "--ui-choice-card-radius": {
       description: {
-        unset: "`--ui-radius`, like other cards",
         what: "Corner radius of a `Checkbox`, `Radio` or `Switch` card (`.ui-card`)",
       },
       fallback: "var(--ui-radius)",

@@ -25,7 +25,6 @@ export default {
     },
     "--ui-field-bg-color": {
       description: {
-        unset: "`--ui-surface`, the page color",
         what: "Background of a `Field` around a text input, select or textarea",
       },
       fallback: "var(--ui-surface)",
@@ -56,7 +55,6 @@ export default {
     },
     "--ui-field-font-size": {
       description: {
-        unset: "`--ui-font-size-control`, the size buttons keep",
         what: "Font size of the text in a default-size field: the input, select or textarea, and the text at its start and end",
       },
       fallback: "var(--ui-font-size-control)",
@@ -135,7 +133,6 @@ export default {
     "--ui-field-shadow": {
       description: {
         note: "Set it to `none` to lift buttons but keep fields flat.",
-        unset: "it follows `--ui-shadow-control`",
         what: "Shadow of a `Field` around a text input, select or textarea",
       },
       fallback: "var(--ui-shadow-control)",

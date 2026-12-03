@@ -29,7 +29,6 @@ export default {
     },
     {
       description: {
-        unset: "`0 0 transparent`: no shadow",
         what: "Shadow of the thumb of a range field, under its hover ring",
       },
       fallback: "0 0 transparent",

@@ -23,7 +23,6 @@ export default {
     },
     {
       description: {
-        unset: "`0px`: bubbles have no border",
         what: "Width of the border of every `Message` bubble, in `--ui-border-color`",
       },
       fallback: "0px",

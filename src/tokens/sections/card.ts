@@ -29,7 +29,6 @@ export default {
     {
       description: {
         note: "Outlined cards keep `--ui-border-width`.",
-        unset: "`0px`: a card without a variant has no border",
         what: "Border width of a `Card` without a variant, in `--ui-card-border-color`",
       },
       fallback: "0px",

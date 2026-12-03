@@ -34,7 +34,6 @@ export default {
     {
       description: {
         note: "Set to another width, the header also pads its bottom by the dialog padding.",
-        unset: "`0px`: a dialog has no lines",
         what: "Width of a line under the `Dialog` header and above its footer, in `--ui-border-color`",
       },
       fallback: "0px",
@@ -109,7 +108,6 @@ export default {
     {
       description: {
         note: "Drawers take it too unless `--ui-drawer-shadow` is set. Set it to keep a shadow on dialogs while menus drop theirs.",
-        unset: "`--ui-shadow-overlay`, the shadow of every overlay",
         what: "Shadow of an elevated `Dialog`",
       },
       fallback: "var(--ui-shadow-overlay)",

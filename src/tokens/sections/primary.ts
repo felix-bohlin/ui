@@ -33,7 +33,6 @@ export default {
     "--ui-primary-tonal": {
       description: {
         note: "Material's `primary-container` and shadcn's `secondary` go here.",
-        unset: "they use `--ui-palette-tonal`",
         what: "Background of `Button` and `ControlGroup` with `.ui-primary` and `.ui-tonal`, and of a tonal `Avatar`",
       },
       example: "light-dark(var(--ui-color-6), var(--ui-color-11))",

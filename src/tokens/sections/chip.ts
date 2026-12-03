@@ -89,10 +89,7 @@ export default {
       property: "padding",
     },
     {
-      description: {
-        unset: "chips follow `--ui-control-radius`, then `--ui-radius`",
-        what: "Corner radius for `Chip`",
-      },
+      description: { what: "Corner radius for `Chip`" },
       example: "var(--ui-radius)",
       extends: "--ui-control-radius",
       kind: "optional",

@@ -7,8 +7,6 @@ export default {
   tokens: [
     {
       description: {
-        unset:
-          "`--ui-control-accent`, else the darkest palette color in light mode and the lightest in dark mode",
         what: "Color of `Button` and `ControlGroup` without `.ui-primary` or `.ui-critical`: the fill of filled buttons, the text and border of outlined and text buttons",
       },
       example: "light-dark(var(--ui-color-16), var(--ui-color-1))",
@@ -18,7 +16,6 @@ export default {
     },
     {
       description: {
-        unset: "`--ui-control-on-accent`, else `--ui-palette-on-strong`",
         what: "Text color on a filled `--ui-button-accent` button. Set it with `--ui-button-accent`",
       },
       example: "light-dark(var(--ui-color-1), var(--ui-color-16))",
@@ -44,7 +41,6 @@ export default {
     },
     {
       description: {
-        unset: "`--ui-button-on-accent`",
         what: "Text color on a `--ui-button-accent-filled` fill. Set it with `--ui-button-accent-filled`",
       },
       extends: "--ui-button-on-accent",
@@ -59,7 +55,6 @@ export default {
     },
     {
       description: {
-        unset: "it keeps `--ui-button-shadow`",
         what: "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` while pressed",
       },
       extends: "--ui-button-shadow",
@@ -99,10 +94,7 @@ export default {
       property: "focus",
     },
     {
-      description: {
-        unset: "buttons follow `--ui-font-weight-heading`",
-        what: "Font weight of `Button`",
-      },
+      description: { what: "Font weight of `Button`" },
       fallback: "var(--ui-font-weight-heading)",
       kind: "optional",
       property: "font-weight",
@@ -120,7 +112,6 @@ export default {
     },
     {
       description: {
-        unset: "it keeps `--ui-button-shadow`",
         what: "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover",
       },
       extends: "--ui-button-shadow",
@@ -182,10 +173,7 @@ export default {
     },
     {
       axis: "inline",
-      description: {
-        unset: "`1.5ex`, which scales with the font",
-        what: "Horizontal padding of `Button`",
-      },
+      description: { what: "Horizontal padding of `Button`" },
       fallback: "1.5ex",
       kind: "optional",
       property: "padding",
@@ -235,8 +223,6 @@ export default {
     {
       description: {
         note: "Set it to give buttons alone a shadow, like a pressable edge, while toggle buttons, chips and fields keep `--ui-shadow-control`.",
-        unset:
-          "`--ui-shadow-control`, the shadow buttons share with toggle buttons, outlined chips and fields",
         what: "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal`, and of the `Copy` confirmation. Buttons in a `ControlGroup` have none",
       },
       fallback: "var(--ui-shadow-control)",

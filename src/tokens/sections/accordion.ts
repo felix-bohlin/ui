@@ -34,8 +34,7 @@ export default {
     },
     {
       description: {
-        unset:
-          "`--ui-control-icon-size`; when both are unset, the marker keeps the size of its `width` and `height` attributes",
+        note: "When both are unset, the marker keeps the size of its `width` and `height` attributes.",
         what: "Size of the marker in an `Accordion` summary",
       },
       example: "var(--ui-icon-size)",
@@ -47,7 +46,6 @@ export default {
     },
     {
       description: {
-        unset: "`--ui-card-padding`, else `--ui-space-4`",
         what: "Padding of the summary, panel and actions of an `Accordion`, also in a group",
       },
       extends: "--ui-card-padding",
@@ -59,7 +57,6 @@ export default {
       axis: "inline",
       description: {
         note: "Transparent accordions have none.",
-        unset: "`--ui-accordion-padding`, then `--ui-card-padding`",
         what: "Horizontal padding of the summary, content and actions of an `Accordion` with a fill or border, also in a group",
       },
       extends: "--ui-accordion-padding",
@@ -132,7 +129,6 @@ export default {
     {
       axis: "block",
       description: {
-        unset: "`--ui-accordion-padding`, then `--ui-card-padding`",
         what: "Vertical padding of the `summary` of an `Accordion`, and the space under its actions",
       },
       extends: "--ui-accordion-padding",

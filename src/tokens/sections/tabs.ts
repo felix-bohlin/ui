@@ -35,7 +35,6 @@ export default {
     {
       description: {
         note: "The line sits at the end of the selected tab, an anchor, so it needs anchor positioning and a checked tab, and wrapping tabs (`.ui-overflow-wrap`), whose rows it would cross, have none.",
-        unset: "`0px`: there is no line",
         what: "Thickness of a line under the row of horizontal `Tabs` with `.ui-line`, across the whole width, under the indicator, in `--ui-border-color`",
       },
       fallback: "0px",
@@ -148,7 +147,6 @@ export default {
     {
       description: {
         note: "Line and vertical tabs ignore it.",
-        unset: "`auto`: the labels set the height",
         what: "Least height of horizontal `Tabs` with a track, its border included",
       },
       fallback: "auto",

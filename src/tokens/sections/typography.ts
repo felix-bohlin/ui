@@ -23,7 +23,6 @@ export default {
     },
     "--ui-font-family-heading": {
       description: {
-        unset: "headings follow `--ui-font-family-body`",
         what: "Font family for `h1`–`h6` and the `.ui-h1`–`.ui-h6` classes",
       },
       fallback: "var(--ui-font-family-body)",
@@ -212,8 +211,6 @@ export default {
     },
     "--ui-link-font-weight": {
       description: {
-        unset:
-          "links follow `--ui-font-weight-heading`, the weight of headings",
         what: "Font weight of `.ui-link` and of links in `.ui-rich-text`",
       },
       fallback: "var(--ui-font-weight-heading)",
@@ -249,7 +246,6 @@ export default {
     "--ui-underline-thickness": {
       description: {
         note: "`--ui-underline-hover-thickness` sets it on hover and keyboard focus.",
-        unset: "the font's own thickness (`auto`)",
         what: "Underline thickness of `Link` and rich text links at rest",
       },
       fallback: "auto",

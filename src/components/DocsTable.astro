@@ -113,35 +113,47 @@ const collapsible = allowCollapse && count > LIMIT + 2
     })
   })
 
-  const clamp = (table: Element) => {
+  const unwrap = (cell: HTMLElement) => {
+    const value = cell.querySelector(":scope > [data-value]")
+    cell.querySelector(":scope > [data-more]")?.remove()
+    value?.replaceWith(...value.childNodes)
+    delete cell.dataset.clamped
+    delete cell.dataset.expanded
+  }
+
+  const wrap = (cell: HTMLElement) => {
+    const value = document.createElement("span")
+    value.dataset.value = ""
+    value.append(...cell.childNodes)
+    const button = document.createElement("button")
+    button.type = "button"
+    button.dataset.more = ""
+    button.setAttribute("aria-expanded", "false")
+    button.textContent = "More"
+    cell.append(value, button)
+    cell.dataset.clamped = ""
+  }
+
+  const measure = (table: Element) => {
+    if (!table.checkVisibility({ contentVisibilityAuto: true })) return []
     const row = table.querySelector("tbody > tr:not(.docs-table-group)")
     const narrow = !!row && getComputedStyle(row).display === "flex"
-    table
-      .querySelectorAll<HTMLElement>(
-        "tbody > tr > :not(:first-child, :last-child, [data-expanded])",
-      )
-      .forEach((cell) => {
-        const toggle = cell.querySelector(":scope > [data-clamp]")
-        const box = toggle ?? cell
-        const overflows = box.scrollHeight > box.clientHeight + 1
-        if (toggle && (!narrow || !overflows)) {
-          toggle.replaceWith(...toggle.childNodes)
-          delete cell.dataset.clamped
-        } else if (
-          !toggle &&
-          narrow &&
-          overflows &&
-          !cell.querySelector("a, button, details, input")
-        ) {
-          const button = document.createElement("button")
-          button.type = "button"
-          button.dataset.clamp = ""
-          button.setAttribute("aria-expanded", "false")
-          button.append(...cell.childNodes)
-          cell.append(button)
-          cell.dataset.clamped = ""
-        }
-      })
+    return [
+      ...table.querySelectorAll<HTMLElement>(
+        "tbody > tr > :not(:first-child, :last-child)",
+      ),
+    ].flatMap((cell) => {
+      const value = cell.querySelector(":scope > [data-value]")
+      if (value)
+        return !narrow ||
+          (!("expanded" in cell.dataset) &&
+            value.scrollWidth <= cell.clientWidth)
+          ? [() => unwrap(cell)]
+          : []
+      return narrow && cell.scrollWidth > cell.clientWidth + 1
+        ? [() => wrap(cell)]
+        : []
+    })
   }
 
   let frame = 0
@@ -150,8 +162,9 @@ const collapsible = allowCollapse && count > LIMIT + 2
     entries.forEach((entry) => pending.add(entry.target))
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
-      pending.forEach(clamp)
+      const changes = [...pending].flatMap(measure)
       pending.clear()
+      changes.forEach((change) => change())
     })
   })
   document
@@ -161,14 +174,11 @@ const collapsible = allowCollapse && count > LIMIT + 2
   document.addEventListener("click", (event) => {
     const button =
       event.target instanceof Element &&
-      event.target.closest(".docs-table [data-clamp]")
+      event.target.closest(".docs-table [data-more]")
     const cell = button && button.parentElement
     if (!button || !cell) return
-    button.replaceWith(...button.childNodes)
-    delete cell.dataset.clamped
-    cell.dataset.expanded = ""
-    cell.tabIndex = -1
-    cell.focus()
+    const expanded = cell.toggleAttribute("data-expanded")
+    button.setAttribute("aria-expanded", String(expanded))
   })
 </script>
 
@@ -289,14 +299,15 @@ const collapsible = allowCollapse && count > LIMIT + 2
       }
 
       :global(tr > :not(:first-child, :last-child)) {
-        -webkit-box-orient: vertical;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
+        min-inline-size: 0;
         overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       :global(tr > [data-clamped]) {
         align-items: baseline;
+        column-gap: var(--size-2);
         display: flex;
         overflow: visible;
       }
@@ -305,22 +316,39 @@ const collapsible = allowCollapse && count > LIMIT + 2
         flex: none;
       }
 
-      :global([data-clamped] > button) {
-        -webkit-box-orient: vertical;
+      :global([data-clamped] > [data-value]) {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      :global([data-clamped] > [data-more]) {
         background: none;
         border: none;
-        color: inherit;
+        color: var(--ui-primary-text);
         cursor: pointer;
-        display: -webkit-box;
+        flex: none;
         font: inherit;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
+        font-size: var(--ui-font-size-small);
         padding: 0;
-        text-align: start;
+      }
+
+      :global([data-more]::before) {
+        content: counter(docs-table-more, disclosure-closed) / "";
+        margin-inline-end: var(--size-1);
+      }
+
+      :global([data-more][aria-expanded="true"]::before) {
+        content: counter(docs-table-more, disclosure-open) / "";
       }
 
       :global(tr > [data-expanded]) {
         display: block;
+        white-space: normal;
+      }
+
+      :global([data-expanded] > [data-more]) {
+        margin-inline-start: var(--size-2);
       }
 
       :global(tr > [data-empty]) {

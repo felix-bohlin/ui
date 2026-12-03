@@ -23,6 +23,7 @@ const REMOVE_SELECTORS = [
   ".example-preview",
   ".guide-footer",
   ".header-anchor",
+  ".renames-old",
   ".theme-builder",
   ".ui-tabs > .ui-label",
   "h1 .ui-floating",

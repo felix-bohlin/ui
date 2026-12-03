@@ -26,6 +26,7 @@ export const withoutShims = (
   css: string,
   deprecated: Record<string, DeprecatedToken>,
 ) => {
+  if (Object.keys(deprecated).length === 0) return css
   const found = calls(blank(css), ["var"])
   const at = new Map(found.map(({ call, start }) => [start, call]))
   const { declarations } = scanStylesheet(css)
@@ -107,6 +108,7 @@ export const deprecationProblems = ({
   sources: { css: string; file: string }[]
   version: string
 }) => {
+  if (Object.keys(deprecated).length === 0) return []
   const files = [
     ...sources,
     ...sheets.filter(({ file }) => !sources.some((it) => it.file === file)),

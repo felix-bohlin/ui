@@ -427,7 +427,7 @@ const SET_DESCRIPTIONS: Record<string, string> = {
   "light-more-contrast": "The tokens more contrast changes in light mode.",
 }
 
-export type DeprecatedName = { note: string; to: string }
+type DeprecatedName = { note: string; to: string }
 
 const deprecatedAliases = (
   facts: Record<string, TokenFacts>,

@@ -1,6 +1,6 @@
 ---
 import { Button, Copy } from "opui-css/astro"
-import { valueLines } from "../utils/value-lines"
+import { separator, valueLines } from "../utils/value-lines"
 
 type Props = {
   value: string
@@ -14,23 +14,36 @@ const id = Astro.locals.$id("token-value")
 {lines.length > 1 ? (
   <Copy id={id}>
     <code class="value">
-      {lines.map((line, index) => <Fragment>
-        {index > 0 &&
-          !lines[index - 1].text.endsWith("(") &&
-          !line.text.startsWith(")") &&
-          " "}
-        <span class="line" style={`--depth: ${line.depth}`}>{line.text}</span>
-      </Fragment>)}
+      <Button
+        aria-label="Copy to clipboard"
+        class="token-copy"
+        command="--copy"
+        commandfor={id}
+        size="small"
+        variant="tonal"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          aria-hidden="true"
+        >
+          <path d="M3 19a2 2 0 0 1-1-2V2a2 2 0 0 1 1-1h13a2 2 0 0 1 2 1"></path>
+          <rect x="6" y="5" width="16" height="18" rx="1.5" ry="1.5"></rect>
+        </svg>
+      </Button>
+      {lines.map((line, index) => <Fragment
+        >{separator(lines, index)}<span
+          class="token-line"
+          style={`--depth: ${line.depth}`}
+          >{line.text}</span
+        ></Fragment
+      >)}
     </code>
-    <Button
-      class="token-copy"
-      command="--copy"
-      commandfor={id}
-      size="small"
-      variant="tonal"
-    >
-      Copy
-    </Button>
   </Copy>
 ) : (
   <code>{value}</code>
@@ -45,20 +58,28 @@ const id = Astro.locals.$id("token-value")
     :global(tr[data-expanded] > :is([data-fold], [data-overflow])) .value {
       border-radius: var(--ui-radius);
       display: block;
+      line-height: 1.6;
+      margin-block: var(--size-1);
       padding: var(--size-2) var(--size-3);
     }
 
-    :global(tr[data-expanded] > :is([data-fold], [data-overflow])) .line {
+    :global(tr[data-expanded] > :is([data-fold], [data-overflow]) .token-line) {
       display: block;
       padding-inline-start: calc(var(--depth) * 2ch + 2ch);
       text-indent: -2ch;
     }
 
     :global(tr[data-expanded] > :is([data-fold], [data-overflow]) .token-copy) {
-      display: flex;
-      inline-size: fit-content;
-      margin-block-start: var(--size-2);
-      margin-inline-start: auto;
+      display: inline-flex;
+      float: inline-end;
+      margin-block-start: calc(-1 * var(--size-1));
+      margin-inline: var(--size-2) calc(-1 * var(--size-2));
+      opacity: 0.75;
+
+      &:hover,
+      &:focus-visible {
+        opacity: 1;
+      }
     }
   }
 </style>

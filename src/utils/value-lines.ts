@@ -62,3 +62,10 @@ export const valueLines = (value: string) =>
       .trim(),
     0,
   )
+
+export const separator = (lines: Line[], index: number) =>
+  index > 0 &&
+  !lines[index - 1].text.endsWith("(") &&
+  !lines[index].text.startsWith(")")
+    ? " "
+    : ""

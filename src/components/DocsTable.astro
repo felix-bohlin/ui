@@ -24,10 +24,17 @@ const list =
     .match(/<tr\b[\s\S]*?<\/tr>/g)
     ?.map((row) => {
       let index = 0
-      return row.replace(/<t([dh])\b/g, (cell) => {
-        const column = columns[index++]
-        return column?.labelled ? `${cell} data-label="${column.label}"` : cell
-      })
+      return row.replace(
+        /<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/g,
+        (_, tag, attributes, content) => {
+          const column = columns[index++]
+          const label = column?.labelled ? ` data-label="${column.label}"` : ""
+          const body = /\sdata-fold\b/.test(attributes)
+            ? `<details class="docs-table-fold"><summary>${column?.label}</summary>${content}</details>`
+            : content
+          return `<${tag}${attributes}${label}>${body}</${tag}>`
+        },
+      )
     }) ?? []
 const family = (row: string) =>
   row.match(
@@ -118,10 +125,11 @@ const collapsible = allowCollapse && count > LIMIT + 2
     const button = row.querySelector(".docs-table-more > button")
     button?.setAttribute("aria-expanded", String(expanded))
     if (button) button.textContent = expanded ? "Less" : "More"
-    const details = row.querySelector<HTMLDetailsElement>(
-      ":scope > :last-child > details",
-    )
-    if (details && details.open !== expanded) details.open = expanded
+    row
+      .querySelectorAll<HTMLDetailsElement>(":scope > * > details")
+      .forEach((details) => {
+        if (details.open !== expanded) details.open = expanded
+      })
   }
 
   const offer = (row: Element) => {
@@ -138,6 +146,7 @@ const collapsible = allowCollapse && count > LIMIT + 2
     if (details) details.before(more)
     else last.append(more)
     row.setAttribute("data-more", "")
+    if (row.querySelector(":scope > * > details[open]")) expand(row, true)
   }
 
   const withdraw = (row: Element) => {
@@ -170,10 +179,7 @@ const collapsible = allowCollapse && count > LIMIT + 2
       ]
       const over = cells.map((cell) => cell.scrollWidth > cell.clientWidth + 1)
       const more =
-        over.includes(true) ||
-        !!row.querySelector(
-          ":scope > [data-fold], :scope > :last-child > details",
-        )
+        over.includes(true) || !!row.querySelector(":scope > * > details")
       return [
         () => {
           cells.forEach((cell, index) =>
@@ -215,10 +221,7 @@ const collapsible = allowCollapse && count > LIMIT + 2
       const details = event.target
       if (!(details instanceof HTMLDetailsElement)) return
       const row = details.parentElement?.parentElement
-      if (
-        row?.hasAttribute("data-more") &&
-        details.parentElement === row.lastElementChild
-      )
+      if (row instanceof HTMLTableRowElement && row.hasAttribute("data-more"))
         expand(row, details.open)
     },
     true,
@@ -274,6 +277,18 @@ const collapsible = allowCollapse && count > LIMIT + 2
 
   .docs-table:not([data-collapsed]) > button {
     margin-block-start: var(--size-3);
+  }
+
+  @container (width >= 36rem) {
+    .scroll {
+      :global(.docs-table-fold > summary) {
+        display: none;
+      }
+
+      :global(.docs-table-fold::details-content) {
+        content-visibility: visible;
+      }
+    }
   }
 
   @container (width < 36rem) {
@@ -356,7 +371,11 @@ const collapsible = allowCollapse && count > LIMIT + 2
       }
 
       :global(tr > [data-fold]) {
-        display: none;
+        flex-basis: 100%;
+      }
+
+      :global(tr[data-more] > [data-fold]:not(:has(> details[open]))) {
+        position: absolute;
       }
 
       :global(tr[data-expanded] > *) {
@@ -364,11 +383,15 @@ const collapsible = allowCollapse && count > LIMIT + 2
         white-space: normal;
       }
 
-      :global(tr[data-expanded] > [data-fold]) {
-        display: block;
+      :global(tr[data-expanded] > [data-overflow]) {
+        flex-basis: 100%;
       }
 
-      :global(tr[data-more] > :last-child > details > summary) {
+      :global(tr[data-more] > :last-child > details[open]) {
+        margin-block-start: var(--size-2);
+      }
+
+      :global(tr[data-more] > * > details > summary) {
         display: none;
       }
 

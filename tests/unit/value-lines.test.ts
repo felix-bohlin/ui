@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { valueLines } from "../../src/utils/value-lines"
+import { separator, valueLines } from "../../src/utils/value-lines"
 
 const text = (value: string) =>
   valueLines(value).map(({ depth, text }) => `${"  ".repeat(depth)}${text}`)
@@ -48,5 +48,17 @@ test("breaks a list at its commas", () => {
 test("reads two calls side by side as words, not one call", () => {
   expect(text("var(--ui-space-scale-large) * var(--ui-space-1-large)")).toEqual(
     ["var(--ui-space-scale-large) *", "var(--ui-space-1-large)"],
+  )
+})
+
+test("joins the lines into the value without the spaces inside calls", () => {
+  const lines = valueLines(`light-dark(
+    oklch(from var(--ui-color-9) min(l, var(--_ui-accent-max-lightness)) c h),
+    var(--ui-color-7)
+  )`)
+  expect(
+    lines.map((line, index) => separator(lines, index) + line.text).join(""),
+  ).toBe(
+    "light-dark(oklch(from var(--ui-color-9) min(l, var(--_ui-accent-max-lightness)) c h), var(--ui-color-7))",
   )
 })

@@ -106,6 +106,48 @@ const PREFIXES: Record<string, string[]> = {
   tooltip: ["Tooltip"],
 }
 
+export const PARTS: Record<string, string[]> = {
+  accordion: ["content", "icon", "summary"],
+  badge: ["dot"],
+  button: ["icon", "text"],
+  callout: ["content", "icon", "title"],
+  card: ["actions", "description", "header", "title"],
+  carousel: ["button", "button-icon", "media"],
+  chip: ["icon"],
+  choice: ["card", "label", "ripple"],
+  code: ["block"],
+  dialog: ["content", "divider", "footer", "title"],
+  drawer: ["block", "divider", "handle", "inline", "title"],
+  field: [
+    "affix",
+    "border",
+    "end-text",
+    "group",
+    "helper",
+    "label",
+    "placeholder",
+    "required",
+    "start-text",
+  ],
+  fieldset: ["legend"],
+  list: ["divider", "item"],
+  menu: ["divider", "heading", "item"],
+  message: ["avatar"],
+  progress: ["value"],
+  radio: ["dot"],
+  range: ["thumb", "track"],
+  "rich-text": ["flow", "heading"],
+  select: ["arrow", "check", "heading"],
+  switch: ["thumb", "track"],
+  table: ["caption", "cell", "column", "footer", "header", "row"],
+  tabs: ["divider", "indicator", "line"],
+}
+
+export const partProblem = (part: string) =>
+  [...SIZE_STEPS, ...STATES, ...ENDINGS]
+    .toSorted((a, b) => b.length - a.length)
+    .find((word) => `-${part}-`.includes(`-${word}-`))
+
 const ROLES = {
   duration: ["fast", "slow"],
   ease: ["enter", "exit", "move"],
@@ -148,6 +190,18 @@ const ROLES = {
   shadow: ["control", "elevated", "overlay", "scroll", "selected", "surface"],
 }
 
+const TUNINGS = {
+  border: ["strength"],
+  "code-bg": ["strength"],
+  "control-accent": ["max-chroma", "min-lightness"],
+  gray: ["chroma", "hue"],
+  palette: ["chroma", "hue", "hue-rotate-by", "source"],
+  primary: ["source"],
+  space: ["scale"],
+  text: ["strength"],
+  "text-disabled": ["strength"],
+}
+
 const INTENTS = ["critical", "info", "invalid", "neutral", "success", "warning"]
 const STEP = `(?<step>${alternatives(SIZE_STEPS)})`
 const SCHEME = "(?<scheme>dark|light)"
@@ -155,10 +209,10 @@ const SCHEME = "(?<scheme>dark|light)"
 const GLOBAL_GRAMMAR = [
   ["color scheme", "(?<family>color-scheme)"],
   ["mode", "(?<family>contrast|density|motion)"],
-  [
+  ...Object.entries(TUNINGS).map(([family, tunings]) => [
     "tuning",
-    `(?<family>border|code-bg|control-accent|field-border|gray|palette|primary|space|text|text-disabled)-(?<tuning>chroma|hue|hue-rotate-by|max-chroma|min-lightness|scale|source|strength)(?:-${SCHEME})?`,
-  ],
+    `(?<family>${family})-(?<tuning>${alternatives(tunings)})(?:-${SCHEME})?`,
+  ]),
   [
     "state tuning",
     "(?<family>state)-(?<state>active|disabled|hover|selected)-(?<tuning>alpha-accent|alpha-dark|alpha-light|opacity|scale)",
@@ -181,10 +235,10 @@ const GLOBAL_GRAMMAR = [
     "(?<family>surface)(?:-(?<variant>filled|inverse|overlay|raised|tonal))?(?:-(?<state>hover))?(?:-(?<ending>image))?",
   ],
   ["border color", "(?<family>border-color)(?:-(?<variant>raised))?"],
-  [
+  ...Object.entries(ROLES).map(([family, roles]) => [
     "role",
-    `(?<family>${alternatives(Object.keys(ROLES))})(?:-(?<role>${alternatives([...new Set(Object.values(ROLES).flat())])}))?(?:-${STEP})?`,
-  ],
+    `(?<family>${family})(?:-(?<role>${alternatives(roles)}))?(?:-${STEP})?`,
+  ]),
   [
     "size step",
     `(?<family>${alternatives(["border-width", "control-radius", "control-size", "icon-size", "radius", "underline-offset"])})(?:-(?:${STEP}|(?<role>round)))?`,
@@ -221,8 +275,18 @@ const GLOBAL_GRAMMAR = [
     [production, new RegExp(`^--ui-${pattern}$`)] as const,
 )
 
-const COMPONENT = new RegExp(
-  `^--ui-(?<prefix>${alternatives(Object.keys(PREFIXES))})-(?:(?<part>[a-z0-9-]+?)-)??(?:(?<state>${alternatives(STATES)})-)?(?<ending>${alternatives(ENDINGS)})(?:-${STEP})?(?:-(?<variant>filled))?$`,
+const componentPattern = (prefixes: string, parts?: string) =>
+  new RegExp(
+    `^--ui-(?<prefix>${prefixes})-${parts ? `(?:(?<part>${parts})-)??` : ""}(?:(?<state>${alternatives(STATES)})-(?!(?:${alternatives(ENDINGS.filter((ending) => STATES.includes(ending)))})(?:-|$)))?(?<ending>${alternatives(ENDINGS)})(?:-${STEP})?(?:-(?<variant>filled))?$`,
+  )
+
+const COMPONENT = componentPattern(
+  alternatives(Object.keys(PREFIXES)),
+  "[a-z0-9-]+?",
+)
+
+const PREFIX_PATTERNS = Object.keys(PREFIXES).map((prefix) =>
+  componentPattern(prefix, PARTS[prefix] && alternatives(PARTS[prefix])),
 )
 
 const PRIVATE = [
@@ -258,13 +322,8 @@ const groupsOf = (match: RegExpMatchArray) =>
     ),
   )
 
-const componentMatch = (name: string) => {
-  const match = name.match(COMPONENT)
-  const parts = match?.groups?.part?.split("-") ?? []
-  return match && !parts.some((word) => STATES.includes(word))
-    ? match
-    : undefined
-}
+const componentMatch = (name: string) =>
+  PREFIX_PATTERNS.map((pattern) => name.match(pattern)).find(Boolean)
 
 export const parseTokenName = (name: string): ParsedName | undefined => {
   for (const pattern of PRIVATE) {
@@ -330,8 +389,23 @@ export const nameProblem = (name: string) => {
   const prefix = Object.keys(PREFIXES).find((candidate) =>
     name.startsWith(`--ui-${candidate}-`),
   )
-  if (prefix && name.match(COMPONENT)) {
+  const { part = "" } = name.match(COMPONENT)?.groups ?? {}
+  const word = partProblem(part)
+  if (prefix && word && word !== part && STATES.includes(word)) {
     return "a component token puts its state after its part and before the ending it sets (--ui-list-item-hover-bg-color)"
+  }
+  if (prefix && word) {
+    return `${word} is a size step, state or ending, never a part: a component token is its prefix, its part, its state, its ending, then a size step (--ui-button-padding-inline-small)`
+  }
+  if (prefix && part) {
+    const parts = PARTS[prefix] ?? []
+    const known =
+      parts.length > 1
+        ? `its parts are ${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
+        : parts.length === 1
+          ? `its part is ${parts[0]}`
+          : "it has no parts"
+    return `${part} is no part of a --ui-${prefix}- token, ${known}: name one, or add ${part} to PARTS in src/component-api/token-names.ts`
   }
   if (prefix) {
     return "end in the property it sets, a value type, -accent, -strength or -lightness"

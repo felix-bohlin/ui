@@ -3,12 +3,16 @@ import { describe, expect, test } from "vitest"
 import {
   NAME_EXCEPTIONS,
   nameProblem,
+  PARTS,
   parseTokenName,
+  partProblem,
   sizeFamily,
   tokenName,
   tokenPrefix,
   tokenType,
 } from "../../src/component-api/token-names"
+import { RENAMED_TOKENS } from "../../src/tokens/renamed"
+import { TOKEN_SECTIONS } from "../../src/tokens/sections"
 const names = Object.values(
   JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")),
 ).flatMap((group) =>
@@ -249,6 +253,67 @@ describe("parsing a name", () => {
     expect(names.filter((name) => !parseTokenName(name))).toEqual([])
   })
 
+  test("every name a rename gives is a token that parses", () => {
+    for (const name of Object.values(RENAMED_TOKENS)) {
+      expect(names, name).toContain(name)
+      expect(parseTokenName(name), name).toBeDefined()
+    }
+  })
+
+  test("refuses a part its component doesn't have, a word of another family, a state before a state and a size step as a part", () => {
+    expect(
+      [
+        "--ui-button-banana-radius",
+        "--ui-button-hover-hover",
+        "--ui-button-small-radius",
+        "--ui-duration-h1",
+        "--ui-shadow-kbd",
+        "--ui-space-hue",
+      ].map(parseTokenName),
+    ).toEqual(Array(6).fill(undefined))
+  })
+
+  test("PARTS lists the parts the catalog's component entries use, and only those", () => {
+    const used = new Map<string, Set<string>>()
+    const use = (prefix = "", part?: string) => {
+      if (part) used.set(prefix, new Set([...(used.get(prefix) ?? []), part]))
+    }
+    for (const section of TOKEN_SECTIONS) {
+      if (!("tokens" in section)) continue
+      if (Array.isArray(section.tokens)) {
+        for (const entry of section.tokens) use(section.key, entry.part)
+        continue
+      }
+      for (const name of Object.keys(section.tokens)) {
+        const parsed = parseTokenName(name)
+        if (parsed?.kind === "component") use(parsed.prefix, parsed.part)
+      }
+    }
+    expect(PARTS).toEqual(
+      Object.fromEntries(
+        [...used]
+          .map(([prefix, parts]) => [prefix, [...parts].toSorted()] as const)
+          .toSorted(([a], [b]) => a.localeCompare(b)),
+      ),
+    )
+    expect(Object.keys(PARTS)).toEqual(Object.keys(PARTS).toSorted())
+    for (const parts of Object.values(PARTS)) {
+      expect(parts).toEqual(parts.toSorted())
+    }
+  })
+
+  test("no part is a size step, state or ending, which the rule finds in a sample", () => {
+    expect(Object.values(PARTS).flat().filter(partProblem)).toEqual([])
+    expect(
+      ["hover", "item-bg-color", "small", "thumb-x-large", "track-gap"].map(
+        partProblem,
+      ),
+    ).toEqual(["hover", "bg-color", "small", "x-large", "gap"])
+    expect(["button-icon", "end-text", "item"].map(partProblem)).toEqual(
+      Array(3).fill(undefined),
+    )
+  })
+
   test("every exception is a token that parses, kept against a rule with a reason", () => {
     for (const [name, { reason, rule }] of Object.entries(NAME_EXCEPTIONS)) {
       expect(names, name).toContain(name)
@@ -260,19 +325,29 @@ describe("parsing a name", () => {
 })
 
 describe("naming problems", () => {
-  test("flags a name with no ending, a state before the part and a global outside the grammar", () => {
+  test("flags a name with no ending, a state before the part, a part the component lacks, a step or state as a part and a global outside the grammar", () => {
     expect(
       [
         "--ui-card-spacing",
         "--ui-rich-text-heading-margin-start",
         "--ui-list-hover-item-bg-color",
+        "--ui-button-banana-radius",
+        "--ui-avatar-ring-radius",
+        "--ui-button-hover-hover",
+        "--ui-button-small-radius",
         "--ui-panel-gap",
         "--ui-font-weight-bold",
+        "--ui-duration-h1",
       ].map(nameProblem),
     ).toEqual([
       "end in the property it sets, a value type, -accent, -strength or -lightness",
       "end in the property it sets, a value type, -accent, -strength or -lightness",
       expect.stringContaining("puts its state after its part"),
+      "banana is no part of a --ui-button- token, its parts are icon and text: name one, or add banana to PARTS in src/component-api/token-names.ts",
+      "ring is no part of a --ui-avatar- token, it has no parts: name one, or add ring to PARTS in src/component-api/token-names.ts",
+      expect.stringContaining("hover is a size step, state or ending"),
+      expect.stringContaining("small is a size step, state or ending"),
+      expect.stringContaining("a global token is a family"),
       expect.stringContaining("a global token is a family"),
       expect.stringContaining("a global token is a family"),
     ])

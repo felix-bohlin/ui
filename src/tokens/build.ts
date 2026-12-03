@@ -1,5 +1,7 @@
 import { tokenCatalog, type CatalogToken } from "./catalog.ts"
 import {
+  exportedTokens,
+  exportProblems,
   fallbackProblems,
   readProblems,
   renameProblems,
@@ -45,18 +47,23 @@ export const builderTokens = (tokens: CatalogToken[]) =>
 export const buildTokens = ({
   palette,
   renamed = RENAMED_TOKENS,
+  resolver,
   sections = TOKEN_SECTIONS,
   sheets,
   theme,
+  version,
 }: {
   palette: string
   renamed?: Record<string, string>
+  resolver?: unknown
   sections?: TokenSection[]
   sheets: { css: string; file: string }[]
   theme: string
+  version: string
 }) => {
   const tokens = tokenCatalog({ palette, sections, theme })
   const builder = builderTokens(tokens)
+  const exported = exportedTokens(resolver)
   return {
     outputs: new Map([
       [BUILDER_TOKENS, json(builder)],
@@ -70,22 +77,26 @@ export const buildTokens = ({
               key: section.key,
               tokens: tokens.filter((token) => token.section === section.key),
             })),
-            renamed,
             {
-              followsContrast: contrastTokens({
-                sheets,
-                themes: [theme, palette],
-                tokens: tokens.filter((token) => token.kind !== "local"),
-              }),
-              queriedBy: switchQueries(
-                sheets.map(({ css }) => css),
-                new Set(
-                  tokens
-                    .filter((token) => token.kind === "switch")
-                    .map((token) => token.name),
+              derived: {
+                followsContrast: contrastTokens({
+                  sheets,
+                  themes: [theme, palette],
+                  tokens: tokens.filter((token) => token.kind !== "local"),
+                }),
+                queriedBy: switchQueries(
+                  sheets.map(({ css }) => css),
+                  new Set(
+                    tokens
+                      .filter((token) => token.kind === "switch")
+                      .map((token) => token.name),
+                  ),
                 ),
-              ),
-              scopes: tokenScopes([theme, palette]),
+                scopes: tokenScopes([theme, palette]),
+              },
+              exported: exported?.values,
+              renamed,
+              version,
             },
           ),
         ),
@@ -98,6 +109,7 @@ export const buildTokens = ({
       ...fallbackProblems(tokens, sheets),
       ...renameProblems(tokens, renamed),
       ...scaleProblems(tokens),
+      ...exportProblems(tokens, exported, version),
     ],
   }
 }

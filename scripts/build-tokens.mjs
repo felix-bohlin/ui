@@ -9,10 +9,12 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { buildTokens } from "../src/tokens/build.ts"
+import { EXPORT } from "../src/tokens/checks.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const THEME = "packages/opui/css/theme.css"
 const PALETTE = "packages/opui/core/palette.css"
+const PACKAGE = "packages/opui/package.json"
 const STYLESHEET_DIRS = [
   "packages/opui/core",
   "packages/opui/css/compat",
@@ -30,8 +32,10 @@ export const stylesheets = (read = (dir) => readdirSync(join(root, dir))) =>
 export const generate = ({ read, sheets }) =>
   buildTokens({
     palette: read(PALETTE),
+    resolver: JSON.parse(read(EXPORT)),
     sheets: sheets.map((file) => ({ css: read(file), file })),
     theme: read(THEME),
+    version: JSON.parse(read(PACKAGE)).version,
   })
 
 const main = () => {

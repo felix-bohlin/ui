@@ -20,6 +20,7 @@ import {
   tokenProbes,
 } from "../src/utils/dtcg-tokens.ts"
 import { readTokens } from "../src/utils/read-tokens.ts"
+import { generate as generateTokens, stylesheets } from "./build-tokens.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const HOST = "https://opui.test"
@@ -36,6 +37,8 @@ export const themes = (read = (dir) => readdirSync(join(root, dir))) => [
 ]
 
 export const exportFile = (theme) => `${TOKENS}/${theme}.resolver.json`
+
+const TOKENS_JSON = `${PACKAGE}/tokens.json`
 
 const catalogOf = (read) =>
   tokenCatalog({
@@ -86,7 +89,12 @@ export const generate = async ({ page, read, themes: names = themes() }) => {
       ),
     )
   }
-  return { descriptions, facts, outputs, readings }
+  const built = generateTokens({
+    read: (file) => outputs.get(file) ?? read(file),
+    sheets: stylesheets(),
+  })
+  outputs.set(TOKENS_JSON, built.outputs.get(TOKENS_JSON))
+  return { descriptions, facts, outputs, problems: built.problems, readings }
 }
 
 const main = async () => {
@@ -101,21 +109,25 @@ const main = async () => {
   )
   try {
     const page = await browser.newPage()
-    const { outputs } = await generate({ page, read })
+    const { outputs, problems } = await generate({ page, read })
     const written = (file) =>
       existsSync(join(root, file)) ? read(file) : undefined
     const stale = [...outputs].filter(([file, code]) => written(file) !== code)
     if (values.check) {
-      if (stale.length > 0) {
-        console.error(
-          stale
-            .map(([file]) => `${file} is stale: run pnpm build-token-export`)
-            .join("\n"),
-        )
+      const errors = [
+        ...problems,
+        ...stale.map(
+          ([file]) => `${file} is stale: run pnpm build-token-export`,
+        ),
+      ]
+      if (errors.length > 0) {
+        console.error(errors.join("\n"))
         process.exitCode = 1
         return
       }
-      console.log(`Checked the ${outputs.size} token exports in ${TOKENS}.`)
+      console.log(
+        `Checked the ${outputs.size - 1} token exports in ${TOKENS} and ${TOKENS_JSON}.`,
+      )
       return
     }
     for (const [file, code] of stale) {
@@ -123,7 +135,14 @@ const main = async () => {
       writeFileSync(join(root, file), code)
       console.log(`Wrote ${file}`)
     }
-    console.log(`Exported the tokens of ${outputs.size} themes to ${TOKENS}.`)
+    if (problems.length > 0) {
+      console.error(problems.join("\n"))
+      process.exitCode = 1
+      return
+    }
+    console.log(
+      `Exported the tokens of ${outputs.size - 1} themes to ${TOKENS}, and wrote ${TOKENS_JSON} from the default theme's.`,
+    )
   } finally {
     await browser.close()
   }

@@ -14,7 +14,7 @@ import {
  * @typedef {"contrast-revert" | "em-unit" | "every-scope" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token"} RuleId
  * @typedef {"error" | "warning"} Severity
  * @typedef {{ against: string[], ratio: number }} ContrastPromise
- * @typedef {{ fallback?: string[], followsContrast?: boolean, kind: string, options?: string[], presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], renamedTo?: string, scaledBy?: string, scopes?: string[], type?: string, unit?: string, value?: string }} TokenFacts
+ * @typedef {{ css?: string, fallback?: string[], followsContrast?: boolean, kind: string, options?: string[], perComponent?: boolean, presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], removeIn?: string, renamedTo?: string, scaledBy?: string, scopes?: string[], since?: string, status?: string, type?: string, unit?: string, value?: string }} TokenFacts
  * @typedef {Map<string, TokenFacts>} TokenData
  * @typedef {Partial<Record<RuleId, Record<string, string>>>} Exceptions
  * @typedef {{ exceptions?: Exceptions }} RuleOptions
@@ -132,23 +132,28 @@ const themeTokens = (sheet) =>
 const byToken = (sheet) =>
   Map.groupBy(themeTokens(sheet), ({ property }) => property)
 
+const VENDOR = "dev.opui"
+
 /**
  * @param {any} token
+ * @returns {any}
+ */
+const factsOf = (token) => {
+  const facts = token?.$extensions?.[VENDOR]
+  return typeof facts?.cssVar === "string" ? facts : undefined
+}
+
+/**
+ * @param {any} facts
+ * @param {unknown} $value
  * @param {Map<string, string>} paths
  * @returns {string | undefined}
  */
-const cssValue = (token, paths) => {
-  const { $value } = token
-  const { css } = token.$extensions.opui
-  if (css !== undefined) return String(css)
-  if ($value === undefined) return undefined
-  if ($value !== null && typeof $value === "object" && "unit" in $value) {
-    return `${$value.value}${$value.unit}`
-  }
-  if (typeof $value === "object") return undefined
-  const alias = String($value).match(/^\{(.+)\}$/)?.[1]
-  if (alias === undefined) return String($value)
-  const target = paths.get(alias)
+const cssValue = (facts, $value, paths) => {
+  if (typeof facts.css === "string") return facts.css
+  const alias =
+    typeof $value === "string" ? $value.match(/^\{(.+)\}$/)?.[1] : undefined
+  const target = alias === undefined ? undefined : paths.get(alias)
   return target === undefined ? undefined : `var(${target})`
 }
 
@@ -159,25 +164,25 @@ const cssValue = (token, paths) => {
 export const tokenData = (tokens) => {
   /** @type {TokenData} */
   const data = new Map()
-  const groups = Object.entries(
-    tokens && typeof tokens === "object" ? tokens : {},
-  ).flatMap(([key, group]) =>
-    group && typeof group === "object"
-      ? Object.entries(group).flatMap(([name, token]) =>
-          typeof token?.$extensions?.opui?.cssVar === "string"
-            ? [{ path: `${key}.${name}`, token }]
-            : [],
-        )
-      : [],
+  /** @param {unknown} value */
+  const entries = (value) =>
+    value && typeof value === "object"
+      ? Object.entries(value).filter(([key]) => !key.startsWith("$"))
+      : []
+  const groups = entries(tokens).flatMap(([key, group]) =>
+    entries(group).flatMap(([name, token]) =>
+      factsOf(token) ? [{ path: `${key}.${name}`, token }] : [],
+    ),
   )
   const paths = new Map(
-    groups.map(({ path, token }) => [path, token.$extensions.opui.cssVar]),
+    groups.map(({ path, token }) => [path, factsOf(token).cssVar]),
   )
   for (const { token } of groups) {
-    const { opui } = token.$extensions
-    const value = cssValue(token, paths)
-    data.set(opui.cssVar, {
-      ...opui,
+    const facts = factsOf(token)
+    const value = cssValue(facts, token.$value, paths)
+    data.set(facts.cssVar, {
+      ...facts,
+      kind: facts.kind ?? facts.status,
       ...(typeof token.$type === "string" && { type: token.$type }),
       ...(value !== undefined && { value }),
     })
@@ -232,7 +237,7 @@ export const unknownToken = rule("unknown-token", "error", (sheet, data) => {
 export const renamedToken = rule("renamed-token", "error", (sheet, data) =>
   themeTokens(sheet).flatMap(({ line, property }) => {
     const facts = data.get(property)
-    if (facts?.kind !== "renamed") return []
+    if (facts?.status !== "renamed") return []
     return [
       {
         line,

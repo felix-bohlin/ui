@@ -179,57 +179,73 @@ describe("theme check", () => {
     expect(data.get("--ui-drawer-radius")).toMatchObject({
       kind: "renamed",
       renamedTo: "--ui-drawer-block-radius",
+      status: "renamed",
     })
   })
 
-  test("samples tokenData must read: the facts under $extensions.opui, the type, and the default as CSS, an alias as a var()", () => {
+  test('samples tokenData must read: the facts under $extensions["dev.opui"], the type, and the CSS, an alias as a var()', () => {
     const sample = tokenData({
+      $extensions: { "dev.opui": { format: 1, version: "6.0.0" } },
       x: {
         "ui-x-gap": {
-          $extensions: { opui: { cssVar: "--ui-x-gap", kind: "optional" } },
+          $extensions: {
+            "dev.opui": { cssVar: "--ui-x-gap", kind: "optional" },
+          },
         },
         "ui-x-hover": {
           $extensions: {
-            opui: {
+            "dev.opui": {
+              css: "shade",
               cssVar: "--ui-x-hover",
               kind: "switch",
               options: ["shade", "none"],
             },
           },
-          $value: "shade",
         },
         "ui-x-inset": {
-          $extensions: { opui: { cssVar: "--ui-x-inset", kind: "optional" } },
+          $extensions: {
+            "dev.opui": { cssVar: "--ui-x-inset", kind: "optional" },
+          },
           $value: "{x.ui-x-gap}",
         },
         "ui-x-margin": {
-          $extensions: { opui: { cssVar: "--ui-x-margin", kind: "optional" } },
+          $extensions: {
+            "dev.opui": { cssVar: "--ui-x-margin", kind: "optional" },
+          },
           $value: "{z.ui-z-gap}",
         },
         "ui-x-size": {
           $extensions: {
-            opui: {
+            "dev.opui": {
+              css: "2rem",
               cssVar: "--ui-x-size",
               followsContrast: true,
               kind: "declared",
             },
           },
           $type: "dimension",
-          $value: { unit: "rem", value: 2 },
+          $value: { unit: "px", value: 32 },
         },
         "ui-x-space": {
           $deprecated: "Renamed to --ui-x-gap",
           $extensions: {
-            opui: {
+            "dev.opui": {
               cssVar: "--ui-x-space",
-              kind: "renamed",
               renamedTo: "--ui-x-gap",
+              status: "renamed",
             },
           },
         },
+        "ui-x-step": {
+          $extensions: {
+            "dev.opui": { cssVar: "--ui-x-step", kind: "declared" },
+          },
+          $type: "number",
+          $value: 2,
+        },
         "ui-x-width": {
           $extensions: {
-            opui: {
+            "dev.opui": {
               css: "var(--ui-x-size)",
               cssVar: "--ui-x-width",
               kind: "declared",
@@ -245,6 +261,7 @@ describe("theme check", () => {
       [
         "--ui-x-hover",
         {
+          css: "shade",
           cssVar: "--ui-x-hover",
           kind: "switch",
           options: ["shade", "none"],
@@ -259,6 +276,7 @@ describe("theme check", () => {
       [
         "--ui-x-size",
         {
+          css: "2rem",
           cssVar: "--ui-x-size",
           followsContrast: true,
           kind: "declared",
@@ -268,7 +286,16 @@ describe("theme check", () => {
       ],
       [
         "--ui-x-space",
-        { cssVar: "--ui-x-space", kind: "renamed", renamedTo: "--ui-x-gap" },
+        {
+          cssVar: "--ui-x-space",
+          kind: "renamed",
+          renamedTo: "--ui-x-gap",
+          status: "renamed",
+        },
+      ],
+      [
+        "--ui-x-step",
+        { cssVar: "--ui-x-step", kind: "declared", type: "number" },
       ],
       [
         "--ui-x-width",

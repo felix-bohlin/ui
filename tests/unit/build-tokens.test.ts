@@ -15,10 +15,15 @@ const { outputs, problems } = generate({
 })
 const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
 const builder = JSON.parse(outputs.get("src/utils/theme-builder-tokens.json")!)
+const entries = Object.entries(json)
+  .filter(([key]) => !key.startsWith("$"))
+  .flatMap(([group, tokens]) =>
+    Object.values(tokens as object).map((token) => ({ group, token })),
+  )
+const facts = (token: { $extensions: Record<string, any> }) =>
+  token.$extensions["dev.opui"]
 const opui = (name: string) =>
-  Object.values(json)
-    .flatMap((group) => Object.values(group as object))
-    .find((token) => token.$extensions.opui.cssVar === name)?.$extensions.opui
+  entries.map(({ token }) => facts(token)).find((it) => it.cssVar === name)
 
 test("theme.css and the stylesheets follow the token spec", () => {
   expect(sheets).toContain("packages/opui/css/components/drawer.css")
@@ -35,14 +40,13 @@ test("theme.css and the stylesheets follow the token spec", () => {
 
 test("every token has a design token type, unless the format has none for it", () => {
   expect(
-    Object.values(json)
-      .flatMap((group) => Object.values(group as object))
+    entries
+      .map(({ token }) => token)
       .filter(
         (token) =>
-          !token.$type &&
-          !["local", "renamed"].includes(token.$extensions.opui.kind),
+          !token.$type && !facts(token).status && facts(token).kind !== "local",
       )
-      .map((token) => token.$extensions.opui.cssVar)
+      .map((token) => facts(token).cssVar)
       .toSorted(),
   ).toEqual([
     "--ui-button-active-translate",
@@ -140,10 +144,10 @@ test("tokens.json marks the optional tokens that change the output by being set 
     .map((token) => token.name)
   expect(presence.length).toBeGreaterThan(0)
   expect(
-    Object.values(json)
-      .flatMap((group) => Object.values(group as object))
-      .filter((token) => token.$extensions.opui.presence)
-      .map((token) => token.$extensions.opui.cssVar),
+    entries
+      .map(({ token }) => facts(token))
+      .filter((it) => it.presence)
+      .map((it) => it.cssVar),
   ).toEqual(presence)
   expect(opui("--ui-accordion-padding")?.presence).toBe(true)
   expect(opui("--ui-card-padding")).not.toHaveProperty("presence")
@@ -155,7 +159,7 @@ test("tokens.json holds native values where the CSS allows and the CSS beside th
     $value: 0.8,
   })
   expect(
-    json.contrast["ui-control-accent-min-lightness-dark"].$extensions.opui,
+    facts(json.contrast["ui-control-accent-min-lightness-dark"]),
   ).toMatchObject({ css: "0.8", modes: { "more-contrast": "0.9" } })
   expect(json.borders["ui-border-width"]).toMatchObject({
     $type: "dimension",
@@ -166,13 +170,14 @@ test("tokens.json holds native values where the CSS allows and the CSS beside th
     $value: "{typography.ui-font-size-100}",
   })
   expect(json.contrast["ui-text-strength-light"]).toMatchObject({
-    $value: "87%",
+    $type: "number",
+    $value: 0.87,
   })
-  expect(
-    json.contrast["ui-text-strength-light"].$extensions.opui.css,
-  ).toBeUndefined()
+  expect(facts(json.contrast["ui-text-strength-light"]).css).toBe("87%")
   expect(json.state["ui-selected"]).toMatchObject({
-    $extensions: { opui: { kind: "optional", tier: "global" } },
+    $extensions: {
+      "dev.opui": { kind: "optional", perComponent: true, tier: "global" },
+    },
   })
   expect(json.state["ui-selected"].$value).toBeUndefined()
 })
@@ -345,13 +350,12 @@ test("tokens.json marks the tokens whose value more contrast changes, colors or 
   expect(opui("--ui-tabs-border-color")).not.toHaveProperty("followsContrast")
   expect(opui("--ui-radius")).not.toHaveProperty("followsContrast")
   expect(
-    Object.values(json)
-      .flatMap((group) => Object.values(group as object))
+    entries
+      .map(({ token }) => token)
       .filter(
-        (token) =>
-          token.$extensions.opui.followsContrast && token.$type !== "color",
+        (token) => facts(token).followsContrast && token.$type !== "color",
       )
-      .map((token) => token.$extensions.opui.cssVar)
+      .map((token) => facts(token).cssVar)
       .toSorted(),
   ).toEqual([
     "--ui-border-strength-dark",
@@ -474,21 +478,16 @@ test("samples the scope and switch readers must find and must skip", () => {
 })
 
 test("the Theme builder map holds the facts of every theme token, and no description", () => {
-  const tokens = Object.entries(json)
-    .flatMap(([group, entries]) =>
-      Object.values(entries as object).map((token) => ({ group, token })),
-    )
-    .filter(
-      ({ token }) =>
-        !["local", "renamed"].includes(token.$extensions.opui.kind),
-    )
+  const tokens = entries.filter(
+    ({ token }) => !facts(token).status && facts(token).kind !== "local",
+  )
   expect(Object.keys(builder)).toEqual(
-    tokens.map(({ token }) => token.$extensions.opui.cssVar),
+    tokens.map(({ token }) => facts(token).cssVar),
   )
   for (const { group, token } of tokens) {
-    const { cssVar, fallback, kind, presence, promise } = token.$extensions.opui
-    const { fallback: css, perComponent, ...facts } = builder[cssVar]
-    expect(facts, cssVar).toEqual({
+    const { cssVar, fallback, kind, presence, promise } = facts(token)
+    const { fallback: css, perComponent, ...rest } = builder[cssVar]
+    expect(rest, cssVar).toEqual({
       group,
       kind,
       ...(presence && { presence }),
@@ -500,6 +499,9 @@ test("the Theme builder map holds the facts of every theme token, and no descrip
     )
     expect(perComponent === true, cssVar).toBe(
       kind === "optional" && fallback === undefined,
+    )
+    expect(facts(token).perComponent === true, cssVar).toBe(
+      perComponent === true,
     )
   }
   expect(JSON.stringify(builder)).not.toContain("$description")

@@ -916,13 +916,75 @@ describe("the catalog", () => {
 })
 
 describe("the build", () => {
-  const { outputs, problems } = buildTokens({
-    palette: "",
-    renamed: { "--ui-panel-inset": "--ui-panel-padding" },
-    sections,
-    sheets: [{ css: sheet, file: "packages/opui/css/components/panel.css" }],
-    theme,
+  const px = (value: number) => ({
+    $type: "dimension",
+    $value: { unit: "px", value },
   })
+  const primary = {
+    $type: "color",
+    $value: {
+      alpha: 1,
+      colorSpace: "oklch",
+      components: [0.452, 0.313, 264.05],
+      hex: "#0000ff",
+    },
+  }
+  const resolver = ({
+    globals = {},
+    omitted = [
+      "--ui-control-bg-color",
+      "--ui-panel-hover",
+      "--ui-panel-title-font-size",
+    ],
+    panel = {},
+    version = "6.1.0",
+  }: {
+    globals?: Record<string, unknown>
+    omitted?: string[]
+    panel?: Record<string, unknown>
+    version?: string
+  } = {}) => ({
+    sets: {
+      base: {
+        $extensions: {
+          "dev.opui": {
+            format: 1,
+            omitted: { other: { description: "", tokens: omitted } },
+            version,
+          },
+        },
+        sources: [
+          {
+            globals: {
+              "ui-border-width": px(1),
+              "ui-font-size-body": px(16),
+              "ui-primary": primary,
+              "ui-space-4": px(16),
+              ...globals,
+            },
+            panel: {
+              "ui-panel-accent-filled": primary,
+              "ui-panel-border-width": px(1),
+              "ui-panel-padding": px(16),
+              "ui-panel-padding-block": px(16),
+              ...panel,
+            },
+          },
+        ],
+      },
+    },
+  })
+  const build = (exported: ReturnType<typeof resolver>) =>
+    buildTokens({
+      palette: "",
+      renamed: { "--ui-panel-inset": "--ui-panel-padding" },
+      resolver: exported,
+      sections,
+      sheets: [{ css: sheet, file: "packages/opui/css/components/panel.css" }],
+      theme,
+      version: "6.1.0",
+    })
+  const { outputs, problems } = build(resolver())
   const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
   const builder = JSON.parse(
     outputs.get("src/utils/theme-builder-tokens.json")!,
@@ -939,7 +1001,10 @@ describe("the build", () => {
     expect(JSON.parse(outputs.get("src/utils/renamed-tokens.json")!)).toEqual({
       "--ui-panel-inset": "--ui-panel-padding",
     })
-    expect(Object.keys(json)).toEqual(["globals", "panel"])
+    expect(Object.keys(json)).toEqual(["$extensions", "globals", "panel"])
+    expect(json.$extensions).toEqual({
+      "dev.opui": { format: 1, version: "6.1.0" },
+    })
     expect(
       JSON.parse(outputs.get("src/component-api/local-defaults.json")!),
     ).toEqual({ panel: { "--_border-width": ["--ui-border-width"] } })
@@ -949,7 +1014,7 @@ describe("the build", () => {
     expect(json.globals["ui-border-width"]).toEqual({
       $description: "Width of a border.",
       $extensions: {
-        opui: {
+        "dev.opui": {
           css: "1px",
           cssVar: "--ui-border-width",
           kind: "declared",
@@ -959,25 +1024,32 @@ describe("the build", () => {
       $type: "dimension",
       $value: { unit: "px", value: 1 },
     })
-    expect(json.globals["ui-control-bg-color"].$extensions.opui).toEqual({
-      cssVar: "--ui-control-bg-color",
-      example: "var(--ui-surface)",
-      kind: "optional",
-      tier: "global",
-    })
-    expect(json.panel["ui-panel-padding-block"].$extensions.opui).toEqual({
+    expect(json.globals["ui-control-bg-color"].$extensions["dev.opui"]).toEqual(
+      {
+        cssVar: "--ui-control-bg-color",
+        example: "var(--ui-surface)",
+        kind: "optional",
+        perComponent: true,
+        tier: "global",
+      },
+    )
+    expect(
+      json.panel["ui-panel-padding-block"].$extensions["dev.opui"],
+    ).toEqual({
       cssVar: "--ui-panel-padding-block",
       fallback: ["--ui-panel-padding", "--ui-space-4"],
       kind: "optional",
       tier: "component",
     })
-    expect(json.panel["ui-panel-title-font-size"].$extensions.opui).toEqual({
+    expect(
+      json.panel["ui-panel-title-font-size"].$extensions["dev.opui"],
+    ).toEqual({
       cssVar: "--ui-panel-title-font-size",
       example: "var(--ui-font-size-body)",
       kind: "opt-in",
       tier: "component",
     })
-    expect(json.panel["ui-panel-hover"].$extensions.opui).toEqual({
+    expect(json.panel["ui-panel-hover"].$extensions["dev.opui"]).toEqual({
       cssVar: "--ui-panel-hover",
       fallback: ["shade"],
       kind: "switch",
@@ -989,8 +1061,58 @@ describe("the build", () => {
     expect(json.panel["ui-panel-padding-block"].$value).toBe(
       "{panel.ui-panel-padding}",
     )
+    expect(json.panel["ui-panel-accent-filled"].$value).toBe(
+      "{globals.ui-primary}",
+    )
+    expect(json.globals["ui-primary"].$value).toEqual(primary.$value)
     expect(json.globals["ui-control-bg-color"]).not.toHaveProperty("$value")
     expect(json.panel["ui-panel-title-font-size"]).not.toHaveProperty("$value")
+    expect(json.panel["ui-panel-hover"]).not.toHaveProperty("$value")
+  })
+
+  test("names a default export that is stale, and holds no value without one", () => {
+    const stale = (exported: ReturnType<typeof resolver>) =>
+      build(exported).problems.map((problem) =>
+        problem.replace(/^.* is stale: (.*)\. Run .*$/, "$1"),
+      )
+    expect(stale(resolver({ version: "6.0.0" }))).toEqual([
+      "it holds version 6.0.0 at format 1, not 6.1.0 at format 1",
+    ])
+    expect(
+      stale(resolver({ omitted: ["--ui-panel-hover", "--ui-gone"] })),
+    ).toEqual([
+      "it neither exports nor leaves out --ui-control-bg-color, --ui-panel-title-font-size; it lists --ui-gone, which no token is",
+    ])
+    expect(
+      stale(
+        resolver({
+          globals: { "ui-border-width": px(2), "ui-primary": px(1) },
+          panel: { "ui-panel-gone": px(1) },
+        }),
+      ),
+    ).toEqual([
+      'it lists panel.ui-panel-gone, which no token is; it gives another type or value to --ui-border-width ({"unit":"px","value":2}), --ui-primary (a dimension)',
+    ])
+    expect(
+      stale(
+        resolver({
+          globals: { "ui-space-4": px(16), "ui-font-size-body": px(16) },
+        }),
+      ),
+    ).toEqual([])
+    expect(build(resolver()).problems).toEqual([])
+    const bare = JSON.parse(
+      buildTokens({
+        palette: "",
+        sections,
+        sheets: [
+          { css: sheet, file: "packages/opui/css/components/panel.css" },
+        ],
+        theme,
+        version: "6.1.0",
+      }).outputs.get("packages/opui/tokens.json")!,
+    )
+    expect(JSON.stringify(bare)).not.toContain("$value")
   })
 
   test("writes each renamed token as deprecated, after the token it became", () => {
@@ -1002,10 +1124,10 @@ describe("the build", () => {
     expect(json.panel["ui-panel-inset"]).toEqual({
       $deprecated: "Renamed to --ui-panel-padding",
       $extensions: {
-        opui: {
+        "dev.opui": {
           cssVar: "--ui-panel-inset",
-          kind: "renamed",
           renamedTo: "--ui-panel-padding",
+          status: "renamed",
         },
       },
     })

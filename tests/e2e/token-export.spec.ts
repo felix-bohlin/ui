@@ -10,14 +10,18 @@ import { resolveDocument } from "../dtcg-resolver"
 
 const read = (file: string) => readFileSync(file, "utf8")
 
-test("the token exports hold the values Chromium computes for every theme, scheme and contrast", async ({
+test("the token exports and tokens.json hold the values Chromium computes for every theme, scheme and contrast", async ({
   page,
 }) => {
-  const { descriptions, facts, outputs, readings } = await generate({
+  const { descriptions, facts, outputs, problems, readings } = await generate({
     page,
     read,
   })
-  expect([...outputs.keys()]).toEqual(themes().map(exportFile))
+  expect([...outputs.keys()]).toEqual([
+    ...themes().map(exportFile),
+    "packages/opui/tokens.json",
+  ])
+  expect(problems).toEqual([])
   for (const [file, code] of outputs) {
     expect(read(file), `${file} is stale: run pnpm build-token-export`).toBe(
       code,

@@ -9,11 +9,13 @@ import {
   themes,
   TOKENS,
 } from "../../scripts/build-token-export.mjs"
+import { fallbackChain } from "../../packages/opui/bin/stylesheet.mjs"
 import type { CatalogToken } from "../../src/tokens/catalog"
 import { tokensJson } from "../../src/tokens/tokens-json"
 import { oklchToHex } from "../../src/utils/color-utils"
 import {
   dtcgValue,
+  type DtcgToken,
   formatTokens,
   modeTokens,
   OMISSION_REASONS,
@@ -365,7 +367,7 @@ test("exports a percentage strength as a number from 0 to 1 and a none shadow as
     })
     expect(modes[mode].get("sample.ui-shadow"), mode).toEqual({
       $type: "shadow",
-      $value: dtcgValue("shadow", "none").value,
+      $value: (dtcgValue("shadow", "none") as { value: unknown }).value,
     })
   }
 })
@@ -559,6 +561,9 @@ for (const file of schemaFiles("tests/unit/dtcg-schemas/2025.10")) {
 const validResolver = ajv.getSchema(
   "https://www.designtokens.org/schemas/2025.10/resolver.json",
 )!
+const validFormat = ajv.getSchema(
+  "https://www.designtokens.org/schemas/2025.10/format.json",
+)!
 
 const shipped = themes().map((theme) => ({
   document: JSON.parse(readFileSync(exportFile(theme), "utf8")),
@@ -732,12 +737,70 @@ describe("tokens.json", () => {
     }
   })
 
-  test("gives an optional token the alias of its first fallback link when that token has a value of the same type", () => {
+  test("validates against the DTCG 2025.10 Format schema, which rejects a value the format doesn't allow", () => {
+    expect(validFormat(json), JSON.stringify(validFormat.errors)).toBe(true)
+    const sample = structuredClone(json)
+    sample.contrast["ui-text-strength-light"].$value = "87%"
+    expect(validFormat(sample)).toBe(false)
+    expect(json.$extensions).toEqual({
+      "dev.opui": {
+        format: 1,
+        version: JSON.parse(readFileSync("packages/opui/package.json", "utf8"))
+          .version,
+      },
+    })
+  })
+
+  test("has a value exactly where the default export has one: its light value, or the alias of a token with the same value", () => {
+    const base = flattenTokens(
+      shipped.find(({ theme }) => theme === "default")!.document.sets.base
+        .sources[0],
+    )
+    const tokens = flattenTokens(json)
+    expect([...tokens.keys()].toSorted()).toEqual([...base.keys()].toSorted())
+    for (const [path, { $type, $value }] of tokens) {
+      expect($type, path).toBe(base.get(path)!.$type)
+      if (!aliases.some(([alias]) => alias === path)) {
+        expect($value, path).toEqual(base.get(path)!.$value)
+      }
+    }
+  })
+
+  test("Terrazzo reads it to the tokens the reference resolver gives", async () => {
+    const { tokens } = await parse(
+      [
+        {
+          filename: new URL(
+            "packages/opui/tokens.json",
+            pathToFileURL(`${process.cwd()}/`),
+          ),
+          src: readFileSync("packages/opui/tokens.json", "utf8"),
+        },
+      ],
+      { config: defineConfig({}, { cwd: pathToFileURL(`${process.cwd()}/`) }) },
+    )
+    const resolved = resolveAliases(flattenTokens(json))
+    expect(Object.keys(tokens).toSorted()).toEqual(
+      [...resolved.keys()].toSorted(),
+    )
+    for (const [path, token] of resolved) {
+      expect(
+        {
+          $type: tokens[path].$type,
+          $value: like(tokens[path].$value, token.$value),
+        },
+        path,
+      ).toEqual({ $type: token.$type, $value: token.$value })
+    }
+  })
+
+  test("gives a token the value the default theme exports, or the alias of the token its default or first fallback link reads when that token has a value of the same type", () => {
     const token = (
       name: string,
       fields: Partial<CatalogToken>,
     ): CatalogToken => ({
-      chain: [],
+      chain:
+        fields.fallback === undefined ? [] : fallbackChain(fields.fallback),
       description: name,
       kind: "optional",
       name,
@@ -748,48 +811,89 @@ describe("tokens.json", () => {
       value: "",
       ...fields,
     })
-    const json = tokensJson([
+    const px = (value: number) => ({
+      $type: "dimension",
+      $value: { unit: "px" as const, value },
+    })
+    const json = tokensJson(
+      [
+        {
+          key: "g",
+          tokens: [
+            token("--ui-space", {
+              kind: "declared",
+              optional: undefined,
+              value: "1rem",
+            }),
+            token("--ui-step", {
+              kind: "declared",
+              optional: undefined,
+              value: "var(--ui-space)",
+            }),
+            token("--ui-gap", { fallback: "var(--ui-space)" }),
+            token("--ui-row-gap", {
+              fallback: "var(--ui-gap, var(--ui-space))",
+            }),
+            token("--ui-scaled", { fallback: "calc(var(--ui-space) * 2)" }),
+            token("--ui-padding", {
+              fallback: "var(--ui-space)",
+              presence: true,
+            }),
+            token("--ui-inner", {
+              fallback: "var(--ui-padding, var(--ui-space))",
+            }),
+            token("--ui-accent", {
+              example: "red",
+              perComponent: true,
+              type: "color",
+            }),
+            token("--ui-tint", { fallback: "var(--ui-accent)", type: "color" }),
+            token("--ui-weight", {
+              fallback: "var(--ui-space)",
+              type: "number",
+            }),
+            token("--ui-size", { example: "1rem", kind: "opt-in" }),
+            token("--ui-a", { fallback: "var(--ui-b)" }),
+            token("--ui-b", { fallback: "var(--ui-a)" }),
+          ],
+        },
+      ],
       {
-        key: "g",
-        tokens: [
-          token("--ui-space", {
-            kind: "declared",
-            optional: undefined,
-            value: "1rem",
-          }),
-          token("--ui-gap", { fallback: "var(--ui-space)" }),
-          token("--ui-row-gap", { fallback: "var(--ui-gap, var(--ui-space))" }),
-          token("--ui-scaled", { fallback: "calc(var(--ui-space) * 2)" }),
-          token("--ui-padding", {
-            fallback: "var(--ui-space)",
-            presence: true,
-          }),
-          token("--ui-inner", {
-            fallback: "var(--ui-padding, var(--ui-space))",
-          }),
-          token("--ui-accent", {
-            example: "red",
-            perComponent: true,
-            type: "color",
-          }),
-          token("--ui-tint", { fallback: "var(--ui-accent)", type: "color" }),
-          token("--ui-weight", { fallback: "var(--ui-space)", type: "number" }),
-          token("--ui-size", { example: "1rem", kind: "opt-in" }),
-          token("--ui-a", { fallback: "var(--ui-b)" }),
-          token("--ui-b", { fallback: "var(--ui-a)" }),
-        ],
+        exported: new Map<string, DtcgToken>([
+          ["g.ui-gap", px(16)],
+          ["g.ui-inner", px(16)],
+          ["g.ui-row-gap", px(16)],
+          ["g.ui-scaled", px(32)],
+          ["g.ui-space", px(16)],
+          ["g.ui-step", px(16)],
+          ["g.ui-tint", px(16)],
+          ["g.ui-weight", { $type: "number", $value: 2 }],
+        ]),
+        version: "6.1.0",
       },
-    ]).g
+    )
+    expect(json.$extensions).toEqual({
+      "dev.opui": { format: 1, version: "6.1.0" },
+    })
     expect(
       Object.fromEntries(
-        Object.entries(json as Record<string, { $value?: unknown }>)
+        Object.entries(
+          (json as Record<string, unknown>).g as Record<
+            string,
+            { $value?: unknown }
+          >,
+        )
           .filter(([, value]) => "$value" in value)
           .map(([name, value]) => [name, value.$value]),
       ),
     ).toEqual({
       "ui-gap": "{g.ui-space}",
+      "ui-inner": { unit: "px", value: 16 },
       "ui-row-gap": "{g.ui-gap}",
-      "ui-space": { unit: "rem", value: 1 },
+      "ui-scaled": { unit: "px", value: 32 },
+      "ui-space": { unit: "px", value: 16 },
+      "ui-step": "{g.ui-space}",
+      "ui-weight": 2,
     })
   })
 })

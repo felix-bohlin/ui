@@ -13,13 +13,15 @@ import {
 } from "../../src/component-api/token-names"
 import { RENAMED_TOKENS } from "../../src/tokens/renamed"
 import { TOKEN_SECTIONS } from "../../src/tokens/sections"
-const names = Object.values(
+const names = Object.entries(
   JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")),
-).flatMap((group) =>
-  Object.values(group as object)
-    .filter((token) => token.$extensions.opui.kind !== "renamed")
-    .map((token) => token.$extensions.opui.cssVar),
 )
+  .filter(([key]) => !key.startsWith("$"))
+  .flatMap(([, group]) =>
+    Object.values(group as object)
+      .filter((token) => !token.$extensions["dev.opui"].status)
+      .map((token) => token.$extensions["dev.opui"].cssVar),
+  )
 
 describe("deriving a name", () => {
   test.each([

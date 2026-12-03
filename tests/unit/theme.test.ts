@@ -47,9 +47,8 @@ describe("customCss", () => {
 
   test("keeps a user's focus ring width under more contrast, at least as wide as theme.css's there", () => {
     const more =
-      tokensJson["focus-ring"]["ui-focus-ring-width"].$extensions.opui.modes[
-        "more-contrast"
-      ]
+      tokensJson["focus-ring"]["ui-focus-ring-width"].$extensions["dev.opui"]
+        .modes["more-contrast"]
     const wide = customCss({ "--ui-focus-ring-width": "5px" })
     expect(wide).not.toContain("revert-layer")
     expect(wide).toContain(

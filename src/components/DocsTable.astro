@@ -18,17 +18,30 @@ const LIMIT = 6
 const GROUP = 3
 
 const { collapsible: allowCollapse = true, columns } = Astro.props
-const list =
+const source =
   (await Astro.slots.render("default"))
     .replace(/<td([^>]*)>\s*-\s*<\/td>/g, "<td$1 data-empty>-</td>")
-    .match(/<tr\b[\s\S]*?<\/tr>/g)
-    ?.map((row) => {
-      let index = 0
-      return row.replace(/<t([dh])\b/g, (cell) => {
+    .match(/<tr\b[\s\S]*?<\/tr>/g) ?? []
+const count = source.length
+const collapsible = allowCollapse && count > LIMIT + 2
+const list = source.map((row, position) => {
+  const beyond = collapsible && position >= LIMIT
+  let index = 0
+  return row
+    .replace(/^<tr\b/, beyond ? "<tr data-beyond" : "<tr")
+    .replace(
+      /<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/g,
+      (_, tag, attributes, content) => {
         const column = columns[index++]
-        return column?.labelled ? `${cell} data-label="${column.label}"` : cell
-      })
-    }) ?? []
+        const label = column?.labelled ? ` data-label="${column.label}"` : ""
+        const hidden = beyond ? ' hidden="until-found"' : ""
+        const body = /\sdata-fold\b/.test(attributes)
+          ? `<details class="docs-table-fold"><summary>${column?.label}</summary>${content}</details>`
+          : content
+        return `<${tag}${attributes}${label}${hidden}>${body}</${tag}>`
+      },
+    )
+})
 const family = (row: string) =>
   row.match(
     /^<tr\b[^>]*>\s*<td\b[^>]*>\s*<code\b[^>]*>(--ui-[a-z0-9]+-)[^<]/,
@@ -54,8 +67,6 @@ const rows = runs
       : run.join(""),
   )
   .join("")
-const count = list.length
-const collapsible = allowCollapse && count > LIMIT + 2
 ---
 
 <div
@@ -94,14 +105,29 @@ const collapsible = allowCollapse && count > LIMIT + 2
 
 <script>
   const sync = (table: Element) => {
+    const collapsed = table.hasAttribute("data-collapsed")
+    table.querySelectorAll("tr[data-beyond] > *").forEach((cell) => {
+      if (collapsed) cell.setAttribute("hidden", "until-found")
+      else cell.removeAttribute("hidden")
+    })
     const button = table.querySelector("[data-table-toggle]")
     if (!button) return
-    const collapsed = table.hasAttribute("data-collapsed")
     button.setAttribute("aria-expanded", String(!collapsed))
     button.textContent = collapsed
       ? `Show all ${table.getAttribute("data-count")} rows`
       : "Show fewer rows"
   }
+
+  const collapse = new MutationObserver((records) =>
+    records.forEach(({ target }) => {
+      if (target instanceof Element) sync(target)
+    }),
+  )
+  document
+    .querySelectorAll(".docs-table[data-count]")
+    .forEach((table) =>
+      collapse.observe(table, { attributeFilter: ["data-collapsed"] }),
+    )
 
   document.querySelectorAll("[data-table-toggle]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -113,46 +139,86 @@ const collapsible = allowCollapse && count > LIMIT + 2
     })
   })
 
-  const unwrap = (cell: HTMLElement) => {
-    const value = cell.querySelector(":scope > [data-value]")
-    cell.querySelector(":scope > [data-more]")?.remove()
-    value?.replaceWith(...value.childNodes)
-    delete cell.dataset.clamped
-    delete cell.dataset.expanded
+  document.addEventListener(
+    "beforematch",
+    (event) => {
+      if (event.target instanceof Element)
+        event.target
+          .closest(".docs-table[data-collapsed]")
+          ?.removeAttribute("data-collapsed")
+    },
+    true,
+  )
+
+  const expand = (row: Element, expanded: boolean) => {
+    row.toggleAttribute("data-expanded", expanded)
+    const button = row.querySelector(".docs-table-more > button")
+    button?.setAttribute("aria-expanded", String(expanded))
+    if (button) button.textContent = expanded ? "Less" : "More"
+    row
+      .querySelectorAll<HTMLDetailsElement>(":scope > * > details")
+      .forEach((details) => {
+        if (details.open !== expanded) details.open = expanded
+      })
   }
 
-  const wrap = (cell: HTMLElement) => {
-    const value = document.createElement("span")
-    value.dataset.value = ""
-    value.append(...cell.childNodes)
+  const offer = (row: Element) => {
+    const last = row.lastElementChild
+    if (!last || row.hasAttribute("data-more")) return
+    const more = document.createElement("span")
+    more.className = "docs-table-more"
     const button = document.createElement("button")
     button.type = "button"
-    button.dataset.more = ""
     button.setAttribute("aria-expanded", "false")
     button.textContent = "More"
-    cell.append(value, button)
-    cell.dataset.clamped = ""
+    more.append(" ", button)
+    const details = last.querySelector(":scope > details")
+    if (details) details.before(more)
+    else last.append(more)
+    row.setAttribute("data-more", "")
+    if (row.querySelector(":scope > * > details[open]")) expand(row, true)
+  }
+
+  const withdraw = (row: Element) => {
+    row.querySelector(":scope > :last-child > .docs-table-more")?.remove()
+    row.removeAttribute("data-more")
+  }
+
+  const reset = (row: Element) => {
+    withdraw(row)
+    row.removeAttribute("data-expanded")
+    row
+      .querySelectorAll(":scope > [data-overflow]")
+      .forEach((cell) => cell.removeAttribute("data-overflow"))
   }
 
   const measure = (table: Element) => {
     if (!table.checkVisibility({ contentVisibilityAuto: true })) return []
-    const row = table.querySelector("tbody > tr:not(.docs-table-group)")
-    const narrow = !!row && getComputedStyle(row).display === "flex"
+    const grid = table.querySelector("table")
+    const narrow = !!grid && getComputedStyle(grid).display === "block"
     return [
-      ...table.querySelectorAll<HTMLElement>(
-        "tbody > tr > :not(:first-child, :last-child)",
-      ),
-    ].flatMap((cell) => {
-      const value = cell.querySelector(":scope > [data-value]")
-      if (value)
-        return !narrow ||
-          (!("expanded" in cell.dataset) &&
-            value.scrollWidth <= cell.clientWidth)
-          ? [() => unwrap(cell)]
-          : []
-      return narrow && cell.scrollWidth > cell.clientWidth + 1
-        ? [() => wrap(cell)]
-        : []
+      ...table.querySelectorAll("tbody > tr:not(.docs-table-group)"),
+    ].flatMap((row) => {
+      if (!narrow)
+        return row.hasAttribute("data-more") ? [() => reset(row)] : []
+      if (row.hasAttribute("data-expanded")) return []
+      const cells = [
+        ...row.querySelectorAll(
+          ":scope > :not(:first-child, :last-child, [data-fold])",
+        ),
+      ]
+      const over = cells.map((cell) => cell.scrollWidth > cell.clientWidth + 1)
+      const more =
+        over.includes(true) || !!row.querySelector(":scope > * > details")
+      return [
+        () => {
+          cells.forEach((cell, index) =>
+            cell.toggleAttribute("data-overflow", over[index]),
+          )
+          if (more) offer(row)
+          else withdraw(row)
+        },
+      ]
     })
   }
 
@@ -174,12 +240,22 @@ const collapsible = allowCollapse && count > LIMIT + 2
   document.addEventListener("click", (event) => {
     const button =
       event.target instanceof Element &&
-      event.target.closest(".docs-table [data-more]")
-    const cell = button && button.parentElement
-    if (!button || !cell) return
-    const expanded = cell.toggleAttribute("data-expanded")
-    button.setAttribute("aria-expanded", String(expanded))
+      event.target.closest(".docs-table-more > button")
+    const row = button && button.closest("tr")
+    if (row) expand(row, !row.hasAttribute("data-expanded"))
   })
+
+  document.addEventListener(
+    "toggle",
+    (event) => {
+      const details = event.target
+      if (!(details instanceof HTMLDetailsElement)) return
+      const row = details.parentElement?.parentElement
+      if (row instanceof HTMLTableRowElement && row.hasAttribute("data-more"))
+        expand(row, details.open)
+    },
+    true,
+  )
 </script>
 
 <style>
@@ -208,6 +284,11 @@ const collapsible = allowCollapse && count > LIMIT + 2
     :global(.docs-table-group) {
       display: none;
     }
+
+    :global(tr > [hidden="until-found"]) {
+      border-block: none;
+      padding-block: 0;
+    }
   }
 
   .docs-table[data-collapsed] {
@@ -218,19 +299,25 @@ const collapsible = allowCollapse && count > LIMIT + 2
       );
     }
 
-    :global(tbody > tr:nth-child(n + 7 of :not(.docs-table-group))),
-    :global(
-      tbody
-        > .docs-table-group:has(
-          + tr:nth-child(n + 7 of :not(.docs-table-group))
-        )
-    ) {
+    :global(tbody > .docs-table-group:has(+ tr[data-beyond])) {
       display: none;
     }
   }
 
   .docs-table:not([data-collapsed]) > button {
     margin-block-start: var(--size-3);
+  }
+
+  @container (width >= 36rem) {
+    .scroll {
+      :global(.docs-table-fold > summary) {
+        display: none;
+      }
+
+      :global(.docs-table-fold::details-content) {
+        content-visibility: visible;
+      }
+    }
   }
 
   @container (width < 36rem) {
@@ -269,6 +356,12 @@ const collapsible = allowCollapse && count > LIMIT + 2
         border-block-end: none;
       }
 
+      :global(tr:has(> [hidden="until-found"])) {
+        border-block-end: none;
+        padding-block: 0;
+        row-gap: 0;
+      }
+
       :global(tr.docs-table-group) {
         background-color: var(--ui-surface-filled);
         display: block;
@@ -301,54 +394,50 @@ const collapsible = allowCollapse && count > LIMIT + 2
       :global(tr > :not(:first-child, :last-child)) {
         min-inline-size: 0;
         overflow: hidden;
-        text-overflow: ellipsis;
         white-space: nowrap;
       }
 
-      :global(tr > [data-clamped]) {
-        align-items: baseline;
-        column-gap: var(--size-2);
-        display: flex;
-        overflow: visible;
+      :global(tr > [data-overflow]) {
+        mask-image: linear-gradient(
+          to right,
+          black calc(100% - var(--size-8)),
+          transparent
+        );
       }
 
-      :global(tr > [data-clamped]::before) {
-        flex: none;
+      :global(tr > [data-fold]) {
+        flex-basis: 100%;
       }
 
-      :global([data-clamped] > [data-value]) {
-        min-inline-size: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      :global(tr[data-more] > [data-fold]:not(:has(> details[open]))) {
+        position: absolute;
       }
 
-      :global([data-clamped] > [data-more]) {
+      :global(tr[data-expanded] > *) {
+        mask-image: none;
+        white-space: normal;
+      }
+
+      :global(tr[data-expanded] > [data-overflow]) {
+        flex-basis: 100%;
+      }
+
+      :global(tr[data-more] > :last-child > details[open]) {
+        margin-block-start: var(--size-2);
+      }
+
+      :global(tr[data-more] > * > details > summary) {
+        display: none;
+      }
+
+      :global(.docs-table-more > button) {
         background: none;
         border: none;
         color: var(--ui-primary-text);
         cursor: pointer;
-        flex: none;
         font: inherit;
-        font-size: var(--ui-font-size-small);
+        font-weight: var(--ui-font-weight-label);
         padding: 0;
-      }
-
-      :global([data-more]::before) {
-        content: counter(docs-table-more, disclosure-closed) / "";
-        margin-inline-end: var(--size-1);
-      }
-
-      :global([data-more][aria-expanded="true"]::before) {
-        content: counter(docs-table-more, disclosure-open) / "";
-      }
-
-      :global(tr > [data-expanded]) {
-        display: block;
-        white-space: normal;
-      }
-
-      :global([data-expanded] > [data-more]) {
-        margin-inline-start: var(--size-2);
       }
 
       :global(tr > [data-empty]) {

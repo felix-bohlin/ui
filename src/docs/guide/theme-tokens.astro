@@ -3,6 +3,7 @@ import { TableCell, TableRow } from "opui-css/astro"
 import Code from "../../components/Code.astro"
 import DocLink from "../../components/DocLink.astro"
 import DocsTable from "../../components/DocsTable.astro"
+import TokenValue from "../../components/TokenValue.astro"
 import Guide from "../../layouts/Guide.astro"
 import { formatInline } from "../../utils/format-inline"
 import { themeTokenDescriptions } from "../../utils/theme-token-descriptions"
@@ -15,6 +16,7 @@ import {
 } from "../../utils/theme-tokens"
 import { tokenType } from "../../utils/tokens-json"
 import { leadSentence } from "../../utils/lead-sentence"
+import { valueLines } from "../../utils/value-lines"
 
 const html = (text: string) => formatInline(text, Astro.locals.link)
 
@@ -31,6 +33,10 @@ const sections = themeTokenSections()
         lead,
         promise: themeTokenPromises[token.name],
         rest,
+        fold:
+          tokenType(token.name) === "color" &&
+          !token.optional &&
+          valueLines(token.value).length > 1,
         swatch: tokenType(token.name) === "color" && !token.optional,
         tier: tokenTier(token.name),
       }
@@ -214,14 +220,18 @@ export const keywords = [
           >
             <span class="ui-text">{token.tier}</span>
           </span>}
+          {token.swatch && <span
+            class="token-swatch"
+            style={`--token: var(${token.name})`}
+            ><span /><span
+          /></span>}
         </TableCell>
-        <TableCell>
-          {token.swatch && (
-            <span
-              class="token-swatch"
-              style={`background-color: var(${token.name})`}
-            />
-          )}
+        <TableCell data-fold={token.fold ? "" : undefined}>
+          {token.swatch && <span
+            class="token-swatch"
+            style={`--token: var(${token.name})`}
+            ><span /><span
+          /></span>}
           {token.value.startsWith("url(") ? (
             <span
               class="token-icon"
@@ -230,9 +240,11 @@ export const keywords = [
               style={`mask-image: var(${token.name})`}
             />
           ) : token.optional ? (
-            <Fragment> Unset. For example <code>{token.value}</code> </Fragment>
+            <Fragment>
+              Unset. For example <TokenValue value={token.value} />
+            </Fragment>
           ) : (
-            <code>{token.value}</code>
+            <TokenValue value={token.value} />
           )}
           {token.dark && <Fragment>
             <br />
@@ -337,17 +349,42 @@ export const keywords = [
     block-size: var(--size-5);
     border: var(--ui-border-width) solid var(--ui-border-color);
     border-radius: var(--ui-radius-small);
-    display: block;
+    display: grid;
     inline-size: var(--size-8);
     margin-block-end: var(--size-1);
+    overflow: hidden;
+
+    > span {
+      background-color: var(--token);
+      grid-area: 1 / 1;
+    }
+
+    > :first-child {
+      color-scheme: light;
+    }
+
+    > :last-child {
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      color-scheme: dark;
+    }
+
+    :first-child > & {
+      display: none;
+    }
 
     @container (width < 36rem) {
-      block-size: 1em;
-      display: inline-block;
-      inline-size: 1em;
-      margin-block-end: 0;
-      margin-inline-end: var(--size-1);
-      vertical-align: -0.125em;
+      :first-child > & {
+        block-size: 1.25em;
+        display: grid;
+        float: inline-end;
+        inline-size: 1.25em;
+        margin-block: 0.15em 0;
+        margin-inline-start: var(--size-2);
+      }
+
+      td:not(:first-child) & {
+        display: none;
+      }
     }
   }
 

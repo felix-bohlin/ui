@@ -6,7 +6,7 @@ import {
   themes,
 } from "../../scripts/build-token-export.mjs"
 import { modeTokens, TOKEN_MODES } from "../../src/utils/dtcg-tokens"
-import { resolveDocument } from "../dtcg-resolver"
+import { flattenTokens, resolveDocument } from "../dtcg-resolver"
 
 const read = (file: string) => readFileSync(file, "utf8")
 
@@ -30,8 +30,23 @@ test("the token exports and tokens.json hold the values Chromium computes for ev
   for (const theme of themes()) {
     const document = JSON.parse(read(exportFile(theme)))
     const { modes } = modeTokens(facts, readings.get(theme), descriptions)
+    const deprecated = new Map(
+      [...flattenTokens(document.sets.base.sources[0])].flatMap(
+        ([path, token]) =>
+          "$deprecated" in token
+            ? [[path, String(token.$value).slice(1, -1)] as const]
+            : [],
+      ),
+    )
     for (const mode of TOKEN_MODES) {
       const resolved = resolveDocument(document, { mode: mode.name })
+      for (const [path, target] of deprecated) {
+        expect(
+          resolved.get(path)?.$value,
+          `${theme} ${mode.name} ${path}`,
+        ).toEqual(resolved.get(target)?.$value)
+        resolved.delete(path)
+      }
       expect(
         Object.fromEntries(resolved),
         `${theme} ${mode.name} resolved from ${exportFile(theme)}`,

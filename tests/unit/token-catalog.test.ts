@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, test } from "vitest"
 import { buildTokens } from "../../src/tokens/build"
 import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
+import { deprecationProblems } from "../../src/tokens/deprecated"
 import { localDefaults } from "../../src/tokens/local-defaults"
 import {
   fallbackProblems,
@@ -1173,6 +1174,236 @@ describe("the build", () => {
       "--ui-panel-hover": { group: "panel", kind: "switch" },
       "--ui-panel-accent-filled": optional("var(--ui-primary)", "color"),
     })
+  })
+})
+
+describe("a deprecated name", () => {
+  const deprecated = {
+    "--ui-line-width": {
+      removeIn: "7.0.0",
+      since: "6.1.0",
+      to: "--ui-border-width",
+    },
+    "--ui-panel-gap": {
+      removeIn: "7.0.0",
+      since: "6.1.0",
+      to: "--ui-panel-padding",
+    },
+  }
+  const shimmed = {
+    sheet: sheet
+      .replace(
+        "padding: var(--ui-panel-padding, var(--ui-space-4))",
+        "padding: var(--ui-panel-padding, var(--ui-panel-gap, var(--ui-space-4)))",
+      )
+      .replace(
+        "var(--ui-panel-padding-block, var(--ui-panel-padding, var(--ui-space-4)))",
+        "var(--ui-panel-padding-block, var(--ui-panel-padding, var(\n    --ui-panel-gap,\n    var(--ui-space-4)\n  )))",
+      ),
+    theme: theme.replace(
+      "--ui-border-width: 1px;",
+      "--ui-border-width: var(--ui-line-width, 1px);",
+    ),
+  }
+  const build = ({
+    css = shimmed,
+    version = "6.1.0",
+    ...rest
+  }: {
+    css?: { sheet: string; theme: string }
+    deprecated?: Record<string, { removeIn: string; since: string; to: string }>
+    renamed?: Record<string, string>
+    version?: string
+  } = {}) =>
+    buildTokens({
+      deprecated,
+      palette: "",
+      renamed: { "--ui-panel-inset": "--ui-panel-padding" },
+      sections,
+      sheets: [
+        { css: css.sheet, file: "packages/opui/css/components/panel.css" },
+      ],
+      theme: css.theme,
+      version,
+      ...rest,
+    })
+  const plain = buildTokens({
+    palette: "",
+    renamed: { "--ui-panel-inset": "--ui-panel-padding" },
+    sections,
+    sheets: [{ css: sheet, file: "packages/opui/css/components/panel.css" }],
+    theme,
+    version: "6.1.0",
+  })
+
+  test("keeps its entry after the token it became, with an alias, while theme.css and the stylesheets read it as a fallback", () => {
+    const { outputs, problems } = build()
+    expect(problems).toEqual([])
+    const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
+    expect(Object.keys(json.globals).slice(0, 2)).toEqual([
+      "ui-border-width",
+      "ui-line-width",
+    ])
+    expect(json.globals["ui-line-width"]).toEqual({
+      $deprecated:
+        "Renamed to --ui-border-width. The old name works until 7.0.0.",
+      $extensions: {
+        "dev.opui": {
+          cssVar: "--ui-line-width",
+          removeIn: "7.0.0",
+          renamedTo: "--ui-border-width",
+          since: "6.1.0",
+          status: "deprecated",
+        },
+      },
+      $type: "dimension",
+    })
+    expect(json.panel["ui-panel-gap"].$extensions["dev.opui"]).toMatchObject({
+      renamedTo: "--ui-panel-padding",
+      status: "deprecated",
+    })
+    expect(json.globals["ui-border-width"]).toEqual(
+      JSON.parse(plain.outputs.get("packages/opui/tokens.json")!).globals[
+        "ui-border-width"
+      ],
+    )
+    expect(JSON.parse(outputs.get("src/utils/renamed-tokens.json")!)).toEqual({
+      "--ui-line-width": "--ui-border-width",
+      "--ui-panel-gap": "--ui-panel-padding",
+      "--ui-panel-inset": "--ui-panel-padding",
+    })
+    for (const file of [
+      "src/component-api/local-defaults.json",
+      "src/utils/theme-builder-tokens.json",
+    ]) {
+      expect(outputs.get(file), file).toBe(plain.outputs.get(file))
+    }
+  })
+
+  test("gets the alias of its token when that token has a value", () => {
+    const json = JSON.parse(
+      buildTokens({
+        deprecated,
+        palette: "",
+        resolver: {
+          sets: {
+            base: {
+              $extensions: {
+                "dev.opui": {
+                  format: 1,
+                  omitted: {
+                    other: {
+                      description: "",
+                      tokens: [
+                        "--ui-control-bg-color",
+                        "--ui-font-size-body",
+                        "--ui-panel-accent-filled",
+                        "--ui-panel-border-width",
+                        "--ui-panel-hover",
+                        "--ui-panel-padding",
+                        "--ui-panel-padding-block",
+                        "--ui-panel-title-font-size",
+                        "--ui-primary",
+                        "--ui-space-4",
+                      ],
+                    },
+                  },
+                  version: "6.1.0",
+                },
+              },
+              sources: [
+                {
+                  globals: {
+                    "ui-border-width": {
+                      $type: "dimension",
+                      $value: { unit: "px", value: 1 },
+                    },
+                    "ui-line-width": {
+                      $deprecated: "Renamed",
+                      $type: "dimension",
+                      $value: "{globals.ui-border-width}",
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+        sections,
+        sheets: [
+          {
+            css: shimmed.sheet,
+            file: "packages/opui/css/components/panel.css",
+          },
+        ],
+        theme: shimmed.theme,
+        version: "6.1.0",
+      }).outputs.get("packages/opui/tokens.json")!,
+    )
+    expect(json.globals["ui-line-width"].$value).toBe(
+      "{globals.ui-border-width}",
+    )
+    expect(json.panel["ui-panel-gap"]).not.toHaveProperty("$value")
+  })
+
+  test("names each line that drops the old name, and the entries that can't hold", () => {
+    expect(build({ css: { sheet, theme } }).problems).toEqual([
+      "packages/opui/css/theme.css:4 declares --ui-border-width: 1px, but --ui-line-width is its deprecated name: declare --ui-border-width: var(--ui-line-width, 1px), so a theme that sets --ui-line-width keeps working until 7.0.0",
+      "packages/opui/css/components/panel.css:7 reads var(--ui-panel-padding, var(--ui-space-4)), but --ui-panel-gap is the deprecated name of --ui-panel-padding: read var(--ui-panel-padding, var(--ui-panel-gap, var(--ui-space-4))), so a theme that sets --ui-panel-gap keeps working until 7.0.0",
+      "packages/opui/css/components/panel.css:8 reads var(--ui-panel-padding, var(--ui-space-4)), but --ui-panel-gap is the deprecated name of --ui-panel-padding: read var(--ui-panel-padding, var(--ui-panel-gap, var(--ui-space-4))), so a theme that sets --ui-panel-gap keeps working until 7.0.0",
+    ])
+    expect(
+      build({
+        css: {
+          sheet: `${shimmed.sheet}\n.ui-note { margin: var(--ui-panel-gap); }\n`,
+          theme: shimmed.theme,
+        },
+      }).problems,
+    ).toEqual([
+      "packages/opui/css/components/panel.css:22 reads --ui-panel-gap, which no token spec lists: read a token of src/tokens/sections/, or add it there",
+      "packages/opui/css/components/panel.css:22 uses --ui-panel-gap, the deprecated name of --ui-panel-padding, outside the fallback that keeps it working: use --ui-panel-padding",
+    ])
+    expect(build({ version: "7.0.0-rc.1" }).problems).toEqual([
+      "src/tokens/renamed.ts: --ui-line-width is deprecated until 7.0.0, and the package is at 7.0.0-rc.1: turn it into a renamed entry in RENAMED_TOKENS, drop the var(--ui-line-width, …) fallbacks from theme.css and the stylesheets, and name --ui-line-width in a Breaking entry of packages/opui/CHANGELOG.md",
+      "src/tokens/renamed.ts: --ui-panel-gap is deprecated until 7.0.0, and the package is at 7.0.0-rc.1: turn it into a renamed entry in RENAMED_TOKENS, drop the var(--ui-panel-gap, …) fallbacks from theme.css and the stylesheets, and name --ui-panel-gap in a Breaking entry of packages/opui/CHANGELOG.md",
+    ])
+    expect(build({ version: "6.9.12" }).problems).toEqual([])
+    expect(
+      build({
+        css: { sheet, theme },
+        deprecated: {
+          "--ui-panel-hover-old": {
+            removeIn: "7.0.0",
+            since: "6.1.0",
+            to: "--ui-panel-hover",
+          },
+        },
+      }).problems,
+    ).toEqual([
+      "packages/opui/css/components/panel.css:10 queries --ui-panel-hover with style(), which doesn't see a theme that sets --ui-panel-hover-old, its deprecated name: a token a style query reads keeps its name until the next major, which renames it in RENAMED_TOKENS",
+    ])
+    expect(
+      deprecationProblems({
+        declared: new Set(),
+        deprecated: {
+          "--ui-a": { removeIn: "8.0.0", since: "6.1.0", to: "--ui-gone" },
+          "--ui-b": { removeIn: "7.0.0", since: "6.1.0-rc.1", to: "--ui-c" },
+          "--ui-d": { removeIn: "7.0.0", since: "6.1", to: "--ui-c" },
+        },
+        names: new Set(["--ui-b", "--ui-c"]),
+        renamed: { "--ui-a": "--ui-c" },
+        sheets: [],
+        sources: [],
+        version: "6.1.0",
+      }),
+    ).toEqual([
+      "src/tokens/renamed.ts: --ui-a is deprecated in favor of --ui-gone, which is no token: give the name it has now",
+      "src/tokens/renamed.ts: --ui-a is both renamed and deprecated: keep the deprecation until 8.0.0, then only the rename",
+      "src/tokens/renamed.ts: --ui-a is deprecated since 6.1.0 and removed in 8.0.0, but a deprecated name works until the next major: give since the release that deprecates it and removeIn the major after it, like 6.1.0 and 7.0.0",
+      "src/tokens/renamed.ts: --ui-b is a token again, so tokens.json can't mark it deprecated in favor of --ui-c: remove the deprecation",
+      "src/tokens/renamed.ts: --ui-b is deprecated since 6.1.0-rc.1 and removed in 7.0.0, but a deprecated name works until the next major: give since the release that deprecates it and removeIn the major after it, like 6.1.0 and 7.0.0",
+      "src/tokens/renamed.ts: --ui-d is deprecated since 6.1 and removed in 7.0.0, but a deprecated name works until the next major: give since the release that deprecates it and removeIn the major after it, like 6.1.0 and 7.0.0",
+    ])
   })
 })
 

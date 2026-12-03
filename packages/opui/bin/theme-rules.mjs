@@ -11,7 +11,7 @@ import {
 /**
  * @typedef {import("./stylesheet.mjs").Declaration} Declaration
  * @typedef {import("./stylesheet.mjs").Stylesheet} Stylesheet
- * @typedef {"contrast-revert" | "em-unit" | "every-scope" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token"} RuleId
+ * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token"} RuleId
  * @typedef {"error" | "warning"} Severity
  * @typedef {{ against: string[], ratio: number }} ContrastPromise
  * @typedef {{ css?: string, fallback?: string[], followsContrast?: boolean, kind: string, options?: string[], perComponent?: boolean, presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], removeIn?: string, renamedTo?: string, scaledBy?: string, scopes?: string[], since?: string, status?: string, type?: string, unit?: string, value?: string }} TokenFacts
@@ -182,7 +182,7 @@ export const tokenData = (tokens) => {
     const value = cssValue(facts, token.$value, paths)
     data.set(facts.cssVar, {
       ...facts,
-      kind: facts.kind ?? facts.status,
+      kind: facts.kind ?? "renamed",
       ...(typeof token.$type === "string" && { type: token.$type }),
       ...(value !== undefined && { value }),
     })
@@ -233,6 +233,23 @@ export const unknownToken = rule("unknown-token", "error", (sheet, data) => {
       }
     })
 })
+
+export const deprecatedToken = rule(
+  "deprecated-token",
+  "warning",
+  (sheet, data) =>
+    themeTokens(sheet).flatMap(({ line, property }) => {
+      const facts = data.get(property)
+      if (facts?.status !== "deprecated") return []
+      return [
+        {
+          line,
+          message: `${property} is renamed to ${facts.renamedTo} since ${facts.since}. The old name still works, but ${facts.removeIn} removes it: set ${facts.renamedTo} instead`,
+          token: property,
+        },
+      ]
+    }),
+)
 
 export const renamedToken = rule("renamed-token", "error", (sheet, data) =>
   themeTokens(sheet).flatMap(({ line, property }) => {
@@ -530,6 +547,7 @@ export const scaledSize = rule("scaled-size", "warning", (sheet, data) =>
 /** @type {ThemeRule[]} */
 export const THEME_RULES = [
   contrastRevert,
+  deprecatedToken,
   emUnit,
   everyScope,
   renamedToken,

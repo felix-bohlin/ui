@@ -6,6 +6,7 @@ import {
 } from "../component-api/token-names.ts"
 import type { DtcgToken } from "../utils/dtcg-tokens.ts"
 import type { CatalogToken } from "./catalog.ts"
+import { deprecationNote, type DeprecatedToken } from "./deprecated.ts"
 import { fileFacts, VENDOR } from "./format.ts"
 
 const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
@@ -121,14 +122,40 @@ const renamedEntry = (from: string, to: string) =>
     },
   ] as const
 
+const deprecatedEntry = (
+  from: string,
+  deprecation: DeprecatedToken,
+  token: CatalogToken,
+  alias: string | undefined,
+) =>
+  [
+    from.replace(/^--/, ""),
+    {
+      $deprecated: deprecationNote(deprecation),
+      $extensions: {
+        [VENDOR]: {
+          cssVar: from,
+          removeIn: deprecation.removeIn,
+          renamedTo: deprecation.to,
+          since: deprecation.since,
+          status: "deprecated",
+        },
+      },
+      ...(token.type && { $type: token.type }),
+      ...(alias !== undefined && { $value: `{${alias}}` }),
+    },
+  ] as const
+
 export const tokensJson = (
   sections: { key: string; tokens: CatalogToken[] }[],
   {
+    deprecated = {},
     derived = {},
     exported = new Map(),
     renamed = {},
     version,
   }: {
+    deprecated?: Record<string, DeprecatedToken>
     derived?: {
       followsContrast?: Set<string>
       queriedBy?: Map<string, string[]>
@@ -167,9 +194,21 @@ export const tokensJson = (
                   "more-contrast": token.moreContrast,
                 }),
             }
-            const renames = Object.entries(renamed)
-              .filter(([, to]) => to === token.name)
-              .map(([from]) => renamedEntry(from, token.name))
+            const renames = [
+              ...Object.entries(renamed)
+                .filter(([, to]) => to === token.name)
+                .map(([from]) => renamedEntry(from, token.name)),
+              ...Object.entries(deprecated)
+                .filter(([, { to }]) => to === token.name)
+                .map(([from, deprecation]) =>
+                  deprecatedEntry(
+                    from,
+                    deprecation,
+                    token,
+                    values.has(token.name) ? paths.get(token.name) : undefined,
+                  ),
+                ),
+            ].toSorted(([a], [b]) => a.localeCompare(b))
             return [
               [
                 token.name.replace(/^--/, ""),

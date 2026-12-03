@@ -12,6 +12,8 @@ import { parseArgs } from "node:util"
 import { chromium } from "@playwright/test"
 import { builderTokens } from "../src/tokens/build.ts"
 import { tokenCatalog } from "../src/tokens/catalog.ts"
+import { deprecationNote, withoutShims } from "../src/tokens/deprecated.ts"
+import { DEPRECATED_TOKENS } from "../src/tokens/renamed.ts"
 import {
   exportDescription,
   formatTokens,
@@ -42,9 +44,19 @@ const TOKENS_JSON = `${PACKAGE}/tokens.json`
 
 const catalogOf = (read) =>
   tokenCatalog({
-    palette: read(`${PACKAGE}/core/palette.css`),
-    theme: read(`${PACKAGE}/css/theme.css`),
+    palette: withoutShims(
+      read(`${PACKAGE}/core/palette.css`),
+      DEPRECATED_TOKENS,
+    ),
+    theme: withoutShims(read(`${PACKAGE}/css/theme.css`), DEPRECATED_TOKENS),
   })
+
+const deprecated = Object.fromEntries(
+  Object.entries(DEPRECATED_TOKENS).map(([from, deprecation]) => [
+    from,
+    { note: deprecationNote(deprecation), to: deprecation.to },
+  ]),
+)
 
 export const generate = async ({ page, read, themes: names = themes() }) => {
   const catalog = catalogOf(read)
@@ -79,6 +91,7 @@ export const generate = async ({ page, read, themes: names = themes() }) => {
       exportFile(theme),
       formatTokens(
         resolverDocument({
+          deprecated,
           description: exportDescription(`the ${theme} theme`, "Chromium"),
           descriptions,
           facts,

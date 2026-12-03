@@ -187,6 +187,19 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       more contrast asks, such as a 3px focus ring, is one to except with the
       reason.
     </p>
+    <h3 id="check-deprecated-token">deprecated-token</h3>
+    <p>
+      Warning. A token a 6.x release renamed, which <code>tokens.json</code>
+      keeps under its old name with <code>status: "deprecated"</code>, the new
+      name in <code>renamedTo</code> and the release that removes the old one in
+      <code>removeIn</code>. Within a major, a rename never breaks a theme:
+      <code>theme.css</code> and the stylesheets read the old name as the
+      fallback of the new one, so your line keeps working, and the Theme builder
+      loads a pasted theme under the new name. The next major drops the old
+      name, and the check then reports it as
+      <a href="#check-renamed-token"><code>renamed-token</code></a>. Set the
+      name in <code>renamedTo</code>.
+    </p>
     <h3 id="check-em-unit">em-unit</h3>
     <p>
       Warning. A token with <code>unit: "em"</code> in <code>tokens.json</code>,

@@ -11,7 +11,12 @@ import {
 } from "./checks.ts"
 import { contrastTokens } from "./contrast.ts"
 import { localDefaults } from "./local-defaults.ts"
-import { RENAMED_TOKENS } from "./renamed.ts"
+import {
+  deprecationProblems,
+  type DeprecatedToken,
+  withoutShims,
+} from "./deprecated.ts"
+import { DEPRECATED_TOKENS, RENAMED_TOKENS } from "./renamed.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
 import { switchQueries, tokenScopes } from "./selectors.ts"
 import type { TokenSection } from "./spec.ts"
@@ -21,6 +26,8 @@ const TOKENS_JSON = "packages/opui/tokens.json"
 const BUILDER_TOKENS = "src/utils/theme-builder-tokens.json"
 const LOCAL_DEFAULTS = "src/component-api/local-defaults.json"
 const RENAMED = "src/utils/renamed-tokens.json"
+const THEME = "packages/opui/css/theme.css"
+const PALETTE = "packages/opui/core/palette.css"
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
@@ -45,14 +52,16 @@ export const builderTokens = (tokens: CatalogToken[]) =>
   )
 
 export const buildTokens = ({
-  palette,
+  deprecated = DEPRECATED_TOKENS,
+  palette: shimmedPalette,
   renamed = RENAMED_TOKENS,
   resolver,
   sections = TOKEN_SECTIONS,
-  sheets,
-  theme,
+  sheets: shimmedSheets,
+  theme: shimmedTheme,
   version,
 }: {
+  deprecated?: Record<string, DeprecatedToken>
   palette: string
   renamed?: Record<string, string>
   resolver?: unknown
@@ -61,6 +70,12 @@ export const buildTokens = ({
   theme: string
   version: string
 }) => {
+  const palette = withoutShims(shimmedPalette, deprecated)
+  const sheets = shimmedSheets.map(({ css, file }) => ({
+    css: withoutShims(css, deprecated),
+    file,
+  }))
+  const theme = withoutShims(shimmedTheme, deprecated)
   const tokens = tokenCatalog({ palette, sections, theme })
   const builder = builderTokens(tokens)
   const exported = exportedTokens(resolver)
@@ -68,7 +83,17 @@ export const buildTokens = ({
     outputs: new Map([
       [BUILDER_TOKENS, json(builder)],
       [LOCAL_DEFAULTS, json(localDefaults(sheets))],
-      [RENAMED, json(renamed)],
+      [
+        RENAMED,
+        json(
+          Object.fromEntries(
+            [
+              ...Object.entries(renamed),
+              ...Object.entries(deprecated).map(([from, { to }]) => [from, to]),
+            ].toSorted(([a], [b]) => a.localeCompare(b)),
+          ),
+        ),
+      ],
       [
         TOKENS_JSON,
         json(
@@ -94,6 +119,7 @@ export const buildTokens = ({
                 ),
                 scopes: tokenScopes([theme, palette]),
               },
+              deprecated,
               exported: exported?.values,
               renamed,
               version,
@@ -110,6 +136,20 @@ export const buildTokens = ({
       ...renameProblems(tokens, renamed),
       ...scaleProblems(tokens),
       ...exportProblems(tokens, exported, version),
+      ...deprecationProblems({
+        declared: new Set(
+          tokens.filter((token) => !token.optional).map(({ name }) => name),
+        ),
+        deprecated,
+        names: new Set(tokens.map(({ name }) => name)),
+        renamed,
+        sheets: shimmedSheets,
+        sources: [
+          { css: shimmedTheme, file: THEME },
+          { css: shimmedPalette, file: PALETTE },
+        ],
+        version,
+      }),
     ],
   }
 }

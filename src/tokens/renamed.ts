@@ -1,3 +1,5 @@
+import type { DeprecatedToken } from "./deprecated.ts"
+
 export const RENAMED_TOKENS = {
   "--ui-code-bg-alpha-dark": "--ui-code-bg-strength-dark",
   "--ui-code-bg-alpha-light": "--ui-code-bg-strength-light",
@@ -6,3 +8,5 @@ export const RENAMED_TOKENS = {
   "--ui-field-invalid-helper-font-weight":
     "--ui-field-helper-invalid-font-weight",
 }
+
+export const DEPRECATED_TOKENS: Record<string, DeprecatedToken> = {}

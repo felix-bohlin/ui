@@ -6,6 +6,7 @@ import {
   DOCS_URL,
   THEME_RULES,
   contrastRevert,
+  deprecatedToken,
   emUnit,
   everyScope,
   exceptionProblems,
@@ -243,6 +244,21 @@ describe("theme check", () => {
           $type: "number",
           $value: 2,
         },
+        "ui-x-stride": {
+          $deprecated:
+            "Renamed to --ui-x-size. The old name works until 7.0.0.",
+          $extensions: {
+            "dev.opui": {
+              cssVar: "--ui-x-stride",
+              removeIn: "7.0.0",
+              renamedTo: "--ui-x-size",
+              since: "6.1.0",
+              status: "deprecated",
+            },
+          },
+          $type: "dimension",
+          $value: "{x.ui-x-size}",
+        },
         "ui-x-width": {
           $extensions: {
             "dev.opui": {
@@ -296,6 +312,19 @@ describe("theme check", () => {
       [
         "--ui-x-step",
         { cssVar: "--ui-x-step", kind: "declared", type: "number" },
+      ],
+      [
+        "--ui-x-stride",
+        {
+          cssVar: "--ui-x-stride",
+          kind: "renamed",
+          removeIn: "7.0.0",
+          renamedTo: "--ui-x-size",
+          since: "6.1.0",
+          status: "deprecated",
+          type: "dimension",
+          value: "var(--ui-x-size)",
+        },
       ],
       [
         "--ui-x-width",
@@ -417,6 +446,44 @@ describe("theme rules", () => {
         ) +
           "\n@container style(--ui-buton-hover: x) {\n  .ui-button { --brand-accent: none; }\n}",
       ),
+    ).toEqual([])
+  })
+
+  test("samples the deprecated-token rule must flag and must keep", () => {
+    const deprecated = JSON.parse(
+      generate({
+        deprecated: {
+          "--ui-drawer-corner-radius": {
+            removeIn: "7.0.0",
+            since: "6.1.0",
+            to: "--ui-drawer-block-radius",
+          },
+        },
+        read: (file: string) => readFileSync(file, "utf8"),
+        sheets: stylesheets(),
+      }).outputs.get("packages/opui/tokens.json")!,
+    )
+    const found = (css: string) =>
+      checkTheme(css, { tokens: deprecated }).problems.map(
+        ({ message, rule, severity }) => ({ message, rule, severity }),
+      )
+    expect(found(theme("    --ui-drawer-corner-radius: 0px;"))).toEqual([
+      {
+        message:
+          "--ui-drawer-corner-radius is renamed to --ui-drawer-block-radius since 6.1.0. The old name still works, but 7.0.0 removes it: set --ui-drawer-block-radius instead",
+        rule: "deprecated-token",
+        severity: "warning",
+      },
+    ])
+    expect(found(theme("    --ui-drawer-block-radius: 1rem;"))).toEqual([])
+    expect(found(theme("    --ui-drawer-corner-radiu: 0px;"))).toEqual([
+      expect.objectContaining({
+        message: expect.not.stringContaining("--ui-drawer-corner-radius"),
+        rule: "unknown-token",
+      }),
+    ])
+    expect(
+      flagged(deprecatedToken, theme("    --ui-drawer-radius: 0px;")),
     ).toEqual([])
   })
 

@@ -29,8 +29,12 @@ export const stylesheets = (read = (dir) => readdirSync(join(root, dir))) =>
       .map((file) => `${dir}/${file}`),
   )
 
-export const generate = ({ read, sheets }) =>
+/**
+ * @param {{ deprecated?: Record<string, import("../src/tokens/deprecated.ts").DeprecatedToken>, read: (file: string) => string, sheets: string[] }} options
+ */
+export const generate = ({ deprecated, read, sheets }) =>
   buildTokens({
+    deprecated,
     palette: read(PALETTE),
     resolver: JSON.parse(read(EXPORT)),
     sheets: sheets.map((file) => ({ css: read(file), file })),

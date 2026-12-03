@@ -5,6 +5,7 @@ export declare function checkHtml(html: string): {
 
 export type ThemeRule =
   | "contrast-revert"
+  | "deprecated-token"
   | "em-unit"
   | "every-scope"
   | "renamed-token"

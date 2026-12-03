@@ -551,6 +551,15 @@ A new token follows the naming model, so each word means one thing:
 - An icon's color is `-text-color`, whatever paints it, a mask, a fill or `currentColor` (`--ui-select-arrow-text-color`).
 - A component token starts with a prefix in `PREFIXES` in `src/component-api/token-names.ts`: its component, or the thing it paints (`--ui-toast-*` for `Toaster`, `--ui-choice-*` for `Checkbox`, `Radio` and `Switch`).
 
+### Renaming tokens
+
+A released token keeps its name, and its `tokens.json` path, until the next major. A rename within a major keeps the old name working until then:
+
+- Add the old name to `DEPRECATED_TOKENS` in `src/tokens/renamed.ts`, with the new name, the release that renames it as `since` and the next major as `removeIn`, and rename the spec entry in its section, so the old name keeps the group of its path.
+- A declared token reads the old name first: `--new: var(--old, <value>)` on every declaration in `theme.css` or `core/palette.css`. Every read of an optional token does: `var(--new, var(--old, <fallback>))`. The build strips these fallbacks before its other checks, and `deprecationProblems` in `src/tokens/deprecated.ts` fails on a missing one, on the old name read anywhere else and on a token a style query reads, which keeps its name until the major.
+- Run `pnpm build-token-export`. `tokens.json` lists the old name after the new one with `status: "deprecated"`, and it and the resolver files give it `$deprecated` and the alias of the new token. `npx opui-css check` warns on it (`deprecated-token`), and the Theme builder loads it under the new name.
+- Once the package version reaches `removeIn`, `pnpm check-tokens` fails until the old name moves to `RENAMED_TOKENS`, its fallbacks are gone and a `Breaking` entry names it. The check then reports it as `renamed-token`.
+
 ### Naming custom properties
 
 Local `--_*` tokens follow the same suffixes as component tokens, so one word means one thing in every stylesheet:
@@ -625,6 +634,7 @@ When a component gains a shadow-only edge or a color-only state, it gets a block
 `npx opui-css check` reads a theme with the rules in `packages/opui/bin/theme-rules.mjs`, pure functions over the scanned stylesheet and the facts in `tokens.json`, each with its section on the Customizing guide (`#check-<rule>`). `tests/unit/theme-tokens.test.ts` runs them on every example theme, with its exceptions in `THEME_CHECK_EXCEPTIONS`, and `tests/unit/theme-check.test.ts` on the samples each must flag and keep and on every value a Theme builder control writes:
 
 - `contrast-revert` (warning): a literal on a token with `followsContrast`, derived by `src/tokens/contrast.ts`, or a literal color on a token with a contrast `promise`, is set again under both contrast triggers, in any order; for a token with a promise it may instead pin the colors it promises contrast against as literals too.
+- `deprecated-token` (warning): a token renamed within a major is set by its new name.
 - `em-unit` (warning): a token with `unit: "em"` takes a multiple of `em`.
 - `every-scope` (error): a token with `scopes` set on the root element is set on those scopes too.
 - `renamed-token` (error): a renamed token is set by its new name.

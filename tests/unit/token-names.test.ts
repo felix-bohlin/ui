@@ -12,7 +12,9 @@ import {
 const names = Object.values(
   JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")),
 ).flatMap((group) =>
-  Object.values(group as object).map((token) => token.$extensions.opui.cssVar),
+  Object.values(group as object)
+    .filter((token) => token.$extensions.opui.kind !== "renamed")
+    .map((token) => token.$extensions.opui.cssVar),
 )
 
 describe("deriving a name", () => {

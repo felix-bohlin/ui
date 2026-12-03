@@ -35,10 +35,11 @@ const listed = (values) =>
     : values[0]
 
 export const themeRules = ({ tokens }) => {
-  const entries = Object.values(tokens)
+  const all = Object.values(tokens)
     .flatMap((group) => Object.values(group))
     .map((token) => token.$extensions?.opui ?? {})
     .filter((opui) => opui.cssVar)
+  const entries = all.filter((opui) => opui.kind !== "renamed")
   return {
     modes: new Map(
       entries
@@ -47,6 +48,12 @@ export const themeRules = ({ tokens }) => {
         .toSorted(([a], [b]) => a.localeCompare(b)),
     ),
     names: new Set(entries.map((opui) => opui.cssVar)),
+    renamed: new Map(
+      all
+        .filter((opui) => opui.kind === "renamed")
+        .map((opui) => [opui.cssVar, opui.renamedTo])
+        .toSorted(([a], [b]) => a.localeCompare(b)),
+    ),
   }
 }
 
@@ -64,7 +71,10 @@ export const packageThemeRules = () => {
   return packageRules
 }
 
-const problemOf = ({ name, value }, { modes, names }) => {
+const problemOf = ({ name, value }, { modes, names, renamed = new Map() }) => {
+  if (renamed.has(name)) {
+    return `${name} is renamed to ${renamed.get(name)}: set that instead, since no stylesheet reads ${name} any more`
+  }
   if (!names.has(name)) {
     const near = nearest(name, names)
     return `${name} is no opui token: theme.css neither declares it nor lists it as optional, and no stylesheet reads it, so setting it changes nothing.${near ? ` Did you mean ${near}?` : ""} A property your own CSS reads takes a prefix of its own, like --brand-, since --ui- names the library's tokens`

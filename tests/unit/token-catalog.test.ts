@@ -5,6 +5,7 @@ import { localDefaults } from "../../src/tokens/local-defaults"
 import {
   fallbackProblems,
   readProblems,
+  renameProblems,
   specProblems,
   themeCssProblems,
 } from "../../src/tokens/checks"
@@ -617,6 +618,27 @@ describe("the read check", () => {
   })
 })
 
+describe("the rename check", () => {
+  test("keeps a rename from a name no token has to a token", () => {
+    expect(
+      renameProblems(tokens, { "--ui-panel-inset": "--ui-panel-padding" }),
+    ).toEqual([])
+  })
+
+  test("flags an old name that is a token again and a new name that is no token", () => {
+    expect(
+      renameProblems(tokens, {
+        "--ui-panel-gap": "--ui-panel-spacing",
+        "--ui-panel-pad": "--ui-panel-padding",
+        "--ui-panel-padding-block": "--ui-panel-padding",
+      }),
+    ).toEqual([
+      "src/tokens/renamed.ts: --ui-panel-gap is renamed to --ui-panel-spacing, which is no token: give the name it has now",
+      "src/tokens/renamed.ts: --ui-panel-padding-block is a token again, so tokens.json can't mark it renamed to --ui-panel-padding: remove the rename",
+    ])
+  })
+})
+
 describe("the published fallback check", () => {
   const what = "Part of `Panel`"
   const component = (name: string, css: string) => ({
@@ -887,6 +909,7 @@ describe("the catalog", () => {
 describe("the build", () => {
   const { outputs, problems } = buildTokens({
     palette: "",
+    renamed: { "--ui-panel-inset": "--ui-panel-padding" },
     sections,
     sheets: [{ css: sheet, file: "packages/opui/css/components/panel.css" }],
     theme,
@@ -901,8 +924,12 @@ describe("the build", () => {
     expect([...outputs.keys()]).toEqual([
       "src/utils/theme-builder-tokens.json",
       "src/component-api/local-defaults.json",
+      "src/utils/renamed-tokens.json",
       "packages/opui/tokens.json",
     ])
+    expect(JSON.parse(outputs.get("src/utils/renamed-tokens.json")!)).toEqual({
+      "--ui-panel-inset": "--ui-panel-padding",
+    })
     expect(Object.keys(json)).toEqual(["globals", "panel"])
     expect(
       JSON.parse(outputs.get("src/component-api/local-defaults.json")!),
@@ -949,6 +976,24 @@ describe("the build", () => {
       tier: "component",
     })
     expect(json.panel["ui-panel-padding-block"]).not.toHaveProperty("$value")
+  })
+
+  test("writes each renamed token as deprecated, after the token it became", () => {
+    expect(Object.keys(json.panel).slice(0, 3)).toEqual([
+      "ui-panel-padding",
+      "ui-panel-inset",
+      "ui-panel-padding-block",
+    ])
+    expect(json.panel["ui-panel-inset"]).toEqual({
+      $deprecated: "Renamed to --ui-panel-padding",
+      $extensions: {
+        opui: {
+          cssVar: "--ui-panel-inset",
+          kind: "renamed",
+          renamedTo: "--ui-panel-padding",
+        },
+      },
+    })
   })
 
   test("maps every theme token to its type and promise for the Theme builder, without descriptions", () => {

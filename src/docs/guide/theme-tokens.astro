@@ -179,6 +179,12 @@ export const keywords = [
         size scale its steps in <code>sizes</code>.
       </li>
       <li>
+        A token a 6.0 prerelease named otherwise keeps an entry under that name,
+        with <code>$deprecated</code>, the kind <code>renamed</code> and the new
+        name in <code>renamedTo</code>. <code>npx opui-css check</code> names
+        the new name when a theme sets an old one.
+      </li>
+      <li>
         Each group has a fixed key, such as <code>intent</code> or
         <code>field</code>, which starts every alias path, like
         <code>{"{typography.ui-font-size-100}"}</code>.

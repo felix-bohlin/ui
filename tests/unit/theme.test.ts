@@ -152,6 +152,8 @@ describe("normalizeTheme", () => {
           "--ui-code-bg-alpha-dark": "8%",
           "--ui-code-bg-alpha-light": "10%",
           "--ui-code-bg-strength-light": "14%",
+          "--ui-drawer-handle-border-color": "oklch(0.5 0 0)",
+          "--ui-drawer-radius": "0px",
           "--ui-field-invalid-helper-font-weight": "700",
           "--ui-radius": "1rem",
         },
@@ -159,6 +161,8 @@ describe("normalizeTheme", () => {
     ).toEqual({
       "--ui-code-bg-strength-dark": "8%",
       "--ui-code-bg-strength-light": "14%",
+      "--ui-drawer-block-radius": "0px",
+      "--ui-drawer-handle-bg-color": "oklch(0.5 0 0)",
       "--ui-field-helper-invalid-font-weight": "700",
       "--ui-radius": "1rem",
     })

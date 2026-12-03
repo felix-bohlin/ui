@@ -2,10 +2,12 @@ import { tokenCatalog } from "./catalog.ts"
 import {
   fallbackProblems,
   readProblems,
+  renameProblems,
   specProblems,
   themeCssProblems,
 } from "./checks.ts"
 import { localDefaults } from "./local-defaults.ts"
+import { RENAMED_TOKENS } from "./renamed.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
 import type { TokenSection } from "./spec.ts"
 import { tokensJson } from "./tokens-json.ts"
@@ -13,16 +15,19 @@ import { tokensJson } from "./tokens-json.ts"
 const TOKENS_JSON = "packages/opui/tokens.json"
 const BUILDER_TOKENS = "src/utils/theme-builder-tokens.json"
 const LOCAL_DEFAULTS = "src/component-api/local-defaults.json"
+const RENAMED = "src/utils/renamed-tokens.json"
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
 export const buildTokens = ({
   palette,
+  renamed = RENAMED_TOKENS,
   sections = TOKEN_SECTIONS,
   sheets,
   theme,
 }: {
   palette: string
+  renamed?: Record<string, string>
   sections?: TokenSection[]
   sheets: { css: string; file: string }[]
   theme: string
@@ -43,6 +48,7 @@ export const buildTokens = ({
     outputs: new Map([
       [BUILDER_TOKENS, json(builder)],
       [LOCAL_DEFAULTS, json(localDefaults(sheets))],
+      [RENAMED, json(renamed)],
       [
         TOKENS_JSON,
         json(
@@ -51,6 +57,7 @@ export const buildTokens = ({
               key: section.key,
               tokens: tokens.filter((token) => token.section === section.key),
             })),
+            renamed,
           ),
         ),
       ],
@@ -60,6 +67,7 @@ export const buildTokens = ({
       ...themeCssProblems(theme, tokens, sections),
       ...readProblems(tokens, sheets),
       ...fallbackProblems(tokens, sheets),
+      ...renameProblems(tokens, renamed),
     ],
   }
 }

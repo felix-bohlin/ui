@@ -62,6 +62,7 @@ const sizesOf = (tokens: CatalogToken[]) => {
 
 export const tokensJson = (
   sections: { key: string; tokens: CatalogToken[] }[],
+  renamed: Record<string, string> = {},
 ) => {
   const groups = sections.filter((section) => section.tokens.length > 0)
   const tokens = groups.flatMap((section) => section.tokens)
@@ -79,7 +80,7 @@ export const tokensJson = (
     groups.map((section) => [
       section.key,
       Object.fromEntries(
-        section.tokens.map((token) => {
+        section.tokens.flatMap((token) => {
           const { type } = token
           const value = tokenValue(token.value, type, paths)
           const modes = {
@@ -89,35 +90,56 @@ export const tokensJson = (
                 "more-contrast": token.moreContrast,
               }),
           }
+          const renames = Object.entries(renamed)
+            .filter(([, to]) => to === token.name)
+            .map(
+              ([from]) =>
+                [
+                  from.replace(/^--/, ""),
+                  {
+                    $deprecated: `Renamed to ${token.name}`,
+                    $extensions: {
+                      opui: {
+                        cssVar: from,
+                        kind: "renamed",
+                        renamedTo: token.name,
+                      },
+                    },
+                  },
+                ] as const,
+            )
           return [
-            token.name.replace(/^--/, ""),
-            {
-              $description: token.description,
-              $extensions: {
-                opui: {
-                  ...(!token.optional &&
-                    value !== token.value && { css: token.value }),
-                  cssVar: token.name,
-                  ...(token.example !== undefined && {
-                    example: token.example,
-                  }),
-                  ...(token.chain.length > 0 && { fallback: token.chain }),
-                  kind: token.kind,
-                  ...(Object.keys(modes).length > 0 && { modes }),
-                  ...(token.options && { options: token.options }),
-                  ...(token.promise && { promise: token.promise }),
-                  ...(scaled.has(token.name) && {
-                    scaledBy: scaled.get(token.name),
-                  }),
-                  ...(sizes.has(token.name) && {
-                    sizes: sizes.get(token.name),
-                  }),
-                  tier: token.tier,
+            [
+              token.name.replace(/^--/, ""),
+              {
+                $description: token.description,
+                $extensions: {
+                  opui: {
+                    ...(!token.optional &&
+                      value !== token.value && { css: token.value }),
+                    cssVar: token.name,
+                    ...(token.example !== undefined && {
+                      example: token.example,
+                    }),
+                    ...(token.chain.length > 0 && { fallback: token.chain }),
+                    kind: token.kind,
+                    ...(Object.keys(modes).length > 0 && { modes }),
+                    ...(token.options && { options: token.options }),
+                    ...(token.promise && { promise: token.promise }),
+                    ...(scaled.has(token.name) && {
+                      scaledBy: scaled.get(token.name),
+                    }),
+                    ...(sizes.has(token.name) && {
+                      sizes: sizes.get(token.name),
+                    }),
+                    tier: token.tier,
+                  },
                 },
+                ...(type && { $type: type }),
+                ...(!token.optional && { $value: value }),
               },
-              ...(type && { $type: type }),
-              ...(!token.optional && { $value: value }),
-            },
+            ] as const,
+            ...renames,
           ]
         }),
       ),

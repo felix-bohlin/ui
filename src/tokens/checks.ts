@@ -345,3 +345,22 @@ export const fallbackProblems = (
   }
   return problems
 }
+
+export const renameProblems = (
+  tokens: SpecToken[],
+  renamed: Record<string, string>,
+) => {
+  const names = new Set(tokens.map(({ name }) => name))
+  return Object.entries(renamed).flatMap(([from, to]) => [
+    ...(names.has(from)
+      ? [
+          `src/tokens/renamed.ts: ${from} is a token again, so tokens.json can't mark it renamed to ${to}: remove the rename`,
+        ]
+      : []),
+    ...(names.has(to)
+      ? []
+      : [
+          `src/tokens/renamed.ts: ${from} is renamed to ${to}, which is no token: give the name it has now`,
+        ]),
+  ])
+}

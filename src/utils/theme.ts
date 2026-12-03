@@ -1,4 +1,5 @@
 import { EXAMPLE_THEMES } from "./example-themes"
+import renamedTokens from "./renamed-tokens.json" with { type: "json" }
 import { readStored, removeStored, writeStored } from "./storage"
 import { BUNDLED_FONTS, fontImports, webFontIds } from "./theme-fonts"
 
@@ -227,14 +228,7 @@ export const exportCss = (theme: Theme, icons?: IconBlock | null) => {
   return `${fonts}${custom ? `${base.trimEnd()}\n\n${custom}` : base}`
 }
 
-const RENAMED_TOKENS = new Map([
-  ["--ui-code-bg-alpha-dark", "--ui-code-bg-strength-dark"],
-  ["--ui-code-bg-alpha-light", "--ui-code-bg-strength-light"],
-  [
-    "--ui-field-invalid-helper-font-weight",
-    "--ui-field-helper-invalid-font-weight",
-  ],
-])
+const RENAMED_TOKENS = new Map(Object.entries(renamedTokens))
 
 export const normalizeTheme = (value: unknown): Theme => {
   if (!value || typeof value !== "object") return emptyTheme()

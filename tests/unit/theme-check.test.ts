@@ -84,11 +84,22 @@ describe("theme check", () => {
               },
             },
           },
+          "ui-x-space": {
+            $deprecated: "Renamed to --ui-x-gap",
+            $extensions: {
+              opui: {
+                cssVar: "--ui-x-space",
+                kind: "renamed",
+                renamedTo: "--ui-x-gap",
+              },
+            },
+          },
         },
       },
     })
     expect([...sample.modes]).toEqual([["--ui-x-hover", ["none", "shade"]]])
     expect([...sample.names]).toEqual(["--ui-x-gap", "--ui-x-hover"])
+    expect([...sample.renamed]).toEqual([["--ui-x-space", "--ui-x-gap"]])
   })
 
   test("the command's rules, read from the package, flag the same samples", () => {
@@ -114,6 +125,9 @@ describe("theme check", () => {
     )
     expect(messages(theme("    --ui-color-17: oklch(0.5 0.1 250);"))).toEqual([
       expect.stringContaining("--ui-color-17 is no opui token"),
+    ])
+    expect(messages(theme("    --ui-drawer-radius: 0px;"))).toEqual([
+      "--ui-drawer-radius is renamed to --ui-drawer-block-radius: set that instead, since no stylesheet reads --ui-drawer-radius any more",
     ])
     expect(
       messages(theme("    --ui-brand-accent: oklch(0.5 0.1 250);")),

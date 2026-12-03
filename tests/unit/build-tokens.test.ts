@@ -33,7 +33,9 @@ test("every token has a design token type, unless the format has none for it", (
     Object.values(json)
       .flatMap((group) => Object.values(group as object))
       .filter(
-        (token) => !token.$type && token.$extensions.opui.kind !== "local",
+        (token) =>
+          !token.$type &&
+          !["local", "renamed"].includes(token.$extensions.opui.kind),
       )
       .map((token) => token.$extensions.opui.cssVar)
       .toSorted(),
@@ -191,7 +193,9 @@ test("tokens.json gives each token its kind, fallback chain, options and size st
 test("the Theme builder map holds the type and promise of every theme token, and no description", () => {
   const tokens = Object.values(json)
     .flatMap((group) => Object.values(group as object))
-    .filter((token) => token.$extensions.opui.kind !== "local")
+    .filter(
+      (token) => !["local", "renamed"].includes(token.$extensions.opui.kind),
+    )
   expect(Object.keys(builder)).toEqual(
     tokens.map((token) => token.$extensions.opui.cssVar),
   )

@@ -1,193 +1,211 @@
-# Token spec pilot: Card, Dialog and Drawer
+# Token spec pilot: Card, Dialog and Drawer, then every token
 
-Branch `feat/token-spec-pilot`, from `feat/new-components-and-fixes` at `2a0a63bb9`. The question: should theme tokens come from a per-component spec instead of being written by hand in several places? The pilot moves the 34 theme tokens of Card, Dialog and Drawer to a spec, generates the `theme.css` lines, descriptions and tiers from it, and checks the reads in the component CSS against it. Apart from two renames and three description fixes the first review asked for, there is no public change.
+Branch `feat/token-spec-pilot`, from `feat/new-components-and-fixes` at `2a0a63bb9`. The question: should theme tokens come from a per-component spec instead of being written by hand in several places? The pilot moved the 34 theme tokens of Card, Dialog and Drawer to a spec (`bbd679561`) and recommended extending it. The catalog work that followed moves all 573 tokens into one catalog in `src/tokens/`. The public changes are the `tokens.json` format, `npx opui-css check` reading switch options from it, 61 reworded descriptions and five renames of tokens that are new in 6.0, two from the pilot and three from the catalog.
 
 ## 1. Verdict
 
-Extend the spec to every component before 6.0: generate the names, the `theme.css` lines, the descriptions and the tiers, and check the reads in the component CSS against the spec.
+Extended to every token before 6.0. Every fact about a theme token has one home now, and every copy of it is generated or checked against that home:
 
-The spec pays for itself. All 34 names derive from the naming rules, all 34 `theme.css` lines and the descriptions come out of it, and adding a token touches two hand-written files instead of four, with three more lines (8 against 5). It surfaced two names worth settling before 6.0 locked them and three descriptions that were stale or inconsistent, all now fixed, and several gaps between the three surfaces.
+- the name: derived from the naming fields in a component section, and written as the entry key and parsed in a global, primitive or scale section
+- the description, kind, tier, type, fallback chain, switch options, contrast promise and size step: in the spec
+- the declared value and the optional line: hand-written in `theme.css`, and checked against the spec both ways
+- the fallback: written in the spec and in each CSS read, and checked equal
+- the reads: in the stylesheets, found by one scanner
 
-The first version also generated a token intake into the stylesheets. It worked, with 0 computed style differences, but cost more than it gave, so the review replaced it with a read check (section 3), which catches the same drift with no change to the CSS.
+The pilot's stop condition, size suffixes and modes needing escape hatches on most entries, didn't come up. A size step is a naming field (45 tokens), a mode is a `switch` with its `options` (7), and 4 of 541 entries carry a per-entry override, each with its reason.
 
-## 2. What the pilot built
+## 2. What landed
 
-- **The spec**: a `tokens` list in `src/component-api/{card,dialog,drawer}/api.ts`, typed as `ApiToken[]` in `src/component-api/types.ts`. It sits next to `parts` and `root`, which already describe the anatomy the token names use.
-- **The resolver**: `src/component-api/tokens.ts` derives each token's name, `theme.css` value, CSS read with its full fallback chain, description and tier.
-- **Descriptions and tiers**: `src/utils/theme-token-descriptions.ts` and `src/utils/theme-token-tiers.ts` merge the resolved tokens into their tables (their 34 entries each removed by hand), so the Theme tokens page, the API tables, `tokens.json` and the skill references read the spec.
-- **The generator and the check**: `scripts/build-tokens.mjs` (`pnpm build-tokens`, in `pnpm build` right after `build-icons`) rewrites the Card, Dialog and Drawer sections of `theme.css`. `pnpm check-tokens` (in `pnpm check:fast`) fails on a stale `theme.css` and on a read the spec doesn't derive (section 3). `tests/unit/build-tokens.test.ts` covers both with samples.
-- **The stylesheets**: `card.css`, `dialog.css` and `drawer.css` are hand-written and read the tokens directly, as before the pilot: `--_gap: var(--ui-card-gap, var(--ui-space-4))`.
+- **The reads module**: `packages/opui/bin/stylesheet.mjs`, with no dependencies, scans a stylesheet once into its `var()` and `style()` reads (the token, its fallback and fallback chain, the value a style query tests, the line), its declarations (property, value, line, and the scope: dark, more contrast, print, rtl and the `@supports not` conditions around it) and its comments. It replaces the scanners and declaration parsers in `build-tokens.mjs`, `check-css-vars.mjs`, the custom properties tables, the theme check in `npx opui-css check`, `package-source.js` and the unit tests, and `pnpm build-tokens` no longer needs PostCSS.
+- **Naming**: `src/component-api/token-names.ts` derives a component token's name from its part, state, property, axis and size step (`tokenName`), parses any `--ui-*` or `--_*` name (`parseTokenName`) and gives a token its design token type (`tokenType`). `NAME_EXCEPTIONS` lists the names kept against a written rule, each with the rule and the reason (section 6).
+- **The catalog**: one spec module per `theme.css` section in `src/tokens/sections/`, 52 of them, under the fixed keys `src/tokens/sections.ts` lists, each with its default tier and its entries in `theme.css` order. `src/tokens/spec.ts` types them. `specTokens()` and `tokenCatalog()` in `src/tokens/catalog.ts` return every token with all its facts, `src/tokens/theme-css.ts` reads `theme.css`, and `src/tokens/checks.ts` holds the checks (section 3). The spec modules import nothing from `api.ts`, and `ComponentApi.tokens` is gone.
+- **The build**: `buildTokens()` in `src/tokens/build.ts` is one pure function: the catalog, `theme.css` and the stylesheets in, the generated files and the problems out. `scripts/build-tokens.mjs` (`pnpm build-tokens`) writes `packages/opui/tokens.json`, `src/utils/theme-builder-tokens.json`, the name, type and promise of each token for the Theme builder, and `src/component-api/local-defaults.json`, the default fallback chains of the `--_*` locals that the Local tokens tables and the skill references show. `pnpm check-tokens` fails on a problem or a stale file.
+- **The template**: an optional or opt-in token, or a switch with a fallback, describes itself as `{ what, unset?, effect?, note? }`, which renders as "`what`. When unset, the value. `note`". Without `unset`, the fallback chain writes the value, each link in backticks, joined with ", then", and `effect` adds what that value does after a colon. `unset` says it in the entry's own words instead, which an opt-in or per-component token must, since it has no chain. The type refuses `unset` and `effect` together.
+- **Deleted**: the pilot resolver `src/component-api/tokens.ts`, `src/utils/theme-token-descriptions.ts` (994 lines), `src/utils/theme-token-tiers.ts` (327), `src/utils/tokens-json.ts`, `src/utils/palette-steps.ts`, the promises table in `theme-token-promises.ts` and `OPTIONAL_GLOBALS` in `theme-tokens.ts`. Their importers read the catalog.
 
 A Card entry:
 
 ```ts
-tokens: [
-  {
-    axis: "block",
-    description: {
-      note: "`0 var(--ui-card-padding)` spaces them like the other parts: ...",
-      unset: "`--ui-space-2` on both sides",
-      what: "Block padding of `Card` actions and of the `Dialog` footer, one value or the start and the end",
-    },
-    fallback: "var(--ui-space-2)",
-    part: "actions",
-    property: "padding",
+{
+  axis: "block",
+  description: {
+    note: "`0 var(--ui-card-padding)` spaces them like the other parts: ...",
+    unset: "`--ui-space-2` on both sides",
+    what: "Block padding of `Card` actions and of the `Dialog` footer, one value or the start and the end",
   },
-  {
-    description: {
-      unset: "each heading keeps its own size",
-      what: "Font size of the heading in a `Card` header",
-    },
-    example: "var(--ui-font-size-body)",
-    kind: "opt-in",
-    part: "title",
-    property: "font-size",
-  },
+  fallback: "var(--ui-space-2)",
+  kind: "optional",
+  part: "actions",
+  property: "padding",
+},
 ```
 
-and a Drawer one that chains to Dialog:
+a Drawer one that chains to Dialog:
 
 ```ts
-{ description: { what: "Shadow of `Drawer`" }, extends: "dialog-shadow", property: "shadow" }
+{ description: { what: "Shadow of `Drawer`" }, extends: "--ui-dialog-shadow", kind: "optional", property: "shadow" }
 ```
 
-which derives `--ui-drawer-shadow`, the `theme.css` line `/* --ui-drawer-shadow: var(--ui-dialog-shadow); */`, the read `var(--ui-drawer-shadow, var(--ui-dialog-shadow, var(--ui-shadow-overlay)))` that `drawer.css` must use and the description "Shadow of `Drawer`. When unset, `--ui-dialog-shadow`, then `--ui-shadow-overlay`."
+which derives `--ui-drawer-shadow`, the `theme.css` line `/* --ui-drawer-shadow: var(--ui-dialog-shadow); */`, the read `var(--ui-drawer-shadow, var(--ui-dialog-shadow, var(--ui-shadow-overlay)))` that `drawer.css` must use and the description "Shadow of `Drawer`. When unset, `--ui-dialog-shadow`, then `--ui-shadow-overlay`.", and a Button switch:
+
+```ts
+{
+  description: {
+    effect: "the focus ring shows",
+    what: "How a focused `Button` and `ControlGroup` button show focus. `highlight` fills the button with ...",
+  },
+  fallback: "ring",
+  kind: "switch",
+  options: ["highlight", "ring"],
+  property: "focus",
+},
+```
+
+which derives `--ui-button-focus`, holds every `style(--ui-button-focus: ...)` to its options and ends its description with "When unset, `ring`: the focus ring shows." A global, primitive or scale section keys its entries by name instead: `"--ui-code-bg-strength-dark": { description: "..." }`.
 
 ### The schema
 
-| Field                       | Says                                                                                                   | Used by |
-| --------------------------- | ------------------------------------------------------------------------------------------------------ | ------- |
-| `part`                      | The part the token sets, a word of the name (`actions`, `title`, `handle`)                             | 16      |
-| `state`                     | A variant, state or placement, between the part and the ending (`block` in `--ui-drawer-block-radius`) | 2       |
-| `property`                  | The ending, a closed union of the endings `tests/unit/css-properties.test.ts` allows                   | 34      |
-| `axis`, `max`               | `padding-block`, `margin-block-start`, `block-size`, `max-inline-size`, placed the way CSS places them | 8       |
-| `fallback`                  | The CSS the token falls back to, a global, a chain or a literal                                        | 24      |
-| `extends`                   | Another spec token: the fallback is that token's whole read                                            | 7       |
-| `kind: "opt-in"`, `example` | No fallback, read bare or in a style query; `theme.css` shows the example                              | 3       |
-| `kind: "mode"`, `values`    | Keyword values a style query matches                                                                   | 0       |
-| `presence`                  | A style query also tests whether a theme set it at all, which the read check allows only on these      | 3       |
-| `read`                      | What the CSS reads when it differs from the `theme.css` line                                           | 1       |
-| `tier`                      | Defaults to `component`                                                                                | 0       |
-| `description`               | `what`, then a generated "When unset" sentence, then a free `note`; or `text` in full                  | 34      |
+| Field                                              | Says                                                                                              | Used by                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `part`, `state`, `property`, `axis`, `max`, `step` | The naming fields of a component section, which the name derives from                             | 223 entries in 27 sections                                     |
+| The entry key                                      | The name in a global, primitive or scale section, which the naming module parses                  | 318 entries in 24 sections                                     |
+| `kind`                                             | `declared` when left out, `optional`, `opt-in`, `switch` or `local`                               | 225, 277, 31, 7 and 1, and 32 palette steps from `palette.css` |
+| `fallback`                                         | The CSS an optional token or a switch falls back to: a global, a chain or a literal               | 223                                                            |
+| `extends`                                          | Another token: the fallback is that token's whole read                                            | 43                                                             |
+| `example`                                          | The `theme.css` line of a token whose fallback a theme doesn't see                                | 72                                                             |
+| `options`                                          | The values the style queries of a switch test                                                     | 7                                                              |
+| `presence`                                         | A style query also tests whether a theme set it at all, which the read check allows only on these | 10                                                             |
+| `read`                                             | What the CSS reads when it differs from the `theme.css` line, such as a local                     | 27                                                             |
+| `perComponent`                                     | An optional global whose readers each have a default of their own                                 | 17                                                             |
+| `promise`                                          | The contrast a color keeps against other tokens                                                   | 28                                                             |
+| `tier`                                             | The tier, where it differs from the section's                                                     | 46                                                             |
+| `override`                                         | A one-off with its reason: a name the fields can't derive, or a bare read                         | 4                                                              |
+| `description`                                      | A string, or `what`, then `unset` or `effect`, then `note`                                        | 541: 314 with the template, 227 strings                        |
 
-A padding pair needs no field of its own: it is three entries, `padding`, and `padding` with `axis: "block"` and `axis: "inline"`, each extending the first (the test's `Panel` sample). The `theme.css` line of a chained token shows the first link (`var(--ui-surface-overlay)`), and the read and the description the whole chain, which is the rule the hand-written lines already followed.
+A padding pair still needs no field of its own: it is three entries, `padding`, and `padding` with `axis: "block"` and `axis: "inline"`, each extending the first. The `theme.css` line of a chained token shows the first link (`var(--ui-surface-overlay)`), and the read and the description the whole chain.
 
-## 3. The read check
+## 3. The checks
 
-`pnpm check-tokens` parses every stylesheet in `packages/opui/css/components/` and `packages/opui/css/compat/` with PostCSS, so comments and selectors are never read as values. It scans the value of every declaration and the params of every at-rule for `var()` and `style()` calls, nested ones included, skipping quoted text and longer names such as `font-style(`, takes each call with its balanced arguments and compares it with whitespace normalized. It fails on:
+`pnpm check-tokens` runs `buildTokens()` on `theme.css` and the 71 stylesheets in `packages/opui/core/`, `packages/opui/css/compat/` and `packages/opui/css/components/`, and fails on each problem it returns, with the file, the line and what to change:
 
-- a `var()` of a spec token whose fallback differs from the read the spec derives, including the chains (`var(--ui-drawer-padding, var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4))))`), and an opt-in token read with a fallback;
-- a `var()` or `style()` of a `--ui-card-*`, `--ui-dialog-*` or `--ui-drawer-*` name the spec doesn't derive. A dashed ident used as a value, such as the anchor name `--ui-dialog-content`, isn't a read;
-- a style query on an optional token not marked `presence`, since the query is false for a theme that leaves it unset while the fallback applies;
-- a spec token no stylesheet reads, and a `presence` token no style query tests.
+- **The spec**: an `unset` in the entry's own words that names neither the first link of its chain nor a token that link reads; a chain through a local token without `unset`; a switch fallback that is none of its options; a contrast promise against a name that is no token. A name listed twice and an `extends` of a token no spec lists throw.
+- **`theme.css` against the spec, both ways**: a section no spec module covers; a line no entry lists, or one listed under another section; a token the spec lists that `theme.css` neither declares nor lists; an optional line for a declared token, and the reverse; an optional line that isn't the spec's first link or example; entries out of `theme.css` order.
+- **The reads**: a read of a name no spec lists; a style query on an optional token not marked `presence`, and one on a switch with a value none of its options; an optional token read bare; a declared token read with a fallback, and an opt-in token read with one; a read whose fallback differs from the one the spec derives, chains included; a token no stylesheet reads; a `presence` token no style query tests; a per-component token every stylesheet reads with one fallback.
+- **The generated files**: a stale `tokens.json`, Theme builder map or locals' defaults.
 
-Each problem names the file and line, and what the spec derives. The reads outside the pilot that chain to `--ui-card-padding` (`accordion.css`, `button.css`, `choice.css`) are checked too and pass. The test feeds the check samples it must flag (a wrong fallback, a wrong link in a chain, an opt-in token read with a fallback, a `read` override ignored, an unknown name, a stray style query, a token nobody reads, a `presence` token nobody queries) and samples it must keep (multi-line chains, a comment and a string holding `var()`, an anchor name, a token the stylesheet writes, reads spread over two files).
+The scanner skips comments and strings and reads `var()` and `style()` calls with their balanced arguments, nested ones included, so a `var()` in a comment is no read and a fallback of `var(--a, 1px) var(--b, 2px)` stays one link. `tests/unit/token-catalog.test.ts` feeds each check samples it must flag and samples it must keep through the catalog's own functions, and `tests/unit/stylesheet.test.ts` does the same for the scanner. A bundle test in `pnpm check-dist` fails when a Theme builder chunk holds token description text.
 
 ## 4. Adding one token, before and after
 
-A dry run adds an opt-in edge, `--ui-drawer-border-width` with a `0px` fallback, to a scratch copy of each side and counts what a person writes. The CSS that uses it is the same on both sides and left out.
+A dry run adds an edge, `--ui-drawer-border-width` with a `0px` fallback, to a scratch copy of each side and counts what a person writes. The CSS that uses it is the same on all three and left out.
 
-| Step                       | Before (`2a0a63bb9`)                               | First version (intake)                                 | Now (read check)                                 |
-| -------------------------- | -------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------ |
-| Spec entry                 | none                                               | 8 lines in `drawer/api.ts`                             | 7 lines in `drawer/api.ts`                       |
-| `theme.css` commented line | 1 line, by hand, in sorted place                   | generated                                              | generated                                        |
-| Description                | 2 lines in `theme-token-descriptions.ts`           | from the spec                                          | from the spec                                    |
-| Tier                       | 1 line in `theme-token-tiers.ts`                   | from the spec (default)                                | from the spec (default)                          |
-| The read with its fallback | 1 line in `drawer.css`                             | generated in the intake; the hand rule reads the local | 1 line in `drawer.css`, checked against the spec |
-| Hand-written files         | 4 (`theme.css`, `drawer.css`, descriptions, tiers) | 2 (`drawer/api.ts`, `drawer.css`)                      | 2 (`drawer/api.ts`, `drawer.css`)                |
-| Lines a person writes      | 5, in 4 files                                      | 9, in 2 files (8 in the spec, 1 read)                  | 8, in 2 files (7 in the spec, 1 read)            |
-| Regenerated                | `tokens.json`, skill references                    | the same, plus `theme.css` and the intake              | the same, plus `theme.css`                       |
+| Step                       | Before (`2a0a63bb9`)                               | Pilot (`bbd679561`)                              | Now (catalog)                                                                |
+| -------------------------- | -------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Spec entry                 | none                                               | 7 lines in `drawer/api.ts`                       | 6 lines in `src/tokens/sections/drawer.ts`                                   |
+| `theme.css` commented line | 1 line, by hand, in sorted place                   | generated                                        | 1 line, by hand, checked against the spec                                    |
+| Description                | 2 lines in `theme-token-descriptions.ts`           | from the spec                                    | from the spec: "Width of the `Drawer` edge. When unset, `0px`."              |
+| Tier                       | 1 line in `theme-token-tiers.ts`                   | from the spec (default)                          | from the spec (the section's)                                                |
+| The read with its fallback | 1 line in `drawer.css`                             | 1 line in `drawer.css`, checked against the spec | 1 line in `drawer.css`, checked against the spec                             |
+| Hand-written files         | 4 (`theme.css`, `drawer.css`, descriptions, tiers) | 2 (`drawer/api.ts`, `drawer.css`)                | 3 (`drawer.ts`, `theme.css`, `drawer.css`)                                   |
+| Lines a person writes      | 5, in 4 files                                      | 8, in 2 files (7 in the spec, 1 read)            | 8, in 3 files (6 in the spec, 1 line, 1 read)                                |
+| Regenerated                | `tokens.json`, skill references                    | the same, plus `theme.css`                       | `tokens.json`, the Theme builder map, the locals' defaults, skill references |
 
-With the read check a person writes the read in the CSS as before, and `pnpm check-tokens` says when it and the spec disagree. In the dry run, leaving the read out fails with "`--ui-drawer-border-width` is in the token spec, but no component stylesheet reads it", and a read falling back to `var(--ui-border-width)` fails with the file, the line and the read the spec derives, `var(--ui-drawer-border-width, 0px)`.
+`theme.css` is hand-written again: generating it would reorder several of its sections, and `tokens.json` follows its line order. In the dry run, the entry alone fails with "`--ui-drawer-border-width`, which theme.css neither declares nor lists under "Drawer"" and "no stylesheet reads it", a read falling back to `var(--ui-border-width)` fails with the file, the line and the read the spec derives, `var(--ui-drawer-border-width, 0px)`, and a `1px` line in `theme.css` with "its spec gives 0px: the line holds the first link of its fallback, or the entry's example".
 
-Both sides still need the CHANGELOG entry, the What's new note and a theme that sets the token (the global first test), so the spec doesn't change the paperwork rule 8 of the theme fidelity plan lists, only who writes four of its items. The saving isn't typing. It is in review: the name, the fallback in `theme.css`, the fallback in the CSS and the "When unset" sentence can't disagree, and a chain written once (`extends`) can't drift when the token it extends changes its fallback, since every read of it is checked.
+Every side still needs the CHANGELOG entry, the What's new note and a theme that sets the token (the global first test), so the spec doesn't change the paperwork rule 8 of the theme fidelity plan lists, only who writes the description and the tier, and that the read and the `theme.css` line are checked. The saving isn't typing. It is in review: the name, the fallback in `theme.css`, the fallback in the CSS and the "When unset" sentence can't disagree, and a chain written once (`extends`) can't drift when the token it extends changes its fallback, since every read of it is checked.
 
 ## 5. What the schema expresses cleanly, and the escape hatches
 
 Cleanly, with no escape hatch:
 
-- **Names**: 34 of 34 derive from the component, `part`, `state`, `property`, `axis` and `max`. None needed a name written by hand.
-- **Fallback chains**: the 7 `extends` chains (Dialog to Card for gap, padding and footer padding; Drawer to Dialog for fill, padding, shadow and title size) and the optional global inside one (`--ui-surface-overlay` to `--ui-surface-raised`) expand to the reads the CSS has, character for character, and the check holds every read to them.
-- **`theme.css` lines**: 34 of 34, in their sections and order.
-- **The "When unset" sentence**: 25 of 34 descriptions are the template's sentence after a free `what`, 17 with a free `note` after it.
-- **Opt-in style-query tokens**: the 3 (`--ui-card-title-font-size`, `--ui-dialog-content-font-size`, `--ui-dialog-content-text-color`) are read bare and tested in a style query, which the check allows for opt-in tokens.
+- **Names**: all 573 parse. 220 of the 223 component entries derive their name from their fields, and the 318 keyed entries and 32 palette steps parse.
+- **Fallback chains**: 43 `extends` chains and 54 tokens whose chain has more than one link expand to the reads the CSS has, and the check holds every read to them.
+- **`theme.css` lines**: every declared and optional line, in its section and order.
+- **The "When unset" sentence**: 215 of the 314 template descriptions take the value from the chain, and 8 more add an `effect` to it.
+- **Switches**: 7, with their `options`, and every style query on them checked.
+- **Size steps**: 45 tokens, one entry each, grouped into `sizes` in `tokens.json`.
 
 Escape hatches, with counts:
 
-- **`unset`**, 9 of 34: 3 opt-in tokens, which have no chain to print, and 6 whose prose adds a clause to the chain (`` `0px`: a dialog has no lines ``, "80% of the screen, at most `650px`").
-- **`note`**, 17 of 34: free text after the template, mostly which other component reads the token or what a value does.
-- **`what`**, 34 of 34: the subject stays free text. The pilot doesn't derive "The fill of the drawer" from `part` and `property`, since that rewrites every description and `tokens.json` with it. The plain cases would derive ("Background of `Drawer`", "Shadow of `Drawer`"), but many subjects name the other components that read the token or the placement it applies to, which a template can't know.
-- **`presence`**, 3: `--ui-dialog-divider-border-width`, `--ui-drawer-handle-block-size` and `--ui-drawer-handle-inline-size` are optional tokens with a fallback that a style query also tests for being set at all. The check allows a style query on an optional token only with this field, and fails on the field when no query uses it.
-- **`read`**, 1: `--ui-drawer-divider-border-width` falls back to the local `--_border-width`, which a page can set on one drawer, while `theme.css` shows `--ui-border-width`.
-- **Modes**: 0 in the pilot. The type has `kind: "mode"` and the resolver treats one like an opt-in token, but nothing exercises it.
-- **Size-dependent values** (`-small`, `-large` suffixes the size classes set): 0 in the pilot and not in the schema. Button, Chip, Avatar and Switch need them; that is the next schema question.
-- **Computed values** (`color-mix()`, `light-dark()`, contrast clamps): 0 among these fallbacks. A fallback is a CSS string, so one passes through, but the "When unset" sentence would print the expression, so each needs `unset`.
-
-The first version had two more: `intake`, the 3 selectors the generated rule went on, and `sheet`, the stylesheet of the 5 tokens `card.css` reads for the shared header and footer rules. The read check looks at every stylesheet, so neither is needed, and the spec is a plain list.
+- **`unset`**, 91 of 314: 48 with no chain to print (31 opt-in and 17 per-component tokens) and 43 whose words add a fact the chain doesn't say ("on both sides", "and `--ui-space-2` with `.ui-large`", a chain that ends in a `light-dark()` expression). `tests/unit/build-tokens.test.ts` lists the 43. Eight of them share the shape "`x`, so ..." (`--ui-focus-border-width`: "`0px`, so the border keeps its width"), the next candidate for a field.
+- **`effect`**, 8: the shape "`x`: what it does", on the six switches with a fallback, `--ui-radio-dot-size` and `--ui-switch-thumb-checked-size`, became a field once eight entries needed it.
+- **`note`**, 129: free text after the sentence, mostly which other component reads the token or what a value does.
+- **`what`**, 314 of 314: the subject stays free text, for the pilot's reason: many subjects name the other components that read the token or the placement it applies to, which a template can't know.
+- **`override`**, 4: `--ui-button-accent-filled` and `--ui-button-on-accent-filled` (`tokenName` has no `-filled` variant, which only these two take), `--ui-menu-min-inline-size` (the one min size) and a bare read of `--ui-avatar-border-color` (a lone avatar reads it bare, so an unset theme draws no ring, while a group falls back to `--ui-surface`).
+- **`presence`**, 10, **`read`**, 27, and **`perComponent`**, 17, as the schema table says.
 
 ## 6. Naming findings
 
-All 34 names derive from the rules, so none is underivable. Two derived only by bending a rule, and the review renamed both before 6.0 locks them. Both were added in 6.0 and never released, so the CHANGELOG entry and the What's new notes that add them now carry the new names, with no Breaking entry.
+The pilot renamed two Drawer tokens before 6.0 locks them:
 
-1. **`--ui-drawer-radius` is now `--ui-drawer-block-radius`.** The bare name was the radius of a drawer at the block start or end, while the default placement, the inline start, took `--ui-drawer-inline-radius`. That inverted "the default of a family is the bare name, and modifiers add a suffix". Material sets the two to different values (`--ui-dialog-radius` and `1rem`), so one token doesn't do. Now the pair names both placements the same way, both derive with `state` (`block`, `inline`), and neither looks like the default. brutalist, material and shadcn set it.
-2. **`--ui-drawer-handle-border-color` is now `--ui-drawer-handle-bg-color`.** The handle is a bar, `--ui-space-1` by `--ui-space-8` unless a theme sets them, sized like a box, and was colored by a name that said how it is drawn (a `border-block-start`). The naming model names a color by what it paints ("an icon's color is `-text-color`") and keeps the border name only for "a line that stands in for a border", which the handle isn't. The spec derives `-bg-color` from `property: "bg-color"`, the ending section 9 gives a fill, with no new rule. Material is the one theme that sets it. The local the stylesheet reads it into, `--_handle-border-color`, keeps its name: it is a documented input, and the handle is still drawn as a border so that forced colors keep it.
+1. **`--ui-drawer-radius` is now `--ui-drawer-block-radius`.** The bare name was the radius of a drawer at the block start or end, while the default placement, the inline start, took `--ui-drawer-inline-radius`. That inverted "the default of a family is the bare name, and modifiers add a suffix". Now the pair names both placements the same way, and neither looks like the default. brutalist, material and shadcn set it.
+2. **`--ui-drawer-handle-border-color` is now `--ui-drawer-handle-bg-color`.** The handle is a bar sized like a box, and was colored by a name that said how it is drawn. The naming model names a color by what it paints and keeps the border name only for a line that stands in for a border, which the handle isn't. Material is the one theme that sets it.
 
-Other names the spec looked at and keeps:
+The naming module then parsed every name, and three didn't parse. After review they are renamed:
 
-- `--ui-card-title-font-size` is opt-in (no fallback, read only in a style query) while `--ui-dialog-title-font-size` and `--ui-drawer-title-font-size` are optional with a fallback, and the Dialog title doesn't chain to the Card one. The same name shape means two kinds, which `theme.css` doesn't show. The kinds are right (a card heading keeps its own level), so the names stay; the spec's `kind` makes the difference explicit.
-- `--ui-card-description-font-size`, `--ui-card-header-gap` and `--ui-card-actions-padding-block` carry the Card name but reach Dialog and Drawer headers and the Dialog footer. That is the family naming the guide allows ("a component token may name the thing it paints").
-- `--ui-dialog-max-inline-size` and `--ui-dialog-margin-block-start` derive with `max` and `axis: "block-start"`; the size axis comes before `-size` and the margin axis after `-margin`, as in CSS. No change.
+3. **`--ui-code-bg-alpha-dark` and `--ui-code-bg-alpha-light` are now `--ui-code-bg-strength-dark` and `--ui-code-bg-strength-light`.** A primitive ends in what it tunes, then the scheme, and an alpha only tunes a state, under `--ui-state-`. These tune how strongly the code background tints, like `--ui-border-strength-dark` beside them in the Contrast section. No theme sets them.
+4. **`--ui-field-invalid-helper-font-weight` is now `--ui-field-helper-invalid-font-weight`.** A component token puts its state after its part, as every other state in a field token does. govuk sets it.
 
-Descriptions the spec showed were stale or inconsistent, now fixed in the spec (text only, each changes `tokens.json`):
+All five were added in 6.0 and are in no release (`tests/unit/released-tokens.json` lists 5.4.3's tokens), so the CHANGELOG entries and the What's new notes that add them carry the new names, with no Breaking entry. `6.0.0-rc.7` ships `--ui-code-bg-alpha-*`, so `normalizeTheme` in `src/utils/theme.ts`, which every saved, shared and pasted Theme builder theme and `migrateLegacy` go through, maps the three old names to the new ones, and keeps a value already set under a new name.
 
-- `--ui-drawer-block-radius` said "Drawers at the inline start or end stay square". It now says they take `--ui-drawer-inline-radius`.
-- `--ui-dialog-gap` said "When unset, `--ui-card-gap`." It now names the whole chain like every other: "`--ui-card-gap`, then `--ui-space-4`".
-- `--ui-dialog-radius` said "dialogs follow `--ui-radius`". It now says "When unset, `--ui-radius`", like the others.
+Seven names read against a written rule but stay, since renaming would make them worse. `NAME_EXCEPTIONS` lists each with the rule and the reason:
+
+- `--ui-drawer-block-radius` and `--ui-drawer-inline-radius`: an axis names a size, margin or padding, never a radius, but `block` and `inline` name the edge the drawer opens from, a placement the name reads as a part.
+- `--ui-focus-ring-color`: a color says what it paints, but the ring is what it paints, and `-color`, `-width`, `-style` and `-offset` follow the `outline-*` properties the ring sets.
+- `--ui-menu-padding-block` and `--ui-menu-radius`: a new global token is named by its job, and the job is the menu surface, which the `Select` picker is too.
+- `--ui-shadow-color`: the color every shadow is drawn in, a primitive the shadows share, which no part or job name fits better.
+- `--ui-surface-raised-image`: a global token takes its variant last, but this is the image of `--ui-surface-raised`, as `--ui-surface-image` is of `--ui-surface`, so it reads and sorts with the surface it paints.
+
+Other names the pilot looked at and keeps:
+
+- `--ui-card-title-font-size` is opt-in (no fallback, read only in a style query) while `--ui-dialog-title-font-size` and `--ui-drawer-title-font-size` are optional with a fallback, and the Dialog title doesn't chain to the Card one. The kinds are right (a card heading keeps its own level), so the names stay; the spec's `kind` makes the difference explicit.
+- `--ui-card-description-font-size`, `--ui-card-header-gap` and `--ui-card-actions-padding-block` carry the Card name but reach Dialog and Drawer headers and the Dialog footer. That is the family naming the guide allows.
+- `--ui-dialog-max-inline-size` and `--ui-dialog-margin-block-start` derive with `max` and `axis: "block-start"`; the size axis comes before `-size` and the margin axis after `-margin`, as in CSS.
+
+Descriptions: the pilot fixed three that were stale or inconsistent, and the template rewords 61 of the 314 it renders, each reviewed: 27 where the template or its check forced it, and 34 where a clause said the same as the chain.
 
 ## 7. Gaps the spec makes visible
 
-Observations only; the pilot adds no token.
+Observations only; neither the pilot nor the catalog adds a token for them.
 
 - **Card has no fill, radius or shadow token**, while Dialog and Drawer each have all three. Card reads `--ui-surface`, `--ui-radius` and `--ui-shadow-elevated` directly, and `--ui-dialog-radius` falls back to `--ui-radius`, not to a Card token, unlike Dialog's gap and padding.
 - **Dialog has no edge.** Card has the opt-in `-border-width` and `-border-color` pair, Drawer an edge that is always on in `--ui-border-color-raised`, Dialog neither.
 - **Drawer content doesn't follow Dialog content.** Its title chains to `--ui-dialog-title-font-size`, but there is no `--ui-drawer-content-font-size` or `-text-color`, and the Dialog ones don't reach a drawer.
 - **Drawer footer has no block padding of its own**: Dialog has `--ui-dialog-footer-padding-block`, Drawer pads its footer with `--ui-drawer-padding` on every side.
-- **Parts the API doesn't list.** The names use `title` and `description` (Card), `divider` (Dialog, Drawer) and `handle` (Drawer, a pseudo-element), none of which is a part in an `api.ts`, so `part` is a free word and can't be checked against the anatomy.
+- **`part` is a free word.** The spec modules import nothing from `api.ts`, so a part such as `title`, `divider` or `handle` is checked by the naming grammar, not against a component's anatomy.
 - **A token the CSS writes.** `card.css` sets `--ui-card-padding` on `.ui-actions`, so a `Button` in the actions caps how far it pulls itself out. The spec has no way to say that a component also sets a theme token as a channel to its children; the read check ignores the write, since it isn't a read.
-- **Chains from outside the pilot.** `--ui-accordion-padding`, `--ui-choice-card-padding` and `Button` read `--ui-card-padding` with fallbacks of their own writing. The check holds their `var(--ui-card-padding, ...)` to the spec, but their own tokens stay hand-written until those components join it.
 
 ## 8. Cost
 
-- **Code.** `tokens.ts` 131 lines, `build-tokens.mjs` 229, the test 433, the types 36. The spec data is 294 lines across three `api.ts` files, replacing 109 lines in the description and tier tables, which gained 23 to merge the spec in. The three stylesheets are as hand-written as before the pilot: they differ from `2a0a63bb9` only by the two renames, 5 lines.
-- **A second source of truth for reads.** The fallback is written twice, in the spec and in the CSS, and the check keeps them equal. Changing a fallback means editing both, where the intake changed one; the check names the lines to change.
-- **Spelling, not meaning.** The check compares the text of each call with whitespace normalized, so `var(--ui-x, 0)` and `var(--ui-x, 0px)` differ, and a read through a local (`--_gap: var(--ui-card-gap, ...)` then `var(--_gap)`) is checked where the token is read, not where the local is used. That is the rule `tests/unit/theme-tokens.test.ts` already applies ("every read site uses the same fallback").
-- **Time.** `pnpm check-tokens` takes about 0.15s and parses 68 stylesheets.
+- **Code.** `stylesheet.mjs` 408 lines, `token-names.ts` 454, the catalog modules in `src/tokens/` 1,111 and `build-tokens.mjs` 83. The spec data is 4,347 lines in 52 section modules, and replaces the description and tier tables (1,321 lines), the pilot resolver (131) and `tokens-json.ts` (109). The unit tests gain 1,993 lines and lose 1,011: `token-catalog.test.ts`, `token-names.test.ts` and `stylesheet.test.ts` are new, and `theme-tokens.test.ts` and `build-tokens.test.ts` shrink.
+- **The Theme builder bundle.** Its chunk is 25 KB (3 KB compressed), against 177 KB (39 KB) with the pilot and about 69 KB before it. Its client code reads the generated name, type and promise map and imports nothing from `src/tokens/`, and the bundle test keeps it so.
+- **Facts written twice.** The fallback is written in the spec and in each CSS read, and each optional line in the spec and in `theme.css`; the checks keep them equal and name the lines to change.
+- **Spelling, not meaning.** The read check compares the text of each call with whitespace normalized, so `var(--ui-x, 0)` and `var(--ui-x, 0px)` differ, and a read through a local is checked where the token is read, not where the local is used.
+- **Time.** `pnpm check-tokens` takes about 0.3s for `theme.css` and 71 stylesheets.
 
-What the review removed with the intake: one more custom property per read and 34 intake locals set on every Accordion, Card, Dialog and Drawer; the move of 10 reads from a part to the root, which stopped a token set on the part itself from applying; the docs tables hiding the locals and `check-css-vars` exempting their `375px` and `650px` fallbacks; three stylesheets that started with a generated block, listed under `sections` in `scripts/generated-files.json`; and the two `api.ts` class scans (`src/component-api/catalog.ts`, `checkClasses`) skipping `tokens`, since Card's intake selector named `.ui-dialog` and `.ui-drawer`. The spec holds no selector now, so both scans read it again.
+## 9. Checks it replaces
 
-## 9. Checks it makes redundant for these components
+Each rule moved to the module that owns it, and the copies are deleted:
 
-The generator and the read check make these hold by construction for the piloted tokens. The tests stay, since the other components still need them:
+- `tests/unit/theme-tokens.test.ts` lost the section headers, the palette and local rows, the unknown reads, the declared once rule, the parser tests (now in `tests/unit/token-catalog.test.ts`), the type and `tokens.json` tests (now in `tests/unit/build-tokens.test.ts`), the stale description and tier tests (both derived now), the opt-in "When unset" test (the type requires `unset`), the promise names (the spec check) and the one fallback and declared read rules (the read check).
+- `tests/unit/css-properties.test.ts` lost its suffix regex: a component token's ending is `nameProblem` in the naming module.
 
-- `tests/unit/theme-tokens.test.ts`: "an optional token has one fallback" (every read must equal the one the spec derives), "an opt-in token says what an unset theme gets" (the resolver refuses an opt-in token without `unset`), "every token has a description and no description is stale" and "every token has a tier, and no tier is stale" (both derived), and the sorted `theme.css` sections.
-- `tests/unit/css-properties.test.ts`: the ending rule, since `property` is a closed union. A `part` or `state` word is still free text, so the synonym rules still matter.
+Contrast, global first, scaled tokens, inline text sizes and the primitive block stay repo-wide rules in `theme-tokens.test.ts`, read from the catalog, since they are about themes and values.
 
-Not redundant: global first, scaled tokens, the contrast rules for themes and `tokens.json` types, which are about themes and values, not the spec.
+## 10. Gates
 
-## 10. No other public change
+The work went in eight steps: the scanner, the naming module, the catalog, the build, the locals' fallback chains, the template, the renames and the final checks.
 
-- `node scripts/computed-styles.mjs --ref 2a0a63bb9` (no `--expect`): 0 differences in bootstrap, default, govuk, material and vice-city, every scheme and contrast, and 64 in brutalist and 72 in shadcn, all on the Select page: the group headings of the select picker, which `b2baa5996` on `feat/new-components-and-fixes` changed and the merge brought in. Against `b2baa5996`, which is `2a0a63bb9` plus that commit, every theme has 0 differences.
-- No page the audit renders opens a dialog or drawer, so a scratch page also rendered every Card, Dialog, Drawer and Accordion example with each `dialog` open, in every theme, light and dark, plain, with all 34 tokens set to distinct values (under their old names on `2a0a63bb9`'s side), and with `--ui-dialog-divider-border-width: 0` and a zero handle size: 0 differences over 28,612 element snapshots against `2a0a63bb9`'s CSS, once the page had settled for four frames. The same page with the tokens set on one side only showed 9,158 differences, so the page detects a change.
-- `tokens.json` differs from `2a0a63bb9` only by the two renamed keys and names and the three descriptions, plus the Drawer description that names `--ui-drawer-block-radius`; the skill references follow it.
-- `tests/e2e/themes.spec.ts`, `contrast.spec.ts`, `stress.spec.ts` and `stress-data-display.spec.ts` in Chromium, light and dark, with `--ignore-snapshots`: 265 passed.
+- **Computed styles.** `node scripts/computed-styles.mjs --ref <base>` with no `--expect`, which now also measures every page with every dialog and drawer open as a modal, every menu and other popover open, a toast in every toaster, and each select picker open: 0 differences in all 7 themes after each of the first five steps, and after the renames against `8f1eb397c` (bootstrap, brutalist, default, govuk, material, shadcn and vice-city, in 28 minutes). The template step changed descriptions only.
+- **`tokens.json`.** Byte-identical through the catalog step. The build step changed its format only: `kind` replaces `optional`, the `fallback` chain replaces `example` for optional tokens, and `options` and `sizes` are new. The locals' chains left it as it was, the template changed 61 `$description` values and nothing else, key order included, the `effect` field left it byte-identical, and the renames changed the three names only.
+- **The Theme builder bundle test** in `pnpm check-dist`, from the build step on.
+- **The theme browser tests.** `tests/e2e/themes.spec.ts`, `contrast.spec.ts`, `stress.spec.ts` and `stress-data-display.spec.ts` in Chromium, light and dark, with `--ignore-snapshots`: 265 passed, none flaky or skipped, as before the catalog work.
+- **`pnpm check`**: exits 0.
 
 ## 11. Recommendation
 
-**Extend.** Before 6.0, while names can still move:
+**Merge with the pilot**, so the catalog lands in its final shape before 6.0 locks the names. Then:
 
-1. Move every component's tokens into its `api.ts` with this schema, adding size suffixes (`-small`, `-large`) and exercising modes on Button. The name derivation is the part 6.0 needs most: it turns the naming rules into a type, and the two renames above are the kind of thing it finds.
-2. Generate the `theme.css` lines, descriptions and tiers from it, as the pilot does.
-3. Check the reads, as the pilot now does: every `var()` of a spec token in the component CSS equals the read the spec derives, no stylesheet reads a component token the spec doesn't define, and every spec token is read. The CSS stays hand-written, with no new locals, no hidden docs rows and no partly generated stylesheets.
-4. Settle each component's names and descriptions in the same pass, as the review did for Drawer and Dialog.
-
-Stop instead if the size suffixes and modes don't fit the schema without escape hatches on most entries: the pilot only shows that the plain optional tokens fit, and those are the easy two thirds.
+1. Name the three renames since `6.0.0-rc.7` in the pull request description, with the other changes since the last candidate. Fredahead, on rc.7, sets none of them.
+2. Decide whether the "`x`, so ..." shape of section 5 becomes a field.
+3. Take the gaps of section 7 one at a time, each with a theme that needs it, as the global first rule asks.

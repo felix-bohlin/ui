@@ -655,9 +655,9 @@
       --_focus-border-color: var(--ui-focus-border-color, var(--_border-color));
       --_helper-text-color: var(--ui-invalid-text);
 
-      @container style(--ui-field-invalid-helper-font-weight) {
+      @container style(--ui-field-helper-invalid-font-weight) {
         :where(.ui-start-text, .ui-end-text) {
-          font-weight: var(--ui-field-invalid-helper-font-weight);
+          font-weight: var(--ui-field-helper-invalid-font-weight);
         }
       }
     }

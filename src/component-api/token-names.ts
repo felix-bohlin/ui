@@ -287,11 +287,41 @@ export const parseTokenName = (name: string): ParsedName | undefined => {
   return undefined
 }
 
-export const NAME_EXCEPTIONS: Record<string, { renamed: string }> = {
-  "--ui-code-bg-alpha-dark": { renamed: "--ui-code-bg-strength-dark" },
-  "--ui-code-bg-alpha-light": { renamed: "--ui-code-bg-strength-light" },
-  "--ui-field-invalid-helper-font-weight": {
-    renamed: "--ui-field-helper-invalid-font-weight",
+export const NAME_EXCEPTIONS = {
+  "--ui-drawer-block-radius": {
+    reason:
+      "`block` names the edge the drawer opens from, a placement the name reads as a part, not the axis of the radius",
+    rule: "an axis names a size, margin or padding, never a radius",
+  },
+  "--ui-drawer-inline-radius": {
+    reason:
+      "`inline` names the edge the drawer opens from, a placement the name reads as a part, not the axis of the radius",
+    rule: "an axis names a size, margin or padding, never a radius",
+  },
+  "--ui-focus-ring-color": {
+    reason:
+      "the ring is what it paints: `-color`, `-width`, `-style` and `-offset` follow the `outline-*` properties the ring sets",
+    rule: "a color says what it paints, never a bare `-color`",
+  },
+  "--ui-menu-padding-block": {
+    reason:
+      "the job is the menu surface, which the `Select` picker is too, so `menu.css` and `select.css` read it",
+    rule: "a new global token is named by its job, not a component",
+  },
+  "--ui-menu-radius": {
+    reason:
+      "the job is the menu surface, which the `Select` picker is too, so `menu.css` and `select.css` read it",
+    rule: "a new global token is named by its job, not a component",
+  },
+  "--ui-shadow-color": {
+    reason:
+      "the color every shadow is drawn in, a primitive the shadows share, which no part or job name fits better",
+    rule: "a `--ui-shadow-*` token names a shadow by its job, and a color says what it paints",
+  },
+  "--ui-surface-raised-image": {
+    reason:
+      "the image of `--ui-surface-raised`, as `--ui-surface-image` is the image of `--ui-surface`, so it reads and sorts with the surface it paints",
+    rule: "a global token takes its variant or state as its last word",
   },
 }
 
@@ -382,7 +412,7 @@ const endingType = (ending: string) =>
   /^(margin|padding)|size$/.test(ending) ? "dimension" : ENDING_TYPES[ending]
 
 export const tokenType = (name: string) => {
-  const parsed = parseTokenName(NAME_EXCEPTIONS[name]?.renamed ?? name)
+  const parsed = parseTokenName(name)
   if (!parsed) return undefined
   const { ending, family = "", role, tuning } = parsed
   if (tuning) return tuning === "source" ? "color" : "number"

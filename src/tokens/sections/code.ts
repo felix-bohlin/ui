@@ -7,7 +7,7 @@ export default {
   tokens: {
     "--ui-code-bg-color": {
       description:
-        "Background of inline `code` in rich text and `Typography`. `--ui-text` at `--ui-code-bg-alpha-light` in light mode and `--ui-code-bg-alpha-dark` in dark mode, fainter with more contrast so the text stands out.",
+        "Background of inline `code` in rich text and `Typography`. `--ui-text` at `--ui-code-bg-strength-light` in light mode and `--ui-code-bg-strength-dark` in dark mode, fainter with more contrast so the text stands out.",
     },
     "--ui-code-block-bg-color": {
       description:

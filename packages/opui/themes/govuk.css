@@ -75,7 +75,7 @@
       clamp(1.25rem, 3.75vi, 1.875rem) * var(--ui-space-scale) / 1.25
     );
     --ui-field-helper-font-size: 1.1875rem;
-    --ui-field-invalid-helper-font-weight: var(--ui-font-weight-label);
+    --ui-field-helper-invalid-font-weight: var(--ui-font-weight-label);
     --ui-field-label-font-size: 1.1875rem;
     --ui-field-label-font-weight: 400;
     --ui-field-padding-inline: calc(0.3125rem * var(--ui-space-scale) / 1.25);

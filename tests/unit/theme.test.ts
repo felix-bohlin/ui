@@ -143,6 +143,26 @@ describe("normalizeTheme", () => {
       }).tokens,
     ).toEqual({ "--ui-icon-check": icon })
   })
+
+  test("renames the tokens a theme saved from a release candidate may hold, keeping a value set under the new name", () => {
+    expect(
+      normalizeTheme({
+        preset: null,
+        tokens: {
+          "--ui-code-bg-alpha-dark": "8%",
+          "--ui-code-bg-alpha-light": "10%",
+          "--ui-code-bg-strength-light": "14%",
+          "--ui-field-invalid-helper-font-weight": "700",
+          "--ui-radius": "1rem",
+        },
+      }).tokens,
+    ).toEqual({
+      "--ui-code-bg-strength-dark": "8%",
+      "--ui-code-bg-strength-light": "14%",
+      "--ui-field-helper-invalid-font-weight": "700",
+      "--ui-radius": "1rem",
+    })
+  })
 })
 
 describe("migrateLegacy", () => {
@@ -191,6 +211,19 @@ describe("migrateLegacy fallbacks", () => {
     ).toEqual({
       preset: null,
       tokens: { "--ui-button-radius": "0.5rem", "--ui-radius": "1rem" },
+    })
+  })
+
+  test("renames the tokens renamed since a release candidate", () => {
+    expect(
+      migrateLegacy((key) =>
+        key === "opui-custom-theme"
+          ? { "--ui-code-bg-alpha-dark": "8%", "--ui-radius": "1rem" }
+          : null,
+      ),
+    ).toEqual({
+      preset: null,
+      tokens: { "--ui-code-bg-strength-dark": "8%", "--ui-radius": "1rem" },
     })
   })
 })

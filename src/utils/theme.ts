@@ -227,9 +227,22 @@ export const exportCss = (theme: Theme, icons?: IconBlock | null) => {
   return `${fonts}${custom ? `${base.trimEnd()}\n\n${custom}` : base}`
 }
 
+const RENAMED_TOKENS = new Map([
+  ["--ui-code-bg-alpha-dark", "--ui-code-bg-strength-dark"],
+  ["--ui-code-bg-alpha-light", "--ui-code-bg-strength-light"],
+  [
+    "--ui-field-invalid-helper-font-weight",
+    "--ui-field-helper-invalid-font-weight",
+  ],
+])
+
 export const normalizeTheme = (value: unknown): Theme => {
   if (!value || typeof value !== "object") return emptyTheme()
   const { preset, tokens } = value as Partial<Theme>
+  const entries = Object.entries(
+    tokens && typeof tokens === "object" ? tokens : {},
+  )
+  const names = new Set(entries.map(([name]) => name))
   return {
     preset:
       typeof preset === "string" &&
@@ -238,12 +251,16 @@ export const normalizeTheme = (value: unknown): Theme => {
         : null,
     tokens: sortTokens(
       Object.fromEntries(
-        Object.entries(
-          tokens && typeof tokens === "object" ? tokens : {},
-        ).filter(
-          ([name, token]) =>
-            typeof token === "string" && isSafeToken(name, token),
-        ),
+        entries
+          .filter(([name]) => !names.has(RENAMED_TOKENS.get(name) ?? ""))
+          .map(
+            ([name, token]) =>
+              [RENAMED_TOKENS.get(name) ?? name, token] as const,
+          )
+          .filter(
+            ([name, token]) =>
+              typeof token === "string" && isSafeToken(name, token),
+          ),
       ),
     ),
   }

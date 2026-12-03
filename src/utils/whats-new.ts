@@ -863,7 +863,7 @@ export const whatsNew = {
     },
     `Placeholders and helper text read <a href="#api"><code>--ui-text-subtle</code></a>. Themes can set <code>--ui-field-bg-color</code>, <code>--ui-field-padding-inline</code>, <code>--ui-field-padding-inline-large</code> and <code>--ui-field-placeholder-text-color</code>.`,
     `Themes can set <a href="#api"><code>--ui-field-gap</code></a> for the space around the control, <code>--ui-field-line-height</code> for its text, and <code>--ui-field-accent</code> for the border of a field the pointer focused and the caret, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-invalid-helper-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and material themes do.`,
+    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-helper-invalid-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and material themes do.`,
     components(
       `<a href="#hidden-label">Hidden label</a> with <code>hideLabel</code>.`,
     ),
@@ -913,7 +913,7 @@ export const whatsNew = {
     },
   ],
   form: [
-    `Themes can set <a href="#api"><code>--ui-field-group-gap</code></a> for the space between the fields of a group, <code>--ui-fieldset-legend-gap</code> for the space under a legend and <code>--ui-field-invalid-helper-font-weight</code> for the end text of an invalid fieldset, as the govuk theme does.`,
+    `Themes can set <a href="#api"><code>--ui-field-group-gap</code></a> for the space between the fields of a group, <code>--ui-fieldset-legend-gap</code> for the space under a legend and <code>--ui-field-helper-invalid-font-weight</code> for the end text of an invalid fieldset, as the govuk theme does.`,
     components(
       `A <a href="#without-fieldset"><code>Fieldset</code> rendered as another element</a> names itself from its <code>FieldLegend</code>.`,
     ),

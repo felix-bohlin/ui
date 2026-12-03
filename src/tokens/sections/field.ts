@@ -77,7 +77,7 @@ export default {
       kind: "optional",
       tier: "component",
     },
-    "--ui-field-invalid-helper-font-weight": {
+    "--ui-field-helper-invalid-font-weight": {
       description: {
         unset: "they keep the weight around them",
         what: "Font weight of the start and end text of an invalid `Field`, and of the end text of an invalid `Fieldset`",

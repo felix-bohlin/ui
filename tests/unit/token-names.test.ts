@@ -242,19 +242,17 @@ describe("parsing a name", () => {
     ])
   })
 
-  test("every token in tokens.json parses, or is an exception until it is renamed", () => {
+  test("every token in tokens.json parses", () => {
     expect(names.length).toBeGreaterThan(500)
-    expect(
-      names.filter((name) => !parseTokenName(name) && !NAME_EXCEPTIONS[name]),
-    ).toEqual([])
+    expect(names.filter((name) => !parseTokenName(name))).toEqual([])
   })
 
-  test("every exception is a token that doesn't parse, renamed to one that does", () => {
-    for (const [name, { renamed }] of Object.entries(NAME_EXCEPTIONS)) {
+  test("every exception is a token that parses, kept against a rule with a reason", () => {
+    for (const [name, { reason, rule }] of Object.entries(NAME_EXCEPTIONS)) {
       expect(names, name).toContain(name)
-      expect(parseTokenName(name), name).toBeUndefined()
-      expect(parseTokenName(renamed), renamed).toBeDefined()
-      expect(names, renamed).not.toContain(renamed)
+      expect(parseTokenName(name), name).toBeDefined()
+      expect(reason, name).not.toBe("")
+      expect(rule, name).not.toBe("")
     }
   })
 })
@@ -310,7 +308,7 @@ test("a token's design token type follows from its parts", () => {
     [
       "--ui-button-accent-filled",
       "--ui-card-padding-block",
-      "--ui-code-bg-alpha-dark",
+      "--ui-code-bg-strength-dark",
       "--ui-ease-enter",
       "--ui-ease-move",
       "--ui-focus-ring-style",

@@ -1,10 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { expect, test } from "vitest"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
-import {
-  NAME_EXCEPTIONS,
-  nameProblem,
-} from "../../src/component-api/token-names"
+import { nameProblem } from "../../src/component-api/token-names"
 import { stripComments } from "../../src/utils/package-source"
 import { themeTokens } from "../../src/utils/theme-tokens"
 
@@ -82,7 +79,7 @@ const problem = (name: string) => {
   ) {
     return "say what the color paints: -bg-color, -text-color or -border-color"
   }
-  if (!(name in NAME_EXCEPTIONS)) return nameProblem(name)
+  return nameProblem(name)
 }
 
 test.each([

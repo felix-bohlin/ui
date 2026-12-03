@@ -456,7 +456,7 @@
   "--ui-field-group-gap": {
     "type": "dimension"
   },
-  "--ui-field-invalid-helper-font-weight": {
+  "--ui-field-helper-invalid-font-weight": {
     "type": "fontWeight"
   },
   "--ui-field-line-height": {
@@ -1601,10 +1601,10 @@
   "--ui-border-strength-light": {
     "type": "number"
   },
-  "--ui-code-bg-alpha-dark": {
+  "--ui-code-bg-strength-dark": {
     "type": "number"
   },
-  "--ui-code-bg-alpha-light": {
+  "--ui-code-bg-strength-light": {
     "type": "number"
   },
   "--ui-control-accent-max-chroma-dark": {

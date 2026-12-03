@@ -292,9 +292,12 @@ export const keywords = [
       size still follows density: <code>calc(2.25rem * var(--ui-density))</code
       >. A theme that also sets its own density writes the length it wants at
       that density, <code>calc(2rem * var(--ui-density) / 0.9)</code>. The same
-      goes for the spacing steps and <code>--ui-space-scale</code>. Each size
-      token says which primitive token it follows in <code>tokens.json</code>,
-      as <code>scaledBy</code>.
+      goes for the spacing steps and <code>--ui-space-scale</code>.
+      <code>tokens.json</code> says which primitive a length token follows, as
+      <code>scaledBy</code>: every gap, padding, margin and inset follows
+      <code>--ui-space-scale</code>, and the size of every control part
+      <code>--ui-density</code>, except the few that follow neither, such as the
+      icon sizes, the drawer's panel and the safe-area insets.
     </p>
   </section>
 

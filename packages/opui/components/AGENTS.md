@@ -624,12 +624,12 @@ When a component gains a shadow-only edge or a color-only state, it gets a block
 
 `npx opui-css check` reads a theme with the rules in `packages/opui/bin/theme-rules.mjs`, pure functions over the scanned stylesheet and the facts in `tokens.json`, each with its section on the Customizing guide (`#check-<rule>`). `tests/unit/theme-tokens.test.ts` runs them on every example theme, with its exceptions in `THEME_CHECK_EXCEPTIONS`, and `tests/unit/theme-check.test.ts` on the samples each must flag and keep and on every value a Theme builder control writes:
 
-- `contrast-revert` (warning): a literal color on a token with a contrast `promise` is set again under both contrast triggers, or the colors it promises contrast against are literals too.
+- `contrast-revert` (warning): a literal on a token with `followsContrast`, derived by `src/tokens/contrast.ts`, or a literal color on a token with a contrast `promise`, is set again under both contrast triggers, in any order; for a token with a promise it may instead pin the colors it promises contrast against as literals too.
 - `em-unit` (warning): a token with `unit: "em"` takes a multiple of `em`.
 - `every-scope` (error): a token with `scopes` set on the root element is set on those scopes too.
 - `renamed-token` (error): a renamed token is set by its new name.
 - `restated-fallback` (warning): a line doesn't repeat what the components read when the token is unset.
-- `scaled-size` (warning): a length on a token with `scaledBy` keeps that primitive.
+- `scaled-size` (warning): a `px` or `rem` length on a token with `scaledBy` keeps that primitive. `pnpm check-tokens` fails on a length token whose name names a space or the size of a part and that has neither `scaledBy` nor an `unscaled` reason in its spec entry (`scaleProblems` in `src/tokens/checks.ts`).
 - `switch-ancestor` (error): a switch token with `queriedBy` is set on an ancestor of those components.
 - `switch-value` (error): a switch token takes one of its `options`.
 - `unknown-token` (error): every `--ui-*` property a theme sets is a token.

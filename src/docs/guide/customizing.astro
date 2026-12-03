@@ -165,18 +165,27 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
     </p>
     <h3 id="check-contrast-revert">contrast-revert</h3>
     <p>
-      Warning. A color token with a <code>promise</code> in
-      <code>tokens.json</code>, such as <code>--ui-text</code>, or one that
-      stands in for it, such as <code>--ui-button-on-accent</code> for
-      <code>--ui-palette-on-strong</code>, is set to a literal color: one with
-      no <code>var()</code>, or a relative color with a fixed lightness. More
-      contrast, <code>@media (prefers-contrast: more)</code> and
-      <code>.ui-contrast-more</code>, tightens the colors the theme derives, and
-      a literal keeps its value there. Set it again, or to
-      <code>revert-layer</code>, under both, as the example themes do. The rule
-      stays quiet when the colors the token promises contrast against are
-      literals your theme keeps under more contrast too, since the pair you
-      measured doesn't change, and for a token without a promise.
+      Warning. A token whose value more contrast changes, which
+      <code>tokens.json</code> marks <code>followsContrast</code>, such as
+      <code>--ui-border-color</code> or <code>--ui-focus-ring-width</code>, or a
+      color token with a <code>promise</code>, such as
+      <code>--ui-text-strong</code>, or one that stands in for it, such as
+      <code>--ui-button-on-accent</code> for <code>--ui-palette-on-strong</code
+      >, is set to a literal: a color with no <code>var()</code>, or a relative
+      color with a fixed lightness, or for another type any value with no
+      <code>var()</code>. More contrast,
+      <code>@media (prefers-contrast: more)</code> and
+      <code>.ui-contrast-more</code>, changes what <code>theme.css</code> sets
+      for the token, or what it reads, and a literal keeps its value there. Set
+      it again, or to <code>revert-layer</code>, under both, as the example
+      themes do. The rule checks that a line under each exists, not where it
+      sits: with the same <code>:where()</code> selectors the later line wins,
+      so put the more-contrast blocks after the lines they override. For a token
+      with a promise it stays quiet when the colors the token promises contrast
+      against are literals your theme keeps under more contrast too, since the
+      pair you measured doesn't change. A literal that is already as strong as
+      more contrast asks, such as a 3px focus ring, is one to except with the
+      reason.
     </p>
     <h3 id="check-em-unit">em-unit</h3>
     <p>
@@ -218,13 +227,17 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
     </p>
     <h3 id="check-scaled-size">scaled-size</h3>
     <p>
-      Warning. A token with <code>scaledBy</code> in <code>tokens.json</code>
-      follows <code>--ui-density</code> or <code>--ui-space-scale</code>, and a
+      Warning. <code>tokens.json</code> gives each length token a theme sets the
+      primitive it follows as <code>scaledBy</code>:
+      <code>--ui-space-scale</code> for a gap, padding, margin or inset, and
+      <code>--ui-density</code> for the size of a control part. A
       <code>px</code> or <code>rem</code> length that reads neither, nor another
       scaled token, keeps its size when they change. Write
       <code>calc(2rem * var(--ui-density))</code>, or
       <code>calc(2rem * var(--ui-density) / 0.9)</code> for 2rem at a density of
-      0.9.
+      0.9. A length in <code>em</code> or <code>ex</code> follows the text and
+      passes. The few lengths that follow neither, such as the icon sizes, the
+      drawer's panel and the safe-area insets, have no <code>scaledBy</code>.
     </p>
     <h3 id="check-switch-ancestor">switch-ancestor</h3>
     <p>

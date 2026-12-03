@@ -114,7 +114,7 @@ const declaredProperties = (css) =>
 
 const optionalLines = (css) =>
   scanStylesheet(css)
-    .comments.map(({ text }) => text)
+    .comments.map(({ text }) => text.replace(/^\s*Example:/, ""))
     .filter((text) => OPTIONAL_TOKEN.test(text))
 
 const styleSources = (file, source) => {

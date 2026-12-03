@@ -134,6 +134,14 @@ export const themeCssProblems = (
         problems.push(
           `${at} lists ${line.name}: ${line.value}, but its spec gives ${token.line}: the line holds the first link of its fallback, or the entry's example`,
         )
+      } else if (line.optional && !line.example && token.example) {
+        problems.push(
+          `${at} lists ${line.name}: ${line.value} as if an unset theme got it, but it is the entry's example: write /* Example: ${line.name}: ${line.value}; */`,
+        )
+      } else if (line.example && !token.example) {
+        problems.push(
+          `${at} marks ${line.name}: ${line.value} as an example, but it is what an unset theme gets, the first link of its fallback: drop "Example:"`,
+        )
       }
     }
     const order = lines

@@ -24,7 +24,7 @@
     --ui-palette-chroma: 0.5;
     --ui-palette-hue: 222.8;
     --ui-palette-hue-rotate-by: 0;
-    /* --ui-palette-source: oklch(0.58 calc(0.21 * 0.5) 240); */
+    /* Example: --ui-palette-source: oklch(0.58 calc(0.21 * 0.5) 240); */
 
     /* Gray palette also lives in core/palette.css. */
     --ui-gray-chroma: 0.01;
@@ -62,7 +62,7 @@
     --ui-font-size-800: 2.5rem;
     --ui-font-size-900: 3.5rem;
     /* --ui-font-size-control-small: var(--ui-font-size-small); */
-    /* --ui-font-size-control-large: var(--ui-font-size-control); */
+    /* Example: --ui-font-size-control-large: var(--ui-font-size-control); */
 
     --ui-fluid-min-inline-size: 20rem;
     --ui-fluid-max-inline-size: 48rem;
@@ -79,12 +79,12 @@
     --ui-line-height-tight: 1.25;
     --ui-line-height-compact: 1.5;
     --ui-line-height-body: 1.75;
-    /* --ui-rich-text-line-height: var(--ui-line-height-body); */
+    /* Example: --ui-rich-text-line-height: var(--ui-line-height-body); */
 
     --ui-rhythm-step: 0.25rem;
     /* --ui-rich-text-flow-gap: 1.25em; */
-    /* --ui-rich-text-heading-margin-block-start: 1.5em; */
-    /* --ui-rich-text-heading-margin-block-end: 0.5em; */
+    /* Example: --ui-rich-text-heading-margin-block-start: 1.5em; */
+    /* Example: --ui-rich-text-heading-margin-block-end: 0.5em; */
 
     --ui-underline-offset: 2px;
     --ui-underline-offset-small: 1px;
@@ -107,15 +107,15 @@
 
     /* Field / input */
     /* --ui-field-accent: var(--ui-primary); */
-    /* --ui-field-affix-bg-color: var(--ui-surface-tonal); */
+    /* Example: --ui-field-affix-bg-color: var(--ui-surface-tonal); */
     /* --ui-field-bg-color: var(--ui-surface); */
-    /* --ui-field-disabled-bg-color: var(--ui-surface-tonal); */
+    /* Example: --ui-field-disabled-bg-color: var(--ui-surface-tonal); */
     /* --ui-field-end-text-gap: var(--ui-field-gap); */
     /* --ui-field-focus-border-color: var(--ui-focus-border-color); */
     /* --ui-field-font-size: var(--ui-font-size-control); */
     /* --ui-field-gap: var(--ui-space-1); */
     /* --ui-field-group-gap: var(--ui-space-5); */
-    /* --ui-field-helper-invalid-font-weight: var(--ui-font-weight-label); */
+    /* Example: --ui-field-helper-invalid-font-weight: var(--ui-font-weight-label); */
     /* --ui-field-line-height: var(--ui-line-height-tight); */
     /* --ui-field-padding-inline-small: var(--ui-field-padding-inline); */
     /* --ui-field-padding-inline: var(--ui-space-2); */
@@ -129,17 +129,17 @@
 
     /* Accordion */
     /* --ui-accordion-bg-color: var(--ui-surface); */
-    /* --ui-accordion-border-color: var(--ui-border-color); */
-    /* --ui-accordion-content-font-size: var(--ui-font-size-body); */
+    /* Example: --ui-accordion-border-color: var(--ui-border-color); */
+    /* Example: --ui-accordion-content-font-size: var(--ui-font-size-body); */
     /* --ui-accordion-icon-size: var(--ui-control-icon-size); */
     /* --ui-accordion-padding: var(--ui-card-padding); */
     /* --ui-accordion-padding-inline: var(--ui-accordion-padding); */
     /* --ui-accordion-summary-bg-color: transparent; */
-    /* --ui-accordion-summary-border-color: var(--ui-border-color); */
-    /* --ui-accordion-summary-font-size: var(--ui-font-size-body); */
+    /* Example: --ui-accordion-summary-border-color: var(--ui-border-color); */
+    /* Example: --ui-accordion-summary-font-size: var(--ui-font-size-body); */
     /* --ui-accordion-summary-font-weight: var(--ui-font-weight-heading); */
-    /* --ui-accordion-summary-open-bg-color: var(--ui-surface-tonal); */
-    /* --ui-accordion-summary-open-text-color: var(--ui-text-strong); */
+    /* Example: --ui-accordion-summary-open-bg-color: var(--ui-surface-tonal); */
+    /* Example: --ui-accordion-summary-open-text-color: var(--ui-text-strong); */
     /* --ui-accordion-summary-padding-block: var(--ui-accordion-padding); */
     /* --ui-accordion-summary-text-color: currentColor; */
 
@@ -210,7 +210,7 @@
     /* --ui-card-gap: var(--ui-space-4); */
     /* --ui-card-header-gap: 0px; */
     /* --ui-card-padding: var(--ui-space-4); */
-    /* --ui-card-title-font-size: var(--ui-font-size-body); */
+    /* Example: --ui-card-title-font-size: var(--ui-font-size-body); */
 
     /* Carousel */
     /* --ui-carousel-button-icon-size: 60%; */
@@ -222,7 +222,7 @@
     /* --ui-chip-bg-color: var(--ui-surface-tonal); */
     /* --ui-chip-border-width: var(--ui-border-width); */
     /* --ui-chip-font-size: var(--ui-font-size-caption); */
-    /* --ui-chip-font-weight: var(--ui-font-weight-emphasis); */
+    /* Example: --ui-chip-font-weight: var(--ui-font-weight-emphasis); */
     /* --ui-chip-gap: var(--ui-space-1); */
     /* --ui-chip-icon-padding-inline: var(--ui-space-1); */
     /* --ui-chip-icon-size: var(--ui-control-icon-size); */
@@ -234,8 +234,8 @@
 
     /* Dialog */
     /* --ui-dialog-bg-color: var(--ui-surface-overlay); */
-    /* --ui-dialog-content-font-size: var(--ui-font-size-small); */
-    /* --ui-dialog-content-text-color: var(--ui-text-subtle); */
+    /* Example: --ui-dialog-content-font-size: var(--ui-font-size-small); */
+    /* Example: --ui-dialog-content-text-color: var(--ui-text-subtle); */
     /* --ui-dialog-divider-border-width: 0px; */
     /* --ui-dialog-footer-gap: var(--ui-space-2); */
     /* --ui-dialog-footer-padding-block: var(--ui-card-actions-padding-block); */
@@ -269,8 +269,8 @@
     /* --ui-list-item-font-size: var(--ui-font-size-small); */
     /* --ui-list-item-gap: var(--ui-space-4); */
     /* --ui-list-item-hover-bg-color: oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent)); */
-    /* --ui-list-item-hover-border-color: var(--ui-border-color); */
-    /* --ui-list-item-hover-text-color: var(--ui-text-strong); */
+    /* Example: --ui-list-item-hover-border-color: var(--ui-border-color); */
+    /* Example: --ui-list-item-hover-text-color: var(--ui-text-strong); */
     /* --ui-list-item-padding-block: var(--ui-space-2); */
     /* --ui-list-item-padding-inline: var(--ui-space-4); */
     /* --ui-list-item-radius: 0px; */
@@ -283,22 +283,22 @@
     /* --ui-menu-item-padding-block: var(--ui-list-item-padding-block); */
     /* --ui-menu-item-size: var(--ui-list-item-size); */
     /* --ui-menu-min-inline-size: 12rem; */
-    /* --ui-menu-padding-block: var(--ui-space-1); */
+    /* Example: --ui-menu-padding-block: var(--ui-space-1); */
     /* --ui-menu-padding-inline: 0px; */
-    /* --ui-menu-radius: var(--ui-radius); */
+    /* Example: --ui-menu-radius: var(--ui-radius); */
 
     /* Message */
     /* --ui-message-avatar-size: var(--ui-control-size-small); */
     /* --ui-message-bg-color: var(--ui-surface-tonal); */
     /* --ui-message-border-width: 0px; */
-    /* --ui-message-font-size: var(--ui-font-size-body); */
+    /* Example: --ui-message-font-size: var(--ui-font-size-body); */
     /* --ui-message-padding-block: var(--ui-space-2); */
     /* --ui-message-padding-inline: var(--ui-space-4); */
     /* --ui-message-radius: var(--ui-radius); */
 
     /* Progress */
     /* --ui-progress-block-size: var(--ui-space-1); */
-    /* --ui-progress-value-border-color: var(--ui-border-color); */
+    /* Example: --ui-progress-value-border-color: var(--ui-border-color); */
 
     /* Range */
     /* --ui-range-thumb-bg-color: var(--ui-choice-accent); */
@@ -336,7 +336,7 @@
     /* Table */
     /* --ui-table-border-width: var(--ui-border-width); */
     /* --ui-table-caption-font-size: var(--ui-table-font-size); */
-    /* --ui-table-caption-font-weight: var(--ui-font-weight-heading); */
+    /* Example: --ui-table-caption-font-weight: var(--ui-font-weight-heading); */
     /* --ui-table-caption-padding-block: var(--ui-space-2); */
     /* --ui-table-caption-text-align: start; */
     /* --ui-table-caption-text-color: var(--ui-text-subtle); */
@@ -376,7 +376,7 @@
     /* --ui-timeline-current-shadow: 0 0 0 var(--ui-space-1) oklch(from var(--ui-selected-strong) l c h / var(--ui-state-selected-alpha-accent)); */
 
     /* Toast */
-    /* --ui-toast-bg-color: var(--ui-surface-inverse); */
+    /* Example: --ui-toast-bg-color: var(--ui-surface-inverse); */
     /* --ui-toast-font-size: var(--ui-callout-font-size); */
     /* --ui-toast-gap: var(--ui-space-2); */
     /* --ui-toast-max-inline-size: 24rem; */
@@ -384,10 +384,10 @@
     /* --ui-toast-padding-inline: var(--ui-callout-padding-inline); */
     /* --ui-toast-radius: var(--ui-callout-radius); */
     /* --ui-toast-shadow: var(--ui-shadow-overlay); */
-    /* --ui-toast-text-color: var(--ui-on-inverse); */
+    /* Example: --ui-toast-text-color: var(--ui-on-inverse); */
 
     /* Toggle button */
-    /* --ui-toggle-button-font-weight: var(--ui-font-weight-heading); */
+    /* Example: --ui-toggle-button-font-weight: var(--ui-font-weight-heading); */
     /* --ui-toggle-button-gap: var(--ui-space-2); */
     /* --ui-toggle-button-hover-bg-color: light-dark(oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)), oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-dark))); */
     /* --ui-toggle-button-padding-inline: var(--ui-space-2); */
@@ -408,7 +408,7 @@
     --ui-ease: ease;
     --ui-ease-enter: cubic-bezier(0, 0, 0.3, 1);
     --ui-ease-exit: cubic-bezier(0.4, 0, 1, 1);
-    /* --ui-ease-move: linear(0, 0.066, 0.218, 0.4, 0.578, 0.731, 0.852, 0.94, 0.998, 1.031, 1.047, 1.05, 1.046, 1.038, 1.029, 1.02, 1.012, 1.007, 1.002, 1, 1); */
+    /* Example: --ui-ease-move: linear(0, 0.066, 0.218, 0.4, 0.578, 0.731, 0.852, 0.94, 0.998, 1.031, 1.047, 1.05, 1.046, 1.038, 1.029, 1.02, 1.012, 1.007, 1.002, 1, 1); */
     --ui-motion: 1;
     /* --ui-state-active-scale: none; */
 
@@ -443,8 +443,8 @@
 
     /* State */
     --ui-state-disabled-opacity: 0.64;
-    /* --ui-selected: var(--ui-primary); */
-    /* --ui-on-selected: var(--ui-on-primary); */
+    /* Example: --ui-selected: var(--ui-primary); */
+    /* Example: --ui-on-selected: var(--ui-on-primary); */
     --ui-state-active-alpha-accent: 25%;
     --ui-state-active-alpha-dark: 30%;
     --ui-state-active-alpha-light: 20%;
@@ -477,7 +477,7 @@
     --ui-icon-size-large: 1.5rem;
 
     /* Choice controls */
-    /* --ui-choice-accent: var(--ui-primary); */
+    /* Example: --ui-choice-accent: var(--ui-primary); */
     /* --ui-choice-on-accent: var(--ui-control-on-accent); */
     /* --ui-choice-bg-color: var(--ui-control-bg-color); */
     /* --ui-choice-border-color: var(--ui-field-border-color); */
@@ -485,17 +485,17 @@
     /* --ui-choice-card-padding: var(--ui-card-padding); */
     /* --ui-choice-card-radius: var(--ui-radius); */
     /* --ui-choice-card-selected-bg-color: oklch(from var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent))) l c h / var(--ui-state-selected-alpha-accent)); */
-    /* --ui-choice-card-selected-text-color: var(--ui-text-strong); */
+    /* Example: --ui-choice-card-selected-text-color: var(--ui-text-strong); */
     /* --ui-choice-card-shadow: var(--ui-shadow-surface); */
     /* --ui-choice-checked: fill; */
     /* --ui-choice-checked-border-color: var(--ui-choice-accent); */
     /* --ui-choice-gap: var(--ui-space-2); */
-    /* --ui-choice-label-font-weight: var(--ui-font-weight-body); */
+    /* Example: --ui-choice-label-font-weight: var(--ui-font-weight-body); */
     /* --ui-radio-checked-bg-color: var(--ui-choice-accent); */
     /* --ui-radio-dot-bg-color: var(--ui-choice-on-accent); */
     /* --ui-radio-dot-size: auto; */
     /* --ui-radio-size: var(--ui-choice-size); */
-    /* --ui-switch-thumb-border-color: var(--ui-border-color); */
+    /* Example: --ui-switch-thumb-border-color: var(--ui-border-color); */
     /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
     /* --ui-switch-thumb-checked-size: auto; */
     /* --ui-switch-thumb-inset: round(down, (round(var(--ui-switch-track-block-size), 1px) - round(var(--ui-switch-thumb-size), 1px)) / 2, 1px); */
@@ -553,7 +553,7 @@
     --ui-radius-x-small: min(2px, var(--ui-radius));
 
     /* Focus ring */
-    /* --ui-focus-border-color: var(--ui-text-strong); */
+    /* Example: --ui-focus-border-color: var(--ui-text-strong); */
     --ui-focus-ring-color: oklch(
       from var(--ui-surface) clamp(0, (0.6 - l) * 1000, 1) 0 0
     );
@@ -636,12 +636,12 @@
       var(--ui-on-inverse),
       var(--ui-text-strong)
     );
-    /* --ui-code-border-color: var(--ui-border-color); */
-    /* --ui-code-text-color: var(--ui-critical-text); */
+    /* Example: --ui-code-border-color: var(--ui-border-color); */
+    /* Example: --ui-code-text-color: var(--ui-critical-text); */
     /* --ui-kbd-bg-color: var(--ui-surface-inverse); */
-    /* --ui-kbd-border-color: var(--ui-border-color); */
-    /* --ui-kbd-font-size: 0.875em; */
-    /* --ui-kbd-font-weight: var(--ui-font-weight-heading); */
+    /* Example: --ui-kbd-border-color: var(--ui-border-color); */
+    /* Example: --ui-kbd-font-size: 0.875em; */
+    /* Example: --ui-kbd-font-weight: var(--ui-font-weight-heading); */
     /* --ui-kbd-text-color: var(--ui-on-inverse); */
 
     /* Spacing - gaps, padding and margins inside and between components. */
@@ -656,17 +656,17 @@
     --ui-space-12: calc(3rem * var(--ui-space-scale));
 
     /* Controls */
-    /* --ui-control-accent: var(--ui-primary); */
-    /* --ui-control-on-accent: var(--ui-on-primary); */
-    /* --ui-control-bg-color: var(--ui-surface); */
-    /* --ui-control-border-color: var(--ui-field-border-color); */
-    /* --ui-control-border-color-filled: oklch(0 0 0); */
+    /* Example: --ui-control-accent: var(--ui-primary); */
+    /* Example: --ui-control-on-accent: var(--ui-on-primary); */
+    /* Example: --ui-control-bg-color: var(--ui-surface); */
+    /* Example: --ui-control-border-color: var(--ui-field-border-color); */
+    /* Example: --ui-control-border-color-filled: oklch(0 0 0); */
     /* --ui-control-disabled: gray; */
-    /* --ui-control-icon-size: var(--ui-icon-size); */
-    /* --ui-control-radius-small: var(--ui-radius); */
+    /* Example: --ui-control-icon-size: var(--ui-icon-size); */
+    /* Example: --ui-control-radius-small: var(--ui-radius); */
     /* --ui-control-radius: var(--ui-radius); */
-    /* --ui-control-radius-large: var(--ui-radius); */
-    /* --ui-track-bg-color: var(--ui-surface-tonal); */
+    /* Example: --ui-control-radius-large: var(--ui-radius); */
+    /* Example: --ui-track-bg-color: var(--ui-surface-tonal); */
 
     /* Control sizes - shared scale for fields and buttons so they line up. */
     --ui-control-size-x-small: calc(1.75rem * var(--ui-density));
@@ -901,7 +901,7 @@
     );
     --ui-on-inverse: light-dark(var(--ui-gray-1), var(--ui-gray-15));
     --ui-on-fill: var(--ui-gray-1);
-    /* --ui-description-text-color: var(--ui-text-subtle); */
+    /* Example: --ui-description-text-color: var(--ui-text-subtle); */
 
     /* Surfaces */
     --ui-surface: light-dark(var(--ui-gray-1), var(--ui-gray-13));
@@ -930,7 +930,7 @@
         transparent
       )
     );
-    /* --ui-border-color-raised: var(--ui-border-color); */
+    /* Example: --ui-border-color-raised: var(--ui-border-color); */
 
     /* Elevation */
     --ui-shadow-elevated:

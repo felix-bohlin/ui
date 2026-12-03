@@ -96,7 +96,7 @@ const theme = `@layer theme.base {
   :where(html) {
     /* Globals */
     --ui-border-width: 1px;
-    /* --ui-control-bg-color: var(--ui-surface); */
+    /* Example: --ui-control-bg-color: var(--ui-surface); */
     --ui-font-size-body: 1rem;
     --ui-primary: blue;
     --ui-space-4: 1rem;
@@ -105,7 +105,7 @@ const theme = `@layer theme.base {
     /* --ui-panel-padding: var(--ui-space-4); */
     /* --ui-panel-padding-block: var(--ui-panel-padding); */
     /* --ui-panel-border-width: var(--ui-border-width); */
-    /* --ui-panel-title-font-size: var(--ui-font-size-body); */
+    /* Example: --ui-panel-title-font-size: var(--ui-font-size-body); */
     /* --ui-panel-hover: shade; */
     /* --ui-panel-accent-filled: var(--ui-primary); */
   }
@@ -156,7 +156,7 @@ describe("the theme.css reader", () => {
     ])
   })
 
-  test("reads light, dark, more-contrast and optional values", () => {
+  test("reads light, dark, more-contrast, optional and example values", () => {
     const parsed = parseThemeTokens(`@layer theme.base {
   :where(html) {
     /* Text - text colors */
@@ -176,6 +176,7 @@ describe("the theme.css reader", () => {
   }
 
   @media (prefers-color-scheme: dark) {
+    /* Example: --x-ease: linear; */
     :where(html:not(.ui-light)) {
       --x-text: white;
     }
@@ -215,7 +216,16 @@ describe("the theme.css reader", () => {
       {
         note: undefined,
         title: "Motion",
-        tokens: [{ line: 11, name: "--x-motion", value: "1" }],
+        tokens: [
+          { line: 11, name: "--x-motion", value: "1" },
+          {
+            example: true,
+            line: 12,
+            name: "--x-ease",
+            optional: true,
+            value: "linear",
+          },
+        ],
       },
     ])
   })
@@ -559,8 +569,8 @@ describe("the theme.css check", () => {
       )
       .replace("--ui-primary: blue;", "/* --ui-primary: blue; */")
       .replace(
-        "/* --ui-panel-title-font-size: var(--ui-font-size-body); */\n    /* --ui-panel-hover: shade; */",
-        "/* --ui-panel-hover: shade; */\n    /* --ui-panel-title-font-size: var(--ui-font-size-body); */",
+        "/* Example: --ui-panel-title-font-size: var(--ui-font-size-body); */\n    /* --ui-panel-hover: shade; */",
+        "/* --ui-panel-hover: shade; */\n    /* Example: --ui-panel-title-font-size: var(--ui-font-size-body); */",
       )
     expect(themeCssProblems(changed, tokens, sections)).toEqual([
       "packages/opui/css/theme.css:7 lists --ui-primary as optional, but its spec says a theme always has it: declare it, or give its entry a fallback or an example",
@@ -579,6 +589,27 @@ describe("the theme.css check", () => {
       'packages/opui/css/theme.css has the section "Extras", which no spec module in src/tokens/sections/ has as its title: add one and list it in src/tokens/sections.ts. Its key names the group in tokens.json, so it never changes once released',
     ])
   })
+  test("flags an example line without its mark, and a mark on the value an unset theme gets", () => {
+    expect(
+      themeCssProblems(
+        theme
+          .replace(
+            "/* Example: --ui-control-bg-color: var(--ui-surface); */",
+            "/* --ui-control-bg-color: var(--ui-surface); */",
+          )
+          .replace(
+            "/* --ui-panel-hover: shade; */",
+            "/* Example: --ui-panel-hover: shade; */",
+          ),
+        tokens,
+        sections,
+      ),
+    ).toEqual([
+      "packages/opui/css/theme.css:5 lists --ui-control-bg-color: var(--ui-surface) as if an unset theme got it, but it is the entry's example: write /* Example: --ui-control-bg-color: var(--ui-surface); */",
+      'packages/opui/css/theme.css:15 marks --ui-panel-hover: shade as an example, but it is what an unset theme gets, the first link of its fallback: drop "Example:"',
+    ])
+  })
+
 })
 
 describe("the read check", () => {

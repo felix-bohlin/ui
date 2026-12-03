@@ -103,7 +103,10 @@ describe("theme tokens", () => {
         ...themeSheet.declarations.filter(primitiveBlock),
         ...themeSheet.comments
           .filter(primitiveBlock)
-          .flatMap(({ text }) => scanStylesheet(text).declarations),
+          .flatMap(
+            ({ text }) =>
+              scanStylesheet(text.replace(/^\s*Example:/, "")).declarations,
+          ),
       ].map(({ property }) => property),
     )
     for (const token of tokens) {

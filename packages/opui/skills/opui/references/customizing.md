@@ -117,7 +117,7 @@ Warning. A token with `scopes` in `tokens.json` is derived again on `.ui-scope` 
 
 ### renamed-token
 
-Error. A token a 6.0 prerelease named otherwise, which `tokens.json` keeps with `kind: "renamed"`. No stylesheet reads the old name: set the one in `renamedTo`.
+Error. A token a 6.0 prerelease named otherwise, which `tokens.json` keeps with `status: "renamed"`. No stylesheet reads the old name: set the one in `renamedTo`.
 
 ### restated-fallback
 

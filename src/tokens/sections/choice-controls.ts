@@ -100,9 +100,9 @@ export default {
     },
     "--ui-choice-checked": {
       description: {
+        effect:
+          "the input fills with the accent under a mark in its on-accent color",
         note: "Forced colors always fill. `Switch` and checkbox and radio cards don't read it.",
-        unset:
-          "`fill`: the input fills with the accent under a mark in its on-accent color",
         what: "How a checked `Checkbox` and `Radio` look. `mark` keeps the surface and the border of the unchecked input and draws the check, dash or dot in the choice accent, lifted to text lightness in dark mode, like GOV.UK. `icon` fills a checked checkbox like `fill` and draws `--ui-icon-check` as its check, so the check follows the icon set; the indeterminate dash and the radio stay as with `fill`",
       },
       fallback: "fill",
@@ -156,9 +156,9 @@ export default {
     },
     "--ui-radio-dot-size": {
       description: {
+        effect:
+          "about half the inside of the radio, rounded down to whole pixels",
         note: "Small, x-small and large radios, and radios in a dense `List`, keep `auto`.",
-        unset:
-          "`auto`: about half the inside of the radio, rounded down to whole pixels",
         what: "Size of the dot of a checked `Radio` at the default size",
       },
       fallback: "auto",
@@ -193,8 +193,8 @@ export default {
     },
     "--ui-switch-thumb-checked-size": {
       description: {
+        effect: "the track height less four border widths",
         note: "Small, x-small and large switches, and switches in a `List` or `Menu`, keep `auto`.",
-        unset: "`auto`: the track height less four border widths",
         what: "Size of the thumb of a checked `Switch` at the default size, drawn with an outline in the thumb's color, so the thumb grows when checked",
       },
       fallback: "auto",

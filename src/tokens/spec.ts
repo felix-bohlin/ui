@@ -40,9 +40,8 @@ export type TokenOverride = { reason: string } & (
 
 type TokenDescription = {
   note?: string
-  unset?: string
   what: string
-}
+} & ({ effect: string; unset?: never } | { effect?: never; unset?: string })
 
 type Facts = {
   override?: TokenOverride

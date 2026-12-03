@@ -30,6 +30,7 @@ type TokenKind =
 export type SpecToken = {
   chain: string[]
   description: string
+  effect?: string
   example?: string
   fallback?: string
   kind: TokenKind
@@ -84,9 +85,10 @@ const sentence = (text: string) => (text.endsWith(".") ? text : `${text}.`)
 
 const describe = (description: TokenEntry["description"], chain: string[]) => {
   if (typeof description === "string") return description
-  const { note, unset, what } = description
+  const { effect, note, unset, what } = description
   const links = chain.map((link) => `\`${link}\``).join(", then ")
-  return [sentence(`${what}. When unset, ${unset ?? links}`), note]
+  const value = effect === undefined ? links : `${links}: ${effect}`
+  return [sentence(`${what}. When unset, ${unset ?? value}`), note]
     .filter(Boolean)
     .join(" ")
 }
@@ -186,6 +188,8 @@ export const specTokens = (
     return {
       chain,
       description: describe(description, chain),
+      ...(typeof description !== "string" &&
+        description.effect !== undefined && { effect: description.effect }),
       ...(example !== undefined && { example }),
       ...(fallback !== undefined && { fallback }),
       kind,

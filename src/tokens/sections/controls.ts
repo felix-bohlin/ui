@@ -62,9 +62,9 @@ export default {
     },
     "--ui-control-disabled": {
       description: {
+        effect:
+          "filled and tonal buttons, checked toggle buttons and chips without `.ui-outlined` fade, while text and outlined buttons, unchecked toggle buttons and outlined chips gray their text and border with `--ui-text-disabled` and a range grays its thumb",
         note: "`Checkbox`, `Radio`, `Switch` and fields always fade.",
-        unset:
-          "`gray`: filled and tonal buttons, checked toggle buttons and chips without `.ui-outlined` fade, while text and outlined buttons, unchecked toggle buttons and outlined chips gray their text and border with `--ui-text-disabled` and a range grays its thumb",
         what: "How a disabled `Button`, `ToggleButton`, `Chip` and range show it. `fade` fades every one with `--ui-state-disabled-opacity` and keeps its colors, like Bootstrap and shadcn",
       },
       fallback: "gray",

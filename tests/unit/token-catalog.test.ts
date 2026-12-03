@@ -47,7 +47,7 @@ const panel = {
     },
     {
       description: {
-        unset: "`shade`: shaded",
+        effect: "shaded",
         what: "How a `Panel` shows hover",
       },
       fallback: "shade",
@@ -322,28 +322,42 @@ describe("the token spec", () => {
         "Font size of the `Panel` title. When unset, it keeps its own.",
       unset: "it keeps its own",
     })
-    expect(byName("--ui-panel-hover")?.description).toBe(
-      "How a `Panel` shows hover. When unset, `shade`: shaded.",
-    )
-    expect(
-      specTokens("", [
-        {
-          ...panel,
-          tokens: [
-            {
-              description: {
-                note: "Dense panels keep `--ui-space-2`.",
-                what: "Gap of `Panel`",
-              },
-              fallback: "var(--ui-space-4)",
-              kind: "optional",
-              property: "gap",
+    expect(byName("--ui-panel-hover")).toMatchObject({
+      description: "How a `Panel` shows hover. When unset, `shade`: shaded.",
+      effect: "shaded",
+    })
+    expect(byName("--ui-panel-hover")?.unset).toBeUndefined()
+    const [gap, margin] = specTokens("", [
+      {
+        ...panel,
+        tokens: [
+          {
+            description: {
+              note: "Dense panels keep `--ui-space-2`.",
+              what: "Gap of `Panel`",
             },
-          ],
-        },
-      ])[0].description,
-    ).toBe(
+            fallback: "var(--ui-space-4)",
+            kind: "optional",
+            property: "gap",
+          },
+          {
+            description: {
+              effect: "it lines up with the gap",
+              note: "Dense panels keep `--ui-space-2`.",
+              what: "Margin of `Panel`",
+            },
+            extends: "--ui-panel-gap",
+            kind: "optional",
+            property: "margin",
+          },
+        ],
+      },
+    ])
+    expect(gap.description).toBe(
       "Gap of `Panel`. When unset, `--ui-space-4`. Dense panels keep `--ui-space-2`.",
+    )
+    expect(margin.description).toBe(
+      "Margin of `Panel`. When unset, `--ui-panel-gap`, then `--ui-space-4`: it lines up with the gap. Dense panels keep `--ui-space-2`.",
     )
   })
 
@@ -378,7 +392,43 @@ describe("the token spec", () => {
     expectTypeOf<{ description: { what: string } }>().not.toExtend<TokenEntry>()
   })
 
-  test("flags own words without the first link, a chain through a local and a switch fallback outside its options", () => {
+  test("takes an effect after the chain's value, never with own words or without a chain", () => {
+    expectTypeOf<{
+      description: { effect: string; what: string }
+      fallback: string
+      kind: "optional"
+    }>().toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { effect: string; what: string }
+      fallback: string
+      kind: "switch"
+      options: string[]
+    }>().toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { effect: string; unset: string; what: string }
+      fallback: string
+      kind: "optional"
+    }>().not.toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { effect: string; unset: string; what: string }
+      fallback: string
+      kind: "switch"
+      options: string[]
+    }>().not.toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { effect: string; what: string }
+      example: string
+      kind: "opt-in"
+    }>().not.toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { effect: string; unset: string; what: string }
+      example: string
+      kind: "optional"
+      perComponent: true
+    }>().not.toExtend<TokenEntry>()
+  })
+
+  test("flags own words without the first link, a chain through a local, also with an effect, and a switch fallback outside its options", () => {
     const what = "Part of `Panel`"
     expect(
       specProblems(
@@ -404,6 +454,12 @@ describe("the token spec", () => {
                 fallback: "var(--_radius)",
                 kind: "optional",
                 property: "radius",
+              },
+              {
+                description: { effect: "the edges line up", what },
+                fallback: "var(--_inset)",
+                kind: "optional",
+                property: "inset",
               },
               {
                 description: { what },
@@ -450,6 +506,7 @@ describe("the token spec", () => {
       "src/tokens/sections/panel.ts: --ui-panel-gap says what an unset theme gets in its own words without naming the first link of its fallback (`--ui-space-4`): name it in backticks, or leave out unset to let the chain say it",
       "src/tokens/sections/panel.ts: --ui-panel-shadow says what an unset theme gets in its own words without naming the first link of its fallback (`--ui-primary`): name it in backticks, or leave out unset to let the chain say it",
       "src/tokens/sections/panel.ts: --ui-panel-radius falls back to a local token, which a theme never sees, so its chain can't say what an unset theme gets: say it in the description's unset",
+      "src/tokens/sections/panel.ts: --ui-panel-inset falls back to a local token, which a theme never sees, so its chain can't say what an unset theme gets: say it in the description's unset",
       "src/tokens/sections/panel.ts: --ui-panel-hover falls back to tint, which is none of its options",
     ])
     expect(specProblems(tokens)).toEqual([])

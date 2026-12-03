@@ -201,7 +201,7 @@ export default {
     },
     "--ui-link-focus": {
       description: {
-        unset: "`ring`: the focus ring shows",
+        effect: "the focus ring shows",
         what: "How a focused `.ui-link` and a focused link in `.ui-rich-text` show focus. `highlight` fills the link with `--ui-focus-highlight`, draws its text and a bar under it in `--ui-on-focus-highlight` and drops the underline, like GOV.UK. The bar is a block-end border as thick as the focus ring or `--ui-focus-border-width`, whichever is wider, so it follows the writing mode and sits under every line of a wrapped link. The outline stays, transparent, so forced colors still draw the ring",
       },
       fallback: "ring",

@@ -63,9 +63,11 @@ const stats = [
 ]
 const columns = [
   { label: "Component", width: "30%" },
-  { label: "Client", width: "14%" },
-  { label: "Server", width: "14%" },
-  ...(react ? [{ label: "Server Component", width: "14%" }] : []),
+  { label: "Client", labelled: true, width: "14%" },
+  { label: "Server", labelled: true, width: "14%" },
+  ...(react
+    ? [{ label: "Server Component", labelled: true, width: "14%" }]
+    : []),
   { label: "Needs hydration" },
 ]
 ---

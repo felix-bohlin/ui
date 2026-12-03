@@ -11,7 +11,7 @@ import {
 
 type Props = {
   collapsible?: boolean
-  columns: { label: string; width?: string }[]
+  columns: { label: string; labelled?: boolean; width?: string }[]
 }
 
 const LIMIT = 6
@@ -23,11 +23,11 @@ const list =
     .replace(/<td([^>]*)>\s*-\s*<\/td>/g, "<td$1 data-empty>-</td>")
     .match(/<tr\b[\s\S]*?<\/tr>/g)
     ?.map((row) => {
-      let column = 0
-      return row.replace(
-        /<t([dh])\b/g,
-        (cell) => `${cell} data-label="${columns[column++]?.label ?? ""}"`,
-      )
+      let index = 0
+      return row.replace(/<t([dh])\b/g, (cell) => {
+        const column = columns[index++]
+        return column?.labelled ? `${cell} data-label="${column.label}"` : cell
+      })
     }) ?? []
 const family = (row: string) =>
   row.match(
@@ -340,7 +340,7 @@ const collapsible = allowCollapse && count > LIMIT + 2
         flex-basis: 100%;
       }
 
-      :global(tr > :not(:first-child, :last-child)::before) {
+      :global(tr > [data-label]:not(:first-child, :last-child)::before) {
         color: var(--ui-text);
         content: attr(data-label) / "";
         margin-inline-end: var(--size-1);

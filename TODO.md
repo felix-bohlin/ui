@@ -6586,6 +6586,24 @@ Custom elements (web components) the library could add, for behavior that HTML a
     - A: fill with the uncapped primary in dark mode too and pick the check color from the fill's luminance, like `--ui-on-primary` does for buttons: `--_accent` falls back to `var(--ui-primary)` and `--_on-accent` to `var(--ui-on-primary)` in both schemes. The default theme's dark choice controls get lighter, so it needs new baselines.
     - B (recommended): keep the cap, set `--ui-choice-accent: var(--ui-primary)` and `--ui-choice-on-accent: var(--ui-on-primary)` in `themes/vice-city.css`, and say in the `--ui-choice-fill-max-lightness` description that a pastel brand does the same.
   - Fixed: option B. `themes/vice-city.css` (renamed from gta-vi) sets `--ui-choice-accent: var(--ui-primary)` and `--ui-choice-on-accent: var(--ui-on-primary)`, so checked checkboxes, radios and switches keep the pink with a dark mark in dark mode, and the `--ui-choice-fill-max-lightness` description says a pastel brand can do the same.
+- [ ] (2) Tokens: design token tools can't read `tokens.json` in full: it follows the shape of the Design Tokens Community Group format, but unset tokens have no `$value`, most values are CSS expressions under a DTCG `$type`, and the dark and more-contrast values sit in `$extensions.opui.modes`, so Style Dictionary, Terrazzo or a Figma variables import keep only the plain lengths, numbers and aliases (`src/tokens/tokens-json.ts:63-149`, `src/docs/guide/theme-tokens.astro:153-208`, `src/utils/tokens-export.ts:8-46`)
+  - Summary: A design tool that imports tokens.json drops every optional token and every CSS expression value, and gets no dark mode.
+  - Recommended: Fix. The catalog file stays as it is, and a resolved export beside it is what the tools read.
+  - Fix: Keep `tokens.json` as the catalog and add three things beside it:
+    - a strict DTCG 2025.10 `tokens.resolved.json` with values resolved in the browser (oklch color objects with a hex fallback, px and rem dimensions, duration objects, cubicBezier arrays, fontFamily arrays, numeric weights), resolving an optional token at a read site rather than on a detached element, since `resolveTokens` returns an empty string for an unset one;
+    - a Resolver Module document with a `scheme` modifier (`light`, `dark`) and a `contrast` modifier (`normal`, `more`);
+    - an alias `$value` in `tokens.json` for each optional token whose first fallback link is a token (`{borders.ui-radius}`), with `kind: "optional"` still telling a CSS build not to declare it.
+  - Related: the Figma kit item in this section builds on the same resolved values.
+- [ ] (2) Tokens: `npx opui-css check` checks a theme's token names, switch values and renamed tokens only, while `tests/unit/theme-tokens.test.ts` holds the example themes to rules a third-party theme never runs: literal colors reverted in both contrast blocks, scaled sizes that keep their primitive, inline text sizes in `em` and global tokens first, and nothing checks that derived tokens are set on all three scopes or that a switch is set on an ancestor (`packages/opui/bin/check-theme.mjs:37-105`, `tests/unit/theme-tokens.test.ts:302-653`)
+  - Summary: A theme with a literal text color or a fixed padding passes the shipped check and silently breaks the contrast or density promise.
+  - Recommended: Fix. The rules exist as tests, and moving them into the shipped check gives every theme the same code the example themes run.
+  - Fix: Move the rules into `packages/opui/bin/check-theme.mjs` as pure functions over the stylesheet and `tokens.json`, add the `promise` against-lists and a derived scope flag to the data the CLI reads, and have `tests/unit/theme-tokens.test.ts` call them on `packages/opui/themes/`:
+    - contrast reverts: a literal text, border or on color is reverted or proven in both contrast blocks;
+    - scaled sizes keep the primitive they are scaled by (`scaledBy`);
+    - inline text sizes are in `em`;
+    - global first: no component token restates what the components read when it is unset;
+    - derived tokens are set on `:where(html, .ui-scope, .ui-contrast-more)`;
+    - a switch token is set on an ancestor, since `@container style()` reads the parent's value.
 - [ ] (3) Docs site: the icon libraries list no Solid package: `lucide-solid` 1.74 and `@tabler/icons-solidjs` 3.52 require solid-js 1, and Fluent, Material Symbols and Phosphor ship none (`src/utils/icon-libraries.ts`)
   - Summary: The icon pages name React, Svelte and Vue icon packages but none for Solid, since none supports Solid 2 yet.
   - Recommended: Fix with option A. Add the `solid:` entries once each upstream package takes solid-js 2 as a peer.

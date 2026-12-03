@@ -12,7 +12,7 @@ Extended to every token before 6.0. Every fact about a theme token has one home 
 - the fallback: written in the spec and in each CSS read, and checked equal
 - the reads: in the stylesheets, found by one scanner
 
-The pilot's stop condition, size suffixes and modes needing escape hatches on most entries, didn't come up. A size step is a naming field (45 tokens), a mode is a `switch` with its `options` (7), and 4 of 541 entries carry a per-entry override, each with its reason.
+The pilot's stop condition, size suffixes and modes needing escape hatches on most entries, didn't come up. A size step is a naming field (45 tokens), a mode is a `switch` with its `options` (7), and 9 of 541 entries carry a per-entry override, each with its reason.
 
 ## 2. What landed
 
@@ -72,14 +72,14 @@ which derives `--ui-button-focus`, holds every `style(--ui-button-focus: ...)` t
 | `kind`                                             | `declared` when left out, `optional`, `opt-in`, `switch` or `local`                               | 225, 277, 31, 7 and 1, and 32 palette steps from `palette.css` |
 | `fallback`                                         | The CSS an optional token or a switch falls back to: a global, a chain or a literal               | 223                                                            |
 | `extends`                                          | Another token: the fallback is that token's whole read                                            | 43                                                             |
-| `example`                                          | The `theme.css` line of a token whose fallback a theme doesn't see                                | 72                                                             |
+| `example`                                          | The `theme.css` line of a token whose fallback a theme doesn't see                                | 49                                                             |
 | `options`                                          | The values the style queries of a switch test                                                     | 7                                                              |
 | `presence`                                         | A style query also tests whether a theme set it at all, which the read check allows only on these | 10                                                             |
 | `read`                                             | What the CSS reads when it differs from the `theme.css` line, such as a local                     | 27                                                             |
 | `perComponent`                                     | An optional global whose readers each have a default of their own                                 | 17                                                             |
 | `promise`                                          | The contrast a color keeps against other tokens                                                   | 28                                                             |
 | `tier`                                             | The tier, where it differs from the section's                                                     | 46                                                             |
-| `override`                                         | A one-off with its reason: a name the fields can't derive, or a bare read                         | 4                                                              |
+| `override`                                         | A one-off with its reason: a name the fields can't derive, a bare read or a local's declaration   | 9                                                              |
 | `description`                                      | A string, or `what`, then `unset` or `effect`, then `note`                                        | 541: 314 with the template, 227 strings                        |
 
 A padding pair still needs no field of its own: it is three entries, `padding`, and `padding` with `axis: "block"` and `axis: "inline"`, each extending the first. The `theme.css` line of a chained token shows the first link (`var(--ui-surface-overlay)`), and the read and the description the whole chain.
@@ -131,7 +131,7 @@ Escape hatches, with counts:
 - **`effect`**, 8: the shape "`x`: what it does", on the six switches with a fallback, `--ui-radio-dot-size` and `--ui-switch-thumb-checked-size`, became a field once eight entries needed it.
 - **`note`**, 129: free text after the sentence, mostly which other component reads the token or what a value does.
 - **`what`**, 314 of 314: the subject stays free text, for the pilot's reason: many subjects name the other components that read the token or the placement it applies to, which a template can't know.
-- **`override`**, 4: `--ui-button-accent-filled` and `--ui-button-on-accent-filled` (`tokenName` has no `-filled` variant, which only these two take), `--ui-menu-min-inline-size` (the one min size) and a bare read of `--ui-avatar-border-color` (a lone avatar reads it bare, so an unset theme draws no ring, while a group falls back to `--ui-surface`).
+- **`override`**, 9: `--ui-button-accent-filled` and `--ui-button-on-accent-filled` (`tokenName` has no `-filled` variant, which only these two take), `--ui-menu-min-inline-size` (the one min size), a bare read of `--ui-avatar-border-color` (a lone avatar reads it bare, so an unset theme draws no ring, while a group falls back to `--ui-surface`), since the review three `local` declarations the published fallback check can't find from the read (the select arrow, check and group heading inherit them from the field or the picker), and two `bareFallback` entries whose CSS reads an unset token bare on purpose (`--ui-accordion-icon-size` inside its style query, `--ui-select-selected-text-color` with `currentColor` where it is used).
 - **`presence`**, 10, **`read`**, 27, and **`perComponent`**, 17, as the schema table says.
 
 ## 6. Naming findings
@@ -202,7 +202,19 @@ The work went in eight steps: the scanner, the naming module, the catalog, the b
 - **The theme browser tests.** `tests/e2e/themes.spec.ts`, `contrast.spec.ts`, `stress.spec.ts` and `stress-data-display.spec.ts` in Chromium, light and dark, with `--ignore-snapshots`: 265 passed, none flaky or skipped, as before the catalog work.
 - **`pnpm check`**: exits 0.
 
-## 11. Recommendation
+## 11. The design-systems review
+
+A review of the pull request against DTCG 2025.10 and other design systems found eight problems in what the catalog publishes. This branch fixed five and recorded two as `TODO.md` items:
+
+- **Optional lines** (finding 2): the 23 optional tokens with a fallback chain lost their `example`, so their `theme.css` line is the first link of the chain, what an unset theme gets. Two examples became notes. The `Optional` type refuses an `example` beside a fallback, and 49 entries keep one: the opt-in, per-component and local tokens.
+- **Published fallbacks** (finding 4): `fallbackProblems` in `src/tokens/checks.ts` fills in the locals of each CSS read of the 27 `read` entries, from the rule around the read, the root rule of a stylesheet for the same element or the entry's `local` override, and compares the result with the published fallback. It found 10 wrong: 9 read an optional or per-component token bare (`--ui-tabs-selected-radius`, `--ui-button-selected-bg-color`, `--ui-select-heading-bg-color` among them), and `--ui-switch-thumb-inset` left out the rounding of the track and thumb sizes. The spec now publishes what the CSS reads. A check rather than generation keeps `specTokens()` a function of the spec alone, which the docs and tests call without the stylesheets. The same check fails on a published fallback that reads an optional, opt-in or per-component token bare, unless a `bareFallback` override says why.
+- **Renames** (finding 5): `src/tokens/renamed.ts` lists the five renames since `6.0.0-rc.7`. `tokens.json` keeps each old name as a `$deprecated` entry with `kind: "renamed"` and `renamedTo`, `npx opui-css check` names the new name, and the Theme builder reads the generated `src/utils/renamed-tokens.json`. No target takes an alias `$value`: three are unset, and the two code background strengths hold a percentage, which no DTCG `number` is.
+- **Naming** (finding 6): `parseTokenName` takes the parts of each prefix from `PARTS`, the roles and tunings of each family from `ROLES` and `TUNINGS`, and refuses a state before a switch ending, so `--ui-button-banana-radius`, `--ui-button-hover-hover`, `--ui-duration-h1` and `--ui-shadow-kbd` no longer parse.
+- **Presence** (finding 8): `tokens.json` marks the 10 presence tokens, and the docs say a tool never writes out an opt-in or presence token with a default.
+- **Wording** (findings 1 and 7): `tokens.json` follows the shape of the DTCG format rather than being "the W3C format", "mode token" is "switch token", and the customizing guide says to set a switch on an ancestor, since `@container style()` reads the parent's value.
+- **Follow-ups** in `TODO.md`: an export design token tools can read in full (a strict `tokens.resolved.json`, a Resolver document with `scheme` and `contrast` modifiers, alias `$value`s), and the six theme rules of `tests/unit/theme-tokens.test.ts` in the shipped `npx opui-css check`.
+
+## 12. Recommendation
 
 **Merge with the pilot**, so the catalog lands in its final shape before 6.0 locks the names. Then:
 

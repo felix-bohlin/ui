@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process"
 import {
+  createWriteStream,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -331,6 +332,26 @@ export const summarize = (results, options = {}) => {
   return { text: `${lines.join("\n")}\n`, unexpected }
 }
 
+/**
+ * @param {{ differences: object[], mode: string, page: string, theme: string }[]} results
+ */
+export function* jsonLines(results) {
+  for (const { differences, mode, page, theme } of results) {
+    for (const difference of differences) {
+      yield `${JSON.stringify({ theme, mode, page, ...difference })}\n`
+    }
+  }
+}
+
+const writeLines = (file, lines) =>
+  new Promise((resolve, reject) => {
+    const stream = createWriteStream(file)
+    stream.on("error", reject)
+    stream.on("finish", resolve)
+    for (const line of lines) stream.write(line)
+    stream.end()
+  })
+
 const worktree = (ref) => {
   const dir = mkdtempSync(path.join(tmpdir(), "computed-styles-"))
   execFileSync("git", ["worktree", "add", "--detach", dir, ref], {
@@ -438,7 +459,7 @@ one. Both sides render this checkout's markup, so only CSS differences show.
   --width <px>       viewport width (1280)
   --workers <n>      pages loaded at once (4)
   --limit <n>        sample differences printed per theme (10)
-  --out <file>       write every difference as JSON
+  --out <file>       write every difference as JSON Lines, one per line
 
 Exits with 1 when a theme not named by --expect has differences.`)
   process.exitCode = 1
@@ -480,16 +501,7 @@ const main = async () => {
       width: Number(values.width ?? 1280),
       workers: Number(values.workers ?? 4),
     })
-    if (values.out) {
-      writeFileSync(
-        values.out,
-        `${JSON.stringify(
-          results.filter((result) => result.differences.length > 0),
-          null,
-          2,
-        )}\n`,
-      )
-    }
+    if (values.out) await writeLines(values.out, jsonLines(results))
     const { text, unexpected } = summarize(results, {
       expect: values.expect ?? [],
       limit: Number(values.limit ?? 10),

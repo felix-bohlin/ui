@@ -10,7 +10,7 @@
     inline-size: 8rem;
   }
 
-  .todo-otc-m3 {
+  .todo-otc-material {
     --ui-field-radius: 0.25rem;
   }
 
@@ -138,16 +138,17 @@
 
 <p class="todo-note">
   Each row sets a theme's field tokens on a wrapper and puts a text field next
-  to the code for comparison: m3's 4px field radius, brutalist's 5px radius with
-  2px borders, and a 16px field radius. Today the boxes come from SVG data URIs
-  with <code>rx='8'</code> and a stroke clipped to 1px (2px with focus), so they
-  keep the default look in every row. The right column draws the same boxes from
-  gradient mask layers instead, sized by <code>--ui-field-radius</code> (else
-  <code>--ui-radius</code>, capped half a pixel under a third of the box, past
-  which a corner's ring would reach into the next corner and show as a faint
-  tick there) and <code>--ui-field-border-width</code>: per cell a top, a bottom
-  and the two side edges as linear gradients, and the four corner arcs as
-  radial-gradient rings cut to the corners by two more gradients with
+  to the code for comparison: material's 4px field radius, brutalist's 5px
+  radius with 2px borders, and a 16px field radius. Today the boxes come from
+  SVG data URIs with <code>rx='8'</code> and a stroke clipped to 1px (2px with
+  focus), so they keep the default look in every row. The right column draws the
+  same boxes from gradient mask layers instead, sized by
+  <code>--ui-field-radius</code> (else <code>--ui-radius</code>, capped half a
+  pixel under a third of the box, past which a corner's ring would reach into
+  the next corner and show as a faint tick there) and
+  <code>--ui-field-border-width</code>: per cell a top, a bottom and the two
+  side edges as linear gradients, and the four corner arcs as radial-gradient
+  rings cut to the corners by two more gradients with
   <code>mask-composite: intersect</code>, nine layers repeated along the row
   like the SVG is today. The side edges start 1px inside the corners, since
   Chromium snaps a mask layer's position to whole pixels and a fractional radius
@@ -158,9 +159,9 @@
 <div class="todo-compare">
   <section class="todo-current">
     <p class="todo-label">Today, SVG masks</p>
-    <div class="todo-otc-row todo-otc-m3">
+    <div class="todo-otc-row todo-otc-material">
       <label class="ui-one-time-code">
-        <span class="ui-label">m3 field radius</span>
+        <span class="ui-label">material field radius</span>
         <span class="ui-field-container">
           <input
             autocomplete="one-time-code"
@@ -221,9 +222,9 @@
   </section>
   <section class="todo-fixed todo-otc-gradient">
     <p class="todo-label">Gradient masks from the field tokens</p>
-    <div class="todo-otc-row todo-otc-m3">
+    <div class="todo-otc-row todo-otc-material">
       <label class="ui-one-time-code">
-        <span class="ui-label">m3 field radius</span>
+        <span class="ui-label">material field radius</span>
         <span class="ui-field-container">
           <input
             autocomplete="one-time-code"

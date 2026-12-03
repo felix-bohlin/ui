@@ -69,13 +69,13 @@ Prototyped in Chromium on the default theme, with the strengths unchanged, compo
 | Divider, dark (now)        | 1.32    | 1.33     | 1.72   | 1.01  |
 | Divider, dark, translucent | 1.39    | 1.38     | 1.30   | 1.38  |
 
-**Reviewed.** The prototype reproduces on `8a3c58b9` within 0.04 of every number above, and in all six themes, both schemes and both contrast modes. Vice City, which keeps the default formulas on its own surfaces, holds 3.10:1 or more for the field border everywhere. The themes that pin an opaque border measure what they do today, including the two that are already low on the tonal surface in dark mode (m3's field border at 2.93:1 and its divider at 1.01:1): the strength knobs under Related below fix those.
+**Reviewed.** The prototype reproduces on `8a3c58b9` within 0.04 of every number above, and in all six themes, both schemes and both contrast modes. Vice City, which keeps the default formulas on its own surfaces, holds 3.10:1 or more for the field border everywhere. The themes that pin an opaque border measure what they do today, including the two that are already low on the tonal surface in dark mode (material's field border at 2.93:1 and its divider at 1.01:1): the strength knobs under Related below fix those.
 
 Two things make the change safe: no component derives another color from the border tokens (no relative color or `color-mix()` reads them), and a theme that pins an opaque border, like brutalist's black, keeps it on every surface.
 
 Field borders keep 3:1 on all four surfaces in both schemes, and dividers read the same on every surface. Keep `--ui-border-color-raised`, which is the edge of a raised surface against the page, not a border inside it. Removing the `-on-filled` variants also settles finding 3.9 of the review, where `-filled` and `-on-filled` meant opposite things.
 
-**Cost.** Remove the four variants from `theme.css`, `tokens.json`, the descriptions and tiers, and from the 21 reads in `callout.css`, `card.css`, `drawer.css`, `list.css`, `menu.css`, `select.css` and `table.css`; drop the ten theme lines: the two `-on-filled` lines in bootstrap, brutalist, govuk and shadcn, the field one in m3 (`m3.css:44`) and the `-on-raised` line in govuk. Their CHANGELOG entries and What's new notes go, since 6.0 added them.
+**Cost.** Remove the four variants from `theme.css`, `tokens.json`, the descriptions and tiers, and from the 21 reads in `callout.css`, `card.css`, `drawer.css`, `list.css`, `menu.css`, `select.css` and `table.css`; drop the ten theme lines: the two `-on-filled` lines in bootstrap, brutalist, govuk and shadcn, the field one in material (`material.css:44`) and the `-on-raised` line in govuk. Their CHANGELOG entries and What's new notes go, since 6.0 added them.
 
 **Check before merging.**
 
@@ -128,7 +128,7 @@ Field borders keep 3:1 on all four surfaces in both schemes, and dividers read t
 
 Keep `--ui-shadow-elevated`: it is the elevated variant's shadow, so its name follows the rule. The palette tint clamps go with finding 4.
 
-**For later, not for 6.0.** m3 paints its menus and its elevated cards from one surface, where Material 3 uses two container shades. Add `--ui-surface-overlay` in a 6.x minor, defaulting to `var(--ui-surface-raised)`, paired with the existing `--ui-shadow-overlay`, and read it in Dialog, Drawer, Menu, Select and Copy. Additive and non-breaking, so it can wait.
+**For later, not for 6.0.** material paints its menus and its elevated cards from one surface, where Material 3 uses two container shades. Add `--ui-surface-overlay` in a 6.x minor, defaulting to `var(--ui-surface-raised)`, paired with the existing `--ui-shadow-overlay`, and read it in Dialog, Drawer, Menu, Select and Copy. Additive and non-breaking, so it can wait.
 
 **Cost.** A mechanical rename across `packages/opui`, `src`, the themes, `tokens.json`, the MIGRATING rename table (the 5.x rows that point at these names), the CHANGELOG entries and What's new notes that name them, and the blog posts.
 

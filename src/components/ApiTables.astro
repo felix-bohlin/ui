@@ -77,7 +77,11 @@ if (!api.source && framework !== "html") {
         {modifier ? <code>{modifier}</code> : "default"}
       </Fragment>)}
     </TableCell>
-    <TableCell>
+    <TableCell
+      data-empty={
+        row.default === null && row.modifiers.includes(null) ? "" : undefined
+      }
+    >
       {row.default === undefined ? (
         "-"
       ) : row.default ? (

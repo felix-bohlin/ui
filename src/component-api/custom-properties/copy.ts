@@ -49,6 +49,11 @@ export default {
       "Corner radius of the label. `copy.js` sets the button's radius before it shows the label.",
     kind: "output",
   },
+  "--_shadow": {
+    description:
+      "Shadow of the label, like a button's: `--ui-button-shadow`, else `--ui-shadow-control`, or with `--ui-button-edge: shade` a bottom edge in the label's own fill.",
+    kind: "output",
+  },
   "--_shown-clip-path": {
     description:
       "The `clip-path` of the open label, wide enough to keep its shadow.",

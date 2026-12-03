@@ -81,8 +81,8 @@ const scripts = [
 
 const columns = [
   { label: "Feature", width: "26%" },
-  { label: "What it does" },
   { label: "Import", width: "40%" },
+  { label: "What it does" },
 ]
 ---
 
@@ -91,7 +91,7 @@ const columns = [
     <TableCell>
       <DocLink href={script.href}>{script.label}</DocLink>
     </TableCell>
-    <TableCell><Fragment set:html={formatInline(script.does)} /></TableCell>
     <TableCell><code>opui-css/{script.file}</code></TableCell>
+    <TableCell><Fragment set:html={formatInline(script.does)} /></TableCell>
   </TableRow>)}
 </DocsTable>

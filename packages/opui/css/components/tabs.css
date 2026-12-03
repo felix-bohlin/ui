@@ -12,12 +12,15 @@
       var(--ui-border-width-large)
     );
     --_inset: calc(
-      var(--ui-tabs-track-padding, var(--ui-space-1)) -
+      var(--ui-tabs-selected-inset, var(--ui-space-1)) -
         var(--_track-border-width)
     );
     --_padding-inline: var(--ui-tabs-padding-inline, var(--ui-space-4));
     --_panel-gap: var(--ui-space-2);
-    --_radius: var(--ui-radius);
+    --_radius: var(
+      --ui-tabs-radius,
+      var(--ui-control-radius, var(--ui-radius))
+    );
     --_selected-bg-color: var(
       --ui-tabs-selected-bg-color,
       light-dark(
@@ -29,19 +32,19 @@
       )
     );
     --_selected-border-color: var(
-      --ui-control-border-color,
-      var(--ui-field-border-color)
+      --ui-tabs-selected-border-color,
+      var(--ui-control-border-color, var(--ui-field-border-color))
     );
     --_selected-radius: var(
       --ui-tabs-selected-radius,
       calc(var(--_radius) - var(--_inset) - var(--_track-border-width))
     );
     --_selected-shadow: var(--ui-shadow-selected);
-    --_selected-text-color: var(--ui-tabs-selected-text-color, var(--_accent));
+    --_selected-text-color: var(--_accent);
     --_size: var(--ui-tabs-size, auto);
-    --_text-color: var(--ui-text-subtle);
-    --_track-bg-color: var(--ui-tabs-track-bg-color, var(--ui-surface-tonal));
-    --_track-border-color: var(--ui-tabs-track-border-color, transparent);
+    --_text-color: var(--ui-tabs-text-color, var(--ui-text-subtle));
+    --_track-bg-color: var(--ui-tabs-bg-color, var(--ui-surface-tonal));
+    --_track-border-color: var(--ui-tabs-border-color, transparent);
     --_track-border-width: var(--ui-border-width);
 
     align-items: flex-start;
@@ -208,7 +211,7 @@
       --_selected-border-color: transparent;
       --_selected-shadow: none;
       --_selected-text-color: var(--_accent);
-      --_size: auto;
+      --_size: var(--ui-tabs-line-size, auto);
       --_track-bg-color: transparent;
       --_track-border-width: 0px;
 
@@ -384,6 +387,10 @@
       }
     }
 
+    &:not(.ui-line, .ui-vertical) {
+      column-gap: var(--ui-tabs-gap, 0px);
+    }
+
     @supports (anchor-name: --x) {
       @media not (forced-colors: active) {
         anchor-scope: --ui-tabs-selected;
@@ -415,6 +422,22 @@
           inset-block-start: calc(
             anchor(--ui-tabs-selected end) - var(--_indicator-size)
           );
+        }
+
+        &.ui-line:not(.ui-vertical, .ui-overflow-wrap):has(
+            > .ui-input:checked
+          )::before {
+          background-color: var(--ui-border-color);
+          block-size: var(--ui-tabs-divider-border-width, 0px);
+          content: "";
+          inset-block-start: calc(
+            anchor(--ui-tabs-selected end) -
+              var(--ui-tabs-divider-border-width, 0px)
+          );
+          inset-inline: 0;
+          pointer-events: none;
+          position: absolute;
+          z-index: -3;
         }
 
         & > .ui-input[type="radio"] {

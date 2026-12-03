@@ -8,7 +8,7 @@ export default {
   },
   "--_font-size": {
     description:
-      "The font size of initials. Defaults to `--ui-avatar-font-size`, else `1em`, set by the size classes.",
+      "The font size of initials. Defaults to `--ui-avatar-font-size`, else `--ui-font-size-body`, set by the size classes.",
     kind: "input",
   },
   "--_icon-size": {

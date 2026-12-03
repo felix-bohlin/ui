@@ -109,7 +109,7 @@ const RECOLORED: Record<string, string[]> = {
   bootstrap: ["--ui-focus-ring-color", "--ui-primary"],
   brutalist: ["--ui-primary", "--ui-surface", "--ui-surface-tonal"],
   govuk: ["--ui-primary", "--ui-primary-text", "--ui-surface-filled"],
-  m3: ["--ui-border-color", "--ui-primary", "--ui-surface", "--ui-text"],
+  material: ["--ui-border-color", "--ui-primary", "--ui-surface", "--ui-text"],
   "vice-city": [
     "--ui-border-color",
     "--ui-primary",

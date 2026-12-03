@@ -5,6 +5,7 @@ import {
   PROPERTIES,
   confirmed,
   diffStyles,
+  jsonLines,
   modeName,
   pageHtml,
   pagesOf,
@@ -88,14 +89,14 @@ describe("summarize", () => {
       differences: [difference],
       mode: "dark",
       page: "examples/tabs",
-      theme: "m3",
+      theme: "material",
     },
     { differences: [], mode: "light", page: "examples/tabs", theme: "default" },
   ]
 
   test("flags a theme with differences that isn't expected", () => {
     const { text, unexpected } = summarize(results, { expect: ["brutalist"] })
-    expect(unexpected).toEqual(["m3"])
+    expect(unexpected).toEqual(["material"])
     expect(text).toContain("brutalist: 1 differences (expected)")
     expect(text).toContain("default: 0 differences")
     expect(text).toContain(
@@ -105,8 +106,43 @@ describe("summarize", () => {
 
   test("flags nothing when every changed theme is expected", () => {
     expect(
-      summarize(results, { expect: ["brutalist", "m3"] }).unexpected,
+      summarize(results, { expect: ["brutalist", "material"] }).unexpected,
     ).toEqual([])
+  })
+})
+
+describe("jsonLines", () => {
+  test("writes one difference per line with its theme, mode and page", () => {
+    const difference = {
+      after: "2px",
+      before: "1px",
+      element: "tabs/Basics > div:1",
+      property: "outline-offset",
+    }
+    const lines = [
+      ...jsonLines([
+        {
+          differences: [difference, { ...difference, property: "color" }],
+          mode: "dark",
+          page: "examples/tabs",
+          theme: "material",
+        },
+        {
+          differences: [],
+          mode: "light",
+          page: "stress/forms",
+          theme: "material",
+        },
+      ]),
+    ]
+    expect(lines).toHaveLength(2)
+    expect(lines.every((line) => line.endsWith("\n"))).toBe(true)
+    expect(JSON.parse(lines[0])).toEqual({
+      ...difference,
+      mode: "dark",
+      page: "examples/tabs",
+      theme: "material",
+    })
   })
 })
 
@@ -138,8 +174,8 @@ describe("the pages and themes it renders", () => {
     const html = (theme: string) =>
       pageHtml({ body: "<p>Text</p>", pageCss: "", root, theme })
     expect(html("default")).not.toContain("/themes/")
-    expect(html("m3")).toContain("/packages/opui/themes/m3.css")
-    expect(html("m3")).toContain("transition-duration: 0s !important")
+    expect(html("material")).toContain("/packages/opui/themes/material.css")
+    expect(html("material")).toContain("transition-duration: 0s !important")
   })
 
   test("the stress pages keep their own layout styles", () => {

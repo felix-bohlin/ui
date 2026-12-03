@@ -49,18 +49,6 @@
       oklch(from var(--ui-palette-source) 0.975 0.012 calc(h - 5)),
       oklch(from var(--ui-palette-source) 0.2 0.035 calc(h - 47))
     );
-    --ui-surface-raised: light-dark(
-      oklch(1 0 0),
-      oklch(from var(--ui-palette-source) 0.255 0.045 calc(h - 43))
-    );
-    --ui-surface-raised-image: linear-gradient(
-      in oklab,
-      light-dark(
-        oklch(from var(--ui-palette-source) 0.955 0.03 calc(h + 5)),
-        oklch(from var(--ui-palette-source) 0.38 0.08 calc(h + 5))
-      ),
-      transparent
-    );
     --ui-surface-filled: light-dark(
       oklch(from var(--ui-palette-source) 0.92 0.035 calc(h - 25)),
       oklch(from var(--ui-palette-source) 0.3 0.05 calc(h - 40))
@@ -95,6 +83,18 @@
           16rem,
         transparent 40rem
       );
+    --ui-surface-raised: light-dark(
+      oklch(1 0 0),
+      oklch(from var(--ui-palette-source) 0.255 0.045 calc(h - 43))
+    );
+    --ui-surface-raised-image: linear-gradient(
+      in oklab,
+      light-dark(
+        oklch(from var(--ui-palette-source) 0.955 0.03 calc(h + 5)),
+        oklch(from var(--ui-palette-source) 0.38 0.08 calc(h + 5))
+      ),
+      transparent
+    );
     --ui-surface-tonal: light-dark(
       oklch(from var(--ui-palette-source) 0.935 0.03 calc(h - 15)),
       oklch(from var(--ui-palette-source) 0.32 0.055 calc(h - 42))
@@ -116,8 +116,8 @@
     ) {
       --ui-border-color: revert-layer;
       --ui-focus-ring-color: revert-layer;
-      --ui-surface-raised-image: revert-layer;
       --ui-surface-image: revert-layer;
+      --ui-surface-raised-image: revert-layer;
       --ui-text-subtle: revert-layer;
     }
   }
@@ -125,8 +125,8 @@
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
     --ui-border-color: revert-layer;
     --ui-focus-ring-color: revert-layer;
-    --ui-surface-raised-image: revert-layer;
     --ui-surface-image: revert-layer;
+    --ui-surface-raised-image: revert-layer;
     --ui-text-subtle: revert-layer;
   }
 }

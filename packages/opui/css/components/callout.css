@@ -3,8 +3,9 @@
     --_motion: var(--ui-motion);
     --_bg-color: var(--ui-callout-bg-color, var(--ui-surface-tonal));
     --_border-color: var(--ui-border-color-raised, var(--ui-surface-tonal));
+    --_border-width: var(--ui-callout-border-width, var(--ui-border-width));
     --_content-gap: var(--ui-callout-content-gap, var(--ui-space-2));
-    --_font-size: var(--ui-font-size-small);
+    --_font-size: var(--ui-callout-font-size, var(--ui-font-size-small));
     --_gap: var(--ui-callout-gap, var(--ui-space-4));
     --_icon-size: var(--ui-callout-icon-size, var(--ui-icon-size));
     --_icon-text-color: currentColor;
@@ -15,8 +16,15 @@
     --_outlined-border-color: var(--ui-border-color);
     --_outlined-icon-text-color: currentColor;
     --_outlined-text-color: var(--ui-text-strong);
-    --_padding: var(--ui-callout-padding, var(--ui-space-4));
-    --_radius: var(--ui-radius);
+    --_padding: var(
+        --ui-callout-padding-block,
+        var(--ui-callout-padding, var(--ui-space-4))
+      )
+      var(
+        --ui-callout-padding-inline,
+        var(--ui-callout-padding, var(--ui-space-4))
+      );
+    --_radius: var(--ui-callout-radius, var(--ui-radius));
     --_shadow: var(--ui-shadow-surface);
     --_surface-bg-color: var(--ui-surface);
     --_text-color: var(--ui-text-strong);
@@ -27,7 +35,7 @@
     --ui-divider-gap: var(--ui-space-4);
 
     background-color: var(--_surface-bg-color);
-    border: var(--ui-border-width) solid var(--_border-color);
+    border: var(--_border-width) solid var(--_border-color);
     border-radius: var(--_radius);
     box-shadow: var(--_shadow);
     color: var(--_text-color);
@@ -89,7 +97,7 @@
 
     &::before {
       background-color: var(--_bg-color);
-      border-radius: max(0px, calc(var(--_radius) - var(--ui-border-width)));
+      border-radius: max(0px, calc(var(--_radius) - var(--_border-width)));
       content: "";
       inset: 0;
       pointer-events: none;
@@ -113,11 +121,31 @@
       h6 {
         color: inherit;
         font-size: var(--_title-font-size);
-        font-weight: var(--ui-font-weight-label);
+        font-weight: var(
+          --ui-callout-title-font-weight,
+          var(--ui-font-weight-label)
+        );
 
         * {
           font-size: inherit;
         }
+      }
+    }
+
+    @container style(--ui-description-text-color) {
+      &:not(
+          .ui-accent,
+          .ui-critical,
+          .ui-filled,
+          .ui-info,
+          .ui-neutral,
+          .ui-success,
+          .ui-warning
+        )
+        > .ui-content
+        > :is(h1, h2, h3, h4, h5, h6)
+        ~ * {
+        color: var(--ui-description-text-color);
       }
     }
 

@@ -7,7 +7,7 @@ import {
 } from "../../src/utils/theme-share"
 
 const theme = {
-  preset: "m3",
+  preset: "material",
   tokens: {
     "--ui-font-family-body": '"DM Sans", Avenir, sans-serif',
     "--ui-palette-source": "oklch(0.654 0.234 34.2)",

@@ -7,10 +7,7 @@
       --ui-dialog-bg-color,
       var(--ui-surface-overlay, var(--ui-surface-raised))
     );
-    --_elevated-bg-image: var(
-      --ui-surface-overlay-image,
-      var(--ui-surface-raised-image, none)
-    );
+    --_elevated-bg-image: var(--ui-surface-raised-image, none);
     --_elevated-shadow: var(--ui-dialog-shadow, var(--ui-shadow-overlay));
     --_gap: var(--ui-dialog-gap, var(--ui-card-gap, var(--ui-space-4)));
     --_max-inline-size: var(--ui-dialog-max-inline-size, 60ch);
@@ -56,7 +53,14 @@
       }
     }
 
+    & > .ui-header {
+      border-block-end: var(--ui-dialog-divider-border-width, 0px) solid
+        var(--ui-border-color);
+    }
+
     & > .ui-footer {
+      border-block-start: var(--ui-dialog-divider-border-width, 0px) solid
+        var(--ui-border-color);
       margin-block-start: auto;
       padding-block: var(
         --ui-dialog-footer-padding-block,
@@ -65,16 +69,9 @@
       padding-inline: var(--_padding);
     }
 
-    @container style(--ui-dialog-divider-border-width) {
+    @container style(--ui-dialog-divider-border-width) and (not style(--ui-dialog-divider-border-width: 0px)) {
       & > .ui-header {
-        border-block-end: var(--ui-dialog-divider-border-width) solid
-          var(--ui-border-color);
         padding-block-end: var(--_padding);
-      }
-
-      & > .ui-footer {
-        border-block-start: var(--ui-dialog-divider-border-width) solid
-          var(--ui-border-color);
       }
     }
 

@@ -52,7 +52,7 @@ describe("themeIconLibrary", () => {
     ["bootstrap", "fluent"],
     ["brutalist", "lucide"],
     ["govuk", "fluent"],
-    ["m3", "material-symbols"],
+    ["material", "material-symbols"],
     ["shadcn", "lucide"],
   ])("names the icon set the %s theme sets", (preset, library) => {
     expect(themeIconLibrary({ preset, tokens: {} })).toBe(library)

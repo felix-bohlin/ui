@@ -314,7 +314,7 @@ test("samples the scale check must flag and must keep", () => {
       [token("--ui-button-padding-inline", "1.5ex")],
       [token("--ui-drawer-inline-size", "375px", "a reason")],
       [token("--ui-card-radius", "4px")],
-      [{ ...token("--ui-card-gap", "12px"), kind: "local" }],
+      [{ ...token("--ui-card-gap", "12px"), kind: "local" as const }],
     ].flatMap(problemsOf),
   ).toEqual([])
   expect([

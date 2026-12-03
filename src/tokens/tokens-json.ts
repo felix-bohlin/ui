@@ -12,7 +12,7 @@ const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
 const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/
 const ABSOLUTE_LENGTH = /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem)\b/g
 
-export const absoluteLength = (value: string) =>
+const absoluteLength = (value: string) =>
   [...value.matchAll(ABSOLUTE_LENGTH)].some(
     ([, number]) => Number(number) !== 0,
   )

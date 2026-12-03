@@ -198,6 +198,7 @@ export default {
     "--ui-underline-hover-thickness": {
       description:
         "Underline thickness of `Link` and rich text links on hover and keyboard focus. At rest they take `--ui-underline-thickness`.",
+      tier: "component",
     },
     "--ui-link-focus": {
       description: {
@@ -250,6 +251,7 @@ export default {
       },
       fallback: "auto",
       kind: "optional",
+      tier: "component",
     },
     "--ui-font-size-caption": {
       description:

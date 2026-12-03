@@ -24,6 +24,8 @@ export default {
       description:
         "Largest step of the radius scale, for your own large surfaces that want more rounding than controls. `--ui-radius` times 1.5, so `0` still squares it. No component reads it.",
       tier: "scale",
+      tierReason:
+        "no component reads this step: it is there for your own large surfaces, a scale step beside the steps the components read",
     },
     "--ui-radius-small": {
       description:

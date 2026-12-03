@@ -82,7 +82,7 @@ const PREFIXES: Record<string, string[]> = {
   dialog: ["Dialog"],
   divider: ["Divider"],
   drawer: ["Drawer"],
-  field: ["Field"],
+  field: ["Field", "FieldGroup"],
   fieldset: ["Fieldset"],
   kbd: ["Typography"],
   link: ["Typography"],

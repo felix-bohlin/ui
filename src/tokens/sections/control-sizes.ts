@@ -2,6 +2,17 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "control-sizes",
+  readBy: {
+    carousel:
+      "the previous and next buttons take the small button size until `--ui-carousel-button-size` sets their own",
+    "file-upload":
+      "the remove button on each file is a `.ui-button` at the x-small button size",
+    reactions: "the reactions are toggle buttons at the x-small button size",
+    "toggle-button":
+      "a toggle button is drawn as a button, so it takes the button size at each step",
+    "toggle-group":
+      "the toggle buttons of a group are drawn as buttons, so the group takes the button size at each step",
+  },
   tier: "component",
   title: "Control sizes",
   tokens: {

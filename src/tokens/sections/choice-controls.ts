@@ -2,6 +2,9 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "choice-controls",
+  readBy: {
+    list: "a checkbox, radio or switch at the start or end of a list row takes its small size: `list.css` sets the control's size tokens to their small steps",
+  },
   tier: "component",
   title: "Choice controls",
   tokens: {

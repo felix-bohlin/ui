@@ -2,6 +2,17 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "card",
+  readBy: {
+    accordion:
+      "an accordion is a card surface, so its padding falls back to the card's",
+    button:
+      "a plain button at the start or end of card or dialog actions shifts by the card's padding, so its label lines up with the content",
+    choice: "a choice card is a card, so its padding falls back to the card's",
+    dialog:
+      "a dialog is a card surface, so its gap, padding and footer padding fall back to the card's",
+    drawer:
+      "a drawer is a dialog, so its padding falls back through the dialog's to the card's",
+  },
   tier: "component",
   title: "Card",
   tokens: [

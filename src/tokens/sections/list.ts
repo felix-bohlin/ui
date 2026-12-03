@@ -2,6 +2,11 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "list",
+  readBy: {
+    menu: "menu items are list rows, so their size, padding and divider gap fall back to the list's",
+    select:
+      "the options of the select picker are list rows, so their size, padding, divider gap and group heading size fall back to the list's",
+  },
   tier: "component",
   title: "List",
   tokens: [

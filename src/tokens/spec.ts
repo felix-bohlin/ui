@@ -49,6 +49,7 @@ type Facts = {
   override?: TokenOverride
   promise?: TokenPromise
   tier?: TokenTier
+  tierReason?: string
   unit?: "em"
   unscaled?: string
 }
@@ -92,6 +93,7 @@ type ComponentEntry = NameFields & TokenEntry
 type SectionFacts = {
   key: string
   note?: string
+  readBy?: Record<string, string>
   tier: TokenTier
   title: string
 }

@@ -97,6 +97,10 @@ npx opui-css check src/theme.css --exceptions theme-exceptions.json
 
 Warning. A token whose value more contrast changes, which `tokens.json` marks `followsContrast`, such as `--ui-border-color` or `--ui-focus-ring-width`, or a color token with a `promise`, such as `--ui-text-strong`, or one that stands in for it, such as `--ui-button-on-accent` for `--ui-palette-on-strong`, is set to a literal: a color with no `var()`, or a relative color with a fixed lightness, or for another type any value with no `var()`. More contrast, `@media (prefers-contrast: more)` and `.ui-contrast-more`, changes what `theme.css` sets for the token, or what it reads, and a literal keeps its value there. Set it again, or to `revert-layer`, under both, as the example themes do. The rule checks that a line under each exists, not where it sits: with the same `:where()` selectors the later line wins, so put the more-contrast blocks after the lines they override. For a token with a promise it stays quiet when the colors the token promises contrast against are literals your theme keeps under more contrast too, since the pair you measured doesn't change. A literal that is already as strong as more contrast asks, such as a 3px focus ring, is one to except with the reason.
 
+### deprecated-token
+
+Warning. A token a 6.x release renamed, which `tokens.json` keeps under its old name with `status: "deprecated"`, the new name in `renamedTo` and the release that removes the old one in `removeIn`. Within a major, a rename never breaks a theme: `theme.css` and the stylesheets read the old name as the fallback of the new one, so your line keeps working, and the Theme builder loads a pasted theme under the new name. The next major drops the old name, and the check then reports it as [`renamed-token`](#check-renamed-token). Set the name in `renamedTo`.
+
 ### em-unit
 
 Warning. A token with `unit: "em"` in `tokens.json`, `--ui-kbd-font-size`, sizes text inside other text, and a `px` or `rem` length, or a token that holds one like `--ui-font-size-caption`, gives it the same size in a heading and in a caption. Write a multiple of `em`, like `0.875em`.

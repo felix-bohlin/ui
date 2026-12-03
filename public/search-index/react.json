@@ -3683,6 +3683,13 @@
     "url": "/react/guide/customizing/#check-contrast-revert"
   },
   {
+    "id": "guide-customizing-react-check-deprecated-token",
+    "title": "deprecated-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-deprecated-token"
+  },
+  {
     "id": "guide-customizing-react-check-em-unit",
     "title": "em-unit",
     "page": "Customizing",

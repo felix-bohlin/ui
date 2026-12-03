@@ -3683,6 +3683,13 @@
     "url": "/vue/guide/customizing/#check-contrast-revert"
   },
   {
+    "id": "guide-customizing-vue-check-deprecated-token",
+    "title": "deprecated-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/vue/guide/customizing/#check-deprecated-token"
+  },
+  {
     "id": "guide-customizing-vue-check-em-unit",
     "title": "em-unit",
     "page": "Customizing",

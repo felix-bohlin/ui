@@ -3683,6 +3683,13 @@
     "url": "/astro/guide/customizing/#check-contrast-revert"
   },
   {
+    "id": "guide-customizing-astro-check-deprecated-token",
+    "title": "deprecated-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/astro/guide/customizing/#check-deprecated-token"
+  },
+  {
     "id": "guide-customizing-astro-check-em-unit",
     "title": "em-unit",
     "page": "Customizing",

@@ -3683,6 +3683,13 @@
     "url": "/nunjucks/guide/customizing/#check-contrast-revert"
   },
   {
+    "id": "guide-customizing-nunjucks-check-deprecated-token",
+    "title": "deprecated-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-deprecated-token"
+  },
+  {
     "id": "guide-customizing-nunjucks-check-em-unit",
     "title": "em-unit",
     "page": "Customizing",

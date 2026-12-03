@@ -3683,6 +3683,13 @@
     "url": "/html/guide/customizing/#check-contrast-revert"
   },
   {
+    "id": "guide-customizing-html-check-deprecated-token",
+    "title": "deprecated-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-deprecated-token"
+  },
+  {
     "id": "guide-customizing-html-check-em-unit",
     "title": "em-unit",
     "page": "Customizing",

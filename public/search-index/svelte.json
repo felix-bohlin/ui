@@ -3683,6 +3683,13 @@
     "url": "/svelte/guide/customizing/#check-contrast-revert"
   },
   {
+    "id": "guide-customizing-svelte-check-deprecated-token",
+    "title": "deprecated-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-deprecated-token"
+  },
+  {
     "id": "guide-customizing-svelte-check-em-unit",
     "title": "em-unit",
     "page": "Customizing",

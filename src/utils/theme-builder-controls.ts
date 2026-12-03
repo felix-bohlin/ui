@@ -1655,6 +1655,21 @@ export const canonical = (
       : ""
     : (ALIASES[tidy(value).toLowerCase()] ?? tidy(value).toLowerCase())
 
+export const nullIfBase = (
+  part: Record<string, string | null>,
+  base: ThemeTokens,
+  defaults: ThemeTokens,
+) =>
+  Object.fromEntries(
+    Object.entries(part).map(([token, written]) => [
+      token,
+      canonical(written ?? undefined, token, defaults) ===
+      canonical(base[token], token, defaults)
+        ? null
+        : written,
+    ]),
+  )
+
 export const matchOption = (
   options: ChoiceOption[],
   value: (token: string) => string | undefined,

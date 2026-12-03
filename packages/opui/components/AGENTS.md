@@ -622,17 +622,17 @@ When a component gains a shadow-only edge or a color-only state, it gets a block
 
 ### Theme check
 
-`npx opui-css check` reads a theme with the rules in `packages/opui/bin/theme-rules.mjs`, pure functions over the scanned stylesheet and the facts in `tokens.json`, each with its section on the Customizing guide (`#check-<rule>`). `tests/unit/theme-tokens.test.ts` runs them on every example theme, with its exceptions in `THEME_CHECK_EXCEPTIONS`, and `tests/unit/theme-check.test.ts` on the samples each must flag and keep and on every value a Theme builder control writes:
+`npx opui-css check` reads a theme with the rules in `packages/opui/bin/theme-rules.mjs`, pure functions over the scanned stylesheet and the facts in `tokens.json`, each with its section on the Customizing guide (`#check-<rule>`). `tests/unit/theme-tokens.test.ts` runs them on every example theme, with its exceptions in `THEME_CHECK_EXCEPTIONS`, and `tests/unit/theme-check.test.ts` on the samples each must flag and keep and on every value a Theme builder control writes, over each preset as the base:
 
-- `contrast-revert` (warning): a literal on a token with `followsContrast`, derived by `src/tokens/contrast.ts`, or a literal color on a token with a contrast `promise`, is set again under both contrast triggers, in any order; for a token with a promise it may instead pin the colors it promises contrast against as literals too.
+- `contrast-revert` (warning): a literal on a token with `followsContrast`, derived by `src/tokens/contrast.ts`, or a literal color on a token with a contrast `promise`, is set again under both contrast triggers by a line that wins the cascade (`outranks` in `packages/opui/bin/stylesheet.mjs`, with the layer order of `css/layers.css`). It skips `transparent`, `none` and a value at least as strong as `modes["more-contrast"]`, and a color pinned with what it sits on: a token with a promise whose colors are literals too, or a fill a pinned on-color promises contrast against.
 - `em-unit` (warning): a token with `unit: "em"` takes a multiple of `em`.
-- `every-scope` (error): a token with `scopes` set on the root element is set on those scopes too.
+- `every-scope` (warning): a token with `scopes` set on the root element is set on those scopes too, and a line under more contrast counts for `.ui-contrast-more`.
 - `renamed-token` (error): a renamed token is set by its new name.
-- `restated-fallback` (warning): a line doesn't repeat what the components read when the token is unset.
-- `scaled-size` (warning): a `px` or `rem` length on a token with `scaledBy` keeps that primitive. `pnpm check-tokens` fails on a length token whose name names a space or the size of a part and that has neither `scaledBy` nor an `unscaled` reason in its spec entry (`scaleProblems` in `src/tokens/checks.ts`).
+- `restated-fallback` (warning): a line doesn't repeat what the components read when the token is unset, or, with `--base`, the base theme's line in the same scope.
+- `scaled-size` (warning): a `px` or `rem` length on a token with `scaledBy` keeps that primitive, and one on a token whose default is relative keeps a relative unit. `scaledBy` is the primitive the default reads (`scaledTokens` in `src/tokens/tokens-json.ts`). `pnpm check-tokens` fails on a space or part size token whose default is an absolute length that reads no primitive and has no `unscaled` reason in its spec entry (`scaleProblems` in `src/tokens/checks.ts`).
 - `switch-ancestor` (error): a switch token with `queriedBy` is set on an ancestor of those components.
 - `switch-value` (error): a switch token takes one of its `options`.
-- `unknown-token` (error): every `--ui-*` property a theme sets is a token.
+- `unknown-token` (error): every `--ui-*` property a theme sets is a token, and the message names the nearest tokens by shared name parts.
 
 ### Switch values and `if()`
 

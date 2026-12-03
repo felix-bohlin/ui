@@ -294,10 +294,13 @@ export const keywords = [
       that density, <code>calc(2rem * var(--ui-density) / 0.9)</code>. The same
       goes for the spacing steps and <code>--ui-space-scale</code>.
       <code>tokens.json</code> says which primitive a length token follows, as
-      <code>scaledBy</code>: every gap, padding, margin and inset follows
-      <code>--ui-space-scale</code>, and the size of every control part
-      <code>--ui-density</code>, except the few that follow neither, such as the
-      icon sizes, the drawer's panel and the safe-area insets.
+      <code>scaledBy</code>: the one its default reads, directly or through
+      another token. Most gaps, paddings, margins and insets follow
+      <code>--ui-space-scale</code> and most control part sizes
+      <code>--ui-density</code>. A token whose default is relative to the text
+      or the viewport, such as the button's inline padding in <code>ex</code>,
+      has none, nor do the few that follow neither, such as the icon sizes, the
+      drawer's panel and the safe-area insets.
     </p>
   </section>
 

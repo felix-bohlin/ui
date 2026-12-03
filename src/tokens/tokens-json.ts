@@ -1,9 +1,5 @@
 import { varOf } from "../../packages/opui/bin/stylesheet.mjs"
-import {
-  nameScale,
-  parseTokenName,
-  sizeFamily,
-} from "../component-api/token-names.ts"
+import { parseTokenName, sizeFamily } from "../component-api/token-names.ts"
 import type { CatalogToken } from "./catalog.ts"
 
 const NUMBER = /^-?\d*\.?\d+$/
@@ -12,7 +8,7 @@ const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
 const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/
 const ABSOLUTE_LENGTH = /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem)\b/g
 
-const absoluteLength = (value: string) =>
+export const absoluteLength = (value: string) =>
   [...value.matchAll(ABSOLUTE_LENGTH)].some(
     ([, number]) => Number(number) !== 0,
   )
@@ -37,13 +33,6 @@ export const scaledTokens = (
         grew = true
       }
     }
-  }
-  for (const token of scalable) {
-    const primitive = nameScale(token.name)
-    if (scaled.has(token.name) || !primitive || absoluteLength(token.value)) {
-      continue
-    }
-    scaled.set(token.name, primitive)
   }
   return scaled
 }

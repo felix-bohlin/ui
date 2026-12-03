@@ -895,6 +895,31 @@ describe("the opui-css command", () => {
     rmSync(path.join(dir, "exceptions.json"))
   })
 
+  test("check --base compares a theme with the theme it builds on", () => {
+    writeFileSync(
+      path.join(dir, "base.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-button-hover: none;\n  }\n}",
+    )
+    writeFileSync(
+      path.join(dir, "mine.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-button-hover: shade;\n  }\n}",
+    )
+    expect(opui("check", "mine.css").output).toContain(
+      "mine.css:3: warning: --ui-button-hover: shade repeats what the components read",
+    )
+    const based = opui("check", "mine.css", "base.css", "--base", "base.css")
+    expect(based.status).toBe(0)
+    expect(based.output).not.toContain("warning")
+    expect(opui("check", "mine.css", "--base", "missing.css").output).toContain(
+      "missing.css: not found",
+    )
+    expect(opui("skill", "--base", "base.css").output).toContain(
+      "--base is an option of check.",
+    )
+    rmSync(path.join(dir, "base.css"))
+    rmSync(path.join(dir, "mine.css"))
+  })
+
   test("opui-css/check exports checkTheme, which runs without parse5", () => {
     mkdirSync(path.join(work, "node_modules"))
     symlinkSync(unpacked, path.join(work, "node_modules/opui-css"))

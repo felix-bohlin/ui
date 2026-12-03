@@ -32,6 +32,8 @@ export default {
           "each reads its own easing; a `linear()` spring with a little overshoot gives the controls some bounce",
         what: "Easing for movement a theme may make springy: the `Tabs` indicator, the press scale, and `Menu`, the select picker, `Tooltip` and toasts as they open. Never for anything closing",
       },
+      example:
+        "linear(0, 0.066, 0.218, 0.4, 0.578, 0.731, 0.852, 0.94, 0.998, 1.031, 1.047, 1.05, 1.046, 1.038, 1.029, 1.02, 1.012, 1.007, 1.002, 1, 1)",
       fallback: "var(--_ease)",
       kind: "optional",
     },

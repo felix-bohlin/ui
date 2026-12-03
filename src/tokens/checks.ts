@@ -42,6 +42,15 @@ export const specProblems = (tokens: SpecToken[]) => {
         )
       }
     }
+    if (
+      token.kind === "optional" &&
+      token.example === undefined &&
+      chain[0]?.includes(LOCAL)
+    ) {
+      problems.push(
+        `${at} falls back to ${chain[0]}, which reads a local token no theme can set, so theme.css has no value an unset theme gets to list: give the entry an example`,
+      )
+    }
     if (token.kind === "switch" && token.fallback !== undefined) {
       if (!token.options?.includes(token.fallback)) {
         problems.push(

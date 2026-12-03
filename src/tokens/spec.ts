@@ -55,11 +55,14 @@ type Unset = { description: TokenDescription & { unset: string } }
 
 type Optional = {
   description: TokenDescription
-  example?: never
   kind: "optional"
   presence?: true
   read?: string
-} & ({ extends: string } | { fallback: string })
+} & (
+  | { example: string; fallback: `var(--_${string}` }
+  | { example?: never; extends: string }
+  | { example?: never; fallback: string }
+)
 
 export type TokenEntry = Facts &
   (

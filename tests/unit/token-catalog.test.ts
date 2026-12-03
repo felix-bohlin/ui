@@ -363,7 +363,7 @@ describe("the token spec", () => {
     )
   })
 
-  test("takes an example only where there is no chain, so a theme.css line beside a fallback is what an unset theme gets", () => {
+  test("takes an example beside a fallback only where it starts at a local token, so any other theme.css line beside a fallback is what an unset theme gets", () => {
     expectTypeOf<{
       description: { what: string }
       example: string
@@ -381,6 +381,12 @@ describe("the token spec", () => {
       example: string
       kind: "optional"
       perComponent: true
+    }>().toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { unset: string; what: string }
+      example: string
+      fallback: "var(--_ease)"
+      kind: "optional"
     }>().toExtend<TokenEntry>()
   })
 
@@ -451,7 +457,7 @@ describe("the token spec", () => {
     }>().not.toExtend<TokenEntry>()
   })
 
-  test("flags own words without the first link, a chain through a local, also with an effect, and a switch fallback outside its options", () => {
+  test("flags own words without the first link, a chain through a local, also with an effect, a first link through a local without an example, and a switch fallback outside its options", () => {
     const what = "Part of `Panel`"
     expect(
       specProblems(
@@ -505,6 +511,7 @@ describe("the token spec", () => {
               },
               {
                 description: { unset: "the size its content needs", what },
+                example: "2.5rem",
                 fallback: "var(--_size)",
                 kind: "optional",
                 property: "size",
@@ -529,7 +536,9 @@ describe("the token spec", () => {
       "src/tokens/sections/panel.ts: --ui-panel-gap says what an unset theme gets in its own words without naming the first link of its fallback (`--ui-space-4`): name it in backticks, or leave out unset to let the chain say it",
       "src/tokens/sections/panel.ts: --ui-panel-shadow says what an unset theme gets in its own words without naming the first link of its fallback (`--ui-primary`): name it in backticks, or leave out unset to let the chain say it",
       "src/tokens/sections/panel.ts: --ui-panel-radius falls back to a local token, which a theme never sees, so its chain can't say what an unset theme gets: say it in the description's unset",
+      "src/tokens/sections/panel.ts: --ui-panel-radius falls back to --_radius, which reads a local token no theme can set, so theme.css has no value an unset theme gets to list: give the entry an example",
       "src/tokens/sections/panel.ts: --ui-panel-inset falls back to a local token, which a theme never sees, so its chain can't say what an unset theme gets: say it in the description's unset",
+      "src/tokens/sections/panel.ts: --ui-panel-inset falls back to --_inset, which reads a local token no theme can set, so theme.css has no value an unset theme gets to list: give the entry an example",
       "src/tokens/sections/panel.ts: --ui-panel-hover falls back to tint, which is none of its options",
     ])
     expect(specProblems(tokens)).toEqual([])

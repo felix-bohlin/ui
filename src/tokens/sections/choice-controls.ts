@@ -174,10 +174,10 @@ export default {
     },
     "--ui-switch-thumb-border-color": {
       description: {
-        note: "`--ui-border-color` outlines it.",
         unset: "the thumb has no border",
         what: "Border of the `Switch` thumb, `--ui-border-width` wide",
       },
+      example: "var(--ui-border-color)",
       fallback: "var(--_thumb-bg-color)",
       kind: "optional",
       presence: true,

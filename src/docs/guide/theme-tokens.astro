@@ -181,7 +181,9 @@ export const keywords = [
         Unset tokens have no <code>$value</code>. An optional token has its
         <code>fallback</code>, the tokens and the value it falls back to in
         order, unless each component that reads it has a default of its own.
-        Those, opt-in and local tokens have an <code>example</code>.
+        Those, opt-in and local tokens have an <code>example</code>, and so does
+        an optional token whose fallback starts at a local token of the
+        component, since no one value is what an unset theme gets.
       </li>
       <li>
         An optional token that a style query tests for being set has

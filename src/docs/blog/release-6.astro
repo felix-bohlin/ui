@@ -7,7 +7,6 @@ import DocLink from "../../components/DocLink.astro"
 import BlockShuffle from "../../components/Release/BlockShuffle.astro"
 import Blueprint from "../../components/Release/Blueprint.astro"
 import ContrastLab from "../../components/Release/ContrastLab.astro"
-import Hero from "../../components/Release/Hero.astro"
 import NewComponents from "../../components/Release/NewComponents.astro"
 import Numbers from "../../components/Release/Numbers.astro"
 import Ratchets from "../../components/Release/Ratchets.astro"
@@ -15,7 +14,6 @@ import Renames from "../../components/Release/Renames.astro"
 import Shells from "../../components/Release/Shells.astro"
 import SupportMatrix from "../../components/Release/SupportMatrix.astro"
 import ThemeDice from "../../components/Release/ThemeDice.astro"
-import TitleCard from "../../components/Release/TitleCard.astro"
 import TokenTiers from "../../components/TokenTiers.astro"
 import ButtonBuild from "../../components/UnderTheHood/ButtonBuild.astro"
 import { allBlocks, blockGroups } from "../../utils/blocks"
@@ -120,8 +118,6 @@ const openTodos = itemCount(todo.sections)
     </CalloutContent>
   </Callout>
 
-  <TitleCard />
-
   <p>
     When the project started, everything was written by hand. I wanted to build
     the component library on modern CSS and HTML that didn't seem to exist yet,
@@ -164,8 +160,6 @@ const openTodos = itemCount(todo.sections)
 
   <p>Here's what I'd like to highlight in 6.0.</p>
 
-  <Hero />
-
   <section id="design-system">
     <h2>It's a proper design system now</h2>
     <p>
@@ -178,94 +172,98 @@ const openTodos = itemCount(todo.sections)
     </p>
 
     <h3 id="example-themes">The example themes</h3>
-    <ul>
-      <li>
-        {listOf(EXAMPLE_THEMES.map((theme) => theme.label))}: what each one
-        proves about the token model.
-      </li>
-      <li>
-        All colors in OKLCH; the contrast test lists each theme's known
-        exceptions.
-      </li>
-      <li>
-        Optional global tokens a theme can set: <code>--ui-control-accent</code
-        >, <code>--ui-selected</code>, <code>--ui-border-color-raised</code>.
-      </li>
-    </ul>
+    <p>
+      There are {themeCount} of them:
+      {listOf(EXAMPLE_THEMES.map((theme) => theme.label))}. If the same
+      components can pass for Material, Bootstrap and a brutalist experiment
+      with nothing but tokens, the token model holds. All their colors are in
+      OKLCH, and the contrast test lists each theme's known exceptions.
+    </p>
+    <p>
+      When a theme wants to change one job for a group of components, it can set
+      an optional global token, unset by default:
+      <code>--ui-control-accent</code> for the accent of every control,
+      <code>--ui-selected</code> or <code>--ui-border-color-raised</code>.
+    </p>
 
     <h3 id="tokens-tiers">Token tiers</h3>
+    <p>
+      Every token starts with <code>--ui-</code> now, and they come in tiers.
+      Set a primitive token to change the whole look, a global token to change
+      one thing everywhere, a component token for one component and a local
+      token for one element.
+    </p>
     <p>
       Follow an arrow inward: a primitive token the theme sets, the global token
       a component reads, the local token the component sets, the CSS property it
       ends up on.
     </p>
     <TokenTiers />
-    <ul>
-      <li>
-        Every token prefixed <code>--ui-</code>, and the rename table in
-        <DocLink href="/guide/migrating#theme-and-tokens"
-          >Theme and tokens</DocLink
-        >.
-      </li>
-      <li>
-        Tiers: primitive, scale, global (some optional), component and local
-        tokens, and which one to touch for what
-        (<DocLink href="/guide/theme-tokens">Theme tokens</DocLink>).
-      </li>
-      <li>
-        Derived global tokens declared on
-        <code>:where(html, .ui-scope, .ui-contrast-more)</code>, so a
-        <code>.ui-scope</code> subtree with an inline primitive token re-themes
-        itself.
-      </li>
-      <li>
-        The layers: <code>theme.palette</code>, <code>theme.base</code>,
-        <code>theme.custom</code>, <code>theme.severity</code>, and why severity
-        sits above your theme.
-      </li>
-      <li>
-        Design scales: space <code>--ui-space-1</code> to
-        <code>--ui-space-12</code> times <code>--ui-space-scale</code>,
-        <code>--ui-density</code>, the type scale
-        <code>--ui-font-size-100</code> to <code>--ui-font-size-900</code>,
-        motion times <code>--ui-motion</code>, one
-        <code>--ui-shadow-color</code> for both schemes.
-      </li>
-      <li>
-        Open Props is optional; <code>theme.css</code> reads nothing from it.
-      </li>
-      <li>
-        <code>tokens.json</code> in the shape of the Design Tokens Community
-        Group format, with tiers, dark and more-contrast modes, and the promised
-        contrast per token under <code>$extensions.opui</code>.
-      </li>
-    </ul>
+    <p>
+      The derived global tokens are declared on
+      <code>:where(html, .ui-scope, .ui-contrast-more)</code>, so a
+      <code>.ui-scope</code> subtree with an inline primitive token re-themes
+      itself. The theme sits in four layers, <code>theme.palette</code>,
+      <code>theme.base</code>, <code>theme.custom</code> for your own tokens and
+      <code>theme.severity</code> on top, so a <code>.ui-critical</code> keeps
+      its color even on an element where your theme sets its own palette.
+    </p>
+    <p>
+      There are design scales too: space from <code>--ui-space-1</code> to
+      <code>--ui-space-12</code> times <code>--ui-space-scale</code>,
+      <code>--ui-density</code>, a type scale from
+      <code>--ui-font-size-100</code> to <code>--ui-font-size-900</code>, motion
+      scaled by <code>--ui-motion</code>, and one <code>--ui-shadow-color</code>
+      for both schemes. Open Props is optional: <code>theme.css</code> reads
+      nothing from it. And <code>tokens.json</code> holds every token in the
+      shape of the Design Tokens Community Group format, with the tiers, the
+      dark and more contrast modes, and the contrast each token promises under
+      <code>$extensions.opui</code>.
+    </p>
+    <p>
+      <DocLink class="ui-link" href="/guide/theme-tokens">Theme tokens</DocLink>
+      lists every token with its tier, and
+      <DocLink class="ui-link" href="/guide/migrating#theme-and-tokens"
+        >Theme and tokens</DocLink
+      >
+      has the rename table.
+    </p>
 
     <h3 id="contrast-guarantee">Contrast as a guarantee</h3>
+    <p>
+      Pick any brand hue and the text should still be readable. The
+      <code>-text</code> global tokens promise 4.5:1 on every surface, the
+      promise is recorded in <code>tokens.json</code>, and the tests check it at
+      the default hue. Drag the hue and watch the lowest contrast on the card:
+    </p>
     <ContrastLab />
-    <ul>
-      <li>
-        <code>--ui-contrast: more</code> tightens {contrastKnobs} primitive
-        tokens, lightness, strength, alpha and widths, and never sets a color
-        directly.
-      </li>
-      <li>
-        The <code>-text</code> global tokens promise 4.5:1 on every surface; the
-        promise is recorded in <code>tokens.json</code> and tested at the
-        default hue.
-      </li>
-      <li>
-        <code>--ui-on-primary</code> picked from the fill's luminance with
-        relative color.
-      </li>
-      <li>Focus ring black or white by surface lightness.</li>
-      <li>
-        The sweep: hue 0 to 360 in steps of 10, normal and more contrast, light
-        and dark, 1036 pairs. One pair misses: primary text on the filled
-        surface in light mode drops below 4.5:1 at hues 160 to 220, to 4.24:1 at
-        hue 190. The default hue keeps it at 4.57:1.
-      </li>
-    </ul>
+    <p>
+      The colors that sit on top of others are computed, not picked.
+      <code>--ui-on-primary</code> comes from the fill's luminance with relative
+      color, and the focus ring turns black or white by the lightness of the
+      surface. <code>--ui-contrast: more</code> tightens {contrastKnobs}
+      primitive tokens, lightness, strength, alpha and widths, and never sets a
+      color directly.
+    </p>
+  </section>
+
+  <section id="theme-builder">
+    <h2>Theme builder</h2>
+    <p>
+      Here I get to use OPUI and stretch its legs, and it lets you customize a
+      theme without learning every token and how they interact.
+    </p>
+    <p>
+      Start from the default, an example theme or one of the gallery themes, or
+      import a theme's CSS, a list of colors or an image to take the brand color
+      from. Pick a mood, or shuffle and keep the settings you locked. Preview it
+      on components, states, blocks or this whole site, in light, dark and more
+      contrast, with a contrast report. Save up to {MAX_SNAPSHOTS} themes in the
+      browser, undo and redo, share a theme as a link, and export it to
+      <code>theme.css</code> or <code>tokens.json</code> when you're done.
+    </p>
+    <p>Roll one below. If you like it, take it with you to the builder.</p>
+    <ThemeDice />
   </section>
 
   <section id="new-components">
@@ -298,6 +296,11 @@ const openTodos = itemCount(todo.sections)
         Textarea, Select and Range.
       </li>
       <li>
+        <DocLink href="/components/file-upload">FileUpload</DocLink>: a drop
+        zone around a file input, and a row with a preview and progress for each
+        file.
+      </li>
+      <li>
         <DocLink href="/components/layout">Layout</DocLink>: rows, grids and
         columns that wrap without breakpoints.
       </li>
@@ -310,8 +313,8 @@ const openTodos = itemCount(todo.sections)
         group themselves into runs with <code>:has()</code>.
       </li>
       <li>
-        <DocLink href="/components/number-field">StepButton</DocLink>: decrease
-        and increase buttons around a number input.
+        <DocLink href="/components/meter">Meter</DocLink>: the native
+        <code>&lt;meter&gt;</code>, drawn like a Progress bar.
       </li>
       <li>
         <DocLink href="/components/one-time-code">OneTimeCode</DocLink>: one
@@ -332,6 +335,10 @@ const openTodos = itemCount(todo.sections)
       <li>
         <DocLink href="/components/stat">Stat</DocLink>: the big number on a
         dashboard.
+      </li>
+      <li>
+        <DocLink href="/components/number-field">StepButton</DocLink>: decrease
+        and increase buttons around a number input.
       </li>
       <li>
         <DocLink href="/components/stepper">Stepper</DocLink>: the steps of a
@@ -421,75 +428,34 @@ const openTodos = itemCount(todo.sections)
     <BlockShuffle />
   </section>
 
-  <section id="theme-builder">
-    <h2>Theme builder</h2>
-    <p>
-      Here I get to use OPUI and stretch its legs, and it lets you customize a
-      theme without learning every token and how they interact.
-    </p>
-    <ul>
-      <li>Export to <code>theme.css</code> or <code>tokens.json</code>.</li>
-      <li>
-        Import a theme's CSS, a list of colors, or an image to take the brand
-        color from.
-      </li>
-      <li>Moods, and a shuffle that leaves the settings you locked alone.</li>
-      <li>
-        Preview on components, states, blocks or this whole site, in light, dark
-        and more contrast, with a contrast report.
-      </li>
-      <li>
-        Save up to {MAX_SNAPSHOTS} themes in the browser, undo and redo, and
-        share a theme as a link.
-      </li>
-      <li>
-        Start from the default, an example theme or one of the gallery themes.
-      </li>
-    </ul>
-    <p>Roll one below. If you like it, take it with you to the builder.</p>
-    <ThemeDice />
-  </section>
-
   <section id="the-css-is-the-component">
     <h2>The CSS is the component</h2>
+    <p>
+      That's the core idea: a component is its stylesheet and the native HTML it
+      styles. Popovers, invokers, anchor positioning, scroll-driven fills and
+      <code>:has()</code> carry the behavior, and what HTML can't give lives in
+      custom elements that every framework and plain HTML share. That leaves a
+      framework layer little to do. It's a binding: props to attributes and
+      classes, slots to parts, events to native events, about
+      {roughly(Math.min(...bindingLines))} to
+      {roughly(Math.max(...bindingLines))} lines per framework.
+    </p>
     <Shells />
-    <ul>
-      <li>
-        The core idea: a component is its stylesheet and the native HTML it
-        styles. Popovers, invokers, anchor positioning, scroll-driven fills and
-        <code>:has()</code> carry the behavior.
-      </li>
-      <li>
-        A framework layer is a binding: props to attributes and classes, slots
-        to parts, events to native events. About
-        {roughly(Math.min(...bindingLines))} to
-        {roughly(Math.max(...bindingLines))} lines each.
-      </li>
-      <li>
-        Behavior HTML cannot give lives in custom elements, shared by every
-        framework and by plain HTML.
-      </li>
-      <li>
-        Why {newFrameworks} could land in one release, and what each binding
-        adds: Nunjucks 3 macros that take one dict of props and named slots in
-        <code>slots</code>, with an Eleventy plugin; React 19 with Server
-        Components by default and <code>"use client"</code> only on components
-        that need context, state or effects; Solid 2 with props read through
-        signals, so a component runs once and only what changed updates; Svelte
-        5 with <code>bind:value</code>, <code>bind:checked</code> and
-        <code>bind:group</code>; Astro and Vue with parts instead of slots.
-      </li>
-      <li>
-        The parity test checks the shells: every example rendered in every
-        framework and compared against Astro, accepted drift in a
-        <code>.diff</code> ledger that only shrinks, 22 alignment fixes in this
-        release.
-      </li>
-      <li>
-        What the idea costs: a new feature needs one engine to ship it, so the
-        browser support section is the other half of this one.
-      </li>
-    </ul>
+    <p>
+      That's why {newFrameworks} could land in one release. Each binding adds
+      its framework's idiom: Nunjucks 3 macros that take one dict of props and
+      named slots in <code>slots</code>, with an Eleventy plugin; React 19 with
+      Server Components by default and <code>"use client"</code> only on
+      components that need context, state or effects; Solid 2 with props read
+      through signals, so a component runs once and only what changed updates;
+      Svelte 5 with <code>bind:value</code>, <code>bind:checked</code> and
+      <code>bind:group</code>; and Astro and Vue with parts instead of slots.
+    </p>
+    <p>
+      The parity test keeps the bindings honest: every example is rendered in
+      every framework and compared against Astro, and accepted drift goes in a
+      <code>.diff</code> ledger that only shrinks.
+    </p>
   </section>
 
   <section id="one-source">
@@ -511,138 +477,118 @@ const openTodos = itemCount(todo.sections)
     </p>
   </section>
 
-  <section id="one-naming-model">
-    <h2>Slots become parts, props get one naming model</h2>
-    <Renames />
-    <ul>
-      <li>
-        Slots become parts: CardHeader, CardContent, CardActions, DialogTitle,
-        DialogFooter, AnchorContent, TooltipContent, AccordionSummary.
-      </li>
-      <li>
-        Props named after the native attribute or the CSS they set:
-        <code>positionArea</code>, <code>checked</code>, <code>orientation</code
-        >, <code>start</code> and <code>end</code>, <code>size="small"</code>,
-        <code>type="button"</code> by default.
-      </li>
-      <li>
-        Local tokens follow one shape: <code>--_accent</code>,
-        <code>--_text-color</code>, <code>--_bg-color</code>,
-        <code>--_size</code>, <code>--_radius</code>.
-      </li>
-      <li>
-        The naming model as a written rule in the components guide, enforced by
-        a unit test.
-      </li>
-      <li>
-        Removed: ClassicSelect, IconButton, Range, Select, TextField, Textarea
-        and Toast. Button does what IconButton did, Field replaces the five form
-        controls, and Toaster replaces Toast.
-      </li>
-      <li>
-        The explorer above holds the {renames.length} renames the migration
-        guide documents as pairs; structural changes (slots to parts) are in the
-        guide only.
-      </li>
-    </ul>
-  </section>
-
   <section id="platform-did-the-work">
     <h2>The platform did the work</h2>
+    <p>
+      A lot of what's new in 6.0 is HTML and CSS doing a job that used to take
+      JavaScript. Each of these has a post on the blog:
+    </p>
     <ul>
       <li>
-        <DocLink href="/components/carousel">Carousel</DocLink> with CSS scroll
-        buttons and markers
-        (<DocLink href="/blog/carousel-css-only">Blog</DocLink>),
-        <DocLink href="/components/menu">Menu</DocLink> as a popover with
-        submenus, anchored without <code>anchor-name</code>
-        (<DocLink href="/blog/menu-popover-anchor">Blog</DocLink>).
+        The Carousel's
+        <DocLink href="/blog/carousel-css-only"
+          >scroll buttons and markers</DocLink
+        >
+        are CSS.
       </li>
       <li>
-        Invoker commands for Dialog, Drawer and Menu
-        (<DocLink href="/blog/dialog-closedby">Blog</DocLink>).
+        The Menu is
+        <DocLink href="/blog/menu-popover-anchor"
+          >a popover with submenus</DocLink
+        >, anchored without <code>anchor-name</code>.
       </li>
       <li>
-        <code>interestfor</code> for Tooltip and Anchor, and the <code>id</code>
-        that is now yours to pass
-        (<DocLink href="/blog/tooltip-interest-invokers">Blog</DocLink>,
-        <DocLink href="/blog/anchor-hover-cards">Blog</DocLink>).
+        Dialog, Drawer and Menu open with
+        <DocLink href="/blog/dialog-closedby">invoker commands</DocLink>.
       </li>
       <li>
-        Scroll-driven Range fill
-        (<DocLink href="/blog/range-tick-marks">Blog</DocLink>), scroll-state
-        shadows on Dialog, Drawer and sticky Table headers
-        (<DocLink href="/blog/table-scroll-state">Blog</DocLink>).
+        Tooltip and Anchor open with
+        <DocLink href="/blog/tooltip-interest-invokers"
+          ><code>interestfor</code></DocLink
+        >, and the <code>id</code> is now
+        <DocLink href="/blog/anchor-hover-cards">yours to pass</DocLink>.
       </li>
       <li>
-        Every select in a Field on <code>appearance: base-select</code>, with
-        <code>autoFit</code>
-        (<DocLink href="/blog/select-base-select">Blog</DocLink>).
+        The Range fill is
+        <DocLink href="/blog/range-tick-marks">scroll-driven</DocLink>, and
+        Dialog, Drawer and sticky Table headers get
+        <DocLink href="/blog/table-scroll-state">scroll-state shadows</DocLink>.
       </li>
       <li>
-        Fluid headings with <code>progress()</code>
-        (<DocLink href="/blog/fluid-type-progress">Blog</DocLink>), rhythm
-        snapped with <code>round()</code>
-        (<DocLink href="/blog/vertical-rhythm-round">Blog</DocLink>), the
-        <code>components.prose</code> layer.
+        Every select in a Field is on
+        <DocLink href="/blog/select-base-select"
+          ><code>appearance: base-select</code></DocLink
+        >, with <code>autoFit</code>.
       </li>
       <li>
-        Tabs announced as a radio group
-        (<DocLink href="/blog/tabs-radio-buttons">Blog</DocLink>),
-        <code>aria-invalid</code> replacing <code>data-invalid</code>
-        (<DocLink href="/blog/text-field-user-invalid">Blog</DocLink>),
-        forced-colors fixes across the board.
+        Headings are fluid with
+        <DocLink href="/blog/fluid-type-progress"
+          ><code>progress()</code></DocLink
+        >, line heights snap to a rhythm with
+        <DocLink href="/blog/vertical-rhythm-round"
+          ><code>round()</code></DocLink
+        >, and rich text has its own <code>components.prose</code> layer.
+      </li>
+      <li>
+        Tabs are
+        <DocLink href="/blog/tabs-radio-buttons"
+          >announced as a radio group</DocLink
+        >,
+        <DocLink href="/blog/text-field-user-invalid"
+          ><code>aria-invalid</code></DocLink
+        >
+        replaces <code>data-invalid</code>, and forced colors got fixes across
+        the board.
       </li>
     </ul>
   </section>
 
   <section id="browser-support">
     <h2>Browser support, honestly</h2>
+    <p>
+      Building on the platform has a cost. The library uses a new feature as
+      soon as one engine ships it, so not everything works everywhere yet.
+      Here's every feature it uses, engine by engine:
+    </p>
     <SupportMatrix />
-    <ul>
-      <li>Feature first: one engine shipping is enough.</li>
-      <li>
-        Expected failures per engine, each with a plain-HTML repro, removed the
-        day the engine catches up.
-      </li>
-      <li>
-        The compat layer and what it covers today
-        (<DocLink href="/guide/browser-support">Browser support</DocLink>).
-      </li>
-      <li>
-        <code>opui.no-compat.css</code> and
-        <code>opui.baseline-&lt;year&gt;.css</code>: pick by audience.
-      </li>
-      <li>
-        Known gaps to name: iOS checked by hand, logical
-        <code>overflow-inline</code>.
-      </li>
-    </ul>
+    <p>
+      When an engine fails a test, the component CSS gets no workaround. The
+      test records an expected failure with a plain-HTML repro, and the day the
+      engine catches up, it fails until the entry is removed. A fallback that
+      takes more than the browser default goes in the compat layer, and
+      <DocLink class="ui-link" href="/guide/browser-support"
+        >Browser support</DocLink
+      >
+      lists what it covers today.
+    </p>
+    <p>
+      Pick the bundle by audience: <code>opui.no-compat.css</code> has no
+      fallbacks, and <code>opui.baseline-&lt;year&gt;.css</code> has only the
+      ones the browsers of that Baseline year need. Two gaps I know of: the
+      tests don't run on iOS, so its fixes are checked by hand, and without
+      logical <code>overflow-inline</code> a few components scroll through
+      <code>overflow-x</code>.
+    </p>
   </section>
 
   <section id="new-by-hand">
     <h2>The new "by hand"</h2>
+    <p>
+      Instead of keeping every detail in my head, I lean on tools and scripts to
+      harden the library, and spend my attention on the architecture and the big
+      picture.
+    </p>
     <Ratchets />
-    <ul>
-      <li>
-        Instead of keeping every detail in your head, lean on tools and scripts
-        to harden the library, and spend the attention on architecture and the
-        big picture.
-      </li>
-      <li>
-        What hardens it: released tokens and released API ledgers, parity drift,
-        the a11y violations ledger, contrast promises, ratchets that only
-        shrink.
-      </li>
-      <li>
-        The kind of bug they catch: palette primitives declared twice, with a
-        copy that disagreed and never applied.
-      </li>
-      <li>
-        The exception is adding something new: that is where the fun is,
-        directing every detail.
-      </li>
-    </ul>
+    <p>
+      Next to those lists sit the released tokens and the released API, so
+      nothing disappears without a changelog entry, and the contrast promises.
+      They catch the kind of bug I'd never spot by reading: palette primitives
+      declared twice, with a copy that disagreed and never applied.
+    </p>
+    <p>
+      The exception is adding something new. That's where the fun is, directing
+      every detail.
+    </p>
   </section>
 
   <section id="working-with-ai">
@@ -716,73 +662,68 @@ const openTodos = itemCount(todo.sections)
 
   <section id="where-it-landed">
     <h2>Where it landed</h2>
-    <Blueprint state="built" />
+    <p>
+      Counted from the changelog, the docs and the package when this page was
+      built:
+    </p>
     <Numbers />
-    <ul>
-      <li>
-        The numbers above are computed at build time from the changelog, the
-        docs and the package. The commit count needs a full clone.
-      </li>
-      <li>
-        Themes overriding the severity palette until the
-        <code>theme.severity</code> layer.
-      </li>
-      <li>
-        The compat layer: one file per component, every rule behind
-        <code>@supports not</code> or an engine gate, with a plain-HTML repro
-        or, for iOS, steps to check it by hand.
-      </li>
-    </ul>
+  </section>
+
+  <section id="one-naming-model">
+    <h2>Slots become parts, props get one naming model</h2>
+    <p>
+      A lot of the upgrade is find and replace. Slots became parts: CardHeader,
+      CardContent, CardActions, DialogTitle, DialogFooter, AnchorContent,
+      TooltipContent and AccordionSummary. Props are named after the native
+      attribute or the CSS they set, like <code>positionArea</code>,
+      <code>checked</code>, <code>orientation</code>, <code>start</code> and
+      <code>end</code>, and <code>size="small"</code>, and a Button is
+      <code>type="button"</code> by default. Local tokens follow one shape:
+      <code>--_accent</code>, <code>--_text-color</code>,
+      <code>--_bg-color</code>, <code>--_size</code>, <code>--_radius</code>.
+      The naming model is a written rule in the components guide now, and a unit
+      test enforces it.
+    </p>
+    <Renames />
+    <p>
+      The explorer holds the {renames.length} renames the migration guide
+      documents as pairs. Structural changes, like slots to parts, are in the
+      guide only. A few components are gone: Button does what IconButton did,
+      Field replaces ClassicSelect, Range, Select, TextField and Textarea, and
+      Toaster replaces Toast.
+    </p>
   </section>
 
   <section id="migrating">
     <h2>Migrating</h2>
-    <ul>
-      <li>
-        Import order: <code>layers.css</code> first; <code>choice.css</code>,
-        <code>utils.css</code> and <code>compat.css</code> with single-file
-        imports.
-      </li>
-      <li>Types from the framework entry; <code>types.vue-props.ts</code>.</li>
-      <li>
-        The <a href="#one-naming-model">rename explorer</a> for props, classes,
-        tokens and local tokens.
-      </li>
-      <li>
-        Visual shifts to expect: rich text spacing and heading sizes, the Tabs
-        look, control sizes in rem, Radio at 20px, darker dark-mode shadows.
-      </li>
-      <li>
-        Everything else, per component, in
-        <DocLink href="/guide/migrating">Migrating</DocLink>.
-      </li>
-    </ul>
+    <p>
+      Start with the imports: <code>layers.css</code> comes first, and
+      <code>choice.css</code>, <code>utils.css</code> and
+      <code>compat.css</code> come in as single-file imports. Types come from
+      the framework entry, and Vue's type files are
+      <code>types.vue-props.ts</code> now. Then work through the
+      <a href="#one-naming-model">rename explorer</a> for props, classes, tokens
+      and local tokens.
+    </p>
+    <p>
+      Expect a few visual shifts: rich text spacing and heading sizes, the Tabs
+      look, control sizes in rem, Radio at 20px and darker shadows in dark mode.
+      Everything else, component by component, is in
+      <DocLink class="ui-link" href="/guide/migrating">Migrating</DocLink>.
+    </p>
+  </section>
+
+  <section id="whats-next">
+    <h2>What's next</h2>
+    <p>
+      New components aren't breaking, so they can land in 6.x minor releases.
+      The
+      <a class="ui-link" href="https://github.com/felix-bohlin/ui/issues/441"
+        >roadmap issue</a
+      >
+      lists what's lined up: a data grid, charts, a color field, a command
+      palette, a calendar and a date field, pagination, a skeleton, a tree and
+      more.
+    </p>
   </section>
 </TechniquePost>
-
-<style>
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      section > h2,
-      section > :global(:not(h2)) {
-        animation-fill-mode: backwards;
-        animation-name: release-reveal;
-        animation-range: entry 0% entry 30%;
-        animation-timeline: view();
-        animation-timing-function: linear;
-      }
-    }
-  }
-
-  @keyframes release-reveal {
-    from {
-      opacity: 0;
-      translate: 0 1rem;
-    }
-
-    to {
-      opacity: 1;
-      translate: none;
-    }
-  }
-</style>

@@ -100,9 +100,25 @@ const apiList = catalog.apis
       for (const table of section.querySelectorAll("table")) {
         const wrapper = table.closest<HTMLElement>(".docs-table") ?? table
         let rows = 0
-        for (const row of table.querySelectorAll<HTMLElement>("tbody tr")) {
+        for (const row of table.querySelectorAll<HTMLElement>(
+          "tbody tr:not(.docs-table-group)",
+        )) {
           row.hidden = !whole && !matches(row)
           if (!row.hidden) rows++
+        }
+        for (const group of table.querySelectorAll<HTMLElement>(
+          "tbody tr.docs-table-group",
+        )) {
+          let row = group.nextElementSibling
+          let any = false
+          while (
+            row instanceof HTMLElement &&
+            row.querySelector(".docs-table-prefix")
+          ) {
+            any ||= !row.hidden
+            row = row.nextElementSibling
+          }
+          group.hidden = !any
         }
         wrapper.hidden = rows === 0
         visible ||= rows > 0

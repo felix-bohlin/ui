@@ -3,6 +3,7 @@ import { buildTokens } from "../../src/tokens/build"
 import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
 import { localDefaults } from "../../src/tokens/local-defaults"
 import {
+  fallbackProblems,
   readProblems,
   specProblems,
   themeCssProblems,
@@ -612,6 +613,212 @@ describe("the read check", () => {
       "--ui-control-bg-color has a default per component in its spec, but every stylesheet reads it with one fallback: give it that fallback instead",
       "--ui-panel-padding-block is in the token spec, but no stylesheet reads it: read it, or remove it from the spec",
       "--ui-panel-accent-filled is in the token spec, but no stylesheet reads it: read it, or remove it from the spec",
+    ])
+  })
+})
+
+describe("the published fallback check", () => {
+  const what = "Part of `Panel`"
+  const component = (name: string, css: string) => ({
+    css,
+    file: `packages/opui/css/components/${name}.css`,
+  })
+
+  test("keeps a fallback that is the read with its locals filled in from the rule around it, the root rule for the same element or the override", () => {
+    expect(
+      fallbackProblems(
+        specTokens("", [
+          globals,
+          {
+            ...panel,
+            tokens: [
+              {
+                description: { what },
+                fallback: "calc(var(--ui-border-width) * 2)",
+                kind: "optional",
+                property: "border-width",
+                read: "var(--_border-width)",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                property: "gap",
+                read: "var(--_gap)",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                property: "margin",
+                read: "var(--_margin)",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                override: {
+                  local: "--_inset: var(--ui-space-4)",
+                  reason: "a sample",
+                },
+                property: "inset",
+                read: "var(--_inset)",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-control-bg-color)",
+                kind: "optional",
+                override: { bareFallback: true, reason: "a sample" },
+                property: "bg-color",
+              },
+            ],
+          },
+        ]),
+        [
+          component(
+            "panel",
+            `@layer components.root {
+  :where(.ui-panel) {
+    --_border-width: calc(var(--_edge) * 2);
+    --_edge: var(--ui-border-width);
+    --_gap: 0px;
+    --_margin: var(--ui-space-4);
+
+    border-width: var(--ui-panel-border-width, var(--_border-width));
+
+    & > .ui-title {
+      --_gap: var(--ui-space-4);
+
+      gap: var(--ui-panel-gap, var(--_gap));
+    }
+
+    & > .ui-body {
+      inset: var(--ui-panel-inset, var(--_inset));
+    }
+  }
+}`,
+          ),
+          component(
+            "panel-flush",
+            `:where(.ui-panel.ui-flush) {
+  margin: var(--ui-panel-margin, var(--_margin));
+}`,
+          ),
+          component("group", ".ui-group { --_inset: var(--ui-space-4); }"),
+        ],
+      ),
+    ).toEqual([])
+  })
+
+  test("flags a fallback that reads an unset token bare or differs from the read, a local no rule gives, and overrides that don't hold", () => {
+    expect(
+      fallbackProblems(
+        specTokens("", [
+          globals,
+          {
+            ...panel,
+            tokens: [
+              {
+                description: { what },
+                fallback: "var(--ui-control-bg-color)",
+                kind: "optional",
+                property: "bg-color",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                property: "padding",
+              },
+              {
+                description: { what },
+                fallback: "calc(var(--ui-panel-padding) / 2)",
+                kind: "optional",
+                property: "gap",
+              },
+              {
+                description: { unset: "it keeps its own", what },
+                example: "1rem",
+                kind: "opt-in",
+                property: "font-size",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-panel-font-size)",
+                kind: "optional",
+                property: "margin",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-border-width)",
+                kind: "optional",
+                property: "border-width",
+                read: "var(--_border-width)",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                property: "inset",
+                read: "var(--_inset)",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                override: {
+                  local: "--_size: var(--ui-space-4)",
+                  reason: "a sample",
+                },
+                property: "size",
+                read: "var(--_size)",
+              },
+              {
+                description: { what },
+                fallback: "none",
+                kind: "optional",
+                override: { local: "--_gap: 0px", reason: "a sample" },
+                property: "shadow",
+                read: "var(--_shadow)",
+              },
+              {
+                description: { what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                override: { bareFallback: true, reason: "a sample" },
+                property: "radius",
+              },
+            ],
+          },
+        ]),
+        [
+          component(
+            "panel",
+            `:where(.ui-panel) {
+  --_border-width: calc(var(--ui-border-width) * 2);
+  --_gap: 0px;
+  --_shadow: none;
+
+  border-width: var(--ui-panel-border-width, var(--_border-width));
+  box-shadow: var(--ui-panel-shadow, var(--_shadow));
+  inline-size: var(--ui-panel-size, var(--_size));
+
+  & > .ui-body {
+    inset: var(--ui-panel-inset, var(--_inset));
+  }
+}`,
+          ),
+        ],
+      ),
+    ).toEqual([
+      "src/tokens/sections/panel.ts: --ui-panel-bg-color publishes a fallback that reads --ui-control-bg-color bare, but --ui-control-bg-color is an optional token with a default per component, so a theme that leaves it unset gets no value there: publish the fallback the stylesheets read, or, where they read it bare too, say why in the entry's override, { bareFallback: true, reason }",
+      "src/tokens/sections/panel.ts: --ui-panel-gap publishes a fallback that reads --ui-panel-padding bare, but --ui-panel-padding is an optional token, so a theme that leaves it unset gets no value there: publish the fallback the stylesheets read, or, where they read it bare too, say why in the entry's override, { bareFallback: true, reason }",
+      "src/tokens/sections/panel.ts: --ui-panel-margin publishes a fallback that reads --ui-panel-font-size bare, but --ui-panel-font-size is an opt-in token, so a theme that leaves it unset gets no value there: publish the fallback the stylesheets read, or, where they read it bare too, say why in the entry's override, { bareFallback: true, reason }",
+      "src/tokens/sections/panel.ts: --ui-panel-size gives --_size: var(--ui-space-4) in its override, which no component stylesheet declares: give the declaration of --_size that its read sees",
+      "src/tokens/sections/panel.ts: --ui-panel-radius has a bareFallback override, but its fallback reads no unset token bare: remove the override",
+      "src/tokens/sections/panel.ts: --ui-panel-border-width publishes the fallback var(--ui-border-width), but packages/opui/css/components/panel.css:6 reads var(--ui-panel-border-width, var(--_border-width)), which is calc(var(--ui-border-width) * 2) with its local tokens filled in: publish that",
+      "packages/opui/css/components/panel.css:11 reads var(--ui-panel-inset, var(--_inset)), and neither a rule around it nor the root rule of a stylesheet for the same element declares --_inset, so src/tokens/sections/panel.ts: --ui-panel-inset can't check the fallback it publishes: name the declaration the read sees in the entry's override, { local: \"--_inset: <value>\", reason }",
+      "src/tokens/sections/panel.ts: --ui-panel-shadow gives --_gap in its override, but no read of it goes through --_gap: remove it",
     ])
   })
 })

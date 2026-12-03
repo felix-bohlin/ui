@@ -137,7 +137,8 @@ export default {
           "the track radius less `--ui-tabs-selected-inset`, so the corners nest",
         what: "Corner radius of the selected `Tabs` pill",
       },
-      fallback: "calc(var(--ui-tabs-radius) - var(--ui-tabs-selected-inset))",
+      fallback:
+        "calc(var(--ui-tabs-radius, var(--ui-control-radius, var(--ui-radius))) - calc(var(--ui-tabs-selected-inset, var(--ui-space-1)) - var(--ui-border-width)) - var(--ui-border-width))",
       kind: "optional",
       property: "radius",
       read: "calc(var(--_radius) - var(--_inset) - var(--_track-border-width))",

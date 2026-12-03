@@ -7,7 +7,8 @@ export default {
   tokens: [
     {
       description: { what: "Fill of the thumb of a range field" },
-      fallback: "var(--ui-choice-accent)",
+      fallback:
+        "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-primary)))",
       kind: "optional",
       part: "thumb",
       property: "bg-color",

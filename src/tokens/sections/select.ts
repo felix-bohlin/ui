@@ -18,6 +18,12 @@ export default {
       description: { what: "Color of the arrow of a `Select`" },
       extends: "--ui-select-text-color",
       kind: "optional",
+      override: {
+        local:
+          "--_select-text-color: var(--ui-select-text-color, var(--ui-text-strong))",
+        reason:
+          "the arrow inherits --_select-text-color from the .ui-field around the select, which field.css declares per variant: this is the one of a field that isn't filled",
+      },
       part: "arrow",
       property: "text-color",
       read: "var(--_select-text-color)",
@@ -38,6 +44,11 @@ export default {
       },
       fallback: "var(--ui-icon-size)",
       kind: "optional",
+      override: {
+        local: "--_start-size: var(--ui-icon-size)",
+        reason:
+          "the check inherits --_start-size from the picker, which list.css styles as a list and select.css shrinks in a dense field",
+      },
       part: "check",
       property: "size",
       read: "var(--_start-size)",
@@ -48,8 +59,14 @@ export default {
         what: "Background of a group heading (the `label` or `legend` of a group) in the select picker",
       },
       fallback:
-        "color-mix(in oklch, var(--ui-surface-overlay) 94%, var(--ui-text-strong))",
+        "color-mix(in oklch, var(--ui-surface-overlay, var(--ui-surface-raised)) 94%, var(--ui-text-strong))",
       kind: "optional",
+      override: {
+        local:
+          "--_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised))",
+        reason:
+          "a group heading sits in the picker, so it inherits the --_bg-color select.css declares on ::picker(select)",
+      },
       part: "heading",
       property: "bg-color",
       read: "color-mix(in oklch, var(--_bg-color) 94%, var(--ui-text-strong))",
@@ -99,6 +116,11 @@ export default {
       },
       fallback: "var(--ui-on-selected)",
       kind: "optional",
+      override: {
+        bareFallback: true,
+        reason:
+          "the option reads --_selected-text-color with currentColor as its own fallback, so with both unset it keeps its color",
+      },
       property: "text-color",
       state: "selected",
     },

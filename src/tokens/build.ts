@@ -1,5 +1,10 @@
 import { tokenCatalog } from "./catalog.ts"
-import { readProblems, specProblems, themeCssProblems } from "./checks.ts"
+import {
+  fallbackProblems,
+  readProblems,
+  specProblems,
+  themeCssProblems,
+} from "./checks.ts"
 import { localDefaults } from "./local-defaults.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
 import type { TokenSection } from "./spec.ts"
@@ -54,6 +59,7 @@ export const buildTokens = ({
       ...specProblems(tokens),
       ...themeCssProblems(theme, tokens, sections),
       ...readProblems(tokens, sheets),
+      ...fallbackProblems(tokens, sheets),
     ],
   }
 }

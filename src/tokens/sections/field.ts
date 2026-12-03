@@ -49,7 +49,7 @@ export default {
         unset: "`--ui-focus-border-color`, then the field's border color",
         what: "Border of a focused field, such as a `TextField`, `Textarea` or `Select`, with the focus ring",
       },
-      fallback: "var(--ui-focus-border-color)",
+      fallback: "var(--ui-focus-border-color, var(--ui-field-border-color))",
       kind: "optional",
       read: "var(--ui-focus-border-color, var(--_border-color))",
     },

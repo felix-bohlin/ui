@@ -134,7 +134,7 @@ export default {
         unset: "three quarters of its padding, `--ui-button-padding-inline`",
         what: "Horizontal padding of a default-size `Button` on the side of a leading or trailing icon",
       },
-      fallback: "calc(var(--ui-button-padding-inline) * 0.75)",
+      fallback: "calc(var(--ui-button-padding-inline, 1.5ex) * 0.75)",
       kind: "optional",
       part: "icon",
       property: "padding",
@@ -201,7 +201,7 @@ export default {
         what: 'Background of the current page (`aria-current="page"`) in a text or outlined `Button`, also in a `ControlGroup`',
       },
       fallback:
-        "oklch(from var(--ui-button-accent) l c h / var(--ui-state-selected-alpha-accent))",
+        "oklch(from var(--ui-button-accent, var(--ui-control-accent, var(--ui-palette-strong))) l c h / var(--ui-state-selected-alpha-accent))",
       kind: "optional",
       property: "bg-color",
       read: "var(--_selected-tint-bg-color)",

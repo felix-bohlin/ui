@@ -77,7 +77,7 @@ export default {
         what: "Background of a checked `Checkbox` or `Radio` card (`.ui-card`)",
       },
       fallback:
-        "oklch(from var(--ui-choice-accent) l c h / var(--ui-state-selected-alpha-accent))",
+        "oklch(from var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent))) l c h / var(--ui-state-selected-alpha-accent))",
       kind: "optional",
       read: "var(--_selected-bg-color)",
     },
@@ -113,7 +113,8 @@ export default {
         unset: "`--ui-choice-accent`, so the border and the fill are one color",
         what: "Border of a checked `Checkbox`, `Radio` and `Switch` track and of a checked choice card",
       },
-      fallback: "var(--ui-choice-accent)",
+      fallback:
+        "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent)))",
       kind: "optional",
       read: "var(--_accent)",
     },
@@ -138,7 +139,8 @@ export default {
         note: "Set it with `--ui-radio-dot-bg-color` for a ring with a dot.",
         what: "Background of a checked `Radio` around its dot",
       },
-      fallback: "var(--ui-choice-accent)",
+      fallback:
+        "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent)))",
       kind: "optional",
       read: "var(--_accent)",
     },
@@ -206,7 +208,7 @@ export default {
         what: "Inset of the `Switch` thumb from the start or end of the track at the default size",
       },
       fallback:
-        "round(down, (var(--ui-switch-track-block-size) - var(--ui-switch-thumb-size)) / 2, 1px)",
+        "round(down, (round(var(--ui-switch-track-block-size), 1px) - round(var(--ui-switch-thumb-size), 1px)) / 2, 1px)",
       kind: "optional",
       read: "var(--_thumb-inset)",
     },

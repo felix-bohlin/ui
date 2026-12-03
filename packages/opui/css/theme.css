@@ -176,14 +176,14 @@
     /* --ui-button-hover: shade; */
     /* --ui-button-hover-shadow: var(--ui-button-shadow); */
     /* --ui-button-hover-translate: none; */
-    /* --ui-button-icon-padding-inline: calc(var(--ui-button-padding-inline) * 0.75); */
+    /* --ui-button-icon-padding-inline: calc(var(--ui-button-padding-inline, 1.5ex) * 0.75); */
     /* --ui-button-outlined-bg-color: var(--ui-control-bg-color); */
     /* --ui-button-padding-inline-x-small: 1ex; */
     /* --ui-button-padding-inline-small: 1.25ex; */
     /* --ui-button-padding-inline: 1.5ex; */
     /* --ui-button-padding-inline-large: 2.5ex; */
     /* --ui-button-radius: var(--ui-control-radius); */
-    /* --ui-button-selected-bg-color: oklch(from var(--ui-button-accent) l c h / var(--ui-state-selected-alpha-accent)); */
+    /* --ui-button-selected-bg-color: oklch(from var(--ui-button-accent, var(--ui-control-accent, var(--ui-palette-strong))) l c h / var(--ui-state-selected-alpha-accent)); */
     /* --ui-button-selected-text-color: var(--ui-text-strong); */
     /* --ui-button-shadow: var(--ui-shadow-control); */
     /* --ui-button-text-padding-inline: var(--ui-button-padding-inline); */
@@ -317,7 +317,7 @@
     /* --ui-select-arrow-text-color: var(--ui-select-text-color); */
     /* --ui-select-bg-color: var(--ui-field-bg-color); */
     /* --ui-select-check-size: var(--ui-icon-size); */
-    /* --ui-select-heading-bg-color: color-mix(in oklch, var(--ui-surface-overlay) 94%, var(--ui-text-strong)); */
+    /* --ui-select-heading-bg-color: color-mix(in oklch, var(--ui-surface-overlay, var(--ui-surface-raised)) 94%, var(--ui-text-strong)); */
     /* --ui-select-heading-font-size: var(--ui-list-item-font-size); */
     /* --ui-select-heading-font-weight: var(--ui-font-weight-emphasis); */
     /* --ui-select-heading-text-color: var(--ui-text); */
@@ -367,7 +367,7 @@
     /* --ui-tabs-selected-bg-color: light-dark(var(--ui-surface), oklch(from var(--ui-text-strong) l c h / var(--ui-state-selected-alpha-accent))); */
     /* --ui-tabs-selected-border-color: var(--ui-control-border-color); */
     /* --ui-tabs-selected-inset: var(--ui-space-1); */
-    /* --ui-tabs-selected-radius: calc(var(--ui-tabs-radius) - var(--ui-tabs-selected-inset)); */
+    /* --ui-tabs-selected-radius: calc(var(--ui-tabs-radius, var(--ui-control-radius, var(--ui-radius))) - calc(var(--ui-tabs-selected-inset, var(--ui-space-1)) - var(--ui-border-width)) - var(--ui-border-width)); */
     /* --ui-tabs-size: auto; */
     /* --ui-tabs-text-color: var(--ui-text-subtle); */
 
@@ -484,7 +484,7 @@
     /* --ui-choice-border-width: var(--ui-field-border-width); */
     /* --ui-choice-card-padding: var(--ui-card-padding); */
     /* --ui-choice-card-radius: var(--ui-radius); */
-    /* --ui-choice-card-selected-bg-color: oklch(from var(--ui-choice-accent) l c h / var(--ui-state-selected-alpha-accent)); */
+    /* --ui-choice-card-selected-bg-color: oklch(from var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent))) l c h / var(--ui-state-selected-alpha-accent)); */
     /* --ui-choice-card-selected-text-color: var(--ui-text-strong); */
     /* --ui-choice-card-shadow: var(--ui-shadow-surface); */
     /* --ui-choice-checked: fill; */
@@ -498,7 +498,7 @@
     /* --ui-switch-thumb-border-color: var(--_thumb-bg-color); */
     /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
     /* --ui-switch-thumb-checked-size: auto; */
-    /* --ui-switch-thumb-inset: round(down, (var(--ui-switch-track-block-size) - var(--ui-switch-thumb-size)) / 2, 1px); */
+    /* --ui-switch-thumb-inset: round(down, (round(var(--ui-switch-track-block-size), 1px) - round(var(--ui-switch-thumb-size), 1px)) / 2, 1px); */
     /* --ui-switch-track-border-color: var(--ui-choice-border-color); */
     --_ui-choice-fill-max-lightness: 0.62;
     --ui-choice-label-offset: 0px;

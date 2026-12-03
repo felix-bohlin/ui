@@ -1,5 +1,6 @@
 import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
 import type { SpecToken } from "./catalog.ts"
+import { localResolver } from "./local-defaults.ts"
 import type { TokenSection } from "./spec.ts"
 import { parseThemeTokens } from "./theme-css.ts"
 
@@ -243,6 +244,103 @@ export const readProblems = (
       problems.push(
         `${token.name} has a default per component in its spec, but every stylesheet reads it with one fallback: give it that fallback instead`,
       )
+    }
+  }
+  return problems
+}
+
+const lineAt = (css: string, offset: number) =>
+  css.slice(0, offset).split("\n").length
+
+const UNSET_KINDS = ["opt-in", "optional"]
+
+export const fallbackProblems = (
+  tokens: SpecToken[],
+  sheets: { css: string; file: string }[],
+) => {
+  const byName = new Map(tokens.map((token) => [token.name, token]))
+  const problems: string[] = []
+  const { declares, fill } = localResolver(sheets)
+  const localsOf = ({ override }: SpecToken): Record<string, string> => {
+    if (!override || !("local" in override)) return {}
+    const [name, ...value] = override.local.split(":")
+    return { [name.trim()]: value.join(":").trim() }
+  }
+  const used = new Map(tokens.map(({ name }) => [name, new Set<string>()]))
+  for (const token of tokens) {
+    const at = `${specFile(token.section)}: ${token.name}`
+    const exempt = token.override && "bareFallback" in token.override
+    const bare = scanStylesheet(`:root { --x: ${token.fallback ?? ""}; }`)
+      .reads.filter(
+        (read) =>
+          read.kind === "var" &&
+          read.fallback === undefined &&
+          UNSET_KINDS.includes(byName.get(read.token)?.kind ?? ""),
+      )
+      .map((read) => read.token)
+    for (const name of exempt ? [] : bare) {
+      problems.push(
+        `${at} publishes a fallback that reads ${name} bare, but ${name} is ${byName.get(name)?.perComponent ? "an optional token with a default per component" : `an ${byName.get(name)?.kind} token`}, so a theme that leaves it unset gets no value there: publish the fallback the stylesheets read, or, where they read it bare too, say why in the entry's override, { bareFallback: true, reason }`,
+      )
+    }
+    if (exempt && bare.length === 0) {
+      problems.push(
+        `${at} has a bareFallback override, but its fallback reads no unset token bare: remove the override`,
+      )
+    }
+    for (const [local, value] of Object.entries(localsOf(token))) {
+      if (!declares(local, value)) {
+        problems.push(
+          `${at} gives ${local}: ${value} in its override, which no component stylesheet declares: give the declaration of ${local} that its read sees`,
+        )
+      }
+    }
+  }
+  for (const { css, file } of sheets) {
+    const { declarations, reads } = scanStylesheet(css)
+    for (const read of reads) {
+      const token = byName.get(read.token)
+      if (
+        read.kind !== "var" ||
+        read.fallback === undefined ||
+        token?.read === undefined ||
+        token.fallback === undefined ||
+        tidy(token.read) === tidy(`var(${token.name}, ${token.fallback})`)
+      ) {
+        continue
+      }
+      const at = `${specFile(token.section)}: ${token.name}`
+      const around = declarations
+        .filter(
+          (declaration) =>
+            declaration.line <= read.line &&
+            lineAt(css, declaration.end) >= read.line,
+        )
+        .at(-1)
+      const filled = fill(
+        read.fallback,
+        { file, rules: around?.rules ?? [] },
+        localsOf(token),
+        used.get(token.name),
+      )
+      if ("missing" in filled) {
+        problems.push(
+          `${file}:${read.line} reads ${read.call}, and neither a rule around it nor the root rule of a stylesheet for the same element declares ${filled.missing}, so ${at} can't check the fallback it publishes: name the declaration the read sees in the entry's override, { local: "${filled.missing}: <value>", reason }`,
+        )
+      } else if (tidy(filled.text) !== tidy(token.fallback)) {
+        problems.push(
+          `${at} publishes the fallback ${token.fallback}, but ${file}:${read.line} reads ${read.call}, which is ${filled.text} with its local tokens filled in: publish that`,
+        )
+      }
+    }
+  }
+  for (const token of tokens) {
+    for (const local of Object.keys(localsOf(token))) {
+      if (!used.get(token.name)?.has(local)) {
+        problems.push(
+          `${specFile(token.section)}: ${token.name} gives ${local} in its override, but no read of it goes through ${local}: remove it`,
+        )
+      }
     }
   }
   return problems

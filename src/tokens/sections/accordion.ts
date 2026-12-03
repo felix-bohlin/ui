@@ -39,6 +39,11 @@ export default {
       },
       fallback: "var(--ui-control-icon-size)",
       kind: "optional",
+      override: {
+        bareFallback: true,
+        reason:
+          "the marker reads it only inside style(--ui-accordion-icon-size) or style(--ui-control-icon-size), so --ui-control-icon-size is set wherever this fallback applies",
+      },
       part: "icon",
       presence: true,
       property: "size",

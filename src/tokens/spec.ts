@@ -33,7 +33,9 @@ export type TokenPromise = {
 }
 
 export type TokenOverride = { reason: string } & (
+  | { bareFallback: true }
   | { bareRead: true }
+  | { local: string }
   | { name: string }
   | { type: string }
 )

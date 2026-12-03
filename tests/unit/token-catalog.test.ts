@@ -984,7 +984,12 @@ describe("the build", () => {
       options: ["none", "shade"],
       tier: "component",
     })
-    expect(json.panel["ui-panel-padding-block"]).not.toHaveProperty("$value")
+    expect(json.panel["ui-panel-padding"].$value).toBe("{globals.ui-space-4}")
+    expect(json.panel["ui-panel-padding-block"].$value).toBe(
+      "{panel.ui-panel-padding}",
+    )
+    expect(json.globals["ui-control-bg-color"]).not.toHaveProperty("$value")
+    expect(json.panel["ui-panel-title-font-size"]).not.toHaveProperty("$value")
   })
 
   test("writes each renamed token as deprecated, after the token it became", () => {
@@ -1005,19 +1010,45 @@ describe("the build", () => {
     })
   })
 
-  test("maps every theme token to its type and promise for the Theme builder, without descriptions", () => {
+  test("maps every theme token to the facts the Theme builder reads and exports, without descriptions", () => {
+    const declared = (type: string) => ({
+      group: "globals",
+      kind: "declared",
+      type,
+    })
+    const optional = (fallback: string, type: string) => ({
+      fallback,
+      group: "panel",
+      kind: "optional",
+      type,
+    })
     expect(builder).toEqual({
-      "--ui-border-width": { type: "dimension" },
-      "--ui-control-bg-color": { type: "color" },
-      "--ui-font-size-body": { type: "dimension" },
-      "--ui-primary": { type: "color" },
-      "--ui-space-4": { type: "dimension" },
-      "--ui-panel-padding": { type: "dimension" },
-      "--ui-panel-padding-block": { type: "dimension" },
-      "--ui-panel-border-width": { type: "dimension" },
-      "--ui-panel-title-font-size": { type: "dimension" },
-      "--ui-panel-hover": {},
-      "--ui-panel-accent-filled": { type: "color" },
+      "--ui-border-width": declared("dimension"),
+      "--ui-control-bg-color": {
+        group: "globals",
+        kind: "optional",
+        perComponent: true,
+        type: "color",
+      },
+      "--ui-font-size-body": declared("dimension"),
+      "--ui-primary": declared("color"),
+      "--ui-space-4": declared("dimension"),
+      "--ui-panel-padding": optional("var(--ui-space-4)", "dimension"),
+      "--ui-panel-padding-block": optional(
+        "var(--ui-panel-padding, var(--ui-space-4))",
+        "dimension",
+      ),
+      "--ui-panel-border-width": optional(
+        "var(--ui-border-width)",
+        "dimension",
+      ),
+      "--ui-panel-title-font-size": {
+        group: "panel",
+        kind: "opt-in",
+        type: "dimension",
+      },
+      "--ui-panel-hover": { group: "panel", kind: "switch" },
+      "--ui-panel-accent-filled": optional("var(--ui-primary)", "color"),
     })
   })
 })

@@ -71,6 +71,7 @@
     "solid",
     "svelte",
     "themes",
+    "tokens",
     "tokens.json",
     "vue",
     "CHANGELOG.md",
@@ -116,6 +117,8 @@
     "./themes/*.css": "./themes/*.css",
     "./themes/*": "./themes/*.css",
     "./tokens.json": "./tokens.json",
+    "./tokens/*.resolver.json": "./tokens/*.resolver.json",
+    "./tokens/*": "./tokens/*.resolver.json",
     "./vue": {
       "types": "./dist/vue/index.d.ts",
       "node": "./dist/vue/index.server.js",

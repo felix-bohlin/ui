@@ -1,132 +1,221 @@
 {
-  "--ui-color-scheme": {},
+  "--ui-color-scheme": {
+    "group": "color-scheme",
+    "kind": "declared"
+  },
   "--ui-palette-chroma": {
+    "group": "palette",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-palette-hue": {
+    "group": "palette",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-palette-hue-rotate-by": {
+    "group": "palette",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-palette-source": {
+    "group": "palette",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-gray-chroma": {
+    "group": "palette",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-gray-hue": {
+    "group": "palette",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-color-1": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-2": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-3": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-4": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-5": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-6": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-7": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-8": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-9": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-10": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-11": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-12": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-13": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-14": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-15": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-color-16": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-1": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-2": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-3": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-4": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-5": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-6": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-7": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-8": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-9": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-10": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-11": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-12": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-13": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-14": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-15": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-gray-16": {
+    "group": "palette-steps",
+    "kind": "palette",
     "type": "color"
   },
   "--ui-palette-accent": {
+    "group": "palette-shades",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-palette-border": {
+    "group": "palette-shades",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-palette-fill": {
+    "group": "palette-shades",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-palette-strong": {
+    "group": "palette-shades",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-palette-on-strong": {
+    "group": "palette-shades",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-palette-strong"
@@ -136,6 +225,8 @@
     "type": "color"
   },
   "--ui-palette-text": {
+    "group": "palette-shades",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -148,9 +239,13 @@
     "type": "color"
   },
   "--ui-palette-tonal": {
+    "group": "palette-shades",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-palette-on-tonal": {
+    "group": "palette-shades",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-palette-tonal"
@@ -160,12 +255,18 @@
     "type": "color"
   },
   "--ui-palette-tonal-subtle": {
+    "group": "palette-shades",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-critical": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-critical-text": {
+    "group": "intent",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -178,9 +279,13 @@
     "type": "color"
   },
   "--ui-info": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-info-text": {
+    "group": "intent",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -193,9 +298,13 @@
     "type": "color"
   },
   "--ui-invalid": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-invalid-text": {
+    "group": "intent",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -208,9 +317,13 @@
     "type": "color"
   },
   "--ui-neutral": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-neutral-text": {
+    "group": "intent",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -223,9 +336,13 @@
     "type": "color"
   },
   "--ui-success": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-success-text": {
+    "group": "intent",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -238,9 +355,13 @@
     "type": "color"
   },
   "--ui-warning": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-on-warning": {
+    "group": "intent",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-warning"
@@ -250,6 +371,8 @@
     "type": "color"
   },
   "--ui-warning-text": {
+    "group": "intent",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -262,24 +385,38 @@
     "type": "color"
   },
   "--ui-critical-fill": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-info-fill": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-neutral-fill": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-success-fill": {
+    "group": "intent",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-primary-source": {
+    "group": "primary",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-primary": {
+    "group": "primary",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-on-primary": {
+    "group": "primary",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-primary"
@@ -289,6 +426,8 @@
     "type": "color"
   },
   "--ui-primary-text": {
+    "group": "primary",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -301,12 +440,20 @@
     "type": "color"
   },
   "--ui-primary-tonal": {
+    "fallback": "var(--ui-palette-tonal)",
+    "group": "primary",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-on-primary-tonal": {
+    "fallback": "var(--ui-palette-on-tonal)",
+    "group": "primary",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-selected-strong": {
+    "group": "primary",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface"
@@ -316,6 +463,8 @@
     "type": "color"
   },
   "--ui-on-selected-strong": {
+    "group": "primary",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-selected-strong"
@@ -325,6 +474,8 @@
     "type": "color"
   },
   "--ui-text-strong": {
+    "group": "text",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface"
@@ -334,6 +485,8 @@
     "type": "color"
   },
   "--ui-text": {
+    "group": "text",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface"
@@ -343,6 +496,8 @@
     "type": "color"
   },
   "--ui-text-subtle": {
+    "group": "text",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface"
@@ -352,9 +507,13 @@
     "type": "color"
   },
   "--ui-text-disabled": {
+    "group": "text",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-on-inverse": {
+    "group": "text",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface-inverse"
@@ -364,6 +523,8 @@
     "type": "color"
   },
   "--ui-on-fill": {
+    "group": "text",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-critical-fill",
@@ -377,119 +538,222 @@
     "type": "color"
   },
   "--ui-description-text-color": {
+    "group": "text",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-surface": {
+    "group": "surfaces",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-surface-raised": {
+    "group": "surfaces",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-surface-filled": {
+    "group": "surfaces",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-surface-inverse": {
+    "group": "surfaces",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-surface-tonal": {
+    "group": "surfaces",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-surface-tonal-hover": {
+    "group": "surfaces",
+    "kind": "declared",
     "type": "color"
   },
-  "--ui-surface-image": {},
+  "--ui-surface-image": {
+    "fallback": "none",
+    "group": "surfaces",
+    "kind": "optional"
+  },
   "--ui-surface-overlay": {
+    "fallback": "var(--ui-surface-raised)",
+    "group": "surfaces",
+    "kind": "optional",
     "type": "color"
   },
-  "--ui-surface-raised-image": {},
+  "--ui-surface-raised-image": {
+    "fallback": "none",
+    "group": "surfaces",
+    "kind": "optional"
+  },
   "--ui-border-width": {
+    "group": "borders",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-border-width-large": {
+    "group": "borders",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-radius": {
+    "group": "borders",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-radius-round": {
+    "group": "borders",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-radius-large": {
+    "group": "borders",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-radius-small": {
+    "group": "borders",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-radius-x-small": {
+    "group": "borders",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-border-color": {
+    "group": "borders",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-border-color-raised": {
+    "group": "borders",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-field-accent": {
+    "fallback": "var(--ui-primary)",
+    "group": "field",
+    "kind": "optional",
+    "presence": true,
     "type": "color"
   },
   "--ui-field-affix-bg-color": {
+    "group": "field",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-field-bg-color": {
+    "fallback": "var(--ui-surface)",
+    "group": "field",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-field-disabled-bg-color": {
+    "group": "field",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-field-end-text-gap": {
+    "fallback": "var(--ui-field-gap, var(--ui-space-1))",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-focus-border-color": {
+    "fallback": "var(--ui-focus-border-color, var(--ui-field-border-color))",
+    "group": "field",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-field-font-size": {
+    "fallback": "var(--ui-font-size-control)",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-gap": {
+    "fallback": "var(--ui-space-1)",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-group-gap": {
+    "fallback": "var(--ui-space-5)",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-helper-invalid-font-weight": {
+    "group": "field",
+    "kind": "opt-in",
     "type": "fontWeight"
   },
   "--ui-field-line-height": {
+    "fallback": "var(--ui-line-height-tight)",
+    "group": "field",
+    "kind": "optional",
     "type": "number"
   },
   "--ui-field-padding-inline-small": {
+    "fallback": "var(--ui-field-padding-inline, var(--ui-space-2))",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-padding-inline": {
+    "fallback": "var(--ui-space-2)",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-padding-inline-large": {
+    "fallback": "var(--ui-space-4)",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-placeholder-text-color": {
+    "fallback": "var(--ui-text-subtle)",
+    "group": "field",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-field-radius": {
+    "fallback": "var(--ui-control-radius, var(--ui-radius))",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-shadow": {
+    "fallback": "var(--ui-shadow-control)",
+    "group": "field",
+    "kind": "optional",
     "type": "shadow"
   },
   "--ui-field-start-text-gap": {
+    "fallback": "var(--ui-field-gap, var(--ui-space-1))",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-fieldset-legend-gap": {
+    "fallback": "var(--ui-space-4)",
+    "group": "field",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-field-border-width": {
+    "group": "field",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-field-helper-text-color": {
+    "group": "field",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -502,12 +766,18 @@
     "type": "color"
   },
   "--ui-field-helper-font-size": {
+    "group": "field",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-field-helper-line-height": {
+    "group": "field",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-field-label-text-color": {
+    "group": "field",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -520,12 +790,18 @@
     "type": "color"
   },
   "--ui-field-label-font-size": {
+    "group": "field",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-field-label-font-weight": {
+    "group": "field",
+    "kind": "declared",
     "type": "fontWeight"
   },
   "--ui-field-required-text-color": {
+    "group": "field",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface",
@@ -538,6 +814,8 @@
     "type": "color"
   },
   "--ui-field-border-color": {
+    "group": "field",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-surface"
@@ -547,21 +825,35 @@
     "type": "color"
   },
   "--ui-focus-border-width": {
+    "fallback": "0px",
+    "group": "focus-ring",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-focus-ring-offset": {
+    "group": "focus-ring",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-focus-ring-style": {
+    "group": "focus-ring",
+    "kind": "declared",
     "type": "strokeStyle"
   },
   "--ui-focus-ring-width": {
+    "group": "focus-ring",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-focus-border-color": {
+    "group": "focus-ring",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-focus-ring-color": {
+    "group": "focus-ring",
+    "kind": "declared",
     "promise": {
       "against": [
         "var(--ui-focus-border-color, var(--ui-surface))"
@@ -571,12 +863,18 @@
     "type": "color"
   },
   "--ui-focus-ring-inset": {
+    "group": "focus-ring",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-focus-highlight": {
+    "group": "focus-ring",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-on-focus-highlight": {
+    "group": "focus-ring",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-focus-highlight"
@@ -586,121 +884,213 @@
     "type": "color"
   },
   "--ui-font-family-body": {
+    "group": "typography",
+    "kind": "declared",
     "type": "fontFamily"
   },
   "--ui-font-family-code": {
+    "group": "typography",
+    "kind": "declared",
     "type": "fontFamily"
   },
   "--ui-font-family-code-inline": {
+    "fallback": "var(--ui-font-family-code)",
+    "group": "typography",
+    "kind": "optional",
     "type": "fontFamily"
   },
   "--ui-font-family-heading": {
+    "fallback": "var(--ui-font-family-body)",
+    "group": "typography",
+    "kind": "optional",
     "type": "fontFamily"
   },
   "--ui-font-family-kbd": {
+    "fallback": "var(--ui-font-family-code-inline, var(--ui-font-family-code))",
+    "group": "typography",
+    "kind": "optional",
     "type": "fontFamily"
   },
   "--ui-font-size-100": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-200": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-300": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-400": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-500": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-600": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-700": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-800": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-900": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-control-small": {
+    "fallback": "var(--ui-font-size-small)",
+    "group": "typography",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-font-size-control-large": {
+    "group": "typography",
+    "kind": "optional",
+    "perComponent": true,
     "type": "dimension"
   },
   "--ui-fluid-min-inline-size": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-fluid-max-inline-size": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-weight-body": {
+    "group": "typography",
+    "kind": "declared",
     "type": "fontWeight"
   },
   "--ui-font-weight-emphasis": {
+    "group": "typography",
+    "kind": "declared",
     "type": "fontWeight"
   },
   "--ui-font-weight-label": {
+    "group": "typography",
+    "kind": "declared",
     "type": "fontWeight"
   },
   "--ui-font-weight-heading": {
+    "group": "typography",
+    "kind": "declared",
     "type": "fontWeight"
   },
   "--ui-letter-spacing-caps": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-letter-spacing-display": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-letter-spacing-heading": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-line-height-tight": {
+    "group": "typography",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-line-height-compact": {
+    "group": "typography",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-line-height-body": {
+    "group": "typography",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-rich-text-line-height": {
+    "group": "typography",
+    "kind": "opt-in",
     "type": "number"
   },
   "--ui-rhythm-step": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-rich-text-flow-gap": {
+    "fallback": "1.25em",
+    "group": "typography",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-rich-text-heading-margin-block-start": {
+    "fallback": "var(--_flow-gap) * var(--_flow-before)",
+    "group": "typography",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-rich-text-heading-margin-block-end": {
+    "fallback": "var(--_flow-gap) * var(--_flow-after)",
+    "group": "typography",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-underline-offset": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-underline-offset-small": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-underline-hover-thickness": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
-  "--ui-link-focus": {},
+  "--ui-link-focus": {
+    "group": "typography",
+    "kind": "switch"
+  },
   "--ui-link-font-weight": {
+    "fallback": "var(--ui-font-weight-heading)",
+    "group": "typography",
+    "kind": "optional",
     "type": "fontWeight"
   },
   "--ui-link-hover-text-color": {
+    "fallback": "light-dark(oklch(from var(--ui-primary-text) calc(l * 0.8) c h), oklch(from var(--ui-primary-text) calc(l * 1.15) c h))",
+    "group": "typography",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-link-visited-text-color": {
+    "fallback": "var(--ui-primary-text)",
+    "group": "typography",
+    "kind": "optional",
     "promise": {
       "against": [
         "--ui-surface",
@@ -714,51 +1104,84 @@
     "type": "color"
   },
   "--ui-underline-thickness": {
+    "fallback": "auto",
+    "group": "typography",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-font-size-caption": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-small": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-body": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-control": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-large": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-fluid-progress": {
+    "group": "typography",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-font-size-h1": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-h2": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-h3": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-h4": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-h5": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-font-size-h6": {
+    "group": "typography",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-code-bg-color": {
+    "group": "code",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-code-block-bg-color": {
+    "group": "code",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-code-block-text-color": {
+    "group": "code",
+    "kind": "declared",
     "promise": {
       "against": [
         "--ui-code-block-bg-color"
@@ -768,932 +1191,1844 @@
     "type": "color"
   },
   "--ui-code-border-color": {
+    "group": "code",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-code-text-color": {
+    "group": "code",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-kbd-bg-color": {
+    "fallback": "var(--ui-surface-inverse)",
+    "group": "code",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-kbd-border-color": {
+    "group": "code",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-kbd-font-size": {
+    "group": "code",
+    "kind": "opt-in",
     "type": "dimension"
   },
   "--ui-kbd-font-weight": {
+    "group": "code",
+    "kind": "opt-in",
     "type": "fontWeight"
   },
   "--ui-kbd-text-color": {
+    "fallback": "var(--ui-on-inverse)",
+    "group": "code",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-space-scale": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-space-1": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-space-2": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-space-3": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-space-4": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-space-5": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-space-6": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-space-7": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-space-8": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-space-12": {
+    "group": "spacing",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-control-accent": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-control-on-accent": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-control-bg-color": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-control-border-color": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-control-border-color-filled": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
-  "--ui-control-disabled": {},
+  "--ui-control-disabled": {
+    "group": "controls",
+    "kind": "switch"
+  },
   "--ui-control-icon-size": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "dimension"
   },
   "--ui-control-radius-small": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "dimension"
   },
   "--ui-control-radius": {
+    "fallback": "var(--ui-radius)",
+    "group": "controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-control-radius-large": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "dimension"
   },
   "--ui-track-bg-color": {
+    "group": "controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-density": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-target-min-size": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-control-size-x-small": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-control-size-small": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-control-size": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-control-size-large": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-field-size-x-small": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-field-size-small": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-field-size": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-field-size-large": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-button-size-x-small": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-button-size-small": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-button-size": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-button-size-large": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-chip-size-x-small": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-chip-size-small": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-chip-size": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-chip-size-large": {
+    "group": "control-sizes",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-avatar-size-small": {
+    "fallback": "var(--ui-control-size-small)",
+    "group": "control-sizes",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-avatar-size": {
+    "fallback": "var(--ui-control-size)",
+    "group": "control-sizes",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-avatar-size-large": {
+    "fallback": "var(--ui-control-size-large)",
+    "group": "control-sizes",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-accordion-bg-color": {
+    "fallback": "var(--ui-surface)",
+    "group": "accordion",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-accordion-border-color": {
+    "group": "accordion",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-accordion-content-font-size": {
+    "group": "accordion",
+    "kind": "opt-in",
     "type": "dimension"
   },
   "--ui-accordion-icon-size": {
+    "fallback": "var(--ui-control-icon-size)",
+    "group": "accordion",
+    "kind": "optional",
+    "presence": true,
     "type": "dimension"
   },
   "--ui-accordion-padding": {
+    "fallback": "var(--ui-card-padding, var(--ui-space-4))",
+    "group": "accordion",
+    "kind": "optional",
+    "presence": true,
     "type": "dimension"
   },
   "--ui-accordion-padding-inline": {
+    "fallback": "var(--ui-accordion-padding, var(--ui-card-padding, var(--ui-space-4)))",
+    "group": "accordion",
+    "kind": "optional",
+    "presence": true,
     "type": "dimension"
   },
   "--ui-accordion-summary-bg-color": {
+    "fallback": "transparent",
+    "group": "accordion",
+    "kind": "optional",
+    "presence": true,
     "type": "color"
   },
   "--ui-accordion-summary-border-color": {
+    "group": "accordion",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-accordion-summary-font-size": {
+    "group": "accordion",
+    "kind": "opt-in",
     "type": "dimension"
   },
   "--ui-accordion-summary-font-weight": {
+    "fallback": "var(--ui-font-weight-heading)",
+    "group": "accordion",
+    "kind": "optional",
     "type": "fontWeight"
   },
   "--ui-accordion-summary-open-bg-color": {
+    "group": "accordion",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-accordion-summary-open-text-color": {
+    "group": "accordion",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-accordion-summary-padding-block": {
+    "fallback": "var(--ui-accordion-padding, var(--ui-card-padding, var(--ui-space-4)))",
+    "group": "accordion",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-accordion-summary-text-color": {
+    "fallback": "currentColor",
+    "group": "accordion",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-avatar-bg-color": {
+    "fallback": "var(--ui-primary)",
+    "group": "avatar",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-avatar-border-color": {
+    "fallback": "var(--ui-surface)",
+    "group": "avatar",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-avatar-font-size-small": {
+    "fallback": "var(--ui-font-size-small)",
+    "group": "avatar",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-avatar-font-size": {
+    "fallback": "var(--ui-font-size-body)",
+    "group": "avatar",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-avatar-font-size-large": {
+    "fallback": "var(--ui-font-size-large)",
+    "group": "avatar",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-avatar-text-color": {
+    "fallback": "var(--ui-on-primary)",
+    "group": "avatar",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-badge-bg-color": {
+    "fallback": "var(--ui-primary)",
+    "group": "badge",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-badge-border-width": {
+    "fallback": "var(--ui-border-width-large)",
+    "group": "badge",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-badge-dot-size": {
+    "fallback": "var(--ui-space-2)",
+    "group": "badge",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-badge-font-size": {
+    "fallback": "var(--ui-font-size-caption)",
+    "group": "badge",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-badge-size": {
+    "fallback": "var(--ui-space-5)",
+    "group": "badge",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-badge-text-color": {
+    "fallback": "var(--ui-on-primary)",
+    "group": "badge",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-breadcrumb-font-size": {
+    "fallback": "var(--ui-font-size-body)",
+    "group": "breadcrumb",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-breadcrumb-text-color": {
+    "fallback": "var(--ui-text-subtle)",
+    "group": "breadcrumb",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-button-accent": {
+    "fallback": "var(--ui-control-accent, var(--ui-palette-strong))",
+    "group": "button",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-button-on-accent": {
+    "fallback": "var(--ui-control-on-accent, var(--ui-palette-on-strong))",
+    "group": "button",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-button-accent-filled": {
+    "fallback": "var(--ui-button-accent, var(--ui-control-accent, var(--ui-palette-strong)))",
+    "group": "button",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-button-on-accent-filled": {
+    "fallback": "var(--ui-button-on-accent, var(--ui-control-on-accent, var(--ui-palette-on-strong)))",
+    "group": "button",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-button-active-shadow": {
+    "fallback": "var(--ui-button-shadow, var(--ui-shadow-control))",
+    "group": "button",
+    "kind": "optional",
     "type": "shadow"
   },
-  "--ui-button-active-translate": {},
-  "--ui-button-edge": {},
-  "--ui-button-focus": {},
+  "--ui-button-active-translate": {
+    "fallback": "none",
+    "group": "button",
+    "kind": "optional"
+  },
+  "--ui-button-edge": {
+    "group": "button",
+    "kind": "switch"
+  },
+  "--ui-button-focus": {
+    "group": "button",
+    "kind": "switch"
+  },
   "--ui-button-font-weight": {
+    "fallback": "var(--ui-font-weight-heading)",
+    "group": "button",
+    "kind": "optional",
     "type": "fontWeight"
   },
-  "--ui-button-hover": {},
+  "--ui-button-hover": {
+    "group": "button",
+    "kind": "switch"
+  },
   "--ui-button-hover-shadow": {
+    "fallback": "var(--ui-button-shadow, var(--ui-shadow-control))",
+    "group": "button",
+    "kind": "optional",
     "type": "shadow"
   },
-  "--ui-button-hover-translate": {},
+  "--ui-button-hover-translate": {
+    "fallback": "none",
+    "group": "button",
+    "kind": "optional"
+  },
   "--ui-button-icon-padding-inline": {
+    "fallback": "calc(var(--ui-button-padding-inline, 1.5ex) * 0.75)",
+    "group": "button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-button-outlined-bg-color": {
+    "fallback": "var(--ui-control-bg-color, transparent)",
+    "group": "button",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-button-padding-inline-x-small": {
+    "fallback": "1ex",
+    "group": "button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-button-padding-inline-small": {
+    "fallback": "1.25ex",
+    "group": "button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-button-padding-inline": {
+    "fallback": "1.5ex",
+    "group": "button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-button-padding-inline-large": {
+    "fallback": "2.5ex",
+    "group": "button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-button-radius": {
+    "fallback": "var(--ui-control-radius, var(--ui-radius))",
+    "group": "button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-button-selected-bg-color": {
+    "fallback": "oklch(from var(--ui-button-accent, var(--ui-control-accent, var(--ui-palette-strong))) l c h / var(--ui-state-selected-alpha-accent))",
+    "group": "button",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-button-selected-text-color": {
+    "fallback": "var(--ui-text-strong)",
+    "group": "button",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-button-shadow": {
+    "fallback": "var(--ui-shadow-control)",
+    "group": "button",
+    "kind": "optional",
     "type": "shadow"
   },
   "--ui-button-text-padding-inline": {
+    "fallback": "var(--ui-button-padding-inline, 1.5ex)",
+    "group": "button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-bg-color": {
+    "fallback": "var(--ui-surface-tonal)",
+    "group": "callout",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-callout-border-width": {
+    "fallback": "var(--ui-border-width)",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-content-gap": {
+    "fallback": "var(--ui-space-2)",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-font-size": {
+    "fallback": "var(--ui-font-size-small)",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-gap": {
+    "fallback": "var(--ui-space-4)",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-icon-size": {
+    "fallback": "var(--ui-icon-size)",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-padding": {
+    "fallback": "var(--ui-space-4)",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-padding-block": {
+    "fallback": "var(--ui-callout-padding, var(--ui-space-4))",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-padding-inline": {
+    "fallback": "var(--ui-callout-padding, var(--ui-space-4))",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-radius": {
+    "fallback": "var(--ui-radius)",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-title-font-size": {
+    "fallback": "var(--ui-font-size-body)",
+    "group": "callout",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-callout-title-font-weight": {
+    "fallback": "var(--ui-font-weight-label)",
+    "group": "callout",
+    "kind": "optional",
     "type": "fontWeight"
   },
   "--ui-card-actions-padding-block": {
+    "fallback": "var(--ui-space-2)",
+    "group": "card",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-card-border-color": {
+    "fallback": "var(--ui-border-color)",
+    "group": "card",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-card-border-width": {
+    "fallback": "0px",
+    "group": "card",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-card-description-font-size": {
+    "fallback": "var(--ui-font-size-body)",
+    "group": "card",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-card-gap": {
+    "fallback": "var(--ui-space-4)",
+    "group": "card",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-card-header-gap": {
+    "fallback": "0px",
+    "group": "card",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-card-padding": {
+    "fallback": "var(--ui-space-4)",
+    "group": "card",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-card-title-font-size": {
+    "group": "card",
+    "kind": "opt-in",
     "type": "dimension"
   },
   "--ui-carousel-button-icon-size": {
+    "fallback": "60%",
+    "group": "carousel",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-carousel-button-radius": {
+    "fallback": "var(--ui-radius-round)",
+    "group": "carousel",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-carousel-button-size": {
+    "fallback": "var(--ui-button-size-small)",
+    "group": "carousel",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-carousel-media-radius": {
+    "fallback": "var(--ui-radius)",
+    "group": "carousel",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-chip-bg-color": {
+    "fallback": "var(--ui-surface-tonal)",
+    "group": "chip",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-chip-border-width": {
+    "fallback": "var(--ui-border-width)",
+    "group": "chip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-chip-font-size": {
+    "fallback": "var(--ui-font-size-caption)",
+    "group": "chip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-chip-font-weight": {
+    "group": "chip",
+    "kind": "opt-in",
     "type": "fontWeight"
   },
   "--ui-chip-gap": {
+    "fallback": "var(--ui-space-1)",
+    "group": "chip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-chip-icon-padding-inline": {
+    "fallback": "var(--ui-space-1)",
+    "group": "chip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-chip-icon-size": {
+    "fallback": "var(--ui-control-icon-size, var(--ui-icon-size-small))",
+    "group": "chip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-chip-outlined-bg-color": {
+    "fallback": "var(--ui-control-bg-color, var(--ui-surface))",
+    "group": "chip",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-chip-padding-inline": {
+    "fallback": "var(--ui-space-2)",
+    "group": "chip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-chip-radius": {
+    "fallback": "var(--ui-control-radius, var(--ui-radius))",
+    "group": "chip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-chip-shadow": {
+    "fallback": "var(--ui-shadow-control)",
+    "group": "chip",
+    "kind": "optional",
     "type": "shadow"
   },
   "--ui-chip-text-color": {
+    "fallback": "var(--ui-text-strong)",
+    "group": "chip",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-dialog-bg-color": {
+    "fallback": "var(--ui-surface-overlay, var(--ui-surface-raised))",
+    "group": "dialog",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-dialog-content-font-size": {
+    "group": "dialog",
+    "kind": "opt-in",
     "type": "dimension"
   },
   "--ui-dialog-content-text-color": {
+    "group": "dialog",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-dialog-divider-border-width": {
+    "fallback": "0px",
+    "group": "dialog",
+    "kind": "optional",
+    "presence": true,
     "type": "dimension"
   },
   "--ui-dialog-footer-gap": {
+    "fallback": "var(--ui-space-2)",
+    "group": "dialog",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-dialog-footer-padding-block": {
+    "fallback": "var(--ui-card-actions-padding-block, var(--ui-space-2))",
+    "group": "dialog",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-dialog-gap": {
+    "fallback": "var(--ui-card-gap, var(--ui-space-4))",
+    "group": "dialog",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-dialog-margin-block-start": {
+    "fallback": "15dvb",
+    "group": "dialog",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-dialog-max-inline-size": {
+    "fallback": "60ch",
+    "group": "dialog",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-dialog-padding": {
+    "fallback": "var(--ui-card-padding, var(--ui-space-4))",
+    "group": "dialog",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-dialog-radius": {
+    "fallback": "var(--ui-radius)",
+    "group": "dialog",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-dialog-shadow": {
+    "fallback": "var(--ui-shadow-overlay)",
+    "group": "dialog",
+    "kind": "optional",
     "type": "shadow"
   },
   "--ui-dialog-title-font-size": {
+    "fallback": "var(--ui-font-size-h4)",
+    "group": "dialog",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-dialog-title-font-weight": {
+    "fallback": "var(--ui-font-weight-heading)",
+    "group": "dialog",
+    "kind": "optional",
     "type": "fontWeight"
   },
   "--ui-drawer-bg-color": {
+    "fallback": "var(--ui-dialog-bg-color, var(--ui-surface-overlay, var(--ui-surface-raised)))",
+    "group": "drawer",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-drawer-block-radius": {
+    "fallback": "0px",
+    "group": "drawer",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-drawer-block-size": {
+    "fallback": "min(80dvb, 650px)",
+    "group": "drawer",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-drawer-divider-border-width": {
+    "fallback": "var(--ui-border-width)",
+    "group": "drawer",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-drawer-handle-bg-color": {
+    "fallback": "var(--ui-border-color)",
+    "group": "drawer",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-drawer-handle-block-size": {
+    "fallback": "var(--ui-space-1)",
+    "group": "drawer",
+    "kind": "optional",
+    "presence": true,
     "type": "dimension"
   },
   "--ui-drawer-handle-inline-size": {
+    "fallback": "var(--ui-space-8)",
+    "group": "drawer",
+    "kind": "optional",
+    "presence": true,
     "type": "dimension"
   },
   "--ui-drawer-inline-radius": {
+    "fallback": "0px",
+    "group": "drawer",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-drawer-inline-size": {
+    "fallback": "375px",
+    "group": "drawer",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-drawer-padding": {
+    "fallback": "var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))",
+    "group": "drawer",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-drawer-shadow": {
+    "fallback": "var(--ui-dialog-shadow, var(--ui-shadow-overlay))",
+    "group": "drawer",
+    "kind": "optional",
     "type": "shadow"
   },
   "--ui-drawer-title-font-size": {
+    "fallback": "var(--ui-dialog-title-font-size, var(--ui-font-size-h4))",
+    "group": "drawer",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-bg-color": {
+    "fallback": "var(--ui-surface-filled)",
+    "group": "list",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-list-border-width": {
+    "fallback": "0px",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-divider-gap": {
+    "fallback": "var(--ui-space-2)",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-item-font-size": {
+    "fallback": "var(--ui-font-size-small)",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-item-gap": {
+    "fallback": "var(--ui-space-4)",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-item-hover-bg-color": {
+    "fallback": "oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))",
+    "group": "list",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-list-item-hover-border-color": {
+    "group": "list",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-list-item-hover-text-color": {
+    "group": "list",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-list-item-padding-block": {
+    "fallback": "var(--ui-space-2)",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-item-padding-inline": {
+    "fallback": "var(--ui-space-4)",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-item-radius": {
+    "fallback": "0px",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-item-size": {
+    "fallback": "var(--ui-control-size)",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-list-padding-block": {
+    "fallback": "var(--ui-space-2)",
+    "group": "list",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-menu-divider-gap": {
+    "fallback": "var(--ui-list-divider-gap, var(--ui-space-2))",
+    "group": "menu",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-menu-heading-font-size": {
+    "fallback": "var(--ui-font-size-caption)",
+    "group": "menu",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-menu-item-padding-block": {
+    "fallback": "var(--ui-list-item-padding-block, var(--ui-space-2))",
+    "group": "menu",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-menu-item-size": {
+    "fallback": "var(--ui-list-item-size, var(--ui-control-size))",
+    "group": "menu",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-menu-min-inline-size": {
+    "fallback": "12rem",
+    "group": "menu",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-menu-padding-block": {
+    "group": "menu",
+    "kind": "optional",
+    "perComponent": true,
     "type": "dimension"
   },
   "--ui-menu-padding-inline": {
+    "fallback": "0px",
+    "group": "menu",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-menu-radius": {
+    "group": "menu",
+    "kind": "optional",
+    "perComponent": true,
     "type": "dimension"
   },
   "--ui-message-avatar-size": {
+    "fallback": "var(--ui-control-size-small)",
+    "group": "message",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-message-bg-color": {
+    "fallback": "var(--ui-surface-tonal)",
+    "group": "message",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-message-border-width": {
+    "fallback": "0px",
+    "group": "message",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-message-font-size": {
+    "group": "message",
+    "kind": "opt-in",
     "type": "dimension"
   },
   "--ui-message-padding-block": {
+    "fallback": "var(--ui-space-2)",
+    "group": "message",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-message-padding-inline": {
+    "fallback": "var(--ui-space-4)",
+    "group": "message",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-message-radius": {
+    "fallback": "var(--ui-radius)",
+    "group": "message",
+    "kind": "optional",
+    "presence": true,
     "type": "dimension"
   },
   "--ui-progress-block-size": {
+    "fallback": "var(--ui-space-1)",
+    "group": "progress",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-progress-value-border-color": {
+    "group": "progress",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-range-thumb-bg-color": {
+    "fallback": "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-primary)))",
+    "group": "range",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-range-thumb-border-color": {
+    "fallback": "var(--ui-surface)",
+    "group": "range",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-range-thumb-border-width": {
+    "fallback": "3px",
+    "group": "range",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-range-thumb-shadow": {
+    "fallback": "0 0 transparent",
+    "group": "range",
+    "kind": "optional",
     "type": "shadow"
   },
   "--ui-range-thumb-size": {
+    "fallback": "3ex",
+    "group": "range",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-range-track-bg-color": {
+    "fallback": "var(--ui-track-bg-color, var(--ui-field-border-color))",
+    "group": "range",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-range-track-block-size": {
+    "fallback": "0.75ex",
+    "group": "range",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-rating-accent": {
+    "fallback": "var(--ui-warning)",
+    "group": "rating",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-select-arrow-inset": {
+    "fallback": "var(--ui-space-4)",
+    "group": "select",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-select-arrow-text-color": {
+    "fallback": "var(--ui-select-text-color, var(--ui-text-strong))",
+    "group": "select",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-select-bg-color": {
+    "fallback": "var(--ui-field-bg-color, var(--ui-surface))",
+    "group": "select",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-select-check-size": {
+    "fallback": "var(--ui-icon-size)",
+    "group": "select",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-select-heading-bg-color": {
+    "fallback": "color-mix(in oklch, var(--ui-surface-overlay, var(--ui-surface-raised)) 94%, var(--ui-text-strong))",
+    "group": "select",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-select-heading-font-size": {
+    "fallback": "var(--ui-list-item-font-size, var(--ui-font-size-small))",
+    "group": "select",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-select-heading-font-weight": {
+    "fallback": "var(--ui-font-weight-emphasis)",
+    "group": "select",
+    "kind": "optional",
     "type": "fontWeight"
   },
   "--ui-select-heading-text-color": {
+    "fallback": "var(--ui-text)",
+    "group": "select",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-select-selected-bg-color": {
+    "fallback": "var(--ui-selected, oklch(from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent)))",
+    "group": "select",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-select-selected-text-color": {
+    "fallback": "var(--ui-on-selected)",
+    "group": "select",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-select-text-color": {
+    "fallback": "var(--ui-text-strong)",
+    "group": "select",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-spinner-border-width": {
+    "fallback": "max(var(--ui-border-width-large), 0.1875em)",
+    "group": "spinner",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-spinner-opacity": {
+    "fallback": "0.5",
+    "group": "spinner",
+    "kind": "optional",
     "type": "number"
   },
   "--ui-stepper-border-color": {
+    "fallback": "var(--ui-selected-strong)",
+    "group": "stepper",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-stepper-current-bg-color": {
+    "fallback": "transparent",
+    "group": "stepper",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-table-border-width": {
+    "fallback": "var(--ui-border-width)",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-table-caption-font-size": {
+    "fallback": "var(--ui-table-font-size, var(--ui-font-size-small))",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-table-caption-font-weight": {
+    "group": "table",
+    "kind": "opt-in",
     "type": "fontWeight"
   },
   "--ui-table-caption-padding-block": {
+    "fallback": "var(--ui-space-2)",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
-  "--ui-table-caption-text-align": {},
+  "--ui-table-caption-text-align": {
+    "fallback": "start",
+    "group": "table",
+    "kind": "optional"
+  },
   "--ui-table-caption-text-color": {
+    "fallback": "var(--ui-text-subtle)",
+    "group": "table",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-table-cell-padding-block": {
+    "fallback": "var(--ui-space-1)",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-table-cell-padding-inline": {
+    "fallback": "var(--ui-space-2)",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-table-column-border-width": {
+    "fallback": "var(--ui-border-width)",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-table-font-size": {
+    "fallback": "var(--ui-font-size-small)",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-table-footer-font-weight": {
+    "fallback": "var(--ui-font-weight-label)",
+    "group": "table",
+    "kind": "optional",
     "type": "fontWeight"
   },
   "--ui-table-header-bg-color": {
+    "fallback": "var(--ui-surface-filled)",
+    "group": "table",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-table-header-font-weight": {
+    "fallback": "var(--ui-font-weight-label)",
+    "group": "table",
+    "kind": "optional",
     "type": "fontWeight"
   },
   "--ui-table-header-padding-block": {
+    "fallback": "var(--ui-table-cell-padding-block, var(--ui-space-1))",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-table-header-text-color": {
+    "fallback": "var(--ui-text-strong)",
+    "group": "table",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-table-radius": {
+    "fallback": "var(--ui-radius)",
+    "group": "table",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-table-row-hover-bg-color": {
+    "fallback": "oklch(from var(--ui-surface-filled) l c h / 75%)",
+    "group": "table",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-tabs-accent": {
+    "fallback": "var(--ui-text-strong)",
+    "group": "tabs",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-tabs-bg-color": {
+    "fallback": "var(--ui-surface-tonal)",
+    "group": "tabs",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-tabs-border-color": {
+    "fallback": "transparent",
+    "group": "tabs",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-tabs-divider-border-width": {
+    "fallback": "0px",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-font-weight": {
+    "fallback": "var(--ui-font-weight-emphasis)",
+    "group": "tabs",
+    "kind": "optional",
     "type": "fontWeight"
   },
   "--ui-tabs-gap": {
+    "fallback": "0px",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-indicator-bg-color": {
+    "fallback": "var(--ui-tabs-accent, var(--ui-text-strong))",
+    "group": "tabs",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-tabs-indicator-size": {
+    "fallback": "var(--ui-border-width-large)",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-line-size": {
+    "fallback": "auto",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-padding-inline": {
+    "fallback": "var(--ui-space-4)",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-radius": {
+    "fallback": "var(--ui-control-radius, var(--ui-radius))",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-selected-bg-color": {
+    "fallback": "light-dark(var(--ui-surface), oklch(from var(--ui-text-strong) l c h / var(--ui-state-selected-alpha-accent)))",
+    "group": "tabs",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-tabs-selected-border-color": {
+    "fallback": "var(--ui-control-border-color, var(--ui-field-border-color))",
+    "group": "tabs",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-tabs-selected-inset": {
+    "fallback": "var(--ui-space-1)",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-selected-radius": {
+    "fallback": "calc(var(--ui-tabs-radius, var(--ui-control-radius, var(--ui-radius))) - calc(var(--ui-tabs-selected-inset, var(--ui-space-1)) - var(--ui-border-width)) - var(--ui-border-width))",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-size": {
+    "fallback": "auto",
+    "group": "tabs",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tabs-text-color": {
+    "fallback": "var(--ui-text-subtle)",
+    "group": "tabs",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-timeline-border-color": {
+    "fallback": "var(--ui-selected-strong)",
+    "group": "timeline",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-timeline-current-shadow": {
+    "fallback": "0 0 0 var(--ui-space-1) oklch(from var(--ui-selected-strong) l c h / var(--ui-state-selected-alpha-accent))",
+    "group": "timeline",
+    "kind": "optional",
     "type": "shadow"
   },
   "--ui-toast-bg-color": {
+    "group": "toast",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-toast-font-size": {
+    "fallback": "var(--ui-callout-font-size, var(--ui-font-size-small))",
+    "group": "toast",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-toast-gap": {
+    "fallback": "var(--ui-space-2)",
+    "group": "toast",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-toast-max-inline-size": {
+    "fallback": "24rem",
+    "group": "toast",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-toast-padding-block": {
+    "fallback": "var(--ui-callout-padding-block, var(--ui-callout-padding, var(--ui-space-4)))",
+    "group": "toast",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-toast-padding-inline": {
+    "fallback": "var(--ui-callout-padding-inline, var(--ui-callout-padding, var(--ui-space-4)))",
+    "group": "toast",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-toast-radius": {
+    "fallback": "var(--ui-callout-radius, var(--ui-radius))",
+    "group": "toast",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-toast-shadow": {
+    "fallback": "var(--ui-shadow-overlay)",
+    "group": "toast",
+    "kind": "optional",
     "type": "shadow"
   },
   "--ui-toast-text-color": {
+    "group": "toast",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-toggle-button-font-weight": {
+    "group": "toggle-button",
+    "kind": "opt-in",
     "type": "fontWeight"
   },
   "--ui-toggle-button-gap": {
+    "fallback": "var(--ui-space-2)",
+    "group": "toggle-button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-toggle-button-hover-bg-color": {
+    "fallback": "light-dark(oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)), oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-dark)))",
+    "group": "toggle-button",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-toggle-button-padding-inline": {
+    "fallback": "var(--ui-space-2)",
+    "group": "toggle-button",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tooltip-bg-color": {
+    "fallback": "var(--ui-surface-inverse)",
+    "group": "tooltip",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-tooltip-border-width": {
+    "fallback": "0px",
+    "group": "tooltip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tooltip-font-size": {
+    "fallback": "var(--ui-font-size-small)",
+    "group": "tooltip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tooltip-offset": {
+    "fallback": "var(--ui-space-2)",
+    "group": "tooltip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tooltip-padding-block": {
+    "fallback": "var(--ui-space-1)",
+    "group": "tooltip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tooltip-padding-inline": {
+    "fallback": "var(--ui-space-2)",
+    "group": "tooltip",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-tooltip-text-color": {
+    "fallback": "var(--ui-on-inverse)",
+    "group": "tooltip",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-divider-gap": {
+    "group": "divider",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-duration-fast": {
+    "group": "motion",
+    "kind": "declared",
     "type": "duration"
   },
   "--ui-duration": {
+    "group": "motion",
+    "kind": "declared",
     "type": "duration"
   },
   "--ui-duration-slow": {
+    "group": "motion",
+    "kind": "declared",
     "type": "duration"
   },
   "--ui-ease": {
+    "group": "motion",
+    "kind": "declared",
     "type": "cubicBezier"
   },
   "--ui-ease-enter": {
+    "group": "motion",
+    "kind": "declared",
     "type": "cubicBezier"
   },
   "--ui-ease-exit": {
+    "group": "motion",
+    "kind": "declared",
     "type": "cubicBezier"
   },
-  "--ui-ease-move": {},
+  "--ui-ease-move": {
+    "fallback": "var(--_ease)",
+    "group": "motion",
+    "kind": "optional"
+  },
   "--ui-motion": {
+    "group": "motion",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-state-active-scale": {
+    "fallback": "none",
+    "group": "motion",
+    "kind": "optional",
     "type": "number"
   },
-  "--ui-contrast": {},
+  "--ui-contrast": {
+    "group": "contrast",
+    "kind": "switch"
+  },
   "--ui-border-strength-dark": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-border-strength-light": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-code-bg-strength-dark": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-code-bg-strength-light": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-control-accent-max-chroma-dark": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-control-accent-min-lightness-dark": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-field-border-strength": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-text-disabled-strength": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-text-strength-dark": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-text-strength-light": {
+    "group": "contrast",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-state-disabled-opacity": {
+    "group": "state",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-selected": {
+    "group": "state",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-on-selected": {
+    "group": "state",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-state-active-alpha-accent": {
+    "group": "state",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-state-active-alpha-dark": {
+    "group": "state",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-state-active-alpha-light": {
+    "group": "state",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-state-hover-alpha-accent": {
+    "group": "state",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-state-hover-alpha-dark": {
+    "group": "state",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-state-hover-alpha-light": {
+    "group": "state",
+    "kind": "declared",
     "type": "number"
   },
   "--ui-state-selected-alpha-accent": {
+    "group": "state",
+    "kind": "declared",
     "type": "number"
   },
-  "--ui-icon-check": {},
-  "--ui-icon-clear": {},
-  "--ui-icon-close": {},
-  "--ui-icon-critical": {},
-  "--ui-icon-decrease": {},
-  "--ui-icon-expand": {},
-  "--ui-icon-hide": {},
-  "--ui-icon-increase": {},
-  "--ui-icon-info": {},
-  "--ui-icon-invalid": {},
-  "--ui-icon-next": {},
-  "--ui-icon-rating": {},
-  "--ui-icon-rating-empty": {},
-  "--ui-icon-show": {},
-  "--ui-icon-sort": {},
-  "--ui-icon-success": {},
-  "--ui-icon-warning": {},
+  "--ui-icon-check": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-clear": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-close": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-critical": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-decrease": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-expand": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-hide": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-increase": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-info": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-invalid": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-next": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-rating": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-rating-empty": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-show": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-sort": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-success": {
+    "group": "icons",
+    "kind": "declared"
+  },
+  "--ui-icon-warning": {
+    "group": "icons",
+    "kind": "declared"
+  },
   "--ui-icon-size-x-small": {
+    "group": "icons",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-icon-size-small": {
+    "group": "icons",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-icon-size": {
+    "group": "icons",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-icon-size-large": {
+    "group": "icons",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-choice-accent": {
+    "group": "choice-controls",
+    "kind": "optional",
+    "perComponent": true,
     "type": "color"
   },
   "--ui-choice-on-accent": {
+    "fallback": "var(--ui-control-on-accent, light-dark(var(--ui-on-primary), var(--ui-on-fill)))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-choice-bg-color": {
+    "fallback": "var(--ui-control-bg-color, var(--ui-surface))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-choice-border-color": {
+    "fallback": "var(--ui-field-border-color)",
+    "group": "choice-controls",
+    "kind": "optional",
     "promise": {
       "against": [
         "--ui-surface"
@@ -1704,163 +3039,290 @@
     "type": "color"
   },
   "--ui-choice-border-width": {
+    "fallback": "var(--ui-field-border-width)",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-choice-card-padding": {
+    "fallback": "var(--ui-card-padding, var(--ui-space-4))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-choice-card-radius": {
+    "fallback": "var(--ui-radius)",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-choice-card-selected-bg-color": {
+    "fallback": "oklch(from var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent))) l c h / var(--ui-state-selected-alpha-accent))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-choice-card-selected-text-color": {
+    "group": "choice-controls",
+    "kind": "opt-in",
     "type": "color"
   },
   "--ui-choice-card-shadow": {
+    "fallback": "var(--ui-shadow-surface)",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "shadow"
   },
-  "--ui-choice-checked": {},
+  "--ui-choice-checked": {
+    "group": "choice-controls",
+    "kind": "switch"
+  },
   "--ui-choice-checked-border-color": {
+    "fallback": "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent)))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-choice-gap": {
+    "fallback": "var(--ui-space-2)",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-choice-label-font-weight": {
+    "group": "choice-controls",
+    "kind": "opt-in",
     "type": "fontWeight"
   },
   "--ui-radio-checked-bg-color": {
+    "fallback": "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent)))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-radio-dot-bg-color": {
+    "fallback": "var(--ui-choice-on-accent, var(--ui-control-on-accent, light-dark(var(--ui-on-primary), var(--ui-on-fill))))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-radio-dot-size": {
+    "fallback": "auto",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-radio-size": {
+    "fallback": "var(--ui-choice-size)",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-switch-thumb-border-color": {
+    "fallback": "var(--_thumb-bg-color)",
+    "group": "choice-controls",
+    "kind": "optional",
+    "presence": true,
     "type": "color"
   },
   "--ui-switch-thumb-checked-bg-color": {
+    "fallback": "var(--ui-choice-on-accent, var(--ui-control-on-accent, light-dark(var(--ui-on-primary), var(--ui-on-fill))))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-switch-thumb-checked-size": {
+    "fallback": "auto",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-switch-thumb-inset": {
+    "fallback": "round(down, (round(var(--ui-switch-track-block-size), 1px) - round(var(--ui-switch-thumb-size), 1px)) / 2, 1px)",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-switch-track-border-color": {
+    "fallback": "var(--ui-choice-border-color, var(--ui-field-border-color))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-choice-label-offset": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-choice-ripple-bg-color": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-choice-checked-accent": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-choice-invalid-accent": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-choice-size-x-small": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-choice-size-small": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-choice-size": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-choice-size-large": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-thumb-size-x-small": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-thumb-size-small": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-thumb-size": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-thumb-size-large": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-track-block-size-x-small": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-track-block-size-small": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-track-block-size": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-track-block-size-large": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-track-inline-size-x-small": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-track-inline-size-small": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-track-inline-size": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-track-inline-size-large": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-switch-thumb-bg-color": {
+    "group": "choice-controls",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-switch-track-bg-color": {
+    "fallback": "var(--ui-track-bg-color, light-dark(var(--ui-surface-tonal), oklch(from var(--ui-surface-tonal) 0.58 c h)))",
+    "group": "choice-controls",
+    "kind": "optional",
     "type": "color"
   },
   "--ui-shadow-control": {
+    "group": "elevation",
+    "kind": "declared",
     "type": "shadow"
   },
   "--ui-shadow-surface": {
+    "group": "elevation",
+    "kind": "declared",
     "type": "shadow"
   },
   "--ui-shadow-color": {
+    "group": "elevation",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-shadow-elevated": {
+    "group": "elevation",
+    "kind": "declared",
     "type": "shadow"
   },
   "--ui-shadow-overlay": {
+    "group": "elevation",
+    "kind": "declared",
     "type": "shadow"
   },
   "--ui-shadow-scroll": {
+    "group": "elevation",
+    "kind": "declared",
     "type": "shadow"
   },
   "--ui-shadow-selected": {
+    "group": "elevation",
+    "kind": "declared",
     "type": "shadow"
   },
   "--ui-backdrop-blur": {
+    "group": "overlays",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-backdrop-bg-color": {
+    "group": "overlays",
+    "kind": "declared",
     "type": "color"
   },
   "--ui-safe-area-inset-block-start": {
+    "group": "safe-areas",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-safe-area-inset-block-end": {
+    "group": "safe-areas",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-safe-area-inset-inline-start": {
+    "group": "safe-areas",
+    "kind": "declared",
     "type": "dimension"
   },
   "--ui-safe-area-inset-inline-end": {
+    "group": "safe-areas",
+    "kind": "declared",
     "type": "dimension"
   }
 }

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { expect, test } from "vitest"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
+import { fallbackChain } from "../../packages/opui/bin/stylesheet.mjs"
 import { specTokens } from "../../src/tokens/catalog"
 
 const sheets = stylesheets()
@@ -207,21 +208,34 @@ test("tokens.json gives each token its kind, fallback chain, options and size st
   expect(opui("--ui-color-1")).toMatchObject({ kind: "palette" })
 })
 
-test("the Theme builder map holds the type and promise of every theme token, and no description", () => {
-  const tokens = Object.values(json)
-    .flatMap((group) => Object.values(group as object))
+test("the Theme builder map holds the facts of every theme token, and no description", () => {
+  const tokens = Object.entries(json)
+    .flatMap(([group, entries]) =>
+      Object.values(entries as object).map((token) => ({ group, token })),
+    )
     .filter(
-      (token) => !["local", "renamed"].includes(token.$extensions.opui.kind),
+      ({ token }) =>
+        !["local", "renamed"].includes(token.$extensions.opui.kind),
     )
   expect(Object.keys(builder)).toEqual(
-    tokens.map((token) => token.$extensions.opui.cssVar),
+    tokens.map(({ token }) => token.$extensions.opui.cssVar),
   )
-  for (const token of tokens) {
-    const { cssVar, promise } = token.$extensions.opui
-    expect(builder[cssVar], cssVar).toEqual({
+  for (const { group, token } of tokens) {
+    const { cssVar, fallback, kind, presence, promise } = token.$extensions.opui
+    const { fallback: css, perComponent, ...facts } = builder[cssVar]
+    expect(facts, cssVar).toEqual({
+      group,
+      kind,
+      ...(presence && { presence }),
       ...(promise && { promise }),
       ...(token.$type && { type: token.$type }),
     })
+    expect(css === undefined ? undefined : fallbackChain(css), cssVar).toEqual(
+      kind === "optional" ? fallback : undefined,
+    )
+    expect(perComponent === true, cssVar).toBe(
+      kind === "optional" && fallback === undefined,
+    )
   }
   expect(JSON.stringify(builder)).not.toContain("$description")
 })

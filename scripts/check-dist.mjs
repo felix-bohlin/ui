@@ -435,7 +435,7 @@ export const distProblems = ({
       const code = readFileSync(join(dist, chunk), "utf-8")
       if (probes.some((probe) => code.includes(probe))) {
         problem(
-          `${chunk}, a chunk of the Theme builder, holds token descriptions: its client code reads token names, types and promises from src/utils/theme-builder-tokens.json, which pnpm build-tokens writes, and imports nothing from src/tokens/`,
+          `${chunk}, a chunk of the Theme builder, holds token descriptions: its client code reads the token facts it needs from src/utils/theme-builder-tokens.json, which pnpm build-tokens writes, and imports nothing from src/tokens/`,
           BUILDER_PAGE,
         )
       }

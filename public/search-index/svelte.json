@@ -3721,6 +3721,20 @@
     "url": "/svelte/guide/theme-tokens/#tokens-json"
   },
   {
+    "id": "guide-theme-tokens-svelte-token-export",
+    "title": "Token export",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/svelte/guide/theme-tokens/#token-export"
+  },
+  {
+    "id": "guide-theme-tokens-svelte-importing-tokens",
+    "title": "Importing it",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/svelte/guide/theme-tokens/#importing-tokens"
+  },
+  {
     "id": "guide-theme-tokens-svelte-naming",
     "title": "How tokens are named",
     "page": "Theme tokens",

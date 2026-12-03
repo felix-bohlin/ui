@@ -3721,6 +3721,20 @@
     "url": "/solid/guide/theme-tokens/#tokens-json"
   },
   {
+    "id": "guide-theme-tokens-solid-token-export",
+    "title": "Token export",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/solid/guide/theme-tokens/#token-export"
+  },
+  {
+    "id": "guide-theme-tokens-solid-importing-tokens",
+    "title": "Importing it",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/solid/guide/theme-tokens/#importing-tokens"
+  },
+  {
     "id": "guide-theme-tokens-solid-naming",
     "title": "How tokens are named",
     "page": "Theme tokens",

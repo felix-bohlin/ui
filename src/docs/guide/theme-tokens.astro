@@ -149,12 +149,17 @@ export const keywords = [
   <section id="tokens-json">
     <h2>tokens.json</h2>
     <p>
-      The same list in the
+      The same list in the shape of the
       <a href="https://www.designtokens.org/" class="ui-link"
-        >W3C design tokens</a
+        >Design Tokens Community Group</a
       >
       format, as <code>opui-css/tokens.json</code> and
-      <a href="/tokens.json" class="ui-link">/tokens.json</a>:
+      <a href="/tokens.json" class="ui-link">/tokens.json</a>. What that format
+      has no field for goes under <code>$extensions.opui</code>: each token's
+      CSS variable, kind, fallback chain or example, switch options, presence,
+      dark and more-contrast values, contrast promise, scaling primitive, size
+      steps and tier. Unset tokens and CSS expressions keep it from validating
+      as a strict 2025.10 file:
     </p>
     <Code code={sample} lang="json" />
     <ul>

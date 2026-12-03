@@ -107,7 +107,7 @@ The sizes are computed where the scope classes are, so set the density of a part
 </div>
 ```
 
-A theme that sets a size keeps `--ui-density` in it, so the size still follows density: `calc(2.25rem * var(--ui-density))`. A theme that also sets its own density writes the length it wants at that density, `calc(2rem * var(--ui-density) / 0.9)`. The same goes for the spacing steps and `--ui-space-scale`. Each size token says which primitive token it follows in `tokens.json`, as `scaledBy`.
+A theme that sets a size keeps `--ui-density` in it, so the size still follows density: `calc(2.25rem * var(--ui-density))`. A theme that also sets its own density writes the length it wants at that density, `calc(2rem * var(--ui-density) / 0.9)`. The same goes for the spacing steps and `--ui-space-scale`. `tokens.json` says which primitive a length token follows, as `scaledBy`: every gap, padding, margin and inset follows `--ui-space-scale`, and the size of every control part `--ui-density`, except the few that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets.
 
 ## Spacing
 

@@ -95,7 +95,7 @@ npx opui-css check src/theme.css --exceptions theme-exceptions.json
 
 ### contrast-revert
 
-Warning. A color token with a `promise` in `tokens.json`, such as `--ui-text`, or one that stands in for it, such as `--ui-button-on-accent` for `--ui-palette-on-strong`, is set to a literal color: one with no `var()`, or a relative color with a fixed lightness. More contrast, `@media (prefers-contrast: more)` and `.ui-contrast-more`, tightens the colors the theme derives, and a literal keeps its value there. Set it again, or to `revert-layer`, under both, as the example themes do. The rule stays quiet when the colors the token promises contrast against are literals your theme keeps under more contrast too, since the pair you measured doesn't change, and for a token without a promise.
+Warning. A token whose value more contrast changes, which `tokens.json` marks `followsContrast`, such as `--ui-border-color` or `--ui-focus-ring-width`, or a color token with a `promise`, such as `--ui-text-strong`, or one that stands in for it, such as `--ui-button-on-accent` for `--ui-palette-on-strong`, is set to a literal: a color with no `var()`, or a relative color with a fixed lightness, or for another type any value with no `var()`. More contrast, `@media (prefers-contrast: more)` and `.ui-contrast-more`, changes what `theme.css` sets for the token, or what it reads, and a literal keeps its value there. Set it again, or to `revert-layer`, under both, as the example themes do. The rule checks that a line under each exists, not where it sits: with the same `:where()` selectors the later line wins, so put the more-contrast blocks after the lines they override. For a token with a promise it stays quiet when the colors the token promises contrast against are literals your theme keeps under more contrast too, since the pair you measured doesn't change. A literal that is already as strong as more contrast asks, such as a 3px focus ring, is one to except with the reason.
 
 ### em-unit
 
@@ -115,7 +115,7 @@ Warning. An optional or switch token is set to what the components read when it 
 
 ### scaled-size
 
-Warning. A token with `scaledBy` in `tokens.json` follows `--ui-density` or `--ui-space-scale`, and a `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, or `calc(2rem * var(--ui-density) / 0.9)` for 2rem at a density of 0.9.
+Warning. `tokens.json` gives each length token a theme sets the primitive it follows as `scaledBy`: `--ui-space-scale` for a gap, padding, margin or inset, and `--ui-density` for the size of a control part. A `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, or `calc(2rem * var(--ui-density) / 0.9)` for 2rem at a density of 0.9. A length in `em` or `ex` follows the text and passes. The few lengths that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets, have no `scaledBy`.
 
 ### switch-ancestor
 

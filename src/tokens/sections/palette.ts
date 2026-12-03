@@ -18,8 +18,12 @@ export default {
         "Hue drift per palette step in degrees: each step rotates one more time than the last, so `1` spreads 15° across the ramp. `.ui-critical`, `.ui-info`, `.ui-success` and `.ui-warning` use `1` for livelier tints; `.ui-neutral` and the brand palette `0`.",
     },
     "--ui-palette-source": {
-      description:
-        "The source color the palette is derived from. When unset, `palette.css` builds it from `--ui-palette-hue` and `--ui-palette-chroma`: `oklch(58% 0.105 222.8)` by default. Set it to replace those two primitives. Any color works: the palette keeps its oklch hue, scales its chroma and sets the lightness per step. See [Palette](/guide/theming#palette).",
+      description: {
+        note: "Set it to replace those two primitives. Any color works: the palette keeps its oklch hue, scales its chroma and sets the lightness per step. See [Palette](/guide/theming#palette).",
+        unset:
+          "`palette.css` builds it from `--ui-palette-hue` and `--ui-palette-chroma`: `oklch(58% 0.105 222.8)` by default",
+        what: "The source color the palette is derived from",
+      },
       example: "oklch(0.58 calc(0.21 * 0.5) 240)",
       kind: "opt-in",
     },

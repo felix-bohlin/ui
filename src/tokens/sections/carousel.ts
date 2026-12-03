@@ -6,32 +6,34 @@ export default {
   title: "Carousel",
   tokens: [
     {
-      description:
-        "Size of the arrow in the `Carousel` scroll buttons, a length or a share of the button. When unset, `60%`.",
+      description: {
+        what: "Size of the arrow in the `Carousel` scroll buttons, a length or a share of the button",
+      },
       fallback: "60%",
       kind: "optional",
       part: "button-icon",
       property: "size",
     },
     {
-      description:
-        "Corner radius of the `Carousel` scroll buttons. When unset, `--ui-radius-round`.",
+      description: { what: "Corner radius of the `Carousel` scroll buttons" },
       fallback: "var(--ui-radius-round)",
       kind: "optional",
       part: "button",
       property: "radius",
     },
     {
-      description:
-        "Width and height of the `Carousel` scroll buttons. When unset, `--ui-button-size-small`.",
+      description: {
+        what: "Width and height of the `Carousel` scroll buttons",
+      },
       fallback: "var(--ui-button-size-small)",
       kind: "optional",
       part: "button",
       property: "size",
     },
     {
-      description:
-        "Corner radius of the images, videos and iframes in a `Carousel`'s items. When unset, `--ui-radius`.",
+      description: {
+        what: "Corner radius of the images, videos and iframes in a `Carousel`'s items",
+      },
       fallback: "var(--ui-radius)",
       kind: "optional",
       part: "media",

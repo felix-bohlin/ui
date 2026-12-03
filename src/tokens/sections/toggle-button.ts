@@ -6,22 +6,29 @@ export default {
   title: "Toggle button",
   tokens: [
     {
-      description:
-        "Font weight of `ToggleButton` labels. When unset, the label inherits its weight.",
+      description: {
+        unset: "the label inherits its weight",
+        what: "Font weight of `ToggleButton` labels",
+      },
       example: "var(--ui-font-weight-heading)",
       kind: "opt-in",
       property: "font-weight",
     },
     {
-      description:
-        "Space between the icon and the label of a `ToggleButton`. When unset, `--ui-space-2`.",
+      description: {
+        what: "Space between the icon and the label of a `ToggleButton`",
+      },
       fallback: "var(--ui-space-2)",
       kind: "optional",
       property: "gap",
     },
     {
-      description:
-        "Background of a hovered unselected `ToggleButton`. When unset, `--ui-text-strong` at `--ui-state-hover-alpha-light` in light mode and `--ui-state-hover-alpha-dark` in dark mode. With `--ui-button-hover: none`, toggle buttons keep their fill on hover.",
+      description: {
+        note: "With `--ui-button-hover: none`, toggle buttons keep their fill on hover.",
+        unset:
+          "`--ui-text-strong` at `--ui-state-hover-alpha-light` in light mode and `--ui-state-hover-alpha-dark` in dark mode",
+        what: "Background of a hovered unselected `ToggleButton`",
+      },
       fallback:
         "light-dark(oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)), oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-dark)))",
       kind: "optional",
@@ -30,8 +37,10 @@ export default {
     },
     {
       axis: "inline",
-      description:
-        "Horizontal padding of a default size `ToggleButton` on its own. When unset, `--ui-space-2`. Items in a `ToggleGroup` keep `--ui-space-2`, and `.ui-large` pads `--ui-space-4`.",
+      description: {
+        note: "Items in a `ToggleGroup` keep `--ui-space-2`, and `.ui-large` pads `--ui-space-4`.",
+        what: "Horizontal padding of a default size `ToggleButton` on its own",
+      },
       fallback: "var(--ui-space-2)",
       kind: "optional",
       property: "padding",

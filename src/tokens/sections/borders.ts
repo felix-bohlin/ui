@@ -38,8 +38,12 @@ export default {
         "Default border color for cards, lists, tables and dividers, on the page and inside every raised or filled surface. `--ui-text-strong` at `--ui-border-strength-light` or `--ui-border-strength-dark` over transparent, so it reads the same on every surface.",
     },
     "--ui-border-color-raised": {
-      description:
-        "The edge of every raised surface: tonal and elevated `Card`, `Accordion` and `Dialog`, tonal `Callout` without a severity, filled `Callout`, `Drawer`, `Menu` and the select picker. Set it to outline them all at once, or to `transparent` to drop their edges. When unset, each keeps its own edge: cards, accordions and dialogs the page background, so they stay visible on tonal surfaces, callouts their own fill, and drawers, menus and the picker `--ui-border-color`. The borders inside a raised surface are `--ui-border-color`.",
+      description: {
+        note: "The borders inside a raised surface are `--ui-border-color`.",
+        unset:
+          "each keeps its own edge: cards, accordions and dialogs the page background, so they stay visible on tonal surfaces, callouts their own fill, and drawers, menus and the picker `--ui-border-color`",
+        what: "The edge of every raised surface: tonal and elevated `Card`, `Accordion` and `Dialog`, tonal `Callout` without a severity, filled `Callout`, `Drawer`, `Menu` and the select picker. Set it to outline them all at once, or to `transparent` to drop their edges",
+      },
       example: "var(--ui-border-color)",
       kind: "optional",
       perComponent: true,

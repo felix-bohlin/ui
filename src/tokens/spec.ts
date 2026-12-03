@@ -38,14 +38,22 @@ export type TokenOverride = { reason: string } & (
   | { type: string }
 )
 
+type TokenDescription = {
+  note?: string
+  unset?: string
+  what: string
+}
+
 type Facts = {
-  description: string
   override?: TokenOverride
   promise?: TokenPromise
   tier?: TokenTier
 }
 
+type Unset = { description: TokenDescription & { unset: string } }
+
 type Optional = {
+  description: TokenDescription
   example?: string
   kind: "optional"
   presence?: true
@@ -54,10 +62,22 @@ type Optional = {
 
 export type TokenEntry = Facts &
   (
-    | { kind?: "declared" }
-    | { example: string; kind: "local" | "opt-in" }
-    | { example: string; kind: "optional"; perComponent: true }
-    | { fallback?: string; kind: "switch"; options: string[] }
+    | { description: string; kind?: "declared" }
+    | { description: string; example: string; kind: "local" }
+    | (Unset & { example: string; kind: "opt-in" })
+    | (Unset & { example: string; kind: "optional"; perComponent: true })
+    | {
+        description: string
+        fallback?: never
+        kind: "switch"
+        options: string[]
+      }
+    | {
+        description: TokenDescription
+        fallback: string
+        kind: "switch"
+        options: string[]
+      }
     | Optional
   )
 

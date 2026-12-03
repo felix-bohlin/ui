@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, expect, expectTypeOf, test } from "vitest"
 import { buildTokens } from "../../src/tokens/build"
 import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
 import { localDefaults } from "../../src/tokens/local-defaults"
@@ -7,7 +7,7 @@ import {
   specProblems,
   themeCssProblems,
 } from "../../src/tokens/checks"
-import type { TokenSection } from "../../src/tokens/spec"
+import type { TokenEntry, TokenSection } from "../../src/tokens/spec"
 import { parseThemeTokens, setThemeToken } from "../../src/tokens/theme-css"
 
 const panel = {
@@ -16,42 +16,47 @@ const panel = {
   title: "Panel",
   tokens: [
     {
-      description: "Padding of `Panel`.",
+      description: { what: "Padding of `Panel`" },
       fallback: "var(--ui-space-4)",
       kind: "optional",
       property: "padding",
     },
     {
       axis: "block",
-      description: "Block padding of `Panel`.",
+      description: { what: "Block padding of `Panel`" },
       extends: "--ui-panel-padding",
       kind: "optional",
       property: "padding",
     },
     {
-      description: "Width of the `Panel` edge, read from a local.",
+      description: { what: "Width of the `Panel` edge, read from a local" },
       fallback: "var(--ui-border-width)",
       kind: "optional",
       property: "border-width",
       read: "var(--_border-width)",
     },
     {
-      description:
-        "Font size of the `Panel` title. When unset, it keeps its own.",
+      description: {
+        unset: "it keeps its own",
+        what: "Font size of the `Panel` title",
+      },
       example: "var(--ui-font-size-body)",
       kind: "opt-in",
       part: "title",
       property: "font-size",
     },
     {
-      description: "How a `Panel` shows hover. When unset (`shade`), shaded.",
+      description: {
+        unset: "`shade`: shaded",
+        what: "How a `Panel` shows hover",
+      },
       fallback: "shade",
       kind: "switch",
       options: ["none", "shade"],
       property: "hover",
     },
     {
-      description: "Accent of `Panel`, with -filled in the name.",
+      description: { what: "Accent of `Panel`, with -filled in the name" },
       fallback: "var(--ui-primary)",
       kind: "optional",
       override: { name: "--ui-panel-accent-filled", reason: "a sample" },
@@ -70,7 +75,7 @@ const globals = {
       tier: "scale",
     },
     "--ui-control-bg-color": {
-      description: "Fill of a control.",
+      description: { unset: "each keeps its own", what: "Fill of a control" },
       example: "var(--ui-surface)",
       kind: "optional",
       perComponent: true,
@@ -295,7 +300,7 @@ describe("the token spec", () => {
           ...panel,
           tokens: [
             {
-              description: "Gap of `Panel`.",
+              description: { what: "Gap of `Panel`" },
               extends: "--ui-missing-gap",
               kind: "optional",
               property: "gap",
@@ -306,32 +311,145 @@ describe("the token spec", () => {
     ).toThrow("--ui-panel-gap extends --ui-missing-gap")
   })
 
-  test("flags a description without When unset and a switch fallback outside its options", () => {
+  test("writes what an unset theme gets from the chain, or in the entry's own words", () => {
+    expect(byName("--ui-border-width")?.description).toBe("Width of a border.")
+    expect(byName("--ui-panel-padding-block")?.description).toBe(
+      "Block padding of `Panel`. When unset, `--ui-panel-padding`, then `--ui-space-4`.",
+    )
+    expect(byName("--ui-panel-padding-block")?.unset).toBeUndefined()
+    expect(byName("--ui-panel-title-font-size")).toMatchObject({
+      description:
+        "Font size of the `Panel` title. When unset, it keeps its own.",
+      unset: "it keeps its own",
+    })
+    expect(byName("--ui-panel-hover")?.description).toBe(
+      "How a `Panel` shows hover. When unset, `shade`: shaded.",
+    )
+    expect(
+      specTokens("", [
+        {
+          ...panel,
+          tokens: [
+            {
+              description: {
+                note: "Dense panels keep `--ui-space-2`.",
+                what: "Gap of `Panel`",
+              },
+              fallback: "var(--ui-space-4)",
+              kind: "optional",
+              property: "gap",
+            },
+          ],
+        },
+      ])[0].description,
+    ).toBe(
+      "Gap of `Panel`. When unset, `--ui-space-4`. Dense panels keep `--ui-space-2`.",
+    )
+  })
+
+  test("needs the entry's own words for an unset theme where there is no chain", () => {
+    expectTypeOf<{
+      description: { unset: string; what: string }
+      example: string
+      kind: "opt-in"
+    }>().toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { what: string }
+      example: string
+      kind: "opt-in"
+    }>().not.toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { what: string }
+      example: string
+      kind: "optional"
+      perComponent: true
+    }>().not.toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: { what: string }
+      fallback: string
+      kind: "optional"
+    }>().toExtend<TokenEntry>()
+    expectTypeOf<{
+      description: string
+      fallback: string
+      kind: "switch"
+      options: string[]
+    }>().not.toExtend<TokenEntry>()
+    expectTypeOf<{ description: { what: string } }>().not.toExtend<TokenEntry>()
+  })
+
+  test("flags own words without the first link, a chain through a local and a switch fallback outside its options", () => {
+    const what = "Part of `Panel`"
     expect(
       specProblems(
         specTokens("", [
+          globals,
           {
             ...panel,
             tokens: [
               {
-                description: "Font size of the title. Unset, it inherits.",
-                example: "1rem",
-                kind: "opt-in",
-                property: "font-size",
+                description: { unset: "a step of the space scale", what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                property: "gap",
               },
               {
-                description: "How it hovers. When unset, shaded.",
+                description: { unset: "the brand color, faded", what },
+                fallback: "0 0 4px oklch(from var(--ui-primary) l c h / 50%)",
+                kind: "optional",
+                property: "shadow",
+              },
+              {
+                description: { what },
+                fallback: "var(--_radius)",
+                kind: "optional",
+                property: "radius",
+              },
+              {
+                description: { what },
                 fallback: "tint",
                 kind: "switch",
                 options: ["none", "shade"],
                 property: "hover",
+              },
+              {
+                description: { unset: "`--ui-space-4` on both sides", what },
+                fallback: "var(--ui-space-4)",
+                kind: "optional",
+                property: "padding",
+              },
+              {
+                description: { unset: "twice `--ui-space-4`", what },
+                fallback: "calc(var(--ui-space-4) * 2)",
+                kind: "optional",
+                property: "margin",
+              },
+              {
+                description: { unset: "the size its content needs", what },
+                fallback: "var(--_size)",
+                kind: "optional",
+                property: "size",
+              },
+              {
+                description: { unset: "`0px`, so the edges touch", what },
+                fallback: "0px",
+                kind: "optional",
+                property: "border-width",
+              },
+              {
+                description: { unset: "it inherits its size", what },
+                example: "1rem",
+                kind: "opt-in",
+                property: "font-size",
               },
             ],
           },
         ]),
       ),
     ).toEqual([
-      'src/tokens/sections/panel.ts: --ui-panel-font-size changes output by being set at all, so its description says what an unset theme gets in a sentence starting "When unset"',
+      "src/tokens/sections/panel.ts: --ui-panel-gap says what an unset theme gets in its own words without naming the first link of its fallback (`--ui-space-4`): name it in backticks, or leave out unset to let the chain say it",
+      "src/tokens/sections/panel.ts: --ui-panel-shadow says what an unset theme gets in its own words without naming the first link of its fallback (`--ui-primary`): name it in backticks, or leave out unset to let the chain say it",
+      "src/tokens/sections/panel.ts: --ui-panel-radius falls back to a local token, which a theme never sees, so its chain can't say what an unset theme gets: say it in the description's unset",
       "src/tokens/sections/panel.ts: --ui-panel-hover falls back to tint, which is none of its options",
     ])
     expect(specProblems(tokens)).toEqual([])

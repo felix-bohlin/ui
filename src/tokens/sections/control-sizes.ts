@@ -73,20 +73,17 @@ export default {
       description: "`Chip` height with `.ui-large`.",
     },
     "--ui-avatar-size-small": {
-      description:
-        "Size of an `Avatar` with `.ui-small`. When unset, `--ui-control-size-small`.",
+      description: { what: "Size of an `Avatar` with `.ui-small`" },
       fallback: "var(--ui-control-size-small)",
       kind: "optional",
     },
     "--ui-avatar-size": {
-      description:
-        "Size of an `Avatar` at the default size. When unset, `--ui-control-size`.",
+      description: { what: "Size of an `Avatar` at the default size" },
       fallback: "var(--ui-control-size)",
       kind: "optional",
     },
     "--ui-avatar-size-large": {
-      description:
-        "Size of an `Avatar` with `.ui-large`. When unset, `--ui-control-size-large`.",
+      description: { what: "Size of an `Avatar` with `.ui-large`" },
       fallback: "var(--ui-control-size-large)",
       kind: "optional",
     },

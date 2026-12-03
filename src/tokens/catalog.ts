@@ -45,6 +45,7 @@ export type SpecToken = {
   sizeStep?: string
   tier: TokenTier
   type?: string
+  unset?: string
 }
 
 export type CatalogToken = SpecToken & {
@@ -77,6 +78,17 @@ const paletteSteps = (css: string) =>
 const firstLink = (value: string) => {
   const read = varOf(value)
   return read ? `var(${read.token})` : value
+}
+
+const sentence = (text: string) => (text.endsWith(".") ? text : `${text}.`)
+
+const describe = (description: TokenEntry["description"], chain: string[]) => {
+  if (typeof description === "string") return description
+  const { note, unset, what } = description
+  const links = chain.map((link) => `\`${link}\``).join(", then ")
+  return [sentence(`${what}. When unset, ${unset ?? links}`), note]
+    .filter(Boolean)
+    .join(" ")
 }
 
 type Resolved = {
@@ -169,9 +181,11 @@ export const specTokens = (
         ? undefined
         : (example ??
           (fallback === undefined ? undefined : firstLink(fallback)))
+    const chain = fallback === undefined ? [] : fallbackChain(fallback)
+    const { description } = entry
     return {
-      chain: fallback === undefined ? [] : fallbackChain(fallback),
-      description: entry.description,
+      chain,
+      description: describe(description, chain),
       ...(example !== undefined && { example }),
       ...(fallback !== undefined && { fallback }),
       kind,
@@ -188,6 +202,8 @@ export const specTokens = (
       tier: entry.tier ?? section.tier,
       type:
         entry.override && "type" in entry.override ? entry.override.type : type,
+      ...(typeof description !== "string" &&
+        description.unset !== undefined && { unset: description.unset }),
     }
   })
 }

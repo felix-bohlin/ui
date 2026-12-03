@@ -6,23 +6,25 @@ export default {
   title: "Table",
   tokens: [
     {
-      description:
-        "Width of the border around a `Table`. Its bottom side is also the line under the last row, so it stays at least `--ui-border-width`: `0px` keeps only that line. When unset, `--ui-border-width`.",
+      description: {
+        what: "Width of the border around a `Table`. Its bottom side is also the line under the last row, so it stays at least `--ui-border-width`: `0px` keeps only that line",
+      },
       fallback: "var(--ui-border-width)",
       kind: "optional",
       property: "border-width",
     },
     {
-      description:
-        "Font size of a `Table` caption. When unset, `--ui-table-font-size`, then `--ui-font-size-small`.",
+      description: { what: "Font size of a `Table` caption" },
       extends: "--ui-table-font-size",
       kind: "optional",
       part: "caption",
       property: "font-size",
     },
     {
-      description:
-        "Font weight of a `Table` caption. When unset, the caption inherits its weight.",
+      description: {
+        unset: "the caption inherits its weight",
+        what: "Font weight of a `Table` caption",
+      },
       example: "var(--ui-font-weight-heading)",
       kind: "opt-in",
       part: "caption",
@@ -30,23 +32,24 @@ export default {
     },
     {
       axis: "block",
-      description:
-        "Block padding of a `Table` caption, the same above and below or the space above it and the space below it. When unset, `--ui-space-2`. Dense tables set their own.",
+      description: {
+        note: "Dense tables set their own.",
+        what: "Block padding of a `Table` caption, the same above and below or the space above it and the space below it",
+      },
       fallback: "var(--ui-space-2)",
       kind: "optional",
       part: "caption",
       property: "padding",
     },
     {
-      description: "Alignment of a `Table` caption. When unset, `start`.",
+      description: { what: "Alignment of a `Table` caption" },
       fallback: "start",
       kind: "optional",
       part: "caption",
       property: "text-align",
     },
     {
-      description:
-        "Text color of a `Table` caption. When unset, `--ui-text-subtle`.",
+      description: { what: "Text color of a `Table` caption" },
       fallback: "var(--ui-text-subtle)",
       kind: "optional",
       part: "caption",
@@ -54,8 +57,10 @@ export default {
     },
     {
       axis: "block",
-      description:
-        "Block padding of `Table` cells. When unset, `--ui-space-1`. The footer keeps at least `--ui-space-2`, and dense and spacious tables set their own.",
+      description: {
+        note: "The footer keeps at least `--ui-space-2`, and dense and spacious tables set their own.",
+        what: "Block padding of `Table` cells",
+      },
       fallback: "var(--ui-space-1)",
       kind: "optional",
       part: "cell",
@@ -63,47 +68,55 @@ export default {
     },
     {
       axis: "inline",
-      description:
-        "Inline padding of `Table` cells. When unset, `--ui-space-2`. Dense and spacious tables set their own.",
+      description: {
+        note: "Dense and spacious tables set their own.",
+        what: "Inline padding of `Table` cells",
+      },
       fallback: "var(--ui-space-2)",
       kind: "optional",
       part: "cell",
       property: "padding",
     },
     {
-      description:
-        "Width of the lines between `Table` columns. When unset, `--ui-border-width`. `0px` leaves only the lines between rows.",
+      description: {
+        note: "`0px` leaves only the lines between rows.",
+        what: "Width of the lines between `Table` columns",
+      },
       fallback: "var(--ui-border-width)",
       kind: "optional",
       part: "column",
       property: "border-width",
     },
     {
-      description:
-        "Font size of `Table` cells, and of the caption unless `--ui-table-caption-font-size` is set. When unset, `--ui-font-size-small`.",
+      description: {
+        what: "Font size of `Table` cells, and of the caption unless `--ui-table-caption-font-size` is set",
+      },
       fallback: "var(--ui-font-size-small)",
       kind: "optional",
       property: "font-size",
     },
     {
-      description:
-        "Font weight of the `Table` footer cells. When unset, `--ui-font-weight-label`.",
+      description: { what: "Font weight of the `Table` footer cells" },
       fallback: "var(--ui-font-weight-label)",
       kind: "optional",
       part: "footer",
       property: "font-weight",
     },
     {
-      description:
-        "Background of the `Table` header cells and footer cells. When unset, `--ui-surface-filled`. Row headers in the body keep `--ui-surface`.",
+      description: {
+        note: "Row headers in the body keep `--ui-surface`.",
+        what: "Background of the `Table` header cells and footer cells",
+      },
       fallback: "var(--ui-surface-filled)",
       kind: "optional",
       part: "header",
       property: "bg-color",
     },
     {
-      description:
-        "Font weight of `Table` header cells, row headers included. When unset, `--ui-font-weight-label`. The footer takes `--ui-table-footer-font-weight`.",
+      description: {
+        note: "The footer takes `--ui-table-footer-font-weight`.",
+        what: "Font weight of `Table` header cells, row headers included",
+      },
       fallback: "var(--ui-font-weight-label)",
       kind: "optional",
       part: "header",
@@ -111,30 +124,36 @@ export default {
     },
     {
       axis: "block",
-      description:
-        "Block padding of the cells in a `Table` head. When unset, `--ui-table-cell-padding-block`, then `--ui-space-1`. Dense and spacious tables set their own.",
+      description: {
+        note: "Dense and spacious tables set their own.",
+        what: "Block padding of the cells in a `Table` head",
+      },
       extends: "--ui-table-cell-padding-block",
       kind: "optional",
       part: "header",
       property: "padding",
     },
     {
-      description:
-        "Text color of `Table` header cells, row headers included, and of the footer cells, which share the header background. When unset, `--ui-text-strong`.",
+      description: {
+        what: "Text color of `Table` header cells, row headers included, and of the footer cells, which share the header background",
+      },
       fallback: "var(--ui-text-strong)",
       kind: "optional",
       part: "header",
       property: "text-color",
     },
     {
-      description: "Corner radius of `Table`. When unset, `--ui-radius`.",
+      description: { what: "Corner radius of `Table`" },
       fallback: "var(--ui-radius)",
       kind: "optional",
       property: "radius",
     },
     {
-      description:
-        "Background of the cells of a hovered `Table` body row. When unset, `--ui-surface-filled` at 75%. A theme that sets the cell background, `--ui-surface`, has no hover fill.",
+      description: {
+        note: "A theme that sets the cell background, `--ui-surface`, has no hover fill.",
+        unset: "`--ui-surface-filled` at 75%",
+        what: "Background of the cells of a hovered `Table` body row",
+      },
       fallback: "oklch(from var(--ui-surface-filled) l c h / 75%)",
       kind: "optional",
       part: "row",

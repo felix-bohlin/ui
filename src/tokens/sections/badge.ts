@@ -6,44 +6,43 @@ export default {
   title: "Badge",
   tokens: [
     {
-      description:
-        "Fill of a `Badge` without a color. When unset, `--ui-primary`. Pair it with `--ui-badge-text-color`.",
+      description: {
+        note: "Pair it with `--ui-badge-text-color`.",
+        what: "Fill of a `Badge` without a color",
+      },
       fallback: "var(--ui-primary)",
       kind: "optional",
       property: "bg-color",
     },
     {
-      description:
-        "Width of the ring a `Badge` draws in the page color to stand off what it sits on. When unset, `--ui-border-width-large`.",
+      description: {
+        what: "Width of the ring a `Badge` draws in the page color to stand off what it sits on",
+      },
       fallback: "var(--ui-border-width-large)",
       kind: "optional",
       property: "border-width",
     },
     {
-      description:
-        "Size of a `Badge` with `.ui-dot`. When unset, `--ui-space-2`.",
+      description: { what: "Size of a `Badge` with `.ui-dot`" },
       fallback: "var(--ui-space-2)",
       kind: "optional",
       part: "dot",
       property: "size",
     },
     {
-      description:
-        "Font size of a `Badge`'s count. When unset, `--ui-font-size-caption`.",
+      description: { what: "Font size of a `Badge`'s count" },
       fallback: "var(--ui-font-size-caption)",
       kind: "optional",
       property: "font-size",
     },
     {
-      description:
-        "Height and least width of a `Badge` with a count. When unset, `--ui-space-5`.",
+      description: { what: "Height and least width of a `Badge` with a count" },
       fallback: "var(--ui-space-5)",
       kind: "optional",
       property: "size",
     },
     {
-      description:
-        "Text color of a `Badge` without a color. When unset, `--ui-on-primary`.",
+      description: { what: "Text color of a `Badge` without a color" },
       fallback: "var(--ui-on-primary)",
       kind: "optional",
       property: "text-color",

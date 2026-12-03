@@ -6,16 +6,19 @@ export default {
   title: "Menu",
   tokens: [
     {
-      description:
-        "Space on each side of a line between `Menu` items or select options. When unset, `--ui-list-divider-gap`, then `--ui-space-2`. Dense menus keep `--ui-space-1`.",
+      description: {
+        note: "Dense menus keep `--ui-space-1`.",
+        what: "Space on each side of a line between `Menu` items or select options",
+      },
       extends: "--ui-list-divider-gap",
       kind: "optional",
       part: "divider",
       property: "gap",
     },
     {
-      description:
-        "Font size of a group heading (`li.ui-heading`) in a `Menu`. When unset, `--ui-font-size-caption`.",
+      description: {
+        what: "Font size of a group heading (`li.ui-heading`) in a `Menu`",
+      },
       fallback: "var(--ui-font-size-caption)",
       kind: "optional",
       part: "heading",
@@ -23,16 +26,20 @@ export default {
     },
     {
       axis: "block",
-      description:
-        "Vertical padding of `Menu` items and select options. When unset, `--ui-list-item-padding-block`, then `--ui-space-2`. Dense menus keep `--ui-space-1`.",
+      description: {
+        note: "Dense menus keep `--ui-space-1`.",
+        what: "Vertical padding of `Menu` items and select options",
+      },
       extends: "--ui-list-item-padding-block",
       kind: "optional",
       part: "item",
       property: "padding",
     },
     {
-      description:
-        "Least height of `Menu` items and select options. When unset, `--ui-list-item-size`, then `--ui-control-size`. Dense menus keep `--ui-control-size-small`.",
+      description: {
+        note: "Dense menus keep `--ui-control-size-small`.",
+        what: "Least height of `Menu` items and select options",
+      },
       extends: "--ui-list-item-size",
       kind: "optional",
       part: "item",
@@ -40,8 +47,10 @@ export default {
     },
     {
       axis: "inline",
-      description:
-        "Least width of a `Menu`. When unset, `12rem`. A menu opened from a wider button is as wide as the button.",
+      description: {
+        note: "A menu opened from a wider button is as wide as the button.",
+        what: "Least width of a `Menu`",
+      },
       fallback: "12rem",
       kind: "optional",
       override: {
@@ -53,8 +62,10 @@ export default {
     },
     {
       axis: "block",
-      description:
-        "Vertical padding of a `Menu` and the select picker, between its edge and its first and last items. When unset, `--ui-space-1` in a menu and `--ui-space-2` in the picker.",
+      description: {
+        unset: "`--ui-space-1` in a menu and `--ui-space-2` in the picker",
+        what: "Vertical padding of a `Menu` and the select picker, between its edge and its first and last items",
+      },
       example: "var(--ui-space-1)",
       kind: "optional",
       perComponent: true,
@@ -63,15 +74,21 @@ export default {
     },
     {
       axis: "inline",
-      description:
-        "Horizontal padding of a `Menu` and the select picker, between their edge and the items. When unset, `0px`, so the item fills reach the edges. The lines between items still span the whole width.",
+      description: {
+        note: "The lines between items still span the whole width.",
+        unset: "`0px`, so the item fills reach the edges",
+        what: "Horizontal padding of a `Menu` and the select picker, between their edge and the items",
+      },
       fallback: "0px",
       kind: "optional",
       property: "padding",
     },
     {
-      description:
-        "Corner radius for `Menu` and the select picker. When unset, menus follow `--ui-radius` and the picker `--ui-field-radius`, like its field.",
+      description: {
+        unset:
+          "menus follow `--ui-radius` and the picker `--ui-field-radius`, like its field",
+        what: "Corner radius for `Menu` and the select picker",
+      },
       example: "var(--ui-radius)",
       kind: "optional",
       perComponent: true,

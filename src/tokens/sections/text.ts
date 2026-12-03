@@ -55,8 +55,11 @@ export default {
       },
     },
     "--ui-description-text-color": {
-      description:
-        "Color of the paragraph under the title in `Card`, `Accordion`, `Dialog` and `Drawer` headers, and of what follows the heading in the content of a `Callout` without a severity. When unset, each keeps its own color: the header paragraph inherits, and severities and filled callouts keep theirs.",
+      description: {
+        unset:
+          "each keeps its own color: the header paragraph inherits, and severities and filled callouts keep theirs",
+        what: "Color of the paragraph under the title in `Card`, `Accordion`, `Dialog` and `Drawer` headers, and of what follows the heading in the content of a `Callout` without a severity",
+      },
       example: "var(--ui-text-subtle)",
       kind: "opt-in",
     },

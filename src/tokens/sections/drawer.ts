@@ -6,15 +6,16 @@ export default {
   title: "Drawer",
   tokens: [
     {
-      description:
-        "Background of `Drawer`. When unset, `--ui-dialog-bg-color`, then `--ui-surface-overlay`, then `--ui-surface-raised`.",
+      description: { what: "Background of `Drawer`" },
       extends: "--ui-dialog-bg-color",
       kind: "optional",
       property: "bg-color",
     },
     {
-      description:
-        "Corner radius of the inner corners of a `Drawer` at the block start or end. When unset, `0px`. Drawers at the inline start or end take `--ui-drawer-inline-radius`.",
+      description: {
+        note: "Drawers at the inline start or end take `--ui-drawer-inline-radius`.",
+        what: "Corner radius of the inner corners of a `Drawer` at the block start or end",
+      },
       fallback: "0px",
       kind: "optional",
       part: "block",
@@ -22,15 +23,19 @@ export default {
     },
     {
       axis: "block",
-      description:
-        "Height of a `Drawer` at the block start or end. When unset, 80% of the screen, at most `650px`. `calc-size(auto, min(size, 100dvb - 6rem))` fits it to its content.",
+      description: {
+        note: "`calc-size(auto, min(size, 100dvb - 6rem))` fits it to its content.",
+        what: "Height of a `Drawer` at the block start or end",
+      },
       fallback: "min(80dvb, 650px)",
       kind: "optional",
       property: "size",
     },
     {
-      description:
-        "Width of the lines under the header and above the footer of a `Drawer`. When unset, `--ui-border-width`. The edge keeps its border.",
+      description: {
+        note: "The edge keeps its border.",
+        what: "Width of the lines under the header and above the footer of a `Drawer`",
+      },
       fallback: "var(--ui-border-width)",
       kind: "optional",
       part: "divider",
@@ -38,8 +43,9 @@ export default {
       read: "var(--_border-width)",
     },
     {
-      description:
-        "Color of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-border-color`.",
+      description: {
+        what: "Color of the grab handle of a `Drawer` at the block start or end",
+      },
       fallback: "var(--ui-border-color)",
       kind: "optional",
       part: "handle",
@@ -47,8 +53,10 @@ export default {
     },
     {
       axis: "block",
-      description:
-        "Thickness of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-space-1`. Setting it or `--ui-drawer-handle-inline-size` shows the handle with every pointer, not only on touch screens.",
+      description: {
+        note: "Setting it or `--ui-drawer-handle-inline-size` shows the handle with every pointer, not only on touch screens.",
+        what: "Thickness of the grab handle of a `Drawer` at the block start or end",
+      },
       fallback: "var(--ui-space-1)",
       kind: "optional",
       part: "handle",
@@ -57,8 +65,10 @@ export default {
     },
     {
       axis: "inline",
-      description:
-        "Length of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-space-8`. Setting it or `--ui-drawer-handle-block-size` shows the handle with every pointer, not only on touch screens.",
+      description: {
+        note: "Setting it or `--ui-drawer-handle-block-size` shows the handle with every pointer, not only on touch screens.",
+        what: "Length of the grab handle of a `Drawer` at the block start or end",
+      },
       fallback: "var(--ui-space-8)",
       kind: "optional",
       part: "handle",
@@ -66,8 +76,10 @@ export default {
       property: "size",
     },
     {
-      description:
-        "Radius of the inner corners of a `Drawer` at the inline start or end. When unset, `0px`. Drawers at the block start or end take `--ui-drawer-block-radius`.",
+      description: {
+        note: "Drawers at the block start or end take `--ui-drawer-block-radius`.",
+        what: "Radius of the inner corners of a `Drawer` at the inline start or end",
+      },
       fallback: "0px",
       kind: "optional",
       part: "inline",
@@ -75,29 +87,29 @@ export default {
     },
     {
       axis: "inline",
-      description:
-        "Width of a `Drawer` at the inline start or end, capped to the screen. When unset, `375px`.",
+      description: {
+        what: "Width of a `Drawer` at the inline start or end, capped to the screen",
+      },
       fallback: "375px",
       kind: "optional",
       property: "size",
     },
     {
-      description:
-        "Padding of the header, content and footer of a `Drawer`. When unset, `--ui-dialog-padding`, then `--ui-card-padding`, then `--ui-space-4`.",
+      description: {
+        what: "Padding of the header, content and footer of a `Drawer`",
+      },
       extends: "--ui-dialog-padding",
       kind: "optional",
       property: "padding",
     },
     {
-      description:
-        "Shadow of `Drawer`. When unset, `--ui-dialog-shadow`, then `--ui-shadow-overlay`.",
+      description: { what: "Shadow of `Drawer`" },
       extends: "--ui-dialog-shadow",
       kind: "optional",
       property: "shadow",
     },
     {
-      description:
-        "Font size of a heading in a `Drawer` header. When unset, `--ui-dialog-title-font-size`, then `--ui-font-size-h4`.",
+      description: { what: "Font size of a heading in a `Drawer` header" },
       extends: "--ui-dialog-title-font-size",
       kind: "optional",
       part: "title",

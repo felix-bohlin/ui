@@ -10,16 +10,23 @@ export default {
       tier: "global",
     },
     "--ui-selected": {
-      description:
-        "Background of a selected control: a checked `ToggleButton`, the selected `ToggleGroup` item, a pressed `Chip`, a selected or current `List` item and select option, and a checked `Message` reaction. When unset, `--ui-primary` on toggles, `--ui-primary` at `--ui-state-selected-alpha-accent` on list items and options, and the same mixed into `--ui-surface` on reactions. Pair it with `--ui-on-selected`.",
+      description: {
+        note: "Pair it with `--ui-on-selected`.",
+        unset:
+          "`--ui-primary` on toggles, `--ui-primary` at `--ui-state-selected-alpha-accent` on list items and options, and the same mixed into `--ui-surface` on reactions",
+        what: "Background of a selected control: a checked `ToggleButton`, the selected `ToggleGroup` item, a pressed `Chip`, a selected or current `List` item and select option, and a checked `Message` reaction",
+      },
       example: "var(--ui-primary)",
       kind: "optional",
       perComponent: true,
       tier: "global",
     },
     "--ui-on-selected": {
-      description:
-        "Text color on `--ui-selected`. When unset, `--ui-on-primary` on toggles, the item's own text color on list items and the selected options of a select, and `--ui-text-strong` on a checked `Message` reaction.",
+      description: {
+        unset:
+          "`--ui-on-primary` on toggles, the item's own text color on list items and the selected options of a select, and `--ui-text-strong` on a checked `Message` reaction",
+        what: "Text color on `--ui-selected`",
+      },
       example: "var(--ui-on-primary)",
       kind: "optional",
       perComponent: true,

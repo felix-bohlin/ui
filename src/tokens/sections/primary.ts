@@ -31,15 +31,20 @@ export default {
       },
     },
     "--ui-primary-tonal": {
-      description:
-        "Background of `Button` and `ControlGroup` with `.ui-primary` and `.ui-tonal`, and of a tonal `Avatar`. When unset, they use `--ui-palette-tonal`. Material's `primary-container` and shadcn's `secondary` go here.",
+      description: {
+        note: "Material's `primary-container` and shadcn's `secondary` go here.",
+        unset: "they use `--ui-palette-tonal`",
+        what: "Background of `Button` and `ControlGroup` with `.ui-primary` and `.ui-tonal`, and of a tonal `Avatar`",
+      },
       example: "light-dark(var(--ui-color-6), var(--ui-color-11))",
       fallback: "var(--ui-palette-tonal)",
       kind: "optional",
     },
     "--ui-on-primary-tonal": {
-      description:
-        "Text color on `--ui-primary-tonal`. Set it with `--ui-primary-tonal`.",
+      description: {
+        note: "Set it with `--ui-primary-tonal`.",
+        what: "Text color on `--ui-primary-tonal`",
+      },
       example: "light-dark(var(--ui-gray-15), var(--ui-gray-1))",
       fallback: "var(--ui-palette-on-tonal)",
       kind: "optional",

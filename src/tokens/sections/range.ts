@@ -6,8 +6,7 @@ export default {
   title: "Range",
   tokens: [
     {
-      description:
-        "Fill of the thumb of a range field. When unset, the choice accent.",
+      description: { what: "Fill of the thumb of a range field" },
       fallback: "var(--ui-choice-accent)",
       kind: "optional",
       part: "thumb",
@@ -15,40 +14,41 @@ export default {
       read: "var(--_accent)",
     },
     {
-      description:
-        "Border of the thumb of a range field. When unset, `--ui-surface`.",
+      description: { what: "Border of the thumb of a range field" },
       fallback: "var(--ui-surface)",
       kind: "optional",
       part: "thumb",
       property: "border-color",
     },
     {
-      description:
-        "Border width of the thumb of a range field. When unset, `3px`.",
+      description: { what: "Border width of the thumb of a range field" },
       fallback: "3px",
       kind: "optional",
       part: "thumb",
       property: "border-width",
     },
     {
-      description:
-        "Shadow of the thumb of a range field, under its hover ring. When unset, `0 0 transparent`: no shadow.",
+      description: {
+        unset: "`0 0 transparent`: no shadow",
+        what: "Shadow of the thumb of a range field, under its hover ring",
+      },
       fallback: "0 0 transparent",
       kind: "optional",
       part: "thumb",
       property: "shadow",
     },
     {
-      description:
-        "Size of the thumb of a default-size range field with a mouse. When unset, `3ex`. Touch screens keep 30px, and small, x-small and large fields their own.",
+      description: {
+        note: "Touch screens keep 30px, and small, x-small and large fields their own.",
+        what: "Size of the thumb of a default-size range field with a mouse",
+      },
       fallback: "3ex",
       kind: "optional",
       part: "thumb",
       property: "size",
     },
     {
-      description:
-        "Fill of the empty track of a range field. When unset, `--ui-track-bg-color`, then `--ui-field-border-color`.",
+      description: { what: "Fill of the empty track of a range field" },
       fallback: "var(--ui-track-bg-color, var(--ui-field-border-color))",
       kind: "optional",
       part: "track",
@@ -56,8 +56,10 @@ export default {
     },
     {
       axis: "block",
-      description:
-        "Height of the track of a default-size range field. When unset, `0.75ex`. Small, x-small and large fields keep their own.",
+      description: {
+        note: "Small, x-small and large fields keep their own.",
+        what: "Height of the track of a default-size range field",
+      },
       fallback: "0.75ex",
       kind: "optional",
       part: "track",

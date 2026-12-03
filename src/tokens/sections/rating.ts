@@ -6,8 +6,7 @@ export default {
   title: "Rating",
   tokens: [
     {
-      description:
-        "Color of the filled stars of a `Rating`. When unset, `--ui-warning`.",
+      description: { what: "Color of the filled stars of a `Rating`" },
       fallback: "var(--ui-warning)",
       kind: "optional",
       property: "accent",

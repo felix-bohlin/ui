@@ -6,16 +6,19 @@ export default {
   title: "Stepper",
   tokens: [
     {
-      description:
-        "Border of the current and done step markers in a `Stepper`, and the line between done steps. When unset, `--ui-selected-strong`. Steps with an error keep `--ui-invalid`.",
+      description: {
+        note: "Steps with an error keep `--ui-invalid`.",
+        what: "Border of the current and done step markers in a `Stepper`, and the line between done steps",
+      },
       fallback: "var(--ui-selected-strong)",
       kind: "optional",
       property: "border-color",
       read: "var(--_accent)",
     },
     {
-      description:
-        "Background of the current step marker in a `Stepper`. When unset, `transparent`.",
+      description: {
+        what: "Background of the current step marker in a `Stepper`",
+      },
       fallback: "transparent",
       kind: "optional",
       property: "bg-color",

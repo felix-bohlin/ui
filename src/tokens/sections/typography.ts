@@ -14,20 +14,25 @@ export default {
         "Font family for `code`, `kbd`, `samp` and `pre` in rich text, `.ui-kbd`, `.ui-samp`, `.ui-var`, code blocks and `kbd` in buttons and lists. A monospace stack by default.",
     },
     "--ui-font-family-code-inline": {
-      description:
-        "Font family of inline `code` in rich text. When unset, `--ui-font-family-code`. Code blocks keep `--ui-font-family-code`.",
+      description: {
+        note: "Code blocks keep `--ui-font-family-code`.",
+        what: "Font family of inline `code` in rich text",
+      },
       fallback: "var(--ui-font-family-code)",
       kind: "optional",
     },
     "--ui-font-family-heading": {
-      description:
-        "Font family for `h1`–`h6` and the `.ui-h1`–`.ui-h6` classes. When unset, headings follow `--ui-font-family-body`.",
+      description: {
+        unset: "headings follow `--ui-font-family-body`",
+        what: "Font family for `h1`–`h6` and the `.ui-h1`–`.ui-h6` classes",
+      },
       fallback: "var(--ui-font-family-body)",
       kind: "optional",
     },
     "--ui-font-family-kbd": {
-      description:
-        "Font of `.ui-kbd`, `kbd` in rich text and the shortcuts in a `Menu`. When unset, `--ui-font-family-code-inline`, then `--ui-font-family-code`.",
+      description: {
+        what: "Font of `.ui-kbd`, `kbd` in rich text and the shortcuts in a `Menu`",
+      },
       extends: "--ui-font-family-code-inline",
       kind: "optional",
     },
@@ -74,14 +79,18 @@ export default {
       tier: "scale",
     },
     "--ui-font-size-control-small": {
-      description:
-        "Font size of a `Button`, `Field` and `ToggleButton` with `.ui-small`. When unset, `--ui-font-size-small`.",
+      description: {
+        what: "Font size of a `Button`, `Field` and `ToggleButton` with `.ui-small`",
+      },
       fallback: "var(--ui-font-size-small)",
       kind: "optional",
     },
     "--ui-font-size-control-large": {
-      description:
-        "Font size of a `Button`, `Field` and `ToggleButton` with `.ui-large`. When unset, each keeps its default size: `--ui-font-size-control`, and for fields `--ui-field-font-size` first.",
+      description: {
+        unset:
+          "each keeps its default size: `--ui-font-size-control`, and for fields `--ui-field-font-size` first",
+        what: "Font size of a `Button`, `Field` and `ToggleButton` with `.ui-large`",
+      },
       example: "var(--ui-font-size-control)",
       kind: "optional",
       perComponent: true,
@@ -133,8 +142,11 @@ export default {
         "Line height of the page text set on `html`, and of `Tabs` labels.",
     },
     "--ui-rich-text-line-height": {
-      description:
-        "Line height of `.ui-rich-text`, for themes whose prose is looser than their interface text. When unset, rich text keeps the line height around it, `--ui-line-height-body` on the page.",
+      description: {
+        unset:
+          "rich text keeps the line height around it, `--ui-line-height-body` on the page",
+        what: "Line height of `.ui-rich-text`, for themes whose prose is looser than their interface text",
+      },
       example: "var(--ui-line-height-body)",
       kind: "opt-in",
       tier: "component",
@@ -144,23 +156,33 @@ export default {
         "Vertical rhythm unit. Rich text margins and heading line heights round to it.",
     },
     "--ui-rich-text-flow-gap": {
-      description:
-        "Space between paragraphs, lists, blockquotes, tables, `details` and `address` in `.ui-rich-text`, rounded to `--ui-rhythm-step`. Headings, code blocks, figures and `hr` take multiples of it, with more room above headings than below. When unset, `1.25em` of the rich text font size.",
+      description: {
+        unset: "`1.25em` of the rich text font size",
+        what: "Space between paragraphs, lists, blockquotes, tables, `details` and `address` in `.ui-rich-text`, rounded to `--ui-rhythm-step`. Headings, code blocks, figures and `hr` take multiples of it, with more room above headings than below",
+      },
       fallback: "1.25em",
       kind: "optional",
       tier: "component",
     },
     "--ui-rich-text-heading-margin-block-start": {
-      description:
-        "Space above `h1` to `h6` in `.ui-rich-text`, rounded to `--ui-rhythm-step`. It overlaps the margin of the block before, so `0px` leaves the paragraph gap. Give a length: a unitless `0` drops both margins. `em` is the heading's own font size, so larger headings get more room, and `rem` gives every level the same space. When unset, each level takes a multiple of `--ui-rich-text-flow-gap`: 3 above `h1` and `h2`, 2 above `h3` and 1.5 above `h4` to `h6`. A heading group keeps its own spacing.",
+      description: {
+        note: "A heading group keeps its own spacing.",
+        unset:
+          "each level takes a multiple of `--ui-rich-text-flow-gap`: 3 above `h1` and `h2`, 2 above `h3` and 1.5 above `h4` to `h6`",
+        what: "Space above `h1` to `h6` in `.ui-rich-text`, rounded to `--ui-rhythm-step`. It overlaps the margin of the block before, so `0px` leaves the paragraph gap. Give a length: a unitless `0` drops both margins. `em` is the heading's own font size, so larger headings get more room, and `rem` gives every level the same space",
+      },
       example: "1.5em",
       fallback: "var(--_flow-gap) * var(--_flow-before)",
       kind: "optional",
       tier: "component",
     },
     "--ui-rich-text-heading-margin-block-end": {
-      description:
-        "Space below `h1` to `h6` in `.ui-rich-text`, rounded to `--ui-rhythm-step`. `em` is the heading's own font size, so larger headings get more room, and `rem` gives every level the same space. When unset, each level takes a multiple of `--ui-rich-text-flow-gap`: 1 under `h1`, 0.75 under `h2` and 0.5 under `h3` to `h6`. A heading group keeps its own spacing.",
+      description: {
+        note: "A heading group keeps its own spacing.",
+        unset:
+          "each level takes a multiple of `--ui-rich-text-flow-gap`: 1 under `h1`, 0.75 under `h2` and 0.5 under `h3` to `h6`",
+        what: "Space below `h1` to `h6` in `.ui-rich-text`, rounded to `--ui-rhythm-step`. `em` is the heading's own font size, so larger headings get more room, and `rem` gives every level the same space",
+      },
       example: "0.5em",
       fallback: "var(--_flow-gap) * var(--_flow-after)",
       kind: "optional",
@@ -179,23 +201,30 @@ export default {
         "Underline thickness of `Link` and rich text links on hover and keyboard focus. At rest they take `--ui-underline-thickness`.",
     },
     "--ui-link-focus": {
-      description:
-        "How a focused `.ui-link` and a focused link in `.ui-rich-text` show focus. `highlight` fills the link with `--ui-focus-highlight`, draws its text and a bar under it in `--ui-on-focus-highlight` and drops the underline, like GOV.UK. The bar is a block-end border as thick as the focus ring or `--ui-focus-border-width`, whichever is wider, so it follows the writing mode and sits under every line of a wrapped link. The outline stays, transparent, so forced colors still draw the ring. When unset (`ring`), the focus ring shows.",
+      description: {
+        unset: "`ring`: the focus ring shows",
+        what: "How a focused `.ui-link` and a focused link in `.ui-rich-text` show focus. `highlight` fills the link with `--ui-focus-highlight`, draws its text and a bar under it in `--ui-on-focus-highlight` and drops the underline, like GOV.UK. The bar is a block-end border as thick as the focus ring or `--ui-focus-border-width`, whichever is wider, so it follows the writing mode and sits under every line of a wrapped link. The outline stays, transparent, so forced colors still draw the ring",
+      },
       fallback: "ring",
       kind: "switch",
       options: ["highlight", "ring"],
       tier: "component",
     },
     "--ui-link-font-weight": {
-      description:
-        "Font weight of `.ui-link` and of links in `.ui-rich-text`. When unset, links follow `--ui-font-weight-heading`, the weight of headings.",
+      description: {
+        unset:
+          "links follow `--ui-font-weight-heading`, the weight of headings",
+        what: "Font weight of `.ui-link` and of links in `.ui-rich-text`",
+      },
       fallback: "var(--ui-font-weight-heading)",
       kind: "optional",
       tier: "component",
     },
     "--ui-link-hover-text-color": {
-      description:
-        "Color of a hovered or focused link (`.ui-link` and links in rich text). When unset, the link color 20% darker, or 15% lighter in dark mode.",
+      description: {
+        unset: "`--ui-primary-text` 20% darker, or 15% lighter in dark mode",
+        what: "Color of a hovered or focused link (`.ui-link` and links in rich text)",
+      },
       fallback:
         "light-dark(oklch(from var(--ui-primary-text) calc(l * 0.8) c h), oklch(from var(--ui-primary-text) calc(l * 1.15) c h))",
       kind: "optional",
@@ -203,8 +232,10 @@ export default {
       tier: "component",
     },
     "--ui-link-visited-text-color": {
-      description:
-        "Text and underline color of a visited `.ui-link` and of visited links in `.ui-rich-text`. Hover and focus keep their own color. When unset, visited links look like the others.",
+      description: {
+        unset: "`--ui-primary-text`, so visited links look like the others",
+        what: "Text and underline color of a visited `.ui-link` and of visited links in `.ui-rich-text`. Hover and focus keep their own color",
+      },
       fallback: "var(--ui-primary-text)",
       kind: "optional",
       promise: {
@@ -216,8 +247,11 @@ export default {
       tier: "component",
     },
     "--ui-underline-thickness": {
-      description:
-        "Underline thickness of `Link` and rich text links at rest. When unset, the font's own thickness (`auto`). `--ui-underline-hover-thickness` sets it on hover and keyboard focus.",
+      description: {
+        note: "`--ui-underline-hover-thickness` sets it on hover and keyboard focus.",
+        unset: "the font's own thickness (`auto`)",
+        what: "Underline thickness of `Link` and rich text links at rest",
+      },
       fallback: "auto",
       kind: "optional",
     },

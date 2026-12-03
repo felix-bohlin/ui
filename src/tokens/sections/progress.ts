@@ -7,15 +7,19 @@ export default {
   tokens: [
     {
       axis: "block",
-      description:
-        "Height of the track of a `Progress` bar or a `Meter`. When unset, `--ui-space-1`. A round progress keeps its own size.",
+      description: {
+        note: "A round progress keeps its own size.",
+        what: "Height of the track of a `Progress` bar or a `Meter`",
+      },
       fallback: "var(--ui-space-1)",
       kind: "optional",
       property: "size",
     },
     {
-      description:
-        "A line at the end of the filled part of a `Progress` bar or a `Meter`, at `--ui-border-width`. When unset, there is no line.",
+      description: {
+        unset: "there is no line",
+        what: "A line at the end of the filled part of a `Progress` bar or a `Meter`, at `--ui-border-width`",
+      },
       example: "var(--ui-border-color)",
       kind: "opt-in",
       part: "value",

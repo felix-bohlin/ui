@@ -5,26 +5,41 @@ import { parseThemeTokens } from "./theme-css.ts"
 
 const THEME = "packages/opui/css/theme.css"
 const specFile = (key: string) => `src/tokens/sections/${key}.ts`
-const UNSET = /(^|[.:;] )When unset\b/
+const LOCAL = "--_"
 
 const inTheme = (token: SpecToken) =>
   token.kind !== "local" && token.kind !== "palette"
 
 const optionalLine = (token: SpecToken) => token.line !== undefined
 
+const namesOf = (link: string) => {
+  if (link.includes(LOCAL)) return []
+  if (!link.includes("(")) return [link]
+  return link.match(/--ui-[\w-]+/g) ?? [link]
+}
+
 export const specProblems = (tokens: SpecToken[]) => {
   const names = new Set(tokens.map((token) => token.name))
   return tokens.flatMap((token) => {
     const problems: string[] = []
     const at = `${specFile(token.section)}: ${token.name}`
-    if (
-      (token.kind === "opt-in" || token.presence || token.kind === "switch") &&
-      optionalLine(token) &&
-      !UNSET.test(token.description)
-    ) {
-      problems.push(
-        `${at} changes output by being set at all, so its description says what an unset theme gets in a sentence starting "When unset"`,
-      )
+    const { chain, unset } = token
+    if (unset === undefined) {
+      if (chain.some((link) => link.includes(LOCAL))) {
+        problems.push(
+          `${at} falls back to a local token, which a theme never sees, so its chain can't say what an unset theme gets: say it in the description's unset`,
+        )
+      }
+    } else if (chain.length > 0) {
+      const named = namesOf(chain[0])
+      if (
+        named.length > 0 &&
+        !named.some((name) => unset.includes(`\`${name}\``))
+      ) {
+        problems.push(
+          `${at} says what an unset theme gets in its own words without naming the first link of its fallback (${named.map((name) => `\`${name}\``).join(" or ")}): name it in backticks, or leave out unset to let the chain say it`,
+        )
+      }
     }
     if (token.kind === "switch" && token.fallback !== undefined) {
       if (!token.options?.includes(token.fallback)) {

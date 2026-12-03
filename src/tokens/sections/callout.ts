@@ -6,90 +6,99 @@ export default {
   title: "Callout",
   tokens: [
     {
-      description:
-        "Background of a tonal `Callout` without a severity, and of a toast without one. When unset, `--ui-surface-tonal`. Severities keep their tint.",
+      description: {
+        note: "Severities keep their tint.",
+        what: "Background of a tonal `Callout` without a severity, and of a toast without one",
+      },
       fallback: "var(--ui-surface-tonal)",
       kind: "optional",
       property: "bg-color",
     },
     {
-      description:
-        "Border width of a `Callout` and a toast. When unset, `--ui-border-width`.",
+      description: { what: "Border width of a `Callout` and a toast" },
       fallback: "var(--ui-border-width)",
       kind: "optional",
       property: "border-width",
     },
     {
-      description:
-        "Space between the parts of a `Callout`'s content, such as its title and the paragraph under it. When unset, `--ui-space-2`.",
+      description: {
+        what: "Space between the parts of a `Callout`'s content, such as its title and the paragraph under it",
+      },
       fallback: "var(--ui-space-2)",
       kind: "optional",
       part: "content",
       property: "gap",
     },
     {
-      description:
-        "Font size of the content of a `Callout`, and of a toast's text unless `--ui-toast-font-size` is set. When unset, `--ui-font-size-small`.",
+      description: {
+        what: "Font size of the content of a `Callout`, and of a toast's text unless `--ui-toast-font-size` is set",
+      },
       fallback: "var(--ui-font-size-small)",
       kind: "optional",
       property: "font-size",
     },
     {
-      description:
-        "Gap between the icon and the content of a `Callout`, and between its content and actions. When unset, `--ui-space-4`. Toasts take `--ui-toast-gap`.",
+      description: {
+        note: "Toasts take `--ui-toast-gap`.",
+        what: "Gap between the icon and the content of a `Callout`, and between its content and actions",
+      },
       fallback: "var(--ui-space-4)",
       kind: "optional",
       property: "gap",
     },
     {
-      description:
-        "Size of the icon in a `Callout` and a toast. When unset, `--ui-icon-size`.",
+      description: { what: "Size of the icon in a `Callout` and a toast" },
       fallback: "var(--ui-icon-size)",
       kind: "optional",
       part: "icon",
       property: "size",
     },
     {
-      description:
-        "Padding of a `Callout` and a toast on every side, one length. When unset, `--ui-space-4`. `--ui-callout-padding-block` and `--ui-callout-padding-inline` come first for one axis, and a toast reads `--ui-toast-padding-block` and `--ui-toast-padding-inline` before them.",
+      description: {
+        note: "`--ui-callout-padding-block` and `--ui-callout-padding-inline` come first for one axis, and a toast reads `--ui-toast-padding-block` and `--ui-toast-padding-inline` before them.",
+        what: "Padding of a `Callout` and a toast on every side, one length",
+      },
       fallback: "var(--ui-space-4)",
       kind: "optional",
       property: "padding",
     },
     {
       axis: "block",
-      description:
-        "Block padding of a `Callout` and a toast. When unset, `--ui-callout-padding`, then `--ui-space-4`. A toast reads `--ui-toast-padding-block` first.",
+      description: {
+        note: "A toast reads `--ui-toast-padding-block` first.",
+        what: "Block padding of a `Callout` and a toast",
+      },
       extends: "--ui-callout-padding",
       kind: "optional",
       property: "padding",
     },
     {
       axis: "inline",
-      description:
-        "Inline padding of a `Callout` and a toast. When unset, `--ui-callout-padding`, then `--ui-space-4`. A toast reads `--ui-toast-padding-inline` first.",
+      description: {
+        note: "A toast reads `--ui-toast-padding-inline` first.",
+        what: "Inline padding of a `Callout` and a toast",
+      },
       extends: "--ui-callout-padding",
       kind: "optional",
       property: "padding",
     },
     {
-      description:
-        "Corner radius of a `Callout`, and of a toast unless `--ui-toast-radius` is set. When unset, `--ui-radius`.",
+      description: {
+        what: "Corner radius of a `Callout`, and of a toast unless `--ui-toast-radius` is set",
+      },
       fallback: "var(--ui-radius)",
       kind: "optional",
       property: "radius",
     },
     {
-      description:
-        "Font size of the heading in a `Callout`. When unset, `--ui-font-size-body`.",
+      description: { what: "Font size of the heading in a `Callout`" },
       fallback: "var(--ui-font-size-body)",
       kind: "optional",
       part: "title",
       property: "font-size",
     },
     {
-      description:
-        "Font weight of the heading in a `Callout`. When unset, `--ui-font-weight-label`.",
+      description: { what: "Font weight of the heading in a `Callout`" },
       fallback: "var(--ui-font-weight-label)",
       kind: "optional",
       part: "title",

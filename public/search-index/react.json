@@ -3791,6 +3791,20 @@
     "url": "/react/guide/theme-tokens/#tokens-json"
   },
   {
+    "id": "guide-theme-tokens-react-token-export",
+    "title": "Token export",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/react/guide/theme-tokens/#token-export"
+  },
+  {
+    "id": "guide-theme-tokens-react-importing-tokens",
+    "title": "Importing it",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/react/guide/theme-tokens/#importing-tokens"
+  },
+  {
     "id": "guide-theme-tokens-react-naming",
     "title": "How tokens are named",
     "page": "Theme tokens",

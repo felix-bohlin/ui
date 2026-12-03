@@ -60,6 +60,36 @@ const sizesOf = (tokens: CatalogToken[]) => {
   return sizes
 }
 
+const aliasesOf = (tokens: CatalogToken[], paths: Map<string, string>) => {
+  const byName = new Map(tokens.map((token) => [token.name, token]))
+  const aliases = new Map<string, string>()
+  const aliasOf = (token: CatalogToken, seen: string[]): string | undefined => {
+    if (aliases.has(token.name)) return aliases.get(token.name)
+    if (
+      token.kind !== "optional" ||
+      token.perComponent ||
+      token.presence ||
+      !token.optional ||
+      token.fallback === undefined ||
+      token.type === undefined ||
+      seen.includes(token.name)
+    ) {
+      return undefined
+    }
+    const target = byName.get(varOf(token.fallback)?.token ?? "")
+    if (!target || target.type !== token.type || !paths.has(target.name)) {
+      return undefined
+    }
+    if (target.optional && !aliasOf(target, [...seen, token.name])) {
+      return undefined
+    }
+    aliases.set(token.name, `{${paths.get(target.name)}}`)
+    return aliases.get(token.name)
+  }
+  for (const token of tokens) aliasOf(token, [])
+  return aliases
+}
+
 export const tokensJson = (
   sections: { key: string; tokens: CatalogToken[] }[],
   renamed: Record<string, string> = {},
@@ -80,6 +110,7 @@ export const tokensJson = (
       ]),
     ),
   )
+  const aliases = aliasesOf(tokens, paths)
   return Object.fromEntries(
     groups.map((section) => [
       section.key,
@@ -149,6 +180,9 @@ export const tokensJson = (
                 },
                 ...(type && { $type: type }),
                 ...(!token.optional && { $value: value }),
+                ...(aliases.has(token.name) && {
+                  $value: aliases.get(token.name),
+                }),
               },
             ] as const,
             ...renames,

@@ -10,6 +10,7 @@
     "node_modules",
     "packages/opui/icons",
     "packages/opui/skills/opui/references",
+    "packages/opui/tokens",
     "packages/opui/tokens.json",
     "playwright-report",
     "pnpm-lock.yaml",

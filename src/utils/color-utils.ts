@@ -78,6 +78,75 @@ function oklchToLinearSrgb(
   ]
 }
 
+const oklchToLab = (L: number, C: number, H: number) => {
+  const hRad = H * (Math.PI / 180)
+  return [L, C * Math.cos(hRad), C * Math.sin(hRad)]
+}
+
+const toGamma = (channel: number) =>
+  channel <= 0.0031308
+    ? 12.92 * channel
+    : 1.055 * Math.pow(channel, 1 / 2.4) - 0.055
+
+const toSrgb = (L: number, C: number, H: number) =>
+  oklchToLinearSrgb(L, C, H).map(toGamma)
+
+const inSrgb = (channels: number[]) =>
+  channels.every((channel) => channel >= 0 && channel <= 1)
+
+const clip = (channels: number[]) =>
+  channels.map((channel) => Math.min(1, Math.max(0, channel)))
+
+const srgbDistance = (L: number, C: number, H: number, clipped: number[]) => {
+  const { C: c, H: h, L: l } = srgbToOklch(clipped[0], clipped[1], clipped[2])
+  const [l1, a1, b1] = oklchToLab(L, C, H)
+  const [l2, a2, b2] = oklchToLab(l, c, h)
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2)
+}
+
+const JND = 0.02
+const MAPPING_EPSILON = 0.0001
+
+function oklchToSrgbGamut(L: number, C: number, H: number) {
+  if (L >= 1) return [1, 1, 1]
+  if (L <= 0) return [0, 0, 0]
+  const origin = toSrgb(L, C, H)
+  if (inSrgb(origin)) return origin
+  let clipped = clip(origin)
+  if (srgbDistance(L, C, H, clipped) < JND) return clipped
+  let min = 0
+  let max = C
+  let minInGamut = true
+  while (max - min > MAPPING_EPSILON) {
+    const chroma = (min + max) / 2
+    const current = toSrgb(L, chroma, H)
+    if (minInGamut && inSrgb(current)) {
+      min = chroma
+      continue
+    }
+    clipped = clip(current)
+    const distance = srgbDistance(L, chroma, H, clipped)
+    if (distance < JND) {
+      if (JND - distance < MAPPING_EPSILON) return clipped
+      minInGamut = false
+      min = chroma
+    } else {
+      max = chroma
+    }
+  }
+  return clipped
+}
+
+export function oklchToHex(L: number, C: number, H: number) {
+  return `#${clip(oklchToSrgbGamut(L, C, H))
+    .map((channel) =>
+      Math.round(channel * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`
+}
+
 const SRGB_TO_P3 = [
   [0.8224621209, 0.177537879, 0],
   [0.0331941989, 0.9668058011, 0],

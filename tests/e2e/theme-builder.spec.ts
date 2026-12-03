@@ -1,7 +1,8 @@
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Locator, type Page } from "@playwright/test"
 import { iconTokensOf } from "../../src/utils/theme-icons"
+import { resolveDocument } from "../dtcg-resolver"
 import { axeNodes, instantScrolling, settle } from "./fixtures"
 
 const PRESETS =
@@ -479,7 +480,7 @@ test("the All tokens room resolves every token and takes a value", async ({
   await expect(group(page, "tokens")).toBeVisible()
   await expect(
     page.locator('[data-token="--ui-radius"] [data-light] [data-text]'),
-  ).toHaveText(/^0?\.5rem$/)
+  ).toHaveText("8px")
   await expect(
     page.locator('[data-token="--ui-primary"] [data-dark] [data-text]'),
   ).toContainText("oklch(")
@@ -496,9 +497,13 @@ test("the All tokens room resolves every token and takes a value", async ({
   await expect(field).toHaveValue("9rem")
   await page.locator('input[name="builder-search"]').fill("space-8")
   await expect(page.locator("[data-search-summary]")).toHaveText(
-    '1 setting matches "space-8".',
+    '2 settings match "space-8".',
   )
-  await expect(page.locator("[data-token]:visible")).toHaveCount(1)
+  await expect(page.locator("[data-token]:visible")).toHaveCount(2)
+  await expect(page.locator('[data-token="--ui-space-8"]')).toBeVisible()
+  await expect(
+    page.locator('[data-token="--ui-drawer-handle-inline-size"]'),
+  ).toBeVisible()
 })
 
 test("a web font loads on the site and the export imports it", async ({
@@ -522,7 +527,23 @@ test("a web font loads on the site and the export imports it", async ({
     page.waitForEvent("download"),
     page.locator("[data-json-download]").click(),
   ])
-  expect(download.suggestedFilename()).toBe("tokens.json")
+  expect(download.suggestedFilename()).toBe("theme.resolver.json")
+  const document = JSON.parse(readFileSync(await download.path(), "utf8"))
+  for (const mode of [
+    "light",
+    "dark",
+    "light-more-contrast",
+    "dark-more-contrast",
+  ]) {
+    const tokens = resolveDocument(document, { mode })
+    const [family] = (tokens.get("typography.ui-font-family-body")?.$value ??
+      []) as string[]
+    expect(family, mode).toBe("Lora")
+    expect(tokens.get("borders.ui-radius")?.$value, mode).toEqual({
+      unit: "px",
+      value: 8,
+    })
+  }
 })
 
 test("the Icons setting swaps the icon set, links it by name and credits it in the export", async ({

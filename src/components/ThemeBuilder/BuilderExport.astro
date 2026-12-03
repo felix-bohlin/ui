@@ -45,6 +45,15 @@ const setup = `@import "opui-css/css/imports.css";
         </li>
       </ol>
       <Code code={setup} lang="css" />
+      <p>
+        For Figma, Tokens Studio or Style Dictionary, Design tokens downloads
+        the values of your theme in light and dark mode, at normal and more
+        contrast, in the
+        <a class="ui-link" href={link("/guide/theme-tokens#token-export")}
+          >token export</a
+        >
+        format.
+      </p>
       <Callout data-font-note hidden severity="info">
         <CalloutIcon />
         <CalloutContent>
@@ -62,7 +71,7 @@ const setup = `@import "opui-css/css/imports.css";
           >Download</Button
         >
         <Button data-json-download size="small" variant="outlined"
-          >tokens.json</Button
+          >Design tokens</Button
         >
       </div>
       <pre
@@ -81,7 +90,16 @@ const setup = `@import "opui-css/css/imports.css";
   import { exportCss, themeFontIds, themeStore } from "../../utils/theme"
   import { WEB_FONTS, firstFamily } from "../../utils/theme-fonts"
   import { iconExport } from "../../utils/theme-icons"
-  import { resolveTokens, tokensExport } from "../../utils/tokens-export"
+  import {
+    exportDescription,
+    formatTokens,
+    resolverDocument,
+    TOKEN_MODES,
+    tokenProbes,
+    type TokenFacts,
+  } from "../../utils/dtcg-tokens"
+  import { readTokens } from "../../utils/read-tokens"
+  import builderTokens from "../../utils/theme-builder-tokens.json"
 
   const section = document.querySelector<HTMLElement>(".builder-export")
   const drawer = section?.closest("dialog")
@@ -198,13 +216,28 @@ const setup = `@import "opui-css/css/imports.css";
     section
       .querySelector("[data-json-download]")!
       .addEventListener("click", () => {
-        const theme = themeStore.get()
+        const facts = builderTokens as Record<string, TokenFacts>
         download(
-          "tokens.json",
-          tokensExport(theme, resolveTokens(document.body)),
+          "theme.resolver.json",
+          formatTokens(
+            resolverDocument({
+              description: exportDescription(
+                "a theme from the Theme builder",
+                "the browser",
+              ),
+              facts,
+              name: "opui theme",
+              readings: readTokens({
+                modes: TOKEN_MODES,
+                probes: tokenProbes(facts),
+              }),
+            }),
+          ),
           "application/json",
         )
-        say("Downloaded tokens.json with every token resolved per mode.")
+        say(
+          "Downloaded theme.resolver.json, your tokens in light, dark and more contrast.",
+        )
       })
 
     new MutationObserver(() => {

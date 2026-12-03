@@ -366,6 +366,8 @@ test("the tarball ships the package and nothing else", () => {
     "svelte/index.ts",
     "themes/material.css",
     "tokens.json",
+    "tokens/default.resolver.json",
+    "tokens/vice-city.resolver.json",
     "vue/index.ts",
   ]) {
     expect(files).toContain(file)
@@ -511,6 +513,7 @@ test("every entry point's types and the declarations they import resolve with bu
     "opui-css/react",
     "opui-css/svelte",
     "opui-css/tokens.json",
+    "opui-css/tokens/default.resolver.json",
     "opui-css/vue",
     ...files
       .filter((file) => /^(css\/js|elements)\/[^/]+\.js$/.test(file))

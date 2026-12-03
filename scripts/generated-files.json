@@ -1,4 +1,5 @@
 {
+  "browser": ["packages/opui/tokens"],
   "files": [
     "packages/opui/icons",
     "packages/opui/skills/opui/references",

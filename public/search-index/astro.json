@@ -3791,6 +3791,20 @@
     "url": "/astro/guide/theme-tokens/#tokens-json"
   },
   {
+    "id": "guide-theme-tokens-astro-token-export",
+    "title": "Token export",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/astro/guide/theme-tokens/#token-export"
+  },
+  {
+    "id": "guide-theme-tokens-astro-importing-tokens",
+    "title": "Importing it",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/astro/guide/theme-tokens/#importing-tokens"
+  },
+  {
     "id": "guide-theme-tokens-astro-naming",
     "title": "How tokens are named",
     "page": "Theme tokens",

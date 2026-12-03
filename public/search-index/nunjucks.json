@@ -3791,6 +3791,20 @@
     "url": "/nunjucks/guide/theme-tokens/#tokens-json"
   },
   {
+    "id": "guide-theme-tokens-nunjucks-token-export",
+    "title": "Token export",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/nunjucks/guide/theme-tokens/#token-export"
+  },
+  {
+    "id": "guide-theme-tokens-nunjucks-importing-tokens",
+    "title": "Importing it",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/nunjucks/guide/theme-tokens/#importing-tokens"
+  },
+  {
     "id": "guide-theme-tokens-nunjucks-naming",
     "title": "How tokens are named",
     "page": "Theme tokens",

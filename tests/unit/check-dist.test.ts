@@ -192,7 +192,7 @@ describe("check-dist", () => {
         [description],
       ),
     ).toEqual([
-      "/_astro/tokens.js, a chunk of the Theme builder, holds token descriptions: its client code reads token names, types and promises from src/utils/theme-builder-tokens.json, which pnpm build-tokens writes, and imports nothing from src/tokens/ <- /theme-builder/",
+      "/_astro/tokens.js, a chunk of the Theme builder, holds token descriptions: its client code reads the token facts it needs from src/utils/theme-builder-tokens.json, which pnpm build-tokens writes, and imports nothing from src/tokens/ <- /theme-builder/",
     ])
     expect(
       check(

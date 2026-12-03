@@ -4,6 +4,7 @@ import Code from "../../components/Code.astro"
 import DocLink from "../../components/DocLink.astro"
 import DocsTable from "../../components/DocsTable.astro"
 import Guide from "../../layouts/Guide.astro"
+import defaultExport from "../../../packages/opui/tokens/default.resolver.json"
 import { formatInline } from "../../utils/format-inline"
 import { tokenTierNotes, tokenTiers } from "../../tokens/spec"
 import { themeTokenSections } from "../../utils/theme-tokens"
@@ -100,6 +101,34 @@ const sample = JSON.stringify(
   2,
 )
 
+const exportSample = JSON.stringify(
+  { "ui-primary": defaultExport.sets.base.sources[0].primary["ui-primary"] },
+  null,
+  2,
+).replace(
+  /\[\s+([^\]]*?)\s+\]/g,
+  (_, items: string) => `[${items.split(/,\s+/).join(", ")}]`,
+)
+
+const modeFiles = `import { readFileSync, writeFileSync } from "node:fs"
+
+const resolver = JSON.parse(
+  readFileSync("node_modules/opui-css/tokens/default.resolver.json", "utf8"),
+)
+const tokensOf = (mode) =>
+  [{ $ref: "#/sets/base" }, ...resolver.modifiers.mode.contexts[mode]]
+    .flatMap(({ $ref }) => resolver.sets[$ref.split("/").pop()].sources)
+    .reduce((tokens, source) => {
+      for (const [group, entries] of Object.entries(source)) {
+        tokens[group] = { ...tokens[group], ...entries }
+      }
+      return tokens
+    }, {})
+
+for (const mode of Object.keys(resolver.modifiers.mode.contexts)) {
+  writeFileSync(\`\${mode}.tokens.json\`, JSON.stringify(tokensOf(mode), null, 2))
+}`
+
 export const keywords = [
   "css variables",
   "custom properties",
@@ -171,14 +200,22 @@ export const keywords = [
         Numbers, <code>px</code> and <code>rem</code> lengths and aliases are
         native values, with the CSS in <code>$extensions.opui.css</code>.
       </li>
-      <li>Other values are the CSS expression. Resolve them first.</li>
+      <li>
+        Other values are the CSS expression. The
+        <a href="#token-export" class="ui-link">token export</a> holds them
+        resolved.
+      </li>
       <li>
         <code>kind</code> says how a theme sets the token: <code>declared</code
         >, <code>optional</code>, <code>opt-in</code>, <code>switch</code>,
         <code>local</code> or <code>palette</code>.
       </li>
       <li>
-        Unset tokens have no <code>$value</code>. An optional token has its
+        An optional token whose first fallback is a token with a value of the
+        same type has that token's alias as its <code>$value</code>, like
+        <code>{"{surfaces.ui-surface}"}</code>, and still the kind
+        <code>optional</code>, so a CSS build doesn't declare it. Other unset
+        tokens have no <code>$value</code>. An optional token has its
         <code>fallback</code>, the tokens and the value it falls back to in
         order, unless each component that reads it has a default of its own.
         Those, opt-in and local tokens have an <code>example</code>, and so does
@@ -205,6 +242,79 @@ export const keywords = [
         Each group has a fixed key, such as <code>intent</code> or
         <code>field</code>, which starts every alias path, like
         <code>{"{typography.ui-font-size-100}"}</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section id="token-export">
+    <h2>Token export</h2>
+    <p>
+      For design tools, each theme also comes resolved: the default theme and
+      the six example themes, as
+      <code>opui-css/tokens/&lt;theme&gt;.resolver.json</code> and at
+      <a href="/tokens/default.resolver.json" class="ui-link"
+        >/tokens/default.resolver.json</a
+      >. Each file is a strict DTCG 2025.10 Resolver document. It's a snapshot
+      of the values Chromium computes in light and dark mode, at normal and more
+      contrast, not of how the tokens refer to each other, so it has no aliases.
+      <strong>Design tokens</strong> in the
+      <DocLink href="/theme-builder">Theme builder</DocLink> exports your theme
+      the same way, with the values your browser computes.
+    </p>
+    <Code code={exportSample} lang="json" />
+    <ul>
+      <li>
+        Colors are OKLCH with their alpha and an sRGB <code>hex</code> fallback.
+        A color outside sRGB gets the hex of the CSS Color 4 gamut mapping: its
+        chroma drops, at the same lightness and hue, until it's within a just
+        noticeable difference of the clipped color.
+      </li>
+      <li>
+        Lengths are in <code>px</code> at a 16px root font size, durations in
+        <code>ms</code>, easings are four numbers, font stacks lists and weights
+        numbers. Lightness, chroma, alpha and numbers keep 4 decimals, hues 2
+        and lengths 3, so every run writes the same file.
+      </li>
+      <li>
+        Paths are the ones in <code>tokens.json</code>, like
+        <code>{"{borders.ui-radius}"}</code>, so you can join the two by path.
+      </li>
+      <li>
+        The <code>base</code> set holds light mode at normal contrast, and the
+        <code>mode</code> modifier has the contexts <code>light</code>,
+        <code>dark</code>, <code>light-more-contrast</code> and
+        <code>dark-more-contrast</code>. Each adds the tokens it changes, and
+        <code>dark-more-contrast</code> adds its own on top of the dark set.
+        More contrast changes other tokens in dark mode than in light mode, so
+        scheme and contrast can't be two modifiers.
+      </li>
+      <li>
+        A token the format has no value for is left out in every mode and listed
+        with the reason under <code>$extensions["dev.opui"].omitted</code> of
+        the base set: switches, tokens with no type, such as images and icons,
+        opt-in, presence and per-component tokens the theme doesn't set,
+        keywords such as <code>none</code> and <code>auto</code>, percentages,
+        values relative to the font or the viewport, and lists.
+      </li>
+    </ul>
+    <h3 id="importing-tokens">Importing it</h3>
+    <p>
+      Terrazzo reads the Resolver document as it is. Most other tools read one
+      token file per mode, so this script writes the four:
+    </p>
+    <Code code={modeFiles} lang="js" />
+    <ul>
+      <li>
+        Style Dictionary 5 takes a mode file as its <code>source</code>, color
+        objects included.
+      </li>
+      <li>
+        Figma imports a mode file into a mode of a variable collection: right
+        click the mode and choose Import mode.
+      </li>
+      <li>
+        Tokens Studio loads each mode file as a token set. Check that your
+        version reads DTCG 2025.10 color objects.
       </li>
     </ul>
   </section>

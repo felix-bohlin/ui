@@ -1,4 +1,4 @@
-import { tokenCatalog } from "./catalog.ts"
+import { tokenCatalog, type CatalogToken } from "./catalog.ts"
 import {
   fallbackProblems,
   readProblems,
@@ -20,6 +20,26 @@ const RENAMED = "src/utils/renamed-tokens.json"
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
+export const builderTokens = (tokens: CatalogToken[]) =>
+  Object.fromEntries(
+    tokens
+      .filter((token) => token.kind !== "local")
+      .map((token) => [
+        token.name,
+        {
+          ...(token.kind === "optional" &&
+            !token.perComponent &&
+            token.fallback !== undefined && { fallback: token.fallback }),
+          group: token.section,
+          kind: token.kind,
+          ...(token.perComponent && { perComponent: true }),
+          ...(token.presence && { presence: true }),
+          ...(token.promise && { promise: token.promise }),
+          ...(token.type && { type: token.type }),
+        },
+      ]),
+  )
+
 export const buildTokens = ({
   palette,
   renamed = RENAMED_TOKENS,
@@ -34,17 +54,7 @@ export const buildTokens = ({
   theme: string
 }) => {
   const tokens = tokenCatalog({ palette, sections, theme })
-  const builder = Object.fromEntries(
-    tokens
-      .filter((token) => token.kind !== "local")
-      .map((token) => [
-        token.name,
-        {
-          ...(token.promise && { promise: token.promise }),
-          ...(token.type && { type: token.type }),
-        },
-      ]),
-  )
+  const builder = builderTokens(tokens)
   return {
     outputs: new Map([
       [BUILDER_TOKENS, json(builder)],

@@ -1,164 +1,614 @@
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
+import { checkTheme } from "../../packages/opui/bin/check-theme.mjs"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
-  checkTheme,
-  packageThemeRules,
-  themeRules,
-} from "../../packages/opui/bin/check-theme.mjs"
+  DOCS_URL,
+  THEME_RULES,
+  contrastRevert,
+  emUnit,
+  everyScope,
+  exceptionProblems,
+  renamedToken,
+  restatedFallback,
+  scaledSize,
+  switchAncestor,
+  switchValue,
+  tokenData,
+  unknownToken,
+} from "../../packages/opui/bin/theme-rules.mjs"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
+import { exportCss } from "../../src/utils/theme"
+import { CONTROLS, scaledValue } from "../../src/utils/theme-builder-controls"
 
-const rules = themeRules({
-  tokens: JSON.parse(
-    generate({
-      read: (file: string) => readFileSync(file, "utf8"),
-      sheets: stylesheets(),
-    }).outputs.get("packages/opui/tokens.json")!,
-  ),
-})
+const tokens = JSON.parse(
+  generate({
+    read: (file: string) => readFileSync(file, "utf8"),
+    sheets: stylesheets(),
+  }).outputs.get("packages/opui/tokens.json")!,
+)
+const data = tokenData(tokens)
 
 const theme = (declarations: string) =>
-  `@layer theme.custom {\n  :where(html) {\n${declarations}\n  }\n}`
+  `@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n${declarations}\n  }\n}`
+
+const flagged = (rule: (typeof THEME_RULES)[number], css: string) =>
+  rule(scanStylesheet(css), data).map(({ line, token }) => `${line} ${token}`)
 
 const messages = (css: string) =>
-  checkTheme(css, rules).problems.map(({ message }) => message)
+  checkTheme(css, { tokens }).problems.map(({ message }) => message)
+
+const BUILDER_EXCEPTIONS = {
+  "contrast-revert": {
+    "--ui-text":
+      "the Theme builder hands back only the border, helper text, focus and subtle text colors under more contrast (HANDBACK in src/utils/theme.ts), and holds the text colors it writes to their promise in normal mode",
+    "--ui-text-strong":
+      "the Theme builder hands back only the border, helper text, focus and subtle text colors under more contrast (HANDBACK in src/utils/theme.ts), and holds the text colors it writes to their promise in normal mode",
+  },
+  "restated-fallback": {
+    "--ui-button-hover":
+      "the Hover effect control writes the default too, so it replaces a preset's effect",
+    "--ui-button-radius":
+      "the Button shape control writes --ui-radius, so it replaces a preset's --ui-control-radius",
+  },
+  "scaled-size": {
+    "--ui-field-padding-inline":
+      "the Field padding control writes a rem length without the space scale Card padding has, a TODO.md item",
+  },
+}
 
 describe("theme check", () => {
-  test("every example theme sets opui tokens, and each mode a value it has", () => {
-    const themes = readdirSync("packages/opui/themes").filter((file) =>
-      file.endsWith(".css"),
-    )
-    expect(themes.length).toBeGreaterThan(0)
-    expect(
-      themes.flatMap((file) =>
-        checkTheme(
-          readFileSync(`packages/opui/themes/${file}`, "utf8"),
-          rules,
-        ).problems.map(({ line, message }) => `${file}:${line}: ${message}`),
-      ),
-    ).toEqual([])
-  })
-
-  test("every token a Theme builder control writes is an opui token, and each mode a value it has", () => {
-    const builder = [
-      ...readFileSync("src/utils/theme-builder-controls.ts", "utf8").matchAll(
-        /"(--ui-[\w-]+)":\s*"([^"]+)"/g,
-      ),
-    ]
-    expect(builder.length).toBeGreaterThan(0)
-    expect(
-      messages(
-        theme(
-          builder.map(([, name, value]) => `${name}: ${value};`).join("\n"),
-        ),
-      ),
-    ).toEqual([])
-  })
-
-  test("the modes are the options of the switch tokens in tokens.json", () => {
-    expect(rules.modes.get("--ui-button-hover")).toEqual([
-      "layer",
-      "none",
-      "shade",
-      "shade-all",
-    ])
-    expect(rules.modes.get("--ui-control-disabled")).toEqual(["fade", "gray"])
-    expect(rules.modes.get("--ui-contrast")).toEqual(["more", "normal"])
-    expect(rules.modes.has("--ui-motion")).toBe(false)
-    expect(rules.modes.has("--ui-anchor-position-area")).toBe(false)
-    expect([...rules.modes.keys()]).toEqual([...rules.modes.keys()].toSorted())
-  })
-
-  test("samples the modes rule must read: a switch token's options, sorted", () => {
-    const sample = themeRules({
-      tokens: {
-        x: {
-          "ui-x-gap": {
-            $extensions: { opui: { cssVar: "--ui-x-gap", kind: "optional" } },
+  test("every value a Theme builder control writes passes in the builder's export", () => {
+    const written = CONTROLS.flatMap((control) => {
+      if (control.kind === "choice") {
+        return control.options.map(({ label, tokens: set }) => ({
+          label: `${control.label}: ${label}`,
+          set,
+        }))
+      }
+      if (control.kind === "range") {
+        return [control.min, control.max].map((value) => ({
+          label: `${control.label}: ${value}`,
+          set: {
+            [control.token]: scaledValue(control, `${value}${control.unit}`),
           },
-          "ui-x-hover": {
-            $extensions: {
-              opui: {
-                cssVar: "--ui-x-hover",
-                kind: "switch",
-                options: ["shade", "none"],
-              },
+        }))
+      }
+      if (control.kind === "color") {
+        return [
+          {
+            label: control.label,
+            set: Object.fromEntries(
+              [control.token, ...(control.follow ?? [])].map((name) => [
+                name,
+                "oklch(0.5 0.1 250)",
+              ]),
+            ),
+          },
+        ]
+      }
+      return []
+    })
+    expect(written.length).toBeGreaterThan(100)
+    const results = written.map(({ label, set }) => ({
+      label,
+      ...checkTheme(exportCss({ preset: null, tokens: set }), {
+        exceptions: BUILDER_EXCEPTIONS,
+        tokens,
+      }),
+    }))
+    expect(
+      results.flatMap(({ label, problems }) =>
+        problems.map(({ message, rule }) => `${label}: ${rule}: ${message}`),
+      ),
+    ).toEqual([])
+    const used = new Set(
+      results.flatMap(({ excepted }) =>
+        excepted.map(({ rule, token }) => `${rule} ${token}`),
+      ),
+    )
+    expect(
+      Object.entries(BUILDER_EXCEPTIONS)
+        .flatMap(([rule, set]) =>
+          Object.keys(set).map((token) => `${rule} ${token}`),
+        )
+        .filter((key) => !used.has(key)),
+    ).toEqual([])
+  })
+
+  test("the command reads the package's tokens.json, and flags what the build's does", () => {
+    const css = theme(
+      [
+        "    --ui-buton-hover: shade-all;",
+        "    --ui-button-edge: shaed;",
+        "    --ui-kbd-font-size: 12px;",
+        "    --ui-text: oklch(0.3 0 0);",
+      ].join("\n"),
+    )
+    expect(checkTheme(css).problems).toEqual(
+      checkTheme(css, { tokens }).problems,
+    )
+    expect(checkTheme(css).problems).toHaveLength(4)
+  })
+
+  test("reads the facts each rule needs from tokens.json", () => {
+    expect(data.get("--ui-button-hover")).toMatchObject({
+      kind: "switch",
+      options: ["layer", "none", "shade", "shade-all"],
+      queriedBy: [".ui-button", ".ui-toggle-button"],
+    })
+    expect(data.get("--ui-primary")?.scopes).toEqual([
+      ".ui-contrast-more",
+      ".ui-scope",
+    ])
+    expect(data.get("--ui-color-9")?.scopes).toEqual([".ui-scope"])
+    expect(data.get("--ui-density")?.scopes).toBeUndefined()
+    expect(data.get("--ui-text")?.promise).toEqual({
+      against: ["--ui-surface"],
+      ratio: 4.5,
+    })
+    expect(data.get("--ui-button-on-accent")?.fallback).toEqual([
+      "--ui-control-on-accent",
+      "--ui-palette-on-strong",
+    ])
+    expect(data.get("--ui-space-4")).toMatchObject({
+      scaledBy: "--ui-space-scale",
+      value: "calc(1rem * var(--ui-space-scale))",
+    })
+    expect(data.get("--ui-kbd-font-size")?.unit).toBe("em")
+    expect(data.get("--ui-font-size-caption")?.value).toBe(
+      "var(--ui-font-size-100)",
+    )
+    expect(data.get("--ui-drawer-radius")).toMatchObject({
+      kind: "renamed",
+      renamedTo: "--ui-drawer-block-radius",
+    })
+  })
+
+  test("samples tokenData must read: the facts under $extensions.opui and the default as CSS", () => {
+    const sample = tokenData({
+      x: {
+        "ui-x-gap": {
+          $extensions: { opui: { cssVar: "--ui-x-gap", kind: "optional" } },
+        },
+        "ui-x-hover": {
+          $extensions: {
+            opui: {
+              cssVar: "--ui-x-hover",
+              kind: "switch",
+              options: ["shade", "none"],
             },
           },
-          "ui-x-space": {
-            $deprecated: "Renamed to --ui-x-gap",
-            $extensions: {
-              opui: {
-                cssVar: "--ui-x-space",
-                kind: "renamed",
-                renamedTo: "--ui-x-gap",
-              },
+          $value: "shade",
+        },
+        "ui-x-size": {
+          $extensions: { opui: { cssVar: "--ui-x-size", kind: "declared" } },
+          $value: { unit: "rem", value: 2 },
+        },
+        "ui-x-space": {
+          $deprecated: "Renamed to --ui-x-gap",
+          $extensions: {
+            opui: {
+              cssVar: "--ui-x-space",
+              kind: "renamed",
+              renamedTo: "--ui-x-gap",
             },
           },
         },
+        "ui-x-width": {
+          $extensions: {
+            opui: {
+              css: "var(--ui-x-size)",
+              cssVar: "--ui-x-width",
+              kind: "declared",
+            },
+          },
+          $value: "{x.ui-x-size}",
+        },
       },
+      y: null,
     })
-    expect([...sample.modes]).toEqual([["--ui-x-hover", ["none", "shade"]]])
-    expect([...sample.names]).toEqual(["--ui-x-gap", "--ui-x-hover"])
-    expect([...sample.renamed]).toEqual([["--ui-x-space", "--ui-x-gap"]])
+    expect([...sample]).toEqual([
+      ["--ui-x-gap", { cssVar: "--ui-x-gap", kind: "optional" }],
+      [
+        "--ui-x-hover",
+        {
+          cssVar: "--ui-x-hover",
+          kind: "switch",
+          options: ["shade", "none"],
+          value: "shade",
+        },
+      ],
+      [
+        "--ui-x-size",
+        { cssVar: "--ui-x-size", kind: "declared", value: "2rem" },
+      ],
+      [
+        "--ui-x-space",
+        { cssVar: "--ui-x-space", kind: "renamed", renamedTo: "--ui-x-gap" },
+      ],
+      [
+        "--ui-x-width",
+        {
+          css: "var(--ui-x-size)",
+          cssVar: "--ui-x-width",
+          kind: "declared",
+          value: "var(--ui-x-size)",
+        },
+      ],
+    ])
+    expect(tokenData(null).size).toBe(0)
   })
 
-  test("the command's rules, read from the package, flag the same samples", () => {
-    const css = theme(
-      "    --ui-buton-hover: shade-all;\n    --ui-button-edge: shaed;",
-    )
-    expect(checkTheme(css).problems).toEqual(checkTheme(css, rules).problems)
-    expect(packageThemeRules().modes.get("--ui-button-edge")).toEqual([
-      "none",
-      "shade",
+  test("every rule has an id, a severity and a section on the customizing guide its problems link to", () => {
+    const guide = readFileSync("src/docs/guide/customizing.astro", "utf8")
+    expect(DOCS_URL).toBe("https://opui.dev/html/guide/customizing/#check-")
+    const ids = THEME_RULES.map(({ id }) => id)
+    expect(ids).toEqual([...new Set(ids)].toSorted())
+    for (const { id, severity } of THEME_RULES) {
+      expect(guide, id).toContain(`id="check-${id}"`)
+      expect(["error", "warning"]).toContain(severity)
+    }
+    expect(
+      checkTheme(theme("    --ui-buton-hover: none;"), { tokens }).problems,
+    ).toEqual([
+      expect.objectContaining({
+        line: 3,
+        rule: "unknown-token",
+        severity: "error",
+        token: "--ui-buton-hover",
+        url: `${DOCS_URL}unknown-token`,
+      }),
     ])
   })
 
-  test("samples the theme check must flag", () => {
+  test("orders the problems by line, then by rule", () => {
+    expect(
+      checkTheme(
+        `:root {\n  --ui-kbd-font-size: 12px;\n  --ui-text: oklch(0.3 0 0);\n}`,
+        { tokens },
+      ).problems.map(({ line, rule }) => `${line} ${rule}`),
+    ).toEqual(["2 em-unit", "3 contrast-revert", "3 every-scope"])
+  })
+
+  test("leaves out a problem its exceptions list, and returns it with the reason", () => {
+    const css = theme("    --ui-text: oklch(0.3 0 0);")
+    const exceptions = {
+      "contrast-revert": { "--ui-text": "7.1:1 on the theme's white surface" },
+    }
+    expect(checkTheme(css, { exceptions, tokens })).toMatchObject({
+      excepted: [
+        {
+          reason: "7.1:1 on the theme's white surface",
+          rule: "contrast-revert",
+          token: "--ui-text",
+        },
+      ],
+      problems: [],
+    })
+    expect(contrastRevert(scanStylesheet(css), data, { exceptions })).toEqual(
+      [],
+    )
+    expect(
+      checkTheme(css, {
+        exceptions: { "every-scope": { "--ui-text": "no such problem" } },
+        tokens,
+      }).problems,
+    ).toHaveLength(1)
+  })
+
+  test("refuses exceptions it can't read, naming each mistake", () => {
+    expect(exceptionProblems({})).toEqual([])
+    expect(exceptionProblems([])).toEqual([
+      expect.stringContaining("Exceptions are an object of rule ids"),
+    ])
+    expect(
+      exceptionProblems({
+        "contrast-revert": { "--ui-text": " ", "ui-text": "a reason" },
+        "contrast-revrt": {},
+        "em-unit": "a reason",
+      }),
+    ).toEqual([
+      "contrast-revert: --ui-text needs the reason it is excepted",
+      "contrast-revert: ui-text is no custom property",
+      expect.stringMatching(
+        /^contrast-revrt is no rule of the theme check\. The rules are contrast-revert, /,
+      ),
+      "em-unit takes an object of tokens and the reason each one is excepted",
+    ])
+    expect(() =>
+      checkTheme("", { exceptions: { "contrast-revrt": {} } } as never),
+    ).toThrow(TypeError)
+  })
+})
+
+describe("theme rules", () => {
+  test("samples the unknown-token rule must flag and must keep", () => {
     expect(messages(theme("    --ui-buton-hover: shade-all;"))).toEqual([
       expect.stringContaining("Did you mean --ui-button-hover?"),
     ])
+    expect(
+      flagged(unknownToken, theme("    --ui-color-17: oklch(0.5 0.1 250);")),
+    ).toEqual(["3 --ui-color-17"])
+    expect(
+      messages(theme("    --ui-brand-accent: oklch(0.5 0.1 250);")),
+    ).toEqual([expect.stringContaining("like --brand-")])
+    expect(
+      flagged(
+        unknownToken,
+        theme(
+          [
+            "    --brand-accent: oklch(0.5 0.1 250);",
+            "    --ui-color-16: oklch(0.2 0.05 250);",
+            "    --ui-drawer-radius: 0px;",
+            '    --ui-icon-close: url("data:image/svg+xml,%3Csvg;%7B%7D%3C/svg%3E");',
+            "    --ui-motion: 0.5;",
+          ].join("\n"),
+        ) +
+          "\n@container style(--ui-buton-hover: x) {\n  .ui-button { --brand-accent: none; }\n}",
+      ),
+    ).toEqual([])
+  })
+
+  test("samples the renamed-token rule must flag and must keep", () => {
+    expect(messages(theme("    --ui-drawer-radius: 0px;"))).toEqual([
+      "--ui-drawer-radius is renamed to --ui-drawer-block-radius: set that instead, since no stylesheet reads --ui-drawer-radius any more",
+    ])
+    expect(
+      flagged(renamedToken, theme("    --ui-drawer-block-radius: 0px;")),
+    ).toEqual([])
+  })
+
+  test("samples the switch-value rule must flag and must keep", () => {
     expect(messages(theme("    --ui-button-edge: shaed;"))).toEqual([
       expect.stringContaining("--ui-button-edge: shaed matches no style query"),
     ])
     expect(messages(theme("    --ui-button-hover: Layer !important;"))).toEqual(
       [expect.stringContaining("It takes layer, none, shade or shade-all")],
     )
-    expect(messages(theme("    --ui-color-17: oklch(0.5 0.1 250);"))).toEqual([
-      expect.stringContaining("--ui-color-17 is no opui token"),
-    ])
-    expect(messages(theme("    --ui-drawer-radius: 0px;"))).toEqual([
-      "--ui-drawer-radius is renamed to --ui-drawer-block-radius: set that instead, since no stylesheet reads --ui-drawer-radius any more",
-    ])
     expect(
-      messages(theme("    --ui-brand-accent: oklch(0.5 0.1 250);")),
-    ).toEqual([expect.stringContaining("like --brand-")])
-    expect(
-      checkTheme(
-        `:where(html) {\n  --ui-radius: 4px;\n\n  --ui-buton-hover: none;\n}`,
-        rules,
-      ).problems.map(({ line }) => line),
-    ).toEqual([4])
-  })
-
-  test("samples the theme check must keep", () => {
-    expect(
-      checkTheme(
+      flagged(
+        switchValue,
         theme(
           [
-            "    --brand-accent: oklch(0.5 0.1 250);",
             "    --ui-button-edge: revert-layer;",
-            "    --ui-button-edge: none !important;",
+            "    --ui-button-edge: shade !important;",
             "    --ui-button-hover: var(--brand-hover);",
             "    --ui-choice-checked: initial;",
-            "    --ui-color-16: oklch(0.2 0.05 250);",
-            '    --ui-icon-close: url("data:image/svg+xml,%3Csvg;%7B%7D%3C/svg%3E");',
-            "    --ui-motion: 0.5;",
-            "    --ui-primary: oklch(0.5 0.1 250);",
           ].join("\n"),
-        ) +
-          "\n@container style(--ui-buton-hover: x) {\n  .ui-button { --brand-accent: none; }\n}",
-        rules,
+        ),
       ),
-    ).toEqual({ problems: [], tokens: 8 })
+    ).toEqual([])
+  })
+
+  test("samples the switch-ancestor rule must flag and must keep", () => {
+    expect(
+      [
+        ".toolbar .ui-button { --ui-button-edge: shade; }",
+        ".toolbar { & .ui-button:hover { --ui-button-hover: none; } }",
+        ".ui-button { .toolbar & { --ui-button-hover: none; } }",
+        "@layer theme.custom { :where(html, .ui-toggle-button) { --ui-button-hover: none; } }",
+        "@scope (.card) { .ui-button { --ui-button-focus: ring; } }",
+        "@media (prefers-contrast: more) { .ui-field { --ui-contrast: more; } }",
+      ].flatMap((css) => flagged(switchAncestor, css)),
+    ).toEqual([
+      "1 --ui-button-edge",
+      "1 --ui-button-hover",
+      "1 --ui-button-hover",
+      "1 --ui-button-hover",
+      "1 --ui-button-focus",
+      "1 --ui-contrast",
+    ])
+    expect(
+      messages(".toolbar .ui-button { --ui-button-edge: shade; }"),
+    ).toEqual([
+      expect.stringContaining(
+        "--ui-button-edge is set on .toolbar .ui-button, a .ui-button element itself",
+      ),
+    ])
+    expect(
+      [
+        ".toolbar { --ui-button-edge: shade; }",
+        ":where(html) { --ui-button-hover: none; }",
+        ".ui-button > * { --ui-button-hover: none; }",
+        ".ui-button::before { --ui-button-hover: none; }",
+        ".ui-button-group { --ui-button-hover: none; }",
+        ".ui-chip { --ui-button-hover: none; }",
+        ".ui-button { --ui-button-hover-bg-color: none; }",
+        "@container style(--ui-button-hover: none) { .toolbar { --ui-button-edge: none; } }",
+      ].flatMap((css) => flagged(switchAncestor, css)),
+    ).toEqual([])
+  })
+
+  test("samples the every-scope rule must flag and must keep", () => {
+    expect(
+      [
+        ":root { --ui-primary: oklch(0.5 0.2 250); }",
+        "@layer theme.custom { :where(html) { --ui-text: oklch(0.2 0 0); } }",
+        ":root { --ui-color-9: oklch(0.5 0.2 250); }",
+        ":where(html, .ui-scope) { --ui-primary: oklch(0.5 0.2 250); }",
+        ":where(html, .ui-scope, .ui-contrast-more) { --ui-primary: oklch(0.5 0.2 250); }\n@media (prefers-color-scheme: dark) { :root { --ui-primary: oklch(0.7 0.2 250); } }",
+      ].flatMap((css) => flagged(everyScope, css)),
+    ).toEqual([
+      "1 --ui-primary",
+      "1 --ui-text",
+      "1 --ui-color-9",
+      "1 --ui-primary",
+      "2 --ui-primary",
+    ])
+    expect(messages(":root { --ui-primary: oklch(0.5 0.2 250); }")).toEqual([
+      expect.stringContaining(
+        "Set it on :where(html, .ui-contrast-more, .ui-scope)",
+      ),
+    ])
+    expect(
+      [
+        ":where(html, .ui-scope, .ui-contrast-more) { --ui-primary: oklch(0.5 0.2 250); }",
+        ":root { --ui-primary: red; } .ui-scope, .ui-contrast-more { --ui-primary: red; }",
+        "html { &, & .ui-scope, & .ui-contrast-more { --ui-primary: red; } }",
+        ":where(html, .ui-scope) { --ui-color-9: red; }",
+        ":root { --ui-palette-hue: 250; --ui-density: 0.9; }",
+        ".my-card { --ui-primary: red; }",
+        ":root { --ui-primary: revert-layer; }",
+        "@media (prefers-contrast: more) { :root { --ui-text: oklch(0 0 0); } }",
+      ].flatMap((css) => flagged(everyScope, css)),
+    ).toEqual([])
+  })
+
+  test("samples the contrast-revert rule must flag and must keep", () => {
+    const kept = (main: string, revert = "") =>
+      `${theme(main)}\n@media (prefers-contrast: more) {\n  :where(html:not(.ui-contrast-normal), html:not(.ui-contrast-normal) .ui-scope) {\n${revert}\n  }\n}\n:where(.ui-contrast-more, .ui-contrast-more .ui-scope) {\n${revert}\n}`
+    expect(
+      [
+        theme("    --ui-text: oklch(0.3 0 0);"),
+        theme("    --ui-text: light-dark(oklch(0.2 0 0), oklch(0.95 0 0));"),
+        theme("    --ui-text: oklch(from var(--ui-primary) 0.3 c h);"),
+        `${theme("    --ui-text: oklch(0.3 0 0);")}\n@media (prefers-contrast: more) { :where(html, .ui-scope) { --ui-text: revert-layer; } }`,
+        `${theme("    --ui-text: oklch(0.3 0 0);")}\n@media (prefers-contrast: more) { .ui-contrast-more { --ui-text: revert-layer; } }`,
+        theme("    --ui-button-on-accent: oklch(1 0 0);"),
+        theme("    --ui-focus-ring-color: oklch(0.4 0.1 250);"),
+        `@media (prefers-color-scheme: dark) { :where(html, .ui-scope, .ui-contrast-more) { --ui-on-inverse: oklch(0 0 0); } }`,
+      ].flatMap((css) => flagged(contrastRevert, css)),
+    ).toEqual([
+      "3 --ui-text",
+      "3 --ui-text",
+      "3 --ui-text",
+      "3 --ui-text",
+      "3 --ui-text",
+      "3 --ui-button-on-accent",
+      "3 --ui-focus-ring-color",
+      "1 --ui-on-inverse",
+    ])
+    expect(
+      messages(
+        `${theme("    --ui-text: oklch(0.3 0 0);")}\n@media (prefers-contrast: more) { :where(html, .ui-scope) { --ui-text: revert-layer; } }`,
+      ),
+    ).toEqual([
+      expect.stringContaining("keeps this value under .ui-contrast-more,"),
+    ])
+    expect(
+      [
+        kept("    --ui-text: oklch(0.3 0 0);", "    --ui-text: revert-layer;"),
+        kept("    --ui-text: oklch(0.3 0 0);", "    --ui-text: oklch(0 0 0);"),
+        `@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-text: oklch(0.3 0 0);\n    @media (prefers-contrast: more) { --ui-text: revert-layer; }\n  }\n  :where(.ui-contrast-more, .ui-contrast-more .ui-scope) { --ui-text: revert-layer; }\n}`,
+        `${theme("    --ui-text: oklch(0.3 0 0);")}\n@container style(--ui-contrast: more) { .ui-scope { --ui-text: revert-layer; } }`,
+        theme(
+          "    --ui-text: oklch(0.3 0 0);\n    --ui-surface: oklch(1 0 0);",
+        ),
+        theme(
+          "    --ui-button-on-accent: oklch(1 0 0);\n    --ui-button-accent: oklch(0.4 0.1 250);",
+        ),
+        theme(
+          "    --ui-focus-ring-color: oklch(0.4 0.1 250);\n    --ui-focus-border-color: oklch(1 0 0);",
+        ),
+        theme("    --ui-text: var(--ui-gray-12);"),
+        theme(
+          "    --ui-text: oklch(from var(--ui-primary) calc(l * 0.5) c h);",
+        ),
+        theme("    --ui-text: currentcolor;"),
+        theme("    --ui-link-hover-text-color: oklch(0.333 0.078 249);"),
+        theme("    --ui-surface: oklch(1 0 0);"),
+      ].flatMap((css) => flagged(contrastRevert, css)),
+    ).toEqual([])
+    expect(
+      flagged(
+        contrastRevert,
+        kept(
+          "    --ui-text: oklch(0.3 0 0);\n    --ui-surface: oklch(1 0 0);",
+          "    --ui-surface: revert-layer;",
+        ),
+      ),
+    ).toEqual(["3 --ui-text"])
+  })
+
+  test("samples the em-unit rule must flag and must keep", () => {
+    expect(
+      [
+        "0.75rem",
+        "12px",
+        "var(--ui-font-size-caption)",
+        "calc(var(--ui-font-size-body) - 2px)",
+      ].flatMap((value) =>
+        flagged(emUnit, theme(`    --ui-kbd-font-size: ${value};`)),
+      ),
+    ).toEqual(Array.from({ length: 4 }, () => "3 --ui-kbd-font-size"))
+    expect(
+      [
+        "    --ui-kbd-font-size: 0.75em;",
+        "    --ui-kbd-font-size: calc(1em - 2px);",
+        "    --ui-kbd-font-size: var(--brand-kbd);",
+        "    --ui-kbd-font-size: revert-layer;",
+        "    --ui-kbd-font-size: 80%;",
+        "    --ui-chip-font-size: var(--ui-font-size-caption);",
+      ].flatMap((line) => flagged(emUnit, theme(line))),
+    ).toEqual([])
+  })
+
+  test("samples the restated-fallback rule must flag and must keep", () => {
+    expect(
+      [
+        "    --ui-chip-text-color: var(--ui-text-strong);",
+        "    --ui-chip-text-color: var( --ui-text-strong );",
+        "    --ui-button-on-accent-filled: var(--ui-control-on-accent);",
+        "    --ui-button-on-accent-filled: var(--ui-button-on-accent, var(--ui-control-on-accent, var(--ui-palette-on-strong)));",
+        "    --ui-button-edge: none;",
+      ].flatMap((line) => flagged(restatedFallback, theme(line))),
+    ).toEqual([
+      "3 --ui-chip-text-color",
+      "3 --ui-chip-text-color",
+      "3 --ui-button-on-accent-filled",
+      "3 --ui-button-on-accent-filled",
+      "3 --ui-button-edge",
+    ])
+    expect(
+      [
+        theme(
+          "    --ui-button-on-accent-filled: var(--ui-control-on-accent);\n    --ui-button-on-accent: oklch(1 0 0);",
+        ),
+        `${theme("    --ui-chip-text-color: oklch(0.3 0 0);")}\n.area { --ui-chip-text-color: var(--ui-text-strong); }`,
+        theme(
+          "    --ui-accordion-padding: var(--ui-card-padding, var(--ui-space-4));",
+        ),
+        theme("    --ui-chip-text-color: var(--ui-text);"),
+        theme("    --ui-text-subtle: var(--ui-text-subtle);"),
+        theme("    --ui-kbd-font-size: 1em;"),
+        theme("    --ui-button-edge: shade;"),
+      ].flatMap((css) => flagged(restatedFallback, css)),
+    ).toEqual([])
+  })
+
+  test("samples the scaled-size rule must flag and must keep", () => {
+    expect(
+      [
+        "    --ui-control-size: 2rem;",
+        "    --ui-space-4: 1rem;",
+        "    --ui-card-padding: 1.5rem;",
+        "    --ui-control-size-small: calc(2rem + var(--brand-extra));",
+        "    --ui-space-4: -1rem;",
+      ].flatMap((line) => flagged(scaledSize, theme(line))),
+    ).toEqual([
+      "3 --ui-control-size",
+      "3 --ui-space-4",
+      "3 --ui-card-padding",
+      "3 --ui-control-size-small",
+      "3 --ui-space-4",
+    ])
+    expect(messages(theme("    --ui-control-size: 2rem;"))).toEqual([
+      expect.stringContaining("drops --ui-density"),
+    ])
+    expect(
+      [
+        "    --ui-control-size-small: calc(2rem * var(--ui-density));",
+        "    --ui-control-size-small: calc(2rem * var(--ui-density) / 0.9);",
+        "    --ui-button-size: var(--ui-control-size-large);",
+        "    --ui-button-size: calc(var(--ui-control-size) + 4px);",
+        "    --ui-control-size: revert-layer;",
+        "    --ui-radius: 4px;",
+        "    --ui-card-padding: 0px;",
+        "    --ui-card-padding: calc(0px * var(--ui-space-scale));",
+        "    --ui-card-padding: var(--brand-gap-4px);",
+        "    --ui-button-padding-inline: 0.75em;",
+      ].flatMap((line) => flagged(scaledSize, theme(line))),
+    ).toEqual([])
   })
 })

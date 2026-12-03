@@ -19,17 +19,18 @@ const { version } = JSON.parse(
 const USAGE = `opui-css ${version}
 
 Usage: npx opui-css skill [--dir <path>] [--force]
-       npx opui-css check <file or folder>...
+       npx opui-css check <file or folder>... [--exceptions <file>]
 
 Commands:
-  skill         Copy the opui agent skill into .claude/skills/opui
-  check         Check the fields in HTML files and the theme tokens in CSS files,
-                and in the .html and .css files of a folder
+  skill                Copy the opui agent skill into .claude/skills/opui
+  check                Check the fields in HTML files and the theme in CSS files,
+                       and in the .html and .css files of a folder
 
 Options:
-  --dir <path>  Copy the skill into <path>/opui instead, for another agent's skills folder
-  --force       Replace an existing copy of the skill
-  --help        Show this help`
+  --dir <path>         Copy the skill into <path>/opui instead, for another agent's skills folder
+  --exceptions <file>  Skip the theme problems a JSON file lists by rule and token, with the reason
+  --force              Replace an existing copy of the skill
+  --help               Show this help`
 
 const fail = (message) => {
   if (message) console.error(`${message}\n`)
@@ -43,6 +44,7 @@ try {
     allowPositionals: true,
     options: {
       dir: { type: "string" },
+      exceptions: { type: "string" },
       force: { type: "boolean" },
       help: { short: "h", type: "boolean" },
     },
@@ -91,10 +93,33 @@ if (positionals[0] === "check") {
   const stylesheets = files.filter((file) => file.endsWith(".css"))
   const pages = files.filter((file) => !file.endsWith(".css"))
   const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
-  let checkHtml
+  let exceptions = {}
+  const exceptionsFile =
+    values.exceptions === undefined
+      ? undefined
+      : path.resolve(values.exceptions)
+  if (exceptionsFile !== undefined) {
+    try {
+      exceptions = JSON.parse(readFileSync(exceptionsFile, "utf8"))
+    } catch (error) {
+      console.error(
+        `${shownPath(exceptionsFile)}: ${error.code === "ENOENT" ? "not found" : `no JSON: ${error.message}`}`,
+      )
+      process.exit(1)
+    }
+    const { exceptionProblems } = await import("./theme-rules.mjs")
+    const invalid = exceptionProblems(exceptions)
+    if (invalid.length > 0) {
+      for (const message of invalid) {
+        console.error(`${shownPath(exceptionsFile)}: ${message}`)
+      }
+      process.exit(1)
+    }
+  }
+  const { checkHtml, checkTheme } = await import("./check.mjs")
   if (pages.length > 0 || stylesheets.length === 0) {
     try {
-      ;({ checkHtml } = await import("./check.mjs"))
+      checkHtml("")
     } catch (error) {
       if (
         error?.code !== "ERR_MODULE_NOT_FOUND" ||
@@ -108,21 +133,50 @@ if (positionals[0] === "check") {
       process.exit(1)
     }
   }
-  const { checkTheme } = await import("./check-theme.mjs")
   let fields = 0
   let tokens = 0
   let problems = 0
+  let warnings = 0
+  const excepted = new Set()
+  const rules = new Map()
   for (const file of files) {
     const css = file.endsWith(".css")
     const result = css
-      ? checkTheme(readFileSync(file, "utf8"))
+      ? checkTheme(readFileSync(file, "utf8"), { exceptions })
       : checkHtml(readFileSync(file, "utf8"))
-    if (css) tokens += result.tokens
-    else fields += result.fields
-    problems += result.problems.length
-    for (const { line, message } of result.problems) {
-      console.error(`${shownPath(file)}:${line}: ${message}`)
+    if (css) {
+      tokens += result.tokens
+      for (const { rule, token } of result.excepted) {
+        excepted.add(`${rule} ${token}`)
+      }
+    } else fields += result.fields
+    for (const { line, message, rule, severity, url } of result.problems) {
+      if (severity === "warning") warnings++
+      else problems++
+      if (rule) rules.set(rule, url)
+      console.error(
+        `${shownPath(file)}:${line}: ${severity === "warning" ? "warning: " : ""}${message}${rule ? ` [${rule}]` : ""}`,
+      )
     }
+  }
+  if (exceptionsFile !== undefined && stylesheets.length > 0) {
+    for (const [rule, set] of Object.entries(exceptions)) {
+      for (const token of Object.keys(set)) {
+        if (excepted.has(`${rule} ${token}`)) continue
+        warnings++
+        console.error(
+          `${shownPath(exceptionsFile)}: warning: ${rule} excepts ${token}, which no checked stylesheet needs. Remove it.`,
+        )
+      }
+    }
+  }
+  if (rules.size > 0) {
+    console.error(
+      `\n${[...rules]
+        .toSorted(([a], [b]) => a.localeCompare(b))
+        .map(([rule, url]) => `${rule}: ${url}`)
+        .join("\n")}`,
+    )
   }
   const checked = [
     pages.length > 0 || stylesheets.length === 0
@@ -132,12 +186,14 @@ if (positionals[0] === "check") {
       ? `${plural(tokens, "token", "tokens")} in ${plural(stylesheets.length, "stylesheet", "stylesheets")}`
       : undefined,
   ].filter(Boolean)
-  if (problems > 0) {
-    console.error(
-      `\n${plural(problems, "problem", "problems")} in ${checked.join(" and ")}.`,
-    )
-    process.exit(1)
+  const counted = [
+    problems > 0 ? plural(problems, "problem", "problems") : undefined,
+    warnings > 0 ? plural(warnings, "warning", "warnings") : undefined,
+  ].filter(Boolean)
+  if (counted.length > 0) {
+    console.error(`\n${counted.join(" and ")} in ${checked.join(" and ")}.`)
   }
+  if (problems > 0) process.exit(1)
   if (pages.length > 0 || stylesheets.length === 0) {
     console.log(
       fields > 0
@@ -148,7 +204,7 @@ if (positionals[0] === "check") {
   if (stylesheets.length > 0) {
     console.log(
       tokens > 0
-        ? `Checked ${checked.at(-1)}: each one is an opui token, and each switch token takes a value its style queries match.`
+        ? `Checked ${checked.at(-1)}: no errors${warnings > 0 ? `, and the ${plural(warnings, "warning", "warnings")} above` : ""}.`
         : `Found no --ui- tokens in ${plural(stylesheets.length, "stylesheet", "stylesheets")}.`,
     )
   }
@@ -158,6 +214,8 @@ if (positionals[0] === "check") {
 if (positionals[0] !== "skill" || positionals.length > 1) {
   fail(`Unknown command: ${positionals.join(" ")}`)
 }
+
+if (values.exceptions !== undefined) fail("--exceptions is an option of check.")
 
 const source = path.join(packageDir, "skills", "opui")
 const target = path.resolve(

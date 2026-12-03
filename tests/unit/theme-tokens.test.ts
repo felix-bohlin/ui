@@ -2,11 +2,16 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import paletteSource from "@opui/core/palette.css?raw"
 import themeSource from "@opui/css/theme.css?raw"
 import { describe, expect, test } from "vitest"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
-  scanStylesheet,
-  tidy,
-  varOf,
-} from "../../packages/opui/bin/stylesheet.mjs"
+  type Exceptions,
+  THEME_RULES,
+  tokenData,
+} from "../../packages/opui/bin/theme-rules.mjs"
+import {
+  generate,
+  stylesheets as tokenSheets,
+} from "../../scripts/build-tokens.mjs"
 import { cssVarRows, stylesheets } from "../../src/component-api/rows"
 import { sizeFamily } from "../../src/component-api/token-names"
 import type { ComponentApi } from "../../src/component-api/types"
@@ -45,25 +50,6 @@ const componentReads = [
   .flatMap((file) => scanStylesheet(readFileSync(file, "utf8")).reads)
 
 type Read = (typeof componentReads)[number]
-
-const fallbacksIn = (reads: Read[], name: string) => [
-  ...new Set(
-    reads.flatMap((read) =>
-      read.kind === "var" && read.token === name && read.fallback !== undefined
-        ? [read.fallback]
-        : [],
-    ),
-  ),
-]
-
-const optInRead = (name: string, reads: Read[]) =>
-  reads.some(
-    (read) =>
-      read.token === name &&
-      (read.kind === "var"
-        ? read.fallback === undefined
-        : read.value === undefined),
-  ) || fallbacksIn(reads, name).length === 0
 
 const paletteSourceScopes = (css: string) => {
   const blocks = Map.groupBy(scanStylesheet(css).declarations, ({ rules }) =>
@@ -167,237 +153,6 @@ describe("component css variables", () => {
   })
 })
 
-const SPACE_SUFFIX = /-(gap|padding|margin|inset)(-|$)/
-const PART_SIZE_SUFFIX = /-size(-|$)/
-const UNSCALED_SIZE =
-  /-(font|icon|indicator)-size|-(max|min)-inline-size$|-min-size$|^--ui-(dialog|drawer|fluid|menu|toast)-/
-
-const scaledBy = (name: string, scaled: Map<string, string>) =>
-  scaled.get(name) ??
-  (SPACE_SUFFIX.test(name)
-    ? "--ui-space-scale"
-    : PART_SIZE_SUFFIX.test(name) && !UNSCALED_SIZE.test(name)
-      ? "--ui-density"
-      : undefined)
-
-const absoluteLength = (value: string) =>
-  [...value.matchAll(/(\d*\.?\d+)(px|rem)\b/g)].some(
-    ([, number]) => Number(number) !== 0,
-  )
-
-const scaledOverrideProblem = (
-  name: string,
-  value: string,
-  scaled: Map<string, string>,
-) => {
-  const primitive = scaledBy(name, scaled)
-  if (!primitive || value.trim() === "revert-layer" || !absoluteLength(value))
-    return undefined
-  return [primitive, ...scaled.keys()].some((token) =>
-    value.includes(`var(${token})`),
-  )
-    ? undefined
-    : `${name}: ${value} drops ${primitive}, so the size stops following it. Write calc(<length> * var(${primitive})), or calc(<length> * var(${primitive}) / <your ${primitive}>) for the length it has at a value your theme sets, or build it from another scaled token. A gap, padding, margin or inset follows --ui-space-scale and the size of a control part --ui-density, unless the token's default follows another; a plain 0, a font-relative length and a container width need neither`
-}
-
-const overridesIn = (css: string) =>
-  scanStylesheet(css)
-    .declarations.filter(({ property }) => property.startsWith("--ui-"))
-    .map(({ property, value }) => ({ name: property, value }))
-
-const COLOR_ROLE =
-  /^--ui-(text(-strong|-subtle)?|on-[\w-]+)$|-(text-color|border-color)$|-text$/
-const LITERAL_COLOR =
-  /oklch\(\s*(from\s+var\([^)]*\)\s+)?-?[\d.]|#[\da-f]{3,8}\b|\b(black|white)\b/i
-
-const CONTRAST_KEPT: Record<string, string> = {
-  "bootstrap --ui-button-on-accent":
-    "white and black on its own secondary gray --ui-button-accent, which more contrast doesn't change either: 5.4:1 and 10.1:1",
-  "bootstrap --ui-on-inverse": "15.4:1 or more on its --ui-surface-inverse",
-  "govuk --ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
-  "govuk --ui-field-border-color": "black and white, 19.6:1 on the page",
-  "govuk --ui-on-inverse": "19.6:1 on its --ui-surface-inverse",
-  "govuk --ui-text-subtle":
-    "GOV.UK's secondary text, 8.1:1 or more on the page and tonal surfaces",
-  "material --ui-on-inverse": "10.2:1 or more on its --ui-surface-inverse",
-  "material --ui-on-primary-tonal": "7.2:1 or more on its --ui-primary-tonal",
-  "shadcn --ui-on-primary": "14.2:1 or more on its --ui-primary",
-}
-
-const lightnessLimit = (name: string) =>
-  Number(
-    themeSheet.declarations.find(({ property }) => property === name)?.value,
-  )
-
-const branches = (value: string) => {
-  const inner = value.match(/^light-dark\(([\s\S]*)\)$/)?.[1]
-  if (!inner) return [value, value]
-  let depth = 0
-  for (let index = 0; index < inner.length; index++) {
-    if (inner[index] === "(") depth++
-    if (inner[index] === ")") depth--
-    if (inner[index] === "," && depth === 0)
-      return [inner.slice(0, index), inner.slice(index + 1)]
-  }
-  return [inner, inner]
-}
-
-const lightnessOf = (color: string) =>
-  Number(
-    color.match(/oklch\(\s*(?:from\s+var\([^)]*\)\s+)?(-?[\d.]+)/)?.[1] ??
-      Number.NaN,
-  )
-
-const contrastProblems = (css: string, theme: string) => {
-  const { declarations } = scanStylesheet(css)
-  const block = (...rules: string[]) =>
-    new Set(
-      declarations
-        .filter((declaration) =>
-          declaration.rules.join(" > ").endsWith(rules.join(" > ")),
-        )
-        .map(({ property }) => property)
-        .filter((name) => name.startsWith("--ui-")),
-    )
-  const media = block(
-    "@media (prefers-contrast: more)",
-    ":where(html:not(.ui-contrast-normal), html:not(.ui-contrast-normal) .ui-scope)",
-  )
-  const scope = block(":where(.ui-contrast-more, .ui-contrast-more .ui-scope)")
-  const main = declarations
-    .filter(
-      ({ property, rules }) =>
-        property.startsWith("--ui-") &&
-        rules.includes(":where(html, .ui-scope, .ui-contrast-more)"),
-    )
-    .map(({ property, value }) => [property, value])
-  const maxLight = lightnessLimit("--_ui-text-max-lightness")
-  const minDark = lightnessLimit("--_ui-text-min-lightness")
-  return main
-    .filter(([name, value]) => {
-      if (!COLOR_ROLE.test(name) || !LITERAL_COLOR.test(value)) return false
-      if (media.has(name) && scope.has(name)) return false
-      if (CONTRAST_KEPT[`${theme} ${name}`]) return false
-      const [light, dark] = branches(value)
-      return !(
-        /^--ui-text(-strong)?$/.test(name) &&
-        lightnessOf(light) <= maxLight &&
-        lightnessOf(dark) >= minDark
-      )
-    })
-    .map(
-      ([name]) =>
-        `${theme}: ${name} is a literal color, so it keeps its value with more contrast. Revert it (revert-layer) or set it again in both contrast blocks, or list it in CONTRAST_KEPT with the ratio that proves it`,
-    )
-}
-
-const INLINE_FONT_SIZES = ["--ui-kbd-font-size"]
-
-const inlineFontSizeProblem = (name: string, value: string) =>
-  INLINE_FONT_SIZES.includes(name) &&
-  !/^(\d*\.?\d+em|revert-layer)$/.test(value.trim())
-    ? `${name}: ${value} sizes text that sits inside other text, so it is a multiple of em, like 0.875em, and scales with its context`
-    : undefined
-
-describe("inline text sizes", () => {
-  test("an example theme sizes inline text in em", () => {
-    expect(
-      readdirSync("packages/opui/themes")
-        .filter((file) => file.endsWith(".css"))
-        .flatMap((file) =>
-          overridesIn(readFileSync(`packages/opui/themes/${file}`, "utf8")).map(
-            ({ name, value }) => inlineFontSizeProblem(name, value),
-          ),
-        )
-        .filter(Boolean),
-    ).toEqual([])
-    expect(
-      inlineFontSizeProblem(
-        "--ui-kbd-font-size",
-        find("--ui-kbd-font-size")?.value ?? "",
-      ),
-    ).toBeUndefined()
-  })
-
-  test("samples the inline text size rule must flag and must keep", () => {
-    expect(
-      inlineFontSizeProblem(
-        "--ui-kbd-font-size",
-        "var(--ui-font-size-caption)",
-      ),
-    ).toContain("multiple of em")
-    expect(inlineFontSizeProblem("--ui-kbd-font-size", "12px")).toContain(
-      "multiple of em",
-    )
-    expect(
-      inlineFontSizeProblem("--ui-kbd-font-size", "0.75em"),
-    ).toBeUndefined()
-    expect(
-      inlineFontSizeProblem(
-        "--ui-chip-font-size",
-        "var(--ui-font-size-caption)",
-      ),
-    ).toBeUndefined()
-  })
-})
-
-describe("example themes with more contrast", () => {
-  test("a literal text, border or on color is reverted or proven in both contrast blocks", () => {
-    const themes = readdirSync("packages/opui/themes").filter((file) =>
-      file.endsWith(".css"),
-    )
-    expect(
-      themes.flatMap((file) =>
-        contrastProblems(
-          readFileSync(`packages/opui/themes/${file}`, "utf8"),
-          file.replace(/\.css$/, ""),
-        ),
-      ),
-    ).toEqual([])
-    const kept = new Set(
-      themes.flatMap((file) => {
-        const css = readFileSync(`packages/opui/themes/${file}`, "utf8")
-        return Object.keys(CONTRAST_KEPT).filter(
-          (key) =>
-            key.startsWith(`${file.replace(/\.css$/, "")} `) &&
-            css.includes(`${key.split(" ")[1]}:`),
-        )
-      }),
-    )
-    expect(Object.keys(CONTRAST_KEPT).filter((key) => !kept.has(key))).toEqual(
-      [],
-    )
-  })
-
-  test("samples the contrast rule must flag and must keep", () => {
-    const theme = (main: string, kept = "") =>
-      `:where(html, .ui-scope, .ui-contrast-more) {\n${main}\n  }\n@media (prefers-contrast: more) {\n:where(\nhtml:not(.ui-contrast-normal),\nhtml:not(.ui-contrast-normal) .ui-scope\n) {\n${kept}\n}\n}\n:where(.ui-contrast-more, .ui-contrast-more .ui-scope) {\n${kept}\n}`
-    expect(
-      contrastProblems(
-        theme("    --ui-link-hover-text-color: oklch(0.333 0.078 249);"),
-        "sample",
-      ),
-    ).toHaveLength(1)
-    expect(
-      contrastProblems(
-        theme("    --ui-text: light-dark(oklch(0.5 0 0), oklch(0.95 0 0));"),
-        "sample",
-      ),
-    ).toHaveLength(1)
-    expect(
-      [
-        theme(
-          "    --ui-link-hover-text-color: oklch(0.333 0.078 249);",
-          "--ui-link-hover-text-color: revert-layer;",
-        ),
-        theme("    --ui-text: light-dark(oklch(0.2 0 0), oklch(0.95 0 0));"),
-        theme("    --ui-link-hover-text-color: var(--ui-primary-text);"),
-        theme("    --ui-surface: oklch(1 0 0);"),
-      ].flatMap((css) => contrastProblems(css, "sample")),
-    ).toEqual([])
-  })
-})
-
 describe("scaled tokens", () => {
   const scaled = scaledTokens(tokens)
 
@@ -409,108 +164,7 @@ describe("scaled tokens", () => {
     expect(scaled.get("--ui-card-padding")).toBe("--ui-space-scale")
     expect(scaled.has("--ui-tabs-selected-radius")).toBe(false)
   })
-
-  test("an example theme or a Theme builder preset that sets one keeps its primitive", () => {
-    const themes = readdirSync("packages/opui/themes").filter((file) =>
-      file.endsWith(".css"),
-    )
-    const builder = [
-      ...readFileSync("src/utils/theme-builder-controls.ts", "utf8").matchAll(
-        /"(--ui-[\w-]+)":\s*"([^"]+)"/g,
-      ),
-    ].map(([, name, value]) => ({ name, value }))
-    const problems = [
-      ...themes.flatMap((file) =>
-        overridesIn(readFileSync(`packages/opui/themes/${file}`, "utf8")).map(
-          ({ name, value }) => scaledOverrideProblem(name, value, scaled),
-        ),
-      ),
-      ...builder.map(({ name, value }) =>
-        scaledOverrideProblem(name, value, scaled),
-      ),
-    ].filter(Boolean)
-    expect(problems).toEqual([])
-  })
-
-  test("samples the scaled override rule must flag and must keep", () => {
-    expect(
-      scaledOverrideProblem("--ui-control-size-small", "2rem", scaled),
-    ).toContain("drops --ui-density")
-    expect(scaledOverrideProblem("--ui-space-4", "1rem", scaled)).toContain(
-      "drops --ui-space-scale",
-    )
-    expect(
-      scaledOverrideProblem("--ui-card-padding", "1.5rem", scaled),
-    ).toContain("drops --ui-space-scale")
-    expect(
-      [
-        ["--ui-control-size-small", "calc(2rem * var(--ui-density))"],
-        ["--ui-control-size-small", "calc(2rem * var(--ui-density) / 0.9)"],
-        ["--ui-button-size", "var(--ui-control-size-large)"],
-        ["--ui-control-size", "revert-layer"],
-        ["--ui-radius", "4px"],
-        ["--ui-tabs-selected-radius", "var(--ui-radius)"],
-        ["--ui-accordion-padding-inline", "0px"],
-        ["--ui-dialog-max-inline-size", "560px"],
-        ["--ui-control-icon-size", "1.125rem"],
-        ["--ui-rich-text-heading-margin-block-end", "0.8em"],
-        ["--ui-button-padding-inline", "calc(1rem * var(--ui-space-scale))"],
-      ].map(([name, value]) => scaledOverrideProblem(name, value, scaled)),
-    ).toEqual(Array.from({ length: 11 }, () => undefined))
-    expect(
-      scaledOverrideProblem("--ui-button-padding-inline", "0.75rem", scaled),
-    ).toContain("drops --ui-space-scale")
-    expect(
-      scaledOverrideProblem("--ui-range-thumb-size", "20px", scaled),
-    ).toContain("drops --ui-density")
-    expect(
-      scaledOverrideProblem(
-        "--ui-accordion-padding-inline",
-        "calc(0px * var(--ui-space-scale))",
-        scaled,
-      ),
-    ).toBeUndefined()
-  })
 })
-
-const plainFallback =
-  (reads: Read[], optional: (name: string) => boolean) => (name: string) => {
-    if (!optional(name) || optInRead(name, reads)) return undefined
-    const fallbacks = fallbacksIn(reads, name)
-    return fallbacks.length === 1 ? fallbacks[0] : undefined
-  }
-
-const unsetValues = (
-  fallback: string,
-  set: Set<string>,
-  fallbackOf: (name: string) => string | undefined,
-): string[] => {
-  const value = tidy(fallback)
-  const read = varOf(value)
-  if (!read?.token.startsWith("--ui-")) return [value]
-  const next = set.has(read.token)
-    ? undefined
-    : (read.fallback ?? fallbackOf(read.token))
-  return [
-    value,
-    `var(${read.token})`,
-    ...(next === undefined ? [] : unsetValues(next, set, fallbackOf)),
-  ]
-}
-
-const restatedProblem = (
-  theme: string,
-  name: string,
-  value: string,
-  set: Set<string>,
-  fallbackOf: (name: string) => string | undefined,
-) => {
-  const fallback = fallbackOf(name)
-  if (fallback === undefined) return undefined
-  return unsetValues(fallback, set, fallbackOf).includes(tidy(value))
-    ? `${theme} sets ${name}: ${tidy(value)}, which is what the components read when it is unset (${tidy(fallback)}). Drop the line: a theme sets a component token only where it differs from the global or the chain the token already falls back to`
-    : undefined
-}
 
 const chainBases = (reads: Read[]) =>
   new Set(
@@ -533,6 +187,11 @@ const unneededProblem = (
   return `${name} is set by no example theme or Theme builder control, and no token falls back to it. Remove it and read what it falls back to: a token is added when a theme needs a value the globals and chains don't give, since one can be added in 6.x but not removed. A size step stays while a theme sets its family, and a token another one falls back to stays as the base of that chain`
 }
 
+const overridesIn = (css: string) =>
+  scanStylesheet(css)
+    .declarations.filter(({ property }) => property.startsWith("--ui-"))
+    .map(({ property, value }) => ({ name: property, value }))
+
 const exampleThemes = readdirSync("packages/opui/themes")
   .filter((file) => file.endsWith(".css"))
   .map((file) => ({
@@ -549,22 +208,6 @@ const builderTokens = new Set(
 )
 
 describe("global first", () => {
-  const optional = (name: string) =>
-    find(name)?.optional === true && !find(name)?.perComponent
-  const fallbackOf = plainFallback(componentReads, optional)
-
-  test("an example theme sets no component token to what the components read when it is unset", () => {
-    const problems = exampleThemes.flatMap(({ file, overrides }) => {
-      const set = new Set(overrides.map(({ name }) => name))
-      return overrides
-        .map(({ name, value }) =>
-          restatedProblem(file, name, value, set, fallbackOf),
-        )
-        .filter(Boolean)
-    })
-    expect(problems).toEqual([])
-  })
-
   test("every optional token is set by an example theme or the Theme builder, or is the base of a chain", () => {
     const set = new Set([
       ...builderTokens,
@@ -578,51 +221,6 @@ describe("global first", () => {
         .filter((token) => token.optional)
         .map((token) => unneededProblem(token.name, set, bases))
         .filter(Boolean),
-    ).toEqual([])
-  })
-
-  test("samples the restated value rule must flag and must keep", () => {
-    const { reads } = scanStylesheet(`
-      a { color: var(--ui-x-text-color, var(--ui-text-subtle)) }
-      a { padding: var(--ui-x-padding, var(--ui-y-padding, var(--ui-space-2))) }
-      a { gap: var(--ui-y-gap, var(--ui-space-2)) }
-      a { margin: var(--ui-x-gap, var(--ui-y-gap, var(--ui-space-2))) }
-      a { color: var(--ui-x-border-color) }
-      a { color: var(--ui-z-bg-color, red) } b { color: var(--ui-z-bg-color, blue) }
-    `)
-    const names = [
-      "--ui-x-border-color",
-      "--ui-x-gap",
-      "--ui-x-padding",
-      "--ui-x-text-color",
-      "--ui-y-gap",
-      "--ui-y-padding",
-      "--ui-z-bg-color",
-    ]
-    const of = plainFallback(reads, (name) => names.includes(name))
-    const problem = (name: string, value: string, set: string[] = []) =>
-      restatedProblem("a.css", name, value, new Set(set), of)
-    expect(problem("--ui-x-text-color", "var(--ui-text-subtle)")).toContain(
-      "Drop the line",
-    )
-    expect(problem("--ui-x-padding", "var( --ui-space-2 )")).toContain(
-      "Drop the line",
-    )
-    expect(problem("--ui-x-padding", "var(--ui-y-padding)")).toContain(
-      "Drop the line",
-    )
-    expect(problem("--ui-x-gap", "var(--ui-space-2)")).toContain(
-      "Drop the line",
-    )
-    expect(
-      [
-        problem("--ui-x-text-color", "var(--ui-text)"),
-        problem("--ui-x-padding", "var(--ui-space-2)", ["--ui-y-padding"]),
-        problem("--ui-x-gap", "var(--ui-space-2)", ["--ui-y-gap"]),
-        problem("--ui-x-border-color", "var(--ui-border-color)"),
-        problem("--ui-z-bg-color", "red"),
-        problem("--ui-text-subtle", "var(--ui-text-subtle)"),
-      ].filter(Boolean),
     ).toEqual([])
   })
 
@@ -649,5 +247,67 @@ describe("global first", () => {
         "--ui-avatar-size-x-small",
       ].map((name) => unneededProblem(name, set, bases)),
     ).toEqual([undefined, undefined, undefined, undefined])
+  })
+})
+
+const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
+  govuk: {
+    "contrast-revert": {
+      "--ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
+    },
+  },
+  shadcn: {
+    "contrast-revert": {
+      "--ui-on-primary": "14.2:1 or more on its --ui-primary",
+    },
+  },
+}
+
+describe("example themes", () => {
+  const data = tokenData(
+    JSON.parse(
+      generate({
+        read: (file: string) => readFileSync(file, "utf8"),
+        sheets: tokenSheets(),
+      }).outputs.get("packages/opui/tokens.json")!,
+    ),
+  )
+  const sheets = readdirSync("packages/opui/themes")
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => ({
+      name: file.replace(/\.css$/, ""),
+      sheet: scanStylesheet(
+        readFileSync(`packages/opui/themes/${file}`, "utf8"),
+      ),
+    }))
+
+  test.each(THEME_RULES)("pass the $id rule of the theme check", (rule) => {
+    expect(sheets).toHaveLength(6)
+    expect(
+      sheets.flatMap(({ name, sheet }) =>
+        rule(sheet, data, { exceptions: THEME_CHECK_EXCEPTIONS[name] }).map(
+          ({ line, message }) => `${name}.css:${line}: ${message}`,
+        ),
+      ),
+    ).toEqual([])
+  })
+
+  test("each exception is still needed", () => {
+    const flagged = new Set(
+      sheets.flatMap(({ name, sheet }) =>
+        THEME_RULES.flatMap((rule) =>
+          rule(sheet, data).map(({ token }) => `${name} ${rule.id} ${token}`),
+        ),
+      ),
+    )
+    expect(
+      Object.entries(THEME_CHECK_EXCEPTIONS)
+        .flatMap(([name, exceptions]) =>
+          Object.entries(exceptions).flatMap(([id, set]) =>
+            Object.keys(set).map((token) => `${name} ${id} ${token}`),
+          ),
+        )
+        .filter((key) => !flagged.has(key)),
+    ).toEqual([])
   })
 })

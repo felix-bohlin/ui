@@ -730,7 +730,7 @@ async function buildSkill() {
   const index = [
     "# References",
     "",
-    "Guides: `getting-started.md` (setup, with a section per framework), `theming.md` (colors, scopes, density, spacing, corners, fonts, elevation, motion and contrast) and `customizing.md` (the `theme.custom` layer and component properties).",
+    "Guides: `getting-started.md` (setup, with a section per framework), `theming.md` (colors, scopes, density, spacing, corners, fonts, elevation, motion and contrast) and `customizing.md` (the `theme.custom` layer, the rules of `npx opui-css check` for a theme and component properties).",
     "",
     "Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and Vue: the parts, props, classes, slots and notes they share, the component properties and theme tokens, then a section per framework with its import line, slots, hydration and an example.",
     "",

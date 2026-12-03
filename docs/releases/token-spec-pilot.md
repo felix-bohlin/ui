@@ -221,3 +221,13 @@ A review of the pull request against DTCG 2025.10 and other design systems found
 1. Name the three renames since `6.0.0-rc.7` in the pull request description, with the other changes since the last candidate. Fredahead, on rc.7, sets none of them.
 2. Decide whether the "`x`, so ..." shape of section 5 becomes a field.
 3. Take the gaps of section 7 one at a time, each with a theme that needs it, as the global first rule asks.
+
+## 13. The theme check
+
+The six theme rules of `tests/unit/theme-tokens.test.ts` ship in `npx opui-css check`, beside the three it had: pure functions in `packages/opui/bin/theme-rules.mjs` over the scanned stylesheet and `tokens.json`, each with an id, a severity and a section on the Customizing guide. The repo tests call the same functions on the example themes, on samples and on every value a Theme builder control writes.
+
+- **Data.** `tokens.json` gained `scopes`, on the 159 tokens `theme.css` and `core/palette.css` derive again on `.ui-scope` and `.ui-contrast-more`, read from their selectors, `queriedBy`, the components that test each of 6 switches with `@container style()`, read from the component CSS, and `unit: "em"` on `--ui-kbd-font-size`. `promise`, `fallback` and `scaledBy` were there.
+- **Errors** fail the command: `unknown-token`, `renamed-token`, `switch-value`, `switch-ancestor` and `every-scope`. **Warnings** print and pass: `contrast-revert`, `em-unit`, `restated-fallback` and `scaled-size`.
+- **Exceptions** are keyed by rule and token with a reason, in `checkTheme(css, { exceptions })` and in the file `--exceptions` reads. The example themes need two, the `CONTRAST_KEPT` entries for the GOV.UK tag text and the shadcn `--ui-on-primary`. The other seven pass without one, since the colors they sit on are literals the themes keep under more contrast too.
+- **Narrower than the tests were.** `scaled-size` reads `scaledBy` only, so a token with a font-relative default, such as `--ui-button-padding-inline` (`1.5ex`), is no longer held to `--ui-space-scale`. `contrast-revert` reads `promise` only, so `--ui-link-hover-text-color` is out, and the `--ui-text` lightness exemption, which read private limits of `theme.css`, is gone.
+- **Found.** The Theme builder's Field padding control writes a `rem` length that drops `--ui-space-scale`, and the builder hands back six colors under more contrast, not the text colors it writes.

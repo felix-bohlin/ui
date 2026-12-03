@@ -3669,6 +3669,76 @@
     "url": "/react/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-react-check",
+    "title": "Checking your theme",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check"
+  },
+  {
+    "id": "guide-customizing-react-check-contrast-revert",
+    "title": "contrast-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-contrast-revert"
+  },
+  {
+    "id": "guide-customizing-react-check-em-unit",
+    "title": "em-unit",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-em-unit"
+  },
+  {
+    "id": "guide-customizing-react-check-every-scope",
+    "title": "every-scope",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-every-scope"
+  },
+  {
+    "id": "guide-customizing-react-check-renamed-token",
+    "title": "renamed-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-renamed-token"
+  },
+  {
+    "id": "guide-customizing-react-check-restated-fallback",
+    "title": "restated-fallback",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-restated-fallback"
+  },
+  {
+    "id": "guide-customizing-react-check-scaled-size",
+    "title": "scaled-size",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-scaled-size"
+  },
+  {
+    "id": "guide-customizing-react-check-switch-ancestor",
+    "title": "switch-ancestor",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-switch-ancestor"
+  },
+  {
+    "id": "guide-customizing-react-check-switch-value",
+    "title": "switch-value",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-switch-value"
+  },
+  {
+    "id": "guide-customizing-react-check-unknown-token",
+    "title": "unknown-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-unknown-token"
+  },
+  {
     "id": "guide-customizing-react-component-properties",
     "title": "Local tokens",
     "page": "Customizing",

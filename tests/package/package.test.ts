@@ -843,6 +843,88 @@ describe("the opui-css command", () => {
     rmSync(path.join(dir, "broken.css"))
   })
 
+  test("check prints a theme warning with its rule's link and passes, and skips what --exceptions lists", () => {
+    writeFileSync(
+      path.join(dir, "keys.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-kbd-font-size: 12px;\n  }\n}",
+    )
+    const warned = opui("check", "keys.css")
+    expect(warned.status).toBe(0)
+    expect(warned.output).toContain(
+      "keys.css:3: warning: --ui-kbd-font-size: 12px sizes text",
+    )
+    expect(warned.output).toContain("[em-unit]")
+    expect(warned.output).toContain(
+      "em-unit: https://opui.dev/html/guide/customizing/#check-em-unit",
+    )
+    expect(warned.output).toContain("1 warning in 1 token in 1 stylesheet.")
+    writeFileSync(
+      path.join(dir, "exceptions.json"),
+      JSON.stringify({
+        "contrast-revert": { "--ui-on-primary": "14.2:1 on our primary" },
+        "em-unit": { "--ui-kbd-font-size": "our keys stay 12px" },
+      }),
+    )
+    const excepted = opui(
+      "check",
+      "keys.css",
+      "--exceptions",
+      "exceptions.json",
+    )
+    expect(excepted.status).toBe(0)
+    expect(excepted.output).not.toContain("keys.css:3")
+    expect(excepted.output).toContain(
+      "exceptions.json: warning: contrast-revert excepts --ui-on-primary, which no checked stylesheet needs. Remove it.",
+    )
+    writeFileSync(
+      path.join(dir, "exceptions.json"),
+      JSON.stringify({ "em-unti": { "--ui-kbd-font-size": "a reason" } }),
+    )
+    const refused = opui("check", "keys.css", "--exceptions", "exceptions.json")
+    expect(refused.status).not.toBe(0)
+    expect(refused.output).toContain(
+      "exceptions.json: em-unti is no rule of the theme check.",
+    )
+    expect(opui("skill", "--exceptions", "exceptions.json").output).toContain(
+      "--exceptions is an option of check.",
+    )
+    rmSync(path.join(dir, "keys.css"))
+    rmSync(path.join(dir, "exceptions.json"))
+  })
+
+  test("opui-css/check exports checkTheme, which runs without parse5", () => {
+    mkdirSync(path.join(work, "node_modules"))
+    symlinkSync(unpacked, path.join(work, "node_modules/opui-css"))
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        'import { checkTheme } from "opui-css/check"\nconsole.log(JSON.stringify(checkTheme(process.argv[1], { exceptions: { "every-scope": { "--ui-text": "a sample" } } })))',
+        ":root {\n  --ui-buton-hover: none;\n  --ui-text: oklch(0.3 0 0);\n}",
+      ],
+      { cwd: dir, encoding: "utf8" },
+    )
+    rmSync(path.join(work, "node_modules"), { force: true, recursive: true })
+    expect(result.stderr).toBe("")
+    const { excepted, problems, tokens } = JSON.parse(result.stdout)
+    expect(tokens).toBe(2)
+    expect(
+      problems.map(
+        ({ line, rule, severity }: { [key: string]: string }) =>
+          `${line} ${severity} ${rule}`,
+      ),
+    ).toEqual(["2 error unknown-token", "3 warning contrast-revert"])
+    expect(excepted).toEqual([
+      expect.objectContaining({
+        reason: "a sample",
+        rule: "every-scope",
+        token: "--ui-text",
+        url: "https://opui.dev/html/guide/customizing/#check-every-scope",
+      }),
+    ])
+  })
+
   describe("with parse5 installed", () => {
     beforeAll(() => {
       mkdirSync(path.join(work, "node_modules"))

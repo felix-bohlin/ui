@@ -3669,6 +3669,76 @@
     "url": "/html/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-html-check",
+    "title": "Checking your theme",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check"
+  },
+  {
+    "id": "guide-customizing-html-check-contrast-revert",
+    "title": "contrast-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-contrast-revert"
+  },
+  {
+    "id": "guide-customizing-html-check-em-unit",
+    "title": "em-unit",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-em-unit"
+  },
+  {
+    "id": "guide-customizing-html-check-every-scope",
+    "title": "every-scope",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-every-scope"
+  },
+  {
+    "id": "guide-customizing-html-check-renamed-token",
+    "title": "renamed-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-renamed-token"
+  },
+  {
+    "id": "guide-customizing-html-check-restated-fallback",
+    "title": "restated-fallback",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-restated-fallback"
+  },
+  {
+    "id": "guide-customizing-html-check-scaled-size",
+    "title": "scaled-size",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-scaled-size"
+  },
+  {
+    "id": "guide-customizing-html-check-switch-ancestor",
+    "title": "switch-ancestor",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-switch-ancestor"
+  },
+  {
+    "id": "guide-customizing-html-check-switch-value",
+    "title": "switch-value",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-switch-value"
+  },
+  {
+    "id": "guide-customizing-html-check-unknown-token",
+    "title": "unknown-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-unknown-token"
+  },
+  {
     "id": "guide-customizing-html-component-properties",
     "title": "Local tokens",
     "page": "Customizing",

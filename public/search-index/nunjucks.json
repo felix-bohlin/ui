@@ -3669,6 +3669,76 @@
     "url": "/nunjucks/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-nunjucks-check",
+    "title": "Checking your theme",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-contrast-revert",
+    "title": "contrast-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-contrast-revert"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-em-unit",
+    "title": "em-unit",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-em-unit"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-every-scope",
+    "title": "every-scope",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-every-scope"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-renamed-token",
+    "title": "renamed-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-renamed-token"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-restated-fallback",
+    "title": "restated-fallback",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-restated-fallback"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-scaled-size",
+    "title": "scaled-size",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-scaled-size"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-switch-ancestor",
+    "title": "switch-ancestor",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-switch-ancestor"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-switch-value",
+    "title": "switch-value",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-switch-value"
+  },
+  {
+    "id": "guide-customizing-nunjucks-check-unknown-token",
+    "title": "unknown-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-unknown-token"
+  },
+  {
     "id": "guide-customizing-nunjucks-component-properties",
     "title": "Local tokens",
     "page": "Customizing",

@@ -2,3 +2,34 @@ export declare function checkHtml(html: string): {
   fields: number
   problems: { line: number; message: string }[]
 }
+
+export type ThemeRule =
+  | "contrast-revert"
+  | "em-unit"
+  | "every-scope"
+  | "renamed-token"
+  | "restated-fallback"
+  | "scaled-size"
+  | "switch-ancestor"
+  | "switch-value"
+  | "unknown-token"
+
+export type ThemeProblem = {
+  line: number
+  message: string
+  rule: ThemeRule
+  severity: "error" | "warning"
+  token: string
+  url: string
+}
+
+export type ThemeExceptions = Partial<Record<ThemeRule, Record<string, string>>>
+
+export declare function checkTheme(
+  css: string,
+  options?: { exceptions?: ThemeExceptions; tokens?: object },
+): {
+  excepted: (ThemeProblem & { reason: string })[]
+  problems: ThemeProblem[]
+  tokens: number
+}

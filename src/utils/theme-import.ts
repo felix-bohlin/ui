@@ -22,8 +22,10 @@ const expandHex = (hex: string) => {
 
 const tokensIn = (css: string) => {
   const tokens: ThemeTokens = {}
-  for (const { property, value } of scanStylesheet(css).declarations) {
-    if (isSafeToken(property, value)) tokens[property] = value
+  for (const { property, scope, value } of scanStylesheet(css).declarations) {
+    if (!scope.contrast && isSafeToken(property, value)) {
+      tokens[property] = value
+    }
   }
   return tokens
 }

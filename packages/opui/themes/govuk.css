@@ -224,6 +224,7 @@
       html:not(.ui-contrast-normal) .ui-scope
     ) {
       --ui-border-color: revert-layer;
+      --ui-button-accent-filled: oklch(0.411 0.102 154.5);
       --ui-critical-fill: revert-layer;
       --ui-critical-text: revert-layer;
       --ui-focus-border-color: revert-layer;
@@ -244,6 +245,7 @@
 
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
     --ui-border-color: revert-layer;
+    --ui-button-accent-filled: oklch(0.411 0.102 154.5);
     --ui-critical-fill: revert-layer;
     --ui-critical-text: revert-layer;
     --ui-focus-border-color: revert-layer;

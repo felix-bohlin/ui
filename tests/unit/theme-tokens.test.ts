@@ -251,8 +251,16 @@ describe("global first", () => {
 })
 
 const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
+  bootstrap: {
+    "contrast-revert": {
+      "--ui-button-on-accent":
+        "white, 5.4:1 on the gray and 11.5:1 on the darker gray the theme sets under more contrast, and black, 10.2:1 on the dark mode gray",
+    },
+  },
   govuk: {
     "contrast-revert": {
+      "--ui-button-on-accent-filled":
+        "white, 5.3:1 on GOV.UK's green and 8.4:1 on the darker green the theme sets under more contrast",
       "--ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
     },
   },

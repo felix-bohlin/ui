@@ -49,6 +49,8 @@ const HANDBACK = [
   "--ui-text-subtle",
 ]
 
+const CONTRAST_FLOOR = new Map([["--ui-focus-ring-width", "3px"]])
+
 export const BRAND_SWATCHES = [
   { label: "Red", value: "oklch(0.626 0.193 23)" },
   { label: "Orange", value: "oklch(0.691 0.191 45)" },
@@ -172,8 +174,13 @@ export const customCss = (tokens: ThemeTokens, icons?: IconBlock | null) => {
     : []
   const entries = all.filter((entry) => !iconEntries.includes(entry))
   const handback = entries
-    .filter(([name]) => HANDBACK.includes(name))
-    .map(([name]): [string, string] => [name, "revert-layer"])
+    .filter(([name]) => HANDBACK.includes(name) || CONTRAST_FLOOR.has(name))
+    .map(([name, value]): [string, string] => [
+      name,
+      CONTRAST_FLOOR.has(name)
+        ? `max(${value}, ${CONTRAST_FLOOR.get(name)})`
+        : "revert-layer",
+    ])
   return [
     "@layer theme.custom {",
     ...(entries.length > 0

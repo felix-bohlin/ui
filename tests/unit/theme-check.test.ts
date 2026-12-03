@@ -40,6 +40,8 @@ const messages = (css: string) =>
 
 const BUILDER_EXCEPTIONS = {
   "contrast-revert": {
+    "--ui-button-on-accent":
+      "the Gray option of Default controls writes white, 5.3:1 on --ui-neutral and 8.5:1 under more contrast, and black, 11.3:1 on --ui-neutral-text in dark mode and 15.6:1 under more contrast",
     "--ui-text":
       "the Theme builder hands back only the border, helper text, focus and subtle text colors under more contrast (HANDBACK in src/utils/theme.ts), and holds the text colors it writes to their promise in normal mode",
     "--ui-text-strong":
@@ -50,10 +52,6 @@ const BUILDER_EXCEPTIONS = {
       "the Hover effect control writes the default too, so it replaces a preset's effect",
     "--ui-button-radius":
       "the Button shape control writes --ui-radius, so it replaces a preset's --ui-control-radius",
-  },
-  "scaled-size": {
-    "--ui-field-padding-inline":
-      "the Field padding control writes a rem length without the space scale Card padding has, a TODO.md item",
   },
 }
 

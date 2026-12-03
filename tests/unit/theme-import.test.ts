@@ -56,6 +56,17 @@ describe("parsePaste", () => {
     })
   })
 
+  test("reads an export back without the values it sets under more contrast", () => {
+    const tokens = {
+      "--ui-focus-ring-width": "1px",
+      "--ui-text-subtle": "oklch(0.68 0 0)",
+    }
+    expect(parsePaste(exportCss({ preset: null, tokens }))).toEqual({
+      kind: "css",
+      theme: { preset: null, tokens },
+    })
+  })
+
   test("recognizes an export built on a preset", () => {
     const paste = parsePaste(
       exportCss({ preset: "material", tokens: { "--ui-radius": "0" } }),

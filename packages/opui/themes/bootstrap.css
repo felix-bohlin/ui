@@ -317,6 +317,10 @@
       --ui-accordion-summary-open-text-color: revert-layer;
       --ui-border-color: revert-layer;
       --ui-border-color-raised: var(--ui-border-color);
+      --ui-button-accent: light-dark(
+        oklch(0.345 0.013 248),
+        oklch(0.77 0.014 248)
+      );
       --ui-code-text-color: revert-layer;
       --ui-field-border-color: revert-layer;
       --ui-field-focus-border-color: revert-layer;
@@ -333,6 +337,10 @@
     --ui-accordion-summary-open-text-color: revert-layer;
     --ui-border-color: revert-layer;
     --ui-border-color-raised: var(--ui-border-color);
+    --ui-button-accent: light-dark(
+      oklch(0.345 0.013 248),
+      oklch(0.77 0.014 248)
+    );
     --ui-code-text-color: revert-layer;
     --ui-field-border-color: revert-layer;
     --ui-field-focus-border-color: revert-layer;

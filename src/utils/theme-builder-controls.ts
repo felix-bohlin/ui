@@ -196,7 +196,10 @@ const BUTTON_PADDING_TOKENS = [
 
 const buttonPadding = (values: string[]) =>
   Object.fromEntries(
-    BUTTON_PADDING_TOKENS.map((token, index) => [token, values[index]]),
+    BUTTON_PADDING_TOKENS.map((token, index) => [
+      token,
+      `calc(${values[index]} * var(${SCALE_KNOBS.space}))`,
+    ]),
   )
 
 const SWITCH_TOKENS = [
@@ -1370,7 +1373,7 @@ export const GROUPS: ControlGroup[] = [
             tokens: {
               ...revert("--ui-control-accent", "--ui-control-on-accent"),
               "--ui-button-accent":
-                "light-dark(oklch(0.525 0.017 245), oklch(0.77 0.014 248))",
+                "light-dark(var(--ui-neutral), var(--ui-neutral-text))",
               "--ui-button-on-accent": "light-dark(oklch(1 0 0), oklch(0 0 0))",
             },
             value: "gray",
@@ -1529,6 +1532,7 @@ export const GROUPS: ControlGroup[] = [
         label: "Field padding",
         max: 1.25,
         min: 0.25,
+        scale: "space",
         step: 0.125,
         tier: "fine",
         token: "--ui-field-padding-inline",

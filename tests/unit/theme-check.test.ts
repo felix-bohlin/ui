@@ -165,7 +165,7 @@ describe("theme check", () => {
     })
   })
 
-  test("samples tokenData must read: the facts under $extensions.opui and the default as CSS", () => {
+  test("samples tokenData must read: the facts under $extensions.opui and the default as CSS, an alias as a var()", () => {
     const sample = tokenData({
       x: {
         "ui-x-gap": {
@@ -180,6 +180,14 @@ describe("theme check", () => {
             },
           },
           $value: "shade",
+        },
+        "ui-x-inset": {
+          $extensions: { opui: { cssVar: "--ui-x-inset", kind: "optional" } },
+          $value: "{x.ui-x-gap}",
+        },
+        "ui-x-margin": {
+          $extensions: { opui: { cssVar: "--ui-x-margin", kind: "optional" } },
+          $value: "{z.ui-z-gap}",
         },
         "ui-x-size": {
           $extensions: { opui: { cssVar: "--ui-x-size", kind: "declared" } },
@@ -219,6 +227,11 @@ describe("theme check", () => {
           value: "shade",
         },
       ],
+      [
+        "--ui-x-inset",
+        { cssVar: "--ui-x-inset", kind: "optional", value: "var(--ui-x-gap)" },
+      ],
+      ["--ui-x-margin", { cssVar: "--ui-x-margin", kind: "optional" }],
       [
         "--ui-x-size",
         { cssVar: "--ui-x-size", kind: "declared", value: "2rem" },
@@ -552,6 +565,7 @@ describe("theme rules", () => {
         "    --ui-button-on-accent-filled: var(--ui-control-on-accent);",
         "    --ui-button-on-accent-filled: var(--ui-button-on-accent, var(--ui-control-on-accent, var(--ui-palette-on-strong)));",
         "    --ui-button-edge: none;",
+        "    --ui-button-radius: var(--ui-radius);",
       ].flatMap((line) => flagged(restatedFallback, theme(line))),
     ).toEqual([
       "3 --ui-chip-text-color",
@@ -559,6 +573,7 @@ describe("theme rules", () => {
       "3 --ui-button-on-accent-filled",
       "3 --ui-button-on-accent-filled",
       "3 --ui-button-edge",
+      "3 --ui-button-radius",
     ])
     expect(
       [

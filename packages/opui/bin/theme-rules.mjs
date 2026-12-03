@@ -125,9 +125,10 @@ const byToken = (sheet) =>
 
 /**
  * @param {any} token
+ * @param {Map<string, string>} paths
  * @returns {string | undefined}
  */
-const cssValue = (token) => {
+const cssValue = (token, paths) => {
   const { $value } = token
   const { css } = token.$extensions.opui
   if (css !== undefined) return String(css)
@@ -135,7 +136,11 @@ const cssValue = (token) => {
   if ($value !== null && typeof $value === "object" && "unit" in $value) {
     return `${$value.value}${$value.unit}`
   }
-  return typeof $value === "object" ? undefined : String($value)
+  if (typeof $value === "object") return undefined
+  const alias = String($value).match(/^\{(.+)\}$/)?.[1]
+  if (alias === undefined) return String($value)
+  const target = paths.get(alias)
+  return target === undefined ? undefined : `var(${target})`
 }
 
 /**
@@ -145,16 +150,24 @@ const cssValue = (token) => {
 export const tokenData = (tokens) => {
   /** @type {TokenData} */
   const data = new Map()
-  const groups =
-    tokens && typeof tokens === "object" ? Object.values(tokens) : []
-  for (const group of groups) {
-    if (!group || typeof group !== "object") continue
-    for (const token of Object.values(group)) {
-      const opui = token?.$extensions?.opui
-      if (typeof opui?.cssVar !== "string") continue
-      const value = cssValue(token)
-      data.set(opui.cssVar, { ...opui, ...(value !== undefined && { value }) })
-    }
+  const groups = Object.entries(
+    tokens && typeof tokens === "object" ? tokens : {},
+  ).flatMap(([key, group]) =>
+    group && typeof group === "object"
+      ? Object.entries(group).flatMap(([name, token]) =>
+          typeof token?.$extensions?.opui?.cssVar === "string"
+            ? [{ path: `${key}.${name}`, token }]
+            : [],
+        )
+      : [],
+  )
+  const paths = new Map(
+    groups.map(({ path, token }) => [path, token.$extensions.opui.cssVar]),
+  )
+  for (const { token } of groups) {
+    const { opui } = token.$extensions
+    const value = cssValue(token, paths)
+    data.set(opui.cssVar, { ...opui, ...(value !== undefined && { value }) })
   }
   return data
 }
@@ -423,8 +436,13 @@ export const emUnit = rule("em-unit", "warning", (sheet, data) =>
 const unsetValues = (chain, set, data) => {
   const [head, ...rest] = chain
   if (!head.startsWith("--")) return [tidy(head)]
+  const facts = data.get(head)
   const stops =
-    set.has(head) || data.get(head)?.value !== undefined || rest.length === 0
+    set.has(head) ||
+    rest.length === 0 ||
+    (facts?.kind !== "optional" &&
+      facts?.kind !== "opt-in" &&
+      facts?.value !== undefined)
   return [
     nested(chain),
     `var(${head})`,

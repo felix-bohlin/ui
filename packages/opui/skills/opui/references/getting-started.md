@@ -229,20 +229,20 @@ Vite also prints warnings like `'scroll-button' is not recognized as a valid pse
 
 A few features need a script in plain HTML:
 
-| Feature | What it does | Import |
+| Feature | Import | What it does |
 | --- | --- | --- |
-| [Character count](https://opui.dev/html/components/field.md#character-count) | Counts the characters left, in a Field | `opui-css/elements/character-count.js` |
-| [Close on navigate](https://opui.dev/html/components/drawer.md#navigation) | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates | `opui-css/elements/close-on-navigate.js` |
-| [Copy](https://opui.dev/html/components/copy.md) | Copies text or a field's value | `opui-css/elements/copy.js` |
-| [Dismissible callout](https://opui.dev/html/components/callout.md#dismissible) | Hides a callout with its close button | `opui-css/elements/callout.js` |
-| [File upload](https://opui.dev/html/components/file-upload.md) | Fires `select` for picked and dropped files and `remove` for a file's remove button | `opui-css/elements/file-upload.js` |
-| [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | Sets `indeterminate` from `data-indeterminate` | `opui-css/css/js/checkbox.js` |
-| [Step button](https://opui.dev/html/components/number-field.md) | Steps a number input's value with its button | `opui-css/elements/step-button.js` |
-| [Password toggle](https://opui.dev/html/components/text-field.md#password-toggle) | Shows and hides the password | `opui-css/elements/password-toggle.js` |
-| [Reactions](https://opui.dev/html/components/message.md#saving-reactions) | Asks your server before a reaction changes | `opui-css/elements/reactions.js` |
-| [Select all](https://opui.dev/html/components/checkbox.md#select-all) | Checks or clears a group of checkboxes from one | `opui-css/elements/select-all.js` |
-| [Sortable table](https://opui.dev/html/components/table.md#sorting) | Sorts the rows by a column | `opui-css/elements/sortable-table.js` |
-| [Toast](https://opui.dev/html/components/toast.md) | Shows toasts and dismisses them | `opui-css/elements/toaster.js` |
+| [Character count](https://opui.dev/html/components/field.md#character-count) | `opui-css/elements/character-count.js` | Counts the characters left, in a Field |
+| [Close on navigate](https://opui.dev/html/components/drawer.md#navigation) | `opui-css/elements/close-on-navigate.js` | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates |
+| [Copy](https://opui.dev/html/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
+| [Dismissible callout](https://opui.dev/html/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
+| [File upload](https://opui.dev/html/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
+| [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | `opui-css/css/js/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
+| [Step button](https://opui.dev/html/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
+| [Password toggle](https://opui.dev/html/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
+| [Reactions](https://opui.dev/html/components/message.md#saving-reactions) | `opui-css/elements/reactions.js` | Asks your server before a reaction changes |
+| [Select all](https://opui.dev/html/components/checkbox.md#select-all) | `opui-css/elements/select-all.js` | Checks or clears a group of checkboxes from one |
+| [Sortable table](https://opui.dev/html/components/table.md#sorting) | `opui-css/elements/sortable-table.js` | Sorts the rows by a column |
+| [Toast](https://opui.dev/html/components/toast.md) | `opui-css/elements/toaster.js` | Shows toasts and dismisses them |
 
 Without a bundler, add this import map to the `head`:
 
@@ -549,20 +549,20 @@ A [Field](https://opui.dev/nunjucks/components/field.md) wraps your own control.
 
 The macros render markup only. A few features need a script:
 
-| Feature | What it does | Import |
+| Feature | Import | What it does |
 | --- | --- | --- |
-| [Character count](https://opui.dev/nunjucks/components/field.md#character-count) | Counts the characters left, in a Field | `opui-css/elements/character-count.js` |
-| [Close on navigate](https://opui.dev/nunjucks/components/drawer.md#navigation) | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates | `opui-css/elements/close-on-navigate.js` |
-| [Copy](https://opui.dev/nunjucks/components/copy.md) | Copies text or a field's value | `opui-css/elements/copy.js` |
-| [Dismissible callout](https://opui.dev/nunjucks/components/callout.md#dismissible) | Hides a callout with its close button | `opui-css/elements/callout.js` |
-| [File upload](https://opui.dev/nunjucks/components/file-upload.md) | Fires `select` for picked and dropped files and `remove` for a file's remove button | `opui-css/elements/file-upload.js` |
-| [Indeterminate checkbox](https://opui.dev/nunjucks/components/checkbox.md#indeterminate) | Sets `indeterminate` from `data-indeterminate` | `opui-css/css/js/checkbox.js` |
-| [Step button](https://opui.dev/nunjucks/components/number-field.md) | Steps a number input's value with its button | `opui-css/elements/step-button.js` |
-| [Password toggle](https://opui.dev/nunjucks/components/text-field.md#password-toggle) | Shows and hides the password | `opui-css/elements/password-toggle.js` |
-| [Reactions](https://opui.dev/nunjucks/components/message.md#saving-reactions) | Asks your server before a reaction changes | `opui-css/elements/reactions.js` |
-| [Select all](https://opui.dev/nunjucks/components/checkbox.md#select-all) | Checks or clears a group of checkboxes from one | `opui-css/elements/select-all.js` |
-| [Sortable table](https://opui.dev/nunjucks/components/table.md#sorting) | Sorts the rows by a column | `opui-css/elements/sortable-table.js` |
-| [Toast](https://opui.dev/nunjucks/components/toast.md) | Shows toasts and dismisses them | `opui-css/elements/toaster.js` |
+| [Character count](https://opui.dev/nunjucks/components/field.md#character-count) | `opui-css/elements/character-count.js` | Counts the characters left, in a Field |
+| [Close on navigate](https://opui.dev/nunjucks/components/drawer.md#navigation) | `opui-css/elements/close-on-navigate.js` | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates |
+| [Copy](https://opui.dev/nunjucks/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
+| [Dismissible callout](https://opui.dev/nunjucks/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
+| [File upload](https://opui.dev/nunjucks/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
+| [Indeterminate checkbox](https://opui.dev/nunjucks/components/checkbox.md#indeterminate) | `opui-css/css/js/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
+| [Step button](https://opui.dev/nunjucks/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
+| [Password toggle](https://opui.dev/nunjucks/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
+| [Reactions](https://opui.dev/nunjucks/components/message.md#saving-reactions) | `opui-css/elements/reactions.js` | Asks your server before a reaction changes |
+| [Select all](https://opui.dev/nunjucks/components/checkbox.md#select-all) | `opui-css/elements/select-all.js` | Checks or clears a group of checkboxes from one |
+| [Sortable table](https://opui.dev/nunjucks/components/table.md#sorting) | `opui-css/elements/sortable-table.js` | Sorts the rows by a column |
+| [Toast](https://opui.dev/nunjucks/components/toast.md) | `opui-css/elements/toaster.js` | Shows toasts and dismisses them |
 
 Without a bundler, copy the scripts to your site:
 

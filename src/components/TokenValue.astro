@@ -1,0 +1,64 @@
+---
+import { Button, Copy } from "opui-css/astro"
+import { valueLines } from "../utils/value-lines"
+
+type Props = {
+  value: string
+}
+
+const { value } = Astro.props
+const lines = valueLines(value)
+const id = Astro.locals.$id("token-value")
+---
+
+{lines.length > 1 ? (
+  <Copy id={id}>
+    <code class="value">
+      {lines.map((line, index) => <Fragment>
+        {index > 0 &&
+          !lines[index - 1].text.endsWith("(") &&
+          !line.text.startsWith(")") &&
+          " "}
+        <span class="line" style={`--depth: ${line.depth}`}>{line.text}</span>
+      </Fragment>)}
+    </code>
+    <Button
+      class="token-copy"
+      command="--copy"
+      commandfor={id}
+      size="small"
+      variant="tonal"
+    >
+      Copy
+    </Button>
+  </Copy>
+) : (
+  <code>{value}</code>
+)}
+
+<style>
+  :global(.token-copy) {
+    display: none;
+  }
+
+  @container (width < 36rem) {
+    :global(tr[data-expanded] > :is([data-fold], [data-overflow])) .value {
+      border-radius: var(--ui-radius);
+      display: block;
+      padding: var(--size-2) var(--size-3);
+    }
+
+    :global(tr[data-expanded] > :is([data-fold], [data-overflow])) .line {
+      display: block;
+      padding-inline-start: calc(var(--depth) * 2ch + 2ch);
+      text-indent: -2ch;
+    }
+
+    :global(tr[data-expanded] > :is([data-fold], [data-overflow]) .token-copy) {
+      display: flex;
+      inline-size: fit-content;
+      margin-block-start: var(--size-2);
+      margin-inline-start: auto;
+    }
+  }
+</style>

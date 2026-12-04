@@ -62,9 +62,9 @@ The bootstrap, brutalist, govuk, material and vice-city themes derive their prim
 
 ## From token files
 
-A design token tool, such as Terrazzo or Style Dictionary, can write your theme from [`tokens.json`](https://opui.dev/html/guide/theme-tokens.md#tokens-json) or a theme's [token export](https://opui.dev/html/guide/theme-tokens.md#token-export). Write only the tokens you change. A resolved value stops following what the package computes it from: `--ui-control-size: 40px` ignores `--ui-density`, a gap in `px` ignores `--ui-space-scale`, and a color no longer changes with more contrast. Run [`npx opui-css check`](#check) on the file it writes, which flags those lines. The [Theme builder](https://opui.dev/theme-builder.md) exports just your changes as design tokens.
+A design token tool, such as Terrazzo or Style Dictionary, can write your theme from [`tokens.json`](https://opui.dev/html/guide/theme-tokens.md#tokens-json) or a theme's [token export](https://opui.dev/html/guide/theme-tokens.md#token-export), and with no setup it writes each token under its own name, like `--ui-card-padding`. Write only the tokens you change. A resolved value stops following what the package computes it from: `--ui-control-size: 40px` ignores `--ui-density`, a gap in `px` ignores `--ui-space-scale`, and a color no longer changes with more contrast. Run [`npx opui-css check`](#check) on the file it writes, which flags those lines. **Design tokens** in the [Theme builder](https://opui.dev/theme-builder.md) downloads just your changes, or every setting when you ask for it.
 
-Both files put each token at the top level, under its CSS variable without the dashes, like `ui-card-padding`. To have a group per section, like `spacing.ui-space-4`, convert either file, or a token file of your own, and back:
+Both files put each token at the top level, under its CSS variable without the dashes, like `ui-card-padding`, which suits code tools. Design tools show groups as folders. To have a group per section, like `spacing.ui-space-4`, convert either file, or a token file of your own, and back, or pick Folders in the Theme builder:
 
 ```sh
 npx opui-css tokens --grouped tokens.json -o grouped.json

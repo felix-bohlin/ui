@@ -182,16 +182,6 @@ aside.sidebar {
   #main-content .docs-table .scroll {
     mask-image: none;
   }
-
-  #main-content .docs-table[data-collapsed] tbody > tr {
-    display: table-row;
-  }
-
-  @container (width < 36rem) {
-    #main-content .docs-table[data-collapsed] tbody > tr {
-      display: block;
-    }
-  }
 }
 
 .vi-on {

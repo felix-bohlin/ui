@@ -325,14 +325,22 @@ const rows = runs
       display: none;
     }
 
-    :global(tr > [hidden="until-found"]) {
-      border-block: none;
-      padding-block: 0;
+    @media screen {
+      :global(tr > [hidden="until-found"]) {
+        border-block: none;
+        padding-block: 0;
+      }
+
+      :global(tr:not(:has(> :not([hidden="until-found"])))) {
+        contain: strict;
+        display: block;
+      }
     }
 
-    :global(tr:not(:has(> :not([hidden="until-found"])))) {
-      contain: strict;
-      display: block;
+    @media print {
+      :global([hidden="until-found"]) {
+        content-visibility: visible;
+      }
     }
   }
 
@@ -344,8 +352,10 @@ const rows = runs
       );
     }
 
-    :global(tbody > .docs-table-group:has(+ tr[data-beyond])) {
-      display: none;
+    @media screen {
+      :global(tbody > .docs-table-group:has(+ tr[data-beyond])) {
+        display: none;
+      }
     }
   }
 
@@ -401,10 +411,12 @@ const rows = runs
         border-block-end: none;
       }
 
-      :global(tr:has(> [hidden="until-found"])) {
-        border-block-end: none;
-        padding-block: 0;
-        row-gap: 0;
+      @media screen {
+        :global(tr:has(> [hidden="until-found"])) {
+          border-block-end: none;
+          padding-block: 0;
+          row-gap: 0;
+        }
       }
 
       :global(tr.docs-table-group) {

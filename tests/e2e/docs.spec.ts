@@ -707,6 +707,25 @@ test("in print, code blocks wrap and the sidebar, contents and footer are hidden
   }
 })
 
+test("in print, a collapsed docs table shows its rows as the expanded table does", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 794, width: 1123 })
+  await page.goto("/html/components/accordion/")
+  await page.emulateMedia({ media: "print" })
+  const table = page.locator(".docs-table[data-count]").first()
+  await expect(table).toHaveAttribute("data-collapsed")
+  const heights = () =>
+    table
+      .locator("tbody > tr")
+      .evaluateAll((rows) =>
+        rows.map((row) => Math.round(row.getBoundingClientRect().height)),
+      )
+  const collapsed = await heights()
+  await table.evaluate((element) => element.removeAttribute("data-collapsed"))
+  await expect.poll(heights).toEqual(collapsed)
+})
+
 for (const [path, selector, name, width] of [
   ["/html/guide/migrating/", "#main-content table:not([class])", null, 320],
 ] as const) {

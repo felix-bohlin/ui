@@ -415,9 +415,16 @@ export const scaleProblems = (tokens: CatalogToken[]) => {
           ]
         : []
     }
-    if (!named || read || !absoluteLength(token.value)) return []
+    if (!named || read === named) return []
+    const what = named === "--ui-space-scale" ? "a space" : "the size of a part"
+    if (read) {
+      return [
+        `${at} names ${what}, so a theme expects it to follow ${named}, but its default ${token.value} follows ${read}: scale the default by ${named} instead`,
+      ]
+    }
+    if (!absoluteLength(token.value)) return []
     return [
-      `${at} names ${named === "--ui-space-scale" ? "a space" : "the size of a part"}, so a theme expects it to follow ${named}, but its default ${token.value} is an absolute length that doesn't: scale the default by ${named}, make it relative to the text, or say in the entry's unscaled why it follows neither`,
+      `${at} names ${what}, so a theme expects it to follow ${named}, but its default ${token.value} is an absolute length that doesn't: scale the default by ${named}, make it relative to the text, or say in the entry's unscaled why it follows neither`,
     ]
   })
 }

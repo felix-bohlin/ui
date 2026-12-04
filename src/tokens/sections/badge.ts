@@ -24,7 +24,7 @@ export default {
     },
     {
       description: { what: "Size of a `Badge` with `.ui-dot`" },
-      fallback: "var(--ui-space-2)",
+      fallback: "calc(0.5rem * var(--ui-density))",
       kind: "optional",
       part: "dot",
       property: "size",
@@ -37,7 +37,7 @@ export default {
     },
     {
       description: { what: "Height and least width of a `Badge` with a count" },
-      fallback: "var(--ui-space-5)",
+      fallback: "calc(1.25rem * var(--ui-density))",
       kind: "optional",
       property: "size",
     },

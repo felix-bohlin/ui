@@ -79,8 +79,8 @@
     --ui-drawer-block-radius: var(--ui-dialog-radius);
     --ui-drawer-block-size: calc-size(auto, min(size, 80dvb));
     --ui-drawer-divider-border-width: 0px;
-    --ui-drawer-handle-block-size: calc(0.5rem * var(--ui-space-scale));
-    --ui-drawer-handle-inline-size: calc(6.25rem * var(--ui-space-scale));
+    --ui-drawer-handle-block-size: calc(0.5rem * var(--ui-density));
+    --ui-drawer-handle-inline-size: calc(6.25rem * var(--ui-density));
     --ui-drawer-inline-size: min(24rem, 75vi);
     --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
     --ui-drawer-title-font-size: var(--ui-font-size-h6);
@@ -142,7 +142,7 @@
     --ui-palette-chroma: 0;
     --ui-primary-source: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
     --ui-primary-tonal: var(--ui-surface-tonal);
-    --ui-progress-block-size: calc(0.5rem * var(--ui-space-scale));
+    --ui-progress-block-size: calc(0.5rem * var(--ui-density));
     --ui-radio-checked-bg-color: transparent;
     --ui-radio-dot-bg-color: var(--ui-primary);
     --ui-radius: 0.875rem;
@@ -191,6 +191,7 @@
       var(--ui-surface),
       var(--ui-surface-raised)
     );
+    --ui-switch-thumb-inset: calc(0.0625rem * var(--ui-space-scale));
     --ui-switch-thumb-size: calc(1rem * var(--ui-density) / 0.9);
     --ui-switch-track-block-size: calc(1.15rem * var(--ui-density) / 0.9);
     --ui-switch-track-inline-size: calc(2rem * var(--ui-density) / 0.9);

@@ -15,7 +15,7 @@ export default {
         note: "A round progress keeps its own size.",
         what: "Height of the track of a `Progress` bar or a `Meter`",
       },
-      fallback: "var(--ui-space-1)",
+      fallback: "calc(0.25rem * var(--ui-density))",
       kind: "optional",
       property: "size",
     },

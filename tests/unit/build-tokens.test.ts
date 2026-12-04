@@ -126,7 +126,6 @@ test("lists every token that says in its own words what an unset theme gets, tho
     "--ui-surface-overlay",
     "--ui-switch-thumb-border-color",
     "--ui-switch-thumb-checked-bg-color",
-    "--ui-switch-thumb-inset",
     "--ui-switch-track-bg-color",
     "--ui-table-row-hover-bg-color",
     "--ui-tabs-selected-bg-color",
@@ -237,7 +236,8 @@ test("tokens.json lists the scopes theme.css derives a token on again, the compo
 test("tokens.json gives a length token the primitive its default reads as scaledBy, and none to one whose default reads neither", () => {
   expect(opui("--ui-card-padding")?.scaledBy).toBe("--ui-space-scale")
   expect(opui("--ui-button-size")?.scaledBy).toBe("--ui-density")
-  expect(opui("--ui-badge-size")?.scaledBy).toBe("--ui-space-scale")
+  expect(opui("--ui-badge-size")?.scaledBy).toBe("--ui-density")
+  expect(opui("--ui-switch-thumb-inset")?.scaledBy).toBe("--ui-space-scale")
   expect(opui("--ui-button-padding-inline")).not.toHaveProperty("scaledBy")
   expect(opui("--ui-tabs-size")).not.toHaveProperty("scaledBy")
   expect(opui("--ui-range-thumb-size")).not.toHaveProperty("scaledBy")
@@ -302,6 +302,11 @@ test("samples the scale check must flag and must keep", () => {
         token("--ui-card-gap", "var(--ui-space-4)"),
         token("--ui-card-padding", "var(--ui-card-gap)", "a reason"),
       ],
+      [
+        token("--ui-space-5", "calc(1.25rem * var(--ui-space-scale))"),
+        token("--ui-badge-size", "var(--ui-space-5)"),
+      ],
+      [token("--ui-card-gap", "calc(1rem * var(--ui-density))")],
     ].flatMap(problemsOf),
   ).toEqual([
     "--ui-card-gap",
@@ -309,6 +314,8 @@ test("samples the scale check must flag and must keep", () => {
     "--ui-card-radius",
     "--ui-card-padding",
     "--ui-card-padding",
+    "--ui-badge-size",
+    "--ui-card-gap",
   ])
   expect(scaleProblems([token("--ui-card-gap", "12px")])).toEqual([
     expect.stringContaining(
@@ -316,7 +323,18 @@ test("samples the scale check must flag and must keep", () => {
     ),
   ])
   expect(
+    scaleProblems([
+      token("--ui-space-5", "calc(1.25rem * var(--ui-space-scale))"),
+      token("--ui-badge-size", "var(--ui-space-5)"),
+    ]),
+  ).toEqual([
+    expect.stringContaining(
+      "names the size of a part, so a theme expects it to follow --ui-density, but its default var(--ui-space-5) follows --ui-space-scale",
+    ),
+  ])
+  expect(
     [
+      [token("--ui-badge-size", "calc(1.25rem * var(--ui-density))")],
       [token("--ui-card-gap", "var(--ui-space-4)")],
       [token("--ui-tabs-size", "auto")],
       [token("--ui-card-header-gap", "0px")],

@@ -9,6 +9,8 @@
       0.625rem * var(--ui-space-scale) / 1.25
     );
     --ui-backdrop-blur: 0px;
+    --ui-badge-dot-size: calc(0.625rem * var(--ui-density));
+    --ui-badge-size: calc(1.5625rem * var(--ui-density));
     --ui-border-color: light-dark(oklch(0.851 0 0), oklch(0.404 0 0));
     --ui-border-color-raised: var(--ui-border-color);
     --ui-breadcrumb-font-size: var(--ui-font-size-small);
@@ -153,6 +155,7 @@
       oklch(from var(--ui-palette-source) 0.497 0.125 calc(h - 0.1)),
       oklch(from var(--ui-palette-source) 0.765 0.069 calc(h - 5.2))
     );
+    --ui-progress-block-size: calc(0.3125rem * var(--ui-density));
     --ui-radius: 0px;
     --ui-rhythm-step: 0.125rem;
     --ui-rich-text-flow-gap: calc(
@@ -185,6 +188,7 @@
     --ui-surface-raised: light-dark(oklch(1 0 0), oklch(0.2 0 0));
     --ui-surface-tonal: light-dark(oklch(0.964 0 0), oklch(0.26 0 0));
     --ui-switch-thumb-bg-color: var(--ui-field-border-color);
+    --ui-switch-thumb-inset: calc(0.25rem * var(--ui-space-scale) / 1.25);
     --ui-switch-track-bg-color: var(--ui-surface);
     --ui-table-border-width: 0px;
     --ui-table-caption-font-size: var(--ui-font-size-h3);

@@ -203,6 +203,7 @@ const buttonPadding = (values: string[]) =>
   )
 
 const SWITCH_TOKENS = [
+  "--ui-switch-thumb-inset",
   "--ui-switch-thumb-size",
   "--ui-switch-track-block-size",
   "--ui-switch-track-inline-size",
@@ -1137,6 +1138,8 @@ export const GROUPS: ControlGroup[] = [
           {
             label: "Compact",
             tokens: {
+              "--ui-switch-thumb-inset":
+                "calc(0.125rem * var(--ui-space-scale))",
               "--ui-switch-thumb-size": "calc(0.75rem * var(--ui-density))",
               "--ui-switch-track-block-size": "calc(1rem * var(--ui-density))",
               "--ui-switch-track-inline-size": "calc(2rem * var(--ui-density))",
@@ -1147,6 +1150,7 @@ export const GROUPS: ControlGroup[] = [
             label: "Wide",
             tokens: {
               ...revert("--ui-switch-thumb-size"),
+              "--ui-switch-thumb-inset": "calc(0.5rem * var(--ui-space-scale))",
               "--ui-switch-track-block-size": "calc(2rem * var(--ui-density))",
               "--ui-switch-track-inline-size":
                 "calc(3.25rem * var(--ui-density))",

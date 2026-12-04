@@ -1580,7 +1580,7 @@
     "type": "dimension"
   },
   "--ui-badge-dot-size": {
-    "fallback": "var(--ui-space-2)",
+    "fallback": "calc(0.5rem * var(--ui-density))",
     "group": "badge",
     "kind": "optional",
     "type": "dimension"
@@ -1592,7 +1592,7 @@
     "type": "dimension"
   },
   "--ui-badge-size": {
-    "fallback": "var(--ui-space-5)",
+    "fallback": "calc(1.25rem * var(--ui-density))",
     "group": "badge",
     "kind": "optional",
     "type": "dimension"
@@ -2073,14 +2073,14 @@
     "type": "color"
   },
   "--ui-drawer-handle-block-size": {
-    "fallback": "var(--ui-space-1)",
+    "fallback": "calc(0.25rem * var(--ui-density))",
     "group": "drawer",
     "kind": "optional",
     "presence": true,
     "type": "dimension"
   },
   "--ui-drawer-handle-inline-size": {
-    "fallback": "var(--ui-space-8)",
+    "fallback": "calc(2rem * var(--ui-density))",
     "group": "drawer",
     "kind": "optional",
     "presence": true,
@@ -2283,7 +2283,7 @@
     "type": "dimension"
   },
   "--ui-progress-block-size": {
-    "fallback": "var(--ui-space-1)",
+    "fallback": "calc(0.25rem * var(--ui-density))",
     "group": "progress",
     "kind": "optional",
     "type": "dimension"
@@ -3138,7 +3138,7 @@
     "type": "dimension"
   },
   "--ui-switch-thumb-inset": {
-    "fallback": "round(down, (round(var(--ui-switch-track-block-size), 1px) - round(var(--ui-switch-thumb-size), 1px)) / 2, 1px)",
+    "fallback": "var(--ui-space-1)",
     "group": "choice-controls",
     "kind": "optional",
     "type": "dimension"

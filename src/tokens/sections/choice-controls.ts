@@ -205,15 +205,11 @@ export default {
     },
     "--ui-switch-thumb-inset": {
       description: {
-        note: "Small, x-small and large switches, and switches in a `List` or `Menu`, keep that.",
-        unset:
-          "the space above and below a `--ui-switch-thumb-size` thumb, so it sits evenly in the track",
+        note: "Small, x-small and large switches, and switches in a `List` or `Menu`, take the space above and below their thumb, so it sits evenly in the track.",
         what: "Inset of the `Switch` thumb from the start or end of the track at the default size",
       },
-      fallback:
-        "round(down, (round(var(--ui-switch-track-block-size), 1px) - round(var(--ui-switch-thumb-size), 1px)) / 2, 1px)",
+      fallback: "var(--ui-space-1)",
       kind: "optional",
-      read: "var(--_thumb-inset)",
     },
     "--ui-switch-track-border-color": {
       description: {

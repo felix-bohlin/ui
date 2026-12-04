@@ -63,9 +63,17 @@ export default {
     description: "Padding of `.ui-footer`.",
     kind: "input",
   },
+  "--_handle-block-size": {
+    description: "Thickness of the grab handle.",
+    kind: "input",
+  },
   "--_handle-border-color": {
     description:
       "Color of the grab handle a drawer at the block start or end shows on a touch screen, or with every pointer when a theme sets `--ui-drawer-handle-block-size` or `--ui-drawer-handle-inline-size`.",
+    kind: "input",
+  },
+  "--_handle-inline-size": {
+    description: "Length of the grab handle.",
     kind: "input",
   },
   "--_header-padding": {

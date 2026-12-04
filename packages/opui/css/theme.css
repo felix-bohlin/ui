@@ -154,9 +154,9 @@
     /* Badge */
     /* --ui-badge-bg-color: var(--ui-primary); */
     /* --ui-badge-border-width: var(--ui-border-width-large); */
-    /* --ui-badge-dot-size: var(--ui-space-2); */
+    /* --ui-badge-dot-size: calc(0.5rem * var(--ui-density)); */
     /* --ui-badge-font-size: var(--ui-font-size-caption); */
-    /* --ui-badge-size: var(--ui-space-5); */
+    /* --ui-badge-size: calc(1.25rem * var(--ui-density)); */
     /* --ui-badge-text-color: var(--ui-on-primary); */
 
     /* Breadcrumb */
@@ -254,8 +254,8 @@
     /* --ui-drawer-block-size: min(80dvb, 650px); */
     /* --ui-drawer-divider-border-width: var(--ui-border-width); */
     /* --ui-drawer-handle-bg-color: var(--ui-border-color); */
-    /* --ui-drawer-handle-block-size: var(--ui-space-1); */
-    /* --ui-drawer-handle-inline-size: var(--ui-space-8); */
+    /* --ui-drawer-handle-block-size: calc(0.25rem * var(--ui-density)); */
+    /* --ui-drawer-handle-inline-size: calc(2rem * var(--ui-density)); */
     /* --ui-drawer-inline-radius: 0px; */
     /* --ui-drawer-inline-size: 375px; */
     /* --ui-drawer-padding: var(--ui-dialog-padding); */
@@ -297,7 +297,7 @@
     /* --ui-message-radius: var(--ui-radius); */
 
     /* Progress */
-    /* --ui-progress-block-size: var(--ui-space-1); */
+    /* --ui-progress-block-size: calc(0.25rem * var(--ui-density)); */
     /* Example: --ui-progress-value-border-color: var(--ui-border-color); */
 
     /* Range */
@@ -498,7 +498,7 @@
     /* Example: --ui-switch-thumb-border-color: var(--ui-border-color); */
     /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
     /* --ui-switch-thumb-checked-size: auto; */
-    /* --ui-switch-thumb-inset: round(down, (round(var(--ui-switch-track-block-size), 1px) - round(var(--ui-switch-thumb-size), 1px)) / 2, 1px); */
+    /* --ui-switch-thumb-inset: var(--ui-space-1); */
     /* --ui-switch-track-border-color: var(--ui-choice-border-color); */
     --_ui-choice-fill-max-lightness: 0.62;
     --ui-choice-label-offset: 0px;

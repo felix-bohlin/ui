@@ -1,10 +1,19 @@
 ---
-import { TableCell, TableRow } from "opui-css/astro"
+import {
+  Button,
+  Callout,
+  CalloutContent,
+  CalloutIcon,
+  Copy,
+  TableCell,
+  TableRow,
+} from "opui-css/astro"
 import Code from "../../components/Code.astro"
 import DocsTable from "../../components/DocsTable.astro"
 import Guide from "../../layouts/Guide.astro"
 import { compiledContent } from "../../../packages/opui/MIGRATING.md"
 import migrating from "../../../packages/opui/MIGRATING.md?raw"
+import { markdownPath } from "../../utils/markdown.js"
 import { parseMigrating } from "../../utils/migrating"
 import { parseRenames } from "../../utils/renames"
 
@@ -27,6 +36,18 @@ const parts = [
   sections.slice(renamesAfter).map(wrap).join("\n"),
 ]
 const { renames } = parseRenames(migrating)
+
+const guideMarkdown = new URL(markdownPath(Astro.url.pathname), Astro.site)
+const prompt = `Upgrade this project from opui-css v5 to v6.
+
+Read the migration guide before you change any code: ${guideMarkdown}. Once v6 is installed, it's also in node_modules/opui-css/MIGRATING.md.
+
+1. Find how the project uses opui-css: ui- classes in its HTML, Astro or Vue components, CSS imports, and theme and token overrides.
+2. Follow the guide's update order: upgrade Node to 26.10 or later, update opui-css, fix the CSS imports, add the ui- prefix to the theme tokens, then find and replace every name in the Renames table.
+3. Read the section of each component the project uses, for the changes a rename can't make.
+4. Keep the project's own styles and overrides under the new names, and change nothing the guide doesn't ask for.
+5. Run npx opui-css check on the HTML and the theme CSS, then the build, type check and tests, and fix what they report.
+6. List what you changed, and what I should check by hand.`
 
 const CODE_BLOCK =
   /<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/
@@ -57,6 +78,27 @@ export const keywords = [
     The breaking changes in v6 and how to update your code, component by
     component.
   </Fragment>
+
+  <Callout class="migration-prompt" severity="info" variant="tonal">
+    <CalloutIcon />
+    <CalloutContent>
+      <p>
+        <strong>Upgrading with a coding agent?</strong> Give it this prompt. It
+        reads the Markdown copy of this guide and works through it in order.
+      </p>
+      <Copy id="migration-prompt-text">
+        <pre>{prompt}</pre>
+        <Button
+          command="--copy"
+          commandfor="migration-prompt-text"
+          size="small"
+          variant="tonal"
+        >
+          Copy prompt
+        </Button>
+      </Copy>
+    </CalloutContent>
+  </Callout>
 
   {parts.map((part, partIndex) => <Fragment>
     {part
@@ -100,3 +142,17 @@ export const keywords = [
     </section>}
   </Fragment>)}
 </Guide>
+
+<style>
+  .migration-prompt {
+    --ui-anchor-position-area: self-inline-end;
+
+    pre {
+      background-color: var(--ui-surface-raised);
+      border: var(--ui-border-width) solid var(--ui-border-color);
+      color: var(--ui-text);
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+  }
+</style>

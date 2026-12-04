@@ -15,6 +15,19 @@ import { valueLines } from "../../utils/value-lines"
 
 const html = (text: string) => formatInline(text, Astro.locals.link)
 
+const DRAWN: Record<string, string> = {
+  fontFamily: "font",
+  fontWeight: "weight",
+  shadow: "shadow",
+  strokeStyle: "stroke",
+}
+const drawing = (name: string, type?: string) =>
+  name.endsWith("-hue")
+    ? "hue"
+    : type === "dimension" && name.includes("radius")
+      ? "radius"
+      : type && DRAWN[type]
+
 const sections = themeTokenSections()
   .filter((section) => section.tokens.length > 0)
   .map((section) => ({
@@ -25,6 +38,7 @@ const sections = themeTokenSections()
         ...token,
         lead,
         rest,
+        draw: token.optional ? undefined : drawing(token.name, token.type),
         fold:
           token.type === "color" &&
           !token.optional &&
@@ -370,6 +384,7 @@ export const keywords = [
     <h2>{section.title}</h2>
     {section.note && <p set:html={html(section.note)} />}
     <DocsTable
+      disclosure
       columns={[
         { label: "Token", width: "30%" },
         { label: "Default", width: "30%" },
@@ -407,9 +422,19 @@ export const keywords = [
             <Fragment>
               Unset. Falls back to <code>{token.value}</code>
             </Fragment>
+          ) : token.draw ? (
+            <Fragment>
+              <span
+                aria-hidden="true"
+                class={`token-draw ${token.draw}`}
+                style={`--token: var(${token.name})`}
+                >{/font|weight/.test(token.draw) && "Aa"}</span
+              ><TokenValue value={token.value} />
+            </Fragment>
           ) : token.optional ? (
             <Fragment>
-              Unset. For example <TokenValue value={token.value} />
+              Unset.<span class="token-example">
+                For example <TokenValue value={token.value} /></span>
             </Fragment>
           ) : (
             <TokenValue value={token.value} />
@@ -438,6 +463,71 @@ export const keywords = [
 </Guide>
 
 <style>
+  @container (width < 36rem) {
+    :global(tr[data-more]:not([data-expanded])) .token-example {
+      display: none;
+    }
+
+    :global(
+      .docs-table[data-disclosure]
+        tr[data-more]:not([data-expanded]):has(> :first-child > .token-swatch)
+    ) {
+      padding-inline-end: calc(var(--size-5) + var(--size-7) + 1.25em);
+    }
+
+    :global(tr[data-more]:not([data-expanded])) :first-child > .token-swatch {
+      inset-block-start: calc(
+        var(--size-1) + (1lh + var(--size-2) - 1.25em) / 2
+      );
+      inset-inline-end: calc(var(--size-2) + var(--size-7));
+      position: absolute;
+    }
+  }
+
+  .token-draw {
+    block-size: 1.25em;
+    border-radius: var(--ui-radius-small);
+    display: inline-grid;
+    font-size: var(--ui-font-size-small);
+    inline-size: 1.25em;
+    line-height: 1;
+    margin-inline-end: var(--size-2);
+    place-items: center;
+    vertical-align: -0.3em;
+
+    &.hue {
+      background-color: oklch(0.72 0.12 var(--token));
+      border-radius: 50%;
+    }
+
+    &.shadow {
+      background-color: var(--ui-surface);
+      box-shadow: var(--token);
+      outline: 1px solid oklch(from var(--ui-text) l c h / 20%);
+    }
+
+    &.font {
+      font-family: var(--token);
+    }
+
+    &.weight {
+      font-weight: var(--token);
+    }
+
+    &.radius {
+      border-block-start: 2px solid currentColor;
+      border-inline-start: 2px solid currentColor;
+      border-radius: 0;
+      border-start-start-radius: var(--token);
+    }
+
+    &.stroke {
+      block-size: 0;
+      border-block-start: 2px var(--token) currentColor;
+      vertical-align: 0.3em;
+    }
+  }
+
   .tier-legend {
     display: grid;
     gap: var(--size-2) var(--size-4);
@@ -515,7 +605,7 @@ export const keywords = [
 
   .token-swatch {
     block-size: var(--size-5);
-    border: var(--ui-border-width) solid var(--ui-border-color);
+    border: var(--ui-border-width) solid oklch(from var(--ui-text) l c h / 35%);
     border-radius: var(--ui-radius-small);
     display: grid;
     inline-size: var(--size-8);

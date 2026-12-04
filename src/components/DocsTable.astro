@@ -12,12 +12,13 @@ import {
 type Props = {
   collapsible?: boolean
   columns: { label: string; labelled?: boolean; width?: string }[]
+  disclosure?: boolean
 }
 
 const LIMIT = 6
 const GROUP = 3
 
-const { collapsible: allowCollapse = true, columns } = Astro.props
+const { collapsible: allowCollapse = true, columns, disclosure } = Astro.props
 const source =
   (await Astro.slots.render("default"))
     .replace(/<td([^>]*)>\s*-\s*<\/td>/g, "<td$1 data-empty>-</td>")
@@ -35,10 +36,13 @@ const list = source.map((row, position) => {
         const column = columns[index++]
         const label = column?.labelled ? ` data-label="${column.label}"` : ""
         const hidden = beyond ? ' hidden="until-found"' : ""
-        const body = /\sdata-fold\b/.test(attributes)
-          ? `<details class="docs-table-fold"><summary>${column?.label}</summary>${content}</details>`
-          : content
-        return `<${tag}${attributes}${label}${hidden}>${body}</${tag}>`
+        const described = disclosure && index === columns.length
+        const fold = described ? " data-fold" : ""
+        const body =
+          described || /\sdata-fold\b/.test(attributes)
+            ? `<details class="docs-table-fold"><summary>${column?.label}</summary>${content}</details>`
+            : content
+        return `<${tag}${attributes}${label}${hidden}${fold}>${body}</${tag}>`
       },
     )
 })
@@ -73,6 +77,7 @@ const rows = runs
   class="docs-table"
   data-collapsed={collapsible ? "" : undefined}
   data-count={collapsible ? count : undefined}
+  data-disclosure={disclosure ? "" : undefined}
 >
   <div class="scroll">
     <Table>
@@ -152,19 +157,42 @@ const rows = runs
 
   const expand = (row: Element, expanded: boolean) => {
     row.toggleAttribute("data-expanded", expanded)
+    row
+      .querySelector(".docs-table-disclose")
+      ?.setAttribute("aria-expanded", String(expanded))
     const button = row.querySelector(".docs-table-more > button")
     button?.setAttribute("aria-expanded", String(expanded))
     if (button) button.textContent = expanded ? "Less" : "More"
     row
-      .querySelectorAll<HTMLDetailsElement>(":scope > * > details")
+      .querySelectorAll<HTMLDetailsElement>(":scope > * details")
       .forEach((details) => {
         if (details.open !== expanded) details.open = expanded
       })
   }
 
+  const disclose = (row: Element) => {
+    const first = row.firstElementChild
+    if (!first) return
+    const button = document.createElement("button")
+    button.className = "docs-table-disclose"
+    button.type = "button"
+    button.setAttribute("aria-expanded", "false")
+    button.setAttribute(
+      "aria-label",
+      `About ${(first.querySelector("code") ?? first).textContent?.trim()}`,
+    )
+    first.append(button)
+  }
+
   const offer = (row: Element) => {
     const last = row.lastElementChild
     if (!last || row.hasAttribute("data-more")) return
+    if (row.closest("[data-disclosure]")) {
+      disclose(row)
+      row.setAttribute("data-more", "")
+      if (row.querySelector(":scope > * details[open]")) expand(row, true)
+      return
+    }
     const more = document.createElement("span")
     more.className = "docs-table-more"
     const button = document.createElement("button")
@@ -181,6 +209,7 @@ const rows = runs
 
   const withdraw = (row: Element) => {
     row.querySelector(":scope > :last-child > .docs-table-more")?.remove()
+    row.querySelector(":scope > :first-child > .docs-table-disclose")?.remove()
     row.removeAttribute("data-more")
   }
 
@@ -188,7 +217,7 @@ const rows = runs
     withdraw(row)
     row.removeAttribute("data-expanded")
     row
-      .querySelectorAll(":scope > [data-overflow]")
+      .querySelectorAll("[data-overflow]")
       .forEach((cell) => cell.removeAttribute("data-overflow"))
   }
 
@@ -206,6 +235,11 @@ const rows = runs
         ...row.querySelectorAll(
           ":scope > :not(:first-child, :last-child, [data-fold])",
         ),
+        ...(row.matches("[data-disclosure] tr[data-more]")
+          ? row.querySelectorAll(
+              ":scope > :first-child > :not(.docs-table-disclose)",
+            )
+          : []),
       ]
       const over = cells.map((cell) => cell.scrollWidth > cell.clientWidth + 1)
       const more =
@@ -238,10 +272,17 @@ const rows = runs
     .forEach((table) => resize.observe(table))
 
   document.addEventListener("click", (event) => {
-    const button =
-      event.target instanceof Element &&
-      event.target.closest(".docs-table-more > button")
-    const row = button && button.closest("tr")
+    if (!(event.target instanceof Element)) return
+    const control = event.target.closest(
+      ".docs-table-more > button, .docs-table-disclose",
+    )
+    const line =
+      !control &&
+      !event.target.closest("a, button, input, label, summary, [tabindex]") &&
+      event.target.closest(
+        "[data-disclosure] tr[data-more] > :not(:last-child, [data-fold])",
+      )
+    const row = (control || line || undefined)?.closest("tr")
     if (row) expand(row, !row.hasAttribute("data-expanded"))
   })
 
@@ -250,9 +291,8 @@ const rows = runs
     (event) => {
       const details = event.target
       if (!(details instanceof HTMLDetailsElement)) return
-      const row = details.parentElement?.parentElement
-      if (row instanceof HTMLTableRowElement && row.hasAttribute("data-more"))
-        expand(row, details.open)
+      const row = details.closest(".docs-table tr")
+      if (row?.hasAttribute("data-more")) expand(row, details.open)
     },
     true,
   )
@@ -422,11 +462,11 @@ const rows = runs
         flex-basis: 100%;
       }
 
-      :global(tr[data-more] > :last-child > details[open]) {
+      :global(tr[data-more] > :last-child details:not(.docs-table-fold)[open]) {
         margin-block-start: var(--size-2);
       }
 
-      :global(tr[data-more] > * > details > summary) {
+      :global(tr[data-more] details > summary) {
         display: none;
       }
 
@@ -440,8 +480,13 @@ const rows = runs
         padding: 0;
       }
 
-      :global(tr > [data-empty]) {
+      :global(tr > :is([data-drawn], [data-empty])) {
         display: none;
+      }
+
+      :global(tr code[data-default]) {
+        background-color: var(--ui-text);
+        color: var(--ui-surface);
       }
 
       :global(tbody > tr[hidden]) {
@@ -461,6 +506,91 @@ const rows = runs
         color: var(--ui-text);
         content: attr(data-label) / "";
         margin-inline-end: var(--size-1);
+      }
+    }
+
+    .docs-table[data-disclosure] .scroll {
+      :global(tr[data-more]) {
+        padding-inline-end: calc(var(--size-3) + var(--size-7));
+        position: relative;
+      }
+
+      :global(tr[data-more]:not([data-expanded])) {
+        cursor: pointer;
+        flex-wrap: nowrap;
+      }
+
+      :global(tr[data-more]:not([data-expanded]) > :first-child) {
+        align-items: center;
+        column-gap: 0.25em;
+        display: flex;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      :global(tr[data-more]:not([data-expanded]) > :first-child > *) {
+        flex-shrink: 4;
+        min-inline-size: 0;
+        overflow: hidden;
+      }
+
+      :global(
+        tr[data-more]:not([data-expanded]) > :first-child > :first-child
+      ) {
+        flex-shrink: 0;
+        max-inline-size: 100%;
+      }
+
+      :global(
+        tr[data-more]:not([data-expanded]) > :first-child > [data-overflow]
+      ) {
+        mask-image: linear-gradient(
+          to right,
+          black calc(100% - var(--size-6)),
+          transparent
+        );
+      }
+
+      :global(tr[data-more]:not([data-expanded]) > :not(:first-child)) {
+        flex-shrink: 1;
+        max-inline-size: 50%;
+        min-inline-size: 4em;
+        text-align: end;
+      }
+
+      :global(tr[data-more]:not([data-expanded]) br) {
+        display: none;
+      }
+
+      :global(.docs-table-disclose) {
+        background: none;
+        block-size: calc(1lh + var(--size-2));
+        border: none;
+        color: var(--ui-text);
+        cursor: pointer;
+        display: grid;
+        font: inherit;
+        inline-size: var(--size-7);
+        inset-block-start: var(--size-1);
+        inset-inline-end: var(--size-1);
+        padding: 0;
+        place-items: center;
+        position: absolute;
+
+        &::before {
+          background-color: currentColor;
+          block-size: 1rem;
+          content: "";
+          inline-size: 1rem;
+          mask: var(--ui-icon-expand) center / contain no-repeat;
+          transition: rotate 0.2s;
+        }
+
+        &[aria-expanded="true"]::before {
+          rotate: 180deg;
+        }
       }
     }
   }

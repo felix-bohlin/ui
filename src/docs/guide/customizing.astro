@@ -112,8 +112,13 @@ export const keywords = [
   <section id="token-files">
     <h2>From token files</h2>
     <p>
-      A design token tool, such as Terrazzo or Style Dictionary, can write your
-      theme from
+      You only need token files if a token tool, such as Terrazzo or Style
+      Dictionary, writes your theme. Otherwise write the CSS variables as above.
+      The names are the same either way: <code>ui-card-padding</code> in a token
+      file is <code>--ui-card-padding</code> in CSS.
+    </p>
+    <p>
+      A token tool can write your theme from
       <DocLink href="/guide/theme-tokens#tokens-json"
         ><code>tokens.json</code></DocLink
       >
@@ -132,10 +137,10 @@ export const keywords = [
     </p>
     <p>
       Both files put each token at the top level, under its CSS variable without
-      the dashes, like <code>ui-card-padding</code>, which suits code tools.
-      Design tools show groups as folders. To have a group per section, like
-      <code>spacing.ui-space-4</code>, convert either file, or a token file of
-      your own, and back, or pick Folders in the Theme builder:
+      the dashes, like <code>ui-card-padding</code>, which is the name a token
+      tool gives the CSS variable. For a tool that expects a group per section,
+      like <code>spacing.ui-space-4</code>, convert either file, or a token file
+      of your own, and back, or pick Folders in the Theme builder:
     </p>
     <Code
       code={`npx opui-css tokens --grouped tokens.json -o grouped.json

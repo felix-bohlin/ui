@@ -291,8 +291,8 @@ export const keywords = [
   <section id="token-export">
     <h2>Token export</h2>
     <p>
-      For design tools, each theme also comes resolved: the default theme and
-      the six example themes, as
+      For token tools, each theme also comes resolved: the default theme and the
+      six example themes, as
       <code>opui-css/tokens/&lt;theme&gt;.resolver.json</code> and at
       <a href="/tokens/default.resolver.json" class="ui-link"
         >/tokens/default.resolver.json</a
@@ -356,26 +356,13 @@ export const keywords = [
       one token file per mode, so this script writes the four:
     </p>
     <Code code={modeFiles} lang="js" />
-    <ul>
-      <li>
-        Style Dictionary 5.8 takes <code>tokens.json</code> or a mode file as
-        its <code>source</code>, color objects included, and writes the same
-        names with its default CSS transforms. With
-        <code>outputReferences: true</code> it keeps the aliases as
-        <code>var()</code>. That's a check by hand: the tests don't run it.
-      </li>
-      <li>
-        Figma and Tokens Studio aren't tested. They show groups as folders, so
-        run
-        <DocLink href="/guide/customizing#token-files"
-          ><code>npx opui-css tokens --grouped</code></DocLink
-        >
-        on a mode file first for a folder per section. Figma imports a mode file
-        into a mode of a variable collection: right click the mode and choose
-        Import mode. Tokens Studio loads each mode file as a token set, if your
-        version reads DTCG 2025.10 color objects.
-      </li>
-    </ul>
+    <p>
+      Style Dictionary 5.8 takes <code>tokens.json</code> or a mode file as its
+      <code>source</code>, color objects included, and writes the same names
+      with its default CSS transforms. With <code>outputReferences: true</code>
+      it keeps the aliases as <code>var()</code>. That's a check by hand: the
+      tests don't run it.
+    </p>
   </section>
 
   <section id="naming">

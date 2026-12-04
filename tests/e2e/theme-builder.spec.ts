@@ -495,14 +495,14 @@ test("the All tokens room resolves every token and takes a value", async ({
     "is not a value --ui-space-8 can take",
   )
   await expect(field).toHaveValue("9rem")
-  await page.locator('input[name="builder-search"]').fill("space-8")
+  await page.locator('input[name="builder-search"]').fill("space-5")
   await expect(page.locator("[data-search-summary]")).toHaveText(
-    '2 settings match "space-8".',
+    '2 settings match "space-5".',
   )
   await expect(page.locator("[data-token]:visible")).toHaveCount(2)
-  await expect(page.locator('[data-token="--ui-space-8"]')).toBeVisible()
+  await expect(page.locator('[data-token="--ui-space-5"]')).toBeVisible()
   await expect(
-    page.locator('[data-token="--ui-drawer-handle-inline-size"]'),
+    page.locator('[data-token="--ui-field-group-gap"]'),
   ).toBeVisible()
 })
 

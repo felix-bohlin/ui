@@ -269,8 +269,12 @@ export const keywords = [
       </li>
       <li>
         A token's path is its CSS variable without the dashes, so an alias reads
-        <code>{"{ui-font-size-100}"}</code>. <code>section</code> names the
-        group it's in on this page, such as <code>intent</code> or
+        <code>{"{ui-font-size-100}"}</code>, and
+        <DocLink href="/guide/customizing#token-files"
+          ><code>npx opui-css tokens --grouped</code></DocLink
+        >
+        puts each token in the group of its section. <code>section</code> names
+        the group it's in on this page, such as <code>intent</code> or
         <code>field</code>, and <code>tier</code> its tier, except on a local
         token, which no theme sets.
       </li>

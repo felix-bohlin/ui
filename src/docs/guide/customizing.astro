@@ -110,6 +110,45 @@ export const keywords = [
     />
   </section>
 
+  <section id="token-files">
+    <h2>From token files</h2>
+    <p>
+      A design token tool, such as Terrazzo or Style Dictionary, can write your
+      theme from
+      <DocLink href="/guide/theme-tokens#tokens-json"
+        ><code>tokens.json</code></DocLink
+      >
+      or a theme's
+      <DocLink href="/guide/theme-tokens#token-export">token export</DocLink>.
+      Write only the tokens you change. A resolved value stops following what
+      the package computes it from: <code>--ui-control-size: 40px</code> ignores
+      <code>--ui-density</code>, a gap in <code>px</code> ignores
+      <code>--ui-space-scale</code>, and a color no longer changes with more
+      contrast. Run <a href="#check"><code>npx opui-css check</code></a> on the
+      file it writes, which flags those lines. The
+      <DocLink href="/theme-builder">Theme builder</DocLink> exports just your
+      changes as design tokens.
+    </p>
+    <p>
+      Both files put each token at the top level, under its CSS variable without
+      the dashes, like <code>ui-card-padding</code>. To have a group per
+      section, like <code>spacing.ui-space-4</code>, convert either file, or a
+      token file of your own, and back:
+    </p>
+    <Code
+      code={`npx opui-css tokens --grouped tokens.json -o grouped.json
+npx opui-css tokens --flat grouped.json -o tokens.json`}
+      lang="sh"
+    />
+    <p>
+      It moves the opui tokens and rewrites every alias to them, leaves your own
+      tokens where they are, and fails when two tokens would get the same path.
+      <code>regroup(document, "grouped", {"{"} tokens {"}"})</code> from
+      <code>opui-css/regroup</code> does the same in a script, with the parsed
+      <code>tokens.json</code> as <code>tokens</code>.
+    </p>
+  </section>
+
   <section id="check">
     <h2>Checking your theme</h2>
     <p>
@@ -121,8 +160,8 @@ export const keywords = [
       default, which you may mean to do, and doesn't fail it.
     </p>
     <Code
-      code={`src/theme.css:4: --ui-buton-hover is no opui token: (...) Did you mean --ui-button-hover? (...) [unknown-token]
-src/theme.css:9: warning: --ui-kbd-font-size: 12px sizes text that sits inside other text, (...) [em-unit]
+      code={`src/theme.css:4: --ui-buton-hover is no opui token: (...) [unknown-token]
+src/theme.css:9: warning: --ui-kbd-font-size: 12px (...) [em-unit]
 
 em-unit: https://opui.dev/html/guide/customizing/#check-em-unit
 unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token

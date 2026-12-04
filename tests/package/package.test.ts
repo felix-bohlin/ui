@@ -807,6 +807,8 @@ describe("the opui-css command", () => {
     { args: ["unknown"], name: "an unknown command" },
     { args: ["check"], name: "check without a file" },
     { args: ["check", "missing.html"], name: "check with a missing file" },
+    { args: ["tokens", "--flat"], name: "tokens without a file" },
+    { args: ["tokens", "mine.json"], name: "tokens without a layout" },
   ])("$name prints the usage and fails", ({ args }) => {
     const { output, status } = opui(...args)
     expect(status).not.toBe(0)
@@ -918,6 +920,87 @@ describe("the opui-css command", () => {
     )
     rmSync(path.join(dir, "base.css"))
     rmSync(path.join(dir, "mine.css"))
+  })
+
+  test("tokens moves the opui tokens of a file into a group per section and back", () => {
+    const mine = {
+      brand: { $type: "dimension", gap: { $value: "{ui-space-4}" } },
+      "ui-card-padding": { $type: "dimension", $value: "{brand.gap}" },
+    }
+    writeFileSync(path.join(dir, "mine.json"), JSON.stringify(mine))
+    const grouped = opui("tokens", "--grouped", "mine.json")
+    expect(grouped.status).toBe(0)
+    expect(JSON.parse(grouped.output)).toEqual({
+      brand: { $type: "dimension", gap: { $value: "{spacing.ui-space-4}" } },
+      card: {
+        "ui-card-padding": { $type: "dimension", $value: "{brand.gap}" },
+      },
+    })
+    writeFileSync(path.join(dir, "grouped.json"), grouped.output)
+    const written = opui("tokens", "--flat", "grouped.json", "-o", "flat.json")
+    expect(written).toEqual({
+      output: "Wrote flat tokens from grouped.json to flat.json\n",
+      status: 0,
+    })
+    expect(readFileSync(path.join(dir, "flat.json"), "utf8")).toBe(
+      `${JSON.stringify(mine, null, 2)}\n`,
+    )
+    writeFileSync(
+      path.join(dir, "both.json"),
+      JSON.stringify({
+        brand: { "ui-space-4": { $value: "1px" } },
+        "ui-space-4": { $value: "2px" },
+      }),
+    )
+    expect(opui("tokens", "--flat", "both.json")).toEqual({
+      output:
+        "both.json: brand.ui-space-4 and ui-space-4 would both be ui-space-4: rename one of them\n",
+      status: 1,
+    })
+    expect(opui("check", "mine.json", "--grouped").output).toContain(
+      "--grouped is an option of tokens.",
+    )
+    for (const file of [
+      "both.json",
+      "flat.json",
+      "grouped.json",
+      "mine.json",
+    ]) {
+      rmSync(path.join(dir, file))
+    }
+  })
+
+  test("opui-css/regroup exports regroup, with its types", () => {
+    mkdirSync(path.join(work, "node_modules"))
+    symlinkSync(unpacked, path.join(work, "node_modules/opui-css"))
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        'import { regroup } from "opui-css/regroup"\nimport tokens from "opui-css/tokens.json" with { type: "json" }\nconsole.log(JSON.stringify(regroup(tokens, "grouped").card["ui-card-padding"].$value))',
+      ],
+      { cwd: dir, encoding: "utf8" },
+    )
+    const { resolvedModule } = ts.resolveModuleName(
+      "opui-css/regroup",
+      path.join(dir, "index.ts"),
+      {
+        module: ts.ModuleKind.NodeNext,
+        moduleResolution: ts.ModuleResolutionKind.NodeNext,
+      },
+      ts.sys,
+    )
+    rmSync(path.join(work, "node_modules"), { force: true, recursive: true })
+    expect(result.stderr).toBe("")
+    expect(JSON.parse(result.stdout)).toBe("{spacing.ui-space-4}")
+    expect(
+      resolvedModule &&
+        path.relative(
+          realpathSync(unpacked),
+          realpathSync(resolvedModule.resolvedFileName),
+        ),
+    ).toBe(path.join("bin", "regroup.d.mts"))
   })
 
   test("opui-css/check exports checkTheme, which runs without parse5", () => {

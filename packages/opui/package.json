@@ -104,6 +104,10 @@
       "types": "./dist/react/index.d.ts",
       "default": "./dist/react/index.js"
     },
+    "./regroup": {
+      "types": "./bin/regroup.d.mts",
+      "default": "./bin/regroup.mjs"
+    },
     "./solid": {
       "types": "./dist/solid/index.d.ts",
       "solid": "./dist/solid/index.js",

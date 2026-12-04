@@ -261,7 +261,12 @@ export const keywords = [
 
   <section id="density">
     <h2>Density</h2>
-    <p>Use <code>--ui-density</code> to change the size of every control.</p>
+    <p>
+      Use <code>--ui-density</code> to change the size of every control. Density
+      is the page's choice, like contrast and motion: set it for the page or a
+      <code>.ui-scope</code>, and it multiplies the sizes of whichever theme the
+      page loads. The example themes leave it at 1.
+    </p>
     <Code
       code={`:where(html) {
   --ui-density: 0.875;
@@ -288,11 +293,12 @@ export const keywords = [
       lang="html"
     />
     <p>
-      A theme that sets a size keeps <code>--ui-density</code> in it, so the
-      size still follows density: <code>calc(2.25rem * var(--ui-density))</code
-      >. A theme that also sets its own density writes the length it wants at
-      that density, <code>calc(2rem * var(--ui-density) / 0.9)</code>. The same
-      goes for the spacing steps and <code>--ui-space-scale</code>.
+      A theme writes each size for a density of 1 and multiplies it by
+      <code>--ui-density</code>, so the size follows the page's density:
+      <code>calc(2.25rem * var(--ui-density))</code>. Spacing follows
+      <code>--ui-space-scale</code> the same way, which a theme may set: a theme
+      that sets its own scale writes the length it wants at that scale,
+      <code>calc(1rem * var(--ui-space-scale) / 1.25)</code>.
       <code>tokens.json</code> says which primitive a length token follows, as
       <code>scaledBy</code>: the one its default reads, directly or through
       another token. Most gaps, paddings, margins and insets follow

@@ -226,11 +226,11 @@ const openTodos = itemCount(todo.sections)
       theme's values, and the tiers and the contrast each token promises under
       <code>$extensions["dev.opui"]</code>, and a file per theme holds its
       values in light, dark and more contrast. Terrazzo and Style Dictionary
-      read <code>tokens.json</code> with no setup and write the same CSS
-      variables back. And <code>npx opui-css check</code> reads your theme with
-      the same facts: it fails on a misspelled token or a switch value no
-      component tests, and warns on a line that drops density, the space scale
-      or more contrast.
+      read <code>tokens.json</code> with their default settings and write the
+      same CSS variables back. And <code>npx opui-css check</code> reads your
+      theme with the same facts: it fails on a misspelled token or a switch
+      value no component tests, and warns on a line that drops density, the
+      space scale or more contrast.
     </p>
     <p>
       <DocLink class="ui-link" href="/guide/theme-tokens">Theme tokens</DocLink>

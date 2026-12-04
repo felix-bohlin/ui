@@ -7,7 +7,10 @@ const TOKENS = "packages/opui/tokens.json"
 const EXPORTS = "packages/opui/tokens"
 
 const text = readFileSync(TOKENS, "utf8")
-const tokens = JSON.parse(text)
+const tokens: Record<
+  string,
+  { $extensions: { "dev.opui": { section: string } } }
+> = JSON.parse(text)
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
 const exportFiles = readdirSync(EXPORTS)

@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { defineConfig, parse } from "@terrazzo/parser"
+import { build, defineConfig, parse } from "@terrazzo/parser"
+import terrazzoCss from "@terrazzo/plugin-css"
 import Ajv from "ajv"
 import { describe, expect, test } from "vitest"
 import {
@@ -9,6 +10,7 @@ import {
   themes,
   TOKENS,
 } from "../../scripts/build-token-export.mjs"
+import { regroup } from "../../packages/opui/bin/regroup.mjs"
 import { fallbackChain } from "../../packages/opui/bin/stylesheet.mjs"
 import type { CatalogToken } from "../../src/tokens/catalog"
 import { tokensJson } from "../../src/tokens/tokens-json"
@@ -673,6 +675,59 @@ const like = (value: unknown, shape: unknown): unknown => {
 
 describe("Terrazzo", () => {
   const cwd = pathToFileURL(`${process.cwd()}/`)
+
+  const catalog = new Set(
+    Object.values(
+      JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")) as Record<
+        string,
+        DtcgToken
+      >,
+    ).flatMap((token) => token.$extensions?.["dev.opui"]?.cssVar ?? []),
+  )
+
+  const cssOf = async (file: string, src: string) => {
+    const config = defineConfig(
+      { plugins: [terrazzoCss({ filename: "tokens.css" })] },
+      { cwd },
+    )
+    const { resolver, sources, tokens } = await parse(
+      [{ filename: new URL(file, cwd), src }],
+      { config },
+    )
+    const { outputFiles } = await build(tokens, { config, resolver, sources })
+    return outputFiles.map(({ contents }) => String(contents)).join("\n")
+  }
+
+  const strangers = (css: string) => {
+    const properties = new Set(
+      [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[\w-]+)\s*:/g)].map(
+        ([, property]) => property,
+      ),
+    )
+    expect(properties.size).toBeGreaterThan(0)
+    return [...properties].filter((property) => !catalog.has(property))
+  }
+
+  test.each(["packages/opui/tokens.json", exportFile("default")])(
+    "builds CSS from %s that sets only opui tokens",
+    async (file) => {
+      const css = await cssOf(file, readFileSync(file, "utf8"))
+      expect(strangers(css)).toEqual([])
+      expect(css).toMatch(/--ui-card-padding: (var\(--ui-space-4\)|16px);/)
+    },
+  )
+
+  test("flags a property no opui token has, from a file with a group per section", async () => {
+    const grouped = regroup(
+      JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")),
+      "grouped",
+    )
+    expect(
+      strangers(
+        await cssOf("grouped.tokens.json", JSON.stringify(grouped, null, 2)),
+      ),
+    ).toContain("--card-ui-card-padding")
+  })
 
   test.each(shipped)(
     "resolves every mode of $theme to the tokens the reference resolver gives",

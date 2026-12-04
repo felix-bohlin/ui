@@ -50,6 +50,11 @@ describe("deriving a name", () => {
       { axis: "inline", property: "padding", step: "x-small" },
       "--ui-card-padding-inline-x-small",
     ],
+    [
+      { property: "bg-color", variant: "outlined" },
+      "--ui-card-outlined-bg-color",
+    ],
+    [{ property: "accent", variant: "filled" }, "--ui-card-accent-filled"],
   ] as const)("%o derives %s", (fields, name) => {
     expect(tokenName("card", fields)).toBe(name)
   })
@@ -85,10 +90,10 @@ describe("deriving a name", () => {
     ])
   })
 
-  test("every component token in tokens.json without -filled derives back from its parts", () => {
+  test("every component token in tokens.json derives back from its parts", () => {
     const parsed = names
       .map(parseTokenName)
-      .filter((name) => name?.kind === "component" && !name.variant)
+      .filter((name) => name?.kind === "component")
     expect(parsed.length).toBeGreaterThan(300)
     expect(
       parsed.filter(
@@ -99,6 +104,7 @@ describe("deriving a name", () => {
             property: name.ending ?? "",
             state: name.state,
             step: name.step,
+            variant: name.variant as "filled" | "outlined" | undefined,
           }) !== name.name,
       ),
     ).toEqual([])
@@ -128,6 +134,14 @@ describe("parsing a name", () => {
       ending: "on-accent",
       variant: "filled",
     })
+    expect(parseTokenName("--ui-chip-outlined-bg-color")).toEqual({
+      components: ["Chip"],
+      ending: "bg-color",
+      kind: "component",
+      name: "--ui-chip-outlined-bg-color",
+      prefix: "chip",
+      variant: "outlined",
+    })
     expect(parseTokenName("--ui-button-hover")).toMatchObject({
       ending: "hover",
       kind: "component",
@@ -138,6 +152,7 @@ describe("parsing a name", () => {
     expect(
       [
         "--ui-color-12",
+        "--ui-density",
         "--ui-font-size-300",
         "--ui-font-size-control-small",
         "--ui-on-primary-tonal",
@@ -157,6 +172,7 @@ describe("parsing a name", () => {
         "palette step",
         { family: "color", name: "--ui-color-12", step: "12" },
       ],
+      ["global", "preference", { family: "density", name: "--ui-density" }],
       [
         "global",
         "scale step",
@@ -321,10 +337,15 @@ describe("parsing a name", () => {
   test("no part is a size step, state or ending, which the rule finds in a sample", () => {
     expect(Object.values(PARTS).flat().filter(partProblem)).toEqual([])
     expect(
-      ["hover", "item-bg-color", "small", "thumb-x-large", "track-gap"].map(
-        partProblem,
-      ),
-    ).toEqual(["hover", "bg-color", "small", "x-large", "gap"])
+      [
+        "hover",
+        "item-bg-color",
+        "outlined",
+        "small",
+        "thumb-x-large",
+        "track-gap",
+      ].map(partProblem),
+    ).toEqual(["hover", "bg-color", "outlined", "small", "x-large", "gap"])
     expect(["button-icon", "end-text", "item"].map(partProblem)).toEqual(
       Array(3).fill(undefined),
     )
@@ -361,8 +382,8 @@ describe("naming problems", () => {
       expect.stringContaining("puts its state after its part"),
       "banana is no part of a --ui-button- token, its parts are icon and text: name one, or add banana to PARTS in src/component-api/token-names.ts",
       "ring is no part of a --ui-avatar- token, it has no parts: name one, or add ring to PARTS in src/component-api/token-names.ts",
-      expect.stringContaining("hover is a size step, state or ending"),
-      expect.stringContaining("small is a size step, state or ending"),
+      expect.stringContaining("hover is a size step, state, variant or ending"),
+      expect.stringContaining("small is a size step, state, variant or ending"),
       expect.stringContaining("a global token is a family"),
       expect.stringContaining("a global token is a family"),
       expect.stringContaining("a global token is a family"),

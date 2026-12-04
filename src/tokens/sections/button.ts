@@ -36,13 +36,9 @@ export default {
       },
       extends: "--ui-button-accent",
       kind: "optional",
-      override: {
-        name: "--ui-button-accent-filled",
-        reason:
-          "tokenName has no -filled variant, which only these two Button tokens take",
-      },
       property: "accent",
       read: "var(--_accent)",
+      variant: "filled",
     },
     {
       description: {
@@ -50,13 +46,9 @@ export default {
       },
       extends: "--ui-button-on-accent",
       kind: "optional",
-      override: {
-        name: "--ui-button-on-accent-filled",
-        reason:
-          "tokenName has no -filled variant, which only these two Button tokens take",
-      },
       property: "on-accent",
       read: "var(--_on-accent)",
+      variant: "filled",
     },
     {
       description: {
@@ -155,7 +147,7 @@ export default {
       fallback: "var(--ui-control-bg-color, transparent)",
       kind: "optional",
       property: "bg-color",
-      state: "outlined",
+      variant: "outlined",
     },
     {
       axis: "inline",

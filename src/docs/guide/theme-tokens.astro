@@ -20,11 +20,25 @@ import { valueLines } from "../../utils/value-lines"
 
 const html = (text: string) => formatInline(text, Astro.locals.link)
 
+const DRAWN: Record<string, string> = {
+  fontFamily: "font",
+  fontWeight: "weight",
+  shadow: "shadow",
+  strokeStyle: "stroke",
+}
+const drawing = (name: string, type?: string) =>
+  name.endsWith("-hue")
+    ? "hue"
+    : type === "dimension" && name.includes("radius")
+      ? "radius"
+      : type && DRAWN[type]
+
 const sections = themeTokenSections()
   .filter((section) => section.tokens.length > 0)
   .map((section) => ({
     ...section,
     tokens: section.tokens.map((token) => {
+      const type = tokenType(token.name)
       const [lead, rest] = leadSentence(
         themeTokenDescriptions[token.name] ?? "",
       )
@@ -33,11 +47,12 @@ const sections = themeTokenSections()
         lead,
         promise: themeTokenPromises[token.name],
         rest,
+        draw: token.optional ? undefined : drawing(token.name, type),
         fold:
-          tokenType(token.name) === "color" &&
+          type === "color" &&
           !token.optional &&
           valueLines(token.value).length > 1,
-        swatch: tokenType(token.name) === "color" && !token.optional,
+        swatch: type === "color" && !token.optional,
         tier: tokenTier(token.name),
       }
     }),
@@ -206,6 +221,7 @@ export const keywords = [
     <h2>{section.title}</h2>
     {section.note && <p set:html={html(section.note)} />}
     <DocsTable
+      disclosure
       columns={[
         { label: "Token", width: "30%" },
         { label: "Default", width: "30%" },
@@ -239,9 +255,19 @@ export const keywords = [
               aria-label={token.name.replace("--ui-icon-", "")}
               style={`mask-image: var(${token.name})`}
             />
+          ) : token.draw ? (
+            <Fragment>
+              <span
+                aria-hidden="true"
+                class={`token-draw ${token.draw}`}
+                style={`--token: var(${token.name})`}
+                >{/font|weight/.test(token.draw) && "Aa"}</span
+              ><TokenValue value={token.value} />
+            </Fragment>
           ) : token.optional ? (
             <Fragment>
-              Unset. For example <TokenValue value={token.value} />
+              Unset.<span class="token-example">
+                For example <TokenValue value={token.value} /></span>
             </Fragment>
           ) : (
             <TokenValue value={token.value} />
@@ -270,6 +296,55 @@ export const keywords = [
 </Guide>
 
 <style>
+  @container (width < 36rem) {
+    :global(tr[data-more]:not([data-expanded])) .token-example {
+      display: none;
+    }
+  }
+
+  .token-draw {
+    block-size: 1.25em;
+    border-radius: var(--ui-radius-small);
+    display: inline-grid;
+    font-size: var(--ui-font-size-small);
+    inline-size: 1.25em;
+    line-height: 1;
+    margin-inline-end: var(--size-2);
+    place-items: center;
+    vertical-align: -0.3em;
+
+    &.hue {
+      background-color: oklch(0.72 0.12 var(--token));
+      border-radius: 50%;
+    }
+
+    &.shadow {
+      background-color: var(--ui-surface);
+      box-shadow: var(--token);
+    }
+
+    &.font {
+      font-family: var(--token);
+    }
+
+    &.weight {
+      font-weight: var(--token);
+    }
+
+    &.radius {
+      border-block-start: 2px solid currentColor;
+      border-inline-start: 2px solid currentColor;
+      border-radius: 0;
+      border-start-start-radius: var(--token);
+    }
+
+    &.stroke {
+      block-size: 0;
+      border-block-start: 2px var(--token) currentColor;
+      vertical-align: 0.3em;
+    }
+  }
+
   .tier-legend {
     display: grid;
     gap: var(--size-2) var(--size-4);

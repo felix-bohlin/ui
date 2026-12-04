@@ -96,6 +96,7 @@ const { link } = Astro.locals
       {cssVars.length > 0 && <Fragment>
         <h3 id={cssVariablesId}>CSS variables</h3>
         <DocsTable
+          disclosure
           columns={[
             { label: "Variable", width: "30%" },
             { label: "Default", width: "30%" },

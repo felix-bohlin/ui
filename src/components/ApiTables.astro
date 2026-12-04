@@ -62,6 +62,7 @@ if (!api.source && framework !== "html") {
 ---
 
 {html.length > 0 && <DocsTable
+  disclosure
   columns={[
     { label: "Type", width: "20%" },
     { label: "Modifiers", width: "20%" },
@@ -74,10 +75,19 @@ if (!api.source && framework !== "html") {
     <TableCell>
       {row.modifiers.map((modifier, i) => <Fragment>
         {i > 0 && ", "}
-        {modifier ? <code>{modifier}</code> : "default"}
+        {modifier ? (
+          <code data-default={modifier === row.default ? "" : undefined}>
+            {modifier}
+          </code>
+        ) : (
+          "default"
+        )}
       </Fragment>)}
     </TableCell>
     <TableCell
+      data-drawn={
+        row.default && row.modifiers.includes(row.default) ? "" : undefined
+      }
       data-empty={
         row.default === null && row.modifiers.includes(null) ? "" : undefined
       }
@@ -95,6 +105,7 @@ if (!api.source && framework !== "html") {
 </DocsTable>}
 
 {rows.length > 0 && <DocsTable
+  disclosure
   columns={[
     { label: "Prop", width: "20%" },
     { label: "Type", width: "20%" },
@@ -113,11 +124,19 @@ if (!api.source && framework !== "html") {
         {row.type
           ? splitUnion(row.type).map((type, i) => <Fragment>
               {i > 0 && ", "}
-              <code>{type}</code>
+              <code data-default={type === row.default ? "" : undefined}>
+                {type}
+              </code>
             </Fragment>)
           : "-"}
       </TableCell>
-      <TableCell>
+      <TableCell
+        data-drawn={
+          row.type && row.default && splitUnion(row.type).includes(row.default)
+            ? ""
+            : undefined
+        }
+      >
         {row.default ? <code>{row.default}</code> : "-"}
       </TableCell>
       <TableCell set:html={formatInline(row.description, link)} />

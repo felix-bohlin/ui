@@ -523,23 +523,57 @@ test("a web font loads on the site and the export imports it", async ({
   await expect(page.locator("#builder-export [data-font-text]")).toContainText(
     "loads Lora from the Fontsource CDN",
   )
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.locator("[data-json-download]").click(),
-  ])
-  expect(download.suggestedFilename()).toBe("theme.resolver.json")
-  const document = JSON.parse(readFileSync(await download.path(), "utf8"))
-  for (const mode of [
-    "light",
-    "dark",
-    "light-more-contrast",
-    "dark-more-contrast",
+  const drawer = page.locator("#builder-export")
+  const tokensFile = async () => {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("[data-json-download]").click(),
+    ])
+    expect(download.suggestedFilename()).toBe("theme.resolver.json")
+    return JSON.parse(readFileSync(await download.path(), "utf8"))
+  }
+  const modes = ["light", "dark", "light-more-contrast", "dark-more-contrast"]
+  const familyOf = (tokens: Map<string, { $value?: unknown }>, path: string) =>
+    ((tokens.get(path)?.$value ?? []) as string[])[0]
+  for (const [group, choice] of [
+    ["Contents", "Just your changes"],
+    ["Layout", "One list"],
   ]) {
-    const tokens = resolveDocument(document, { mode })
-    const [family] = (tokens.get("ui-font-family-body")?.$value ??
-      []) as string[]
-    expect(family, mode).toBe("Lora")
-    expect(tokens.get("ui-radius")?.$value, mode).toEqual({
+    await expect(
+      drawer
+        .getByRole("radiogroup", { name: group })
+        .getByRole("radio", { name: choice }),
+    ).toBeChecked()
+  }
+  const changed = await tokensFile()
+  const css = (await drawer.locator("[data-css]").textContent()) ?? ""
+  const declared = new Set(
+    [
+      ...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/--(ui-[\w-]+)\s*:/g),
+    ].map(([, path]) => path),
+  )
+  const paths = Object.keys(changed.sets.base.sources[0])
+  expect(paths).toContain("ui-font-family-body")
+  expect(paths.filter((path) => !declared.has(path))).toEqual([])
+  for (const mode of modes) {
+    const tokens = resolveDocument(changed, { mode })
+    expect(familyOf(tokens, "ui-font-family-body"), mode).toBe("Lora")
+    expect(tokens.has("ui-radius"), mode).toBe(false)
+  }
+  for (const choice of ["Every setting", "Folders"]) {
+    await drawer.locator(".ui-toggle-button", { hasText: choice }).click()
+    await expect(drawer.getByRole("radio", { name: choice })).toBeChecked()
+  }
+  const every = await tokensFile()
+  expect(Object.keys(every.sets.base.sources[0])).toEqual(
+    expect.arrayContaining(["borders", "typography"]),
+  )
+  for (const mode of modes) {
+    const tokens = resolveDocument(every, { mode })
+    expect(familyOf(tokens, "typography.ui-font-family-body"), mode).toBe(
+      "Lora",
+    )
+    expect(tokens.get("borders.ui-radius")?.$value, mode).toEqual({
       unit: "px",
       value: 8,
     })

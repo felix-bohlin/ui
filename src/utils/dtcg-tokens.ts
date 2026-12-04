@@ -53,8 +53,12 @@ export const OMISSION_REASONS = {
 
 export type OmissionReason = keyof typeof OMISSION_REASONS
 
-export const exportDescription = (theme: string, browser: string) =>
-  `The opui tokens of ${theme} with the values ${browser} computes for them at a 16px root font size: lengths in px, durations in ms and colors in OKLCH with an sRGB hex fallback. It holds values, not how the tokens refer to each other. The base set is light mode at normal contrast, and the mode modifier adds the tokens dark mode and more contrast change.`
+export const exportDescription = (
+  theme: string,
+  browser: string,
+  changes = false,
+) =>
+  `The opui tokens ${changes ? `${theme} sets,` : `of ${theme}`} with the values ${browser} computes for them at a 16px root font size: lengths in px, durations in ms and colors in OKLCH with an sRGB hex fallback. It holds values, not how the tokens refer to each other. The base set is light mode at normal contrast, and the mode modifier adds the tokens dark mode and more contrast change.`
 
 type Color = {
   alpha: number
@@ -367,12 +371,14 @@ export const modeTokens = (
   facts: Record<string, TokenFacts>,
   readings: TokenReadings,
   descriptions: Record<string, string> = {},
+  only?: ReadonlySet<string>,
 ) => {
   const omitted: Partial<Record<OmissionReason, string[]>> = {}
   const modes = Object.fromEntries(
     TOKEN_MODES.map((mode) => [mode.name, new Map<string, DtcgToken>()]),
   )
   for (const [name, token] of Object.entries(facts)) {
+    if (only && !only.has(name)) continue
     const perMode = TOKEN_MODES.map((mode) => {
       const reading = readings[mode.name]?.[name]
       if (!reading) throw new Error(`${name} has no reading in ${mode.name}`)
@@ -450,6 +456,7 @@ export const resolverDocument = ({
   descriptions,
   facts,
   name,
+  only,
   readings,
   version,
 }: {
@@ -458,10 +465,11 @@ export const resolverDocument = ({
   descriptions?: Record<string, string>
   facts: Record<string, TokenFacts>
   name: string
+  only?: ReadonlySet<string>
   readings: TokenReadings
   version: string
 }) => {
-  const { modes, omitted } = modeTokens(facts, readings, descriptions)
+  const { modes, omitted } = modeTokens(facts, readings, descriptions, only)
   const sets = new Map<string, Map<string, DtcgToken>>([
     ["base", withDeprecated(facts, modes.light, deprecated)],
   ])
@@ -518,7 +526,10 @@ export const resolverDocument = ({
               },
             },
           }),
-          description: SET_DESCRIPTIONS[set],
+          description:
+            set === "base" && only
+              ? "The tokens the theme sets, in light mode at normal contrast."
+              : SET_DESCRIPTIONS[set],
           sources: [Object.fromEntries(tokens)],
         },
       ]),

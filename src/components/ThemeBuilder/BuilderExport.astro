@@ -8,6 +8,8 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
+  ToggleButton,
+  ToggleGroup,
 } from "opui-css/astro"
 import { PLACEHOLDER_CSS } from "../../utils/theme"
 import Code from "../Code.astro"
@@ -52,8 +54,39 @@ const setup = `@import "opui-css/css/imports.css";
         <a class="ui-link" href={link("/guide/theme-tokens#token-export")}
           >token export</a
         >
-        format.
+        format: just the tokens <code>theme.css</code> sets, or every setting,
+        in one list or in a folder per section.
       </p>
+      <div class="builder-json-options">
+        <div class="builder-json-option">
+          <span class="builder-json-label" id="builder-json-contents"
+            >Contents</span
+          >
+          <ToggleGroup
+            aria-labelledby="builder-json-contents"
+            name="builder-json-contents"
+            size="small"
+            value="changes"
+          >
+            <ToggleButton value="changes">Just your changes</ToggleButton>
+            <ToggleButton value="all">Every setting</ToggleButton>
+          </ToggleGroup>
+        </div>
+        <div class="builder-json-option">
+          <span class="builder-json-label" id="builder-json-layout"
+            >Layout</span
+          >
+          <ToggleGroup
+            aria-labelledby="builder-json-layout"
+            name="builder-json-layout"
+            size="small"
+            value="flat"
+          >
+            <ToggleButton value="flat">One list</ToggleButton>
+            <ToggleButton value="grouped">Folders</ToggleButton>
+          </ToggleGroup>
+        </div>
+      </div>
       <Callout data-font-note hidden severity="info">
         <CalloutIcon />
         <CalloutContent>
@@ -100,6 +133,8 @@ const setup = `@import "opui-css/css/imports.css";
   } from "../../utils/dtcg-tokens"
   import { readTokens } from "../../utils/read-tokens"
   import builderTokens from "../../utils/theme-builder-tokens.json"
+  import { regroup } from "../../../packages/opui/bin/regroup.mjs"
+  import { scanStylesheet } from "../../../packages/opui/bin/stylesheet.mjs"
   import opui from "../../../packages/opui/package.json"
 
   const section = document.querySelector<HTMLElement>(".builder-export")
@@ -218,27 +253,56 @@ const setup = `@import "opui-css/css/imports.css";
       .querySelector("[data-json-download]")!
       .addEventListener("click", () => {
         const facts = builderTokens as Record<string, TokenFacts>
+        const choice = (name: string) =>
+          section.querySelector<HTMLInputElement>(
+            `input[name="${name}"]:checked`,
+          )?.value
+        const changes = choice("builder-json-contents") !== "all"
+        const theme = themeStore.get()
+        const only = changes
+          ? new Set(
+              scanStylesheet(exportCss(theme, iconExport(theme.tokens)))
+                .declarations.map(({ property }) => property)
+                .filter((property) => property in facts),
+            )
+          : undefined
+        const exported = resolverDocument({
+          description: exportDescription(
+            "a theme from the Theme builder",
+            "the browser",
+            changes,
+          ),
+          facts,
+          name: "opui theme",
+          only,
+          readings: readTokens({
+            modes: TOKEN_MODES,
+            probes: tokenProbes(facts),
+          }),
+          version: opui.version,
+        })
         download(
           "theme.resolver.json",
           formatTokens(
-            resolverDocument({
-              description: exportDescription(
-                "a theme from the Theme builder",
-                "the browser",
-              ),
-              facts,
-              name: "opui theme",
-              readings: readTokens({
-                modes: TOKEN_MODES,
-                probes: tokenProbes(facts),
-              }),
-              version: opui.version,
-            }),
+            choice("builder-json-layout") === "grouped"
+              ? regroup(exported, "grouped", {
+                  tokens: Object.fromEntries(
+                    Object.entries(facts).map(([name, { group }]) => [
+                      name.slice(2),
+                      {
+                        $extensions: {
+                          "dev.opui": { cssVar: name, section: group },
+                        },
+                      },
+                    ]),
+                  ),
+                })
+              : exported,
           ),
           "application/json",
         )
         say(
-          "Downloaded theme.resolver.json, your tokens in light, dark and more contrast.",
+          `Downloaded theme.resolver.json, ${changes ? "your changes" : "every setting"} in light, dark and more contrast.`,
         )
       })
 
@@ -278,6 +342,23 @@ const setup = `@import "opui-css/css/imports.css";
     :global([hidden]) {
       display: none;
     }
+  }
+
+  .builder-json-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-3) var(--size-5);
+  }
+
+  .builder-json-option {
+    display: grid;
+    gap: var(--size-1);
+  }
+
+  .builder-json-label {
+    color: var(--ui-text-subtle);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
   }
 
   .builder-css {

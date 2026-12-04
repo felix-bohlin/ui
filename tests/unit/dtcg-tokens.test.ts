@@ -18,6 +18,7 @@ import { oklchToHex } from "../../src/utils/color-utils"
 import {
   dtcgValue,
   type DtcgToken,
+  exportDescription,
   formatTokens,
   modeTokens,
   OMISSION_REASONS,
@@ -530,6 +531,33 @@ describe("the Resolver document", () => {
         resolved.get("ui-both")?.$value,
       )
     }
+  })
+
+  test("holds only the tokens in only, in every set, and lists only those it leaves out", () => {
+    const changes = resolverDocument({
+      description: exportDescription("a sample", "the browser", true),
+      facts,
+      name: "sample",
+      only: new Set(["--ui-both", "--ui-switch"]),
+      readings,
+      version: "6.1.0",
+    })
+    const sets = changes.sets as Record<
+      string,
+      { description: string; sources: Record<string, object>[] }
+    >
+    for (const set of Object.keys(sets)) {
+      expect(Object.keys(sets[set].sources[0]), set).toEqual(["ui-both"])
+    }
+    expect(sets.base.description).toBe(
+      "The tokens the theme sets, in light mode at normal contrast.",
+    )
+    expect(changes.description).toMatch(
+      /^The opui tokens a sample sets, with the values the browser computes/,
+    )
+    expect(changes.sets.base.$extensions?.["dev.opui"].omitted).toEqual({
+      switch: { description: OMISSION_REASONS.switch, tokens: ["--ui-switch"] },
+    })
   })
 
   test("writes each token on one line", () => {

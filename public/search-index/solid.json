@@ -3669,6 +3669,13 @@
     "url": "/solid/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-solid-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/solid/guide/customizing/#token-files"
+  },
+  {
     "id": "guide-customizing-solid-check",
     "title": "Checking your theme",
     "page": "Customizing",

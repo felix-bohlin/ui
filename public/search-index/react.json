@@ -3669,6 +3669,13 @@
     "url": "/react/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-react-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#token-files"
+  },
+  {
     "id": "guide-customizing-react-check",
     "title": "Checking your theme",
     "page": "Customizing",

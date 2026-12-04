@@ -3669,6 +3669,13 @@
     "url": "/svelte/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-svelte-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#token-files"
+  },
+  {
     "id": "guide-customizing-svelte-check",
     "title": "Checking your theme",
     "page": "Customizing",

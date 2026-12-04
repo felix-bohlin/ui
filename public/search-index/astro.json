@@ -3669,6 +3669,13 @@
     "url": "/astro/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-astro-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/astro/guide/customizing/#token-files"
+  },
+  {
     "id": "guide-customizing-astro-check",
     "title": "Checking your theme",
     "page": "Customizing",

@@ -3669,6 +3669,13 @@
     "url": "/vue/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-vue-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/vue/guide/customizing/#token-files"
+  },
+  {
     "id": "guide-customizing-vue-check",
     "title": "Checking your theme",
     "page": "Customizing",

@@ -61,13 +61,26 @@ The bootstrap, brutalist, govuk, material and vice-city themes derive their prim
 }
 ```
 
+## From token files
+
+A design token tool, such as Terrazzo or Style Dictionary, can write your theme from [`tokens.json`](https://opui.dev/html/guide/theme-tokens.md#tokens-json) or a theme's [token export](https://opui.dev/html/guide/theme-tokens.md#token-export). Write only the tokens you change. A resolved value stops following what the package computes it from: `--ui-control-size: 40px` ignores `--ui-density`, a gap in `px` ignores `--ui-space-scale`, and a color no longer changes with more contrast. Run [`npx opui-css check`](#check) on the file it writes, which flags those lines. The [Theme builder](https://opui.dev/theme-builder.md) exports just your changes as design tokens.
+
+Both files put each token at the top level, under its CSS variable without the dashes, like `ui-card-padding`. To have a group per section, like `spacing.ui-space-4`, convert either file, or a token file of your own, and back:
+
+```sh
+npx opui-css tokens --grouped tokens.json -o grouped.json
+npx opui-css tokens --flat grouped.json -o tokens.json
+```
+
+It moves the opui tokens and rewrites every alias to them, leaves your own tokens where they are, and fails when two tokens would get the same path. `regroup(document, "grouped", { tokens })` from `opui-css/regroup` does the same in a script, with the parsed `tokens.json` as `tokens`.
+
 ## Checking your theme
 
 `npx opui-css check src/theme.css` reads your theme with the facts `tokens.json` lists for each token, prints each problem with its line and its rule, and links each rule it names to its section below. An error is a line that doesn't reach what it sets, and fails the command. A warning is a line that drops something the token does by default, which you may mean to do, and doesn't fail it.
 
 ```sh
-src/theme.css:4: --ui-buton-hover is no opui token: (...) Did you mean --ui-button-hover? (...) [unknown-token]
-src/theme.css:9: warning: --ui-kbd-font-size: 12px sizes text that sits inside other text, (...) [em-unit]
+src/theme.css:4: --ui-buton-hover is no opui token: (...) [unknown-token]
+src/theme.css:9: warning: --ui-kbd-font-size: 12px (...) [em-unit]
 
 em-unit: https://opui.dev/html/guide/customizing/#check-em-unit
 unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
@@ -105,7 +118,7 @@ Warning. A token whose value more contrast changes, which `tokens.json` marks `f
 
 ### deprecated-token
 
-Warning. A token a 6.x release renamed, which `tokens.json` keeps under its old name with `status: "deprecated"`, the new name in `renamedTo` and the release that removes the old one in `removeIn`. Within a major, a rename never breaks a theme: `theme.css` and the stylesheets read the old name as the fallback of the new one, so your line keeps working, and the Theme builder loads a pasted theme under the new name. The next major drops the old name, and the check then reports it as [`renamed-token`](#check-renamed-token). Set the name in `renamedTo`.
+Warning. A token a 6.x release renamed, which `tokens.json` keeps under its old name with `status: "deprecated"`, the new name in `renamedTo` and the release that removes the old one in `removeIn`. Within a major, a rename never breaks a theme: `theme.css` and the stylesheets read the old name as the fallback of the new one, so your line keeps working. The next major drops the old name, and the check then reports it as [`renamed-token`](#check-renamed-token). Set the name in `renamedTo`.
 
 ### em-unit
 
@@ -117,7 +130,7 @@ Warning. A token with `scopes` in `tokens.json` is derived again on `.ui-scope` 
 
 ### renamed-token
 
-Error. A token a 6.0 prerelease named otherwise, which `tokens.json` keeps with `status: "renamed"`. No stylesheet reads the old name: set the one in `renamedTo`.
+Error. A deprecated token whose `removeIn` major has come: `tokens.json` keeps the old name with `status: "renamed"`, and no stylesheet reads it any more. Set the one in `renamedTo`.
 
 ### restated-fallback
 

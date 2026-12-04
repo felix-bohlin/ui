@@ -3669,6 +3669,13 @@
     "url": "/html/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-html-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#token-files"
+  },
+  {
     "id": "guide-customizing-html-check",
     "title": "Checking your theme",
     "page": "Customizing",

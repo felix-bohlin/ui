@@ -3669,6 +3669,13 @@
     "url": "/nunjucks/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-nunjucks-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#token-files"
+  },
+  {
     "id": "guide-customizing-nunjucks-check",
     "title": "Checking your theme",
     "page": "Customizing",

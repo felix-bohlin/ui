@@ -471,6 +471,29 @@ test("a diff code block copies without its removed lines", async ({ page }) => {
   await expect(block.locator(".ui-floating[popover]")).toHaveText("Copied")
 })
 
+test("the migration prompt copies with the Markdown guide of the page's framework", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => {
+      document.documentElement.dataset.copied = text
+    }
+  })
+  await page.goto("/react/guide/migrating/")
+  const prompt = page.locator(".migration-prompt")
+  const text = await prompt.locator("pre").textContent()
+
+  await expect(prompt.locator("opui-copy:defined")).toBeAttached()
+  await expect(async () => {
+    await prompt.getByRole("button", { name: "Copy prompt" }).click()
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.copied),
+    ).toBe(text)
+  }).toPass()
+  expect(text).toContain("https://opui.dev/react/guide/migrating.md")
+  await expect(prompt.locator(".ui-floating[popover]")).toHaveText("Copied")
+})
+
 test("highlights code with static ranges, also when it highlights again", async ({
   page,
 }) => {

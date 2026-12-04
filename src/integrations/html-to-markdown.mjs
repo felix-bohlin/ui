@@ -23,6 +23,7 @@ const REMOVE_SELECTORS = [
   ".example-preview",
   ".guide-footer",
   ".header-anchor",
+  ".migration-prompt",
   ".new-components-unlocked",
   ".renames-old",
   ".theme-builder",

@@ -118,21 +118,24 @@ export const keywords = [
         ><code>tokens.json</code></DocLink
       >
       or a theme's
-      <DocLink href="/guide/theme-tokens#token-export">token export</DocLink>.
-      Write only the tokens you change. A resolved value stops following what
-      the package computes it from: <code>--ui-control-size: 40px</code> ignores
-      <code>--ui-density</code>, a gap in <code>px</code> ignores
-      <code>--ui-space-scale</code>, and a color no longer changes with more
-      contrast. Run <a href="#check"><code>npx opui-css check</code></a> on the
-      file it writes, which flags those lines. The
-      <DocLink href="/theme-builder">Theme builder</DocLink> exports just your
-      changes as design tokens.
+      <DocLink href="/guide/theme-tokens#token-export">token export</DocLink>,
+      and with no setup it writes each token under its own name, like
+      <code>--ui-card-padding</code>. Write only the tokens you change. A
+      resolved value stops following what the package computes it from:
+      <code>--ui-control-size: 40px</code> ignores <code>--ui-density</code>, a
+      gap in <code>px</code> ignores <code>--ui-space-scale</code>, and a color
+      no longer changes with more contrast. Run
+      <a href="#check"><code>npx opui-css check</code></a> on the file it
+      writes, which flags those lines. <strong>Design tokens</strong> in the
+      <DocLink href="/theme-builder">Theme builder</DocLink> downloads just your
+      changes, or every setting when you ask for it.
     </p>
     <p>
       Both files put each token at the top level, under its CSS variable without
-      the dashes, like <code>ui-card-padding</code>. To have a group per
-      section, like <code>spacing.ui-space-4</code>, convert either file, or a
-      token file of your own, and back:
+      the dashes, like <code>ui-card-padding</code>, which suits code tools.
+      Design tools show groups as folders. To have a group per section, like
+      <code>spacing.ui-space-4</code>, convert either file, or a token file of
+      your own, and back, or pick Folders in the Theme builder:
     </p>
     <Code
       code={`npx opui-css tokens --grouped tokens.json -o grouped.json

@@ -1,3 +1,45 @@
+@property --ui-button-edge {
+  inherits: true;
+  initial-value: none;
+  syntax: "none | shade";
+}
+
+@property --ui-button-focus {
+  inherits: true;
+  initial-value: ring;
+  syntax: "highlight | ring";
+}
+
+@property --ui-button-hover {
+  inherits: true;
+  initial-value: shade;
+  syntax: "layer | none | shade | shade-all";
+}
+
+@property --ui-choice-checked {
+  inherits: true;
+  initial-value: fill;
+  syntax: "fill | icon | mark";
+}
+
+@property --ui-contrast {
+  inherits: true;
+  initial-value: normal;
+  syntax: "more | normal";
+}
+
+@property --ui-control-disabled {
+  inherits: true;
+  initial-value: gray;
+  syntax: "fade | gray";
+}
+
+@property --ui-link-focus {
+  inherits: true;
+  initial-value: ring;
+  syntax: "highlight | ring";
+}
+
 @layer theme.base {
   /* Color scheme */
   .ui-light {
@@ -154,9 +196,9 @@
     /* Badge */
     /* --ui-badge-bg-color: var(--ui-primary); */
     /* --ui-badge-border-width: var(--ui-border-width-large); */
-    /* --ui-badge-dot-size: var(--ui-space-2); */
+    /* --ui-badge-dot-size: calc(0.5rem * var(--ui-density)); */
     /* --ui-badge-font-size: var(--ui-font-size-caption); */
-    /* --ui-badge-size: var(--ui-space-5); */
+    /* --ui-badge-size: calc(1.25rem * var(--ui-density)); */
     /* --ui-badge-text-color: var(--ui-on-primary); */
 
     /* Breadcrumb */
@@ -254,8 +296,8 @@
     /* --ui-drawer-block-size: min(80dvb, 650px); */
     /* --ui-drawer-divider-border-width: var(--ui-border-width); */
     /* --ui-drawer-handle-bg-color: var(--ui-border-color); */
-    /* --ui-drawer-handle-block-size: var(--ui-space-1); */
-    /* --ui-drawer-handle-inline-size: var(--ui-space-8); */
+    /* --ui-drawer-handle-block-size: calc(0.25rem * var(--ui-density)); */
+    /* --ui-drawer-handle-inline-size: calc(2rem * var(--ui-density)); */
     /* --ui-drawer-inline-radius: 0px; */
     /* --ui-drawer-inline-size: 375px; */
     /* --ui-drawer-padding: var(--ui-dialog-padding); */
@@ -297,7 +339,7 @@
     /* --ui-message-radius: var(--ui-radius); */
 
     /* Progress */
-    /* --ui-progress-block-size: var(--ui-space-1); */
+    /* --ui-progress-block-size: calc(0.25rem * var(--ui-density)); */
     /* Example: --ui-progress-value-border-color: var(--ui-border-color); */
 
     /* Range */
@@ -414,7 +456,7 @@
 
     /* Contrast */
     --ui-contrast: normal;
-    --_ui-accent-fill-max-lightness: 0.48;
+    --_ui-accent-fill-max-lightness: 1;
     --_ui-accent-max-chroma: 1;
     --_ui-accent-max-lightness: 1;
     --ui-border-strength-dark: 11%;
@@ -424,6 +466,7 @@
     --ui-control-accent-max-chroma-dark: 0.1;
     --ui-control-accent-min-lightness-dark: 0.8;
     --ui-field-border-strength: 50%;
+    --ui-intent-fill-max-lightness: 0.48;
     --_ui-invalid-min-lightness: 0;
     --_ui-palette-accent-min-lightness: 0;
     --_ui-palette-border-max-lightness: 1;
@@ -498,7 +541,7 @@
     /* Example: --ui-switch-thumb-border-color: var(--ui-border-color); */
     /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
     /* --ui-switch-thumb-checked-size: auto; */
-    /* --ui-switch-thumb-inset: round(down, (round(var(--ui-switch-track-block-size), 1px) - round(var(--ui-switch-thumb-size), 1px)) / 2, 1px); */
+    /* --ui-switch-thumb-inset: var(--ui-space-1); */
     /* --ui-switch-track-border-color: var(--ui-choice-border-color); */
     --_ui-choice-fill-max-lightness: 0.62;
     --ui-choice-label-offset: 0px;
@@ -830,16 +873,40 @@
       )
     );
     --ui-critical-fill: oklch(
-      from var(--ui-critical) min(l, var(--_ui-accent-fill-max-lightness)) c h
+      from var(--ui-critical)
+        min(
+          l,
+          var(--ui-intent-fill-max-lightness),
+          var(--_ui-accent-fill-max-lightness)
+        )
+        c h
     );
     --ui-info-fill: oklch(
-      from var(--ui-info) min(l, var(--_ui-accent-fill-max-lightness)) c h
+      from var(--ui-info)
+        min(
+          l,
+          var(--ui-intent-fill-max-lightness),
+          var(--_ui-accent-fill-max-lightness)
+        )
+        c h
     );
     --ui-neutral-fill: oklch(
-      from var(--ui-neutral) min(l, var(--_ui-accent-fill-max-lightness)) c h
+      from var(--ui-neutral)
+        min(
+          l,
+          var(--ui-intent-fill-max-lightness),
+          var(--_ui-accent-fill-max-lightness)
+        )
+        c h
     );
     --ui-success-fill: oklch(
-      from var(--ui-success) min(l, var(--_ui-accent-fill-max-lightness)) c h
+      from var(--ui-success)
+        min(
+          l,
+          var(--ui-intent-fill-max-lightness),
+          var(--_ui-accent-fill-max-lightness)
+        )
+        c h
     );
 
     /* Primary */
@@ -1066,7 +1133,8 @@
       )
     );
     --ui-palette-fill: oklch(
-      from var(--ui-color-9) min(l, var(--_ui-accent-fill-max-lightness)) c h
+      from var(--ui-color-9) min(l, 0.48, var(--_ui-accent-fill-max-lightness))
+        c h
     );
     --ui-palette-strong: light-dark(var(--ui-color-16), var(--ui-color-1));
     --ui-palette-on-strong: light-dark(var(--ui-color-1), var(--ui-color-16));

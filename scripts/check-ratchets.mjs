@@ -37,6 +37,7 @@ const A11Y_LEDGER = "tests/e2e/a11y-known-violations.json"
 const HAND_WRITTEN = "scripts/hand-written-examples.json"
 const HAND_WRITTEN_COMPONENTS = "scripts/hand-written-components.json"
 const DRIFT_DIR = "tests/unit/__snapshots__"
+const TIER_COUNTS = "src/tokens/tier-counts.json"
 const TRAILER = "Ledger-Change"
 
 export const entries = (value, path = []) =>
@@ -71,6 +72,16 @@ export const driftAdditions = (before, after) =>
     return gained.length > 0
       ? [
           `${file} gained ${gained.length} drift line${gained.length === 1 ? "" : "s"}`,
+        ]
+      : []
+  })
+
+export const tierGrowth = (before, after) =>
+  Object.entries(after).flatMap(([tier, count]) => {
+    const more = count - (before[tier] ?? 0)
+    return more > 0
+      ? [
+          `${TIER_COUNTS} counts ${count} ${tier} tokens, ${more} more than the base`,
         ]
       : []
   })
@@ -140,6 +151,7 @@ const main = () => {
       .map((file) => [file, show(mergeBase, file) ?? ""]),
   )
   const handWritten = show(mergeBase, HAND_WRITTEN)
+  const tiers = show(mergeBase, TIER_COUNTS)
   const handWrittenComponents = show(mergeBase, HAND_WRITTEN_COMPONENTS)
   const ledgerAdditions = [
     ...(handWrittenComponents === undefined
@@ -162,6 +174,12 @@ const main = () => {
           entries(JSON.parse(ledger)),
           entries(JSON.parse(readFileSync(A11Y_LEDGER, "utf-8"))),
         ).map((entry) => `${A11Y_LEDGER} gained "${entry}"`)),
+    ...(tiers === undefined
+      ? []
+      : tierGrowth(
+          JSON.parse(tiers),
+          JSON.parse(readFileSync(TIER_COUNTS, "utf-8")),
+        )),
     ...driftAdditions(
       driftBefore,
       Object.fromEntries(
@@ -189,7 +207,7 @@ const main = () => {
     } else {
       errors.push(
         ...ledgerAdditions.map((entry) => `${entry}.`),
-        `The accessibility ledger, the parity drift, the hand-written examples and the hand-written components only grow for an intended change. Fix the violation or the drift, support the construct in scripts/build-examples.mjs or scripts/build-components.mjs, or, when it is intended, add the trailer "${TRAILER}: intended" to a commit on the branch (git commit --amend --trailer "${TRAILER}: intended") and say in its message what it accepts.`,
+        `The accessibility ledger, the parity drift, the hand-written examples, the hand-written components and the number of theme tokens in each tier only grow for an intended change. Fix the violation or the drift, support the construct in scripts/build-examples.mjs or scripts/build-components.mjs, reuse a token or a local token instead of adding one, or, when it is intended, add the trailer "${TRAILER}: intended" to a commit on the branch (git commit --amend --trailer "${TRAILER}: intended") and say in its message what it accepts.`,
       )
     }
   }
@@ -200,7 +218,7 @@ const main = () => {
   }
 
   console.log(
-    `Checked ${RATCHETS.length} allowlists, ${A11Y_LEDGER}, ${HAND_WRITTEN}, ${HAND_WRITTEN_COMPONENTS} and the parity drift against ${base}.`,
+    `Checked ${RATCHETS.length} allowlists, ${A11Y_LEDGER}, ${HAND_WRITTEN}, ${HAND_WRITTEN_COMPONENTS}, ${TIER_COUNTS} and the parity drift against ${base}.`,
   )
 }
 

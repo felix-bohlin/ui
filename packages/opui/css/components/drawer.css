@@ -25,9 +25,17 @@
       --ui-drawer-padding,
       var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
     );
+    --_handle-block-size: var(
+      --ui-drawer-handle-block-size,
+      calc(0.25rem * var(--ui-density))
+    );
     --_handle-border-color: var(
       --ui-drawer-handle-bg-color,
       var(--ui-border-color)
+    );
+    --_handle-inline-size: var(
+      --ui-drawer-handle-inline-size,
+      calc(2rem * var(--ui-density))
     );
     --_header-padding: var(
       --ui-drawer-padding,
@@ -171,14 +179,11 @@
       &.ui-block-start::after {
         align-self: center;
         block-size: 0;
-        border-block-start: var(
-            --ui-drawer-handle-block-size,
-            var(--ui-space-1)
-          )
-          solid var(--_handle-border-color);
+        border-block-start: var(--_handle-block-size) solid
+          var(--_handle-border-color);
         border-radius: var(--ui-radius-round);
         flex: none;
-        inline-size: var(--ui-drawer-handle-inline-size, var(--ui-space-8));
+        inline-size: var(--_handle-inline-size);
         margin-block: var(--ui-space-2);
       }
 

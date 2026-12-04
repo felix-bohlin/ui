@@ -9,7 +9,6 @@ Set the [primitive, global and component tokens](https://opui.dev/html/guide/con
 ```css
 @layer theme.custom {
   :where(html) {
-    --ui-density: 0.9;
     --ui-font-family-body: "Inter", system-ui, sans-serif;
     --ui-font-family-heading: "Fraunces", serif;
     --ui-palette-chroma: 0.35;
@@ -138,7 +137,7 @@ Warning. An optional or switch token is set to what the components read when it 
 
 ### scaled-size
 
-Warning. `tokens.json` gives a length token the primitive its default reads as `scaledBy`: `--ui-space-scale` or `--ui-density`, directly or through another scaled token. A `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, or `calc(2rem * var(--ui-density) / 0.9)` for 2rem at a density of 0.9. A length in `em` or `ex` follows the text and passes. A token whose default is relative, in `em`, `ex`, `lh`, a viewport or container unit or a percentage, is flagged too when your theme sets a `px` or `rem` length, since it stops following what the default follows. `ch` is left out: a width in characters, such as the dialog's `60ch`, is a measure a theme may fix. The lengths that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets, have no `scaledBy`.
+Warning. `tokens.json` gives a length token the primitive its default reads as `scaledBy`: `--ui-space-scale` or `--ui-density`, directly or through another scaled token. A `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, the size at a density of 1, since the page sets the density, or `calc(1rem * var(--ui-space-scale) / 1.25)` for 1rem at the space scale of 1.25 your theme sets. A length in `em` or `ex` follows the text and passes. A token whose default is relative, in `em`, `ex`, `lh`, a viewport or container unit or a percentage, is flagged too when your theme sets a `px` or `rem` length, since it stops following what the default follows. `ch` is left out: a width in characters, such as the dialog's `60ch`, is a measure a theme may fix. The lengths that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets, have no `scaledBy`.
 
 ### switch-ancestor
 
@@ -146,7 +145,7 @@ Error. A switch token with `queriedBy` in `tokens.json` is set on one of those c
 
 ### switch-value
 
-Error. A switch token, such as `--ui-button-hover`, is set to a value none of its `options` in `tokens.json` matches, so the components treat it as unset. It takes one of them, a CSS-wide keyword, such as `revert-layer`, or a `var()`.
+Error. A switch token, such as `--ui-button-hover`, is set to a value none of its `options` in `tokens.json` matches. `theme.css` registers each switch with `@property`, so such a value computes to what unset means, or inside an element to the value it inherits. It takes one of them, a CSS-wide keyword, such as `revert-layer`, or a `var()`.
 
 ### unknown-token
 

@@ -87,19 +87,19 @@ export default {
     },
     "--ui-critical-fill": {
       description:
-        "Critical as a fill under `--ui-on-fill` text: `--ui-critical` with its lightness capped so the text reads on it, darker with more contrast. Critical `Button`s and `ControlGroup` dividers, and the critical `Badge`. A theme that pins its critical fill sets it here.",
+        "Critical as a fill under `--ui-on-fill` text: `--ui-critical` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, darker with more contrast. Critical `Button`s and `ControlGroup` dividers, and the critical `Badge`. A theme that pins its critical fill sets it here.",
     },
     "--ui-info-fill": {
       description:
-        "Info as a fill under `--ui-on-fill` text: `--ui-info` with its lightness capped so the text reads on it, darker with more contrast. Critical `Button`s and `ControlGroup` dividers, and the info `Badge`. A theme that pins its info fill sets it here.",
+        "Info as a fill under `--ui-on-fill` text: `--ui-info` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, darker with more contrast. The info `Badge`. A theme that pins its info fill sets it here.",
     },
     "--ui-neutral-fill": {
       description:
-        "Neutral as a fill under `--ui-on-fill` text: `--ui-neutral` with its lightness capped so the text reads on it, darker with more contrast. Critical `Button`s and `ControlGroup` dividers, and the neutral `Badge`. A theme that pins its neutral fill sets it here.",
+        "Neutral as a fill under `--ui-on-fill` text: `--ui-neutral` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, darker with more contrast. The neutral `Badge`. A theme that pins its neutral fill sets it here.",
     },
     "--ui-success-fill": {
       description:
-        "Success as a fill under `--ui-on-fill` text: `--ui-success` with its lightness capped so the text reads on it, darker with more contrast. Critical `Button`s and `ControlGroup` dividers, and the success `Badge`. A theme that pins its success fill sets it here.",
+        "Success as a fill under `--ui-on-fill` text: `--ui-success` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, darker with more contrast. The success `Badge`. A theme that pins its success fill sets it here.",
     },
   },
 } satisfies TokenSection

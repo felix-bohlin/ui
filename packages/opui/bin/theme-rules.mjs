@@ -715,6 +715,14 @@ const FOLLOWS = /** @type {const} */ ([
   [/^%$/, "the size it is a percentage of"],
 ])
 
+/** @type {Record<string, string>} */
+const KEEP_LENGTH = {
+  "--ui-density":
+    "Write the length for a density of 1: the page sets the density, and it multiplies the theme's sizes",
+  "--ui-space-scale":
+    "The scaled-size section of the Customizing guide shows how to keep the length you want at the --ui-space-scale your theme sets",
+}
+
 export const scaledSize = rule("scaled-size", "warning", (sheet, data) =>
   themeTokens(sheet).flatMap(({ line, property, value }) => {
     const facts = data.get(property)
@@ -731,7 +739,7 @@ export const scaledSize = rule("scaled-size", "warning", (sheet, data) =>
       return [
         {
           line,
-          message: `${property}: ${value} drops ${primitive}, so the size stops following it. Multiply the length by var(${primitive}), or build it from another scaled token. The scaled-size section of the Customizing guide shows how to keep the length you want at the ${primitive} your theme sets`,
+          message: `${property}: ${value} drops ${primitive}, so the size stops following it. Multiply the length by var(${primitive}), or build it from another scaled token. ${KEEP_LENGTH[primitive] ?? ""}`,
           token: property,
         },
       ]

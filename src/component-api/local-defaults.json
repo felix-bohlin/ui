@@ -121,7 +121,7 @@
     ],
     "--_dot-size": [
       "--ui-badge-dot-size",
-      "--ui-space-2"
+      "calc(0.5rem * var(--ui-density))"
     ],
     "--_duration": [
       "calc(var(--ui-duration) * var(--_motion))"
@@ -131,7 +131,7 @@
     ],
     "--_indicator-size": [
       "--ui-badge-size",
-      "--ui-space-5"
+      "calc(1.25rem * var(--ui-density))"
     ],
     "--_inset": [
       "100%"
@@ -877,9 +877,17 @@
       "--ui-card-padding",
       "--ui-space-4"
     ],
+    "--_handle-block-size": [
+      "--ui-drawer-handle-block-size",
+      "calc(0.25rem * var(--ui-density))"
+    ],
     "--_handle-border-color": [
       "--ui-drawer-handle-bg-color",
       "--ui-border-color"
+    ],
+    "--_handle-inline-size": [
+      "--ui-drawer-handle-inline-size",
+      "calc(2rem * var(--ui-density))"
     ],
     "--_header-padding": [
       "--ui-drawer-padding",
@@ -1384,7 +1392,7 @@
     ],
     "--_block-size": [
       "--ui-progress-block-size",
-      "--ui-space-1"
+      "calc(0.25rem * var(--ui-density))"
     ],
     "--_duration": [
       "calc(var(--ui-duration) * var(--_motion))"
@@ -1701,7 +1709,7 @@
     ],
     "--_thumb-inset-inline": [
       "--ui-switch-thumb-inset",
-      "--_thumb-inset"
+      "--ui-space-1"
     ],
     "--_thumb-outline-width": [
       "0"

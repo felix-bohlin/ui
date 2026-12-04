@@ -76,7 +76,7 @@ export default {
       fallback: "var(--ui-control-bg-color, var(--ui-surface))",
       kind: "optional",
       property: "bg-color",
-      state: "outlined",
+      variant: "outlined",
     },
     {
       axis: "inline",

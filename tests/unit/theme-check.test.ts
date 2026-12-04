@@ -929,6 +929,12 @@ describe("theme rules", () => {
     expect(messages(theme("    --ui-control-size: 2rem;"))).toEqual([
       expect.stringContaining("drops --ui-density"),
     ])
+    expect(messages(theme("    --ui-control-size: 2rem;"))).toEqual([
+      expect.stringContaining("Write the length for a density of 1"),
+    ])
+    expect(messages(theme("    --ui-card-padding: 1.5rem;"))).toEqual([
+      expect.stringContaining("at the --ui-space-scale your theme sets"),
+    ])
     expect(
       [
         "    --ui-button-padding-inline: 12px;",

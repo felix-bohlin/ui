@@ -61,7 +61,6 @@ const STATES = [
   "hover",
   "invalid",
   "open",
-  "outlined",
   "selected",
   "visited",
 ]
@@ -143,8 +142,10 @@ export const PARTS: Record<string, string[]> = {
   tabs: ["divider", "indicator", "line"],
 }
 
+const VARIANTS = ["filled", "outlined"]
+
 export const partProblem = (part: string) =>
-  [...SIZE_STEPS, ...STATES, ...ENDINGS]
+  [...SIZE_STEPS, ...STATES, ...VARIANTS, ...ENDINGS]
     .toSorted((a, b) => b.length - a.length)
     .find((word) => `-${part}-`.includes(`-${word}-`))
 
@@ -195,6 +196,7 @@ const TUNINGS = {
   "code-bg": ["strength"],
   "control-accent": ["max-chroma", "min-lightness"],
   gray: ["chroma", "hue"],
+  "intent-fill": ["max-lightness"],
   palette: ["chroma", "hue", "hue-rotate-by", "source"],
   primary: ["source"],
   space: ["scale"],
@@ -209,7 +211,7 @@ const SCHEME = "(?<scheme>dark|light)"
 
 const GLOBAL_GRAMMAR = [
   ["color scheme", "(?<family>color-scheme)"],
-  ["mode", "(?<family>contrast|density|motion)"],
+  ["preference", "(?<family>contrast|density|motion)"],
   ...Object.entries(TUNINGS).map(([family, tunings]) => [
     "tuning",
     `(?<family>${family})-(?<tuning>${alternatives(tunings)})(?:-${SCHEME})?`,
@@ -278,7 +280,7 @@ const GLOBAL_GRAMMAR = [
 
 const componentPattern = (prefixes: string, parts?: string) =>
   new RegExp(
-    `^--ui-(?<prefix>${prefixes})-${parts ? `(?:(?<part>${parts})-)??` : ""}(?:(?<state>${alternatives(STATES)})-(?!(?:${alternatives(ENDINGS.filter((ending) => STATES.includes(ending)))})(?:-|$)))?(?<ending>${alternatives(ENDINGS)})(?:-${STEP})?(?:-(?<variant>filled))?$`,
+    `^--ui-(?<prefix>${prefixes})-${parts ? `(?:(?<part>${parts})-)??` : ""}(?:(?<variant>outlined)-)?(?:(?<state>${alternatives(STATES)})-(?!(?:${alternatives(ENDINGS.filter((ending) => STATES.includes(ending)))})(?:-|$)))?(?<ending>${alternatives(ENDINGS)})(?:-${STEP})?(?:-(?<filled>filled))?$`,
   )
 
 const COMPONENT = componentPattern(
@@ -333,11 +335,13 @@ export const parseTokenName = (name: string): ParsedName | undefined => {
   }
   const component = componentMatch(name)
   if (component?.groups) {
+    const { filled, ...groups } = groupsOf(component)
     return {
       components: PREFIXES[component.groups.prefix],
       kind: "component",
       name,
-      ...groupsOf(component),
+      ...groups,
+      ...(filled && { variant: filled }),
     }
   }
   for (const [production, pattern] of GLOBAL_GRAMMAR) {
@@ -396,7 +400,7 @@ export const nameProblem = (name: string) => {
     return "a component token puts its state after its part and before the ending it sets (--ui-list-item-hover-bg-color)"
   }
   if (prefix && word) {
-    return `${word} is a size step, state or ending, never a part: a component token is its prefix, its part, its state, its ending, then a size step (--ui-button-padding-inline-small)`
+    return `${word} is a size step, state, variant or ending, never a part: a component token is its prefix, its part, its variant or state, its ending, then a size step (--ui-button-padding-inline-small)`
   }
   if (prefix && part) {
     const parts = PARTS[prefix] ?? []
@@ -521,6 +525,7 @@ export type NameFields = {
   property: string
   state?: string
   step?: string
+  variant?: "filled" | "outlined"
 }
 
 const endingOf = ({ axis, max, property }: NameFields) => {
@@ -536,5 +541,8 @@ const endingOf = ({ axis, max, property }: NameFields) => {
 
 export const propertyType = (fields: NameFields) => endingType(endingOf(fields))
 
-export const tokenName = (prefix: string, fields: NameFields) =>
-  `--ui-${[prefix, fields.part, fields.state, endingOf(fields), fields.step].filter(Boolean).join("-")}`
+export const tokenName = (prefix: string, fields: NameFields) => {
+  const { part, state, step, variant } = fields
+  const filled = variant === "filled"
+  return `--ui-${[prefix, part, !filled && variant, state, endingOf(fields), step, filled && variant].filter(Boolean).join("-")}`
+}

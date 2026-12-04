@@ -1,13 +1,5 @@
 ---
-import {
-  Button,
-  Callout,
-  CalloutContent,
-  CalloutIcon,
-  Copy,
-  TableCell,
-  TableRow,
-} from "opui-css/astro"
+import { Button, Copy, TableCell, TableRow } from "opui-css/astro"
 import Code from "../../components/Code.astro"
 import DocsTable from "../../components/DocsTable.astro"
 import Guide from "../../layouts/Guide.astro"
@@ -79,26 +71,23 @@ export const keywords = [
     component.
   </Fragment>
 
-  <Callout class="migration-prompt" severity="info" variant="tonal">
-    <CalloutIcon />
-    <CalloutContent>
-      <p>
-        <strong>Upgrading with a coding agent?</strong> Give it this prompt. It
-        reads the Markdown copy of this guide and works through it in order.
-      </p>
-      <Copy id="migration-prompt-text">
-        <pre>{prompt}</pre>
-        <Button
-          command="--copy"
-          commandfor="migration-prompt-text"
-          size="small"
-          variant="tonal"
-        >
-          Copy prompt
-        </Button>
-      </Copy>
-    </CalloutContent>
-  </Callout>
+  <div class="migration-prompt">
+    <p>
+      <strong>Upgrading with a coding agent?</strong> Give it this prompt. It
+      reads the Markdown copy of this guide and works through it in order.
+    </p>
+    <Copy id="migration-prompt-text">
+      <pre>{prompt}</pre>
+      <Button
+        command="--copy"
+        commandfor="migration-prompt-text"
+        size="small"
+        variant="tonal"
+      >
+        Copy prompt
+      </Button>
+    </Copy>
+  </div>
 
   {parts.map((part, partIndex) => <Fragment>
     {part
@@ -146,6 +135,10 @@ export const keywords = [
 <style>
   .migration-prompt {
     --ui-anchor-position-area: self-inline-end;
+
+    p {
+      max-inline-size: var(--site-content-text);
+    }
 
     pre {
       background-color: var(--ui-surface-raised);

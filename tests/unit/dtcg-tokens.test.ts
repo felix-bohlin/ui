@@ -708,7 +708,7 @@ describe("Terrazzo", () => {
     Object.values(
       JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")) as Record<
         string,
-        DtcgToken
+        { $extensions?: { "dev.opui"?: { cssVar?: string } } }
       >,
     ).flatMap((token) => token.$extensions?.["dev.opui"]?.cssVar ?? []),
   )

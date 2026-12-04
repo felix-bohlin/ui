@@ -196,6 +196,7 @@ const TUNINGS = {
   "code-bg": ["strength"],
   "control-accent": ["max-chroma", "min-lightness"],
   gray: ["chroma", "hue"],
+  "intent-fill": ["max-lightness"],
   palette: ["chroma", "hue", "hue-rotate-by", "source"],
   primary: ["source"],
   space: ["scale"],

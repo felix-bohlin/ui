@@ -2852,6 +2852,11 @@
     "kind": "declared",
     "type": "number"
   },
+  "--ui-intent-fill-max-lightness": {
+    "group": "contrast",
+    "kind": "declared",
+    "type": "number"
+  },
   "--ui-text-disabled-strength": {
     "group": "contrast",
     "kind": "declared",

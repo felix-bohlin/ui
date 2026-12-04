@@ -345,21 +345,22 @@ test("samples the space step rule must flag and must keep", () => {
   ).toEqual([undefined, undefined, undefined])
 })
 
-const ACCENT_GUARDS = [
+const PUBLIC_LIMITS = [
   "--ui-control-accent-max-chroma-dark",
   "--ui-control-accent-min-lightness-dark",
+  "--ui-intent-fill-max-lightness",
 ]
 
 const limitProblem = (name: string) =>
   name.startsWith("--ui-") &&
   /-(max|min)-(chroma|lightness)(-dark|-light)?$/.test(name) &&
-  !ACCENT_GUARDS.includes(name)
+  !PUBLIC_LIMITS.includes(name)
     ? `${name} is a limit of the contrast engine: name it --_ui-${name.slice("--ui-".length)}, private to theme.css, and give components a role that holds the limited color`
     : undefined
 
-test("the contrast engine's limits are private, but for the two accent guards", () => {
+test("the contrast engine's limits are private, but for the two accent guards and the intent fill cap", () => {
   const names = themeTokens().map((token) => token.name)
-  expect(names).toEqual(expect.arrayContaining(ACCENT_GUARDS))
+  expect(names).toEqual(expect.arrayContaining(PUBLIC_LIMITS))
   expect(names.map(limitProblem).filter(Boolean)).toEqual([])
 })
 
@@ -370,9 +371,9 @@ test("samples the limit rule must flag and must keep", () => {
   expect(limitProblem("--ui-primary-min-lightness-dark")).toBeDefined()
   expect(
     [
-      ...ACCENT_GUARDS,
+      ...PUBLIC_LIMITS,
       "--_ui-text-max-lightness",
       "--ui-fluid-max-inline-size",
     ].map(limitProblem),
-  ).toEqual([undefined, undefined, undefined, undefined])
+  ).toEqual([undefined, undefined, undefined, undefined, undefined])
 })

@@ -107,11 +107,11 @@ The sizes are computed where the scope classes are, so set the density of a part
 </div>
 ```
 
-A theme writes each size for a density of 1 and multiplies it by `--ui-density`, so the size follows the page's density: `calc(2.25rem * var(--ui-density))`. Spacing follows `--ui-space-scale` the same way, which a theme may set: a theme that sets its own scale writes the length it wants at that scale, `calc(1rem * var(--ui-space-scale) / 1.25)`. `tokens.json` says which primitive a length token follows, as `scaledBy`: the one its default reads, directly or through another token. Most gaps, paddings, margins and insets follow `--ui-space-scale` and most control part sizes `--ui-density`. A token whose default is relative to the text or the viewport, such as the button's inline padding in `ex`, has none, nor do the few that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets.
+A theme writes each size for a density of 1 and multiplies it by `--ui-density`, so the size follows the page's density: `calc(2.25rem * var(--ui-density))`. Spacing follows `--ui-space-scale` the same way, which a theme may set: a theme that sets its own scale writes the length it wants at that scale, `calc(1rem * var(--ui-space-scale) / 1.25)`. `tokens.json` says which primitive a length token follows, as `scaledBy`: the one its default reads, directly or through another token. A token named for a gap, padding, margin or inset follows `--ui-space-scale`, and one named for a size, like `--ui-badge-size`, follows `--ui-density`. A token whose default is relative to the text or the viewport, such as the button's inline padding in `ex`, has none, nor do the few that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets.
 
 ## Spacing
 
-Use `--ui-space-scale` to change spacing. Controls follow density instead.
+Use `--ui-space-scale` to change spacing. Controls follow density instead. Unlike density, a theme may set it: the govuk theme sets `1.25` for its 5px steps.
 
 Each step is named by its size in quarter rems, so `--ui-space-3` is 0.75rem and `--ui-space-12` is 3rem, and a new step never renames another.
 

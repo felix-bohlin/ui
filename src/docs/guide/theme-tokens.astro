@@ -347,22 +347,32 @@ export const keywords = [
     </ul>
     <h3 id="importing-tokens">Importing it</h3>
     <p>
-      Terrazzo reads <code>tokens.json</code> and the Resolver documents as they
-      are, and the tests check that it resolves every token and mode to the
-      values a reference resolver gives. Most other tools read one token file
-      per mode, so this script writes the four:
+      Terrazzo 2.11 reads <code>tokens.json</code> and the Resolver documents as
+      they are, with no setup. The tests check that it resolves every token and
+      mode to the values a reference resolver gives, and that the CSS it builds
+      from them sets only opui tokens, under their own names:
+      <code>--ui-card-padding: var(--ui-space-4)</code>. Most other tools read
+      one token file per mode, so this script writes the four:
     </p>
     <Code code={modeFiles} lang="js" />
     <ul>
       <li>
-        Style Dictionary 5 took a mode file as its <code>source</code>, color
-        objects included, in a check by hand. The tests don't run it.
+        Style Dictionary 5.8 takes <code>tokens.json</code> or a mode file as
+        its <code>source</code>, color objects included, and writes the same
+        names with its default CSS transforms. With
+        <code>outputReferences: true</code> it keeps the aliases as
+        <code>var()</code>. That's a check by hand: the tests don't run it.
       </li>
       <li>
-        Figma and Tokens Studio aren't tested. Figma imports a mode file into a
-        mode of a variable collection: right click the mode and choose Import
-        mode. Tokens Studio loads each mode file as a token set, if your version
-        reads DTCG 2025.10 color objects.
+        Figma and Tokens Studio aren't tested. They show groups as folders, so
+        run
+        <DocLink href="/guide/customizing#token-files"
+          ><code>npx opui-css tokens --grouped</code></DocLink
+        >
+        on a mode file first for a folder per section. Figma imports a mode file
+        into a mode of a variable collection: right click the mode and choose
+        Import mode. Tokens Studio loads each mode file as a token set, if your
+        version reads DTCG 2025.10 color objects.
       </li>
     </ul>
   </section>

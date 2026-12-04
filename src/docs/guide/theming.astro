@@ -301,12 +301,13 @@ export const keywords = [
       <code>calc(1rem * var(--ui-space-scale) / 1.25)</code>.
       <code>tokens.json</code> says which primitive a length token follows, as
       <code>scaledBy</code>: the one its default reads, directly or through
-      another token. Most gaps, paddings, margins and insets follow
-      <code>--ui-space-scale</code> and most control part sizes
-      <code>--ui-density</code>. A token whose default is relative to the text
-      or the viewport, such as the button's inline padding in <code>ex</code>,
-      has none, nor do the few that follow neither, such as the icon sizes, the
-      drawer's panel and the safe-area insets.
+      another token. A token named for a gap, padding, margin or inset follows
+      <code>--ui-space-scale</code>, and one named for a size, like
+      <code>--ui-badge-size</code>, follows <code>--ui-density</code>. A token
+      whose default is relative to the text or the viewport, such as the
+      button's inline padding in <code>ex</code>, has none, nor do the few that
+      follow neither, such as the icon sizes, the drawer's panel and the
+      safe-area insets.
     </p>
   </section>
 
@@ -314,7 +315,8 @@ export const keywords = [
     <h2>Spacing</h2>
     <p>
       Use <code>--ui-space-scale</code> to change spacing. Controls follow
-      density instead.
+      density instead. Unlike density, a theme may set it: the govuk theme sets
+      <code>1.25</code> for its 5px steps.
     </p>
     <p>
       Each step is named by its size in quarter rems, so

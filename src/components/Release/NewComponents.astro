@@ -177,9 +177,11 @@ if (count < 1) {
         inputmode="numeric"
         maxlength="4"
         name={`${id}-code`}
-        pattern="[0-9]{4}"
+        pattern="6060"
+        required
       />
     </OneTimeCode>
+    <p class="new-components-unlocked">eyooooooo</p>
   </li>
   <li class="new-components-tile new-components-wide">
     <p class="new-components-name">
@@ -226,6 +228,17 @@ if (count < 1) {
     & > * {
       margin: 0;
       max-inline-size: 100%;
+    }
+  }
+
+  .new-components-unlocked {
+    color: var(--ui-success-text);
+    display: none;
+    font-size: var(--ui-font-size-small);
+    margin: 0;
+
+    .new-components-tile:has(#new-components-unlock-code:valid) & {
+      display: block;
     }
   }
 

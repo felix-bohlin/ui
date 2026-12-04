@@ -23,7 +23,6 @@ const html = (text: string) => formatInline(text, Astro.locals.link)
 const DRAWN: Record<string, string> = {
   fontFamily: "font",
   fontWeight: "weight",
-  shadow: "shadow",
   strokeStyle: "stroke",
 }
 const drawing = (name: string, type?: string) =>
@@ -47,10 +46,7 @@ const sections = themeTokenSections()
         lead,
         promise: themeTokenPromises[token.name],
         rest,
-        draw:
-          token.optional || token.value === "none"
-            ? undefined
-            : drawing(token.name, type),
+        draw: token.optional ? undefined : drawing(token.name, type),
         fold:
           type === "color" &&
           !token.optional &&
@@ -335,12 +331,6 @@ export const keywords = [
     &.hue {
       background-color: oklch(0.72 0.12 var(--token));
       border-radius: 50%;
-    }
-
-    &.shadow {
-      background-color: var(--ui-surface-raised);
-      box-shadow: var(--token);
-      outline: 1px solid oklch(from var(--ui-text) l c h / 20%);
     }
 
     &.font {

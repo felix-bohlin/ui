@@ -32,7 +32,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 - `--_accent`: Color of the bar, and of a `Meter` fill in its optimum range, like the done part of the `Stepper` and `Timeline` tracks. Default: `--ui-selected-strong`.
 - `--_bg-color`: Color of the track. `.ui-filled` sets it to `--ui-surface-filled`. Default: `--ui-track-bg-color`, then `--ui-surface-tonal`.
-- `--_block-size`: Height of the track of a `Progress` or a `Meter`. `.ui-round` reads `--_ring-size` instead. Default: `--ui-progress-block-size`, then `--ui-space-1`.
+- `--_block-size`: Height of the track of a `Progress` or a `Meter`. `.ui-round` reads `--_ring-size` instead. Default: `--ui-progress-block-size`, then `calc(0.25rem * var(--ui-density))`.
 - `--_ease`: Easing of the value transition. Default: `--ui-ease-enter`.
 - `--_loop-duration`: Length of one cycle of the indeterminate animation, and of the pulse that replaces it when `--_motion` is `0`, multiplied by `--_motion`. Default: `2s`.
 - `--_motion`: Motion multiplier for the value transition and the indeterminate animation. Default: `--ui-motion`.
@@ -43,7 +43,7 @@ Outputs: `--_duration` and `--_ring-fraction`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-width`, `--ui-border-width-large`, `--ui-critical`, `--ui-duration`, `--ui-ease-enter`, `--ui-field-border-color`, `--ui-icon-size-large`, `--ui-motion`, `--ui-progress-block-size`, `--ui-progress-value-border-color`, `--ui-radius`, `--ui-radius-round`, `--ui-selected-strong`, `--ui-space-1`, `--ui-surface-filled`, `--ui-surface-tonal`, `--ui-track-bg-color` and `--ui-warning`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-width`, `--ui-border-width-large`, `--ui-critical`, `--ui-density`, `--ui-duration`, `--ui-ease-enter`, `--ui-field-border-color`, `--ui-icon-size-large`, `--ui-motion`, `--ui-progress-block-size`, `--ui-progress-value-border-color`, `--ui-radius`, `--ui-radius-round`, `--ui-selected-strong`, `--ui-surface-filled`, `--ui-surface-tonal`, `--ui-track-bg-color` and `--ui-warning`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

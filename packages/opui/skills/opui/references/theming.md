@@ -89,7 +89,7 @@ Each global token with its current value, live with the theme.
 
 ## Density
 
-Use `--ui-density` to change the size of every control.
+Use `--ui-density` to change the size of every control. Density is the page's choice, like contrast and motion: set it for the page or a `.ui-scope`, and it multiplies the sizes of whichever theme the page loads. The example themes leave it at 1.
 
 ```css
 :where(html) {
@@ -107,7 +107,7 @@ The sizes are computed where the scope classes are, so set the density of a part
 </div>
 ```
 
-A theme that sets a size keeps `--ui-density` in it, so the size still follows density: `calc(2.25rem * var(--ui-density))`. A theme that also sets its own density writes the length it wants at that density, `calc(2rem * var(--ui-density) / 0.9)`. The same goes for the spacing steps and `--ui-space-scale`. `tokens.json` says which primitive a length token follows, as `scaledBy`: the one its default reads, directly or through another token. Most gaps, paddings, margins and insets follow `--ui-space-scale` and most control part sizes `--ui-density`. A token whose default is relative to the text or the viewport, such as the button's inline padding in `ex`, has none, nor do the few that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets.
+A theme writes each size for a density of 1 and multiplies it by `--ui-density`, so the size follows the page's density: `calc(2.25rem * var(--ui-density))`. Spacing follows `--ui-space-scale` the same way, which a theme may set: a theme that sets its own scale writes the length it wants at that scale, `calc(1rem * var(--ui-space-scale) / 1.25)`. `tokens.json` says which primitive a length token follows, as `scaledBy`: the one its default reads, directly or through another token. Most gaps, paddings, margins and insets follow `--ui-space-scale` and most control part sizes `--ui-density`. A token whose default is relative to the text or the viewport, such as the button's inline padding in `ex`, has none, nor do the few that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets.
 
 ## Spacing
 
@@ -283,7 +283,7 @@ In HTML, some icons are an `svg` you write: the Accordion marker, the Callout se
 
 More contrast tightens the primitive tokens, and every global token follows. Their values are on [Theme tokens](https://opui.dev/html/guide/theme-tokens.md#contrast).
 
-The global tokens are derived within lightness and chroma limits that `theme.css` keeps private, as `--_ui-*` properties that can change in any release. To keep an exact brand color, pin the global token, such as `--ui-primary-text` or `--ui-critical-fill`. The one limit a theme sets is for the accents its optional global tokens supply: `--ui-control-accent-min-lightness-dark` and `--ui-control-accent-max-chroma-dark` keep a dark accent readable as text in dark mode.
+The global tokens are derived within lightness and chroma limits that `theme.css` keeps private, as `--_ui-*` properties that can change in any release. To keep an exact brand color, pin the global token, such as `--ui-primary-text` or `--ui-critical-fill`. Three limits are public, for a theme to set. `--ui-intent-fill-max-lightness` caps the intent fills, `--ui-critical-fill`, `--ui-info-fill`, `--ui-neutral-fill` and `--ui-success-fill`, at `0.48` so `--ui-on-fill` reads on them. A theme whose brand fills are lighter raises it in one line, as GOV.UK sets `0.56`, and more contrast still caps them at `0.45`. `--ui-control-accent-min-lightness-dark` and `--ui-control-accent-max-chroma-dark` keep a dark accent from the optional global tokens readable as text in dark mode.
 
 A global token a theme pins stays pinned in every contrast mode. Hand it back with `revert-layer`:
 

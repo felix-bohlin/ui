@@ -4,6 +4,7 @@ import {
   exportProblems,
   fallbackProblems,
   readProblems,
+  registrationProblems,
   renameProblems,
   scaleProblems,
   specProblems,
@@ -134,6 +135,7 @@ export const buildTokens = ({
       ...readProblems(tokens, sheets),
       ...fallbackProblems(tokens, sheets),
       ...renameProblems(tokens, renamed),
+      ...registrationProblems(theme, tokens),
       ...scaleProblems(tokens),
       ...exportProblems(tokens, exported, version),
       ...deprecationProblems({

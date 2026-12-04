@@ -1,3 +1,4 @@
+import postcss from "postcss"
 import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
 import {
   kebab,
@@ -394,6 +395,66 @@ export const renameProblems = (
           `src/tokens/renamed.ts: ${from} is renamed to ${to}, which is no token: give the name it has now`,
         ]),
   ])
+}
+
+export const registrationProblems = (theme: string, tokens: CatalogToken[]) => {
+  const switches = new Map(
+    tokens
+      .filter((token) => token.kind === "switch")
+      .map((token) => [token.name, token]),
+  )
+  const problems: string[] = []
+  const registered = new Set<string>()
+  postcss.parse(theme).walkAtRules("property", (rule) => {
+    const name = rule.params.trim()
+    const at = `${THEME}:${rule.source?.start?.line}`
+    const token = switches.get(name)
+    if (!token) {
+      if (name.startsWith("--ui-")) {
+        problems.push(
+          `${at} registers ${name}, which is no switch in src/tokens/sections/: remove the @property rule, or make the entry a switch`,
+        )
+      }
+      return
+    }
+    registered.add(name)
+    const descriptors = new Map<string, string>()
+    rule.walkDecls((decl) => {
+      descriptors.set(decl.prop, decl.value)
+    })
+    const syntax = `"${token.options?.join(" | ")}"`
+    const wanted = [
+      [
+        "syntax",
+        syntax,
+        `its spec lists the options ${token.options?.join(", ")}, so a value outside them computes to what unset means`,
+      ],
+      [
+        "inherits",
+        "true",
+        "the value a page or a .ui-scope sets reaches the components inside it",
+      ],
+      [
+        "initial-value",
+        token.value,
+        "it is what a theme that leaves the switch unset gets",
+      ],
+    ]
+    for (const [descriptor, value, why] of wanted) {
+      const found = descriptors.get(descriptor)
+      if (found === value) continue
+      problems.push(
+        `${at} registers ${name} with ${found === undefined ? `no ${descriptor}` : `${descriptor}: ${found}`}: write ${descriptor}: ${value}, since ${why}`,
+      )
+    }
+  })
+  for (const [name, token] of switches) {
+    if (registered.has(name)) continue
+    problems.push(
+      `${THEME} has no @property rule for the switch ${name}: register it with syntax: "${token.options?.join(" | ")}", inherits: true and initial-value: ${token.value}, so a value outside its options computes to what unset means`,
+    )
+  }
+  return problems
 }
 
 export const scaleProblems = (tokens: CatalogToken[]) => {

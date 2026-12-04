@@ -1,3 +1,45 @@
+@property --ui-button-edge {
+  inherits: true;
+  initial-value: none;
+  syntax: "none | shade";
+}
+
+@property --ui-button-focus {
+  inherits: true;
+  initial-value: ring;
+  syntax: "highlight | ring";
+}
+
+@property --ui-button-hover {
+  inherits: true;
+  initial-value: shade;
+  syntax: "layer | none | shade | shade-all";
+}
+
+@property --ui-choice-checked {
+  inherits: true;
+  initial-value: fill;
+  syntax: "fill | icon | mark";
+}
+
+@property --ui-contrast {
+  inherits: true;
+  initial-value: normal;
+  syntax: "more | normal";
+}
+
+@property --ui-control-disabled {
+  inherits: true;
+  initial-value: gray;
+  syntax: "fade | gray";
+}
+
+@property --ui-link-focus {
+  inherits: true;
+  initial-value: ring;
+  syntax: "highlight | ring";
+}
+
 @layer theme.base {
   /* Color scheme */
   .ui-light {

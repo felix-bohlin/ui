@@ -12,6 +12,7 @@ import { localDefaults } from "../../src/tokens/local-defaults"
 import {
   fallbackProblems,
   readProblems,
+  registrationProblems,
   renameProblems,
   specProblems,
   themeCssProblems,
@@ -118,6 +119,12 @@ const theme = `@layer theme.base {
     /* --ui-panel-hover: shade; */
     /* --ui-panel-accent-filled: var(--ui-primary); */
   }
+}
+
+@property --ui-panel-hover {
+  inherits: true;
+  initial-value: shade;
+  syntax: "none | shade";
 }
 `
 
@@ -804,6 +811,37 @@ describe("the rename check", () => {
     ).toEqual([
       "src/tokens/renamed.ts: --ui-panel-gap is renamed to --ui-panel-spacing, which is no token: give the name it has now",
       "src/tokens/renamed.ts: --ui-panel-padding-block is a token again, so tokens.json can't mark it renamed to --ui-panel-padding: remove the rename",
+    ])
+  })
+})
+
+describe("the switch registration check", () => {
+  const catalog = tokenCatalog({ palette: paletteSource, theme: themeSource })
+
+  test("keeps theme.css, which registers every switch as its spec says", () => {
+    expect(registrationProblems(themeSource, catalog)).toEqual([])
+  })
+
+  test("flags a missing rule, a wrong descriptor and a rule for no switch", () => {
+    const changed = themeSource
+      .replace(
+        `@property --ui-button-edge {
+  inherits: true;
+  initial-value: none;
+  syntax: "none | shade";
+}`,
+        `@property --ui-button-edge {
+  inherits: false;
+  syntax: "none | shade | tint";
+}`,
+      )
+      .replace("@property --ui-link-focus", "@property --ui-link-hover")
+    expect(registrationProblems(changed, catalog)).toEqual([
+      'packages/opui/css/theme.css:1 registers --ui-button-edge with syntax: "none | shade | tint": write syntax: "none | shade", since its spec lists the options none, shade, so a value outside them computes to what unset means',
+      "packages/opui/css/theme.css:1 registers --ui-button-edge with inherits: false: write inherits: true, since the value a page or a .ui-scope sets reaches the components inside it",
+      "packages/opui/css/theme.css:1 registers --ui-button-edge with no initial-value: write initial-value: none, since it is what a theme that leaves the switch unset gets",
+      "packages/opui/css/theme.css:36 registers --ui-link-hover, which is no switch in src/tokens/sections/: remove the @property rule, or make the entry a switch",
+      'packages/opui/css/theme.css has no @property rule for the switch --ui-link-focus: register it with syntax: "highlight | ring", inherits: true and initial-value: ring, so a value outside its options computes to what unset means',
     ])
   })
 })

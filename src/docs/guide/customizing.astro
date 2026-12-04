@@ -298,7 +298,9 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
     <p>
       Error. A switch token, such as <code>--ui-button-hover</code>, is set to a
       value none of its <code>options</code> in <code>tokens.json</code>
-      matches, so the components treat it as unset. It takes one of them, a
+      matches. <code>theme.css</code> registers each switch with
+      <code>@property</code>, so such a value computes to what unset means, or
+      inside an element to the value it inherits. It takes one of them, a
       CSS-wide keyword, such as <code>revert-layer</code>, or a
       <code>var()</code>.
     </p>

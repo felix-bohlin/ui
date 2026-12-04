@@ -1194,8 +1194,15 @@ describe("the build", () => {
       "src/utils/theme-builder-tokens.json",
       "src/component-api/local-defaults.json",
       "src/utils/renamed-tokens.json",
+      "src/tokens/tier-counts.json",
       "packages/opui/tokens.json",
     ])
+    expect(JSON.parse(outputs.get("src/tokens/tier-counts.json")!)).toEqual({
+      primitive: 0,
+      scale: 1,
+      global: 4,
+      component: 6,
+    })
     expect(JSON.parse(outputs.get("src/utils/renamed-tokens.json")!)).toEqual({
       "--ui-panel-inset": "--ui-panel-padding",
     })

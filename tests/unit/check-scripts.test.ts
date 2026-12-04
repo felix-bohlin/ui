@@ -58,6 +58,7 @@ import {
   ratchetEntries,
   entries,
   intended,
+  tierGrowth,
 } from "../../scripts/check-ratchets.mjs"
 import {
   frameworkIndex,
@@ -741,6 +742,65 @@ describe("check-ratchets", () => {
       added(ratchetEntries({}, before), ratchetEntries({}, after)),
     ).toEqual(["scripts/a.mjs: its output is tested elsewhere"])
   })
+
+  test("reports a tier that counts more tokens, not one that counts fewer or as many", () => {
+    expect(
+      tierGrowth(
+        { component: 296, global: 199, primitive: 34, scale: 44 },
+        { component: 298, global: 198, primitive: 35, scale: 44, local: 1 },
+      ),
+    ).toEqual([
+      "src/tokens/tier-counts.json counts 298 component tokens, 2 more than the base",
+      "src/tokens/tier-counts.json counts 35 primitive tokens, 1 more than the base",
+      "src/tokens/tier-counts.json counts 1 local tokens, 1 more than the base",
+    ])
+  })
+
+  test("the token count of a tier grows only with the intended trailer", () => {
+    const dir = mkdtempSync(join(tmpdir(), "opui-tiers-"))
+    onTestFinished(() => rmSync(dir, { force: true, recursive: true }))
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-c", "user.email=a@example.com", "-c", "user.name=A", ...args],
+        { cwd: dir, encoding: "utf8", stdio: "pipe" },
+      )
+    const counts = join(dir, "src/tokens/tier-counts.json")
+    mkdirSync(join(dir, "src/tokens"), { recursive: true })
+    git("init", "-q", "-b", "main")
+    writeFileSync(counts, JSON.stringify({ global: 3, primitive: 2 }))
+    git("add", ".")
+    git("commit", "-q", "-m", "chore: count the tokens")
+    git("checkout", "-q", "-b", "work")
+    const run = () =>
+      spawnSync(
+        "node",
+        [join(process.cwd(), "scripts/check-ratchets.mjs"), "main"],
+        { cwd: dir, encoding: "utf8" },
+      )
+
+    writeFileSync(counts, JSON.stringify({ global: 2, primitive: 2 }))
+    git("commit", "-q", "-am", "chore: drop a global token")
+    expect(run().status).toBe(0)
+
+    writeFileSync(counts, JSON.stringify({ global: 2, primitive: 3 }))
+    git("commit", "-q", "-am", "feat: add a primitive token")
+    const refused = run()
+    expect(refused.status).toBe(1)
+    expect(refused.stderr).toContain(
+      "src/tokens/tier-counts.json counts 3 primitive tokens, 1 more than the base",
+    )
+
+    git(
+      "commit",
+      "-q",
+      "--amend",
+      "--no-edit",
+      "--trailer",
+      "Ledger-Change: intended",
+    )
+    expect(run().status).toBe(0)
+  }, 15_000)
 
   test("accepts the trailer on any commit, in any case", () => {
     expect(intended("\n\nIntended\n")).toBe(true)

@@ -20,17 +20,28 @@ import {
 import { DEPRECATED_TOKENS, RENAMED_TOKENS } from "./renamed.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
 import { switchQueries, tokenScopes } from "./selectors.ts"
-import type { TokenSection } from "./spec.ts"
+import { tokenTiers, type TokenSection } from "./spec.ts"
 import { tokensJson } from "./tokens-json.ts"
 
 const TOKENS_JSON = "packages/opui/tokens.json"
 const BUILDER_TOKENS = "src/utils/theme-builder-tokens.json"
 const LOCAL_DEFAULTS = "src/component-api/local-defaults.json"
 const RENAMED = "src/utils/renamed-tokens.json"
+const TIER_COUNTS = "src/tokens/tier-counts.json"
 const THEME = "packages/opui/css/theme.css"
 const PALETTE = "packages/opui/core/palette.css"
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
+
+const tierCounts = (tokens: CatalogToken[]) =>
+  Object.fromEntries(
+    tokenTiers
+      .filter((tier) => tier !== "local")
+      .map((tier) => [
+        tier,
+        tokens.filter((token) => token.tier === tier).length,
+      ]),
+  )
 
 export const builderTokens = (tokens: CatalogToken[]) =>
   Object.fromEntries(
@@ -95,6 +106,7 @@ export const buildTokens = ({
           ),
         ),
       ],
+      [TIER_COUNTS, json(tierCounts(tokens))],
       [
         TOKENS_JSON,
         json(

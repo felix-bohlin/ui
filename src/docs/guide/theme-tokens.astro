@@ -300,6 +300,21 @@ export const keywords = [
     :global(tr[data-more]:not([data-expanded])) .token-example {
       display: none;
     }
+
+    :global(
+      .docs-table[data-disclosure]
+        tr[data-more]:not([data-expanded]):has(> :first-child > .token-swatch)
+    ) {
+      padding-inline-end: calc(var(--size-5) + var(--size-7) + 1.25em);
+    }
+
+    :global(tr[data-more]:not([data-expanded])) :first-child > .token-swatch {
+      inset-block-start: calc(
+        var(--size-1) + (1lh + var(--size-2) - 1.25em) / 2
+      );
+      inset-inline-end: calc(var(--size-2) + var(--size-7));
+      position: absolute;
+    }
   }
 
   .token-draw {
@@ -321,6 +336,7 @@ export const keywords = [
     &.shadow {
       background-color: var(--ui-surface);
       box-shadow: var(--token);
+      outline: 1px solid oklch(from var(--ui-text) l c h / 20%);
     }
 
     &.font {
@@ -422,7 +438,7 @@ export const keywords = [
 
   .token-swatch {
     block-size: var(--size-5);
-    border: var(--ui-border-width) solid var(--ui-border-color);
+    border: var(--ui-border-width) solid oklch(from var(--ui-text) l c h / 35%);
     border-radius: var(--ui-radius-small);
     display: grid;
     inline-size: var(--size-8);

@@ -217,7 +217,7 @@ const rows = runs
     withdraw(row)
     row.removeAttribute("data-expanded")
     row
-      .querySelectorAll(":scope > [data-overflow]")
+      .querySelectorAll("[data-overflow]")
       .forEach((cell) => cell.removeAttribute("data-overflow"))
   }
 
@@ -235,6 +235,11 @@ const rows = runs
         ...row.querySelectorAll(
           ":scope > :not(:first-child, :last-child, [data-fold])",
         ),
+        ...(row.matches("[data-disclosure] tr[data-more]")
+          ? row.querySelectorAll(
+              ":scope > :first-child > :not(.docs-table-disclose)",
+            )
+          : []),
       ]
       const over = cells.map((cell) => cell.scrollWidth > cell.clientWidth + 1)
       const more =
@@ -516,15 +521,43 @@ const rows = runs
       }
 
       :global(tr[data-more]:not([data-expanded]) > :first-child) {
-        flex: 1 0 auto;
-        max-inline-size: 100%;
-        overflow: clip;
+        align-items: center;
+        column-gap: 0.25em;
+        display: flex;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
         white-space: nowrap;
+      }
+
+      :global(tr[data-more]:not([data-expanded]) > :first-child > *) {
+        flex-shrink: 4;
+        min-inline-size: 0;
+        overflow: hidden;
+      }
+
+      :global(
+        tr[data-more]:not([data-expanded]) > :first-child > :first-child
+      ) {
+        flex-shrink: 0;
+        max-inline-size: 100%;
+      }
+
+      :global(
+        tr[data-more]:not([data-expanded]) > :first-child > [data-overflow]
+      ) {
+        mask-image: linear-gradient(
+          to right,
+          black calc(100% - var(--size-6)),
+          transparent
+        );
       }
 
       :global(tr[data-more]:not([data-expanded]) > :not(:first-child)) {
         flex-shrink: 1;
-        max-inline-size: 60%;
+        max-inline-size: 50%;
+        min-inline-size: 4em;
+        text-align: end;
       }
 
       :global(tr[data-more]:not([data-expanded]) br) {

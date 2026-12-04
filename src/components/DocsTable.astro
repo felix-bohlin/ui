@@ -230,7 +230,7 @@ const rows = runs
     ].flatMap((row) => {
       if (!narrow)
         return row.hasAttribute("data-more") ? [() => reset(row)] : []
-      if (row.hasAttribute("data-expanded")) return []
+      if (row.matches("[data-expanded], :has(> [hidden])")) return []
       const cells = [
         ...row.querySelectorAll(
           ":scope > :not(:first-child, :last-child, [data-fold])",
@@ -328,6 +328,11 @@ const rows = runs
     :global(tr > [hidden="until-found"]) {
       border-block: none;
       padding-block: 0;
+    }
+
+    :global(tr:not(:has(> :not([hidden="until-found"])))) {
+      contain: strict;
+      display: block;
     }
   }
 

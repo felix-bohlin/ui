@@ -454,13 +454,11 @@ export const exportProblems = (
     )
   }
   const themed = tokens.filter((token) => token.kind !== "local")
-  const paths = new Map(
-    themed.map((token) => [tokenPath(token.section, token.name), token]),
-  )
+  const paths = new Map(themed.map((token) => [tokenPath(token.name), token]))
   const names = new Set(themed.map((token) => token.name))
   const missing = themed.filter(
     (token) =>
-      !exported.values.has(tokenPath(token.section, token.name)) &&
+      !exported.values.has(tokenPath(token.name)) &&
       !exported.omitted.has(token.name),
   )
   if (missing.length > 0) {
@@ -511,7 +509,7 @@ export const exportedTokens = (resolver: unknown) => {
             version: string
           }
         >
-        sources: Record<string, Record<string, DtcgToken>>[]
+        sources: Record<string, DtcgToken>[]
       }
     }
   }
@@ -519,14 +517,7 @@ export const exportedTokens = (resolver: unknown) => {
   return {
     format,
     omitted: new Set(Object.values(omitted).flatMap(({ tokens }) => tokens)),
-    values: new Map<string, DtcgToken>(
-      Object.entries(sets.base.sources[0]).flatMap(([group, tokens]) =>
-        Object.entries(tokens).map(([key, token]) => [
-          `${group}.${key}`,
-          token,
-        ]),
-      ),
-    ),
+    values: new Map(Object.entries(sets.base.sources[0])),
     version,
   }
 }

@@ -105,15 +105,15 @@ const shortened = (token: { $description: string }) => ({
 const sample = JSON.stringify(
   {
     $extensions: tokensJson.$extensions,
-    borders: { "ui-radius": shortened(tokensJson.borders["ui-radius"]) },
-    card: { "ui-card-padding": shortened(tokensJson.card["ui-card-padding"]) },
+    "ui-radius": shortened(tokensJson["ui-radius"]),
+    "ui-card-padding": shortened(tokensJson["ui-card-padding"]),
   },
   null,
   2,
 )
 
 const exportSample = JSON.stringify(
-  { "ui-primary": defaultExport.sets.base.sources[0].primary["ui-primary"] },
+  { "ui-primary": defaultExport.sets.base.sources[0]["ui-primary"] },
   null,
   2,
 ).replace(
@@ -127,14 +127,11 @@ const resolver = JSON.parse(
   readFileSync("node_modules/opui-css/tokens/default.resolver.json", "utf8"),
 )
 const tokensOf = (mode) =>
-  [{ $ref: "#/sets/base" }, ...resolver.modifiers.mode.contexts[mode]]
-    .flatMap(({ $ref }) => resolver.sets[$ref.split("/").pop()].sources)
-    .reduce((tokens, source) => {
-      for (const [group, entries] of Object.entries(source)) {
-        tokens[group] = { ...tokens[group], ...entries }
-      }
-      return tokens
-    }, {})
+  Object.assign(
+    {},
+    ...[{ $ref: "#/sets/base" }, ...resolver.modifiers.mode.contexts[mode]]
+      .flatMap(({ $ref }) => resolver.sets[$ref.split("/").pop()].sources),
+  )
 
 for (const mode of Object.keys(resolver.modifiers.mode.contexts)) {
   writeFileSync(\`\${mode}.tokens.json\`, JSON.stringify(tokensOf(mode), null, 2))
@@ -206,8 +203,8 @@ export const keywords = [
       tool resolves it on its own. What the format has no field for goes under
       <code>$extensions["dev.opui"]</code>: each token's CSS, CSS variable,
       kind, fallback chain or example, switch options, presence, dark and
-      more-contrast values, contrast promise, scaling primitive, size steps and
-      tier.
+      more-contrast CSS, contrast promise, scaling primitive, size steps, tier
+      and section.
     </p>
     <Code code={sample} lang="json" />
     <ul>
@@ -219,10 +216,10 @@ export const keywords = [
         <code>light-dark()</code> of a color.
       </li>
       <li>
-        An alias, like <code>{"{spacing.ui-space-4}"}</code>, points at the
-        token the default reads, when that token has a value of the same type.
-        An optional token with one keeps the kind <code>optional</code>, so a
-        CSS build doesn't declare it.
+        An alias, like <code>{"{ui-space-4}"}</code>, points at the token the
+        default reads, when that token has a value of the same type. An optional
+        token with one keeps the kind <code>optional</code>, so a CSS build
+        doesn't declare it.
       </li>
       <li>
         A token without one fixed value has no <code>$value</code>: switches,
@@ -254,21 +251,28 @@ export const keywords = [
         size scale its steps in <code>sizes</code>.
       </li>
       <li>
-        A renamed token keeps an entry under its old name, after the token it
-        became, with <code>$deprecated</code> and the new name in
-        <code>renamedTo</code>. A name a 6.0 prerelease used has
-        <code>status: "renamed"</code>, and <code>npx opui-css check</code>
-        fails on it. A 6.x release renames a token without breaking a theme: the
-        old name keeps working until the next major, with
-        <code>status: "deprecated"</code>, the release it was renamed in as
-        <code>since</code>, the major that removes it as <code>removeIn</code>
-        and the alias of the new token, and the check warns on it.
+        <code>modes</code> holds the CSS <code>theme.css</code> sets for the
+        token in dark mode and with more contrast, such as <code>3px</code> for
+        <code>--ui-focus-ring-width</code>. The
+        <a href="#token-export" class="ui-link">token export</a> has the values
+        each mode resolves to.
       </li>
       <li>
-        Each group has a fixed key, such as <code>intent</code> or
-        <code>field</code>, which starts every alias path, like
-        <code>{"{typography.ui-font-size-100}"}</code>. A released token keeps
-        its path within a major.
+        A 6.x release renames a token without breaking a theme: the old name
+        keeps an entry, after the token it became, with <code>$deprecated</code
+        >, the new name in <code>renamedTo</code>,
+        <code>status: "deprecated"</code>, the release it was renamed in as
+        <code>since</code>, the major that removes it as <code>removeIn</code>
+        and the alias of the new token. It keeps working until that major, and
+        <code>npx opui-css check</code> warns on it. From then on the entry has
+        <code>status: "renamed"</code>, and the check fails on it.
+      </li>
+      <li>
+        A token's path is its CSS variable without the dashes, so an alias reads
+        <code>{"{ui-font-size-100}"}</code>. <code>section</code> names the
+        group it's in on this page, such as <code>intent</code> or
+        <code>field</code>, and <code>tier</code> its tier, except on a local
+        token, which no theme sets.
       </li>
       <li>
         <code>$extensions["dev.opui"]</code> at the root holds the package
@@ -312,8 +316,8 @@ export const keywords = [
       </li>
       <li>
         Paths are the ones in <code>tokens.json</code>, like
-        <code>{"{borders.ui-radius}"}</code>, so you can join the two by path,
-        and every set carries each token's description.
+        <code>ui-radius</code>, so you can join the two by path, and every set
+        carries each token's description.
       </li>
       <li>
         The <code>base</code> set holds light mode at normal contrast, and the

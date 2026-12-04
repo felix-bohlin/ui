@@ -188,87 +188,86 @@ describe("theme check", () => {
     expect(data.get("--ui-font-size-caption")?.value).toBe(
       "var(--ui-font-size-100)",
     )
-    expect(data.get("--ui-drawer-radius")).toMatchObject({
-      renamedTo: "--ui-drawer-block-radius",
-      status: "renamed",
+    expect(data.get("--ui-card-padding")).toMatchObject({
+      section: "card",
+      value: "var(--ui-space-4)",
     })
   })
 
-  test('samples tokenData must read: the facts under $extensions["dev.opui"], the type, and the CSS, an alias as a var()', () => {
+  test('samples tokenData must read: the facts under $extensions["dev.opui"], the type, and the CSS, an alias as a var(), in a group or not', () => {
     const sample = tokenData({
       $extensions: { "dev.opui": { format: 1, version: "6.0.0" } },
-      x: {
-        "ui-x-gap": {
-          $extensions: {
-            "dev.opui": { cssVar: "--ui-x-gap", kind: "optional" },
+      "ui-x-gap": {
+        $extensions: {
+          "dev.opui": { cssVar: "--ui-x-gap", kind: "optional" },
+        },
+      },
+      "ui-x-hover": {
+        $extensions: {
+          "dev.opui": {
+            css: "shade",
+            cssVar: "--ui-x-hover",
+            kind: "switch",
+            options: ["shade", "none"],
           },
         },
-        "ui-x-hover": {
-          $extensions: {
-            "dev.opui": {
-              css: "shade",
-              cssVar: "--ui-x-hover",
-              kind: "switch",
-              options: ["shade", "none"],
-            },
+      },
+      "ui-x-inset": {
+        $extensions: {
+          "dev.opui": { cssVar: "--ui-x-inset", kind: "optional" },
+        },
+        $value: "{ui-x-gap}",
+      },
+      "ui-x-margin": {
+        $extensions: {
+          "dev.opui": { cssVar: "--ui-x-margin", kind: "optional" },
+        },
+        $value: "{z.ui-z-gap}",
+      },
+      "ui-x-size": {
+        $extensions: {
+          "dev.opui": {
+            css: "2rem",
+            cssVar: "--ui-x-size",
+            followsContrast: true,
+            kind: "declared",
           },
         },
-        "ui-x-inset": {
-          $extensions: {
-            "dev.opui": { cssVar: "--ui-x-inset", kind: "optional" },
-          },
-          $value: "{x.ui-x-gap}",
-        },
-        "ui-x-margin": {
-          $extensions: {
-            "dev.opui": { cssVar: "--ui-x-margin", kind: "optional" },
-          },
-          $value: "{z.ui-z-gap}",
-        },
-        "ui-x-size": {
-          $extensions: {
-            "dev.opui": {
-              css: "2rem",
-              cssVar: "--ui-x-size",
-              followsContrast: true,
-              kind: "declared",
-            },
-          },
-          $type: "dimension",
-          $value: { unit: "px", value: 32 },
-        },
-        "ui-x-space": {
-          $deprecated: "Renamed to --ui-x-gap",
-          $extensions: {
-            "dev.opui": {
-              cssVar: "--ui-x-space",
-              renamedTo: "--ui-x-gap",
-              status: "renamed",
-            },
+        $type: "dimension",
+        $value: { unit: "px", value: 32 },
+      },
+      "ui-x-space": {
+        $deprecated: "Renamed to --ui-x-gap",
+        $extensions: {
+          "dev.opui": {
+            cssVar: "--ui-x-space",
+            renamedTo: "--ui-x-gap",
+            status: "renamed",
           },
         },
-        "ui-x-step": {
-          $extensions: {
-            "dev.opui": { cssVar: "--ui-x-step", kind: "declared" },
-          },
-          $type: "number",
-          $value: 2,
+      },
+      "ui-x-step": {
+        $extensions: {
+          "dev.opui": { cssVar: "--ui-x-step", kind: "declared" },
         },
-        "ui-x-stride": {
-          $deprecated:
-            "Renamed to --ui-x-size. The old name works until 7.0.0.",
-          $extensions: {
-            "dev.opui": {
-              cssVar: "--ui-x-stride",
-              removeIn: "7.0.0",
-              renamedTo: "--ui-x-size",
-              since: "6.1.0",
-              status: "deprecated",
-            },
+        $type: "number",
+        $value: 2,
+      },
+      "ui-x-stride": {
+        $deprecated: "Renamed to --ui-x-size. The old name works until 7.0.0.",
+        $extensions: {
+          "dev.opui": {
+            cssVar: "--ui-x-stride",
+            removeIn: "7.0.0",
+            renamedTo: "--ui-x-size",
+            since: "6.1.0",
+            status: "deprecated",
           },
-          $type: "dimension",
-          $value: "{x.ui-x-size}",
         },
+        $type: "dimension",
+        $value: "{ui-x-size}",
+      },
+      y: {
         "ui-x-width": {
           $extensions: {
             "dev.opui": {
@@ -277,10 +276,16 @@ describe("theme check", () => {
               kind: "declared",
             },
           },
-          $value: "{x.ui-x-size}",
+          $value: "{ui-x-size}",
+        },
+        "ui-y-gap": {
+          $extensions: {
+            "dev.opui": { cssVar: "--ui-y-gap", kind: "optional" },
+          },
+          $value: "{y.ui-x-width}",
         },
       },
-      y: null,
+      z: null,
     })
     expect([...sample]).toEqual([
       ["--ui-x-gap", { cssVar: "--ui-x-gap", kind: "optional" }],
@@ -342,6 +347,10 @@ describe("theme check", () => {
           kind: "declared",
           value: "var(--ui-x-size)",
         },
+      ],
+      [
+        "--ui-y-gap",
+        { cssVar: "--ui-y-gap", kind: "optional", value: "var(--ui-x-width)" },
       ],
     ])
     expect(tokenData(null).size).toBe(0)
@@ -469,7 +478,6 @@ describe("theme rules", () => {
           [
             "    --brand-accent: oklch(0.5 0.1 250);",
             "    --ui-color-16: oklch(0.2 0.05 250);",
-            "    --ui-drawer-radius: 0px;",
             '    --ui-icon-close: url("data:image/svg+xml,%3Csvg;%7B%7D%3C/svg%3E");',
             "    --ui-motion: 0.5;",
           ].join("\n"),
@@ -513,16 +521,33 @@ describe("theme rules", () => {
       }),
     ])
     expect(
-      flagged(deprecatedToken, theme("    --ui-drawer-radius: 0px;")),
+      flagged(deprecatedToken, theme("    --ui-drawer-block-radius: 0px;")),
     ).toEqual([])
   })
 
-  test("samples the renamed-token rule must flag and must keep", () => {
-    expect(messages(theme("    --ui-drawer-radius: 0px;"))).toEqual([
-      "--ui-drawer-radius is renamed to --ui-drawer-block-radius: set that instead, since no stylesheet reads --ui-drawer-radius any more",
+  test("samples the renamed-token rule must flag and must keep, for a name a deprecation dropped at its major", () => {
+    const renamed = JSON.parse(
+      generate({
+        read: (file: string) => readFileSync(file, "utf8"),
+        renamed: { "--ui-drawer-corner-radius": "--ui-drawer-block-radius" },
+        sheets: stylesheets(),
+      }).outputs.get("packages/opui/tokens.json")!,
+    )
+    const found = (css: string) =>
+      checkTheme(css, { tokens: renamed }).problems.map(
+        ({ message, rule, severity }) => ({ message, rule, severity }),
+      )
+    expect(found(theme("    --ui-drawer-corner-radius: 0px;"))).toEqual([
+      {
+        message:
+          "--ui-drawer-corner-radius is renamed to --ui-drawer-block-radius: set that instead, since no stylesheet reads --ui-drawer-corner-radius any more",
+        rule: "renamed-token",
+        severity: "error",
+      },
     ])
+    expect(found(theme("    --ui-drawer-block-radius: 1rem;"))).toEqual([])
     expect(
-      flagged(renamedToken, theme("    --ui-drawer-block-radius: 0px;")),
+      flagged(renamedToken, theme("    --ui-drawer-corner-radius: 0px;")),
     ).toEqual([])
   })
 

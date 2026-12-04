@@ -1090,18 +1090,16 @@ describe("the build", () => {
     },
   }
   const resolver = ({
-    globals = {},
     omitted = [
       "--ui-control-bg-color",
       "--ui-panel-hover",
       "--ui-panel-title-font-size",
     ],
-    panel = {},
+    tokens = {},
     version = "6.1.0",
   }: {
-    globals?: Record<string, unknown>
     omitted?: string[]
-    panel?: Record<string, unknown>
+    tokens?: Record<string, unknown>
     version?: string
   } = {}) => ({
     sets: {
@@ -1115,20 +1113,15 @@ describe("the build", () => {
         },
         sources: [
           {
-            globals: {
-              "ui-border-width": px(1),
-              "ui-font-size-body": px(16),
-              "ui-primary": primary,
-              "ui-space-4": px(16),
-              ...globals,
-            },
-            panel: {
-              "ui-panel-accent-filled": primary,
-              "ui-panel-border-width": px(1),
-              "ui-panel-padding": px(16),
-              "ui-panel-padding-block": px(16),
-              ...panel,
-            },
+            "ui-border-width": px(1),
+            "ui-font-size-body": px(16),
+            "ui-primary": primary,
+            "ui-space-4": px(16),
+            "ui-panel-accent-filled": primary,
+            "ui-panel-border-width": px(1),
+            "ui-panel-padding": px(16),
+            "ui-panel-padding-block": px(16),
+            ...tokens,
           },
         ],
       },
@@ -1155,13 +1148,23 @@ describe("the build", () => {
     expect([...outputs.keys()]).toEqual([
       "src/utils/theme-builder-tokens.json",
       "src/component-api/local-defaults.json",
-      "src/utils/renamed-tokens.json",
       "packages/opui/tokens.json",
     ])
-    expect(JSON.parse(outputs.get("src/utils/renamed-tokens.json")!)).toEqual({
-      "--ui-panel-inset": "--ui-panel-padding",
-    })
-    expect(Object.keys(json)).toEqual(["$extensions", "globals", "panel"])
+    expect(Object.keys(json)).toEqual([
+      "$extensions",
+      "ui-border-width",
+      "ui-control-bg-color",
+      "ui-font-size-body",
+      "ui-primary",
+      "ui-space-4",
+      "ui-panel-padding",
+      "ui-panel-inset",
+      "ui-panel-padding-block",
+      "ui-panel-border-width",
+      "ui-panel-title-font-size",
+      "ui-panel-hover",
+      "ui-panel-accent-filled",
+    ])
     expect(json.$extensions).toEqual({
       "dev.opui": { format: 1, version: "6.1.0" },
     })
@@ -1171,63 +1174,58 @@ describe("the build", () => {
   })
 
   test("gives each kind of token its facts in tokens.json", () => {
-    expect(json.globals["ui-border-width"]).toEqual({
+    expect(json["ui-border-width"]).toEqual({
       $description: "Width of a border.",
       $extensions: {
         "dev.opui": {
           css: "1px",
           cssVar: "--ui-border-width",
           kind: "declared",
+          section: "globals",
           tier: "scale",
         },
       },
       $type: "dimension",
       $value: { unit: "px", value: 1 },
     })
-    expect(json.globals["ui-control-bg-color"].$extensions["dev.opui"]).toEqual(
-      {
-        cssVar: "--ui-control-bg-color",
-        example: "var(--ui-surface)",
-        kind: "optional",
-        perComponent: true,
-        tier: "global",
-      },
-    )
-    expect(
-      json.panel["ui-panel-padding-block"].$extensions["dev.opui"],
-    ).toEqual({
+    expect(json["ui-control-bg-color"].$extensions["dev.opui"]).toEqual({
+      cssVar: "--ui-control-bg-color",
+      example: "var(--ui-surface)",
+      kind: "optional",
+      perComponent: true,
+      section: "globals",
+      tier: "global",
+    })
+    expect(json["ui-panel-padding-block"].$extensions["dev.opui"]).toEqual({
       cssVar: "--ui-panel-padding-block",
       fallback: ["--ui-panel-padding", "--ui-space-4"],
       kind: "optional",
+      section: "panel",
       tier: "component",
     })
-    expect(
-      json.panel["ui-panel-title-font-size"].$extensions["dev.opui"],
-    ).toEqual({
+    expect(json["ui-panel-title-font-size"].$extensions["dev.opui"]).toEqual({
       cssVar: "--ui-panel-title-font-size",
       example: "var(--ui-font-size-body)",
       kind: "opt-in",
+      section: "panel",
       tier: "component",
     })
-    expect(json.panel["ui-panel-hover"].$extensions["dev.opui"]).toEqual({
+    expect(json["ui-panel-hover"].$extensions["dev.opui"]).toEqual({
       cssVar: "--ui-panel-hover",
       fallback: ["shade"],
       kind: "switch",
       options: ["none", "shade"],
       queriedBy: [".ui-panel"],
+      section: "panel",
       tier: "component",
     })
-    expect(json.panel["ui-panel-padding"].$value).toBe("{globals.ui-space-4}")
-    expect(json.panel["ui-panel-padding-block"].$value).toBe(
-      "{panel.ui-panel-padding}",
-    )
-    expect(json.panel["ui-panel-accent-filled"].$value).toBe(
-      "{globals.ui-primary}",
-    )
-    expect(json.globals["ui-primary"].$value).toEqual(primary.$value)
-    expect(json.globals["ui-control-bg-color"]).not.toHaveProperty("$value")
-    expect(json.panel["ui-panel-title-font-size"]).not.toHaveProperty("$value")
-    expect(json.panel["ui-panel-hover"]).not.toHaveProperty("$value")
+    expect(json["ui-panel-padding"].$value).toBe("{ui-space-4}")
+    expect(json["ui-panel-padding-block"].$value).toBe("{ui-panel-padding}")
+    expect(json["ui-panel-accent-filled"].$value).toBe("{ui-primary}")
+    expect(json["ui-primary"].$value).toEqual(primary.$value)
+    expect(json["ui-control-bg-color"]).not.toHaveProperty("$value")
+    expect(json["ui-panel-title-font-size"]).not.toHaveProperty("$value")
+    expect(json["ui-panel-hover"]).not.toHaveProperty("$value")
   })
 
   test("names a default export that is stale, and holds no value without one", () => {
@@ -1246,17 +1244,20 @@ describe("the build", () => {
     expect(
       stale(
         resolver({
-          globals: { "ui-border-width": px(2), "ui-primary": px(1) },
-          panel: { "ui-panel-gone": px(1) },
+          tokens: {
+            "ui-border-width": px(2),
+            "ui-panel-gone": px(1),
+            "ui-primary": px(1),
+          },
         }),
       ),
     ).toEqual([
-      'it lists panel.ui-panel-gone, which no token is; it gives another type or value to --ui-border-width ({"unit":"px","value":2}), --ui-primary (a dimension)',
+      'it lists ui-panel-gone, which no token is; it gives another type or value to --ui-border-width ({"unit":"px","value":2}), --ui-primary (a dimension)',
     ])
     expect(
       stale(
         resolver({
-          globals: { "ui-space-4": px(16), "ui-font-size-body": px(16) },
+          tokens: { "ui-font-size-body": px(16), "ui-space-4": px(16) },
         }),
       ),
     ).toEqual([])
@@ -1276,17 +1277,18 @@ describe("the build", () => {
   })
 
   test("writes each renamed token as deprecated, after the token it became", () => {
-    expect(Object.keys(json.panel).slice(0, 3)).toEqual([
+    expect(Object.keys(json).slice(6, 9)).toEqual([
       "ui-panel-padding",
       "ui-panel-inset",
       "ui-panel-padding-block",
     ])
-    expect(json.panel["ui-panel-inset"]).toEqual({
+    expect(json["ui-panel-inset"]).toEqual({
       $deprecated: "Renamed to --ui-panel-padding",
       $extensions: {
         "dev.opui": {
           cssVar: "--ui-panel-inset",
           renamedTo: "--ui-panel-padding",
+          section: "panel",
           status: "renamed",
         },
       },
@@ -1399,11 +1401,11 @@ describe("a deprecated name", () => {
     const { outputs, problems } = build()
     expect(problems).toEqual([])
     const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
-    expect(Object.keys(json.globals).slice(0, 2)).toEqual([
+    expect(Object.keys(json).slice(1, 3)).toEqual([
       "ui-border-width",
       "ui-line-width",
     ])
-    expect(json.globals["ui-line-width"]).toEqual({
+    expect(json["ui-line-width"]).toEqual({
       $deprecated:
         "Renamed to --ui-border-width. The old name works until 7.0.0.",
       $extensions: {
@@ -1411,26 +1413,22 @@ describe("a deprecated name", () => {
           cssVar: "--ui-line-width",
           removeIn: "7.0.0",
           renamedTo: "--ui-border-width",
+          section: "globals",
           since: "6.1.0",
           status: "deprecated",
         },
       },
       $type: "dimension",
     })
-    expect(json.panel["ui-panel-gap"].$extensions["dev.opui"]).toMatchObject({
+    expect(json["ui-panel-gap"].$extensions["dev.opui"]).toMatchObject({
       renamedTo: "--ui-panel-padding",
       status: "deprecated",
     })
-    expect(json.globals["ui-border-width"]).toEqual(
-      JSON.parse(plain.outputs.get("packages/opui/tokens.json")!).globals[
+    expect(json["ui-border-width"]).toEqual(
+      JSON.parse(plain.outputs.get("packages/opui/tokens.json")!)[
         "ui-border-width"
       ],
     )
-    expect(JSON.parse(outputs.get("src/utils/renamed-tokens.json")!)).toEqual({
-      "--ui-line-width": "--ui-border-width",
-      "--ui-panel-gap": "--ui-panel-padding",
-      "--ui-panel-inset": "--ui-panel-padding",
-    })
     for (const file of [
       "src/component-api/local-defaults.json",
       "src/utils/theme-builder-tokens.json",
@@ -1472,16 +1470,14 @@ describe("a deprecated name", () => {
               },
               sources: [
                 {
-                  globals: {
-                    "ui-border-width": {
-                      $type: "dimension",
-                      $value: { unit: "px", value: 1 },
-                    },
-                    "ui-line-width": {
-                      $deprecated: "Renamed",
-                      $type: "dimension",
-                      $value: "{globals.ui-border-width}",
-                    },
+                  "ui-border-width": {
+                    $type: "dimension",
+                    $value: { unit: "px", value: 1 },
+                  },
+                  "ui-line-width": {
+                    $deprecated: "Renamed",
+                    $type: "dimension",
+                    $value: "{ui-border-width}",
                   },
                 },
               ],
@@ -1499,10 +1495,8 @@ describe("a deprecated name", () => {
         version: "6.1.0",
       }).outputs.get("packages/opui/tokens.json")!,
     )
-    expect(json.globals["ui-line-width"].$value).toBe(
-      "{globals.ui-border-width}",
-    )
-    expect(json.panel["ui-panel-gap"]).not.toHaveProperty("$value")
+    expect(json["ui-line-width"].$value).toBe("{ui-border-width}")
+    expect(json["ui-panel-gap"]).not.toHaveProperty("$value")
   })
 
   test("names each line that drops the old name, and the entries that can't hold", () => {

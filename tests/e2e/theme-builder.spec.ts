@@ -536,10 +536,10 @@ test("a web font loads on the site and the export imports it", async ({
     "dark-more-contrast",
   ]) {
     const tokens = resolveDocument(document, { mode })
-    const [family] = (tokens.get("typography.ui-font-family-body")?.$value ??
+    const [family] = (tokens.get("ui-font-family-body")?.$value ??
       []) as string[]
     expect(family, mode).toBe("Lora")
-    expect(tokens.get("borders.ui-radius")?.$value, mode).toEqual({
+    expect(tokens.get("ui-radius")?.$value, mode).toEqual({
       unit: "px",
       value: 8,
     })

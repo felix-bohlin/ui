@@ -25,7 +25,6 @@ import { tokensJson } from "./tokens-json.ts"
 const TOKENS_JSON = "packages/opui/tokens.json"
 const BUILDER_TOKENS = "src/utils/theme-builder-tokens.json"
 const LOCAL_DEFAULTS = "src/component-api/local-defaults.json"
-const RENAMED = "src/utils/renamed-tokens.json"
 const THEME = "packages/opui/css/theme.css"
 const PALETTE = "packages/opui/core/palette.css"
 
@@ -83,17 +82,6 @@ export const buildTokens = ({
     outputs: new Map([
       [BUILDER_TOKENS, json(builder)],
       [LOCAL_DEFAULTS, json(localDefaults(sheets))],
-      [
-        RENAMED,
-        json(
-          Object.fromEntries(
-            [
-              ...Object.entries(renamed),
-              ...Object.entries(deprecated).map(([from, { to }]) => [from, to]),
-            ].toSorted(([a], [b]) => a.localeCompare(b)),
-          ),
-        ),
-      ],
       [
         TOKENS_JSON,
         json(

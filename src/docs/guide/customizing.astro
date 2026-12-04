@@ -214,9 +214,8 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       name in <code>renamedTo</code> and the release that removes the old one in
       <code>removeIn</code>. Within a major, a rename never breaks a theme:
       <code>theme.css</code> and the stylesheets read the old name as the
-      fallback of the new one, so your line keeps working, and the Theme builder
-      loads a pasted theme under the new name. The next major drops the old
-      name, and the check then reports it as
+      fallback of the new one, so your line keeps working. The next major drops
+      the old name, and the check then reports it as
       <a href="#check-renamed-token"><code>renamed-token</code></a>. Set the
       name in <code>renamedTo</code>.
     </p>
@@ -246,9 +245,10 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
     </p>
     <h3 id="check-renamed-token">renamed-token</h3>
     <p>
-      Error. A token a 6.0 prerelease named otherwise, which
-      <code>tokens.json</code> keeps with <code>status: "renamed"</code>. No
-      stylesheet reads the old name: set the one in <code>renamedTo</code>.
+      Error. A deprecated token whose <code>removeIn</code> major has come:
+      <code>tokens.json</code> keeps the old name with
+      <code>status: "renamed"</code>, and no stylesheet reads it any more. Set
+      the one in <code>renamedTo</code>.
     </p>
     <h3 id="check-restated-fallback">restated-fallback</h3>
     <p>

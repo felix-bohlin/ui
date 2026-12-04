@@ -553,11 +553,11 @@ A new token follows the naming model, so each word means one thing:
 
 ### Renaming tokens
 
-A released token keeps its name, and its `tokens.json` path, until the next major. A rename within a major keeps the old name working until then:
+A released token keeps its name, which is also its `tokens.json` path, until the next major. A rename within a major keeps the old name working until then:
 
-- Add the old name to `DEPRECATED_TOKENS` in `src/tokens/renamed.ts`, with the new name, the release that renames it as `since` and the next major as `removeIn`, and rename the spec entry in its section, so the old name keeps the group of its path.
+- Add the old name to `DEPRECATED_TOKENS` in `src/tokens/renamed.ts`, with the new name, the release that renames it as `since` and the next major as `removeIn`, and rename the spec entry in its section.
 - A declared token reads the old name first: `--new: var(--old, <value>)` on every declaration in `theme.css` or `core/palette.css`. Every read of an optional token does: `var(--new, var(--old, <fallback>))`. The build strips these fallbacks before its other checks, and `deprecationProblems` in `src/tokens/deprecated.ts` fails on a missing one, on the old name read anywhere else and on a token a style query reads, which keeps its name until the major.
-- Run `pnpm build-token-export`. `tokens.json` lists the old name after the new one with `status: "deprecated"`, and it and the resolver files give it `$deprecated` and the alias of the new token. `npx opui-css check` warns on it (`deprecated-token`), and the Theme builder loads it under the new name.
+- Run `pnpm build-token-export`. `tokens.json` lists the old name after the new one with `status: "deprecated"`, and it and the resolver files give it `$deprecated` and the alias of the new token. `npx opui-css check` warns on it (`deprecated-token`).
 - Once the package version reaches `removeIn`, `pnpm check-tokens` fails until the old name moves to `RENAMED_TOKENS`, its fallbacks are gone and a `Breaking` entry names it. The check then reports it as `renamed-token`.
 
 ### Naming custom properties

@@ -9,8 +9,7 @@ const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
 const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/
 const ABSOLUTE_LENGTH = /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem)\b/g
 
-export const tokenPath = (group: string, name: string) =>
-  `${group}.${name.replace(/^--/, "")}`
+export const tokenPath = (name: string) => name.replace(/^--/, "")
 
 export const absoluteLength = (value: string) =>
   [...value.matchAll(ABSOLUTE_LENGTH)].some(
@@ -100,13 +99,13 @@ const tokenValues = (
   return values
 }
 
-const renamedEntry = (from: string, to: string) =>
+const renamedEntry = (from: string, to: string, section: string) =>
   [
-    from.replace(/^--/, ""),
+    tokenPath(from),
     {
       $deprecated: `Renamed to ${to}`,
       $extensions: {
-        [VENDOR]: { cssVar: from, renamedTo: to, status: "renamed" },
+        [VENDOR]: { cssVar: from, renamedTo: to, section, status: "renamed" },
       },
     },
   ] as const
@@ -118,7 +117,7 @@ const deprecatedEntry = (
   alias: string | undefined,
 ) =>
   [
-    from.replace(/^--/, ""),
+    tokenPath(from),
     {
       $deprecated: deprecationNote(deprecation),
       $extensions: {
@@ -126,6 +125,7 @@ const deprecatedEntry = (
           cssVar: from,
           removeIn: deprecation.removeIn,
           renamedTo: deprecation.to,
+          section: token.section,
           since: deprecation.since,
           status: "deprecated",
         },
@@ -160,93 +160,86 @@ export const tokensJson = (
   const scaled = scaledTokens(tokens.filter((token) => token.kind !== "local"))
   const sizes = sizesOf(tokens)
   const paths = new Map(
-    groups.flatMap((section) =>
-      section.tokens.map((token) => [
-        token.name,
-        tokenPath(section.key, token.name),
-      ]),
-    ),
+    tokens.map((token) => [token.name, tokenPath(token.name)]),
   )
   const values = tokenValues(tokens, paths, exported)
   return {
     $extensions: { [VENDOR]: fileFacts(version) },
     ...Object.fromEntries(
-      groups.map((section) => [
-        section.key,
-        Object.fromEntries(
-          section.tokens.flatMap((token) => {
-            const { type } = token
-            const modes = {
-              ...(token.dark && { dark: token.dark }),
-              ...(token.moreContrast &&
-                token.moreContrast !== token.value && {
-                  "more-contrast": token.moreContrast,
-                }),
-            }
-            const renames = [
-              ...Object.entries(renamed)
-                .filter(([, to]) => to === token.name)
-                .map(([from]) => renamedEntry(from, token.name)),
-              ...Object.entries(deprecated)
-                .filter(([, { to }]) => to === token.name)
-                .map(([from, deprecation]) =>
-                  deprecatedEntry(
-                    from,
-                    deprecation,
-                    token,
-                    values.has(token.name) ? paths.get(token.name) : undefined,
-                  ),
+      groups.flatMap((section) =>
+        section.tokens.flatMap((token) => {
+          const { type } = token
+          const modes = {
+            ...(token.dark && { dark: token.dark }),
+            ...(token.moreContrast &&
+              token.moreContrast !== token.value && {
+                "more-contrast": token.moreContrast,
+              }),
+          }
+          const renames = [
+            ...Object.entries(renamed)
+              .filter(([, to]) => to === token.name)
+              .map(([from]) => renamedEntry(from, token.name, section.key)),
+            ...Object.entries(deprecated)
+              .filter(([, { to }]) => to === token.name)
+              .map(([from, deprecation]) =>
+                deprecatedEntry(
+                  from,
+                  deprecation,
+                  token,
+                  values.has(token.name) ? paths.get(token.name) : undefined,
                 ),
-            ].toSorted(([a], [b]) => a.localeCompare(b))
-            return [
-              [
-                token.name.replace(/^--/, ""),
-                {
-                  $description: token.description,
-                  $extensions: {
-                    [VENDOR]: {
-                      ...(!token.optional && { css: token.value }),
-                      cssVar: token.name,
-                      ...(token.example !== undefined && {
-                        example: token.example,
-                      }),
-                      ...(token.chain.length > 0 && { fallback: token.chain }),
-                      ...(derived.followsContrast?.has(token.name) && {
-                        followsContrast: true,
-                      }),
-                      kind: token.kind,
-                      ...(Object.keys(modes).length > 0 && { modes }),
-                      ...(token.options && { options: token.options }),
-                      ...(token.perComponent && { perComponent: true }),
-                      ...(token.presence && { presence: true }),
-                      ...(token.promise && { promise: token.promise }),
-                      ...(derived.queriedBy?.has(token.name) && {
-                        queriedBy: derived.queriedBy.get(token.name),
-                      }),
-                      ...(scaled.has(token.name) && {
-                        scaledBy: scaled.get(token.name),
-                      }),
-                      ...(derived.scopes?.has(token.name) && {
-                        scopes: derived.scopes.get(token.name),
-                      }),
-                      ...(sizes.has(token.name) && {
-                        sizes: sizes.get(token.name),
-                      }),
-                      tier: token.tier,
-                      ...(token.unit && { unit: token.unit }),
-                    },
+              ),
+          ].toSorted(([a], [b]) => a.localeCompare(b))
+          return [
+            [
+              tokenPath(token.name),
+              {
+                $description: token.description,
+                $extensions: {
+                  [VENDOR]: {
+                    ...(!token.optional && { css: token.value }),
+                    cssVar: token.name,
+                    ...(token.example !== undefined && {
+                      example: token.example,
+                    }),
+                    ...(token.chain.length > 0 && { fallback: token.chain }),
+                    ...(derived.followsContrast?.has(token.name) && {
+                      followsContrast: true,
+                    }),
+                    kind: token.kind,
+                    ...(Object.keys(modes).length > 0 && { modes }),
+                    ...(token.options && { options: token.options }),
+                    ...(token.perComponent && { perComponent: true }),
+                    ...(token.presence && { presence: true }),
+                    ...(token.promise && { promise: token.promise }),
+                    ...(derived.queriedBy?.has(token.name) && {
+                      queriedBy: derived.queriedBy.get(token.name),
+                    }),
+                    ...(scaled.has(token.name) && {
+                      scaledBy: scaled.get(token.name),
+                    }),
+                    ...(derived.scopes?.has(token.name) && {
+                      scopes: derived.scopes.get(token.name),
+                    }),
+                    section: section.key,
+                    ...(sizes.has(token.name) && {
+                      sizes: sizes.get(token.name),
+                    }),
+                    ...(token.kind !== "local" && { tier: token.tier }),
+                    ...(token.unit && { unit: token.unit }),
                   },
-                  ...(type && { $type: type }),
-                  ...(values.has(token.name) && {
-                    $value: values.get(token.name),
-                  }),
                 },
-              ] as const,
-              ...renames,
-            ]
-          }),
-        ),
-      ]),
+                ...(type && { $type: type }),
+                ...(values.has(token.name) && {
+                  $value: values.get(token.name),
+                }),
+              },
+            ] as const,
+            ...renames,
+          ]
+        }),
+      ),
     ),
   }
 }

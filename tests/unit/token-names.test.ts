@@ -13,17 +13,14 @@ import {
   tokenPrefix,
   tokenType,
 } from "../../src/component-api/token-names"
-import { RENAMED_TOKENS } from "../../src/tokens/renamed"
 import { TOKEN_SECTIONS } from "../../src/tokens/sections"
 const names = Object.entries(
   JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")),
 )
   .filter(([key]) => !key.startsWith("$"))
-  .flatMap(([, group]) =>
-    Object.values(group as object)
-      .filter((token) => !token.$extensions["dev.opui"].status)
-      .map((token) => token.$extensions["dev.opui"].cssVar),
-  )
+  .map(([, token]: [string, any]) => token.$extensions["dev.opui"])
+  .filter((facts) => !facts.status)
+  .map((facts) => facts.cssVar)
 
 describe("deriving a name", () => {
   test.each([
@@ -255,13 +252,6 @@ describe("parsing a name", () => {
   test("every token in tokens.json parses", () => {
     expect(names.length).toBeGreaterThan(500)
     expect(names.filter((name) => !parseTokenName(name))).toEqual([])
-  })
-
-  test("every name a rename gives is a token that parses", () => {
-    for (const name of Object.values(RENAMED_TOKENS)) {
-      expect(names, name).toContain(name)
-      expect(parseTokenName(name), name).toBeDefined()
-    }
   })
 
   test("refuses a part its component doesn't have, a word of another family, a state before a state and a size step as a part", () => {

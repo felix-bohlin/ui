@@ -47,8 +47,9 @@ describe("customCss", () => {
 
   test("keeps a user's focus ring width under more contrast, at least as wide as theme.css's there", () => {
     const more =
-      tokensJson["focus-ring"]["ui-focus-ring-width"].$extensions["dev.opui"]
-        .modes["more-contrast"]
+      tokensJson["ui-focus-ring-width"].$extensions["dev.opui"].modes[
+        "more-contrast"
+      ]
     const wide = customCss({ "--ui-focus-ring-width": "5px" })
     expect(wide).not.toContain("revert-layer")
     expect(wide).toContain(
@@ -152,30 +153,6 @@ describe("normalizeTheme", () => {
       }).tokens,
     ).toEqual({ "--ui-icon-check": icon })
   })
-
-  test("renames the tokens a theme saved from a release candidate may hold, keeping a value set under the new name", () => {
-    expect(
-      normalizeTheme({
-        preset: null,
-        tokens: {
-          "--ui-code-bg-alpha-dark": "8%",
-          "--ui-code-bg-alpha-light": "10%",
-          "--ui-code-bg-strength-light": "14%",
-          "--ui-drawer-handle-border-color": "oklch(0.5 0 0)",
-          "--ui-drawer-radius": "0px",
-          "--ui-field-invalid-helper-font-weight": "700",
-          "--ui-radius": "1rem",
-        },
-      }).tokens,
-    ).toEqual({
-      "--ui-code-bg-strength-dark": "8%",
-      "--ui-code-bg-strength-light": "14%",
-      "--ui-drawer-block-radius": "0px",
-      "--ui-drawer-handle-bg-color": "oklch(0.5 0 0)",
-      "--ui-field-helper-invalid-font-weight": "700",
-      "--ui-radius": "1rem",
-    })
-  })
 })
 
 describe("migrateLegacy", () => {
@@ -224,19 +201,6 @@ describe("migrateLegacy fallbacks", () => {
     ).toEqual({
       preset: null,
       tokens: { "--ui-button-radius": "0.5rem", "--ui-radius": "1rem" },
-    })
-  })
-
-  test("renames the tokens renamed since a release candidate", () => {
-    expect(
-      migrateLegacy((key) =>
-        key === "opui-custom-theme"
-          ? { "--ui-code-bg-alpha-dark": "8%", "--ui-radius": "1rem" }
-          : null,
-      ),
-    ).toEqual({
-      preset: null,
-      tokens: { "--ui-code-bg-strength-dark": "8%", "--ui-radius": "1rem" },
     })
   })
 })

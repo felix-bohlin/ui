@@ -326,8 +326,7 @@ export const tokenProbes = (facts: Record<string, TokenFacts>) => {
   })
 }
 
-const pathOf = (name: string, token: TokenFacts) =>
-  `${token.group}.${name.replace(/^--/, "")}`
+const pathOf = (name: string) => name.replace(/^--/, "")
 
 const BARE_READ = /^var\(\s*(--[\w-]+)\s*\)$/
 
@@ -387,7 +386,7 @@ export const modeTokens = (
     TOKEN_MODES.forEach((mode, index) => {
       const result = valueReason(token.type!, perMode[index])
       if ("value" in result) {
-        modes[mode.name].set(pathOf(name, token), {
+        modes[mode.name].set(pathOf(name), {
           ...(descriptions[name] !== undefined && {
             $description: descriptions[name],
           }),
@@ -407,15 +406,6 @@ export const modeTokens = (
   }
 }
 
-const nested = (tokens: Map<string, DtcgToken>) => {
-  const groups: Record<string, Record<string, DtcgToken>> = {}
-  for (const [path, token] of tokens) {
-    const [group, key] = path.split(".")
-    ;(groups[group] ??= {})[key] = token
-  }
-  return groups
-}
-
 const same = (a: DtcgToken | undefined, b: DtcgToken) =>
   JSON.stringify(a) === JSON.stringify(b)
 
@@ -429,22 +419,30 @@ const SET_DESCRIPTIONS: Record<string, string> = {
 
 type DeprecatedName = { note: string; to: string }
 
-const deprecatedAliases = (
+const withDeprecated = (
   facts: Record<string, TokenFacts>,
   exported: Map<string, DtcgToken>,
   deprecated: Record<string, DeprecatedName>,
 ) =>
-  Object.entries(deprecated).flatMap(([from, { note, to }]) => {
-    const token = facts[to]
-    const path = token && pathOf(to, token)
-    if (!path || !exported.has(path)) return []
-    return [
-      [
-        pathOf(from, token),
-        { $deprecated: note, $type: token.type!, $value: `{${path}}` },
-      ] satisfies [string, DtcgToken],
-    ]
-  })
+  new Map(
+    [...exported].flatMap(([path, token]) => [
+      [path, token] as const,
+      ...Object.entries(deprecated)
+        .filter(([, { to }]) => pathOf(to) === path && facts[to])
+        .toSorted(([a], [b]) => a.localeCompare(b))
+        .map(
+          ([from, { note, to }]) =>
+            [
+              pathOf(from),
+              {
+                $deprecated: note,
+                $type: facts[to].type!,
+                $value: `{${path}}`,
+              },
+            ] satisfies [string, DtcgToken],
+        ),
+    ]),
+  )
 
 export const resolverDocument = ({
   deprecated = {},
@@ -465,13 +463,7 @@ export const resolverDocument = ({
 }) => {
   const { modes, omitted } = modeTokens(facts, readings, descriptions)
   const sets = new Map<string, Map<string, DtcgToken>>([
-    [
-      "base",
-      new Map([
-        ...modes.light,
-        ...deprecatedAliases(facts, modes.light, deprecated),
-      ]),
-    ],
+    ["base", withDeprecated(facts, modes.light, deprecated)],
   ])
   for (const mode of TOKEN_MODES.slice(1)) {
     const own = mode.sets.at(-1)!
@@ -527,7 +519,7 @@ export const resolverDocument = ({
             },
           }),
           description: SET_DESCRIPTIONS[set],
-          sources: [nested(tokens)],
+          sources: [Object.fromEntries(tokens)],
         },
       ]),
     ),

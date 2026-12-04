@@ -218,11 +218,18 @@ export const tokenData = (tokens) => {
     value && typeof value === "object"
       ? Object.entries(value).filter(([key]) => !key.startsWith("$"))
       : []
-  const groups = entries(tokens).flatMap(([key, group]) =>
-    entries(group).flatMap(([name, token]) =>
-      factsOf(token) ? [{ path: `${key}.${name}`, token }] : [],
-    ),
-  )
+  /**
+   * @param {unknown} group
+   * @param {string[]} path
+   * @returns {{ path: string, token: any }[]}
+   */
+  const found = (group, path) =>
+    entries(group).flatMap(([key, token]) =>
+      factsOf(token)
+        ? [{ path: [...path, key].join("."), token }]
+        : found(token, [...path, key]),
+    )
+  const groups = found(tokens, [])
   const paths = new Map(
     groups.map(({ path, token }) => [path, factsOf(token).cssVar]),
   )

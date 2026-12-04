@@ -361,11 +361,11 @@ test("exports a percentage strength as a number from 0 to 1 and a none shadow as
   )
   expect(omitted).toEqual({})
   for (const mode of MODES) {
-    expect(modes[mode].get("sample.ui-strength"), mode).toEqual({
+    expect(modes[mode].get("ui-strength"), mode).toEqual({
       $type: "number",
       $value: 0.87,
     })
-    expect(modes[mode].get("sample.ui-shadow"), mode).toEqual({
+    expect(modes[mode].get("ui-shadow"), mode).toEqual({
       $type: "shadow",
       $value: (dtcgValue("shadow", "none") as { value: unknown }).value,
     })
@@ -410,7 +410,7 @@ describe("the Resolver document", () => {
     Object.keys(
       (document.sets as Record<string, { sources: Record<string, object>[] }>)[
         set
-      ].sources[0].sample ?? {},
+      ].sources[0],
     )
 
   test("stores each mode once, as the tokens it changes against the set below it", () => {
@@ -480,21 +480,19 @@ describe("the Resolver document", () => {
     })
     const sets = described.sets as Record<
       string,
-      { sources: Record<string, Record<string, { $description?: string }>>[] }
+      { sources: Record<string, { $description?: string }>[] }
     >
-    expect(sets.base.sources[0].sample["ui-both"].$description).toBe("Both.")
-    expect(sets.base.sources[0].sample["ui-same"].$description).toBe("Same.")
-    expect(sets.base.sources[0].sample["ui-dark-only"]).not.toHaveProperty(
+    expect(sets.base.sources[0]["ui-both"].$description).toBe("Both.")
+    expect(sets.base.sources[0]["ui-same"].$description).toBe("Same.")
+    expect(sets.base.sources[0]["ui-dark-only"]).not.toHaveProperty(
       "$description",
     )
     for (const set of ["dark", "light-more-contrast", "dark-more-contrast"]) {
-      expect(sets[set].sources[0].sample["ui-both"].$description, set).toBe(
-        "Both.",
-      )
+      expect(sets[set].sources[0]["ui-both"].$description, set).toBe("Both.")
     }
     for (const mode of MODES) {
       expect(
-        resolveDocument(described, { mode }).get("sample.ui-both"),
+        resolveDocument(described, { mode }).get("ui-both"),
         mode,
       ).toMatchObject({ $description: "Both." })
     }
@@ -517,17 +515,17 @@ describe("the Resolver document", () => {
     })
     const base = (
       aliased.sets as Record<string, { sources: Record<string, object>[] }>
-    ).base.sources[0].sample
+    ).base.sources[0]
     expect(base).toHaveProperty("ui-old-both", {
       $deprecated: "Renamed to --ui-both.",
       $type: "dimension",
-      $value: "{sample.ui-both}",
+      $value: "{ui-both}",
     })
     expect(base).not.toHaveProperty("ui-old-switch")
     for (const mode of MODES) {
       const resolved = resolveDocument(aliased, { mode })
-      expect(resolved.get("sample.ui-old-both")?.$value, mode).toEqual(
-        resolved.get("sample.ui-both")?.$value,
+      expect(resolved.get("ui-old-both")?.$value, mode).toEqual(
+        resolved.get("ui-both")?.$value,
       )
     }
   })
@@ -593,11 +591,12 @@ describe("the shipped token exports", () => {
     const [{ document }] = shipped
     expect(validResolver({ ...document, $extensions: {} })).toBe(false)
     const sample = structuredClone(document)
-    const [group] = Object.values(sample.sets.base.sources[0]) as Record<
-      string,
-      { $type: string; $value: { hex: string } }
-    >[]
-    const token = Object.values(group).find((entry) => entry.$type === "color")!
+    const token = (
+      Object.values(sample.sets.base.sources[0]) as {
+        $type: string
+        $value: { hex: string }
+      }[]
+    ).find((entry) => entry.$type === "color")!
     token.$value.hex = "#ffffff80"
     expect(validResolver(sample)).toBe(false)
   })
@@ -619,9 +618,7 @@ describe("the shipped token exports", () => {
       }
       expect(omitted.map(([reason]) => reason)).not.toContain("unresolved")
       const paths = new Map(
-        Object.entries(builder as Record<string, TokenFacts>).map(
-          ([name, token]) => [name, `${token.group}.${name.slice(2)}`],
-        ),
+        Object.keys(builder).map((name) => [name, name.slice(2)]),
       )
       expect(
         [
@@ -643,8 +640,7 @@ describe("the shipped token exports", () => {
       )
       for (const mode of MODES) {
         for (const [path, token] of resolveDocument(document, { mode })) {
-          const [group, key] = path.split(".")
-          expect(catalog[group]?.[key]?.$type, path).toBe(token.$type)
+          expect(catalog[path]?.$type, path).toBe(token.$type)
           JSON.stringify(token.$value, (_, value) => {
             if (value && typeof value === "object" && "hex" in value) {
               const [l, c, h] = value.components
@@ -740,7 +736,7 @@ describe("tokens.json", () => {
   test("validates against the DTCG 2025.10 Format schema, which rejects a value the format doesn't allow", () => {
     expect(validFormat(json), JSON.stringify(validFormat.errors)).toBe(true)
     const sample = structuredClone(json)
-    sample.contrast["ui-text-strength-light"].$value = "87%"
+    sample["ui-text-strength-light"].$value = "87%"
     expect(validFormat(sample)).toBe(false)
     expect(json.$extensions).toEqual({
       "dev.opui": {
@@ -860,14 +856,14 @@ describe("tokens.json", () => {
       ],
       {
         exported: new Map<string, DtcgToken>([
-          ["g.ui-gap", px(16)],
-          ["g.ui-inner", px(16)],
-          ["g.ui-row-gap", px(16)],
-          ["g.ui-scaled", px(32)],
-          ["g.ui-space", px(16)],
-          ["g.ui-step", px(16)],
-          ["g.ui-tint", px(16)],
-          ["g.ui-weight", { $type: "number", $value: 2 }],
+          ["ui-gap", px(16)],
+          ["ui-inner", px(16)],
+          ["ui-row-gap", px(16)],
+          ["ui-scaled", px(32)],
+          ["ui-space", px(16)],
+          ["ui-step", px(16)],
+          ["ui-tint", px(16)],
+          ["ui-weight", { $type: "number", $value: 2 }],
         ]),
         version: "6.1.0",
       },
@@ -877,22 +873,17 @@ describe("tokens.json", () => {
     })
     expect(
       Object.fromEntries(
-        Object.entries(
-          (json as Record<string, unknown>).g as Record<
-            string,
-            { $value?: unknown }
-          >,
-        )
-          .filter(([, value]) => "$value" in value)
+        Object.entries(json as Record<string, { $value?: unknown }>)
+          .filter(([key, value]) => !key.startsWith("$") && "$value" in value)
           .map(([name, value]) => [name, value.$value]),
       ),
     ).toEqual({
-      "ui-gap": "{g.ui-space}",
+      "ui-gap": "{ui-space}",
       "ui-inner": { unit: "px", value: 16 },
-      "ui-row-gap": "{g.ui-gap}",
+      "ui-row-gap": "{ui-gap}",
       "ui-scaled": { unit: "px", value: 32 },
       "ui-space": { unit: "px", value: 16 },
-      "ui-step": "{g.ui-space}",
+      "ui-step": "{ui-space}",
       "ui-weight": 2,
     })
   })

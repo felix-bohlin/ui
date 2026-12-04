@@ -15,13 +15,11 @@ const { outputs, problems } = generate({
 })
 const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
 const builder = JSON.parse(outputs.get("src/utils/theme-builder-tokens.json")!)
-const entries = Object.entries(json)
-  .filter(([key]) => !key.startsWith("$"))
-  .flatMap(([group, tokens]) =>
-    Object.values(tokens as object).map((token) => ({ group, token })),
-  )
 const facts = (token: { $extensions: Record<string, any> }) =>
   token.$extensions["dev.opui"]
+const entries = Object.entries(json)
+  .filter(([key]) => !key.startsWith("$"))
+  .map(([, token]: [string, any]) => ({ group: facts(token).section, token }))
 const opui = (name: string) =>
   entries.map(({ token }) => facts(token)).find((it) => it.cssVar === name)
 
@@ -154,32 +152,33 @@ test("tokens.json marks the optional tokens that change the output by being set 
 })
 
 test("tokens.json holds native values where the CSS allows and the CSS beside them", () => {
-  expect(json.contrast["ui-control-accent-min-lightness-dark"]).toMatchObject({
+  expect(json["ui-control-accent-min-lightness-dark"]).toMatchObject({
     $type: "number",
     $value: 0.8,
   })
-  expect(
-    facts(json.contrast["ui-control-accent-min-lightness-dark"]),
-  ).toMatchObject({ css: "0.8", modes: { "more-contrast": "0.9" } })
-  expect(json.borders["ui-border-width"]).toMatchObject({
+  expect(facts(json["ui-control-accent-min-lightness-dark"])).toMatchObject({
+    css: "0.8",
+    modes: { "more-contrast": "0.9" },
+  })
+  expect(json["ui-border-width"]).toMatchObject({
     $type: "dimension",
     $value: { unit: "px", value: 1 },
   })
-  expect(json.typography["ui-font-size-caption"]).toMatchObject({
+  expect(json["ui-font-size-caption"]).toMatchObject({
     $type: "dimension",
-    $value: "{typography.ui-font-size-100}",
+    $value: "{ui-font-size-100}",
   })
-  expect(json.contrast["ui-text-strength-light"]).toMatchObject({
+  expect(json["ui-text-strength-light"]).toMatchObject({
     $type: "number",
     $value: 0.87,
   })
-  expect(facts(json.contrast["ui-text-strength-light"]).css).toBe("87%")
-  expect(json.state["ui-selected"]).toMatchObject({
+  expect(facts(json["ui-text-strength-light"]).css).toBe("87%")
+  expect(json["ui-selected"]).toMatchObject({
     $extensions: {
       "dev.opui": { kind: "optional", perComponent: true, tier: "global" },
     },
   })
-  expect(json.state["ui-selected"].$value).toBeUndefined()
+  expect(json["ui-selected"].$value).toBeUndefined()
 })
 
 test("tokens.json gives each token its kind, fallback chain, options and size steps", () => {
@@ -201,6 +200,7 @@ test("tokens.json gives each token its kind, fallback chain, options and size st
     fallback: ["--ui-space-4"],
     kind: "optional",
     scaledBy: "--ui-space-scale",
+    section: "card",
     tier: "component",
   })
   expect(opui("--ui-button-hover")).toMatchObject({
@@ -213,7 +213,12 @@ test("tokens.json gives each token its kind, fallback chain, options and size st
     kind: "opt-in",
   })
   expect(opui("--ui-selected")).not.toHaveProperty("fallback")
-  expect(opui("--ui-anchor-position-area")).toMatchObject({ kind: "local" })
+  expect(opui("--ui-anchor-position-area")).toEqual({
+    cssVar: "--ui-anchor-position-area",
+    example: "self-start self-end",
+    kind: "local",
+    section: "local-tokens",
+  })
   expect(opui("--ui-color-1")).toMatchObject({ kind: "palette" })
 })
 

@@ -1,10 +1,10 @@
 # Customizing
 
-A theme in `theme.custom`, `--_*` local tokens for one component, and your own layer for the rest.
+Your theme is one CSS file: load it after opui-css and check it with one command. For one component, or for anything a theme doesn't reach, write your own CSS.
 
 ## Your theme
 
-Set the [primitive, global and component tokens](https://opui.dev/html/guide/concepts.md#token-tiers) you change in the `theme.custom` layer.
+A theme sets only what you change. Save it as `theme.css`:
 
 ```css
 @layer theme.custom {
@@ -17,23 +17,11 @@ Set the [primitive, global and component tokens](https://opui.dev/html/guide/con
 }
 ```
 
-The [Theme builder](https://opui.dev/theme-builder.md) writes one. Put pinned global tokens, like `--ui-primary`, on `:where(html, .ui-scope, .ui-contrast-more)`.
+Load it after opui-css, as [Getting started](https://opui.dev/html/guide/getting-started.md#make-it-yours) shows for your framework.
 
-`npx opui-css check src/theme.css` [checks your theme](#check) against the tokens the package ships. Give properties your own CSS reads a prefix of their own, like `--brand-`.
+`npx opui-css check src/theme.css` finds a misspelled token or a value that does nothing: see [Checking your theme](#check).
 
-The components test a switch token with `@container style()`, which reads the value of the parent element. Set it on an ancestor, as a theme does on `html`: set on the component itself, it does nothing. A checkbox, radio or switch tests it on its label.
-
-```css
-/* Works: the toolbar is an ancestor of its buttons */
-.toolbar {
-  --ui-button-edge: shade;
-}
-
-/* Does nothing: no query reads the button's own value */
-.toolbar .ui-button {
-  --ui-button-edge: shade;
-}
-```
+The [Theme builder](https://opui.dev/theme-builder.md) is the visual way in, and writes this file for you. Paste a `theme.css` your agent wrote into it to look at it, adjust it and export it again.
 
 ### Example themes
 
@@ -60,24 +48,35 @@ The bootstrap, brutalist, govuk, material and vice-city themes derive their prim
 }
 ```
 
-## From token files
+### Where to set a token
 
-You only need token files if a token tool, such as Terrazzo or Style Dictionary, writes your theme. Otherwise write the CSS variables as above. The names are the same either way: `ui-card-padding` in a token file is `--ui-card-padding` in CSS.
+Most tokens work on `html`, as above. Put pinned global tokens, like `--ui-primary`, on `:where(html, .ui-scope, .ui-contrast-more)`, since the scopes derive them again. [Theme tokens](https://opui.dev/html/guide/theme-tokens.md#overriding) lists where each kind takes effect.
 
-A token tool can write your theme from [`tokens.json`](https://opui.dev/html/guide/theme-tokens.md#tokens-json) or a theme's [token export](https://opui.dev/html/guide/theme-tokens.md#token-export), and with its default settings it writes each token under its own name, like `--ui-card-padding`. Write only the tokens you change. A resolved value stops following what the package computes it from: `--ui-control-size: 40px` ignores `--ui-density`, a gap in `px` ignores `--ui-space-scale`, and a color no longer changes with more contrast. Run [`npx opui-css check`](#check) on the file it writes, which flags those lines. **Design tokens** in the [Theme builder](https://opui.dev/theme-builder.md) downloads just your changes, or every setting when you ask for it.
+The components test a switch token with `@container style()`, which reads the value of the parent element. Set it on an ancestor, as a theme does on `html`: set on the component itself, it does nothing. A checkbox, radio or switch tests it on its label.
 
-Both files put each token at the top level, under its CSS variable without the dashes, like `ui-card-padding`, which is the name a token tool gives the CSS variable. For a tool that expects a group per section, like `spacing.ui-space-4`, convert either file, or a token file of your own, and back, or pick Folders in the Theme builder:
+```css
+/* Works: the toolbar is an ancestor of its buttons */
+.toolbar {
+  --ui-button-edge: shade;
+}
 
-```sh
-npx opui-css tokens --grouped tokens.json -o grouped.json
-npx opui-css tokens --flat grouped.json -o tokens.json
+/* Does nothing: no query reads the button's own value */
+.toolbar .ui-button {
+  --ui-button-edge: shade;
+}
 ```
 
-It moves the opui tokens and rewrites every alias to them, leaves your own tokens where they are, and fails when two tokens would get the same path. `regroup(document, "grouped", { tokens })` from `opui-css/regroup` does the same in a script, with the parsed `tokens.json` as `tokens`.
+Give properties your own CSS reads a prefix of their own, like `--brand-`.
 
 ## Checking your theme
 
-`npx opui-css check src/theme.css` reads your theme with the facts `tokens.json` lists for each token, prints each problem with its line and its rule, and links each rule it names to its section below. An error is a line that doesn't reach what it sets, and fails the command. A warning is a line that drops something the token does by default, which you may mean to do, and doesn't fail it.
+Run the check on your theme:
+
+```sh
+npx opui-css check src/theme.css
+```
+
+It reads your theme with the facts `tokens.json` lists for each token, prints each problem with its line and its rule, and links each rule it names to its section under [Check rules](#check-rules). An error is a line that doesn't reach what it sets, and fails the command. A warning is a line that drops something the token does by default, which you may mean to do, and doesn't fail it.
 
 ```sh
 src/theme.css:4: --ui-buton-hover is no opui token: (...) [unknown-token]
@@ -89,7 +88,15 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
 1 problem and 1 warning in 12 tokens in 1 stylesheet.
 ```
 
-The rules follow the selectors and at-rules a value sits in: `html` and `:root`, `.ui-scope`, `.ui-contrast-more` and `.ui-dark`, `@media` with `prefers-color-scheme` or `prefers-contrast`, `@layer`, `@scope`, `@supports not` and nesting. Where a rule can't tell what a line does, such as a `var()` of your own property, it stays quiet, so a warning it prints is one to read.
+Run it in CI too, like your tests: an error fails the job, and the warnings show in its log.
+
+```json
+{
+  "scripts": {
+    "check:theme": "opui-css check src/theme.css"
+  }
+}
+```
 
 To keep a line a rule flags, list it with the reason in a JSON file and pass it with `--exceptions`. The command warns about an exception no stylesheet needs any more.
 
@@ -112,46 +119,6 @@ npx opui-css check src/theme.css --base node_modules/opui-css/themes/material.cs
 ```
 
 `checkTheme(css, { base, exceptions })` from `opui-css/check` runs the same rules on a string of CSS and returns the `problems`, each with its `line`, `rule`, `severity`, `token`, `message` and `url`, and the `excepted` ones with their `reason`. `base` is the CSS of the base theme.
-
-### contrast-revert
-
-Warning. A token whose value more contrast changes, which `tokens.json` marks `followsContrast`, such as `--ui-border-color` or `--ui-focus-ring-width`, or a color token with a `promise`, such as `--ui-text-strong`, or one that stands in for it, such as `--ui-button-on-accent` for `--ui-palette-on-strong`, is set to a literal: a color with no `var()`, or a relative color with a fixed lightness, or for another type any value with no `var()`. More contrast, `@media (prefers-contrast: more)` and `.ui-contrast-more`, changes what `theme.css` sets for the token, or what it reads, and a literal keeps its value there. Set it again, or to `revert-layer`, under both, as the example themes do. The line under each has to win the cascade over the literal: in a later layer, or later in the same layer at the same or a higher specificity, and the message names a line that loses. The rule stays quiet for `transparent` and `none`, which have nothing for more contrast to strengthen, and for a length or number at least as strong as the more-contrast value in `modes`, such as a 3px focus ring where more contrast sets 2px: it compares only values in the same unit as the default, and reads which way is stronger from the default and the more-contrast value. A color and what it sits on go together: for a token with a promise it stays quiet when the colors the token promises contrast against are literals your theme keeps under more contrast too, and for a fill, such as `--ui-primary-tonal`, when the literal color your theme sets on it promises contrast against it, since the pair you measured doesn't change.
-
-### deprecated-token
-
-Warning. A token a 6.x release renamed, which `tokens.json` keeps under its old name with `status: "deprecated"`, the new name in `renamedTo` and the release that removes the old one in `removeIn`. Within a major, a rename never breaks a theme: `theme.css` and the stylesheets read the old name as the fallback of the new one, so your line keeps working. The next major drops the old name, and the check then reports it as [`renamed-token`](#check-renamed-token). Set the name in `renamedTo`.
-
-### em-unit
-
-Warning. A token with `unit: "em"` in `tokens.json`, `--ui-kbd-font-size`, sizes text inside other text, and a `px` or `rem` length, or a token that holds one like `--ui-font-size-caption`, gives it the same size in a heading and in a caption. Write a multiple of `em`, like `0.875em`.
-
-### every-scope
-
-Warning. A token with `scopes` in `tokens.json` is derived again on `.ui-scope` and `.ui-contrast-more`, so a value set on `html` or `:root` alone doesn't reach inside them. Set it on `:where(html, .ui-scope, .ui-contrast-more)`, as the Theme builder does. The rule compares the selectors under the same conditions, so a dark block on `:root` alone is flagged too. A line under more contrast counts toward `.ui-contrast-more`, so a theme that sets the token on `html` and `.ui-scope`, and again under `.ui-contrast-more`, passes. It leaves alone a CSS-wide keyword, such as `revert-layer`, and a token set on other elements.
-
-### renamed-token
-
-Error. A deprecated token whose `removeIn` major has come: `tokens.json` keeps the old name with `status: "renamed"`, and no stylesheet reads it any more. Set the one in `renamedTo`.
-
-### restated-fallback
-
-Warning. An optional or switch token is set to what the components read when it is unset: its `fallback` chain in `tokens.json`, or a later step of it, such as `--ui-chip-text-color: var(--ui-text-strong)`. Drop the line: it repeats the default, and set on `html` alone it stops following `--ui-text-strong` inside a `.ui-scope`. The rule stays quiet when your theme sets the token to another value elsewhere, such as a reset inside a section, or sets an earlier step of the chain. With `--base`, a token the base theme sets is flagged when your line repeats the base's line in the same scope, since the base's value applies without it.
-
-### scaled-size
-
-Warning. `tokens.json` gives a length token the primitive its default reads as `scaledBy`: `--ui-space-scale` or `--ui-density`, directly or through another scaled token. A `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, the size at a density of 1, since the page sets the density, or `calc(1rem * var(--ui-space-scale) / 1.25)` for 1rem at the space scale of 1.25 your theme sets. A length in `em` or `ex` follows the text and passes. A token whose default is relative, in `em`, `ex`, `lh`, a viewport or container unit or a percentage, is flagged too when your theme sets a `px` or `rem` length, since it stops following what the default follows. `ch` is left out: a width in characters, such as the dialog's `60ch`, is a measure a theme may fix. The lengths that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets, have no `scaledBy`.
-
-### switch-ancestor
-
-Error. A switch token with `queriedBy` in `tokens.json` is set on one of those components itself, such as `.toolbar .ui-button`. They test it with [`@container style()`](#your-theme), which reads the parent's value, so the line does nothing for them. Set it on an ancestor. The rule follows nesting, `&` and `@scope` to the element a rule sets, and leaves alone a child or a pseudo-element of the component.
-
-### switch-value
-
-Error. A switch token, such as `--ui-button-hover`, is set to a value none of its `options` in `tokens.json` matches. `theme.css` registers each switch with `@property`, so such a value computes to what unset means, or inside an element to the value it inherits. It takes one of them, a CSS-wide keyword, such as `revert-layer`, or a `var()`.
-
-### unknown-token
-
-Error. A `--ui-*` property `tokens.json` doesn't list, such as a misspelled one, which no stylesheet reads. The message names up to three tokens that share the most words with it, with small typos allowed, such as `--ui-button-hover` for `--ui-buton-hover`, and none when no token is close.
 
 ## Local tokens
 
@@ -200,3 +167,55 @@ Unlayered CSS beats every [layer](https://opui.dev/html/guide/concepts.md#cascad
   }
 }
 ```
+
+## From token files
+
+You only need token files if a token tool, such as Terrazzo or Style Dictionary, writes your theme. Otherwise write the CSS variables as above. The names are the same either way: `ui-card-padding` in a token file is `--ui-card-padding` in CSS.
+
+[Token files](https://opui.dev/html/guide/theme-tokens.md#token-files) on Theme tokens has the files and a Terrazzo setup that writes only the tokens you change.
+
+## Check rules
+
+Each problem [the check](#check) prints links to its rule here.
+
+The rules follow the selectors and at-rules a value sits in: `html` and `:root`, `.ui-scope`, `.ui-contrast-more` and `.ui-dark`, `@media` with `prefers-color-scheme` or `prefers-contrast`, `@layer`, `@scope`, `@supports not` and nesting. Where a rule can't tell what a line does, such as a `var()` of your own property, it stays quiet, so a warning it prints is one to read.
+
+### contrast-revert
+
+Warning. A token whose value more contrast changes, which `tokens.json` marks `followsContrast`, such as `--ui-border-color` or `--ui-focus-ring-width`, or a color token with a `promise`, such as `--ui-text-strong`, or one that stands in for it, such as `--ui-button-on-accent` for `--ui-palette-on-strong`, is set to a literal: a color with no `var()`, or a relative color with a fixed lightness, or for another type any value with no `var()`. More contrast, `@media (prefers-contrast: more)` and `.ui-contrast-more`, changes what `theme.css` sets for the token, or what it reads, and a literal keeps its value there. Set it again, or to `revert-layer`, under both, as the example themes do. The line under each has to win the cascade over the literal: in a later layer, or later in the same layer at the same or a higher specificity, and the message names a line that loses. The rule stays quiet for `transparent` and `none`, which have nothing for more contrast to strengthen, and for a length or number at least as strong as the more-contrast value in `modes`, such as a 3px focus ring where more contrast sets 2px: it compares only values in the same unit as the default, and reads which way is stronger from the default and the more-contrast value. A color and what it sits on go together: for a token with a promise it stays quiet when the colors the token promises contrast against are literals your theme keeps under more contrast too, and for a fill, such as `--ui-primary-tonal`, when the literal color your theme sets on it promises contrast against it, since the pair you measured doesn't change.
+
+### deprecated-token
+
+Warning. A token a 6.x release renamed, which `tokens.json` keeps under its old name with `status: "deprecated"`, the new name in `renamedTo` and the release that removes the old one in `removeIn`. Within a major, a rename never breaks a theme: `theme.css` and the stylesheets read the old name as the fallback of the new one, so your line keeps working. The next major drops the old name, and the check then reports it as [`renamed-token`](#check-renamed-token). Set the name in `renamedTo`.
+
+### em-unit
+
+Warning. A token with `unit: "em"` in `tokens.json`, `--ui-kbd-font-size`, sizes text inside other text, and a `px` or `rem` length, or a token that holds one like `--ui-font-size-caption`, gives it the same size in a heading and in a caption. Write a multiple of `em`, like `0.875em`.
+
+### every-scope
+
+Warning. A token with `scopes` in `tokens.json` is derived again on `.ui-scope` and `.ui-contrast-more`, so a value set on `html` or `:root` alone doesn't reach inside them. Set it on `:where(html, .ui-scope, .ui-contrast-more)`, as the Theme builder does. The rule compares the selectors under the same conditions, so a dark block on `:root` alone is flagged too. A line under more contrast counts toward `.ui-contrast-more`, so a theme that sets the token on `html` and `.ui-scope`, and again under `.ui-contrast-more`, passes. It leaves alone a CSS-wide keyword, such as `revert-layer`, and a token set on other elements.
+
+### renamed-token
+
+Error. A deprecated token whose `removeIn` major has come: `tokens.json` keeps the old name with `status: "renamed"`, and no stylesheet reads it any more. Set the one in `renamedTo`.
+
+### restated-fallback
+
+Warning. An optional or switch token is set to what the components read when it is unset: its `fallback` chain in `tokens.json`, or a later step of it, such as `--ui-chip-text-color: var(--ui-text-strong)`. Drop the line: it repeats the default, and set on `html` alone it stops following `--ui-text-strong` inside a `.ui-scope`. The rule stays quiet when your theme sets the token to another value elsewhere, such as a reset inside a section, or sets an earlier step of the chain. With `--base`, a token the base theme sets is flagged when your line repeats the base's line in the same scope, since the base's value applies without it.
+
+### scaled-size
+
+Warning. `tokens.json` gives a length token the primitive its default reads as `scaledBy`: `--ui-space-scale` or `--ui-density`, directly or through another scaled token. A `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, the size at a density of 1, since the page sets the density, or `calc(1rem * var(--ui-space-scale) / 1.25)` for 1rem at the space scale of 1.25 your theme sets. A length in `em` or `ex` follows the text and passes. A token whose default is relative, in `em`, `ex`, `lh`, a viewport or container unit or a percentage, is flagged too when your theme sets a `px` or `rem` length, since it stops following what the default follows. `ch` is left out: a width in characters, such as the dialog's `60ch`, is a measure a theme may fix. The lengths that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets, have no `scaledBy`.
+
+### switch-ancestor
+
+Error. A switch token with `queriedBy` in `tokens.json` is set on one of those components itself, such as `.toolbar .ui-button`. They test it with [`@container style()`](#where-to-set), which reads the parent's value, so the line does nothing for them. Set it on an ancestor. The rule follows nesting, `&` and `@scope` to the element a rule sets, and leaves alone a child or a pseudo-element of the component.
+
+### switch-value
+
+Error. A switch token, such as `--ui-button-hover`, is set to a value none of its `options` in `tokens.json` matches. `theme.css` registers each switch with `@property`, so such a value computes to what unset means, or inside an element to the value it inherits. It takes one of them, a CSS-wide keyword, such as `revert-layer`, or a `var()`.
+
+### unknown-token
+
+Error. A `--ui-*` property `tokens.json` doesn't list, such as a misspelled one, which no stylesheet reads. The message names up to three tokens that share the most words with it, with small typos allowed, such as `--ui-button-hover` for `--ui-buton-hover`, and none when no token is close.

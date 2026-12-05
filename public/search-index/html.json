@@ -3649,7 +3649,7 @@
   {
     "id": "guide-customizing-html",
     "title": "Customizing",
-    "description": "A theme in theme.custom, --_* local tokens for one component, and your own layer for the rest.",
+    "description": "Your theme is one CSS file: load it after opui-css and check it with one command. For one component, or for anything a theme doesn't reach, write your own CSS.",
     "keywords": "css variables custom properties override restyle",
     "category": "Guide",
     "url": "/html/guide/customizing/"
@@ -3669,11 +3669,11 @@
     "url": "/html/guide/customizing/#example-themes"
   },
   {
-    "id": "guide-customizing-html-token-files",
-    "title": "From token files",
+    "id": "guide-customizing-html-where-to-set",
+    "title": "Where to set a token",
     "page": "Customizing",
     "category": "Guide",
-    "url": "/html/guide/customizing/#token-files"
+    "url": "/html/guide/customizing/#where-to-set"
   },
   {
     "id": "guide-customizing-html-check",
@@ -3681,6 +3681,34 @@
     "page": "Customizing",
     "category": "Guide",
     "url": "/html/guide/customizing/#check"
+  },
+  {
+    "id": "guide-customizing-html-component-properties",
+    "title": "Local tokens",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#component-properties"
+  },
+  {
+    "id": "guide-customizing-html-unlayered-or-your-own-layer",
+    "title": "Unlayered or your own layer",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#unlayered-or-your-own-layer"
+  },
+  {
+    "id": "guide-customizing-html-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#token-files"
+  },
+  {
+    "id": "guide-customizing-html-check-rules",
+    "title": "Check rules",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-rules"
   },
   {
     "id": "guide-customizing-html-check-contrast-revert",
@@ -3753,20 +3781,6 @@
     "url": "/html/guide/customizing/#check-unknown-token"
   },
   {
-    "id": "guide-customizing-html-component-properties",
-    "title": "Local tokens",
-    "page": "Customizing",
-    "category": "Guide",
-    "url": "/html/guide/customizing/#component-properties"
-  },
-  {
-    "id": "guide-customizing-html-unlayered-or-your-own-layer",
-    "title": "Unlayered or your own layer",
-    "page": "Customizing",
-    "category": "Guide",
-    "url": "/html/guide/customizing/#unlayered-or-your-own-layer"
-  },
-  {
     "id": "guide-migrating-html",
     "title": "Migrating from v5 to v6",
     "description": "The breaking changes in v6 and how to update your code, component by component.",
@@ -3785,7 +3799,7 @@
   {
     "id": "guide-theme-tokens-html",
     "title": "Theme tokens",
-    "description": "Every token, its default and what it does.",
+    "description": "Every token, its default and what it does, also as a file for agents and tools.",
     "keywords": "css variables custom properties design tokens variables",
     "category": "Guide",
     "url": "/html/guide/theme-tokens/"
@@ -3796,6 +3810,20 @@
     "page": "Theme tokens",
     "category": "Guide",
     "url": "/html/guide/theme-tokens/#overriding"
+  },
+  {
+    "id": "guide-theme-tokens-html-naming",
+    "title": "How tokens are named",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/html/guide/theme-tokens/#naming"
+  },
+  {
+    "id": "guide-theme-tokens-html-token-files",
+    "title": "Token files",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/html/guide/theme-tokens/#token-files"
   },
   {
     "id": "guide-theme-tokens-html-tokens-json",
@@ -3812,23 +3840,23 @@
     "url": "/html/guide/theme-tokens/#token-export"
   },
   {
+    "id": "guide-theme-tokens-html-grouped-tokens",
+    "title": "A group per section",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/html/guide/theme-tokens/#grouped-tokens"
+  },
+  {
     "id": "guide-theme-tokens-html-importing-tokens",
-    "title": "Importing it",
+    "title": "Token tools",
     "page": "Theme tokens",
     "category": "Guide",
     "url": "/html/guide/theme-tokens/#importing-tokens"
   },
   {
-    "id": "guide-theme-tokens-html-naming",
-    "title": "How tokens are named",
-    "page": "Theme tokens",
-    "category": "Guide",
-    "url": "/html/guide/theme-tokens/#naming"
-  },
-  {
     "id": "guide-theming-html",
     "title": "Theming",
-    "description": "The primitive and global tokens behind colors, density, spacing, corners, fonts, elevation, motion and contrast, and the classes that scope them.",
+    "description": "Change the colors, fonts, corners and spacing of every component with a few settings. The sections below go deeper, one setting at a time.",
     "keywords": "brand color color scheme dark mode dark theme light mode radius shadows theme",
     "category": "Guide",
     "url": "/html/guide/theming/"

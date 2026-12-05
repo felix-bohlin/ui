@@ -16,6 +16,16 @@ One file with the theme, the reset and every component.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
 ```
 
+#### Add the agent skill
+
+Working with an AI agent? With Node 26.10 or later, this copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
+
+```sh
+npx opui-css@next skill
+```
+
+For another agent, pass its skills folder with `--dir`.
+
 #### Write the classes
 
 A class on a native element. Options are classes too.
@@ -31,23 +41,6 @@ A class on a native element. Options are classes too.
 | `.ui-button` | Component |
 | `.ui-filled` | Variant |
 | `.ui-primary` | Color |
-
-#### Make it yours
-
-Load the `theme.css` the Theme builder exports after opui-css:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
-<link rel="stylesheet" href="/theme.css" />
-```
-
-Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/themes/material.css" />
-```
-
-[Theme builder](https://opui.dev/theme-builder.md)
 
 ### What's in the CSS
 
@@ -254,25 +247,44 @@ Without a bundler, add this import map to the `head`:
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/html/llms.txt)
+#### Make it yours
 
-`npx opui-css skill` copies the agent skill into your project, and every page has a Markdown version.
+##### [Theming](https://opui.dev/html/guide/theming.md)
 
-#### [Blocks](https://opui.dev/blocks.md)
+Ask your agent, or set a few broad settings by hand: colors, fonts, corners and spacing.
 
-59 pages and sections built from the components.
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Start from a preset, shuffle, or paste a color or an image. Paste a `theme.css` your agent wrote to look at it and adjust it.
+
+Either way you get one `theme.css`. Load it after opui-css:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
+<link rel="stylesheet" href="/theme.css" />
+```
+
+Then pass its path to `npx opui-css@next check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/themes/material.css" />
+```
 
 #### [Components](https://opui.dev/html/components.md)
 
 45 components, each with HTML examples and its API.
 
+#### [Blocks](https://opui.dev/blocks.md)
+
+59 pages and sections built from the components.
+
+#### [AI assistants](https://opui.dev/html/llms.txt)
+
+Every page has a Markdown version for your agent, and llms.txt lists them.
+
 #### [Concepts](https://opui.dev/html/guide/concepts.md)
 
 Cascade layers, token tiers, props and classes, and what needs JavaScript.
-
-#### [Theme builder](https://opui.dev/theme-builder.md)
-
-Colors, density, corners and fonts, exported as one CSS file.
 
 ## Astro
 
@@ -312,6 +324,14 @@ import "opui-css/css/imports.css"
 ---
 ```
 
+#### Add the agent skill
+
+Working with an AI agent? This copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
+
+```sh
+npx opui-css skill
+```
+
 #### Use a component
 
 Each prop renders one class.
@@ -329,19 +349,6 @@ import { Button } from "opui-css/astro"
 | `<Button>` | `.ui-button` |
 | `color="primary"` | `.ui-primary` |
 | `variant="filled"` | `.ui-filled` |
-
-#### Make it yours
-
-```ts
-import "opui-css/css/imports.css"
-import "./theme.css"
-```
-
-Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
-
-```ts
-import "opui-css/themes/material.css"
-```
 
 ### What's in the CSS
 
@@ -399,17 +406,32 @@ Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create t
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/astro/llms.txt)
+#### Make it yours
 
-#### [Blocks](https://opui.dev/blocks.md)
+##### [Theming](https://opui.dev/astro/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+```ts
+import "opui-css/css/imports.css"
+import "./theme.css"
+```
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
+
+```ts
+import "opui-css/themes/material.css"
+```
 
 #### [Components](https://opui.dev/astro/components.md)
 
 45 components, each with Astro examples and its API.
 
-#### [Concepts](https://opui.dev/astro/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/astro/llms.txt)
+
+#### [Concepts](https://opui.dev/astro/guide/concepts.md)
 
 ## Nunjucks
 
@@ -452,6 +474,8 @@ export default (eleventyConfig) => {
 <link rel="stylesheet" href="/opui.css" />
 ```
 
+#### Add the agent skill
+
 #### Call a macro
 
 ```html
@@ -465,25 +489,6 @@ export default (eleventyConfig) => {
 | `Button()` | `.ui-button` |
 | `color: "primary"` | `.ui-primary` |
 | `variant: "filled"` | `.ui-filled` |
-
-#### Make it yours
-
-```html
-<link rel="stylesheet" href="/opui.css" />
-<link rel="stylesheet" href="/theme.css" />
-```
-
-Or start from one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
-
-```js
-eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/themes/material.css": "material.css",
-})
-```
-
-```html
-<link rel="stylesheet" href="/material.css" />
-```
 
 ### What's in the CSS
 
@@ -597,17 +602,38 @@ A macro called with anything but one dict, such as `Button("Save")`, throws ther
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/nunjucks/llms.txt)
+#### Make it yours
 
-#### [Blocks](https://opui.dev/blocks.md)
+##### [Theming](https://opui.dev/nunjucks/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+```html
+<link rel="stylesheet" href="/opui.css" />
+<link rel="stylesheet" href="/theme.css" />
+```
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
+
+```js
+eleventyConfig.addPassthroughCopy({
+  "node_modules/opui-css/themes/material.css": "material.css",
+})
+```
+
+```html
+<link rel="stylesheet" href="/material.css" />
+```
 
 #### [Components](https://opui.dev/nunjucks/components.md)
 
 45 components, each with Nunjucks examples and its API.
 
-#### [Concepts](https://opui.dev/nunjucks/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/nunjucks/llms.txt)
+
+#### [Concepts](https://opui.dev/nunjucks/guide/concepts.md)
 
 ## React
 
@@ -646,6 +672,8 @@ import "opui-css/css/imports.css"
 
 The template's `src/index.css` , `src/App.css` or `app/globals.css` are unlayered CSS, which beats every OPUI layer: delete them, or their imports.
 
+#### Add the agent skill
+
 #### Use a component
 
 ```tsx
@@ -655,12 +683,6 @@ export default function App() {
   return <Button color="primary" variant="filled">Save</Button>
 }
 ```
-
-#### Make it yours
-
-Or start from one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
-
-Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -808,17 +830,25 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/react/llms.txt)
+#### Make it yours
 
-#### [Blocks](https://opui.dev/blocks.md)
+##### [Theming](https://opui.dev/react/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 #### [Components](https://opui.dev/react/components.md)
 
 45 components, each with React examples and its API.
 
-#### [Concepts](https://opui.dev/react/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/react/llms.txt)
+
+#### [Concepts](https://opui.dev/react/guide/concepts.md)
 
 ## Solid
 
@@ -848,6 +878,8 @@ bun add opui-css@next solid-js@2 @solidjs/web@2
 import "opui-css/css/imports.css"
 ```
 
+#### Add the agent skill
+
 #### Use a component
 
 ```tsx
@@ -857,12 +889,6 @@ export default function App() {
   return <Button color="primary" variant="filled">Save</Button>
 }
 ```
-
-#### Make it yours
-
-Or start from one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
-
-Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -1014,17 +1040,25 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/solid/llms.txt)
+#### Make it yours
 
-#### [Blocks](https://opui.dev/blocks.md)
+##### [Theming](https://opui.dev/solid/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 #### [Components](https://opui.dev/solid/components.md)
 
 45 components, each with Solid examples and its API.
 
-#### [Concepts](https://opui.dev/solid/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/solid/llms.txt)
+
+#### [Concepts](https://opui.dev/solid/guide/concepts.md)
 
 ## Svelte
 
@@ -1064,6 +1098,8 @@ bun add opui-css@next svelte@5
 {@render children()}
 ```
 
+#### Add the agent skill
+
 #### Use a component
 
 ```svelte
@@ -1073,12 +1109,6 @@ bun add opui-css@next svelte@5
 
 <Button color="primary" variant="filled">Save</Button>
 ```
-
-#### Make it yours
-
-Or start from one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
-
-Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -1248,17 +1278,25 @@ Every component renders full HTML on the server. The props in the last column ne
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/svelte/llms.txt)
+#### Make it yours
 
-#### [Blocks](https://opui.dev/blocks.md)
+##### [Theming](https://opui.dev/svelte/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 #### [Components](https://opui.dev/svelte/components.md)
 
 45 components, each with Svelte examples and its API.
 
-#### [Concepts](https://opui.dev/svelte/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/svelte/llms.txt)
+
+#### [Concepts](https://opui.dev/svelte/guide/concepts.md)
 
 ## Vue
 
@@ -1308,6 +1346,8 @@ export default defineNuxtConfig({
 
 The template's `src/assets/main.css` is unlayered CSS, which beats every OPUI layer: delete it, or its import.
 
+#### Add the agent skill
+
 #### Use a component
 
 ```vue
@@ -1319,12 +1359,6 @@ import { Button } from "opui-css/vue"
   <Button color="primary" variant="filled">Save</Button>
 </template>
 ```
-
-#### Make it yours
-
-Or start from one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
-
-Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -1458,14 +1492,22 @@ const dialog = useTemplateRef("dialog")
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/vue/llms.txt)
+#### Make it yours
 
-#### [Blocks](https://opui.dev/blocks.md)
+##### [Theming](https://opui.dev/vue/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 #### [Components](https://opui.dev/vue/components.md)
 
 45 components, each with Vue examples and its API.
 
-#### [Concepts](https://opui.dev/vue/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/vue/llms.txt)
+
+#### [Concepts](https://opui.dev/vue/guide/concepts.md)

@@ -1,8 +1,27 @@
 # Theming
 
-The primitive and global tokens behind colors, density, spacing, corners, fonts, elevation, motion and contrast, and the classes that scope them.
+Change the colors, fonts, corners and spacing of every component with a few settings. The sections below go deeper, one setting at a time.
 
-A theme sets [primitive and global tokens](https://opui.dev/html/guide/concepts.md#token-tiers), and every component reads the global tokens:
+A few settings restyle every component:
+
+```css
+:where(html) {
+  --ui-font-family-body: "Inter", system-ui, sans-serif;
+  --ui-font-family-heading: "Fraunces", serif;
+  --ui-palette-chroma: 0.35;
+  --ui-palette-hue: 265;
+  --ui-radius: 0.75rem;
+  --ui-space-scale: 1.25;
+}
+```
+
+The hue and chroma color the [palette](#palette), or set `--ui-palette-source` to a brand color instead. The [fonts](#fonts) take any font stack, `--ui-radius` rounds the [corners](#corners) and `--ui-space-scale` sets the [spacing](#spacing). [Density](#density) is the page's choice rather than the theme's: set `--ui-density` on the page, or on a `.ui-scope` for part of it.
+
+The [Theme builder](https://opui.dev/theme-builder.md) sets the same settings while you watch the components change. Either way, these settings and the snippets below go in [your theme](https://opui.dev/html/guide/customizing.md#your-theme), and every token is on [Theme tokens](https://opui.dev/html/guide/theme-tokens.md).
+
+## Palette
+
+One hue and chroma derive the 16 palette steps. The [global tokens](https://opui.dev/html/guide/concepts.md#token-tiers) every component reads derive from the steps:
 
 1. Primitive tokens
 
@@ -22,12 +41,6 @@ A theme sets [primitive and global tokens](https://opui.dev/html/guide/concepts.
 4. Components
 
    [A link](#token-flow)
-
-Snippets go in [`@layer theme.custom`](https://opui.dev/html/guide/customizing.md#your-theme). Every token is on [Theme tokens](https://opui.dev/html/guide/theme-tokens.md).
-
-## Palette
-
-One hue and chroma derive the 16 palette steps.
 
 ```css
 :where(html) {

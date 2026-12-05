@@ -132,7 +132,7 @@ Never hardcode an API table. Describe the component once in `src/component-api/<
 
 ### 5.3 `<UICallout>`
 
-Put `<UICalloutIcon />` and then `<UICalloutContent>` in it, the content with an optional plain heading such as `<h3>` first, and wrap the callout in `<div class="ui-not-rich-text">` or an `<Anatomy>` (`tests/unit/docs-pages.test.ts`).
+Put `<UICalloutIcon />` and then `<UICalloutContent>` in it, the content with an optional plain heading such as `<h3>` first, and wrap the callout in `<div class="ui-not-rich-text">` or an `<Anatomy>` (`tests/unit/docs-pages.test.ts`). Wrap more than one paragraph or list in `<div class="ui-rich-text">`: the text styles stop at `.ui-not-rich-text`, so the paragraphs would lose their spacing.
 
 ### 5.4 Anatomy Section
 

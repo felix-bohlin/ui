@@ -1,7 +1,7 @@
 ---
 import Code from "../../../../components/Code.astro"
+import DocLink from "../../../../components/DocLink.astro"
 import MakeItYours from "./MakeItYours.astro"
-import { npmTag } from "../../../../utils/release"
 
 type Props = {
   create?: string
@@ -31,25 +31,19 @@ const mapping = html
         { code: 'variant="filled"', note: ".ui-filled" },
       ]
 
-const skill = html ? `npx opui-css@${npmTag} skill` : "npx opui-css skill"
+const skill = "npx opui-css skill"
 const several = templateCss.length > 1
 ---
 
 <div class="quick-start" role="list">
   <div role="listitem">
     <h3>
-      {html
-        ? "Add the CSS"
-        : macros
-          ? "Install and add the plugin"
-          : "Install and import the CSS"}
+      {macros ? "Install and add the plugin" : "Install and import the CSS"}
     </h3>
     <p>
-      {html
-        ? "One file with the theme, the reset and every component."
-        : macros
-          ? "Needs Node 26.10 or later. Configure Nunjucks once, and link the CSS in your layout."
-          : "Needs Node 26.10 or later. Import the CSS once, where your app starts."}
+      {macros
+        ? "Needs Node 26.10 or later. Configure Nunjucks once, and link the CSS in your layout."
+        : "Needs Node 26.10 or later. Import the CSS once, where your app starts."}
     </p>
     {create && <Fragment>
       <p>Starting from an empty folder? Create the project first:</p>
@@ -66,14 +60,22 @@ const several = templateCss.length > 1
       delete {several ? "them" : "it"}, or
       {several ? "their imports" : "its import"}.
     </p>}
+    {html && <p>
+      No build step?
+      <DocLink href="/guide/getting-started#manual-setup"
+        >Copy the files</DocLink
+      >
+      or
+      <DocLink href="/guide/getting-started#cdn">link the CDN file</DocLink>
+      instead.
+    </p>}
   </div>
   <div data-optional role="listitem">
     <h3>Optional: add the agent skill</h3>
     <p>
-      Working with an AI agent?
-      {html ? "With Node 26.10 or later, this" : "This"} copies the opui skill
-      into <code>.claude/skills/opui</code>, so your agent knows the components
-      and the theme:
+      Working with an AI agent? This copies the opui skill into
+      <code>.claude/skills/opui</code>, so your agent knows the components and
+      the theme:
     </p>
     <Code code={skill} lang="sh" />
     <p>For another agent, pass its skills folder with <code>--dir</code>.</p>

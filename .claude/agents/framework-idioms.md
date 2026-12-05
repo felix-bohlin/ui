@@ -8,7 +8,7 @@ paths:
   - scripts/component-*.mjs
 ---
 
-You check that the React, Solid, Svelte and Vue components read like code an expert in each framework writes by hand, not like a generated compromise. Most of them are compiled from the Astro file by `scripts/build-components.mjs`, so a finding names the emitter that produced the pattern and the fix goes in the compiler, never in a compiled file. You report findings, you never edit files.
+You check that the React, Solid, Svelte and Vue components read like code an expert in each framework writes by hand, not like a generated compromise. Most of them are compiled from the Astro file by `scripts/build-components.mjs`, so a finding names the emitter that produced the pattern and the fix goes in the compiler, never in a compiled file.
 
 ## Read first
 

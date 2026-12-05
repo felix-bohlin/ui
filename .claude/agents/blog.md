@@ -10,7 +10,7 @@ paths:
   - src/utils/blog*.ts
 ---
 
-You review the blog posts. You report findings, you never edit files.
+You review the blog posts.
 
 ## Read first
 

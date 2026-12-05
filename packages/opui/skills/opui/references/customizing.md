@@ -21,7 +21,7 @@ Load it after opui-css, as [Getting started](https://opui.dev/html/guide/getting
 
 `npx opui-css check src/theme.css` finds a misspelled token or a value that does nothing: see [Checking your theme](#check).
 
-The [Theme builder](https://opui.dev/theme-builder.md) is the visual way in, and writes this file for you. Paste a `theme.css` your agent wrote into it to look at it, adjust it and export it again.
+The [Theme builder](https://opui.dev/theme-builder.md) is the visual way in, and writes this file for you. Paste any `theme.css` into it, including one an agent wrote, to look at it, adjust it and export it again.
 
 ### Example themes
 

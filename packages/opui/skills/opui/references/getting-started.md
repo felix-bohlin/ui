@@ -16,7 +16,7 @@ One file with the theme, the reset and every component.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
 ```
 
-#### Add the agent skill
+#### Optional: add the agent skill
 
 Working with an AI agent? With Node 26.10 or later, this copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
 
@@ -50,7 +50,7 @@ Ask your agent, or set a few broad settings by hand: colors, fonts, corners and 
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
-Start from a preset, shuffle, or paste a color or an image. Paste a `theme.css` your agent wrote to look at it and adjust it.
+Start from a preset, shuffle, or paste a color or an image. You can also paste a `theme.css`, including one an agent wrote, and adjust it.
 
 Either way you get one `theme.css`. Load it after opui-css:
 
@@ -324,7 +324,7 @@ import "opui-css/css/imports.css"
 ---
 ```
 
-#### Add the agent skill
+#### Optional: add the agent skill
 
 Working with an AI agent? This copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
 
@@ -474,7 +474,7 @@ export default (eleventyConfig) => {
 <link rel="stylesheet" href="/opui.css" />
 ```
 
-#### Add the agent skill
+#### Optional: add the agent skill
 
 #### Call a macro
 
@@ -672,7 +672,7 @@ import "opui-css/css/imports.css"
 
 The template's `src/index.css` , `src/App.css` or `app/globals.css` are unlayered CSS, which beats every OPUI layer: delete them, or their imports.
 
-#### Add the agent skill
+#### Optional: add the agent skill
 
 #### Use a component
 
@@ -878,7 +878,7 @@ bun add opui-css@next solid-js@2 @solidjs/web@2
 import "opui-css/css/imports.css"
 ```
 
-#### Add the agent skill
+#### Optional: add the agent skill
 
 #### Use a component
 
@@ -1098,7 +1098,7 @@ bun add opui-css@next svelte@5
 {@render children()}
 ```
 
-#### Add the agent skill
+#### Optional: add the agent skill
 
 #### Use a component
 
@@ -1346,7 +1346,7 @@ export default defineNuxtConfig({
 
 The template's `src/assets/main.css` is unlayered CSS, which beats every OPUI layer: delete it, or its import.
 
-#### Add the agent skill
+#### Optional: add the agent skill
 
 #### Use a component
 

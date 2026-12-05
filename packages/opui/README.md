@@ -177,7 +177,7 @@ If you do have a bundler that resolves CSS `@import`s (Vite, Astro, webpack, …
 
 ## AI assistants
 
-The package ships an agent skill in `skills/opui`, with one reference per component for every framework, matching the installed version. Agents don't load skills from `node_modules` on their own, so copy it into your project:
+Optional, for working with an AI agent. The package ships an agent skill in `skills/opui`, with one reference per component for every framework, matching the installed version. Agents don't load skills from `node_modules` on their own, so copy it into your project:
 
 ```bash
 npx opui-css skill

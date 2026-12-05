@@ -67,8 +67,8 @@ const several = templateCss.length > 1
       {several ? "their imports" : "its import"}.
     </p>}
   </div>
-  <div role="listitem">
-    <h3>Add the agent skill</h3>
+  <div data-optional role="listitem">
+    <h3>Optional: add the agent skill</h3>
     <p>
       Working with an AI agent?
       {html ? "With Node 26.10 or later, this" : "This"} copies the opui skill
@@ -150,6 +150,12 @@ const several = templateCss.length > 1
         inset-inline-start: 0;
         justify-content: center;
         position: absolute;
+      }
+
+      &[data-optional]::before {
+        background-color: transparent;
+        border: var(--ui-border-width-large) solid var(--ui-primary);
+        color: var(--ui-primary);
       }
 
       &:not(:last-child)::after {

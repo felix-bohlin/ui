@@ -1,5 +1,6 @@
 ---
 import Code from "../../../../components/Code.astro"
+import MakeItYours from "./MakeItYours.astro"
 import { npmTag } from "../../../../utils/release"
 
 type Props = {
@@ -110,6 +111,10 @@ const several = templateCss.length > 1
         </table>
       </figure>
     </div>
+  </div>
+  <div role="listitem">
+    <h3 id="make-it-yours">Make it yours</h3>
+    <MakeItYours />
   </div>
 </div>
 

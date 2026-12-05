@@ -497,12 +497,15 @@
         1em + 2 * var(--ui-rhythm-step),
         var(--ui-rhythm-step)
       );
-      margin-block: round(
-          var(
-            --ui-rich-text-heading-margin-block-start,
-            var(--_flow-gap) * var(--_flow-before)
-          ),
-          var(--ui-rhythm-step)
+      margin-block: max(
+          var(--_flow-gap),
+          round(
+            var(
+              --ui-rich-text-heading-margin-block-start,
+              var(--_flow-gap) * var(--_flow-before)
+            ),
+            var(--ui-rhythm-step)
+          )
         )
         round(
           var(

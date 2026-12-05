@@ -215,7 +215,8 @@ export const keywords = ["font", "heading", "prose", "text"]
       <code>--ui-rich-text-heading-margin-block-start</code> and
       <code>--ui-rich-text-heading-margin-block-end</code>, where
       <code>em</code> is the heading's own font size, and loosen prose with
-      <code>--ui-rich-text-line-height</code>.
+      <code>--ui-rich-text-line-height</code>. A heading never gets less room
+      above it than the flow space, also after a card or a code block.
     </p>
     <Code
       lang="html"

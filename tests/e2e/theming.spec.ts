@@ -205,3 +205,31 @@ test("a switch set to a value outside its options computes to what unset means, 
     expect(bogus.styles, name).toEqual((await render(name)).styles)
   }
 })
+
+test("a heading keeps the rich text flow gap above it when its token is 0px, also after a block without a margin", async ({
+  page,
+}) => {
+  const gaps = await page.evaluate(() => {
+    const article = document.createElement("article")
+    article.className = "ui-rich-text"
+    article.style.setProperty(
+      "--ui-rich-text-heading-margin-block-start",
+      "0px",
+    )
+    article.innerHTML = `<p>Paint dries overnight.</p><div class="ui-card">Order summary</div><h2>Delivery</h2><p>Ships in two days.</p><h3>Returns</h3>`
+    document.body.append(article)
+    const [, card, afterCard, paragraph, afterParagraph] = [
+      ...article.children,
+    ].map((element) => element.getBoundingClientRect())
+    const flow = getComputedStyle(article).getPropertyValue("--_flow-gap")
+    article.remove()
+    return {
+      afterCard: afterCard!.top - card!.bottom,
+      afterParagraph: afterParagraph!.top - paragraph!.bottom,
+      flow: parseFloat(flow),
+    }
+  })
+  expect(gaps.flow).toBeGreaterThan(0)
+  expect(gaps.afterCard).toBeCloseTo(gaps.flow, 0)
+  expect(gaps.afterParagraph).toBeCloseTo(gaps.flow, 0)
+})

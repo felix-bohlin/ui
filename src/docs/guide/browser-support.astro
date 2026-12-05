@@ -422,8 +422,9 @@ export const keywords = [
 
 <style>
   .filter-section {
-    display: grid;
-    gap: var(--size-6);
+    > div + div {
+      margin-block-start: var(--size-6);
+    }
 
     .filter-group {
       display: grid;

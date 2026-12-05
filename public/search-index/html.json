@@ -4040,7 +4040,7 @@
   {
     "id": "guide-getting-started-html",
     "title": "Getting started",
-    "description": "Add the CSS from the CDN, from npm or by copying the files, then write the class names.",
+    "description": "Install the CSS from npm, copy the files or link the CDN file, then write the class names.",
     "keywords": "cdn install npm setup",
     "category": "Guide",
     "url": "/html/guide/getting-started/"
@@ -4067,22 +4067,8 @@
     "url": "/html/guide/getting-started/#install"
   },
   {
-    "id": "guide-getting-started-html-cdn",
-    "title": "Install via CDN",
-    "page": "Getting started",
-    "category": "Guide",
-    "url": "/html/guide/getting-started/#cdn"
-  },
-  {
-    "id": "guide-getting-started-html-manual-setup",
-    "title": "Install manually",
-    "page": "Getting started",
-    "category": "Guide",
-    "url": "/html/guide/getting-started/#manual-setup"
-  },
-  {
     "id": "guide-getting-started-html-installation",
-    "title": "Install via NPM",
+    "title": "Install via npm",
     "page": "Getting started",
     "category": "Guide",
     "url": "/html/guide/getting-started/#installation"
@@ -4100,6 +4086,20 @@
     "page": "Getting started",
     "category": "Guide",
     "url": "/html/guide/getting-started/#builds"
+  },
+  {
+    "id": "guide-getting-started-html-manual-setup",
+    "title": "Install manually",
+    "page": "Getting started",
+    "category": "Guide",
+    "url": "/html/guide/getting-started/#manual-setup"
+  },
+  {
+    "id": "guide-getting-started-html-cdn",
+    "title": "Install via CDN",
+    "page": "Getting started",
+    "category": "Guide",
+    "url": "/html/guide/getting-started/#cdn"
   },
   {
     "id": "guide-getting-started-html-scripts",

@@ -1,27 +1,61 @@
 # Getting started
 
-Every framework needs the CSS. The HTML section covers the CDN file, the npm imports and the files to copy. The Astro, Nunjucks, React, Solid, Svelte and Vue sections add their install, CSS and component import steps.
+Every framework needs the CSS. The HTML section covers the npm imports, the files to copy and the CDN file. The Astro, Nunjucks, React, Solid, Svelte and Vue sections add their install, CSS and component import steps.
 
 ## HTML
 
-Add the CSS from the CDN, from npm or by copying the files, then write the class names.
+Install the CSS from npm, copy the files or link the CDN file, then write the class names.
 
 ### Quick start
 
-#### Add the CSS
+#### Install and import the CSS
 
-One file with the theme, the reset and every component.
+Needs Node 26.10 or later. Import the CSS once, where your app starts.
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
+Starting from an empty folder? Create the project first:
+
+```sh
+npm create vite@latest my-app -- --template vanilla-ts
 ```
+
+`pnpm`
+
+```sh
+pnpm add opui-css@next
+```
+
+`npm`
+
+```sh
+npm install opui-css@next
+```
+
+`yarn`
+
+```sh
+yarn add opui-css@next
+```
+
+`bun`
+
+```sh
+bun add opui-css@next
+```
+
+```ts
+import "opui-css/css/imports.css"
+```
+
+The template's `src/style.css` is unlayered CSS, which beats every OPUI layer: delete it, or its import.
+
+No build step? [Copy the files](https://opui.dev/html/guide/getting-started.md#manual-setup) or [link the CDN file](https://opui.dev/html/guide/getting-started.md#cdn) instead.
 
 #### Optional: add the agent skill
 
-Working with an AI agent? With Node 26.10 or later, this copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
+Working with an AI agent? This copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
 
 ```sh
-npx opui-css@next skill
+npx opui-css skill
 ```
 
 For another agent, pass its skills folder with `--dir`.
@@ -54,15 +88,15 @@ Start from a preset, shuffle, or paste a color or an image. You can also paste a
 
 Either way you get one `theme.css`. Load it after opui-css:
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
-<link rel="stylesheet" href="/theme.css" />
+```ts
+import "opui-css/css/imports.css"
+import "./theme.css"
 ```
 
-Then pass its path to `npx opui-css@next check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/themes/material.css" />
+```ts
+import "opui-css/themes/material.css"
 ```
 
 ### What's in the CSS
@@ -78,27 +112,62 @@ Each component page lists the files it needs under Installation.
 7. `css/compat.css` Browser fallbacks Optional
 8. `core/utils.css` Screen reader, motion and contrast classes Last
 
-Import them top to bottom. `dist/opui.css` on the CDN holds all of them, and `css/imports.css` all but Open Props.
+Import them top to bottom. `css/imports.css` holds all but Open Props, and `dist/opui.css`, also on the CDN, all of them.
 
 ### Pick an install
-
-#### [CDN](#cdn)
-
-One link with every component. No build step.
-
-#### [Copy the files](#manual-setup)
-
-The files in your project, yours to change. No build step.
 
 #### [npm](#installation)
 
 Everything or only the parts you use, through your bundler.
 
-### Install via CDN
+#### [Copy the files](#manual-setup)
 
-One file with everything, in the right cascade layers.
+The files in your project, yours to change. No build step.
 
-Use `dist/opui.no-compat.css` without the [browser fallbacks](https://opui.dev/html/guide/browser-support.md#compat), or `dist/opui.baseline-<year>.css` for one Baseline year. Pin an exact version, like `@6.0.0`, for full control.
+#### [CDN](#cdn)
+
+One link with every component. No build step.
+
+### Install via npm
+
+For a bundler that resolves CSS `@import`s, like Vite, on Node 26.10 or later. The [Quick start](#quick-start) creates a Vite project.
+
+#### Import the CSS
+
+Import everything once, as the Quick start does in `src/main.ts`, or from your main CSS file:
+
+```css
+@import "opui-css/css/imports.css";
+```
+
+Or import only the parts you use:
+
+```css
+@import "opui-css/css/layers.css";
+@import "opui-css/core/palette.css";
+@import "opui-css/css/theme.css";
+@import "opui-css/core/normalize.css";
+@import "opui-css/css/components/button.css";
+@import "opui-css/css/components/choice.css";
+@import "opui-css/css/components/checkbox.css";
+@import "opui-css/css/compat.css";
+@import "opui-css/core/utils.css";
+```
+
+Keep the order from [What's in the CSS](#whats-in-the-css), and add `choice.css` with `checkbox.css`, `radio.css` or `switch.css`.
+
+#### Builds
+
+Vite 8 rewrites `light-dark()` for older browsers by default. The colors still follow the OS, and `.ui-light` or `.ui-dark` on `html` still works, but on a part of the page it stops switching after a build. Target browsers that have `light-dark()`:
+
+```js
+// vite.config, or under `vite` in astro.config or nuxt.config
+build: {
+  cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"]
+}
+```
+
+Vite also prints warnings like `'scroll-button' is not recognized as a valid pseudo-element` for the Carousel, even without one on the page. They're harmless: the rules stay in the output.
 
 ### Install manually
 
@@ -170,76 +239,15 @@ opui
 
 `dist/op.css` and `open-props.css` are Open Props, optional, for your own CSS. `themes/` holds the [example themes](https://opui.dev/html/guide/customizing.md#example-themes) and `tokens.json` the [design tokens](https://opui.dev/html/guide/theme-tokens.md#tokens-json).
 
-### Install via NPM
+### Install via CDN
 
-For a bundler that resolves CSS `@import`s, like Vite, on Node 26.10 or later. Starting from an empty folder? Create the project first:
+One file with everything, in the right cascade layers.
 
-```sh
-npm create vite@latest my-app -- --template vanilla-ts
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
 ```
 
-The template's `src/style.css` is unlayered CSS, which beats every OPUI layer: delete it, or its import.
-
-`pnpm`
-
-```sh
-pnpm add opui-css@next
-```
-
-`npm`
-
-```sh
-npm install opui-css@next
-```
-
-`yarn`
-
-```sh
-yarn add opui-css@next
-```
-
-`bun`
-
-```sh
-bun add opui-css@next
-```
-
-#### Import the CSS
-
-Either import everything in your main CSS file:
-
-```css
-@import "opui-css/css/imports.css";
-```
-
-Or import only the parts you use:
-
-```css
-@import "opui-css/css/layers.css";
-@import "opui-css/core/palette.css";
-@import "opui-css/css/theme.css";
-@import "opui-css/core/normalize.css";
-@import "opui-css/css/components/button.css";
-@import "opui-css/css/components/choice.css";
-@import "opui-css/css/components/checkbox.css";
-@import "opui-css/css/compat.css";
-@import "opui-css/core/utils.css";
-```
-
-Keep the order from [What's in the CSS](#whats-in-the-css), and add `choice.css` with `checkbox.css`, `radio.css` or `switch.css`.
-
-#### Builds
-
-Vite 8 rewrites `light-dark()` for older browsers by default. The colors still follow the OS, and `.ui-light` or `.ui-dark` on `html` still works, but on a part of the page it stops switching after a build. Target browsers that have `light-dark()`:
-
-```js
-// vite.config, or under `vite` in astro.config or nuxt.config
-build: {
-  cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"]
-}
-```
-
-Vite also prints warnings like `'scroll-button' is not recognized as a valid pseudo-element` for the Carousel, even without one on the page. They're harmless: the rules stay in the output.
+Use `dist/opui.no-compat.css` without the [browser fallbacks](https://opui.dev/html/guide/browser-support.md#compat), or `dist/opui.baseline-<year>.css` for one Baseline year. Pin an exact version, like `@6.0.0`, for full control.
 
 ### Scripts
 
@@ -294,10 +302,6 @@ OPUI ships Astro 7 components. Install the package and import what you need.
 
 #### Install and import the CSS
 
-Needs Node 26.10 or later. Import the CSS once, where your app starts.
-
-Starting from an empty folder? Create the project first:
-
 ```sh
 npm create astro@latest my-app
 ```
@@ -326,12 +330,6 @@ import "opui-css/css/imports.css"
 
 #### Optional: add the agent skill
 
-Working with an AI agent? This copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
-
-```sh
-npx opui-css skill
-```
-
 #### Use a component
 
 Each prop renders one class.
@@ -356,16 +354,9 @@ import { Button } from "opui-css/astro"
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
-```ts
-import "opui-css/css/imports.css"
-import "./theme.css"
-```
-
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
 
-```ts
-import "opui-css/themes/material.css"
-```
+Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -958,9 +949,7 @@ export default defineConfig({
 
 With `start`, the plugin builds its entries from `src/App.tsx` instead of `index.html` and `src/index.tsx`, so import the CSS there:
 
-```ts
-import "opui-css/css/imports.css"
-```
+Same code as in the HTML section.
 
 A page with more than one root gives each its own `renderId` in `renderToString` and `hydrate`, so the ids the components generate differ between the roots. Roots hydrated in the same task each claim their server markup. A root hydrated in a later task renders again over its markup, so load the code of every root first and call `hydrate` for all of them in one loop.
 

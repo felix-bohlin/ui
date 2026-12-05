@@ -42,6 +42,29 @@ A class on a native element. Options are classes too.
 | `.ui-filled` | Variant |
 | `.ui-primary` | Color |
 
+#### Make it yours
+
+##### [Theming](https://opui.dev/html/guide/theming.md)
+
+Ask your agent, or set a few broad settings by hand: colors, fonts, corners and spacing.
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Start from a preset, shuffle, or paste a color or an image. Paste a `theme.css` your agent wrote to look at it and adjust it.
+
+Either way you get one `theme.css`. Load it after opui-css:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
+<link rel="stylesheet" href="/theme.css" />
+```
+
+Then pass its path to `npx opui-css@next check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/themes/material.css" />
+```
+
 ### What's in the CSS
 
 Each component page lists the files it needs under Installation.
@@ -247,29 +270,6 @@ Without a bundler, add this import map to the `head`:
 
 ### Next steps
 
-#### Make it yours
-
-##### [Theming](https://opui.dev/html/guide/theming.md)
-
-Ask your agent, or set a few broad settings by hand: colors, fonts, corners and spacing.
-
-##### [Theme builder](https://opui.dev/theme-builder.md)
-
-Start from a preset, shuffle, or paste a color or an image. Paste a `theme.css` your agent wrote to look at it and adjust it.
-
-Either way you get one `theme.css`. Load it after opui-css:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
-<link rel="stylesheet" href="/theme.css" />
-```
-
-Then pass its path to `npx opui-css@next check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/themes/material.css" />
-```
-
 #### [Components](https://opui.dev/html/components.md)
 
 45 components, each with HTML examples and its API.
@@ -350,6 +350,23 @@ import { Button } from "opui-css/astro"
 | `color="primary"` | `.ui-primary` |
 | `variant="filled"` | `.ui-filled` |
 
+#### Make it yours
+
+##### [Theming](https://opui.dev/astro/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+```ts
+import "opui-css/css/imports.css"
+import "./theme.css"
+```
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
+
+```ts
+import "opui-css/themes/material.css"
+```
+
 ### What's in the CSS
 
 ### Import only what you use
@@ -405,23 +422,6 @@ export const onRequest = defineMiddleware((context, next) => {
 Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create that file with the line, for the types.
 
 ### Next steps
-
-#### Make it yours
-
-##### [Theming](https://opui.dev/astro/guide/theming.md)
-
-##### [Theme builder](https://opui.dev/theme-builder.md)
-
-```ts
-import "opui-css/css/imports.css"
-import "./theme.css"
-```
-
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
-
-```ts
-import "opui-css/themes/material.css"
-```
 
 #### [Components](https://opui.dev/astro/components.md)
 
@@ -489,6 +489,29 @@ export default (eleventyConfig) => {
 | `Button()` | `.ui-button` |
 | `color: "primary"` | `.ui-primary` |
 | `variant: "filled"` | `.ui-filled` |
+
+#### Make it yours
+
+##### [Theming](https://opui.dev/nunjucks/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+```html
+<link rel="stylesheet" href="/opui.css" />
+<link rel="stylesheet" href="/theme.css" />
+```
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
+
+```js
+eleventyConfig.addPassthroughCopy({
+  "node_modules/opui-css/themes/material.css": "material.css",
+})
+```
+
+```html
+<link rel="stylesheet" href="/material.css" />
+```
 
 ### What's in the CSS
 
@@ -602,29 +625,6 @@ A macro called with anything but one dict, such as `Button("Save")`, throws ther
 
 ### Next steps
 
-#### Make it yours
-
-##### [Theming](https://opui.dev/nunjucks/guide/theming.md)
-
-##### [Theme builder](https://opui.dev/theme-builder.md)
-
-```html
-<link rel="stylesheet" href="/opui.css" />
-<link rel="stylesheet" href="/theme.css" />
-```
-
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
-
-```js
-eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/themes/material.css": "material.css",
-})
-```
-
-```html
-<link rel="stylesheet" href="/material.css" />
-```
-
 #### [Components](https://opui.dev/nunjucks/components.md)
 
 45 components, each with Nunjucks examples and its API.
@@ -683,6 +683,16 @@ export default function App() {
   return <Button color="primary" variant="filled">Save</Button>
 }
 ```
+
+#### Make it yours
+
+##### [Theming](https://opui.dev/react/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -830,16 +840,6 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 
 ### Next steps
 
-#### Make it yours
-
-##### [Theming](https://opui.dev/react/guide/theming.md)
-
-##### [Theme builder](https://opui.dev/theme-builder.md)
-
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
-
-Same code as in the HTML section.
-
 #### [Components](https://opui.dev/react/components.md)
 
 45 components, each with React examples and its API.
@@ -889,6 +889,16 @@ export default function App() {
   return <Button color="primary" variant="filled">Save</Button>
 }
 ```
+
+#### Make it yours
+
+##### [Theming](https://opui.dev/solid/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -1040,16 +1050,6 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 
 ### Next steps
 
-#### Make it yours
-
-##### [Theming](https://opui.dev/solid/guide/theming.md)
-
-##### [Theme builder](https://opui.dev/theme-builder.md)
-
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
-
-Same code as in the HTML section.
-
 #### [Components](https://opui.dev/solid/components.md)
 
 45 components, each with Solid examples and its API.
@@ -1109,6 +1109,16 @@ bun add opui-css@next svelte@5
 
 <Button color="primary" variant="filled">Save</Button>
 ```
+
+#### Make it yours
+
+##### [Theming](https://opui.dev/svelte/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -1278,16 +1288,6 @@ Every component renders full HTML on the server. The props in the last column ne
 
 ### Next steps
 
-#### Make it yours
-
-##### [Theming](https://opui.dev/svelte/guide/theming.md)
-
-##### [Theme builder](https://opui.dev/theme-builder.md)
-
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
-
-Same code as in the HTML section.
-
 #### [Components](https://opui.dev/svelte/components.md)
 
 45 components, each with Svelte examples and its API.
@@ -1359,6 +1359,16 @@ import { Button } from "opui-css/vue"
   <Button color="primary" variant="filled">Save</Button>
 </template>
 ```
+
+#### Make it yours
+
+##### [Theming](https://opui.dev/vue/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -1491,16 +1501,6 @@ const dialog = useTemplateRef("dialog")
 | [`Tooltip`](https://opui.dev/vue/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
-
-#### Make it yours
-
-##### [Theming](https://opui.dev/vue/guide/theming.md)
-
-##### [Theme builder](https://opui.dev/theme-builder.md)
-
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
-
-Same code as in the HTML section.
 
 #### [Components](https://opui.dev/vue/components.md)
 

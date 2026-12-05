@@ -40,30 +40,51 @@ export const keywords = [
 <Guide overline="Guide">
   <Fragment slot="title">Theming</Fragment>
   <Fragment slot="preamble">
-    The primitive and global tokens behind colors, density, spacing, corners,
-    fonts, elevation, motion and contrast, and the classes that scope them.
+    Change the colors, fonts, corners and spacing of every component with a few
+    settings. The sections below go deeper, one setting at a time.
   </Fragment>
 
   <section>
+    <p>A few settings restyle every component:</p>
+    <Code
+      code={`:where(html) {
+  --ui-font-family-body: "Inter", system-ui, sans-serif;
+  --ui-font-family-heading: "Fraunces", serif;
+  --ui-palette-chroma: 0.35;
+  --ui-palette-hue: 265;
+  --ui-radius: 0.75rem;
+  --ui-space-scale: 1.25;
+}`}
+      lang="css"
+    />
     <p>
-      A theme sets
-      <DocLink href="/guide/concepts#token-tiers"
-        >primitive and global tokens</DocLink
-      >, and every component reads the global tokens:
+      The hue and chroma color the <a href="#palette">palette</a>, or set
+      <code>--ui-palette-source</code> to a brand color instead. The
+      <a href="#fonts">fonts</a> take any font stack, <code>--ui-radius</code>
+      rounds the <a href="#corners">corners</a> and
+      <code>--ui-space-scale</code> sets the <a href="#spacing">spacing</a>.
+      <a href="#density">Density</a> is the page's choice rather than the
+      theme's: set <code>--ui-density</code> on the page, or on a
+      <code>.ui-scope</code> for part of it.
     </p>
-    <TokenFlow />
     <p>
-      Snippets go in
-      <DocLink href="/guide/customizing#your-theme"
-        ><code>@layer theme.custom</code></DocLink
-      >. Every token is on
+      The <DocLink href="/theme-builder">Theme builder</DocLink> sets the same
+      settings while you watch the components change. Either way, these settings
+      and the snippets below go in
+      <DocLink href="/guide/customizing#your-theme">your theme</DocLink>, and
+      every token is on
       <DocLink href="/guide/theme-tokens">Theme tokens</DocLink>.
     </p>
   </section>
 
   <section id="palette">
     <h2>Palette</h2>
-    <p>One hue and chroma derive the 16 palette steps.</p>
+    <p>
+      One hue and chroma derive the 16 palette steps. The
+      <DocLink href="/guide/concepts#token-tiers">global tokens</DocLink> every
+      component reads derive from the steps:
+    </p>
+    <TokenFlow />
 
     <Code
       code={`:where(html) {

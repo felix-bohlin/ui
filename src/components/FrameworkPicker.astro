@@ -1,10 +1,13 @@
 ---
-import { Select } from "@opui/astro"
-import {
-  DEFAULT_FRAMEWORK,
-  FRAMEWORKS,
-  type FrameworkId,
-} from "../utils/framework-routing"
+import { Field, SelectButton } from "opui-css/astro"
+import { FRAMEWORKS } from "../utils/framework"
+import AstroLogo from "./AstroLogo.astro"
+import Html5Logo from "./Html5Logo.astro"
+import NunjucksLogo from "./NunjucksLogo.astro"
+import ReactLogo from "./ReactLogo.astro"
+import SolidLogo from "./SolidLogo.astro"
+import SvelteLogo from "./SvelteLogo.astro"
+import VueLogo from "./VueLogo.astro"
 
 type Props = {
   size?: "small"
@@ -12,40 +15,104 @@ type Props = {
 
 const { size } = Astro.props
 
-const currentFramework = (Astro.currentLocale ??
-  DEFAULT_FRAMEWORK) as FrameworkId
+const currentFramework = Astro.locals.framework
+const frameworkId = Astro.locals.$id("framework-picker")
+
+const LOGOS = {
+  astro: AstroLogo,
+  html: Html5Logo,
+  nunjucks: NunjucksLogo,
+  react: ReactLogo,
+  solid: SolidLogo,
+  svelte: SvelteLogo,
+  vue: VueLogo,
+}
 ---
 
-<Select aria-label="Framework" class="framework-picker" size={size}>
-  {
-    FRAMEWORKS.map((framework) => (
-      <option value={framework.id} selected={framework.id === currentFramework}>
-        {framework.label}
+<Field class="framework-picker" for={frameworkId} size={size}>
+  <select aria-label="Framework" id={frameworkId}>
+    <SelectButton />
+    {FRAMEWORKS.map((framework) => {
+      const Logo = LOGOS[framework.id]
+      return <option
+        value={framework.id}
+        selected={framework.id === currentFramework}
+      >
+        <span class="ui-start">
+          <Logo size={16} />
+        </span
+        >{" "}
+        <span class="ui-text">{framework.label}</span>
       </option>
-    ))
-  }
-</Select>
+    })}
+  </select>
+</Field>
 
 <script>
   import {
-    FRAMEWORK_IDS,
-    frameworkPrefixPattern,
+    FRAMEWORK_STORAGE_KEY,
+    hrefFor,
+    isFrameworkId,
+    stripFrameworkPrefix,
     type FrameworkId,
   } from "../utils/framework"
+  import { HEADING_EXCLUSION_SELECTOR } from "../utils/headings"
 
-  function stripFrameworkPrefix(pathname: string): string {
-    const match = pathname.match(frameworkPrefixPattern())
-    if (!match) return pathname || "/"
-    const stripped = pathname.slice(
-      match[0].length - (match[2] === "/" ? 1 : 0),
-    )
-    return stripped || "/"
-  }
+  const SCROLL_ANCHOR_LINE = 160
+  const SCROLL_KEY = "opui-framework-scroll"
+  const SCROLL_MAX_AGE = 10_000
 
   function urlForFramework(framework: FrameworkId): string {
-    const sharedPath = stripFrameworkPrefix(window.location.pathname)
-    const path = sharedPath === "/" ? "" : sharedPath
-    return `/${framework}${path}${window.location.search}${window.location.hash}`
+    const { hash, pathname, search } = window.location
+    return hrefFor(framework, `${pathname}${search}${hash}`)
+  }
+
+  function saveScroll() {
+    const anchor = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "#main-content :is(h2, h3, h4, section)[id]",
+      ),
+    )
+      .filter(
+        (element) =>
+          !element.closest(HEADING_EXCLUSION_SELECTOR) &&
+          element.getBoundingClientRect().top <= SCROLL_ANCHOR_LINE,
+      )
+      .at(-1)
+    try {
+      sessionStorage.setItem(
+        SCROLL_KEY,
+        JSON.stringify({
+          id: anchor?.id,
+          offset: anchor?.getBoundingClientRect().top,
+          path: stripFrameworkPrefix(window.location.pathname),
+          time: Date.now(),
+          y: window.scrollY,
+        }),
+      )
+    } catch {}
+  }
+
+  function restoreScroll() {
+    try {
+      const saved = sessionStorage.getItem(SCROLL_KEY)
+      if (!saved) return
+      sessionStorage.removeItem(SCROLL_KEY)
+      const { id, offset, path, time, y } = JSON.parse(saved)
+      if (path !== stripFrameworkPrefix(window.location.pathname)) return
+      if (Date.now() - time > SCROLL_MAX_AGE) return
+      const scroll = () => {
+        const anchor = id ? document.getElementById(id) : null
+        const top = anchor
+          ? anchor.getBoundingClientRect().top + window.scrollY - offset
+          : y
+        window.scrollTo({ behavior: "instant", top })
+      }
+      scroll()
+      if (document.readyState !== "complete") {
+        window.addEventListener("load", scroll, { once: true })
+      }
+    } catch {}
   }
 
   function init() {
@@ -56,22 +123,24 @@ const currentFramework = (Astro.currentLocale ??
       if (select.dataset.bound === "true") return
       select.dataset.bound = "true"
       select.addEventListener("change", () => {
-        const framework = select.value as FrameworkId
-        if (!(FRAMEWORK_IDS as string[]).includes(framework)) return
+        const framework = select.value
+        if (!isFrameworkId(framework)) return
         // Persist explicit picker choice so future visits to the bare
         // homepage land on the user's preferred variant. Writes ONLY on
         // explicit change - never on plain URL navigation, so deep links
         // can't silently overwrite a saved preference.
         try {
-          localStorage.setItem("opui-framework", framework)
+          sessionStorage.setItem(FRAMEWORK_STORAGE_KEY, framework)
+          localStorage.setItem(FRAMEWORK_STORAGE_KEY, framework)
         } catch (_) {
           // private mode / storage disabled - non-fatal
         }
+        saveScroll()
         window.location.href = urlForFramework(framework)
       })
     })
   }
 
   init()
-  document.addEventListener("astro:after-swap", init)
+  restoreScroll()
 </script>

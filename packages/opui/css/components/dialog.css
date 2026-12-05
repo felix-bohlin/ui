@@ -1,64 +1,91 @@
 @layer components.extended {
   :where(.ui-dialog) {
-    --_motion: var(--motion, 1);
+    --_motion: var(--ui-motion);
+    --_duration: calc(var(--ui-duration-slow) * var(--_motion));
+    --_ease: var(--ui-ease-exit);
+    --_elevated-bg-color: var(
+      --ui-dialog-bg-color,
+      var(--ui-surface-overlay, var(--ui-surface-raised))
+    );
+    --_elevated-bg-image: var(--ui-surface-raised-image, none);
+    --_elevated-shadow: var(--ui-dialog-shadow, var(--ui-shadow-overlay));
+    --_gap: var(--ui-dialog-gap, var(--ui-card-gap, var(--ui-space-4)));
+    --_max-inline-size: var(--ui-dialog-max-inline-size, 60ch);
+    --_padding: var(
+      --ui-dialog-padding,
+      var(--ui-card-padding, var(--ui-space-4))
+    );
+    border-radius: var(--ui-dialog-radius, var(--ui-radius));
+    color: var(--ui-text);
     inline-size: 100%;
     inset: 0;
     margin: auto;
-    margin-block-start: 15%;
-    max-inline-size: calc(100% - var(--size-4));
+    margin-block-start: var(--ui-dialog-margin-block-start, 15dvb);
+    max-block-size: calc(85dvb - var(--ui-space-5));
+    max-inline-size: min(var(--_max-inline-size), 100% - var(--ui-space-5));
+
+    /* Animation */
+    opacity: 0;
+    overflow: auto;
     padding-block: 0;
     pointer-events: none;
     position: fixed;
+    scale: 0.96;
+    transition:
+      display var(--_duration) allow-discrete,
+      opacity var(--_duration) var(--_ease),
+      overlay var(--_duration) allow-discrete,
+      scale var(--_duration) var(--_ease);
 
-    @media (width > 600px) {
-      max-inline-size: 60ch;
+    & > :where(:not(.ui-content)) {
+      flex-shrink: 0;
     }
 
-    /* Animation */
-    /* There's no close animation, intentionally */
-    opacity: 0;
-
-    &::backdrop {
-      backdrop-filter: blur(1px);
-      background-color: rgba(0, 0, 0, 0.5);
+    @container style(--ui-dialog-content-font-size) {
+      & > .ui-content {
+        font-size: var(--ui-dialog-content-font-size);
+      }
     }
 
-    &:not([open]) {
-      display: none;
+    @container style(--ui-dialog-content-text-color) {
+      & > .ui-content {
+        color: var(--ui-dialog-content-text-color);
+      }
+    }
+
+    & > .ui-header {
+      border-block-end: var(--ui-dialog-divider-border-width, 0px) solid
+        var(--ui-border-color);
+    }
+
+    & > .ui-footer {
+      border-block-start: var(--ui-dialog-divider-border-width, 0px) solid
+        var(--ui-border-color);
+      margin-block-start: auto;
+      padding-block: var(
+        --ui-dialog-footer-padding-block,
+        var(--ui-card-actions-padding-block, var(--ui-space-2))
+      );
+      padding-inline: var(--_padding);
+    }
+
+    @container style(--ui-dialog-divider-border-width) and (not style(--ui-dialog-divider-border-width: 0px)) {
+      & > .ui-header {
+        padding-block-end: var(--_padding);
+      }
     }
 
     &[open] {
-      pointer-events: all;
-    }
+      --_ease: var(--ui-ease-enter);
 
-    .ui-actions {
-      justify-content: end;
-      padding-inline: var(--size-3) var(--size-1);
-    }
-
-    &[open] {
       opacity: 1;
-      transition:
-        display calc(0.2s * var(--_motion)) allow-discrete,
-        overlay calc(0.2s * var(--_motion)) allow-discrete,
-        opacity calc(0.2s * var(--_motion)) var(--ease-out-1);
+      pointer-events: auto;
+      scale: none;
 
       @starting-style {
         opacity: 0;
+        scale: 0.96;
       }
     }
-
-    &[open] {
-      margin-block-start: 15%;
-
-      @starting-style {
-        opacity: 0;
-      }
-    }
-  }
-
-  :where(html:has(.ui-dialog[open])) {
-    block-size: 100%;
-    overflow: hidden;
   }
 }

@@ -1,0 +1,215 @@
+---
+import ciSource from "../../../.github/workflows/ci.yml?raw"
+import {
+  driftLines,
+  entries,
+  ratchetEntries,
+} from "../../../scripts/check-ratchets.mjs"
+
+const id = "ratchets"
+
+const ledgerSources = import.meta.glob<string>(
+  [
+    "../../../scripts/css-vars-allowlist.json",
+    "../../../tests/e2e/a11y-known-violations.json",
+    "../../../tests/unit/todo-allowlist.json",
+    "../../../tests/unit/untested-scripts.json",
+  ],
+  { eager: true, import: "default", query: "?raw" },
+)
+const driftSources = import.meta.glob<string>(
+  "../../../tests/unit/__snapshots__/**/*.diff",
+  { eager: true, import: "default", query: "?raw" },
+)
+
+const read = (file: string) => {
+  const source = ledgerSources[`../../../${file}`]
+  if (source === undefined) {
+    throw new Error(`Ratchets.astro: ${file} is missing`)
+  }
+  return JSON.parse(source)
+}
+
+const plural = (count: number, word: string) =>
+  `${count.toLocaleString("en")} ${word}${count === 1 ? "" : "s"}`
+
+const driftFiles = Object.values(driftSources)
+const driftLineCount = driftFiles.reduce(
+  (sum, diff) => sum + driftLines(diff).length,
+  0,
+)
+
+const ledgers = [
+  {
+    count: entries(read("tests/e2e/a11y-known-violations.json")).length,
+    file: "tests/e2e/a11y-known-violations.json",
+    holds: "Known axe violations still accepted",
+    label: "Accessibility ledger",
+    unit: "violation",
+  },
+  {
+    count: ratchetEntries({}, read("scripts/css-vars-allowlist.json")).length,
+    file: "scripts/css-vars-allowlist.json",
+    holds: "Literal lengths and palette reads in component CSS",
+    label: "CSS vars allowlist",
+    unit: "entry",
+  },
+  {
+    count: driftFiles.length,
+    detail: plural(driftLineCount, "drift line"),
+    file: "tests/unit/__snapshots__/**/*.diff",
+    holds: "Accepted markup drift between frameworks",
+    label: "Parity drift",
+    unit: "file",
+  },
+  {
+    count: ratchetEntries({}, read("tests/unit/todo-allowlist.json")).length,
+    file: "tests/unit/todo-allowlist.json",
+    holds: "Old TODO.md items exempt from the headline rules",
+    label: "TODO allowlist",
+    unit: "entry",
+  },
+  {
+    count: ratchetEntries(
+      { keys: true },
+      read("tests/unit/untested-scripts.json"),
+    ).length,
+    file: "tests/unit/untested-scripts.json",
+    holds: "Scripts that only their output can test",
+    label: "Untested scripts",
+    unit: "script",
+  },
+].toSorted((a, b) => a.label.localeCompare(b.label, "en"))
+
+const unitOf = (count: number, unit: string) =>
+  count === 1
+    ? unit
+    : unit.endsWith("y")
+      ? `${unit.slice(0, -1)}ies`
+      : `${unit}s`
+
+const historyJob = ciSource.match(
+  /^ {2}history:\n(?: {4,}.*\n|\n)*? {6}- run: (node scripts\/check-ratchets\.mjs .+)$/m,
+)
+if (!historyJob) {
+  throw new Error(
+    "Ratchets.astro: the history job in .github/workflows/ci.yml no longer runs scripts/check-ratchets.mjs",
+  )
+}
+const command = historyJob[1]
+---
+
+<div class="ratchets ui-not-rich-text" id={id}>
+  <ul class="ratchets-tiles">
+    {ledgers.map(({ count, detail, file, holds, label, unit }) => <li
+      class="ratchets-tile"
+    >
+      <p class="ratchets-label">{label}</p>
+      <p class="ratchets-count">
+        <span class="ratchets-number">{count.toLocaleString("en")}</span>
+        <span class="ratchets-unit">
+          {[unitOf(count, unit), detail].filter(Boolean).join(", ")}
+        </span>
+      </p>
+      <p class="ratchets-holds">{holds}</p>
+      <code class="ratchets-file">
+        {file
+          .split(/(?<=\/)/)
+          .map((segment) => <span class="ratchets-segment">{segment}</span>)}
+      </code>
+    </li>)}
+  </ul>
+  <p class="ratchets-ci">
+    Each list only shrinks: the <code>history</code> job in
+    <code>.github/workflows/ci.yml</code> runs <code>{command}</code> on every
+    pull request. The a11y ledger and the parity drift may grow only in a commit
+    marked <code>Ledger-Change: intended</code>.
+  </p>
+</div>
+
+<style is:global>
+  .ratchets {
+    display: grid;
+    gap: var(--ui-space-5);
+    margin-block: var(--ui-space-6);
+  }
+
+  .ratchets-tiles {
+    display: grid;
+    gap: var(--ui-space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ratchets-tile {
+    align-content: start;
+    background-color: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius-large);
+    display: grid;
+    font-family: var(--ui-font-family-body);
+    min-inline-size: 0;
+    padding: var(--ui-space-4);
+    row-gap: var(--ui-space-1);
+  }
+
+  .ratchets-label {
+    color: var(--ui-text-strong);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+    margin: 0;
+  }
+
+  .ratchets-count {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ui-space-2);
+    margin: 0;
+  }
+
+  .ratchets-number {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-heading);
+    font-size: var(--ui-font-size-h3);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ui-font-weight-heading);
+    line-height: 1.1;
+  }
+
+  .ratchets-unit {
+    color: var(--ui-text-subtle);
+    font-size: var(--ui-font-size-caption);
+  }
+
+  .ratchets-holds {
+    color: var(--ui-text);
+    font-size: var(--ui-font-size-small);
+    margin: var(--ui-space-2) 0 0;
+  }
+
+  .ratchets-file {
+    color: var(--ui-text-subtle);
+    font-family: var(--ui-font-family-code);
+    font-size: var(--ui-font-size-caption);
+  }
+
+  .ratchets-segment {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .ratchets-ci {
+    color: var(--ui-text-subtle);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    margin: 0;
+
+    & code {
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

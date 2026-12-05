@@ -1,220 +1,191 @@
-# Component Documentation & Refactoring Guide
+# Component Documentation Guide
 
-This document is the definitive guide for creating and refactoring component documentation pages. It outlines the patterns, components, and research steps required to ensure consistency and maintainability across the site.
+How to write and refactor the component docs pages in `src/docs/components/` and their examples.
 
-## 0. Architecture at a Glance
+Each page is rendered once per framework, under `/<framework>/components/<slug>`, by the route shell [`src/pages/[framework]/components/[component].astro`](../../pages/%5Bframework%5D/components/%5Bcomponent%5D.astro), which you don't edit per component. [src/middleware.ts](../../middleware.ts) sets `Astro.locals.framework` from the URL, and `<Conditional>`, `<Example>` and `<ComponentAPI>` emit only the matching slot. Write each page once, with the slots of every framework.
 
-The docs site uses **URL-based framework routing**, not client-side toggling:
+## 1. Sources for a page
 
-- Every framework lives under its own URL prefix (e.g. `/html/components/button`, `/astro/components/button`).
-- Configured in [astro.config.mjs](../../../astro.config.mjs) under `i18n` (`defaultLocale: "html"`, `prefixDefaultLocale: true`).
-- Legacy unprefixed paths (e.g. `/components/button`) are 301-equivalent meta-refresh pages that point at the default framework variant, declared via the `redirects` map in [astro.config.mjs](../../../astro.config.mjs). The map is built by enumerating component and guide slugs from `src/docs/`, so adding a new component or guide page automatically gets a redirect.
-- The active framework is exposed server-side as `Astro.currentLocale`.
-- Each per-component documentation file is rendered **once per framework**. `<Conditional>`, `<Example>`, and `<ComponentAPI>` read `Astro.currentLocale` and emit only the matching slot.
-
-Practical implication: **author each page once with all framework slots populated.** The router and these components decide what gets rendered for any given URL.
-
-## 1. Research & Analysis Phase
-
-Before creating or refactoring a page, perform the following research:
-
-1.  **Analyze the Component Source**: Read `packages/opui/components/[Name]/[Name].astro` to identify:
-    - Supported props (e.g., `variant`, `size`, `color`).
-    - Default prop values.
-    - Default HTML structure and class names.
-    - Provided slots (e.g., `title`, `summary`, `controls`).
-2.  **Analyze the CSS**: Read `packages/opui/css/components/[name].css` to identify:
-    - Modifier classes (e.g., `.ui-filled`, `.ui-outlined`, `.ui-small`).
-    - Modern CSS features being used (to populate `browserSupport`).
-    - Internal part classes (to target for the `anatomy` section).
-3.  **Check for API Metadata**: Verify if a corresponding API file or folder exists in `src/component-api/`.
-    - For single APIs: `src/component-api/[name]-api.astro`.
-    - For multi-framework APIs: `src/component-api/[name]/Astro.astro` and `src/component-api/[name]/HTML.astro`.
-    - If not, create them based on the props identified in step 1. Note that some components share APIs (e.g., `field-api.astro`).
-4.  **Identify Dependencies**: Determine if the component relies on other components.
-    - **Field-based components** (`TextField`, `Select`, `Textarea`): Usually depend on `field.css`.
-    - **Group-based components** (`CheckboxGroup`, `RadioGroup`): Usually depend on `form.css`.
-    - **Popover-based components** (`Select`): Usually depend on `list.css`.
-5.  **Examine Patterns**: Read a similar existing module (e.g., `src/docs/components/accordion.astro`) to ensure UI and content parity.
+- **Component source**, `packages/opui/components/[Name]/[Name].astro`: the props and their defaults, the HTML structure and class names, and the parts (`CardHeader`, `AccordionSummary`) or slots (`label`, `end-text`).
+- **CSS**, `packages/opui/css/components/[name].css`: the modifier classes, the modern CSS features the Browser support chips count, and the part classes. Read the stylesheets the page lists under Dependencies too, such as `field.css` for a control in a `Field` or `list.css` for a `Menu`.
+- **API metadata**, `src/component-api/[name]/api.ts`. Create it when it's missing, following [src/component-api/AGENTS.md](../../component-api/AGENTS.md).
+- **A similar page**, such as `src/docs/components/accordion.astro`, for UI and content parity.
 
 ## 2. File Structure & Location
 
-- **Documentation Modules**: `src/docs/components/[name].astro` (lowercase, kebab-case). These are shared per-component modules consumed by the dynamic route shell. There is no `src/pages/components/` directory - legacy `/components/...` URLs are handled by the `redirects` map in [astro.config.mjs](../../../astro.config.mjs).
-- **Route Shell** (do not edit per-component): [`src/pages/[framework]/components/[component].astro`](../../pages/%5Bframework%5D/components/%5Bcomponent%5D.astro) generates one route per (framework × component) and delegates to `src/docs/components/[name].astro`.
-- **Example Files**: For each component, create a directory: `src/component-examples/[component]/`.
-  - `Basics.astro` (Rendered preview and Astro source)
-  - `Basics.html` (Vanilla HTML equivalent)
-  - `Variants.astro`, `Variants.html`, etc.
-- **Naming**: Use PascalCase for example files (e.g., `Basics.astro`, `LargeSizing.astro`).
-  - If a code snippet needs to differ from the rendered preview (e.g., to hide documentation-specific scripts or wrappers), use a suffix like `Code.astro`.
+- **Documentation modules**: `src/docs/components/[name].astro` (kebab-case), one per page, with an entry in `src/component-api/pages.ts` (see 4.1). Each exports a `description` (page meta and search) and `keywords` (search synonyms).
+- **Example files**: `src/component-examples/[slug]/[Name].astro`, such as `Basics.astro`. `pnpm build-examples` writes the other formats from it (root `AGENTS.md`). `pnpm check-components` fails when a framework file is missing, except for the examples in `FRAMEWORK_AGNOSTIC_EXAMPLES` ([src/utils/framework.js](../../utils/framework.js)) and the HTML file of a `*Code` override.
+- **Code files**: when the code tab must differ from the preview (to hide a docs-only wrapper or script), add a file with a `Code` suffix, such as `SizesCode.astro`. `pnpm build-examples` converts it like any example, and `<AutoExample>` shows it in the code tab.
+- **Partials**: `src/docs/components/partials/[Name].astro` holds prose that several pages share, such as `ValidationNotes` and `LabelAlignment`. Give a partial props for the words that differ per page, and write it once with `<PropOrClass>` and `<Conditional>`. `Usage` and `KeyboardSupport` render the sections every component page shares (see 5.7 and 5.8).
+- **Checks**: `pnpm check-components` checks the example files and that a page shows each one. `tests/unit/docs-pages.test.ts` checks the page markup (links, sections, examples in sections, the anatomy slot, callouts, `<Conditional>` tags, the examples the agent skill shows), `tests/unit/docs-sections.test.ts` the Usage and Keyboard support sections, `tests/unit/catalog.test.ts` the page data, and `tests/unit/default-icons.test.ts` that a page names each icon token an empty `svg` shows, through the `DefaultIcon` partial.
 
-## 3. Implementation Pattern: Externalized Examples
-
-Inline HTML/Astro code examples live in `src/component-examples/`. The active framework is determined by URL routing, and `<Example>` server-renders only the matching slot - but you still author all framework slots in the page so every variant can be served.
+## 3. Examples and page template
 
 ### 3.1 Basic Page Template
-
-Every component module lives under `src/docs/components/` and uses the `Component` layout. The standard pattern uses `<AutoExample>` and the layout's auto-API resolver - both keyed off the page's `slug` - so adding a new section or framework is a filesystem operation, not an import-list edit:
 
 ```astro
 ---
 import Component from "../../layouts/Component.astro"
-import DocLink from "../../components/DocLink.astro"
+import Usage from "./partials/Usage.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import DocLink from "../../components/DocLink.astro"
 
-import ComponentCSS from "@opui/css/components/component.css?raw"
+export const description = "One sentence on what the component is for."
+
+export const keywords = ["synonym"]
 ---
 
-<Component
-  slug="component"
-  browserSupport={["feature-id"]}
-  installationTabs={[
-    { title: "component.css", code: ComponentCSS, lang: "css" },
-  ]}
->
-  <Fragment slot="title">Component Name</Fragment>
+<Component description={description}>
   <Fragment slot="preamble">
-    Brief description. See also: <DocLink
-      href="/components/related"
-      class="ui-link">Related</DocLink
-    >.
+    Brief description. For X, use a
+    <DocLink href="/components/related">Related</DocLink>.
   </Fragment>
 
-  <section>
-    <h2 id="basics">Basics</h2>
+  <Usage slot="usage">...</Usage>
+
+  <section id="basics">
+    <h2>Basics</h2>
     <AutoExample name="Basics" row />
   </section>
 </Component>
 ```
 
-What the conventions handle automatically:
+- `<AutoExample name="Basics">` finds `src/component-examples/<slug>/Basics.*` for every framework in `FRAMEWORKS`, from the slug the layout sets in `Astro.locals.componentSlug`. A page fails to build when an example has no file for its framework, unless the example is in `FRAMEWORK_AGNOSTIC_EXAMPLES`: those have only the `.html` file, which every framework page shows (Typography's `Default`, since rich text from a CMS arrives as HTML).
+- The title, API tables, Browser support, Installation and the sidebar group come from the catalog (`src/component-api/catalog.ts`), which reads the page's entry in `pages.ts` and the `api.ts` files whose `page` is the slug.
+- Pages import components from the package, as readers do (`import { Button as UIButton } from "opui-css/astro"`), never by a relative path into the package.
+- Use the manual `<Example>` (5.1) only when no example file fits, such as Carousel's playground.
 
-- **`<AutoExample name="Basics">`** globs `src/component-examples/<slug>/Basics.{astro,html}` for every framework registered in `FRAMEWORKS` ([src/utils/framework.js](../../utils/framework.js)). Drop a file in the right folder and the section picks it up.
-- **API tables** are auto-resolved from `src/component-api/<slug>/<Label>.astro` (where `<Label>` is the framework's display label, e.g. `Astro.astro`, `HTML.astro`). No `apis={{ ... }}` prop needed unless you have a non-standard layout.
-- The layout sets `Astro.locals.componentSlug = slug`, which `<AutoExample>` reads - so each example only repeats `name`, never the slug.
+### 3.2 Section order
 
-CSS imports use the `@opui/css/...` package alias. UI-component imports use `@opui/astro` (e.g. `import { Button } from "@opui/astro"`). Avoid hand-rolled relative paths into the package.
+The `Component` layout renders a page in this order. The page orders only the default slot; the layout places the rest wherever the slot sits in the source.
 
-#### When to fall back to manual `<Example>`
-
-`<AutoExample>` covers the common case (file-per-framework with matching basenames). Use the manual `<Example>` form when a section needs:
-
-- A `<slot name="controls">` for interactive switches.
-- A `code-js` slot (JS-driven demos like Toast).
-- A `*Code.astro` source override that differs from the rendered preview (used to hide doc-only wrappers).
-- Inline JSX content as the preview (used by some `anatomy` slots).
-
-The manual form remains supported and unchanged:
-
-```astro
-<Example column>
-  <Example.Preview slot="preview-astro" code={ExampleBasics} />
-  <Example.Preview slot="preview-html" code={ExampleBasicsHTML} />
-  <Example.Code slot="code-astro" code={ExampleBasicsCodeAstro} />
-</Example>
-```
-
-### 3.2 Refactoring Steps
-
-1.  **Extract Examples**: Move inline code to `src/component-examples/{component}/`.
-    - `.astro` files should contain UI components imported via the `@opui/astro` alias (e.g. `import { Button } from "@opui/astro"`).
-    - `.html` files should contain vanilla HTML equivalents. **HTML examples must be just as functional and complete as the Astro ones.**
-    - Do not wrap the whole example in `<div class="example-row">` / `<div class="example-column">` - set `row` / `column` on `<AutoExample>` in the docs page instead. Multiple sibling `example-row` / `example-column` groups inside one example are fine.
-2.  **Replace `<Example>` blocks**: For each standard section, replace the import block + `<Example>` + four slots with a single `<AutoExample name="..." />`.
-3.  **Cleanup**: Remove the now-unused `?raw` and component imports from the page frontmatter.
+1. `title` and `preamble`. Use the preamble for a short description, and name the close sibling when there is one (Chip vs Button, Dialog vs Drawer, Menu vs Select, Switch vs Checkbox vs Toggle, Tabs vs Toggle group), linked both ways with `<DocLink>`. The full guidance goes in the `usage` slot.
+2. Browser support chips (`featuresOf` in the catalog), with the hydration chip.
+3. The `anatomy` slot, when `heroAnatomy` is set.
+4. On every page but HTML, Installation (the catalog's `installOf` and `importsOf`, and the `installation` slot), with a Command tab and a Manual tab. Then the `usage` slot as a collapsed "Usage" accordion (see 5.7), before the examples so readers know they're on the right page, and collapsed so the examples stay near the top.
+5. The default slot, in this order. Skip what doesn't apply:
+   1. Basics: the plain component, under `<section id="basics"><h2>Basics</h2>`.
+   2. Variants, colors and severities.
+   3. Sizes and density.
+   4. Parts and content: labels, icons, slots, affixes.
+   5. States: disabled, required, invalid, validation.
+   6. Layout: spread, orientation, alignment, overflow.
+   7. Composition and special cases: groups, advanced examples, related notes.
+6. The `accessibility` slot, as "Accessibility", with the Keyboard support table last (see 5.8).
+7. The `anatomy` slot as "Anatomy", when `heroAnatomy` isn't set.
+8. The API tables (the catalog's `shownApisOf`) and the component properties table (`src/component-api/custom-properties/`).
+9. The `under-the-hood` slot, as "Under the hood".
+10. Browser support, Installation on the HTML pages, Used in blocks (the blocks in `src/blocks/` whose markup has the root class of an `api.ts` on the page), See also (`seeAlsoLinks`) and Changelog (the What's new and "Migrating from 5.x" callouts from `src/utils/whats-new.ts`, then the `changelogPaths` commits).
 
 ## 4. Layout Props & Slots
 
-The `Component` layout ([src/layouts/Component.astro](../../layouts/Component.astro)) provides the following inputs:
+The `Component` layout ([src/layouts/Component.astro](../../layouts/Component.astro)) takes these inputs.
 
-### 4.1 Props
+### 4.1 Page data
 
-- `apis`: (Optional) Either a single imported API module, an array of `{ title, component }` objects, or a framework-keyed object `{ astro, html }` (preferred when API tables differ per framework).
-- `browserSupport`: (Optional) Array of feature IDs (e.g., `["has", "light-dark"]`).
-- `changelogPaths`: (Optional) Array of `{ path, type }` entries used to render the per-component changelog.
-- `installationTabs`: (Optional) Array of `{ title, code, lang }` objects.
-- `overline`: (Optional) Sidebar/breadcrumb overline. Defaults to `"Components"`.
-- `seeAlsoLinks`: (Optional) Array of `{ name, href }` entries rendered in a "See also" section.
+Each page has an entry in `src/component-api/pages.ts`, keyed by its slug. The catalog reads it in the site and in the Node scripts, so the sidebar, the layout, the search index, the agent skill and the checks agree, and nothing reads it back from the page source.
 
-### 4.2 Slots
+- `title`: (Required) The page heading, and the name the sidebar, the search index, the API index and the agent skill use.
+- `apis`: (Optional) The `api.ts` folders in the order the page shows their tables, such as `["control-group", "button"]`. List one of another page to show its table too, as Checkbox does with `field-group`. The page's own `api.ts` files not listed follow, by folder.
+- `base`: (Optional) The slug of the page whose component this page's control goes in, such as `field` on the Text field page. Its component joins the page's own in the import line and the agent skill, and the sidebar lists the page under that page's group.
+- `examples`: (Optional) The examples the agent skill reference shows, `["Basics"]` by default. Each must be an `<AutoExample>` on the page.
+- `features`: (Optional) The exceptions to the computed Browser support: `core` adds ids the page gets from the core sheets, `ignore` drops ids its stylesheets use that the page doesn't rely on.
+- `fallbacks`: (Optional) `{ [id]: sentence }`, rendered under the chips: for each feature of the page some browser lacks, what the component does without it ("Without `overlay`, the page can cover the menu while it fades out."). Read it off the component CSS, `packages/opui/css/compat/` and the features data, check it in the browser when you can, and never say more than the CSS does. `pnpm check-browser-support` says which ids need one.
+- `uses`: (Optional) The `api.ts` folders of other pages whose components the page's examples use without showing their tables, such as `character-count` on the Textarea page. Their components join the import line and their elements the installed files.
 
-- `title`: (Required) The page heading.
+**Browser support** shows `featuresOf(slug)`: the modern features the component's own CSS relies on, which a reader would check before adopting it. The catalog finds them in the rules of the page's stylesheets that its HTML examples and `api.ts` classes can match, with the patterns in `packages/opui/scripts/features.mjs`, and in the HTML of its examples (`HTML_FEATURES` in `src/component-api/browser-features.mjs`), then applies the `features` exceptions. Every page also counts `SHARED_FEATURES` in [src/utils/browser-support.ts](../../utils/browser-support.ts), the features of the theme and core sheets, so the versions show the true minimum. The patterns leave out the library-wide basics every stylesheet shares: logical margins, insets and sizes (`logical-properties` stands for `overflow-block` and `overflow-inline`, which pages list), `:focus-visible`, `forced-colors`, masks, `overscroll-behavior`, `appearance`, `aspect-ratio`, `::backdrop`, the individual transform properties and the viewport unit variants, and long-settled features such as `:not()`, `clip-path`, `grid`, `flexbox-gap`, `isolation`, `object-fit`, `min-max-clamp` and `sticky-positioning`. Widely available features that still date a component, such as `container-queries`, `overflow-clip` and `scroll-snap`, have patterns.
+
+**Installation** lists the stylesheets and elements of the page's `api.ts` files and the ones it `uses`, and puts the stylesheets another page owns under Dependencies. A page owns the stylesheet named after it or after one of its source folders, and a family's `base` page leaves a member's stylesheets to the member's page. The catalog computes it, and the test names in `tests/unit/catalog.test.ts` state the rules.
+
+### 4.2 Props
+
+- `changelogPaths`: (Optional) `{ path, type }` entries the changelog follows on top of the files the page owns (`filesOf` in [src/component-api/catalog.ts](../../component-api/catalog.ts)). Add only what that leaves out, such as a component of another page or the paths the page had before a rename.
+- `heroAnatomy`: (Optional) Renders the `anatomy` slot at the top of the page instead of in its own section.
+- `installationSnippets`: (Optional) `{ title, code, lang }` objects, extra Installation files after the catalog's, such as the theme tokens on the Callout page.
+- `overline`: (Optional) Sidebar and breadcrumb overline, `"Components"` by default.
+- `seeAlsoLinks`: (Optional) `{ name, href }` entries for the "See also" section.
+- `showToc`: (Optional) Shows the table of contents, `true` by default.
+- `description`, `image`: (Optional) Page meta. `description` defaults to the `preamble` text.
+
+### 4.3 Slots
+
+- `title`: (Optional) The heading of a page without page data, such as the components index.
 - `preamble`: (Optional) Introductory text.
-- `default`: Main documentation content.
-- `anatomy`: (Optional) Component's internal structure visualization.
-- `accessibility`: (Optional) Accessibility notes.
-- `installation`: (Optional) Extra context above installation tabs.
+- `default`: The main content.
+- `anatomy`: (Optional) An `<Anatomy>` diagram (see 5.4).
+- `usage`: (Required on component pages) The `Usage` partial (see 5.7).
+- `accessibility`: (Optional) Accessibility notes and the `KeyboardSupport` partial (see 5.8).
+- `installation`: (Optional) Text above the files in the Manual installation tab.
+- `under-the-hood`: (Optional) Rendered as "Under the hood", after the API tables.
 
 ## 5. Components & Patterns
 
-### 5.1 `<Example>` and Demos
+### 5.1 `<Example>`
 
-- **Layout**: Use `row` or `column`. Use `centered` to center items, `spacious` for more padding.
-- **No outer layout wrapper in example files**: Files in `src/component-examples/` must not wrap _all_ of their content in a single outer `<div class="example-row">` or `<div class="example-column">`. `<Example row>` / `<Example column>` already applies that class to the surrounding `.example-preview` in [src/components/Example/Example.astro](../../components/Example/Example.astro), so the wrapper is redundant. Inner `example-row` / `example-column` groupings are still allowed when a single example legitimately needs to be split into multiple sibling rows/columns (e.g., one row per variant).
-- **Preview**: Use `Example.Preview` with `slot="preview-html"` or `slot="preview-astro"`.
-- **Code**: Use `Example.Code` with `slot="code-html"` or `slot="code-astro"`. The HTML route falls back to the prettified preview HTML when `code-html` isn't authored, so an explicit `code-html` is only needed when the snippet must differ from the rendered preview (e.g., to hide doc-only wrappers - see the `*Code.astro` pattern in §2). Use `slot="code-js"` for JS-driven demos where the source is JavaScript regardless of the active framework (e.g., Toast).
-- **Controls**: Use `slot="controls"` for interactive elements (like `UISwitch`) that control the preview state.
+- **Layout**: `row` or `column`, `centered` to center items, `spacious` for more padding, `wide` to fill the content column past the `80ch` text measure (any direct child of a section can opt in with the `is-wide` class). `<AutoExample>` takes all of them but `wide`.
+- **Controls**: `slot="controls"` for elements that change the preview, also on `<AutoExample>`.
+- **Manual form**: `Example.Preview` in `preview-<framework>` slots and `Example.Code` in `code-<framework>` slots. The code tab shows the active framework's code slot, then `code-html`, then `code-js` (a JavaScript source for every framework), and on HTML pages the prettified preview. `showCode={false}` drops it.
 
 ### 5.2 API Documentation
 
-**DO NOT hardcode API tables.** API resolution is automatic when the page sets `slug="..."` on `<Component>`: the layout globs `src/component-api/<slug>/<Label>.astro` for every framework in `FRAMEWORKS`. You only need the `apis` prop for non-standard layouts (e.g., shared API folders like `field-api.astro`, or multiple API tables per page).
+Never hardcode an API table. Describe the component once in `src/component-api/<slug>/api.ts` ([src/component-api/AGENTS.md](../../component-api/AGENTS.md)): it renders the props, slots and parts tables of every framework, the HTML modifiers table and the `<Anatomy>` diagram.
 
-- Markdown files in `src/component-api/` should use tables with: `Type`, `Modifiers`, `Default`, `Description`.
-- Link `Type` values to relevant sections (e.g., `[Variants](#variants)`).
+### 5.3 `<UICallout>`
 
-### 5.3 `<UICallout>` (Alerts & Info)
-
-- **Severity**: `ok`, `warning`, `critical`, or default (blue).
-- **Wrapping**: Always wrap in `<div class="ui-not-rich-text">`.
-- **Content**: If multiple paragraphs/lists, wrap content in `<div class="ui-rich-text">`.
+Put `<UICalloutIcon />` and then `<UICalloutContent>` in it, the content with an optional plain heading such as `<h3>` first, and wrap the callout in `<div class="ui-not-rich-text">` or an `<Anatomy>` (`tests/unit/docs-pages.test.ts`). Wrap more than one paragraph or list in `<div class="ui-rich-text">`: the text styles stop at `.ui-not-rich-text`, so the paragraphs would lose their spacing.
 
 ### 5.4 Anatomy Section
 
-Use the `anatomy` slot for internal structure visualization.
+The `anatomy` slot holds one `<Anatomy>` ([src/components/Anatomy.astro](../../components/Anatomy.astro)) around one Astro instance of the component, which every framework page shows.
 
-- **Only Astro**: The anatomy section is purely visual documentation. Do not provide multiple templating-language examples (HTML, Vue, React, etc.). Use a single `.astro` file with the `.anatomy` class applied to the component instance. Use `slot="preview-astro"` on `Example.Preview`. Do not provide an `Example.Code` snippet.
-- **Visuals**: Apply an `.anatomy` class to the UI component instance.
-- **Styles**: Use `<style is:global>` to define diagnostic outlines (e.g., `outline: var(--_anatomy-border-gray)`).
+- The diagram reads `root` and `parts` from the page's `api.ts`. Every part needs a `selector` that matches inside the instance. Pass `api={...}` when it documents another component's parts, such as `listItemApi` on the List page.
+- Fill every part so each one has a box to frame, and keep normally hidden parts visible with props or inline `style` (`open` on Accordion, `--_button-disabled-opacity: 1` on Carousel).
+- Constrain a subject that would stretch with `style` (`inline-size: 18rem`), and enlarge a small one with the `zoom` prop.
 
 ### 5.5 Interactivity (JavaScript)
 
-Place logic in a `<script>` tag.
-
-- Use specific IDs to avoid global conflicts.
-- Wrap logic in a function and call it on `astro:after-swap` for View Transitions.
+- Name ids in examples `<slug>-<example>-<n>`, with an optional part suffix (`dialog-basics-1-title`) and, for a part of a list item, its index (`file-upload-items-1-label-0`), the same in every format. The parity test checks them, and `tests/unit/example-ids.test.ts` that every id in the HTML examples is unique and resolves.
+- Write the React, Solid, Svelte and Vue versions of a script example by hand, with state where the `<script>` changes the DOM, and list them in `scripts/hand-written-examples.json`. They do what the `<script>` does. `tests/unit/example-scripts.test.ts` checks that an HTML example imports the modules its markup needs.
+- The site uses cross-document view transitions (`@view-transition` in `base.css`), not `<ClientRouter>`, so scripts run on every page load. Don't listen for `astro:after-swap`.
 
 ### 5.6 `<Conditional>` (Framework-Specific Content)
 
-Use `<Conditional>` to display different text or HTML content for different frameworks. This is ideal for descriptions or instructions that only apply to a specific framework (e.g., explaining an `aria-label` attribute for HTML vs. a `label` prop for Astro).
+- **Slots**: the ids in `FRAMEWORKS` ([src/utils/framework.js](../../utils/framework.js)), plus `components`, the text every framework but HTML shares. A page shows the active framework's slot, then `components` (except on HTML), then `html`. A Nunjucks page without a `nunjucks` slot shows the `astro` one first.
+- **One copy per wording**: write the shared text once in `components` and the HTML text in `html`. Give a framework its own slot only where its text differs, such as `bind:group` for Svelte, `v-model` for Vue, `className` for React, or a slot or prop each framework names differently.
+- **`as`**: the wrapper tag, `span` by default, `p` for a paragraph, `div` around block content.
 
-- **Slots**: Named after the framework ids defined in `FRAMEWORKS` ([src/utils/framework.js](../../utils/framework.js)). Today: `html`, `astro`.
-- **Props**: `as` (optional). Defaults to `span` for inline content. Use `as="div"` or `as="p"` for block-level content.
-- **Resolution**: Server-rendered. The component reads `Astro.currentLocale` (driven by URL routing) and emits only the matching slot. Falls back to the default framework's slot if the active framework's slot is not authored.
+```astro
+<Conditional as="p">
+  <Fragment slot="components">
+    Choose between four sizes with the <code>size</code> prop.
+  </Fragment>
+  <Fragment slot="html">
+    Choose between four sizes with <code>.ui-x-small</code>,
+    <code>.ui-small</code> and <code>.ui-large</code>.
+  </Fragment>
+</Conditional>
+```
 
-## 6. Content Generation & Best Practices
+When a sentence differs only by the prop and the class it names, use `<PropOrClass prop='variant="filled"' class=".ui-filled" />` ([src/components/PropOrClass.astro](../../components/PropOrClass.astro)) inline instead, so it's written once.
 
-- **Analytical Examples**: Show sections for each major variant, size, and state found in CSS/source.
-- **Modifier Descriptions**: Section descriptions should focus on **actionable modifiers** (props or CSS classes).
-  - **Include** when explaining how to change the component (e.g., "Set the `orientation` prop to change the button group layout" or "Resize any button with the `.ui-small` and `.ui-large` classes").
-  - **Omit** when the heading is self-explanatory and the configuration is static or default (e.g., "Image", "Letter", or "Icon" sections for an Avatar). If the section merely showcases a built-in capability without requiring specific prop-based modification logic to understand, skip the description to avoid "stating the obvious."
-  - **Framework-Specific Counterparts**: Descriptions should always have framework-specific counterparts when referring to implementation details (like props vs. classes). Use the `<Conditional>` component to ensure the technical guidance matches the active framework's URL.
-- **Functional Parity**: Ensure that HTML examples are just as functional and complete as their Astro counterparts. Both versions should result in the same visual and functional output in their respective previews.
-- **Code Example Intent**: Code examples should be **sparse and minimal**. Focus on highlighting the most important change or point of the demo rather than being an exhaustive mirror of the preview's implementation.
-- **No Fluff**: Stick to direct, technical descriptions. No conversational filler.
-- **Alphabetical Order**: Organize imports and props alphabetically where possible.
+### 5.7 Usage
 
-## 7. Key Learnings & Debugging
+Every component page fills the `usage` slot with `<Usage slot="usage">` ([partials/Usage.astro](partials/Usage.astro)), one `<li slot="when">` or `<li slot="when-not">` per item. The partial adds the "When to use" and "When not to use" headings, and a link to `#when-to-use` or `#when-not-to-use` opens the accordion. The layout and the partials own the `usage`, `when-to-use`, `when-not-to-use` and `keyboard-support` ids, so a page never writes them. `tests/unit/docs-sections.test.ts` counts the items.
 
-- **Framework Routing**: Every framework lives under its own prefix (e.g. `/html/components/button`, `/astro/components/button`). The active framework comes from `Astro.currentLocale` and flows into `<Conditional>`, `<Example>`, and `<ComponentAPI>` automatically. Legacy unprefixed URLs redirect to the default framework variant.
-- **Adding a New Framework**: Add the framework to `FRAMEWORKS` in [src/utils/framework.js](../../utils/framework.js) and a row to the `FRAMEWORK_BRANDING` map in [src/pages/index.astro](../../pages/index.astro). Then drop the per-component content into the right folders - `src/component-examples/<component>/<Name>.<ext>` for each example and `src/component-api/<component>/<Label>.astro` for the API table. `<AutoExample>` and the auto-API resolver pick those up without doc-page edits. Any sections still using the manual `<Example>` form will need `preview-<id>` / `code-<id>` slots added alongside the existing ones.
-- **Line Highlighting**: Use the `ins`, `del`, or `mark` props with array syntax (e.g., `mark={[1, 5, 10]}`).
-  - **1-indexed**: Highlights are 1-indexed. The opening `---` of an Astro file is line 1.
-  - **Validation**: Cross-check that highlighted lines in Astro correspond to the same functionality in HTML.
-  - **Accuracy**: Use `cat -n path/to/file` in the terminal to verify indices.
-- **Path Resolution**: Inside `src/component-examples/`, prefer the `@opui/astro` alias for UI components and `@opui/css/...` for CSS imports rather than relative paths into the package.
-- **API prop vs. Hardcoding**: Always use the `apis` prop on `<Component />` instead of hardcoding `<BadgeAPI />` in the default slot. This ensures consistent positioning and styling.
-- **Internal Links in Prose**: Use canonical paths (e.g. `/components/text-field#file`) and let the docs site resolve them per request. Two primitives:
-  - **`<DocLink href="...">`** - drop-in replacement for `<a>` in shared docs content. SSR-resolves the href to the active framework variant (`/components/...` or `/astro/components/...`) at build time. Always prefer `DocLink` over a raw `<a>` for cross-doc links.
-  - **`Astro.locals.link("/path")`** - same resolution as a function. Use it for `href` props on components that render their own anchor (e.g. `Button`, `Chip`, `IconButton`, `ComponentCard`): `<Button href={link("/components/button")}>`.
-  - **Never** hard-code `/astro/...` or `/html/...` in doc prose; `DocLink` and `link` resolve to whichever variant the reader is currently on. The framework switcher chips on the homepage are the only exception (they intentionally name a specific variant).
-  - The `componentHrefFor` helper in [src/utils/components.ts](../../utils/components.ts) is still around for slug-only convenience in structural lists (sidebar, pagination, [ComponentList](../../components/ComponentList.astro)). For everything else, prefer `DocLink` / `Astro.locals.link`.
+- An item is a situation, with an example after "like", and links the section of the page that shows it.
+- A "When not to use" item names the situation, then the alternative: "Use a [Drawer]." Link it with `<DocLink>`, and give the sibling page the reverse item.
+- When an item rests on behavior, such as a drawer making the page behind it inert, check it.
+
+### 5.8 Accessibility and keyboard support
+
+- The `accessibility` slot holds what's specific to the component: how it gets its name, the roles it renders and what a screen reader gets from it. Leave the slot out when there's nothing specific to say. Check claims in the accessibility tree (Chromium DevTools, or `Accessibility.getFullAXTree` over CDP in Playwright), and say "Chromium" when that's the only browser you checked.
+- Render the keys of an interactive component (`keyboard` in its `api.ts`, see [src/component-api/AGENTS.md](../../component-api/AGENTS.md#keyboard-support-keyboard)) with `<KeyboardSupport />` ([partials/KeyboardSupport.astro](partials/KeyboardSupport.astro)), last in the `accessibility` slot. Pass `api={...}` when the keys sit on another `api.ts`, like `toggleGroupApi` on the Toggle page. Its children go between the heading and the table, for a note such as "These are Chromium's keys". `tests/unit/docs-sections.test.ts` checks it.
+
+## 6. Content
+
+- **Section length**: at most two short sentences: the default and the class or prop that changes it ("The select is outlined by default. Use `.ui-filled` for a filled background."), or a required JS import or accessibility attribute. Leave the text out when the heading and the example say it all (Avatar's Image). Never list values the example shows, explain how the CSS works or say why. The same goes for Usage items, Accessibility bullets and the preamble.
+- **Props or classes**: text that names a prop or a class has its framework counterpart, through `<Conditional>` or `<PropOrClass>`.
+- **Current facts only**: docs say what is true now, not what changed or when ("v6 renamed them all"). Version history belongs in the migration guide, the changelog and the What's new and Migrating callouts.
+- **Minimal code**: an example shows the point of its section, not every option.
+- **No prohibitions**: show what the user can do. Leave out "don't do this" notes about things the page doesn't cover, like "Don't add `role="region"` to the content". The "When not to use" list is the exception, and each item says what to use instead.
+- **Links**: write canonical paths (`/components/text-field#file`) with `<DocLink>`, or `Astro.locals.link("/path")` for the `href` of a component that renders its own anchor (`<Button href={link("/components/button")}>`). `tests/unit/docs-pages.test.ts` fails on a plain `<a>` to a docs page and on a framework prefix. Structural lists (sidebar, pagination, [ComponentList](../../components/ComponentList.astro)) use `componentHrefFor` from [src/utils/components.ts](../../utils/components.ts).

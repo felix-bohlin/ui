@@ -1,0 +1,614 @@
+---
+import {
+  Table,
+  TableBody,
+  TableColumn,
+  TableColumnGroup,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from "opui-css/astro"
+
+type Props = {
+  collapsible?: boolean
+  columns: { label: string; labelled?: boolean; width?: string }[]
+  disclosure?: boolean
+}
+
+const LIMIT = 6
+const GROUP = 3
+
+const { collapsible: allowCollapse = true, columns, disclosure } = Astro.props
+const source =
+  (await Astro.slots.render("default"))
+    .replace(/<td([^>]*)>\s*-\s*<\/td>/g, "<td$1 data-empty>-</td>")
+    .match(/<tr\b[\s\S]*?<\/tr>/g) ?? []
+const count = source.length
+const collapsible = allowCollapse && count > LIMIT + 2
+const list = source.map((row, position) => {
+  const beyond = collapsible && position >= LIMIT
+  let index = 0
+  return row
+    .replace(/^<tr\b/, beyond ? "<tr data-beyond" : "<tr")
+    .replace(
+      /<(t[dh])\b([^>]*)>([\s\S]*?)<\/\1>/g,
+      (_, tag, attributes, content) => {
+        const column = columns[index++]
+        const label = column?.labelled ? ` data-label="${column.label}"` : ""
+        const hidden = beyond ? ' hidden="until-found"' : ""
+        const described = disclosure && index === columns.length
+        const fold = described ? " data-fold" : ""
+        const body =
+          described || /\sdata-fold\b/.test(attributes)
+            ? `<details class="docs-table-fold"><summary>${column?.label}</summary>${content}</details>`
+            : content
+        return `<${tag}${attributes}${label}${hidden}${fold}>${body}</${tag}>`
+      },
+    )
+})
+const family = (row: string) =>
+  row.match(
+    /^<tr\b[^>]*>\s*<td\b[^>]*>\s*<code\b[^>]*>(--ui-[a-z0-9]+-)[^<]/,
+  )?.[1]
+const runs = list.reduce<{ prefix?: string; rows: string[] }[]>((all, row) => {
+  const prefix = family(row)
+  const last = all.at(-1)
+  if (last && prefix && last.prefix === prefix) last.rows.push(row)
+  else all.push({ prefix, rows: [row] })
+  return all
+}, [])
+const rows = runs
+  .map(({ prefix, rows: run }) =>
+    prefix && run.length >= GROUP
+      ? `<tr class="docs-table-group" aria-hidden="true"><td colspan="${columns.length}"><code>${prefix}*</code></td></tr>${run
+          .map((row) =>
+            row.replace(
+              `>${prefix}`,
+              `><span class="docs-table-prefix">${prefix}</span>`,
+            ),
+          )
+          .join("")}`
+      : run.join(""),
+  )
+  .join("")
+---
+
+<div
+  class="docs-table"
+  data-collapsed={collapsible ? "" : undefined}
+  data-count={collapsible ? count : undefined}
+  data-disclosure={disclosure ? "" : undefined}
+>
+  <div class="scroll">
+    <Table>
+      <TableColumnGroup>
+        {columns.map((column) => (
+          <TableColumn style={column.width && `width: ${column.width}`} />
+        ))}
+      </TableColumnGroup>
+      <TableHead>
+        <TableRow>
+          {columns.map((column) => <TableHeaderCell
+            >{column.label}</TableHeaderCell
+          >)}
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        <Fragment set:html={rows} />
+      </TableBody>
+    </Table>
+  </div>
+  {collapsible && <button
+    aria-expanded="false"
+    class="ui-button ui-outlined ui-small"
+    data-table-toggle
+    type="button"
+  >
+    Show all {count} rows
+  </button>}
+</div>
+
+<script>
+  const sync = (table: Element) => {
+    const collapsed = table.hasAttribute("data-collapsed")
+    table.querySelectorAll("tr[data-beyond] > *").forEach((cell) => {
+      if (collapsed) cell.setAttribute("hidden", "until-found")
+      else cell.removeAttribute("hidden")
+    })
+    const button = table.querySelector("[data-table-toggle]")
+    if (!button) return
+    button.setAttribute("aria-expanded", String(!collapsed))
+    button.textContent = collapsed
+      ? `Show all ${table.getAttribute("data-count")} rows`
+      : "Show fewer rows"
+  }
+
+  const collapse = new MutationObserver((records) =>
+    records.forEach(({ target }) => {
+      if (target instanceof Element) sync(target)
+    }),
+  )
+  document
+    .querySelectorAll(".docs-table[data-count]")
+    .forEach((table) =>
+      collapse.observe(table, { attributeFilter: ["data-collapsed"] }),
+    )
+
+  document.querySelectorAll("[data-table-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const table = button.closest(".docs-table")
+      if (!table) return
+      const collapsed = table.toggleAttribute("data-collapsed")
+      sync(table)
+      if (collapsed) button.scrollIntoView({ block: "nearest" })
+    })
+  })
+
+  document.addEventListener(
+    "beforematch",
+    (event) => {
+      if (event.target instanceof Element)
+        event.target
+          .closest(".docs-table[data-collapsed]")
+          ?.removeAttribute("data-collapsed")
+    },
+    true,
+  )
+
+  const expand = (row: Element, expanded: boolean) => {
+    row.toggleAttribute("data-expanded", expanded)
+    row
+      .querySelector(".docs-table-disclose")
+      ?.setAttribute("aria-expanded", String(expanded))
+    const button = row.querySelector(".docs-table-more > button")
+    button?.setAttribute("aria-expanded", String(expanded))
+    if (button) button.textContent = expanded ? "Less" : "More"
+    row
+      .querySelectorAll<HTMLDetailsElement>(":scope > * details")
+      .forEach((details) => {
+        if (details.open !== expanded) details.open = expanded
+      })
+  }
+
+  const disclose = (row: Element) => {
+    const first = row.firstElementChild
+    if (!first) return
+    const button = document.createElement("button")
+    button.className = "docs-table-disclose"
+    button.type = "button"
+    button.setAttribute("aria-expanded", "false")
+    button.setAttribute(
+      "aria-label",
+      `About ${(first.querySelector("code") ?? first).textContent?.trim()}`,
+    )
+    first.append(button)
+  }
+
+  const offer = (row: Element) => {
+    const last = row.lastElementChild
+    if (!last || row.hasAttribute("data-more")) return
+    if (row.closest("[data-disclosure]")) {
+      disclose(row)
+      row.setAttribute("data-more", "")
+      if (row.querySelector(":scope > * details[open]")) expand(row, true)
+      return
+    }
+    const more = document.createElement("span")
+    more.className = "docs-table-more"
+    const button = document.createElement("button")
+    button.type = "button"
+    button.setAttribute("aria-expanded", "false")
+    button.textContent = "More"
+    more.append(" ", button)
+    const details = last.querySelector(":scope > details")
+    if (details) details.before(more)
+    else last.append(more)
+    row.setAttribute("data-more", "")
+    if (row.querySelector(":scope > * > details[open]")) expand(row, true)
+  }
+
+  const withdraw = (row: Element) => {
+    row.querySelector(":scope > :last-child > .docs-table-more")?.remove()
+    row.querySelector(":scope > :first-child > .docs-table-disclose")?.remove()
+    row.removeAttribute("data-more")
+  }
+
+  const reset = (row: Element) => {
+    withdraw(row)
+    row.removeAttribute("data-expanded")
+    row
+      .querySelectorAll("[data-overflow]")
+      .forEach((cell) => cell.removeAttribute("data-overflow"))
+  }
+
+  const measure = (table: Element) => {
+    if (!table.checkVisibility({ contentVisibilityAuto: true })) return []
+    const grid = table.querySelector("table")
+    const narrow = !!grid && getComputedStyle(grid).display === "block"
+    return [
+      ...table.querySelectorAll("tbody > tr:not(.docs-table-group)"),
+    ].flatMap((row) => {
+      if (!narrow)
+        return row.hasAttribute("data-more") ? [() => reset(row)] : []
+      if (row.matches("[data-expanded], :has(> [hidden])")) return []
+      const cells = [
+        ...row.querySelectorAll(
+          ":scope > :not(:first-child, :last-child, [data-fold])",
+        ),
+        ...(row.matches("[data-disclosure] tr[data-more]")
+          ? row.querySelectorAll(
+              ":scope > :first-child > :not(.docs-table-disclose)",
+            )
+          : []),
+      ]
+      const over = cells.map((cell) => cell.scrollWidth > cell.clientWidth + 1)
+      const more =
+        over.includes(true) || !!row.querySelector(":scope > * > details")
+      return [
+        () => {
+          cells.forEach((cell, index) =>
+            cell.toggleAttribute("data-overflow", over[index]),
+          )
+          if (more) offer(row)
+          else withdraw(row)
+        },
+      ]
+    })
+  }
+
+  let frame = 0
+  const pending = new Set<Element>()
+  const resize = new ResizeObserver((entries) => {
+    entries.forEach((entry) => pending.add(entry.target))
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      const changes = [...pending].flatMap(measure)
+      pending.clear()
+      changes.forEach((change) => change())
+    })
+  })
+  document
+    .querySelectorAll(".docs-table")
+    .forEach((table) => resize.observe(table))
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return
+    const control = event.target.closest(
+      ".docs-table-more > button, .docs-table-disclose",
+    )
+    const line =
+      !control &&
+      !event.target.closest("a, button, input, label, summary, [tabindex]") &&
+      event.target.closest(
+        "[data-disclosure] tr[data-more] > :not(:last-child, [data-fold])",
+      )
+    const row = (control || line || undefined)?.closest("tr")
+    if (row) expand(row, !row.hasAttribute("data-expanded"))
+  })
+
+  document.addEventListener(
+    "toggle",
+    (event) => {
+      const details = event.target
+      if (!(details instanceof HTMLDetailsElement)) return
+      const row = details.closest(".docs-table tr")
+      if (row?.hasAttribute("data-more")) expand(row, details.open)
+    },
+    true,
+  )
+</script>
+
+<style>
+  .docs-table {
+    container-type: inline-size;
+    display: grid;
+    justify-items: center;
+    margin-block-end: var(--size-4);
+
+    > button {
+      margin-block-start: calc(-1 * var(--size-6));
+      position: relative;
+    }
+  }
+
+  .scroll {
+    inline-size: 100%;
+    overflow-x: auto;
+
+    > :global(table) {
+      inline-size: 100%;
+      margin: 0;
+      table-layout: fixed;
+    }
+
+    :global(.docs-table-group) {
+      display: none;
+    }
+
+    @media screen {
+      :global(tr > [hidden="until-found"]) {
+        border-block: none;
+        padding-block: 0;
+      }
+
+      :global(tr:not(:has(> :not([hidden="until-found"])))) {
+        contain: strict;
+        display: block;
+      }
+    }
+
+    @media print {
+      :global([hidden="until-found"]) {
+        content-visibility: visible;
+      }
+    }
+  }
+
+  .docs-table[data-collapsed] {
+    .scroll {
+      mask-image: linear-gradient(
+        black calc(100% - var(--size-10)),
+        transparent
+      );
+    }
+
+    @media screen {
+      :global(tbody > .docs-table-group:has(+ tr[data-beyond])) {
+        display: none;
+      }
+    }
+  }
+
+  .docs-table:not([data-collapsed]) > button {
+    margin-block-start: var(--size-3);
+  }
+
+  @container (width >= 36rem) {
+    .scroll {
+      :global(.docs-table-fold > summary) {
+        display: none;
+      }
+
+      :global(.docs-table-fold::details-content) {
+        content-visibility: visible;
+      }
+    }
+  }
+
+  @container (width < 36rem) {
+    .scroll > :global(table) {
+      display: block;
+
+      :global(colgroup) {
+        display: none;
+      }
+
+      :global(thead) {
+        block-size: 1px;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+      }
+
+      :global(tbody) {
+        display: block;
+      }
+
+      :global(tr) {
+        align-items: baseline;
+        border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+        column-gap: var(--size-3);
+        display: flex;
+        flex-wrap: wrap;
+        padding-block: var(--size-2);
+        padding-inline: var(--size-3);
+        row-gap: var(--size-1);
+      }
+
+      :global(tbody > tr:last-child) {
+        border-block-end: none;
+      }
+
+      @media screen {
+        :global(tr:has(> [hidden="until-found"])) {
+          border-block-end: none;
+          padding-block: 0;
+          row-gap: 0;
+        }
+      }
+
+      :global(tr.docs-table-group) {
+        background-color: var(--ui-surface-filled);
+        display: block;
+        padding-block: var(--size-1);
+      }
+
+      :global(.docs-table-group code) {
+        background-color: transparent;
+        color: var(--ui-text);
+        padding: 0;
+      }
+
+      :global(.docs-table-prefix) {
+        block-size: 1px;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+      }
+
+      :global(tr > *) {
+        background-color: transparent;
+        border: none;
+        border-radius: 0;
+        display: block;
+        padding: 0;
+      }
+
+      :global(tr > :not(:first-child, :last-child)) {
+        min-inline-size: 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      :global(tr > [data-overflow]) {
+        mask-image: linear-gradient(
+          to right,
+          black calc(100% - var(--size-8)),
+          transparent
+        );
+      }
+
+      :global(tr > [data-fold]) {
+        flex-basis: 100%;
+      }
+
+      :global(tr[data-more] > [data-fold]:not(:has(> details[open]))) {
+        position: absolute;
+      }
+
+      :global(tr[data-expanded] > *) {
+        mask-image: none;
+        white-space: normal;
+      }
+
+      :global(tr[data-expanded] > [data-overflow]) {
+        flex-basis: 100%;
+      }
+
+      :global(tr[data-more] > :last-child details:not(.docs-table-fold)[open]) {
+        margin-block-start: var(--size-2);
+      }
+
+      :global(tr[data-more] details > summary) {
+        display: none;
+      }
+
+      :global(.docs-table-more > button) {
+        background: none;
+        border: none;
+        color: var(--ui-primary-text);
+        cursor: pointer;
+        font: inherit;
+        font-weight: var(--ui-font-weight-label);
+        padding: 0;
+      }
+
+      :global(tr > :is([data-drawn], [data-empty])) {
+        display: none;
+      }
+
+      :global(tr code[data-default]) {
+        background-color: var(--ui-text);
+        color: var(--ui-surface);
+      }
+
+      :global(tbody > tr[hidden]) {
+        display: none;
+      }
+
+      :global(tr > :first-child) {
+        flex-grow: 1;
+        font-weight: var(--ui-font-weight-label);
+      }
+
+      :global(tr > :last-child) {
+        flex-basis: 100%;
+      }
+
+      :global(tr > [data-label]:not(:first-child, :last-child)::before) {
+        color: var(--ui-text);
+        content: attr(data-label) / "";
+        margin-inline-end: var(--size-1);
+      }
+    }
+
+    .docs-table[data-disclosure] .scroll {
+      :global(tr[data-more]) {
+        padding-inline-end: calc(var(--size-3) + var(--size-7));
+        position: relative;
+      }
+
+      :global(tr[data-more]:not([data-expanded])) {
+        cursor: pointer;
+        flex-wrap: nowrap;
+      }
+
+      :global(tr[data-more]:not([data-expanded]) > :first-child) {
+        align-items: center;
+        column-gap: 0.25em;
+        display: flex;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      :global(tr[data-more]:not([data-expanded]) > :first-child > *) {
+        flex-shrink: 4;
+        min-inline-size: 0;
+        overflow: hidden;
+      }
+
+      :global(
+        tr[data-more]:not([data-expanded]) > :first-child > :first-child
+      ) {
+        flex-shrink: 0;
+        max-inline-size: 100%;
+      }
+
+      :global(
+        tr[data-more]:not([data-expanded]) > :first-child > [data-overflow]
+      ) {
+        mask-image: linear-gradient(
+          to right,
+          black calc(100% - var(--size-6)),
+          transparent
+        );
+      }
+
+      :global(tr[data-more]:not([data-expanded]) > :not(:first-child)) {
+        flex-shrink: 1;
+        max-inline-size: 50%;
+        min-inline-size: 4em;
+        text-align: end;
+      }
+
+      :global(tr[data-more]:not([data-expanded]) br) {
+        display: none;
+      }
+
+      :global(.docs-table-disclose) {
+        background: none;
+        block-size: calc(1lh + var(--size-2));
+        border: none;
+        color: var(--ui-text);
+        cursor: pointer;
+        display: grid;
+        font: inherit;
+        inline-size: var(--size-7);
+        inset-block-start: var(--size-1);
+        inset-inline-end: var(--size-1);
+        padding: 0;
+        place-items: center;
+        position: absolute;
+
+        &::before {
+          background-color: currentColor;
+          block-size: 1rem;
+          content: "";
+          inline-size: 1rem;
+          mask: var(--ui-icon-expand) center / contain no-repeat;
+          transition: rotate 0.2s;
+        }
+
+        &[aria-expanded="true"]::before {
+          rotate: 180deg;
+        }
+      }
+    }
+  }
+</style>

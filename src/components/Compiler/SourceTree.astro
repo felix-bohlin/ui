@@ -1,0 +1,492 @@
+---
+import { Switch } from "opui-css/astro"
+import { compiler } from "./compiler"
+import { read } from "./source"
+import TreeNode, { type Node } from "./TreeNode.astro"
+
+const owner = "SourceTree.astro"
+const file = "packages/opui/components/Timeline/Timeline.astro"
+const source = read(file)
+
+const { loadApis, namedComponent } = await compiler()
+await loadApis()
+const component = await namedComponent(source, file)
+
+const templateStart = source.indexOf("---", source.indexOf("---") + 3) + 3
+let cursor = templateStart
+
+const lineOf = (marker: string, from = cursor) => {
+  const at = source.indexOf(marker, from)
+  if (at === -1) {
+    throw new Error(`${owner}: ${file} no longer has ${JSON.stringify(marker)}`)
+  }
+  cursor = at
+  return source.slice(0, at).split("\n").length
+}
+
+type Reads = {
+  contexts: string[]
+  derived: string[]
+  loop: string[]
+  props: string[]
+  slots: string[]
+}
+
+const drawn = (reads?: Reads) => {
+  if (reads && reads.contexts.length + reads.derived.length > 0) {
+    throw new Error(
+      `${owner}: a value reads a context or a const, which the figure doesn't draw`,
+    )
+  }
+  return reads
+}
+
+const readsOf = (given?: Reads) => {
+  const reads = drawn(given)
+  return [
+    ...(reads?.props ?? []).map((name) => ({ name, type: "prop" })),
+    ...(reads?.loop ?? []).map((name) => ({ name, type: "loop" })),
+    ...(reads?.slots ?? []).map((name) => ({ name, type: "slot" })),
+  ]
+}
+
+type TreeItem = {
+  attributes?: { code?: string; kind: string; name?: string; reads?: Reads }[]
+  children?: TreeItem[]
+  code?: string
+  component?: unknown
+  consequent?: TreeItem[]
+  inline?: boolean
+  item?: string
+  key?: string
+  list?: string
+  name?: string
+  reads?: Reads
+  tag?: string
+  test?: string
+  type: string
+  value?: string
+}
+
+const toNodes = (items: TreeItem[]): Node[] =>
+  items.map((item) => {
+    if (item.type === "element") {
+      const line = lineOf(`<${item.tag}`)
+      const start = cursor
+      const attributes: Node[] = (item.attributes ?? []).map((attribute) => {
+        const spread = attribute.kind === "spread"
+        return {
+          children: [],
+          kind: "attribute",
+          label: spread
+            ? `{...${attribute.code}}`
+            : attribute.kind === "class"
+              ? "class:list"
+              : `${attribute.name}`,
+          line: lineOf(spread ? `{...${attribute.code}}` : "class:list", start),
+          reads: readsOf(attribute.reads),
+          tone: "neutral",
+        }
+      })
+      cursor = source.indexOf(">", cursor)
+      return {
+        children: [...attributes, ...toNodes(item.children ?? [])],
+        kind: item.component ? "component" : "element",
+        label: `<${item.tag}>`,
+        line,
+        reads: [],
+        tone: item.component ? "info" : "accent",
+      }
+    }
+    if (item.type === "each") {
+      const line = lineOf(`${item.list}?.map(`)
+      return {
+        children: toNodes(item.children ?? []),
+        kind: "loop",
+        label: item.list ?? "",
+        line,
+        note: `as ${item.item}, keyed by ${item.key}`,
+        reads: readsOf(item.reads),
+        tone: "success",
+      }
+    }
+    if (item.type === "if") {
+      const line = lineOf(`{${item.test} &&`)
+      return {
+        children: toNodes(item.consequent ?? []),
+        kind: "condition",
+        label: item.test ?? "",
+        line,
+        reads: readsOf(item.reads),
+        tone: "warning",
+      }
+    }
+    if (item.type === "expression") {
+      return {
+        children: [],
+        kind: "value",
+        label: `{${item.code}}`,
+        line: lineOf(`{${item.code}}`),
+        reads: readsOf(item.reads),
+        tone: "neutral",
+      }
+    }
+    if (item.type === "slot") {
+      return {
+        children: [],
+        kind: "slot",
+        label: item.name ?? "",
+        line: lineOf("<slot"),
+        reads: [],
+        tone: "critical",
+      }
+    }
+    if (item.type === "text" && !item.value?.trim()) {
+      if (item.value !== "\n") {
+        throw new Error(
+          `${owner}: the figure draws a line break, not ${JSON.stringify(item.value)}`,
+        )
+      }
+      return {
+        children: [],
+        detail: item.inline ? "kept as one space" : "dropped",
+        kind: "line break",
+        label: "⏎",
+        reads: [],
+        tone: "neutral",
+      }
+    }
+    if (item.type === "text") {
+      return {
+        children: [],
+        kind: "text",
+        label: JSON.stringify(item.value),
+        reads: [],
+        tone: "neutral",
+      }
+    }
+    throw new Error(`${owner}: no picture for a ${item.type} node`)
+  })
+
+const tree = toNodes(component.tree as TreeItem[])
+
+const rowBudget = 66
+const rows = (nodes: Node[], depth = 0): { size: number; text: string }[] =>
+  nodes.flatMap((node) => {
+    const text = [
+      node.kind,
+      node.label,
+      node.detail,
+      node.note,
+      node.line && `line ${node.line}`,
+    ]
+      .filter(Boolean)
+      .join(" ")
+    return [
+      { size: text.length + depth * 4, text },
+      ...rows(node.children, depth + 1),
+    ]
+  })
+const widest = rows(tree)
+  .toSorted((a, b) => a.size - b.size)
+  .at(-1)
+if (widest && widest.size > rowBudget) {
+  throw new Error(
+    `${owner}: the row ${JSON.stringify(widest.text)} takes ${widest.size} characters, more than the ${rowBudget} the 56ch container query in the style was measured for: measure the longest row in each theme, raise the query to the most it needs and the budget to the new row`,
+  )
+}
+
+const count = (nodes: Node[], detail: string): number =>
+  nodes.reduce(
+    (total, node) =>
+      total + (node.detail === detail ? 1 : 0) + count(node.children, detail),
+    0,
+  )
+const [root] = component.tree as TreeItem[]
+const loop = root?.children?.find((item) => item.type === "each")
+const condition = loop?.children?.[0]?.children?.find(
+  (item) => item.type === "if",
+)
+const claims = {
+  "exactly one line break is kept": count(tree, "kept as one space") === 1,
+  "the class list reads three props":
+    root?.attributes?.find((attribute) => attribute.kind === "class")?.reads
+      ?.props.length === 3,
+  "the condition reads description, a name the loop declares":
+    condition?.reads?.loop.join() === "description",
+  "the loop reads items": loop?.reads?.props.join() === "items",
+}
+const broken = Object.entries(claims).flatMap(([claim, holds]) =>
+  holds ? [] : [claim],
+)
+if (broken.length > 0) {
+  throw new Error(
+    `${owner}: inside-the-compiler.astro says ${broken.join(", ")}, which no longer holds`,
+  )
+}
+const lines = source.trimEnd().split("\n")
+---
+
+<figure class="source-tree ui-not-rich-text">
+  <figcaption class="source-tree-caption">
+    The tree <code>readComponent</code> builds from Timeline.astro. Each node
+    shows its line.
+  </figcaption>
+  <div class="source-tree-switch">
+    <Switch label="Show what each value reads" name="source-tree-reads" />
+  </div>
+  <div class="source-tree-grid">
+    <div class="source-tree-source">
+      <p class="source-tree-file"><code>Timeline.astro</code></p>
+      <pre class="source-tree-code"><code>{lines.map((text, index) => (
+        <span class="source-tree-source-line" data-line={index + 1}>{text}</span>
+      ))}</code></pre>
+    </div>
+    <div class="source-tree-panel">
+      <p class="source-tree-file">The tree</p>
+      <ul class="source-tree-root">
+        {tree.map((node) => (
+          <TreeNode node={node} />
+        ))}
+      </ul>
+    </div>
+  </div>
+</figure>
+
+<style is:global>
+  .source-tree {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--ui-space-4);
+    justify-items: stretch;
+    margin: var(--ui-space-6) 0;
+  }
+
+  .source-tree-caption {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+
+    & code {
+      font-weight: normal;
+    }
+  }
+
+  .source-tree-grid {
+    align-items: start;
+    display: grid;
+    gap: var(--ui-space-3);
+
+    @container (inline-size >= 44rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .source-tree-source,
+  .source-tree-panel {
+    background-color: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius-large);
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  .source-tree-file {
+    border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    margin: 0;
+    padding: var(--ui-space-2) var(--ui-space-4);
+
+    & code {
+      background: none;
+      font-family: var(--ui-font-family-code);
+      padding: 0;
+    }
+  }
+
+  .source-tree-code {
+    color: var(--ui-text-subtle);
+    counter-reset: source-tree-line;
+    font-family: var(--ui-font-family-code);
+    font-size: var(--ui-font-size-caption);
+    line-height: 1.6;
+    margin: 0;
+    overflow-x: auto;
+    padding-block: var(--ui-space-3);
+
+    & code {
+      background: none;
+      color: inherit;
+      display: grid;
+      font: inherit;
+      padding: 0;
+      white-space: pre;
+    }
+  }
+
+  .source-tree-source-line {
+    border-inline-start: 0.25rem solid transparent;
+    counter-increment: source-tree-line;
+    min-block-size: 1lh;
+    padding-inline-end: var(--ui-space-4);
+
+    &::before {
+      color: var(--ui-text-subtle);
+      content: counter(source-tree-line);
+      display: inline-block;
+      inline-size: 3ch;
+      margin-inline-end: var(--ui-space-3);
+      opacity: 0.6;
+      text-align: end;
+    }
+  }
+
+  .source-tree-root,
+  .source-tree-children {
+    display: grid;
+    gap: var(--ui-space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .source-tree-root {
+    container: source-tree / inline-size;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-caption);
+    padding: var(--ui-space-3) var(--ui-space-4);
+  }
+
+  .source-tree-children {
+    border-inline-start: var(--ui-border-width) solid var(--ui-border-color);
+    margin-block-start: var(--ui-space-1);
+    margin-inline-start: var(--ui-space-2);
+    padding-inline-start: var(--ui-space-1);
+
+    @container source-tree (inline-size >= 56ch) {
+      margin-inline-start: var(--ui-space-3);
+      padding-inline-start: var(--ui-space-3);
+    }
+  }
+
+  .source-tree-row {
+    align-items: baseline;
+    border-radius: var(--ui-radius-small);
+    display: grid;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-caption);
+    gap: var(--ui-space-1) var(--ui-space-2);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: var(--ui-space-1);
+
+    @container source-tree (inline-size >= 56ch) {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+    }
+
+    &:hover {
+      background-color: var(--ui-surface-tonal);
+    }
+  }
+
+  .source-tree-kind {
+    border-radius: var(--ui-radius-small);
+    font-size: var(--ui-font-size-caption);
+    font-weight: var(--ui-font-weight-label);
+    padding-inline: var(--ui-space-1);
+
+    &[data-tone="accent"] {
+      background-color: oklch(from var(--ui-primary) l c h / 16%);
+      color: var(--ui-primary-text);
+    }
+
+    &[data-tone="critical"] {
+      background-color: oklch(from var(--ui-critical) l c h / 16%);
+      color: var(--ui-critical-text);
+    }
+
+    &[data-tone="info"] {
+      background-color: oklch(from var(--ui-info) l c h / 16%);
+      color: var(--ui-info-text);
+    }
+
+    &[data-tone="neutral"] {
+      background-color: oklch(from var(--ui-neutral) l c h / 16%);
+      color: var(--ui-neutral-text);
+    }
+
+    &[data-tone="success"] {
+      background-color: oklch(from var(--ui-success) l c h / 16%);
+      color: var(--ui-success-text);
+    }
+
+    &[data-tone="warning"] {
+      background-color: oklch(from var(--ui-warning) l c h / 22%);
+      color: var(--ui-warning-text);
+    }
+  }
+
+  .source-tree-label {
+    background: none;
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-code);
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+
+  .source-tree-detail,
+  .source-tree-line,
+  .source-tree-note {
+    color: var(--ui-text-subtle);
+  }
+
+  .source-tree-note {
+    grid-column: 2 / -1;
+    grid-row: 2;
+
+    @container source-tree (inline-size >= 56ch) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  .source-tree-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ui-space-2);
+  }
+
+  .source-tree-line {
+    grid-column: -2;
+    white-space: nowrap;
+  }
+
+  .source-tree-reads {
+    color: var(--ui-text-subtle);
+    display: none;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+    grid-column: 1 / -1;
+    padding-inline-start: var(--ui-space-2);
+  }
+
+  .source-tree:has([name="source-tree-reads"]:checked) .source-tree-reads {
+    display: flex;
+  }
+
+  .source-tree-read {
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius-small);
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-code);
+    padding-inline: var(--ui-space-1);
+  }
+
+  .source-tree-read-type {
+    color: var(--ui-text-subtle);
+    font-family: var(--ui-font-family-body);
+    margin-inline-end: var(--ui-space-1);
+  }
+</style>

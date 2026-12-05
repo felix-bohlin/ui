@@ -471,6 +471,29 @@ test("a diff code block copies without its removed lines", async ({ page }) => {
   await expect(block.locator(".ui-floating[popover]")).toHaveText("Copied")
 })
 
+test("the migration prompt copies with the Markdown guide of the page's framework", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => {
+      document.documentElement.dataset.copied = text
+    }
+  })
+  await page.goto("/react/guide/migrating/")
+  const prompt = page.locator(".migration-prompt")
+  const text = await prompt.locator("pre").textContent()
+
+  await expect(prompt.locator("opui-copy:defined")).toBeAttached()
+  await expect(async () => {
+    await prompt.getByRole("button", { name: "Copy prompt" }).click()
+    expect(
+      await page.evaluate(() => document.documentElement.dataset.copied),
+    ).toBe(text)
+  }).toPass()
+  expect(text).toContain("https://opui.dev/react/guide/migrating.md")
+  await expect(prompt.locator(".ui-floating[popover]")).toHaveText("Copied")
+})
+
 test("highlights code with static ranges, also when it highlights again", async ({
   page,
 }) => {
@@ -682,6 +705,25 @@ test("in print, code blocks wrap and the sidebar, contents and footer are hidden
   ]) {
     await expect(page.locator(selector).first()).toBeHidden()
   }
+})
+
+test("in print, a collapsed docs table shows its rows as the expanded table does", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 794, width: 1123 })
+  await page.goto("/html/components/accordion/")
+  await page.emulateMedia({ media: "print" })
+  const table = page.locator(".docs-table[data-count]").first()
+  await expect(table).toHaveAttribute("data-collapsed")
+  const heights = () =>
+    table
+      .locator("tbody > tr")
+      .evaluateAll((rows) =>
+        rows.map((row) => Math.round(row.getBoundingClientRect().height)),
+      )
+  const collapsed = await heights()
+  await table.evaluate((element) => element.removeAttribute("data-collapsed"))
+  await expect.poll(heights).toEqual(collapsed)
 })
 
 for (const [path, selector, name, width] of [

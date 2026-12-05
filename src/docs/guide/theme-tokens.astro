@@ -23,7 +23,6 @@ const html = (text: string) => formatInline(text, Astro.locals.link)
 const DRAWN: Record<string, string> = {
   fontFamily: "font",
   fontWeight: "weight",
-  shadow: "shadow",
   strokeStyle: "stroke",
 }
 const drawing = (name: string, type?: string) =>
@@ -297,7 +296,8 @@ export const keywords = [
 
 <style>
   @container (width < 36rem) {
-    :global(tr[data-more]:not([data-expanded])) .token-example {
+    :global(tr[data-more]:not([data-expanded])) .token-example,
+    :global(tr[data-more]:not([data-expanded])) :first-child > .ui-chip {
       display: none;
     }
 
@@ -331,12 +331,6 @@ export const keywords = [
     &.hue {
       background-color: oklch(0.72 0.12 var(--token));
       border-radius: 50%;
-    }
-
-    &.shadow {
-      background-color: var(--ui-surface);
-      box-shadow: var(--token);
-      outline: 1px solid oklch(from var(--ui-text) l c h / 20%);
     }
 
     &.font {

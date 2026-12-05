@@ -147,7 +147,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
   } from "../../utils/theme"
   import { resolveOklch, switchPreset } from "../../utils/theme-brand"
   import { imageColor, parsePaste, type Paste } from "../../utils/theme-import"
-  import { resolveTokens } from "../../utils/tokens-export"
+  import { tokenProbes, type TokenFacts } from "../../utils/dtcg-tokens"
+  import { readTokens } from "../../utils/read-tokens"
+  import builderTokens from "../../utils/theme-builder-tokens.json"
   import {
     BALANCED_PRIMARY,
     BUILDER_TOKENS,
@@ -162,6 +164,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     isChanged,
     isFollow,
     matchOption,
+    nullIfBase,
     ownTokens,
     scaledValue,
     tidy,
@@ -766,17 +769,10 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       }
     }
 
-    const nullIfBase = (part: Update) =>
-      Object.entries(part).every(([token, written]) =>
-        same(token, written ?? undefined, baseOf(token)),
-      )
-        ? Object.fromEntries(Object.keys(part).map((token) => [token, null]))
-        : part
-
     const applyRemix = (remix: Remix) => {
       const update: Update = {}
       for (const part of remix.parts) {
-        Object.assign(update, nullIfBase(part.tokens))
+        Object.assign(update, nullIfBase(part.tokens, presetTokens(), defaults))
       }
       if (remix.brand) {
         dual.delete("brand")
@@ -789,12 +785,27 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     const renderTokenValues = () => {
       tokenTimer = 0
       if (tokensGroup.hidden) return
-      const resolved = resolveTokens(root)
+      const html = document.documentElement
+      const contrast =
+        html.classList.contains("ui-contrast-more") ||
+        (!html.classList.contains("ui-contrast-normal") &&
+          matchMedia("(prefers-contrast: more)").matches)
+          ? "more"
+          : "normal"
+      const resolved = readTokens({
+        modes: (["dark", "light"] as const).map((scheme) => ({
+          contrast,
+          name: scheme,
+          scheme,
+        })),
+        probes: tokenProbes(builderTokens as Record<string, TokenFacts>),
+      })
       for (const row of tokenRows) {
         const name = row.dataset.token!
         for (const scheme of ["dark", "light"] as const) {
           const cell = row.querySelector<HTMLElement>(`[data-${scheme}]`)!
-          const value = resolved[scheme][name] ?? ""
+          const reading = resolved[scheme][name]
+          const value = reading?.set ? reading.computed || reading.css : ""
           cell.querySelector("[data-text]")!.textContent = value || "unset"
           const swatch = cell.querySelector<HTMLElement>("[data-swatch]")!
           swatch.hidden = !value.startsWith("oklch(")
@@ -954,7 +965,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       } else if (control.kind === "choice" && event.type === "change") {
         const value = (target as HTMLInputElement | HTMLSelectElement).value
         if (target instanceof HTMLInputElement && !target.checked) return
-        write(nullIfBase(choiceTokens(control, value)))
+        write(
+          nullIfBase(choiceTokens(control, value), presetTokens(), defaults),
+        )
       } else if (control.kind === "range") {
         const number = Number((target as HTMLInputElement).value)
         target.setAttribute("aria-valuetext", formatRange(control, number))

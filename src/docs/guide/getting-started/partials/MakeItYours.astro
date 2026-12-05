@@ -1,0 +1,141 @@
+---
+import { Card, CardContent, CardHeader } from "opui-css/astro"
+import Code from "../../../../components/Code.astro"
+import DocLink from "../../../../components/DocLink.astro"
+import { npmTag } from "../../../../utils/release"
+
+const { framework, link } = Astro.locals
+const html = framework === "html"
+const macros = framework === "nunjucks"
+
+const cdn = `https://cdn.jsdelivr.net/npm/opui-css@${npmTag}`
+const theme = html
+  ? `<link rel="stylesheet" href="${cdn}/dist/opui.css" />
+<link rel="stylesheet" href="/theme.css" />`
+  : macros
+    ? `<link rel="stylesheet" href="/opui.css" />
+<link rel="stylesheet" href="/theme.css" />`
+    : `import "opui-css/css/imports.css"
+import "./theme.css"`
+const exampleTheme = html
+  ? [
+      {
+        code: `<link rel="stylesheet" href="${cdn}/themes/material.css" />`,
+        lang: "html",
+      },
+    ]
+  : macros
+    ? [
+        {
+          code: `// eleventy.config.mjs
+eleventyConfig.addPassthroughCopy({
+  "node_modules/opui-css/themes/material.css": "material.css",
+})`,
+          lang: "js",
+        },
+        {
+          code: `<link rel="stylesheet" href="/material.css" />`,
+          lang: "html",
+        },
+      ]
+    : [{ code: `import "opui-css/themes/material.css"`, lang: "ts" }]
+const check = html ? `npx opui-css@${npmTag} check` : "npx opui-css check"
+
+const steps = Array.from({ length: 16 }, (_, index) => index + 1)
+---
+
+<div class="make-it-yours">
+  <div class="starts">
+    <Card variant="outlined">
+      <CardHeader>
+        <h4>
+          <a class="ui-card-link" href={link("/guide/theming")}>Theming</a>
+        </h4>
+      </CardHeader>
+      <CardContent>
+        <p>
+          Ask your agent, or set a few broad settings by hand: colors, fonts,
+          corners and spacing.
+        </p>
+      </CardContent>
+    </Card>
+    <Card variant="outlined">
+      <CardHeader>
+        <h4>
+          <a class="ui-card-link" href={link("/theme-builder")}
+            >Theme builder</a
+          >
+        </h4>
+      </CardHeader>
+      <CardContent>
+        <p>
+          Start from a preset, shuffle, or paste a color or an image. You can
+          also paste a <code>theme.css</code>, including one an agent wrote, and
+          adjust it.
+        </p>
+        <span class="palette" aria-hidden="true">
+          {steps.map((step) => (
+            <span style={`background-color: var(--ui-color-${step})`} />
+          ))}
+        </span>
+      </CardContent>
+    </Card>
+  </div>
+  <p>Either way you get one <code>theme.css</code>. Load it after opui-css:</p>
+  <Code code={theme} lang={html || macros ? "html" : "ts"} />
+  <p>
+    Then pass its path to <code>{check}</code>, which finds a misspelled token
+    or a value that does nothing. Or start from one of the
+    <DocLink href="/guide/customizing#example-themes">example themes</DocLink>,
+    loaded the same way:
+  </p>
+  {exampleTheme.map(({ code, lang }) => (
+    <Code code={code} lang={lang} />
+  ))}
+</div>
+
+<style>
+  .make-it-yours {
+    display: grid;
+    gap: var(--size-3);
+
+    > * {
+      margin: 0;
+      min-inline-size: 0;
+    }
+  }
+
+  .starts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-3);
+
+    > :global(*) {
+      flex: 1 1 14rem;
+    }
+
+    h4 {
+      font-size: var(--ui-font-size-h6);
+      margin: 0;
+    }
+
+    p {
+      color: var(--ui-text);
+      font-size: var(--ui-font-size-small);
+      margin: 0;
+    }
+  }
+
+  .palette {
+    border-radius: var(--ui-radius-small);
+    display: grid;
+    forced-color-adjust: none;
+    grid-template-columns: repeat(16, 1fr);
+    margin-block-start: var(--size-3);
+    overflow: hidden;
+
+    > span {
+      block-size: var(--size-3);
+    }
+  }
+</style>

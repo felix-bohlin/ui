@@ -60,17 +60,17 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### avatar.css
 
-- `--_bg-color`: The background. Defaults to `--ui-avatar-bg-color`, else `--ui-primary`. An avatar with an `img` is always transparent.
-- `--_font-size`: The font size of initials. Defaults to `--ui-avatar-font-size`, else `--ui-font-size-body`, set by the size classes.
-- `--_icon-size`: The maximum width of an `svg`. Set by `.ui-x-small` and `.ui-small`.
-- `--_margin`: How much avatars in a `.ui-avatar-group` overlap. Set on the group.
-- `--_outline-color`: The ring around each avatar in a `.ui-avatar-group`. Defaults to `--ui-avatar-border-color`, else `--ui-surface`. Set on the group.
-- `--_outline-width`: Width of the ring around each avatar in a `.ui-avatar-group`. Set on the group.
-- `--_outlined-border-color`: The border of `.ui-outlined`. Defaults to `--ui-border-color`.
-- `--_size`: The width and height. Defaults to `--ui-control-size`, set by the size classes, which read `--ui-avatar-size-small` and `--ui-avatar-size-large` first.
-- `--_text-color`: The text and icon color. Defaults to `--ui-avatar-text-color`, else `--ui-on-primary`.
-- `--_tonal-bg-color`: The background of `.ui-tonal`. Defaults to `--ui-primary-tonal`, or the palette tint.
-- `--_tonal-text-color`: The text and icon color of `.ui-tonal`. Defaults to `--ui-on-primary-tonal`, or the palette text on the tint.
+- `--_bg-color`: The background. An avatar with an `img` is always transparent. Default: `--ui-avatar-bg-color`, then `--ui-primary`.
+- `--_font-size`: The font size of initials. Set by the size classes. Default: `--ui-avatar-font-size`, then `--ui-font-size-body`.
+- `--_icon-size`: The maximum width of an `svg`. Set by `.ui-x-small` and `.ui-small`. Default: `--ui-icon-size-large`.
+- `--_margin`: How much avatars in a `.ui-avatar-group` overlap. Set on the group. Default: `--ui-space-2`.
+- `--_outline-color`: The ring around each avatar in a `.ui-avatar-group`. Set on the group. Default: `--ui-avatar-border-color`, then `--ui-surface`.
+- `--_outline-width`: Width of the ring around each avatar in a `.ui-avatar-group`. Set on the group. Default: `--ui-border-width-large`.
+- `--_outlined-border-color`: The border of `.ui-outlined`. Default: `--ui-border-color`.
+- `--_size`: The width and height. Set by the size classes, which read `--ui-avatar-size-small` and `--ui-avatar-size-large` first. Default: `--ui-avatar-size`, then `--ui-control-size`.
+- `--_text-color`: The text and icon color. Default: `--ui-avatar-text-color`, then `--ui-on-primary`.
+- `--_tonal-bg-color`: The background of `.ui-tonal`. Default: `--ui-primary-tonal`, then `--ui-palette-tonal`.
+- `--_tonal-text-color`: The text and icon color of `.ui-tonal`. Default: `--ui-on-primary-tonal`, then `--ui-palette-on-tonal`.
 
 ## Theme tokens
 

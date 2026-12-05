@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
   appliesTo,
   describe,
@@ -9,7 +10,6 @@ import {
   slotNames,
   stylesheets,
 } from "../utils/component-source"
-import { themeTokenDescriptions } from "../utils/theme-token-descriptions"
 import { themeTokens } from "../utils/theme-tokens"
 import {
   frameworks,
@@ -141,11 +141,9 @@ export const cssVarRows = (...apis: ComponentApi[]) => {
       .flatMap(stylesheets)
       .flatMap((file) =>
         existsSync(file)
-          ? [
-              ...readFileSync(file, "utf8").matchAll(
-                /(?:var|style)\(\s*(--[a-z][\w-]*)/g,
-              ),
-            ].map((match) => match[1])
+          ? scanStylesheet(readFileSync(file, "utf8")).reads.map(
+              (read) => read.token,
+            )
           : [],
       ),
   )
@@ -153,7 +151,7 @@ export const cssVarRows = (...apis: ComponentApi[]) => {
     .map((token) => ({
       dark: token.dark,
       default: token.optional ? undefined : token.value,
-      description: themeTokenDescriptions[token.name] ?? "",
+      description: token.description,
       name: token.name,
     }))
     .sort(byName)

@@ -1,11 +1,15 @@
 {
+  "browser": ["packages/opui/tokens"],
   "files": [
     "packages/opui/icons",
     "packages/opui/skills/opui/references",
     "packages/opui/tokens.json",
     "public/search-index",
+    "src/component-api/local-defaults.json",
+    "src/tokens/tier-counts.json",
     "src/utils/icon-samples.json",
-    "src/utils/icon-sets.json"
+    "src/utils/icon-sets.json",
+    "src/utils/theme-builder-tokens.json"
   ],
   "sections": [
     "packages/opui/README.md",

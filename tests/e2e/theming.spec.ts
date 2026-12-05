@@ -1,6 +1,17 @@
+import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
+import { tokenData } from "../../packages/opui/bin/theme-rules.mjs"
 import { THEMES, computed, needs, openFixture, resolveColor } from "./fixtures"
+
+const SWITCHES = [
+  ...tokenData(JSON.parse(readFileSync("packages/opui/tokens.json", "utf8"))),
+]
+  .filter(([, facts]) => facts.kind === "switch")
+  .map(([name, facts]) => ({
+    name,
+    unset: facts.fallback?.[0] ?? facts.value,
+  }))
 
 const example = (page: Page, name: string) =>
   page.locator(`[data-example="${name}"]`)
@@ -143,4 +154,54 @@ test("the page's smooth scrolling follows --ui-motion", async ({ page }) => {
     element.style.setProperty("--ui-motion", "0")
   })
   expect(await computed(html, "scroll-behavior")).toBe("auto")
+})
+
+test("a switch set to a value outside its options computes to what unset means, and changes nothing", async ({
+  page,
+}) => {
+  expect(SWITCHES.map(({ name }) => name).toSorted()).toEqual([
+    "--ui-button-edge",
+    "--ui-button-focus",
+    "--ui-button-hover",
+    "--ui-choice-checked",
+    "--ui-contrast",
+    "--ui-control-disabled",
+    "--ui-link-focus",
+  ])
+  await page.evaluate(() => {
+    const extra = document.createElement("div")
+    extra.innerHTML = `<p><a class="ui-link" href="#switches">Read the switches</a></p><hr class="ui-divider" /><button class="ui-button" type="button" disabled>Save</button><label class="ui-checkbox"><input type="checkbox" checked /><span>Remember me</span></label><label class="ui-radio"><input type="radio" checked /><span>Weekly</span></label>`
+    document.body.append(extra)
+  })
+  const render = (name: string, value?: string) =>
+    page.evaluate(
+      ([name, value]) => {
+        const root = document.documentElement
+        if (value) root.style.setProperty(name, value)
+        const styles = [
+          ...document.querySelectorAll(
+            ".ui-button, .ui-checkbox, .ui-checkbox input, .ui-chip, .ui-divider, .ui-field, .ui-link, .ui-radio, .ui-radio input, .ui-toggle-button",
+          ),
+        ].flatMap((element) =>
+          [null, "::after", "::before"].map((pseudo) => {
+            const style = getComputedStyle(element, pseudo)
+            return [...style]
+              .map(
+                (property) =>
+                  `${property}: ${style.getPropertyValue(property)}`,
+              )
+              .join("; ")
+          }),
+        )
+        const switched = getComputedStyle(root).getPropertyValue(name)
+        root.style.removeProperty(name)
+        return { styles, value: switched }
+      },
+      [name, value] as const,
+    )
+  for (const { name, unset } of SWITCHES) {
+    const bogus = await render(name, "bogus")
+    expect(bogus.value, name).toBe(unset)
+    expect(bogus.styles, name).toEqual((await render(name)).styles)
+  }
 })

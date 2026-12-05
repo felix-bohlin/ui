@@ -122,9 +122,9 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### table.css
 
-- `--_ease`: Easing of the row and header shadow transitions. Defaults to `--ui-ease`.
-- `--_motion`: Motion multiplier for the row and header shadow transitions. `0` turns them off.
-- `--_radius`: Corner radius of the table and its corner cells. `--ui-table-radius`, or `--ui-radius` when a theme leaves it unset.
+- `--_ease`: Easing of the row and header shadow transitions. Default: `--ui-ease`.
+- `--_motion`: Motion multiplier for the row and header shadow transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_radius`: Corner radius of the table and its corner cells. Default: `--ui-table-radius`, then `--ui-radius`.
 - `--_scroll-shadow`: Shadow of the stuck header in `.ui-sticky-header`. Defaults to `--ui-shadow-scroll`.
 - `--_sticky-inset`: Distance from the top of the scroll container where the header of `.ui-sticky-header` sticks.
 
@@ -132,10 +132,10 @@ Outputs: `--_duration` and `--_row-duration`.
 
 ### sortable-table.css
 
-- `--_arrow-image`: The sort arrow after a header's label, as an image used for a mask.
-- `--_arrow-size`: Width and height of the sort arrow.
-- `--_ease`: Easing of the sort arrow's transitions. Defaults to `--ui-ease`.
-- `--_motion`: Motion multiplier for the transitions. `0` turns them off.
+- `--_arrow-image`: The sort arrow after a header's label, as an image used for a mask. Default: `--ui-icon-sort`.
+- `--_arrow-size`: Width and height of the sort arrow. Default: `--ui-icon-size-small`.
+- `--_ease`: Easing of the sort arrow's transitions. Default: `--ui-ease`.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
 
 Outputs: `--_duration`.
 

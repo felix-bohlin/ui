@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process"
 import { globSync, readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 import { expect, expectTypeOf, test } from "vitest"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import type { ComponentApi } from "../../src/component-api/types"
 import type { CalloutElement } from "../../packages/opui/elements/callout.js"
 import type { CharacterCountElement } from "../../packages/opui/elements/character-count.js"
@@ -37,8 +38,13 @@ console.log(JSON.stringify(errors))`,
   )
 
 const iconTokens = (source: string) =>
-  [...source.matchAll(/(?:-image|mask): var\(--ui-icon-([a-z-]+)\)/g)]
-    .map(([, role]) => role)
+  scanStylesheet(source)
+    .declarations.flatMap(({ property, value }) => {
+      const role =
+        /(?:-image|mask)$/.test(property) &&
+        value.match(/^var\(--ui-icon-([a-z-]+)\)/)?.[1]
+      return role ? [role] : []
+    })
     .toSorted()
 
 test("callout.css draws the icons of a toast from the icon tokens, and toaster.css draws none of its own", () => {

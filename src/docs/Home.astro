@@ -27,7 +27,7 @@ import { formatInline } from "../utils/format-inline"
 import { FRAMEWORKS, hrefFor, type FrameworkId } from "../utils/framework"
 import { posts } from "../utils/blog-posts"
 import { releaseVersion } from "../utils/release"
-import { OPTIONAL_GLOBALS, themeTokens, tokenTier } from "../utils/theme-tokens"
+import { themeTokens } from "../utils/theme-tokens"
 
 const description = "Design system. Components. Modern HTML & CSS."
 
@@ -48,9 +48,7 @@ const FRAMEWORK_BRANDING: Record<FrameworkId, { Logo: typeof AstroLogo }> = {
 }
 
 const globalTokens = themeTokens().filter(
-  (token) =>
-    tokenTier(token.name) === "global" &&
-    !(OPTIONAL_GLOBALS as readonly string[]).includes(token.name),
+  (token) => token.tier === "global" && !token.perComponent,
 ).length
 
 const featuredBlocks = allBlocks.filter((block) =>

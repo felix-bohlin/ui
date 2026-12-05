@@ -81,7 +81,7 @@ const steps = [
   {
     css: `
 .badge.dot {
-  --dot: var(--ui-space-2);
+  --dot: calc(0.5rem * var(--ui-density));
   --tx: calc((var(--dot) - 2px) * var(--sign-x));
   --ty: calc(var(--dot) * var(--sign-y));
 }

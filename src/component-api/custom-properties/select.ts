@@ -3,17 +3,16 @@ import type { CustomProperties } from "../types"
 export default {
   "--_bg-color": {
     description:
-      "Background of the picker. Set on `::picker(select)`; on the root it is the field background. Defaults to `--ui-surface-raised`.",
+      "Background of the picker. Set on `::picker(select)`; on the root it is the field background.",
     kind: "input",
   },
   "--_divider-gap": {
     description:
-      "Room the lines of `.ui-border-top` options take, with the line in its middle. Set on `::picker(select)` to twice `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-2`; smaller in `.ui-dense`.",
+      "Room the lines of `.ui-border-top` options take, with the line in its middle. Set on `::picker(select)`, smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_ease-move": {
-    description:
-      "Easing of the picker scale: `--ui-ease-move` while opening, if set, else `--_ease`.",
+    description: "Easing of the picker scale while it opens.",
     kind: "output",
   },
   "--_item-gap": {
@@ -22,23 +21,19 @@ export default {
     kind: "input",
   },
   "--_item-min-block-size": {
-    description:
-      "Least height of the options. Set on `::picker(select)` to `--ui-menu-item-size`, which falls back to `--ui-list-item-size`, then `--ui-control-size`.",
+    description: "Least height of the options. Set on `::picker(select)`.",
     kind: "input",
   },
   "--_item-padding-block": {
-    description:
-      "Vertical padding of the options. Set on `::picker(select)` to `--ui-menu-item-padding-block`, which falls back to `--ui-list-item-padding-block`, then `--ui-space-2`.",
+    description: "Vertical padding of the options. Set on `::picker(select)`.",
     kind: "input",
   },
   "--_padding-inline": {
-    description:
-      "Horizontal padding of the picker. Set on `::picker(select)` from `--ui-menu-padding-inline`, or `0px` when a theme leaves it unset.",
+    description: "Horizontal padding of the picker. Set on `::picker(select)`.",
     kind: "input",
   },
   "--_selected-bg-color": {
-    description:
-      "Background of the chosen option. Set on `::picker(select)` from `--ui-select-selected-bg-color`, else `--ui-selected`, else `--ui-primary` at `--ui-state-selected-alpha-accent`.",
+    description: "Background of the chosen option. Set on `::picker(select)`.",
     kind: "input",
   },
   "--_selected-indicator-offset": {
@@ -53,7 +48,7 @@ export default {
   },
   "--_selected-text-color": {
     description:
-      "Text color of the chosen option and its description. `--ui-select-selected-text-color`; when a theme leaves it unset, the option takes `--ui-on-selected`, else its own color.",
+      "Text color of the chosen option and its description. When a theme leaves both tokens unset, the option keeps its own color.",
     kind: "input",
   },
   "--_start-size": {

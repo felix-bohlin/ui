@@ -40,19 +40,19 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### typography.css
 
-- `--_flow-after`: Multiple of `--_flow-gap` below a rich text heading when `--ui-rich-text-heading-margin-block-end` is unset: 1 for `h1`, 0.75 for `h2` and 0.5 for `h3` to `h6`.
-- `--_flow-before`: Multiple of `--_flow-gap` above a rich text heading when `--ui-rich-text-heading-margin-block-start` is unset: 3 for `h1` and `h2`, 2 for `h3` and 1.5 for `h4` to `h6`.
-- `--_flow-gap`: Space between blocks in `.ui-rich-text`. Heading, `hr` and `figure` margins are multiples of it.
-- `--_swatch-bg-color`: Fill of `.ui-swatch`. Defaults to `--ui-palette-accent`, the accent of the color class on the swatch or of the surrounding severity scope.
+- `--_flow-after`: Multiple of `--_flow-gap` below a rich text heading when `--ui-rich-text-heading-margin-block-end` is unset: 1 for `h1`, 0.75 for `h2` and 0.5 for `h3` to `h6`. Default: `1`.
+- `--_flow-before`: Multiple of `--_flow-gap` above a rich text heading when `--ui-rich-text-heading-margin-block-start` is unset: 3 for `h1` and `h2`, 2 for `h3` and 1.5 for `h4` to `h6`. Default: `3`.
+- `--_flow-gap`: Space between blocks in `.ui-rich-text`. Heading, `hr` and `figure` margins are multiples of it. Default: `round(var(--ui-rich-text-flow-gap, 1.25em), var(--ui-rhythm-step))`.
+- `--_swatch-bg-color`: Fill of `.ui-swatch`: the accent of the color class on the swatch or of the surrounding severity scope. Default: `--ui-palette-accent`.
 
 Outputs: `--_count-digits`, `--_font-scale`, `--_line-height` and `--_start-digits`.
 
 ### link.css
 
-- `--_ease`: Easing of the hover and focus color transition. Defaults to `--ui-ease`.
-- `--_hover-text-color`: Text color of a hovered or focused link. `--ui-link-hover-text-color`, else `--_text-color` 20% darker, or 15% lighter in dark mode.
-- `--_motion`: Motion multiplier for the hover and focus color transition. `0` turns it off.
-- `--_text-color`: Text and underline color of `.ui-link` and of links without a `ui-` class in `.ui-rich-text`. Defaults to `--ui-primary-text`.
+- `--_ease`: Easing of the hover and focus color transition. Default: `--ui-ease`.
+- `--_hover-text-color`: Text color of a hovered or focused link. Default: `--ui-link-hover-text-color`, then `light-dark(oklch(from var(--_text-color) calc(l * 0.8) c h), oklch(from var(--_text-color) calc(l * 1.15) c h))`.
+- `--_motion`: Motion multiplier for the hover and focus color transition. `0` turns it off. Default: `--ui-motion`.
+- `--_text-color`: Text and underline color of `.ui-link` and of links without a `ui-` class in `.ui-rich-text`. Default: `--ui-primary-text`.
 
 Outputs: `--_duration`.
 

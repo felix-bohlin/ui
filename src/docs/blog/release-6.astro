@@ -1,5 +1,6 @@
 ---
 import { readdirSync, readFileSync } from "node:fs"
+import { scanStylesheet } from "../../../packages/opui/bin/stylesheet.mjs"
 import TechniquePost from "../../layouts/TechniquePost.astro"
 import { Callout, CalloutContent, CalloutIcon } from "opui-css/astro"
 import DocLink from "../../components/DocLink.astro"
@@ -68,14 +69,18 @@ const bindingLines = PACKAGE_FRAMEWORK_IDS.map((id) =>
 const roughly = (lines: number) =>
   (Math.round(lines / 100) * 100).toLocaleString("en-GB")
 
-const contrastMore =
-  readFileSync("packages/opui/css/theme.css", "utf8").match(
-    /:where\(\.ui-contrast-more\) \{([^}]*)\}/,
-  )?.[1] ?? ""
-const contrastKnobs = (contrastMore.match(/^\s*--ui-[\w-]+:/gm) ?? []).filter(
-  (line) => line.trim() !== "--ui-contrast:",
+const contrastMore = scanStylesheet(
+  readFileSync("packages/opui/css/theme.css", "utf8"),
+).declarations.filter(
+  ({ rules }) => rules.at(-1) === ":where(.ui-contrast-more)",
+)
+const contrastKnobs = contrastMore.filter(
+  ({ property }) =>
+    property.startsWith("--ui-") && property !== "--ui-contrast",
 ).length
-const contrastLimits = (contrastMore.match(/^\s*--_ui-[\w-]+:/gm) ?? []).length
+const contrastLimits = contrastMore.filter(({ property }) =>
+  property.startsWith("--_ui-"),
+).length
 
 const reviewAgents = readdirSync(".claude/agents").filter((file) =>
   file.endsWith(".md"),
@@ -205,14 +210,27 @@ const openTodos = itemCount(todo.sections)
     </p>
     <p>
       There are design scales too: space from <code>--ui-space-1</code> to
-      <code>--ui-space-12</code> times <code>--ui-space-scale</code>,
-      <code>--ui-density</code>, a type scale from
-      <code>--ui-font-size-100</code> to <code>--ui-font-size-900</code>, motion
-      scaled by <code>--ui-motion</code>, and one <code>--ui-shadow-color</code>
-      for both schemes. Open Props is optional: <code>theme.css</code> reads
-      nothing from it. And <code>tokens.json</code> holds every token in the W3C
-      design tokens format, with the tiers, the dark and more contrast modes,
-      and the contrast each token promises.
+      <code>--ui-space-12</code> times <code>--ui-space-scale</code>, a type
+      scale from <code>--ui-font-size-100</code> to
+      <code>--ui-font-size-900</code>, motion scaled by <code>--ui-motion</code
+      >, and one <code>--ui-shadow-color</code> for both schemes. Density is the
+      reader's choice, like contrast and motion: <code>--ui-density</code> on
+      the page multiplies the sizes of whichever theme loads, since every theme
+      writes its sizes for a density of 1. Open Props is optional:
+      <code>theme.css</code> reads nothing from it.
+    </p>
+    <p>
+      A token has one name everywhere. <code>tokens.json</code> holds every
+      token as a Design Tokens Community Group 2025.10 file, under its CSS name
+      without the dashes (<code>ui-card-padding</code>), with the default
+      theme's values, and the tiers and the contrast each token promises under
+      <code>$extensions["dev.opui"]</code>, and a file per theme holds its
+      values in light, dark and more contrast. Terrazzo and Style Dictionary
+      read <code>tokens.json</code> with their default settings and write the
+      same CSS variables back. And <code>npx opui-css check</code> reads your
+      theme with the same facts: it fails on a misspelled token or a switch
+      value no component tests, and warns on a line that drops density, the
+      space scale or more contrast.
     </p>
     <p>
       <DocLink class="ui-link" href="/guide/theme-tokens">Theme tokens</DocLink>
@@ -256,7 +274,7 @@ const openTodos = itemCount(todo.sections)
       on components, states, blocks or this whole site, in light, dark and more
       contrast, with a contrast report. Save up to {MAX_SNAPSHOTS} themes in the
       browser, undo and redo, share a theme as a link, and export it to
-      <code>theme.css</code> or <code>tokens.json</code> when you're done.
+      <code>theme.css</code> when you're done, for your project or your agent.
     </p>
     <p>Roll one below. If you like it, take it with you to the builder.</p>
     <ThemeDice />
@@ -719,6 +737,11 @@ const openTodos = itemCount(todo.sections)
       lists what's lined up: a data grid, charts, a color field, a command
       palette, a calendar and a date field, pagination, a skeleton, a tree and
       more.
+    </p>
+    <p>
+      Figma is on the list too. <code>tokens.json</code> already follows the
+      Design Tokens Community Group format, and a tested way to bring a theme
+      into Figma comes in a later release.
     </p>
   </section>
 </TechniquePost>

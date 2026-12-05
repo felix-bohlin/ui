@@ -366,6 +366,8 @@ test("the tarball ships the package and nothing else", () => {
     "svelte/index.ts",
     "themes/material.css",
     "tokens.json",
+    "tokens/default.resolver.json",
+    "tokens/vice-city.resolver.json",
     "vue/index.ts",
   ]) {
     expect(files).toContain(file)
@@ -511,6 +513,7 @@ test("every entry point's types and the declarations they import resolve with bu
     "opui-css/react",
     "opui-css/svelte",
     "opui-css/tokens.json",
+    "opui-css/tokens/default.resolver.json",
     "opui-css/vue",
     ...files
       .filter((file) => /^(css\/js|elements)\/[^/]+\.js$/.test(file))
@@ -804,6 +807,8 @@ describe("the opui-css command", () => {
     { args: ["unknown"], name: "an unknown command" },
     { args: ["check"], name: "check without a file" },
     { args: ["check", "missing.html"], name: "check with a missing file" },
+    { args: ["tokens", "--flat"], name: "tokens without a file" },
+    { args: ["tokens", "mine.json"], name: "tokens without a layout" },
   ])("$name prints the usage and fails", ({ args }) => {
     const { output, status } = opui(...args)
     expect(status).not.toBe(0)
@@ -841,6 +846,194 @@ describe("the opui-css command", () => {
     )
     expect(output).toContain("2 problems in 2 tokens in 1 stylesheet.")
     rmSync(path.join(dir, "broken.css"))
+  })
+
+  test("check prints a theme warning with its rule's link and passes, and skips what --exceptions lists", () => {
+    writeFileSync(
+      path.join(dir, "keys.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-kbd-font-size: 12px;\n  }\n}",
+    )
+    const warned = opui("check", "keys.css")
+    expect(warned.status).toBe(0)
+    expect(warned.output).toContain(
+      "keys.css:3: warning: --ui-kbd-font-size: 12px sizes text",
+    )
+    expect(warned.output).toContain("[em-unit]")
+    expect(warned.output).toContain(
+      "em-unit: https://opui.dev/html/guide/customizing/#check-em-unit",
+    )
+    expect(warned.output).toContain("1 warning in 1 token in 1 stylesheet.")
+    writeFileSync(
+      path.join(dir, "exceptions.json"),
+      JSON.stringify({
+        "contrast-revert": { "--ui-on-primary": "14.2:1 on our primary" },
+        "em-unit": { "--ui-kbd-font-size": "our keys stay 12px" },
+      }),
+    )
+    const excepted = opui(
+      "check",
+      "keys.css",
+      "--exceptions",
+      "exceptions.json",
+    )
+    expect(excepted.status).toBe(0)
+    expect(excepted.output).not.toContain("keys.css:3")
+    expect(excepted.output).toContain(
+      "exceptions.json: warning: contrast-revert excepts --ui-on-primary, which no checked stylesheet needs. Remove it.",
+    )
+    writeFileSync(
+      path.join(dir, "exceptions.json"),
+      JSON.stringify({ "em-unti": { "--ui-kbd-font-size": "a reason" } }),
+    )
+    const refused = opui("check", "keys.css", "--exceptions", "exceptions.json")
+    expect(refused.status).not.toBe(0)
+    expect(refused.output).toContain(
+      "exceptions.json: em-unti is no rule of the theme check.",
+    )
+    expect(opui("skill", "--exceptions", "exceptions.json").output).toContain(
+      "--exceptions is an option of check.",
+    )
+    rmSync(path.join(dir, "keys.css"))
+    rmSync(path.join(dir, "exceptions.json"))
+  })
+
+  test("check --base compares a theme with the theme it builds on", () => {
+    writeFileSync(
+      path.join(dir, "base.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-button-hover: none;\n  }\n}",
+    )
+    writeFileSync(
+      path.join(dir, "mine.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-button-hover: shade;\n  }\n}",
+    )
+    expect(opui("check", "mine.css").output).toContain(
+      "mine.css:3: warning: --ui-button-hover: shade repeats what the components read",
+    )
+    const based = opui("check", "mine.css", "base.css", "--base", "base.css")
+    expect(based.status).toBe(0)
+    expect(based.output).not.toContain("warning")
+    expect(opui("check", "mine.css", "--base", "missing.css").output).toContain(
+      "missing.css: not found",
+    )
+    expect(opui("skill", "--base", "base.css").output).toContain(
+      "--base is an option of check.",
+    )
+    rmSync(path.join(dir, "base.css"))
+    rmSync(path.join(dir, "mine.css"))
+  })
+
+  test("tokens moves the opui tokens of a file into a group per section and back", () => {
+    const mine = {
+      brand: { $type: "dimension", gap: { $value: "{ui-space-4}" } },
+      "ui-card-padding": { $type: "dimension", $value: "{brand.gap}" },
+    }
+    writeFileSync(path.join(dir, "mine.json"), JSON.stringify(mine))
+    const grouped = opui("tokens", "--grouped", "mine.json")
+    expect(grouped.status).toBe(0)
+    expect(JSON.parse(grouped.output)).toEqual({
+      brand: { $type: "dimension", gap: { $value: "{spacing.ui-space-4}" } },
+      card: {
+        "ui-card-padding": { $type: "dimension", $value: "{brand.gap}" },
+      },
+    })
+    writeFileSync(path.join(dir, "grouped.json"), grouped.output)
+    const written = opui("tokens", "--flat", "grouped.json", "-o", "flat.json")
+    expect(written).toEqual({
+      output: "Wrote flat tokens from grouped.json to flat.json\n",
+      status: 0,
+    })
+    expect(readFileSync(path.join(dir, "flat.json"), "utf8")).toBe(
+      `${JSON.stringify(mine, null, 2)}\n`,
+    )
+    writeFileSync(
+      path.join(dir, "both.json"),
+      JSON.stringify({
+        brand: { "ui-space-4": { $value: "1px" } },
+        "ui-space-4": { $value: "2px" },
+      }),
+    )
+    expect(opui("tokens", "--flat", "both.json")).toEqual({
+      output:
+        "both.json: brand.ui-space-4 and ui-space-4 would both be ui-space-4: rename one of them\n",
+      status: 1,
+    })
+    expect(opui("check", "mine.json", "--grouped").output).toContain(
+      "--grouped is an option of tokens.",
+    )
+    for (const file of [
+      "both.json",
+      "flat.json",
+      "grouped.json",
+      "mine.json",
+    ]) {
+      rmSync(path.join(dir, file))
+    }
+  })
+
+  test("opui-css/regroup exports regroup, with its types", () => {
+    mkdirSync(path.join(work, "node_modules"))
+    symlinkSync(unpacked, path.join(work, "node_modules/opui-css"))
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        'import { regroup } from "opui-css/regroup"\nimport tokens from "opui-css/tokens.json" with { type: "json" }\nconsole.log(JSON.stringify(regroup(tokens, "grouped").card["ui-card-padding"].$value))',
+      ],
+      { cwd: dir, encoding: "utf8" },
+    )
+    const { resolvedModule } = ts.resolveModuleName(
+      "opui-css/regroup",
+      path.join(dir, "index.ts"),
+      {
+        module: ts.ModuleKind.NodeNext,
+        moduleResolution: ts.ModuleResolutionKind.NodeNext,
+      },
+      ts.sys,
+    )
+    rmSync(path.join(work, "node_modules"), { force: true, recursive: true })
+    expect(result.stderr).toBe("")
+    expect(JSON.parse(result.stdout)).toBe("{spacing.ui-space-4}")
+    expect(
+      resolvedModule &&
+        path.relative(
+          realpathSync(unpacked),
+          realpathSync(resolvedModule.resolvedFileName),
+        ),
+    ).toBe(path.join("bin", "regroup.d.mts"))
+  })
+
+  test("opui-css/check exports checkTheme, which runs without parse5", () => {
+    mkdirSync(path.join(work, "node_modules"))
+    symlinkSync(unpacked, path.join(work, "node_modules/opui-css"))
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        'import { checkTheme } from "opui-css/check"\nconsole.log(JSON.stringify(checkTheme(process.argv[1], { exceptions: { "every-scope": { "--ui-text": "a sample" } } })))',
+        ":root {\n  --ui-buton-hover: none;\n  --ui-text: oklch(0.3 0 0);\n}",
+      ],
+      { cwd: dir, encoding: "utf8" },
+    )
+    rmSync(path.join(work, "node_modules"), { force: true, recursive: true })
+    expect(result.stderr).toBe("")
+    const { excepted, problems, tokens } = JSON.parse(result.stdout)
+    expect(tokens).toBe(2)
+    expect(
+      problems.map(
+        ({ line, rule, severity }: { [key: string]: string }) =>
+          `${line} ${severity} ${rule}`,
+      ),
+    ).toEqual(["2 error unknown-token", "3 warning contrast-revert"])
+    expect(excepted).toEqual([
+      expect.objectContaining({
+        reason: "a sample",
+        rule: "every-scope",
+        token: "--ui-text",
+        url: "https://opui.dev/html/guide/customizing/#check-every-scope",
+      }),
+    ])
   })
 
   describe("with parse5 installed", () => {

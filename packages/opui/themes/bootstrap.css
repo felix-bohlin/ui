@@ -49,8 +49,12 @@
     --ui-card-border-width: var(--ui-border-width);
     --ui-card-header-gap: var(--ui-space-1);
     --ui-card-title-font-size: var(--ui-font-size-h5);
+    --ui-chip-size-x-small: calc(1.425rem * var(--ui-density));
     --ui-choice-ripple-bg-color: transparent;
-    --ui-choice-size: calc(1rem * var(--ui-density) / 0.95);
+    --ui-choice-size: calc(1rem * var(--ui-density));
+    --ui-choice-size-large: calc(1.425rem * var(--ui-density));
+    --ui-choice-size-small: calc(0.95rem * var(--ui-density));
+    --ui-choice-size-x-small: calc(0.83125rem * var(--ui-density));
     --ui-code-bg-color: transparent;
     --ui-code-text-color: light-dark(
       oklch(0.596 0.209 355.5),
@@ -59,9 +63,11 @@
     --ui-control-disabled: fade;
     --ui-control-radius-large: 0.5rem;
     --ui-control-radius-small: 0.25rem;
-    --ui-control-size-large: calc(3rem * var(--ui-density) / 0.95);
+    --ui-control-size: calc(2.375rem * var(--ui-density));
+    --ui-control-size-large: calc(3rem * var(--ui-density));
+    --ui-control-size-small: calc(1.9rem * var(--ui-density));
+    --ui-control-size-x-small: calc(1.6625rem * var(--ui-density));
     --ui-critical: oklch(0.592 0.202 21.2);
-    --ui-density: 0.95;
     --ui-dialog-divider-border-width: var(--ui-border-width);
     --ui-dialog-footer-padding-block: var(--ui-space-4);
     --ui-dialog-margin-block-start: var(--ui-space-7);
@@ -129,7 +135,7 @@
     --ui-menu-divider-gap: var(--ui-space-2);
     --ui-menu-heading-font-size: var(--ui-font-size-small);
     --ui-menu-item-padding-block: var(--ui-space-1);
-    --ui-menu-item-size: calc(2rem * var(--ui-density) / 0.95);
+    --ui-menu-item-size: calc(2rem * var(--ui-density));
     --ui-menu-min-inline-size: 10rem;
     --ui-menu-padding-block: var(--ui-space-2);
     --ui-neutral: oklch(0.558 0.016 245);
@@ -142,13 +148,13 @@
       oklch(from var(--ui-palette-source) 0.492 0.19 calc(h - 0.2)),
       oklch(from var(--ui-palette-source) 0.729 0.14 calc(h - 1.9))
     );
-    --ui-progress-block-size: var(--ui-space-4);
+    --ui-progress-block-size: calc(1rem * var(--ui-density));
     --ui-radius: 0.375rem;
     --ui-radius-small: 0.375rem;
     --ui-radius-x-small: 0.25rem;
     --ui-range-thumb-border-width: 0px;
-    --ui-range-thumb-size: calc(1rem * var(--ui-density) / 0.95);
-    --ui-range-track-block-size: calc(0.5rem * var(--ui-density) / 0.95);
+    --ui-range-thumb-size: calc(1rem * var(--ui-density));
+    --ui-range-track-block-size: calc(0.5rem * var(--ui-density));
     --ui-rich-text-flow-gap: calc(1rem * var(--ui-space-scale));
     --ui-rich-text-heading-margin-block-end: calc(
       0.5rem * var(--ui-space-scale)
@@ -179,10 +185,17 @@
       oklch(0 0 0 / 0.25),
       oklch(1 0 0 / 0.25)
     );
-    --ui-switch-thumb-size: calc(0.75rem * var(--ui-density) / 0.95);
+    --ui-switch-thumb-inset: calc(0.125rem * var(--ui-space-scale));
+    --ui-switch-thumb-size: calc(0.75rem * var(--ui-density));
+    --ui-switch-thumb-size-large: calc(1.1875rem * var(--ui-density));
+    --ui-switch-thumb-size-small: calc(0.7125rem * var(--ui-density));
+    --ui-switch-thumb-size-x-small: calc(0.59375rem * var(--ui-density));
     --ui-switch-track-bg-color: var(--ui-surface);
-    --ui-switch-track-block-size: calc(1rem * var(--ui-density) / 0.95);
-    --ui-switch-track-inline-size: calc(2rem * var(--ui-density) / 0.95);
+    --ui-switch-track-block-size: calc(1rem * var(--ui-density));
+    --ui-switch-track-block-size-large: calc(1.6625rem * var(--ui-density));
+    --ui-switch-track-block-size-small: calc(1.1875rem * var(--ui-density));
+    --ui-switch-track-block-size-x-small: calc(0.95rem * var(--ui-density));
+    --ui-switch-track-inline-size: calc(2rem * var(--ui-density));
     --ui-table-border-width: 0px;
     --ui-table-cell-padding-block: var(--ui-space-2);
     --ui-table-column-border-width: 0px;
@@ -317,6 +330,10 @@
       --ui-accordion-summary-open-text-color: revert-layer;
       --ui-border-color: revert-layer;
       --ui-border-color-raised: var(--ui-border-color);
+      --ui-button-accent: light-dark(
+        oklch(0.345 0.013 248),
+        oklch(0.77 0.014 248)
+      );
       --ui-code-text-color: revert-layer;
       --ui-field-border-color: revert-layer;
       --ui-field-focus-border-color: revert-layer;
@@ -333,6 +350,10 @@
     --ui-accordion-summary-open-text-color: revert-layer;
     --ui-border-color: revert-layer;
     --ui-border-color-raised: var(--ui-border-color);
+    --ui-button-accent: light-dark(
+      oklch(0.345 0.013 248),
+      oklch(0.77 0.014 248)
+    );
     --ui-code-text-color: revert-layer;
     --ui-field-border-color: revert-layer;
     --ui-field-focus-border-color: revert-layer;

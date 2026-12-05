@@ -40,30 +40,51 @@ export const keywords = [
 <Guide overline="Guide">
   <Fragment slot="title">Theming</Fragment>
   <Fragment slot="preamble">
-    The primitive and global tokens behind colors, density, spacing, corners,
-    fonts, elevation, motion and contrast, and the classes that scope them.
+    Change the colors, fonts, corners and spacing of every component with a few
+    settings. The sections below go deeper, one setting at a time.
   </Fragment>
 
   <section>
+    <p>A few settings restyle every component:</p>
+    <Code
+      code={`:where(html) {
+  --ui-font-family-body: "Inter", system-ui, sans-serif;
+  --ui-font-family-heading: "Fraunces", serif;
+  --ui-palette-chroma: 0.35;
+  --ui-palette-hue: 265;
+  --ui-radius: 0.75rem;
+  --ui-space-scale: 1.25;
+}`}
+      lang="css"
+    />
     <p>
-      A theme sets
-      <DocLink href="/guide/concepts#token-tiers"
-        >primitive and global tokens</DocLink
-      >, and every component reads the global tokens:
+      The hue and chroma color the <a href="#palette">palette</a>, or set
+      <code>--ui-palette-source</code> to a brand color instead. The
+      <a href="#fonts">fonts</a> take any font stack, <code>--ui-radius</code>
+      rounds the <a href="#corners">corners</a> and
+      <code>--ui-space-scale</code> sets the <a href="#spacing">spacing</a>.
+      <a href="#density">Density</a> is the page's choice rather than the
+      theme's: set <code>--ui-density</code> on the page, or on a
+      <code>.ui-scope</code> for part of it.
     </p>
-    <TokenFlow />
     <p>
-      Snippets go in
-      <DocLink href="/guide/customizing#your-theme"
-        ><code>@layer theme.custom</code></DocLink
-      >. Every token is on
+      The <DocLink href="/theme-builder">Theme builder</DocLink> sets the same
+      settings while you watch the components change. Either way, these settings
+      and the snippets below go in
+      <DocLink href="/guide/customizing#your-theme">your theme</DocLink>, and
+      every token is on
       <DocLink href="/guide/theme-tokens">Theme tokens</DocLink>.
     </p>
   </section>
 
   <section id="palette">
     <h2>Palette</h2>
-    <p>One hue and chroma derive the 16 palette steps.</p>
+    <p>
+      One hue and chroma derive the 16 palette steps. The
+      <DocLink href="/guide/concepts#token-tiers">global tokens</DocLink> every
+      component reads derive from the steps:
+    </p>
+    <TokenFlow />
 
     <Code
       code={`:where(html) {
@@ -261,7 +282,12 @@ export const keywords = [
 
   <section id="density">
     <h2>Density</h2>
-    <p>Use <code>--ui-density</code> to change the size of every control.</p>
+    <p>
+      Use <code>--ui-density</code> to change the size of every control. Density
+      is the page's choice, like contrast and motion: set it for the page or a
+      <code>.ui-scope</code>, and it multiplies the sizes of whichever theme the
+      page loads. The example themes leave it at 1.
+    </p>
     <Code
       code={`:where(html) {
   --ui-density: 0.875;
@@ -288,13 +314,21 @@ export const keywords = [
       lang="html"
     />
     <p>
-      A theme that sets a size keeps <code>--ui-density</code> in it, so the
-      size still follows density: <code>calc(2.25rem * var(--ui-density))</code
-      >. A theme that also sets its own density writes the length it wants at
-      that density, <code>calc(2rem * var(--ui-density) / 0.9)</code>. The same
-      goes for the spacing steps and <code>--ui-space-scale</code>. Each size
-      token says which primitive token it follows in <code>tokens.json</code>,
-      as <code>scaledBy</code>.
+      A theme writes each size for a density of 1 and multiplies it by
+      <code>--ui-density</code>, so the size follows the page's density:
+      <code>calc(2.25rem * var(--ui-density))</code>. Spacing follows
+      <code>--ui-space-scale</code> the same way, which a theme may set: a theme
+      that sets its own scale writes the length it wants at that scale,
+      <code>calc(1rem * var(--ui-space-scale) / 1.25)</code>.
+      <code>tokens.json</code> says which primitive a length token follows, as
+      <code>scaledBy</code>: the one its default reads, directly or through
+      another token. A token named for a gap, padding, margin or inset follows
+      <code>--ui-space-scale</code>, and one named for a size, like
+      <code>--ui-badge-size</code>, follows <code>--ui-density</code>. A token
+      whose default is relative to the text or the viewport, such as the
+      button's inline padding in <code>ex</code>, has none, nor do the few that
+      follow neither, such as the icon sizes, the drawer's panel and the
+      safe-area insets.
     </p>
   </section>
 
@@ -302,7 +336,8 @@ export const keywords = [
     <h2>Spacing</h2>
     <p>
       Use <code>--ui-space-scale</code> to change spacing. Controls follow
-      density instead.
+      density instead. Unlike density, a theme may set it: the govuk theme sets
+      <code>1.25</code> for its 5px steps.
     </p>
     <p>
       Each step is named by its size in quarter rems, so
@@ -528,11 +563,16 @@ export const keywords = [
       <code>theme.css</code> keeps private, as <code>--_ui-*</code> properties
       that can change in any release. To keep an exact brand color, pin the
       global token, such as <code>--ui-primary-text</code> or
-      <code>--ui-critical-fill</code>. The one limit a theme sets is for the
-      accents its optional global tokens supply:
+      <code>--ui-critical-fill</code>. Three limits are public, for a theme to
+      set. <code>--ui-intent-fill-max-lightness</code> caps the intent fills,
+      <code>--ui-critical-fill</code>, <code>--ui-info-fill</code>,
+      <code>--ui-neutral-fill</code> and <code>--ui-success-fill</code>, at
+      <code>0.48</code> so <code>--ui-on-fill</code> reads on them. A theme
+      whose brand fills are lighter raises it in one line, as GOV.UK sets
+      <code>0.56</code>, and more contrast still caps them at <code>0.45</code>.
       <code>--ui-control-accent-min-lightness-dark</code> and
-      <code>--ui-control-accent-max-chroma-dark</code> keep a dark accent
-      readable as text in dark mode.
+      <code>--ui-control-accent-max-chroma-dark</code> keep a dark accent from
+      the optional global tokens readable as text in dark mode.
     </p>
     <p>
       A global token a theme pins stays pinned in every contrast mode. Hand it

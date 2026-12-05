@@ -8,12 +8,12 @@ export default {
   },
   "--_divider-accent": {
     description:
-      "The color `--_divider-enabled-border-color` lightens or darkens by 0.1, like the button's `--_accent-tonal`: `--ui-surface-tonal`, the palette tint in `.ui-critical`, and `--ui-primary-tonal` or the tint in `.ui-primary`. In a filled `.ui-critical` or `.ui-primary` group, `--ui-critical-fill` or `--ui-primary`, like the button's `--_accent-filled`.",
+      "The color `--_divider-enabled-border-color` lightens or darkens by 0.1, like the button's `--_accent-tonal`: the palette tint in `.ui-critical`, and `--ui-primary-tonal` or the tint in `.ui-primary`. In a filled `.ui-critical` or `.ui-primary` group, `--ui-critical-fill` or `--ui-primary`, like the button's `--_accent-filled`.",
     kind: "input",
   },
   "--_divider-border-color": {
     description:
-      "Color of the line between two buttons without a border of their own, which the rule reads, and `--_start-border-color` in a group that isn't tonal or filled: `--_divider-enabled-border-color`, or `--_divider-disabled-border-color` in a group whose buttons are all disabled.",
+      "Color of the line between two buttons without a border of their own, which the rule reads, and `--_start-border-color` in a group that isn't tonal or filled. `--_divider-disabled-border-color` in a group whose buttons are all disabled.",
     kind: "output",
   },
   "--_divider-disabled-border-color": {
@@ -23,7 +23,7 @@ export default {
   },
   "--_divider-enabled-border-color": {
     description:
-      "Color of the line while a button in the group is enabled, from `--_divider-accent`. In a `.ui-filled` group without a color, `currentColor`, so where the buttons overlap each one draws the line in its own text color, and the rule between them is `transparent`, so the surface behind the group shows through. `--ui-control-border-color-filled`, the optional global token for filled controls, replaces it when a theme sets it.",
+      "Color of the line while a button in the group is enabled, from `--_divider-accent`. In a `.ui-filled` group without a color, `currentColor`, so where the buttons overlap each one draws the line in its own text color, and the rule between them is `transparent`, so the surface behind the group shows through.",
     kind: "input",
   },
   "--_divider-gap": {

@@ -30,6 +30,10 @@ packageExtensions:
   "@astrojs/astro2tsx":
     dependencies:
       "@emnapi/runtime": ^1.11.3
+  "@terrazzo/plugin-css":
+    peerDependenciesMeta:
+      "@terrazzo/cli":
+        optional: true
 
 minimumReleaseAgeExclude:
   - "@solidjs/vite-plugin@3.0.1"

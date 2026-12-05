@@ -1,7 +1,8 @@
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Locator, type Page } from "@playwright/test"
 import { iconTokensOf } from "../../src/utils/theme-icons"
+import { resolveDocument } from "../dtcg-resolver"
 import { axeNodes, instantScrolling, settle } from "./fixtures"
 
 const PRESETS =
@@ -479,7 +480,7 @@ test("the All tokens room resolves every token and takes a value", async ({
   await expect(group(page, "tokens")).toBeVisible()
   await expect(
     page.locator('[data-token="--ui-radius"] [data-light] [data-text]'),
-  ).toHaveText(/^0?\.5rem$/)
+  ).toHaveText("8px")
   await expect(
     page.locator('[data-token="--ui-primary"] [data-dark] [data-text]'),
   ).toContainText("oklch(")
@@ -494,11 +495,15 @@ test("the All tokens room resolves every token and takes a value", async ({
     "is not a value --ui-space-8 can take",
   )
   await expect(field).toHaveValue("9rem")
-  await page.locator('input[name="builder-search"]').fill("space-8")
+  await page.locator('input[name="builder-search"]').fill("space-5")
   await expect(page.locator("[data-search-summary]")).toHaveText(
-    '1 setting matches "space-8".',
+    '2 settings match "space-5".',
   )
-  await expect(page.locator("[data-token]:visible")).toHaveCount(1)
+  await expect(page.locator("[data-token]:visible")).toHaveCount(2)
+  await expect(page.locator('[data-token="--ui-space-5"]')).toBeVisible()
+  await expect(
+    page.locator('[data-token="--ui-field-group-gap"]'),
+  ).toBeVisible()
 })
 
 test("a web font loads on the site and the export imports it", async ({
@@ -518,11 +523,33 @@ test("a web font loads on the site and the export imports it", async ({
   await expect(page.locator("#builder-export [data-font-text]")).toContainText(
     "loads Lora from the Fontsource CDN",
   )
+  const drawer = page.locator("#builder-export")
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.locator("[data-json-download]").click(),
+    drawer.locator("[data-json-download]").click(),
   ])
-  expect(download.suggestedFilename()).toBe("tokens.json")
+  expect(download.suggestedFilename()).toBe("theme.resolver.json")
+  await expect(drawer.locator("[data-css-status]")).toHaveText(
+    "Downloaded theme.resolver.json, the tokens theme.css sets in light, dark and more contrast.",
+  )
+  const changed = JSON.parse(readFileSync(await download.path(), "utf8"))
+  const modes = ["light", "dark", "light-more-contrast", "dark-more-contrast"]
+  const familyOf = (tokens: Map<string, { $value?: unknown }>, path: string) =>
+    ((tokens.get(path)?.$value ?? []) as string[])[0]
+  const css = (await drawer.locator("[data-css]").textContent()) ?? ""
+  const declared = new Set(
+    [
+      ...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/--(ui-[\w-]+)\s*:/g),
+    ].map(([, path]) => path),
+  )
+  const paths = Object.keys(changed.sets.base.sources[0])
+  expect(paths).toContain("ui-font-family-body")
+  expect(paths.filter((path) => !declared.has(path))).toEqual([])
+  for (const mode of modes) {
+    const tokens = resolveDocument(changed, { mode })
+    expect(familyOf(tokens, "ui-font-family-body"), mode).toBe("Lora")
+    expect(tokens.has("ui-radius"), mode).toBe(false)
+  }
 })
 
 test("the Icons setting swaps the icon set, links it by name and credits it in the export", async ({

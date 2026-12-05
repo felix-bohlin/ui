@@ -41,16 +41,32 @@ const setup = `@import "opui-css/css/imports.css";
           >.
         </li>
         <li>
-          Save this file as <code>theme.css</code> and load it after opui-css.
+          Save this file as <code>theme.css</code> and load it after opui-css,
+          or give it to your agent.
+          <Code code={setup} lang="css" />
+        </li>
+        <li>
+          Run
+          <a class="ui-link" href={link("/guide/customizing#check")}
+            ><code>npx opui-css check theme.css</code></a
+          >
+          whenever you or your agent change it.
         </li>
       </ol>
-      <Code code={setup} lang="css" />
       <Callout data-font-note hidden severity="info">
         <CalloutIcon />
         <CalloutContent>
           <p data-font-text></p>
         </CalloutContent>
       </Callout>
+      <p>
+        For an agent or a token tool, Design tokens downloads the tokens
+        <code>theme.css</code> sets, with their values in light and dark mode at
+        normal and more contrast, as a
+        <a class="ui-link" href={link("/guide/theme-tokens#token-files")}
+          >token file</a
+        >.
+      </p>
     </div>
 
     <div class="builder-css">
@@ -62,7 +78,7 @@ const setup = `@import "opui-css/css/imports.css";
           >Download</Button
         >
         <Button data-json-download size="small" variant="outlined"
-          >tokens.json</Button
+          >Design tokens</Button
         >
       </div>
       <pre
@@ -81,7 +97,18 @@ const setup = `@import "opui-css/css/imports.css";
   import { exportCss, themeFontIds, themeStore } from "../../utils/theme"
   import { WEB_FONTS, firstFamily } from "../../utils/theme-fonts"
   import { iconExport } from "../../utils/theme-icons"
-  import { resolveTokens, tokensExport } from "../../utils/tokens-export"
+  import {
+    exportDescription,
+    formatTokens,
+    resolverDocument,
+    TOKEN_MODES,
+    tokenProbes,
+    type TokenFacts,
+  } from "../../utils/dtcg-tokens"
+  import { readTokens } from "../../utils/read-tokens"
+  import builderTokens from "../../utils/theme-builder-tokens.json"
+  import { scanStylesheet } from "../../../packages/opui/bin/stylesheet.mjs"
+  import opui from "../../../packages/opui/package.json"
 
   const section = document.querySelector<HTMLElement>(".builder-export")
   const drawer = section?.closest("dialog")
@@ -198,13 +225,37 @@ const setup = `@import "opui-css/css/imports.css";
     section
       .querySelector("[data-json-download]")!
       .addEventListener("click", () => {
+        const facts = builderTokens as Record<string, TokenFacts>
         const theme = themeStore.get()
+        const only = new Set(
+          scanStylesheet(exportCss(theme, iconExport(theme.tokens)))
+            .declarations.map(({ property }) => property)
+            .filter((property) => property in facts),
+        )
         download(
-          "tokens.json",
-          tokensExport(theme, resolveTokens(document.body)),
+          "theme.resolver.json",
+          formatTokens(
+            resolverDocument({
+              description: exportDescription(
+                "a theme from the Theme builder",
+                "the browser",
+                true,
+              ),
+              facts,
+              name: "opui theme",
+              only,
+              readings: readTokens({
+                modes: TOKEN_MODES,
+                probes: tokenProbes(facts),
+              }),
+              version: opui.version,
+            }),
+          ),
           "application/json",
         )
-        say("Downloaded tokens.json with every token resolved per mode.")
+        say(
+          "Downloaded theme.resolver.json, the tokens theme.css sets in light, dark and more contrast.",
+        )
       })
 
     new MutationObserver(() => {
@@ -238,6 +289,10 @@ const setup = `@import "opui-css/css/imports.css";
       display: grid;
       gap: var(--size-2);
       padding-inline-start: var(--size-5);
+    }
+
+    li > :global(.code-block) {
+      margin-block-start: var(--size-2);
     }
 
     :global([hidden]) {

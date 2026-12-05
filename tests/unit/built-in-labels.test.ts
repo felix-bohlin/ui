@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { expect, test } from "vitest"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import { builtInLabels } from "../../src/utils/built-in-labels"
 
 type Found = { file: string; name: string; value: string }
@@ -34,10 +35,11 @@ const findLabels = (file: string, source: string) => {
       add(`${key}-label`, value)
   }
   if (file.endsWith(".css")) {
-    for (const [, name, value] of source.matchAll(
-      /(--_[\w-]*label):\s*"([^"]*)"/g,
-    ))
-      add(name, value)
+    for (const { property, value } of scanStylesheet(source).declarations) {
+      const text = value.match(/^"([^"]*)"/)?.[1]
+      if (/^--_[\w-]*label$/.test(property) && text !== undefined)
+        add(property, text)
+    }
   }
   return found
 }

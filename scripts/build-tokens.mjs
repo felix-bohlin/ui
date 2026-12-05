@@ -1,0 +1,92 @@
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
+import { parseArgs } from "node:util"
+import { buildTokens } from "../src/tokens/build.ts"
+import { EXPORT } from "../src/tokens/checks.ts"
+
+const root = fileURLToPath(new URL("..", import.meta.url))
+const THEME = "packages/opui/css/theme.css"
+const PALETTE = "packages/opui/core/palette.css"
+const PACKAGE = "packages/opui/package.json"
+const STYLESHEET_DIRS = [
+  "packages/opui/core",
+  "packages/opui/css/compat",
+  "packages/opui/css/components",
+]
+
+export const stylesheets = (read = (dir) => readdirSync(join(root, dir))) =>
+  STYLESHEET_DIRS.flatMap((dir) =>
+    read(dir)
+      .filter((file) => file.endsWith(".css"))
+      .toSorted()
+      .map((file) => `${dir}/${file}`),
+  )
+
+/**
+ * @param {{ deprecated?: Record<string, import("../src/tokens/deprecated.ts").DeprecatedToken>, read: (file: string) => string, renamed?: Record<string, string>, sheets: string[] }} options
+ */
+export const generate = ({ deprecated, read, renamed, sheets }) =>
+  buildTokens({
+    deprecated,
+    palette: read(PALETTE),
+    renamed,
+    resolver: JSON.parse(read(EXPORT)),
+    sheets: sheets.map((file) => ({ css: read(file), file })),
+    theme: read(THEME),
+    version: JSON.parse(read(PACKAGE)).version,
+  })
+
+const main = () => {
+  const { values } = parseArgs({
+    options: { check: { type: "boolean" } },
+    strict: true,
+  })
+  const read = (file) => readFileSync(join(root, file), "utf8")
+  const written = (file) =>
+    existsSync(join(root, file)) ? read(file) : undefined
+  const sheets = stylesheets()
+  const { outputs, problems } = generate({ read, sheets })
+  const stale = [...outputs]
+    .filter(([file, code]) => written(file) !== code)
+    .map(([file]) => `${file} is stale: run pnpm build-tokens`)
+  if (values.check) {
+    const errors = [...problems, ...stale]
+    if (errors.length > 0) {
+      console.error(errors.join("\n"))
+      process.exit(1)
+    }
+    console.log(
+      `Checked ${THEME}, the token reads of ${sheets.length} stylesheets and ${outputs.size} generated files.`,
+    )
+    return
+  }
+  for (const [file, code] of outputs) {
+    if (written(file) === code) continue
+    writeFileSync(join(root, file), code)
+    console.log(`Wrote ${file}`)
+  }
+  if (problems.length > 0) {
+    console.error(problems.join("\n"))
+    process.exit(1)
+  }
+  console.log(`Generated the tokens of ${THEME}.`)
+}
+
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  try {
+    main()
+  } catch (error) {
+    console.error(error.message)
+    process.exit(1)
+  }
+}

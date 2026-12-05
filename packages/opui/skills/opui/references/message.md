@@ -99,15 +99,15 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### message.css
 
-- `--_actions-opacity`: Opacity of the actions on a device that can hover, while the message isn't hovered, doesn't hold focus and has no popover open. Defaults to `0`; `1` always shows them.
-- `--_avatar-size`: Size of the avatar next to the bubble. Defaults to `--ui-message-avatar-size`, else `--ui-control-size-small`.
-- `--_bg-color`: Background of the bubble. Defaults to `--ui-message-bg-color`, else `--ui-surface-tonal`, and `--ui-primary` with `.ui-outgoing`.
-- `--_ease`: Easing of the fade of the actions. Defaults to `--ui-ease`.
-- `--_max-inline-size`: Widest bubble. Defaults to `36rem`, or 85% of the list when that is narrower.
-- `--_motion`: Multiplies the typing animation and the fade of the actions. Defaults to `--ui-motion`, `0` under reduced motion.
-- `--_radius`: Radius of the bubble corners. Defaults to `--ui-message-radius`, else `--ui-radius`, larger with `corner-shape: squircle` when the theme leaves `--ui-message-radius` unset.
-- `--_text-color`: Text color in the bubble. Defaults to `--ui-text-strong`, and `--ui-on-primary` with `.ui-outgoing`.
-- `--_tight-radius`: Radius of the corners inside a run. Defaults to `--ui-radius-small`.
+- `--_actions-opacity`: Opacity of the actions on a device that can hover, while the message isn't hovered, doesn't hold focus and has no popover open. `1` always shows them. Default: `0`.
+- `--_avatar-size`: Size of the avatar next to the bubble. Default: `--ui-message-avatar-size`, then `--ui-control-size-small`.
+- `--_bg-color`: Background of the bubble. `--ui-primary` with `.ui-outgoing`. Default: `--ui-message-bg-color`, then `--ui-surface-tonal`.
+- `--_ease`: Easing of the fade of the actions. Default: `--ui-ease`.
+- `--_max-inline-size`: Widest bubble, at most 85% of the list. Default: `min(36rem, 85cqi)`.
+- `--_motion`: Multiplies the typing animation and the fade of the actions. `0` under reduced motion. Default: `--ui-motion`.
+- `--_radius`: Radius of the bubble corners, larger with `corner-shape: squircle` when the theme leaves `--ui-message-radius` unset. Default: `--ui-message-radius`, then `--ui-radius`.
+- `--_text-color`: Text color in the bubble. `--ui-on-primary` with `.ui-outgoing`. Default: `--ui-text-strong`.
+- `--_tight-radius`: Radius of the corners inside a run. Default: `--ui-radius-small`.
 
 Outputs: `--_block-end-radius`, `--_block-start-radius`, `--_dot-image`, `--_duration`, `--_font-size` and `--_size`.
 
@@ -117,17 +117,17 @@ Outputs: `--_border-color`, `--_divider-gap`, `--_font-size`, `--_selected-bg-co
 
 ### avatar.css
 
-- `--_bg-color`: The background. Defaults to `--ui-avatar-bg-color`, else `--ui-primary`. An avatar with an `img` is always transparent.
-- `--_font-size`: The font size of initials. Defaults to `--ui-avatar-font-size`, else `--ui-font-size-body`, set by the size classes.
-- `--_icon-size`: The maximum width of an `svg`. Set by `.ui-x-small` and `.ui-small`.
-- `--_margin`: How much avatars in a `.ui-avatar-group` overlap. Set on the group.
-- `--_outline-color`: The ring around each avatar in a `.ui-avatar-group`. Defaults to `--ui-avatar-border-color`, else `--ui-surface`. Set on the group.
-- `--_outline-width`: Width of the ring around each avatar in a `.ui-avatar-group`. Set on the group.
-- `--_outlined-border-color`: The border of `.ui-outlined`. Defaults to `--ui-border-color`.
-- `--_size`: The width and height. Defaults to `--ui-control-size`, set by the size classes, which read `--ui-avatar-size-small` and `--ui-avatar-size-large` first.
-- `--_text-color`: The text and icon color. Defaults to `--ui-avatar-text-color`, else `--ui-on-primary`.
-- `--_tonal-bg-color`: The background of `.ui-tonal`. Defaults to `--ui-primary-tonal`, or the palette tint.
-- `--_tonal-text-color`: The text and icon color of `.ui-tonal`. Defaults to `--ui-on-primary-tonal`, or the palette text on the tint.
+- `--_bg-color`: The background. An avatar with an `img` is always transparent. Default: `--ui-avatar-bg-color`, then `--ui-primary`.
+- `--_font-size`: The font size of initials. Set by the size classes. Default: `--ui-avatar-font-size`, then `--ui-font-size-body`.
+- `--_icon-size`: The maximum width of an `svg`. Set by `.ui-x-small` and `.ui-small`. Default: `--ui-icon-size-large`.
+- `--_margin`: How much avatars in a `.ui-avatar-group` overlap. Set on the group. Default: `--ui-space-2`.
+- `--_outline-color`: The ring around each avatar in a `.ui-avatar-group`. Set on the group. Default: `--ui-avatar-border-color`, then `--ui-surface`.
+- `--_outline-width`: Width of the ring around each avatar in a `.ui-avatar-group`. Set on the group. Default: `--ui-border-width-large`.
+- `--_outlined-border-color`: The border of `.ui-outlined`. Default: `--ui-border-color`.
+- `--_size`: The width and height. Set by the size classes, which read `--ui-avatar-size-small` and `--ui-avatar-size-large` first. Default: `--ui-avatar-size`, then `--ui-control-size`.
+- `--_text-color`: The text and icon color. Default: `--ui-avatar-text-color`, then `--ui-on-primary`.
+- `--_tonal-bg-color`: The background of `.ui-tonal`. Default: `--ui-primary-tonal`, then `--ui-palette-tonal`.
+- `--_tonal-text-color`: The text and icon color of `.ui-tonal`. Default: `--ui-on-primary-tonal`, then `--ui-palette-on-tonal`.
 
 ## Theme tokens
 

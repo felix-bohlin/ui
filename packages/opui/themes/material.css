@@ -11,9 +11,9 @@
     --ui-backdrop-blur: 0px;
     --ui-badge-bg-color: var(--ui-critical-fill);
     --ui-badge-border-width: 0px;
-    --ui-badge-dot-size: calc(0.375rem * var(--ui-space-scale));
+    --ui-badge-dot-size: calc(0.375rem * var(--ui-density));
     --ui-badge-font-size: 0.6875rem;
-    --ui-badge-size: calc(1rem * var(--ui-space-scale));
+    --ui-badge-size: calc(1rem * var(--ui-density));
     --ui-badge-text-color: var(--ui-on-fill);
     --ui-border-color: light-dark(
       oklch(from var(--ui-palette-source) 0.83 0.0178 calc(h + 14)),
@@ -68,13 +68,13 @@
     --ui-dialog-title-font-size: var(--ui-font-size-h5);
     --ui-dialog-title-font-weight: var(--ui-font-weight-body);
     --ui-drawer-bg-color: var(--ui-surface-raised);
+    --ui-drawer-block-radius: var(--ui-dialog-radius);
     --ui-drawer-divider-border-width: 0px;
-    --ui-drawer-handle-block-size: calc(0.25rem * var(--ui-space-scale));
-    --ui-drawer-handle-border-color: var(--ui-text-subtle);
-    --ui-drawer-handle-inline-size: calc(2rem * var(--ui-space-scale));
+    --ui-drawer-handle-bg-color: var(--ui-text-subtle);
+    --ui-drawer-handle-block-size: calc(0.25rem * var(--ui-density));
+    --ui-drawer-handle-inline-size: calc(2rem * var(--ui-density));
     --ui-drawer-inline-radius: 1rem;
     --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
-    --ui-drawer-radius: var(--ui-dialog-radius);
     --ui-drawer-shadow: var(--ui-shadow-elevated);
     --ui-drawer-title-font-size: var(--ui-font-size-h6);
     --ui-duration: 0.3s;
@@ -194,6 +194,7 @@
     );
     --ui-switch-thumb-bg-color: var(--ui-field-border-color);
     --ui-switch-thumb-checked-size: calc(24px * var(--ui-density));
+    --ui-switch-thumb-inset: calc(0.5rem * var(--ui-space-scale));
     --ui-switch-track-block-size: calc(2rem * var(--ui-density));
     --ui-switch-track-border-color: var(--ui-field-border-color);
     --ui-switch-track-inline-size: calc(3.25rem * var(--ui-density));

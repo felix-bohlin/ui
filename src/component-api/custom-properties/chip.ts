@@ -8,22 +8,20 @@ export default {
   },
   "--_border-color": {
     description:
-      "The current border color. Defaults to `--ui-control-border-color-filled`, and `.ui-outlined` to `--ui-control-border-color`, both falling back to `--ui-border-color`. The severity classes set it.",
+      "The current border color. `.ui-outlined` sets `--ui-control-border-color`, falling back to `--ui-border-color`, and the severity classes set it.",
     kind: "output",
   },
   "--_dot-bg-color": {
     description:
-      "The color of the `.ui-dot` marker. `currentColor`, or `--ui-palette-accent` with a severity class.",
+      "The color of the `.ui-dot` marker. `--ui-palette-accent` with a severity class.",
     kind: "output",
   },
   "--_duration": {
-    description:
-      "Duration of the hover and pressed transitions, `--ui-duration` times `--_motion`.",
+    description: "Duration of the hover and pressed transitions.",
     kind: "output",
   },
   "--_ease": {
-    description:
-      "Easing of the hover and pressed transitions. Defaults to `--ui-ease`.",
+    description: "Easing of the hover and pressed transitions.",
     kind: "input",
   },
   "--_font-size": {
@@ -32,12 +30,11 @@ export default {
   },
   "--_icon-padding-inline": {
     description:
-      "Inline padding on the side of a leading or trailing `svg`. Defaults to `--ui-chip-icon-padding-inline`, else `--ui-space-1`. `.ui-large` sets it.",
+      "Inline padding on the side of a leading or trailing `svg`. `.ui-large` sets it.",
     kind: "input",
   },
   "--_icon-size": {
-    description:
-      "Width of an `svg`. Defaults to `--ui-chip-icon-size`, else `--ui-icon-size-small`. `.ui-large` sets it.",
+    description: "Width of an `svg`. `.ui-large` sets it.",
     kind: "input",
   },
   "--_motion": {
@@ -46,18 +43,15 @@ export default {
     kind: "input",
   },
   "--_padding-inline": {
-    description:
-      "The inline padding. Defaults to `--ui-chip-padding-inline`, else `--ui-space-2`. `.ui-large` sets it.",
+    description: "The inline padding. `.ui-large` sets it.",
     kind: "input",
   },
   "--_selected-bg-color": {
-    description:
-      'Background of a button chip with `aria-pressed="true"`. `--ui-selected` when the theme sets it, otherwise `--ui-primary`.',
+    description: 'Background of a button chip with `aria-pressed="true"`.',
     kind: "input",
   },
   "--_size": {
-    description:
-      "The height. Defaults to `--ui-chip-size`, set by the size classes.",
+    description: "The height. Set by the size classes.",
     kind: "input",
   },
   "--_text-color": {

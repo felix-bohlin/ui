@@ -3649,7 +3649,7 @@
   {
     "id": "guide-customizing-react",
     "title": "Customizing",
-    "description": "A theme in theme.custom, --_* local tokens for one component, and your own layer for the rest.",
+    "description": "Your theme is one CSS file: load it after opui-css and check it with one command. For one component, or for anything a theme doesn't reach, write your own CSS.",
     "keywords": "css variables custom properties override restyle",
     "category": "Guide",
     "url": "/react/guide/customizing/"
@@ -3669,6 +3669,20 @@
     "url": "/react/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-react-where-to-set",
+    "title": "Where to set a token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#where-to-set"
+  },
+  {
+    "id": "guide-customizing-react-check",
+    "title": "Checking your theme",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check"
+  },
+  {
     "id": "guide-customizing-react-component-properties",
     "title": "Local tokens",
     "page": "Customizing",
@@ -3681,6 +3695,90 @@
     "page": "Customizing",
     "category": "Guide",
     "url": "/react/guide/customizing/#unlayered-or-your-own-layer"
+  },
+  {
+    "id": "guide-customizing-react-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#token-files"
+  },
+  {
+    "id": "guide-customizing-react-check-rules",
+    "title": "Check rules",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-rules"
+  },
+  {
+    "id": "guide-customizing-react-check-contrast-revert",
+    "title": "contrast-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-contrast-revert"
+  },
+  {
+    "id": "guide-customizing-react-check-deprecated-token",
+    "title": "deprecated-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-deprecated-token"
+  },
+  {
+    "id": "guide-customizing-react-check-em-unit",
+    "title": "em-unit",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-em-unit"
+  },
+  {
+    "id": "guide-customizing-react-check-every-scope",
+    "title": "every-scope",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-every-scope"
+  },
+  {
+    "id": "guide-customizing-react-check-renamed-token",
+    "title": "renamed-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-renamed-token"
+  },
+  {
+    "id": "guide-customizing-react-check-restated-fallback",
+    "title": "restated-fallback",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-restated-fallback"
+  },
+  {
+    "id": "guide-customizing-react-check-scaled-size",
+    "title": "scaled-size",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-scaled-size"
+  },
+  {
+    "id": "guide-customizing-react-check-switch-ancestor",
+    "title": "switch-ancestor",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-switch-ancestor"
+  },
+  {
+    "id": "guide-customizing-react-check-switch-value",
+    "title": "switch-value",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-switch-value"
+  },
+  {
+    "id": "guide-customizing-react-check-unknown-token",
+    "title": "unknown-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-unknown-token"
   },
   {
     "id": "guide-migrating-react",
@@ -3701,7 +3799,7 @@
   {
     "id": "guide-theme-tokens-react",
     "title": "Theme tokens",
-    "description": "Every token, its default and what it does.",
+    "description": "Every token, its default and what it does, also as a file for agents and tools.",
     "keywords": "css variables custom properties design tokens variables",
     "category": "Guide",
     "url": "/react/guide/theme-tokens/"
@@ -3714,13 +3812,6 @@
     "url": "/react/guide/theme-tokens/#overriding"
   },
   {
-    "id": "guide-theme-tokens-react-tokens-json",
-    "title": "tokens.json",
-    "page": "Theme tokens",
-    "category": "Guide",
-    "url": "/react/guide/theme-tokens/#tokens-json"
-  },
-  {
     "id": "guide-theme-tokens-react-naming",
     "title": "How tokens are named",
     "page": "Theme tokens",
@@ -3728,9 +3819,44 @@
     "url": "/react/guide/theme-tokens/#naming"
   },
   {
+    "id": "guide-theme-tokens-react-token-files",
+    "title": "Token files",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/react/guide/theme-tokens/#token-files"
+  },
+  {
+    "id": "guide-theme-tokens-react-tokens-json",
+    "title": "tokens.json",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/react/guide/theme-tokens/#tokens-json"
+  },
+  {
+    "id": "guide-theme-tokens-react-token-export",
+    "title": "Token export",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/react/guide/theme-tokens/#token-export"
+  },
+  {
+    "id": "guide-theme-tokens-react-grouped-tokens",
+    "title": "A group per section",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/react/guide/theme-tokens/#grouped-tokens"
+  },
+  {
+    "id": "guide-theme-tokens-react-importing-tokens",
+    "title": "Token tools",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/react/guide/theme-tokens/#importing-tokens"
+  },
+  {
     "id": "guide-theming-react",
     "title": "Theming",
-    "description": "The primitive and global tokens behind colors, density, spacing, corners, fonts, elevation, motion and contrast, and the classes that scope them.",
+    "description": "Change the colors, fonts, corners and spacing of every component with a few settings. The sections below go deeper, one setting at a time.",
     "keywords": "brand color color scheme dark mode dark theme light mode radius shadows theme",
     "category": "Guide",
     "url": "/react/guide/theming/"

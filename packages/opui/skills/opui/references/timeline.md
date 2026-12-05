@@ -50,12 +50,12 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### timeline.css
 
-- `--_dot-size`: Size of the plain marker dot. Defaults to `--ui-space-4`, `--ui-space-2` with `.ui-small`.
-- `--_gap`: Space on each side of the marker column. Defaults to `--ui-space-4`, `--ui-space-2` with `.ui-small`.
-- `--_icon-marker-size`: Size of a `.ui-marker` with an icon. Defaults to `--ui-space-6`, `--ui-space-5` with `.ui-small`.
-- `--_item-gap`: Space below each item. Defaults to `--ui-space-6`, `--ui-space-4` with `.ui-small`.
-- `--_line-border-color`: Color of the line between the markers. Defaults to `--ui-border-color`, and `.ui-tracked` sets `--ui-timeline-border-color`, else `--ui-selected-strong`, before the current item.
-- `--_line-border-width`: Width of the line and the marker border. Defaults to `--ui-border-width-large`.
+- `--_dot-size`: Size of the plain marker dot. `--ui-space-2` with `.ui-small`. Default: `--ui-space-4`.
+- `--_gap`: Space on each side of the marker column. `--ui-space-2` with `.ui-small`. Default: `--ui-space-4`.
+- `--_icon-marker-size`: Size of a `.ui-marker` with an icon. `--ui-space-5` with `.ui-small`. Default: `--ui-space-6`.
+- `--_item-gap`: Space below each item. `--ui-space-4` with `.ui-small`. Default: `--ui-space-6`.
+- `--_line-border-color`: Color of the line between the markers. `.ui-tracked` sets `--ui-timeline-border-color`, else `--ui-selected-strong`, before the current item. Default: `--ui-border-color`.
+- `--_line-border-width`: Width of the line and the marker border. Default: `--ui-border-width-large`.
 
 Outputs: `--_marker-accent`, `--_marker-size` and `--_next-marker-size`.
 

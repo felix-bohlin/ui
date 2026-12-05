@@ -16,7 +16,7 @@
       (var(--_track-block-size) - var(--_thumb-size)) / 2,
       1px
     );
-    --_thumb-inset-inline: var(--ui-switch-thumb-inset, var(--_thumb-inset));
+    --_thumb-inset-inline: var(--ui-switch-thumb-inset, var(--ui-space-1));
     --_thumb-outline-width: 0;
     --_thumb-size: round(var(--ui-switch-thumb-size), 1px);
     --_track-bg-color: var(

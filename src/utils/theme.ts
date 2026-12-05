@@ -45,8 +45,12 @@ const HANDBACK = [
   "--ui-field-helper-text-color",
   "--ui-focus-border-color",
   "--ui-focus-ring-color",
+  "--ui-text",
+  "--ui-text-strong",
   "--ui-text-subtle",
 ]
+
+const CONTRAST_FLOOR = new Map([["--ui-focus-ring-width", "3px"]])
 
 export const BRAND_SWATCHES = [
   { label: "Red", value: "oklch(0.626 0.193 23)" },
@@ -171,8 +175,13 @@ export const customCss = (tokens: ThemeTokens, icons?: IconBlock | null) => {
     : []
   const entries = all.filter((entry) => !iconEntries.includes(entry))
   const handback = entries
-    .filter(([name]) => HANDBACK.includes(name))
-    .map(([name]): [string, string] => [name, "revert-layer"])
+    .filter(([name]) => HANDBACK.includes(name) || CONTRAST_FLOOR.has(name))
+    .map(([name, value]): [string, string] => [
+      name,
+      CONTRAST_FLOOR.has(name)
+        ? `max(${value}, ${CONTRAST_FLOOR.get(name)})`
+        : "revert-layer",
+    ])
   return [
     "@layer theme.custom {",
     ...(entries.length > 0
@@ -230,6 +239,9 @@ export const exportCss = (theme: Theme, icons?: IconBlock | null) => {
 export const normalizeTheme = (value: unknown): Theme => {
   if (!value || typeof value !== "object") return emptyTheme()
   const { preset, tokens } = value as Partial<Theme>
+  const entries = Object.entries(
+    tokens && typeof tokens === "object" ? tokens : {},
+  )
   return {
     preset:
       typeof preset === "string" &&
@@ -238,9 +250,7 @@ export const normalizeTheme = (value: unknown): Theme => {
         : null,
     tokens: sortTokens(
       Object.fromEntries(
-        Object.entries(
-          tokens && typeof tokens === "object" ? tokens : {},
-        ).filter(
+        entries.filter(
           ([name, token]) =>
             typeof token === "string" && isSafeToken(name, token),
         ),

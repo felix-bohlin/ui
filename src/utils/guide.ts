@@ -3,9 +3,9 @@ import { MIGRATING_LABEL } from "./migrating.ts"
 export const guidePages = [
   { label: "Why Open Props UI?", slug: "why-opui" },
   { label: "Getting started", slug: "getting-started" },
-  { label: "Concepts", slug: "concepts" },
   { label: "Theming", slug: "theming" },
   { label: "Customizing", slug: "customizing" },
+  { label: "Concepts", slug: "concepts" },
   { label: "Theme tokens", slug: "theme-tokens" },
   { label: "Accessibility", slug: "accessibility" },
   { label: "Browser support", slug: "browser-support" },

@@ -4,6 +4,7 @@ import {
   formatOklch,
   oklchGamut,
   oklchLuminances,
+  oklchToHex,
   parseOklch,
 } from "../../src/utils/color-utils"
 
@@ -98,5 +99,20 @@ describe("oklchLuminances", () => {
   test("clips a wide-gamut color separately for each screen", () => {
     const [srgb, p3] = oklchLuminances(0.74, 0.31, 338)
     expect(srgb).not.toBeCloseTo(p3, 2)
+  })
+})
+
+describe("oklchToHex", () => {
+  test("writes an sRGB color as its six-digit hex", () => {
+    expect(oklchToHex(0.628, 0.2577, 29.23)).toBe("#ff0000")
+    expect(oklchToHex(0.5, 0, 0)).toBe("#636363")
+    expect(oklchToHex(1, 0, 0)).toBe("#ffffff")
+    expect(oklchToHex(0, 0.2, 120)).toBe("#000000")
+  })
+
+  test("maps a color outside sRGB by lowering its chroma, as CSS Color 4 does, and not by clipping", () => {
+    expect(oklchToHex(0.9, 0.3, 250)).toBe("#bae3ff")
+    expect(oklchToHex(0.7, 0.3, 145)).toBe("#00c300")
+    expect(oklchToHex(0.4, 0.25, 300)).toBe("#6000af")
   })
 })

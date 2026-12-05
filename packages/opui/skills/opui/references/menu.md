@@ -52,51 +52,51 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### menu.css
 
-- `--_bg-color`: The background. Defaults to `--ui-surface-raised`.
-- `--_bg-image`: The image over the background, such as a gradient. Defaults to `--ui-surface-raised-image`, `none` unless a theme sets it.
-- `--_border-color`: The edge color. `--ui-border-color-raised` when a theme sets it, otherwise `--ui-border-color`.
-- `--_border-width`: The border width. Defaults to `--ui-border-width`.
-- `--_divider-border-color`: Color of the item separators. Defaults to `--ui-border-color`.
-- `--_divider-gap`: Room the lines between items take, with the line in its middle: twice `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-2`. Smaller in `.ui-dense`.
-- `--_item-min-block-size`: Least height of the items. `--ui-menu-item-size`, which falls back to `--ui-list-item-size`, then `--ui-control-size`.
-- `--_item-padding-block`: Vertical padding of the items. `--ui-menu-item-padding-block`, which falls back to `--ui-list-item-padding-block`, then `--ui-space-2`.
-- `--_max-block-size`: Maximum height.
-- `--_min-block-size`: Height a popover menu keeps when space is tight, unless its content is shorter. Needs `calc-size()`.
-- `--_min-inline-size`: Minimum width. `--ui-menu-min-inline-size`, or `12rem` when a theme leaves it unset. A popover menu is also at least as wide as its invoker.
-- `--_motion`: Motion multiplier for the transitions. `0` turns them off.
-- `--_offset`: Gap between a popover menu and its invoker.
-- `--_padding-block`: Vertical padding of the menu, which also places its scroll shadows. `--ui-menu-padding-block`, or `--ui-space-1` when a theme leaves it unset.
-- `--_padding-inline`: Horizontal padding between the edge of the menu and its items. `--ui-menu-padding-inline`, or `0px` when a theme leaves it unset.
-- `--_radius`: The corner radius. Defaults to `--ui-menu-radius`, or `--ui-radius` when the theme doesn't set it.
-- `--_scroll-shadow`: The shadow at an edge of a scrolling menu with more beyond it. Defaults to `--ui-shadow-scroll`.
-- `--_shadow`: The shadow. Defaults to `--ui-shadow-overlay`.
+- `--_bg-color`: The background. Default: `--ui-surface-overlay`, then `--ui-surface-raised`.
+- `--_bg-image`: The image over the background, such as a gradient. Default: `--ui-surface-raised-image`, then `none`.
+- `--_border-color`: The edge color. Default: `--ui-border-color-raised`, then `--ui-border-color`.
+- `--_border-width`: The border width. Default: `--ui-border-width`.
+- `--_divider-border-color`: Color of the item separators. Default: `--ui-border-color`.
+- `--_divider-gap`: Room the lines between items take, with the line in its middle. Smaller in `.ui-dense`. Default: `calc(2 * var(--ui-menu-divider-gap, var(--ui-list-divider-gap, var(--ui-space-2))))`.
+- `--_item-min-block-size`: Least height of the items. Default: `--ui-menu-item-size`, then `--ui-list-item-size`, then `--ui-control-size`.
+- `--_item-padding-block`: Vertical padding of the items. Default: `--ui-menu-item-padding-block`, then `--ui-list-item-padding-block`, then `--ui-space-2`.
+- `--_max-block-size`: Maximum height. Default: `60dvb`.
+- `--_min-block-size`: Height a popover menu keeps when space is tight, unless its content is shorter. Needs `calc-size()`. Default: `min(12rem, 40dvb)`.
+- `--_min-inline-size`: Minimum width. A popover menu is also at least as wide as its invoker. Default: `--ui-menu-min-inline-size`, then `12rem`.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_offset`: Gap between a popover menu and its invoker. Default: `--ui-space-1`.
+- `--_padding-block`: Vertical padding of the menu, which also places its scroll shadows. Default: `--ui-menu-padding-block`, then `--ui-space-1`.
+- `--_padding-inline`: Horizontal padding between the edge of the menu and its items. Default: `--ui-menu-padding-inline`, then `0px`.
+- `--_radius`: The corner radius. Default: `--ui-menu-radius`, then `--ui-radius`.
+- `--_scroll-shadow`: The shadow at an edge of a scrolling menu with more beyond it. Default: `--ui-shadow-scroll`.
+- `--_shadow`: The shadow. Default: `--ui-shadow-overlay`.
 
 Outputs: `--_duration`, `--_ease`, `--_ease-move`, `--_fit-max-block-size`, `--_hover-bg-color`, `--_hover-text-color`, `--_margin-block`, `--_margin-inline`, `--_position-area`, `--_selected-shadow`, `--_side` and `--_span`.
 
 ### list.css
 
-- `--_bg-color`: Background of the list and its items. `--ui-list-bg-color`, or `--ui-surface-filled` when a theme leaves it unset; `.ui-transparent` and `.ui-tonal` set it.
-- `--_check-image`: The check on the selected item of a `.ui-menu`, a `[role="listbox"]` list or a select picker, as an image used as a mask in the text color. Defaults to `--ui-icon-check`.
-- `--_description-text-color`: Text color of the description paragraph in an item. `--ui-text-subtle`, and `--ui-on-selected` on a selected or current row when a theme sets it.
-- `--_divider-border-color`: Color of the lines between items in `.ui-bordered` and on `.ui-border-top`. Defaults to `--ui-border-color`, mixed with 20% `--ui-text-strong` in `.ui-tonal`.
-- `--_divider-gap`: Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle: twice `--ui-list-divider-gap`, or `--ui-space-4` when a theme leaves it unset; a menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.
-- `--_hover-bg-color`: Background of hovered items. `--ui-list-item-hover-bg-color`, or `--ui-primary` at `--ui-state-hover-alpha-accent` when a theme leaves it unset.
-- `--_hover-text-color`: Text color of hovered items. `--ui-list-item-hover-text-color`; when a theme leaves it unset, items keep their own color. Critical `Menu` items set it to their own color.
-- `--_item-ease`: Easing of the row transitions. Defaults to `--ui-ease`.
-- `--_item-gap`: Gap between the content of an item. `--ui-list-item-gap`, or `--ui-space-4` when a theme leaves it unset. Smaller in `.ui-dense`.
-- `--_item-min-block-size`: Least height of items and options. `--ui-list-item-size`, or `--ui-control-size` when a theme leaves it unset; a menu reads `--ui-menu-item-size` first. Dense lists set their own.
-- `--_item-padding-block`: Vertical padding of items and options. `--ui-list-item-padding-block`, or `--ui-space-2` when a theme leaves it unset; a menu reads `--ui-menu-item-padding-block` first. Dense lists set their own.
-- `--_item-padding-inline`: Horizontal padding of items, headings and options. `--ui-list-item-padding-inline`, or `--ui-space-4` when a theme leaves it unset.
+- `--_bg-color`: Background of the list and its items. `.ui-transparent` and `.ui-tonal` set it. Default: `--ui-list-bg-color`, then `--ui-surface-filled`.
+- `--_check-image`: The check on the selected item of a `.ui-menu`, a `[role="listbox"]` list or a select picker, as an image used as a mask in the text color. Default: `--ui-icon-check`.
+- `--_description-text-color`: Text color of the description paragraph in an item, and `--ui-on-selected` on a selected or current row when a theme sets it. Default: `--ui-text-subtle`.
+- `--_divider-border-color`: Color of the lines between items in `.ui-bordered` and on `.ui-border-top`, mixed with 20% `--ui-text-strong` in `.ui-tonal`. Default: `--ui-border-color`.
+- `--_divider-gap`: Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle. A menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`. Default: `calc(2 * var(--ui-list-divider-gap, var(--ui-space-2)))`.
+- `--_hover-bg-color`: Background of hovered items. Default: `--ui-list-item-hover-bg-color`, then `oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))`.
+- `--_hover-text-color`: Text color of hovered items. When a theme leaves `--ui-list-item-hover-text-color` unset, items keep their own color. Critical `Menu` items set it to their own color. Default: `--ui-list-item-hover-text-color`.
+- `--_item-ease`: Easing of the row transitions. Default: `--ui-ease`.
+- `--_item-gap`: Gap between the content of an item. Smaller in `.ui-dense`. Default: `--ui-list-item-gap`, then `--ui-space-4`.
+- `--_item-min-block-size`: Least height of items and options. A menu reads `--ui-menu-item-size` first. Dense lists set their own. Default: `--ui-list-item-size`, then `--ui-control-size`.
+- `--_item-padding-block`: Vertical padding of items and options. A menu reads `--ui-menu-item-padding-block` first. Dense lists set their own. Default: `--ui-list-item-padding-block`, then `--ui-space-2`.
+- `--_item-padding-inline`: Horizontal padding of items, headings and options. Default: `--ui-list-item-padding-inline`, then `--ui-space-4`.
 - `--_motion`: Motion multiplier for the row transitions of a `.ui-list`. `0` turns them off. A `Menu` and a select picker read their own.
-- `--_padding-inline`: Horizontal padding between the edge of the list and its items. `0px`; a `Menu` and the select picker set it from `--ui-menu-padding-inline`. The lines between items reach past it to the edges.
-- `--_radius`: The corner radius of a `.ui-list`. Defaults to `--ui-radius`, and `0` when the list is a direct child of a `Card`, `Accordion` or `Dialog`, which round and clip it themselves.
-- `--_selected-bg-color`: Background of selected and current items and options. `--ui-selected` when the theme sets it, otherwise `--ui-primary` at `--ui-state-selected-alpha-accent`, stronger than `--_hover-bg-color`. With more contrast it is `--_hover-bg-color`, so the text keeps 7:1, and the bar marks the row.
-- `--_selected-indicator-bg-color`: Color of the bar on the start edge of selected and current items and options, which marks them without relying on the fill. Defaults to `--ui-selected-strong`.
-- `--_selected-indicator-size`: Width of the bar on selected and current items. Defaults to `--ui-border-width-large`.
-- `--_selected-text-color`: Text color of a chosen select option and its description. `--ui-on-selected`; a select sets it from `--ui-select-selected-text-color` first. When neither is set, the option keeps its own color.
-- `--_start-image-size`: Width of a square image in `.ui-start`.
-- `--_start-size`: Maximum size of leading and trailing icons, and the indent of `.ui-inset` items. Smaller in `.ui-dense`.
-- `--_start-video-size`: Height of a video in `.ui-start`, which keeps a 16:9 ratio.
+- `--_padding-inline`: Horizontal padding between the edge of the list and its items. A `Menu` and the select picker set it from `--ui-menu-padding-inline`. The lines between items reach past it to the edges. Default: `0px`.
+- `--_radius`: The corner radius of a `.ui-list`, `0` when the list is a direct child of a `Card`, `Accordion` or `Dialog`, which round and clip it themselves. Default: `--ui-radius`.
+- `--_selected-bg-color`: Background of selected and current items and options, stronger than `--_hover-bg-color`. With more contrast it is `--_hover-bg-color`, so the text keeps 7:1, and the bar marks the row. Default: `--ui-selected`, then `oklch(from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent))`.
+- `--_selected-indicator-bg-color`: Color of the bar on the start edge of selected and current items and options, which marks them without relying on the fill. Default: `--ui-selected-strong`.
+- `--_selected-indicator-size`: Width of the bar on selected and current items. Default: `--ui-border-width-large`.
+- `--_selected-text-color`: Text color of a chosen select option and its description. A select sets it from `--ui-select-selected-text-color` first. When neither is set, the option keeps its own color. Default: `--ui-on-selected`.
+- `--_start-image-size`: Width of a square image in `.ui-start`. Default: `3.5rem`.
+- `--_start-size`: Maximum size of leading and trailing icons, and the indent of `.ui-inset` items. Smaller in `.ui-dense`. Default: `--ui-icon-size`.
+- `--_start-video-size`: Height of a video in `.ui-start`, which keeps a 16:9 ratio. Default: `4rem`.
 
 Outputs: `--_font-size`, `--_icon-size`, `--_item-duration`, `--_selected-indicator-offset`, `--_selected-shadow` and `--_size`.
 

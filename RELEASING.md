@@ -2,7 +2,7 @@
 
 The steps every release of `opui-css` repeats. The one-off checks of a major release live in `docs/releases/`, for example [`docs/releases/6.0.0.md`](docs/releases/6.0.0.md).
 
-The package has one version, `version` in `packages/opui/package.json`. The home page shows it and the CDN links in the docs point at its major (`opui-css@6`). The docs deploy from `main` on every push, independently of releases, so `src/utils/release.ts` compares the version with the last published one, `version` in `tests/unit/released-api.json`: while it is newer and the CHANGELOG doesn't date it, the home page marks it as not on npm yet, and the pages with CDN links say how to get the files meanwhile. A bump can land on `main` ahead of the release. The root `package.json` is private and has no version, and the docs site has no changelog of its own: `packages/opui/CHANGELOG.md` is the changelog.
+The package has one version, `version` in `packages/opui/package.json`. The home page shows it and the CDN links in the docs point at its major (`opui-css@6`). The docs deploy from `main` on every push, independently of releases, so `src/utils/release.ts` compares the version with the last published one, `version` in `tests/unit/released-api.json`: while it is newer and the CHANGELOG doesn't date it, the home page marks it as not on npm yet, and the pages with CDN links say how to get the files meanwhile. A bump can land on `main` ahead of the release, with `pnpm build-token-export` run after it: `tokens.json` and the token exports carry the version, and `pnpm check-tokens` fails until they match. The root `package.json` is private and has no version, and the docs site has no changelog of its own: `packages/opui/CHANGELOG.md` is the changelog.
 
 A release goes through a pull request like any other change: the `Release` workflow prepares it on a `release/<version>` branch, CI checks the release commit, merging tags it, and the `Publish` workflow publishes the tag to npm.
 
@@ -43,13 +43,14 @@ The workflow runs `node scripts/release.mjs <version>`. It stops if the branch i
 1. creates `release/<version>` from `main`,
 2. dates the heading, `## <version> - Unreleased` becomes `## <version> - YYYY-MM-DD` (not for a candidate),
 3. sets `version` in `packages/opui/package.json`,
-4. runs `pnpm check`,
-5. commits everything as `chore: release <version>`,
-6. pushes the branch and opens the pull request `chore: release <version>` against `main`.
+4. runs `pnpm build-token-export`, which writes the version into `tokens.json` and the token exports in `packages/opui/tokens/`, so it needs Chromium (`pnpm exec playwright install chromium`),
+5. runs `pnpm check`,
+6. commits everything as `chore: release <version>`,
+7. pushes the branch and opens the pull request `chore: release <version>` against `main`.
 
 A push or a pull request made with `GITHUB_TOKEN` starts no workflow, so the `Release` workflow then runs the `CI` workflow on the branch. Its `check` and `e2e` jobs run on the release commit and show on the pull request, and later pushes to the branch run CI as usual.
 
-The script works locally too, on a clean `main` that matches `origin/main`, with your git and `gh` logins: `node scripts/release.mjs 6.0.0`, or `pnpm release`, `pnpm release:minor`, `pnpm release:major` and `pnpm release:prerelease` in `packages/opui`. A pull request you open starts CI by itself, and without `gh` the script prints the compare page to open it from. If `pnpm check` fails, nothing is pushed: fix the cause on `main` (locally, `git switch --discard-changes main && git branch -D release/<version>` first) and run it again.
+The script works locally too, on a clean `main` that matches `origin/main`, with your git and `gh` logins: `node scripts/release.mjs 6.0.0`, or `pnpm release`, `pnpm release:minor`, `pnpm release:major` and `pnpm release:prerelease` in `packages/opui`. A pull request you open starts CI by itself, and without `gh` the script prints the compare page to open it from. If `pnpm build-token-export` or `pnpm check` fails, nothing is pushed: fix the cause on `main` (locally, `git switch --discard-changes main && git branch -D release/<version>` first) and run it again.
 
 ## Merge and tag
 

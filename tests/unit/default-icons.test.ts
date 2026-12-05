@@ -1,9 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { expect, test } from "vitest"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 
-const EMPTY_SVG =
-  /svg[^{};]*:empty\s*\{[^{}]*?mask:\s*var\((--ui-icon-[a-z-]+)\)/g
 const DEFAULT_ICON = /<DefaultIcon\b[^>]*>/g
 const TOKEN = /--ui-icon-[a-z-]+/g
 
@@ -16,7 +15,15 @@ export const shown = (css: string[]) =>
   [
     ...new Set(
       css.flatMap((sheet) =>
-        [...sheet.matchAll(EMPTY_SVG)].map(([, token]) => token),
+        scanStylesheet(sheet).declarations.flatMap(
+          ({ property, rules, value }) => {
+            const token =
+              property === "mask" &&
+              /svg[^,]*:empty$/.test(rules.at(-1) ?? "") &&
+              value.match(/^var\((--ui-icon-[a-z-]+)\)/)?.[1]
+            return token ? [token] : []
+          },
+        ),
       ),
     ),
   ].toSorted()

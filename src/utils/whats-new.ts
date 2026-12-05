@@ -775,8 +775,8 @@ export const whatsNew = {
     `Breaking: the header, content and footer rules, the backdrop and the closed state live in <code>card.css</code>, shared with Dialog. Import it too when you <a href="#installation">install single files</a>, or a closed drawer stays on the page.`,
     `The <a href="#basics">footer</a> spaces its items and buttons by <code>--ui-space-2</code>, like Dialog.`,
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a> for the header, content and footer padding.`,
-    `Themes can set <a href="#api"><code>--ui-drawer-inline-size</code></a>, <code>--ui-drawer-block-size</code>, <code>--ui-drawer-radius</code>, <code>--ui-drawer-padding</code> and <code>--ui-drawer-divider-border-width</code>, and size the grab handle with <code>--ui-drawer-handle-block-size</code> and <code>--ui-drawer-handle-inline-size</code>, which shows it with every pointer, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-drawer-bg-color</code></a>, <code>--ui-drawer-shadow</code>, <code>--ui-drawer-title-font-size</code>, <code>--ui-drawer-inline-radius</code> for the inner corners of a drawer at the side and <code>--ui-drawer-handle-border-color</code> for the grab handle, as the material and shadcn themes do. Unset, the padding, background, shadow and title size follow the dialog's tokens.`,
+    `Themes can set <a href="#api"><code>--ui-drawer-inline-size</code></a>, <code>--ui-drawer-block-size</code>, <code>--ui-drawer-block-radius</code>, <code>--ui-drawer-padding</code> and <code>--ui-drawer-divider-border-width</code>, and size the grab handle with <code>--ui-drawer-handle-block-size</code> and <code>--ui-drawer-handle-inline-size</code>, which shows it with every pointer, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-drawer-bg-color</code></a>, <code>--ui-drawer-shadow</code>, <code>--ui-drawer-title-font-size</code>, <code>--ui-drawer-inline-radius</code> for the inner corners of a drawer at the side and <code>--ui-drawer-handle-bg-color</code> for the grab handle, as the material and shadcn themes do. Unset, the padding, background, shadow and title size follow the dialog's tokens.`,
     {
       ...slots(
         `Breaking: <code>DrawerHeader</code> renders its <a href="#close-button">close button</a> only with <code>closeButton</code>, like <code>DialogHeader</code>. Add it to keep the button: the types take <code>closeLabel</code> and <code>commandfor</code> only with it.`,
@@ -863,7 +863,7 @@ export const whatsNew = {
     },
     `Placeholders and helper text read <a href="#api"><code>--ui-text-subtle</code></a>. Themes can set <code>--ui-field-bg-color</code>, <code>--ui-field-padding-inline</code>, <code>--ui-field-padding-inline-large</code> and <code>--ui-field-placeholder-text-color</code>.`,
     `Themes can set <a href="#api"><code>--ui-field-gap</code></a> for the space around the control, <code>--ui-field-line-height</code> for its text, and <code>--ui-field-accent</code> for the border of a field the pointer focused and the caret, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-invalid-helper-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and material themes do.`,
+    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-helper-invalid-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and material themes do.`,
     components(
       `<a href="#hidden-label">Hidden label</a> with <code>hideLabel</code>.`,
     ),
@@ -913,7 +913,7 @@ export const whatsNew = {
     },
   ],
   form: [
-    `Themes can set <a href="#api"><code>--ui-field-group-gap</code></a> for the space between the fields of a group, <code>--ui-fieldset-legend-gap</code> for the space under a legend and <code>--ui-field-invalid-helper-font-weight</code> for the end text of an invalid fieldset, as the govuk theme does.`,
+    `Themes can set <a href="#api"><code>--ui-field-group-gap</code></a> for the space between the fields of a group, <code>--ui-fieldset-legend-gap</code> for the space under a legend and <code>--ui-field-helper-invalid-font-weight</code> for the end text of an invalid fieldset, as the govuk theme does.`,
     components(
       `A <a href="#without-fieldset"><code>Fieldset</code> rendered as another element</a> names itself from its <code>FieldLegend</code>.`,
     ),

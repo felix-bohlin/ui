@@ -28,19 +28,19 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### badge.css
 
-- `--_border-color`: Border color of the indicator, a ring in `--ui-surface` that sets it off from what it sits on. Set it to the background behind the badge on another surface.
-- `--_border-width`: Border width of the indicator.
-- `--_dot-size`: Width and height of the indicator in `.ui-dot`.
-- `--_ease`: Easing of the indicator fade. Defaults to `--ui-ease-enter`.
-- `--_indicator-size`: Height and minimum width of the indicator.
-- `--_inset`: Distance of the indicator from the opposite edges. `100%` places it on the corner, round avatars move it onto the circle.
-- `--_motion`: Motion multiplier for the transitions. `0` turns them off.
+- `--_border-color`: Border color of the indicator, a ring that sets it off from what it sits on. Set it to the background behind the badge on another surface. Default: `--ui-surface`.
+- `--_border-width`: Border width of the indicator. Default: `--ui-badge-border-width`, then `--ui-border-width-large`.
+- `--_dot-size`: Width and height of the indicator in `.ui-dot`. Default: `--ui-badge-dot-size`, then `calc(0.5rem * var(--ui-density))`.
+- `--_ease`: Easing of the indicator fade. Default: `--ui-ease-enter`.
+- `--_indicator-size`: Height and minimum width of the indicator. Default: `--ui-badge-size`, then `calc(1.25rem * var(--ui-density))`.
+- `--_inset`: Distance of the indicator from the opposite edges. `100%` places it on the corner, round avatars move it onto the circle. Default: `100%`.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
 
 Outputs: `--_accent`, `--_bg-color`, `--_direction`, `--_duration`, `--_inset-block`, `--_inset-inline`, `--_shift-x`, `--_shift-y`, `--_sign-x`, `--_sign-y` and `--_text-color`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-badge-bg-color`, `--ui-badge-border-width`, `--ui-badge-dot-size`, `--ui-badge-font-size`, `--ui-badge-size`, `--ui-badge-text-color`, `--ui-border-width-large`, `--ui-critical`, `--ui-critical-fill`, `--ui-duration`, `--ui-ease-enter`, `--ui-font-size-caption`, `--ui-font-weight-emphasis`, `--ui-info`, `--ui-info-fill`, `--ui-motion`, `--ui-neutral`, `--ui-neutral-fill`, `--ui-on-fill`, `--ui-on-primary`, `--ui-on-warning`, `--ui-palette-accent`, `--ui-palette-fill`, `--ui-primary`, `--ui-radius-round`, `--ui-space-1`, `--ui-space-2`, `--ui-space-5`, `--ui-success`, `--ui-success-fill`, `--ui-surface` and `--ui-warning`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-badge-bg-color`, `--ui-badge-border-width`, `--ui-badge-dot-size`, `--ui-badge-font-size`, `--ui-badge-size`, `--ui-badge-text-color`, `--ui-border-width-large`, `--ui-critical`, `--ui-critical-fill`, `--ui-density`, `--ui-duration`, `--ui-ease-enter`, `--ui-font-size-caption`, `--ui-font-weight-emphasis`, `--ui-info`, `--ui-info-fill`, `--ui-motion`, `--ui-neutral`, `--ui-neutral-fill`, `--ui-on-fill`, `--ui-on-primary`, `--ui-on-warning`, `--ui-palette-accent`, `--ui-palette-fill`, `--ui-primary`, `--ui-radius-round`, `--ui-space-1`, `--ui-success`, `--ui-success-fill`, `--ui-surface` and `--ui-warning`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

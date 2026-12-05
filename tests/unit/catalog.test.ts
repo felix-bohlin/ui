@@ -1,13 +1,10 @@
 import { existsSync, readdirSync } from "node:fs"
 import { expect, test } from "vitest"
 import { loadCatalog } from "../../scripts/catalog.mjs"
-import {
-  catalogOf,
-  kebab,
-  stylesheetsOf,
-} from "../../src/component-api/catalog"
+import { catalogOf, stylesheetsOf } from "../../src/component-api/catalog"
 import { catalog } from "../../src/component-api/catalog.glob"
 import { pages } from "../../src/component-api/pages"
+import { kebab } from "../../src/component-api/token-names"
 import type { ComponentApi, DocsPage } from "../../src/component-api/types"
 
 const api = (fields: Partial<ComponentApi>) =>

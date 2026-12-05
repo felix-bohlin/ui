@@ -1,4 +1,33 @@
-import { parse } from "parse5"
+import { createRequire } from "node:module"
+
+export { checkTheme } from "./check-theme.mjs"
+
+const require = createRequire(import.meta.url)
+
+let parse
+
+const parser = () => {
+  if (!parse) {
+    try {
+      ;({ parse } = require("parse5"))
+    } catch (error) {
+      if (
+        error?.code !== "MODULE_NOT_FOUND" ||
+        !/'parse5'/.test(error.message)
+      ) {
+        throw error
+      }
+      throw Object.assign(
+        new Error(
+          "checkHtml reads HTML with parse5. Install it with npm install --save-dev parse5.",
+          { cause: error },
+        ),
+        { code: "ERR_MODULE_NOT_FOUND" },
+      )
+    }
+  }
+  return parse
+}
 
 const PARTS = ["start-text", "top", "start", "end", "bottom", "end-text"]
 
@@ -102,7 +131,7 @@ const fieldProblems = (root) => {
 
 export function checkHtml(html) {
   const roots = descendants(
-    parse(html, { sourceCodeLocationInfo: true }),
+    parser()(html, { sourceCodeLocationInfo: true }),
   ).filter((element) => ROOTS.some((name) => hasClass(element, name)))
   return {
     fields: roots.length,

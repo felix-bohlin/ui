@@ -17,23 +17,17 @@ export const keywords = [
 <Guide overline="Guide">
   <Fragment slot="title">Customizing</Fragment>
   <Fragment slot="preamble">
-    A theme in <code>theme.custom</code>, <code>--_*</code> local tokens for one
-    component, and your own layer for the rest.
+    Your theme is one CSS file: load it after opui-css and check it with one
+    command. For one component, or for anything a theme doesn't reach, write
+    your own CSS.
   </Fragment>
 
   <section id="your-theme">
     <h2>Your theme</h2>
-    <p>
-      Set the
-      <DocLink href="/guide/concepts#token-tiers"
-        >primitive, global and component tokens</DocLink
-      >
-      you change in the <code>theme.custom</code> layer.
-    </p>
+    <p>A theme sets only what you change. Save it as <code>theme.css</code>:</p>
     <Code
       code={`@layer theme.custom {
   :where(html) {
-    --ui-density: 0.9;
     --ui-font-family-body: "Inter", system-ui, sans-serif;
     --ui-font-family-heading: "Fraunces", serif;
     --ui-palette-chroma: 0.35;
@@ -43,18 +37,21 @@ export const keywords = [
       lang="css"
     />
     <p>
-      The <DocLink href="/theme-builder">Theme builder</DocLink> writes one. Put
-      pinned global tokens, like <code>--ui-primary</code>, on
-      <code>:where(html, .ui-scope, .ui-contrast-more)</code>.
+      Load it after opui-css, as
+      <DocLink href="/guide/getting-started#make-it-yours"
+        >Getting started</DocLink
+      >
+      shows for your framework.
     </p>
     <p>
-      <code>npx opui-css check src/theme.css</code> lists each
-      <code>--ui-*</code> property your theme sets that is no token, such as a
-      misspelled one, and each mode token, such as <code>--ui-button-hover</code
-      >, set to a value no style query in the components matches. A mode token
-      also takes a CSS-wide keyword, such as <code>revert-layer</code>, or a
-      <code>var()</code>. Give properties your own CSS reads a prefix of their
-      own, like <code>--brand-</code>.
+      <code>npx opui-css check src/theme.css</code> finds a misspelled token or
+      a value that does nothing: see <a href="#check">Checking your theme</a>.
+    </p>
+    <p>
+      The <DocLink href="/theme-builder">Theme builder</DocLink> is the visual
+      way in, and writes this file for you. Paste any <code>theme.css</code>
+      into it, including one an agent wrote, to look at it, adjust it and export
+      it again.
     </p>
     <h3 id="example-themes">Example themes</h3>
     <p>
@@ -82,15 +79,121 @@ export const keywords = [
       or in a
       <DocLink href="/guide/theming#scopes"><code>.ui-scope</code></DocLink>
       scope. The shadcn theme stays black, white and gray. The gray ramp keeps
-      <code>--ui-gray-hue</code>, so set it too:
+      <code>--ui-gray-hue</code>, so set it too. <code>palette.css</code>
+      derives the source again on <code>.ui-scope</code>, so set both on the
+      scopes as well as on <code>html</code>:
     </p>
     <Code
-      code={`:where(html) {
+      code={`:where(html, .ui-scope, .ui-contrast-more) {
   --ui-palette-source: oklch(0.65 0.15 30);
   --ui-gray-hue: 30;
 }`}
       lang="css"
     />
+    <h3 id="where-to-set">Where to set a token</h3>
+    <p>
+      Most tokens work on <code>html</code>, as above. Put pinned global tokens,
+      like <code>--ui-primary</code>, on
+      <code>:where(html, .ui-scope, .ui-contrast-more)</code>, since the scopes
+      derive them again.
+      <DocLink href="/guide/theme-tokens#overriding">Theme tokens</DocLink>
+      lists where each kind takes effect.
+    </p>
+    <p>
+      The components test a switch token with <code>@container style()</code>,
+      which reads the value of the parent element. Set it on an ancestor, as a
+      theme does on <code>html</code>: set on the component itself, it does
+      nothing. A checkbox, radio or switch tests it on its label.
+    </p>
+    <Code
+      code={`/* Works: the toolbar is an ancestor of its buttons */
+.toolbar {
+  --ui-button-edge: shade;
+}
+
+/* Does nothing: no query reads the button's own value */
+.toolbar .ui-button {
+  --ui-button-edge: shade;
+}`}
+      lang="css"
+    />
+    <p>
+      Give properties your own CSS reads a prefix of their own, like
+      <code>--brand-</code>.
+    </p>
+  </section>
+
+  <section id="check">
+    <h2>Checking your theme</h2>
+    <p>Run the check on your theme:</p>
+    <Code code={`npx opui-css check src/theme.css`} lang="sh" />
+    <p>
+      It reads your theme with the facts <code>tokens.json</code> lists for each
+      token, prints each problem with its line and its rule, and links each rule
+      it names to its section under <a href="#check-rules">Check rules</a>. An
+      error is a line that doesn't reach what it sets, and fails the command. A
+      warning is a line that drops something the token does by default, which
+      you may mean to do, and doesn't fail it.
+    </p>
+    <Code
+      code={`src/theme.css:4: --ui-buton-hover is no opui token: (...) [unknown-token]
+src/theme.css:9: warning: --ui-kbd-font-size: 12px (...) [em-unit]
+
+em-unit: https://opui.dev/html/guide/customizing/#check-em-unit
+unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
+
+1 problem and 1 warning in 12 tokens in 1 stylesheet.`}
+      lang="sh"
+    />
+    <p>
+      Run it in CI too, like your tests: an error fails the job, and the
+      warnings show in its log.
+    </p>
+    <Code
+      code={`{
+  "scripts": {
+    "check:theme": "opui-css check src/theme.css"
+  }
+}`}
+      lang="json"
+    />
+    <p>
+      To keep a line a rule flags, list it with the reason in a JSON file and
+      pass it with <code>--exceptions</code>. The command warns about an
+      exception no stylesheet needs any more.
+    </p>
+    <Code
+      code={`{
+  "contrast-revert": {
+    "--ui-on-primary": "14.2:1 or more on our --ui-primary"
+  }
+}`}
+      lang="json"
+    />
+    <Code
+      code={`npx opui-css check src/theme.css --exceptions theme-exceptions.json`}
+      lang="sh"
+    />
+    <p>
+      A theme that builds on another, such as one of the
+      <a href="#example-themes">example themes</a>, passes it with
+      <code>--base</code>, and
+      <a href="#check-restated-fallback">restated-fallback</a> then compares
+      each line with the base's line instead of the default.
+    </p>
+    <Code
+      code={`npx opui-css check src/theme.css --base node_modules/opui-css/themes/material.css`}
+      lang="sh"
+    />
+    <p>
+      <code>checkTheme(css, {"{"} base, exceptions {"}"})</code> from
+      <code>opui-css/check</code> runs the same rules on a string of CSS and
+      returns the <code>problems</code>, each with its <code>line</code>,
+      <code>rule</code>, <code>severity</code>, <code>token</code>,
+      <code>message</code> and <code>url</code>, and the <code>excepted</code>
+      ones with their <code>reason</code>. <code>base</code> is the CSS of the
+      base theme.
+    </p>
   </section>
 
   <section id="component-properties">
@@ -177,5 +280,173 @@ export const keywords = [
 }`}
       lang="css"
     />
+  </section>
+
+  <section id="token-files">
+    <h2>From token files</h2>
+    <p>
+      You only need token files if a token tool, such as Terrazzo or Style
+      Dictionary, writes your theme. Otherwise write the CSS variables as above.
+      The names are the same either way: <code>ui-card-padding</code> in a token
+      file is <code>--ui-card-padding</code> in CSS.
+    </p>
+    <p>
+      <DocLink href="/guide/theme-tokens#token-files">Token files</DocLink> on
+      Theme tokens has the files and a Terrazzo setup that writes only the
+      tokens you change.
+    </p>
+  </section>
+
+  <section id="check-rules">
+    <h2>Check rules</h2>
+    <p>
+      Each problem <a href="#check">the check</a> prints links to its rule here.
+    </p>
+    <p>
+      The rules follow the selectors and at-rules a value sits in:
+      <code>html</code> and <code>:root</code>, <code>.ui-scope</code>,
+      <code>.ui-contrast-more</code> and <code>.ui-dark</code>,
+      <code>@media</code> with <code>prefers-color-scheme</code> or
+      <code>prefers-contrast</code>, <code>@layer</code>, <code>@scope</code>,
+      <code>@supports not</code> and nesting. Where a rule can't tell what a
+      line does, such as a <code>var()</code> of your own property, it stays
+      quiet, so a warning it prints is one to read.
+    </p>
+    <h3 id="check-contrast-revert">contrast-revert</h3>
+    <p>
+      Warning. A token whose value more contrast changes, which
+      <code>tokens.json</code> marks <code>followsContrast</code>, such as
+      <code>--ui-border-color</code> or <code>--ui-focus-ring-width</code>, or a
+      color token with a <code>promise</code>, such as
+      <code>--ui-text-strong</code>, or one that stands in for it, such as
+      <code>--ui-button-on-accent</code> for <code>--ui-palette-on-strong</code
+      >, is set to a literal: a color with no <code>var()</code>, or a relative
+      color with a fixed lightness, or for another type any value with no
+      <code>var()</code>. More contrast,
+      <code>@media (prefers-contrast: more)</code> and
+      <code>.ui-contrast-more</code>, changes what <code>theme.css</code> sets
+      for the token, or what it reads, and a literal keeps its value there. Set
+      it again, or to <code>revert-layer</code>, under both, as the example
+      themes do. The line under each has to win the cascade over the literal: in
+      a later layer, or later in the same layer at the same or a higher
+      specificity, and the message names a line that loses. The rule stays quiet
+      for <code>transparent</code> and <code>none</code>, which have nothing for
+      more contrast to strengthen, and for a length or number at least as strong
+      as the more-contrast value in <code>modes</code>, such as a 3px focus ring
+      where more contrast sets 2px: it compares only values in the same unit as
+      the default, and reads which way is stronger from the default and the
+      more-contrast value. A color and what it sits on go together: for a token
+      with a promise it stays quiet when the colors the token promises contrast
+      against are literals your theme keeps under more contrast too, and for a
+      fill, such as <code>--ui-primary-tonal</code>, when the literal color your
+      theme sets on it promises contrast against it, since the pair you measured
+      doesn't change.
+    </p>
+    <h3 id="check-deprecated-token">deprecated-token</h3>
+    <p>
+      Warning. A token a 6.x release renamed, which <code>tokens.json</code>
+      keeps under its old name with <code>status: "deprecated"</code>, the new
+      name in <code>renamedTo</code> and the release that removes the old one in
+      <code>removeIn</code>. Within a major, a rename never breaks a theme:
+      <code>theme.css</code> and the stylesheets read the old name as the
+      fallback of the new one, so your line keeps working. The next major drops
+      the old name, and the check then reports it as
+      <a href="#check-renamed-token"><code>renamed-token</code></a>. Set the
+      name in <code>renamedTo</code>.
+    </p>
+    <h3 id="check-em-unit">em-unit</h3>
+    <p>
+      Warning. A token with <code>unit: "em"</code> in <code>tokens.json</code>,
+      <code>--ui-kbd-font-size</code>, sizes text inside other text, and a
+      <code>px</code> or <code>rem</code> length, or a token that holds one like
+      <code>--ui-font-size-caption</code>, gives it the same size in a heading
+      and in a caption. Write a multiple of <code>em</code>, like
+      <code>0.875em</code>.
+    </p>
+    <h3 id="check-every-scope">every-scope</h3>
+    <p>
+      Warning. A token with <code>scopes</code> in <code>tokens.json</code> is
+      derived again on <code>.ui-scope</code> and <code>.ui-contrast-more</code
+      >, so a value set on <code>html</code> or <code>:root</code> alone doesn't
+      reach inside them. Set it on
+      <code>:where(html, .ui-scope, .ui-contrast-more)</code>, as the Theme
+      builder does. The rule compares the selectors under the same conditions,
+      so a dark block on <code>:root</code> alone is flagged too. A line under
+      more contrast counts toward <code>.ui-contrast-more</code>, so a theme
+      that sets the token on <code>html</code> and <code>.ui-scope</code>, and
+      again under <code>.ui-contrast-more</code>, passes. It leaves alone a
+      CSS-wide keyword, such as <code>revert-layer</code>, and a token set on
+      other elements.
+    </p>
+    <h3 id="check-renamed-token">renamed-token</h3>
+    <p>
+      Error. A deprecated token whose <code>removeIn</code> major has come:
+      <code>tokens.json</code> keeps the old name with
+      <code>status: "renamed"</code>, and no stylesheet reads it any more. Set
+      the one in <code>renamedTo</code>.
+    </p>
+    <h3 id="check-restated-fallback">restated-fallback</h3>
+    <p>
+      Warning. An optional or switch token is set to what the components read
+      when it is unset: its <code>fallback</code> chain in
+      <code>tokens.json</code>, or a later step of it, such as
+      <code>--ui-chip-text-color: var(--ui-text-strong)</code>. Drop the line:
+      it repeats the default, and set on <code>html</code> alone it stops
+      following <code>--ui-text-strong</code> inside a <code>.ui-scope</code>.
+      The rule stays quiet when your theme sets the token to another value
+      elsewhere, such as a reset inside a section, or sets an earlier step of
+      the chain. With <code>--base</code>, a token the base theme sets is
+      flagged when your line repeats the base's line in the same scope, since
+      the base's value applies without it.
+    </p>
+    <h3 id="check-scaled-size">scaled-size</h3>
+    <p>
+      Warning. <code>tokens.json</code> gives a length token the primitive its
+      default reads as <code>scaledBy</code>: <code>--ui-space-scale</code> or
+      <code>--ui-density</code>, directly or through another scaled token. A
+      <code>px</code> or <code>rem</code> length that reads neither, nor another
+      scaled token, keeps its size when they change. Write
+      <code>calc(2rem * var(--ui-density))</code>, the size at a density of 1,
+      since the page sets the density, or
+      <code>calc(1rem * var(--ui-space-scale) / 1.25)</code> for 1rem at the
+      space scale of 1.25 your theme sets. A length in <code>em</code> or
+      <code>ex</code> follows the text and passes. A token whose default is
+      relative, in <code>em</code>, <code>ex</code>, <code>lh</code>, a viewport
+      or container unit or a percentage, is flagged too when your theme sets a
+      <code>px</code> or <code>rem</code> length, since it stops following what
+      the default follows. <code>ch</code> is left out: a width in characters,
+      such as the dialog's <code>60ch</code>, is a measure a theme may fix. The
+      lengths that follow neither, such as the icon sizes, the drawer's panel
+      and the safe-area insets, have no <code>scaledBy</code>.
+    </p>
+    <h3 id="check-switch-ancestor">switch-ancestor</h3>
+    <p>
+      Error. A switch token with <code>queriedBy</code> in
+      <code>tokens.json</code> is set on one of those components itself, such as
+      <code>.toolbar .ui-button</code>. They test it with
+      <a href="#where-to-set"><code>@container style()</code></a>, which reads
+      the parent's value, so the line does nothing for them. Set it on an
+      ancestor. The rule follows nesting, <code>&amp;</code> and
+      <code>@scope</code> to the element a rule sets, and leaves alone a child
+      or a pseudo-element of the component.
+    </p>
+    <h3 id="check-switch-value">switch-value</h3>
+    <p>
+      Error. A switch token, such as <code>--ui-button-hover</code>, is set to a
+      value none of its <code>options</code> in <code>tokens.json</code>
+      matches. <code>theme.css</code> registers each switch with
+      <code>@property</code>, so such a value computes to what unset means, or
+      inside an element to the value it inherits. It takes one of them, a
+      CSS-wide keyword, such as <code>revert-layer</code>, or a
+      <code>var()</code>.
+    </p>
+    <h3 id="check-unknown-token">unknown-token</h3>
+    <p>
+      Error. A <code>--ui-*</code> property <code>tokens.json</code> doesn't
+      list, such as a misspelled one, which no stylesheet reads. The message
+      names up to three tokens that share the most words with it, with small
+      typos allowed, such as <code>--ui-button-hover</code> for
+      <code>--ui-buton-hover</code>, and none when no token is close.
+    </p>
   </section>
 </Guide>

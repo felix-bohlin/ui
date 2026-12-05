@@ -65,8 +65,8 @@
     &:has([aria-invalid="true"], :user-invalid) > :where(.ui-end-text) {
       color: var(--ui-invalid-text);
 
-      @container style(--ui-field-invalid-helper-font-weight) {
-        font-weight: var(--ui-field-invalid-helper-font-weight);
+      @container style(--ui-field-helper-invalid-font-weight) {
+        font-weight: var(--ui-field-helper-invalid-font-weight);
       }
     }
 

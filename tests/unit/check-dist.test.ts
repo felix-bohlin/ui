@@ -48,6 +48,7 @@ const check = (
   files: Record<string, string | undefined>,
   searchIndex = [{ url: "/html/components/button/" }],
   standardSite?: { documents: Record<string, string>; publication?: string },
+  tokenDescriptions?: string[],
 ) => {
   const dist = mkdtempSync(join(tmpdir(), "opui-dist-"))
   for (const [path, text] of Object.entries(files)) {
@@ -60,6 +61,7 @@ const check = (
     searchIndex,
     site,
     standardSite,
+    tokenDescriptions,
   }).problems.map(([message, sources]) => `${message} <- ${sources.join(", ")}`)
   rmSync(dist, { force: true, recursive: true })
   return problems
@@ -169,6 +171,40 @@ describe("check-dist", () => {
     ],
   ])("reports %s", (_, files, problem) => {
     expect(check({ ...clean(), ...files })).toEqual([problem])
+  })
+
+  test("reports a Theme builder chunk that holds a token description, and keeps one that holds names only", () => {
+    const description =
+      "Background of a selected control: a checked `ToggleButton`."
+    const builder = (tokens: string) => ({
+      ...clean(),
+      "/_astro/builder.js": 'import{t as a}from"./tokens.js";a()\n',
+      "/_astro/tokens.js": tokens,
+      "/theme-builder/index.html": page(
+        '<script type="module" src="/_astro/builder.js"></script>',
+      ),
+    })
+    expect(
+      check(
+        builder(`export const t=()=>"${description}"\n`),
+        undefined,
+        undefined,
+        [description],
+      ),
+    ).toEqual([
+      "/_astro/tokens.js, a chunk of the Theme builder, holds token descriptions: its client code reads the token facts it needs from src/utils/theme-builder-tokens.json, which pnpm build-tokens writes, and imports nothing from src/tokens/ <- /theme-builder/",
+    ])
+    expect(
+      check(
+        builder('export const t=()=>["--ui-selected"]\n'),
+        undefined,
+        undefined,
+        [description],
+      ),
+    ).toEqual([])
+    expect(check(clean(), undefined, undefined, [description])).toEqual([
+      "/theme-builder/ is missing, so no check finds token descriptions in the Theme builder chunks <- /theme-builder/",
+    ])
   })
 
   test("reports a search index entry for a missing page", () => {

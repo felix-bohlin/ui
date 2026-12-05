@@ -1,4 +1,5 @@
 import { detectedFeatureIds, withExceptions } from "./browser-features.mjs"
+import { kebab } from "./token-names.ts"
 import type { ComponentApi, DocsPage } from "./types"
 
 const COMPONENT_PAGES: Record<string, string> = {
@@ -6,9 +7,6 @@ const COMPONENT_PAGES: Record<string, string> = {
   FieldSet: "form",
   Link: "typography",
 }
-
-export const kebab = (name: string) =>
-  name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
 
 export const stylesheetsOf = (api: Pick<ComponentApi, "css" | "source">) =>
   api.css ?? (api.source ? [kebab(api.source)] : [])

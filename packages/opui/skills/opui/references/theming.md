@@ -1,8 +1,27 @@
 # Theming
 
-The primitive and global tokens behind colors, density, spacing, corners, fonts, elevation, motion and contrast, and the classes that scope them.
+Change the colors, fonts, corners and spacing of every component with a few settings. The sections below go deeper, one setting at a time.
 
-A theme sets [primitive and global tokens](https://opui.dev/html/guide/concepts.md#token-tiers), and every component reads the global tokens:
+A few settings restyle every component:
+
+```css
+:where(html) {
+  --ui-font-family-body: "Inter", system-ui, sans-serif;
+  --ui-font-family-heading: "Fraunces", serif;
+  --ui-palette-chroma: 0.35;
+  --ui-palette-hue: 265;
+  --ui-radius: 0.75rem;
+  --ui-space-scale: 1.25;
+}
+```
+
+The hue and chroma color the [palette](#palette), or set `--ui-palette-source` to a brand color instead. The [fonts](#fonts) take any font stack, `--ui-radius` rounds the [corners](#corners) and `--ui-space-scale` sets the [spacing](#spacing). [Density](#density) is the page's choice rather than the theme's: set `--ui-density` on the page, or on a `.ui-scope` for part of it.
+
+The [Theme builder](https://opui.dev/theme-builder.md) sets the same settings while you watch the components change. Either way, these settings and the snippets below go in [your theme](https://opui.dev/html/guide/customizing.md#your-theme), and every token is on [Theme tokens](https://opui.dev/html/guide/theme-tokens.md).
+
+## Palette
+
+One hue and chroma derive the 16 palette steps. The [global tokens](https://opui.dev/html/guide/concepts.md#token-tiers) every component reads derive from the steps:
 
 1. Primitive tokens
 
@@ -22,12 +41,6 @@ A theme sets [primitive and global tokens](https://opui.dev/html/guide/concepts.
 4. Components
 
    [A link](#token-flow)
-
-Snippets go in [`@layer theme.custom`](https://opui.dev/html/guide/customizing.md#your-theme). Every token is on [Theme tokens](https://opui.dev/html/guide/theme-tokens.md).
-
-## Palette
-
-One hue and chroma derive the 16 palette steps.
 
 ```css
 :where(html) {
@@ -89,7 +102,7 @@ Each global token with its current value, live with the theme.
 
 ## Density
 
-Use `--ui-density` to change the size of every control.
+Use `--ui-density` to change the size of every control. Density is the page's choice, like contrast and motion: set it for the page or a `.ui-scope`, and it multiplies the sizes of whichever theme the page loads. The example themes leave it at 1.
 
 ```css
 :where(html) {
@@ -107,11 +120,11 @@ The sizes are computed where the scope classes are, so set the density of a part
 </div>
 ```
 
-A theme that sets a size keeps `--ui-density` in it, so the size still follows density: `calc(2.25rem * var(--ui-density))`. A theme that also sets its own density writes the length it wants at that density, `calc(2rem * var(--ui-density) / 0.9)`. The same goes for the spacing steps and `--ui-space-scale`. Each size token says which primitive token it follows in `tokens.json`, as `scaledBy`.
+A theme writes each size for a density of 1 and multiplies it by `--ui-density`, so the size follows the page's density: `calc(2.25rem * var(--ui-density))`. Spacing follows `--ui-space-scale` the same way, which a theme may set: a theme that sets its own scale writes the length it wants at that scale, `calc(1rem * var(--ui-space-scale) / 1.25)`. `tokens.json` says which primitive a length token follows, as `scaledBy`: the one its default reads, directly or through another token. A token named for a gap, padding, margin or inset follows `--ui-space-scale`, and one named for a size, like `--ui-badge-size`, follows `--ui-density`. A token whose default is relative to the text or the viewport, such as the button's inline padding in `ex`, has none, nor do the few that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets.
 
 ## Spacing
 
-Use `--ui-space-scale` to change spacing. Controls follow density instead.
+Use `--ui-space-scale` to change spacing. Controls follow density instead. Unlike density, a theme may set it: the govuk theme sets `1.25` for its 5px steps.
 
 Each step is named by its size in quarter rems, so `--ui-space-3` is 0.75rem and `--ui-space-12` is 3rem, and a new step never renames another.
 
@@ -283,7 +296,7 @@ In HTML, some icons are an `svg` you write: the Accordion marker, the Callout se
 
 More contrast tightens the primitive tokens, and every global token follows. Their values are on [Theme tokens](https://opui.dev/html/guide/theme-tokens.md#contrast).
 
-The global tokens are derived within lightness and chroma limits that `theme.css` keeps private, as `--_ui-*` properties that can change in any release. To keep an exact brand color, pin the global token, such as `--ui-primary-text` or `--ui-critical-fill`. The one limit a theme sets is for the accents its optional global tokens supply: `--ui-control-accent-min-lightness-dark` and `--ui-control-accent-max-chroma-dark` keep a dark accent readable as text in dark mode.
+The global tokens are derived within lightness and chroma limits that `theme.css` keeps private, as `--_ui-*` properties that can change in any release. To keep an exact brand color, pin the global token, such as `--ui-primary-text` or `--ui-critical-fill`. Three limits are public, for a theme to set. `--ui-intent-fill-max-lightness` caps the intent fills, `--ui-critical-fill`, `--ui-info-fill`, `--ui-neutral-fill` and `--ui-success-fill`, at `0.48` so `--ui-on-fill` reads on them. A theme whose brand fills are lighter raises it in one line, as GOV.UK sets `0.56`, and more contrast still caps them at `0.45`. `--ui-control-accent-min-lightness-dark` and `--ui-control-accent-max-chroma-dark` keep a dark accent from the optional global tokens readable as text in dark mode.
 
 A global token a theme pins stays pinned in every contrast mode. Hand it back with `revert-layer`:
 

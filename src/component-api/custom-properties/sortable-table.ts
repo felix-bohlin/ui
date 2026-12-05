@@ -11,13 +11,11 @@ export default {
     kind: "input",
   },
   "--_duration": {
-    description:
-      "Duration of the sort arrow's fade and turn, `--ui-duration` times `--_motion`.",
+    description: "Duration of the sort arrow's fade and turn.",
     kind: "output",
   },
   "--_ease": {
-    description:
-      "Easing of the sort arrow's transitions. Defaults to `--ui-ease`.",
+    description: "Easing of the sort arrow's transitions.",
     kind: "input",
   },
   "--_motion": {

@@ -13,7 +13,7 @@ import {
   stylesheets as tokenSheets,
 } from "../../scripts/build-tokens.mjs"
 import { cssVarRows, stylesheets } from "../../src/component-api/rows"
-import { sizeFamily } from "../../src/component-api/token-names"
+import { sizeFamily, tokenType } from "../../src/component-api/token-names"
 import type { ComponentApi } from "../../src/component-api/types"
 import { BRAND_TOKENS, CORNER_TOKENS, FONT_TOKENS } from "../../src/utils/theme"
 import { scaledTokens } from "../../src/tokens/tokens-json"
@@ -320,15 +320,192 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
   },
 }
 
-describe("example themes", () => {
-  const data = tokenData(
-    JSON.parse(
-      generate({
-        read: (file: string) => readFileSync(file, "utf8"),
-        sheets: tokenSheets(),
-      }).outputs.get("packages/opui/tokens.json")!,
-    ),
+const tokensJson: Record<string, TokenEntry> = JSON.parse(
+  generate({
+    read: (file: string) => readFileSync(file, "utf8"),
+    sheets: tokenSheets(),
+  }).outputs.get("packages/opui/tokens.json")!,
+)
+
+type TokenEntry = {
+  $type?: string
+  $extensions?: {
+    "dev.opui"?: {
+      css?: string
+      example?: string
+      fallback?: string[]
+      modes?: Record<string, string>
+    }
+  }
+}
+
+const COLOR_FUNCTIONS =
+  /^(?:color|color-mix|contrast-color|hsla?|hwb|lab|lch|light-dark|oklab|oklch|rgba?)\(/i
+const COLOR_KEYWORDS = new Set([
+  "accentcolor",
+  "accentcolortext",
+  "black",
+  "buttonborder",
+  "buttonface",
+  "buttontext",
+  "canvas",
+  "canvastext",
+  "currentcolor",
+  "field",
+  "fieldtext",
+  "graytext",
+  "highlight",
+  "highlighttext",
+  "linktext",
+  "mark",
+  "marktext",
+  "selecteditem",
+  "selecteditemtext",
+  "transparent",
+  "visitedtext",
+  "white",
+])
+const OTHER_UNITS = new Set([
+  "deg",
+  "dpi",
+  "dppx",
+  "fr",
+  "grad",
+  "hz",
+  "khz",
+  "ms",
+  "rad",
+  "s",
+  "turn",
+  "x",
+])
+const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i
+const ACCEPTS: Record<string, string[]> = {
+  color: ["color"],
+  dimension: ["dimension", "percentage", "auto", "none", "normal", "zero"],
+  number: ["number", "percentage", "none", "zero"],
+}
+
+const leafKind = (
+  leaf: string,
+  typeOf: (name: string) => string | undefined,
+) => {
+  if (leaf.startsWith("--")) return typeOf(leaf)
+  const number = leaf.match(NUMBER)
+  if (!number) return COLOR_KEYWORDS.has(leaf.toLowerCase()) ? "color" : leaf
+  const unit = leaf.slice(number[0].length).toLowerCase()
+  if (!unit) return Number(number[0]) === 0 ? "zero" : "number"
+  if (unit === "%") return "percentage"
+  return OTHER_UNITS.has(unit) ? unit : "dimension"
+}
+
+const valueKind = (
+  text: string,
+  typeOf: (name: string) => string | undefined,
+): string | undefined => {
+  const value = text.trim().replaceAll(/\s+/g, " ")
+  const reference = value.match(/^var\((--[\w-]+)(?:,(.*))?\)$/s)
+  if (reference)
+    return (
+      typeOf(reference[1]) ??
+      (reference[2] === undefined ? undefined : valueKind(reference[2], typeOf))
+    )
+  if (COLOR_FUNCTIONS.test(value)) return "color"
+  if (/^progress\(/i.test(value)) return "number"
+  const leaves = (
+    value.match(
+      /--[\w-]+|[+-]?[\d.]+(?:e[+-]?\d+)?(?:%|[a-z]+)?|[a-z][\w-]*(?!\()(?=$|[\s,)])/gi,
+    ) ?? []
   )
+    .filter((leaf) => !/^[+-]$/.test(leaf))
+    .map((leaf) => leafKind(leaf, typeOf))
+    .filter((kind) => kind !== undefined)
+  if (leaves.length === 1) return leaves[0]
+  if (leaves.includes("dimension")) return "dimension"
+  if (leaves.includes("percentage")) return "percentage"
+  if (
+    leaves.length &&
+    leaves.every((kind) => ["number", "zero"].includes(kind))
+  )
+    return "number"
+  return undefined
+}
+
+const typeProblems = (tokens: Record<string, TokenEntry>) => {
+  const typeOf = (name: string) =>
+    tokens[name.replace(/^--/, "")]?.$type ?? tokenType(name)
+  return Object.entries(tokens).flatMap(([name, { $extensions, $type }]) => {
+    const accepts = $type && ACCEPTS[$type]
+    const ext = $extensions?.["dev.opui"]
+    if (!accepts || !ext) return []
+    const values = [
+      ...(ext.css === undefined ? [] : [["value", ext.css]]),
+      ...Object.entries(ext.modes ?? {}).map(([mode, css]) => [
+        `${mode} value`,
+        css,
+      ]),
+      ...(ext.fallback ?? []).map((css) => ["fallback", css]),
+      ...(ext.example === undefined ? [] : [["example", ext.example]]),
+    ]
+    return values.flatMap(([where, css]) => {
+      const kind = valueKind(css, typeOf)
+      return kind && accepts.includes(kind)
+        ? []
+        : [
+            `--${name} is typed ${$type} in tokens.json, but its ${where} \`${css}\` reads as ${kind ?? "no kind the check knows"}: fix the name rules in tokenType (src/component-api/token-names.ts) or the value, or teach valueKind the syntax`,
+          ]
+    })
+  })
+}
+
+describe("token types", () => {
+  test("every color, dimension and number token has values of its type", () => {
+    expect(typeProblems(tokensJson)).toEqual([])
+  })
+
+  test("samples the type rule must flag and must keep", () => {
+    const token = (
+      $type: string,
+      ext: NonNullable<TokenEntry["$extensions"]>["dev.opui"],
+    ) => ({ $extensions: { "dev.opui": ext }, $type })
+    const flagged = typeProblems({
+      "ui-card-gap": token("dimension", { example: "oklch(50% 0.1 250)" }),
+      "ui-card-opacity": token("number", { css: "var(--ui-surface)" }),
+      "ui-surface": token("color", { css: "oklch(99% 0 0)" }),
+      "ui-surface-image": token("color", { fallback: ["none"] }),
+      "ui-text-strength": token("number", { modes: { dark: "1rem" } }),
+    })
+    expect(flagged.map((problem) => problem.split(" ")[0])).toEqual([
+      "--ui-card-gap",
+      "--ui-card-opacity",
+      "--ui-surface-image",
+      "--ui-text-strength",
+    ])
+    expect(
+      typeProblems({
+        "ui-border-strength": token("number", { css: "11%" }),
+        "ui-card-padding": token("dimension", {
+          fallback: ["--ui-space-4"],
+        }),
+        "ui-card-radius": token("dimension", {
+          css: "round(var(--_flow-gap) * var(--_flow-before), var(--ui-space-4))",
+        }),
+        "ui-fluid-progress": token("number", {
+          css: "progress(100vi, var(--ui-space-4), var(--ui-space-4))",
+        }),
+        "ui-radius-round": token("dimension", { css: "1e5px" }),
+        "ui-space-4": token("dimension", { css: "1rem" }),
+        "ui-switch-thumb-border-color": token("color", {
+          fallback: ["--_thumb-bg-color"],
+        }),
+        "ui-tabs-size": token("dimension", { example: "auto" }),
+      }),
+    ).toEqual([])
+  })
+})
+
+describe("example themes", () => {
+  const data = tokenData(tokensJson)
   const sheets = readdirSync("packages/opui/themes")
     .filter((file) => file.endsWith(".css"))
     .map((file) => ({

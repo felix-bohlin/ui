@@ -67,13 +67,13 @@ export default {
     },
     "--ui-warning": {
       description:
-        "Severity color for warnings, an orange at hue 75 by default. Unlike the other severities it keeps its lightness with more contrast: the fill is light and takes dark `--ui-on-warning` text, and `--ui-warning-text` gets the stricter lightness limits instead.",
+        "Severity color for warnings, an orange at hue 75 by default. Unlike the other severities it keeps its lightness with more contrast, so the `Meter` warning bar and the `Rating` stars keep their contrast with the surface: `--ui-warning-fill` gets lighter for its dark `--ui-on-warning` text instead, and `--ui-warning-text` gets the stricter lightness limits.",
     },
     "--ui-on-warning": {
       description:
-        "Text color on a `--ui-warning` fill: the warning `Badge`. White on a warning below 0.182 relative luminance and near-black above it, like `--ui-on-primary`.",
+        "Text color on `--ui-warning-fill`: the warning `Badge`. White on a fill below 0.182 relative luminance and near-black above it, like `--ui-on-primary`, so it follows the fill when more contrast lightens it.",
       promise: {
-        against: ["--ui-warning"],
+        against: ["--ui-warning-fill"],
         ratio: 4.5,
       },
     },
@@ -87,19 +87,23 @@ export default {
     },
     "--ui-critical-fill": {
       description:
-        "Critical as a fill under `--ui-on-fill` text: `--ui-critical` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, darker with more contrast. Critical `Button`s and `ControlGroup` dividers, and the critical `Badge`. A theme that pins its critical fill sets it here.",
+        "Critical as a fill under `--ui-on-fill` text: `--ui-critical` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, and darker with more contrast until the text reaches 7:1. Critical `Button`s and `ControlGroup` dividers, and the critical `Badge`. A theme that pins its critical fill sets it here.",
     },
     "--ui-info-fill": {
       description:
-        "Info as a fill under `--ui-on-fill` text: `--ui-info` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, darker with more contrast. The info `Badge`. A theme that pins its info fill sets it here.",
+        "Info as a fill under `--ui-on-fill` text: `--ui-info` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, and darker with more contrast until the text reaches 7:1. The info `Badge`. A theme that pins its info fill sets it here.",
     },
     "--ui-neutral-fill": {
       description:
-        "Neutral as a fill under `--ui-on-fill` text: `--ui-neutral` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, darker with more contrast. The neutral `Badge`. A theme that pins its neutral fill sets it here.",
+        "Neutral as a fill under `--ui-on-fill` text: `--ui-neutral` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, and darker with more contrast until the text reaches 7:1. The neutral `Badge`. A theme that pins its neutral fill sets it here.",
     },
     "--ui-success-fill": {
       description:
-        "Success as a fill under `--ui-on-fill` text: `--ui-success` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, darker with more contrast. The success `Badge`. A theme that pins its success fill sets it here.",
+        "Success as a fill under `--ui-on-fill` text: `--ui-success` with its lightness capped at `--ui-intent-fill-max-lightness` so the text reads on it, and darker with more contrast until the text reaches 7:1. The success `Badge`. A theme that pins its success fill sets it here.",
+    },
+    "--ui-warning-fill": {
+      description:
+        "Warning as a fill under `--ui-on-warning` text: `--ui-warning`, lightened to at least `0.7` with more contrast so the text reaches 7:1, while the `Meter` warning bar and the `Rating` stars keep `--ui-warning` as it is. The warning `Badge`. A theme that pins its warning fill sets it here.",
     },
   },
 } satisfies TokenSection

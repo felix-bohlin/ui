@@ -364,7 +364,7 @@
     "kind": "declared",
     "promise": {
       "against": [
-        "--ui-warning"
+        "--ui-warning-fill"
       ],
       "ratio": 4.5
     },
@@ -400,6 +400,11 @@
     "type": "color"
   },
   "--ui-success-fill": {
+    "group": "intent",
+    "kind": "declared",
+    "type": "color"
+  },
+  "--ui-warning-fill": {
     "group": "intent",
     "kind": "declared",
     "type": "color"

@@ -41,7 +41,7 @@ export default {
     },
     "--ui-intent-fill-max-lightness": {
       description:
-        "The most lightness `--ui-critical-fill`, `--ui-info-fill`, `--ui-neutral-fill` and `--ui-success-fill` keep, so `--ui-on-fill` text reads on them. `0.48`. More contrast caps them at `0.45` whatever a theme sets. A theme whose brand fills are lighter raises it instead of pinning each fill, as `govuk.css` sets `0.56`, and keeps `--ui-on-fill` readable on them.",
+        "The most lightness `--ui-critical-fill`, `--ui-info-fill`, `--ui-neutral-fill` and `--ui-success-fill` keep, so `--ui-on-fill` text reads on them. `0.48`. More contrast darkens them, whatever a theme sets, to a relative luminance of `0.085` or less, so the text reaches 7:1 at any hue and chroma. A theme whose brand fills are lighter raises it instead of pinning each fill, as `govuk.css` sets `0.56`, and keeps `--ui-on-fill` readable on them.",
     },
     "--ui-text-disabled-strength": {
       description:

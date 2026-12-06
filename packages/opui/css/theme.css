@@ -456,7 +456,6 @@
 
     /* Contrast */
     --ui-contrast: normal;
-    --_ui-accent-fill-max-lightness: 1;
     --_ui-accent-max-chroma: 1;
     --_ui-accent-max-lightness: 1;
     --ui-border-strength-dark: 11%;
@@ -466,6 +465,7 @@
     --ui-control-accent-max-chroma-dark: 0.1;
     --ui-control-accent-min-lightness-dark: 0.8;
     --ui-field-border-strength: 50%;
+    --_ui-fill-max-luminance: 1;
     --ui-intent-fill-max-lightness: 0.48;
     --_ui-invalid-min-lightness: 0;
     --_ui-palette-accent-min-lightness: 0;
@@ -483,6 +483,7 @@
     --_ui-text-min-lightness: 0.8;
     --ui-text-strength-dark: 80%;
     --ui-text-strength-light: 87%;
+    --_ui-warning-fill-min-lightness: 0;
 
     /* State */
     --ui-state-disabled-opacity: 0.64;
@@ -860,7 +861,7 @@
     --ui-warning: oklch(0.66 0.2 75);
     /* White on fills below 0.182 relative luminance (xyz y), near-black on lighter ones, so either side keeps 4.5:1 */
     --ui-on-warning: color(
-      from var(--ui-warning) xyz-d65
+      from var(--ui-warning-fill) xyz-d65
         calc(0.9505 * (0.0012 + 0.9988 * clamp(0, (0.182 - y) * 1000, 1)))
         calc(0.0012 + 0.9988 * clamp(0, (0.182 - y) * 1000, 1))
         calc(1.089 * (0.0012 + 0.9988 * clamp(0, (0.182 - y) * 1000, 1)))
@@ -872,41 +873,76 @@
           min(c, var(--_ui-text-max-chroma)) h
       )
     );
+    --_ui-fill-lms-l: pow(
+      l + 0.3963377774 * c * cos(h * 1deg) + 0.2158037573 * c * sin(h * 1deg),
+      3
+    );
+    --_ui-fill-lms-m: pow(
+      l - 0.1055613458 * c * cos(h * 1deg) - 0.0638541728 * c * sin(h * 1deg),
+      3
+    );
+    --_ui-fill-lms-s: pow(
+      l - 0.0894841775 * c * cos(h * 1deg) - 1.291485548 * c * sin(h * 1deg),
+      3
+    );
+    --_ui-fill-scale: pow(
+      min(
+        1,
+        var(--_ui-fill-max-luminance) /
+          (
+            0.2126 *
+              max(
+                0,
+                4.0767416621 * var(--_ui-fill-lms-l) - 3.3077115913 *
+                  var(--_ui-fill-lms-m) + 0.2309699292 * var(--_ui-fill-lms-s)
+              ) +
+              0.7152 *
+              max(
+                0,
+                -1.2684380046 * var(--_ui-fill-lms-l) + 2.6097574011 *
+                  var(--_ui-fill-lms-m) - 0.3413193965 * var(--_ui-fill-lms-s)
+              ) +
+              0.0722 *
+              max(
+                0,
+                -0.0041960863 * var(--_ui-fill-lms-l) - 0.7034186147 *
+                  var(--_ui-fill-lms-m) + 1.707614701 * var(--_ui-fill-lms-s)
+              )
+          )
+      ),
+      1 / 3
+    );
     --ui-critical-fill: oklch(
-      from var(--ui-critical)
-        min(
-          l,
-          var(--ui-intent-fill-max-lightness),
-          var(--_ui-accent-fill-max-lightness)
+      from
+        oklch(
+          from var(--ui-critical) min(l, var(--ui-intent-fill-max-lightness)) c
+            h
         )
-        c h
+        calc(l * var(--_ui-fill-scale)) calc(c * var(--_ui-fill-scale)) h
     );
     --ui-info-fill: oklch(
-      from var(--ui-info)
-        min(
-          l,
-          var(--ui-intent-fill-max-lightness),
-          var(--_ui-accent-fill-max-lightness)
+      from
+        oklch(
+          from var(--ui-info) min(l, var(--ui-intent-fill-max-lightness)) c h
         )
-        c h
+        calc(l * var(--_ui-fill-scale)) calc(c * var(--_ui-fill-scale)) h
     );
     --ui-neutral-fill: oklch(
-      from var(--ui-neutral)
-        min(
-          l,
-          var(--ui-intent-fill-max-lightness),
-          var(--_ui-accent-fill-max-lightness)
+      from
+        oklch(
+          from var(--ui-neutral) min(l, var(--ui-intent-fill-max-lightness)) c h
         )
-        c h
+        calc(l * var(--_ui-fill-scale)) calc(c * var(--_ui-fill-scale)) h
     );
     --ui-success-fill: oklch(
-      from var(--ui-success)
-        min(
-          l,
-          var(--ui-intent-fill-max-lightness),
-          var(--_ui-accent-fill-max-lightness)
+      from
+        oklch(
+          from var(--ui-success) min(l, var(--ui-intent-fill-max-lightness)) c h
         )
-        c h
+        calc(l * var(--_ui-fill-scale)) calc(c * var(--_ui-fill-scale)) h
+    );
+    --ui-warning-fill: oklch(
+      from var(--ui-warning) max(l, var(--_ui-warning-fill-min-lightness)) c h
     );
 
     /* Primary */
@@ -1042,7 +1078,6 @@
   @media (prefers-contrast: more) {
     :where(html:not(.ui-contrast-normal)) {
       --ui-contrast: more;
-      --_ui-accent-fill-max-lightness: 0.45;
       --_ui-accent-max-chroma: 0.1;
       --_ui-accent-max-lightness: 0.42;
       --ui-border-strength-dark: 55%;
@@ -1051,6 +1086,7 @@
       --ui-code-bg-strength-light: 6%;
       --ui-control-accent-min-lightness-dark: 0.9;
       --ui-field-border-strength: 70%;
+      --_ui-fill-max-luminance: 0.085;
       --ui-focus-ring-width: 3px;
       --_ui-invalid-min-lightness: 0.85;
       --_ui-palette-accent-min-lightness: 0.71;
@@ -1069,13 +1105,13 @@
       --_ui-text-min-lightness: 0.9;
       --ui-text-strength-dark: 90%;
       --ui-text-strength-light: 90%;
+      --_ui-warning-fill-min-lightness: 0.7;
     }
   }
 
   /* Higher contrast */
   :where(.ui-contrast-more) {
     --ui-contrast: more;
-    --_ui-accent-fill-max-lightness: 0.45;
     --_ui-accent-max-chroma: 0.1;
     --_ui-accent-max-lightness: 0.42;
     --ui-border-strength-dark: 55%;
@@ -1084,6 +1120,7 @@
     --ui-code-bg-strength-light: 6%;
     --ui-control-accent-min-lightness-dark: 0.9;
     --ui-field-border-strength: 70%;
+    --_ui-fill-max-luminance: 0.085;
     --ui-focus-ring-width: 3px;
     --_ui-invalid-min-lightness: 0.85;
     --_ui-palette-accent-min-lightness: 0.71;
@@ -1102,6 +1139,7 @@
     --_ui-text-min-lightness: 0.9;
     --ui-text-strength-dark: 90%;
     --ui-text-strength-light: 90%;
+    --_ui-warning-fill-min-lightness: 0.7;
   }
 
   :where(
@@ -1133,8 +1171,8 @@
       )
     );
     --ui-palette-fill: oklch(
-      from var(--ui-color-9) min(l, 0.48, var(--_ui-accent-fill-max-lightness))
-        c h
+      from oklch(from var(--ui-color-9) min(l, 0.48) c h)
+        calc(l * var(--_ui-fill-scale)) calc(c * var(--_ui-fill-scale)) h
     );
     --ui-palette-strong: light-dark(var(--ui-color-16), var(--ui-color-1));
     --ui-palette-on-strong: light-dark(var(--ui-color-1), var(--ui-color-16));

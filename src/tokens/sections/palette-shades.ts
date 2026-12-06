@@ -15,7 +15,7 @@ export default {
     },
     "--ui-palette-fill": {
       description:
-        "The current palette as a fill under `--ui-on-fill` text: palette step 9 with its lightness capped like the intent fills, darker with more contrast. The `accent` `Badge`. Re-derived inside every severity scope and `.ui-scope`.",
+        "The current palette as a fill under `--ui-on-fill` text: palette step 9 with its lightness capped like the intent fills, and darker with more contrast until the text reaches 7:1. The `accent` `Badge`. Re-derived inside every severity scope and `.ui-scope`.",
     },
     "--ui-palette-strong": {
       description:

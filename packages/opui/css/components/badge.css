@@ -95,7 +95,7 @@
     }
 
     &.ui-warning {
-      --_bg-color: var(--ui-warning);
+      --_bg-color: var(--ui-warning-fill);
       --_text-color: var(--ui-on-warning);
     }
 

@@ -89,7 +89,8 @@ export const CONTRAST_LABELS: Record<string, string> = {
   "--ui-text": "Text",
   "--ui-text-strong": "Strong text",
   "--ui-text-subtle": "Subtle text",
-  "--ui-warning": "Warning fill",
+  "--ui-warning": "Warning color",
+  "--ui-warning-fill": "Warning fill",
   "--ui-warning-text": "Warning text",
 }
 

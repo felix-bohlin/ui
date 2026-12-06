@@ -371,7 +371,9 @@ test("tokens.json marks the tokens whose value more contrast changes, colors or 
   expect(opui("--ui-text")?.followsContrast).toBe(true)
   expect(opui("--ui-backdrop-bg-color")?.followsContrast).toBe(true)
   expect(opui("--ui-timeline-current-shadow")?.followsContrast).toBe(true)
-  expect(opui("--ui-on-warning")).not.toHaveProperty("followsContrast")
+  expect(opui("--ui-warning-fill")?.followsContrast).toBe(true)
+  expect(opui("--ui-on-warning")?.followsContrast).toBe(true)
+  expect(opui("--ui-warning")).not.toHaveProperty("followsContrast")
   expect(opui("--ui-tabs-border-color")).not.toHaveProperty("followsContrast")
   expect(opui("--ui-radius")).not.toHaveProperty("followsContrast")
   expect(

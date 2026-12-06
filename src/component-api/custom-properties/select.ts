@@ -32,6 +32,11 @@ export default {
     description: "Horizontal padding of the picker. Set on `::picker(select)`.",
     kind: "input",
   },
+  "--_picker-bg-image": {
+    description:
+      "The image over the picker's background, such as a gradient. Set on the `select`, whose picker reads it.",
+    kind: "input",
+  },
   "--_selected-bg-color": {
     description: "Background of the chosen option. Set on `::picker(select)`.",
     kind: "input",

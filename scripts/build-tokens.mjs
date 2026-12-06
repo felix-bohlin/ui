@@ -15,6 +15,7 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const THEME = "packages/opui/css/theme.css"
 const PALETTE = "packages/opui/core/palette.css"
 const PACKAGE = "packages/opui/package.json"
+const TOKEN_EXPORTS = "packages/opui/tokens"
 const STYLESHEET_DIRS = [
   "packages/opui/core",
   "packages/opui/css/compat",
@@ -29,12 +30,22 @@ export const stylesheets = (read = (dir) => readdirSync(join(root, dir))) =>
       .map((file) => `${dir}/${file}`),
   )
 
+export const tokenExports = (read = (dir) => readdirSync(join(root, dir))) =>
+  read(TOKEN_EXPORTS)
+    .filter((file) => file.endsWith(".resolver.json"))
+    .toSorted()
+    .map((file) => `${TOKEN_EXPORTS}/${file}`)
+
 /**
- * @param {{ deprecated?: Record<string, import("../src/tokens/deprecated.ts").DeprecatedToken>, read: (file: string) => string, renamed?: Record<string, string>, sheets: string[] }} options
+ * @param {{ deprecated?: Record<string, import("../src/tokens/deprecated.ts").DeprecatedToken>, exports?: string[], read: (file: string) => string, renamed?: Record<string, string>, sheets: string[] }} options
  */
-export const generate = ({ deprecated, read, renamed, sheets }) =>
+export const generate = ({ deprecated, exports = [], read, renamed, sheets }) =>
   buildTokens({
     deprecated,
+    exports: exports.map((file) => ({
+      file,
+      resolver: JSON.parse(read(file)),
+    })),
     palette: read(PALETTE),
     renamed,
     resolver: JSON.parse(read(EXPORT)),
@@ -52,7 +63,11 @@ const main = () => {
   const written = (file) =>
     existsSync(join(root, file)) ? read(file) : undefined
   const sheets = stylesheets()
-  const { outputs, problems } = generate({ read, sheets })
+  const { outputs, problems } = generate({
+    exports: tokenExports(),
+    read,
+    sheets,
+  })
   const stale = [...outputs]
     .filter(([file, code]) => written(file) !== code)
     .map(([file]) => `${file} is stale: run pnpm build-tokens`)

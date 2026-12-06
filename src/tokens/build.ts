@@ -1,5 +1,6 @@
 import { tokenCatalog, type CatalogToken } from "./catalog.ts"
 import {
+  exportDescriptionProblems,
   exportedTokens,
   exportProblems,
   fallbackProblems,
@@ -64,6 +65,7 @@ export const builderTokens = (tokens: CatalogToken[]) =>
 
 export const buildTokens = ({
   deprecated = DEPRECATED_TOKENS,
+  exports = [],
   palette: shimmedPalette,
   renamed = RENAMED_TOKENS,
   resolver,
@@ -73,6 +75,7 @@ export const buildTokens = ({
   version,
 }: {
   deprecated?: Record<string, DeprecatedToken>
+  exports?: { file: string; resolver: unknown }[]
   palette: string
   renamed?: Record<string, string>
   resolver?: unknown
@@ -138,6 +141,7 @@ export const buildTokens = ({
       ...registrationProblems(theme, tokens),
       ...scaleProblems(tokens),
       ...exportProblems(tokens, exported, version),
+      ...exportDescriptionProblems(tokens, exports),
       ...deprecationProblems({
         declared: new Set(
           tokens.filter((token) => !token.optional).map(({ name }) => name),

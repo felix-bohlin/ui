@@ -1,15 +1,24 @@
 import { readFileSync } from "node:fs"
 import { expect, test } from "vitest"
-import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
+import {
+  generate,
+  stylesheets,
+  tokenExports,
+} from "../../scripts/build-tokens.mjs"
 import { fallbackChain } from "../../packages/opui/bin/stylesheet.mjs"
 import { type CatalogToken, specTokens } from "../../src/tokens/catalog"
-import { scaleProblems } from "../../src/tokens/checks"
+import {
+  exportDescriptionProblems,
+  scaleProblems,
+} from "../../src/tokens/checks"
 import { contrastTokens } from "../../src/tokens/contrast"
 import { switchQueries, tokenScopes } from "../../src/tokens/selectors"
 import { scaledTokens } from "../../src/tokens/tokens-json"
 
 const sheets = stylesheets()
+const exports = tokenExports()
 const { outputs, problems } = generate({
+  exports,
   read: (file: string) => readFileSync(file, "utf8"),
   sheets,
 })
@@ -27,6 +36,8 @@ test("theme.css and the stylesheets follow the token spec", () => {
   expect(sheets).toContain("packages/opui/css/components/drawer.css")
   expect(sheets).toContain("packages/opui/css/compat/drawer.css")
   expect(sheets).toContain("packages/opui/core/normalize.css")
+  expect(exports).toContain("packages/opui/tokens/bootstrap.resolver.json")
+  expect(exports).toContain("packages/opui/tokens/default.resolver.json")
   expect(problems).toEqual([])
   for (const [file, code] of outputs) {
     expect(
@@ -34,6 +45,44 @@ test("theme.css and the stylesheets follow the token spec", () => {
       `${file} is stale: run pnpm build-tokens`,
     ).toBe(code)
   }
+})
+
+test("samples the export description check must flag and must keep", () => {
+  const tokens = [
+    { description: "Space between items.", name: "--ui-gap" },
+    { description: "Corner of every control.", name: "--ui-radius" },
+  ] as CatalogToken[]
+  const resolver = (sources: Record<string, { $description?: string }>) => ({
+    sets: {
+      base: {
+        $extensions: {
+          "dev.opui": { format: 1, omitted: {}, version: "6.0.0" },
+        },
+        sources: [sources],
+      },
+    },
+  })
+  expect(
+    exportDescriptionProblems(tokens, [
+      {
+        file: "kept.resolver.json",
+        resolver: resolver({
+          "ui-gap": { $description: "Space between items." },
+          "ui-old-gap": { $description: "A deprecated name." },
+          "ui-radius": { $description: "Corner of every control." },
+        }),
+      },
+      {
+        file: "stale.resolver.json",
+        resolver: resolver({
+          "ui-gap": { $description: "Space between the items." },
+          "ui-radius": {},
+        }),
+      },
+    ]),
+  ).toEqual([
+    "stale.resolver.json is stale: it describes --ui-gap and --ui-radius in other words than the token catalog. Run pnpm build-token-export, which exports the themes again with the catalog's descriptions",
+  ])
 })
 
 test("every token has a design token type, unless the format has none for it", () => {

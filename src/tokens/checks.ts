@@ -564,6 +564,30 @@ export const exportProblems = (
     : []
 }
 
+export const exportDescriptionProblems = (
+  tokens: CatalogToken[],
+  exports: { file: string; resolver: unknown }[],
+) => {
+  const descriptions = new Map(
+    tokens.map((token) => [tokenPath(token.name), token.description]),
+  )
+  return exports.flatMap(({ file, resolver }) => {
+    const stale = [...(exportedTokens(resolver)?.values ?? [])]
+      .filter(
+        ([path, token]) =>
+          descriptions.has(path) &&
+          token.$description !== descriptions.get(path),
+      )
+      .map(([path]) => `--${path}`)
+      .toSorted()
+    return stale.length > 0
+      ? [
+          `${file} is stale: it describes ${listed(stale)} in other words than the token catalog. Run pnpm build-token-export, which exports the themes again with the catalog's descriptions`,
+        ]
+      : []
+  })
+}
+
 export const exportedTokens = (resolver: unknown) => {
   if (!resolver) return undefined
   const { sets } = resolver as {

@@ -63,7 +63,7 @@
     color: var(--ui-text);
   }
 
-  :where(.ui-contrast-more):where(:not(html)) {
+  :where(.ui-contrast-more, .ui-scope):where(:not(html)) {
     accent-color: var(--ui-primary);
     caret-color: var(--ui-primary);
     color: var(--ui-text);

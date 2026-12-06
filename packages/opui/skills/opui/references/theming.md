@@ -67,7 +67,7 @@ Or set `--ui-palette-source` to any color. Recolor a severity scope through its 
 
 A scope class re-themes an element and everything inside it:
 
-- `.ui-scope`: re-derives every token from the primitive tokens it sets.
+- `.ui-scope`: re-derives every token from the primitive tokens it sets, and its accent, caret and text colors with them.
 - `.ui-critical` and the other severities: swap the palette for the intent color.
 - `.ui-light` and `.ui-dark`: force a color scheme, except in print, which is always light. Builds that rewrite `light-dark()` only follow them on `html`, see the [README](https://github.com/felix-bohlin/ui/blob/main/packages/opui/README.md#builds-that-rewrite-light-dark).
 

@@ -49,7 +49,9 @@ test("a .ui-light subtree renders light", async ({ page }) => {
   )
 })
 
-test("a .ui-scope subtree re-derives its colors", async ({ page }) => {
+test("a .ui-scope subtree re-derives its colors, accent, caret and text colors included", async ({
+  page,
+}) => {
   const scope = example(page, "Palette").locator(".scope")
   const button = scope.locator(".ui-button.ui-primary")
   const reference = example(page, "Default").locator(".ui-button.ui-primary")
@@ -59,6 +61,18 @@ test("a .ui-scope subtree re-derives its colors", async ({ page }) => {
     await computed(reference, "background-color"),
   )
   expect(await resolveColor(scope, "var(--ui-primary)")).toMatch(/ 120\)$/)
+  for (const [property, token] of [
+    ["accent-color", "--ui-primary"],
+    ["caret-color", "--ui-primary"],
+    ["color", "--ui-text"],
+  ]) {
+    expect(await computed(scope, property)).toBe(
+      await resolveColor(scope, `var(${token})`),
+    )
+  }
+  expect(await computed(scope, "accent-color")).not.toBe(
+    await computed(example(page, "Default"), "accent-color"),
+  )
 })
 
 for (const theme of THEMES) {

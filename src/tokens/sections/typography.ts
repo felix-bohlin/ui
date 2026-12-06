@@ -168,7 +168,7 @@ export default {
         note: "A heading group keeps its own spacing.",
         unset:
           "each level takes a multiple of `--ui-rich-text-flow-gap`: 3 above `h1` and `h2`, 2 above `h3` and 1.5 above `h4` to `h6`",
-        what: "Space above `h1` to `h6` in `.ui-rich-text`, rounded to `--ui-rhythm-step` and never less than `--ui-rich-text-flow-gap`, so a heading keeps that gap after a block without a margin, like a card. It overlaps the margin of the block before, so `0px` leaves the paragraph gap. Give a length: a unitless `0` drops both margins. `em` is the heading's own font size, so larger headings get more room, and `rem` gives every level the same space",
+        what: "Space above `h1` to `h6` in `.ui-rich-text`, rounded to `--ui-rhythm-step` and never less than `--ui-rich-text-flow-gap` unless it follows another heading, so a heading keeps that gap after a block without a margin, like a card. It overlaps the margin of the block before, so `0px` leaves the paragraph gap. Give a length: a unitless `0` drops both margins. `em` is the heading's own font size, so larger headings get more room, and `rem` gives every level the same space",
       },
       example: "1.5em",
       fallback: "var(--_flow-gap) * var(--_flow-before)",

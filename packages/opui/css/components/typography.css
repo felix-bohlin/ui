@@ -490,6 +490,13 @@
         --_font-scale: calc(1em / var(--ui-font-size-body));
       }
 
+      --_margin-block-start: round(
+        var(
+          --ui-rich-text-heading-margin-block-start,
+          var(--_flow-gap) * var(--_flow-before)
+        ),
+        var(--ui-rhythm-step)
+      );
       color: var(--ui-text-strong);
       font-weight: var(--ui-font-weight-heading);
       line-height: round(
@@ -497,16 +504,7 @@
         1em + 2 * var(--ui-rhythm-step),
         var(--ui-rhythm-step)
       );
-      margin-block: max(
-          var(--_flow-gap),
-          round(
-            var(
-              --ui-rich-text-heading-margin-block-start,
-              var(--_flow-gap) * var(--_flow-before)
-            ),
-            var(--ui-rhythm-step)
-          )
-        )
+      margin-block: max(var(--_flow-gap), var(--_margin-block-start))
         round(
           var(
             --ui-rich-text-heading-margin-block-end,
@@ -515,6 +513,11 @@
           var(--ui-rhythm-step)
         );
       text-wrap: pretty;
+    }
+
+    :is(h1, h2, h3, h4, h5, h6)
+      + :is(h1, h2, h3, h4, h5, h6):where(:not([class])) {
+      margin-block-start: var(--_margin-block-start);
     }
 
     h1:where(:not([class])) {

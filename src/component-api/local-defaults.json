@@ -2027,6 +2027,9 @@
     "--_line-height": [
       "1lh"
     ],
+    "--_margin-block-start": [
+      "round(var(--ui-rich-text-heading-margin-block-start, var(--_flow-gap) * var(--_flow-before)), var(--ui-rhythm-step))"
+    ],
     "--_start-digits": [
       "2"
     ],

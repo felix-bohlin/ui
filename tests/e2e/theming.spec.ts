@@ -206,7 +206,7 @@ test("a switch set to a value outside its options computes to what unset means, 
   }
 })
 
-test("a heading keeps the rich text flow gap above it when its token is 0px, also after a block without a margin", async ({
+test("a heading keeps the rich text flow gap above it when its token is 0px, also after a block without a margin, and takes the token's space after another heading", async ({
   page,
 }) => {
   const gaps = await page.evaluate(() => {
@@ -216,20 +216,25 @@ test("a heading keeps the rich text flow gap above it when its token is 0px, als
       "--ui-rich-text-heading-margin-block-start",
       "0px",
     )
-    article.innerHTML = `<p>Paint dries overnight.</p><div class="ui-card">Order summary</div><h2>Delivery</h2><p>Ships in two days.</p><h3>Returns</h3>`
+    article.innerHTML = `<p>Paint dries overnight.</p><div class="ui-card">Order summary</div><h2>Delivery</h2><p>Ships in two days.</p><h3>Returns</h3><h4>Exchanges</h4>`
     document.body.append(article)
-    const [, card, afterCard, paragraph, afterParagraph] = [
-      ...article.children,
-    ].map((element) => element.getBoundingClientRect())
+    const children = [...article.children]
+    const [, card, afterCard, paragraph, afterParagraph, afterHeading] =
+      children.map((element) => element.getBoundingClientRect())
     const flow = getComputedStyle(article).getPropertyValue("--_flow-gap")
+    const headingEnd = getComputedStyle(children[4]!).marginBlockEnd
     article.remove()
     return {
       afterCard: afterCard!.top - card!.bottom,
+      afterHeading: afterHeading!.top - afterParagraph!.bottom,
       afterParagraph: afterParagraph!.top - paragraph!.bottom,
       flow: parseFloat(flow),
+      headingEnd: parseFloat(headingEnd),
     }
   })
   expect(gaps.flow).toBeGreaterThan(0)
   expect(gaps.afterCard).toBeCloseTo(gaps.flow, 0)
   expect(gaps.afterParagraph).toBeCloseTo(gaps.flow, 0)
+  expect(gaps.headingEnd).toBeLessThan(gaps.flow)
+  expect(gaps.afterHeading).toBeCloseTo(gaps.headingEnd, 0)
 })

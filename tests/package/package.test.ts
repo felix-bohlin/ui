@@ -1025,7 +1025,11 @@ describe("the opui-css command", () => {
         ({ line, rule, severity }: { [key: string]: string }) =>
           `${line} ${severity} ${rule}`,
       ),
-    ).toEqual(["2 error unknown-token", "3 warning contrast-revert"])
+    ).toEqual([
+      "2 error unknown-token",
+      "3 warning contrast-revert",
+      "3 warning unmeasured-contrast",
+    ])
     expect(excepted).toEqual([
       expect.objectContaining({
         reason: "a sample",

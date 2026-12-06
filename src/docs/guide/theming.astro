@@ -274,9 +274,11 @@ export const keywords = [
       card, a dialog, a menu or a filled list as on the page. Change how strong
       they are with <code>--ui-border-strength-light</code>,
       <code>--ui-border-strength-dark</code> and
-      <code>--ui-field-border-strength</code>, which more contrast keeps
-      tightening, or set a color. <code>--ui-border-color-raised</code> sets the
-      edge of raised components.
+      <code>--ui-field-border-strength</code>, or set a color. More contrast
+      raises the strengths to 55% and 70%, so a theme that sets them lower hands
+      them back with <code>revert-layer</code>, as in
+      <a href="#contrast">Contrast</a>, and the check warns when it doesn't.
+      <code>--ui-border-color-raised</code> sets the edge of raised components.
     </p>
   </section>
 

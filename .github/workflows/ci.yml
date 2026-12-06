@@ -231,3 +231,26 @@ jobs:
       - run: node scripts/check-ratchets.mjs "$BASE"
       - if: ${{ !cancelled() }}
         run: node scripts/check-screenshot-authors.mjs "$BASE"
+
+  package-node:
+    name: package on the lowest Node
+    runs-on: ubuntu-latest
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read the lowest Node the package declares
+        id: engines
+        run: echo "node=$(jq -r '.engines.node | ltrimstr(">=")' packages/opui/package.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.engines.outputs.node }}
+      - run: pnpm test:package

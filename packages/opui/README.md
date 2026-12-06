@@ -13,7 +13,7 @@ HTML, [Astro](https://astro.build/), [Nunjucks](https://mozilla.github.io/nunjuc
 pnpm add opui-css
 ```
 
-It needs Node 26.10 or later. Peer dependencies:
+It needs Node 22.12 or later. Peer dependencies:
 
 - `astro` `^7` (only required if you use the Astro components)
 - `nunjucks` `^3.2.4` (only required if you use the Nunjucks macros)

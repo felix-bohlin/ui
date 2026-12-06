@@ -243,6 +243,6 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=26.10.0"
+    "node": ">=22.12.0"
   }
 }

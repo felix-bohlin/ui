@@ -16,7 +16,7 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import ts from "typescript"
-import { afterAll, beforeAll, describe, expect, test } from "vitest"
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 import * as dev from "../../packages/opui/components/dev"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework.js"
 import { lightDarkSettings } from "./readme.ts"
@@ -92,6 +92,34 @@ const bin = (dir: string, { bin: name, package: pkg }: Command) => {
     typeof manifest.bin === "string" ? manifest.bin : manifest.bin[name ?? pkg]
   return path.join(dir, "node_modules", pkg, file)
 }
+
+const supportsNode = (range: string, version: string) => {
+  const [major, minor, patch] = version.split(".").map(Number)
+  return range.split("||").some((set) => {
+    const match = set.trim().match(/^(>=|\^)\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?$/)
+    if (!match) throw new Error(`can't read the Node range "${range}"`)
+    const [floorMajor, floorMinor, floorPatch] = match
+      .slice(2)
+      .map((part) => Number(part ?? 0))
+    const atLeast =
+      major !== floorMajor
+        ? major > floorMajor
+        : minor !== floorMinor
+          ? minor > floorMinor
+          : patch >= floorPatch
+    return atLeast && (match[1] === ">=" || major === floorMajor)
+  })
+}
+
+const nodeRefusals = (dir: string, commands: Command[], version: string) =>
+  [...new Set(commands.map((command) => command.package))].flatMap((pkg) => {
+    const range = JSON.parse(
+      readFileSync(path.join(dir, "node_modules", pkg, "package.json"), "utf8"),
+    ).engines?.node
+    return range && !supportsNode(range, version)
+      ? [`${pkg} needs Node ${range}`]
+      : []
+  })
 
 const linkModules = (from: string, to: string) => {
   mkdirSync(to, { recursive: true })
@@ -296,6 +324,16 @@ const DEEP_IMPORTS = {
   svelte: ["Dialog/Dialog.svelte", "Dialog/DialogTitle.svelte"],
   vue: ["Dialog/Dialog.vue", "Dialog/DialogTitle.vue"],
 }
+
+test("reads the Node range a fixture tool declares", () => {
+  expect(supportsNode(">=22.23.4", "22.12.0")).toBe(false)
+  expect(supportsNode(">=22.23.4", "22.23.4")).toBe(true)
+  expect(supportsNode(">= 18.0.0", "22.12.0")).toBe(true)
+  expect(supportsNode("^20.19.0 || >=22.12.0", "21.7.3")).toBe(false)
+  expect(supportsNode("^20.19.0 || >=22.12.0", "20.19.0")).toBe(true)
+  expect(supportsNode("^20.19.0 || >=22.12.0", "26.10.0")).toBe(true)
+  expect(() => supportsNode("22.x", "22.12.0")).toThrow('"22.x"')
+})
 
 let work: string
 let tarball: string
@@ -1137,6 +1175,15 @@ describe.each(FIXTURES)(
   "$framework fixture",
   ({ build, check, framework, server }) => {
     let dir: string
+    const refusals = nodeRefusals(
+      path.join(fixturesDir, framework),
+      [build, check],
+      process.versions.node,
+    )
+
+    beforeEach(({ skip }) => {
+      skip(refusals.length > 0, refusals.join(", "))
+    })
 
     beforeAll(() => {
       const fixture = path.join(fixturesDir, framework)

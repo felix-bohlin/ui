@@ -10,7 +10,7 @@ Install the CSS from npm, copy the files or link the CDN file, then write the cl
 
 #### Install and import the CSS
 
-Needs Node 26.10 or later. Import the CSS once, where your app starts.
+Needs Node 22.12 or later. Import the CSS once, where your app starts.
 
 Starting from an empty folder? Create the project first:
 
@@ -130,7 +130,7 @@ One link with every component. No build step.
 
 ### Install via npm
 
-For a bundler that resolves CSS `@import`s, like Vite, on Node 26.10 or later. The [Quick start](#quick-start) creates a Vite project.
+For a bundler that resolves CSS `@import`s, like Vite, on Node 22.12 or later. The [Quick start](#quick-start) creates a Vite project.
 
 #### Import the CSS
 
@@ -390,7 +390,7 @@ A [Field](https://opui.dev/astro/components/field.md) wraps your own control. Gi
 
 ### Server runtime
 
-Runs on Node, Deno and Bun. On Cloudflare, enable `nodejs_compat`.
+Runs on Node 22.12 or later, Deno and Bun. On Cloudflare, enable `nodejs_compat`.
 
 #### Ids
 
@@ -432,7 +432,7 @@ OPUI ships every component as a Nunjucks 3 macro. Install the package, add the p
 
 #### Install and add the plugin
 
-Needs Node 26.10 or later. Configure Nunjucks once, and link the CSS in your layout.
+Needs Node 22.12 or later. Configure Nunjucks once, and link the CSS in your layout.
 
 ```sh
 pnpm add opui-css@next @11ty/eleventy nunjucks

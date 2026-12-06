@@ -4,7 +4,7 @@ v6 has breaking changes for most components. If you only use the Astro or Vue co
 
 Update in this order:
 
-1. Upgrade Node to 26.10 or later, then update `opui-css`.
+1. Upgrade Node to 22.12 or later, then update `opui-css`.
 2. Fix your imports: `layers.css` first, `choice.css` with the checkbox, radio and switch files, `compat.css` after the components, and `open-props.css` if your own CSS reads Open Props. See [Package and imports](#package-and-imports).
 3. Add `ui-` to the theme tokens with the regular expressions in [Theme and tokens](#theme-and-tokens), and rename the tokens in its table.
 4. Find and replace the other renames. The [Renames table](https://opui.dev/html/guide/migrating/#renames) lists every one, with its section.
@@ -14,7 +14,7 @@ Coming from v3, v4 or an earlier v5? The older guides are in [MIGRATING-legacy.m
 
 ## Package and imports
 
-The package needs Node 26.10 or later instead of 22. Upgrade Node where you install and build, CI included, before you update `opui-css`.
+The package needs Node 22.12 or later instead of 22.0. Upgrade Node where you install and build, CI included, before you update `opui-css`.
 
 Import `opui-css/css/layers.css` first when you import single component files, so the layers keep their order:
 

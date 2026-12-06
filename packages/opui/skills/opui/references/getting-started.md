@@ -12,12 +12,6 @@ Install the CSS from npm, copy the files or link the CDN file, then write the cl
 
 Needs Node 22.12 or later. Import the CSS once, where your app starts.
 
-Starting from an empty folder? Create the project first:
-
-```sh
-npm create vite@latest my-app -- --template vanilla-ts
-```
-
 `pnpm`
 
 ```sh
@@ -46,7 +40,7 @@ bun add opui-css@next
 import "opui-css/css/imports.css"
 ```
 
-The template's `src/style.css` is unlayered CSS, which beats every OPUI layer: delete it, or its import.
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/html/guide/customizing.md#unlayered-or-your-own-layer).
 
 No build step? [Copy the files](https://opui.dev/html/guide/getting-started.md#manual-setup) or [link the CDN file](https://opui.dev/html/guide/getting-started.md#cdn) instead.
 
@@ -130,7 +124,7 @@ One link with every component. No build step.
 
 ### Install via npm
 
-For a bundler that resolves CSS `@import`s, like Vite, on Node 22.12 or later. The [Quick start](#quick-start) creates a Vite project.
+For a bundler that resolves CSS `@import`s, like Vite, on Node 22.12 or later.
 
 #### Import the CSS
 
@@ -303,10 +297,6 @@ OPUI ships Astro 7 components. Install the package and import what you need.
 #### Install and import the CSS
 
 ```sh
-npm create astro@latest my-app
-```
-
-```sh
 pnpm add opui-css@next astro@7
 ```
 
@@ -327,6 +317,8 @@ bun add opui-css@next astro@7
 import "opui-css/css/imports.css"
 ---
 ```
+
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/astro/guide/customizing.md#unlayered-or-your-own-layer).
 
 #### Optional: add the agent skill
 
@@ -464,6 +456,8 @@ export default (eleventyConfig) => {
 ```html
 <link rel="stylesheet" href="/opui.css" />
 ```
+
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/nunjucks/guide/customizing.md#unlayered-or-your-own-layer).
 
 #### Optional: add the agent skill
 
@@ -635,12 +629,6 @@ OPUI ships React 19 components. Install the package and import what you need.
 #### Install and import the CSS
 
 ```sh
-npm create vite@latest my-app -- --template react-ts
-# or Next
-npx create-next-app@latest my-app
-```
-
-```sh
 pnpm add opui-css@next react@19 react-dom@19
 ```
 
@@ -661,7 +649,7 @@ bun add opui-css@next react@19 react-dom@19
 import "opui-css/css/imports.css"
 ```
 
-The template's `src/index.css` , `src/App.css` or `app/globals.css` are unlayered CSS, which beats every OPUI layer: delete them, or their imports.
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/react/guide/customizing.md#unlayered-or-your-own-layer).
 
 #### Optional: add the agent skill
 
@@ -869,6 +857,8 @@ bun add opui-css@next solid-js@2 @solidjs/web@2
 import "opui-css/css/imports.css"
 ```
 
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/solid/guide/customizing.md#unlayered-or-your-own-layer).
+
 #### Optional: add the agent skill
 
 #### Use a component
@@ -1058,10 +1048,6 @@ OPUI ships components for Svelte 5.57 and later. Install the package and import 
 #### Install and import the CSS
 
 ```sh
-npx sv create my-app
-```
-
-```sh
 pnpm add opui-css@next svelte@5
 ```
 
@@ -1086,6 +1072,8 @@ bun add opui-css@next svelte@5
 
 {@render children()}
 ```
+
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/svelte/guide/customizing.md#unlayered-or-your-own-layer).
 
 #### Optional: add the agent skill
 
@@ -1296,12 +1284,6 @@ OPUI ships components for Vue 3.5.2 and later. Install the package and import wh
 #### Install and import the CSS
 
 ```sh
-npm create vue@latest my-app
-# or Nuxt
-npm create nuxt@latest my-app
-```
-
-```sh
 pnpm add opui-css@next vue@3
 ```
 
@@ -1333,7 +1315,7 @@ export default defineNuxtConfig({
 })
 ```
 
-The template's `src/assets/main.css` is unlayered CSS, which beats every OPUI layer: delete it, or its import.
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/vue/guide/customizing.md#unlayered-or-your-own-layer).
 
 #### Optional: add the agent skill
 

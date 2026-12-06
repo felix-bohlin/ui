@@ -22,12 +22,7 @@ export const keywords = ["install", "npm", "nuxt", "setup", "ssr"]
 
   <section id="quick-start">
     <h2>Quick start</h2>
-    <QuickStart
-      create={`npm create vue@latest my-app
-# or Nuxt
-npm create nuxt@latest my-app`}
-      templateCss={["src/assets/main.css"]}
-    >
+    <QuickStart>
       <Fragment slot="install">
         <InstallCommand packages="vue@3" />
         <Code

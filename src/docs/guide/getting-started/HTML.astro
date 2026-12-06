@@ -51,10 +51,7 @@ export const keywords = ["cdn", "install", "npm", "setup"]
 
   <section id="quick-start">
     <h2>Quick start</h2>
-    <QuickStart
-      create="npm create vite@latest my-app -- --template vanilla-ts"
-      templateCss={["src/style.css"]}
-    >
+    <QuickStart>
       <Fragment slot="install">
         <InstallCommand />
         <Code
@@ -98,8 +95,7 @@ import "opui-css/css/imports.css"`}
     <h2>Install via npm</h2>
     <p>
       For a bundler that resolves CSS <code>@import</code>s, like Vite, on Node
-      22.12 or later. The <a class="ui-link" href="#quick-start">Quick start</a>
-      creates a Vite project.
+      22.12 or later.
     </p>
     <InstallCommand />
 

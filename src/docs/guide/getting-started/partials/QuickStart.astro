@@ -3,12 +3,6 @@ import Code from "../../../../components/Code.astro"
 import DocLink from "../../../../components/DocLink.astro"
 import MakeItYours from "./MakeItYours.astro"
 
-type Props = {
-  create?: string
-  templateCss?: string[]
-}
-
-const { create, templateCss = [] } = Astro.props
 const { framework } = Astro.locals
 const html = framework === "html"
 const macros = framework === "nunjucks"
@@ -32,7 +26,6 @@ const mapping = html
       ]
 
 const skill = "npx opui-css skill"
-const several = templateCss.length > 1
 ---
 
 <div class="quick-start" role="list">
@@ -45,21 +38,13 @@ const several = templateCss.length > 1
         ? "Needs Node 22.12 or later. Configure Nunjucks once, and link the CSS in your layout."
         : "Needs Node 22.12 or later. Import the CSS once, where your app starts."}
     </p>
-    {create && <Fragment>
-      <p>Starting from an empty folder? Create the project first:</p>
-      <Code code={create} lang="sh" />
-    </Fragment>}
     <slot name="install" />
-    {templateCss.length > 0 && <p>
-      The template's
-      {templateCss.map((file, index) => <Fragment>
-        {index > 0 && (index === templateCss.length - 1 ? " or " : ", ")}
-        <code>{file}</code>
-      </Fragment>)}
-      {several ? " are" : " is"} unlayered CSS, which beats every OPUI layer:
-      delete {several ? "them" : "it"}, or
-      {several ? "their imports" : "its import"}.
-    </p>}
+    <p>
+      Unlayered CSS in your project beats every OPUI layer: see
+      <DocLink href="/guide/customizing#unlayered-or-your-own-layer"
+        >Unlayered or your own layer</DocLink
+      >.
+    </p>
     {html && <p>
       No build step?
       <DocLink href="/guide/getting-started#manual-setup"

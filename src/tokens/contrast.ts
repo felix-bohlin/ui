@@ -3,6 +3,7 @@ import {
   isRootSelector,
   ruleSelectors,
   scanStylesheet,
+  subjectClasses,
 } from "../../packages/opui/bin/stylesheet.mjs"
 import type { CatalogToken } from "./catalog.ts"
 import { localResolver } from "./local-defaults.ts"
@@ -20,15 +21,45 @@ const lineAt = (css: string, offset: number) =>
 const testsToken = (rule: string, token: string) =>
   rule.startsWith("@") && namesIn(rule).includes(token)
 
+const INHERITED = "var(--ui-text)"
+
+const inherited = (text: string) =>
+  text.replaceAll(/\bcurrentcolor\b/gi, INHERITED)
+
 const componentDefaults = (sheets: Sheet[]) => {
   const { fill } = localResolver(sheets)
+  const roots = sheets.flatMap(({ css }) =>
+    scanStylesheet(css).declarations.filter(
+      ({ property, rules, scope }) =>
+        property.startsWith("--_") &&
+        rules.filter((rule) => !rule.startsWith("@layer")).length === 1 &&
+        !scope.contrast &&
+        !scope.dark &&
+        scope.styles.length === 0,
+    ),
+  )
+  const onSubject = (local: string, rules: string[]) => {
+    const subject = new Set(ruleSelectors(rules).flatMap(subjectClasses))
+    const values = new Set(
+      roots
+        .filter(
+          ({ property, rules: own }) =>
+            property === local &&
+            ruleSelectors(own)
+              .flatMap(subjectClasses)
+              .some((name) => subject.has(name)),
+        )
+        .map(({ value }) => value),
+    )
+    return values.size === 1 ? [...values][0] : undefined
+  }
   const found = new Map<string, Set<string>>()
   const add = (token: string, text: string) =>
     found.set(
       token,
       new Set([
         ...(found.get(token) ?? []),
-        ...namesIn(text).filter((name) => name !== token),
+        ...namesIn(inherited(text)).filter((name) => name !== token),
       ]),
     )
   const filled = (text: string, file: string, rules: string[]) => {
@@ -59,7 +90,21 @@ const componentDefaults = (sheets: Sheet[]) => {
         (rule) => !testsToken(rule, read.token),
       )
       if (around.property.startsWith("--_")) {
-        add(read.token, filled(`var(${around.property})`, file, outside))
+        const text = filled(`var(${around.property})`, file, outside)
+        add(read.token, text)
+        const placed = namesIn(text).includes(around.property)
+          ? onSubject(around.property, outside)
+          : undefined
+        if (placed) add(read.token, placed)
+        if (
+          namesIn(text).every((name) => name === read.token) &&
+          declarations.some(
+            ({ property, value }) =>
+              property === "color" && namesIn(value).includes(around.property),
+          )
+        ) {
+          add(read.token, INHERITED)
+        }
         continue
       }
       const before = declarations
@@ -72,6 +117,7 @@ const componentDefaults = (sheets: Sheet[]) => {
         )
         .at(-1)
       if (before) add(read.token, filled(before.value, file, before.rules))
+      else if (around.property === "color") add(read.token, INHERITED)
     }
   }
   return found
@@ -104,7 +150,7 @@ export const contrastTokens = ({
   const defaults = componentDefaults(sheets)
   for (const { fallback, name, perComponent } of tokens) {
     if (declared.has(name)) continue
-    const chain = fallback === undefined ? [] : namesIn(fallback)
+    const chain = fallback === undefined ? [] : namesIn(inherited(fallback))
     add(name, chain)
     if (
       fallback === undefined ||

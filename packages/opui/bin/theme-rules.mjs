@@ -12,7 +12,7 @@ import {
 /**
  * @typedef {import("./stylesheet.mjs").Declaration} Declaration
  * @typedef {import("./stylesheet.mjs").Stylesheet} Stylesheet
- * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token"} RuleId
+ * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token" | "unmeasured-contrast"} RuleId
  * @typedef {"error" | "warning"} Severity
  * @typedef {{ against: string[], ratio: number }} ContrastPromise
  * @typedef {{ css?: string, fallback?: string[], followsContrast?: boolean, kind?: string, modes?: Record<string, string>, options?: string[], perComponent?: boolean, presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], removeIn?: string, renamedTo?: string, scaledBy?: string, scopes?: string[], since?: string, status?: string, type?: string, unit?: string, value?: string }} TokenFacts
@@ -585,6 +585,30 @@ export const contrastRevert = rule(
   },
 )
 
+export const unmeasuredContrast = rule(
+  "unmeasured-contrast",
+  "warning",
+  (sheet, data) =>
+    [...byToken(sheet)].flatMap(([name, declarations]) => {
+      const found = promiseOf(name, data)
+      const line = declarations.find(
+        ({ value }) =>
+          literalColor(value) && !WEAK.includes(tidy(value).toLowerCase()),
+      )
+      if (!found || !line) return []
+      return [
+        {
+          line: line.line,
+          message:
+            found.from === name
+              ? `${name}: ${tidy(line.value)} is a literal color, so theme.css no longer derives it to keep its promise of ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, then except it with the ratio you measured`
+              : `${name}: ${tidy(line.value)} is a literal color, and it stands in for ${found.from}, which theme.css derives to keep ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast, and the Theme builder's contrast report measures ${found.from}, not ${name}: measure it on what it sits on in a browser, in light and dark mode at both contrast levels, then except it with the ratio you measured`,
+          token: name,
+        },
+      ]
+    }),
+)
+
 /**
  * @param {string} value
  * @param {TokenData} data
@@ -793,6 +817,7 @@ export const THEME_RULES = [
   switchAncestor,
   switchValue,
   unknownToken,
+  unmeasuredContrast,
 ]
 
 /**

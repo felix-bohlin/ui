@@ -448,5 +448,24 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       typos allowed, such as <code>--ui-button-hover</code> for
       <code>--ui-buton-hover</code>, and none when no token is close.
     </p>
+    <h3 id="check-unmeasured-contrast">unmeasured-contrast</h3>
+    <p>
+      Warning. A color token with a <code>promise</code> in
+      <code>tokens.json</code>, such as <code>--ui-text</code> or
+      <code>--ui-on-primary</code>, or one that stands in for it, such as
+      <code>--ui-button-on-accent</code>, is set to a literal color, a color
+      with no <code>var()</code> or a relative color with a fixed lightness.
+      <code>theme.css</code> derives these colors from what they sit on, so the
+      ratio holds in every mode. A literal replaces that, and the check doesn't
+      measure contrast: paste the theme into the
+      <DocLink href="/theme-builder">Theme builder</DocLink>, whose contrast
+      report measures each promise in light and dark mode at both contrast
+      levels, then except the token with the ratio you measured. A stand-in sits
+      on something the report doesn't measure, such as a button's own fill, so
+      measure it in the browser. Brand colors such as <code>--ui-primary</code>
+      have no promise of their own and pass: <code>--ui-on-primary</code> and
+      <code>--ui-primary-text</code> follow them and keep their ratios. The rule
+      names a token once, at its first literal line.
+    </p>
   </section>
 </Guide>

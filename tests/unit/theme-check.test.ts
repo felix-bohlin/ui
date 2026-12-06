@@ -17,6 +17,7 @@ import {
   switchValue,
   tokenData,
   unknownToken,
+  unmeasuredContrast,
 } from "../../packages/opui/bin/theme-rules.mjs"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
 import { EXAMPLE_THEMES } from "../../src/utils/example-themes"
@@ -42,8 +43,10 @@ const theme = (declarations: string) =>
 const flagged = (rule: (typeof THEME_RULES)[number], css: string) =>
   rule(scanStylesheet(css), data).map(({ line, token }) => `${line} ${token}`)
 
-const messages = (css: string) =>
-  checkTheme(css, { tokens }).problems.map(({ message }) => message)
+const messages = (css: string, only?: string) =>
+  checkTheme(css, { tokens })
+    .problems.filter(({ rule }) => only === undefined || rule === only)
+    .map(({ message }) => message)
 
 const ruleMessages = (rule: (typeof THEME_RULES)[number], css: string) =>
   rule(scanStylesheet(css), data).map(({ message }) => message)
@@ -60,6 +63,20 @@ const BUILDER_EXCEPTIONS = {
       "the Neutral color control writes the brand's color, which no component paints as is: text and fills come from --ui-neutral-text and --ui-neutral-fill, which theme.css still clamps from it under more contrast",
     "--ui-success":
       "the Success color control writes the brand's color, which no component paints as is: text and fills come from --ui-success-text and --ui-success-fill, which theme.css still clamps from it under more contrast",
+  },
+  "unmeasured-contrast": {
+    "--ui-button-on-accent":
+      "the Gray option of Default controls writes white, 5.3:1 on --ui-neutral and 8.5:1 under more contrast, and black, 11.3:1 on --ui-neutral-text in dark mode and 15.6:1 under more contrast",
+    "--ui-field-border-color":
+      "the Field border color control writes it, and the builder's contrast report measures it against --ui-surface in light and dark mode at both contrast levels",
+    "--ui-focus-ring-color":
+      "the Focus ring color control writes it, and the builder's contrast report measures it against the focused border or --ui-surface in light and dark mode at both contrast levels",
+    "--ui-text":
+      "the Text control writes it, and the builder's contrast report measures it against --ui-surface in light and dark mode at both contrast levels",
+    "--ui-text-strong":
+      "the Strong text control writes it, and the builder's contrast report measures it against --ui-surface in light and dark mode at both contrast levels",
+    "--ui-text-subtle":
+      "the Subtle text control writes it, and the builder's contrast report measures it against --ui-surface in light and dark mode at both contrast levels",
   },
 }
 
@@ -157,7 +174,7 @@ describe("theme check", () => {
     expect(checkTheme(css).problems).toEqual(
       checkTheme(css, { tokens }).problems,
     )
-    expect(checkTheme(css).problems).toHaveLength(4)
+    expect(checkTheme(css).problems).toHaveLength(5)
   })
 
   test("reads the facts each rule needs from tokens.json", () => {
@@ -384,19 +401,32 @@ describe("theme check", () => {
         `:root {\n  --ui-kbd-font-size: 12px;\n  --ui-text: oklch(0.3 0 0);\n}`,
         { tokens },
       ).problems.map(({ line, rule }) => `${line} ${rule}`),
-    ).toEqual(["2 em-unit", "3 contrast-revert", "3 every-scope"])
+    ).toEqual([
+      "2 em-unit",
+      "3 contrast-revert",
+      "3 every-scope",
+      "3 unmeasured-contrast",
+    ])
   })
 
   test("leaves out a problem its exceptions list, and returns it with the reason", () => {
     const css = theme("    --ui-text: oklch(0.3 0 0);")
     const exceptions = {
       "contrast-revert": { "--ui-text": "7.1:1 on the theme's white surface" },
+      "unmeasured-contrast": {
+        "--ui-text": "7.1:1 on the theme's white surface",
+      },
     }
     expect(checkTheme(css, { exceptions, tokens })).toMatchObject({
       excepted: [
         {
           reason: "7.1:1 on the theme's white surface",
           rule: "contrast-revert",
+          token: "--ui-text",
+        },
+        {
+          reason: "7.1:1 on the theme's white surface",
+          rule: "unmeasured-contrast",
           token: "--ui-text",
         },
       ],
@@ -410,7 +440,7 @@ describe("theme check", () => {
         exceptions: { "every-scope": { "--ui-text": "no such problem" } },
         tokens,
       }).problems,
-    ).toHaveLength(1)
+    ).toHaveLength(2)
   })
 
   test("refuses exceptions it can't read, naming each mistake", () => {
@@ -667,6 +697,58 @@ describe("theme rules", () => {
     ).toEqual([])
   })
 
+  test("samples the unmeasured-contrast rule must flag and must keep", () => {
+    expect(
+      [
+        theme("    --ui-text: oklch(0.3 0 0);"),
+        theme("    --ui-on-primary: light-dark(oklch(1 0 0), oklch(0 0 0));"),
+        theme("    --ui-text: oklch(from var(--ui-primary) 0.3 c h);"),
+        theme("    --ui-button-on-accent: oklch(1 0 0);"),
+        theme("    --ui-field-border-color: oklch(0.6 0 0);"),
+        theme(
+          "    --ui-text: var(--ui-text-strong);\n    --ui-text: oklch(0.3 0 0);\n    --ui-text: oklch(0.2 0 0);",
+        ),
+      ].flatMap((css) => flagged(unmeasuredContrast, css)),
+    ).toEqual([
+      "3 --ui-text",
+      "3 --ui-on-primary",
+      "3 --ui-text",
+      "3 --ui-button-on-accent",
+      "3 --ui-field-border-color",
+      "4 --ui-text",
+    ])
+    expect(
+      [
+        theme("    --ui-primary: oklch(0.85 0.1 265);"),
+        theme("    --ui-surface: oklch(0.2 0 0);"),
+        theme("    --ui-text: var(--ui-text-strong);"),
+        theme(
+          "    --ui-text: oklch(from var(--ui-surface) calc(l - 0.6) c h);",
+        ),
+        theme("    --ui-text: currentColor;"),
+        theme("    --ui-text: revert-layer;"),
+        theme("    --ui-focus-ring-color: transparent;"),
+      ].flatMap((css) => flagged(unmeasuredContrast, css)),
+    ).toEqual([])
+    expect(
+      ruleMessages(unmeasuredContrast, theme("    --ui-text: oklch(0.3 0 0);")),
+    ).toEqual([
+      expect.stringContaining(
+        "theme.css no longer derives it to keep its promise of 4.5:1 against --ui-surface. The check doesn't measure contrast: paste the theme into the Theme builder",
+      ),
+    ])
+    expect(
+      ruleMessages(
+        unmeasuredContrast,
+        theme("    --ui-button-on-accent: oklch(1 0 0);"),
+      ),
+    ).toEqual([
+      expect.stringContaining(
+        "stands in for --ui-palette-on-strong, which theme.css derives to keep 4.5:1 against --ui-palette-strong. The check doesn't measure contrast, and the Theme builder's contrast report measures --ui-palette-on-strong, not --ui-button-on-accent",
+      ),
+    ])
+  })
+
   test("samples the contrast-revert rule must flag and must keep", () => {
     const contrastBlocks = (revert: string) =>
       `@media (prefers-contrast: more) {\n  :where(html:not(.ui-contrast-normal), html:not(.ui-contrast-normal) .ui-scope) {\n${revert}\n  }\n}\n:where(.ui-contrast-more, .ui-contrast-more .ui-scope) {\n${revert}\n}`
@@ -718,6 +800,7 @@ describe("theme rules", () => {
     expect(
       messages(
         `@layer theme.custom {\n${contrastBlocks("    --ui-text: revert-layer;")}\n  :where(html, .ui-scope, .ui-contrast-more) { --ui-text: oklch(0.3 0 0); }\n}`,
+        "contrast-revert",
       ),
     ).toEqual([
       expect.stringContaining(
@@ -727,6 +810,7 @@ describe("theme rules", () => {
     expect(
       messages(
         `${theme("    --ui-text: oklch(0.3 0 0);")}\n@layer theme.base {\n${contrastBlocks("    --ui-text: revert-layer;")}\n}`,
+        "contrast-revert",
       ),
     ).toEqual([expect.stringContaining("lose to this one in the cascade")])
     expect(
@@ -743,7 +827,8 @@ describe("theme rules", () => {
       ),
     ])
     expect(
-      messages(
+      ruleMessages(
+        contrastRevert,
         `${theme("    --ui-text: oklch(0.3 0 0);")}\n@media (prefers-contrast: more) { :where(html, .ui-scope) { --ui-text: revert-layer; } }`,
       ),
     ).toEqual([

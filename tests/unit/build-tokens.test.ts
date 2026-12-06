@@ -423,6 +423,7 @@ test("samples the contrast reader must find and must skip", () => {
     --ui-b: var(--ui-a);
     --ui-c: oklch(0.5 0 0);
     --ui-d: var(--ui-c);
+    --ui-text: var(--ui-a);
   }
   @media (prefers-contrast: more) {
     :where(html:not(.ui-contrast-normal)) { --ui-a: 2; }
@@ -445,6 +446,21 @@ test("samples the contrast reader must find and must skip", () => {
     color: var(--ui-b);
 
     @container style(--ui-k) { color: var(--ui-k); }
+  }
+  :where(.ui-code) {
+    @container style(--ui-m) { color: var(--ui-m); }
+  }
+  :where(.ui-summary) { --_text: var(--ui-n, currentColor); }
+  :where(.ui-row) {
+    --_hover: var(--ui-o);
+
+    &:hover { color: var(--_hover); }
+  }
+  :where(.ui-callout) { --_tone: var(--ui-text); }
+  :where(.ui-chip) { --_tone: var(--ui-c); }
+  :where(.ui-toaster) {
+    & > .ui-callout { @container style(--ui-p) { --_tone: var(--ui-p); } }
+    & > .ui-chip { @container style(--ui-q) { --_tone: var(--ui-q); } }
   }`
   expect([
     ...contrastTokens({
@@ -462,9 +478,27 @@ test("samples the contrast reader must find and must skip", () => {
         token("--ui-i", "optional", "transparent"),
         token("--ui-j", "optional"),
         token("--ui-k", "opt-in"),
+        token("--ui-m", "opt-in"),
+        token("--ui-n", "optional", "currentColor"),
+        token("--ui-o", "opt-in"),
+        token("--ui-p", "opt-in"),
+        token("--ui-q", "opt-in"),
+        token("--ui-text", "declared"),
       ],
     }),
-  ]).toEqual(["--ui-a", "--ui-b", "--ui-e", "--ui-f", "--ui-g", "--ui-k"])
+  ]).toEqual([
+    "--ui-a",
+    "--ui-b",
+    "--ui-e",
+    "--ui-f",
+    "--ui-g",
+    "--ui-k",
+    "--ui-m",
+    "--ui-n",
+    "--ui-o",
+    "--ui-p",
+    "--ui-text",
+  ])
 })
 
 test("samples the scope and switch readers must find and must skip", () => {

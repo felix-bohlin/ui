@@ -17,6 +17,7 @@ import { sizeFamily, tokenType } from "../../src/component-api/token-names"
 import type { ComponentApi } from "../../src/component-api/types"
 import { BRAND_TOKENS, CORNER_TOKENS, FONT_TOKENS } from "../../src/utils/theme"
 import { scaledTokens } from "../../src/tokens/tokens-json"
+import { themeTokenPromises } from "../../src/utils/theme-token-promises"
 import { themeTokens } from "../../src/utils/theme-tokens"
 
 const themeSheet = scanStylesheet(themeSource)
@@ -271,6 +272,12 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
       "--ui-success":
         "Bootstrap's success green, which no component paints as is: text and fills come from --ui-success-text and --ui-success-fill, which theme.css still clamps from it under more contrast",
     },
+    "unmeasured-contrast": {
+      "--ui-button-on-accent":
+        "white, 5.4:1 on the gray and 11.5:1 on the darker gray the theme sets under more contrast, and black, 10.1:1 on the dark mode gray",
+      "--ui-field-focus-border-color":
+        "Bootstrap's focus border, 2.1:1 on the light surface and 7.5:1 on the dark one, drawn with the focus ring around it",
+    },
   },
   brutalist: {
     "contrast-revert": {
@@ -290,6 +297,11 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
       "--ui-success":
         "GOV.UK's green, which no component paints as is: the theme hands --ui-success-text and --ui-success-fill back under more contrast, where theme.css clamps them from it",
     },
+    "unmeasured-contrast": {
+      "--ui-button-on-accent-filled":
+        "white, 5.3:1 on GOV.UK's green and 8.4:1 on the darker green the theme sets under more contrast",
+      "--ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
+    },
   },
   material: {
     "contrast-revert": {
@@ -299,6 +311,10 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
         "Material's 8% state layer: theme.css's follows --ui-text, which more contrast moves only from an 87% to a 90% mix",
       "--ui-critical":
         "Material's error red, 6.3:1 on the light surface and 10.8:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+    },
+    "unmeasured-contrast": {
+      "--ui-on-primary-tonal":
+        "13.3:1 on its --ui-primary-tonal in light mode and 7.2:1 in dark mode",
     },
   },
   shadcn: {
@@ -316,6 +332,10 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
     "contrast-revert": {
       "--ui-backdrop-bg-color":
         "Vice City's tinted backdrop at 45% and 65%, and no text sits on it: in light mode theme.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
+    },
+    "unmeasured-contrast": {
+      "--ui-button-on-accent-filled":
+        "Vice City's dark plum, 10.0:1 on the filled button's light mode fill and 11.5:1 on its dark mode fill",
     },
   },
 }
@@ -504,6 +524,21 @@ describe("token types", () => {
   })
 })
 
+const MEASURED_PROMISES = Object.fromEntries(
+  Object.keys(themeTokenPromises).map((name) => [
+    name,
+    "the token promises test in tests/e2e/contrast.spec.ts measures it in light and dark mode at both contrast levels",
+  ]),
+)
+
+const exceptionsOf = (name: string) => ({
+  ...THEME_CHECK_EXCEPTIONS[name],
+  "unmeasured-contrast": {
+    ...MEASURED_PROMISES,
+    ...THEME_CHECK_EXCEPTIONS[name]?.["unmeasured-contrast"],
+  },
+})
+
 describe("example themes", () => {
   const data = tokenData(tokensJson)
   const sheets = readdirSync("packages/opui/themes")
@@ -519,7 +554,7 @@ describe("example themes", () => {
     expect(sheets).toHaveLength(6)
     expect(
       sheets.flatMap(({ name, sheet }) =>
-        rule(sheet, data, { exceptions: THEME_CHECK_EXCEPTIONS[name] }).map(
+        rule(sheet, data, { exceptions: exceptionsOf(name) }).map(
           ({ line, message }) => `${name}.css:${line}: ${message}`,
         ),
       ),

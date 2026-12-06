@@ -116,8 +116,6 @@
     ) {
       --ui-border-color: revert-layer;
       --ui-focus-ring-color: revert-layer;
-      --ui-surface-image: revert-layer;
-      --ui-surface-raised-image: revert-layer;
       --ui-text-subtle: revert-layer;
     }
   }
@@ -125,8 +123,6 @@
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
     --ui-border-color: revert-layer;
     --ui-focus-ring-color: revert-layer;
-    --ui-surface-image: revert-layer;
-    --ui-surface-raised-image: revert-layer;
     --ui-text-subtle: revert-layer;
   }
 }

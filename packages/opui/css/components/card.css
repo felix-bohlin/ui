@@ -37,6 +37,10 @@
     padding-inline: 0;
     position: relative;
 
+    @container style(--ui-contrast: more) {
+      --_elevated-bg-image: none;
+    }
+
     @media print {
       break-inside: avoid;
     }

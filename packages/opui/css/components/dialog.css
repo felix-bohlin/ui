@@ -37,6 +37,10 @@
       overlay var(--_duration) allow-discrete,
       scale var(--_duration) var(--_ease);
 
+    @container style(--ui-contrast: more) {
+      --_elevated-bg-image: none;
+    }
+
     & > :where(:not(.ui-content)) {
       flex-shrink: 0;
     }

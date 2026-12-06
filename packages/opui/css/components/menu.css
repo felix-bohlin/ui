@@ -58,6 +58,10 @@
     padding-inline: var(--_padding-inline);
 
     /* A menu that scrolls shows a shadow at each edge with more beyond it. */
+    @container style(--ui-contrast: more) {
+      --_bg-image: none;
+    }
+
     &::before,
     &::after {
       block-size: var(--ui-space-2);

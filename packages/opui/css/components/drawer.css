@@ -69,6 +69,10 @@
       translate var(--_duration) var(--_ease);
     translate: var(--_closed-translate);
 
+    @container style(--ui-contrast: more) {
+      --_bg-image: none;
+    }
+
     &:dir(rtl) {
       --_direction: -1;
     }

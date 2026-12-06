@@ -1580,6 +1580,10 @@
       "--ui-menu-padding-inline",
       "0px"
     ],
+    "--_picker-bg-image": [
+      "--ui-surface-raised-image",
+      "none"
+    ],
     "--_selected-bg-color": [
       "--ui-select-selected-bg-color",
       "--ui-selected",

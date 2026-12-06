@@ -29,7 +29,7 @@ export default {
     },
     "--ui-surface-image": {
       description: {
-        note: "It spans the whole page and scrolls with it, so give gradient stops a length to keep a glow at the top. Contrast checks measure text against `--ui-surface`, so keep the image close to it.",
+        note: "It spans the whole page and scrolls with it, so give gradient stops a length to keep a glow at the top. Contrast checks measure text against `--ui-surface`, so keep the image close to it. More contrast drops it.",
         what: "An image, such as a gradient, painted over `--ui-surface` on the page (`html`)",
       },
       fallback: "none",
@@ -46,7 +46,7 @@ export default {
     },
     "--ui-surface-raised-image": {
       description: {
-        note: "Contrast checks measure text against `--ui-surface-raised`, so keep the image close to it.",
+        note: "Contrast checks measure text against `--ui-surface-raised`, so keep the image close to it. More contrast drops it.",
         what: "An image, such as a gradient, painted over `--ui-surface-raised` on elevated cards and accordions, and on the overlays",
       },
       fallback: "none",

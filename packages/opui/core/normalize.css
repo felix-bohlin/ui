@@ -14,7 +14,9 @@
   :where(html) {
     accent-color: var(--ui-primary);
     background-color: var(--ui-surface);
-    background-image: var(--ui-surface-image, none);
+    background-image: if(
+      style(--ui-contrast: more): none; else: var(--ui-surface-image, none)
+    );
     caret-color: var(--ui-primary);
     color: var(--ui-text);
     font-family: var(--ui-font-family-body);
@@ -30,8 +32,20 @@
     text-size-adjust: none;
 
     @supports not (inline-size: if(else: 0px)) {
+      background-image: var(--ui-surface-image, none);
+
+      @media (prefers-contrast: more) {
+        &:not(.ui-contrast-normal) {
+          background-image: none;
+        }
+      }
+
       @media (prefers-reduced-motion: no-preference) {
         scroll-behavior: smooth;
+      }
+
+      &.ui-contrast-more {
+        background-image: none;
       }
 
       &.ui-motion-off {

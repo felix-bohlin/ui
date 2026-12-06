@@ -1,6 +1,7 @@
 @layer components.extended {
   /* Reads --_duration, --_ease and the other --_ properties field.css declares on .ui-field */
   :where(.ui-field > .ui-field-container > select) {
+    --_picker-bg-image: var(--ui-surface-raised-image, none);
     --_selected-text-color: var(
       --ui-select-selected-text-color,
       var(--ui-on-selected)
@@ -8,6 +9,10 @@
 
     min-block-size: 0;
     position: relative;
+
+    @container style(--ui-contrast: more) {
+      --_picker-bg-image: none;
+    }
 
     /* Default arrow */
     &::picker-icon {
@@ -71,7 +76,7 @@
         )
       );
       --_selected-shadow: none;
-      background-image: var(--ui-surface-raised-image, none);
+      background-image: var(--_picker-bg-image);
 
       /* Animation on-stage styles */
       border: var(--ui-border-width) solid

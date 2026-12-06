@@ -121,7 +121,7 @@ const styleSources = (file, source) => {
   if (extname(file) === ".css") {
     return {
       css:
-        basename(file) === "theme.css"
+        basename(file) === "theme.base.css"
           ? [...optionalLines(source), source]
           : [source],
       declared: [],

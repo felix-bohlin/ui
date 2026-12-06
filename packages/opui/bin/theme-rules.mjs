@@ -283,7 +283,7 @@ export const unknownToken = rule("unknown-token", "error", (sheet, data) => {
       const near = nearest(property, names)
       return {
         line,
-        message: `${property} is no opui token: theme.css neither declares it nor lists it as optional, and no stylesheet reads it, so setting it changes nothing.${near.length > 0 ? ` Did you mean ${listed(near)}?` : ""} A property your own CSS reads takes a prefix of its own, like --brand-, since --ui- names the library's tokens`,
+        message: `${property} is no opui token: theme.base.css neither declares it nor lists it as optional, and no stylesheet reads it, so setting it changes nothing.${near.length > 0 ? ` Did you mean ${listed(near)}?` : ""} A property your own CSS reads takes a prefix of its own, like --brand-, since --ui- names the library's tokens`,
         token: property,
       }
     })
@@ -402,7 +402,7 @@ export const everyScope = rule("every-scope", "warning", (sheet, data) => {
     const base = root.filter(({ scope }) => !scope.contrast)
     return (base.length > 0 ? base : root).map(({ line }) => ({
       line,
-      message: `${property} is set on the root element but not on ${both(missing)}, where theme.css sets it again from the primitives, so inside ${missing.length > 1 ? "those elements" : `a ${missing[0]} element`} it takes the default. Set it on :where(html, ${scopes.join(", ")}), as the example themes do`,
+      message: `${property} is set on the root element but not on ${both(missing)}, where theme.base.css sets it again from the primitives, so inside ${missing.length > 1 ? "those elements" : `a ${missing[0]} element`} it takes the default. Set it on :where(html, ${scopes.join(", ")}), as the example themes do`,
       token: property,
     }))
   })
@@ -575,8 +575,8 @@ export const contrastRevert = rule(
           {
             line: line.line,
             message: found
-              ? `${name}: ${value} is a literal color, so it keeps this value under ${both(missing)}, where the colors theme.css derives get more contrast.${loses} ${found.from === name ? name : `${name}, which stands in for ${found.from},`} promises ${found.promise.ratio}:1 against ${both(found.promise.against)}. ${fix}, set what it sits on to a literal color too, or except it with the ratio you measured`
-              : `${name}: ${value} is a literal, so it keeps this value under ${both(missing)}, where more contrast changes what ${name} resolves to: theme.css sets it, or what it reads, again there, and a literal freezes it.${loses} ${fix}, or except it with the reason it may stay`,
+              ? `${name}: ${value} is a literal color, so it keeps this value under ${both(missing)}, where the colors theme.base.css derives get more contrast.${loses} ${found.from === name ? name : `${name}, which stands in for ${found.from},`} promises ${found.promise.ratio}:1 against ${both(found.promise.against)}. ${fix}, set what it sits on to a literal color too, or except it with the ratio you measured`
+              : `${name}: ${value} is a literal, so it keeps this value under ${both(missing)}, where more contrast changes what ${name} resolves to: theme.base.css sets it, or what it reads, again there, and a literal freezes it.${loses} ${fix}, or except it with the reason it may stay`,
             token: name,
           },
         ]
@@ -601,8 +601,8 @@ export const unmeasuredContrast = rule(
           line: line.line,
           message:
             found.from === name
-              ? `${name}: ${tidy(line.value)} is a literal color, so theme.css no longer derives it to keep its promise of ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, then except it with the ratio you measured`
-              : `${name}: ${tidy(line.value)} is a literal color, and it stands in for ${found.from}, which theme.css derives to keep ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast, and the Theme builder's contrast report measures ${found.from}, not ${name}: measure it on what it sits on in a browser, in light and dark mode at both contrast levels, then except it with the ratio you measured`,
+              ? `${name}: ${tidy(line.value)} is a literal color, so theme.base.css no longer derives it to keep its promise of ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, then except it with the ratio you measured`
+              : `${name}: ${tidy(line.value)} is a literal color, and it stands in for ${found.from}, which theme.base.css derives to keep ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast, and the Theme builder's contrast report measures ${found.from}, not ${name}: measure it on what it sits on in a browser, in light and dark mode at both contrast levels, then except it with the ratio you measured`,
           token: name,
         },
       ]

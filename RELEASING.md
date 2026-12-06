@@ -83,4 +83,4 @@ If the publish fails, nothing is on npm yet. When the cause is outside the relea
    pnpm test:record-released
    ```
 
-   `released-api.mjs` reads the tag with `git archive`, so it must exist locally (`git fetch origin tag <version> --no-tags`). `test:record-released` writes `tests/unit/released-tokens.json` from the current `theme.css` and `packages/opui/package.json`.
+   `released-api.mjs` reads the tag with `git archive`, so it must exist locally (`git fetch origin tag <version> --no-tags`). `test:record-released` writes `tests/unit/released-tokens.json` from the current `theme.base.css` and `packages/opui/package.json`.

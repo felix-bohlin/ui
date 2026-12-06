@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
-import paletteSource from "@opui/core/palette.css?raw"
-import themeSource from "@opui/css/theme.css?raw"
+import paletteSource from "@opui/core/theme.palette.css?raw"
+import themeSource from "@opui/css/theme.base.css?raw"
 import { describe, expect, expectTypeOf, test } from "vitest"
 import { stylesheets } from "../../scripts/build-tokens.mjs"
 import { stylesheetsOf } from "../../src/component-api/catalog"
@@ -147,7 +147,7 @@ const sheet = `.ui-panel {
 }
 `
 
-describe("the theme.css reader", () => {
+describe("the theme.base.css reader", () => {
   test("skips print-only values", () => {
     const parsed = parseThemeTokens(`@layer theme.base {
   :where(html) {
@@ -389,7 +389,7 @@ describe("the token spec", () => {
     )
   })
 
-  test("takes an example beside a fallback only where it starts at a local token, so any other theme.css line beside a fallback is what an unset theme gets", () => {
+  test("takes an example beside a fallback only where it starts at a local token, so any other theme.base.css line beside a fallback is what an unset theme gets", () => {
     expectTypeOf<{
       description: { what: string }
       example: string
@@ -562,17 +562,17 @@ describe("the token spec", () => {
       "src/tokens/sections/panel.ts: --ui-panel-gap says what an unset theme gets in its own words without naming the first link of its fallback (`--ui-space-4`): name it in backticks, or leave out unset to let the chain say it",
       "src/tokens/sections/panel.ts: --ui-panel-shadow says what an unset theme gets in its own words without naming the first link of its fallback (`--ui-primary`): name it in backticks, or leave out unset to let the chain say it",
       "src/tokens/sections/panel.ts: --ui-panel-radius falls back to a local token, which a theme never sees, so its chain can't say what an unset theme gets: say it in the description's unset",
-      "src/tokens/sections/panel.ts: --ui-panel-radius falls back to --_radius, which reads a local token no theme can set, so theme.css has no value an unset theme gets to list: give the entry an example",
+      "src/tokens/sections/panel.ts: --ui-panel-radius falls back to --_radius, which reads a local token no theme can set, so theme.base.css has no value an unset theme gets to list: give the entry an example",
       "src/tokens/sections/panel.ts: --ui-panel-inset falls back to a local token, which a theme never sees, so its chain can't say what an unset theme gets: say it in the description's unset",
-      "src/tokens/sections/panel.ts: --ui-panel-inset falls back to --_inset, which reads a local token no theme can set, so theme.css has no value an unset theme gets to list: give the entry an example",
+      "src/tokens/sections/panel.ts: --ui-panel-inset falls back to --_inset, which reads a local token no theme can set, so theme.base.css has no value an unset theme gets to list: give the entry an example",
       "src/tokens/sections/panel.ts: --ui-panel-hover falls back to tint, which is none of its options",
     ])
     expect(specProblems(tokens)).toEqual([])
   })
 })
 
-describe("the theme.css check", () => {
-  test("keeps a theme.css that follows the spec", () => {
+describe("the theme.base.css check", () => {
+  test("keeps a theme.base.css that follows the spec", () => {
     expect(themeCssProblems(theme, tokens, sections)).toEqual([])
   })
 
@@ -589,11 +589,11 @@ describe("the theme.css check", () => {
         "/* --ui-panel-hover: shade; */\n    /* Example: --ui-panel-title-font-size: var(--ui-font-size-body); */",
       )
     expect(themeCssProblems(changed, tokens, sections)).toEqual([
-      "packages/opui/css/theme.css:7 lists --ui-primary as optional, but its spec says a theme always has it: declare it, or give its entry a fallback or an example",
-      "packages/opui/css/theme.css:8 declares --ui-space-5, which no entry in src/tokens/sections/globals.ts lists: add one",
-      'src/tokens/sections/globals.ts lists --ui-space-4, which theme.css neither declares nor lists under "Globals"',
-      "packages/opui/css/theme.css:12 lists --ui-panel-padding-block: var(--ui-space-4), but its spec gives var(--ui-panel-padding): the line holds the first link of its fallback, or the entry's example",
-      "src/tokens/sections/panel.ts lists --ui-panel-title-font-size where theme.css has --ui-panel-hover: list the entries in theme.css order",
+      "packages/opui/css/theme.base.css:7 lists --ui-primary as optional, but its spec says a theme always has it: declare it, or give its entry a fallback or an example",
+      "packages/opui/css/theme.base.css:8 declares --ui-space-5, which no entry in src/tokens/sections/globals.ts lists: add one",
+      'src/tokens/sections/globals.ts lists --ui-space-4, which theme.base.css neither declares nor lists under "Globals"',
+      "packages/opui/css/theme.base.css:12 lists --ui-panel-padding-block: var(--ui-space-4), but its spec gives var(--ui-panel-padding): the line holds the first link of its fallback, or the entry's example",
+      "src/tokens/sections/panel.ts lists --ui-panel-title-font-size where theme.base.css has --ui-panel-hover: list the entries in theme.base.css order",
     ])
   })
 
@@ -613,8 +613,8 @@ describe("the theme.css check", () => {
         sections,
       ),
     ).toEqual([
-      "packages/opui/css/theme.css:5 lists --ui-control-bg-color: var(--ui-surface) as if an unset theme got it, but it is the entry's example: write /* Example: --ui-control-bg-color: var(--ui-surface); */",
-      'packages/opui/css/theme.css:15 marks --ui-panel-hover: shade as an example, but it is what an unset theme gets, the first link of its fallback: drop "Example:"',
+      "packages/opui/css/theme.base.css:5 lists --ui-control-bg-color: var(--ui-surface) as if an unset theme got it, but it is the entry's example: write /* Example: --ui-control-bg-color: var(--ui-surface); */",
+      'packages/opui/css/theme.base.css:15 marks --ui-panel-hover: shade as an example, but it is what an unset theme gets, the first link of its fallback: drop "Example:"',
     ])
   })
 
@@ -623,7 +623,7 @@ describe("the theme.css check", () => {
     expect(
       themeCssProblems(`html {\n  /* Extras */\n  --ui-x: 1;\n}\n`, [], []),
     ).toEqual([
-      'packages/opui/css/theme.css has the section "Extras", which no spec module in src/tokens/sections/ has as its title: add one and list it in src/tokens/sections.ts. Its key names the group in tokens.json, so it never changes once released',
+      'packages/opui/css/theme.base.css has the section "Extras", which no spec module in src/tokens/sections/ has as its title: add one and list it in src/tokens/sections.ts. Its key names the group in tokens.json, so it never changes once released',
     ])
   })
 })
@@ -692,7 +692,7 @@ describe("the tier check", () => {
         })),
         sections: TOKEN_SECTIONS,
         sheets: stylesheets()
-          .filter((file: string) => !file.endsWith("/palette.css"))
+          .filter((file: string) => !file.endsWith("/theme.palette.css"))
           .map((file: string) => ({ css: readFileSync(file, "utf8"), file })),
         themes: [themeSource, paletteSource],
         tokens: tokenCatalog({ palette: paletteSource, theme: themeSource }),
@@ -818,7 +818,7 @@ describe("the rename check", () => {
 describe("the switch registration check", () => {
   const catalog = tokenCatalog({ palette: paletteSource, theme: themeSource })
 
-  test("keeps theme.css, which registers every switch as its spec says", () => {
+  test("keeps theme.base.css, which registers every switch as its spec says", () => {
     expect(registrationProblems(themeSource, catalog)).toEqual([])
   })
 
@@ -837,11 +837,11 @@ describe("the switch registration check", () => {
       )
       .replace("@property --ui-link-focus", "@property --ui-link-hover")
     expect(registrationProblems(changed, catalog)).toEqual([
-      'packages/opui/css/theme.css:1 registers --ui-button-edge with syntax: "none | shade | tint": write syntax: "none | shade", since its spec lists the options none, shade, so a value outside them computes to what unset means',
-      "packages/opui/css/theme.css:1 registers --ui-button-edge with inherits: false: write inherits: true, since the value a page or a .ui-scope sets reaches the components inside it",
-      "packages/opui/css/theme.css:1 registers --ui-button-edge with no initial-value: write initial-value: none, since it is what a theme that leaves the switch unset gets",
-      "packages/opui/css/theme.css:36 registers --ui-link-hover, which is no switch in src/tokens/sections/: remove the @property rule, or make the entry a switch",
-      'packages/opui/css/theme.css has no @property rule for the switch --ui-link-focus: register it with syntax: "highlight | ring", inherits: true and initial-value: ring, so a value outside its options computes to what unset means',
+      'packages/opui/css/theme.base.css:1 registers --ui-button-edge with syntax: "none | shade | tint": write syntax: "none | shade", since its spec lists the options none, shade, so a value outside them computes to what unset means',
+      "packages/opui/css/theme.base.css:1 registers --ui-button-edge with inherits: false: write inherits: true, since the value a page or a .ui-scope sets reaches the components inside it",
+      "packages/opui/css/theme.base.css:1 registers --ui-button-edge with no initial-value: write initial-value: none, since it is what a theme that leaves the switch unset gets",
+      "packages/opui/css/theme.base.css:36 registers --ui-link-hover, which is no switch in src/tokens/sections/: remove the @property rule, or make the entry a switch",
+      'packages/opui/css/theme.base.css has no @property rule for the switch --ui-link-focus: register it with syntax: "highlight | ring", inherits: true and initial-value: ring, so a value outside its options computes to what unset means',
     ])
   })
 })
@@ -1086,7 +1086,7 @@ describe("the catalog", () => {
   })
   const find = (name: string) => catalog.find((token) => token.name === name)
 
-  test("joins the values theme.css and the palette give", () => {
+  test("joins the values theme.base.css and the palette give", () => {
     expect(find("--ui-primary")).toMatchObject({
       dark: "navy",
       kind: "declared",
@@ -1442,7 +1442,7 @@ describe("a deprecated name", () => {
     version: "6.1.0",
   })
 
-  test("keeps its entry after the token it became, with an alias, while theme.css and the stylesheets read it as a fallback", () => {
+  test("keeps its entry after the token it became, with an alias, while theme.base.css and the stylesheets read it as a fallback", () => {
     const { outputs, problems } = build()
     expect(problems).toEqual([])
     const json = JSON.parse(outputs.get("packages/opui/tokens.json")!)
@@ -1546,7 +1546,7 @@ describe("a deprecated name", () => {
 
   test("names each line that drops the old name, and the entries that can't hold", () => {
     expect(build({ css: { sheet, theme } }).problems).toEqual([
-      "packages/opui/css/theme.css:4 declares --ui-border-width: 1px, but --ui-line-width is its deprecated name: declare --ui-border-width: var(--ui-line-width, 1px), so a theme that sets --ui-line-width keeps working until 7.0.0",
+      "packages/opui/css/theme.base.css:4 declares --ui-border-width: 1px, but --ui-line-width is its deprecated name: declare --ui-border-width: var(--ui-line-width, 1px), so a theme that sets --ui-line-width keeps working until 7.0.0",
       "packages/opui/css/components/panel.css:7 reads var(--ui-panel-padding, var(--ui-space-4)), but --ui-panel-gap is the deprecated name of --ui-panel-padding: read var(--ui-panel-padding, var(--ui-panel-gap, var(--ui-space-4))), so a theme that sets --ui-panel-gap keeps working until 7.0.0",
       "packages/opui/css/components/panel.css:8 reads var(--ui-panel-padding, var(--ui-space-4)), but --ui-panel-gap is the deprecated name of --ui-panel-padding: read var(--ui-panel-padding, var(--ui-panel-gap, var(--ui-space-4))), so a theme that sets --ui-panel-gap keeps working until 7.0.0",
     ])
@@ -1562,8 +1562,8 @@ describe("a deprecated name", () => {
       "packages/opui/css/components/panel.css:22 uses --ui-panel-gap, the deprecated name of --ui-panel-padding, outside the fallback that keeps it working: use --ui-panel-padding",
     ])
     expect(build({ version: "7.0.0-rc.1" }).problems).toEqual([
-      "src/tokens/renamed.ts: --ui-line-width is deprecated until 7.0.0, and the package is at 7.0.0-rc.1: turn it into a renamed entry in RENAMED_TOKENS, drop the var(--ui-line-width, …) fallbacks from theme.css and the stylesheets, and name --ui-line-width in a Breaking entry of packages/opui/CHANGELOG.md",
-      "src/tokens/renamed.ts: --ui-panel-gap is deprecated until 7.0.0, and the package is at 7.0.0-rc.1: turn it into a renamed entry in RENAMED_TOKENS, drop the var(--ui-panel-gap, …) fallbacks from theme.css and the stylesheets, and name --ui-panel-gap in a Breaking entry of packages/opui/CHANGELOG.md",
+      "src/tokens/renamed.ts: --ui-line-width is deprecated until 7.0.0, and the package is at 7.0.0-rc.1: turn it into a renamed entry in RENAMED_TOKENS, drop the var(--ui-line-width, …) fallbacks from theme.base.css and the stylesheets, and name --ui-line-width in a Breaking entry of packages/opui/CHANGELOG.md",
+      "src/tokens/renamed.ts: --ui-panel-gap is deprecated until 7.0.0, and the package is at 7.0.0-rc.1: turn it into a renamed entry in RENAMED_TOKENS, drop the var(--ui-panel-gap, …) fallbacks from theme.base.css and the stylesheets, and name --ui-panel-gap in a Breaking entry of packages/opui/CHANGELOG.md",
     ])
     expect(build({ version: "6.9.12" }).problems).toEqual([])
     expect(

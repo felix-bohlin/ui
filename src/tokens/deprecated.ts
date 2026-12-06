@@ -149,7 +149,7 @@ export const deprecationProblems = ({
       )
     } else if (reached(version, removeIn)) {
       problems.push(
-        `${at} is deprecated until ${removeIn}, and the package is at ${version}: turn it into a renamed entry in RENAMED_TOKENS, drop the var(${from}, …) fallbacks from theme.css and the stylesheets, and name ${from} in a Breaking entry of packages/opui/CHANGELOG.md`,
+        `${at} is deprecated until ${removeIn}, and the package is at ${version}: turn it into a renamed entry in RENAMED_TOKENS, drop the var(${from}, …) fallbacks from theme.base.css and the stylesheets, and name ${from} in a Breaking entry of packages/opui/CHANGELOG.md`,
       )
     }
     for (const { file, plain, sheet, source } of files) {

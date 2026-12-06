@@ -12,8 +12,8 @@ import { buildTokens } from "../src/tokens/build.ts"
 import { EXPORT } from "../src/tokens/checks.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
-const THEME = "packages/opui/css/theme.css"
-const PALETTE = "packages/opui/core/palette.css"
+const THEME = "packages/opui/css/theme.base.css"
+const PALETTE = "packages/opui/core/theme.palette.css"
 const PACKAGE = "packages/opui/package.json"
 const TOKEN_EXPORTS = "packages/opui/tokens"
 const STYLESHEET_DIRS = [

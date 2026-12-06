@@ -135,8 +135,8 @@ mv package opui`}
     <Code
       code={`@import "./opui/css/layers.css";
 
-@import "./opui/core/palette.css";
-@import "./opui/css/theme.css";
+@import "./opui/core/theme.palette.css";
+@import "./opui/css/theme.base.css";
 @import "./opui/core/normalize.css";
 @import "./opui/css/components.css";
 @import "./opui/css/compat.css";
@@ -154,7 +154,7 @@ mv package opui`}
           code={`opui
 ├─ core
 │  ├─ normalize.css
-│  ├─ palette.css
+│  ├─ theme.palette.css
 │  └─ utils.css
 ├─ css
 │  ├─ compat
@@ -169,7 +169,7 @@ mv package opui`}
 │  ├─ components.css
 │  ├─ imports.css
 │  ├─ layers.css
-│  └─ theme.css
+│  └─ theme.base.css
 ├─ dist
 │  ├─ op.css
 │  ├─ opui.baseline-2023.css

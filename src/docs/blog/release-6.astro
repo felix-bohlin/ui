@@ -70,7 +70,7 @@ const roughly = (lines: number) =>
   (Math.round(lines / 100) * 100).toLocaleString("en-GB")
 
 const contrastMore = scanStylesheet(
-  readFileSync("packages/opui/css/theme.css", "utf8"),
+  readFileSync("packages/opui/css/theme.base.css", "utf8"),
 ).declarations.filter(
   ({ rules }) => rules.at(-1) === ":where(.ui-contrast-more)",
 )
@@ -217,7 +217,7 @@ const openTodos = itemCount(todo.sections)
       reader's choice, like contrast and motion: <code>--ui-density</code> on
       the page multiplies the sizes of whichever theme loads, since every theme
       writes its sizes for a density of 1. Open Props is optional:
-      <code>theme.css</code> reads nothing from it.
+      <code>theme.base.css</code> reads nothing from it.
     </p>
     <p>
       A token has one name everywhere. <code>tokens.json</code> holds every

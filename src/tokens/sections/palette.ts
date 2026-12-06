@@ -21,7 +21,7 @@ export default {
       description: {
         note: "Set it to replace those two primitives. Any color works: the palette keeps its oklch hue, scales its chroma and sets the lightness per step. See [Palette](/guide/theming#palette).",
         unset:
-          "`palette.css` builds it from `--ui-palette-hue` and `--ui-palette-chroma`: `oklch(58% 0.105 222.8)` by default",
+          "`theme.palette.css` builds it from `--ui-palette-hue` and `--ui-palette-chroma`: `oklch(58% 0.105 222.8)` by default",
         what: "The source color the palette is derived from",
       },
       example: "oklch(0.58 calc(0.21 * 0.5) 240)",

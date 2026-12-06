@@ -474,7 +474,7 @@ const main = () => {
       readFileSync(join(root, "src/utils/standard-site.json"), "utf-8"),
     ),
     tokenDescriptions: specTokens(
-      readFileSync(join(root, "packages/opui/core/palette.css"), "utf-8"),
+      readFileSync(join(root, "packages/opui/core/theme.palette.css"), "utf-8"),
     ).map((token) => token.description),
   })
   if (problems.length > 0) {

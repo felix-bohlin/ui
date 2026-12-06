@@ -47,7 +47,7 @@ describe.each(sections)("$title", ({ entries }) => {
   test("entries are sorted by their leading name", () => {
     expect(
       entries,
-      "sort the entries by their backticked name: components A to Z, then files and tokens (theme.css, normalize.css)",
+      "sort the entries by their backticked name: components A to Z, then files and tokens (theme.base.css, normalize.css)",
     ).toEqual(entries.toSorted(compare))
   })
 })
@@ -273,13 +273,13 @@ describe("the changelog rules flag their samples", () => {
       log(
         "### Added",
         "",
-        "- `theme.css` has a token.",
+        "- `theme.base.css` has a token.",
         "- `Tabs` take a variant.",
       ),
     )
     expect(added.entries.toSorted(compare)).toEqual([
       "- `Tabs` take a variant.",
-      "- `theme.css` has a token.",
+      "- `theme.base.css` has a token.",
     ])
   })
 

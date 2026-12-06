@@ -12,7 +12,7 @@ const sheets = [
   ...readdirSync("packages/opui/core").map(
     (file) => `packages/opui/core/${file}`,
   ),
-  "packages/opui/css/theme.css",
+  "packages/opui/css/theme.base.css",
 ].filter((file) => file.endsWith(".css"))
 
 const components = [
@@ -355,7 +355,7 @@ const limitProblem = (name: string) =>
   name.startsWith("--ui-") &&
   /-(max|min)-(chroma|lightness)(-dark|-light)?$/.test(name) &&
   !PUBLIC_LIMITS.includes(name)
-    ? `${name} is a limit of the contrast engine: name it --_ui-${name.slice("--ui-".length)}, private to theme.css, and give components a role that holds the limited color`
+    ? `${name} is a limit of the contrast engine: name it --_ui-${name.slice("--ui-".length)}, private to theme.base.css, and give components a role that holds the limited color`
     : undefined
 
 test("the contrast engine's limits are private, but for the two accent guards and the intent fill cap", () => {

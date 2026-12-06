@@ -19,7 +19,7 @@ import {
   tokenPath,
 } from "./tokens-json.ts"
 
-const THEME = "packages/opui/css/theme.css"
+const THEME = "packages/opui/css/theme.base.css"
 const specFile = (key: string) => `src/tokens/sections/${key}.ts`
 const LOCAL = "--_"
 
@@ -63,7 +63,7 @@ export const specProblems = (tokens: SpecToken[]) => {
       chain[0]?.includes(LOCAL)
     ) {
       problems.push(
-        `${at} falls back to ${chain[0]}, which reads a local token no theme can set, so theme.css has no value an unset theme gets to list: give the entry an example`,
+        `${at} falls back to ${chain[0]}, which reads a local token no theme can set, so theme.base.css has no value an unset theme gets to list: give the entry an example`,
       )
     }
     if (token.kind === "switch" && token.fallback !== undefined) {
@@ -98,7 +98,7 @@ export const themeCssProblems = (
     for (const token of tokens) {
       if (token.section !== key || !inTheme(token)) continue
       problems.push(
-        `${specFile(key)} lists ${token.name}, which theme.css neither declares nor lists under "${title}"`,
+        `${specFile(key)} lists ${token.name}, which theme.base.css neither declares nor lists under "${title}"`,
       )
     }
   }
@@ -131,7 +131,7 @@ export const themeCssProblems = (
       }
       if (!inTheme(token)) {
         problems.push(
-          `${at} ${line.name} is a ${token.kind} token in its spec, which theme.css neither declares nor lists`,
+          `${at} ${line.name} is a ${token.kind} token in its spec, which theme.base.css neither declares nor lists`,
         )
         continue
       }
@@ -166,13 +166,13 @@ export const themeCssProblems = (
     const moved = order.findIndex((name, index) => expected[index] !== name)
     if (moved >= 0) {
       problems.push(
-        `${specFile(key)} lists ${expected[moved]} where theme.css has ${order[moved]}: list the entries in theme.css order`,
+        `${specFile(key)} lists ${expected[moved]} where theme.base.css has ${order[moved]}: list the entries in theme.base.css order`,
       )
     }
     for (const token of listed) {
       if (!order.includes(token.name)) {
         problems.push(
-          `${specFile(key)} lists ${token.name}, which theme.css neither declares nor lists under "${title}"`,
+          `${specFile(key)} lists ${token.name}, which theme.base.css neither declares nor lists under "${title}"`,
         )
       }
     }

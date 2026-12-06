@@ -45,7 +45,7 @@ describe("customCss", () => {
     expect(css.match(/--ui-radius/g)).toHaveLength(1)
   })
 
-  test("keeps a user's focus ring width under more contrast, at least as wide as theme.css's there", () => {
+  test("keeps a user's focus ring width under more contrast, at least as wide as theme.base.css's there", () => {
     const more =
       tokensJson["ui-focus-ring-width"].$extensions["dev.opui"].modes[
         "more-contrast"

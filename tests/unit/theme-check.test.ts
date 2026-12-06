@@ -56,13 +56,13 @@ const BUILDER_EXCEPTIONS = {
     "--ui-button-on-accent":
       "the Gray option of Default controls writes white, 5.3:1 on --ui-neutral and 8.5:1 under more contrast, and black, 11.3:1 on --ui-neutral-text in dark mode and 15.6:1 under more contrast",
     "--ui-critical":
-      "the Error color control writes the brand's color: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is, at the contrast the brand gives it; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+      "the Error color control writes the brand's color: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is, at the contrast the brand gives it; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.base.css still clamps from it under more contrast",
     "--ui-info":
-      "the Info color control writes the brand's color: only the abbr and dfn underline paints it as is; text and fills come from --ui-info-text and --ui-info-fill, which theme.css still clamps from it under more contrast",
+      "the Info color control writes the brand's color: only the abbr and dfn underline paints it as is; text and fills come from --ui-info-text and --ui-info-fill, which theme.base.css still clamps from it under more contrast",
     "--ui-neutral":
-      "the Neutral color control writes the brand's color, which no component paints as is: text and fills come from --ui-neutral-text and --ui-neutral-fill, which theme.css still clamps from it under more contrast",
+      "the Neutral color control writes the brand's color, which no component paints as is: text and fills come from --ui-neutral-text and --ui-neutral-fill, which theme.base.css still clamps from it under more contrast",
     "--ui-success":
-      "the Success color control writes the brand's color, which no component paints as is: text and fills come from --ui-success-text and --ui-success-fill, which theme.css still clamps from it under more contrast",
+      "the Success color control writes the brand's color, which no component paints as is: text and fills come from --ui-success-text and --ui-success-fill, which theme.base.css still clamps from it under more contrast",
   },
   "unmeasured-contrast": {
     "--ui-button-on-accent":
@@ -83,7 +83,7 @@ const BUILDER_EXCEPTIONS = {
 describe("theme check", () => {
   test("every value a Theme builder control writes passes in the builder's export, on its own and over each preset", () => {
     const defaults = libraryDefaults(
-      readFileSync("packages/opui/css/theme.css", "utf8"),
+      readFileSync("packages/opui/css/theme.base.css", "utf8"),
     )
     const written = CONTROLS.flatMap((control) => {
       if (control.kind === "choice") {
@@ -734,7 +734,7 @@ describe("theme rules", () => {
       ruleMessages(unmeasuredContrast, theme("    --ui-text: oklch(0.3 0 0);")),
     ).toEqual([
       expect.stringContaining(
-        "theme.css no longer derives it to keep its promise of 4.5:1 against --ui-surface. The check doesn't measure contrast: paste the theme into the Theme builder",
+        "theme.base.css no longer derives it to keep its promise of 4.5:1 against --ui-surface. The check doesn't measure contrast: paste the theme into the Theme builder",
       ),
     ])
     expect(
@@ -744,7 +744,7 @@ describe("theme rules", () => {
       ),
     ).toEqual([
       expect.stringContaining(
-        "stands in for --ui-palette-on-strong, which theme.css derives to keep 4.5:1 against --ui-palette-strong. The check doesn't measure contrast, and the Theme builder's contrast report measures --ui-palette-on-strong, not --ui-button-on-accent",
+        "stands in for --ui-palette-on-strong, which theme.base.css derives to keep 4.5:1 against --ui-palette-strong. The check doesn't measure contrast, and the Theme builder's contrast report measures --ui-palette-on-strong, not --ui-button-on-accent",
       ),
     ])
   })

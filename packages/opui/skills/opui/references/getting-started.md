@@ -99,8 +99,8 @@ Each component page lists the files it needs under Installation.
 
 1. `css/layers.css` The layer order First
 2. `dist/op.css` Open Props for your own CSS Optional
-3. `core/palette.css` 16 color steps from your hue
-4. `css/theme.css` The tokens components read
+3. `core/theme.palette.css` 16 color steps from your hue
+4. `css/theme.base.css` The tokens components read
 5. `core/normalize.css` Reset and focus ring
 6. `css/components.css` Every component, or one file each from css/components/
 7. `css/compat.css` Browser fallbacks Optional
@@ -138,8 +138,8 @@ Or import only the parts you use:
 
 ```css
 @import "opui-css/css/layers.css";
-@import "opui-css/core/palette.css";
-@import "opui-css/css/theme.css";
+@import "opui-css/core/theme.palette.css";
+@import "opui-css/css/theme.base.css";
 @import "opui-css/core/normalize.css";
 @import "opui-css/css/components/button.css";
 @import "opui-css/css/components/choice.css";
@@ -178,8 +178,8 @@ Then import the files:
 ```css
 @import "./opui/css/layers.css";
 
-@import "./opui/core/palette.css";
-@import "./opui/css/theme.css";
+@import "./opui/core/theme.palette.css";
+@import "./opui/css/theme.base.css";
 @import "./opui/core/normalize.css";
 @import "./opui/css/components.css";
 @import "./opui/css/compat.css";
@@ -194,7 +194,7 @@ The files in the package
 opui
 ├─ core
 │  ├─ normalize.css
-│  ├─ palette.css
+│  ├─ theme.palette.css
 │  └─ utils.css
 ├─ css
 │  ├─ compat
@@ -209,7 +209,7 @@ opui
 │  ├─ components.css
 │  ├─ imports.css
 │  ├─ layers.css
-│  └─ theme.css
+│  └─ theme.base.css
 ├─ dist
 │  ├─ op.css
 │  ├─ opui.baseline-2023.css
@@ -516,8 +516,8 @@ List the files in a CSS file, and link it instead of `opui.css`:
 
 ```css
 @import "/opui/css/layers.css";
-@import "/opui/core/palette.css";
-@import "/opui/css/theme.css";
+@import "/opui/core/theme.palette.css";
+@import "/opui/css/theme.base.css";
 @import "/opui/core/normalize.css";
 @import "/opui/css/components/button.css";
 @import "/opui/css/components/choice.css";

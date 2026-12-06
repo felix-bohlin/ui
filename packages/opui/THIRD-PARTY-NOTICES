@@ -1,6 +1,6 @@
 Third-party notices
 
-The default icon tokens in css/theme.css and the icon tokens in icons/fluent.css
+The default icon tokens in css/theme.base.css and the icon tokens in icons/fluent.css
 (--ui-icon-*) are icons from Fluent UI System Icons
 (https://github.com/microsoft/fluentui-system-icons), published as
 @fluentui/svg-icons, under the MIT License:

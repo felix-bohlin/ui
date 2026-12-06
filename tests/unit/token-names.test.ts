@@ -285,10 +285,10 @@ describe("parsing a name", () => {
     ).toEqual(Array(8).fill(undefined))
   })
 
-  test("SPACE_STEPS are the space steps theme.css declares, in order", () => {
+  test("SPACE_STEPS are the space steps theme.base.css declares, in order", () => {
     expect(
       scanStylesheet(
-        readFileSync("packages/opui/css/theme.css", "utf8"),
+        readFileSync("packages/opui/css/theme.base.css", "utf8"),
       ).declarations.flatMap(
         ({ property }) => property.match(/^--ui-space-(\d+)$/)?.slice(1) ?? [],
       ),

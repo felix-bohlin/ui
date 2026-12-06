@@ -72,7 +72,7 @@ const sharedSheets = async () => {
       .filter((file) => file.endsWith(".css"))
       .toSorted()
       .map((file) => join(coreDir, file)),
-    ...["layers.css", "theme.css"].map((file) =>
+    ...["layers.css", "theme.base.css"].map((file) =>
       fileURLToPath(new URL(`../packages/opui/css/${file}`, import.meta.url)),
     ),
   ]
@@ -136,7 +136,7 @@ const main = async () => {
     fallbackUnneeded,
   )
   report(
-    "SHARED_FEATURES in src/utils/browser-support.ts lists ids that packages/opui/core, css/layers.css and css/theme.css don't use, which every page counts into its browser versions. Remove them, or detect the id with a pattern in packages/opui/scripts/features.mjs or SHARED_DETECTORS in scripts/check-browser-support.mjs:",
+    "SHARED_FEATURES in src/utils/browser-support.ts lists ids that packages/opui/core, css/layers.css and css/theme.base.css don't use, which every page counts into its browser versions. Remove them, or detect the id with a pattern in packages/opui/scripts/features.mjs or SHARED_DETECTORS in scripts/check-browser-support.mjs:",
     unusedShared,
   )
 

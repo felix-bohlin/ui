@@ -145,5 +145,5 @@ export const setThemeToken = (css: string, name: string, value: string) => {
       continue
     return `${css.slice(0, line.start)}${name}: ${value}${css.slice(line.end)}`
   }
-  throw new Error(`${name} is not declared in theme.css`)
+  throw new Error(`${name} is not declared in theme.base.css`)
 }

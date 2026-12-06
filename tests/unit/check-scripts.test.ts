@@ -391,10 +391,10 @@ const size = knob("--ui-tpyo")
     ])
   })
 
-  test("counts the optional tokens commented out in theme.css as declared", () => {
+  test("counts the optional tokens commented out in theme.base.css as declared", () => {
     expect([
       ...customProperties(
-        "css/theme.css",
+        "css/theme.base.css",
         ":root {\n  --ui-a: 1;\n  /* --ui-b: var(--ui-a); */\n  /* a note */\n}",
       ).declared,
     ]).toEqual(["--ui-b", "--ui-a"])

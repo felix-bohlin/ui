@@ -45,10 +45,13 @@ const TOKENS_JSON = `${PACKAGE}/tokens.json`
 const catalogOf = (read) =>
   tokenCatalog({
     palette: withoutShims(
-      read(`${PACKAGE}/core/palette.css`),
+      read(`${PACKAGE}/core/theme.palette.css`),
       DEPRECATED_TOKENS,
     ),
-    theme: withoutShims(read(`${PACKAGE}/css/theme.css`), DEPRECATED_TOKENS),
+    theme: withoutShims(
+      read(`${PACKAGE}/css/theme.base.css`),
+      DEPRECATED_TOKENS,
+    ),
   })
 
 const deprecated = Object.fromEntries(

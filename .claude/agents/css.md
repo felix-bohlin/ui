@@ -13,12 +13,12 @@ You review the CSS of the opui package.
 
 - `AGENTS.md`
 - `.claude/skills/audit/findings-format.md`, the format for your report
-- `packages/opui/css/layers.css` and `packages/opui/css/theme.css`, the layer order and the theme tokens
+- `packages/opui/css/layers.css` and `packages/opui/css/theme.base.css`, the layer order and the theme tokens
 - `stylelint.config.mjs`, what lint already enforces
 
 ## Scope
 
-The files you are given, or `git diff --name-only` against the base branch when you are given none. For a full audit: `packages/opui/css/components/*.css`, `packages/opui/core/*.css` and `packages/opui/css/theme.css`.
+The files you are given, or `git diff --name-only` against the base branch when you are given none. For a full audit: `packages/opui/css/components/*.css`, `packages/opui/core/*.css` and `packages/opui/css/theme.base.css`.
 
 ## Already checked by tools
 
@@ -35,7 +35,7 @@ Skip what `pnpm lint`, `pnpm sort-css:check` and `pnpm check-css-vars` catch: de
 - Lint only sees `transition`, `animation` and the common state names: other motion, such as `scroll-behavior: smooth`, also stops at `--ui-motion: 0`, and any other state class is still a finding.
 - Light and dark both work: colors go through `light-dark()` or tokens that do.
 - RTL works: no direction-dependent transforms or gradients without a `:dir(rtl)` case.
-- No component `@container style(--ui-contrast: more)` block re-tunes a number (a lightness, chroma or alpha). Limits are tokens in `theme.css` that its contrast block raises; a component block only changes shape or swaps to another global token.
+- No component `@container style(--ui-contrast: more)` block re-tunes a number (a lightness, chroma or alpha). Limits are tokens in `theme.base.css` that its contrast block raises; a component block only changes shape or swaps to another global token.
 - No workaround for one engine in `css/components/` (Browser support in `AGENTS.md`): an `@supports` gate with the browser default as the fallback is fine, and a hand-built alternative belongs in `css/compat/<component>.css`, whose gates `tests/unit/compat.test.ts` checks. Anything else is a finding.
 
 ## Modern CSS

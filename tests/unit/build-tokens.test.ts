@@ -32,7 +32,7 @@ const entries = Object.entries(json)
 const opui = (name: string) =>
   entries.map(({ token }) => facts(token)).find((it) => it.cssVar === name)
 
-test("theme.css and the stylesheets follow the token spec", () => {
+test("theme.base.css and the stylesheets follow the token spec", () => {
   expect(sheets).toContain("packages/opui/css/components/drawer.css")
   expect(sheets).toContain("packages/opui/css/compat/drawer.css")
   expect(sheets).toContain("packages/opui/core/normalize.css")
@@ -132,7 +132,7 @@ test("every token has a design token type, unless the format has none for it", (
 
 test("lists every token that says in its own words what an unset theme gets, though its fallback has a chain", () => {
   expect(
-    specTokens(readFileSync("packages/opui/core/palette.css", "utf8"))
+    specTokens(readFileSync("packages/opui/core/theme.palette.css", "utf8"))
       .filter((token) => token.unset !== undefined && token.chain.length > 0)
       .map((token) => token.name)
       .toSorted(),
@@ -184,7 +184,7 @@ test("lists every token that says in its own words what an unset theme gets, tho
 
 test("tokens.json marks the optional tokens that change the output by being set at all as presence", () => {
   const presence = specTokens(
-    readFileSync("packages/opui/core/palette.css", "utf8"),
+    readFileSync("packages/opui/core/theme.palette.css", "utf8"),
   )
     .filter((token) => token.presence)
     .map((token) => token.name)
@@ -270,7 +270,7 @@ test("tokens.json gives each token its kind, fallback chain, options and size st
   expect(opui("--ui-color-1")).toMatchObject({ kind: "palette" })
 })
 
-test("tokens.json lists the scopes theme.css derives a token on again, the components that test each switch and the unit of a size", () => {
+test("tokens.json lists the scopes theme.base.css derives a token on again, the components that test each switch and the unit of a size", () => {
   expect(opui("--ui-primary")?.scopes).toEqual([
     ".ui-contrast-more",
     ".ui-scope",

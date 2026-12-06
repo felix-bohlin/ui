@@ -1,8 +1,8 @@
 @import "./layers.css";
 
 /* Theme */
-@import "../core/palette.css";
-@import "./theme.css";
+@import "../core/theme.palette.css";
+@import "./theme.base.css";
 
 /* Normalize */
 @import "../core/normalize.css";

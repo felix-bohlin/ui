@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
-import paletteSource from "@opui/core/palette.css?raw"
-import themeSource from "@opui/css/theme.css?raw"
+import paletteSource from "@opui/core/theme.palette.css?raw"
+import themeSource from "@opui/css/theme.base.css?raw"
 import { describe, expect, test } from "vitest"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
@@ -65,7 +65,7 @@ const paletteSourceScopes = (css: string) => {
 }
 
 describe("theme tokens", () => {
-  test("every token the quick theme controls write exists in theme.css", () => {
+  test("every token the quick theme controls write exists in theme.base.css", () => {
     for (const token of [...BRAND_TOKENS, ...CORNER_TOKENS, ...FONT_TOKENS]) {
       expect(find(token)).toBeDefined()
     }
@@ -258,19 +258,19 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
   bootstrap: {
     "contrast-revert": {
       "--ui-backdrop-bg-color":
-        "Bootstrap's modal backdrop, black at 50%, and no text sits on it: in light mode theme.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
+        "Bootstrap's modal backdrop, black at 50%, and no text sits on it: in light mode theme.base.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
       "--ui-button-on-accent":
         "white, 5.4:1 on the gray and 11.5:1 on the darker gray the theme sets under more contrast, and black, 10.2:1 on the dark mode gray",
       "--ui-critical":
-        "Bootstrap's danger red, 4.5:1 on the light surface and 3.4:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+        "Bootstrap's danger red, 4.5:1 on the light surface and 3.4:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.base.css still clamps from it under more contrast",
       "--ui-focus-ring-width":
-        "0.25rem, 4px at the default text size, wider than theme.css's 3px under more contrast",
+        "0.25rem, 4px at the default text size, wider than theme.base.css's 3px under more contrast",
       "--ui-info":
-        "Bootstrap's info cyan: only the abbr and dfn underline paints it as is, 2.0:1 on the light surface and 7.9:1 on the dark one; text and fills come from --ui-info-text and --ui-info-fill, which theme.css still clamps from it under more contrast",
+        "Bootstrap's info cyan: only the abbr and dfn underline paints it as is, 2.0:1 on the light surface and 7.9:1 on the dark one; text and fills come from --ui-info-text and --ui-info-fill, which theme.base.css still clamps from it under more contrast",
       "--ui-neutral":
-        "Bootstrap's secondary gray, which no component paints as is: text and fills come from --ui-neutral-text and --ui-neutral-fill, which theme.css still clamps from it under more contrast",
+        "Bootstrap's secondary gray, which no component paints as is: text and fills come from --ui-neutral-text and --ui-neutral-fill, which theme.base.css still clamps from it under more contrast",
       "--ui-success":
-        "Bootstrap's success green, which no component paints as is: text and fills come from --ui-success-text and --ui-success-fill, which theme.css still clamps from it under more contrast",
+        "Bootstrap's success green, which no component paints as is: text and fills come from --ui-success-text and --ui-success-fill, which theme.base.css still clamps from it under more contrast",
     },
     "unmeasured-contrast": {
       "--ui-button-on-accent":
@@ -282,7 +282,7 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
   brutalist: {
     "contrast-revert": {
       "--ui-backdrop-bg-color":
-        "black at 80%, and no text sits on it: in light mode theme.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
+        "black at 80%, and no text sits on it: in light mode theme.base.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
     },
   },
   govuk: {
@@ -291,11 +291,11 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
         "white, 5.3:1 on GOV.UK's green and 8.4:1 on the darker green the theme sets under more contrast",
       "--ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
       "--ui-critical":
-        "GOV.UK's error red, 5.2:1 on the light surface and 3.8:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; the theme hands --ui-critical-text and --ui-critical-fill back under more contrast, where theme.css clamps them from it",
+        "GOV.UK's error red, 5.2:1 on the light surface and 3.8:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; the theme hands --ui-critical-text and --ui-critical-fill back under more contrast, where theme.base.css clamps them from it",
       "--ui-info":
-        "GOV.UK's blue: only the abbr and dfn underline paints it as is, 5.2:1 on the light surface and 3.8:1 on the dark one; the theme hands --ui-info-text and --ui-info-fill back under more contrast, where theme.css clamps them from it",
+        "GOV.UK's blue: only the abbr and dfn underline paints it as is, 5.2:1 on the light surface and 3.8:1 on the dark one; the theme hands --ui-info-text and --ui-info-fill back under more contrast, where theme.base.css clamps them from it",
       "--ui-success":
-        "GOV.UK's green, which no component paints as is: the theme hands --ui-success-text and --ui-success-fill back under more contrast, where theme.css clamps them from it",
+        "GOV.UK's green, which no component paints as is: the theme hands --ui-success-text and --ui-success-fill back under more contrast, where theme.base.css clamps them from it",
     },
     "unmeasured-contrast": {
       "--ui-button-on-accent-filled":
@@ -306,11 +306,11 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
   material: {
     "contrast-revert": {
       "--ui-backdrop-bg-color":
-        "Material's 32% black scrim, the same in every mode, and no text sits on it: in light mode theme.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
+        "Material's 32% black scrim, the same in every mode, and no text sits on it: in light mode theme.base.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
       "--ui-choice-ripple-bg-color":
-        "Material's 8% state layer: theme.css's follows --ui-text, which more contrast moves only from an 87% to a 90% mix",
+        "Material's 8% state layer: theme.base.css's follows --ui-text, which more contrast moves only from an 87% to a 90% mix",
       "--ui-critical":
-        "Material's error red, 6.3:1 on the light surface and 10.8:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+        "Material's error red, 6.3:1 on the light surface and 10.8:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.base.css still clamps from it under more contrast",
     },
     "unmeasured-contrast": {
       "--ui-on-primary-tonal":
@@ -320,9 +320,9 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
   shadcn: {
     "contrast-revert": {
       "--ui-backdrop-bg-color":
-        "shadcn's overlay, black at 50%, and no text sits on it: in light mode theme.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
+        "shadcn's overlay, black at 50%, and no text sits on it: in light mode theme.base.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
       "--ui-critical":
-        "shadcn's destructive red, 4.8:1 on the light surface and 6.8:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.css still clamps from it under more contrast",
+        "shadcn's destructive red, 4.8:1 on the light surface and 6.8:1 on the dark one: the meter's bar in its worst range, the file upload's error border and remove overlay, and the critical button's outline and hover tints paint it as is; text and fills come from --ui-critical-text and --ui-critical-fill, which theme.base.css still clamps from it under more contrast",
       "--ui-on-primary": "14.2:1 or more on its --ui-primary",
       "--ui-range-thumb-bg-color":
         "shadcn's white slider thumb, outlined in --ui-range-thumb-border-color: var(--ui-primary), which follows more contrast",
@@ -331,7 +331,7 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
   "vice-city": {
     "contrast-revert": {
       "--ui-backdrop-bg-color":
-        "Vice City's tinted backdrop at 45% and 65%, and no text sits on it: in light mode theme.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
+        "Vice City's tinted backdrop at 45% and 65%, and no text sits on it: in light mode theme.base.css's backdrop follows --ui-text, which more contrast moves from an 87% to a 90% mix, and in dark mode it reads --ui-surface, which more contrast leaves alone",
     },
     "unmeasured-contrast": {
       "--ui-button-on-accent-filled":

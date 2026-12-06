@@ -290,8 +290,8 @@ describe("icon-samples.json", () => {
   })
 })
 
-describe("theme.css", () => {
-  const theme = readFileSync("packages/opui/css/theme.css", "utf8")
+describe("theme.base.css", () => {
+  const theme = readFileSync("packages/opui/css/theme.base.css", "utf8")
   const sets = JSON.parse(readFileSync(ICON_SETS, "utf8"))
 
   test("sets every icon token to the Fluent icon of icon-sets.json", () => {
@@ -302,7 +302,7 @@ describe("theme.css", () => {
     )
     expect(
       declared,
-      "run pnpm build-icons, which writes the Fluent icons into theme.css",
+      "run pnpm build-icons, which writes the Fluent icons into theme.base.css",
     ).toEqual(
       Object.fromEntries(
         ICON_ROLES.map((role) => [
@@ -358,10 +358,10 @@ describe("syncIconTokens", () => {
 
   test("writes a library's icon into every icon token and leaves the rest alone", () => {
     const css = `:where(html) {\n  --ui-icon-size: 1.25rem;\n${stale}\n}\n`
-    const synced = syncIconTokens(css, sets.lucide, "theme.css")
+    const synced = syncIconTokens(css, sets.lucide, "theme.base.css")
     expect(iconTokensIn(synced)).toEqual(iconTokensOf("lucide"))
     expect(synced).toContain("--ui-icon-size: 1.25rem;")
-    expect(syncIconTokens(synced, sets.lucide, "theme.css")).toBe(synced)
+    expect(syncIconTokens(synced, sets.lucide, "theme.base.css")).toBe(synced)
   })
 
   test("names the file and the token it can't find", () => {

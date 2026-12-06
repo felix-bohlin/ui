@@ -163,7 +163,7 @@ const sharedClasses = () =>
         .readdirSync(path.resolve("packages/opui/core"))
         .filter((file) => file.endsWith(".css"))
         .map((file) => path.resolve("packages/opui/core", file)),
-      path.resolve("packages/opui/css/theme.css"),
+      path.resolve("packages/opui/css/theme.base.css"),
     ].flatMap((file) => classNames(readCss(file))),
   )
 

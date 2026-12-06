@@ -79,7 +79,7 @@ export const keywords = [
       or in a
       <DocLink href="/guide/theming#scopes"><code>.ui-scope</code></DocLink>
       scope. The shadcn theme stays black, white and gray. The gray ramp keeps
-      <code>--ui-gray-hue</code>, so set it too. <code>palette.css</code>
+      <code>--ui-gray-hue</code>, so set it too. <code>theme.palette.css</code>
       derives the source again on <code>.ui-scope</code>, so set both on the
       scopes as well as on <code>html</code>:
     </p>
@@ -324,9 +324,9 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       color with a fixed lightness, or for another type any value with no
       <code>var()</code>. More contrast,
       <code>@media (prefers-contrast: more)</code> and
-      <code>.ui-contrast-more</code>, changes what <code>theme.css</code> sets
-      for the token, or what it reads, and a literal keeps its value there. Set
-      it again, or to <code>revert-layer</code>, under both, as the example
+      <code>.ui-contrast-more</code>, changes what <code>theme.base.css</code>
+      sets for the token, or what it reads, and a literal keeps its value there.
+      Set it again, or to <code>revert-layer</code>, under both, as the example
       themes do. The line under each has to win the cascade over the literal: in
       a later layer, or later in the same layer at the same or a higher
       specificity, and the message names a line that loses. The rule stays quiet
@@ -348,7 +348,7 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       keeps under its old name with <code>status: "deprecated"</code>, the new
       name in <code>renamedTo</code> and the release that removes the old one in
       <code>removeIn</code>. Within a major, a rename never breaks a theme:
-      <code>theme.css</code> and the stylesheets read the old name as the
+      <code>theme.base.css</code> and the stylesheets read the old name as the
       fallback of the new one, so your line keeps working. The next major drops
       the old name, and the check then reports it as
       <a href="#check-renamed-token"><code>renamed-token</code></a>. Set the
@@ -434,7 +434,7 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
     <p>
       Error. A switch token, such as <code>--ui-button-hover</code>, is set to a
       value none of its <code>options</code> in <code>tokens.json</code>
-      matches. <code>theme.css</code> registers each switch with
+      matches. <code>theme.base.css</code> registers each switch with
       <code>@property</code>, so such a value computes to what unset means, or
       inside an element to the value it inherits. It takes one of them, a
       CSS-wide keyword, such as <code>revert-layer</code>, or a
@@ -455,9 +455,9 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       <code>--ui-on-primary</code>, or one that stands in for it, such as
       <code>--ui-button-on-accent</code>, is set to a literal color, a color
       with no <code>var()</code> or a relative color with a fixed lightness.
-      <code>theme.css</code> derives these colors from what they sit on, so the
-      ratio holds in every mode. A literal replaces that, and the check doesn't
-      measure contrast: paste the theme into the
+      <code>theme.base.css</code> derives these colors from what they sit on, so
+      the ratio holds in every mode. A literal replaces that, and the check
+      doesn't measure contrast: paste the theme into the
       <DocLink href="/theme-builder">Theme builder</DocLink>, whose contrast
       report measures each promise in light and dark mode at both contrast
       levels, then except the token with the ratio you measured. A stand-in sits

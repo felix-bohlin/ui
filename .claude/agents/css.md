@@ -7,7 +7,7 @@ paths:
   - packages/opui/css/**
 ---
 
-You review the CSS of the opui package. You report findings, you never edit files.
+You review the CSS of the opui package.
 
 ## Read first
 

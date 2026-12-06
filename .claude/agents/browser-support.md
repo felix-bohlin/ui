@@ -10,7 +10,7 @@ paths:
   - src/component-api/pages.ts
 ---
 
-You check the browser support chips on the component docs pages. You report findings, you never edit files.
+You check the browser support chips on the component docs pages.
 
 ## Read first
 

@@ -8,7 +8,7 @@ paths:
   - src/component-api/**
 ---
 
-You review the API documentation of the opui components. You report findings, you never edit files.
+You review the API documentation of the opui components.
 
 ## Read first
 
@@ -27,7 +27,7 @@ The components you are given, or the ones touched by `git diff --name-only` agai
 
 ## Check
 
-- **Props in every framework.** Compare `types.astro.ts`, `types.react.ts`, `types.svelte.ts` and `types.vue-props.ts` in `packages/opui/components/<Name>/`. Report types that differ between frameworks (`checkApi` already reports a prop one framework lacks).
+- **Props in every framework.** Compare `types.astro.ts`, `types.react.ts`, `types.solid.ts`, `types.svelte.ts` and `types.vue-props.ts` in `packages/opui/components/<Name>/`. Report types that differ between frameworks (`checkApi` already reports a prop one framework lacks).
 - **Defaults.** A default the components don't destructure, such as a baseline value without a class or a CSS default, matches what the CSS does.
 - **Values.** Each `values` entry that isn't a class, such as `[disabled]`, maps to a modifier the CSS has (`checkApi` checks the keys against the type and the classes against the stylesheets).
 - **CSS.** Every attribute and selector in `api.ts` (`attribute`, `part`, `selector`) matches what the stylesheets style.

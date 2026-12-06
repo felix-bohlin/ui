@@ -1,30 +1,29 @@
 # UI Component Implementation Guide
 
-This guide defines the standards for implementing reusable UI components in this package. Every component ships an Astro, a React, a Svelte and a Vue version side by side (`packages/opui/components/<Name>/<Name>.astro`, `<Name>.react.tsx`, `<Name>.svelte` and `<Name>.vue`), based on the documentation specs at `src/docs/components/`. All should render the same markup as the HTML examples, which `pnpm build-examples` renders from the Astro ones and the parity snapshots in `tests/unit/__snapshots__/` record, and `tests/unit/component-contract.test.ts` compares the four frameworks over every prop value and slot. A framework can add some markup of its own because of how it works (recorded as `.diff` drift next to the parity snapshots), but in general the output is the same. Use it as a reference for maintaining consistency and accessibility across the library.
+A component is written once, as `packages/opui/components/<Name>/<Name>.astro` with `types.ts` and `types.astro.ts`, and `pnpm build-components` compiles its Nunjucks macro, its React, Solid, Svelte and Vue files and their type files. The framework conventions below say what the compiler writes and what a hand port listed in `scripts/hand-written-components.json` follows. Every framework renders the Astro markup: `tests/unit/component-contract.test.ts` compares them over every prop value and slot, and `tests/unit/parity.test.ts` over the examples, with a framework's own markup recorded as `.diff` drift.
 
-Build on this package's components (imported via `opui-css/astro`, `opui-css/react`, `opui-css/svelte` and `opui-css/vue`) and their CSS in `packages/opui/css/components/`, and write custom CSS only where no existing component or utility does the job.
+A component builds on the other components and their CSS in `packages/opui/css/components/`, with custom CSS only where none does the job.
 
 ## 0. Implementation Checklist
 
 When implementing or updating a component, ensure:
 
-- [ ] **All Frameworks**: Every `.astro` file has a matching `.react.tsx`, `.svelte` and `.vue` file in the same folder (`pnpm check-components` fails otherwise).
-- [ ] **Title Export**: `export const title = "Component Name"` in `<Name>.astro`, which the docs read (`pnpm check-components` fails without it).
-- [ ] **Props Type**: A component types its props with `Props` (the root) or `<Root><Part>Props` (a part, `CardActionsProps`) from its framework's own types file (`./types.astro`, `./types.react`, `./types.svelte`, `./types.vue-props`), and Vue its slots with `Slots` or, for a part with its own slots, `<Root><Part>Slots` (`AccordionSummarySlots`); `pnpm check-components` checks the names and the imports. `types.ts` names the named slots `Slots<S>` (`Badge`, `Field`) and declares no type for the default slot alone: `children` comes from `ComponentProps` and `SvelteHTMLElements`, and `types.vue-props.ts` names its slots `Slots` (`DefaultSlots` from `../vue` when the default slot is the only one).
-- [ ] **Sorting**: Props and destructuring are sorted alphabetically, slots last with `children` first. Classes follow section 3 (base, states, variants, `className`), in the same order in every framework. `pnpm check-components` checks the keys of every object type in the type files, the order of the destructured props (React's slots are the Svelte twin's snippets), `className` last, the order of every class list against Astro, and the key of every list in React, Svelte and Vue.
-- [ ] **Rest Props**: `...rest` goes onto the root element, or the input of a form control. `pnpm check-components` checks that Astro, React and Svelte capture and spread it, and that Vue binds the attributes it doesn't inherit.
-- [ ] **Class Management**: The class list of section 3 in each framework; `pnpm check-components` checks the `ui-` prefix and that every framework keeps Astro's order.
-- [ ] **ID Stability**: Used `createId(Astro.locals)` in Astro, `useId()` in React, `$props.id()` in Svelte and `useId()` in Vue for any internal element linking.
+- [ ] **Files**: The six type files of section 1 and a `.react.tsx`, `.solid.tsx`, `.svelte` and `.vue` file for every `.astro` file (`pnpm check-components` fails on a missing one).
+- [ ] **Title Export**: `export const title = "Component Name"` in `<Name>.astro`, which the docs read.
+- [ ] **Props Type**: `Props` for the root and `<Root><Part>Props` for a part (`CardActionsProps`), from the framework's own types file. `types.ts` names its named slots `Slots<S>` (`Badge`, `Field`) and declares no type for the default slot alone, and an event type `Events` (`<Root><Part>Events` for a part). `pnpm check-components` checks the names and the imports.
+- [ ] **Sorting**: Props and destructuring are sorted alphabetically, slots last with `children` first, and classes follow section 3. `pnpm check-components` checks the type keys, the destructuring, the class lists against Astro and the list keys.
+- [ ] **Rest Props**: `...rest` goes onto the root element, or the input of a form control.
+- [ ] **ID Stability**: Ids as in section 6.
 - [ ] **Accessibility**: Names, roles and relationships follow the Accessible names rules in section 3 and the ids in section 6.
 - [ ] **Parts or Slots**: Containers expose parts (section 4); form controls and small components use props and named slots.
 - [ ] **No State**: The app owns every value; a form control behaves like the native control bound in the framework's own way ([State belongs to the app](#state-belongs-to-the-app)).
-- [ ] **Exports**: The component and its `Props` type are exported from `packages/opui/astro/index.ts`, `packages/opui/react/index.ts`, `packages/opui/solid/index.ts`, `packages/opui/svelte/index.ts` and `packages/opui/vue/index.ts`, sorted, the root's as `Props as <Root>Props` and each part's under its own name (`Props as CardProps`, `CardActionsProps`). `pnpm check-components` checks that the barrels are sorted and export the same components and types, with each `Props` type from the framework's own types file and a `<Name>Props` for every component.
+- [ ] **Exports**: The component and its `Props` type are exported from `packages/opui/astro/index.ts`, `packages/opui/react/index.ts`, `packages/opui/solid/index.ts`, `packages/opui/svelte/index.ts` and `packages/opui/vue/index.ts`, the root's as `Props as <Root>Props` and each part's under its own name (`CardActionsProps`). `pnpm check-components` checks that the barrels are sorted and export the same components and types.
 
 ---
 
 ## 1. Frontmatter Structure
 
-Every component uses layered type files:
+Every component folder has six type files:
 
 - `types.ts` - shared, framework-agnostic props (component-specific only; no `HTMLAttributes`), and the `Context` shape for components with context
 - `types.astro.ts` - Astro props = base + `HTMLAttributes<element>`
@@ -33,13 +32,13 @@ Every component uses layered type files:
 - `types.solid.ts` - Solid props = base + named slot props (`Base.Slots<JSX.Element>`, when there are any) + `ComponentProps<element>` from `@solidjs/web`, which brings `children`
 - `types.svelte.ts` - Svelte props = base + named snippets (`Base.Slots<Snippet>`, when there are any) + `SvelteHTMLElements[element]`, which brings `children`
 
-Every component folder has all six files; `pnpm check-components` fails when one is missing.
+Native attributes come from the element types, never from `types.ts`, and no type file has an index signature such as `[key: string]: any`.
 
-A custom element's attributes and events are typed on the element itself, in `react/elements.ts`, `solid/elements.ts` and `svelte/elements.ts` (`ondismiss` on `opui-callout` in Svelte, `onSort` on `opui-sortable-table` in Solid), so the component's framework types reach them through `ComponentProps<"opui-...">` or `SvelteHTMLElements["opui-..."]` and stay compiled. An event the component's root fires is also the component's own: `types.ts` lists it in `Events` (`<Root><Part>Events` for a part) with the type of its event object (`dismiss: Event`, `sort: CustomEvent<SortDetail>`), and `pnpm build-components` turns it into `onDismiss` in React, which `useListener` from `../react` attaches with a ref callback that also passes the caller's `ref` on, since React 19 attaches a custom element's `ondismiss` on a client render but not on hydration (a custom element root also renders `data-hydrating`, which `useHydrated` takes off once the listener is attached, and the element ignores presses while it's there, so none happens without `onDismiss`), `ondismiss` on the root element in Svelte, and in Vue an `Emits` type that `defineEmits` declares and the root re-emits (`@dismiss`). A custom element root renders `data-hydrating` in Solid, Svelte and Vue too, and each takes it off once the root has hydrated or rendered on the client: Solid spreads `hydrating()` from `../solid`, which prints it on the server only, and not under `<NoHydration>`, which never hydrates, and removes it with `hydrated` in the root's `ref`, next to the caller's, Svelte removes it with the `hydrated` attachment from `../svelte` and Vue with `v-hydrated` (`vHydrated` from `../vue`). `tests/e2e/hydration.spec.ts` lists the attribute in `LATE`, and `pnpm test:apps` presses the close button and a header before each server-rendered app hydrates. The API docs list them as `onDismiss`, `ondismiss` and `@dismiss` options, one per framework, like `onSort`, `onsort` and `@sort` on `SortableTable`.
+A custom element's attributes and events are typed on the element itself, in `react/elements.ts`, `solid/elements.ts` and `svelte/elements.ts`, so the framework types reach them through `ComponentProps<"opui-...">` or `SvelteHTMLElements["opui-..."]`. An event the component's root fires is the component's own too: `types.ts` lists it in `Events` with the type of its event object (`dismiss: Event`, `sort: CustomEvent<SortDetail>`), and the compiler turns it into `onDismiss` in React and Solid, `ondismiss` in Svelte and an emitted `@dismiss` in Vue, which the API docs list one per framework. React attaches it with `useListener` from `../react` through a ref callback, since React 19 attaches a custom element's `ondismiss` on a client render but not on hydration. A custom element root also renders `data-hydrating` in every framework, and the element ignores presses while it's there; each framework takes it off once the root has hydrated (`useHydrated` in React, `hydrating()` and `hydrated` from `../solid`, the `hydrated` attachment from `../svelte`, `v-hydrated` in Vue). `pnpm test:apps` presses the close button and a header before each server-rendered app hydrates.
 
-Code the elements share lives in `elements/internal/`: `removeOnNullish` (`nullish.js`), which each element calls right before `customElements.define`, and `followControl` (`field-part.js`), which finds and follows the control of a Field part (`character-count.js`, `password-toggle.js`, `step-button.js`), so each part keeps only its own behavior. `tests/unit/elements.test.ts` checks the class each module in `elements/` exports, its tag in `HTMLElementTagNameMap`, that it removes a global attribute set to `null` before it is defined, that `react/elements.ts`, `solid/elements.ts` and `svelte/elements.ts` type every attribute it reads, and that the `elements` of an `api.ts` document its members. `tests/e2e/elements.spec.ts` loads each module before and after its markup, removes the element and adds it back.
+Code the elements share lives in `elements/internal/`: `removeOnNullish` (`nullish.js`), which each element calls right before `customElements.define`, and `followControl` (`field-part.js`), which finds and follows the control of a Field part. `tests/unit/elements.test.ts` and `tests/e2e/elements.spec.ts` check every element.
 
-Every Astro component must follow this exact frontmatter layout:
+Every Astro component follows this frontmatter layout:
 
 ```astro
 ---
@@ -69,7 +68,11 @@ defineSlots<Slots>()
 </script>
 ```
 
-Derived values go in `computed()`, so they update when props change. A template has no place to declare a value per `v-for` row, so a const of a loop callback is written where it is read, and when one is read more than once the loop's consts are computed once per row in a `computed` list (`const rows = computed(() => items?.map((item) => { ...; return { closes, item, Tag } }))`) that `v-for` destructures (`{ closes, item: { href, ...itemRest }, Tag }`). A loop with a const that reads a slot keeps its consts where they are read (`$slots.icon`), since a `computed` list would keep the slot's first answer. So does a nested loop whose list or consts read a name an enclosing loop declares (`group.items`), which the script doesn't have. A value that reads a slot, or reads such a value, is a getter called in the script and the template (`hasEndText()`), since Vue doesn't track slots and a `computed()` would keep its first answer; `tests/unit/vue-slot-getters.test.ts` adds a slot after mount, and the compiler refuses a provided value that reads one. The caller's `class` is an attribute in Vue, never a prop. A root that inherits the attributes gets it from Vue, after its own classes, so its class list leaves `className` out; a component that passes its attributes on itself (`inheritAttrs: false`) reads `$attrs.class` at the end of the root's class list and spreads `attrs` from `useRestAttrs()` or, onto an inner element, `useInputAttrs()` (`../vue`), which leave the class out. `tests/unit/component-contract.test.ts` checks that the caller's class comes last in every framework. A `computed()` that lists the attributes (`useInputAttrs()`, `useRestAttrs()`, the compiled `restAttrs`) reads the ones it leaves out by name (`const { class: _class, style: _style, ...rest } = attrs`): Vue tracks a read of one attribute but not a loop over them, so over a field mounted without attributes it would never see one added later (`tests/e2e/updates.spec.ts`). A control renders its native element twice, `v-if="bound"` with `v-model` and `v-else` with the attributes as passed, where `bound` from `useBound()` in `../vue` says whether the parent passes `v-model` or a `model-value`, read again before each update so a parent that adds or drops the binding switches the branch: unbound, no `v-model` writes the element when it mounts. The unbound branch sets a `checked` through its attribute object, only when it's defined, so Vue doesn't patch an attribute nobody passed when it hydrates. A group (Tabs, ToggleGroup) provides `bound` and its model, and an item binds its input with `v-model` to the group's model when the group is bound, so Vue handles radios, arrays and values itself. A tag Vue doesn't know as a native element (`parserOptions.isNativeTag` from `@vue/compiler-dom`: a custom element, `<search>`, `<selectedcontent>`) is `<component is="tag">`, which renders the element, where Vue would look a bare tag up as a component and warn; the Vue examples do the same.
+- Derived values go in `computed()`. A value that reads a slot, or reads such a value, is a getter called in the script and the template (`hasEndText()`), since Vue doesn't track slots and a `computed()` would keep its first answer (`tests/unit/vue-slot-getters.test.ts`). For the same reason a loop const that reads a slot stays where it is read.
+- The caller's `class` is an attribute, never a prop. A root that inherits the attributes gets it from Vue after its own classes; a component with `inheritAttrs: false` reads `$attrs.class` at the end of the root's class list and spreads `attrs` from `useRestAttrs()` or, onto an inner element, `useInputAttrs()` (`../vue`), which leave the class out.
+- A `computed()` that lists the attributes reads the ones it leaves out by name (`const { class: _class, style: _style, ...rest } = attrs`): Vue tracks a read of one attribute but not a loop over them, so it would never see an attribute added after mount (`tests/e2e/updates.spec.ts`).
+- A control renders its native element twice, `v-if="bound"` with `v-model` and `v-else` with the attributes as passed, where `bound` from `useBound()` in `../vue` says whether the parent passes `v-model` or a `model-value`, read again before each update: unbound, no `v-model` writes the element when it mounts. The unbound branch sets `checked` only when it's defined, so hydration patches no attribute nobody passed. A group (Tabs, ToggleGroup) provides `bound` and its model, and an item of a bound group binds its input with `v-model` to the group's model.
+- A tag Vue doesn't know as a native element (`parserOptions.isNativeTag` from `@vue/compiler-dom`: a custom element, `<search>`, `<selectedcontent>`) is `<component is="tag">`, where Vue would look a bare tag up as a component and warn.
 
 The Svelte component destructures props, snippets and `...rest` from `$props()`:
 
@@ -90,7 +93,11 @@ The Svelte component destructures props, snippets and `...rest` from `$props()`:
 </script>
 ```
 
-Derived values go in `$derived()`. Slots are snippets: the default slot is `children`, named slots are camelCased (`end-text` becomes `endText`). Two sibling blocks with no whitespace between them in the Astro file stay on one line (`{/if}{#if iconChecked}`): a line break between two blocks is a text node in Svelte, one space the Astro markup doesn't have, so the glued form is what keeps the markup the same in every framework. The components need Svelte 5.57 or later: `{@attach}` came in 5.29, and older versions clear a select's `bind:value` when Chromium updates the `<selectedcontent>` of its `SelectButton`. Where Vue uses `defineModel`, Svelte uses `$bindable()`, for the props the `model` in the component's `api.ts` lists; `pnpm check-components` checks both. Vue's `provide`/`inject` maps to the typed `getContext`/`setContext` helpers in each component's `context.svelte.js`, plain JavaScript typed with JSDoc, since Vite's dependency optimizer compiles a `.svelte.ts` module with the Svelte compiler before anything strips its types. A control's input holds the checked state, and the component only relays it, since Svelte tells a component neither whether a prop is bound nor when it drops a value the component wrote to an unbound one: the `relayChecked` attachment from `../svelte` sets `checked` from a model prop only when the prop changes to a value, never to `undefined`, hands a choice made before hydration to the model (a checkbox's both ways, a radio's only when it was checked), and writes the input's state to the model on `change` and after a form reset, also when the model starts as `undefined` (`tests/unit/svelte-relay.test.ts`). `bind:checked` would set the input from a dropped value, and `bind:group` ties together only the inputs of one component, so across components each radio would be a group of one, which on hydration hands `null` to the caller's value. A control keeps its first state as `defaultChecked`, so the attachment can tell a choice made before hydration from the server's, and a bound value the parent sets to `undefined` leaves the input as it is: clear it with `false`, or `""` for a value. A group's `change` always writes its value, so a group bound to `undefined` takes the first choice, and an item without a `value` leaves the group's value alone, since it has none to give.
+- Derived values go in `$derived()`. Slots are snippets: the default slot is `children`, named slots are camelCased (`end-text` becomes `endText`), and a text region that takes a string or a snippet renders through the shared `content` snippet (`import { content } from "../content.svelte"`, then `{@render content(endText)}`).
+- Two sibling blocks with no whitespace between them in the Astro file stay on one line (`{/if}{#if iconChecked}`): a line break between two blocks is a text node in Svelte, one space the Astro markup doesn't have.
+- The components need Svelte 5.57 or later: `{@attach}` came in 5.29, and older versions clear a select's `bind:value` when Chromium updates the `<selectedcontent>` of its `SelectButton`.
+- `$bindable()` takes the props the `model` in the component's `api.ts` lists, as `defineModel` does in Vue. A context goes through the typed `getContext`/`setContext` helpers in the component's `context.svelte.js`, plain JavaScript typed with JSDoc, since Vite's dependency optimizer compiles a `.svelte.ts` module with the Svelte compiler before anything strips its types.
+- A control's input holds the checked state and the component only relays it with the `relayChecked` attachment from `../svelte`, since Svelte tells a component neither whether a prop is bound nor when it drops a value the component wrote to an unbound one. `bind:checked` would set the input from a dropped value, and `bind:group` ties together only the inputs of one component, so each radio would be a group of one, which on hydration hands `null` to the caller's value. The attachment keeps the first state as `defaultChecked`, hands a choice made before hydration to the model and writes the input's state on `change` and after a form reset (`tests/unit/svelte-relay.test.ts`). A bound value the parent sets to `undefined` leaves the input as it is: clear it with `false`, or `""` for a value.
 
 The React component destructures props, slot props and `...rest` the same way, with `className` instead of `class`:
 
@@ -122,15 +129,26 @@ export default function MyComponent({
 }
 ```
 
-Slots are props: the default slot is `children`, named slots are camelCased `ReactNode` props (`end-text` becomes `endText`), like Svelte snippets. `Astro.slots.has(name)` compiles to `filled(slot)` from `../attrs`, which a server component can call too: a `0` the caller passes renders in its wrapper, and `null`, `undefined`, a boolean or `""` renders nothing, where `slot && <span>` would print a stray `0`. The value of a provided context is memoized (`const context = useMemo<Context>(() => ({ ... }), [...])`, with every name the value reads as a dependency), so a render of the provider that changes nothing gives its consumers the same object; a provider reads `defined(rest)` into `attrs` above the memo. `tests/unit/react-context.test.ts` renders every provider twice with the same props and names the one whose value changed. The rest of a variable tag is spread as `HTMLAttributes<HTMLElement>`, the attributes every tag takes, and a cast on a plain element's rest in the Astro file carries over as `ComponentProps<"li">`. There is no two-way binding: form controls pass the native `checked`/`defaultChecked` and `onChange` through. ToggleGroup has no native value, so it takes `value`, `defaultValue` and `onValueChange` and passes the selection to its buttons through context (its `change` callback sits in `useCallback` and narrows on `multiple` before it calls `onValueChange`, so the call needs no cast), and Rating, whose radios check themselves against its `value`, takes the same three. A group keeps no state: it hands `value`, `defaultValue` and its `change` to its items through context, an item renders `checked` from the group's `value` or `defaultChecked` from its `defaultValue`, like a native radio, and the caller's `ref` goes on the input as is. React attaches its handlers after hydration and replays no change, so a choice made before the page hydrated stays on screen and calls nothing, as on a plain React input. Vue's `provide`/`inject` maps to a React context in each component's `context.react.ts`. Components that use context, state, effects or their own event handlers, or import an element script, start with `"use client"`; the others stay server components, so they also render in React Server Components. An element script is a side-effect import at the top of the module, as in Solid, Svelte and Vue, so the element is defined before the page hydrates. `pnpm check-components` checks both ways. In the Astro file, `set:html=""` on an empty element marks content the browser or a custom element writes (the character count, Copy's status, the toasts, the selected option the browser copies into `<selectedcontent>`): the compiler gives it `dangerouslySetInnerHTML={{ __html: "" }}` and `suppressHydrationWarning` in React, so hydration leaves it alone. It refuses a `<selectedcontent>` without the mark (`BC212`).
+- Slots are props: the default slot is `children`, named slots are camelCased `ReactNode` props. `Astro.slots.has(name)` compiles to `filled(slot)` from `../attrs`, as in Solid: a `0` the caller passes renders in its wrapper, and `null`, `undefined`, a boolean or `""` renders nothing, where `slot && <span>` would print a stray `0`.
+- The value of a provided context is memoized with every name it reads as a dependency, so a render of the provider that changes nothing gives its consumers the same object (`tests/unit/react-context.test.ts`).
+- There is no two-way binding: form controls pass the native `checked`/`defaultChecked` and `onChange` through. A group with no native value (Tabs, ToggleGroup) and Rating take `value`, `defaultValue` and `onValueChange`, keep no state, and hand them to their items through context; an item renders `checked` from the group's `value` or `defaultChecked` from its `defaultValue`, like a native radio. React replays no change made before hydration, so such a choice stays on screen and calls nothing, as on a plain React input.
+- A component that uses context, state, effects or its own event handlers, or imports an element script, starts with `"use client"`; the others stay server components, so they also render in React Server Components. An element script is a side-effect import at the top of the module, in every framework, so the element is defined before the page hydrates.
+- In the Astro file, `set:html=""` on an empty element marks content the browser or a custom element writes (the character count, Copy's status, the toasts, the option the browser copies into `<selectedcontent>`): React gets `dangerouslySetInnerHTML={{ __html: "" }}` and `suppressHydrationWarning`, so hydration leaves it alone. The compiler refuses a `<selectedcontent>` without the mark (`BC212`).
 
-The Solid component (`<Name>.solid.tsx`, Solid 2) starts with `/** @jsxImportSource @solidjs/web */`, a compiler directive that makes TypeScript read the file as Solid JSX instead of the React JSX `tsconfig.json` sets. It reads every prop as `props.x` instead of destructuring, so the props stay reactive, and takes the rest with `omit(props, ...)`, the keys sorted like a destructuring with the slots last and `children` first. A prop with a default reads through an accessor that applies the default only to `undefined`, like a destructuring default (`const variant = () => (props.variant === undefined ? "tonal" : props.variant)`), and so does a derived value that reads a prop, a context or a slot (`const inputId = () => ...`, read as `inputId()`). Each read of a JSX prop builds its DOM again, so a slot read more than once resolves once through `children(() => props.label)`, read as `resolvedLabel()`. `Astro.slots.has(name)` compiles to `filled(...)` of the slot, as in React. A node has one parent, so a slot a list renders is built once per item: resolved in the `<For>` callback when the item reads it twice, read as `{props.end}` when it reads it once. A component that provides a context creates its `children()` memos in a `content` function it renders under the provider (`{content()}`), so slot content can read the context. A ternary, `&&`, `||` or `??` in a component's prop that reads a prop or an accessor (`aria-invalid={error ? "true" : ariaInvalid}` on `CheckboxInput`) reads through an accessor too, named after the attribute (`invalid()`, or `buttonTitle()` when `title` is taken): a call is the one form Solid never compiles to a memo, which would take a hydration id per read, and the server and the client don't read a prop equally often. A list is `<For each={items} keyed={false}>`, keyed by index like the other frameworks, never `.map()`, which builds every row again when the list changes. Its callback takes the item as an accessor and the index as a number: `item()`, `item().label` for a field the Astro file destructures and `omit(item(), ...)` for the rest of the pattern, read in JSX or in an accessor and never at the top of the callback, so an `items` array of new objects updates the rows in place and keeps their focus. A name the callback declares for itself says so (`initialItemChecked`, `itemTitle`), since the body may hold the plain one. A condition is `&&` or a ternary, and `<Show when={tag()}>{(shownTag) => ...}</Show>` only where the content passes the narrowed value to a function or renders it as a tag. Classes are a `class={[...]}` array, or the entry itself when the list has one entry that is no object and can't be `false` (`class={props.class}`), ids come from `createUniqueId()`, a tag that reads a prop is `dynamic(tag)` from `@solidjs/web`, a per-item tag in a list is `<Dynamic component={tag()}>`, a tag that is always one string is the element (`<selectedcontent />`), and a provided context is an object of getters, like Svelte's, each written inline when nothing else reads its accessor. Form controls take the native `checked` and report changes with `onInput` and `onChange`. The control keeps the prop out of the rest and hands a read of it to `control()` from `../solid`, which captures the first state itself (`const checkedControl = control(() => props.checked)`). Its second argument reads a default the rest doesn't carry: the checked state an item takes from its group, which it writes as `defaultChecked` again when it changes, as Solid does with a `defaultChecked` in the rest. The element spreads `checkedControl.server`, which holds the state, or the default when there is no state, as `checked` on the server and nothing on the client, and takes `checkedControl.ref`, which on a client render sets the state as the `checked` property and a default as `defaultChecked`, leaves a node it hydrates alone (Solid's `setProperty` skips it), and then writes `checked` only when the value it reads differs from the last one, the first read included, as Svelte and Vue do, where a native Solid input writes on every run of the read. In the rest it would be written again on every run of the element's spread, over the user's choice (`tests/e2e/models.spec.ts`). A value the component reads is an accessor (`const value = () => props.value ?? props.defaultValue`). A group (Tabs, ToggleGroup) and Rating take `value`, `defaultValue` and `onValueChange`: a group keeps no state, hands `props.value`, `props.defaultValue` and its `change` to its items through context, and calls `onValueChange` with each choice. A change the caller doesn't store stays on screen, as on a native Solid input. An event in `Events` needs no code: its `on<Event>` prop (`onDismiss`, typed on the element in `solid/elements.ts`) stays in the rest and the spread on the root attaches it, and a custom element root adds `{...hydrating()}` and `ref={[props.ref, hydrated]}` from `../solid` for the `data-hydrating` guard, with `ref` out of the rest. An input whose owner holds the checked state (`TabsItem`, `ToggleButton`, Rating's radios) follows it the same way (`control(() => grouped() ?? props.checked, ...)`), with the group's `defaultValue` or its own `defaultChecked` as the default: the server prints the state, a client render sets it, and a later change of the owner's value writes `checked`. A choice made before the page hydrated stays on screen and reports nothing. Vue's `provide`/`inject` maps to a Solid context in each component's `context.solid.ts`, created with `null` as its value outside a provider. `pnpm check-components` checks the pragma, the `omit()` order, that each slot is read once outside a `<For>`, and that no port destructures its props, calls `merge`, `mergeProps` or `splitProps`, builds JSX with `.map()`, calls `dynamic()` on a string literal or passes a condition to a component.
+The Solid component (`<Name>.solid.tsx`, Solid 2) starts with `/** @jsxImportSource @solidjs/web */`, which makes TypeScript read the file as Solid JSX instead of the React JSX `tsconfig.json` sets. `pnpm check-components` checks the pragma and the rules below it can see.
+
+- Props are read as `props.x`, never destructured, so they stay reactive, and the rest is `omit(props, ...)`, its keys sorted like a destructuring. A default, and a derived value that reads a prop, a context or a slot, is an accessor that applies the default only to `undefined` (`const variant = () => (props.variant === undefined ? "tonal" : props.variant)`).
+- Each read of a JSX prop builds its DOM again, so a slot read more than once resolves once through `children(() => props.label)`, and a node has one parent, so a slot a list renders is built once per item. A component that provides a context creates its `children()` memos in a `content` function it renders under the provider, so slot content can read the context.
+- A ternary, `&&`, `||` or `??` in a component's prop that reads a prop or an accessor reads through an accessor named after the attribute (`invalid()`): Solid compiles such a prop to a memo that takes a hydration id per read, and the server and the client don't read a prop equally often.
+- A list is `<For each={items} keyed={false}>`, keyed by index like the other frameworks, never `.map()`, which builds every row again when the list changes. The item is an accessor, read in JSX or in an accessor and never at the top of the callback, so an `items` array of new objects updates the rows in place and keeps their focus. A row with a condition between two elements is rebuilt when its item changes, by design: the condition picks the element, and such a row holds no state.
+- A condition is `&&` or a ternary, and `<Show>` only where the content passes the narrowed value to a function or renders it as a tag. A tag that reads a prop is `dynamic(tag)` from `@solidjs/web`, a per-item tag `<Dynamic component={tag()}>`, and a tag that is always one string is the element (`<selectedcontent />`). Ids come from `createUniqueId()`.
+- A control keeps its checked prop out of the rest and hands a read of it to `control()` from `../solid` (`const checkedControl = control(() => props.checked)`). The element spreads `checkedControl.server`, which prints the state on the server only, and takes `checkedControl.ref`, which sets it on a client render, leaves a node it hydrates alone and then writes `checked` only when the value it reads changes, as Svelte and Vue do. In the rest it would be written again on every run of the element's spread, over the user's choice (`tests/e2e/models.spec.ts`). An input whose owner holds the checked state (`TabsItem`, `ToggleButton`, Rating's radios) follows it the same way, with the owner's default as the second argument.
+- A group (Tabs, ToggleGroup) and Rating take `value`, `defaultValue` and `onValueChange`, keep no state, and hand them to their items through a context of getters in `context.solid.ts`, created with `null` outside a provider. A change the caller doesn't store stays on screen, as on a native Solid input.
+- An event's `on<Event>` prop stays in the rest, and a custom element root adds `{...hydrating()}` and `ref={[props.ref, hydrated]}` from `../solid`, with `ref` out of the rest.
 
 ### Key Rules:
 
-- **REST Support**: Native attributes come from `HTMLAttributes` in `types.astro.ts` and the other framework type files, never from `types.ts`. `pnpm check-components` checks the `...rest` spread and fails on an index signature such as `[key: string]: any`.
-- **Undefined attributes**: an attribute a caller passes as `undefined` or `null` never removes an attribute the component sets, in any framework. `tests/unit/component-contract.test.ts` renders every case again with them and says how to keep the attribute.
-- **Attributes before the spread**: a value a caller passes for an attribute an element sets before `{...rest}` renders the same in every framework. `tests/unit/component-contract.test.ts` renders every case again with one for each typed attribute and says how to settle which value wins.
+- **Undefined attributes and attributes before the spread**: `tests/unit/component-contract.test.ts` renders every case again with each attribute set to `undefined`, `null` and a value, and says how to keep the component's attribute or settle which value wins.
 - **Attributes from the root**: the contract test renders a part without its root, so it can't see an attribute the root hands down through context. When another element points at it, the part destructures the attribute, renders the root's value over its own (`id={dialog?.titleId ?? id}`) and warns in development when it gets a different one (`warnReplacedId` on `DialogTitle`, `warnReplacedAnchorAttributes` on `AnchorContent`). `tests/unit/dev-warnings.test.ts` renders each part inside its root.
 
 ---
@@ -149,42 +167,28 @@ const { as: Tag = Astro.props.href ? "a" : "button", ...rest } = Astro.props
 <Tag {...rest}><slot /></Tag>
 ```
 
-- **Inference**: Default to `"a"` if `href` is present.
-- **Override**: Allow manual override via the `as` prop.
-- **Link components**: In React, Solid and Vue, `as` also takes the link component of the app's router (Next's `Link`, Solid Router's `A`, Nuxt's `NuxtLink`): give the props type in `types.ts` a `Link = never` parameter and write `as?: "a" | Link` in the branch with `href`, then resolve the tag with `linkTag(as, disabled)` and spread `tagAttrs(Tag, disabled, href)` (`../tag`), which pass `href` to the component and render a disabled one as the plain disabled `<a>`.
+- **Inference**: Default to `"a"` if `href` is present, and allow an override via the `as` prop.
+- **Link components**: In React, Solid and Vue, `as` also takes the link component of the app's router (Next's `Link`, Solid Router's `A`, Nuxt's `NuxtLink`): give the props type in `types.ts` a `Link = never` parameter and write `as?: "a" | Link` in the branch with `href`, then pick the tag with `disabledLink(as, disabled)` and spread `tagAttrs(Tag, disabled, href)` (`../tag`), which pass `href` to the component and render a disabled one as the plain disabled `<a>`.
 - **Button type**: A rendered `<button>` gets `type="button"` unless the user passes `type`, so it never submits a form by accident.
 - **Spreads on a dynamic tag or a custom element**: Astro lets an `undefined` spread value remove an attribute set before it on a `<Tag>` or a custom element, so spread `{...defined(rest)}` (`../attrs`) there. `tests/unit/tooling-bugs.test.ts` says when Astro no longer needs it.
-- **Empty unknown elements**: Astro drops the end tag of an empty element it doesn't know. The browser closes the element at its parent's end tag, but the markup is invalid, so `SelectButton` renders `<selectedcontent>` through a variable tag (`const SelectedContent = "selectedcontent"`), which keeps its end tag. The compiler writes a variable tag that is always one string as the element in every framework, so the ports don't carry the workaround. `tests/unit/component-whitespace.test.ts` checks the rendered SelectButton for it, and `tests/unit/tooling-bugs.test.ts` says when Astro no longer needs it.
+- **Empty unknown elements**: Astro drops the end tag of an empty element it doesn't know, so `SelectButton` renders `<selectedcontent>` through a variable tag (`const SelectedContent = "selectedcontent"`), which keeps its end tag. The compiler writes such a tag as the element in the other frameworks. `tests/unit/component-whitespace.test.ts` checks the rendered SelectButton, and `tests/unit/tooling-bugs.test.ts` says when Astro no longer needs it.
 
 ### Styling Inheritance
 
 Components often share another component's styles (`Accordion` and `Dialog` look like a `Card`, `Menu` like a `List`, `Tooltip` positions like an `Anchor`). The shared stylesheet lists every root it styles (`card.css` targets `:where(.ui-accordion, .ui-card, .ui-dialog)`, and the header, content and footer of `:where(.ui-dialog, .ui-drawer)`, `list.css` `:where(.ui-list, .ui-menu)` and `anchor.css` `:where(.ui-anchor, .ui-tooltip)`), so a component renders only its own root class and the variant class it styles.
 
-```astro
-<details
-  class:list={[
-    "ui-accordion",
-    variant && variant !== "plain" && `ui-${variant}`,
-    className,
-  ]}
-  {...rest}
->
-  <slot />
-</details>
-```
-
 ---
 
 ## 3. Class Management
 
-Use `class:list` in Astro, or `class={cx([...])}` with `cx` from `../cx` on a variable tag such as `Tag`, which `pnpm check-components` checks, `cx([...])` from `../cx` in React, a `class` array in Svelte, and a `:class` array in Vue. `pnpm build-components` writes a list of one entry that is no object and can't be `false` as the entry in every framework (`class={hideLabel ? "ui-sr-only" : "ui-label"}`, `classAttrs(className)`), and turns a list that can come out empty into a `classAttrs()` spread in Svelte and Vue, which print `class=""` otherwise; `tests/unit/component-contract.test.ts` fails on an empty class in any framework. Every library-owned class is prefixed with `ui-` (`pnpm check-components` checks the class lists); the public prop API stays unprefixed (`<Button size="small" variant="outlined">`) and the component interpolates the prefix when rendering.
+Use `class:list` in Astro, or `class={cx([...])}` with `cx` from `../cx` on a variable tag such as `Tag`. Every library-owned class is prefixed with `ui-`; the public prop API stays unprefixed (`<Button size="small" variant="outlined">`) and the component interpolates the prefix when rendering. `pnpm check-components` checks the prefix and that every framework keeps Astro's order.
 
-Follow this order for readability:
+Follow this order:
 
 1.  **Component Base Class**: The primary CSS class, prefixed (e.g., `"ui-button"`).
 2.  **State Objects**: Boolean flags as quoted prefixed keys (e.g., `{ "ui-dot": dot }`).
 3.  **Variant Props**: Interpolate the prefix from the prop value, and skip the default, which adds no class (e.g., `size && size !== "medium" && \`ui-${size}\``).
-4.  **External Class**: Always include `className` (Astro, React, Solid and Svelte) at the end to allow for overrides. Do not prefix it. In Vue the class is an attribute: Vue adds it after the root's own classes, and a root that doesn't inherit attributes reads `$attrs.class` at the end.
+4.  **External Class**: `className` comes last, unprefixed, to allow for overrides. In Vue the class is an attribute (section 1).
 
 Native states use native attributes, not classes: a disabled `<button>` gets `disabled`, and a disabled link loses its `href` and gets `role="link"` and `aria-disabled="true"`. The CSS matches a disabled control with `:disabled`, which also covers a control in a disabled fieldset, next to `[aria-disabled="true"]`, the variant an author manages: it looks the same, stays focusable and needs a script to block the change. Stylelint rejects state classes (`opui/state-classes`) and the `[disabled]` attribute selector (`opui/disabled-pseudo`).
 
@@ -266,32 +270,17 @@ One concept has one prop name and one set of values in every component. `tests/u
   - `.ui-dot` means a dot is shown, on Badge (the indicator is only a dot) and on Chip (the severity dot). The two roots differ, the visual is the same.
 - **`start` and `end` are logical,** along the axis that fits: inline for slots in a row (`.ui-start`, `.ui-end`), block for text above and below a field (`startText`, `endText`). Inside a field's box, the regions above and below the input are `top` and `bottom` (`.ui-top`, `.ui-bottom`).
 - **Slots and parts:**
-  - A slot has one name in all five frameworks, kebab-case in Astro and Vue (`start-text`) and camelCase in React and Svelte (`startText`). When a name clashes with a prop in one framework, the slot is renamed everywhere. The allowed names are listed in [src/component-api/AGENTS.md](../../../src/component-api/AGENTS.md#names).
+  - A slot has one name in all frameworks, kebab-case in Astro and Vue (`start-text`) and camelCase in React, Solid and Svelte (`startText`). When a name clashes with a prop in one framework, the slot is renamed everywhere. The allowed names are listed in [src/component-api/AGENTS.md](../../../src/component-api/AGENTS.md#names).
   - The block regions of a container are parts, never slots: `.ui-header`, `.ui-content`, `.ui-actions` for buttons and `.ui-footer` for anything else at the end. Dialog and Drawer end in `.ui-footer`, where `.ui-actions` groups the buttons.
   - A part styled only under its root has a bare role class (`.ui-header`, `.ui-label`, `.ui-indicator`). A class that is also styled on its own, or shared by several roots, is a root class and carries the component name (`.ui-field`, `.ui-field-group`). `.ui-card-link` is the one exception, since `.ui-link` is the Link root.
   - A part's CSS reaches it with child combinators (`> .ui-label`), so a bare part class never styles the part of the same name in a nested component.
 - **Every option is one of three kinds:** a prop with an HTML equivalent (`class` or `attribute` in `api.ts`), an HTML-only class or attribute (`frameworks: ["html"]`), or a prop-only behavior with no output (`keepOpen`). Every class a stylesheet adds is named by an option or a part.
 - **The checked state uses the native name and each framework's native semantics:**
   - In React, `checked` with `onChange` is controlled and `defaultChecked` is uncontrolled.
+  - In Solid, `checked` with `onChange` behaves like a native Solid input: a change the caller doesn't store stays on screen.
   - In Svelte, `checked` is `$bindable()` where one input owns the state.
   - In Astro and Vue, `checked` is the native attribute.
   - Inside a group that owns the value (ToggleGroup), the group wins.
-
-```astro
-<div
-  class:list={[
-    "ui-chip",
-    {
-      "ui-multiline": isMultiline,
-    },
-    size && size !== "medium" && `ui-${size}`,
-    variant && variant !== "tonal" && `ui-${variant}`,
-    className,
-  ]}
->
-  <slot />
-</div>
-```
 
 ---
 
@@ -307,7 +296,7 @@ Containers with block regions (Card, Dialog, Drawer, Accordion, Callout, Anchor,
 - Each part renders its own wrapper. The root renders its children as they are, and never wraps, reorders or inspects them.
 - Defaults live in the part that renders them: `AccordionSummary` renders the chevron, `CalloutIcon` the severity icon.
 - Parts must be direct children of their root, because the CSS targets `> .ui-header`, `> .ui-content` and so on. Title parts sit inside their region part: `DialogTitle` in `DialogHeader` and `DrawerTitle` in `DrawerHeader`. Other titles are plain headings in their region part, like `<h3>` in `CardHeader` or `CalloutContent`.
-- Ids and settings reach parts through context: `context.astro.ts` (with `createContext` from `../context.astro`), `context.svelte.js` (Svelte, with JSDoc types), `context.react.ts` (React, `"use client"`) and an `InjectionKey` in `context.vue.ts` (Vue). All four take their shape from the `Context` type in `types.ts`, and Vue provides it as a `reactive()` object. A folder with one of them has all four. `pnpm check-components` checks the four files, their imports and exports, that Vue provides a `reactive()` object, and that a React provider takes no object literal as its `value`. Ids are deterministic, so every framework renders the same markup on the server.
+- Ids and settings reach parts through context, one file per framework: `context.astro.ts` (with `createContext` from `../context.astro`), `context.react.ts` (`"use client"`), `context.solid.ts`, `context.svelte.js` and `context.vue.ts` (an `InjectionKey`, provided as a `reactive()` object). All take their shape from the `Context` type in `types.ts`, and a folder with one has all five; `pnpm check-components` checks them. Ids are deterministic, so every framework renders the same markup on the server.
 
 ```astro
 <Card variant="outlined">
@@ -319,7 +308,7 @@ Containers with block regions (Card, Dialog, Drawer, Accordion, Callout, Anchor,
 
 ### Props and slots (form controls and small components)
 
-Form controls (Field, Checkbox, Radio, Switch), ListItem, Chip, Badge and the like keep a prop and slot API. A text region takes a string prop as a shorthand and a named slot (Astro, Vue), snippet (Svelte) or `ReactNode` prop (React) for rich content.
+Form controls (Field, Checkbox, Radio, Switch), ListItem, Chip, Badge and the like keep a prop and slot API. A text region takes a string prop as a shorthand and a named slot for rich content. Check that a named slot exists before rendering its wrapper, and trim its edges:
 
 ```astro
 ---
@@ -336,7 +325,7 @@ const LabelTag = label || labelSlot ? "span" : Fragment
 </div>
 ```
 
-Check that a named slot exists before rendering its wrapper. `tests/unit/component-whitespace.test.ts` checks the whitespace around every slot in the `api.ts` files, and `tests/unit/component-formatting.test.ts` that a component renders the same from its source formatted at printWidth 40 and 200.
+`tests/unit/component-whitespace.test.ts` checks the whitespace around every slot in the `api.ts` files, and `tests/unit/component-formatting.test.ts` that a component renders the same from its source formatted at printWidth 40 and 200.
 
 ---
 
@@ -344,7 +333,7 @@ Check that a named slot exists before rendering its wrapper. `tests/unit/compone
 
 ### State belongs to the app
 
-A component renders its props as HTML and wires up what the platform needs: ids, labels, ARIA, and the custom elements that make a native feature work without a framework. It keeps no state of its own, so it never holds, adopts, restores or corrects a value: no magic. A form control hands its checked state to the native element in the framework's own way (`bind:checked` or `bind:group` in Svelte, `v-model` in Vue, `checked` or `defaultChecked` with `onChange` in React and Solid) and behaves like that framework's native control bound the same way, before the page hydrates, after a change and after a form reset. A `Field` holds no control: the user writes their own `<input>`, `<select>` or `<textarea>` inside it and binds it themselves. A group with no native element for its value (Tabs, ToggleGroup, Rating) takes `value` and reports each choice like a set of native radios bound in that framework. Reading a prop to render is fine: Rating's checked star, the tab a `Tabs` value checks, Stepper's current step. Each framework's pair in `tests/apps/native/` renders every bound control next to the native one, for the cases in `tests/apps/native/cases.ts`: `tests/e2e/native.spec.ts` compares them on one page per framework in seconds, and `pnpm test:apps` in every hydrated app. Both fail where they differ. A new case is a row in `cases.ts` and a form in each of the eight files.
+A component renders its props as HTML and wires up what the platform needs: ids, labels, ARIA, and the custom elements that make a native feature work without a framework. It keeps no state of its own, so it never holds, adopts, restores or corrects a value: no magic. A form control hands its checked state to the native element in the framework's own way (`bind:checked` or `bind:group` in Svelte, `v-model` in Vue, `checked` or `defaultChecked` with `onChange` in React and Solid) and behaves like that framework's native control bound the same way, before the page hydrates, after a change and after a form reset. A `Field` holds no control: the user writes their own `<input>`, `<select>` or `<textarea>` inside it and binds it themselves. A group with no native element for its value (Tabs, ToggleGroup, Rating) takes `value` and reports each choice like a set of native radios bound in that framework. Reading a prop to render is fine: Rating's checked star, the tab a `Tabs` value checks, Stepper's current step. `tests/e2e/native.spec.ts` and `pnpm test:apps` compare every bound control with the native one; a new case is a row in `tests/apps/native/cases.ts` and a form in each framework's pair in `tests/apps/native/`.
 
 ### Label Wrapping
 
@@ -354,49 +343,13 @@ Checkbox, Radio and Switch wrap their control in a `<label>` root, which makes t
 
 Field and OneTimeCode render a `<div>` root with a `<label class="ui-label" for>` inside, around a control the user writes in the default slot. The required `for` prop (`htmlFor` in React) is the control's `id`, which the user sets on it, so the component never generates one. The label alone names the control, so a button can go in `.ui-start` or `.ui-end` without sitting inside a `<label>` or joining the name. Inside `.ui-field-container` the parts come in the order they're drawn, `.ui-top`, `.ui-start`, the control, `.ui-end` and `.ui-bottom`, so Tab and screen readers reach them in that order without `reading-flow`.
 
-```astro
-<div
-  class:list={[
-    "ui-field",
-    size && size !== "medium" && `ui-${size}`,
-    className,
-  ]}
-  {...rest}
->
-  {hasLabel && <label class="ui-label" for={htmlFor}>{label}</label>}
-  <span class="ui-field-container">
-    <slot />
-  </span>
-  {hasEndText && <span class="ui-end-text" id={endTextId}>
-    {endText}
-    <slot name="end-text" />
-  </span>}
-</div>
-```
-
 ### End Text & ARIA
 
 A component that renders its own control and a text that describes it gives the text a part id (see [Unique IDs](#unique-ids)) and points the control's `aria-describedby` at it, like the description of `FileUpload`. Checkbox, Radio and Switch are the exception while their `<label>` root wraps the control: the label names it and already includes the end text, so they don't link it. A Field or OneTimeCode doesn't own the control, so it never sets `aria-describedby`: it names each part it shows after `for` (`${for}-start-text`, `-top`, `-start`, `-end`, `-bottom` and `-end-text`), and the user lists the ones the field shows in that order in the `aria-describedby` of their control, so a unit, a hint or an error is read after the name in any word order. A `.ui-start` or `.ui-end` that only holds buttons stays out of the list. The `for` row of `src/component-api/field/api.ts` and `src/docs/components/field.astro` tell the user so.
 
-```astro
----
-const { description, id } = Astro.props
-const ids = createIds(Astro.locals, "file-upload", id)
-const inputId = ids()
-const descriptionId = description ? ids("description") : undefined
----
-
-<input aria-describedby={descriptionId} id={inputId} type="file" />
-{description && <span class="ui-description" id={descriptionId}>
-  {description}
-</span>}
-```
-
-In Svelte, render a text region that takes a string or a snippet with the shared `content` snippet: `import { content } from "../content.svelte"`, then `{@render content(endText)}`.
-
 ### Input Attribute Mapping
 
-Native input attributes (`disabled`, `name`, `value`, …) come from the framework type, such as `HTMLAttributes<"input">`, and reach the input through `...rest`, so don't destructure and re-pass them. Destructure only the attributes the component merges, spread `...rest` first, then set the merged values so they win.
+Native input attributes (`disabled`, `name`, `value`, ...) reach the input through `...rest`, so don't destructure and re-pass them. Destructure only the attributes the component merges, spread `...rest` first, then set the merged values so they win.
 
 ```astro
 <CheckboxInput {...rest} aria-invalid={error ? "true" : ariaInvalid} />
@@ -408,35 +361,7 @@ For complex inputs (like `Checkbox` with custom visuals), split the component in
 
 ### Form Structure: Fieldset, FieldLegend, FieldDescription, FieldGroup
 
-When building forms, follow this nesting order inside a `Fieldset`:
-
-1. `FieldLegend` - The heading/label for the fieldset
-2. `FieldDescription` - Optional helper text
-3. `FieldGroup` - Wrapper for the actual form controls
-
-**Always wrap form elements in a `FieldGroup`**, never place them directly after `FieldLegend` or `FieldDescription`.
-
-```astro
-<!-- ✅ Correct -->
-<Fieldset>
-  <FieldLegend>Account</FieldLegend>
-  <FieldDescription>Enter your preferred username.</FieldDescription>
-  <FieldGroup>
-    <Field for="username" label="Username">
-      <input id="username" placeholder="e.g. jdoe" />
-    </Field>
-  </FieldGroup>
-</Fieldset>
-
-<!-- ❌ Incorrect - Field directly after FieldDescription -->
-<Fieldset>
-  <FieldLegend>Account</FieldLegend>
-  <FieldDescription>Enter your preferred username.</FieldDescription>
-  <Field for="username" label="Username">
-    <input id="username" placeholder="e.g. jdoe" />
-  </Field>
-</Fieldset>
-```
+Inside a `Fieldset`, `FieldLegend` comes first, then an optional `FieldDescription`, then a `FieldGroup` that wraps the form controls. A control never sits directly after `FieldLegend` or `FieldDescription`.
 
 ---
 
@@ -444,65 +369,38 @@ When building forms, follow this nesting order inside a `Fieldset`:
 
 ### Unique IDs
 
-Always use `createId(Astro.locals)` from `../id` for IDs in Astro. It falls back to random IDs when no middleware sets `Astro.locals.$id`. In React and Vue, use `useId()`, and in Svelte, `$props.id()`. This ensures stability across server and client rendering and prevents ID collisions when multiple instances of the same component are on a page. Only generate an id for elements the component links itself; don't generate an input `id` the user didn't pass.
+Use `createId(Astro.locals)` from `../id` for ids in Astro; it falls back to random ids when no middleware sets `Astro.locals.$id`. The compiler writes `useId()` in React and Vue, `createUniqueId()` in Solid and `$props.id()` in Svelte, so ids match between server and client and two instances never collide. Only generate an id for elements the component links itself; don't generate an input `id` the user didn't pass.
 
-A component with several linked parts takes one base per instance, the `id` the user passed or one generated id, and names each part after it: `${base}-description`, `${base}-legend`, `${base}-title`. A Field or OneTimeCode names its parts after `for`, the control's own `id`, instead. In Astro, `createIds(Astro.locals, prefix, id)` from `../id` returns that function and asks `$id` for the base at most once; in React, Svelte and Vue the base is `` id ?? `${prefix}-${uid}` ``. `tests/unit/component-ids.test.ts` checks it in every framework.
+A component with several linked parts takes one base per instance, the `id` the user passed or one generated id, and names each part after it: `${base}-description`, `${base}-legend`, `${base}-title`. A Field or OneTimeCode names its parts after `for`, the control's own `id`, instead. In Astro, `createIds(Astro.locals, prefix, id)` from `../id` returns that function and asks `$id` for the base at most once; in the other frameworks the base is `` id ?? `${prefix}-${uid}` ``. `tests/unit/component-ids.test.ts` checks it in every framework.
 
 ```astro
 ---
-const $id = createId(Astro.locals)
-const groupName = name || $id("tabs") // Prefer the passed value if available
+const { description, id } = Astro.props
+const ids = createIds(Astro.locals, "file-upload", id)
+const inputId = ids()
+const descriptionId = description ? ids("description") : undefined
 ---
+
+<input aria-describedby={descriptionId} id={inputId} type="file" />
 ```
 
 ### Default Icons
 
-A part renders the default icon, so users can leave it out or put their own `svg` in its place, and a theme swaps every default by setting the `--ui-icon-*` tokens. `tests/unit/build-icons.test.ts` fails on a component that renders an `svg` with shapes, and says what to render instead. The stylesheet paints only an `:empty` `svg`, so a slotted one keeps its shapes, in `currentColor`, with a system color in forced colors and `print-color-adjust: exact`, since a mask is a background. A component whose markup is another component's leaves the painting to that stylesheet: a toast is a `Callout`, so `toaster.css` draws no icon.
-
-```css
-&:is(.ui-critical, .ui-info, .ui-success, .ui-warning) > svg:empty {
-  background-color: currentColor;
-  mask: var(--_icon-image) center / contain no-repeat;
-
-  @media (forced-colors: active) {
-    background-color: CanvasText;
-  }
-
-  @media print {
-    print-color-adjust: exact;
-  }
-}
-```
+A part renders the default icon, so users can leave it out or put their own `svg` in its place, and a theme swaps every default by setting the `--ui-icon-*` tokens. `tests/unit/build-icons.test.ts` fails on a component that renders an `svg` with shapes, and says what to render instead. The stylesheet paints only an `:empty` `svg`, so a slotted one keeps its shapes, as a mask in `currentColor`, with a system color in forced colors and `print-color-adjust: exact`, since a mask is a background. A component whose markup is another component's leaves the painting to that stylesheet: a toast is a `Callout`, so `toaster.css` draws no icon.
 
 ---
 
 ## 7. Data-Driven Components
 
-For repetitive structures (Menu, Stepper, Timeline), prefer an `items` prop alongside standard slots.
-
-```astro
----
-type Item = { disabled?: boolean; label: string }
-type Props = { items?: Item[] }
----
-
-<menu>
-  {items?.map((item) => <li>
-    <button disabled={item.disabled} type="button">{item.label}</button>
-  </li>)}
-  <slot />
-  <!-- Still allow manual entries -->
-</menu>
-```
+For repetitive structures (Menu, Stepper, Timeline), take an `items` prop next to the default slot, so manual entries still work after the generated ones.
 
 ---
 
 ## 8. Development Workflow
 
-1.  **Read the Spec**: Open `src/docs/components/[name].astro` to see required HTML and CSS classes, and the examples in `src/component-examples/[name]/` (`.html`, `.astro`, `.react.tsx`, `.svelte` and `.vue` per example, written from the `.astro` one by `pnpm build-examples`). `src/pages/[framework]/components/[component].astro` is the route shell that renders every docs page for each framework.
-2.  **Analyze the API**: Check `src/component-api/[name]/api.ts` for the documented props, slots and classes (see `src/component-api/AGENTS.md`). `[component-api]` problems in `pnpm test` and the build list what it's missing.
-3.  **Implement**: Write the Astro file, `types.ts` and `types.astro.ts` first, following the checklist in Section 0, then run `pnpm build-components`: it compiles the Nunjucks macro, the React, Solid, Svelte and Vue files and the framework type files, or names the construct it can't compile. For a component in `scripts/hand-written-components.json`, `/port-component <Name>` (`.claude/skills/port-component/SKILL.md`) writes or updates the three files and loops on the component tests.
-4.  **Verify**: Run `pnpm exec vitest run tests/unit/component-contract.test.ts tests/unit/parity.test.ts -t <Name>`, then check the rendered pages at `/html/components/[name]`, `/astro/components/[name]`, `/react/components/[name]`, `/svelte/components/[name]` and `/vue/components/[name]`, and the fixture pages at `/[framework]/test/[name]`, which only exist with `OPUI_TEST_PAGES=1` (`OPUI_TEST_PAGES=1 pnpm dev`, or `pnpm test:e2e:serve`).
+1.  **Read the Spec**: The docs page `src/docs/components/[name].astro`, its examples in `src/component-examples/[name]/`, and the documented props, slots and classes in `src/component-api/[name]/api.ts` (see `src/component-api/AGENTS.md`).
+2.  **Implement**: Follow the component workflow in the root `AGENTS.md` and the checklist in Section 0.
+3.  **Verify**: Run `pnpm exec vitest run tests/unit/component-contract.test.ts tests/unit/parity.test.ts -t <Name>`, then check the pages at `/[framework]/components/[name]` and the fixture pages at `/[framework]/test/[name]`, which only exist with `OPUI_TEST_PAGES=1`.
 
 ---
 
@@ -532,17 +430,15 @@ A theme sets a component token only where the global or the chain it falls back 
 
 ### Naming tokens
 
-A new token follows the naming model, so each word means one thing:
+A new token follows the naming model, so each word means one thing. `tests/unit/css-properties.test.ts` checks the rules it can see, with the rule in each message; these need judgment:
 
 - `--ui-on-{fill}` is the text and icon color on a fill: `--ui-on-primary`, `--ui-on-selected`, `--ui-palette-on-tonal`. `tests/unit/css-properties.test.ts` fails on a `-contrast` name.
 - `-text` after a color is that color tuned for reading: `--ui-primary-text`, `--ui-invalid-text`. Every intent has one, derived within the lightness limits that `theme.css` keeps private (`--_ui-*`), and a component that colors text or a mark with an accent an optional global token sets keeps it within `--ui-control-accent-min-lightness-dark` and `--ui-control-accent-max-chroma-dark`.
 - A component token is its prefix, its parts, its variant or state, its ending, then a size step and `-filled` (`--ui-button-hover-shadow`, `--ui-button-outlined-bg-color`, `--ui-button-padding-inline-small`, `--ui-button-accent-filled`): `outlined` is a variant before the ending and `filled` one after it, the `variant` of a spec entry, and a global token is a family and the words its production allows, its variant or state last (`--ui-control-border-color-filled`, `--ui-text-disabled`): `tests/unit/token-names.test.ts` fails on a token in `tokens.json` that `parseTokenName` in `src/component-api/token-names.ts` can't read, which takes the parts of each prefix from `PARTS` and the words of each family from `ROLES` and `TUNINGS` there. `NAME_EXCEPTIONS` there lists the names kept against a rule of this section, each with the rule and the reason.
 - `--ui-contrast`, `--ui-density` and `--ui-motion` are preferences, the `preference` production of the grammar: the reader's choice, set by the page, a `.ui-scope` or a media query (`prefers-contrast`, `prefers-reduced-motion`), never by an example theme. A theme writes a size for a density of 1 and multiplies it by `var(--ui-density)`.
 - `light` and `dark` only name a color scheme, `inverse` only the opposite of it, `primary` only the brand color, and `elevated`, `filled` and `tonal` only their variants. `raised` is any surface above the page.
-- One word per concept: a token for one job takes its state as a suffix (`--ui-text-disabled`), and a token that tunes a state across components, an alpha, opacity or scale, lives under `--ui-state-` (`--ui-state-hover-alpha-light`). `tests/unit/css-properties.test.ts` fails on a synonym.
 - One part, one word: the radius family is `--ui-radius-*`, and the Switch part is the thumb.
-- `tests/unit/css-properties.test.ts` fails on an `--ui-on-{fill}` without a fill to sit on. The mark on a severity fill is `--ui-palette-on-strong`, since the fill is the palette's strong shade.
-- The default of a family is the bare name, and modifiers add a suffix: `--ui-text`, `--ui-text-strong`, `--ui-text-subtle`; `--ui-surface`, `--ui-surface-filled`, `--ui-surface-tonal`, `--ui-surface-inverse`. A family whose default depends on where it's read names each context instead: `--ui-font-size-body` for page text, `--ui-font-size-control` for controls. The line heights are named by how much room the text gets: `--ui-line-height-tight` for single lines, `--ui-line-height-compact` for labels, lists and captions, `--ui-line-height-body` for page text. Font weights are named by the job they style (`--ui-font-weight-body`, `-emphasis`, `-label`, `-heading`), so a theme sets the weight of a job, and families by `--ui-font-family-*`.
+- The default of a family is the bare name, and modifiers add a suffix: `--ui-text`, `--ui-text-strong`, `--ui-text-subtle`; `--ui-surface`, `--ui-surface-filled`, `--ui-surface-tonal`, `--ui-surface-inverse`. A family whose default depends on where it's read names each context instead: `--ui-font-size-body` for page text, `--ui-font-size-control` for controls.
 - `control` is anything a user operates (buttons, chips, toggles, tabs, fields), and `field` is the subset that holds a value. A `--ui-field-*` token exists only where fields differ from other controls, and the size tokens of each are aliases of `--ui-control-size*`.
 - A token that names a color by its job carries no suffix (`--ui-primary`, `--ui-selected`, `--ui-button-accent`). A token that names a property of a part ends in what it paints.
 - A component token ends in one of the `ENDINGS` in `src/component-api/token-names.ts`, and `tests/unit/css-properties.test.ts` fails on one that doesn't.
@@ -563,20 +459,15 @@ A released token keeps its name, which is also its `tokens.json` path, until the
 
 ### Naming custom properties
 
-Local `--_*` tokens follow the same suffixes as component tokens, so one word means one thing in every stylesheet:
+Local `--_*` tokens follow the same suffixes as component tokens, so one word means one thing in every stylesheet. `tests/unit/css-properties.test.ts` fails, with no allowlist, on the names these rules ban (`-border-radius`, `-height` and `-width` except a border or outline width, `-space`, `-tx`, `-ty`, `-dir`, `--_input-size` and a bare `-color`) in every `--_*` property and component token, and on a component token that doesn't end in one of the allowed suffixes.
 
-- `--_radius`, never `--_border-radius`.
-- Logical sizes only: `--_block-size`, `--_inline-size`, never `--_height` or `--_width`.
 - `--_size` is a control's size, the private side of the `--ui-*-size` tokens the size classes set: the height, and the width of a square control (`Avatar`, `Button`, `Checkbox`, `Radio`, `ToggleButton`). The CSS property it feeds (`block-size`, `min-block-size`, `inline-size`) doesn't change the name, and a part's size takes the part's prefix (`--_icon-size`, `--_thumb-size`, `--_track-block-size`). A box that isn't a control names its axis like the CSS property: `--_block-size` and `--_inline-size` (`Carousel`, `Drawer`), `--_max-inline-size` (`Dialog`, `Tooltip`), `--_min-block-size` (`Menu`). Never `--_input-size` or `--_min-height`.
 - `selected` names the chosen item (a selected tab, row, option or marker, a checked toggle button): `--_selected-bg-color`, `--_marker-selected-bg-color`. `active` only names the `:active` press, next to `hover`: `--_filled-active-bg-color`, `--_filled-hover-bg-color`.
 - A stylesheet that styles several components declares their shared properties once, and a component it styles sets them in its own file instead of declaring a second property for the same job: `card.css` declares `--_elevated-shadow` for `.ui-accordion`, `.ui-card` and `.ui-dialog`, and `dialog.css` sets it to `--ui-shadow-overlay`; `choice.css` declares `--_size` for `.ui-checkbox`, `.ui-radio` and `.ui-switch`, and `switch.css` sets it to the track height. Both `custom-properties` files document the property.
 - `-gap` is the distance between siblings, `-padding` an inset and `-margin` an outside offset. Never `-space`.
-- No abbreviations: `--_shift-x` and `--_direction`, never `--_tx` or `--_dir`.
 - A value that is neither a length nor a color is named by its type: `--_<part>-image`, `--_<part>-label`, `--_<part>-fraction`.
 - Job names carry no suffix, like the global tokens: `--_accent`, `--_on-accent`.
 - A line that stands in for a border keeps the border name even when a background draws it: the `Stepper` line, a background for its round caps, is `--_line-border-color`, like the `Timeline` line, and the `Divider` line is `--_divider-border-color`, like the dividers in `Accordion`, `List` and `Menu`.
-
-`tests/unit/css-properties.test.ts` fails, with no allowlist, on the names these rules ban (`-border-radius`, `-height` and `-width` except a border or outline width, `-space`, `-tx`, `-ty`, `-dir`, `--_input-size` and a bare `-color`) in every `--_*` property and component token, and on a component token that doesn't end in one of the endings of `src/component-api/token-names.ts`.
 
 ### Forced colors
 

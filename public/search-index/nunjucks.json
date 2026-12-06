@@ -3781,6 +3781,13 @@
     "url": "/nunjucks/guide/customizing/#check-unknown-token"
   },
   {
+    "id": "guide-customizing-nunjucks-check-unmeasured-contrast",
+    "title": "unmeasured-contrast",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/nunjucks/guide/customizing/#check-unmeasured-contrast"
+  },
+  {
     "id": "guide-migrating-nunjucks",
     "title": "Migrating from v5 to v6",
     "description": "The breaking changes in v6 and how to update your code, component by component.",

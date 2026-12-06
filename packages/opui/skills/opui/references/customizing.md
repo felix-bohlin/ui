@@ -219,3 +219,7 @@ Error. A switch token, such as `--ui-button-hover`, is set to a value none of it
 ### unknown-token
 
 Error. A `--ui-*` property `tokens.json` doesn't list, such as a misspelled one, which no stylesheet reads. The message names up to three tokens that share the most words with it, with small typos allowed, such as `--ui-button-hover` for `--ui-buton-hover`, and none when no token is close.
+
+### unmeasured-contrast
+
+Warning. A color token with a `promise` in `tokens.json`, such as `--ui-text` or `--ui-on-primary`, or one that stands in for it, such as `--ui-button-on-accent`, is set to a literal color, a color with no `var()` or a relative color with a fixed lightness. `theme.css` derives these colors from what they sit on, so the ratio holds in every mode. A literal replaces that, and the check doesn't measure contrast: paste the theme into the [Theme builder](https://opui.dev/theme-builder.md), whose contrast report measures each promise in light and dark mode at both contrast levels, then except the token with the ratio you measured. A stand-in sits on something the report doesn't measure, such as a button's own fill, so measure it in the browser. Brand colors such as `--ui-primary` have no promise of their own and pass: `--ui-on-primary` and `--ui-primary-text` follow them and keep their ratios. The rule names a token once, at its first literal line.

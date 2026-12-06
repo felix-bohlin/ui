@@ -2,7 +2,7 @@
  * Icons: Phosphor Icons 2.1.1 (MIT), Copyright (c) 2023 Phosphor Icons, https://phosphoricons.com
  * SVG files: @phosphor-icons/core. Components: @phosphor-icons/react (React), @phosphor-icons/vue (Vue).
  */
-@layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 @layer theme.palette, theme.base, theme.custom, theme.severity;
 
 @layer theme.custom {

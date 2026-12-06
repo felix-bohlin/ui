@@ -638,7 +638,7 @@ test("dist/opui.css starts with the layer order", () => {
     .trim()
     .split("\n")
   const css = readFileSync(path.join(unpacked, "dist/opui.css"), "utf8")
-  expect(layers[0]).toMatch(/^@layer openprops, theme, /)
+  expect(layers[0]).toMatch(/^@layer libraries, theme, /)
   expect(css.split("\n").slice(0, layers.length)).toEqual(layers)
 })
 
@@ -1216,7 +1216,7 @@ describe.each(FIXTURES)(
           : /<script type="module"/,
       )
       const css = cssIn(dist)
-      expect(css).toContain("@layer openprops")
+      expect(css).toContain("@layer libraries")
       expect(css).toContain(".ui-button")
       expect(lightDarkProblems(css)).toEqual([])
     })

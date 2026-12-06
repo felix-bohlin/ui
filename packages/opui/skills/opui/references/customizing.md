@@ -158,7 +158,7 @@ Prefer inputs like `--_accent` over outputs like `--_bg-color`, which freezes ev
 Unlayered CSS beats every [layer](https://opui.dev/html/guide/concepts.md#cascade-layers). With your own layers, add one after `utils`.
 
 ```css
-@layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils, overrides;
+@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils, overrides;
 @layer theme.palette, theme.base, theme.custom, theme.severity;
 
 @layer overrides {

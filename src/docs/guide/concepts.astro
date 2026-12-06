@@ -70,15 +70,17 @@ export const keywords = [
     <h2>Cascade layers</h2>
     <p>Every rule lives in a layer, ordered once in <code>layers.css</code>:</p>
     <Code
-      code={`@layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+      code={`@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 @layer theme.palette, theme.base, theme.custom, theme.severity;`}
       lang="css"
     />
     <LayerStack />
     <p>
       Your theme goes in <code>theme.custom</code>, your overrides unlayered or
-      after <code>utils</code>. Import <code>layers.css</code> first when you
-      import single files. See
+      after <code>utils</code>. Import another library's CSS into
+      <code>libraries</code>, with <code>layer(libraries)</code>, and every
+      layer after it wins. Import <code>layers.css</code> first when you import
+      single files. See
       <DocLink href="/guide/customizing#your-theme">Your theme</DocLink> and
       <DocLink href="/guide/customizing#unlayered-or-your-own-layer"
         >Unlayered or your own layer</DocLink

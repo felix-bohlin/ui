@@ -5,7 +5,7 @@ v6 has breaking changes for most components. If you only use the Astro or Vue co
 Update in this order:
 
 1. Upgrade Node to 22.12 or later, then update `opui-css`.
-2. Fix your imports: `layers.css` first, `choice.css` with the checkbox, radio and switch files, `compat.css` after the components, and `open-props.css` if your own CSS reads Open Props. See [Package and imports](#package-and-imports).
+2. Fix your imports: `layers.css` first, `choice.css` with the checkbox, radio and switch files, `compat.css` after the components, `open-props.css` if your own CSS reads Open Props, and `libraries` for the `openprops` layer. See [Package and imports](#package-and-imports).
 3. Add `ui-` to the theme tokens with the regular expressions in [Theme and tokens](#theme-and-tokens), and rename the tokens in its table.
 4. Find and replace the other renames. The [Renames table](https://opui.dev/html/guide/migrating/#renames) lists every one, with its section.
 5. Read the sections of the components you use, sorted by name.
@@ -78,6 +78,13 @@ The Vue type files are `types.vue-props.ts` instead of `types.d.vue.ts`, since T
 ```
 
 `opui-css/open-props` (`dist/op.css`) no longer includes Open Props' palette (`--palette-*` and `--color-1` to `--color-16`). If you load `op.css` on its own and read those properties, import `opui-css/core/palette.css` with `opui-css/css/theme.css`, which sets the palette primitives, and read the `--ui-` names (`--ui-palette-*` and `--ui-color-1` to `--ui-color-16`).
+
+The `openprops` layer is `libraries`, for Open Props and any other library's CSS that every opui layer should beat. Rename it where you import a library into it and where you declare the layer order yourself (see [Typography and rich text](#typography-and-rich-text)), or that library's CSS lands in a layer after `utils` and beats every component:
+
+```diff
+- @import "open-props/src/props.sizes.css" layer(openprops);
++ @import "open-props/src/props.sizes.css" layer(libraries);
+```
 
 The `types.solid.ts` files type the Solid 2 components in `opui-css/solid` instead of Solid 1 attributes, so they need `solid-js` and `@solidjs/web` 2. Import the props from the barrel:
 
@@ -1634,7 +1641,7 @@ Rich text styles live in a new `components.prose` layer, below `components.root`
 
 ```diff
 - @layer openprops, theme, normalize, components.root, components.extended, utils;
-+ @layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
++ @layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 + @layer theme.palette, theme.base, theme.custom, theme.severity;
 ```
 

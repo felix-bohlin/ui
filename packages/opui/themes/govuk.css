@@ -70,7 +70,7 @@
       clamp(1.25rem, 3.75vi, 1.875rem) * var(--ui-space-scale) / 1.25
     );
     --ui-field-affix-bg-color: var(--ui-surface-tonal);
-    --ui-field-border-color: light-dark(oklch(0.153 0 0), oklch(1 0 0));
+    --ui-field-border-strength: 100%;
     --ui-field-border-width: 2px;
     --ui-field-group-gap: calc(
       clamp(1.25rem, 3.75vi, 1.875rem) * var(--ui-space-scale) / 1.25

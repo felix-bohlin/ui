@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Locator, type Page } from "@playwright/test"
+import { checkTheme } from "../../packages/opui/bin/check-theme.mjs"
 import { iconTokensOf } from "../../src/utils/theme-icons"
 import { resolveDocument } from "../dtcg-resolver"
 import { axeNodes, instantScrolling, settle } from "./fixtures"
@@ -276,10 +277,106 @@ test("the export drawer holds the CSS", async ({ page }) => {
     "@layer theme.custom",
   )
   await expect(drawer.locator("[data-css]")).toContainText("--ui-radius: 0;")
+  await expect(drawer.locator("[data-exceptions-download]")).toBeHidden()
+  await expect(drawer.locator("[data-exceptions-note]")).toBeHidden()
   await drawer.locator("[data-css-copy]").click()
   await expect(drawer.locator("[data-css-status]")).toHaveText(
     /Copied theme\.css\.|Could not copy\./,
   )
+})
+
+test("the export drawer writes the exceptions for the pinned colors the contrast report measured passing", async ({
+  page,
+}) => {
+  await open(page)
+  const paste = page.locator('input[name="builder-paste"]')
+  await paste.fill(`@layer theme.custom {
+    :where(html, .ui-scope, .ui-contrast-more) {
+      --ui-button-on-accent: oklch(1 0 0);
+      --ui-field-border-color: light-dark(oklch(0.5 0 0), oklch(0.7 0 0));
+      --ui-text: light-dark(oklch(0.3 0 0), oklch(0.9 0 0));
+      --ui-text-subtle: light-dark(oklch(0.8 0 0), oklch(0.4 0 0));
+    }
+  }`)
+  await paste.dispatchEvent("change")
+  await expect(toast(page)).toHaveText(
+    "Loaded Default with 4 tokens from the CSS.",
+  )
+  await page.locator("[data-contrast]").click()
+  const report = page.locator("#builder-contrast")
+  await opened(report)
+  await expect(report.locator("[data-summary='warning']")).toBeVisible()
+  const lowest = async (token: string) =>
+    Math.min(
+      ...(
+        await report
+          .locator("tbody")
+          .filter({
+            has: page.locator(
+              ".preview-contrast-group .preview-contrast-token",
+              { hasText: new RegExp(`^${token}$`) },
+            ),
+          })
+          .locator(".preview-contrast-value")
+          .allTextContents()
+      ).map(Number),
+    )
+  const ratios = {
+    "--ui-field-border-color": await lowest("--ui-field-border-color"),
+    "--ui-text": await lowest("--ui-text"),
+    "--ui-text-subtle": await lowest("--ui-text-subtle"),
+  }
+  expect(ratios["--ui-field-border-color"]).toBeGreaterThanOrEqual(3)
+  expect(ratios["--ui-text"]).toBeGreaterThanOrEqual(4.5)
+  expect(ratios["--ui-text-subtle"]).toBeLessThan(4.5)
+  await page.keyboard.press("Escape")
+  await closed(report)
+
+  await page.getByRole("button", { name: "Export CSS" }).click()
+  const drawer = page.locator("#builder-export")
+  await opened(drawer)
+  await expect(drawer.locator("[data-exceptions-note]")).toBeVisible()
+  const [cssFile] = await Promise.all([
+    page.waitForEvent("download"),
+    drawer.locator("[data-css-download]").click(),
+  ])
+  const [exceptionsFile] = await Promise.all([
+    page.waitForEvent("download"),
+    drawer.locator("[data-exceptions-download]").click(),
+  ])
+  expect(exceptionsFile.suggestedFilename()).toBe("theme-exceptions.json")
+  await expect(drawer.locator("[data-css-status]")).toHaveText(
+    "Downloaded theme-exceptions.json, the pinned colors that pass in light, dark and more contrast.",
+  )
+  const css = readFileSync(await cssFile.path(), "utf8")
+  const exceptions = JSON.parse(
+    readFileSync(await exceptionsFile.path(), "utf8"),
+  )
+  const reason = (ratio: number) =>
+    `${Math.floor(ratio * 10) / 10}:1 or more against --ui-surface, measured in the Theme builder`
+  expect(exceptions).toEqual({
+    "unmeasured-contrast": {
+      "--ui-field-border-color": reason(ratios["--ui-field-border-color"]),
+      "--ui-text": reason(ratios["--ui-text"]),
+    },
+  })
+  const warned = (found: { rule: string; token: string }[]) =>
+    found
+      .filter(({ rule }) => rule === "unmeasured-contrast")
+      .map(({ token }) => token)
+      .toSorted()
+  expect(warned(checkTheme(css).problems)).toEqual([
+    "--ui-button-on-accent",
+    "--ui-field-border-color",
+    "--ui-text",
+    "--ui-text-subtle",
+  ])
+  const { excepted, problems } = checkTheme(css, { exceptions })
+  expect(warned(problems)).toEqual([
+    "--ui-button-on-accent",
+    "--ui-text-subtle",
+  ])
+  expect(warned(excepted)).toEqual(["--ui-field-border-color", "--ui-text"])
 })
 
 test("on a phone the preview opens as a sheet", async ({ page }) => {

@@ -535,7 +535,7 @@ When a component gains a shadow-only edge or a color-only state, it gets a block
 - `switch-ancestor` (error): a switch token with `queriedBy` is set on an ancestor of those components.
 - `switch-value` (error): a switch token takes one of its `options`.
 - `unknown-token` (error): every `--ui-*` property a theme sets is a token, and the message names the nearest tokens by shared name parts.
-- `unmeasured-contrast` (warning): a token with a contrast `promise`, or one that stands in for it through its `fallback`, isn't a literal color, since the check measures no ratio and a literal replaces the color `theme.base.css` derives to keep it. It names a token once, at its first literal line. The example themes' tokens with a promise of their own are excepted in the test because the token promises test in `tests/e2e/contrast.spec.ts` measures them.
+- `unmeasured-contrast` (warning): a token with a contrast `promise`, or one that stands in for it through its `fallback`, isn't a literal color, since the check measures no ratio and a literal replaces the color `theme.base.css` derives to keep it. It names a token once, at its first literal line. The example themes' tokens with a promise of their own are excepted in the test because the token promises test in `tests/e2e/contrast.spec.ts` measures them. The Theme builder's export runs the rule on its CSS and writes an exceptions file with an entry for each token it flags that the contrast report measured passing in all four modes (`src/utils/theme-exceptions.ts`).
 
 ### Switch values and `if()`
 

@@ -67,6 +67,15 @@ const setup = `@import "opui-css/css/imports.css";
           >token file</a
         >.
       </p>
+      <p data-exceptions-note hidden>
+        The check warns about each color <code>theme.css</code> pins in place of
+        one <code>theme.base.css</code> derives to keep its contrast, since it
+        doesn't measure contrast. Exceptions downloads
+        <code>theme-exceptions.json</code>, which excepts each one the contrast
+        report measured passing in light and dark mode at normal and more
+        contrast, with the lowest ratio it measured. Pass it with
+        <code>--exceptions</code>.
+      </p>
     </div>
 
     <div class="builder-css">
@@ -79,6 +88,9 @@ const setup = `@import "opui-css/css/imports.css";
         >
         <Button data-json-download size="small" variant="outlined"
           >Design tokens</Button
+        >
+        <Button data-exceptions-download hidden size="small" variant="outlined"
+          >Exceptions</Button
         >
       </div>
       <pre
@@ -94,7 +106,9 @@ const setup = `@import "opui-css/css/imports.css";
   import { exampleTheme } from "../../utils/example-themes"
   import { copyText } from "../../utils/storage"
   import { highlightCode } from "../../utils/syntax-highlight"
+  import { checkPromises, pageMore } from "../../utils/contrast"
   import { exportCss, themeFontIds, themeStore } from "../../utils/theme"
+  import { builderExceptions } from "../../utils/theme-exceptions"
   import { WEB_FONTS, firstFamily } from "../../utils/theme-fonts"
   import { iconExport } from "../../utils/theme-icons"
   import {
@@ -118,6 +132,12 @@ const setup = `@import "opui-css/css/imports.css";
     const status = section.querySelector<HTMLElement>("[data-css-status]")!
     const fontNote = section.querySelector<HTMLElement>("[data-font-note]")!
     const fontText = section.querySelector<HTMLElement>("[data-font-text]")!
+    const exceptionsButton = section.querySelector<HTMLElement>(
+      "[data-exceptions-download]",
+    )!
+    const exceptionsNote = section.querySelector<HTMLElement>(
+      "[data-exceptions-note]",
+    )!
     const GENERIC = new Set([
       "-apple-system",
       "blinkmacsystemfont",
@@ -133,6 +153,7 @@ const setup = `@import "opui-css/css/imports.css";
       "ui-serif",
     ])
     let css = ""
+    let exceptions = builderExceptions("", [])
     let timer = 0
     let frame = 0
 
@@ -181,6 +202,13 @@ const setup = `@import "opui-css/css/imports.css";
       highlightCode()
       const lines = css.trimEnd().split("\n").length
       meta.textContent = `${lines} lines`
+      exceptions = builderExceptions(
+        css,
+        pageMore() ? [] : checkPromises(document.body, theme),
+      )
+      const excepted = Object.keys(exceptions["unmeasured-contrast"]).length
+      exceptionsButton.hidden = excepted === 0
+      exceptionsNote.hidden = excepted === 0
       const fonts = fontsOf(theme)
       fontNote.hidden = fonts.named.length === 0 && fonts.custom.length === 0
       const list = (names: string[]) =>
@@ -257,6 +285,17 @@ const setup = `@import "opui-css/css/imports.css";
           "Downloaded theme.resolver.json, the tokens theme.css sets in light, dark and more contrast.",
         )
       })
+
+    exceptionsButton.addEventListener("click", () => {
+      download(
+        "theme-exceptions.json",
+        `${JSON.stringify(exceptions, null, 2)}\n`,
+        "application/json",
+      )
+      say(
+        "Downloaded theme-exceptions.json, the pinned colors that pass in light, dark and more contrast.",
+      )
+    })
 
     new MutationObserver(() => {
       if (drawer.open) render()

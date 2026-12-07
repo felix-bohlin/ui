@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 
 const helper = (file: string, init: string) => ({
-  content: `${readFileSync(new URL(`../../packages/opui/css/js/${file}`, import.meta.url), "utf8")}\n${init}`,
+  content: `${readFileSync(new URL(`../../packages/opui/elements/${file}`, import.meta.url), "utf8")}\n${init}`,
   type: "module",
 })
 

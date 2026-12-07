@@ -372,12 +372,12 @@ test("the tarball ships the package and nothing else", () => {
     "components/Button/Button.solid.tsx",
     "components/Button/Button.svelte",
     "components/Button/Button.vue",
-    "core/normalize.css",
     "css/compat.css",
     "css/compat/avatar.css",
     "css/components/button.css",
     "css/imports.css",
-    "css/js/checkbox.js",
+    "css/normalize.css",
+    "css/open-props.css",
     "dist/op.css",
     "dist/opui.baseline-2023.css",
     "dist/opui.components.css",
@@ -385,6 +385,7 @@ test("the tarball ships the package and nothing else", () => {
     "dist/opui.no-compat.css",
     "elements/callout.js",
     "elements/character-count.js",
+    "elements/checkbox.js",
     "elements/copy.js",
     "elements/file-upload.js",
     "elements/password-toggle.js",
@@ -395,7 +396,6 @@ test("the tarball ships the package and nothing else", () => {
     "elements/toaster.js",
     "env.d.ts",
     "icons/lucide.css",
-    "open-props.css",
     "package.json",
     "react/index.ts",
     "skills/opui/SKILL.md",
@@ -422,11 +422,13 @@ test("every entry point is in the tarball", () => {
     readFileSync(path.join(packageDir, "package.json"), "utf8"),
   )
   const targets = (entry: string, value: unknown): [string, string][] =>
-    typeof value === "string"
-      ? [[entry, value]]
-      : Object.values(value as object).flatMap((nested) =>
-          targets(entry, nested),
-        )
+    value === null
+      ? []
+      : typeof value === "string"
+        ? [[entry, value]]
+        : Object.values(value as object).flatMap((nested) =>
+            targets(entry, nested),
+          )
   const missing = [
     ...targets("style", manifest.style),
     ...Object.entries(manifest.bin).flatMap(([name, value]) =>
@@ -470,7 +472,7 @@ test("sideEffects keeps every file the package imports for its side effects or t
   const sample = ["*.css", "./elements/*.js"]
   expect(keptBy(sample, "css/components/button.css")).toBe(true)
   expect(keptBy(sample, "elements/copy.js")).toBe(true)
-  expect(keptBy(sample, "css/js/checkbox.js")).toBe(false)
+  expect(keptBy(sample, "elements/internal/nullish.js")).toBe(false)
   expect(
     sideEffectImports(
       "components/Copy/Copy.vue",
@@ -554,11 +556,11 @@ test("every entry point's types and the declarations they import resolve with bu
     "opui-css/tokens/default.resolver.json",
     "opui-css/vue",
     ...files
-      .filter((file) => /^(css\/js|elements)\/[^/]+\.js$/.test(file))
+      .filter((file) => /^elements\/[^/]+\.js$/.test(file))
       .map((file) => `opui-css/${file}`),
   ]
   expect(entries).toContain("opui-css/elements/toaster.js")
-  expect(entries).toContain("opui-css/css/js/checkbox.js")
+  expect(entries).toContain("opui-css/elements/checkbox.js")
   expect(
     (["Bundler", "Node16", "NodeNext"] as const).flatMap((resolution) => {
       const options = {
@@ -657,7 +659,7 @@ test("dist/op.css has no palette, as MIGRATING.md promises", () => {
     [...css.matchAll(/(?<![\w-])(--(?:color|palette)-[\w-]*)\s*:/g)].map(
       ([, name]) => name,
     ),
-    "open-props.css imports Open Props' palette again",
+    "css/open-props.css imports Open Props' palette again",
   ).toEqual([])
 })
 
@@ -727,6 +729,8 @@ describe("every opui-css specifier resolves in the tarball", () => {
     expect(exported("css/imports.css")).toBe(true)
     expect(exported("css/components/<name>.css")).toBe(true)
     expect(exported("elements/")).toBe(true)
+    expect(exported("elements/checkbox.js")).toBe(true)
+    expect(exported("elements/internal/nullish.js")).toBe(false)
     expect(exported("css/nope.css")).toBe(false)
     expect(exported("nope/")).toBe(false)
   })

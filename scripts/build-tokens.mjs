@@ -10,25 +10,27 @@ import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { buildTokens } from "../src/tokens/build.ts"
 import { EXPORT } from "../src/tokens/checks.ts"
+import { SHARED_SHEETS } from "./shared-sheets.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const THEME = "packages/opui/css/theme.base.css"
-const PALETTE = "packages/opui/core/theme.palette.css"
+const PALETTE = "packages/opui/css/theme.palette.css"
 const PACKAGE = "packages/opui/package.json"
 const TOKEN_EXPORTS = "packages/opui/tokens"
 const STYLESHEET_DIRS = [
-  "packages/opui/core",
   "packages/opui/css/compat",
   "packages/opui/css/components",
 ]
 
-export const stylesheets = (read = (dir) => readdirSync(join(root, dir))) =>
-  STYLESHEET_DIRS.flatMap((dir) =>
+export const stylesheets = (read = (dir) => readdirSync(join(root, dir))) => [
+  ...SHARED_SHEETS.filter((file) => file !== THEME),
+  ...STYLESHEET_DIRS.flatMap((dir) =>
     read(dir)
       .filter((file) => file.endsWith(".css"))
       .toSorted()
       .map((file) => `${dir}/${file}`),
-  )
+  ),
+]
 
 export const tokenExports = (read = (dir) => readdirSync(join(root, dir))) =>
   read(TOKEN_EXPORTS)

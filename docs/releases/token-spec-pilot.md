@@ -98,7 +98,7 @@ The first follow-up of section 11. `pnpm build-token-export` (`scripts/build-tok
 
 ## 3. The checks
 
-`pnpm check-tokens` runs `buildTokens()` on `theme.css` and the 71 stylesheets in `packages/opui/core/`, `packages/opui/css/compat/` and `packages/opui/css/components/`, and fails on each problem it returns, with the file, the line and what to change:
+`pnpm check-tokens` runs `buildTokens()` on `theme.css` and 72 stylesheets, the other shared sheets that `scripts/shared-sheets.mjs` lists and those in `packages/opui/css/compat/` and `packages/opui/css/components/`, and fails on each problem it returns, with the file, the line and what to change:
 
 - **The spec**: an `unset` in the entry's own words that names neither the first link of its chain nor a token that link reads; a chain through a local token without `unset`; a switch fallback that is none of its options; a contrast promise against a name that is no token. A name listed twice and an `extends` of a token no spec lists throw.
 - **`theme.css` against the spec, both ways**: a section no spec module covers; a line no entry lists, or one listed under another section; a token the spec lists that `theme.css` neither declares nor lists; an optional line for a declared token, and the reverse; an optional line that isn't the spec's first link or example; entries out of `theme.css` order.

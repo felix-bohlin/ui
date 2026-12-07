@@ -9,14 +9,14 @@ type Props = {
 const { file, from = "opui-css" } = Astro.props
 
 const css = `@import "${from}/css/layers.css";
-@import "${from}/core/theme.palette.css";
+@import "${from}/css/theme.palette.css";
 @import "${from}/css/theme.base.css";
-@import "${from}/core/normalize.css";
+@import "${from}/css/normalize.css";
 @import "${from}/css/components/button.css";
 @import "${from}/css/components/choice.css";
 @import "${from}/css/components/checkbox.css";
 @import "${from}/css/compat.css";
-@import "${from}/core/utils.css";`
+@import "${from}/css/utils.css";`
 ---
 
 <Code code={file ? `/* ${file} */\n${css}` : css} lang="css" />

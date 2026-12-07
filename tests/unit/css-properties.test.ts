@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { expect, test } from "vitest"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
+import { SHARED_SHEETS } from "../../scripts/shared-sheets.mjs"
 import { nameProblem } from "../../src/component-api/token-names"
 import { stripComments } from "../../src/utils/package-source"
 import { themeTokens } from "../../src/utils/theme-tokens"
@@ -9,10 +10,7 @@ const sheets = [
   ...readdirSync("packages/opui/css/components").map(
     (file) => `packages/opui/css/components/${file}`,
   ),
-  ...readdirSync("packages/opui/core").map(
-    (file) => `packages/opui/core/${file}`,
-  ),
-  "packages/opui/css/theme.base.css",
+  ...SHARED_SHEETS,
 ].filter((file) => file.endsWith(".css"))
 
 const components = [

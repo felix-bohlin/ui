@@ -230,7 +230,7 @@
     }
   }
 
-  /* Scroll-lock is provided by the shared `.ui-scroll-lock` utility in core/utils.css. */
+  /* Scroll-lock is provided by the shared `.ui-scroll-lock` utility in css/utils.css. */
   @media (width < 31.25rem) {
     html:has(
       dialog.ui-drawer.ui-backdrop-transparent:is(:modal, .ui-scroll-lock[open])

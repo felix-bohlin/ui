@@ -1,9 +1,8 @@
 ---
 name: css
-description: Reviews the package CSS in packages/opui/css and packages/opui/core for quality and for modern CSS. Use after changing a stylesheet, or to audit one or all components. Reports findings, never edits.
+description: Reviews the package CSS in packages/opui/css for quality and for modern CSS. Use after changing a stylesheet, or to audit one or all components. Reports findings, never edits.
 tools: Read, Grep, Glob, Bash
 paths:
-  - packages/opui/core/**
   - packages/opui/css/**
 ---
 
@@ -18,7 +17,7 @@ You review the CSS of the opui package.
 
 ## Scope
 
-The files you are given, or `git diff --name-only` against the base branch when you are given none. For a full audit: `packages/opui/css/components/*.css`, `packages/opui/core/*.css` and `packages/opui/css/theme.base.css`.
+The files you are given, or `git diff --name-only` against the base branch when you are given none. For a full audit: `packages/opui/css/components/*.css` and `packages/opui/css/*.css`.
 
 ## Already checked by tools
 

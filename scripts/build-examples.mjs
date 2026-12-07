@@ -1671,10 +1671,10 @@ const HTML_SCRIPT_RULES = [
         .map((path) => `import "opui-css/${path}"`),
   },
   {
-    covers: (path) => path === "css/js/checkbox.js",
+    covers: (path) => path === "elements/checkbox.js",
     lines: (elements) =>
       elements.some(({ attrs }) => attrs.has("data-indeterminate"))
-        ? ['import "opui-css/css/js/checkbox.js"']
+        ? ['import "opui-css/elements/checkbox.js"']
         : [],
   },
   {

@@ -1,4 +1,4 @@
-import checkboxJs from "@opui/css/js/checkbox.js?url"
+import checkboxJs from "@opui/elements/checkbox.js?url"
 
 const elements = import.meta.glob<string>(
   "../../packages/opui/elements/**/*.js",
@@ -45,7 +45,7 @@ const scopes = Object.fromEntries(
 export const importMap = JSON.stringify({
   imports: Object.fromEntries(
     [
-      ["opui-css/css/js/checkbox.js", checkboxJs],
+      ["opui-css/elements/checkbox.js", checkboxJs],
       ...Object.entries(elements)
         .filter(([path]) => !path.includes("/internal/"))
         .map(([path, url]) => [

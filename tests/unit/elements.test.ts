@@ -65,13 +65,14 @@ test("the icon reader flags an icon that isn't a token", () => {
   ).toEqual([])
 })
 
-test("the elements and the css/js scripts import in Node, which has no DOM", () => {
+test("the elements and their scripts import in Node, which has no DOM", () => {
   const sample = "data:text/javascript,document.title"
   expect(Object.keys(importErrors([sample]))).toEqual([sample])
 
   const scripts = globSync(
-    "packages/opui/{css/js,elements,elements/internal}/*.js",
+    "packages/opui/{elements,elements/internal}/*.js",
   ).toSorted()
+  expect(scripts).toContain("packages/opui/elements/checkbox.js")
   expect(scripts).toContain("packages/opui/elements/internal/field-part.js")
   expect(
     importErrors(scripts.map((file) => pathToFileURL(file).href)),

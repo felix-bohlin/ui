@@ -453,7 +453,7 @@ A new token follows the naming model, so each word means one thing. `tests/unit/
 A released token keeps its name, which is also its `tokens.json` path, until the next major. A rename within a major keeps the old name working until then:
 
 - Add the old name to `DEPRECATED_TOKENS` in `src/tokens/renamed.ts`, with the new name, the release that renames it as `since` and the next major as `removeIn`, and rename the spec entry in its section.
-- A declared token reads the old name first: `--new: var(--old, <value>)` on every declaration in `theme.base.css` or `core/theme.palette.css`. Every read of an optional token does: `var(--new, var(--old, <fallback>))`. The build strips these fallbacks before its other checks, and `deprecationProblems` in `src/tokens/deprecated.ts` fails on a missing one, on the old name read anywhere else and on a token a style query reads, which keeps its name until the major.
+- A declared token reads the old name first: `--new: var(--old, <value>)` on every declaration in `theme.base.css` or `css/theme.palette.css`. Every read of an optional token does: `var(--new, var(--old, <fallback>))`. The build strips these fallbacks before its other checks, and `deprecationProblems` in `src/tokens/deprecated.ts` fails on a missing one, on the old name read anywhere else and on a token a style query reads, which keeps its name until the major.
 - Run `pnpm build-token-export`. `tokens.json` lists the old name after the new one with `status: "deprecated"`, and it and the resolver files give it `$deprecated` and the alias of the new token. `npx opui-css check` warns on it (`deprecated-token`).
 - Once the package version reaches `removeIn`, `pnpm check-tokens` fails until the old name moves to `RENAMED_TOKENS`, its fallbacks are gone and a `Breaking` entry names it. The check then reports it as `renamed-token`.
 
@@ -553,7 +553,7 @@ When a component gains a shadow-only edge or a color-only state, it gets a block
 
 - **Root components** declare `components.root`: base rules shared by several roots (`card.css` for `.ui-accordion`, `.ui-card` and `.ui-dialog`, and the parts of `.ui-dialog` and `.ui-drawer`, `anchor.css` for `.ui-anchor` and `.ui-tooltip`, `choice.css` for the checkbox, radio and switch) and per-component rules, none of which has to beat another component's rules on the same element. `typography.css` also declares `components.prose`, the classless rich text below every component.
 - **Extended components** declare `components.extended` for the rules that must beat another component's rules on the same element (a `Dialog` on top of `card.css`, a `Tooltip` on top of `anchor.css`, a `Menu` or a field's select over `list.css` and `field.css`), and `components.root` for rules that must not (the dense `List` sizes for a `Checkbox`, which an explicit size class on the checkbox has to beat).
-- **Utilities** declare `utils`: `layout.css`, whose classes beat every component, like `core/utils.css`.
+- **Utilities** declare `utils`: `layout.css`, whose classes beat every component, like `css/utils.css`.
 
 A new stylesheet goes in the group of the layer it declares, and a file that needs a layer its group doesn't allow moves group instead of opening the layer. `tests/unit/layers.test.ts` also checks the import order within a group, including `BUILDS_ON`, the stylesheets that must follow the one they extend.
 

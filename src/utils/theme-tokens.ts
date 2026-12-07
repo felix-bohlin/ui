@@ -1,4 +1,4 @@
-import paletteSource from "@opui/core/theme.palette.css?raw"
+import paletteSource from "@opui/css/theme.palette.css?raw"
 import themeSource from "@opui/css/theme.base.css?raw"
 import { tokenCatalog } from "../tokens/catalog"
 import { TOKEN_SECTIONS } from "../tokens/sections"

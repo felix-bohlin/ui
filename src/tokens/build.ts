@@ -29,7 +29,7 @@ const BUILDER_TOKENS = "src/utils/theme-builder-tokens.json"
 const LOCAL_DEFAULTS = "src/component-api/local-defaults.json"
 const TIER_COUNTS = "src/tokens/tier-counts.json"
 const THEME = "packages/opui/css/theme.base.css"
-const PALETTE = "packages/opui/core/theme.palette.css"
+const PALETTE = "packages/opui/css/theme.palette.css"
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 

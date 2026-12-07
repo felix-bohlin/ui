@@ -22,8 +22,7 @@ const currentProps = (source: string, component: string) =>
     ]),
   )
 
-const currentClasses = () =>
-  classNamesIn(["packages/opui/css", "packages/opui/core"])
+const currentClasses = () => classNamesIn(["packages/opui/css"])
 
 const unloggedProps = (
   props: Record<string, Record<string, string[]>>,

@@ -220,7 +220,7 @@ test("classes added since the last release are named in the CHANGELOG", () => {
   const named = namedIn(sinceRelease(releasedApi.version))
   const released = new Set(releasedApi.classes)
   expect(
-    [...classNamesIn(["packages/opui/css", "packages/opui/core"])]
+    [...classNamesIn(["packages/opui/css"])]
       .filter((name) => !released.has(name) && !named(name))
       .toSorted(),
     "name each class in backticks in an entry of the unreleased version",

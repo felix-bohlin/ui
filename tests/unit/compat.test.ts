@@ -53,7 +53,7 @@ const coreConditionsOf = (root: Root) => {
   return found
 }
 
-const CORE = ["packages/opui/core/normalize.css", `${CSS}/theme.base.css`]
+const CORE = [`${CSS}/normalize.css`, `${CSS}/theme.base.css`]
 const coreCss = CORE.map((file) => readFileSync(file, "utf8")).join("\n")
 const coreConditions = coreConditionsOf(postcss.parse(coreCss))
 

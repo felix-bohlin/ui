@@ -9,10 +9,9 @@ import { formatCode } from "./format.mjs"
 const root = fileURLToPath(new URL("..", import.meta.url))
 const opuiDir = join(root, "packages/opui")
 const srcDir = join(root, "src")
-const openPropsEntry = join(opuiDir, "open-props.css")
+const openPropsEntry = join(opuiDir, "css/open-props.css")
 const compatDir = join(opuiDir, "css/compat")
 const componentsDir = join(opuiDir, "css/components")
-const coreDir = join(opuiDir, "core")
 const docsDir = join(srcDir, "component-api/custom-properties")
 const allowlistFile = join(root, "scripts/css-vars-allowlist.json")
 
@@ -343,7 +342,7 @@ const main = async () => {
           ({ file }) =>
             file.startsWith(componentsDir) ||
             dirname(file) === compatDir ||
-            file === join(coreDir, "normalize.css"),
+            file === join(opuiDir, "css/normalize.css"),
         )
         .map(async ({ file, read }) => [
           relative(opuiDir, file),

@@ -135,12 +135,12 @@ mv package opui`}
     <Code
       code={`@import "./opui/css/layers.css";
 
-@import "./opui/core/theme.palette.css";
+@import "./opui/css/theme.palette.css";
 @import "./opui/css/theme.base.css";
-@import "./opui/core/normalize.css";
+@import "./opui/css/normalize.css";
 @import "./opui/css/components.css";
 @import "./opui/css/compat.css";
-@import "./opui/core/utils.css";`}
+@import "./opui/css/utils.css";`}
       lang="css"
     />
     <p>
@@ -152,10 +152,6 @@ mv package opui`}
       <AccordionContent>
         <Code
           code={`opui
-├─ core
-│  ├─ normalize.css
-│  ├─ theme.palette.css
-│  └─ utils.css
 ├─ css
 │  ├─ compat
 │  │  ├─ avatar.css
@@ -163,13 +159,15 @@ mv package opui`}
 │  ├─ components
 │  │  ├─ accordion.css
 │  │  └─ ...
-│  ├─ js
-│  │  └─ checkbox.js
 │  ├─ compat.css
 │  ├─ components.css
 │  ├─ imports.css
 │  ├─ layers.css
-│  └─ theme.base.css
+│  ├─ normalize.css
+│  ├─ open-props.css
+│  ├─ theme.base.css
+│  ├─ theme.palette.css
+│  └─ utils.css
 ├─ dist
 │  ├─ op.css
 │  ├─ opui.baseline-2023.css
@@ -178,6 +176,7 @@ mv package opui`}
 │  ├─ opui.css
 │  └─ opui.no-compat.css
 ├─ elements
+│  ├─ checkbox.js
 │  ├─ step-button.js
 │  └─ ...
 ├─ themes
@@ -187,12 +186,11 @@ mv package opui`}
 │  ├─ material.css
 │  ├─ shadcn.css
 │  └─ vice-city.css
-├─ open-props.css
 └─ tokens.json`}
           lang="text"
         />
         <p>
-          <code>dist/op.css</code> and <code>open-props.css</code> are Open
+          <code>dist/op.css</code> and <code>css/open-props.css</code> are Open
           Props, optional, for your own CSS. <code>themes/</code> holds the
           <DocLink href="/guide/customizing#example-themes"
             >example themes</DocLink

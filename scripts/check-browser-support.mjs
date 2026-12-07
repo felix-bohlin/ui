@@ -1,6 +1,5 @@
 import { realpathSync } from "node:fs"
-import { readdir, readFile } from "node:fs/promises"
-import { join } from "node:path"
+import { readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import postcss from "postcss"
 
@@ -11,6 +10,7 @@ import {
   SHARED_FEATURES,
 } from "../src/utils/browser-support.ts"
 import { loadCatalog } from "./catalog.mjs"
+import { SHARED_SHEETS } from "./shared-sheets.mjs"
 
 /** @param {{ core?: string[], detected: string[], ignore?: string[] }} page */
 export const exceptionProblems = ({ core = [], detected, ignore = [] }) => ({
@@ -63,20 +63,10 @@ export const unusedSharedFeatures = (source) =>
     return !detect(source)
   })
 
-const sharedSheets = async () => {
-  const coreDir = fileURLToPath(
-    new URL("../packages/opui/core", import.meta.url),
+const sharedSheets = async () =>
+  SHARED_SHEETS.map((file) =>
+    fileURLToPath(new URL(`../${file}`, import.meta.url)),
   )
-  return [
-    ...(await readdir(coreDir))
-      .filter((file) => file.endsWith(".css"))
-      .toSorted()
-      .map((file) => join(coreDir, file)),
-    ...["layers.css", "theme.base.css"].map((file) =>
-      fileURLToPath(new URL(`../packages/opui/css/${file}`, import.meta.url)),
-    ),
-  ]
-}
 
 const report = (heading, entries) => {
   if (entries.length === 0) return
@@ -136,7 +126,7 @@ const main = async () => {
     fallbackUnneeded,
   )
   report(
-    "SHARED_FEATURES in src/utils/browser-support.ts lists ids that packages/opui/core, css/layers.css and css/theme.base.css don't use, which every page counts into its browser versions. Remove them, or detect the id with a pattern in packages/opui/scripts/features.mjs or SHARED_DETECTORS in scripts/check-browser-support.mjs:",
+    "SHARED_FEATURES in src/utils/browser-support.ts lists ids that the shared sheets in scripts/shared-sheets.mjs don't use, which every page counts into its browser versions. Remove them, or detect the id with a pattern in packages/opui/scripts/features.mjs or SHARED_DETECTORS in scripts/check-browser-support.mjs:",
     unusedShared,
   )
 

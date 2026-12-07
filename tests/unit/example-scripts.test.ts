@@ -35,7 +35,7 @@ const HOOKS = [
     hook: "an input[data-indeterminate]",
     module: (element: Element) =>
       element.tagName === "input" && hasAttribute(element, "data-indeterminate")
-        ? "opui-css/css/js/checkbox.js"
+        ? "opui-css/elements/checkbox.js"
         : undefined,
   },
   {
@@ -170,7 +170,7 @@ describe("example scripts", () => {
         name: "a/Hooks",
       }),
     ).toEqual([
-      'a/Hooks.html has an input[data-indeterminate] but doesn\'t import "opui-css/css/js/checkbox.js"',
+      'a/Hooks.html has an input[data-indeterminate] but doesn\'t import "opui-css/elements/checkbox.js"',
     ])
     expect(
       problemsOf({

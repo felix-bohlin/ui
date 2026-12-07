@@ -23,9 +23,8 @@ The project is managed as a monorepo with two main parts:
   - `astro/`: Public entry point and barrel exports for Astro-based projects.
   - `bin/`: The `opui-css` command, which copies the agent skill into a project.
   - `components/`: UI components organized by folder. Each folder contains the Astro, Nunjucks, React, Solid, Svelte and Vue templates (e.g., `Button.astro`, `Button.njk`, `Button.react.tsx`, `Button.solid.tsx`, `Button.svelte`, `Button.vue`) and their types. `pnpm build-components` compiles the Nunjucks, React, Solid, Svelte and Vue files and the type files from the Astro file, `types.ts` and `types.astro.ts`.
-  - `core/`: Normalize, palette and utility classes.
-  - `css/`: Component styles, theme, layer order, entry-point imports and the HTML helper scripts in `css/js/`.
-  - `elements/`: Custom elements for the components that need a script, one module each.
+  - `css/`: Every source stylesheet: the layer order, the theme and palette, the reset, the component styles and their browser fallbacks, the utility classes, the Open Props entry and the entry-point imports.
+  - `elements/`: The scripts of the components that need one: a custom element each, and helpers such as the indeterminate checkbox and closing on navigation.
   - `react/`: Public entry point and barrel exports for React-based projects.
   - `scripts/`: The build that writes the pre-bundled CSS and the compiled React, Solid, Svelte and Vue entry points to `dist/`.
   - `skills/`: The agent skill shipped with the package. `skills/opui/references` is generated.

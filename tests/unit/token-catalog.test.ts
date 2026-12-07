@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import paletteSource from "@opui/core/theme.palette.css?raw"
+import paletteSource from "@opui/css/theme.palette.css?raw"
 import themeSource from "@opui/css/theme.base.css?raw"
 import { describe, expect, expectTypeOf, test } from "vitest"
 import { stylesheets } from "../../scripts/build-tokens.mjs"

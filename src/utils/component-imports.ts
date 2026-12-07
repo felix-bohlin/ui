@@ -22,7 +22,6 @@ const packageFiles = Object.fromEntries(
     import.meta.glob<string>(
       [
         "../../packages/opui/components/**/*.{astro,njk,svelte,ts,tsx,vue}",
-        "../../packages/opui/css/js/*.js",
         "../../packages/opui/elements/**/*.js",
       ],
       { eager: true, import: "default", query: "?raw" },

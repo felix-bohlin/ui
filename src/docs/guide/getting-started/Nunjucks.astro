@@ -65,7 +65,6 @@ export default (eleventyConfig) => {
     <Code
       code={`// eleventy.config.mjs
 eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/core": "opui/core",
   "node_modules/opui-css/css": "opui/css",
 })
 eleventyConfig.addPassthroughCopy("css")`}
@@ -146,7 +145,6 @@ const env = configure(nunjucks.configure("views"))`}
     <Code
       code={`// eleventy.config.mjs
 eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/css/js": "opui/css/js",
   "node_modules/opui-css/elements": "opui/elements",
 })`}
       lang="js"

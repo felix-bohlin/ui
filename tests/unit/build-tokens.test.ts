@@ -35,7 +35,7 @@ const opui = (name: string) =>
 test("theme.base.css and the stylesheets follow the token spec", () => {
   expect(sheets).toContain("packages/opui/css/components/drawer.css")
   expect(sheets).toContain("packages/opui/css/compat/drawer.css")
-  expect(sheets).toContain("packages/opui/core/normalize.css")
+  expect(sheets).toContain("packages/opui/css/normalize.css")
   expect(exports).toContain("packages/opui/tokens/bootstrap.resolver.json")
   expect(exports).toContain("packages/opui/tokens/default.resolver.json")
   expect(problems).toEqual([])
@@ -132,7 +132,7 @@ test("every token has a design token type, unless the format has none for it", (
 
 test("lists every token that says in its own words what an unset theme gets, though its fallback has a chain", () => {
   expect(
-    specTokens(readFileSync("packages/opui/core/theme.palette.css", "utf8"))
+    specTokens(readFileSync("packages/opui/css/theme.palette.css", "utf8"))
       .filter((token) => token.unset !== undefined && token.chain.length > 0)
       .map((token) => token.name)
       .toSorted(),
@@ -184,7 +184,7 @@ test("lists every token that says in its own words what an unset theme gets, tho
 
 test("tokens.json marks the optional tokens that change the output by being set at all as presence", () => {
   const presence = specTokens(
-    readFileSync("packages/opui/core/theme.palette.css", "utf8"),
+    readFileSync("packages/opui/css/theme.palette.css", "utf8"),
   )
     .filter((token) => token.presence)
     .map((token) => token.name)

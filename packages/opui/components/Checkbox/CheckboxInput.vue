@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import "../../css/js/checkbox.js"
+import "../../elements/checkbox.js"
 import { type IntrinsicElementAttributes } from "vue"
 import { useBound, useRestAttrs } from "../vue"
 import { defined } from "../attrs"

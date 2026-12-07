@@ -45,7 +45,7 @@ const TOKENS_JSON = `${PACKAGE}/tokens.json`
 const catalogOf = (read) =>
   tokenCatalog({
     palette: withoutShims(
-      read(`${PACKAGE}/core/theme.palette.css`),
+      read(`${PACKAGE}/css/theme.palette.css`),
       DEPRECATED_TOKENS,
     ),
     theme: withoutShims(

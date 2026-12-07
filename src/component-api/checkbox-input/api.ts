@@ -8,32 +8,32 @@ export default {
     react: [
       {
         description:
-          "A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then.",
-        fallback: "Import `opui-css/css/js/checkbox.js` in the page.",
+          "A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then.",
+        fallback: "Import `opui-css/elements/checkbox.js` in the page.",
         prop: "indeterminate",
       },
     ],
     solid: [
       {
         description:
-          "A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs.",
-        fallback: "Import `opui-css/css/js/checkbox.js` in the page.",
+          "A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs.",
+        fallback: "Import `opui-css/elements/checkbox.js` in the page.",
         prop: "indeterminate",
       },
     ],
     svelte: [
       {
         description:
-          "A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs.",
-        fallback: "Import `opui-css/css/js/checkbox.js` in the page.",
+          "A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs.",
+        fallback: "Import `opui-css/elements/checkbox.js` in the page.",
         prop: "indeterminate",
       },
     ],
     vue: [
       {
         description:
-          "A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs.",
-        fallback: "Import `opui-css/css/js/checkbox.js` in the page.",
+          "A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs.",
+        fallback: "Import `opui-css/elements/checkbox.js` in the page.",
         prop: "indeterminate",
       },
     ],

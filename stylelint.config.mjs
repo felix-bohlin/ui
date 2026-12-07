@@ -54,9 +54,9 @@ export default {
     },
     {
       files: [
-        "packages/opui/core/*.css",
         "packages/opui/css/compat/*.css",
         "packages/opui/css/components/*.css",
+        "packages/opui/css/{normalize,theme.palette,utils}.css",
       ],
       rules: { "opui/unused-classes": true },
     },
@@ -65,7 +65,7 @@ export default {
       rules: { "property-disallowed-list": PHYSICAL },
     },
     {
-      files: ["packages/opui/core/normalize.css"],
+      files: ["packages/opui/css/normalize.css"],
       rules: {
         "opui/motion-duration": [
           true,

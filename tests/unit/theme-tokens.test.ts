@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
-import paletteSource from "@opui/core/theme.palette.css?raw"
+import paletteSource from "@opui/css/theme.palette.css?raw"
 import themeSource from "@opui/css/theme.base.css?raw"
 import { describe, expect, test } from "vitest"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
@@ -8,6 +8,7 @@ import {
   THEME_RULES,
   tokenData,
 } from "../../packages/opui/bin/theme-rules.mjs"
+import { SHARED_SHEETS } from "../../scripts/shared-sheets.mjs"
 import {
   generate,
   stylesheets as tokenSheets,
@@ -43,9 +44,7 @@ const componentReads = [
   ...readdirSync("packages/opui/css/components").map(
     (file) => `packages/opui/css/components/${file}`,
   ),
-  ...readdirSync("packages/opui/core").map(
-    (file) => `packages/opui/core/${file}`,
-  ),
+  ...SHARED_SHEETS.filter((file) => !file.endsWith("/theme.base.css")),
 ]
   .filter((file) => file.endsWith(".css"))
   .flatMap((file) => scanStylesheet(readFileSync(file, "utf8")).reads)

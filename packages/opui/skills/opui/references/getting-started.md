@@ -99,12 +99,12 @@ Each component page lists the files it needs under Installation.
 
 1. `css/layers.css` The layer order First
 2. `dist/op.css` Open Props for your own CSS Optional
-3. `core/theme.palette.css` 16 color steps from your hue
+3. `css/theme.palette.css` 16 color steps from your hue
 4. `css/theme.base.css` The tokens components read
-5. `core/normalize.css` Reset and focus ring
+5. `css/normalize.css` Reset and focus ring
 6. `css/components.css` Every component, or one file each from css/components/
 7. `css/compat.css` Browser fallbacks Optional
-8. `core/utils.css` Screen reader, motion and contrast classes Last
+8. `css/utils.css` Screen reader, motion and contrast classes Last
 
 Import them top to bottom. `css/imports.css` holds all but Open Props, and `dist/opui.css`, also on the CDN, all of them.
 
@@ -138,14 +138,14 @@ Or import only the parts you use:
 
 ```css
 @import "opui-css/css/layers.css";
-@import "opui-css/core/theme.palette.css";
+@import "opui-css/css/theme.palette.css";
 @import "opui-css/css/theme.base.css";
-@import "opui-css/core/normalize.css";
+@import "opui-css/css/normalize.css";
 @import "opui-css/css/components/button.css";
 @import "opui-css/css/components/choice.css";
 @import "opui-css/css/components/checkbox.css";
 @import "opui-css/css/compat.css";
-@import "opui-css/core/utils.css";
+@import "opui-css/css/utils.css";
 ```
 
 Keep the order from [What's in the CSS](#whats-in-the-css), and add `choice.css` with `checkbox.css`, `radio.css` or `switch.css`.
@@ -178,12 +178,12 @@ Then import the files:
 ```css
 @import "./opui/css/layers.css";
 
-@import "./opui/core/theme.palette.css";
+@import "./opui/css/theme.palette.css";
 @import "./opui/css/theme.base.css";
-@import "./opui/core/normalize.css";
+@import "./opui/css/normalize.css";
 @import "./opui/css/components.css";
 @import "./opui/css/compat.css";
-@import "./opui/core/utils.css";
+@import "./opui/css/utils.css";
 ```
 
 If your own CSS reads Open Props, import `./opui/dist/op.css` right after `layers.css`.
@@ -192,10 +192,6 @@ The files in the package
 
 ```text
 opui
-├─ core
-│  ├─ normalize.css
-│  ├─ theme.palette.css
-│  └─ utils.css
 ├─ css
 │  ├─ compat
 │  │  ├─ avatar.css
@@ -203,13 +199,15 @@ opui
 │  ├─ components
 │  │  ├─ accordion.css
 │  │  └─ ...
-│  ├─ js
-│  │  └─ checkbox.js
 │  ├─ compat.css
 │  ├─ components.css
 │  ├─ imports.css
 │  ├─ layers.css
-│  └─ theme.base.css
+│  ├─ normalize.css
+│  ├─ open-props.css
+│  ├─ theme.base.css
+│  ├─ theme.palette.css
+│  └─ utils.css
 ├─ dist
 │  ├─ op.css
 │  ├─ opui.baseline-2023.css
@@ -218,6 +216,7 @@ opui
 │  ├─ opui.css
 │  └─ opui.no-compat.css
 ├─ elements
+│  ├─ checkbox.js
 │  ├─ step-button.js
 │  └─ ...
 ├─ themes
@@ -227,11 +226,10 @@ opui
 │  ├─ material.css
 │  ├─ shadcn.css
 │  └─ vice-city.css
-├─ open-props.css
 └─ tokens.json
 ```
 
-`dist/op.css` and `open-props.css` are Open Props, optional, for your own CSS. `themes/` holds the [example themes](https://opui.dev/html/guide/customizing.md#example-themes) and `tokens.json` the [design tokens](https://opui.dev/html/guide/theme-tokens.md#tokens-json).
+`dist/op.css` and `css/open-props.css` are Open Props, optional, for your own CSS. `themes/` holds the [example themes](https://opui.dev/html/guide/customizing.md#example-themes) and `tokens.json` the [design tokens](https://opui.dev/html/guide/theme-tokens.md#tokens-json).
 
 ### Install via CDN
 
@@ -254,7 +252,7 @@ A few features need a script in plain HTML:
 | [Copy](https://opui.dev/html/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
 | [Dismissible callout](https://opui.dev/html/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
 | [File upload](https://opui.dev/html/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
-| [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | `opui-css/css/js/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
+| [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | `opui-css/elements/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
 | [Step button](https://opui.dev/html/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
 | [Password toggle](https://opui.dev/html/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
 | [Reactions](https://opui.dev/html/components/message.md#saving-reactions) | `opui-css/elements/reactions.js` | Asks your server before a reaction changes |
@@ -506,7 +504,6 @@ Copy the CSS folders and your own `css` folder to your site:
 
 ```js
 eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/core": "opui/core",
   "node_modules/opui-css/css": "opui/css",
 })
 eleventyConfig.addPassthroughCopy("css")
@@ -516,14 +513,14 @@ List the files in a CSS file, and link it instead of `opui.css`:
 
 ```css
 @import "/opui/css/layers.css";
-@import "/opui/core/theme.palette.css";
+@import "/opui/css/theme.palette.css";
 @import "/opui/css/theme.base.css";
-@import "/opui/core/normalize.css";
+@import "/opui/css/normalize.css";
 @import "/opui/css/components/button.css";
 @import "/opui/css/components/choice.css";
 @import "/opui/css/components/checkbox.css";
 @import "/opui/css/compat.css";
-@import "/opui/core/utils.css";
+@import "/opui/css/utils.css";
 ```
 
 ### Without Eleventy
@@ -569,7 +566,7 @@ The macros render markup only. A few features need a script:
 | [Copy](https://opui.dev/nunjucks/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
 | [Dismissible callout](https://opui.dev/nunjucks/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
 | [File upload](https://opui.dev/nunjucks/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
-| [Indeterminate checkbox](https://opui.dev/nunjucks/components/checkbox.md#indeterminate) | `opui-css/css/js/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
+| [Indeterminate checkbox](https://opui.dev/nunjucks/components/checkbox.md#indeterminate) | `opui-css/elements/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
 | [Step button](https://opui.dev/nunjucks/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
 | [Password toggle](https://opui.dev/nunjucks/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
 | [Reactions](https://opui.dev/nunjucks/components/message.md#saving-reactions) | `opui-css/elements/reactions.js` | Asks your server before a reaction changes |
@@ -581,7 +578,6 @@ Without a bundler, copy the scripts to your site:
 
 ```js
 eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/css/js": "opui/css/js",
   "node_modules/opui-css/elements": "opui/elements",
 })
 ```
@@ -758,8 +754,8 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 | [`CardHeader`](https://opui.dev/react/components/card.md) | Yes | Yes | Yes | - |
 | [`Carousel`](https://opui.dev/react/components/carousel.md) | Yes | Yes | Yes | - |
 | [`CharacterCount`](https://opui.dev/react/components/field.md) | Yes | Yes | No | - |
-| [`Checkbox`](https://opui.dev/react/components/checkbox.md) | Yes | No | Yes | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`CheckboxInput`](https://opui.dev/react/components/checkbox.md) | Yes | No | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Checkbox`](https://opui.dev/react/components/checkbox.md) | Yes | No | Yes | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/elements/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/react/components/checkbox.md) | Yes | No | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/elements/checkbox.js` in the page. |
 | [`Chip`](https://opui.dev/react/components/chip.md) | Yes | Yes | Yes | - |
 | [`ControlGroup`](https://opui.dev/react/components/control-group.md) | Yes | Yes | Yes | - |
 | [`Copy`](https://opui.dev/react/components/copy.md) | Yes | Yes | No | - |
@@ -968,8 +964,8 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 | [`CardHeader`](https://opui.dev/solid/components/card.md) | Yes | Yes | - |
 | [`Carousel`](https://opui.dev/solid/components/carousel.md) | Yes | Yes | - |
 | [`CharacterCount`](https://opui.dev/solid/components/field.md) | Yes | Yes | - |
-| [`Checkbox`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`CheckboxInput`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Checkbox`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. |
 | [`Chip`](https://opui.dev/solid/components/chip.md) | Yes | Yes | - |
 | [`ControlGroup`](https://opui.dev/solid/components/control-group.md) | Yes | Yes | - |
 | [`Copy`](https://opui.dev/solid/components/copy.md) | Yes | Yes | - |
@@ -1204,8 +1200,8 @@ Every component renders full HTML on the server. The props in the last column ne
 | [`CardHeader`](https://opui.dev/svelte/components/card.md) | Yes | Yes | - |
 | [`Carousel`](https://opui.dev/svelte/components/carousel.md) | Yes | Yes | - |
 | [`CharacterCount`](https://opui.dev/svelte/components/field.md) | Yes | Yes | - |
-| [`Checkbox`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`CheckboxInput`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Checkbox`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. |
 | [`Chip`](https://opui.dev/svelte/components/chip.md) | Yes | Yes | - |
 | [`ControlGroup`](https://opui.dev/svelte/components/control-group.md) | Yes | Yes | - |
 | [`Copy`](https://opui.dev/svelte/components/copy.md) | Yes | Yes | - |
@@ -1412,8 +1408,8 @@ const dialog = useTemplateRef("dialog")
 | [`CardHeader`](https://opui.dev/vue/components/card.md) | Yes | Yes | - |
 | [`Carousel`](https://opui.dev/vue/components/carousel.md) | Yes | Yes | - |
 | [`CharacterCount`](https://opui.dev/vue/components/field.md) | Yes | Yes | - |
-| [`Checkbox`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`CheckboxInput`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Checkbox`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`CheckboxInput`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`Chip`](https://opui.dev/vue/components/chip.md) | Yes | Yes | - |
 | [`ControlGroup`](https://opui.dev/vue/components/control-group.md) | Yes | Yes | - |
 | [`Copy`](https://opui.dev/vue/components/copy.md) | Yes | Yes | - |

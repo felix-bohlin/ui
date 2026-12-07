@@ -3,7 +3,6 @@ name: browser-support
 description: Checks that the browser support chips of each component docs page name the right web-features ids for the CSS and HTML features the page uses, as the catalog computes them. Use after changing component CSS, the feature patterns or a page's feature exceptions, or to audit all pages. Reports findings, never edits.
 tools: Read, Grep, Glob, Bash
 paths:
-  - packages/opui/core/**
   - packages/opui/css/**
   - packages/opui/scripts/features.mjs
   - src/component-api/browser-features.mjs

@@ -52,6 +52,20 @@ export const entries = (value, path = []) =>
 export const ratchetEntries = ({ keys = false }, json) =>
   keys ? Object.keys(json) : entries(json)
 
+export const followRenames = (list, renames) =>
+  list.map((entry) => {
+    const [key = ""] = entry.split(": ")
+    const moved = renames.find(
+      ([from, to]) =>
+        key !== "" &&
+        (from === key || from.endsWith(`/${key}`)) &&
+        to.startsWith(from.slice(0, from.length - key.length)),
+    )
+    return moved
+      ? `${moved[1].slice(moved[0].length - key.length)}${entry.slice(key.length)}`
+      : entry
+  })
+
 export const added = (before, after) => {
   const seen = new Set(before)
   return after.filter((entry) => !seen.has(entry))
@@ -105,6 +119,12 @@ const show = (ref, file) => {
   }
 }
 
+const renamesSince = (ref) =>
+  git("diff", "-M", "--name-status", "--diff-filter=R", ref)
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.split("\t").slice(1))
+
 const driftFiles = (dir) =>
   existsSync(dir)
     ? readdirSync(dir, { recursive: true })
@@ -131,12 +151,13 @@ const main = () => {
   }
 
   const errors = []
+  const renames = renamesSince(mergeBase)
   for (const ratchet of RATCHETS) {
     const { file, fix } = ratchet
     const before = show(mergeBase, file)
     if (before === undefined) continue
     for (const entry of added(
-      ratchetEntries(ratchet, JSON.parse(before)),
+      followRenames(ratchetEntries(ratchet, JSON.parse(before)), renames),
       ratchetEntries(ratchet, JSON.parse(readFileSync(file, "utf-8"))),
     )) {
       errors.push(`${file} gained "${entry}". The list only shrinks: ${fix}.`)

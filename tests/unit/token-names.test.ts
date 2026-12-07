@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
-  NAME_EXCEPTIONS,
   nameProblem,
   PARTS,
   parseTokenName,
@@ -340,15 +339,6 @@ describe("parsing a name", () => {
       Array(3).fill(undefined),
     )
   })
-
-  test("every exception is a token that parses, kept against a rule with a reason", () => {
-    for (const [name, { reason, rule }] of Object.entries(NAME_EXCEPTIONS)) {
-      expect(names, name).toContain(name)
-      expect(parseTokenName(name), name).toBeDefined()
-      expect(reason, name).not.toBe("")
-      expect(rule, name).not.toBe("")
-    }
-  })
 })
 
 describe("naming problems", () => {
@@ -360,6 +350,7 @@ describe("naming problems", () => {
         "--ui-list-hover-item-bg-color",
         "--ui-button-banana-radius",
         "--ui-avatar-ring-radius",
+        "--ui-drawer-block-radius",
         "--ui-button-hover-hover",
         "--ui-button-small-radius",
         "--ui-panel-gap",
@@ -372,6 +363,7 @@ describe("naming problems", () => {
       expect.stringContaining("puts its state after its part"),
       "banana is no part of a --ui-button- token, its parts are icon and text: name one, or add banana to PARTS in src/component-api/token-names.ts",
       "ring is no part of a --ui-avatar- token, it has no parts: name one, or add ring to PARTS in src/component-api/token-names.ts",
+      "block is no part of a --ui-drawer- token, its parts are block-side, divider, handle, inline-side and title: name one, or add block to PARTS in src/component-api/token-names.ts",
       expect.stringContaining("hover is a size step, state, variant or ending"),
       expect.stringContaining("small is a size step, state, variant or ending"),
       expect.stringContaining("a global token is a family"),
@@ -415,11 +407,12 @@ test("a token's design token type follows from its parts", () => {
       "--ui-code-bg-strength-dark",
       "--ui-ease-enter",
       "--ui-ease-move",
+      "--ui-focus-ring",
       "--ui-focus-ring-style",
       "--ui-icon-check",
       "--ui-palette-source",
-      "--ui-shadow-color",
       "--ui-shadow-overlay",
+      "--ui-shadow-source",
       "--ui-surface-image",
     ].map(tokenType),
   ).toEqual([
@@ -428,11 +421,12 @@ test("a token's design token type follows from its parts", () => {
     "number",
     "cubicBezier",
     undefined,
+    "color",
     "strokeStyle",
     undefined,
     "color",
-    "color",
     "shadow",
+    "color",
     undefined,
   ])
 })

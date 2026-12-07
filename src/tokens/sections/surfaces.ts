@@ -44,7 +44,7 @@ export default {
       fallback: "var(--ui-surface-raised)",
       kind: "optional",
     },
-    "--ui-surface-raised-image": {
+    "--ui-surface-image-raised": {
       description: {
         note: "Contrast checks measure text against `--ui-surface-raised`, so keep the image close to it. More contrast drops it.",
         what: "An image, such as a gradient, painted over `--ui-surface-raised` on elevated cards and accordions, and on the overlays",

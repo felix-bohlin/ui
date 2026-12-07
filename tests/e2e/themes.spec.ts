@@ -106,7 +106,7 @@ for (const theme of THEMES) {
 }
 
 const RECOLORED: Record<string, string[]> = {
-  bootstrap: ["--ui-focus-ring-color", "--ui-primary"],
+  bootstrap: ["--ui-focus-ring", "--ui-primary"],
   brutalist: ["--ui-primary", "--ui-surface", "--ui-surface-tonal"],
   govuk: ["--ui-primary", "--ui-primary-text", "--ui-surface-filled"],
   material: ["--ui-border-color", "--ui-primary", "--ui-surface", "--ui-text"],

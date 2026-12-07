@@ -119,7 +119,7 @@ To add the prefix in one pass, search your CSS and markup for each of these regu
 --((?:color|gray)-(?:1[0-6]|[1-9]))(?![\w-])
 --((?:gray|palette)-(?:chroma|hue)|palette-(?:hue-rotate-by|source))(?![\w-])
 --((?:border|field-border)-(?:color|width)|color-scheme|surface-(?:filled|tonal))(?![\w-])
---((?:button|control|field)-size(?:-x-small|-small|-large)?|focus-ring-(?:color|offset|style|width)|font-size-h[1-6])(?![\w-])
+--((?:button|control|field)-size(?:-x-small|-small|-large)?|focus-ring-(?:offset|style|width)|font-size-h[1-6])(?![\w-])
 --(anchor-position-area|motion)(?![\w-])
 ```
 
@@ -131,6 +131,7 @@ These tokens also have a new name, so adding the prefix isn't enough:
 | `--border-radius`         | `--ui-radius`                                             |
 | `--button-border-radius`  | `--ui-button-radius` (unset, falls back to `--ui-radius`) |
 | `--field-border-radius`   | `--ui-field-radius` (unset, falls back to `--ui-radius`)  |
+| `--focus-ring-color`      | `--ui-focus-ring`                                         |
 | `--green`                 | `--ui-success`                                            |
 | `--orange`                | `--ui-warning`                                            |
 | `--primary-contrast`      | `--ui-on-primary`                                         |
@@ -158,12 +159,12 @@ These tokens also have a new name, so adding the prefix isn't enough:
 + .note { font-size: var(--ui-font-size-small); }
 ```
 
-`theme.base.css` sets `--ui-focus-ring-color` to black on light surfaces and white on dark ones instead of `var(--ui-primary)`, and the global focus ring and the component rings read it. To keep the old value, set it in your theme:
+`theme.base.css` sets `--ui-focus-ring` to black on light surfaces and white on dark ones instead of `var(--ui-primary)`, and the global focus ring and the component rings read it. To keep the old value, set it in your theme:
 
 ```css
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
-    --ui-focus-ring-color: var(--ui-primary);
+    --ui-focus-ring: var(--ui-primary);
   }
 }
 ```
@@ -308,12 +309,12 @@ Local tokens (`--_*`) follow one scheme: `--_accent` for the accent color, `--_t
 
 `--ui-info` uses hue 240, the same blue as the `.ui-info` palette, so info badges and callouts match. If you relied on the old cyan-ish blue (hue 210), set `--ui-info` in your theme.
 
-Dark mode shadows are darker: every shadow token (`--ui-shadow-elevated`, `--ui-shadow-overlay`, `--ui-shadow-scroll`, `--ui-shadow-selected`) builds its layers from `--ui-shadow-color`, `light-dark(oklch(0.268 0.003 265 / 1%), oklch(0.11 0.01 259 / 20%))`, so it darkens under `.ui-dark`, also on a part of the page, and the OS dark preference. 5.x cards picked a lighter and a darker Open Props shadow per scheme (`--_shadow-light` and `--_shadow-dark`, in the table above); now one `--ui-shadow-elevated` serves both schemes, so set `--ui-shadow-color` to change the color in each scheme, or `--ui-shadow-elevated` to replace the shadow:
+Dark mode shadows are darker: every shadow token (`--ui-shadow-elevated`, `--ui-shadow-overlay`, `--ui-shadow-scroll`, `--ui-shadow-selected`) builds its layers from `--ui-shadow-source`, `light-dark(oklch(0.268 0.003 265 / 1%), oklch(0.11 0.01 259 / 20%))`, so it darkens under `.ui-dark`, also on a part of the page, and the OS dark preference. 5.x cards picked a lighter and a darker Open Props shadow per scheme (`--_shadow-light` and `--_shadow-dark`, in the table above); now one `--ui-shadow-elevated` serves both schemes, so set `--ui-shadow-source` to change the color in each scheme, or `--ui-shadow-elevated` to replace the shadow:
 
 ```css
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
-    --ui-shadow-color: light-dark(
+    --ui-shadow-source: light-dark(
       oklch(0.28 0.055 290 / 2%),
       oklch(0 0 0 / 30%)
     );

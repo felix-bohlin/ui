@@ -96,7 +96,7 @@
     --ui-field-line-height: var(--ui-line-height-body);
     --ui-field-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-field-padding-inline-small: calc(0.5rem * var(--ui-space-scale));
-    --ui-focus-ring-color: oklch(from var(--ui-palette-source) l c h / 0.25);
+    --ui-focus-ring: oklch(from var(--ui-palette-source) l c h / 0.25);
     --ui-focus-ring-offset: 0px;
     --ui-focus-ring-width: 0.25rem;
     --ui-font-family-body:
@@ -338,7 +338,7 @@
       --ui-field-border-color: revert-layer;
       --ui-field-focus-border-color: revert-layer;
       --ui-field-helper-text-color: revert-layer;
-      --ui-focus-ring-color: revert-layer;
+      --ui-focus-ring: revert-layer;
       --ui-on-primary: revert-layer;
       --ui-primary-text: revert-layer;
       --ui-text-subtle: revert-layer;
@@ -358,7 +358,7 @@
     --ui-field-border-color: revert-layer;
     --ui-field-focus-border-color: revert-layer;
     --ui-field-helper-text-color: revert-layer;
-    --ui-focus-ring-color: revert-layer;
+    --ui-focus-ring: revert-layer;
     --ui-on-primary: revert-layer;
     --ui-primary-text: revert-layer;
     --ui-text-subtle: revert-layer;

@@ -190,7 +190,7 @@
         animation-timeline: --ui-range-thumb, auto;
         animation-timing-function: linear, var(--_ease);
         outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-          var(--ui-focus-ring-color);
+          var(--ui-focus-ring);
       }
 
       &:dir(rtl) {

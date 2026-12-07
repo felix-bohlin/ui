@@ -54,7 +54,7 @@ export const CONTRAST_LABELS: Record<string, string> = {
   "--ui-field-required-text-color": "Required field marker",
   "--ui-focus-border-color": "Focus border, or the page",
   "--ui-focus-highlight": "Focus highlight",
-  "--ui-focus-ring-color": "Focus ring",
+  "--ui-focus-ring": "Focus ring",
   "--ui-info": "Info color",
   "--ui-info-fill": "Info fill",
   "--ui-info-text": "Info text",

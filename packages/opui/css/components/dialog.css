@@ -7,7 +7,7 @@
       --ui-dialog-bg-color,
       var(--ui-surface-overlay, var(--ui-surface-raised))
     );
-    --_elevated-bg-image: var(--ui-surface-raised-image, none);
+    --_elevated-bg-image: var(--ui-surface-image-raised, none);
     --_elevated-shadow: var(--ui-dialog-shadow, var(--ui-shadow-overlay));
     --_gap: var(--ui-dialog-gap, var(--ui-card-gap, var(--ui-space-4)));
     --_max-inline-size: var(--ui-dialog-max-inline-size, 60ch);

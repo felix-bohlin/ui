@@ -13,12 +13,12 @@ export default {
     },
     {
       description: {
-        note: "Drawers at the inline start or end take `--ui-drawer-inline-radius`.",
+        note: "Drawers at the inline start or end take `--ui-drawer-inline-side-radius`.",
         what: "Corner radius of the inner corners of a `Drawer` at the block start or end",
       },
       fallback: "0px",
       kind: "optional",
-      part: "block",
+      part: "block-side",
       property: "radius",
     },
     {
@@ -79,12 +79,12 @@ export default {
     },
     {
       description: {
-        note: "Drawers at the block start or end take `--ui-drawer-block-radius`.",
+        note: "Drawers at the block start or end take `--ui-drawer-block-side-radius`.",
         what: "Radius of the inner corners of a `Drawer` at the inline start or end",
       },
       fallback: "0px",
       kind: "optional",
-      part: "inline",
+      part: "inline-side",
       property: "radius",
     },
     {

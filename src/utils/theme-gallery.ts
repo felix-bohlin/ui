@@ -81,7 +81,7 @@ export const GALLERY: GalleryEntry[] = [
         "--ui-radius": "1rem",
         "--ui-radius-small": "min(0.5rem, var(--ui-radius))",
         "--ui-radius-x-small": "min(0.25rem, var(--ui-radius))",
-        "--ui-shadow-color":
+        "--ui-shadow-source":
           "light-dark(oklch(0.55 0.18 340 / 12%), oklch(0.05 0.04 300 / 60%))",
         "--ui-surface":
           "light-dark(oklch(0.97 0.015 330), oklch(0.21 0.035 290))",

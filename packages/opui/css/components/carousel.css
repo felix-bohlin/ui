@@ -279,7 +279,7 @@
       &::scroll-button(*):focus-visible {
         animation: ui-focus-ring var(--_duration) var(--_ease);
         outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-          var(--ui-focus-ring-color);
+          var(--ui-focus-ring);
         outline-offset: var(--ui-focus-ring-offset);
       }
 
@@ -355,7 +355,7 @@
       & > *::scroll-marker:focus-visible {
         animation: ui-focus-ring var(--_duration) var(--_ease);
         outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-          var(--ui-focus-ring-color);
+          var(--ui-focus-ring);
         outline-offset: var(--ui-focus-ring-offset);
       }
 

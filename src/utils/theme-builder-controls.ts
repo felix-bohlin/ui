@@ -559,7 +559,7 @@ export const GROUPS: ControlGroup[] = [
       color(
         "focus-ring-color",
         "Focus ring color",
-        "--ui-focus-ring-color",
+        "--ui-focus-ring",
         "basic",
         { hint: "The outline around the focused control" },
       ),

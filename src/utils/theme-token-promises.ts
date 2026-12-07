@@ -11,7 +11,7 @@ export const THEME_EXCEPTIONS: Record<
         "Bootstrap draws its checks with its 1.9:1 border color",
       "--ui-field-border-color":
         "Bootstrap draws its form controls with its 1.9:1 border color",
-      "--ui-focus-ring-color":
+      "--ui-focus-ring":
         "Bootstrap draws its focus ring at 25% of its primary blue",
     },
     light: {
@@ -19,7 +19,7 @@ export const THEME_EXCEPTIONS: Record<
         "Bootstrap draws its checks with its 1.3:1 border color",
       "--ui-field-border-color":
         "Bootstrap draws its form controls with its 1.3:1 border color",
-      "--ui-focus-ring-color":
+      "--ui-focus-ring":
         "Bootstrap draws its focus ring at 25% of its primary blue",
     },
   },
@@ -39,13 +39,13 @@ export const THEME_EXCEPTIONS: Record<
     dark: {
       "--ui-field-border-color":
         "shadcn/ui draws its dark inputs with a 15% white border",
-      "--ui-focus-ring-color":
+      "--ui-focus-ring":
         "shadcn/ui draws its dark focus ring at 50% of a mid gray",
     },
     light: {
       "--ui-field-border-color":
         "shadcn/ui draws its inputs with a 1.26:1 border",
-      "--ui-focus-ring-color":
+      "--ui-focus-ring":
         "shadcn/ui draws its focus ring at 50% of a light gray",
     },
   },

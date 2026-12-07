@@ -68,12 +68,12 @@
     --ui-dialog-title-font-size: var(--ui-font-size-h5);
     --ui-dialog-title-font-weight: var(--ui-font-weight-body);
     --ui-drawer-bg-color: var(--ui-surface-raised);
-    --ui-drawer-block-radius: var(--ui-dialog-radius);
+    --ui-drawer-block-side-radius: var(--ui-dialog-radius);
     --ui-drawer-divider-border-width: 0px;
     --ui-drawer-handle-bg-color: var(--ui-text-subtle);
     --ui-drawer-handle-block-size: calc(0.25rem * var(--ui-density));
     --ui-drawer-handle-inline-size: calc(2rem * var(--ui-density));
-    --ui-drawer-inline-radius: 1rem;
+    --ui-drawer-inline-side-radius: 1rem;
     --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
     --ui-drawer-shadow: var(--ui-shadow-elevated);
     --ui-drawer-title-font-size: var(--ui-font-size-h6);
@@ -93,7 +93,7 @@
     --ui-field-padding-inline: calc(1rem * var(--ui-space-scale));
     --ui-field-radius: 0.25rem;
     --ui-focus-border-width: 2px;
-    --ui-focus-ring-color: light-dark(
+    --ui-focus-ring: light-dark(
       oklch(from var(--ui-palette-source) 0.486 0.036 calc(h + 6)),
       oklch(from var(--ui-palette-source) 0.83 0.037 calc(h + 9))
     );
@@ -262,7 +262,7 @@
     ) {
       --ui-border-color: revert-layer;
       --ui-field-border-color: revert-layer;
-      --ui-focus-ring-color: revert-layer;
+      --ui-focus-ring: revert-layer;
       --ui-text-subtle: revert-layer;
     }
   }
@@ -270,7 +270,7 @@
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
     --ui-border-color: revert-layer;
     --ui-field-border-color: revert-layer;
-    --ui-focus-ring-color: revert-layer;
+    --ui-focus-ring: revert-layer;
     --ui-text-subtle: revert-layer;
   }
 }

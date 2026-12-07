@@ -461,7 +461,7 @@
       "--ui-surface-raised"
     ],
     "--_elevated-bg-image": [
-      "--ui-surface-raised-image",
+      "--ui-surface-image-raised",
       "none"
     ],
     "--_elevated-shadow": [
@@ -798,7 +798,7 @@
       "--ui-surface-raised"
     ],
     "--_elevated-bg-image": [
-      "--ui-surface-raised-image",
+      "--ui-surface-image-raised",
       "none"
     ],
     "--_elevated-shadow": [
@@ -836,7 +836,7 @@
       "--ui-surface-raised"
     ],
     "--_bg-image": [
-      "--ui-surface-raised-image",
+      "--ui-surface-image-raised",
       "none"
     ],
     "--_block-size": [
@@ -1203,7 +1203,7 @@
       "--ui-surface-raised"
     ],
     "--_bg-image": [
-      "--ui-surface-raised-image",
+      "--ui-surface-image-raised",
       "none"
     ],
     "--_border-color": [
@@ -1581,7 +1581,7 @@
       "0px"
     ],
     "--_picker-bg-image": [
-      "--ui-surface-raised-image",
+      "--ui-surface-image-raised",
       "none"
     ],
     "--_selected-bg-color": [

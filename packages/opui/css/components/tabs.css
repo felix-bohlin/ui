@@ -90,7 +90,7 @@
           &::before {
             animation: ui-focus-ring var(--_focus-ring-duration) var(--_ease);
             outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-              var(--ui-focus-ring-color);
+              var(--ui-focus-ring);
             outline-offset: var(--ui-focus-ring-offset);
           }
         }
@@ -328,7 +328,7 @@
       }
 
       &.ui-filled > .ui-input:checked + .ui-label::before {
-        --ui-focus-ring-color: var(--ui-on-selected-strong);
+        --ui-focus-ring: var(--ui-on-selected-strong);
       }
     }
 
@@ -514,7 +514,7 @@
         --_selected-border-color: SelectedItem;
         --_selected-text-color: SelectedItemText;
         --_track-bg-color: Canvas;
-        --ui-focus-ring-color: CanvasText;
+        --ui-focus-ring: CanvasText;
 
         border-color: CanvasText;
         forced-color-adjust: none;
@@ -526,7 +526,7 @@
         )
         > .ui-input[type="radio"]:checked
         + .ui-label::before {
-        --ui-focus-ring-color: SelectedItemText;
+        --ui-focus-ring: SelectedItemText;
       }
     }
   }

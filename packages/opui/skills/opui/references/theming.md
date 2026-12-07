@@ -212,11 +212,11 @@ Headings grow with the viewport. Move the window, reuse the ramp, or pin a headi
 - `--ui-shadow-scroll`: scrolled edges.
 - `--ui-shadow-surface`: tonal and outlined surfaces. Off by default.
 - `--ui-shadow-selected`: the selected tab.
-- `--ui-shadow-color`: every shadow's base color.
+- `--ui-shadow-source`: every shadow's base color.
 
 ```css
 :where(html, .ui-scope, .ui-contrast-more) {
-  --ui-shadow-color: light-dark(oklch(0.28 0.055 290 / 2%), oklch(0 0 0 / 30%));
+  --ui-shadow-source: light-dark(oklch(0.28 0.055 290 / 2%), oklch(0 0 0 / 30%));
   --ui-shadow-elevated: none;
 }
 ```

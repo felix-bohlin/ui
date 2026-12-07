@@ -1,7 +1,7 @@
 @layer components.extended {
   /* Reads --_duration, --_ease and the other --_ properties field.css declares on .ui-field */
   :where(.ui-field > .ui-field-container > select) {
-    --_picker-bg-image: var(--ui-surface-raised-image, none);
+    --_picker-bg-image: var(--ui-surface-image-raised, none);
     --_selected-text-color: var(
       --ui-select-selected-text-color,
       var(--ui-on-selected)

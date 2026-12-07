@@ -2183,7 +2183,7 @@ interaction(
     await page.keyboard.press("Shift+Tab")
     await page.keyboard.press("Tab")
     expect(await computed(pill, "outline-color")).toBe(
-      await resolveColor(root, "var(--ui-focus-ring-color)"),
+      await resolveColor(root, "var(--ui-focus-ring)"),
     )
   },
 )

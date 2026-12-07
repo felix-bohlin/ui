@@ -40,7 +40,7 @@ Most changes are a few broad settings. Start with this table, and set theme toke
 | Fonts                              | `--ui-font-family-body`, `--ui-font-family-heading`, `--ui-font-family-code`                                                                    |
 | Control height                     | `--ui-density`, on the page or a `.ui-scope`: a theme writes its sizes for a density of 1, like `calc(2.25rem * var(--ui-density))`             |
 | Spacing in and between containers  | `--ui-space-scale`                                                                                                                              |
-| Shadows                            | `--ui-shadow-color` (light and dark), `--ui-shadow-elevated`, `--ui-shadow-overlay`                                                             |
+| Shadows                            | `--ui-shadow-source` (light and dark), `--ui-shadow-elevated`, `--ui-shadow-overlay`                                                            |
 | Space between components           | `.ui-layout-column`, `.ui-layout-row`, `.ui-layout-grid` and `.ui-layout-container` (see `references/layout.md`), not your own flex or grid CSS |
 | Transitions                        | `--ui-motion` (`0` turns them off), `--ui-duration`, `--ui-ease`                                                                                |
 | One component's color              | `--_accent` on it, or `.ui-primary`/`.ui-critical`                                                                                              |

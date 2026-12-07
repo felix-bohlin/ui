@@ -86,7 +86,7 @@ const PREFIXES: Record<string, string[]> = {
   kbd: ["Typography"],
   link: ["Typography"],
   list: ["List"],
-  menu: ["Menu"],
+  menu: ["Field", "Menu"],
   message: ["Message"],
   progress: ["Progress"],
   radio: ["Radio"],
@@ -116,7 +116,7 @@ export const PARTS: Record<string, string[]> = {
   choice: ["card", "label", "ripple"],
   code: ["block"],
   dialog: ["content", "divider", "footer", "title"],
-  drawer: ["block", "divider", "handle", "inline", "title"],
+  drawer: ["block-side", "divider", "handle", "inline-side", "title"],
   field: [
     "affix",
     "border",
@@ -199,6 +199,7 @@ const TUNINGS = {
   "intent-fill": ["max-lightness"],
   palette: ["chroma", "hue", "hue-rotate-by", "source"],
   primary: ["source"],
+  shadow: ["source"],
   space: ["scale"],
   text: ["strength"],
   "text-disabled": ["strength"],
@@ -229,13 +230,13 @@ const GLOBAL_GRAMMAR = [
   ],
   [
     "job color",
-    `(?:(?<on>on)-)?(?<family>${alternatives([...INTENTS, "focus-highlight", "primary", "selected"])})(?:-(?<variant>fill|strong|text|tonal))?`,
+    `(?:(?<on>on)-)?(?<family>${alternatives([...INTENTS, "focus-highlight", "focus-ring", "primary", "selected"])})(?:-(?<variant>fill|strong|text|tonal))?`,
   ],
   ["on fill", "(?<on>on)-(?<family>fill|inverse)"],
   ["text", "(?<family>text)(?:-(?<variant>disabled|strong|subtle))?"],
   [
     "surface",
-    "(?<family>surface)(?:-(?<variant>filled|inverse|overlay|raised|tonal))?(?:-(?<state>hover))?(?:-(?<ending>image))?",
+    "(?<family>surface)(?:-(?<ending>image))?(?:-(?<variant>filled|inverse|overlay|raised|tonal))?(?:-(?<state>hover))?",
   ],
   ["border color", "(?<family>border-color)(?:-(?<variant>raised))?"],
   ...Object.entries(ROLES).map(([family, roles]) => [
@@ -251,11 +252,7 @@ const GLOBAL_GRAMMAR = [
     "(?<family>control)-(?:(?<state>disabled)|(?<ending>accent|bg-color|border-color|icon-size|on-accent)(?:-(?<variant>filled))?)",
   ],
   ["focus", "(?<family>focus)-(?<ending>border-color|border-width)"],
-  [
-    "focus ring",
-    "(?<family>focus-ring)-(?<ending>color|inset|offset|style|width)",
-  ],
-  ["shadow color", "(?<family>shadow)-(?<ending>color)"],
+  ["focus ring", "(?<family>focus-ring)-(?<ending>inset|offset|style|width)"],
   ["backdrop", "(?<family>backdrop)-(?<ending>bg-color|blur)"],
   ["track", "(?<family>track)-(?<ending>bg-color)"],
   ["description", "(?<family>description)-(?<ending>text-color)"],
@@ -351,44 +348,6 @@ export const parseTokenName = (name: string): ParsedName | undefined => {
   return undefined
 }
 
-export const NAME_EXCEPTIONS = {
-  "--ui-drawer-block-radius": {
-    reason:
-      "`block` names the edge the drawer opens from, a placement the name reads as a part, not the axis of the radius",
-    rule: "an axis names a size, margin or padding, never a radius",
-  },
-  "--ui-drawer-inline-radius": {
-    reason:
-      "`inline` names the edge the drawer opens from, a placement the name reads as a part, not the axis of the radius",
-    rule: "an axis names a size, margin or padding, never a radius",
-  },
-  "--ui-focus-ring-color": {
-    reason:
-      "the ring is what it paints: `-color`, `-width`, `-style` and `-offset` follow the `outline-*` properties the ring sets",
-    rule: "a color says what it paints, never a bare `-color`",
-  },
-  "--ui-menu-padding-block": {
-    reason:
-      "the job is the menu surface, which the `Select` picker is too, so `menu.css` and `select.css` read it",
-    rule: "a new global token is named by its job, not a component",
-  },
-  "--ui-menu-radius": {
-    reason:
-      "the job is the menu surface, which the `Select` picker is too, so `menu.css` and `select.css` read it",
-    rule: "a new global token is named by its job, not a component",
-  },
-  "--ui-shadow-color": {
-    reason:
-      "the color every shadow is drawn in, a primitive the shadows share, which no part or job name fits better",
-    rule: "a `--ui-shadow-*` token names a shadow by its job, and a color says what it paints",
-  },
-  "--ui-surface-raised-image": {
-    reason:
-      "the image of `--ui-surface-raised`, as `--ui-surface-image` is the image of `--ui-surface`, so it reads and sorts with the surface it paints",
-    rule: "a global token takes its variant or state as its last word",
-  },
-}
-
 export const nameProblem = (name: string) => {
   if (parseTokenName(name)) return undefined
   const prefix = Object.keys(PREFIXES).find((candidate) =>
@@ -442,7 +401,6 @@ const ENDING_TYPES: Record<string, string> = {
   blur: "dimension",
   "border-color": "color",
   "border-width": "dimension",
-  color: "color",
   "font-weight": "fontWeight",
   gap: "dimension",
   inset: "dimension",
@@ -473,6 +431,7 @@ const FAMILY_TYPES: Record<string, string> = {
   ease: "cubicBezier",
   fill: "color",
   "focus-highlight": "color",
+  "focus-ring": "color",
   "font-family": "fontFamily",
   "font-size": "dimension",
   "font-weight": "fontWeight",

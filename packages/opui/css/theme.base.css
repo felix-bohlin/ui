@@ -292,13 +292,13 @@
 
     /* Drawer */
     /* --ui-drawer-bg-color: var(--ui-dialog-bg-color); */
-    /* --ui-drawer-block-radius: 0px; */
+    /* --ui-drawer-block-side-radius: 0px; */
     /* --ui-drawer-block-size: min(80dvb, 650px); */
     /* --ui-drawer-divider-border-width: var(--ui-border-width); */
     /* --ui-drawer-handle-bg-color: var(--ui-border-color); */
     /* --ui-drawer-handle-block-size: calc(0.25rem * var(--ui-density)); */
     /* --ui-drawer-handle-inline-size: calc(2rem * var(--ui-density)); */
-    /* --ui-drawer-inline-radius: 0px; */
+    /* --ui-drawer-inline-side-radius: 0px; */
     /* --ui-drawer-inline-size: 375px; */
     /* --ui-drawer-padding: var(--ui-dialog-padding); */
     /* --ui-drawer-shadow: var(--ui-dialog-shadow); */
@@ -550,7 +550,7 @@
     /* Elevation */
     --ui-shadow-control: none;
     --ui-shadow-surface: none;
-    --ui-shadow-color: light-dark(
+    --ui-shadow-source: light-dark(
       oklch(0.268 0.003 265 / 1%),
       oklch(0.11 0.01 259 / 20%)
     );
@@ -598,13 +598,13 @@
 
     /* Focus ring */
     /* Example: --ui-focus-border-color: var(--ui-text-strong); */
-    --ui-focus-ring-color: oklch(
+    --ui-focus-ring: oklch(
       from var(--ui-surface) clamp(0, (0.6 - l) * 1000, 1) 0 0
     );
     --ui-focus-ring-inset: calc(
       -1 * max(var(--ui-focus-ring-width), 2 * var(--ui-border-width))
     );
-    --ui-focus-highlight: oklch(from var(--ui-focus-ring-color) l c h / 1);
+    --ui-focus-highlight: oklch(from var(--ui-focus-ring) l c h / 1);
     --ui-on-focus-highlight: oklch(
       from var(--ui-focus-highlight) clamp(0, (0.57 - l) * 1000, 1) 0 0
     );
@@ -1019,7 +1019,7 @@
     );
     /* --ui-surface-image: none; */
     /* --ui-surface-overlay: var(--ui-surface-raised); */
-    /* --ui-surface-raised-image: none; */
+    /* --ui-surface-image-raised: none; */
 
     /* Borders */
     --ui-border-color: light-dark(
@@ -1038,30 +1038,32 @@
 
     /* Elevation */
     --ui-shadow-elevated:
-      0 -1px 3px 0 oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.02)),
+      0 -1px 3px 0
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.02)),
       0 1px 2px -5px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.02)),
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.02)),
       0 2px 5px -5px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.04)),
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.04)),
       0 4px 12px -5px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.05)),
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.05)),
       0 12px 15px -5px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.07));
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.07));
     --ui-shadow-overlay: var(--ui-shadow-elevated);
     --ui-shadow-scroll:
-      0 -2px 5px 0 oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.02)),
+      0 -2px 5px 0
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.02)),
       0 1px 1px -2px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.03)),
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.03)),
       0 2px 2px -2px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.03)),
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.03)),
       0 5px 5px -2px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.04)),
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.04)),
       0 9px 9px -2px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.05)),
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.05)),
       0 16px 16px -2px
-        oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.06));
+        oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.06));
     --ui-shadow-selected: 0 1px 2px -1px
-      oklch(from var(--ui-shadow-color) l c h / calc(alpha + 0.09));
+      oklch(from var(--ui-shadow-source) l c h / calc(alpha + 0.09));
 
     /* Overlays */
     --ui-backdrop-bg-color: light-dark(

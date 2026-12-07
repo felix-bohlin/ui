@@ -125,7 +125,7 @@ test("every token has a design token type, unless the format has none for it", (
     "--ui-icon-warning",
     "--ui-link-focus",
     "--ui-surface-image",
-    "--ui-surface-raised-image",
+    "--ui-surface-image-raised",
     "--ui-table-caption-text-align",
   ])
 })

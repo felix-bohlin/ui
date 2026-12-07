@@ -85,7 +85,7 @@ Findings with a page and section in brackets come from the stress pages in `src/
       box-shadow:
         0 0 0 var(--ui-focus-ring-offset) var(--ui-surface),
         0 0 0 calc(var(--ui-focus-ring-offset) + var(--ui-focus-ring-width))
-          var(--ui-focus-ring-color);
+          var(--ui-focus-ring);
     }
     ```
   > Explain further and provide an example
@@ -544,11 +544,11 @@ Findings with a page and section in brackets come from the stress pages in `src/
         )
         > .ui-input[type="radio"]:checked
         + .ui-label::before {
-        --ui-focus-ring-color: SelectedItemText;
+        --ui-focus-ring: SelectedItemText;
       }
     }
     ```
-  - Fixed: `tabs.css` sets `--ui-focus-ring-color: SelectedItemText` on the checked tab's `::before` in the forced-colors block, for the cases that draw the ring inside (default scroll mode and directly in an Accordion, Card or Dialog); it comes after the `.ui-filled` rule with the same specificity, so it wins there too. Checked in Chromium with emulated forced colors: the inside ring is SelectedItemText on SelectedItem, the outside ring of `.ui-overflow-wrap` and `.ui-vertical` stays CanvasText on Canvas, and nothing changes without forced colors. The Tabs line of the Forced colors list in `packages/opui/components/AGENTS.md` names the ring, and the `Tabs` Fixed entry about inside rings in the CHANGELOG says so. A Windows contrast theme check is still worth doing by hand.
+  - Fixed: `tabs.css` sets `--ui-focus-ring: SelectedItemText` on the checked tab's `::before` in the forced-colors block, for the cases that draw the ring inside (default scroll mode and directly in an Accordion, Card or Dialog); it comes after the `.ui-filled` rule with the same specificity, so it wins there too. Checked in Chromium with emulated forced colors: the inside ring is SelectedItemText on SelectedItem, the outside ring of `.ui-overflow-wrap` and `.ui-vertical` stays CanvasText on Canvas, and nothing changes without forced colors. The Tabs line of the Forced colors list in `packages/opui/components/AGENTS.md` names the ring, and the `Tabs` Fixed entry about inside rings in the CHANGELOG says so. A Windows contrast theme check is still worth doing by hand.
 - [x] (2) Table: in the In a card example, the focus ring of the scrolling table is cut off on three sides. The `.ui-flush` table fills the card's width (the card root has `padding-inline: 0`) and is its last child, and `.ui-card` clips with `overflow: hidden`. Only the top edge of the ring outside the table shows (confirmed in Chromium with a screenshot) (`packages/opui/css/components/card.css:31-33`, `packages/opui/css/components/table.css:152-165`, `src/component-examples/table/InCard.html:6`, `src/docs/components/table.astro:177-183`)
   - Summary: Tabbing to the scrolling table in a card shows only a line above it instead of a ring around it.
   - Recommended: Fix. List and Tabs draw the ring inside the element wherever a clipping parent would cut a ring drawn outside it.
@@ -4705,7 +4705,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
     - A: derive the color tokens again on `.ui-light` and `.ui-dark`, like on `.ui-palette` (add them to the derived tokens' selector), so a lowered build resolves them on the part. A theme's token overrides on `html` then stop at those parts, as they already do at `.ui-palette`.
     - B: keep it as the README documents it.
   > Explain further
-  - Explained: lightningcss turns each `light-dark(a, b)` into `var(--lightningcss-light, a) var(--lightningcss-dark, b)` and each plain `color-scheme: light` or `dark` into the two toggles, so `.ui-dark` on a part does set the toggles there, but `color-scheme: var(--ui-color-scheme)` isn't plain, so the knob alone does nothing. The 34 color tokens in the derived block, and `--ui-shadow-color` among the knobs, are declared on `html`, where the `var()` is substituted at computed-value time, and a part inherits the resolved color; the 24 `light-dark()` in the component stylesheets resolve on the element and follow the part. Option A adds `.ui-dark` and `.ui-light` to `:where(html, .ui-palette, .ui-contrast-more)`, but that is also the selector the example themes and the theming guide use for overrides in `theme.custom`: a theme that sets `--ui-surface` there would stop at every `.ui-dark` part unless it lists the two classes too, in native builds as well. It trades a documented build setting for a change to the documented scope list, and the knob on a part still needs `light-dark()` itself.
+  - Explained: lightningcss turns each `light-dark(a, b)` into `var(--lightningcss-light, a) var(--lightningcss-dark, b)` and each plain `color-scheme: light` or `dark` into the two toggles, so `.ui-dark` on a part does set the toggles there, but `color-scheme: var(--ui-color-scheme)` isn't plain, so the knob alone does nothing. The 34 color tokens in the derived block, and `--ui-shadow-source` among the knobs, are declared on `html`, where the `var()` is substituted at computed-value time, and a part inherits the resolved color; the 24 `light-dark()` in the component stylesheets resolve on the element and follow the part. Option A adds `.ui-dark` and `.ui-light` to `:where(html, .ui-palette, .ui-contrast-more)`, but that is also the selector the example themes and the theming guide use for overrides in `theme.custom`: a theme that sets `--ui-surface` there would stop at every `.ui-dark` part unless it lists the two classes too, in native builds as well. It trades a documented build setting for a change to the documented scope list, and the knob on a part still needs `light-dark()` itself.
   > Fix with option B
   - Fixed: Kept as documented, with no change: the README's Builds that rewrite `light-dark()` section and the theming guide, which links it, give the build settings that keep `light-dark()`, which `.ui-light` or `.ui-dark` on a part of the page and the `--ui-color-scheme` knob need.
 - [x] (2) Package: Solid 2's server render prints a `defaultValue` next to a spread as a literal `defaultValue` attribute, so the Solid value model sets the form reset value with `defaultValueProp`, a `prop:defaultValue` its JSX types forbid (`scripts/component-models.mjs:35-38,178-181,220-230`, `packages/opui/components/solid.ts:9-15`)
@@ -5494,7 +5494,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
       }
 
       &.ui-filled > .ui-input:checked + .ui-label::before {
-        --ui-focus-ring-color: var(--ui-on-selected-strong);
+        --ui-focus-ring: var(--ui-on-selected-strong);
       }
     }
     ```
@@ -5924,7 +5924,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
   - Fix:
     ```css
     &:has(input:checked) {
-      --ui-focus-ring-color: inherit;
+      --ui-focus-ring: inherit;
 
       background-color: oklch(
         from var(--_selected-bg-color) l c h /
@@ -6632,7 +6632,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
     - A (recommended): the library ignores both images under more contrast. Read them as `if(style(--ui-contrast: more): none; else: var(--ui-surface-image, none))` in `normalize.css`, `card.css`, `drawer.css`, `menu.css` and `select.css`, with the plain `var()` as the `@supports` fallback, and drop the image handback from `themes/vice-city.css`.
     - B: `tests/e2e/contrast.spec.ts` resolves each color stop of a theme's image tokens and holds the text promises against them as well as against the surface.
     - C: leave it to the themes and say in both token descriptions (`src/tokens/sections/surfaces.ts`) that a theme hands them back with `revert-layer` under more contrast.
-  - Fixed: option A. With more contrast the page drops `--ui-surface-image` through `if(style(--ui-contrast: more): none; else: ...)` in `normalize.css`, with a fallback next to it that follows `prefers-contrast` and the contrast classes without `if()`, and the elevated `Card` and `Accordion`, `Dialog`, `Drawer`, `Menu` and the `Select` picker drop `--ui-surface-raised-image` (the token's name now) through a `@container style(--ui-contrast: more)` block on their local, which the picker reads from its select. `themes/vice-city.css` no longer hands both back, the token descriptions say more contrast drops them, and `node scripts/computed-styles.mjs --ref HEAD` shows 32 differences, all in vice-city's `.ui-contrast-more` sections of the contrast stress page, light and dark, where `revert-layer` let the page's gradient inherit into the section and the image is now `none`. Every other theme, scheme and contrast computes the same, open overlays and pickers included.
+  - Fixed: option A. With more contrast the page drops `--ui-surface-image` through `if(style(--ui-contrast: more): none; else: ...)` in `normalize.css`, with a fallback next to it that follows `prefers-contrast` and the contrast classes without `if()`, and the elevated `Card` and `Accordion`, `Dialog`, `Drawer`, `Menu` and the `Select` picker drop `--ui-surface-image-raised` (the token's name now) through a `@container style(--ui-contrast: more)` block on their local, which the picker reads from its select. `themes/vice-city.css` no longer hands both back, the token descriptions say more contrast drops them, and `node scripts/computed-styles.mjs --ref HEAD` shows 32 differences, all in vice-city's `.ui-contrast-more` sections of the contrast stress page, light and dark, where `revert-layer` let the page's gradient inherit into the section and the image is now `none`. Every other theme, scheme and contrast computes the same, open overlays and pickers included.
 - [x] (2) Checkbox, Radio, Switch: In dark mode a checked choice control caps the primary at `--ui-choice-fill-max-lightness` (0.62) so its white check reads, which turns a pastel brand color muddy: the gta-vi pink `oklch(0.86 0.07 355)` fills checkboxes and switches with a dusty mauve while its buttons stay pink (`packages/opui/css/components/choice.css:4-24`, `packages/opui/css/theme.base.css:215`)
   - Summary: With a light brand color in dark mode, checked checkboxes, radios and switches look darker and duller than the buttons in the same color.
   - Recommended: Fix with option B. It fixes the theme now without changing the dark mode of the other themes.

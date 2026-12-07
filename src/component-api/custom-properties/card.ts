@@ -20,7 +20,7 @@ export default {
   },
   "--_bg-image": {
     description:
-      "The image over the background. `--ui-surface-raised-image` in `.ui-elevated` when a theme sets it.",
+      "The image over the background. `--ui-surface-image-raised` in `.ui-elevated` when a theme sets it.",
     kind: "output",
   },
   "--_border-color": {

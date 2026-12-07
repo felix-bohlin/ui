@@ -9,7 +9,7 @@
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
     --_elevated-bg-color: var(--ui-surface-raised);
-    --_elevated-bg-image: var(--ui-surface-raised-image, none);
+    --_elevated-bg-image: var(--ui-surface-image-raised, none);
     --_elevated-shadow: var(--ui-shadow-elevated);
     --_gap: var(--ui-card-gap, var(--ui-space-4));
     --_media-inline-size: 40%;
@@ -257,7 +257,7 @@
       ) {
       animation: ui-focus-ring var(--_duration) var(--_ease);
       outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-        var(--ui-focus-ring-color);
+        var(--ui-focus-ring);
       outline-offset: var(--ui-focus-ring-offset);
 
       @media (forced-colors: none) {

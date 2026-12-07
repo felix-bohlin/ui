@@ -39,7 +39,7 @@
         border-color var(--_duration) var(--_ease);
 
       &:has(input:focus-visible) {
-        outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color);
+        outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring);
         outline-offset: var(--ui-focus-ring-offset);
       }
 
@@ -98,7 +98,7 @@
           from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent)
         )
       );
-      --_field-border-color: var(--ui-focus-ring-color);
+      --_field-border-color: var(--ui-focus-ring);
 
       border-style: solid;
 

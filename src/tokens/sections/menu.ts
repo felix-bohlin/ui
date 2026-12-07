@@ -2,10 +2,6 @@ import type { TokenSection } from "../spec.ts"
 
 export default {
   key: "menu",
-  readBy: {
-    select:
-      "the select picker is a menu, so its item size, padding, divider gap and inline padding fall back to the menu's",
-  },
   tier: "component",
   title: "Menu",
   tokens: [

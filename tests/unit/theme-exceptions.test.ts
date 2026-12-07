@@ -53,14 +53,14 @@ describe("builderExceptions", () => {
       builderExceptions(
         theme({
           "--ui-field-border-color": "oklch(0.5 0 0)",
-          "--ui-focus-ring-color": "oklch(0.4 0.1 250)",
+          "--ui-focus-ring": "oklch(0.4 0.1 250)",
           "--ui-primary-text":
             "light-dark(oklch(0.45 0.2 265), oklch(0.8 0.1 265))",
           "--ui-text": "light-dark(oklch(0.3 0 0), oklch(0.9 0 0))",
         }),
         rowsOf({
           "--ui-field-border-color": [3, 3.04, 3.5, 4],
-          "--ui-focus-ring-color": [6.2, 5.48, 7, 8],
+          "--ui-focus-ring": [6.2, 5.48, 7, 8],
           "--ui-primary-text": [5.07, 6, 7, 8],
           "--ui-text": [9.3, 7.19, 12, 14],
         }),
@@ -69,7 +69,7 @@ describe("builderExceptions", () => {
       "unmeasured-contrast": {
         "--ui-field-border-color":
           "3:1 or more against --ui-surface, measured in the Theme builder",
-        "--ui-focus-ring-color":
+        "--ui-focus-ring":
           "5.4:1 or more against --ui-focus-border-color or --ui-surface, measured in the Theme builder",
         "--ui-primary-text":
           "5:1 or more against --ui-surface, --ui-surface-filled, --ui-surface-raised and --ui-surface-tonal, measured in the Theme builder",
@@ -85,7 +85,7 @@ describe("builderExceptions", () => {
         theme({
           "--ui-button-on-accent": "oklch(1 0 0)",
           "--ui-field-border-color": "oklch(0.8 0 0)",
-          "--ui-focus-ring-color": "transparent",
+          "--ui-focus-ring": "transparent",
           "--ui-text": "oklch(0.3 0 0)",
           "--ui-text-strong": "var(--ui-text)",
           "--ui-text-subtle": "oklch(0.6 0 0)",

@@ -588,7 +588,7 @@
     "kind": "optional",
     "type": "color"
   },
-  "--ui-surface-raised-image": {
+  "--ui-surface-image-raised": {
     "fallback": "none",
     "group": "surfaces",
     "kind": "optional"
@@ -861,7 +861,7 @@
     "perComponent": true,
     "type": "color"
   },
-  "--ui-focus-ring-color": {
+  "--ui-focus-ring": {
     "group": "focus-ring",
     "kind": "declared",
     "promise": {
@@ -2058,7 +2058,7 @@
     "kind": "optional",
     "type": "color"
   },
-  "--ui-drawer-block-radius": {
+  "--ui-drawer-block-side-radius": {
     "fallback": "0px",
     "group": "drawer",
     "kind": "optional",
@@ -2096,7 +2096,7 @@
     "presence": true,
     "type": "dimension"
   },
-  "--ui-drawer-inline-radius": {
+  "--ui-drawer-inline-side-radius": {
     "fallback": "0px",
     "group": "drawer",
     "kind": "optional",
@@ -3285,7 +3285,7 @@
     "kind": "declared",
     "type": "shadow"
   },
-  "--ui-shadow-color": {
+  "--ui-shadow-source": {
     "group": "elevation",
     "kind": "declared",
     "type": "color"

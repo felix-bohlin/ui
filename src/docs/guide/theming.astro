@@ -441,11 +441,11 @@ export const keywords = [
         default.
       </li>
       <li><code>--ui-shadow-selected</code>: the selected tab.</li>
-      <li><code>--ui-shadow-color</code>: every shadow's base color.</li>
+      <li><code>--ui-shadow-source</code>: every shadow's base color.</li>
     </ul>
     <Code
       code={`:where(html, .ui-scope, .ui-contrast-more) {
-  --ui-shadow-color: light-dark(oklch(0.28 0.055 290 / 2%), oklch(0 0 0 / 30%));
+  --ui-shadow-source: light-dark(oklch(0.28 0.055 290 / 2%), oklch(0 0 0 / 30%));
   --ui-shadow-elevated: none;
 }`}
       lang="css"

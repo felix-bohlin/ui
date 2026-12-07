@@ -743,6 +743,7 @@
     --ui-field-helper-line-height: var(--ui-line-height-compact);
     --ui-field-label-text-color: var(--ui-text-strong);
     --ui-field-label-font-size: var(--ui-font-size-small);
+    --ui-field-label-line-height: var(--ui-line-height-compact);
     --ui-field-label-font-weight: var(--ui-font-weight-label);
     --ui-field-required-text-color: var(--ui-invalid-text);
     --ui-field-border-color: color-mix(

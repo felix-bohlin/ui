@@ -178,6 +178,10 @@ export default {
     "--ui-field-label-font-size": {
       description: "Font size for field labels.",
     },
+    "--ui-field-label-line-height": {
+      description:
+        "Line height for field labels and the legends of `Fieldset` and `Rating`.",
+    },
     "--ui-field-label-font-weight": {
       description: "Font weight for emphasized field labels and legends.",
     },

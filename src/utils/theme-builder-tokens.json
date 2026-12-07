@@ -799,6 +799,11 @@
     "kind": "declared",
     "type": "dimension"
   },
+  "--ui-field-label-line-height": {
+    "group": "field",
+    "kind": "declared",
+    "type": "number"
+  },
   "--ui-field-label-font-weight": {
     "group": "field",
     "kind": "declared",

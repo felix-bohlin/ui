@@ -573,6 +573,7 @@
       font-weight: var(--ui-field-label-font-weight);
       grid-column: 1/-1;
       grid-row: 1;
+      line-height: var(--ui-field-label-line-height);
       margin-block-end: var(--ui-field-gap, var(--ui-space-1));
       padding-inline: 0 1ex;
     }

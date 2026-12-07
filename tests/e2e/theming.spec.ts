@@ -200,6 +200,7 @@ test("a switch set to a value outside its options computes to what unset means, 
           [null, "::after", "::before"].map((pseudo) => {
             const style = getComputedStyle(element, pseudo)
             return [...style]
+              .toSorted()
               .map(
                 (property) =>
                   `${property}: ${style.getPropertyValue(property)}`,

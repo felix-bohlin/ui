@@ -66,6 +66,7 @@ import { CONTRAST_MODES } from "../../utils/contrast"
     colorLabel,
     formatRatio,
     noFailuresText,
+    pageMore,
     summarize,
     summaryText,
     tokenOf,
@@ -133,11 +134,6 @@ import { CONTRAST_MODES } from "../../utils/contrast"
     svg.append(path)
     return svg
   }
-
-  const pageMore = () =>
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--ui-contrast")
-      .trim() === "more"
 
   const createGroup = (rows: ContrastRow[]) => {
     const [{ ratio, token }] = rows

@@ -175,6 +175,15 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       lang="sh"
     />
     <p>
+      The <DocLink href="/theme-builder">Theme builder</DocLink> writes this
+      file for the colors its contrast report measures: the Exceptions button in
+      its export downloads <code>theme-exceptions.json</code>, with an
+      <a href="#check-unmeasured-contrast">unmeasured-contrast</a> entry for
+      each color your theme pins that keeps its ratio in light and dark mode at
+      both contrast levels, and the lowest ratio it measured as the reason. A
+      color that fails gets none, so the check keeps warning about it.
+    </p>
+    <p>
       A theme that builds on another, such as one of the
       <a href="#example-themes">example themes</a>, passes it with
       <code>--base</code>, and
@@ -460,12 +469,14 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       doesn't measure contrast: paste the theme into the
       <DocLink href="/theme-builder">Theme builder</DocLink>, whose contrast
       report measures each promise in light and dark mode at both contrast
-      levels, then except the token with the ratio you measured. A stand-in sits
-      on something the report doesn't measure, such as a button's own fill, so
-      measure it in the browser. Brand colors such as <code>--ui-primary</code>
-      have no promise of their own and pass: <code>--ui-on-primary</code> and
-      <code>--ui-primary-text</code> follow them and keep their ratios. The rule
-      names a token once, at its first literal line.
+      levels, and whose export writes the <a href="#check">exceptions file</a>
+      for the tokens that pass. A stand-in sits on something the report doesn't
+      measure, such as a button's own fill, so measure it in the browser and
+      except it with the ratio you measured. Brand colors such as
+      <code>--ui-primary</code> have no promise of their own and pass:
+      <code>--ui-on-primary</code> and <code>--ui-primary-text</code> follow
+      them and keep their ratios. The rule names a token once, at its first
+      literal line.
     </p>
   </section>
 </Guide>

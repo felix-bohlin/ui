@@ -734,7 +734,7 @@ describe("theme rules", () => {
       ruleMessages(unmeasuredContrast, theme("    --ui-text: oklch(0.3 0 0);")),
     ).toEqual([
       expect.stringContaining(
-        "theme.base.css no longer derives it to keep its promise of 4.5:1 against --ui-surface. The check doesn't measure contrast: paste the theme into the Theme builder",
+        "theme.base.css no longer derives it to keep its promise of 4.5:1 against --ui-surface. The check doesn't measure contrast: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, and whose export writes theme-exceptions.json with the lowest ratio for each color that passes",
       ),
     ])
     expect(

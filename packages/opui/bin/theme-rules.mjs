@@ -601,7 +601,7 @@ export const unmeasuredContrast = rule(
           line: line.line,
           message:
             found.from === name
-              ? `${name}: ${tidy(line.value)} is a literal color, so theme.base.css no longer derives it to keep its promise of ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, then except it with the ratio you measured`
+              ? `${name}: ${tidy(line.value)} is a literal color, so theme.base.css no longer derives it to keep its promise of ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, and whose export writes theme-exceptions.json with the lowest ratio for each color that passes`
               : `${name}: ${tidy(line.value)} is a literal color, and it stands in for ${found.from}, which theme.base.css derives to keep ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast, and the Theme builder's contrast report measures ${found.from}, not ${name}: measure it on what it sits on in a browser, in light and dark mode at both contrast levels, then except it with the ratio you measured`,
           token: name,
         },

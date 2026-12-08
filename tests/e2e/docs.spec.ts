@@ -1088,8 +1088,33 @@ for (const path of DOCS_PAGES) {
           document.documentElement.clientWidth,
       ),
     ).toBeLessThanOrEqual(0)
+    expect(
+      await page
+        .locator(".docs-table table")
+        .evaluateAll((tables) =>
+          tables
+            .filter((table) => getComputedStyle(table).display !== "block")
+            .map((table) => table.closest("[id]")?.id ?? "no id"),
+        ),
+      "a docs table keeps its columns at 320px: DocsTable stacks its rows when its nearest size container, the article of the Document layout, is narrower than 36rem",
+    ).toEqual([])
   })
 }
+
+test("a docs table stacks its rows when the article is narrower than 36rem, whatever the viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await page.goto("/html/components/accordion/")
+  const table = page.locator(".docs-table table").first()
+  await expect(table).toHaveCSS("display", "table")
+  await page
+    .locator("#main-content > .ui-rich-text")
+    .evaluate((article: HTMLElement) => {
+      article.style.inlineSize = "30rem"
+    })
+  await expect(table).toHaveCSS("display", "block")
+})
 
 const uncappedBlocks = (page: Page) =>
   page.evaluate(() => {

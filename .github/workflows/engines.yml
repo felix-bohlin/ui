@@ -40,6 +40,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 90
     env:
       GIT_LFS_SKIP_SMUDGE: "1"
     strategy:

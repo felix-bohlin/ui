@@ -47,6 +47,11 @@ jobs:
       matrix:
         project: [firefox, webkit]
         shard: [1/2, 2/2]
+        include:
+          - project: firefox
+            workers: 100%
+          - project: webkit
+            workers: 50%
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -59,7 +64,7 @@ jobs:
         with:
           name: dist-test
           path: dist-test
-      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}
+      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }} --workers=${{ matrix.workers }}
         env:
           E2E_PREBUILT: "1"
           HOME: /root

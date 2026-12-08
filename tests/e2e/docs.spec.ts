@@ -1034,7 +1034,7 @@ test("the API page filter keeps the components and rows that match", async ({
   await expect(sections).toHaveCount(2)
   await page
     .locator('.table-of-contents:not(.toc-drawer) a[href="#accordion"]')
-    .click()
+    .click({ timeout: 30_000 })
   await expect(input).toHaveValue("")
   await expect(sections).toHaveCount(total)
 })

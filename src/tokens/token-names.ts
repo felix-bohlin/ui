@@ -1,5 +1,4 @@
-export const kebab = (name: string) =>
-  name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
+import { kebab } from "../utils/kebab.ts"
 
 const alternatives = (words: readonly string[]) =>
   [...words]
@@ -369,12 +368,12 @@ export const nameProblem = (name: string) => {
         : parts.length === 1
           ? `its part is ${parts[0]}`
           : "it has no parts"
-    return `${part} is no part of a --ui-${prefix}- token, ${known}: name one, or add ${part} to PARTS in src/component-api/token-names.ts`
+    return `${part} is no part of a --ui-${prefix}- token, ${known}: name one, or add ${part} to PARTS in src/tokens/token-names.ts`
   }
   if (prefix) {
     return "end in the property it sets, a value type, -accent, -strength or -lightness"
   }
-  return "a global token is a family and the words the global grammar in src/component-api/token-names.ts allows after it: a primitive ends in what it tunes, then the scheme (--ui-text-strength-dark)"
+  return "a global token is a family and the words the global grammar in src/tokens/token-names.ts allows after it: a primitive ends in what it tunes, then the scheme (--ui-text-strength-dark)"
 }
 
 const PART_SIZES = ["block-size", "inline-size", "size"]

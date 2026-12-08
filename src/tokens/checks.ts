@@ -4,13 +4,9 @@ import {
   tidy,
 } from "../../packages/opui/bin/stylesheet.mjs"
 import { both } from "../../packages/opui/bin/theme-rules.mjs"
-import {
-  kebab,
-  nameScale,
-  parseTokenName,
-  sizeFamily,
-} from "../component-api/token-names.ts"
+import { nameScale, parseTokenName, sizeFamily } from "./token-names.ts"
 import type { DtcgToken } from "../utils/dtcg-tokens.ts"
+import { kebab } from "../utils/kebab.ts"
 import type { CatalogToken, SpecToken } from "./catalog.ts"
 import { TOKEN_FORMAT, VENDOR } from "./format.ts"
 import { localResolver } from "./local-defaults.ts"

@@ -8,7 +8,7 @@ import {
   propertyType,
   tokenName,
   tokenType,
-} from "../component-api/token-names.ts"
+} from "./token-names.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
 import type {
   TokenEntry,

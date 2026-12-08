@@ -54,7 +54,7 @@ registerHooks({
 const { default: config } = await import("../astro.config.mjs")
 const { parseHtml } = await import("../src/integrations/html-to-markdown.mjs")
 const { hrefRewriter, pageFrom } = await import("../src/integrations/llms.mjs")
-const { kebab } = await import("../src/component-api/token-names.ts")
+const { kebab } = await import("../src/utils/kebab.ts")
 const { cssVarRows, hydrationRows } =
   await import("../src/component-api/rows.ts")
 const { frameworks, slotProp } =

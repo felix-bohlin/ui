@@ -1,0 +1,445 @@
+---
+import SchemeFromQuery from "../../../components/SchemeFromQuery.astro"
+import "@opui/css/imports.css"
+import "../../../prototypes/liquid-glass/theme.css"
+import "../../../prototypes/liquid-glass/glass.css"
+import { lens } from "../../../prototypes/liquid-glass/lens"
+import samples from "../../../utils/icon-samples.json"
+import { testPagesEnabled } from "../../../utils/test-pages"
+
+export function getStaticPaths() {
+  if (!testPagesEnabled()) return []
+  return [{ params: { index: undefined } }]
+}
+
+const icon = (name: keyof typeof samples.fluent) =>
+  samples.fluent[name].replace("<svg ", '<svg aria-hidden="true" ')
+
+const lenses = {
+  "--lg-lens-control": lens({ bezel: 10, scale: 24 }),
+  "--lg-lens-surface": lens({ bezel: 20, scale: 64 }),
+}
+
+const albums = [
+  { hue: 20, title: "Ember" },
+  { hue: 60, title: "Golden hour" },
+  { hue: 150, title: "Fern" },
+  { hue: 200, title: "Tidal" },
+  { hue: 250, title: "Night drive" },
+  { hue: 300, title: "Orchid" },
+  { hue: 340, title: "Bloom" },
+  { hue: 100, title: "Citrus" },
+]
+
+const tabs = [
+  { icon: "home", label: "Home" },
+  { icon: "play", label: "Listen" },
+  { icon: "heart", label: "Saved" },
+  { icon: "folder", label: "Library" },
+] as const
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Liquid glass prototype</title>
+    <SchemeFromQuery />
+    <script is:inline define:vars={{ lenses }}>
+      const lensOff = new URLSearchParams(location.search).get("lens") === "off"
+      if ("userAgentData" in navigator && !lensOff) {
+        for (const [name, value] of Object.entries(lenses)) {
+          document.documentElement.style.setProperty(name, value)
+        }
+      }
+    </script>
+  </head>
+  <body class="lg-scene">
+    <header class="lg-top">
+      <div class="lg-bar">
+        <a class="ui-button ui-round" href="/dev/" aria-label="Back to Dev">
+          <Fragment set:html={icon("chevron-left")} />
+        </a>
+      </div>
+      <h1 class="lg-title">Liquid glass</h1>
+      <div class="lg-bar">
+        <span class="ui-tooltip ui-arrow"
+          ><button
+            class="ui-button ui-round"
+            type="button"
+            aria-label="Share"
+            interestfor="lg-share-tooltip"
+            commandfor="lg-share-tooltip"
+            command="toggle-popover"
+          >
+            <Fragment set:html={icon("share")} />
+          </button
+          ><span class="ui-floating" id="lg-share-tooltip" popover="hint"
+            >Share the playlist</span
+          ></span
+        >
+        <button
+          class="ui-button ui-round"
+          type="button"
+          aria-label="More"
+          commandfor="lg-more-menu"
+          command="toggle-popover"
+        >
+          <Fragment set:html={icon("more-horizontal")} />
+        </button>
+        <menu class="ui-menu" id="lg-more-menu" popover>
+          <li>
+            <button
+              type="button"
+              commandfor="lg-more-menu"
+              command="hide-popover"
+            >
+              <div class="ui-text"><p>Add to queue</p></div>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              commandfor="lg-more-menu"
+              command="hide-popover"
+            >
+              <div class="ui-text"><p>Download</p></div>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              commandfor="lg-more-menu"
+              command="hide-popover"
+            >
+              <div class="ui-text"><p>Rename</p></div>
+            </button>
+          </li>
+          <li class="ui-border-top ui-critical">
+            <button
+              type="button"
+              commandfor="lg-more-menu"
+              command="hide-popover"
+            >
+              <div class="ui-text"><p>Delete playlist</p></div>
+            </button>
+          </li>
+        </menu>
+      </div>
+      <button
+        class="ui-button ui-filled"
+        type="button"
+        commandfor="lg-new-dialog"
+        command="show-modal"
+      >
+        New playlist
+      </button>
+    </header>
+
+    <main class="lg-content" id="lg-main">
+      <section class="lg-intro">
+        <p>
+          A prototype of the glass material on the components that float over
+          content. Scroll to see the bars refract what passes under them.
+          <code>?scheme=dark</code> switches to dark mode and
+          <code>?lens=off</code> turns the refraction off.
+        </p>
+        <div class="lg-buttons">
+          <button class="ui-button ui-outlined" type="button">Glass</button>
+          <button class="ui-button ui-filled" type="button">Prominent</button>
+          <button class="ui-button" type="button">Plain</button>
+          <button
+            class="ui-button ui-outlined ui-round"
+            type="button"
+            aria-label="Add"
+          >
+            <Fragment set:html={icon("add")} />
+          </button>
+        </div>
+      </section>
+
+      <ul class="lg-albums" aria-label="Albums">
+        {albums.map(({ hue, title }) => <li
+          class="lg-album"
+          style={`--lg-hue: ${hue}`}
+        >
+          <span>{title}</span>
+        </li>)}
+      </ul>
+
+      <section class="lg-controls" aria-labelledby="lg-controls-heading">
+        <h2 id="lg-controls-heading">Controls</h2>
+        <div class="ui-tabs">
+          <input
+            checked
+            class="ui-input"
+            id="lg-tabs-1"
+            name="lg-tabs"
+            type="radio"
+          />
+          <label for="lg-tabs-1" class="ui-label">Albums</label>
+          <div class="ui-panel">Albums you saved, newest first.</div>
+          <input class="ui-input" id="lg-tabs-2" name="lg-tabs" type="radio" />
+          <label for="lg-tabs-2" class="ui-label">Songs</label>
+          <div class="ui-panel">Every song in your library.</div>
+          <input class="ui-input" id="lg-tabs-3" name="lg-tabs" type="radio" />
+          <label for="lg-tabs-3" class="ui-label">Artists</label>
+          <div class="ui-panel">Artists you follow.</div>
+        </div>
+        <label class="ui-switch">
+          <input type="checkbox" role="switch" name="lg-crossfade" checked />
+          <span class="ui-label">Crossfade</span>
+          <span class="ui-end-text"
+            >Blend the end of a song into the next.</span
+          >
+        </label>
+        <label class="ui-switch">
+          <input type="checkbox" role="switch" name="lg-lossless" />
+          <span class="ui-label">Lossless audio</span>
+        </label>
+        <div class="ui-field">
+          <label class="ui-label" for="lg-volume">Volume</label>
+          <span class="ui-field-container">
+            <input id="lg-volume" type="range" value="60" />
+          </span>
+        </div>
+        <div class="ui-field">
+          <label class="ui-label" for="lg-sort">Sort by</label>
+          <span class="ui-field-container">
+            <select id="lg-sort" name="lg-sort">
+              <button>
+                <selectedcontent></selectedcontent>
+              </button>
+              <option value="added">Date added</option>
+              <option value="artist">Artist</option>
+              <option value="played">Recently played</option>
+              <option value="title">Title</option>
+            </select>
+          </span>
+        </div>
+      </section>
+
+      <ul class="lg-albums" aria-label="More albums">
+        {albums.toReversed().map(({ hue, title }) => <li
+          class="lg-album"
+          style={`--lg-hue: ${hue + 15}`}
+        >
+          <span>{title}</span>
+        </li>)}
+      </ul>
+    </main>
+
+    <nav class="lg-tabbar" aria-label="Sections">
+      <div class="lg-bar">
+        {tabs.map(({ icon: name, label }, index) => <a
+          class="ui-button"
+          href="#lg-main"
+          aria-current={index === 0 ? "page" : undefined}
+        >
+          <Fragment set:html={icon(name)} />
+          <span>{label}</span>
+        </a>)}
+      </div>
+      <div class="lg-bar">
+        <button class="ui-button ui-round" type="button" aria-label="Search">
+          <Fragment set:html={icon("search")} />
+        </button>
+      </div>
+    </nav>
+
+    <dialog
+      aria-labelledby="lg-new-dialog-title"
+      class="ui-dialog ui-elevated"
+      id="lg-new-dialog"
+      closedby="any"
+    >
+      <div class="ui-header">
+        <h2 id="lg-new-dialog-title">New playlist</h2>
+        <p>Add songs once it's made.</p>
+        <button
+          class="ui-button ui-round ui-small"
+          type="button"
+          aria-label="Close"
+          command="close"
+          commandfor="lg-new-dialog"
+        >
+          <Fragment set:html={icon("close")} />
+        </button>
+      </div>
+      <div class="ui-content">
+        <div class="ui-field">
+          <label class="ui-label" for="lg-playlist-name">Name</label>
+          <span class="ui-field-container">
+            <input id="lg-playlist-name" name="lg-playlist-name" />
+          </span>
+        </div>
+      </div>
+      <div class="ui-footer">
+        <button
+          class="ui-button"
+          type="button"
+          command="close"
+          commandfor="lg-new-dialog"
+        >
+          Cancel
+        </button>
+        <button
+          class="ui-button ui-filled"
+          type="button"
+          command="close"
+          commandfor="lg-new-dialog"
+        >
+          Create
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>
+
+<style is:global>
+  .lg-scene {
+    background:
+      radial-gradient(
+        40rem 30rem at 10% 0%,
+        light-dark(oklch(0.85 0.14 20), oklch(0.45 0.18 20)),
+        transparent
+      ),
+      radial-gradient(
+        36rem 28rem at 90% 20%,
+        light-dark(oklch(0.86 0.13 250), oklch(0.4 0.18 260)),
+        transparent
+      ),
+      radial-gradient(
+        40rem 30rem at 50% 70%,
+        light-dark(oklch(0.9 0.14 150), oklch(0.38 0.14 160)),
+        transparent
+      ),
+      light-dark(oklch(0.95 0.03 300), oklch(0.16 0.03 280));
+    background-attachment: fixed;
+    margin: 0;
+    min-block-size: 100dvb;
+  }
+
+  .lg-top {
+    align-items: center;
+    display: flex;
+    gap: var(--ui-space-3);
+    inset-block-start: var(--ui-space-3);
+    inset-inline: var(--ui-space-3);
+    position: fixed;
+    z-index: 1;
+  }
+
+  .lg-top::before,
+  .lg-tabbar::before {
+    backdrop-filter: blur(0.5rem);
+    block-size: calc(100% + 2 * var(--ui-space-4));
+    content: "";
+    inset-inline: calc(-1 * var(--ui-space-3));
+    position: absolute;
+    z-index: -1;
+  }
+
+  .lg-top::before {
+    inset-block-start: calc(-1 * var(--ui-space-3));
+    mask-image: linear-gradient(oklch(0 0 0) 50%, transparent);
+  }
+
+  .lg-tabbar::before {
+    inset-block-end: calc(-1 * var(--ui-space-4));
+    mask-image: linear-gradient(transparent, oklch(0 0 0) 50%);
+  }
+
+  .lg-title {
+    flex: 1;
+    font-size: var(--ui-font-size-h5);
+    margin: 0;
+    text-align: center;
+  }
+
+  .lg-content {
+    display: grid;
+    gap: var(--ui-space-5);
+    margin-inline: auto;
+    max-inline-size: 60rem;
+    padding: 6rem var(--ui-space-4) 8rem;
+  }
+
+  .lg-intro {
+    display: grid;
+    gap: var(--ui-space-4);
+  }
+
+  .lg-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-3);
+  }
+
+  .lg-albums {
+    display: grid;
+    gap: var(--ui-space-3);
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .lg-album {
+    align-items: end;
+    aspect-ratio: 1;
+    background:
+      radial-gradient(
+        circle at 30% 30%,
+        oklch(0.85 0.15 calc(var(--lg-hue) + 40)),
+        transparent 60%
+      ),
+      linear-gradient(
+        135deg,
+        oklch(0.65 0.2 var(--lg-hue)),
+        oklch(0.35 0.15 calc(var(--lg-hue) - 40))
+      );
+    border-radius: var(--ui-radius);
+    color: oklch(1 0 0);
+    display: flex;
+    font-size: var(--ui-font-size-h6);
+    font-weight: 700;
+    padding: var(--ui-space-4);
+  }
+
+  .lg-controls {
+    background-color: var(--ui-surface-raised);
+    border-radius: var(--ui-radius);
+    display: grid;
+    gap: var(--ui-space-4);
+    padding: var(--ui-space-5);
+
+    & h2 {
+      margin: 0;
+    }
+  }
+
+  .lg-tabbar {
+    align-items: center;
+    display: flex;
+    gap: var(--ui-space-3);
+    inset-block-end: var(--ui-space-4);
+    inset-inline: 0;
+    justify-content: center;
+    position: fixed;
+    z-index: 1;
+
+    & .lg-bar > a.ui-button {
+      --_icon-size: 1.5rem;
+
+      block-size: auto;
+      flex-direction: column;
+      font-size: 0.6875rem;
+      gap: 0;
+      min-inline-size: 4.5rem;
+      padding-block: var(--ui-space-1);
+    }
+  }
+</style>

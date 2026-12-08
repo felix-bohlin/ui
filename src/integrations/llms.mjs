@@ -128,7 +128,7 @@ export const hrefRewriter = (frameworkId, site) => (href) => {
     : pathname
   const isDoc =
     !path.extname(localized) &&
-    !/\/preview\/?$|^\/dev\/(?:share-image|tests|todo\/example)\/|^\/[^/]+\/test\//.test(
+    !/\/preview\/?$|^\/dev\/(?:liquid-glass|share-image|tests|todo\/example)\/|^\/[^/]+\/test\//.test(
       localized,
     ) &&
     (FRAMEWORKS.some(

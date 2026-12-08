@@ -1,0 +1,168 @@
+@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+@layer theme.palette, theme.base, theme.custom, theme.severity;
+
+@layer theme.custom {
+  :where(html, .ui-scope, .ui-contrast-more) {
+    --ui-backdrop-bg-color: light-dark(oklch(0 0 0 / 18%), oklch(0 0 0 / 45%));
+    --ui-backdrop-blur: 0px;
+    --ui-border-color-raised: light-dark(
+      oklch(1 0 0 / 60%),
+      oklch(1 0 0 / 16%)
+    );
+    --ui-button-accent: var(--ui-text-strong);
+    --ui-button-accent-filled: oklch(from var(--ui-primary) l c h / 88%);
+    --ui-button-hover: layer;
+    --ui-button-on-accent-filled: var(--ui-on-primary);
+    --ui-button-outlined-bg-color: light-dark(
+      oklch(1 0 0 / 42%),
+      oklch(1 0 0 / 9%)
+    );
+    --ui-button-radius: 1e5px;
+    --ui-button-selected-bg-color: light-dark(
+      oklch(0 0 0 / 7%),
+      oklch(1 0 0 / 12%)
+    );
+    --ui-button-selected-text-color: var(--ui-primary-text);
+    --ui-button-shadow:
+      inset 0 1px 0 0 light-dark(oklch(1 0 0 / 85%), oklch(1 0 0 / 28%)),
+      inset 0 -1px 0 0 light-dark(oklch(1 0 0 / 35%), oklch(1 0 0 / 8%)),
+      inset 0 0 0.5rem 0 light-dark(oklch(1 0 0 / 35%), oklch(1 0 0 / 6%)),
+      0 1px 2px light-dark(oklch(0 0 0 / 8%), oklch(0 0 0 / 30%)),
+      0 0.375rem 1rem -0.25rem
+        light-dark(oklch(0 0 0 / 16%), oklch(0 0 0 / 45%));
+    --ui-chip-radius: 1e5px;
+    --ui-dialog-padding: calc(1.5rem * var(--ui-space-scale));
+    --ui-dialog-radius: 2.25rem;
+    --ui-ease-enter: var(--ui-ease-move);
+    --ui-ease-move: linear(
+      0,
+      0.081 4.5%,
+      0.265 9.1%,
+      0.48 13.6%,
+      0.681 18.2%,
+      0.845 22.7%,
+      0.963 27.3%,
+      1.036 31.8%,
+      1.073 36.4%,
+      1.084 40.9%,
+      1.077 45.5%,
+      1.062 50%,
+      1.044 54.5%,
+      1.027 59.1%,
+      1.013 63.6%,
+      1.003 68.2%,
+      0.997 72.7%,
+      0.994 77.3%,
+      0.993 81.8%,
+      0.994 86.4%,
+      0.995 90.9%,
+      0.996 95.5%,
+      1
+    );
+    --ui-field-bg-color: light-dark(
+      oklch(0.569 0.015 286 / 12%),
+      oklch(0.569 0.015 286 / 24%)
+    );
+    --ui-field-radius: 0.875rem;
+    --ui-font-family-body:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui,
+      "Helvetica Neue", sans-serif;
+    --ui-font-family-heading:
+      -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", system-ui,
+      "Helvetica Neue", sans-serif;
+    --ui-font-weight-heading: 700;
+    --ui-gray-chroma: 0.007;
+    --ui-gray-hue: 286;
+    --ui-letter-spacing-heading: -0.02em;
+    --ui-menu-padding-block: calc(0.375rem * var(--ui-space-scale));
+    --ui-menu-padding-inline: calc(0.375rem * var(--ui-space-scale));
+    --ui-menu-radius: 1.5rem;
+    --ui-palette-source: oklch(0.632 0.202 254.1);
+    --ui-primary-source: light-dark(
+      oklch(0.632 0.202 254.1),
+      oklch(0.651 0.192 251.5)
+    );
+    --ui-radius: 1.25rem;
+    --ui-range-thumb-bg-color: oklch(1 0 0);
+    --ui-range-thumb-border-width: 0px;
+    --ui-range-thumb-shadow:
+      0 0.5px 4px oklch(0 0 0 / 12%), 0 6px 13px oklch(0 0 0 / 12%);
+    --ui-shadow-overlay:
+      inset 0 1px 0 0 light-dark(oklch(1 0 0 / 75%), oklch(1 0 0 / 24%)),
+      inset 0 -1px 0 0 light-dark(oklch(1 0 0 / 30%), oklch(1 0 0 / 8%)),
+      inset 0 0 1rem 0 light-dark(oklch(1 0 0 / 30%), oklch(1 0 0 / 5%)),
+      0 0.125rem 0.5rem light-dark(oklch(0 0 0 / 6%), oklch(0 0 0 / 30%)),
+      0 1rem 2.5rem -0.5rem light-dark(oklch(0 0 0 / 22%), oklch(0 0 0 / 55%));
+    --ui-state-active-scale: 1.04;
+    --ui-surface: light-dark(oklch(0.963 0.007 286.3), oklch(0 0 0));
+    --ui-surface-image-raised: linear-gradient(
+      160deg,
+      light-dark(oklch(1 0 0 / 40%), oklch(1 0 0 / 10%)),
+      transparent 45%
+    );
+    --ui-surface-overlay: light-dark(
+      oklch(1 0 0 / 45%),
+      oklch(0.294 0.004 286 / 45%)
+    );
+    --ui-surface-raised: light-dark(oklch(1 0 0), oklch(0.227 0.004 286));
+    --ui-switch-thumb-bg-color: oklch(1 0 0);
+    --ui-switch-thumb-border-color: transparent;
+    --ui-switch-thumb-checked-bg-color: oklch(1 0 0);
+    --ui-switch-track-border-color: transparent;
+    --ui-tabs-bg-color: light-dark(
+      oklch(0.569 0.015 286 / 12%),
+      oklch(0.569 0.015 286 / 24%)
+    );
+    --ui-tabs-radius: 1e5px;
+    --ui-tabs-selected-bg-color: light-dark(oklch(1 0 0), oklch(1 0 0 / 20%));
+    --ui-tabs-selected-border-color: transparent;
+    --ui-tabs-selected-radius: 1e5px;
+    --ui-toast-bg-color: var(--ui-surface-overlay);
+    --ui-toast-radius: 1.5rem;
+    --ui-toast-text-color: var(--ui-text-strong);
+  }
+
+  @media (prefers-contrast: more) {
+    :where(
+      html:not(.ui-contrast-normal),
+      html:not(.ui-contrast-normal) .ui-scope
+    ) {
+      --ui-backdrop-bg-color: revert-layer;
+      --ui-border-color-raised: revert-layer;
+      --ui-button-accent-filled: var(--ui-primary);
+      --ui-button-outlined-bg-color: revert-layer;
+      --ui-button-selected-bg-color: revert-layer;
+      --ui-field-bg-color: revert-layer;
+      --ui-range-thumb-bg-color: revert-layer;
+      --ui-surface-image-raised: revert-layer;
+      --ui-surface-overlay: revert-layer;
+      --ui-switch-thumb-checked-bg-color: revert-layer;
+      --ui-tabs-selected-bg-color: revert-layer;
+      --ui-toast-bg-color: revert-layer;
+    }
+  }
+
+  :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
+    --ui-backdrop-bg-color: revert-layer;
+    --ui-border-color-raised: revert-layer;
+    --ui-button-accent-filled: var(--ui-primary);
+    --ui-button-outlined-bg-color: revert-layer;
+    --ui-button-selected-bg-color: revert-layer;
+    --ui-field-bg-color: revert-layer;
+    --ui-range-thumb-bg-color: revert-layer;
+    --ui-surface-image-raised: revert-layer;
+    --ui-surface-overlay: revert-layer;
+    --ui-switch-thumb-checked-bg-color: revert-layer;
+    --ui-tabs-selected-bg-color: revert-layer;
+    --ui-toast-bg-color: revert-layer;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    :where(html, .ui-scope) {
+      --ui-button-accent-filled: var(--ui-primary);
+      --ui-button-outlined-bg-color: var(--ui-surface-raised);
+      --ui-surface-overlay: var(--ui-surface-raised);
+      --ui-toast-bg-color: var(--ui-surface-raised);
+    }
+  }
+}

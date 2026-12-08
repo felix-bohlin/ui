@@ -1,0 +1,54 @@
+@layer liquid-glass {
+  :where(html) {
+    --lg-blur-control: 1px;
+    --lg-blur-surface: 0.5rem;
+    --lg-saturate: 1.8;
+  }
+
+  :where(.lg-bar) {
+    align-items: center;
+    background-color: var(--ui-surface-overlay);
+    background-image: var(--ui-surface-image-raised);
+    border: var(--ui-border-width) solid var(--ui-border-color-raised);
+    border-radius: 1e5px;
+    box-shadow: var(--ui-shadow-overlay);
+    display: inline-flex;
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-1);
+  }
+
+  :where(
+    .lg-bar,
+    .ui-dialog.ui-elevated,
+    .ui-drawer,
+    .ui-menu,
+    .ui-toaster > .ui-callout
+  ),
+  ::picker(select) {
+    backdrop-filter: var(--lg-lens-surface,) blur(var(--lg-blur-surface))
+      saturate(var(--lg-saturate));
+  }
+
+  :where(.ui-button:is(.ui-filled, .ui-outlined)) {
+    backdrop-filter: var(--lg-lens-control,) blur(var(--lg-blur-control))
+      saturate(var(--lg-saturate));
+  }
+
+  :where(.ui-button.ui-outlined) {
+    --_border-color: var(--ui-border-color-raised);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    :where(
+      .lg-bar,
+      .ui-button,
+      .ui-dialog,
+      .ui-drawer,
+      .ui-menu,
+      .ui-toaster > .ui-callout
+    ),
+    ::picker(select) {
+      backdrop-filter: none;
+    }
+  }
+}

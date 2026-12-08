@@ -52,6 +52,8 @@ import tooltip from "./sections/tooltip.ts"
 import typography from "./sections/typography.ts"
 import type { TokenSection } from "./spec.ts"
 
+export const sectionFile = (key: string) => `src/tokens/sections/${key}.ts`
+
 export const TOKEN_SECTIONS: TokenSection[] = [
   colorScheme,
   palette,

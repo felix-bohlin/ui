@@ -1,21 +1,18 @@
 import { tokenCatalog, type CatalogToken } from "./catalog.ts"
+import { scaleProblems, specProblems } from "./checks/entries.ts"
 import {
   exportDescriptionProblems,
   exportedTokens,
   exportProblems,
-  fallbackProblems,
-  readProblems,
-  registrationProblems,
-  renameProblems,
-  scaleProblems,
-  specProblems,
-  themeCssProblems,
-} from "./checks.ts"
+} from "./checks/export.ts"
+import { fallbackProblems, readProblems } from "./checks/reads.ts"
+import { registrationProblems, themeCssProblems } from "./checks/theme.ts"
 import { contrastTokens } from "./contrast.ts"
 import { localDefaults } from "./local-defaults.ts"
 import {
   deprecationProblems,
   type DeprecatedToken,
+  renameProblems,
   withoutShims,
 } from "./deprecated.ts"
 import { DEPRECATED_TOKENS, RENAMED_TOKENS } from "./renamed.ts"

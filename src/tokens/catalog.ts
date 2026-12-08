@@ -52,6 +52,9 @@ export type SpecToken = {
   unset?: string
 }
 
+export const inTheme = (token: SpecToken) =>
+  token.kind !== "local" && token.kind !== "palette"
+
 export type CatalogToken = SpecToken & {
   dark?: string
   moreContrast?: string

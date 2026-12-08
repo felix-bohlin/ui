@@ -7,10 +7,8 @@ import {
 } from "../../scripts/build-tokens.mjs"
 import { fallbackChain } from "../../packages/opui/bin/stylesheet.mjs"
 import { type CatalogToken, specTokens } from "../../src/tokens/catalog"
-import {
-  exportDescriptionProblems,
-  scaleProblems,
-} from "../../src/tokens/checks"
+import { scaleProblems } from "../../src/tokens/checks/entries"
+import { exportDescriptionProblems } from "../../src/tokens/checks/export"
 import { contrastTokens } from "../../src/tokens/contrast"
 import { switchQueries, tokenScopes } from "../../src/tokens/selectors"
 import { scaledTokens } from "../../src/tokens/tokens-json"

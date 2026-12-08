@@ -9,7 +9,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { buildTokens } from "../src/tokens/build.ts"
-import { EXPORT } from "../src/tokens/checks.ts"
+import { EXPORT } from "../src/tokens/checks/export.ts"
 import { SHARED_SHEETS } from "./shared-sheets.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))

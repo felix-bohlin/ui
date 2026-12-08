@@ -7,17 +7,18 @@ import { stylesheetsOf } from "../../src/component-api/catalog"
 import type { ComponentApi } from "../../src/component-api/types"
 import { buildTokens } from "../../src/tokens/build"
 import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
-import { deprecationProblems } from "../../src/tokens/deprecated"
-import { localDefaults } from "../../src/tokens/local-defaults"
+import { specProblems } from "../../src/tokens/checks/entries"
+import { fallbackProblems, readProblems } from "../../src/tokens/checks/reads"
 import {
-  fallbackProblems,
-  readProblems,
   registrationProblems,
-  renameProblems,
-  specProblems,
   themeCssProblems,
-  tierProblems,
-} from "../../src/tokens/checks"
+} from "../../src/tokens/checks/theme"
+import { tierProblems } from "../../src/tokens/checks/tiers"
+import {
+  deprecationProblems,
+  renameProblems,
+} from "../../src/tokens/deprecated"
+import { localDefaults } from "../../src/tokens/local-defaults"
 import { TOKEN_SECTIONS } from "../../src/tokens/sections"
 import type { TokenEntry, TokenSection } from "../../src/tokens/spec"
 import { parseThemeTokens, setThemeToken } from "../../src/tokens/theme-css"

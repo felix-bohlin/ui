@@ -70,6 +70,7 @@ export { default as Stepper } from "../components/Stepper/Stepper.solid"
 export { default as StepperItem } from "../components/Stepper/StepperItem.solid"
 export { default as Switch } from "../components/Switch/Switch.solid"
 export { default as SwitchInput } from "../components/Switch/SwitchInput.solid"
+export { default as TabBar } from "../components/TabBar/TabBar.solid"
 export { default as Table } from "../components/Table/Table.solid"
 export { default as TableBody } from "../components/Table/TableBody.solid"
 export { default as TableCaption } from "../components/Table/TableCaption.solid"
@@ -89,6 +90,7 @@ export { default as TimelineItem } from "../components/Timeline/TimelineItem.sol
 export { default as Toaster } from "../components/Toaster/Toaster.solid"
 export { default as ToggleButton } from "../components/ToggleButton/ToggleButton.solid"
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.solid"
+export { default as Toolbar } from "../components/Toolbar/Toolbar.solid"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.solid"
 export { default as TooltipContent } from "../components/Anchor/AnchorContent.solid"
 export { toast } from "../elements/toaster.js"
@@ -205,6 +207,7 @@ export type {
   SwitchInputProps,
   Props as SwitchProps,
 } from "../components/Switch/types.solid"
+export type { Props as TabBarProps } from "../components/TabBar/types.solid"
 export type {
   TableBodyProps,
   TableCaptionProps,
@@ -230,4 +233,5 @@ export type {
 export type { Props as ToasterProps } from "../components/Toaster/types.solid"
 export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.solid"
 export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.solid"
+export type { Props as ToolbarProps } from "../components/Toolbar/types.solid"
 export type { Props as TooltipProps } from "../components/Tooltip/types.solid"

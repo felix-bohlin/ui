@@ -69,8 +69,10 @@
                 "--ui-focus-border-color",
                 "--ui-font-size-control-large",
                 "--ui-menu-radius",
+                "--ui-range-thumb-active-bg-color",
                 "--ui-rich-text-heading-margin-block-end",
-                "--ui-rich-text-heading-margin-block-start"
+                "--ui-rich-text-heading-margin-block-start",
+                "--ui-switch-thumb-active-bg-color"
               ]
             },
             "percentage": {
@@ -119,6 +121,8 @@
             "untyped": {
               "description": "No design token type fits it.",
               "tokens": [
+                "--ui-backdrop-filter-control",
+                "--ui-backdrop-filter-overlay",
                 "--ui-button-active-translate",
                 "--ui-button-hover-translate",
                 "--ui-color-scheme",
@@ -401,6 +405,7 @@
           "ui-button-hover-shadow": { "$description": "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover. When unset, `--ui-button-shadow`, then `--ui-shadow-control`.", "$type": "shadow", "$value": [{ "blur": { "unit": "px", "value": 0 }, "color": { "alpha": 0, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" }, "offsetX": { "unit": "px", "value": 0 }, "offsetY": { "unit": "px", "value": 0 }, "spread": { "unit": "px", "value": 0 } }] },
           "ui-button-icon-padding-inline": { "$description": "Horizontal padding of a default-size `Button` on the side of a leading or trailing icon. When unset, three quarters of its padding, `--ui-button-padding-inline`. Small, x-small and large buttons keep that.", "$type": "dimension", "$value": { "unit": "px", "value": 16 } },
           "ui-button-outlined-bg-color": { "$description": "Background of an outlined `Button`, also in a `ControlGroup`. When unset, `--ui-control-bg-color`, then `transparent`. Hover and press keep their own fills, and the current page mixes the selected tint into it, so it stands out from any fill.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [1, 0, "none"], "hex": "#ffffff" } },
+          "ui-button-outlined-border-color": { "$description": "Border of an outlined `Button`, also in a `ControlGroup`, at rest, on hover and while pressed. When unset, `--ui-control-border-color`, then `--ui-button-accent`, then `--ui-control-accent`, then `--ui-palette-strong`. More contrast keeps the accent text color.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" } },
           "ui-button-padding-inline-x-small": { "$description": "Horizontal padding of `Button` with `.ui-x-small`. When unset, `1ex`.", "$type": "dimension", "$value": { "unit": "px", "value": 10 } },
           "ui-button-padding-inline-small": { "$description": "Horizontal padding of `Button` with `.ui-small`. When unset, `1.25ex`.", "$type": "dimension", "$value": { "unit": "px", "value": 12 } },
           "ui-button-padding-inline": { "$description": "Horizontal padding of `Button`. When unset, `1.5ex`.", "$type": "dimension", "$value": { "unit": "px", "value": 16 } },
@@ -856,6 +861,7 @@
           "ui-avatar-border-color": { "$description": "Ring outside an `Avatar`, drawn at `--ui-border-width` as a shadow so it takes no space, and the ring around each avatar in a group. When unset, a lone avatar has no ring and a group separates its avatars with `--ui-surface`. An outlined avatar keeps its own border. `--ui-border-color` gives every avatar a ring.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.925, 0, "none"], "hex": "#e6e6e6" } },
           "ui-badge-bg-color": { "$description": "Fill of a `Badge` without a color. When unset, `--ui-primary`. Pair it with `--ui-badge-text-color`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.93, 0.1, 259.5], "hex": "#d3e9ff" } },
           "ui-button-accent-filled": { "$description": "Fill of `Button` and `ControlGroup` with `.ui-filled` and no `.ui-primary` or `.ui-critical`, of hovered outlined ones unless `--ui-button-hover` is `layer`, and of hovered tonal ones when it is unset. When unset, `--ui-button-accent`, so text, outlined and filled buttons share one color.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.93, 0.1, 259.5], "hex": "#d3e9ff" } },
+          "ui-button-outlined-border-color": { "$description": "Border of an outlined `Button`, also in a `ControlGroup`, at rest, on hover and while pressed. When unset, `--ui-control-border-color`, then `--ui-button-accent`, then `--ui-control-accent`, then `--ui-palette-strong`. More contrast keeps the accent text color.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.925, 0, "none"], "hex": "#e6e6e6" } },
           "ui-button-selected-bg-color": { "$description": "Background of the current page (`aria-current=\"page\"`) in a text or outlined `Button`, also in a `ControlGroup`. When unset, the button's accent at `--ui-state-selected-alpha-accent`, mixed into an outlined button's own fill. Tonal and filled buttons keep their own current page.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.93, 0.1, 259.5], "hex": "#d3e9ff" } },
           "ui-card-border-color": { "$description": "Border color of outlined cards, and of a `Card` without a variant once `--ui-card-border-width` gives it a border. When unset, `--ui-border-color`. Other variants keep their own edges, and outlined accordions keep `--ui-border-color`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.925, 0, "none"], "hex": "#e6e6e6" } },
           "ui-drawer-handle-bg-color": { "$description": "Color of the grab handle of a `Drawer` at the block start or end. When unset, `--ui-border-color`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.925, 0, "none"], "hex": "#e6e6e6" } },

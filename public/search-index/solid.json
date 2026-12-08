@@ -2752,6 +2752,28 @@
     "url": "/solid/components/switch/#keyboard-support"
   },
   {
+    "id": "component-tab-bar-solid",
+    "title": "Tab bar",
+    "description": "Links to the top sections of an app, each an icon over its label, on a bar that floats over the content.",
+    "keywords": "bottom navigation navigation bar glass",
+    "category": "Component",
+    "url": "/solid/components/tab-bar/"
+  },
+  {
+    "id": "component-tab-bar-solid-basics",
+    "title": "Basics",
+    "page": "Tab bar",
+    "category": "Component",
+    "url": "/solid/components/tab-bar/#basics"
+  },
+  {
+    "id": "component-tab-bar-solid-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Tab bar",
+    "category": "Component",
+    "url": "/solid/components/tab-bar/#keyboard-support"
+  },
+  {
     "id": "component-table-solid",
     "title": "Table",
     "description": "A table for data people scan and compare, with sticky headers, sorting and expandable rows.",
@@ -3247,6 +3269,42 @@
     "page": "Toggle",
     "category": "Component",
     "url": "/solid/components/toggle/#keyboard-support"
+  },
+  {
+    "id": "component-toolbar-solid",
+    "title": "Toolbar",
+    "description": "A bar of buttons that floats over the content, like the actions of a photo viewer.",
+    "keywords": "action bar floating toolbar glass",
+    "category": "Component",
+    "url": "/solid/components/toolbar/"
+  },
+  {
+    "id": "component-toolbar-solid-basics",
+    "title": "Basics",
+    "page": "Toolbar",
+    "category": "Component",
+    "url": "/solid/components/toolbar/#basics"
+  },
+  {
+    "id": "component-toolbar-solid-content",
+    "title": "Content",
+    "page": "Toolbar",
+    "category": "Component",
+    "url": "/solid/components/toolbar/#content"
+  },
+  {
+    "id": "component-toolbar-solid-vertical",
+    "title": "Vertical",
+    "page": "Toolbar",
+    "category": "Component",
+    "url": "/solid/components/toolbar/#vertical"
+  },
+  {
+    "id": "component-toolbar-solid-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Toolbar",
+    "category": "Component",
+    "url": "/solid/components/toolbar/#keyboard-support"
   },
   {
     "id": "component-tooltip-solid",
@@ -4807,7 +4865,7 @@
     "id": "theme-builder",
     "title": "Theme builder",
     "description": "Start from a preset, pick a mood and your colors, shuffle, check the contrast, and copy one CSS file.",
-    "headings": "bootstrap Brand color brutalist Contrast check Corners Density Export theme.css Fonts Generator govuk Light and dark mode material Motion OKLCH Presets shadcn Shadows Share link Spacing Status colors vice-city",
+    "headings": "bootstrap Brand color brutalist Contrast check Corners Density Export theme.css Fonts Generator govuk Light and dark mode liquid-glass material Motion OKLCH Presets shadcn Shadows Share link Spacing Status colors vice-city",
     "category": "Guide",
     "url": "/theme-builder/"
   },
@@ -5308,6 +5366,14 @@
     "url": "/solid/api/#switch"
   },
   {
+    "id": "api-tab-bar-solid",
+    "title": "Tab bar API",
+    "description": "Reference for Tab bar Solid component.",
+    "api": "TabBar A `nav` that floats over the content, on the overlay surface, with the overlay shadow and backdrop filter. A button link with an icon over its label. The current page's link takes the selected colors.",
+    "category": "API",
+    "url": "/solid/api/#tab-bar"
+  },
+  {
     "id": "api-table-cell-solid",
     "title": "Table cell API",
     "description": "Reference for Table cell Solid component.",
@@ -5426,6 +5492,14 @@
     "api": "ToggleGroup Container element. A toggle button. defaultValue The starting selection when `value` is omitted. multiple Lets several buttons be checked, with checkbox inputs. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. name The name shared by the inputs. Generated when omitted. onValueChange Called with the new selection when a button is toggled. orientation The orientation of the element. overflow What the items do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. role The `role` of the root, such as `toolbar`. Without it, `radiogroup`, or `group` with `multiple`. size The size of the buttons. value The value of the checked button, or the values of the checked buttons with `multiple`. The buttons whose `value` matches are checked, and their own `checked` is ignored.",
     "category": "API",
     "url": "/solid/api/#toggle-group"
+  },
+  {
+    "id": "api-toolbar-solid",
+    "title": "Toolbar API",
+    "description": "Reference for Toolbar Solid component.",
+    "api": "Toolbar A bar that floats over the content, on the overlay surface, with the overlay shadow and backdrop filter. A `Field`, such as a search field, which takes the free space. orientation The orientation of the element. role The `role` of the root. Pass `toolbar` once your script moves focus between the controls with the arrow keys.",
+    "category": "API",
+    "url": "/solid/api/#toolbar"
   },
   {
     "id": "api-tooltip-solid",

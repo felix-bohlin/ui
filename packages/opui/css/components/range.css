@@ -278,6 +278,20 @@
             oklch(from var(--_track-base-bg-color) calc(l * 0.9) c h),
             oklch(from var(--_track-base-bg-color) calc(l * 1.1) c h)
           );
+
+          &::-webkit-slider-thumb {
+            background: var(
+              --ui-range-thumb-active-bg-color,
+              var(--_thumb-bg-color)
+            );
+          }
+
+          &::-moz-range-thumb {
+            background: var(
+              --ui-range-thumb-active-bg-color,
+              var(--_thumb-bg-color)
+            );
+          }
         }
       }
 

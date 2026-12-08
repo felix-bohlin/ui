@@ -1,0 +1,61 @@
+---
+import Component from "../../layouts/Component.astro"
+import KeyboardSupport from "./partials/KeyboardSupport.astro"
+import Usage from "./partials/Usage.astro"
+import DocLink from "../../components/DocLink.astro"
+import AutoExample from "../../components/AutoExample.astro"
+
+export const description =
+  "Links to the top sections of an app, each an icon over its label, on a bar that floats over the content."
+
+export const keywords = ["bottom navigation", "navigation bar", "glass"]
+---
+
+<Component description={description}>
+  <Fragment slot="preamble">
+    Links to the top sections of an app, on a bar that floats over the content.
+    For panels that switch in place, use
+    <DocLink href="/components/tabs">Tabs</DocLink>.
+  </Fragment>
+
+  <Usage slot="usage">
+    <li slot="when">
+      Moving between the top sections of an app on a phone, like Home and
+      Search: <a href="#basics">basics</a>.
+    </li>
+    <li slot="when">
+      Three to five sections the reader visits often, each with an icon.
+    </li>
+    <li slot="when-not">
+      Panels of related content on one page: use
+      <DocLink href="/components/tabs">Tabs</DocLink>.
+    </li>
+    <li slot="when-not">
+      Actions on the content: use a
+      <DocLink href="/components/toolbar">Toolbar</DocLink>.
+    </li>
+  </Usage>
+
+  <section id="basics">
+    <h2>Basics</h2>
+    <p>
+      Each link is a <code>Button</code> with an icon and a label. Mark the
+      current page with <code>aria-current="page"</code>.
+    </p>
+    <AutoExample name="Basics" />
+  </section>
+
+  <Fragment slot="accessibility">
+    <ul>
+      <li>
+        The bar is a <code>nav</code>. Name it with <code>aria-label</code>,
+        like "Sections".
+      </li>
+      <li>
+        Screen readers announce the link with <code>aria-current="page"</code>
+        as the current page.
+      </li>
+    </ul>
+    <KeyboardSupport />
+  </Fragment>
+</Component>

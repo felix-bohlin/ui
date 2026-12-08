@@ -1738,6 +1738,32 @@
       "round(var(--ui-switch-track-inline-size), 1px)"
     ]
   },
+  "tab-bar": {
+    "--_bg-color": [
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_bg-image": [
+      "--ui-surface-image-raised",
+      "none"
+    ],
+    "--_border-color": [
+      "--ui-border-color-raised",
+      "--ui-border-color"
+    ],
+    "--_icon-size": [
+      "--ui-icon-size-large"
+    ],
+    "--_padding": [
+      "--ui-space-1"
+    ],
+    "--_radius": [
+      "calc(var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))) + var(--_padding) + var(--ui-border-width))"
+    ],
+    "--_shadow": [
+      "--ui-shadow-overlay"
+    ]
+  },
   "table": {
     "--_duration": [
       "calc(var(--ui-duration) * var(--_motion))"
@@ -1974,6 +2000,29 @@
     ],
     "--_size": [
       "--ui-button-size"
+    ]
+  },
+  "toolbar": {
+    "--_bg-color": [
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_bg-image": [
+      "--ui-surface-image-raised",
+      "none"
+    ],
+    "--_border-color": [
+      "--ui-border-color-raised",
+      "--ui-border-color"
+    ],
+    "--_padding": [
+      "--ui-space-1"
+    ],
+    "--_radius": [
+      "calc(var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))) + var(--_padding) + var(--ui-border-width))"
+    ],
+    "--_shadow": [
+      "--ui-shadow-overlay"
     ]
   },
   "tooltip": {

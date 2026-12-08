@@ -41,6 +41,10 @@
       --_elevated-bg-image: none;
     }
 
+    &.ui-elevated {
+      backdrop-filter: var(--ui-backdrop-filter-overlay, none);
+    }
+
     & > :where(:not(.ui-content)) {
       flex-shrink: 0;
     }

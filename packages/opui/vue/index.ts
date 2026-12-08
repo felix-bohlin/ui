@@ -69,6 +69,7 @@ export { default as Stepper } from "../components/Stepper/Stepper.vue"
 export { default as StepperItem } from "../components/Stepper/StepperItem.vue"
 export { default as Switch } from "../components/Switch/Switch.vue"
 export { default as SwitchInput } from "../components/Switch/SwitchInput.vue"
+export { default as TabBar } from "../components/TabBar/TabBar.vue"
 export { default as Table } from "../components/Table/Table.vue"
 export { default as TableBody } from "../components/Table/TableBody.vue"
 export { default as TableCaption } from "../components/Table/TableCaption.vue"
@@ -88,6 +89,7 @@ export { default as TimelineItem } from "../components/Timeline/TimelineItem.vue
 export { default as Toaster } from "../components/Toaster/Toaster.vue"
 export { default as ToggleButton } from "../components/ToggleButton/ToggleButton.vue"
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.vue"
+export { default as Toolbar } from "../components/Toolbar/Toolbar.vue"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.vue"
 export { default as TooltipContent } from "../components/Anchor/AnchorContent.vue"
 export { toast } from "../elements/toaster.js"
@@ -204,6 +206,7 @@ export type {
   SwitchInputProps,
   Props as SwitchProps,
 } from "../components/Switch/types.vue-props"
+export type { Props as TabBarProps } from "../components/TabBar/types.vue-props"
 export type {
   TableBodyProps,
   TableCaptionProps,
@@ -229,4 +232,5 @@ export type {
 export type { Props as ToasterProps } from "../components/Toaster/types.vue-props"
 export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.vue-props"
 export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.vue-props"
+export type { Props as ToolbarProps } from "../components/Toolbar/types.vue-props"
 export type { Props as TooltipProps } from "../components/Tooltip/types.vue-props"

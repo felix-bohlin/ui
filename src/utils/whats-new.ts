@@ -218,6 +218,7 @@ export const whatsNew = {
     `New: a <a href="#basics">Breadcrumb</a> shows where the page sits in a hierarchy, and long trails can <a href="#overflow">scroll, shrink</a> or <a href="#overflow-menu">collapse into a menu</a>.`,
   ],
   button: [
+    `Themes can set <a href="#api"><code>--ui-backdrop-filter-control</code></a> to filter the page behind filled, outlined and tonal buttons, and <code>--ui-button-outlined-border-color</code> for the border of outlined ones, as the liquid glass theme does.`,
     routed(
       (link) =>
         `A link button takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
@@ -681,6 +682,7 @@ export const whatsNew = {
     `The container query reads <code>inline-size</code>, so the <a href="#orientation">orientation</a> follows the writing mode.`,
   ],
   dialog: [
+    `Themes can set <a href="#api"><code>--ui-backdrop-filter-overlay</code></a> to filter the page behind an elevated dialog, like the blur of the liquid glass theme.`,
     components(
       `The generated title id starts with the dialog's <a href="#api"><code>id</code></a>: <code>x-title</code> for <code>id="x"</code>.`,
     ),
@@ -768,6 +770,7 @@ export const whatsNew = {
     `Borders read <a href="#api"><code>--ui-border-width</code></a> instead of <code>--border-size-1</code>.`,
   ],
   drawer: [
+    `Themes can set <a href="#api"><code>--ui-backdrop-filter-overlay</code></a> to filter the page behind a drawer, like the blur of the liquid glass theme.`,
     {
       default: `<a href="#navigation"><code>closeOnNavigate</code></a> closes a navigation drawer when the page navigates, also with a client router.`,
       html: `<a href="#navigation"><code>data-close-on-navigate</code></a> with <code>opui-css/elements/close-on-navigate.js</code> closes a navigation drawer when the page navigates, also with a client router.`,
@@ -1043,6 +1046,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-list-bg-color</code></a>, <code>--ui-list-border-width</code> for a border around the list, <code>--ui-list-padding-block</code>, <code>--ui-list-divider-gap</code> for the space on each side of the lines between items, and <code>--ui-list-item-font-size</code> and <code>--ui-list-item-padding-block</code> for the items, as the bootstrap, material and shadcn themes do.`,
   ],
   menu: [
+    `Themes can set <a href="#api"><code>--ui-backdrop-filter-overlay</code></a> to filter the page behind a menu, like the blur of the liquid glass theme.`,
     routed(
       (link) =>
         `A link item in <a href="#api"><code>items</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>. A disabled one renders a plain disabled link.`,
@@ -1226,6 +1230,7 @@ export const whatsNew = {
     },
   ],
   range: [
+    `Themes can set <a href="#api"><code>--ui-range-thumb-active-bg-color</code></a> for the thumb while it's dragged, like the glass thumb of the liquid glass theme.`,
     `Themes can set <a href="#api"><code>--ui-range-thumb-size</code></a>, <code>--ui-range-thumb-bg-color</code>, <code>--ui-range-thumb-border-color</code>, <code>--ui-range-thumb-border-width</code>, <code>--ui-range-thumb-shadow</code>, <code>--ui-range-track-block-size</code> and <code>--ui-range-track-bg-color</code>, as the bootstrap, material and shadcn themes do.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to keep the accent on a disabled thumb while the range fades, as the brutalist theme does.`,
     {
@@ -1271,6 +1276,7 @@ export const whatsNew = {
     ),
   ],
   select: [
+    `Themes can set <a href="#api"><code>--ui-backdrop-filter-overlay</code></a> to filter the page behind the picker, like the blur of the liquid glass theme.`,
     {
       ...components(
         `Breaking: <code>Select</code> is a <code>Field</code> around your <a href="#select"><code>&lt;select&gt;</code></a>, with <code>for</code> set to its <code>id</code>, and options after a <code>SelectButton</code> instead of <code>items</code>.`,
@@ -1306,6 +1312,7 @@ export const whatsNew = {
     `Styles use logical properties only, so the <a href="#sizes">layout</a> follows the writing mode. Horizontal left-to-right rendering is unchanged.`,
   ],
   switch: [
+    `Themes can set <a href="#api"><code>--ui-switch-thumb-active-bg-color</code></a> for the thumb while it's pressed, like the glass thumb of the liquid glass theme.`,
     `Themes can set <a href="#api"><code>--ui-switch-thumb-checked-size</code></a> for the size of a checked thumb and <code>--ui-switch-track-border-color</code> for the border of an unchecked track, as the material theme does, and <code>--ui-choice-gap</code> and <code>--ui-choice-card-radius</code> for the label gap and the corners of cards.`,
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
     `Themes can set <a href="#api"><code>--ui-switch-thumb-border-color</code></a> and <code>--ui-switch-thumb-checked-bg-color</code> for the thumb, <code>--ui-switch-thumb-inset</code> for its space from the track's end, <code>--ui-choice-checked-border-color</code> to keep the track's border, <code>--ui-choice-label-font-weight</code> for the labels, and <code>--ui-choice-card-selected-bg-color</code> and <code>--ui-choice-card-selected-text-color</code> for checked cards, and <code>--ui-choice-card-padding</code> and <code>--ui-choice-card-shadow</code> for every card, as the brutalist theme does.`,
@@ -1374,6 +1381,9 @@ export const whatsNew = {
     {
       vue: `<a href="#switch-input"><code>SwitchInput</code></a> takes <code>class</code>.`,
     },
+  ],
+  "tab-bar": [
+    `New: a <a href="#basics">Tab bar</a> links the top sections of an app, each an icon over its label, on a bar that floats over the content.`,
   ],
   table: [
     `The caption reads <a href="#api"><code>--ui-text-subtle</code></a>.`,
@@ -1549,6 +1559,7 @@ export const whatsNew = {
     `New: a <a href="#basics">Timeline</a> lists dated events with markers and a connecting line, with <a href="#colors">colors</a>, a <a href="#current">current item</a> and a <a href="#tracked">tracked</a> line.`,
   ],
   toast: [
+    `Themes can set <a href="#api"><code>--ui-backdrop-filter-overlay</code></a> to filter the page behind a toast, like the blur of the liquid glass theme.`,
     {
       default: `New component. <a href="#basics">Toasts</a> that confirm an action and dismiss themselves, shown by a button with <code>command="--toast"</code> or <a href="#from-a-script"><code>toast()</code></a>, run by the <code>&lt;opui-toaster&gt;</code> custom element, which the component loads. <a href="#action"><code>action</code></a> adds a button like Undo. <a href="#position"><code>side</code> and <code>align</code></a> choose the corner. A dismissed toast fades out and the stack closes the gap.`,
       html: `New component. <a href="#basics">Toasts</a> that confirm an action and dismiss themselves, shown by a button with <code>command="--toast"</code> or <a href="#from-a-script"><code>toast()</code></a>. Import <code>opui-css/elements/toaster.js</code> for the <code>&lt;opui-toaster&gt;</code> custom element that runs them. <a href="#action"><code>action</code></a> adds a button like Undo. A dismissed toast fades out and the stack closes the gap.`,
@@ -1636,6 +1647,9 @@ export const whatsNew = {
     `<code>ToggleGroup</code> styles sit in the <code>components.extended</code> layer, like <code>ControlGroup</code> (<a href="#toggle-group">Toggle group</a>).`,
     `<a href="#toggle-button">Toggle buttons</a> fade their hover and selected colors, like buttons, also in a <a href="#toggle-group">group</a>.`,
     `Themes can shrink a <a href="#toggle-button">toggle button</a> while it's pressed with <code>--ui-state-active-scale</code>, except in a group.`,
+  ],
+  toolbar: [
+    `New: a <a href="#basics">Toolbar</a> floats a bar of buttons over the content, with <a href="#content">labeled and filled buttons</a> and a <a href="#vertical">vertical</a> layout.`,
   ],
   tooltip: [
     `Themes can set <a href="#api"><code>--ui-tooltip-font-size</code></a>, as the material and shadcn themes do.`,
@@ -1748,9 +1762,11 @@ export const highlighted = new Set<string>([
   "rating",
   "stat",
   "stepper",
+  "tab-bar",
   "tabs",
   "timeline",
   "toast",
+  "toolbar",
   "typography",
 ] satisfies (keyof typeof whatsNew)[])
 
@@ -1769,8 +1785,10 @@ export const added = new Set<string>([
   "rating",
   "stat",
   "stepper",
+  "tab-bar",
   "timeline",
   "toast",
+  "toolbar",
 ] satisfies (keyof typeof whatsNew)[])
 
 export const notesFor = (notes: Note[], framework: FrameworkId) =>

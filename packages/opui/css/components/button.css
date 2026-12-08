@@ -421,7 +421,11 @@
     &.ui-outlined,
     :where(.ui-control-group.ui-outlined) > & {
       --_bg-color: var(--_outlined-bg-color);
-      --_border-color: var(--ui-control-border-color, var(--_accent));
+      --_border-color: var(
+        --ui-button-outlined-border-color,
+        var(--ui-control-border-color, var(--_outlined-border-color))
+      );
+      --_outlined-border-color: var(--_accent);
       --_selected-tint-bg-color: color-mix(
         in oklch,
         var(--_accent) var(--ui-state-selected-alpha-accent),
@@ -430,17 +434,18 @@
       --_text-color: var(--_accent-text);
 
       @container style(--ui-contrast: more) {
-        --_border-color: var(--ui-control-border-color, var(--_accent-text));
+        --_border-color: var(
+          --ui-control-border-color,
+          var(--_outlined-border-color)
+        );
+        --_outlined-border-color: var(--_accent-text);
       }
 
       &:where(:not(:disabled, [aria-disabled="true"])) {
         @media (hover: hover) {
           &:where(:not(:active):hover) {
             --_bg-color: var(--_outlined-hover-bg-color);
-            --_border-color: var(
-              --ui-control-border-color,
-              var(--_outlined-hover-border-color)
-            );
+            --_outlined-border-color: var(--_outlined-hover-border-color);
             --_text-color: var(--_outlined-hover-text-color);
           }
         }
@@ -452,10 +457,7 @@
           )
         ) {
           --_bg-color: var(--_outlined-active-bg-color);
-          --_border-color: var(
-            --ui-control-border-color,
-            var(--_outlined-active-border-color)
-          );
+          --_outlined-border-color: var(--_outlined-active-border-color);
           --_text-color: var(--_outlined-active-text-color);
         }
 
@@ -469,6 +471,20 @@
     &:is(.ui-filled, .ui-outlined, .ui-tonal) {
       --_rest-shadow: var(--ui-button-shadow, var(--ui-shadow-control));
       --_shadow: var(--_rest-shadow);
+
+      backdrop-filter: var(--ui-backdrop-filter-control, none);
+
+      :where(
+          .ui-dialog,
+          .ui-drawer,
+          .ui-menu,
+          .ui-tab-bar,
+          .ui-toaster,
+          .ui-toolbar
+        )
+        & {
+        backdrop-filter: none;
+      }
 
       @container style(--ui-button-edge: shade) {
         --_rest-shadow: 0 var(--ui-border-width-large) 0

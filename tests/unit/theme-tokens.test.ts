@@ -550,7 +550,7 @@ describe("example themes", () => {
     }))
 
   test.each(THEME_RULES)("pass the $id rule of the theme check", (rule) => {
-    expect(sheets).toHaveLength(6)
+    expect(sheets).toHaveLength(7)
     expect(
       sheets.flatMap(({ name, sheet }) =>
         rule(sheet, data, { exceptions: exceptionsOf(name) }).map(

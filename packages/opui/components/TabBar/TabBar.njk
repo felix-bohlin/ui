@@ -1,0 +1,10 @@
+{% macro TabBar(props = {}) %}
+  {%- set props = props | opuiProps("TabBar") -%}
+  {%- set rest = props | opuiRest("TabBar") -%}
+  <nav
+    class="ui-tab-bar
+      {%- if props.class %} {{ props.class }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </nav>
+{%- endmacro %}

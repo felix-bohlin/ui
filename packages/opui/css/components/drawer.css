@@ -51,6 +51,7 @@
     --_text-color: var(--ui-text-strong);
     --ui-divider-gap: var(--ui-space-4);
 
+    backdrop-filter: var(--ui-backdrop-filter-overlay, none);
     background-color: var(--_bg-color);
     background-image: var(--_bg-image);
     border: none;

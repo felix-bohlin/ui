@@ -220,6 +220,7 @@
     /* --ui-button-hover-translate: none; */
     /* --ui-button-icon-padding-inline: calc(var(--ui-button-padding-inline, 1.5ex) * 0.75); */
     /* --ui-button-outlined-bg-color: var(--ui-control-bg-color); */
+    /* --ui-button-outlined-border-color: var(--ui-control-border-color); */
     /* --ui-button-padding-inline-x-small: 1ex; */
     /* --ui-button-padding-inline-small: 1.25ex; */
     /* --ui-button-padding-inline: 1.5ex; */
@@ -344,6 +345,7 @@
 
     /* Range */
     /* --ui-range-thumb-bg-color: var(--ui-choice-accent); */
+    /* Example: --ui-range-thumb-active-bg-color: oklch(1 0 0 / 30%); */
     /* --ui-range-thumb-border-color: var(--ui-surface); */
     /* --ui-range-thumb-border-width: 3px; */
     /* --ui-range-thumb-shadow: 0 0 transparent; */
@@ -539,6 +541,7 @@
     /* --ui-radio-dot-bg-color: var(--ui-choice-on-accent); */
     /* --ui-radio-dot-size: auto; */
     /* --ui-radio-size: var(--ui-choice-size); */
+    /* Example: --ui-switch-thumb-active-bg-color: oklch(1 0 0 / 30%); */
     /* Example: --ui-switch-thumb-border-color: var(--ui-border-color); */
     /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
     /* --ui-switch-thumb-checked-size: auto; */
@@ -556,6 +559,8 @@
     );
 
     /* Overlays */
+    /* --ui-backdrop-filter-control: none; */
+    /* --ui-backdrop-filter-overlay: none; */
     --ui-backdrop-blur: 1px;
 
     /* Safe areas - the parts of the screen a notch, a rounded corner or a home indicator can cover. 0 unless the page has viewport-fit=cover. */

@@ -120,7 +120,7 @@ describe("theme check", () => {
       return []
     })
     expect(written.length).toBeGreaterThan(100)
-    expect(EXAMPLE_THEMES).toHaveLength(6)
+    expect(EXAMPLE_THEMES).toHaveLength(7)
     const results = [undefined, ...EXAMPLE_THEMES].flatMap((preset) =>
       written.flatMap(({ choice, label, set }) => {
         const part = choice

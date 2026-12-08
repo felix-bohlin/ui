@@ -1,0 +1,13 @@
+{% macro Toolbar(props = {}) %}
+  {%- set props = props | opuiProps("Toolbar") -%}
+  {%- set rest = props | opuiRest("Toolbar") -%}
+  {%- set role = props.role | default('group') -%}
+  <div
+    class="ui-toolbar
+      {%- if props.orientation == 'vertical' %} ui-vertical{% endif %}
+      {%- if props.class %} {{ props.class }}{% endif %}"
+    role="{{ role }}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}

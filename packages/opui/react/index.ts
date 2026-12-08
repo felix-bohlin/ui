@@ -70,6 +70,7 @@ export { default as Stepper } from "../components/Stepper/Stepper.react"
 export { default as StepperItem } from "../components/Stepper/StepperItem.react"
 export { default as Switch } from "../components/Switch/Switch.react"
 export { default as SwitchInput } from "../components/Switch/SwitchInput.react"
+export { default as TabBar } from "../components/TabBar/TabBar.react"
 export { default as Table } from "../components/Table/Table.react"
 export { default as TableBody } from "../components/Table/TableBody.react"
 export { default as TableCaption } from "../components/Table/TableCaption.react"
@@ -89,6 +90,7 @@ export { default as TimelineItem } from "../components/Timeline/TimelineItem.rea
 export { default as Toaster } from "../components/Toaster/Toaster.react"
 export { default as ToggleButton } from "../components/ToggleButton/ToggleButton.react"
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.react"
+export { default as Toolbar } from "../components/Toolbar/Toolbar.react"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.react"
 export { default as TooltipContent } from "../components/Anchor/AnchorContent.react"
 export { toast } from "../elements/toaster.js"
@@ -205,6 +207,7 @@ export type {
   SwitchInputProps,
   Props as SwitchProps,
 } from "../components/Switch/types.react"
+export type { Props as TabBarProps } from "../components/TabBar/types.react"
 export type {
   TableBodyProps,
   TableCaptionProps,
@@ -230,4 +233,5 @@ export type {
 export type { Props as ToasterProps } from "../components/Toaster/types.react"
 export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.react"
 export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.react"
+export type { Props as ToolbarProps } from "../components/Toolbar/types.react"
 export type { Props as TooltipProps } from "../components/Tooltip/types.react"

@@ -1,0 +1,78 @@
+---
+import Component from "../../layouts/Component.astro"
+import KeyboardSupport from "./partials/KeyboardSupport.astro"
+import Usage from "./partials/Usage.astro"
+import DocLink from "../../components/DocLink.astro"
+import AutoExample from "../../components/AutoExample.astro"
+import PropOrClass from "../../components/PropOrClass.astro"
+
+export const description =
+  "A bar of buttons that floats over the content, like the actions of a photo viewer."
+
+export const keywords = ["action bar", "floating toolbar", "glass"]
+---
+
+<Component description={description}>
+  <Fragment slot="preamble">
+    A bar of buttons that floats over the content. For buttons joined into one
+    control, use a
+    <DocLink href="/components/control-group">Control group</DocLink>.
+  </Fragment>
+
+  <Usage slot="usage">
+    <li slot="when">
+      Actions on the content under the bar, like editing a photo:
+      <a href="#basics">basics</a>.
+    </li>
+    <li slot="when">
+      A row of actions with one main one, like Done:
+      <a href="#content">content</a>.
+    </li>
+    <li slot="when-not">
+      Related actions joined into one control, like a split button: use a
+      <DocLink href="/components/control-group">Control group</DocLink>.
+    </li>
+    <li slot="when-not">
+      Links to the sections of an app: use a
+      <DocLink href="/components/tab-bar">Tab bar</DocLink>.
+    </li>
+  </Usage>
+
+  <section id="basics">
+    <h2>Basics</h2>
+    <p>
+      It takes the overlay surface, shadow and backdrop filter of the theme.
+      Give icon-only buttons an <code>aria-label</code>.
+    </p>
+    <AutoExample name="Basics" row />
+  </section>
+
+  <section id="content">
+    <h2>Content</h2>
+    <p>Mix icon buttons with labeled and filled buttons.</p>
+    <AutoExample name="Content" row />
+  </section>
+
+  <section id="vertical">
+    <h2>Vertical</h2>
+    <p>
+      Use <PropOrClass prop='orientation="vertical"' class=".ui-vertical" /> to
+      stack the buttons.
+    </p>
+    <AutoExample name="Vertical" row />
+  </section>
+
+  <Fragment slot="accessibility">
+    <ul>
+      <li>
+        The bar is a <code>role="group"</code>. Name it with
+        <code>aria-label</code>, like "Edit".
+      </li>
+      <li>
+        Each control is its own tab stop. Use <code>role="toolbar"</code> once
+        your script moves focus between the controls with the arrow keys.
+      </li>
+    </ul>
+    <KeyboardSupport />
+  </Fragment>
+</Component>

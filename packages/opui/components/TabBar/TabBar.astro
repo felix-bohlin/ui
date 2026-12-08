@@ -1,0 +1,11 @@
+---
+import type { Props } from "./types.astro"
+
+export const title = "Tab Bar"
+
+const { class: className, ...rest } = Astro.props
+---
+
+<nav class:list={["ui-tab-bar", className]} {...rest}>
+  <slot />
+</nav>

@@ -42,6 +42,7 @@ Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and 
 | Stat | `stat.md` | A number with its label and its change, like revenue on a dashboard. |
 | Stepper | `stepper.md` | A list of steps that shows where someone is in a flow, like a checkout. |
 | Switch | `switch.md` | An on and off switch for a setting that applies right away. |
+| Tab bar | `tab-bar.md` | Links to the top sections of an app, each an icon over its label, on a bar that floats over the content. |
 | Table | `table.md` | A table for data people scan and compare, with sticky headers, sorting and expandable rows. |
 | Tabs | `tabs.md` | Tabs that switch between panels of related content, built on radio inputs. |
 | Text field | `text-field.md` | A single-line text input in a Field: input types, numbers as text, a password toggle and suggestions. |
@@ -49,6 +50,7 @@ Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and 
 | Timeline | `timeline.md` | A list of dated events with markers and a connecting line. |
 | Toast | `toast.md` | Short messages that confirm an action and dismiss themselves. |
 | Toggle | `toggle.md` | Buttons that switch options on and off, alone or in a group, like bold in a toolbar. |
+| Toolbar | `toolbar.md` | A bar of buttons that floats over the content, like the actions of a photo viewer. |
 | Tooltip | `tooltip.md` | A short label or hint for a control, shown on hover and focus. |
 | Typography | `typography.md` | Text styles: classes on single elements, or .ui-rich-text around content. |
 

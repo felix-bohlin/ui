@@ -2752,6 +2752,28 @@
     "url": "/svelte/components/switch/#keyboard-support"
   },
   {
+    "id": "component-tab-bar-svelte",
+    "title": "Tab bar",
+    "description": "Links to the top sections of an app, each an icon over its label, on a bar that floats over the content.",
+    "keywords": "bottom navigation navigation bar glass",
+    "category": "Component",
+    "url": "/svelte/components/tab-bar/"
+  },
+  {
+    "id": "component-tab-bar-svelte-basics",
+    "title": "Basics",
+    "page": "Tab bar",
+    "category": "Component",
+    "url": "/svelte/components/tab-bar/#basics"
+  },
+  {
+    "id": "component-tab-bar-svelte-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Tab bar",
+    "category": "Component",
+    "url": "/svelte/components/tab-bar/#keyboard-support"
+  },
+  {
     "id": "component-table-svelte",
     "title": "Table",
     "description": "A table for data people scan and compare, with sticky headers, sorting and expandable rows.",
@@ -3247,6 +3269,42 @@
     "page": "Toggle",
     "category": "Component",
     "url": "/svelte/components/toggle/#keyboard-support"
+  },
+  {
+    "id": "component-toolbar-svelte",
+    "title": "Toolbar",
+    "description": "A bar of buttons that floats over the content, like the actions of a photo viewer.",
+    "keywords": "action bar floating toolbar glass",
+    "category": "Component",
+    "url": "/svelte/components/toolbar/"
+  },
+  {
+    "id": "component-toolbar-svelte-basics",
+    "title": "Basics",
+    "page": "Toolbar",
+    "category": "Component",
+    "url": "/svelte/components/toolbar/#basics"
+  },
+  {
+    "id": "component-toolbar-svelte-content",
+    "title": "Content",
+    "page": "Toolbar",
+    "category": "Component",
+    "url": "/svelte/components/toolbar/#content"
+  },
+  {
+    "id": "component-toolbar-svelte-vertical",
+    "title": "Vertical",
+    "page": "Toolbar",
+    "category": "Component",
+    "url": "/svelte/components/toolbar/#vertical"
+  },
+  {
+    "id": "component-toolbar-svelte-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Toolbar",
+    "category": "Component",
+    "url": "/svelte/components/toolbar/#keyboard-support"
   },
   {
     "id": "component-tooltip-svelte",
@@ -4807,7 +4865,7 @@
     "id": "theme-builder",
     "title": "Theme builder",
     "description": "Start from a preset, pick a mood and your colors, shuffle, check the contrast, and copy one CSS file.",
-    "headings": "bootstrap Brand color brutalist Contrast check Corners Density Export theme.css Fonts Generator govuk Light and dark mode material Motion OKLCH Presets shadcn Shadows Share link Spacing Status colors vice-city",
+    "headings": "bootstrap Brand color brutalist Contrast check Corners Density Export theme.css Fonts Generator govuk Light and dark mode liquid-glass material Motion OKLCH Presets shadcn Shadows Share link Spacing Status colors vice-city",
     "category": "Guide",
     "url": "/theme-builder/"
   },
@@ -5308,6 +5366,14 @@
     "url": "/svelte/api/#switch"
   },
   {
+    "id": "api-tab-bar-svelte",
+    "title": "Tab bar API",
+    "description": "Reference for Tab bar Svelte component.",
+    "api": "TabBar A `nav` that floats over the content, on the overlay surface, with the overlay shadow and backdrop filter. A button link with an icon over its label. The current page's link takes the selected colors.",
+    "category": "API",
+    "url": "/svelte/api/#tab-bar"
+  },
+  {
     "id": "api-table-cell-svelte",
     "title": "Table cell API",
     "description": "Reference for Table cell Svelte component.",
@@ -5426,6 +5492,14 @@
     "api": "ToggleGroup Container element. A toggle button. multiple Lets several buttons be checked, with checkbox inputs. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. name The name shared by the inputs. Generated when omitted. orientation The orientation of the element. overflow What the items do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. role The `role` of the root, such as `toolbar`. Without it, `radiogroup`, or `group` with `multiple`. size The size of the buttons.",
     "category": "API",
     "url": "/svelte/api/#toggle-group"
+  },
+  {
+    "id": "api-toolbar-svelte",
+    "title": "Toolbar API",
+    "description": "Reference for Toolbar Svelte component.",
+    "api": "Toolbar A bar that floats over the content, on the overlay surface, with the overlay shadow and backdrop filter. A `Field`, such as a search field, which takes the free space. orientation The orientation of the element. role The `role` of the root. Pass `toolbar` once your script moves focus between the controls with the arrow keys.",
+    "category": "API",
+    "url": "/svelte/api/#toolbar"
   },
   {
     "id": "api-tooltip-svelte",

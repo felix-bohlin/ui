@@ -1,0 +1,38 @@
+@layer components.root {
+  :where(.ui-toolbar) {
+    --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
+    --_bg-image: var(--ui-surface-image-raised, none);
+    --_border-color: var(--ui-border-color-raised, var(--ui-border-color));
+    --_padding: var(--ui-space-1);
+    --_radius: calc(
+      var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))) +
+        var(--_padding) + var(--ui-border-width)
+    );
+    --_shadow: var(--ui-shadow-overlay);
+
+    align-items: center;
+    backdrop-filter: var(--ui-backdrop-filter-overlay, none);
+    background-color: var(--_bg-color);
+    background-image: var(--_bg-image);
+    border: var(--ui-border-width) solid var(--_border-color);
+    border-radius: var(--_radius);
+    box-shadow: var(--_shadow);
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+    max-inline-size: 100%;
+    padding: var(--_padding);
+
+    @container style(--ui-contrast: more) {
+      --_bg-image: none;
+    }
+
+    &.ui-vertical {
+      flex-direction: column;
+    }
+
+    & > .ui-field {
+      flex: auto;
+    }
+  }
+}

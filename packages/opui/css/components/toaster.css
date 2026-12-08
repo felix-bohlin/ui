@@ -86,6 +86,7 @@
         --_shadow: var(--ui-toast-shadow, var(--ui-shadow-overlay));
 
         align-items: center;
+        backdrop-filter: var(--ui-backdrop-filter-overlay, none);
         display: grid;
         gap: var(--ui-toast-gap, var(--ui-space-2));
         grid-template-columns: 1fr auto;

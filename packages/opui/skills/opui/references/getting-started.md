@@ -272,7 +272,7 @@ Without a bundler, add this import map to the `head`:
 
 #### [Components](https://opui.dev/html/components.md)
 
-45 components, each with HTML examples and its API.
+47 components, each with HTML examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -406,7 +406,7 @@ Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create t
 
 #### [Components](https://opui.dev/astro/components.md)
 
-45 components, each with Astro examples and its API.
+47 components, each with Astro examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -608,7 +608,7 @@ A macro called with anything but one dict, such as `Button("Save")`, throws ther
 
 #### [Components](https://opui.dev/nunjucks/components.md)
 
-45 components, each with Nunjucks examples and its API.
+47 components, each with Nunjucks examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -732,9 +732,9 @@ Every component renders full HTML on the server. Components with state or effect
 
 A choice the user makes before the page hydrates stays on screen. The form controls pass `value`, `checked`, their defaults and `onChange` to the native input, and `Rating`, `Tabs` and `ToggleGroup` render their inputs like native radios, so they work like plain React inputs: React doesn't call `onChange` or `onValueChange` for that choice, and a controlled value misses it. A form that reads its values on submit gets it.
 
-- **72** of 74 need no hydration
+- **74** of 76 need no hydration
 - **2** hydrate for `indeterminate`
-- **49** are Server Components
+- **51** are Server Components
 
 | Component | Client | Server | Server Component | Needs hydration |
 | --- | --- | --- | --- | --- |
@@ -797,6 +797,7 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 | [`StepperItem`](https://opui.dev/react/components/stepper.md) | Yes | Yes | Yes | - |
 | [`Switch`](https://opui.dev/react/components/switch.md) | Yes | Yes | Yes | - |
 | [`SwitchInput`](https://opui.dev/react/components/switch.md) | Yes | Yes | Yes | - |
+| [`TabBar`](https://opui.dev/react/components/tab-bar.md) | Yes | Yes | Yes | - |
 | [`Table`](https://opui.dev/react/components/table.md) | Yes | Yes | Yes | - |
 | [`TableCell`](https://opui.dev/react/components/table.md) | Yes | Yes | Yes | - |
 | [`TableColumn`](https://opui.dev/react/components/table.md) | Yes | Yes | Yes | - |
@@ -811,13 +812,14 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 | [`Toaster`](https://opui.dev/react/components/toast.md) | Yes | Yes | No | - |
 | [`ToggleButton`](https://opui.dev/react/components/toggle.md) | Yes | Yes | No | - |
 | [`ToggleGroup`](https://opui.dev/react/components/toggle.md) | Yes | Yes | No | - |
+| [`Toolbar`](https://opui.dev/react/components/toolbar.md) | Yes | Yes | Yes | - |
 | [`Tooltip`](https://opui.dev/react/components/tooltip.md) | Yes | Yes | Yes | - |
 
 ### Next steps
 
 #### [Components](https://opui.dev/react/components.md)
 
-45 components, each with React examples and its API.
+47 components, each with React examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -943,7 +945,7 @@ The props in the last column need hydration.
 
 A choice the user makes before the page hydrates stays on screen, as on a plain Solid input: Solid doesn't call `onChange` or `onValueChange` for it, and a controlled value misses it. A form that reads its values on submit gets it.
 
-- **72** of 74 need no hydration
+- **74** of 76 need no hydration
 - **2** hydrate for `indeterminate`
 
 | Component | Client | Server | Needs hydration |
@@ -1007,6 +1009,7 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 | [`StepperItem`](https://opui.dev/solid/components/stepper.md) | Yes | Yes | - |
 | [`Switch`](https://opui.dev/solid/components/switch.md) | Yes | Yes | - |
 | [`SwitchInput`](https://opui.dev/solid/components/switch.md) | Yes | Yes | - |
+| [`TabBar`](https://opui.dev/solid/components/tab-bar.md) | Yes | Yes | - |
 | [`Table`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
 | [`TableCell`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
 | [`TableColumn`](https://opui.dev/solid/components/table.md) | Yes | Yes | - |
@@ -1021,13 +1024,14 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 | [`Toaster`](https://opui.dev/solid/components/toast.md) | Yes | Yes | - |
 | [`ToggleButton`](https://opui.dev/solid/components/toggle.md) | Yes | Yes | - |
 | [`ToggleGroup`](https://opui.dev/solid/components/toggle.md) | Yes | Yes | - |
+| [`Toolbar`](https://opui.dev/solid/components/toolbar.md) | Yes | Yes | - |
 | [`Tooltip`](https://opui.dev/solid/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
 
 #### [Components](https://opui.dev/solid/components.md)
 
-45 components, each with Solid examples and its API.
+47 components, each with Solid examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -1179,7 +1183,7 @@ Every component spreads its other props on its root element, attachments too, so
 
 Every component renders full HTML on the server. The props in the last column need hydration.
 
-- **64** of 74 need no hydration
+- **66** of 76 need no hydration
 - **10** hydrate for `bind:checked`, `bind:group`, `bind:value`, `indeterminate`
 
 | Component | Client | Server | Needs hydration |
@@ -1243,6 +1247,7 @@ Every component renders full HTML on the server. The props in the last column ne
 | [`StepperItem`](https://opui.dev/svelte/components/stepper.md) | Yes | Yes | - |
 | [`Switch`](https://opui.dev/svelte/components/switch.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`SwitchInput`](https://opui.dev/svelte/components/switch.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`TabBar`](https://opui.dev/svelte/components/tab-bar.md) | Yes | Yes | - |
 | [`Table`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
 | [`TableCell`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
 | [`TableColumn`](https://opui.dev/svelte/components/table.md) | Yes | Yes | - |
@@ -1257,13 +1262,14 @@ Every component renders full HTML on the server. The props in the last column ne
 | [`Toaster`](https://opui.dev/svelte/components/toast.md) | Yes | Yes | - |
 | [`ToggleButton`](https://opui.dev/svelte/components/toggle.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`ToggleGroup`](https://opui.dev/svelte/components/toggle.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Toolbar`](https://opui.dev/svelte/components/toolbar.md) | Yes | Yes | - |
 | [`Tooltip`](https://opui.dev/svelte/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
 
 #### [Components](https://opui.dev/svelte/components.md)
 
-45 components, each with Svelte examples and its API.
+47 components, each with Svelte examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -1387,7 +1393,7 @@ const dialog = useTemplateRef("dialog")
 
 ### Server rendering
 
-- **64** of 74 need no hydration
+- **66** of 76 need no hydration
 - **10** hydrate for `indeterminate`, `v-model`
 
 | Component | Client | Server | Needs hydration |
@@ -1451,6 +1457,7 @@ const dialog = useTemplateRef("dialog")
 | [`StepperItem`](https://opui.dev/vue/components/stepper.md) | Yes | Yes | - |
 | [`Switch`](https://opui.dev/vue/components/switch.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`SwitchInput`](https://opui.dev/vue/components/switch.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`TabBar`](https://opui.dev/vue/components/tab-bar.md) | Yes | Yes | - |
 | [`Table`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
 | [`TableCell`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
 | [`TableColumn`](https://opui.dev/vue/components/table.md) | Yes | Yes | - |
@@ -1465,13 +1472,14 @@ const dialog = useTemplateRef("dialog")
 | [`Toaster`](https://opui.dev/vue/components/toast.md) | Yes | Yes | - |
 | [`ToggleButton`](https://opui.dev/vue/components/toggle.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`ToggleGroup`](https://opui.dev/vue/components/toggle.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Toolbar`](https://opui.dev/vue/components/toolbar.md) | Yes | Yes | - |
 | [`Tooltip`](https://opui.dev/vue/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
 
 #### [Components](https://opui.dev/vue/components.md)
 
-45 components, each with Vue examples and its API.
+47 components, each with Vue examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 

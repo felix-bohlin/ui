@@ -1,0 +1,217 @@
+@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+@layer theme.palette, theme.base, theme.custom, theme.severity;
+
+@layer theme.custom {
+  :where(html, .ui-scope, .ui-contrast-more) {
+    --ui-backdrop-filter-control: blur(1px) saturate(1.8);
+    --ui-backdrop-filter-overlay: blur(0.5rem) saturate(1.8);
+    --ui-backdrop-bg-color: light-dark(oklch(0 0 0 / 18%), oklch(0 0 0 / 45%));
+    --ui-backdrop-blur: 0px;
+    --ui-border-color-raised: light-dark(
+      oklch(1 0 0 / 60%),
+      oklch(1 0 0 / 16%)
+    );
+    --ui-button-accent: var(--ui-text-strong);
+    --ui-button-accent-filled: oklch(from var(--ui-primary) l c h / 88%);
+    --ui-button-hover: layer;
+    --ui-button-on-accent-filled: var(--ui-on-primary);
+    --ui-button-outlined-bg-color: light-dark(
+      oklch(1 0 0 / 42%),
+      oklch(1 0 0 / 9%)
+    );
+    --ui-button-outlined-border-color: var(--ui-border-color-raised);
+    --ui-button-radius: 1e5px;
+    --ui-button-selected-bg-color: light-dark(
+      oklch(0 0 0 / 7%),
+      oklch(1 0 0 / 12%)
+    );
+    --ui-button-selected-text-color: var(--ui-primary-text);
+    --ui-button-shadow:
+      inset 0 1px 0 0 light-dark(oklch(1 0 0 / 85%), oklch(1 0 0 / 28%)),
+      inset 0 -1px 0 0 light-dark(oklch(1 0 0 / 35%), oklch(1 0 0 / 8%)),
+      inset 0 0 0.5rem 0 light-dark(oklch(1 0 0 / 35%), oklch(1 0 0 / 6%)),
+      0 1px 2px light-dark(oklch(0 0 0 / 8%), oklch(0 0 0 / 30%)),
+      0 0.375rem 1rem -0.25rem
+        light-dark(oklch(0 0 0 / 16%), oklch(0 0 0 / 45%));
+    --ui-chip-radius: 1e5px;
+    --ui-dialog-padding: calc(1.5rem * var(--ui-space-scale));
+    --ui-dialog-radius: 2.25rem;
+    --ui-ease-enter: var(--ui-ease-move);
+    --ui-ease-move: linear(
+      0,
+      0.081 4.5%,
+      0.265 9.1%,
+      0.48 13.6%,
+      0.681 18.2%,
+      0.845 22.7%,
+      0.963 27.3%,
+      1.036 31.8%,
+      1.073 36.4%,
+      1.084 40.9%,
+      1.077 45.5%,
+      1.062 50%,
+      1.044 54.5%,
+      1.027 59.1%,
+      1.013 63.6%,
+      1.003 68.2%,
+      0.997 72.7%,
+      0.994 77.3%,
+      0.993 81.8%,
+      0.994 86.4%,
+      0.995 90.9%,
+      0.996 95.5%,
+      1
+    );
+    --ui-field-bg-color: light-dark(
+      oklch(0.569 0.015 286 / 12%),
+      oklch(0.569 0.015 286 / 24%)
+    );
+    --ui-field-radius: 0.875rem;
+    --ui-font-family-body:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui,
+      "Helvetica Neue", sans-serif;
+    --ui-font-family-heading:
+      -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", system-ui,
+      "Helvetica Neue", sans-serif;
+    --ui-font-weight-heading: 700;
+    --ui-gray-chroma: 0.007;
+    --ui-gray-hue: 286;
+    --ui-letter-spacing-heading: -0.02em;
+    --ui-list-item-radius: 1.125rem;
+    --ui-menu-padding-block: calc(0.375rem * var(--ui-space-scale));
+    --ui-menu-padding-inline: calc(0.375rem * var(--ui-space-scale));
+    --ui-menu-radius: 1.5rem;
+    --ui-on-primary: oklch(1 0 0);
+    --ui-palette-source: oklch(0.632 0.202 254.1);
+    --ui-primary-source: light-dark(
+      var(--ui-palette-source),
+      oklch(from var(--ui-palette-source) 0.651 0.192 calc(h - 2.6))
+    );
+    --ui-radius: 1.25rem;
+    --ui-range-thumb-active-bg-color: light-dark(
+      oklch(1 0 0 / 35%),
+      oklch(1 0 0 / 20%)
+    );
+    --ui-range-thumb-bg-color: oklch(1 0 0);
+    --ui-range-thumb-border-width: 0px;
+    --ui-range-thumb-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 80%), inset 0 0 0 1px oklch(1 0 0 / 40%),
+      0 0.5px 4px oklch(0 0 0 / 12%), 0 6px 13px oklch(0 0 0 / 12%);
+    --ui-range-thumb-size: calc(28px * var(--ui-density));
+    --ui-range-track-block-size: calc(4px * var(--ui-density));
+    --ui-shadow-overlay:
+      inset 0 1px 0 0 light-dark(oklch(1 0 0 / 75%), oklch(1 0 0 / 24%)),
+      inset 0 -1px 0 0 light-dark(oklch(1 0 0 / 30%), oklch(1 0 0 / 8%)),
+      inset 0 0 1rem 0 light-dark(oklch(1 0 0 / 30%), oklch(1 0 0 / 5%)),
+      0 0.125rem 0.5rem light-dark(oklch(0 0 0 / 6%), oklch(0 0 0 / 30%)),
+      0 1rem 2.5rem -0.5rem light-dark(oklch(0 0 0 / 22%), oklch(0 0 0 / 55%));
+    --ui-state-active-scale: 1.04;
+    --ui-surface: light-dark(oklch(0.963 0.007 286.3), oklch(0 0 0));
+    --ui-surface-image-raised: linear-gradient(
+      160deg,
+      light-dark(oklch(1 0 0 / 40%), oklch(1 0 0 / 10%)),
+      transparent 45%
+    );
+    --ui-surface-overlay: light-dark(
+      oklch(1 0 0 / 45%),
+      oklch(0.294 0.004 286 / 45%)
+    );
+    --ui-surface-raised: light-dark(oklch(1 0 0), oklch(0.227 0.004 286));
+    --ui-switch-thumb-active-bg-color: light-dark(
+      oklch(1 0 0 / 35%),
+      oklch(1 0 0 / 20%)
+    );
+    --ui-switch-thumb-bg-color: oklch(1 0 0);
+    --ui-switch-thumb-border-color: transparent;
+    --ui-switch-thumb-checked-bg-color: oklch(1 0 0);
+    --ui-switch-thumb-inset: calc(2px * var(--ui-space-scale));
+    --ui-switch-thumb-size: calc(27px * var(--ui-density));
+    --ui-switch-track-block-size: calc(31px * var(--ui-density));
+    --ui-switch-track-border-color: transparent;
+    --ui-switch-track-inline-size: calc(51px * var(--ui-density));
+    --ui-tabs-bg-color: light-dark(
+      oklch(0.569 0.015 286 / 12%),
+      oklch(0.569 0.015 286 / 24%)
+    );
+    --ui-tabs-radius: 1e5px;
+    --ui-tabs-selected-bg-color: light-dark(oklch(1 0 0), oklch(1 0 0 / 20%));
+    --ui-tabs-selected-border-color: transparent;
+    --ui-tabs-selected-radius: 1e5px;
+    --ui-toast-bg-color: var(--ui-surface-overlay);
+    --ui-toast-radius: 1.5rem;
+    --ui-toast-text-color: var(--ui-text-strong);
+  }
+
+  @media (prefers-contrast: more) {
+    :where(
+      html:not(.ui-contrast-normal),
+      html:not(.ui-contrast-normal) .ui-scope
+    ) {
+      --ui-backdrop-bg-color: revert-layer;
+      --ui-backdrop-filter-control: revert-layer;
+      --ui-backdrop-filter-overlay: revert-layer;
+      --ui-border-color-raised: revert-layer;
+      --ui-button-accent-filled: var(--ui-primary);
+      --ui-button-outlined-bg-color: revert-layer;
+      --ui-button-selected-bg-color: revert-layer;
+      --ui-field-bg-color: revert-layer;
+      --ui-on-primary: revert-layer;
+      --ui-primary-source: light-dark(
+        oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
+        oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
+      );
+      --ui-range-thumb-active-bg-color: revert-layer;
+      --ui-range-thumb-bg-color: revert-layer;
+      --ui-surface-image-raised: revert-layer;
+      --ui-surface-overlay: revert-layer;
+      --ui-switch-thumb-active-bg-color: revert-layer;
+      --ui-switch-thumb-checked-bg-color: revert-layer;
+      --ui-tabs-selected-bg-color: revert-layer;
+      --ui-toast-bg-color: revert-layer;
+    }
+  }
+
+  :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
+    --ui-backdrop-bg-color: revert-layer;
+    --ui-backdrop-filter-control: revert-layer;
+    --ui-backdrop-filter-overlay: revert-layer;
+    --ui-border-color-raised: revert-layer;
+    --ui-button-accent-filled: var(--ui-primary);
+    --ui-button-outlined-bg-color: revert-layer;
+    --ui-button-selected-bg-color: revert-layer;
+    --ui-field-bg-color: revert-layer;
+    --ui-on-primary: revert-layer;
+    --ui-primary-source: light-dark(
+      oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
+      oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
+    );
+    --ui-range-thumb-active-bg-color: revert-layer;
+    --ui-range-thumb-bg-color: revert-layer;
+    --ui-surface-image-raised: revert-layer;
+    --ui-surface-overlay: revert-layer;
+    --ui-switch-thumb-active-bg-color: revert-layer;
+    --ui-switch-thumb-checked-bg-color: revert-layer;
+    --ui-tabs-selected-bg-color: revert-layer;
+    --ui-toast-bg-color: revert-layer;
+  }
+
+  @supports not ((hanging-punctuation: first) or (-moz-appearance: none)) {
+    :where(html, .ui-scope, .ui-contrast-more) {
+      --ui-backdrop-filter-control: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22lens%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeImage%20href%3D%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520width%253D%2522100%2525%2522%2520height%253D%2522100%2525%2522%253E%253ClinearGradient%2520id%253D%2522near%2522%2520x2%253D%25221%2522%2520y2%253D%25220%2522%253E%253Cstop%2520offset%253D%25220%2522%2520stop-color%253D%2522oklch(0.00000%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.25%2522%2520stop-color%253D%2522oklch(0.34070%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.5%2522%2520stop-color%253D%2522oklch(0.48906%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.75%2522%2520stop-color%253D%2522oklch(0.57268%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25221%2522%2520stop-color%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253C%252FlinearGradient%253E%253ClinearGradient%2520id%253D%2522far%2522%2520x2%253D%25221%2522%2520y2%253D%25220%2522%253E%253Cstop%2520offset%253D%25220%2522%2520stop-color%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.25%2522%2520stop-color%253D%2522oklch(0.62675%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.5%2522%2520stop-color%253D%2522oklch(0.70576%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.75%2522%2520stop-color%253D%2522oklch(0.82968%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25221%2522%2520stop-color%253D%2522oklch(1.00000%25200%25200)%2522%252F%253E%253C%252FlinearGradient%253E%253Crect%2520width%253D%2522100%2525%2522%2520height%253D%2522100%2525%2522%2520fill%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253Csvg%2520x%253D%25228.3333%2525%2522%2520overflow%253D%2522visible%2522%253E%253Crect%2520width%253D%252210%2522%2520height%253D%2522100%2525%2522%2520fill%253D%2522url(%2523near)%2522%252F%253E%253C%252Fsvg%253E%253Csvg%2520x%253D%252291.6667%2525%2522%2520overflow%253D%2522visible%2522%253E%253Crect%2520x%253D%2522-10%2522%2520width%253D%252210%2522%2520height%253D%2522100%2525%2522%2520fill%253D%2522url(%2523far)%2522%252F%253E%253C%252Fsvg%253E%253C%252Fsvg%253E%22%20preserveAspectRatio%3D%22none%22%20result%3D%22x%22%2F%3E%3CfeImage%20href%3D%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520width%253D%2522100%2525%2522%2520height%253D%2522100%2525%2522%253E%253ClinearGradient%2520id%253D%2522near%2522%2520x2%253D%25220%2522%2520y2%253D%25221%2522%253E%253Cstop%2520offset%253D%25220%2522%2520stop-color%253D%2522oklch(0.00000%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.25%2522%2520stop-color%253D%2522oklch(0.34070%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.5%2522%2520stop-color%253D%2522oklch(0.48906%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.75%2522%2520stop-color%253D%2522oklch(0.57268%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25221%2522%2520stop-color%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253C%252FlinearGradient%253E%253ClinearGradient%2520id%253D%2522far%2522%2520x2%253D%25220%2522%2520y2%253D%25221%2522%253E%253Cstop%2520offset%253D%25220%2522%2520stop-color%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.25%2522%2520stop-color%253D%2522oklch(0.62675%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.5%2522%2520stop-color%253D%2522oklch(0.70576%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.75%2522%2520stop-color%253D%2522oklch(0.82968%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25221%2522%2520stop-color%253D%2522oklch(1.00000%25200%25200)%2522%252F%253E%253C%252FlinearGradient%253E%253Crect%2520width%253D%2522100%2525%2522%2520height%253D%2522100%2525%2522%2520fill%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253Csvg%2520y%253D%25228.3333%2525%2522%2520overflow%253D%2522visible%2522%253E%253Crect%2520width%253D%2522100%2525%2522%2520height%253D%252210%2522%2520fill%253D%2522url(%2523near)%2522%252F%253E%253C%252Fsvg%253E%253Csvg%2520y%253D%252291.6667%2525%2522%2520overflow%253D%2522visible%2522%253E%253Crect%2520y%253D%2522-10%2522%2520width%253D%2522100%2525%2522%2520height%253D%252210%2522%2520fill%253D%2522url(%2523far)%2522%252F%253E%253C%252Fsvg%253E%253C%252Fsvg%253E%22%20preserveAspectRatio%3D%22none%22%20result%3D%22y%22%2F%3E%3CfeColorMatrix%20in%3D%22x%22%20values%3D%221%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%201%22%20result%3D%22red%22%2F%3E%3CfeColorMatrix%20in%3D%22y%22%20values%3D%220%200%200%200%200%201%200%200%200%200%200%200%200%200%200%200%200%200%200%201%22%20result%3D%22green%22%2F%3E%3CfeComposite%20in%3D%22red%22%20in2%3D%22green%22%20operator%3D%22arithmetic%22%20k2%3D%221%22%20k3%3D%221%22%20result%3D%22map%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20in2%3D%22map%22%20scale%3D%2224%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#lens")
+        blur(1px) saturate(1.8);
+      --ui-backdrop-filter-overlay: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22lens%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeImage%20href%3D%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520width%253D%2522100%2525%2522%2520height%253D%2522100%2525%2522%253E%253ClinearGradient%2520id%253D%2522near%2522%2520x2%253D%25221%2522%2520y2%253D%25220%2522%253E%253Cstop%2520offset%253D%25220%2522%2520stop-color%253D%2522oklch(0.00000%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.25%2522%2520stop-color%253D%2522oklch(0.34070%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.5%2522%2520stop-color%253D%2522oklch(0.48906%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.75%2522%2520stop-color%253D%2522oklch(0.57268%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25221%2522%2520stop-color%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253C%252FlinearGradient%253E%253ClinearGradient%2520id%253D%2522far%2522%2520x2%253D%25221%2522%2520y2%253D%25220%2522%253E%253Cstop%2520offset%253D%25220%2522%2520stop-color%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.25%2522%2520stop-color%253D%2522oklch(0.62675%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.5%2522%2520stop-color%253D%2522oklch(0.70576%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.75%2522%2520stop-color%253D%2522oklch(0.82968%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25221%2522%2520stop-color%253D%2522oklch(1.00000%25200%25200)%2522%252F%253E%253C%252FlinearGradient%253E%253Crect%2520width%253D%2522100%2525%2522%2520height%253D%2522100%2525%2522%2520fill%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253Csvg%2520x%253D%25228.3333%2525%2522%2520overflow%253D%2522visible%2522%253E%253Crect%2520width%253D%252220%2522%2520height%253D%2522100%2525%2522%2520fill%253D%2522url(%2523near)%2522%252F%253E%253C%252Fsvg%253E%253Csvg%2520x%253D%252291.6667%2525%2522%2520overflow%253D%2522visible%2522%253E%253Crect%2520x%253D%2522-20%2522%2520width%253D%252220%2522%2520height%253D%2522100%2525%2522%2520fill%253D%2522url(%2523far)%2522%252F%253E%253C%252Fsvg%253E%253C%252Fsvg%253E%22%20preserveAspectRatio%3D%22none%22%20result%3D%22x%22%2F%3E%3CfeImage%20href%3D%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520width%253D%2522100%2525%2522%2520height%253D%2522100%2525%2522%253E%253ClinearGradient%2520id%253D%2522near%2522%2520x2%253D%25220%2522%2520y2%253D%25221%2522%253E%253Cstop%2520offset%253D%25220%2522%2520stop-color%253D%2522oklch(0.00000%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.25%2522%2520stop-color%253D%2522oklch(0.34070%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.5%2522%2520stop-color%253D%2522oklch(0.48906%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.75%2522%2520stop-color%253D%2522oklch(0.57268%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25221%2522%2520stop-color%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253C%252FlinearGradient%253E%253ClinearGradient%2520id%253D%2522far%2522%2520x2%253D%25220%2522%2520y2%253D%25221%2522%253E%253Cstop%2520offset%253D%25220%2522%2520stop-color%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.25%2522%2520stop-color%253D%2522oklch(0.62675%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.5%2522%2520stop-color%253D%2522oklch(0.70576%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25220.75%2522%2520stop-color%253D%2522oklch(0.82968%25200%25200)%2522%252F%253E%253Cstop%2520offset%253D%25221%2522%2520stop-color%253D%2522oklch(1.00000%25200%25200)%2522%252F%253E%253C%252FlinearGradient%253E%253Crect%2520width%253D%2522100%2525%2522%2520height%253D%2522100%2525%2522%2520fill%253D%2522oklch(0.59987%25200%25200)%2522%252F%253E%253Csvg%2520y%253D%25228.3333%2525%2522%2520overflow%253D%2522visible%2522%253E%253Crect%2520width%253D%2522100%2525%2522%2520height%253D%252220%2522%2520fill%253D%2522url(%2523near)%2522%252F%253E%253C%252Fsvg%253E%253Csvg%2520y%253D%252291.6667%2525%2522%2520overflow%253D%2522visible%2522%253E%253Crect%2520y%253D%2522-20%2522%2520width%253D%2522100%2525%2522%2520height%253D%252220%2522%2520fill%253D%2522url(%2523far)%2522%252F%253E%253C%252Fsvg%253E%253C%252Fsvg%253E%22%20preserveAspectRatio%3D%22none%22%20result%3D%22y%22%2F%3E%3CfeColorMatrix%20in%3D%22x%22%20values%3D%221%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%201%22%20result%3D%22red%22%2F%3E%3CfeColorMatrix%20in%3D%22y%22%20values%3D%220%200%200%200%200%201%200%200%200%200%200%200%200%200%200%200%200%200%200%201%22%20result%3D%22green%22%2F%3E%3CfeComposite%20in%3D%22red%22%20in2%3D%22green%22%20operator%3D%22arithmetic%22%20k2%3D%221%22%20k3%3D%221%22%20result%3D%22map%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20in2%3D%22map%22%20scale%3D%2264%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#lens")
+        blur(0.5rem) saturate(1.8);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    :where(html, .ui-scope) {
+      --ui-backdrop-filter-control: none;
+      --ui-backdrop-filter-overlay: none;
+      --ui-button-accent-filled: var(--ui-primary);
+      --ui-button-outlined-bg-color: var(--ui-surface-raised);
+      --ui-surface-overlay: var(--ui-surface-raised);
+      --ui-toast-bg-color: var(--ui-surface-raised);
+    }
+  }
+}

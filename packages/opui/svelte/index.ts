@@ -71,6 +71,7 @@ export { default as Stepper } from "../components/Stepper/Stepper.svelte"
 export { default as StepperItem } from "../components/Stepper/StepperItem.svelte"
 export { default as Switch } from "../components/Switch/Switch.svelte"
 export { default as SwitchInput } from "../components/Switch/SwitchInput.svelte"
+export { default as TabBar } from "../components/TabBar/TabBar.svelte"
 export { default as Table } from "../components/Table/Table.svelte"
 export { default as TableBody } from "../components/Table/TableBody.svelte"
 export { default as TableCaption } from "../components/Table/TableCaption.svelte"
@@ -90,6 +91,7 @@ export { default as TimelineItem } from "../components/Timeline/TimelineItem.sve
 export { default as Toaster } from "../components/Toaster/Toaster.svelte"
 export { default as ToggleButton } from "../components/ToggleButton/ToggleButton.svelte"
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.svelte"
+export { default as Toolbar } from "../components/Toolbar/Toolbar.svelte"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.svelte"
 export { default as TooltipContent } from "../components/Anchor/AnchorContent.svelte"
 export { toast } from "../elements/toaster.js"
@@ -206,6 +208,7 @@ export type {
   SwitchInputProps,
   Props as SwitchProps,
 } from "../components/Switch/types.svelte"
+export type { Props as TabBarProps } from "../components/TabBar/types.svelte"
 export type {
   TableBodyProps,
   TableCaptionProps,
@@ -231,4 +234,5 @@ export type {
 export type { Props as ToasterProps } from "../components/Toaster/types.svelte"
 export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.svelte"
 export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.svelte"
+export type { Props as ToolbarProps } from "../components/Toolbar/types.svelte"
 export type { Props as TooltipProps } from "../components/Tooltip/types.svelte"

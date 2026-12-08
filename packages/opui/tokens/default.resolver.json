@@ -87,10 +87,12 @@
                 "--ui-menu-padding-block",
                 "--ui-menu-radius",
                 "--ui-on-selected",
+                "--ui-range-thumb-active-bg-color",
                 "--ui-rich-text-heading-margin-block-end",
                 "--ui-rich-text-heading-margin-block-start",
                 "--ui-select-selected-text-color",
                 "--ui-selected",
+                "--ui-switch-thumb-active-bg-color",
                 "--ui-track-bg-color"
               ]
             },
@@ -159,6 +161,8 @@
             "untyped": {
               "description": "No design token type fits it.",
               "tokens": [
+                "--ui-backdrop-filter-control",
+                "--ui-backdrop-filter-overlay",
                 "--ui-button-active-translate",
                 "--ui-button-hover-translate",
                 "--ui-color-scheme",
@@ -418,6 +422,7 @@
           "ui-button-font-weight": { "$description": "Font weight of `Button`. When unset, `--ui-font-weight-heading`.", "$type": "fontWeight", "$value": 700 },
           "ui-button-hover-shadow": { "$description": "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover. When unset, `--ui-button-shadow`, then `--ui-shadow-control`.", "$type": "shadow", "$value": [{ "blur": { "unit": "px", "value": 0 }, "color": { "alpha": 0, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" }, "offsetX": { "unit": "px", "value": 0 }, "offsetY": { "unit": "px", "value": 0 }, "spread": { "unit": "px", "value": 0 } }] },
           "ui-button-outlined-bg-color": { "$description": "Background of an outlined `Button`, also in a `ControlGroup`. When unset, `--ui-control-bg-color`, then `transparent`. Hover and press keep their own fills, and the current page mixes the selected tint into it, so it stands out from any fill.", "$type": "color", "$value": { "alpha": 0, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" } },
+          "ui-button-outlined-border-color": { "$description": "Border of an outlined `Button`, also in a `ControlGroup`, at rest, on hover and while pressed. When unset, `--ui-control-border-color`, then `--ui-button-accent`, then `--ui-control-accent`, then `--ui-palette-strong`. More contrast keeps the accent text color.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.1, 0.025, 222.8], "hex": "#000408" } },
           "ui-button-radius": { "$description": "Corner radius for `Button`, `ControlGroup`, `ToggleButton` and `ToggleGroup`. When unset, they follow `--ui-control-radius`, then `--ui-radius`, also where it's set on a part of the page.", "$type": "dimension", "$value": { "unit": "px", "value": 8 } },
           "ui-button-selected-bg-color": { "$description": "Background of the current page (`aria-current=\"page\"`) in a text or outlined `Button`, also in a `ControlGroup`. When unset, the button's accent at `--ui-state-selected-alpha-accent`, mixed into an outlined button's own fill. Tonal and filled buttons keep their own current page.", "$type": "color", "$value": { "alpha": 0.25, "colorSpace": "oklch", "components": [0.1, 0.025, 222.8], "hex": "#000408" } },
           "ui-button-selected-text-color": { "$description": "Text color of the current page in a text or outlined `Button`, on `--ui-button-selected-bg-color`. When unset, `--ui-text-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.16, 0.01, 255], "hex": "#0a0e12" } },
@@ -711,6 +716,7 @@
           "ui-button-on-accent": { "$description": "Text color on a filled `--ui-button-accent` button. Set it with `--ui-button-accent`. When unset, `--ui-control-on-accent`, then `--ui-palette-on-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.1, 0.025, 222.8], "hex": "#000408" } },
           "ui-button-accent-filled": { "$description": "Fill of `Button` and `ControlGroup` with `.ui-filled` and no `.ui-primary` or `.ui-critical`, of hovered outlined ones unless `--ui-button-hover` is `layer`, and of hovered tonal ones when it is unset. When unset, `--ui-button-accent`, so text, outlined and filled buttons share one color.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.98, 0.015, 222.8], "hex": "#eefbff" } },
           "ui-button-on-accent-filled": { "$description": "Text color on a `--ui-button-accent-filled` fill. Set it with `--ui-button-accent-filled`. When unset, `--ui-button-on-accent`, then `--ui-control-on-accent`, then `--ui-palette-on-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.1, 0.025, 222.8], "hex": "#000408" } },
+          "ui-button-outlined-border-color": { "$description": "Border of an outlined `Button`, also in a `ControlGroup`, at rest, on hover and while pressed. When unset, `--ui-control-border-color`, then `--ui-button-accent`, then `--ui-control-accent`, then `--ui-palette-strong`. More contrast keeps the accent text color.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.98, 0.015, 222.8], "hex": "#eefbff" } },
           "ui-button-selected-bg-color": { "$description": "Background of the current page (`aria-current=\"page\"`) in a text or outlined `Button`, also in a `ControlGroup`. When unset, the button's accent at `--ui-state-selected-alpha-accent`, mixed into an outlined button's own fill. Tonal and filled buttons keep their own current page.", "$type": "color", "$value": { "alpha": 0.25, "colorSpace": "oklch", "components": [0.98, 0.015, 222.8], "hex": "#eefbff" } },
           "ui-button-selected-text-color": { "$description": "Text color of the current page in a text or outlined `Button`, on `--ui-button-selected-bg-color`. When unset, `--ui-text-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.98, 0.01, 255], "hex": "#f4f9ff" } },
           "ui-callout-bg-color": { "$description": "Background of a tonal `Callout` without a severity, and of a toast without one. When unset, `--ui-surface-tonal`. Severities keep their tint.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.35, 0.01, 255], "hex": "#373b40" } },

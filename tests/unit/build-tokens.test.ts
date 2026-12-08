@@ -96,6 +96,8 @@ test("every token has a design token type, unless the format has none for it", (
       .map((token) => facts(token).cssVar)
       .toSorted(),
   ).toEqual([
+    "--ui-backdrop-filter-control",
+    "--ui-backdrop-filter-overlay",
     "--ui-button-active-translate",
     "--ui-button-edge",
     "--ui-button-focus",
@@ -162,6 +164,7 @@ test("lists every token that says in its own words what an unset theme gets, tho
     "--ui-menu-padding-inline",
     "--ui-message-radius",
     "--ui-radio-dot-bg-color",
+    "--ui-range-thumb-active-bg-color",
     "--ui-rich-text-flow-gap",
     "--ui-rich-text-heading-margin-block-end",
     "--ui-rich-text-heading-margin-block-start",
@@ -171,6 +174,7 @@ test("lists every token that says in its own words what an unset theme gets, tho
     "--ui-select-selected-text-color",
     "--ui-spinner-border-width",
     "--ui-surface-overlay",
+    "--ui-switch-thumb-active-bg-color",
     "--ui-switch-thumb-border-color",
     "--ui-switch-thumb-checked-bg-color",
     "--ui-switch-track-bg-color",

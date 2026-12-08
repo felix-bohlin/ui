@@ -248,6 +248,7 @@ export const pages = {
   stat: { title: "Stat" },
   stepper: { title: "Stepper" },
   switch: { apis: ["switch", "switch-input", "field-group"], title: "Switch" },
+  "tab-bar": { apis: ["tab-bar", "button"], title: "Tab bar" },
   table: {
     apis: [
       "table",
@@ -300,6 +301,7 @@ export const pages = {
     },
     title: "Toggle",
   },
+  toolbar: { apis: ["toolbar", "button"], title: "Toolbar" },
   tooltip: {
     fallbacks: {
       "calc-size":

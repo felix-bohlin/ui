@@ -78,8 +78,10 @@
                 "--ui-menu-padding-block",
                 "--ui-menu-radius",
                 "--ui-on-selected",
+                "--ui-range-thumb-active-bg-color",
                 "--ui-select-selected-text-color",
                 "--ui-selected",
+                "--ui-switch-thumb-active-bg-color",
                 "--ui-track-bg-color"
               ]
             },
@@ -146,6 +148,8 @@
             "untyped": {
               "description": "No design token type fits it.",
               "tokens": [
+                "--ui-backdrop-filter-control",
+                "--ui-backdrop-filter-overlay",
                 "--ui-button-active-translate",
                 "--ui-button-hover-translate",
                 "--ui-color-scheme",
@@ -410,6 +414,7 @@
           "ui-button-hover-shadow": { "$description": "Shadow of `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` on hover. When unset, `--ui-button-shadow`, then `--ui-shadow-control`.", "$type": "shadow", "$value": [{ "blur": { "unit": "px", "value": 0 }, "color": { "alpha": 0, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" }, "offsetX": { "unit": "px", "value": 0 }, "offsetY": { "unit": "px", "value": 0 }, "spread": { "unit": "px", "value": 0 } }] },
           "ui-button-icon-padding-inline": { "$description": "Horizontal padding of a default-size `Button` on the side of a leading or trailing icon. When unset, three quarters of its padding, `--ui-button-padding-inline`. Small, x-small and large buttons keep that.", "$type": "dimension", "$value": { "unit": "px", "value": 9 } },
           "ui-button-outlined-bg-color": { "$description": "Background of an outlined `Button`, also in a `ControlGroup`. When unset, `--ui-control-bg-color`, then `transparent`. Hover and press keep their own fills, and the current page mixes the selected tint into it, so it stands out from any fill.", "$type": "color", "$value": { "alpha": 0, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" } },
+          "ui-button-outlined-border-color": { "$description": "Border of an outlined `Button`, also in a `ControlGroup`, at rest, on hover and while pressed. When unset, `--ui-control-border-color`, then `--ui-button-accent`, then `--ui-control-accent`, then `--ui-palette-strong`. More contrast keeps the accent text color.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.153, 0, "none"], "hex": "#0c0c0c" } },
           "ui-button-padding-inline-x-small": { "$description": "Horizontal padding of `Button` with `.ui-x-small`. When unset, `1ex`.", "$type": "dimension", "$value": { "unit": "px", "value": 8 } },
           "ui-button-padding-inline-small": { "$description": "Horizontal padding of `Button` with `.ui-small`. When unset, `1.25ex`.", "$type": "dimension", "$value": { "unit": "px", "value": 10 } },
           "ui-button-padding-inline": { "$description": "Horizontal padding of `Button`. When unset, `1.5ex`.", "$type": "dimension", "$value": { "unit": "px", "value": 12 } },
@@ -698,6 +703,7 @@
           "ui-breadcrumb-text-color": { "$description": "Text color of the links and items of a `Breadcrumb` before the current page. When unset, `--ui-text-subtle`. The current page takes `--ui-text-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [1, 0, "none"], "hex": "#ffffff" } },
           "ui-button-accent": { "$description": "Color of `Button` and `ControlGroup` without `.ui-primary` or `.ui-critical`: the fill of filled buttons, the text and border of outlined and text buttons. When unset, `--ui-control-accent`, then `--ui-palette-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [1, 0, "none"], "hex": "#ffffff" } },
           "ui-button-on-accent": { "$description": "Text color on a filled `--ui-button-accent` button. Set it with `--ui-button-accent`. When unset, `--ui-control-on-accent`, then `--ui-palette-on-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.153, 0, "none"], "hex": "#0c0c0c" } },
+          "ui-button-outlined-border-color": { "$description": "Border of an outlined `Button`, also in a `ControlGroup`, at rest, on hover and while pressed. When unset, `--ui-control-border-color`, then `--ui-button-accent`, then `--ui-control-accent`, then `--ui-palette-strong`. More contrast keeps the accent text color.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [1, 0, "none"], "hex": "#ffffff" } },
           "ui-button-selected-bg-color": { "$description": "Background of the current page (`aria-current=\"page\"`) in a text or outlined `Button`, also in a `ControlGroup`. When unset, the button's accent at `--ui-state-selected-alpha-accent`, mixed into an outlined button's own fill. Tonal and filled buttons keep their own current page.", "$type": "color", "$value": { "alpha": 0.25, "colorSpace": "oklch", "components": [1, 0, "none"], "hex": "#ffffff" } },
           "ui-button-selected-text-color": { "$description": "Text color of the current page in a text or outlined `Button`, on `--ui-button-selected-bg-color`. When unset, `--ui-text-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [1, 0, "none"], "hex": "#ffffff" } },
           "ui-callout-bg-color": { "$description": "Background of a tonal `Callout` without a severity, and of a toast without one. When unset, `--ui-surface-tonal`. Severities keep their tint.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.153, 0, "none"], "hex": "#0c0c0c" } },

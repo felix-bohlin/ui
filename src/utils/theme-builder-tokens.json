@@ -1417,6 +1417,11 @@
     "kind": "optional",
     "type": "color"
   },
+  "--ui-button-outlined-border-color": {
+    "fallback": "var(--ui-control-border-color, var(--ui-button-accent, var(--ui-control-accent, var(--ui-palette-strong))))",
+    "kind": "optional",
+    "type": "color"
+  },
   "--ui-button-padding-inline-x-small": {
     "fallback": "1ex",
     "kind": "optional",
@@ -1920,6 +1925,11 @@
   },
   "--ui-range-thumb-bg-color": {
     "fallback": "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-primary)))",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-range-thumb-active-bg-color": {
+    "fallback": "var(--_thumb-bg-color)",
     "kind": "optional",
     "type": "color"
   },
@@ -2598,6 +2608,11 @@
     "kind": "optional",
     "type": "dimension"
   },
+  "--ui-switch-thumb-active-bg-color": {
+    "fallback": "var(--_thumb-bg-color)",
+    "kind": "optional",
+    "type": "color"
+  },
   "--ui-switch-thumb-border-color": {
     "fallback": "var(--_thumb-bg-color)",
     "kind": "optional",
@@ -2740,6 +2755,14 @@
   "--ui-shadow-selected": {
     "kind": "declared",
     "type": "shadow"
+  },
+  "--ui-backdrop-filter-control": {
+    "fallback": "none",
+    "kind": "optional"
+  },
+  "--ui-backdrop-filter-overlay": {
+    "fallback": "none",
+    "kind": "optional"
   },
   "--ui-backdrop-blur": {
     "kind": "declared",

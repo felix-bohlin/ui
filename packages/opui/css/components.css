@@ -36,6 +36,7 @@
 @import "./components/tabs.css";
 @import "./components/timeline.css";
 @import "./components/toggle-button.css";
+@import "./components/toolbar.css";
 @import "./components/typography.css";
 
 /*** Extended components (components.extended, components.root) */
@@ -54,6 +55,7 @@
 @import "./components/reactions.css";
 @import "./components/select.css";
 @import "./components/step-button.css";
+@import "./components/tab-bar.css";
 @import "./components/textarea.css";
 @import "./components/toaster.css";
 @import "./components/toggle-group.css";

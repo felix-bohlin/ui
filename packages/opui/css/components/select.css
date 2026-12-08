@@ -78,6 +78,7 @@
         )
       );
       --_selected-shadow: none;
+      backdrop-filter: var(--ui-backdrop-filter-overlay, none);
       background-image: var(--_picker-bg-image);
 
       /* Animation on-stage styles */

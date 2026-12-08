@@ -43,6 +43,7 @@
     --_side: self-block-end;
     --_span: span-self-inline-end;
 
+    backdrop-filter: var(--ui-backdrop-filter-overlay, none);
     background-color: var(--_bg-color);
     background-image: var(--_bg-image);
     border: var(--_border-width) solid var(--_border-color);

@@ -122,6 +122,11 @@
         --_thumb-outline-width: calc(
           var(--_thumb-inset) + var(--ui-border-width)
         );
+
+        background-color: var(
+          --ui-switch-thumb-active-bg-color,
+          var(--_thumb-bg-color)
+        );
       }
 
       @container style(--ui-switch-thumb-border-color) {

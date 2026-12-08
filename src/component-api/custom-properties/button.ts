@@ -119,6 +119,11 @@ export default {
       "Background of outlined buttons at rest. The current page mixes `--_selected-bg-color` into it.",
     kind: "output",
   },
+  "--_outlined-border-color": {
+    description:
+      "Border of outlined buttons in the current state, under `--ui-button-outlined-border-color` and `--ui-control-border-color`: the hover or pressed border when hovered or pressed.",
+    kind: "output",
+  },
   "--_outlined-hover-bg-color": {
     description:
       "Hover background of outlined buttons. The hover state layer with `--ui-button-hover: layer`, or the outlined background at rest with `none`.",

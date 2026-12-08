@@ -4,10 +4,14 @@ export default {
   key: "button",
   readBy: {
     copy: "the label that shows over the copy button is drawn as a button, so it takes the button's accent, edge, font weight, inline padding, radius and shadow",
+    "tab-bar":
+      "a tab bar holds buttons, so its corners follow the button's radius plus its padding and border, concentric with them",
     "toggle-button":
       "a toggle button is drawn as a button, so it follows the button's radius and `--ui-button-hover`",
     "toggle-group":
       "the toggle buttons of a group are drawn as buttons, so the group's corners follow the button's radius",
+    toolbar:
+      "a toolbar holds buttons, so its corners follow the button's radius plus its padding and border, concentric with them",
   },
   tier: "component",
   title: "Button",
@@ -147,6 +151,18 @@ export default {
       fallback: "var(--ui-control-bg-color, transparent)",
       kind: "optional",
       property: "bg-color",
+      variant: "outlined",
+    },
+    {
+      description: {
+        note: "More contrast keeps the accent text color.",
+        what: "Border of an outlined `Button`, also in a `ControlGroup`, at rest, on hover and while pressed",
+      },
+      fallback:
+        "var(--ui-control-border-color, var(--ui-button-accent, var(--ui-control-accent, var(--ui-palette-strong))))",
+      kind: "optional",
+      property: "border-color",
+      read: "var(--ui-control-border-color, var(--_outlined-border-color))",
       variant: "outlined",
     },
     {

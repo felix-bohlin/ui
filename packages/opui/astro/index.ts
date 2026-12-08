@@ -69,6 +69,7 @@ export { default as Stepper } from "../components/Stepper/Stepper.astro"
 export { default as StepperItem } from "../components/Stepper/StepperItem.astro"
 export { default as Switch } from "../components/Switch/Switch.astro"
 export { default as SwitchInput } from "../components/Switch/SwitchInput.astro"
+export { default as TabBar } from "../components/TabBar/TabBar.astro"
 export { default as Table } from "../components/Table/Table.astro"
 export { default as TableBody } from "../components/Table/TableBody.astro"
 export { default as TableCaption } from "../components/Table/TableCaption.astro"
@@ -88,6 +89,7 @@ export { default as TimelineItem } from "../components/Timeline/TimelineItem.ast
 export { default as Toaster } from "../components/Toaster/Toaster.astro"
 export { default as ToggleButton } from "../components/ToggleButton/ToggleButton.astro"
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.astro"
+export { default as Toolbar } from "../components/Toolbar/Toolbar.astro"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.astro"
 export { default as TooltipContent } from "../components/Anchor/AnchorContent.astro"
 export type {
@@ -203,6 +205,7 @@ export type {
   SwitchInputProps,
   Props as SwitchProps,
 } from "../components/Switch/types.astro"
+export type { Props as TabBarProps } from "../components/TabBar/types.astro"
 export type {
   TableBodyProps,
   TableCaptionProps,
@@ -228,4 +231,5 @@ export type {
 export type { Props as ToasterProps } from "../components/Toaster/types.astro"
 export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.astro"
 export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.astro"
+export type { Props as ToolbarProps } from "../components/Toolbar/types.astro"
 export type { Props as TooltipProps } from "../components/Tooltip/types.astro"

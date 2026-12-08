@@ -508,7 +508,7 @@ The components without a block, and why:
 
 - `Anchor`, `Copy`, `SelectAll`: layout only, no boundary or state of their own. The `Copy` label is a bordered surface, which the browser forces to `CanvasText`, next to its announcement.
 - `DescriptionList`, `Divider`, `Form`, `Layout`: the browser forces their lines and colors itself. The `DescriptionList` leaders and total line and the `Divider` line are real borders and the `Layout` `.ui-bordered` lines are column and row rules, all forced to `CanvasText`. The invalid end text of a `Form` fieldset loses its color, while the invalid controls inside keep their dashed border.
-- `Badge`, `Dialog`, `Drawer`, `Menu`, `Table`: every boundary is a real border, which the browser forces to `CanvasText`.
+- `Badge`, `Dialog`, `Drawer`, `Menu`, `TabBar`, `Table`, `Toolbar`: every boundary is a real border, which the browser forces to `CanvasText`. The buttons of a `TabBar` and a `Toolbar` keep the `Button` block.
 - `Toaster`: every toast is a `Callout`, and `callout.css` has the block for its border and its severity and close icons.
 - `Breadcrumb`: text and links only. The browser forces the links to `LinkText` and the text to `CanvasText`, the current page differs by weight, a separator is text or an icon in `currentColor`, and the `.ui-overflow-menu` button and menu are a `Button` and a `Menu`.
 - `Link`: text and underlines, forced to `LinkText` and `CanvasText`.

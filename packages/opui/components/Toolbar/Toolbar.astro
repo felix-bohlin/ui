@@ -1,0 +1,21 @@
+---
+import type { Props } from "./types.astro"
+
+export const title = "Toolbar"
+
+const { class: className, orientation, role, ...rest } = Astro.props
+---
+
+<div
+  class:list={[
+    "ui-toolbar",
+    {
+      "ui-vertical": orientation === "vertical",
+    },
+    className,
+  ]}
+  role={role ?? "group"}
+  {...rest}
+>
+  <slot />
+</div>

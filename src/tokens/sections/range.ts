@@ -15,6 +15,18 @@ export default {
       read: "var(--_accent)",
     },
     {
+      description: {
+        unset: "the thumb keeps its fill",
+        what: "Fill of the thumb of a range field while it's pressed or dragged, such as a translucent color for a glass thumb",
+      },
+      example: "oklch(1 0 0 / 30%)",
+      fallback: "var(--_thumb-bg-color)",
+      kind: "optional",
+      part: "thumb",
+      property: "bg-color",
+      state: "active",
+    },
+    {
       description: { what: "Border of the thumb of a range field" },
       fallback: "var(--ui-surface)",
       kind: "optional",

@@ -175,6 +175,15 @@ export default {
       fallback: "var(--ui-choice-size)",
       kind: "optional",
     },
+    "--ui-switch-thumb-active-bg-color": {
+      description: {
+        unset: "the thumb keeps its fill",
+        what: "Color of the `Switch` thumb while it's pressed, such as a translucent color for a glass thumb",
+      },
+      example: "oklch(1 0 0 / 30%)",
+      fallback: "var(--_thumb-bg-color)",
+      kind: "optional",
+    },
     "--ui-switch-thumb-border-color": {
       description: {
         unset: "the thumb has no border",

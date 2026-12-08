@@ -5,6 +5,7 @@
   :where(html, .ui-scope, .ui-contrast-more) {
     --ui-backdrop-filter-control: blur(1px) saturate(1.8);
     --ui-backdrop-filter-overlay: blur(0.5rem) saturate(1.8);
+    --ui-backdrop-filter-scroll-edge: blur(0.5rem);
     --ui-backdrop-bg-color: light-dark(oklch(0 0 0 / 18%), oklch(0 0 0 / 45%));
     --ui-backdrop-blur: 0px;
     --ui-border-color-raised: light-dark(
@@ -177,6 +178,7 @@
       --ui-backdrop-bg-color: revert-layer;
       --ui-backdrop-filter-control: revert-layer;
       --ui-backdrop-filter-overlay: revert-layer;
+      --ui-backdrop-filter-scroll-edge: revert-layer;
       --ui-border-color-raised: revert-layer;
       --ui-button-accent-filled: var(--ui-primary);
       --ui-button-on-accent-filled: var(--ui-on-primary);
@@ -216,6 +218,7 @@
     --ui-backdrop-bg-color: revert-layer;
     --ui-backdrop-filter-control: revert-layer;
     --ui-backdrop-filter-overlay: revert-layer;
+    --ui-backdrop-filter-scroll-edge: revert-layer;
     --ui-border-color-raised: revert-layer;
     --ui-button-accent-filled: var(--ui-primary);
     --ui-button-on-accent-filled: var(--ui-on-primary);
@@ -260,6 +263,7 @@
     :where(html, .ui-scope) {
       --ui-backdrop-filter-control: none;
       --ui-backdrop-filter-overlay: none;
+      --ui-backdrop-filter-scroll-edge: none;
       --ui-button-outlined-bg-color: var(--ui-surface-raised);
       --ui-surface-overlay: var(--ui-surface-raised);
       --ui-toast-bg-color: var(--ui-surface-raised);

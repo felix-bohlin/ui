@@ -123,6 +123,7 @@
               "tokens": [
                 "--ui-backdrop-filter-control",
                 "--ui-backdrop-filter-overlay",
+                "--ui-backdrop-filter-scroll-edge",
                 "--ui-button-active-translate",
                 "--ui-button-hover-translate",
                 "--ui-color-scheme",

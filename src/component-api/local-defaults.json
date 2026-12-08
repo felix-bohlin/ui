@@ -1061,11 +1061,17 @@
     "--_auto-repeat": [
       "auto-fill"
     ],
+    "--_bg-color": [
+      "oklch(from var(--ui-surface) l c h / 80%)"
+    ],
     "--_columns": [
       "1fr 1fr"
     ],
     "--_divider-border-color": [
       "--ui-border-color"
+    ],
+    "--_extent": [
+      "--ui-space-6"
     ],
     "--_gap": [
       "--ui-space-4"
@@ -1081,6 +1087,9 @@
     ],
     "--_min-inline-size": [
       "16rem"
+    ],
+    "--_padding": [
+      "--ui-space-2"
     ],
     "--_padding-inline": [
       "--ui-space-5"

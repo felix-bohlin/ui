@@ -190,4 +190,39 @@
     max-inline-size: var(--_max-inline-size);
     padding-inline: var(--_padding-inline);
   }
+
+  :where(.ui-layout-scroll-edge) {
+    --_bg-color: oklch(from var(--ui-surface) l c h / 80%);
+    --_extent: var(--ui-space-6);
+    --_padding: var(--ui-space-2);
+
+    display: grid;
+    gap: var(--ui-space-2);
+    inset-block-start: 0;
+    justify-items: center;
+    padding: var(--_padding);
+    position: sticky;
+    z-index: 1;
+
+    &::before {
+      backdrop-filter: var(--ui-backdrop-filter-scroll-edge, none);
+      background-color: var(--_bg-color);
+      content: "";
+      inset-block: 0 calc(var(--_extent) * -1);
+      inset-inline: 0;
+      mask-image: linear-gradient(oklch(0 0 0), transparent);
+      pointer-events: none;
+      position: absolute;
+      z-index: -1;
+    }
+
+    &.ui-block-end {
+      inset-block: auto 0;
+
+      &::before {
+        inset-block: calc(var(--_extent) * -1) 0;
+        mask-image: linear-gradient(transparent, oklch(0 0 0));
+      }
+    }
+  }
 }

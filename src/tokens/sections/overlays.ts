@@ -21,6 +21,14 @@ export default {
       fallback: "none",
       kind: "optional",
     },
+    "--ui-backdrop-filter-scroll-edge": {
+      description: {
+        note: "It fades out with the tint of the band, so content blurs most at the edge of the scroll area.",
+        what: "A `backdrop-filter` for the content that scrolls under `.ui-layout-scroll-edge`, such as `blur(0.5rem)`",
+      },
+      fallback: "none",
+      kind: "optional",
+    },
     "--ui-backdrop-blur": {
       description: "Blur radius behind an open `Dialog` or `Drawer`.",
     },

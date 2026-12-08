@@ -127,6 +127,24 @@ export const keywords = ["columns", "container", "grid", "stack"]
     <AutoExample name="Composition" />
   </section>
 
+  <section id="scroll-edge">
+    <h2>Scroll edge</h2>
+    <p>
+      Put a floating <DocLink href="/components/toolbar">Toolbar</DocLink> or
+      <DocLink href="/components/tab-bar">TabBar</DocLink> in a
+      <code>.ui-layout-scroll-edge</code>, the first or last child of the scroll
+      area. It sticks to the top, or to the bottom with
+      <code>.ui-block-end</code>, and content that scrolls under it fades into
+      the page toward the edge, like the scroll edge effect of Apple's Liquid
+      Glass. A theme can blur that content too, with
+      <code>--ui-backdrop-filter-scroll-edge</code>, as the liquid glass theme
+      does. Set how far the fade reaches past the band with
+      <code>--_extent</code>, and its tint with <code>--_bg-color</code> when
+      the scroll area sits on another surface than the page.
+    </p>
+    <AutoExample name="ScrollEdge" />
+  </section>
+
   <section id="breakpoints">
     <h2>Breakpoints</h2>
     <p>Use the same container widths in your own queries:</p>

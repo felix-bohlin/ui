@@ -98,6 +98,7 @@ test("every token has a design token type, unless the format has none for it", (
   ).toEqual([
     "--ui-backdrop-filter-control",
     "--ui-backdrop-filter-overlay",
+    "--ui-backdrop-filter-scroll-edge",
     "--ui-button-active-translate",
     "--ui-button-edge",
     "--ui-button-focus",

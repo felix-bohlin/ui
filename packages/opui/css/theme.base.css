@@ -563,6 +563,7 @@
     /* Overlays */
     /* --ui-backdrop-filter-control: none; */
     /* --ui-backdrop-filter-overlay: none; */
+    /* --ui-backdrop-filter-scroll-edge: none; */
     --ui-backdrop-blur: 1px;
 
     /* Safe areas - the parts of the screen a notch, a rounded corner or a home indicator can cover. 0 unless the page has viewport-fit=cover. */

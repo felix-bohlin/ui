@@ -87,6 +87,24 @@ export default {
       prop: "row",
     },
     {
+      class: ".ui-layout-scroll-edge",
+      description:
+        "A band that sticks to the top of the scroll area, or to the bottom with `placement`, and centers a floating `Toolbar` or `TabBar`. Content that scrolls under it fades into a tint of `--ui-surface` toward the edge, and blurs with `--ui-backdrop-filter-scroll-edge` when a theme sets it, like the scroll edge effect of Apple's Liquid Glass.",
+      group: "Scroll edge",
+      prop: "scrollEdge",
+    },
+    {
+      default: '"block-start"',
+      description:
+        "Where `.ui-layout-scroll-edge` sticks: to the top of the scroll area, or to the bottom, where its tint fades upward.",
+      group: "Placement",
+      prop: "placement",
+      values: {
+        "block-end": ".ui-block-end",
+        "block-start": null,
+      },
+    },
+    {
       default: '"medium"',
       description:
         "The space between children of `.ui-layout-column`, `.ui-layout-row`, `.ui-layout-grid`, `.ui-layout-columns` and `.ui-layout-media`.",
@@ -128,6 +146,6 @@ export default {
   root: {
     description: "Any element. The classes only set its layout.",
     selector:
-      ".ui-layout-column, .ui-layout-row, .ui-layout-grid, .ui-layout-columns, .ui-layout-media, .ui-layout-container",
+      ".ui-layout-column, .ui-layout-row, .ui-layout-grid, .ui-layout-columns, .ui-layout-media, .ui-layout-container, .ui-layout-scroll-edge",
   },
 } satisfies ComponentApi

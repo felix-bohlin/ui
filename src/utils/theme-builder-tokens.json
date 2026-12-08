@@ -2774,6 +2774,10 @@
     "fallback": "none",
     "kind": "optional"
   },
+  "--ui-backdrop-filter-scroll-edge": {
+    "fallback": "none",
+    "kind": "optional"
+  },
   "--ui-backdrop-blur": {
     "kind": "declared",
     "type": "dimension"

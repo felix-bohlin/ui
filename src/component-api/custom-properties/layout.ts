@@ -6,6 +6,11 @@ export default {
       "How `.ui-layout-grid` repeats its columns: `auto-fill`, which keeps the empty tracks of a short last row, or `auto-fit` with `.ui-stretch`, which collapses them so the items stretch across the row.",
     kind: "output",
   },
+  "--_bg-color": {
+    description:
+      "Tint of `.ui-layout-scroll-edge` at the edge of the scroll area, which fades out toward the content. `--ui-surface` at 80%.",
+    kind: "input",
+  },
   "--_columns": {
     description:
       "The `grid-template-columns` of `.ui-layout-columns` from its breakpoint on, such as `3fr 2fr` or `15rem 1fr`.",
@@ -14,6 +19,11 @@ export default {
   "--_divider-border-color": {
     description:
       "Color of the lines `.ui-bordered` draws between the children.",
+    kind: "input",
+  },
+  "--_extent": {
+    description:
+      "How far the tint and blur of `.ui-layout-scroll-edge` reach past the band toward the content.",
     kind: "input",
   },
   "--_gap": {
@@ -38,6 +48,10 @@ export default {
   "--_min-inline-size": {
     description:
       "Narrowest column of `.ui-layout-grid`. Columns are added while they fit at this width.",
+    kind: "input",
+  },
+  "--_padding": {
+    description: "Padding of `.ui-layout-scroll-edge` around its bar.",
     kind: "input",
   },
   "--_padding-inline": {

@@ -150,7 +150,7 @@ export const partProblem = (part: string) =>
     .find((word) => `-${part}-`.includes(`-${word}-`))
 
 const ROLES = {
-  "backdrop-filter": ["control", "overlay"],
+  "backdrop-filter": ["control", "overlay", "scroll-edge"],
   duration: ["fast", "slow"],
   ease: ["enter", "exit", "move"],
   "font-family": ["body", "code", "code-inline", "heading", "kbd"],

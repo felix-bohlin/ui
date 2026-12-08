@@ -28,6 +28,16 @@ export default {
       "The corner radius: the button radius plus the padding and the border width, so the corners are concentric with the buttons'.",
     kind: "output",
   },
+  "--_selected-bg-color": {
+    description:
+      "Fill of the current page's button, set on the button with more contrast: the button's solid accent fill instead of its tint.",
+    kind: "output",
+  },
+  "--_selected-text-color": {
+    description:
+      "Text color of the current page's button, set on the button with more contrast: the text on the accent fill.",
+    kind: "output",
+  },
   "--_shadow": {
     description: "The shadow.",
     kind: "input",

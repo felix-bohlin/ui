@@ -34,6 +34,11 @@
       min-inline-size: 0;
       padding-block: var(--ui-space-1);
       padding-inline: var(--ui-space-2);
+
+      @container style(--ui-contrast: more) {
+        --_selected-bg-color: var(--_accent-filled);
+        --_selected-text-color: var(--_on-accent-filled);
+      }
     }
   }
 }

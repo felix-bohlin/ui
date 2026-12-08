@@ -659,7 +659,7 @@ describe("the read check", () => {
     )
   })
 
-  test("flags wrong reads, unknown names, switch values, presence and one-fallback globals", () => {
+  test("flags wrong reads, unknown names read or set, switch values, presence and one-fallback globals", () => {
     expect(
       readProblems(tokens, [
         {
@@ -678,6 +678,11 @@ describe("the read check", () => {
   @container style(--ui-panel-border-width) {
     color: red;
   }
+
+  > .ui-actions {
+    --ui-panel-padding: 0px;
+    --ui-panel-gap: 0px;
+  }
 }
 `,
           file: "panel.css",
@@ -691,6 +696,7 @@ describe("the read check", () => {
       "panel.css:6 reads --ui-panel-color, which no token spec lists: read a token of src/tokens/sections/, or add it there",
       "panel.css:9 queries --ui-panel-hover: tint, which is none of the options its spec lists (none, shade)",
       "panel.css:13 queries --ui-panel-border-width, which a theme that leaves it unset gets the fallback of, though the query is false: mark it presence in its spec when setting it at all switches something on",
+      "panel.css:19 sets --ui-panel-gap, which no token spec lists, so nothing reads what it sets: set a token of src/tokens/sections/, or add it there",
       "--ui-control-bg-color has a default per component in its spec, but every stylesheet reads it with one fallback: give it that fallback instead",
       "--ui-panel-padding-block is in the token spec, but no stylesheet reads it: read it, or remove it from the spec",
       "--ui-panel-accent-filled is in the token spec, but no stylesheet reads it: read it, or remove it from the spec",

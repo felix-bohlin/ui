@@ -13,7 +13,8 @@ export const readProblems = (
   const queried = new Set<string>()
   const fallbacks = new Map<string, Set<string>>()
   for (const { css, file } of sheets) {
-    for (const found of scanStylesheet(css).reads) {
+    const { declarations, reads } = scanStylesheet(css)
+    for (const found of reads) {
       const { line, token: name } = found
       if (!name.startsWith("--ui-")) continue
       const at = `${file}:${line}`
@@ -79,6 +80,13 @@ export const readProblems = (
         tidy(found.call) !== tidy(token.read!)
       ) {
         problems.push(`${at} reads ${found.call}: its spec gives ${token.read}`)
+      }
+    }
+    for (const { line, property } of declarations) {
+      if (property.startsWith("--ui-") && !byName.has(property)) {
+        problems.push(
+          `${file}:${line} sets ${property}, which no token spec lists, so nothing reads what it sets: set a token of src/tokens/sections/, or add it there`,
+        )
       }
     }
   }

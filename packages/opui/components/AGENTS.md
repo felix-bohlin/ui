@@ -412,7 +412,7 @@ Component CSS reads `--ui-*` global tokens and its own `--_*` local tokens, and 
 
 ### Declared and optional tokens
 
-Every theme token has a kind in its spec entry (`src/tokens/spec.ts`), and `pnpm check-tokens` checks `theme.base.css` and every read in the component CSS against the spec:
+Every theme token has a kind in its spec entry (`src/tokens/spec.ts`), and `pnpm check-tokens` checks `theme.base.css` and every read and write of a `--ui-*` token in the component CSS against the spec:
 
 - A declared token has a value in `theme.base.css`. Primitive tokens and derived global tokens are declared.
 - An optional token is a commented-out line in `theme.base.css` with the value an unset theme gets, and its entry holds the fallback every read site uses (`--ui-button-radius` falls back to `--ui-control-radius`, then `--ui-radius`, everywhere). The line is the first link of that fallback, never an example, unless that link is a local token no theme can set (`--ui-ease-move` falls back to each component's `--_ease`), where the line is an example marked `/* Example: --ui-ease-move: var(--ui-ease); */`: the entry type in `src/tokens/spec.ts` refuses an `example` beside any other fallback, and `specProblems` in `src/tokens/checks/entries.ts` asks for one there. An entry whose read goes through a local gives that expression as its `read` and publishes the fallback it resolves to: `fallbackProblems` in `src/tokens/checks/reads.ts` fills in the locals, and also fails on a published fallback that reads an unset token bare. Most component tokens are optional, so a theme that doesn't set them costs nothing.

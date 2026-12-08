@@ -76,6 +76,17 @@
     --ui-font-family-heading:
       -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", system-ui,
       "Helvetica Neue", sans-serif;
+    --ui-font-size-body: 1.0625rem;
+    --ui-font-size-control: 1.0625rem;
+    --ui-font-size-h1: 2.125rem;
+    --ui-font-size-h2: 1.75rem;
+    --ui-font-size-h3: 1.375rem;
+    --ui-font-size-h4: 1.25rem;
+    --ui-font-size-h5: 1.0625rem;
+    --ui-font-size-h6: 0.9375rem;
+    --ui-font-size-small: 0.9375rem;
+    --ui-line-height-compact: 1.3;
+    --ui-line-height-tight: 1.2;
     --ui-font-weight-heading: 700;
     --ui-gray-chroma: 0.007;
     --ui-gray-hue: 286;
@@ -149,6 +160,13 @@
     --ui-toast-radius: 1.5rem;
     --ui-toast-text-color: var(--ui-text-strong);
     --ui-warning: light-dark(oklch(0.753 0.172 55.7), oklch(0.762 0.167 57.1));
+  }
+
+  @media (pointer: coarse) {
+    :where(html, .ui-scope, .ui-contrast-more) {
+      --ui-control-size: calc(2.75rem * var(--ui-density));
+      --ui-control-size-large: calc(3.25rem * var(--ui-density));
+    }
   }
 
   @media (prefers-contrast: more) {

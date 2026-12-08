@@ -302,6 +302,12 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
       "--ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
     },
   },
+  "liquid-glass": {
+    "unmeasured-contrast": {
+      "--ui-button-on-accent-filled":
+        "white, 4.6:1 on the filled button's fill in light and dark mode, Apple's higher contrast blue; under more contrast the theme hands it back to --ui-on-primary on --ui-primary",
+    },
+  },
   material: {
     "contrast-revert": {
       "--ui-backdrop-bg-color":

@@ -35,15 +35,6 @@ export const THEME_EXCEPTIONS: Record<
         "neobrutalism marks the selected item with its light main color",
     },
   },
-  "liquid-glass": {
-    dark: {
-      "--ui-on-primary":
-        "Apple puts white text on its dark mode system blue, 3.2:1",
-    },
-    light: {
-      "--ui-on-primary": "Apple puts white text on its system blue, 3.5:1",
-    },
-  },
   shadcn: {
     dark: {
       "--ui-field-border-color":

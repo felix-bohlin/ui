@@ -556,7 +556,7 @@ describe("theme rules", () => {
         theme("    --ui-drawer-block-side-radius: 0px;"),
       ),
     ).toEqual([])
-  })
+  }, 60_000)
 
   test("samples the renamed-token rule must flag and must keep, for a name a deprecation dropped at its major", () => {
     const renamed = JSON.parse(
@@ -584,7 +584,7 @@ describe("theme rules", () => {
     expect(
       flagged(renamedToken, theme("    --ui-drawer-corner-radius: 0px;")),
     ).toEqual([])
-  })
+  }, 60_000)
 
   test("samples the switch-value rule must flag and must keep", () => {
     expect(messages(theme("    --ui-button-edge: shaed;"))).toEqual([

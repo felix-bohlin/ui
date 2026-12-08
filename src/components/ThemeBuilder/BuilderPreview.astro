@@ -235,7 +235,7 @@ const blockSelectId = Astro.locals.$id("preview-block")
 </section>
 
 <script>
-  import { onPageModeChange } from "../../utils/page-mode"
+  import { onPageModeChange, pageMore } from "../../utils/page-mode"
   import { readStored, writeStored } from "../../utils/storage"
   import { themeStore, type Theme } from "../../utils/theme"
   import { inlineTokens } from "../../utils/theme-art"
@@ -247,11 +247,6 @@ const blockSelectId = Astro.locals.$id("preview-block")
 
   const KEY = "opui-builder-preview"
   const VIEWS: View[] = ["both", "dark", "light"]
-
-  const pageMore = () =>
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--ui-contrast")
-      .trim() === "more"
 
   for (const root of document.querySelectorAll<HTMLElement>(
     ".builder-preview",

@@ -53,7 +53,6 @@ export const builderTokens = (tokens: CatalogToken[]) =>
           ...(token.kind === "optional" &&
             !token.perComponent &&
             token.fallback !== undefined && { fallback: token.fallback }),
-          group: token.section,
           kind: token.kind,
           ...(token.perComponent && { perComponent: true }),
           ...(token.presence && { presence: true }),

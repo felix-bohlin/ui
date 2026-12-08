@@ -28,7 +28,7 @@ const facts = (token: { $extensions: Record<string, any> }) =>
   token.$extensions["dev.opui"]
 const entries = Object.entries(json)
   .filter(([key]) => !key.startsWith("$"))
-  .map(([, token]: [string, any]) => ({ group: facts(token).section, token }))
+  .map(([, token]: [string, any]) => ({ token }))
 const opui = (name: string) =>
   entries.map(({ token }) => facts(token)).find((it) => it.cssVar === name)
 
@@ -594,11 +594,10 @@ test("the Theme builder map holds the facts of every theme token, and no descrip
   expect(Object.keys(builder)).toEqual(
     tokens.map(({ token }) => facts(token).cssVar),
   )
-  for (const { group, token } of tokens) {
+  for (const { token } of tokens) {
     const { cssVar, fallback, kind, presence, promise } = facts(token)
     const { fallback: css, perComponent, ...rest } = builder[cssVar]
     expect(rest, cssVar).toEqual({
-      group,
       kind,
       ...(presence && { presence }),
       ...(promise && { promise }),

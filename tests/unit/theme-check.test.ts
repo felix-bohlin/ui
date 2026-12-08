@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
-import { describe, expect, test } from "vitest"
+import { describe, expect, expectTypeOf, test } from "vitest"
+import type * as declared from "../../packages/opui/bin/check.mjs"
 import { checkTheme } from "../../packages/opui/bin/check-theme.mjs"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
@@ -395,12 +396,8 @@ describe("theme check", () => {
     ])
   })
 
-  test("the ThemeRule type of check.d.mts names every rule", () => {
-    const declared = readFileSync("packages/opui/bin/check.d.mts", "utf8")
-      .match(/export type ThemeRule =([^]*?)\n\n/)?.[1]
-      .match(/"[\w-]+"/g)
-      ?.map((id) => JSON.parse(id))
-    expect(declared).toEqual(THEME_RULES.map(({ id }) => id))
+  test("check.d.mts declares checkTheme as check-theme.mjs types it, every rule id included", () => {
+    expectTypeOf(checkTheme).toEqualTypeOf<typeof declared.checkTheme>()
   })
 
   test("orders the problems by line, then by rule", () => {

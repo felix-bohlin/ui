@@ -105,11 +105,6 @@ export const tokenOf = (color: string) => color.match(/--ui-[\w-]+/)?.[0] ?? ""
 export const colorLabel = (color: string) =>
   CONTRAST_LABELS[tokenOf(color)] ?? tokenOf(color)
 
-export const pageMore = () =>
-  getComputedStyle(document.documentElement)
-    .getPropertyValue("--ui-contrast")
-    .trim() === "more"
-
 export const modeLabel = ({ contrast, scheme }: ContrastMode) =>
   `${scheme === "dark" ? "Dark" : "Light"}${contrast === "more" ? " with more contrast" : ""}`
 

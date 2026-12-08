@@ -64,7 +64,6 @@ const readingsOf = (
   )
 
 const declared = (type: string): TokenFacts => ({
-  group: "sample",
   kind: "declared",
   type,
 })
@@ -190,44 +189,38 @@ describe("dtcgValue", () => {
 describe("the token list the browser reads", () => {
   test("reads an unset optional token through its fallback, expanded through every optional token it reads", () => {
     const probes = tokenProbes({
-      "--ui-a": { group: "g", kind: "declared", type: "dimension" },
+      "--ui-a": { kind: "declared", type: "dimension" },
       "--ui-b": {
         fallback: "var(--ui-a)",
-        group: "g",
         kind: "optional",
         type: "dimension",
       },
       "--ui-c": {
         fallback: "calc(var(--ui-b) * 2)",
-        group: "g",
         kind: "optional",
         type: "dimension",
       },
       "--ui-d": {
-        group: "g",
         kind: "optional",
         perComponent: true,
         type: "color",
       },
       "--ui-e": {
         fallback: "var(--ui-d)",
-        group: "g",
         kind: "optional",
         type: "color",
       },
       "--ui-f": {
         fallback: "var(--ui-g)",
-        group: "g",
         kind: "optional",
         type: "number",
       },
       "--ui-g": {
         fallback: "var(--ui-f)",
-        group: "g",
         kind: "optional",
         type: "number",
       },
-      "--ui-switch": { group: "g", kind: "switch" },
+      "--ui-switch": { kind: "switch" },
     })
     expect(probes).toEqual([
       { name: "--ui-a", type: "dimension" },
@@ -254,36 +247,32 @@ describe("what the export leaves out", () => {
 
   test("leaves out switches, untyped tokens and opt-in, presence and per-component tokens the theme doesn't set", () => {
     const facts: Record<string, TokenFacts> = {
-      "--ui-image": { group: "g", kind: "declared" },
+      "--ui-image": { kind: "declared" },
       "--ui-local": {
         fallback: "var(--_gap)",
-        group: "g",
         kind: "optional",
         type: "dimension",
       },
       "--ui-on-selected": {
-        group: "g",
         kind: "optional",
         perComponent: true,
         type: "color",
       },
-      "--ui-opt-in": { group: "g", kind: "opt-in", type: "dimension" },
-      "--ui-opt-in-dark": { group: "g", kind: "opt-in", type: "dimension" },
-      "--ui-opt-in-set": { group: "g", kind: "opt-in", type: "dimension" },
+      "--ui-opt-in": { kind: "opt-in", type: "dimension" },
+      "--ui-opt-in-dark": { kind: "opt-in", type: "dimension" },
+      "--ui-opt-in-set": { kind: "opt-in", type: "dimension" },
       "--ui-padding": {
         fallback: "var(--ui-space)",
-        group: "g",
         kind: "optional",
         presence: true,
         type: "dimension",
       },
       "--ui-select-text": {
         fallback: "var(--ui-on-selected)",
-        group: "g",
         kind: "optional",
         type: "color",
       },
-      "--ui-switch": { group: "g", kind: "switch" },
+      "--ui-switch": { kind: "switch" },
     }
     const unset = reading("", { css: "", set: false })
     expect(
@@ -381,7 +370,7 @@ describe("the Resolver document", () => {
     "--ui-dark-only": declared("dimension"),
     "--ui-dark-more": declared("dimension"),
     "--ui-same": declared("dimension"),
-    "--ui-switch": { group: "sample", kind: "switch" },
+    "--ui-switch": { kind: "switch" },
   }
   const px = (
     light: number,

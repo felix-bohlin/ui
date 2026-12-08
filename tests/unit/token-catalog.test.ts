@@ -1365,20 +1365,17 @@ describe("the build", () => {
 
   test("maps every theme token to the facts the Theme builder reads and exports, without descriptions", () => {
     const declared = (type: string) => ({
-      group: "globals",
       kind: "declared",
       type,
     })
     const optional = (fallback: string, type: string) => ({
       fallback,
-      group: "panel",
       kind: "optional",
       type,
     })
     expect(builder).toEqual({
       "--ui-border-width": declared("dimension"),
       "--ui-control-bg-color": {
-        group: "globals",
         kind: "optional",
         perComponent: true,
         type: "color",
@@ -1396,11 +1393,10 @@ describe("the build", () => {
         "dimension",
       ),
       "--ui-panel-title-font-size": {
-        group: "panel",
         kind: "opt-in",
         type: "dimension",
       },
-      "--ui-panel-hover": { group: "panel", kind: "switch" },
+      "--ui-panel-hover": { kind: "switch" },
       "--ui-panel-accent-filled": optional("var(--ui-primary)", "color"),
     })
   })

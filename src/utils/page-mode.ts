@@ -1,3 +1,8 @@
+export const pageMore = () =>
+  getComputedStyle(document.documentElement)
+    .getPropertyValue("--ui-contrast")
+    .trim() === "more"
+
 export const onPageModeChange = (callback: () => void) => {
   const html = document.documentElement
   const classes = () => [...html.classList].toSorted().join(" ")

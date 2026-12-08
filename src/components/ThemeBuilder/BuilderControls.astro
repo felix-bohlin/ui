@@ -148,7 +148,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
   import { resolveOklch, switchPreset } from "../../utils/theme-brand"
   import { imageColor, parsePaste, type Paste } from "../../utils/theme-import"
   import { tokenProbes } from "../../utils/dtcg-tokens"
-  import { onPageModeChange } from "../../utils/page-mode"
+  import { onPageModeChange, pageMore } from "../../utils/page-mode"
   import { readTokens } from "../../utils/read-tokens"
   import { TOKEN_FACTS } from "../../utils/token-facts"
   import {
@@ -786,13 +786,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     const renderTokenValues = () => {
       tokenTimer = 0
       if (tokensGroup.hidden) return
-      const html = document.documentElement
-      const contrast =
-        html.classList.contains("ui-contrast-more") ||
-        (!html.classList.contains("ui-contrast-normal") &&
-          matchMedia("(prefers-contrast: more)").matches)
-          ? "more"
-          : "normal"
+      const contrast = pageMore() ? "more" : "normal"
       const resolved = readTokens({
         modes: (["dark", "light"] as const).map((scheme) => ({
           contrast,

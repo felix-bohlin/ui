@@ -9,7 +9,8 @@
  * @typedef {{ call: string, chain: string[], fallback: string | undefined, kind: "var", line: number, start: number, token: string }} VarRead
  * @typedef {{ call: string, kind: "style", line: number, start: number, token: string, value: string | undefined }} StyleRead
  * @typedef {VarRead | StyleRead} Read
- * @typedef {{ comments: Comment[], declarations: Declaration[], layers: string[], reads: Read[] }} Stylesheet
+ * @typedef {{ line: number, rules: string[] }} Block
+ * @typedef {{ blocks: Block[], comments: Comment[], declarations: Declaration[], layers: string[], reads: Read[] }} Stylesheet
  */
 
 /** @param {string} text */
@@ -196,13 +197,14 @@ const topLevel = (text, at) => {
 }
 
 /**
- * @param {string} list
+ * @param {string} text
+ * @param {string} separator
  * @returns {string[]}
  */
-const listOf = (list) => {
-  const commas = topLevel(list, (char) => char === ",")
-  return [-1, ...commas]
-    .map((comma, index) => list.slice(comma + 1, commas[index]).trim())
+export const splitTopLevel = (text, separator) => {
+  const at = topLevel(text, (char) => char === separator)
+  return [-1, ...at]
+    .map((index, position) => text.slice(index + 1, at[position]).trim())
     .filter(Boolean)
 }
 
@@ -210,8 +212,8 @@ const listOf = (list) => {
  * @param {string} list
  * @returns {string[]}
  */
-const selectorsOf = (list) =>
-  listOf(list).flatMap((part) => {
+export const selectorsOf = (list) =>
+  splitTopLevel(list, ",").flatMap((part) => {
     const inner = part.match(/^:(?:where|is)\(([\s\S]*)\)$/)?.[1]
     return inner !== undefined && closing(part, 0) === part.length - 1
       ? selectorsOf(inner)
@@ -291,7 +293,9 @@ export const subjectClasses = (selector) => {
       simple.flatMap(({ argument, name }) => {
         if (name.startsWith(".")) return [name.slice(1)]
         if (argument === undefined || !/^:(?:is|where)$/.test(name)) return []
-        const [first = [], ...rest] = listOf(argument).map(subjectClasses)
+        const [first = [], ...rest] = splitTopLevel(argument, ",").map(
+          subjectClasses,
+        )
         return first.filter((value) =>
           rest.every((classes) => classes.includes(value)),
         )
@@ -313,7 +317,7 @@ export const isRootSelector = (selector) => {
       name === ":root" ||
       (argument !== undefined &&
         /^:(?:is|where)$/.test(name) &&
-        listOf(argument).every(isRootSelector)),
+        splitTopLevel(argument, ",").every(isRootSelector)),
   )
 }
 
@@ -419,7 +423,10 @@ export const specificity = (selector) => {
   const add = (part) => part.forEach((count, index) => (total[index] += count))
   /** @param {string} list */
   const most = (list) =>
-    listOf(list).map(specificity).toSorted(bySpecificity).at(-1) ?? [0, 0, 0]
+    splitTopLevel(list, ",")
+      .map(specificity)
+      .toSorted(bySpecificity)
+      .at(-1) ?? [0, 0, 0]
   let index = 0
   while (index < selector.length) {
     if (selector[index] === "[") {
@@ -505,7 +512,7 @@ const ruleSpecificities = (rules) => {
     if (/^@scope\b/.test(rule)) found = []
     if (rule === "" || rule.startsWith("@")) continue
     const [parent] = found.toSorted(bySpecificity).toReversed()
-    found = listOf(rule).map((part) => {
+    found = splitTopLevel(rule, ",").map((part) => {
       const own = specificity(part.replaceAll("&", " "))
       return parent
         ? /** @type {Specificity} */ (
@@ -664,27 +671,8 @@ const within = (scope, prelude) => {
   return scope
 }
 
-/**
- * @param {string} css
- * @returns {Stylesheet}
- */
-export const scanStylesheet = (css) => {
-  const starts = [0]
-  for (let index = 0; index < css.length; index++) {
-    if (css[index] === "\n") starts.push(index + 1)
-  }
-  /** @param {number} offset */
-  const lineOf = (offset) => {
-    let low = 0
-    let high = starts.length - 1
-    while (low < high) {
-      const middle = Math.ceil((low + high) / 2)
-      if (starts[middle] <= offset) low = middle
-      else high = middle - 1
-    }
-    return low + 1
-  }
-
+/** @param {string} css */
+const commentsIn = (css) => {
   /** @type {{ start: number, text: string }[]} */
   const found = []
   let clean = ""
@@ -714,7 +702,37 @@ export const scanStylesheet = (css) => {
     index = end - 1
   }
   clean += css.slice(last)
+  return { clean, found }
+}
 
+/** @param {string} css */
+export const blankComments = (css) => commentsIn(css).clean
+
+/**
+ * @param {string} css
+ * @returns {Stylesheet}
+ */
+export const scanStylesheet = (css) => {
+  const starts = [0]
+  for (let index = 0; index < css.length; index++) {
+    if (css[index] === "\n") starts.push(index + 1)
+  }
+  /** @param {number} offset */
+  const lineOf = (offset) => {
+    let low = 0
+    let high = starts.length - 1
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2)
+      if (starts[middle] <= offset) low = middle
+      else high = middle - 1
+    }
+    return low + 1
+  }
+
+  const { clean, found } = commentsIn(css)
+
+  /** @type {Block[]} */
+  const blocks = []
   /** @type {Comment[]} */
   const comments = []
   /** @type {Declaration[]} */
@@ -757,12 +775,14 @@ export const scanStylesheet = (css) => {
       const prelude = tidy(body)
       if (prelude.startsWith("@")) reads.push(...readsIn(body, start, lineOf))
       const layer = prelude.match(/^@layer\b\s*(.*)$/)?.[1]
+      const rules = [...current().rules, prelude]
+      blocks.push({ line: lineOf(start), rules })
       stack.push({
         layer:
           layer === undefined
             ? current().layer
             : layerOf(layer || `(anonymous ${++anonymous})`),
-        rules: [...current().rules, prelude],
+        rules,
         scope: within(current().scope, prelude),
       })
       return
@@ -770,7 +790,7 @@ export const scanStylesheet = (css) => {
     if (body.startsWith("@")) {
       reads.push(...readsIn(body, start, lineOf))
       const names = tidy(body).match(/^@layer\b\s*(.*)$/)?.[1]
-      for (const name of names ? listOf(names) : []) layerOf(name)
+      for (const name of names ? splitTopLevel(names, ",") : []) layerOf(name)
       return
     }
     const head = body.match(/^(--[\w-]*|-?[A-Za-z_][\w-]*)\s*:/)
@@ -806,7 +826,7 @@ export const scanStylesheet = (css) => {
 
   let from = 0
   let depth = 0
-  quote = ""
+  let quote = ""
   for (let index = 0; index < clean.length; index++) {
     const char = clean[index]
     if (quote) {
@@ -826,5 +846,5 @@ export const scanStylesheet = (css) => {
   }
   segment(from, clean.length, "")
   commentsBefore(clean.length)
-  return { comments, declarations, layers, reads }
+  return { blocks, comments, declarations, layers, reads }
 }

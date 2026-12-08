@@ -1,4 +1,3 @@
-import postcss from "postcss"
 import {
   absoluteLength,
   scanStylesheet,
@@ -398,9 +397,11 @@ export const registrationProblems = (theme: string, tokens: CatalogToken[]) => {
   )
   const problems: string[] = []
   const registered = new Set<string>()
-  postcss.parse(theme).walkAtRules("property", (rule) => {
-    const name = rule.params.trim()
-    const at = `${THEME}:${rule.source?.start?.line}`
+  const { blocks, declarations } = scanStylesheet(theme)
+  for (const { line, rules } of blocks) {
+    const name = rules.at(-1)?.match(/^@property\s+(--[\w-]+)$/)?.[1]
+    if (name === undefined) continue
+    const at = `${THEME}:${line}`
     const token = switches.get(name)
     if (!token) {
       if (name.startsWith("--ui-")) {
@@ -408,13 +409,18 @@ export const registrationProblems = (theme: string, tokens: CatalogToken[]) => {
           `${at} registers ${name}, which is no switch in src/tokens/sections/: remove the @property rule, or make the entry a switch`,
         )
       }
-      return
+      continue
     }
     registered.add(name)
-    const descriptors = new Map<string, string>()
-    rule.walkDecls((decl) => {
-      descriptors.set(decl.prop, decl.value)
-    })
+    const descriptors = new Map(
+      declarations
+        .filter(
+          (declaration) =>
+            declaration.rules.length === rules.length &&
+            declaration.rules.every((rule, index) => rule === rules[index]),
+        )
+        .map(({ property, value }) => [property, value]),
+    )
     const syntax = `"${token.options?.join(" | ")}"`
     const wanted = [
       [
@@ -440,7 +446,7 @@ export const registrationProblems = (theme: string, tokens: CatalogToken[]) => {
         `${at} registers ${name} with ${found === undefined ? `no ${descriptor}` : `${descriptor}: ${found}`}: write ${descriptor}: ${value}, since ${why}`,
       )
     }
-  })
+  }
   for (const [name, token] of switches) {
     if (registered.has(name)) continue
     problems.push(

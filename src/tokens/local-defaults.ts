@@ -2,6 +2,7 @@ import {
   calls,
   fallbackChain,
   scanStylesheet,
+  selectorsOf as elementsOf,
   tidy,
 } from "../../packages/opui/bin/stylesheet.mjs"
 
@@ -82,33 +83,6 @@ const LOCAL_READ = /^var\(\s*(--_[\w-]+)/
 const encloses = (outer: string[], inner: string[]) =>
   outer.length <= inner.length &&
   outer.every((rule, index) => inner[index] === rule)
-
-const splitTop = (text: string) => {
-  const parts = [""]
-  let depth = 0
-  for (const char of text) {
-    if (char === "(") depth++
-    if (char === ")") depth--
-    if (char === "," && depth === 0) parts.push("")
-    else parts[parts.length - 1] += char
-  }
-  return parts.map((part) => part.trim())
-}
-
-const elementsOf = (rule: string) =>
-  splitTop(rule).flatMap((selector) => {
-    if (!selector.startsWith(":where(")) return [selector]
-    let depth = 0
-    for (let index = 6; index < selector.length; index++) {
-      if (selector[index] === "(") depth++
-      else if (selector[index] === ")" && --depth === 0) {
-        return index === selector.length - 1
-          ? splitTop(selector.slice(7, -1))
-          : [selector]
-      }
-    }
-    return [selector]
-  })
 
 const CLASSES = /^(?:\.[\w-]+)+$/
 

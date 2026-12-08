@@ -1,3 +1,4 @@
+import { splitTopLevel } from "../../packages/opui/bin/stylesheet.mjs"
 import { fileFacts, VENDOR } from "../tokens/format.ts"
 import { oklchToHex } from "./color-utils.ts"
 
@@ -102,28 +103,6 @@ const round = (value: number, digits: number) => {
 
 const NUMBER = String.raw`-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`
 
-const topLevel = (text: string, separator: string) => {
-  const parts: string[] = []
-  let depth = 0
-  let start = 0
-  let quote = ""
-  for (let index = 0; index < text.length; index++) {
-    const char = text[index]
-    if (quote) {
-      if (char === "\\") index++
-      else if (char === quote) quote = ""
-    } else if (char === '"' || char === "'") quote = char
-    else if (char === "(") depth++
-    else if (char === ")") depth--
-    else if (depth === 0 && char === separator) {
-      parts.push(text.slice(start, index).trim())
-      start = index + 1
-    }
-  }
-  parts.push(text.slice(start).trim())
-  return parts.filter((part) => part !== "")
-}
-
 const OKLCH = new RegExp(
   String.raw`^oklch\((${NUMBER}|none) (${NUMBER}|none) (${NUMBER}|none)(?: / (${NUMBER}|none))?\)$`,
 )
@@ -183,7 +162,7 @@ const unquote = (family: string) =>
     : family.replace(/\s+/g, " ")
 
 const shadowLayer = (layer: string): Shadow | undefined => {
-  const parts = topLevel(layer, " ")
+  const parts = splitTopLevel(layer, " ")
   const color = dtcgColor(parts.find((part) => part.startsWith("oklch(")) ?? "")
   const lengths = parts
     .filter((part) => !part.startsWith("oklch(") && part !== "inset")
@@ -247,7 +226,7 @@ export const dtcgValue = (type: string, computed: string): Converted => {
     )
   }
   if (type === "fontFamily") {
-    const families = topLevel(text, ",").map(unquote)
+    const families = splitTopLevel(text, ",").map(unquote)
     return converted(families.length > 0 ? families : undefined)
   }
   if (type === "strokeStyle") {
@@ -256,7 +235,7 @@ export const dtcgValue = (type: string, computed: string): Converted => {
       : { reason: "keyword" }
   }
   if (type === "cubicBezier") {
-    if (topLevel(text, ",").length > 1) return { reason: "list" }
+    if (splitTopLevel(text, ",").length > 1) return { reason: "list" }
     if (text in EASINGS) return { value: EASINGS[text] }
     const match = CUBIC_BEZIER.exec(text)
     return match
@@ -265,7 +244,7 @@ export const dtcgValue = (type: string, computed: string): Converted => {
   }
   if (type === "shadow") {
     if (text === "none") return { value: [NO_SHADOW] }
-    const layers = topLevel(text, ",").map(shadowLayer)
+    const layers = splitTopLevel(text, ",").map(shadowLayer)
     return converted(
       layers.length > 0 && layers.every(Boolean)
         ? (layers as Shadow[])
@@ -295,7 +274,10 @@ const valueReason = (
   if (["dimension", "number"].includes(type) && /\d%/.test(text)) {
     return { reason: "percentage" }
   }
-  if (topLevel(text, " ").length > 1 || topLevel(text, ",").length > 1) {
+  if (
+    splitTopLevel(text, " ").length > 1 ||
+    splitTopLevel(text, ",").length > 1
+  ) {
     return { reason: "list" }
   }
   return { reason: "unresolved" }

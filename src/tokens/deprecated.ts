@@ -1,4 +1,5 @@
 import {
+  blankComments,
   calls,
   scanStylesheet,
   varOf,
@@ -12,11 +13,6 @@ const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-[\w.-]+)?$/
 export const deprecationNote = ({ removeIn, to }: DeprecatedToken) =>
   `Renamed to ${to}. The old name works until ${removeIn}.`
 
-const blank = (css: string) =>
-  css.replaceAll(/\/\*[\s\S]*?\*\//g, (comment) =>
-    comment.replaceAll(/[^\n]/g, " "),
-  )
-
 const breaks = (text: string) => text.replaceAll(/[^\n]/g, "")
 
 const head = (call: string, token: string) =>
@@ -27,7 +23,7 @@ export const withoutShims = (
   deprecated: Record<string, DeprecatedToken>,
 ) => {
   if (Object.keys(deprecated).length === 0) return css
-  const found = calls(blank(css), ["var"])
+  const found = calls(blankComments(css), ["var"])
   const at = new Map(found.map(({ call, start }) => [start, call]))
   const { declarations } = scanStylesheet(css)
   const edits = Object.entries(deprecated).flatMap(([from, { to }]) => [

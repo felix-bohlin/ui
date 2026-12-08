@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest"
 import {
+  blankComments,
   calls,
   fallbackChain,
   isRootSelector,
@@ -22,6 +23,14 @@ const ROOT = {
   styles: [],
   supportsNot: [],
 }
+
+describe("blankComments", () => {
+  test("blanks each comment but its line breaks, and keeps a comment marker in a string", () => {
+    expect(blankComments('a /* b\nc */ d "/* e */"')).toBe(
+      'a     \n     d "/* e */"',
+    )
+  })
+})
 
 describe("calls", () => {
   test("finds every call with its start, past nesting, quotes and longer names", () => {
@@ -61,7 +70,7 @@ describe("scanStylesheet", () => {
   }
 }
 `
-  const { comments, declarations, reads } = scanStylesheet(panel)
+  const { blocks, comments, declarations, reads } = scanStylesheet(panel)
 
   test("reads var() and style() calls at their own line, not in comments, strings or dashed idents", () => {
     expect(
@@ -281,6 +290,21 @@ describe("scanStylesheet", () => {
       ["not-more", ROOT],
       ["look-alike", ROOT],
       ["root-again", ROOT],
+    ])
+  })
+
+  test("lists every block with the line it opens on and its rules, its own last", () => {
+    expect(blocks).toEqual([
+      { line: 1, rules: ["@layer components.root"] },
+      { line: 2, rules: ["@layer components.root", ":where(.ui-panel)"] },
+      {
+        line: 16,
+        rules: [
+          "@layer components.root",
+          ":where(.ui-panel)",
+          "@container style(--ui-panel-title-font-size)",
+        ],
+      },
     ])
   })
 

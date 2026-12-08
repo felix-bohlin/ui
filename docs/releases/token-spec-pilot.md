@@ -102,7 +102,7 @@ The first follow-up of section 11. `pnpm build-token-export` (`scripts/build-tok
 
 - **The spec**: an `unset` in the entry's own words that names neither the first link of its chain nor a token that link reads; a chain through a local token without `unset`; a switch fallback that is none of its options; a contrast promise against a name that is no token. A name listed twice and an `extends` of a token no spec lists throw.
 - **`theme.css` against the spec, both ways**: a section no spec module covers; a line no entry lists, or one listed under another section; a token the spec lists that `theme.css` neither declares nor lists; an optional line for a declared token, and the reverse; an optional line that isn't the spec's first link or example; entries out of `theme.css` order.
-- **The reads**: a read of a name no spec lists; a style query on an optional token not marked `presence`, and one on a switch with a value none of its options; an optional token read bare; a declared token read with a fallback, and an opt-in token read with one; a read whose fallback differs from the one the spec derives, chains included; a token no stylesheet reads; a `presence` token no style query tests; a per-component token every stylesheet reads with one fallback.
+- **The reads**: a read of a name no spec lists, and a declaration that sets one; a style query on an optional token not marked `presence`, and one on a switch with a value none of its options; an optional token read bare; a declared token read with a fallback, and an opt-in token read with one; a read whose fallback differs from the one the spec derives, chains included; a token no stylesheet reads; a `presence` token no style query tests; a per-component token every stylesheet reads with one fallback.
 - **The switches**: an `@property` rule for a `--ui-*` token that is no switch, a switch without one, and a rule whose `syntax`, `inherits` or `initial-value` isn't the switch's options, `true` and its unset value (`registrationProblems`).
 - **The generated files**: a stale `tokens.json`, Theme builder map or locals' defaults.
 
@@ -134,14 +134,14 @@ Cleanly, with no escape hatch:
 - **Names**: all 574 parse. 222 of the 223 component entries derive their name from their fields, and the 319 keyed entries and 32 palette steps parse.
 - **Fallback chains**: 43 `extends` chains and 54 tokens whose chain has more than one link expand to the reads the CSS has, and the check holds every read to them.
 - **`theme.css` lines**: every declared and optional line, in its section and order.
-- **The "When unset" sentence**: 215 of the 314 template descriptions take the value from the chain, and 8 more add an `effect` to it.
+- **The "When unset" sentence**: 216 of the 314 template descriptions take the value from the chain, and 14 more add an `effect` to it.
 - **Switches**: 7, with their `options`, and every style query and `@property` rule on them checked.
 - **Size steps**: 45 tokens, one entry each, grouped into `sizes` in `tokens.json`.
 
 Escape hatches, with counts:
 
-- **`unset`**, 91 of 314: 48 with no chain to print (31 opt-in and 17 per-component tokens) and 43 whose words add a fact the chain doesn't say ("on both sides", "and `--ui-space-2` with `.ui-large`", a chain that ends in a `light-dark()` expression). `tests/unit/build-tokens.test.ts` lists the 43. Eight of them share the shape "`x`, so ..." (`--ui-focus-border-width`: "`0px`, so the border keeps its width"), the next candidate for a field.
-- **`effect`**, 8: the shape "`x`: what it does", on the six switches with a fallback, `--ui-radio-dot-size` and `--ui-switch-thumb-checked-size`, became a field once eight entries needed it.
+- **`unset`**, 84 of 314: 48 with no chain to print (31 opt-in and 17 per-component tokens) and 36 whose words add a fact the chain doesn't say ("on both sides", "and `--ui-space-2` with `.ui-large`", a chain that ends in a `light-dark()` expression). `tests/unit/build-tokens.test.ts` lists the 36.
+- **`effect`**, 14: the shape "`x`: what it does", on the six switches with a fallback, `--ui-radio-dot-size` and `--ui-switch-thumb-checked-size`, became a field once eight entries needed it. Six `unset` sentences in the shape "`x`, so ..." said the same of their chain in other words, and are an `effect` now rather than a field of their own (`--ui-focus-border-width`: "`0px`: the border keeps its width"). `--ui-choice-checked-border-color` names its whole chain since, not only its first link.
 - **`note`**, 129: free text after the sentence, mostly which other component reads the token or what a value does.
 - **`what`**, 314 of 314: the subject stays free text, for the pilot's reason: many subjects name the other components that read the token or the placement it applies to, which a template can't know.
 - **`override`**, 7: `--ui-menu-min-inline-size` (the one min size), a bare read of `--ui-avatar-border-color` (a lone avatar reads it bare, so an unset theme draws no ring, while a group falls back to `--ui-surface`), since the review three `local` declarations the published fallback check can't find from the read (the select arrow, check and group heading inherit them from the field or the picker), and two `bareFallback` entries whose CSS reads an unset token bare on purpose (`--ui-accordion-icon-size` inside its style query, `--ui-select-selected-text-color` with `currentColor` where it is used).
@@ -188,8 +188,8 @@ Observations only; neither the pilot nor the catalog adds a token for them.
 - **Dialog has no edge.** Card has the opt-in `-border-width` and `-border-color` pair, Drawer an edge that is always on in `--ui-border-color-raised`, Dialog neither.
 - **Drawer content doesn't follow Dialog content.** Its title chains to `--ui-dialog-title-font-size`, but there is no `--ui-drawer-content-font-size` or `-text-color`, and the Dialog ones don't reach a drawer.
 - **Drawer footer has no block padding of its own**: Dialog has `--ui-dialog-footer-padding-block`, Drawer pads its footer with `--ui-drawer-padding` on every side.
-- **`part` is a free word.** The spec modules import nothing from `api.ts`, so a part such as `title`, `divider` or `handle` is checked by the naming grammar, not against a component's anatomy.
-- **A token the CSS writes.** `card.css` sets `--ui-card-padding` on `.ui-actions`, so a `Button` in the actions caps how far it pulls itself out. The spec has no way to say that a component also sets a theme token as a channel to its children; the read check ignores the write, since it isn't a read.
+- **`part` is a free word.** The spec modules import nothing from `api.ts`, so a part such as `title`, `divider` or `handle` is checked by the naming grammar, not against a component's anatomy. Closed since as far as the data allows: `parseTokenName` takes the parts of each prefix from `PARTS` in `src/tokens/token-names.ts` (section 11, finding 6), and `api.ts` has no anatomy to read them from.
+- **A token the CSS writes.** `card.css` sets `--ui-card-padding` on `.ui-actions`, so a `Button` in the actions caps how far it pulls itself out. The spec has no way to say that a component also sets a theme token as a channel to its children; the read check ignores the write, since it isn't a read. Since then the read check fails on a stylesheet that sets a `--ui-*` token no spec lists (`readProblems` in `src/tokens/checks/reads.ts`), so a misspelled channel such as `--ui-card-header-padding` no longer passes every check. What a write means stays the CSS's own: 41 declarations in 10 component stylesheets set a theme token for their children.
 
 ## 8. Cost
 
@@ -235,8 +235,8 @@ A review of the pull request against DTCG 2025.10 and other design systems found
 **Merge with the pilot**, so the catalog lands in its final shape before 6.0 locks the names. Then:
 
 1. Name the three renames since `6.0.0-rc.7` in the pull request description, with the other changes since the last candidate. Fredahead, on rc.7, sets none of them.
-2. Decide whether the "`x`, so ..." shape of section 5 becomes a field.
-3. Take the gaps of section 7 one at a time, each with a theme that needs it, as the global first rule asks.
+2. The "`x`, so ..." shape of section 5 is an `effect`, not a field of its own: both say what the fallback does.
+3. The four missing tokens of section 7 wait for a theme that needs one, as the global first rule asks: `tests/unit/theme-tokens.test.ts` fails on an optional token that no example theme or Theme builder control sets, so a token added ahead of its theme would fail it. Of the two spec gaps, parts are checked against `PARTS`, and the token check fails on a write of a token no spec lists.
 
 ## 13. The theme check
 

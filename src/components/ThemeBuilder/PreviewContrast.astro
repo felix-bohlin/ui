@@ -77,6 +77,7 @@ import { CONTRAST_MODES } from "../../utils/contrast"
     ContrastStatus,
     Rgba,
   } from "../../utils/contrast"
+  import { onPageModeChange } from "../../utils/page-mode"
   import { themeStore } from "../../utils/theme"
   import {
     CONTROLS,
@@ -324,12 +325,8 @@ import { CONTRAST_MODES } from "../../utils/contrast"
 
     onlyFailures.addEventListener("change", filter)
     themeStore.subscribe(schedule)
-    matchMedia("(prefers-contrast: more)").addEventListener("change", schedule)
     matchMedia("(forced-colors: active)").addEventListener("change", schedule)
-    new MutationObserver(schedule).observe(document.documentElement, {
-      attributeFilter: ["class"],
-      attributes: true,
-    })
+    onPageModeChange(schedule)
     schedule()
   }
 </script>

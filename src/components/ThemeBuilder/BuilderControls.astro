@@ -148,6 +148,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
   import { resolveOklch, switchPreset } from "../../utils/theme-brand"
   import { imageColor, parsePaste, type Paste } from "../../utils/theme-import"
   import { tokenProbes, type TokenFacts } from "../../utils/dtcg-tokens"
+  import { onPageModeChange } from "../../utils/page-mode"
   import { readTokens } from "../../utils/read-tokens"
   import builderTokens from "../../utils/theme-builder-tokens.json"
   import {
@@ -1253,9 +1254,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       theme = next
       render()
     })
-    new MutationObserver(render).observe(document.documentElement, {
-      attributeFilter: ["class"],
-    })
+    onPageModeChange(render)
   }
 </script>
 

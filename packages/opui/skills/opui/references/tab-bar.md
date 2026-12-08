@@ -33,7 +33,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_padding`: The space between the edge and the buttons. Default: `--ui-space-1`.
 - `--_shadow`: The shadow. Default: `--ui-shadow-overlay`.
 
-Outputs: `--_icon-size` and `--_radius`.
+Outputs: `--_icon-size`, `--_radius`, `--_selected-bg-color` and `--_selected-text-color`.
 
 ### button.css
 

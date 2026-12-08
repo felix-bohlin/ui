@@ -2608,6 +2608,16 @@
     "kind": "optional",
     "type": "dimension"
   },
+  "--ui-switch-accent": {
+    "fallback": "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent)))",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-switch-on-accent": {
+    "fallback": "var(--ui-choice-on-accent, var(--ui-control-on-accent, light-dark(var(--ui-on-primary), var(--ui-on-fill))))",
+    "kind": "optional",
+    "type": "color"
+  },
   "--ui-switch-thumb-active-bg-color": {
     "fallback": "var(--_thumb-bg-color)",
     "kind": "optional",
@@ -2620,7 +2630,7 @@
     "type": "color"
   },
   "--ui-switch-thumb-checked-bg-color": {
-    "fallback": "var(--ui-choice-on-accent, var(--ui-control-on-accent, light-dark(var(--ui-on-primary), var(--ui-on-fill))))",
+    "fallback": "var(--ui-switch-on-accent, var(--ui-choice-on-accent, var(--ui-control-on-accent, light-dark(var(--ui-on-primary), var(--ui-on-fill)))))",
     "kind": "optional",
     "type": "color"
   },

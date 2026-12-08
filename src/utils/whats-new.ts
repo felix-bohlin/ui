@@ -1312,6 +1312,7 @@ export const whatsNew = {
     `Styles use logical properties only, so the <a href="#sizes">layout</a> follows the writing mode. Horizontal left-to-right rendering is unchanged.`,
   ],
   switch: [
+    `Themes can set <a href="#api"><code>--ui-switch-accent</code></a> and <code>--ui-switch-on-accent</code> to color switches apart from checkboxes and radios, like the green switches of the liquid glass theme.`,
     `Themes can set <a href="#api"><code>--ui-switch-thumb-active-bg-color</code></a> for the thumb while it's pressed, like the glass thumb of the liquid glass theme.`,
     `Themes can set <a href="#api"><code>--ui-switch-thumb-checked-size</code></a> for the size of a checked thumb and <code>--ui-switch-track-border-color</code> for the border of an unchecked track, as the material theme does, and <code>--ui-choice-gap</code> and <code>--ui-choice-card-radius</code> for the label gap and the corners of cards.`,
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,

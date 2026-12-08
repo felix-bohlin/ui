@@ -175,6 +175,23 @@ export default {
       fallback: "var(--ui-choice-size)",
       kind: "optional",
     },
+    "--ui-switch-accent": {
+      description: {
+        note: "Set it for switches in another color than checkboxes and radios, like Apple's green switches.",
+        what: "Fill and border of a checked `Switch` track, and the tint of a checked switch card",
+      },
+      fallback:
+        "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-choice-checked-accent)))",
+      kind: "optional",
+    },
+    "--ui-switch-on-accent": {
+      description: {
+        note: "Set it with `--ui-switch-accent`.",
+        what: "Color of the checked `Switch` thumb and the icon on a checked track",
+      },
+      extends: "--ui-choice-on-accent",
+      kind: "optional",
+    },
     "--ui-switch-thumb-active-bg-color": {
       description: {
         unset: "the thumb keeps its fill",
@@ -196,11 +213,17 @@ export default {
     },
     "--ui-switch-thumb-checked-bg-color": {
       description: {
-        unset: "`--ui-choice-on-accent`",
+        unset: "`--ui-switch-on-accent`",
         what: "Color of the checked `Switch` thumb",
       },
-      extends: "--ui-choice-on-accent",
+      extends: "--ui-switch-on-accent",
       kind: "optional",
+      override: {
+        local:
+          "--_on-accent: var(--ui-switch-on-accent, var(--ui-choice-on-accent, var(--ui-control-on-accent, light-dark(var(--ui-on-primary), var(--ui-on-fill)))))",
+        reason:
+          "choice.css gives a switch its own --_on-accent in a rule for .ui-switch nested in its root rule, so the invalid state and forced colors still override it",
+      },
       read: "var(--_on-accent)",
     },
     "--ui-switch-thumb-checked-size": {
@@ -303,7 +326,7 @@ export default {
     },
     "--ui-switch-thumb-bg-color": {
       description:
-        "Color of the unchecked `Switch` thumb. The checked thumb uses `--ui-switch-thumb-checked-bg-color`, else `--ui-choice-on-accent`.",
+        "Color of the unchecked `Switch` thumb. The checked thumb uses `--ui-switch-thumb-checked-bg-color`, else `--ui-switch-on-accent`.",
     },
     "--ui-switch-track-bg-color": {
       description: {

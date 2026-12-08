@@ -541,9 +541,11 @@
     /* --ui-radio-dot-bg-color: var(--ui-choice-on-accent); */
     /* --ui-radio-dot-size: auto; */
     /* --ui-radio-size: var(--ui-choice-size); */
+    /* --ui-switch-accent: var(--ui-choice-accent); */
+    /* --ui-switch-on-accent: var(--ui-choice-on-accent); */
     /* Example: --ui-switch-thumb-active-bg-color: oklch(1 0 0 / 30%); */
     /* Example: --ui-switch-thumb-border-color: var(--ui-border-color); */
-    /* --ui-switch-thumb-checked-bg-color: var(--ui-choice-on-accent); */
+    /* --ui-switch-thumb-checked-bg-color: var(--ui-switch-on-accent); */
     /* --ui-switch-thumb-checked-size: auto; */
     /* --ui-switch-thumb-inset: var(--ui-space-1); */
     /* --ui-switch-track-border-color: var(--ui-choice-border-color); */

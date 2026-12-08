@@ -118,13 +118,17 @@
       oklch(0.294 0.004 286 / 45%)
     );
     --ui-surface-raised: light-dark(oklch(1 0 0), oklch(0.227 0.004 286));
+    --ui-switch-accent: light-dark(
+      oklch(0.73 0.194 147.4),
+      oklch(0.756 0.208 147)
+    );
+    --ui-switch-on-accent: oklch(1 0 0);
     --ui-switch-thumb-active-bg-color: light-dark(
       oklch(1 0 0 / 35%),
       oklch(1 0 0 / 20%)
     );
     --ui-switch-thumb-bg-color: oklch(1 0 0);
     --ui-switch-thumb-border-color: transparent;
-    --ui-switch-thumb-checked-bg-color: oklch(1 0 0);
     --ui-switch-thumb-inset: calc(2px * var(--ui-space-scale));
     --ui-switch-thumb-size: calc(27px * var(--ui-density));
     --ui-switch-track-block-size: calc(31px * var(--ui-density));
@@ -165,8 +169,12 @@
       --ui-range-thumb-bg-color: revert-layer;
       --ui-surface-image-raised: revert-layer;
       --ui-surface-overlay: revert-layer;
+      --ui-switch-accent: light-dark(
+        oklch(0.558 0.146 147.5),
+        oklch(0.782 0.218 146.9)
+      );
+      --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
       --ui-switch-thumb-active-bg-color: revert-layer;
-      --ui-switch-thumb-checked-bg-color: revert-layer;
       --ui-tabs-selected-bg-color: revert-layer;
       --ui-toast-bg-color: revert-layer;
     }
@@ -190,8 +198,12 @@
     --ui-range-thumb-bg-color: revert-layer;
     --ui-surface-image-raised: revert-layer;
     --ui-surface-overlay: revert-layer;
+    --ui-switch-accent: light-dark(
+      oklch(0.558 0.146 147.5),
+      oklch(0.782 0.218 146.9)
+    );
+    --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
     --ui-switch-thumb-active-bg-color: revert-layer;
-    --ui-switch-thumb-checked-bg-color: revert-layer;
     --ui-tabs-selected-bg-color: revert-layer;
     --ui-toast-bg-color: revert-layer;
   }

@@ -1,5 +1,9 @@
 import stylelint from "stylelint"
 import { expect, test } from "vitest"
+import {
+  needsOf,
+  outsideForgiving,
+} from "../../scripts/stylelint-selector-list-support.mjs"
 
 const lint = async (code: string, file = "components/button.css") => {
   const {
@@ -30,6 +34,16 @@ test.each([
     block("transition: opacity var(--_duration), color var(--ui-duration);"),
   ],
   ["opui/motion-duration", block("--_duration: var(--ui-duration);")],
+  [
+    "opui/selector-list-support",
+    ":where(.ui-list),\n:where(select)::picker(select) { color: CanvasText; }\n",
+  ],
+  [
+    "opui/selector-list-support",
+    block(
+      "&::-moz-range-track, &::-webkit-slider-runnable-track { color: CanvasText; }",
+    ),
+  ],
   ["opui/state-classes", block("&.ui-button.ui-open { color: CanvasText; }")],
   ["opui/unused-classes", block("& .ui-no-such-part { color: CanvasText; }")],
   [
@@ -55,8 +69,21 @@ test.each([
   block('&:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; }'),
   block("-webkit-user-select: none;\nuser-select: none;"),
   block("&::-webkit-slider-thumb { color: CanvasText; }"),
+  block(
+    "&::-webkit-meter-optimum-value, &::-webkit-meter-suboptimum-value { color: CanvasText; }",
+  ),
+  block("&:where(:target-current, :open), &[open] { color: CanvasText; }"),
 ])("accepts %j", async (code) => {
   expect(await lint(code)).toEqual([])
+})
+
+test("a selector list needs what its selectors use outside :is() and :where()", () => {
+  expect(outsideForgiving("&:where(:open, :is(.a, .b)), .c:is(.d)")).toBe(
+    "&:where(), .c:is()",
+  )
+  expect(needsOf(":where(select)::picker(select)")).not.toBe("")
+  expect(needsOf("&::-webkit-meter-bar")).toBe("-webkit-")
+  expect(needsOf(":where(.ui-list, .ui-menu)")).toBe("")
 })
 
 test("a compat file can fall back to overflow-x and overflow-y, and nothing else physical", async () => {

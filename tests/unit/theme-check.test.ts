@@ -996,6 +996,17 @@ describe("theme rules", () => {
       "--ui-button-hover: none repeats what the base theme sets on its line 3. Drop the line: the base's value applies without it",
     ])
     expect(
+      restatedFallback(
+        scanStylesheet(theme("    --ui-button-hover: none;")),
+        data,
+        {
+          base: scanStylesheet(
+            `${theme("    --ui-button-hover: shade;")}\n@media (prefers-reduced-transparency: reduce) {\n  :where(html) {\n    --ui-button-hover: none;\n  }\n}`,
+          ),
+        },
+      ),
+    ).toEqual([])
+    expect(
       checkTheme(theme("    --ui-button-hover: shade;"), {
         base: theme("    --ui-button-hover: none;"),
         tokens,

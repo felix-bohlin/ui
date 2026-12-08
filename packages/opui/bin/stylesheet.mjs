@@ -3,7 +3,7 @@
 /**
  * @typedef {{ token: string, value: string | undefined }} StyleTest
  * @typedef {"class" | "media" | "style"} ContrastTrigger
- * @typedef {{ contrast: boolean, contrastBy: ContrastTrigger[], dark: boolean, print: boolean, rtl: boolean, styles: StyleTest[], supportsNot: string[] }} Scope
+ * @typedef {{ contrast: boolean, contrastBy: ContrastTrigger[], dark: boolean, media: string[], print: boolean, rtl: boolean, styles: StyleTest[], supportsNot: string[] }} Scope
  * @typedef {{ line: number, rules: string[], scope: Scope, text: string }} Comment
  * @typedef {{ end: number, important: boolean, layer: string | undefined, line: number, property: string, rules: string[], scope: Scope, start: number, value: string }} Declaration
  * @typedef {{ call: string, chain: string[], fallback: string | undefined, kind: "var", line: number, start: number, token: string }} VarRead
@@ -580,6 +580,7 @@ const ROOT_SCOPE = {
   contrast: false,
   contrastBy: [],
   dark: false,
+  media: [],
   print: false,
   rtl: false,
   styles: [],
@@ -635,15 +636,18 @@ const within = (scope, prelude) => {
   }
   const [, name, params] = at
   if (name === "media") {
+    const more = asserts(params, MORE_QUERY)
+    const dark = asserts(params, DARK_QUERY)
+    const print = params
+      .split(",")
+      .some((query) => /^\s*(?:only\s+)?print\b/.test(query))
     return {
       ...scope,
-      ...contrastBy(scope, "media", asserts(params, MORE_QUERY)),
-      dark: scope.dark || asserts(params, DARK_QUERY),
-      print:
-        scope.print ||
-        params
-          .split(",")
-          .some((query) => /^\s*(?:only\s+)?print\b/.test(query)),
+      ...contrastBy(scope, "media", more),
+      dark: scope.dark || dark,
+      media:
+        more || dark || print ? scope.media : [...scope.media, tidy(params)],
+      print: scope.print || print,
     }
   }
   if (name === "supports" && /^not\b/.test(params)) {

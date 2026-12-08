@@ -356,9 +356,10 @@ export const switchAncestor = rule("switch-ancestor", "error", (sheet, data) =>
 )
 
 /** @param {Declaration["scope"]} scope */
-const conditions = ({ dark, print, rtl, styles, supportsNot }) =>
+const conditions = ({ dark, media, print, rtl, styles, supportsNot }) =>
   JSON.stringify({
     dark,
+    media,
     print,
     rtl,
     styles: styles.filter(
@@ -416,6 +417,9 @@ const appliesWherever = (contrast, line) => {
     (!own.dark || other.dark) &&
     (!own.print || other.print) &&
     (!own.rtl || other.rtl) &&
+    own.media.every((/** @type {string} */ query) =>
+      other.media.includes(query),
+    ) &&
     own.supportsNot.every((/** @type {string} */ test) =>
       other.supportsNot.includes(test),
     ) &&

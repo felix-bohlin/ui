@@ -11,12 +11,12 @@ const EXPECTED = [
   {
     gated: true,
     property: "--ui-backdrop-filter-control",
-    value: filter(lens({ bezel: 10, scale: 24 })),
+    value: filter(lens({ bezel: 0.25, radius: "capsule", scale: 24 })),
   },
   {
     gated: true,
     property: "--ui-backdrop-filter-overlay",
-    value: filter(lens({ bezel: 20, scale: 64 })),
+    value: filter(lens({ bezel: 20, radius: 28, scale: 64 })),
   },
 ]
 
@@ -41,13 +41,15 @@ describe("the liquid glass theme", () => {
     const gate = (css: string) =>
       `@supports not ((hanging-punctuation: first) or (-moz-appearance: none)) {\n${css}\n}`
     const control = (value: string) =>
-      `:where(html) {\n  --ui-backdrop-filter-control: ${value} blur(1px);\n  --ui-backdrop-filter-overlay: ${lens({ bezel: 20, scale: 64 })} blur(0.5rem);\n}`
-    expect(lensed(gate(control(lens({ bezel: 10, scale: 24 }))))).toEqual(
-      EXPECTED,
-    )
+      `:where(html) {\n  --ui-backdrop-filter-control: ${value} blur(1px);\n  --ui-backdrop-filter-overlay: ${lens({ bezel: 20, radius: 28, scale: 64 })} blur(0.5rem);\n}`
+    expect(
+      lensed(
+        gate(control(lens({ bezel: 0.25, radius: "capsule", scale: 24 }))),
+      ),
+    ).toEqual(EXPECTED)
     for (const css of [
-      gate(control(lens({ bezel: 12, scale: 24 }))),
-      control(lens({ bezel: 10, scale: 24 })),
+      gate(control(lens({ bezel: 0.3, radius: "capsule", scale: 24 }))),
+      control(lens({ bezel: 0.25, radius: "capsule", scale: 24 })),
     ]) {
       expect(lensed(css)).not.toEqual(EXPECTED)
     }

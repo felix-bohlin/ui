@@ -33,6 +33,7 @@ const BASES = {
   "range.css": ["field.css"],
   "select.css": ["field.css", "list.css"],
   "step-button.css": ["field.css"],
+  "tab-bar.css": ["button.css"],
   "textarea.css": ["field.css"],
   "toggle-group.css": ["toggle-button.css"],
 }

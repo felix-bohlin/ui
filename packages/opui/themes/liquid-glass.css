@@ -36,6 +36,7 @@
       0 0.375rem 1rem -0.25rem
         light-dark(oklch(0 0 0 / 16%), oklch(0 0 0 / 45%));
     --ui-chip-radius: 1e5px;
+    --ui-critical: light-dark(oklch(0.653 0.233 25.7), oklch(0.662 0.225 25.1));
     --ui-dialog-padding: calc(1.5rem * var(--ui-space-scale));
     --ui-dialog-radius: 2.25rem;
     --ui-ease-enter: var(--ui-ease-move);
@@ -78,6 +79,7 @@
     --ui-font-weight-heading: 700;
     --ui-gray-chroma: 0.007;
     --ui-gray-hue: 286;
+    --ui-info: light-dark(oklch(0.632 0.202 254.1), oklch(0.651 0.192 251.5));
     --ui-letter-spacing-heading: -0.02em;
     --ui-list-item-radius: 1.125rem;
     --ui-menu-padding-block: calc(0.375rem * var(--ui-space-scale));
@@ -107,6 +109,7 @@
       0 0.125rem 0.5rem light-dark(oklch(0 0 0 / 6%), oklch(0 0 0 / 30%)),
       0 1rem 2.5rem -0.5rem light-dark(oklch(0 0 0 / 22%), oklch(0 0 0 / 55%));
     --ui-state-active-scale: 1.04;
+    --ui-success: light-dark(oklch(0.73 0.194 147.4), oklch(0.756 0.208 147));
     --ui-surface: light-dark(oklch(0.963 0.007 286.3), oklch(0 0 0));
     --ui-surface-image-raised: linear-gradient(
       160deg,
@@ -145,6 +148,7 @@
     --ui-toast-bg-color: var(--ui-surface-overlay);
     --ui-toast-radius: 1.5rem;
     --ui-toast-text-color: var(--ui-text-strong);
+    --ui-warning: light-dark(oklch(0.753 0.172 55.7), oklch(0.762 0.167 57.1));
   }
 
   @media (prefers-contrast: more) {
@@ -160,23 +164,33 @@
       --ui-button-on-accent-filled: var(--ui-on-primary);
       --ui-button-outlined-bg-color: revert-layer;
       --ui-button-selected-bg-color: revert-layer;
+      --ui-critical: light-dark(
+        oklch(0.594 0.233 24.7),
+        oklch(0.698 0.193 22.1)
+      );
       --ui-field-bg-color: revert-layer;
+      --ui-info: light-dark(oklch(0.573 0.215 260.6), oklch(0.756 0.135 244.3));
       --ui-primary-source: light-dark(
         oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
         oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
       );
       --ui-range-thumb-active-bg-color: revert-layer;
       --ui-range-thumb-bg-color: revert-layer;
+      --ui-success: light-dark(
+        oklch(0.549 0.161 147.4),
+        oklch(0.784 0.197 147.2)
+      );
       --ui-surface-image-raised: revert-layer;
       --ui-surface-overlay: revert-layer;
       --ui-switch-accent: light-dark(
-        oklch(0.558 0.146 147.5),
-        oklch(0.782 0.218 146.9)
+        oklch(0.549 0.161 147.4),
+        oklch(0.784 0.197 147.2)
       );
       --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
       --ui-switch-thumb-active-bg-color: revert-layer;
       --ui-tabs-selected-bg-color: revert-layer;
       --ui-toast-bg-color: revert-layer;
+      --ui-warning: light-dark(oklch(0.581 0.163 46), oklch(0.789 0.144 56.5));
     }
   }
 
@@ -189,23 +203,30 @@
     --ui-button-on-accent-filled: var(--ui-on-primary);
     --ui-button-outlined-bg-color: revert-layer;
     --ui-button-selected-bg-color: revert-layer;
+    --ui-critical: light-dark(oklch(0.594 0.233 24.7), oklch(0.698 0.193 22.1));
     --ui-field-bg-color: revert-layer;
+    --ui-info: light-dark(oklch(0.573 0.215 260.6), oklch(0.756 0.135 244.3));
     --ui-primary-source: light-dark(
       oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
       oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
     );
     --ui-range-thumb-active-bg-color: revert-layer;
     --ui-range-thumb-bg-color: revert-layer;
+    --ui-success: light-dark(
+      oklch(0.549 0.161 147.4),
+      oklch(0.784 0.197 147.2)
+    );
     --ui-surface-image-raised: revert-layer;
     --ui-surface-overlay: revert-layer;
     --ui-switch-accent: light-dark(
-      oklch(0.558 0.146 147.5),
-      oklch(0.782 0.218 146.9)
+      oklch(0.549 0.161 147.4),
+      oklch(0.784 0.197 147.2)
     );
     --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
     --ui-switch-thumb-active-bg-color: revert-layer;
     --ui-tabs-selected-bg-color: revert-layer;
     --ui-toast-bg-color: revert-layer;
+    --ui-warning: light-dark(oklch(0.581 0.163 46), oklch(0.789 0.144 56.5));
   }
 
   @supports not ((hanging-punctuation: first) or (-moz-appearance: none)) {

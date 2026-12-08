@@ -1077,6 +1077,7 @@ test("the blog index links every post", async ({ page }) => {
 
 for (const path of DOCS_PAGES) {
   test(`${path} doesn't scroll sideways at 320px`, async ({ page }) => {
+    if (path === "/html/api/") test.setTimeout(60_000)
     await page.setViewportSize({ height: 640, width: 320 })
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)

@@ -75,8 +75,8 @@ export default {
     {
       axis: "inline",
       description: {
+        effect: "the item fills reach the edges",
         note: "The lines between items still span the whole width.",
-        unset: "`0px`, so the item fills reach the edges",
         what: "Horizontal padding of a `Menu` and the select picker, between their edge and the items",
       },
       fallback: "0px",

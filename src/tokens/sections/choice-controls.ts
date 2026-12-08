@@ -112,8 +112,8 @@ export default {
     },
     "--ui-choice-checked-border-color": {
       description: {
+        effect: "the border and the fill are one color",
         note: "An invalid choice keeps its invalid border.",
-        unset: "`--ui-choice-accent`, so the border and the fill are one color",
         what: "Border of a checked `Checkbox`, `Radio` and `Switch` track and of a checked choice card",
       },
       fallback:

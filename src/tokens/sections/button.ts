@@ -62,7 +62,7 @@ export default {
     },
     {
       description: {
-        unset: "`none`, so a pressed button goes back to its place",
+        effect: "a pressed button goes back to its place",
         what: "Moves `Button` with `.ui-filled`, `.ui-outlined` or `.ui-tonal` while pressed, as a `translate` value. Set it to `--ui-button-hover-translate` with `--ui-button-active-shadow: none` to keep a pressed button in its shadow",
       },
       fallback: "none",

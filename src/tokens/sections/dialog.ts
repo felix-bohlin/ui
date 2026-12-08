@@ -76,8 +76,8 @@ export default {
     {
       axis: "block-start",
       description: {
+        effect: "dialogs open in the upper part of the screen",
         note: "`auto` centers them.",
-        unset: "`15dvb`, so dialogs open in the upper part of the screen",
         what: "Space above a `Dialog`",
       },
       fallback: "15dvb",

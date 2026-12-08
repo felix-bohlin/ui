@@ -2,7 +2,10 @@ import {
   fallbackChain,
   scanStylesheet,
 } from "../../packages/opui/bin/stylesheet.mjs"
-import { unmeasuredContrast } from "../../packages/opui/bin/theme-rules.mjs"
+import {
+  both,
+  unmeasuredContrast,
+} from "../../packages/opui/bin/theme-rules.mjs"
 import type { ContrastRow } from "./contrast"
 import { TOKEN_FACTS } from "./token-facts"
 
@@ -15,11 +18,6 @@ const FACTS = new Map(
     },
   ]),
 )
-
-const both = (values: string[]) =>
-  values.length > 1
-    ? `${values.slice(0, -1).join(", ")} and ${values.at(-1)}`
-    : values[0]
 
 export const builderExceptions = (css: string, rows: ContrastRow[]) => ({
   "unmeasured-contrast": Object.fromEntries(

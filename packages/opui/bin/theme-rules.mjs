@@ -77,10 +77,10 @@ const listed = (values) =>
     : values[0]
 
 /** @param {string[]} values */
-const both = (values) =>
+export const both = (values) =>
   values.length > 1
     ? `${values.slice(0, -1).join(", ")} and ${values.at(-1)}`
-    : values[0]
+    : (values[0] ?? "")
 
 /**
  * @param {string[]} chain

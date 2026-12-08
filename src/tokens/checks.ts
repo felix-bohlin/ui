@@ -3,6 +3,7 @@ import {
   scanStylesheet,
   tidy,
 } from "../../packages/opui/bin/stylesheet.mjs"
+import { both } from "../../packages/opui/bin/theme-rules.mjs"
 import {
   kebab,
   nameScale,
@@ -581,7 +582,7 @@ export const exportDescriptionProblems = (
       .toSorted()
     return stale.length > 0
       ? [
-          `${file} is stale: it describes ${listed(stale)} in other words than the token catalog. Run pnpm build-token-export, which exports the themes again with the catalog's descriptions`,
+          `${file} is stale: it describes ${both(stale)} in other words than the token catalog. Run pnpm build-token-export, which exports the themes again with the catalog's descriptions`,
         ]
       : []
   })
@@ -615,11 +616,6 @@ export const exportedTokens = (resolver: unknown) => {
 
 const sheetName = (file: string) =>
   file.replace(/^.*\//, "").replace(/\.css$/, "")
-
-const listed = (items: string[]) =>
-  items.length > 1
-    ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`
-    : (items[0] ?? "")
 
 const mostOf = (items: string[]) =>
   [...Map.groupBy(items, (item) => item)].toSorted(
@@ -688,7 +684,7 @@ export const tierProblems = ({
   )
   const sectionOf = new Map(sections.map((section) => [section.key, section]))
   const files = (sheets: Iterable<string>) =>
-    listed([...sheets].toSorted().map((sheet) => `${sheet}.css`))
+    both([...sheets].toSorted().map((sheet) => `${sheet}.css`))
   const problems: string[] = []
   const explained = new Set<string>()
 
@@ -705,7 +701,7 @@ export const tierProblems = ({
     const [them, they, stay] =
       left.length > 1 ? ["them", "they", "stay"] : ["it", "it", "stays"]
     problems.push(
-      `${specFile(left[0]!.section)}: ${listed(left.map((token) => token.name))} ${left.length > 1 ? "are global tokens" : "is a global token"}, but only ${files(read)}, which one component uses, read${read.size > 1 ? "" : "s"} ${them}: give ${them} the tier component, or say in tierReason why ${they} ${stay} global`,
+      `${specFile(left[0]!.section)}: ${both(left.map((token) => token.name))} ${left.length > 1 ? "are global tokens" : "is a global token"}, but only ${files(read)}, which one component uses, read${read.size > 1 ? "" : "s"} ${them}: give ${them} the tier component, or say in tierReason why ${they} ${stay} global`,
     )
   }
 
@@ -757,7 +753,7 @@ export const tierProblems = ({
         continue
       }
       problems.push(
-        `${at} reads ${token.name}, a component token of ${listed(owners)}: make it global, or list ${sheet} in the readBy of ${specFile(token.section)} with the reason another component reads it`,
+        `${at} reads ${token.name}, a component token of ${both(owners)}: make it global, or list ${sheet} in the readBy of ${specFile(token.section)} with the reason another component reads it`,
       )
     }
   }

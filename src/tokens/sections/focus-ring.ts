@@ -7,7 +7,7 @@ export default {
   tokens: {
     "--ui-focus-border-width": {
       description: {
-        unset: "`0px`, so the border keeps its width",
+        effect: "the border keeps its width",
         what: "Border width of a focused `Checkbox` and `Radio` and of a `Field` whose input, select or textarea has focus, so the focus edge thickens, like GOV.UK's 4px and Material 3's 2dp outlined fields. Never thinner than `--ui-choice-border-width` or `--ui-field-border-width`, and the extra width grows inward, so the check, the dot and the text keep their place. Forced colors keep the wider border. When wider than the ring, it is also the bar under a highlighted link, with `--ui-link-focus` set to `highlight`",
       },
       fallback: "0px",

@@ -7,10 +7,8 @@ import {
 } from "../../scripts/build-tokens.mjs"
 import { fallbackChain } from "../../packages/opui/bin/stylesheet.mjs"
 import { type CatalogToken, specTokens } from "../../src/tokens/catalog"
-import {
-  exportDescriptionProblems,
-  scaleProblems,
-} from "../../src/tokens/checks"
+import { scaleProblems } from "../../src/tokens/checks/entries"
+import { exportDescriptionProblems } from "../../src/tokens/checks/export"
 import { contrastTokens } from "../../src/tokens/contrast"
 import { switchQueries, tokenScopes } from "../../src/tokens/selectors"
 import { scaledTokens } from "../../src/tokens/tokens-json"
@@ -142,7 +140,6 @@ test("lists every token that says in its own words what an unset theme gets, tho
   ).toEqual([
     "--ui-avatar-border-color",
     "--ui-button-accent-filled",
-    "--ui-button-active-translate",
     "--ui-button-icon-padding-inline",
     "--ui-button-radius",
     "--ui-button-selected-bg-color",
@@ -151,18 +148,13 @@ test("lists every token that says in its own words what an unset theme gets, tho
     "--ui-chip-icon-size",
     "--ui-chip-padding-inline",
     "--ui-choice-card-selected-bg-color",
-    "--ui-choice-checked-border-color",
     "--ui-choice-on-accent",
-    "--ui-dialog-margin-block-start",
     "--ui-ease-move",
     "--ui-field-accent",
     "--ui-field-focus-border-color",
     "--ui-field-radius",
-    "--ui-focus-border-width",
     "--ui-link-hover-text-color",
-    "--ui-link-visited-text-color",
     "--ui-list-item-hover-bg-color",
-    "--ui-menu-padding-inline",
     "--ui-message-radius",
     "--ui-radio-dot-bg-color",
     "--ui-range-thumb-active-bg-color",

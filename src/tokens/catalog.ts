@@ -8,7 +8,7 @@ import {
   propertyType,
   tokenName,
   tokenType,
-} from "../component-api/token-names.ts"
+} from "./token-names.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
 import type {
   TokenEntry,
@@ -51,6 +51,9 @@ export type SpecToken = {
   unscaled?: string
   unset?: string
 }
+
+export const inTheme = (token: SpecToken) =>
+  token.kind !== "local" && token.kind !== "palette"
 
 export type CatalogToken = SpecToken & {
   dark?: string

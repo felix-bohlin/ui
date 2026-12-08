@@ -1,4 +1,4 @@
-import type { NameFields } from "../component-api/token-names.ts"
+import type { NameFields } from "./token-names.ts"
 
 export type TokenTier = "component" | "global" | "local" | "primitive" | "scale"
 

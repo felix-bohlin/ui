@@ -11,7 +11,7 @@ import {
   tokenName,
   tokenPrefix,
   tokenType,
-} from "../../src/component-api/token-names"
+} from "../../src/tokens/token-names"
 import { TOKEN_SECTIONS } from "../../src/tokens/sections"
 const names = Object.entries(
   JSON.parse(readFileSync("packages/opui/tokens.json", "utf8")),
@@ -361,9 +361,9 @@ describe("naming problems", () => {
       "end in the property it sets, a value type, -accent, -strength or -lightness",
       "end in the property it sets, a value type, -accent, -strength or -lightness",
       expect.stringContaining("puts its state after its part"),
-      "banana is no part of a --ui-button- token, its parts are icon and text: name one, or add banana to PARTS in src/component-api/token-names.ts",
-      "ring is no part of a --ui-avatar- token, it has no parts: name one, or add ring to PARTS in src/component-api/token-names.ts",
-      "block is no part of a --ui-drawer- token, its parts are block-side, divider, handle, inline-side and title: name one, or add block to PARTS in src/component-api/token-names.ts",
+      "banana is no part of a --ui-button- token, its parts are icon and text: name one, or add banana to PARTS in src/tokens/token-names.ts",
+      "ring is no part of a --ui-avatar- token, it has no parts: name one, or add ring to PARTS in src/tokens/token-names.ts",
+      "block is no part of a --ui-drawer- token, its parts are block-side, divider, handle, inline-side and title: name one, or add block to PARTS in src/tokens/token-names.ts",
       expect.stringContaining("hover is a size step, state, variant or ending"),
       expect.stringContaining("small is a size step, state, variant or ending"),
       expect.stringContaining("a global token is a family"),

@@ -4,7 +4,7 @@ import { loadCatalog } from "../../scripts/catalog.mjs"
 import { catalogOf, stylesheetsOf } from "../../src/component-api/catalog"
 import { catalog } from "../../src/component-api/catalog.glob"
 import { pages } from "../../src/component-api/pages"
-import { kebab } from "../../src/component-api/token-names"
+import { kebab } from "../../src/utils/kebab"
 import type { ComponentApi, DocsPage } from "../../src/component-api/types"
 
 const api = (fields: Partial<ComponentApi>) =>

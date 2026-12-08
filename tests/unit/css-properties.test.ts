@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { expect, test } from "vitest"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import { SHARED_SHEETS } from "../../scripts/shared-sheets.mjs"
-import { nameProblem } from "../../src/component-api/token-names"
+import { nameProblem } from "../../src/tokens/token-names"
 import { stripComments } from "../../src/utils/package-source"
 import { themeTokens } from "../../src/utils/theme-tokens"
 

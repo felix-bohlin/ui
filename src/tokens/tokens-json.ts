@@ -1,5 +1,5 @@
 import { varOf } from "../../packages/opui/bin/stylesheet.mjs"
-import { parseTokenName, sizeFamily } from "../component-api/token-names.ts"
+import { parseTokenName, sizeFamily } from "./token-names.ts"
 import type { DtcgToken } from "../utils/dtcg-tokens.ts"
 import type { CatalogToken } from "./catalog.ts"
 import { deprecationNote, type DeprecatedToken } from "./deprecated.ts"

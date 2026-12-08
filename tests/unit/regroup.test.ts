@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
-import { describe, expect, test } from "vitest"
+import { describe, expect, expectTypeOf, test } from "vitest"
+import { regroup as implemented } from "../../packages/opui/bin/regroup-tokens.mjs"
 import { regroup } from "../../packages/opui/bin/regroup.mjs"
 import { formatTokens } from "../../src/utils/dtcg-tokens"
 
@@ -160,4 +161,8 @@ describe("refuses", () => {
     )
     expect(() => regroup([], "flat")).toThrow("The document is no JSON object")
   })
+})
+
+test("regroup.d.mts declares regroup as regroup-tokens.mjs types it", () => {
+  expectTypeOf(implemented).toEqualTypeOf<typeof regroup>()
 })

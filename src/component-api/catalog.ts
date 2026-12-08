@@ -1,5 +1,5 @@
 import { detectedFeatureIds, withExceptions } from "./browser-features.mjs"
-import { kebab } from "./token-names.ts"
+import { kebab } from "../utils/kebab.ts"
 import type { ComponentApi, DocsPage } from "./types"
 
 const COMPONENT_PAGES: Record<string, string> = {

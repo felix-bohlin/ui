@@ -231,7 +231,7 @@ export default {
     },
     "--ui-link-visited-text-color": {
       description: {
-        unset: "`--ui-primary-text`, so visited links look like the others",
+        effect: "visited links look like the others",
         what: "Text and underline color of a visited `.ui-link` and of visited links in `.ui-rich-text`. Hover and focus keep their own color",
       },
       fallback: "var(--ui-primary-text)",

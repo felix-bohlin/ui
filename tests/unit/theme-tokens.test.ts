@@ -14,7 +14,7 @@ import {
   stylesheets as tokenSheets,
 } from "../../scripts/build-tokens.mjs"
 import { cssVarRows, stylesheets } from "../../src/component-api/rows"
-import { sizeFamily, tokenType } from "../../src/component-api/token-names"
+import { sizeFamily, tokenType } from "../../src/tokens/token-names"
 import type { ComponentApi } from "../../src/component-api/types"
 import { BRAND_TOKENS, CORNER_TOKENS, FONT_TOKENS } from "../../src/utils/theme"
 import { scaledTokens } from "../../src/tokens/tokens-json"
@@ -477,7 +477,7 @@ const typeProblems = (tokens: Record<string, TokenEntry>) => {
       return kind && accepts.includes(kind)
         ? []
         : [
-            `--${name} is typed ${$type} in tokens.json, but its ${where} \`${css}\` reads as ${kind ?? "no kind the check knows"}: fix the name rules in tokenType (src/component-api/token-names.ts) or the value, or teach valueKind the syntax`,
+            `--${name} is typed ${$type} in tokens.json, but its ${where} \`${css}\` reads as ${kind ?? "no kind the check knows"}: fix the name rules in tokenType (src/tokens/token-names.ts) or the value, or teach valueKind the syntax`,
           ]
     })
   })

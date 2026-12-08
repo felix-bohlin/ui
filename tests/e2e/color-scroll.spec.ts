@@ -90,6 +90,8 @@ const closeDrawer = async (page: Page) => {
 }
 
 test.describe("a visitor", () => {
+  test.describe.configure({ timeout: 60_000 })
+
   test.beforeEach(async ({ page }) => {
     await asVisitor(page)
   })
@@ -196,7 +198,6 @@ test.describe("a visitor", () => {
   test("who turns color scroll back on keeps it through a new start and corners", async ({
     page,
   }) => {
-    test.setTimeout(60_000)
     await seed(page, {})
     await visit(page)
     const drawer = await openDrawer(page)

@@ -1,15 +1,9 @@
 import { splitTopLevel } from "../../packages/opui/bin/stylesheet.mjs"
 import { fileFacts, VENDOR } from "../tokens/format.ts"
+import type { TokenFacts } from "./token-facts.ts"
 import { oklchToHex } from "./color-utils.ts"
 
-export type TokenFacts = {
-  fallback?: string
-  group: string
-  kind: string
-  perComponent?: boolean
-  presence?: boolean
-  type?: string
-}
+export type { TokenFacts }
 
 export type TokenProbe = { fallback?: string; name: string; type?: string }
 

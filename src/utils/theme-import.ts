@@ -2,7 +2,7 @@ import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
 import { srgbToOklch, formatOklch } from "./color-utils"
 import { EXAMPLE_THEMES } from "./example-themes"
 import { isSafeToken, type Theme, type ThemeTokens } from "./theme"
-import builderTokens from "./theme-builder-tokens.json" with { type: "json" }
+import { TOKEN_FACTS } from "./token-facts"
 
 export type Paste =
   | { colors: string[]; kind: "colors" }
@@ -20,8 +20,6 @@ const expandHex = (hex: string) => {
   const [, r, g, b, a] = short
   return `#${r}${r}${g}${g}${b}${b}${a ? `${a}${a}` : ""}`
 }
-
-const TYPES: Record<string, { group: string; type?: string }> = builderTokens
 
 const sideOf = (value: string, side: 0 | 1) => {
   const inner = tidy(value).match(/^light-dark\(([\s\S]*)\)$/i)?.[1]
@@ -59,7 +57,7 @@ const tokensIn = (css: string) => {
   const darkLeftOut: string[] = []
   for (const [property, value] of Object.entries(dark)) {
     const light = tokens[property]
-    if (light === undefined || TYPES[property]?.type !== "color") {
+    if (light === undefined || TOKEN_FACTS[property]?.type !== "color") {
       if (tidy(value) !== tidy(light ?? "")) darkLeftOut.push(property)
       continue
     }

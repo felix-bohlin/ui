@@ -1,5 +1,5 @@
 import type { TokenPromise } from "../tokens/spec"
-import builderTokens from "./theme-builder-tokens.json" with { type: "json" }
+import { TOKEN_FACTS } from "./token-facts"
 
 export const THEME_EXCEPTIONS: Record<
   string,
@@ -53,7 +53,7 @@ export const THEME_EXCEPTIONS: Record<
 
 export const themeTokenPromises: Record<string, TokenPromise> =
   Object.fromEntries(
-    Object.entries(builderTokens as Record<string, { promise?: TokenPromise }>)
+    Object.entries(TOKEN_FACTS)
       .flatMap(([name, { promise }]) =>
         promise ? [[name, promise] as const] : [],
       )

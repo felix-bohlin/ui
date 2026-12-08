@@ -117,10 +117,9 @@ const setup = `@import "opui-css/css/imports.css";
     resolverDocument,
     TOKEN_MODES,
     tokenProbes,
-    type TokenFacts,
   } from "../../utils/dtcg-tokens"
   import { readTokens } from "../../utils/read-tokens"
-  import builderTokens from "../../utils/theme-builder-tokens.json"
+  import { TOKEN_FACTS } from "../../utils/token-facts"
   import { scanStylesheet } from "../../../packages/opui/bin/stylesheet.mjs"
   import opui from "../../../packages/opui/package.json"
 
@@ -253,7 +252,7 @@ const setup = `@import "opui-css/css/imports.css";
     section
       .querySelector("[data-json-download]")!
       .addEventListener("click", () => {
-        const facts = builderTokens as Record<string, TokenFacts>
+        const facts = TOKEN_FACTS
         const theme = themeStore.get()
         const only = new Set(
           scanStylesheet(exportCss(theme, iconExport(theme.tokens)))

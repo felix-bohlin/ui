@@ -3,17 +3,11 @@ import {
   scanStylesheet,
 } from "../../packages/opui/bin/stylesheet.mjs"
 import { unmeasuredContrast } from "../../packages/opui/bin/theme-rules.mjs"
-import type { TokenPromise } from "../tokens/spec"
 import type { ContrastRow } from "./contrast"
-import builderTokens from "./theme-builder-tokens.json" with { type: "json" }
+import { TOKEN_FACTS } from "./token-facts"
 
 const FACTS = new Map(
-  Object.entries(
-    builderTokens as Record<
-      string,
-      { fallback?: string; promise?: TokenPromise }
-    >,
-  ).map(([name, { fallback, promise }]) => [
+  Object.entries(TOKEN_FACTS).map(([name, { fallback, promise }]) => [
     name,
     {
       ...(fallback !== undefined && { fallback: fallbackChain(fallback) }),

@@ -147,10 +147,10 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
   } from "../../utils/theme"
   import { resolveOklch, switchPreset } from "../../utils/theme-brand"
   import { imageColor, parsePaste, type Paste } from "../../utils/theme-import"
-  import { tokenProbes, type TokenFacts } from "../../utils/dtcg-tokens"
+  import { tokenProbes } from "../../utils/dtcg-tokens"
   import { onPageModeChange } from "../../utils/page-mode"
   import { readTokens } from "../../utils/read-tokens"
-  import builderTokens from "../../utils/theme-builder-tokens.json"
+  import { TOKEN_FACTS } from "../../utils/token-facts"
   import {
     BALANCED_PRIMARY,
     BUILDER_TOKENS,
@@ -799,7 +799,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
           name: scheme,
           scheme,
         })),
-        probes: tokenProbes(builderTokens as Record<string, TokenFacts>),
+        probes: tokenProbes(TOKEN_FACTS),
       })
       for (const row of tokenRows) {
         const name = row.dataset.token!

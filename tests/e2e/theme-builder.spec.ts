@@ -465,9 +465,9 @@ test("undo and redo walk the history, also from the keyboard", async ({
 }) => {
   await open(page)
   await expect(page.locator("[data-undo-history]")).toBeDisabled()
-  await page.locator('[data-mood="corporate"]').click()
+  await page.locator('[data-mood="corporate"]').press("Enter")
   await expect(toast(page)).toHaveText("Corporate applied.")
-  await page.locator('[data-mood="playful"]').click()
+  await page.locator('[data-mood="playful"]').press("Enter")
   await expect(toast(page)).toHaveText("Playful applied.")
   await page.locator("[data-undo-history]").click()
   await expect(toast(page)).toHaveText("Undone.")

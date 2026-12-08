@@ -47,6 +47,9 @@ const VUE_ONE_WAY =
 export const WEBKIT_ARROW_FOCUS_SCROLL =
   "WebKit doesn't bring the label of a clipped radio that the arrow keys focus fully into view in its scroll container"
 
+export const WEBKIT_HALF_PIXEL_ANCHOR =
+  "WebKit moves a scroll container back and forth by a pixel on every layout after scroll anchoring adjusts it by half a pixel"
+
 export const WEBKIT_HIGHLIGHT_HIDDEN_TEXT =
   "WebKit doesn't paint a custom highlight of static ranges on text that was inside a display: none element for a rendered frame after the ranges were added, once the element is shown"
 
@@ -71,6 +74,7 @@ export const ENGINE_BUGS = {
   ],
   webkit: [
     WEBKIT_ARROW_FOCUS_SCROLL,
+    WEBKIT_HALF_PIXEL_ANCHOR,
     WEBKIT_HIGHLIGHT_HIDDEN_TEXT,
     WEBKIT_INNER_TEXT_HIDDEN_NODES,
     WEBKIT_RADIO_NO_WRAP,
@@ -95,6 +99,7 @@ const REASONS = {
   SVELTE_SPREAD,
   VUE_ONE_WAY,
   WEBKIT_ARROW_FOCUS_SCROLL,
+  WEBKIT_HALF_PIXEL_ANCHOR,
   WEBKIT_HIGHLIGHT_HIDDEN_TEXT,
   WEBKIT_INNER_TEXT_HIDDEN_NODES,
   WEBKIT_RADIO_NO_WRAP,

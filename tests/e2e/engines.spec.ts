@@ -7,6 +7,7 @@ import {
   FIREFOX_STALE_FALLBACK_OPACITY,
   FIREFOX_STICKY_ANCHOR_SCROLL,
   WEBKIT_ARROW_FOCUS_SCROLL,
+  WEBKIT_HALF_PIXEL_ANCHOR,
   WEBKIT_HIGHLIGHT_HIDDEN_TEXT,
   WEBKIT_INNER_TEXT_HIDDEN_NODES,
   WEBKIT_RADIO_NO_WRAP,
@@ -543,4 +544,42 @@ repro(WEBKIT_HIGHLIGHT_HIDDEN_TEXT, () => {
       expect(redPixels).toBeGreaterThan(0)
     })
   }
+})
+
+repro(WEBKIT_HALF_PIXEL_ANCHOR, () => {
+  test("a scroll container that scroll anchoring moved by half a pixel stays put while text outside it changes", async ({
+    browserName,
+    page: tab,
+  }) => {
+    failsIn(browserName, { webkit: WEBKIT_HALF_PIXEL_ANCHOR })
+    await tab.setContent(`<!doctype html>
+<style>
+  body { margin: 0 }
+  #live { block-size: 1px; clip-path: inset(50%); inline-size: 1px; overflow: hidden; position: absolute }
+  #scroller { block-size: 400px; overflow: auto }
+  #first { block-size: 100px }
+  .item { block-size: 24px }
+</style>
+<div id="live"></div>
+<div id="scroller"><div id="first"></div>${Array.from({ length: 80 }, (_, index) => `<div class="item">Item ${index + 1}</div>`).join("")}</div>`)
+    const scrolls = await tab.evaluate(async () => {
+      const frame = () => new Promise(requestAnimationFrame)
+      const scroller = document.getElementById("scroller")!
+      scroller.scrollTop = 443
+      await frame()
+      await frame()
+      document.getElementById("first")!.style.blockSize = "85.5px"
+      await frame()
+      await frame()
+      let count = 0
+      scroller.addEventListener("scroll", () => count++)
+      const live = document.getElementById("live")!
+      for (let index = 0; index < 30; index++) {
+        live.textContent = `Update ${index + 1}`
+        await frame()
+      }
+      return count
+    })
+    expect(scrolls).toBe(0)
+  })
 })

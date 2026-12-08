@@ -15,9 +15,6 @@ const namesIn = (value: string) =>
     ({ call }) => call.match(/^(?:style|var)\(\s*(--[\w-]+)/)?.slice(1) ?? [],
   )
 
-const lineAt = (css: string, offset: number) =>
-  css.slice(0, offset).split("\n").length
-
 const testsToken = (rule: string, token: string) =>
   rule.startsWith("@") && namesIn(rule).includes(token)
 
@@ -70,13 +67,10 @@ const componentDefaults = (sheets: Sheet[]) => {
     const { declarations, reads } = scanStylesheet(css)
     for (const read of reads) {
       if (!read.token.startsWith("--ui-")) continue
-      const around = declarations
-        .filter(
-          (declaration) =>
-            declaration.line <= read.line &&
-            lineAt(css, declaration.end) >= read.line,
-        )
-        .at(-1)
+      const around = declarations.find(
+        (declaration) =>
+          declaration.start <= read.start && read.start < declaration.end,
+      )
       if (read.kind === "var" && read.fallback !== undefined) {
         add(read.token, filled(read.fallback, file, around?.rules ?? []))
         continue

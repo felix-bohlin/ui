@@ -836,8 +836,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         const before = themeStore.get()
         const count = Object.keys(paste.theme.tokens).length
         themeStore.set(paste.theme)
+        const leftOut = paste.darkLeftOut ?? []
         say(
-          `Loaded ${exampleTheme(paste.theme.preset)?.label ?? "Default"} with ${count} ${count === 1 ? "token" : "tokens"} from the CSS.`,
+          `Loaded ${exampleTheme(paste.theme.preset)?.label ?? "Default"} with ${count} ${count === 1 ? "token" : "tokens"} from the CSS.${leftOut.length > 0 ? ` Left out the dark ${leftOut.length === 1 ? "value" : "values"} of ${new Intl.ListFormat("en").format(leftOut)}: the builder holds a dark value only for a color that also has a light one.` : ""}`,
           pasteField,
           before,
         )

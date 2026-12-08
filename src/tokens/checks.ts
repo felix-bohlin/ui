@@ -1,5 +1,9 @@
 import postcss from "postcss"
-import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
+import {
+  absoluteLength,
+  scanStylesheet,
+  tidy,
+} from "../../packages/opui/bin/stylesheet.mjs"
 import {
   kebab,
   nameScale,
@@ -12,12 +16,7 @@ import { TOKEN_FORMAT, VENDOR } from "./format.ts"
 import { localResolver } from "./local-defaults.ts"
 import type { TokenSection } from "./spec.ts"
 import { parseThemeTokens } from "./theme-css.ts"
-import {
-  absoluteLength,
-  readsScale,
-  scaledTokens,
-  tokenPath,
-} from "./tokens-json.ts"
+import { readsScale, scaledTokens, tokenPath } from "./tokens-json.ts"
 
 const THEME = "packages/opui/css/theme.base.css"
 const specFile = (key: string) => `src/tokens/sections/${key}.ts`
@@ -281,9 +280,6 @@ export const readProblems = (
   return problems
 }
 
-const lineAt = (css: string, offset: number) =>
-  css.slice(0, offset).split("\n").length
-
 const UNSET_KINDS = ["opt-in", "optional"]
 
 export const fallbackProblems = (
@@ -342,13 +338,10 @@ export const fallbackProblems = (
         continue
       }
       const at = `${specFile(token.section)}: ${token.name}`
-      const around = declarations
-        .filter(
-          (declaration) =>
-            declaration.line <= read.line &&
-            lineAt(css, declaration.end) >= read.line,
-        )
-        .at(-1)
+      const around = declarations.find(
+        (declaration) =>
+          declaration.start <= read.start && read.start < declaration.end,
+      )
       const filled = fill(
         read.fallback,
         { file, rules: around?.rules ?? [] },

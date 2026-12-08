@@ -151,29 +151,41 @@ export const specTokens = (
     const twice = names.filter((name, index) => names.indexOf(name) !== index)
     throw new Error(`the token spec lists ${twice.join(", ")} twice`)
   }
-  const target = (name: string, extended: string) => {
+  const target = (name: string, extended: string, seen: string[]) => {
     const found = byName.get(extended)
     if (!found) {
       throw new Error(`${name} extends ${extended}, which no token spec lists`)
     }
+    const chain = [...seen, name, extended]
+    if (chain.indexOf(extended) < chain.length - 1) {
+      throw new Error(
+        `${chain[0]} extends ${chain.slice(1).join(", which extends ")}: break the loop`,
+      )
+    }
     return found.entry
   }
-  const cssFallback = (name: string): string | undefined => {
+  const cssFallback = (
+    name: string,
+    seen: string[] = [],
+  ): string | undefined => {
     const { entry } = byName.get(name)!
     if (entry.kind !== "optional" || "perComponent" in entry) return undefined
     if (entry.read !== undefined) return entry.read
     if ("fallback" in entry) return entry.fallback
-    target(name, entry.extends)
-    const rest = cssFallback(entry.extends)
+    target(name, entry.extends, seen)
+    const rest = cssFallback(entry.extends, [...seen, name])
     return `var(${entry.extends}${rest === undefined ? "" : `, ${rest}`})`
   }
-  const themeFallback = (name: string): string | undefined => {
+  const themeFallback = (
+    name: string,
+    seen: string[] = [],
+  ): string | undefined => {
     const { entry } = byName.get(name)!
     if (entry.kind === "switch") return entry.fallback
     if (entry.kind !== "optional" || "perComponent" in entry) return undefined
     if ("fallback" in entry) return entry.fallback
-    target(name, entry.extends)
-    const rest = themeFallback(entry.extends)
+    target(name, entry.extends, seen)
+    const rest = themeFallback(entry.extends, [...seen, name])
     return `var(${entry.extends}${rest === undefined ? "" : `, ${rest}`})`
   }
   return resolved.map(({ entry, name, section, sizeStep, type }) => {

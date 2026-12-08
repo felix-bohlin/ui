@@ -337,6 +337,29 @@ describe("the token spec", () => {
         },
       ]),
     ).toThrow("--ui-panel-gap extends --ui-missing-gap")
+    expect(() =>
+      specTokens("", [
+        {
+          ...panel,
+          tokens: [
+            {
+              description: { what: "Gap of `Panel`" },
+              extends: "--ui-panel-row-gap",
+              kind: "optional",
+              property: "gap",
+            },
+            {
+              description: { what: "Row gap of `Panel`" },
+              extends: "--ui-panel-gap",
+              kind: "optional",
+              property: "row-gap",
+            },
+          ],
+        },
+      ]),
+    ).toThrow(
+      "--ui-panel-gap extends --ui-panel-row-gap, which extends --ui-panel-gap",
+    )
   })
 
   test("writes what an unset theme gets from the chain, or in the entry's own words", () => {

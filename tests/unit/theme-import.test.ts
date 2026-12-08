@@ -67,7 +67,7 @@ describe("parsePaste", () => {
     })
   })
 
-  test("reads a dark line into the dark side of a color, and leaves out one the builder holds no dark side for", () => {
+  test("reads a dark line into the dark side of a color, and names one it leaves out because the builder holds no dark side for it", () => {
     expect(
       parsePaste(`
         :root {
@@ -85,6 +85,7 @@ describe("parsePaste", () => {
         .ui-dark { --ui-surface: light-dark(oklch(0.9 0 0), oklch(0.1 0 0)); }
         @media print { :root { --ui-surface: oklch(1 0 0); } }`),
     ).toEqual({
+      darkLeftOut: ["--ui-radius", "--ui-text"],
       kind: "css",
       theme: {
         preset: null,

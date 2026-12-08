@@ -337,6 +337,7 @@ const BARE_READ = /^var\(\s*(--[\w-]+)\s*\)$/
 const perComponent = (
   facts: Record<string, TokenFacts>,
   name: string,
+  seen: string[] = [],
 ): boolean => {
   const token = facts[name]
   if (!token) return name.startsWith("--_")
@@ -344,7 +345,11 @@ const perComponent = (
   if (token.kind !== "optional" || token.fallback === undefined) return false
   if (token.fallback.startsWith("var(--_")) return true
   const read = BARE_READ.exec(token.fallback)?.[1]
-  return read !== undefined && read !== name && perComponent(facts, read)
+  return (
+    read !== undefined &&
+    ![...seen, name].includes(read) &&
+    perComponent(facts, read, [...seen, name])
+  )
 }
 
 const tokenReason = (

@@ -6,8 +6,8 @@
  * @typedef {{ contrast: boolean, contrastBy: ContrastTrigger[], dark: boolean, print: boolean, rtl: boolean, styles: StyleTest[], supportsNot: string[] }} Scope
  * @typedef {{ line: number, rules: string[], scope: Scope, text: string }} Comment
  * @typedef {{ end: number, important: boolean, layer: string | undefined, line: number, property: string, rules: string[], scope: Scope, start: number, value: string }} Declaration
- * @typedef {{ call: string, chain: string[], fallback: string | undefined, kind: "var", line: number, token: string }} VarRead
- * @typedef {{ call: string, kind: "style", line: number, token: string, value: string | undefined }} StyleRead
+ * @typedef {{ call: string, chain: string[], fallback: string | undefined, kind: "var", line: number, start: number, token: string }} VarRead
+ * @typedef {{ call: string, kind: "style", line: number, start: number, token: string, value: string | undefined }} StyleRead
  * @typedef {VarRead | StyleRead} Read
  * @typedef {{ comments: Comment[], declarations: Declaration[], layers: string[], reads: Read[] }} Stylesheet
  */
@@ -27,6 +27,15 @@ export const tidy = (text) =>
     )
     .join("")
     .trim()
+
+const ABSOLUTE_LENGTH =
+  /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem|pt|pc|in|cm|mm|q)\b/gi
+
+/** @param {string} value */
+export const absoluteLength = (value) =>
+  [...value.matchAll(ABSOLUTE_LENGTH)].some(
+    ([, number]) => Number(number) !== 0,
+  )
 
 /** @param {string} text */
 const collapse = (text) => text.replaceAll(/\s+/g, " ").trim()
@@ -142,6 +151,7 @@ const readsIn = (text, offset, lineOf) =>
             call: tidy(call),
             kind: /** @type {const} */ ("style"),
             line,
+            start: offset + start,
             token: parsed.token,
             value: parsed.rest,
           },
@@ -155,6 +165,7 @@ const readsIn = (text, offset, lineOf) =>
           fallback: parsed.rest,
           kind: /** @type {const} */ ("var"),
           line,
+          start: offset + start,
           token: parsed.token,
         },
       ]
@@ -584,6 +595,18 @@ const contrastBy = (scope, trigger, met) =>
       }
     : {}
 
+const DARK_QUERY = /(?<!\bnot\s*\(\s*)prefers-color-scheme:\s*dark\b/
+const MORE_QUERY = /(?<!\bnot\s*\(\s*)prefers-contrast:\s*more\b/
+
+/**
+ * @param {string} params
+ * @param {RegExp} feature
+ */
+const asserts = (params, feature) =>
+  params
+    .split(",")
+    .some((query) => !/^\s*not\b/.test(query) && feature.test(query))
+
 /**
  * @param {Scope} scope
  * @param {string} prelude
@@ -597,9 +620,9 @@ const within = (scope, prelude) => {
       ...contrastBy(
         scope,
         "class",
-        everySelector(prelude, /\.ui-contrast-more\b/),
+        everySelector(prelude, /\.ui-contrast-more(?![\w-])/),
       ),
-      dark: scope.dark || everySelector(prelude, /\.ui-dark\b/),
+      dark: scope.dark || everySelector(prelude, /\.ui-dark(?![\w-])/),
       rtl: scope.rtl || everySelector(prelude, /:dir\(rtl\)/),
     }
   }
@@ -607,8 +630,8 @@ const within = (scope, prelude) => {
   if (name === "media") {
     return {
       ...scope,
-      ...contrastBy(scope, "media", /prefers-contrast:\s*more\b/.test(params)),
-      dark: scope.dark || /prefers-color-scheme:\s*dark\b/.test(params),
+      ...contrastBy(scope, "media", asserts(params, MORE_QUERY)),
+      dark: scope.dark || asserts(params, DARK_QUERY),
       print:
         scope.print ||
         params

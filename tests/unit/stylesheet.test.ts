@@ -100,8 +100,12 @@ describe("scanStylesheet", () => {
       fallback: "var(--ui-surface-overlay, var(--ui-surface-raised))",
       kind: "var",
       line: 4,
+      start: panel.indexOf("var(\n"),
       token: "--ui-panel-bg-color",
     })
+    expect(
+      reads.filter(({ kind, start }) => !panel.startsWith(`${kind}(`, start)),
+    ).toEqual([])
   })
 
   test("reads the token and value a style() query tests, and skips a style() without one", () => {
@@ -114,6 +118,7 @@ describe("scanStylesheet", () => {
         call: "style(--ui-x: on)",
         kind: "style",
         line: 1,
+        start: 11,
         token: "--ui-x",
         value: "on",
       },
@@ -121,6 +126,7 @@ describe("scanStylesheet", () => {
         call: "style(--ui-y)",
         kind: "style",
         line: 1,
+        start: 33,
         token: "--ui-y",
         value: undefined,
       },
@@ -227,6 +233,9 @@ describe("scanStylesheet", () => {
       @media (prefers-contrast: more) {
         .ui-contrast-more { --a: media-and-class; }
       }
+      @media not (prefers-color-scheme: dark) { :where(html) { --a: not-dark; } }
+      @media not all and (prefers-contrast: more) { :where(html) { --a: not-more; } }
+      :where(.ui-dark-sidebar, .ui-contrast-more-note) { --a: look-alike; }
       :where(html) { --a: root-again; }
     `).declarations.map(({ scope, value }) => [value, scope])
     expect(scopes).toEqual([
@@ -268,6 +277,9 @@ describe("scanStylesheet", () => {
         "media-and-class",
         { ...ROOT, contrast: true, contrastBy: ["media", "class"] },
       ],
+      ["not-dark", ROOT],
+      ["not-more", ROOT],
+      ["look-alike", ROOT],
       ["root-again", ROOT],
     ])
   })

@@ -89,9 +89,10 @@ export const readTokens = ({
     html.classList.contains(name),
   )
   const neutral =
-    !html.classList.contains("ui-contrast-more") &&
-    (html.classList.contains("ui-contrast-normal") ||
-      !matchMedia("(prefers-contrast: more)").matches)
+    modes.every((mode) => mode.contrast === "more") ||
+    (!html.classList.contains("ui-contrast-more") &&
+      (html.classList.contains("ui-contrast-normal") ||
+        !matchMedia("(prefers-contrast: more)").matches))
   const sized = getComputedStyle(html).fontSize === "16px"
   if (!sized) html.style.setProperty("font-size", "16px", "important")
   if (!neutral) {

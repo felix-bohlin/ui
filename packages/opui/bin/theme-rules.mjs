@@ -1,5 +1,6 @@
 // @ts-check
 import {
+  absoluteLength,
   calls,
   fallbackChain,
   isRootSelector,
@@ -28,9 +29,6 @@ export const DOCS_URL = "https://opui.dev/html/guide/customizing/#check-"
 
 const CSS_WIDE = ["inherit", "initial", "revert", "revert-layer", "unset"]
 
-const ABSOLUTE_LENGTH =
-  /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem|pt|pc|in|cm|mm|q)\b/gi
-
 const FONT_RELATIVE = /(?<![\w.]|\w-)\d*\.?\d+(?:em|ex|ch|cap|ic|lh)\b|%/i
 
 const RELATIVE_LENGTH =
@@ -50,12 +48,6 @@ const cssWide = (value) => CSS_WIDE.includes(value.trim().toLowerCase())
 const varsIn = (value) =>
   calls(value, ["var"]).flatMap(
     ({ call }) => call.match(/^var\(\s*(--[\w-]+)/)?.slice(1) ?? [],
-  )
-
-/** @param {string} value */
-const absoluteLength = (value) =>
-  [...value.matchAll(ABSOLUTE_LENGTH)].some(
-    ([, number]) => Number(number) !== 0,
   )
 
 /** @param {string} value */
@@ -617,13 +609,21 @@ export const unmeasuredContrast = rule(
  */
 const expanded = (value, data, depth = 0) => {
   if (depth > 8) return value
+  /** @type {ReturnType<typeof calls>} */
+  const outer = []
+  for (const found of calls(value, ["var"])) {
+    const last = outer.at(-1)
+    if (!last || found.start >= last.start + last.call.length) outer.push(found)
+  }
   let text = value
-  for (const { call } of calls(value, ["var"]).toReversed()) {
+  for (const { call, start } of outer.toReversed()) {
     const token = call.match(/^var\(\s*(--ui-[\w-]+)/)?.[1]
     const replacement = token && data.get(token)?.value
-    if (replacement !== undefined) {
-      text = text.replace(call, expanded(replacement, data, depth + 1))
-    }
+    const inner =
+      replacement === undefined
+        ? `var(${expanded(call.slice(4), data, depth)}`
+        : expanded(replacement, data, depth + 1)
+    text = text.slice(0, start) + inner + text.slice(start + call.length)
   }
   return text
 }

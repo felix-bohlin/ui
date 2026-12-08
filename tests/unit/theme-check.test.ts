@@ -395,6 +395,14 @@ describe("theme check", () => {
     ])
   })
 
+  test("the ThemeRule type of check.d.mts names every rule", () => {
+    const declared = readFileSync("packages/opui/bin/check.d.mts", "utf8")
+      .match(/export type ThemeRule =([^]*?)\n\n/)?.[1]
+      .match(/"[\w-]+"/g)
+      ?.map((id) => JSON.parse(id))
+    expect(declared).toEqual(THEME_RULES.map(({ id }) => id))
+  })
+
   test("orders the problems by line, then by rule", () => {
     expect(
       checkTheme(
@@ -900,10 +908,11 @@ describe("theme rules", () => {
         "12px",
         "var(--ui-font-size-caption)",
         "calc(var(--ui-font-size-body) - 2px)",
+        "var(--ui-font-size-caption, var(--ui-font-size-body))",
       ].flatMap((value) =>
         flagged(emUnit, theme(`    --ui-kbd-font-size: ${value};`)),
       ),
-    ).toEqual(Array.from({ length: 4 }, () => "3 --ui-kbd-font-size"))
+    ).toEqual(Array.from({ length: 5 }, () => "3 --ui-kbd-font-size"))
     expect(
       [
         "    --ui-kbd-font-size: 0.75em;",

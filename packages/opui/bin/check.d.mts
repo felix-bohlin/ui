@@ -14,6 +14,7 @@ export type ThemeRule =
   | "switch-ancestor"
   | "switch-value"
   | "unknown-token"
+  | "unmeasured-contrast"
 
 export type ThemeProblem = {
   line: number

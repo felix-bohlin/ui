@@ -7,14 +7,8 @@ import { fileFacts, VENDOR } from "./format.ts"
 
 const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
 const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/
-const ABSOLUTE_LENGTH = /(?<![\w.]|\w-)(\d*\.?\d+)(?:px|rem)\b/g
 
 export const tokenPath = (name: string) => name.replace(/^--/, "")
-
-export const absoluteLength = (value: string) =>
-  [...value.matchAll(ABSOLUTE_LENGTH)].some(
-    ([, number]) => Number(number) !== 0,
-  )
 
 export const readsScale = (value: string, scaled: Map<string, string>) =>
   SCALE_PRIMITIVES.find((primitive) => value.includes(`var(${primitive})`)) ??

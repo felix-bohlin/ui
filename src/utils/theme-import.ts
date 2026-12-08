@@ -6,7 +6,7 @@ import builderTokens from "./theme-builder-tokens.json" with { type: "json" }
 
 export type Paste =
   | { colors: string[]; kind: "colors" }
-  | { kind: "css"; theme: Theme }
+  | { darkLeftOut?: string[]; kind: "css"; theme: Theme }
   | { kind: "none" }
 
 const COLOR =
@@ -56,12 +56,16 @@ const tokensIn = (css: string) => {
     if (scope.dark) dark[property] = value
     else tokens[property] = value
   }
+  const darkLeftOut: string[] = []
   for (const [property, value] of Object.entries(dark)) {
     const light = tokens[property]
-    if (light === undefined || TYPES[property]?.type !== "color") continue
+    if (light === undefined || TYPES[property]?.type !== "color") {
+      if (tidy(value) !== tidy(light ?? "")) darkLeftOut.push(property)
+      continue
+    }
     tokens[property] = `light-dark(${sideOf(light, 0)}, ${sideOf(value, 1)})`
   }
-  return tokens
+  return { darkLeftOut: darkLeftOut.toSorted(), tokens }
 }
 
 export const parsePaste = (text: string): Paste => {
@@ -72,9 +76,11 @@ export const parsePaste = (text: string): Paste => {
       trimmed.includes(theme.css.trim()),
     )
     const custom = preset ? trimmed.replace(preset.css.trim(), "") : trimmed
+    const { darkLeftOut, tokens } = tokensIn(custom)
     return {
+      ...(darkLeftOut.length > 0 && { darkLeftOut }),
       kind: "css",
-      theme: { preset: preset?.name ?? null, tokens: tokensIn(custom) },
+      theme: { preset: preset?.name ?? null, tokens },
     }
   }
   const colors = [...new Set(trimmed.match(COLOR) ?? [])].map(expandHex)

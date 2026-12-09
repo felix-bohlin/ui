@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import {
+  CHROMIUM_SELECTEDCONTENT_RESET,
   ENGINE_BUGS,
   FIREFOX_DOWNLOAD_NAVIGATE,
   FIREFOX_SELF_RTL,
@@ -21,9 +22,10 @@ import { instantScrolling } from "./fixtures"
 
 const reproduced = new Set<EngineBug>()
 
-const repro = (bug: EngineBug, define: () => void) => {
-  reproduced.add(bug)
-  test.describe(bug, define)
+const repro = (bugs: EngineBug | EngineBug[], define: () => void) => {
+  const all = [bugs].flat()
+  for (const bug of all) reproduced.add(bug)
+  test.describe(all.join("; "), define)
 }
 
 const placement = (page: Page) =>
@@ -585,12 +587,15 @@ repro(WEBKIT_HALF_PIXEL_ANCHOR, () => {
   })
 })
 
-repro(WEBKIT_SELECTEDCONTENT_RESET, () => {
+repro([CHROMIUM_SELECTEDCONTENT_RESET, WEBKIT_SELECTEDCONTENT_RESET], () => {
   test("a form reset shows the default option in the selectedcontent of a customizable select", async ({
     browserName,
     page: tab,
   }) => {
-    failsIn(browserName, { webkit: WEBKIT_SELECTEDCONTENT_RESET })
+    failsIn(browserName, {
+      chromium: CHROMIUM_SELECTEDCONTENT_RESET,
+      webkit: WEBKIT_SELECTEDCONTENT_RESET,
+    })
     await tab.setContent(`<!doctype html>
 <style>
   select, ::picker(select) { appearance: base-select }

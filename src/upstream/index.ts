@@ -1,4 +1,5 @@
 import { astro } from "./astro"
+import { chromium } from "./chromium"
 import { firefox } from "./firefox"
 import { lightningcss } from "./lightningcss"
 import { nunjucks } from "./nunjucks"
@@ -11,6 +12,7 @@ import { webkit } from "./webkit"
 
 const bugs: UpstreamBug[] = [
   ...astro,
+  ...chromium,
   ...firefox,
   ...lightningcss,
   ...nunjucks,
@@ -28,6 +30,8 @@ export const STATUSES = {
   "to comment on": "Add the test case to an existing report.",
   "needs a repro": "Not ready to file: no minimal repro yet.",
   filed: "Filed upstream: watch the report for a fix.",
+  "fixed upstream":
+    "Fixed upstream, nothing to file: the expected failure goes once the version the repo tests ships the fix.",
 } satisfies Record<UpstreamBug["status"], string>
 
 const sources = import.meta.glob<string>("./cases/**/*", {
@@ -105,6 +109,8 @@ const withQuery = (base: string, query: Record<string, string>) =>
 export const fileUrlOf = (bug: UpstreamBug) => {
   const { tracker } = bug
   if (tracker.kind === "github" && tracker.newIssue) return tracker.newIssue
+  if (tracker.kind === "chromium")
+    return "https://issues.chromium.org/issues/new"
   const [base, query, body] =
     tracker.kind === "github"
       ? ([
@@ -132,16 +138,20 @@ export const searchUrlOf = (tracker: Tracker, term: string) =>
     ? withQuery(`https://github.com/${tracker.repo}/issues`, {
         q: `is:issue ${term}`,
       })
-    : withQuery(
-        tracker.kind === "bugzilla"
-          ? "https://bugzilla.mozilla.org/buglist.cgi"
-          : "https://bugs.webkit.org/buglist.cgi",
-        { quicksearch: term },
-      )
+    : tracker.kind === "chromium"
+      ? withQuery("https://issues.chromium.org/issues", { q: term })
+      : withQuery(
+          tracker.kind === "bugzilla"
+            ? "https://bugzilla.mozilla.org/buglist.cgi"
+            : "https://bugs.webkit.org/buglist.cgi",
+          { quicksearch: term },
+        )
 
 export const trackerLabel = (tracker: Tracker) =>
   tracker.kind === "github"
     ? `github.com/${tracker.repo}`
-    : tracker.kind === "bugzilla"
-      ? `Bugzilla, Core :: ${tracker.component}`
-      : `bugs.webkit.org, WebKit :: ${tracker.component}`
+    : tracker.kind === "chromium"
+      ? `issues.chromium.org, ${tracker.component}`
+      : tracker.kind === "bugzilla"
+        ? `Bugzilla, Core :: ${tracker.component}`
+        : `bugs.webkit.org, WebKit :: ${tracker.component}`

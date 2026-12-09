@@ -3,13 +3,17 @@ import type { UpstreamBug } from "./types"
 type Repo = {
   cases: Record<string, string[]>
   diagnostics: string[]
-  engineBugs: { engine: "firefox" | "webkit"; name: string }[]
+  engineBugs: { engine: keyof typeof TRACKERS; name: string }[]
   engineGates: string[]
   openTodos: string[]
   toolingTests: string[]
 }
 
-const TRACKERS = { firefox: "bugzilla", webkit: "webkit" }
+const TRACKERS = {
+  chromium: { kind: "chromium", name: "issues.chromium.org" },
+  firefox: { kind: "bugzilla", name: "Bugzilla" },
+  webkit: { kind: "webkit", name: "bugs.webkit.org" },
+}
 
 const REPORTS = ["to comment on", "to file"]
 
@@ -36,9 +40,10 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
       )
     }
     for (const bug of entries) {
-      if (bug.tracker.kind !== TRACKERS[engine]) {
+      const tracker = TRACKERS[engine]
+      if (bug.tracker.kind !== tracker.kind) {
         problems.push(
-          `${bug.id}: tracks ${name}, a ${engine} bug, so file it on ${TRACKERS[engine] === "bugzilla" ? "Bugzilla" : "bugs.webkit.org"}: set tracker.kind to "${TRACKERS[engine]}"`,
+          `${bug.id}: tracks ${name}, a ${engine} bug, so file it on ${tracker.name}: set tracker.kind to "${tracker.kind}"`,
         )
       }
     }

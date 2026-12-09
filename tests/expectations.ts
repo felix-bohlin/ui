@@ -5,6 +5,9 @@ import { HYDRATED_FRAMEWORK_IDS } from "../src/utils/framework.js"
 const ANCHORS_VISIBLE =
   "A Chromium that takes anchor-visible warns about the anchors-visible fallback in css/compat/anchor.css and copy.css when a page links them unbundled, as the Nunjucks getting-started page does, until Firefox takes anchor-visible and the fallback goes"
 
+export const CHROMIUM_SELECTEDCONTENT_RESET =
+  "Chromium before 158, which Playwright 1.63 runs as 153, keeps showing the option the user picked in the <selectedcontent> of a customizable select after a form reset returns the select to its default option"
+
 const CONTENTS_ROOT_STATUS =
   "the root is display: contents, so it has no box to hold its status text"
 
@@ -69,6 +72,7 @@ export const WEBKIT_TOP_LAYER_ANCHOR =
   "WebKit moves a popover up by the page scroll when its anchor is in the top layer too, inside a modal dialog or another popover"
 
 export const ENGINE_BUGS = {
+  chromium: [CHROMIUM_SELECTEDCONTENT_RESET],
   firefox: [
     FIREFOX_DOWNLOAD_NAVIGATE,
     FIREFOX_SELF_RTL,
@@ -89,6 +93,7 @@ export const ENGINE_BUGS = {
 
 const REASONS = {
   ANCHORS_VISIBLE,
+  CHROMIUM_SELECTEDCONTENT_RESET,
   CONTENTS_ROOT_STATUS,
   CONTROL_GROUP_BUTTON,
   FIREFOX_DOWNLOAD_NAVIGATE,

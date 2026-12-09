@@ -1,5 +1,6 @@
 export type Tracker =
   | { component: string; kind: "bugzilla" }
+  | { component: string; kind: "chromium" }
   | { component: string; kind: "webkit" }
   | { kind: "github"; newIssue?: string; repo: string }
 
@@ -21,7 +22,12 @@ export type UpstreamBug = {
   project: string
   search: string[]
   seenIn: string
-  status: "to comment on" | "filed" | "needs a repro" | "to file"
+  status:
+    | "to comment on"
+    | "filed"
+    | "fixed upstream"
+    | "needs a repro"
+    | "to file"
   steps?: string[]
   summary: string
   title: string

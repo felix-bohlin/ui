@@ -13,7 +13,7 @@ import allowlist from "./framework-diagnostics-allowlist.json"
 const engineBugs = Object.entries(expectations.ENGINE_BUGS).flatMap(
   ([engine, reasons]) =>
     reasons.map((reason) => ({
-      engine: engine as "firefox" | "webkit",
+      engine: engine as keyof typeof expectations.ENGINE_BUGS,
       name: Object.entries(expectations).find(
         ([, value]) => value === reason,
       )![0],
@@ -128,6 +128,11 @@ test("the upstream check flags a registry out of step with the repo", () => {
           tracks: { engineGate: "packages/opui/css/compat/gone.css" },
         }),
         bug({
+          id: "chromium-k",
+          status: "fixed upstream",
+          tracks: { engineBug: "CHROMIUM_K" },
+        }),
+        bug({
           id: "ios-j",
           status: "needs a repro",
           tracks: { engineGate: "packages/opui/css/compat/menu.css" },
@@ -142,6 +147,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
         },
         diagnostics: ["^here"],
         engineBugs: [
+          { engine: "chromium", name: "CHROMIUM_K" },
           { engine: "firefox", name: "FIREFOX_C" },
           { engine: "webkit", name: "WEBKIT_A" },
         ],
@@ -152,6 +158,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
     ),
   ).toEqual([
     "webkit-a: two entries share this id: give each its own",
+    'chromium-k: tracks CHROMIUM_K, a chromium bug, so file it on issues.chromium.org: set tracker.kind to "chromium"',
     'FIREFOX_C: 0 entries in src/upstream/ track this engine bug of tests/expectations.ts: give it exactly one, with tracks: { engineBug: "FIREFOX_C" }',
     'WEBKIT_A: 2 entries in src/upstream/ track this engine bug of tests/expectations.ts: give it exactly one, with tracks: { engineBug: "WEBKIT_A" }',
     'webkit-a: tracks WEBKIT_A, a webkit bug, so file it on bugs.webkit.org: set tracker.kind to "webkit"',

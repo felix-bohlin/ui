@@ -14,6 +14,7 @@ const engineBugs = Object.entries(expectations.ENGINE_BUGS).flatMap(
   ([engine, reasons]) =>
     reasons.map((reason) => ({
       engine: engine as keyof typeof expectations.ENGINE_BUGS,
+      fixedIn: expectations.FIXED_IN[reason],
       name: Object.entries(expectations).find(
         ([, value]) => value === reason,
       )![0],
@@ -137,10 +138,22 @@ test("the upstream check flags a registry out of step with the repo", () => {
           status: "needs a repro",
           tracks: { engineGate: "packages/opui/css/compat/menu.css" },
         }),
+        bug({
+          id: "chromium-l",
+          tracker: { component: "Blink>CSS", kind: "chromium" },
+          tracks: { engineBug: "CHROMIUM_L" },
+        }),
+        bug({
+          id: "webkit-m",
+          seenIn: "WebKit 26.6.",
+          status: "needs a repro",
+          tracks: undefined,
+        }),
       ],
       {
         cases: {
           "firefox-b": ["repro.mjs"],
+          "chromium-l": ["index.html"],
           "orphan-e": ["index.html"],
           "webkit-a": ["index.html"],
           "webkit-g": ["index.html"],
@@ -148,6 +161,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
         diagnostics: ["^here"],
         engineBugs: [
           { engine: "chromium", name: "CHROMIUM_K" },
+          { engine: "chromium", fixedIn: 158, name: "CHROMIUM_L" },
           { engine: "firefox", name: "FIREFOX_C" },
           { engine: "webkit", name: "WEBKIT_A" },
         ],
@@ -159,6 +173,8 @@ test("the upstream check flags a registry out of step with the repo", () => {
   ).toEqual([
     "webkit-a: two entries share this id: give each its own",
     'chromium-k: tracks CHROMIUM_K, a chromium bug, so file it on issues.chromium.org: set tracker.kind to "chromium"',
+    'chromium-k: is "fixed upstream", but FIXED_IN in tests/expectations.ts has no chromium version for CHROMIUM_K: add the one that fixes it, so its repro expects the failure only in older versions',
+    'chromium-l: tracks CHROMIUM_L, which FIXED_IN in tests/expectations.ts says chromium 158 fixes: set status to "fixed upstream"',
     'FIREFOX_C: 0 entries in src/upstream/ track this engine bug of tests/expectations.ts: give it exactly one, with tracks: { engineBug: "FIREFOX_C" }',
     'WEBKIT_A: 2 entries in src/upstream/ track this engine bug of tests/expectations.ts: give it exactly one, with tracks: { engineBug: "WEBKIT_A" }',
     'webkit-a: tracks WEBKIT_A, a webkit bug, so file it on bugs.webkit.org: set tracker.kind to "webkit"',
@@ -173,6 +189,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
     'range-d: tracks the TODO item starting "Range: nowhere", which matches 0 open items in TODO.md: quote the start of exactly one, or remove the entry once the item is done',
     'webkit-g: is "to file" and tracks nothing in the repo: record it as an expected failure in tests/expectations.ts or a test in tests/unit/tooling-bugs.test.ts, and track that',
     "ios-i: tracks the engine gate in packages/opui/css/compat/gone.css, which has no @supports block with a condition from ENGINE_GATES in packages/opui/scripts/features.mjs: track the compat file that has it, or remove the entry once the engine has fixed it",
+    "webkit-m: seenIn ends with a period, which the copied report adds: drop it",
     'src/upstream/cases/orphan-e/: no entry in src/upstream/ has the id "orphan-e": add one, or delete the folder',
   ])
 })

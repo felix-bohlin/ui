@@ -3,7 +3,11 @@ import type { UpstreamBug } from "./types"
 type Repo = {
   cases: Record<string, string[]>
   diagnostics: string[]
-  engineBugs: { engine: keyof typeof TRACKERS; name: string }[]
+  engineBugs: {
+    engine: keyof typeof TRACKERS
+    fixedIn?: number
+    name: string
+  }[]
   engineGates: string[]
   openTodos: string[]
   toolingTests: string[]
@@ -32,7 +36,7 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
       (bug) =>
         (bug.tracks as Record<string, string> | undefined)?.[key] === value,
     )
-  for (const { engine, name } of repo.engineBugs) {
+  for (const { engine, fixedIn, name } of repo.engineBugs) {
     const entries = tracking("engineBug", name)
     if (entries.length !== 1) {
       problems.push(
@@ -44,6 +48,16 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
       if (bug.tracker.kind !== tracker.kind) {
         problems.push(
           `${bug.id}: tracks ${name}, a ${engine} bug, so file it on ${tracker.name}: set tracker.kind to "${tracker.kind}"`,
+        )
+      }
+      if (fixedIn && bug.status !== "fixed upstream") {
+        problems.push(
+          `${bug.id}: tracks ${name}, which FIXED_IN in tests/expectations.ts says ${engine} ${fixedIn} fixes: set status to "fixed upstream"`,
+        )
+      }
+      if (!fixedIn && bug.status === "fixed upstream") {
+        problems.push(
+          `${bug.id}: is "fixed upstream", but FIXED_IN in tests/expectations.ts has no ${engine} version for ${name}: add the one that fixes it, so its repro expects the failure only in older versions`,
         )
       }
     }
@@ -97,6 +111,11 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
           `${bug.id}: tracks the TODO item starting "${tracks.todo}", which matches ${items.length} open items in TODO.md: quote the start of exactly one, or remove the entry once the item is done`,
         )
       }
+    }
+    if (bug.seenIn.endsWith(".")) {
+      problems.push(
+        `${bug.id}: seenIn ends with a period, which the copied report adds: drop it`,
+      )
     }
     if (EXISTING.includes(bug.status) && !bug.issues.length) {
       problems.push(

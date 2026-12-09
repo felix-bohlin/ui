@@ -19,6 +19,7 @@ export default defineConfig({
   },
   forbidOnly: !!process.env.CI,
   fullyParallel: true,
+  globalSetup: "./tests/e2e/global-setup.ts",
   projects: [
     {
       name: "light",

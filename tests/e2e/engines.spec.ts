@@ -589,13 +589,18 @@ repro(WEBKIT_HALF_PIXEL_ANCHOR, () => {
 
 repro([CHROMIUM_SELECTEDCONTENT_RESET, WEBKIT_SELECTEDCONTENT_RESET], () => {
   test("a form reset shows the default option in the selectedcontent of a customizable select", async ({
+    browser,
     browserName,
     page: tab,
   }) => {
-    failsIn(browserName, {
-      chromium: CHROMIUM_SELECTEDCONTENT_RESET,
-      webkit: WEBKIT_SELECTEDCONTENT_RESET,
-    })
+    failsIn(
+      browserName,
+      {
+        chromium: CHROMIUM_SELECTEDCONTENT_RESET,
+        webkit: WEBKIT_SELECTEDCONTENT_RESET,
+      },
+      browser.version(),
+    )
     await tab.setContent(`<!doctype html>
 <style>
   select, ::picker(select) { appearance: base-select }

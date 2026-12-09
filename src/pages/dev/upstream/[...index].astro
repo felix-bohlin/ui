@@ -29,18 +29,20 @@ const SEVERITY = {
   "to file": "critical",
 } as const
 
-const fixedWhen = ({ tracks }: UpstreamBug) =>
+const fixedWhen = ({ status, tracks }: UpstreamBug) =>
   !tracks
     ? "Nothing in the repo works around it, so nothing fails when it's fixed. Once it has a repro, record it as an expected failure in `tests/expectations.ts` and track that."
-    : "engineBug" in tracks
-      ? `Its repro in \`tests/e2e/engines.spec.ts\`, under \`${tracks.engineBug}\` of \`tests/expectations.ts\`, fails with "expected to fail but passed": remove the reason, its uses and this entry.`
-      : "engineGate" in tracks
-        ? `Nothing fails on its own, since the e2e projects don't run iOS. Once its steps show the expected result on a device, remove the \`-webkit-touch-callout\` block from \`${tracks.engineGate}\`, its line in \`src/docs/guide/browser-support.astro\` and this entry.`
-        : "test" in tracks
-          ? `"${tracks.test}" in \`tests/unit/tooling-bugs.test.ts\` fails: remove the workaround it names, the test and this entry.`
-          : "diagnostic" in tracks
-            ? `\`tests/unit/framework-diagnostics.test.ts\` fails on the unused \`${tracks.diagnostic}\` in \`tests/unit/framework-diagnostics-allowlist.json\`: remove it and this entry.`
-            : `Nothing fails on its own: the TODO item that starts "${tracks.todo}" says how to check it.`
+    : "engineBug" in tracks && status === "fixed upstream"
+      ? `\`tests/unit/expectations.test.ts\` fails once Playwright runs the version that \`FIXED_IN\` in \`tests/expectations.ts\` gives \`${tracks.engineBug}\`: remove the reason, its uses, its version and this entry.`
+      : "engineBug" in tracks
+        ? `Its repro in \`tests/e2e/engines.spec.ts\`, under \`${tracks.engineBug}\` of \`tests/expectations.ts\`, fails with "expected to fail but passed": remove the reason, its uses and this entry.`
+        : "engineGate" in tracks
+          ? `Nothing fails on its own, since the e2e projects don't run iOS. Once its steps show the expected result on a device, remove the engine gate's \`@supports\` block from \`${tracks.engineGate}\`, its line in \`src/docs/guide/browser-support.astro\` and this entry.`
+          : "test" in tracks
+            ? `"${tracks.test}" in \`tests/unit/tooling-bugs.test.ts\` fails: remove the workaround it names, the test and this entry.`
+            : "diagnostic" in tracks
+              ? `\`tests/unit/framework-diagnostics.test.ts\` fails on the unused \`${tracks.diagnostic}\` in \`tests/unit/framework-diagnostics-allowlist.json\`: remove it and this entry.`
+              : `Nothing fails on its own: the TODO item that starts "${tracks.todo}" says how to check it.`
 
 const actionOf = (bug: UpstreamBug) =>
   bug.status === "to comment on"
@@ -63,28 +65,30 @@ const bugs = upstreamBugs.map((bug) => ({
       : undefined,
 }))
 
-const statuses = Object.entries(STATUSES).map(([status, description]) => ({
-  bugs: bugs.filter((bug) => bug.status === status),
-  description,
-  severity: SEVERITY[status as UpstreamBug["status"]],
-  status,
-}))
+const statuses = Object.entries(STATUSES)
+  .map(([status, description]) => ({
+    bugs: bugs.filter((bug) => bug.status === status),
+    description,
+    severity: SEVERITY[status as UpstreamBug["status"]],
+    status,
+  }))
+  .filter((group) => group.bugs.length > 0)
 ---
 
 <Document
-  description="Every bug in a browser engine or a dependency that the library works around, with a minimal test case and a report ready to file upstream."
+  description="Every bug in a browser engine or a dependency that the library works around, with a minimal test case and a report for each one ready to file upstream."
   showToc={false}
   wide
 >
   <Fragment slot="title">Upstream</Fragment>
   <p slot="preamble">
     The bugs in browser engines and dependencies that the library works around
-    or marks as expected failures, from <code>src/upstream/</code>. Each one has
-    a minimal test case and a report ready to paste: search the tracker first,
-    then file it with the copied report, and add the new link to the entry's
-    <code>issues</code> with the status <code>filed</code>.
-    <code>tests/unit/upstream.test.ts</code> keeps the list in step with
-    <code>tests/expectations.ts</code>,
+    or marks as expected failures, from <code>src/upstream/</code>. Each one to
+    file or comment on has a minimal test case and a report ready to paste:
+    search the tracker first, then file it with the copied report, and add the
+    new link to the entry's <code>issues</code> with the status
+    <code>filed</code>. <code>tests/unit/upstream.test.ts</code> keeps the list
+    in step with <code>tests/expectations.ts</code>,
     <code>tests/unit/tooling-bugs.test.ts</code>, the engine gates of the compat
     layer and <code>TODO.md</code>.
   </p>

@@ -53,7 +53,7 @@ export const astro = [
     project: "Astro compiler",
     search: ["position offset expression", "position start expression"],
     seenIn:
-      "@astrojs/compiler 4.0.0, the latest release. `@astrojs/compiler-rs`, which Astro 7 compiles with, starts the expression at its `{`.",
+      "@astrojs/compiler 4.0.0, the latest release. `@astrojs/compiler-rs`, which Astro 7 compiles with, starts the expression at its `{`",
     status: "to file",
     steps: [
       "Run `npm install @astrojs/compiler@4.0.0`.",

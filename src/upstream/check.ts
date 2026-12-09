@@ -4,6 +4,7 @@ type Repo = {
   cases: Record<string, string[]>
   diagnostics: string[]
   engineBugs: { engine: "firefox" | "webkit"; name: string }[]
+  engineGates: string[]
   openTodos: string[]
   toolingTests: string[]
 }
@@ -68,6 +69,12 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
       if (!repo.engineBugs.some(({ name }) => name === tracks.engineBug)) {
         problems.push(
           `${bug.id}: tracks ${tracks.engineBug}, which ENGINE_BUGS in tests/expectations.ts doesn't list: add it there with a repro in tests/e2e/engines.spec.ts, or remove the entry once the engine has fixed it`,
+        )
+      }
+    } else if ("engineGate" in tracks) {
+      if (!repo.engineGates.includes(tracks.engineGate)) {
+        problems.push(
+          `${bug.id}: tracks the engine gate in ${tracks.engineGate}, which has no @supports block with a condition from ENGINE_GATES in packages/opui/scripts/features.mjs: track the compat file that has it, or remove the entry once the engine has fixed it`,
         )
       }
     } else if ("test" in tracks) {

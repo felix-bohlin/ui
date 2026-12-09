@@ -296,14 +296,23 @@ export const webkit = [
       "field-sizing iOS caret",
       "input field-sizing last character",
     ],
+    actual:
+      "The last typed digit doesn't show in its box while the second field has focus.",
+    expected:
+      "Every digit, the sixth too, shows in its box in the second field, as in desktop browsers.",
     seenIn: "iOS Safari, by hand (the e2e projects run desktop WebKit)",
     status: "needs a repro",
+    steps: [
+      "Run `pnpm dev --host` and open `/dev/todo/example/ios-one-time-code/` on an iPhone or iPad on the same network.",
+      "Tap each field and type six digits, one at a time. The first field has the iOS block from `css/compat/one-time-code.css`, which gives the input a fixed width. The second undoes it, so the input sizes itself to its text with `field-sizing: content`.",
+      "Watch the last box while the second field has focus.",
+    ],
     summary:
-      "On iOS, an input sized with `field-sizing: content` and wide `letter-spacing` doesn't show the last typed character while it has focus. Desktop WebKit shows it, so the repro has to be checked on a device: type a code on `/html/components/one-time-code/` (Basics) without the compat block and watch the last box, then reduce that to a plain input.",
+      "On iOS, an input sized with `field-sizing: content` and wide `letter-spacing` doesn't show the last typed character while it has focus. Desktop WebKit shows it, so it has to be checked on a device with the steps below, then reduced to a plain input for a report.",
     title:
       "An input sized with field-sizing: content and wide letter-spacing hides the last typed character while it has focus",
     tracker: { component: "Forms", kind: "webkit" },
-    tracks: { todo: "OneTimeCode: the iOS fixed width in the compat layer" },
+    tracks: { engineGate: "packages/opui/css/compat/one-time-code.css" },
     workaround:
       "`packages/opui/css/compat/one-time-code.css` gives the input a fixed width on iOS, behind `@supports (-webkit-touch-callout: none)`.",
   },
@@ -318,14 +327,23 @@ export const webkit = [
       "popover implicit anchor nested",
       "position-area submenu iOS",
     ],
+    actual:
+      "The second submenu isn't placed at Export, the item that opened it.",
+    expected:
+      "The second submenu opens level with Export, as in desktop browsers.",
     seenIn: "iOS Safari, by hand (the e2e projects run desktop WebKit)",
     status: "needs a repro",
+    steps: [
+      "Run `pnpm dev --host` and open `/dev/todo/example/ios-submenu-anchor/` on an iPhone or iPad on the same network.",
+      "Open File, then Export, in both menus. The first menu has the iOS block from `css/compat/menu.css`, which anchors the submenu to the whole menu, so its top lines up with New. The second undoes the block, so the submenu uses Export as its anchor.",
+      "Compare where the second submenu opens with Export.",
+    ],
     summary:
-      "On iOS, Safari doesn't place a submenu popover at the menu item that opened it, the implicit anchor its `commandfor` button gives it. Desktop WebKit places it there, so the repro has to be checked on a device: open `/tests/overlays/` without the compat block and open a submenu, then reduce that to a plain popover inside a popover.",
+      "On iOS, Safari doesn't place a submenu popover at the menu item that opened it, the implicit anchor its `commandfor` button gives it. Desktop WebKit places it there, so it has to be checked on a device with the steps below, then reduced to a plain popover inside a popover for a report.",
     title:
       "A popover opened from a button inside another popover isn't placed at its implicit anchor on iOS",
     tracker: { component: "CSS", kind: "webkit" },
-    tracks: { todo: "Menu: the iOS submenu anchor in the compat layer" },
+    tracks: { engineGate: "packages/opui/css/compat/menu.css" },
     workaround:
       "`packages/opui/css/compat/menu.css` anchors each submenu to its parent menu on iOS, behind `@supports (-webkit-touch-callout: none)`.",
   },

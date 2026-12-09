@@ -1,6 +1,8 @@
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
+import postcss from "postcss"
 import ts from "typescript"
 import { expect, test } from "vitest"
+import { ENGINE_GATES } from "../../packages/opui/scripts/features.mjs"
 import { upstreamProblems } from "../../src/upstream/check"
 import { cases, upstreamBugs } from "../../src/upstream/index"
 import type { UpstreamBug } from "../../src/upstream/types"
@@ -17,6 +19,22 @@ const engineBugs = Object.entries(expectations.ENGINE_BUGS).flatMap(
       )![0],
     })),
 )
+
+const COMPAT = "packages/opui/css/compat"
+
+const engineGates = () =>
+  readdirSync(COMPAT)
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => `${COMPAT}/${file}`)
+    .filter((path) => {
+      let gated = false
+      postcss
+        .parse(readFileSync(path, "utf8"))
+        .walkAtRules("supports", (rule) => {
+          if (ENGINE_GATES.includes(rule.params)) gated = true
+        })
+      return gated
+    })
 
 const toolingTests = () => {
   const file = ts.createSourceFile(
@@ -45,12 +63,14 @@ test("every upstream bug the repo works around has one complete entry in src/ups
   const openTodos = parseTodo(
     readFileSync(new URL("../../TODO.md", import.meta.url), "utf-8"),
   ).sections.flatMap((section) => section.items.map((item) => item.text))
+  expect(engineGates().length).toBeGreaterThan(0)
   expect(toolingTests().length).toBeGreaterThan(0)
   expect(
     upstreamProblems(upstreamBugs, {
       cases,
       diagnostics: Object.keys(allowlist),
       engineBugs,
+      engineGates: engineGates(),
       openTodos,
       toolingTests: toolingTests(),
     }),
@@ -102,6 +122,16 @@ test("the upstream check flags a registry out of step with the repo", () => {
         }),
         bug({ id: "webkit-g", tracks: undefined }),
         bug({ id: "webkit-h", status: "needs a repro", tracks: undefined }),
+        bug({
+          id: "ios-i",
+          status: "needs a repro",
+          tracks: { engineGate: "packages/opui/css/compat/gone.css" },
+        }),
+        bug({
+          id: "ios-j",
+          status: "needs a repro",
+          tracks: { engineGate: "packages/opui/css/compat/menu.css" },
+        }),
       ],
       {
         cases: {
@@ -115,6 +145,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
           { engine: "firefox", name: "FIREFOX_C" },
           { engine: "webkit", name: "WEBKIT_A" },
         ],
+        engineGates: ["packages/opui/css/compat/menu.css"],
         openTodos: ["Range: somewhere"],
         toolingTests: ["Vue breaks"],
       },
@@ -134,6 +165,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
     'vue-f: is "filed" without the report it belongs to: put that report first in issues',
     'range-d: tracks the TODO item starting "Range: nowhere", which matches 0 open items in TODO.md: quote the start of exactly one, or remove the entry once the item is done',
     'webkit-g: is "to file" and tracks nothing in the repo: record it as an expected failure in tests/expectations.ts or a test in tests/unit/tooling-bugs.test.ts, and track that',
+    "ios-i: tracks the engine gate in packages/opui/css/compat/gone.css, which has no @supports block with a condition from ENGINE_GATES in packages/opui/scripts/features.mjs: track the compat file that has it, or remove the entry once the engine has fixed it",
     'src/upstream/cases/orphan-e/: no entry in src/upstream/ has the id "orphan-e": add one, or delete the folder',
   ])
 })

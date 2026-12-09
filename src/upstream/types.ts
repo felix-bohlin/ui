@@ -6,6 +6,7 @@ export type Tracker =
 type Tracks =
   | { diagnostic: string }
   | { engineBug: string }
+  | { engineGate: string }
   | { test: string }
   | { todo: string }
 

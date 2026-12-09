@@ -33,11 +33,13 @@ const fixedWhen = ({ tracks }: UpstreamBug) =>
     ? "Nothing in the repo works around it, so nothing fails when it's fixed. Once it has a repro, record it as an expected failure in `tests/expectations.ts` and track that."
     : "engineBug" in tracks
       ? `Its repro in \`tests/e2e/engines.spec.ts\`, under \`${tracks.engineBug}\` of \`tests/expectations.ts\`, fails with "expected to fail but passed": remove the reason, its uses and this entry.`
-      : "test" in tracks
-        ? `"${tracks.test}" in \`tests/unit/tooling-bugs.test.ts\` fails: remove the workaround it names, the test and this entry.`
-        : "diagnostic" in tracks
-          ? `\`tests/unit/framework-diagnostics.test.ts\` fails on the unused \`${tracks.diagnostic}\` in \`tests/unit/framework-diagnostics-allowlist.json\`: remove it and this entry.`
-          : `Nothing fails on its own: the TODO item that starts "${tracks.todo}" says how to check it.`
+      : "engineGate" in tracks
+        ? `Nothing fails on its own, since the e2e projects don't run iOS. Once its steps show the expected result on a device, remove the \`-webkit-touch-callout\` block from \`${tracks.engineGate}\`, its line in \`src/docs/guide/browser-support.astro\` and this entry.`
+        : "test" in tracks
+          ? `"${tracks.test}" in \`tests/unit/tooling-bugs.test.ts\` fails: remove the workaround it names, the test and this entry.`
+          : "diagnostic" in tracks
+            ? `\`tests/unit/framework-diagnostics.test.ts\` fails on the unused \`${tracks.diagnostic}\` in \`tests/unit/framework-diagnostics-allowlist.json\`: remove it and this entry.`
+            : `Nothing fails on its own: the TODO item that starts "${tracks.todo}" says how to check it.`
 
 const actionOf = (bug: UpstreamBug) =>
   bug.status === "to comment on"
@@ -82,7 +84,8 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
     <code>issues</code> with the status <code>filed</code>.
     <code>tests/unit/upstream.test.ts</code> keeps the list in step with
     <code>tests/expectations.ts</code>,
-    <code>tests/unit/tooling-bugs.test.ts</code> and <code>TODO.md</code>.
+    <code>tests/unit/tooling-bugs.test.ts</code>, the engine gates of the compat
+    layer and <code>TODO.md</code>.
   </p>
 
   <div class="upstream ui-not-rich-text">

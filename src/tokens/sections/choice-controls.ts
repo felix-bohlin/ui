@@ -204,7 +204,6 @@ export default {
     "--ui-switch-thumb-aspect-ratio": {
       description: {
         note: "Write a number, such as `calc(38 / 24)`, not a `38 / 24` ratio: the switch multiplies the thumb's height by it.",
-        unset: "`1`, a round thumb",
         what: "Width of the `Switch` thumb as a multiple of its height at every size, above 1 for a capsule thumb like Apple's",
       },
       fallback: "1",

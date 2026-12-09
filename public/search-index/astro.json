@@ -3739,6 +3739,13 @@
     "url": "/astro/guide/customizing/#check-every-scope"
   },
   {
+    "id": "guide-customizing-astro-check-inherited-revert",
+    "title": "inherited-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/astro/guide/customizing/#check-inherited-revert"
+  },
+  {
     "id": "guide-customizing-astro-check-renamed-token",
     "title": "renamed-token",
     "page": "Customizing",

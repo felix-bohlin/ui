@@ -582,8 +582,13 @@ export const keywords = [
     </p>
     <p>
       A global token a theme pins stays pinned in every contrast mode. Hand it
-      back with <code>revert-layer</code>:
+      back with <code>revert-layer</code>. For an optional token, one
+      <code>theme.base.css</code> doesn't set, write <code>initial</code>
+      instead: <code>revert-layer</code> would leave a
+      <code>.ui-contrast-more</code> section with the value it inherits from the
+      page.
     </p>
+    <p>A global token handed back:</p>
     <Code
       code={`@layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {

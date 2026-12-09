@@ -259,9 +259,9 @@
     ) {
       --ui-border-color: revert-layer;
       --ui-field-border-color: revert-layer;
-      --ui-focus-border-color: revert-layer;
+      --ui-focus-border-color: initial;
       --ui-focus-ring: revert-layer;
-      --ui-select-arrow-text-color: revert-layer;
+      --ui-select-arrow-text-color: initial;
       --ui-select-heading-font-weight: var(--ui-font-weight-heading);
       --ui-text-subtle: revert-layer;
     }
@@ -270,9 +270,9 @@
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
     --ui-border-color: revert-layer;
     --ui-field-border-color: revert-layer;
-    --ui-focus-border-color: revert-layer;
+    --ui-focus-border-color: initial;
     --ui-focus-ring: revert-layer;
-    --ui-select-arrow-text-color: revert-layer;
+    --ui-select-arrow-text-color: initial;
     --ui-select-heading-font-weight: var(--ui-font-weight-heading);
     --ui-text-subtle: revert-layer;
   }

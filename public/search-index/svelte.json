@@ -3739,6 +3739,13 @@
     "url": "/svelte/guide/customizing/#check-every-scope"
   },
   {
+    "id": "guide-customizing-svelte-check-inherited-revert",
+    "title": "inherited-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-inherited-revert"
+  },
+  {
     "id": "guide-customizing-svelte-check-renamed-token",
     "title": "renamed-token",
     "page": "Customizing",

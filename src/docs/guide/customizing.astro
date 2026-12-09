@@ -335,21 +335,23 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       <code>@media (prefers-contrast: more)</code> and
       <code>.ui-contrast-more</code>, changes what <code>theme.base.css</code>
       sets for the token, or what it reads, and a literal keeps its value there.
-      Set it again, or to <code>revert-layer</code>, under both, as the example
-      themes do. The line under each has to win the cascade over the literal: in
-      a later layer, or later in the same layer at the same or a higher
-      specificity, and the message names a line that loses. The rule stays quiet
-      for <code>transparent</code> and <code>none</code>, which have nothing for
-      more contrast to strengthen, and for a length or number at least as strong
-      as the more-contrast value in <code>modes</code>, such as a 3px focus ring
-      where more contrast sets 2px: it compares only values in the same unit as
-      the default, and reads which way is stronger from the default and the
-      more-contrast value. A color and what it sits on go together: for a token
-      with a promise it stays quiet when the colors the token promises contrast
-      against are literals your theme keeps under more contrast too, and for a
-      fill, such as <code>--ui-primary-tonal</code>, when the literal color your
-      theme sets on it promises contrast against it, since the pair you measured
-      doesn't change.
+      Set it again, or to <code>revert-layer</code>, or <code>initial</code> for
+      an optional token (<a href="#check-inherited-revert">inherited-revert</a
+      >), under both, as the example themes do. The line under each has to win
+      the cascade over the literal: in a later layer, or later in the same layer
+      at the same or a higher specificity, and the message names a line that
+      loses. The rule stays quiet for <code>transparent</code> and
+      <code>none</code>, which have nothing for more contrast to strengthen, and
+      for a length or number at least as strong as the more-contrast value in
+      <code>modes</code>, such as a 3px focus ring where more contrast sets 2px:
+      it compares only values in the same unit as the default, and reads which
+      way is stronger from the default and the more-contrast value. A color and
+      what it sits on go together: for a token with a promise it stays quiet
+      when the colors the token promises contrast against are literals your
+      theme keeps under more contrast too, and for a fill, such as
+      <code>--ui-primary-tonal</code>, when the literal color your theme sets on
+      it promises contrast against it, since the pair you measured doesn't
+      change.
     </p>
     <h3 id="check-deprecated-token">deprecated-token</h3>
     <p>
@@ -386,6 +388,20 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       again under <code>.ui-contrast-more</code>, passes. It leaves alone a
       CSS-wide keyword, such as <code>revert-layer</code>, and a token set on
       other elements.
+    </p>
+    <h3 id="check-inherited-revert">inherited-revert</h3>
+    <p>
+      Warning. An optional or opt-in token, one <code>theme.base.css</code> only
+      lists in a comment, is set to <code>revert-layer</code> under
+      <code>.ui-contrast-more</code>. <code>revert-layer</code> rolls the token
+      back to <code>theme.base.css</code>, which doesn't set it, so the token
+      takes the value its element inherits. On the root element under
+      <code>@media (prefers-contrast: more)</code> that is nothing, but a
+      <code>.ui-contrast-more</code> section inherits your theme's value from
+      the page and keeps it. Write <code>initial</code>, which unsets the token
+      on the section too, so the components read their fallback. Keep
+      <code>revert-layer</code> for the tokens <code>theme.base.css</code>
+      declares, which it sets again under more contrast.
     </p>
     <h3 id="check-renamed-token">renamed-token</h3>
     <p>

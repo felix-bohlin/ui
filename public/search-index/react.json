@@ -3739,6 +3739,13 @@
     "url": "/react/guide/customizing/#check-every-scope"
   },
   {
+    "id": "guide-customizing-react-check-inherited-revert",
+    "title": "inherited-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/react/guide/customizing/#check-inherited-revert"
+  },
+  {
     "id": "guide-customizing-react-check-renamed-token",
     "title": "renamed-token",
     "page": "Customizing",

@@ -3739,6 +3739,13 @@
     "url": "/solid/guide/customizing/#check-every-scope"
   },
   {
+    "id": "guide-customizing-solid-check-inherited-revert",
+    "title": "inherited-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/solid/guide/customizing/#check-inherited-revert"
+  },
+  {
     "id": "guide-customizing-solid-check-renamed-token",
     "title": "renamed-token",
     "page": "Customizing",

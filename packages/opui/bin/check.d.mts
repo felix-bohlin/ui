@@ -8,6 +8,7 @@ export type ThemeRule =
   | "deprecated-token"
   | "em-unit"
   | "every-scope"
+  | "inherited-revert"
   | "renamed-token"
   | "restated-fallback"
   | "scaled-size"

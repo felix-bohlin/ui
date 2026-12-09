@@ -3739,6 +3739,13 @@
     "url": "/vue/guide/customizing/#check-every-scope"
   },
   {
+    "id": "guide-customizing-vue-check-inherited-revert",
+    "title": "inherited-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/vue/guide/customizing/#check-inherited-revert"
+  },
+  {
     "id": "guide-customizing-vue-check-renamed-token",
     "title": "renamed-token",
     "page": "Customizing",

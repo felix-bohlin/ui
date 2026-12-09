@@ -531,6 +531,10 @@
     "kind": "declared",
     "type": "dimension"
   },
+  "--ui-corner-shape": {
+    "fallback": "round",
+    "kind": "optional"
+  },
   "--ui-border-color": {
     "kind": "declared",
     "type": "color"

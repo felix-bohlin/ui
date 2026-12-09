@@ -251,6 +251,7 @@ const GLOBAL_GRAMMAR = [
     "control",
     "(?<family>control)-(?:(?<state>disabled)|(?<ending>accent|bg-color|border-color|icon-size|on-accent)(?:-(?<variant>filled))?)",
   ],
+  ["corner shape", "(?<family>corner-shape)"],
   ["focus", "(?<family>focus)-(?<ending>border-color|border-width)"],
   ["focus ring", "(?<family>focus-ring)-(?<ending>inset|offset|style|width)"],
   ["backdrop", "(?<family>backdrop)-(?<ending>bg-color|blur)"],

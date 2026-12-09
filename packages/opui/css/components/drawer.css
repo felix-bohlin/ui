@@ -53,6 +53,7 @@
 
     backdrop-filter: var(--ui-backdrop-filter-overlay, none);
     background-color: var(--_bg-color);
+    corner-shape: var(--ui-corner-shape, round);
     background-image: var(--_bg-image);
     border: none;
     box-shadow: var(--_shadow);

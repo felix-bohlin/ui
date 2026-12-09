@@ -238,6 +238,7 @@
           border: var(--_box-border-width) solid var(--_accent);
           border-radius: var(--_box-radius);
           content: "";
+          corner-shape: var(--ui-corner-shape, round);
           grid-column: 3;
           grid-row: 2;
           inline-size: calc(var(--_cell-size) * 0.75);

@@ -56,6 +56,7 @@ Lists meant to be used stand-alone or as part of Select elements
       border: var(--ui-list-border-width, 0px) solid var(--ui-border-color);
       border-radius: var(--_radius);
       overflow: clip;
+      corner-shape: var(--ui-corner-shape, round);
 
       :where(.ui-accordion, .ui-card, .ui-dialog) > & {
         --_radius: 0;
@@ -228,6 +229,7 @@ Lists meant to be used stand-alone or as part of Select elements
       background-color: transparent;
       border-radius: var(--ui-list-item-radius, 0px);
       display: flex;
+      corner-shape: var(--ui-corner-shape, round);
       font-size: var(--ui-list-item-font-size, var(--ui-font-size-small));
       gap: var(--_item-gap);
       isolation: isolate;
@@ -313,6 +315,7 @@ Lists meant to be used stand-alone or as part of Select elements
         background-color: transparent;
         border-radius: var(--ui-list-item-radius, 0px);
         color: inherit;
+        corner-shape: var(--ui-corner-shape, round);
         cursor: pointer;
         display: flex;
         font-weight: inherit;

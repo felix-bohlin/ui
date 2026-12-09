@@ -106,6 +106,7 @@ test("every token has a design token type, unless the format has none for it", (
     "--ui-color-scheme",
     "--ui-contrast",
     "--ui-control-disabled",
+    "--ui-corner-shape",
     "--ui-ease-move",
     "--ui-icon-check",
     "--ui-icon-clear",

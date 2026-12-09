@@ -72,6 +72,7 @@
       border-start-end-radius: var(--_start-end-radius);
       border-start-start-radius: var(--_start-start-radius);
       box-shadow: var(--_shadow);
+      corner-shape: var(--ui-corner-shape, round);
       display: grid;
       grid-column: 1/-1;
       grid-row: 2;
@@ -187,6 +188,7 @@
 
     @container style(--ui-field-affix-bg-color) {
       .ui-field-container > .ui-start:not(:has(> *)) {
+        corner-shape: var(--ui-corner-shape, round);
         border-end-start-radius: max(
           0px,
           var(--_end-start-radius) - var(--ui-field-border-width)
@@ -198,6 +200,7 @@
       }
 
       .ui-field-container > .ui-end:not(:has(> *)) {
+        corner-shape: var(--ui-corner-shape, round);
         border-end-end-radius: max(
           0px,
           var(--_end-end-radius) - var(--ui-field-border-width)

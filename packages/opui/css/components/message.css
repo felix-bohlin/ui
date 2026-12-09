@@ -91,6 +91,7 @@
       padding-block: var(--ui-message-padding-block, var(--ui-space-2));
       padding-inline: var(--ui-message-padding-inline, var(--ui-space-4));
       position: relative;
+      corner-shape: var(--ui-corner-shape, round);
 
       @supports (corner-shape: squircle) {
         @container not style(--ui-message-radius) {

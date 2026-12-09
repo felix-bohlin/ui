@@ -603,6 +603,7 @@
     --ui-radius-large: calc(var(--ui-radius) * 1.5);
     --ui-radius-small: min(5px, var(--ui-radius));
     --ui-radius-x-small: min(2px, var(--ui-radius));
+    /* --ui-corner-shape: round; */
 
     /* Focus ring */
     /* Example: --ui-focus-border-color: var(--ui-text-strong); */

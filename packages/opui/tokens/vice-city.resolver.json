@@ -165,6 +165,7 @@
                 "--ui-button-active-translate",
                 "--ui-button-hover-translate",
                 "--ui-color-scheme",
+                "--ui-corner-shape",
                 "--ui-ease-move",
                 "--ui-icon-check",
                 "--ui-icon-clear",

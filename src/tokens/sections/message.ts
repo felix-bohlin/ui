@@ -55,7 +55,7 @@ export default {
     },
     {
       description: {
-        note: "Once a theme sets it, the corners are round. Corners between messages in a run keep `--ui-radius-small`.",
+        note: "Once a theme sets it, the corners follow `--ui-corner-shape`, round when that is unset. Corners between messages in a run keep `--ui-radius-small`.",
         unset:
           "`--ui-radius`, or 1.75 times it with squircle corners where `corner-shape` works",
         what: "Corner radius of a `Message` bubble",

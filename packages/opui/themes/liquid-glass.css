@@ -170,6 +170,19 @@
     }
   }
 
+  @supports (corner-shape: squircle) {
+    :where(html, .ui-scope, .ui-contrast-more) {
+      --ui-corner-shape: squircle;
+      --ui-dialog-radius: calc(2.25rem * 1.75);
+      --ui-field-radius: calc(0.875rem * 1.75);
+      --ui-list-item-radius: calc(1.125rem * 1.75);
+      --ui-menu-radius: calc(1.5rem * 1.75);
+      --ui-message-radius: calc(1.25rem * 1.75);
+      --ui-radius: calc(1.25rem * 1.75);
+      --ui-toast-radius: calc(1.5rem * 1.75);
+    }
+  }
+
   @media (prefers-contrast: more) {
     :where(
       html:not(.ui-contrast-normal),

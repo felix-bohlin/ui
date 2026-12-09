@@ -19,6 +19,7 @@
     border-inline-width: var(--ui-table-border-width, var(--ui-border-width));
     border-radius: var(--_radius);
     border-spacing: 0;
+    corner-shape: var(--ui-corner-shape, round);
     border-style: solid;
     inline-size: 100%;
     margin-block: var(--ui-space-4);
@@ -45,6 +46,7 @@
     td {
       background-color: var(--ui-surface);
       border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+      corner-shape: var(--ui-corner-shape, round);
       border-inline-end: var(
           --ui-table-column-border-width,
           var(--ui-border-width)

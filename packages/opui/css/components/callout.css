@@ -38,6 +38,7 @@
     border: var(--_border-width) solid var(--_border-color);
     border-radius: var(--_radius);
     box-shadow: var(--_shadow);
+    corner-shape: var(--ui-corner-shape, round);
     color: var(--_text-color);
     isolation: isolate;
     padding: var(--_padding);
@@ -98,6 +99,7 @@
     &::before {
       background-color: var(--_bg-color);
       border-radius: max(0px, calc(var(--_radius) - var(--_border-width)));
+      corner-shape: var(--ui-corner-shape, round);
       content: "";
       inset: 0;
       pointer-events: none;

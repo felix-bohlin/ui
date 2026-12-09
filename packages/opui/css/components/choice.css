@@ -310,6 +310,7 @@
       );
 
       border-radius: var(--ui-choice-card-radius, var(--ui-radius));
+      corner-shape: var(--ui-corner-shape, round);
       display: inline-grid;
       inline-size: 100%;
       overflow: visible;

@@ -4,6 +4,8 @@ export const pages = {
   accordion: {
     apis: ["accordion", "accordion-summary", "accordion-actions"],
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the accordion keeps round corners when a theme sets `--ui-corner-shape`.",
       "display-animation":
         "Without display animation, the content hides at once when the accordion closes.",
       "interpolate-size":
@@ -32,14 +34,27 @@ export const pages = {
   badge: { title: "Badge" },
   breadcrumb: { title: "Breadcrumb" },
   button: { examples: ["Variants"], title: "Button" },
-  callout: { examples: ["Variants"], title: "Callout" },
+  callout: {
+    examples: ["Variants"],
+    fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the callout keeps round corners when a theme sets `--ui-corner-shape`.",
+    },
+    title: "Callout",
+  },
   card: {
     apis: ["card", "card-header", "card-actions"],
     examples: ["Variants"],
+    fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the card keeps round corners when a theme sets `--ui-corner-shape`.",
+    },
     title: "Card",
   },
   carousel: {
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the media keeps round corners when a theme sets `--ui-corner-shape`.",
       if: "Without `if()`, the compat layer still turns smooth scrolling off under reduced motion and with `.ui-motion-off`.",
       "scroll-buttons":
         "Without scroll buttons, the carousel shows its scrollbar instead of previous and next buttons, and still scrolls and snaps.",
@@ -52,6 +67,10 @@ export const pages = {
   },
   checkbox: {
     apis: ["checkbox", "checkbox-input", "field-group", "select-all"],
+    fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, choice cards keep round corners when a theme sets `--ui-corner-shape`.",
+    },
     title: "Checkbox",
   },
   chip: { examples: ["Variants"], title: "Chip" },
@@ -59,6 +78,8 @@ export const pages = {
     apis: ["control-group", "button"],
     examples: ["Variants"],
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the fields keep round corners when a theme sets `--ui-corner-shape`.",
       "customizable-select":
         "Without customizable select, a select in the group opens the browser's own picker.",
       "gap-decorations":
@@ -88,6 +109,8 @@ export const pages = {
     fallbacks: {
       "container-scroll-state-queries":
         "Without scroll-state queries, long content scrolls without the shadows that mark more content above or below.",
+      "corner-shape":
+        "Without `corner-shape`, the dialog keeps round corners when a theme sets `--ui-corner-shape`.",
       "dialog-closedby":
         "Without `closedby`, a modal dialog closes with Esc whatever the value, and a click outside doesn't close it. The [polyfill](/guide/browser-support#polyfills) adds it.",
       "display-animation":
@@ -110,6 +133,8 @@ export const pages = {
     fallbacks: {
       "container-scroll-state-queries":
         "Without scroll-state queries, long content scrolls without the shadows that mark more content above or below.",
+      "corner-shape":
+        "Without `corner-shape`, the drawer keeps round corners when a theme sets `--ui-corner-shape`.",
       "dialog-closedby":
         "Without `closedby`, a modal drawer closes with Esc whatever the value, and a click outside doesn't close it. The [polyfill](/guide/browser-support#polyfills) adds it.",
       "display-animation":
@@ -125,6 +150,8 @@ export const pages = {
     examples: ["Basics", "Ids"],
     fallbacks: {
       attr: "Without typed `attr()`, a textarea is at least three lines tall, whatever `rows` says.",
+      "corner-shape":
+        "Without `corner-shape`, the field keeps round corners when a theme sets `--ui-corner-shape`.",
       "customizable-select":
         "Without customizable select, a select gets the field's chevron and the browser's picker, with option text only.",
       "display-animation":
@@ -139,6 +166,8 @@ export const pages = {
   "file-upload": {
     fallbacks: {
       attr: "Without typed `attr()` nothing changes: only a round `Progress` reads it, and a file's progress is a bar.",
+      "corner-shape":
+        "Without `corner-shape`, the drop zone keeps round corners when a theme sets `--ui-corner-shape`.",
     },
     title: "File upload",
   },
@@ -160,13 +189,21 @@ export const pages = {
     },
     title: "Layout",
   },
-  list: { title: "List" },
+  list: {
+    fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the list and its rows keep round corners when a theme sets `--ui-corner-shape`.",
+    },
+    title: "List",
+  },
   menu: {
     fallbacks: {
       "calc-size":
         "Without `calc-size()`, a menu that doesn't fit on its side of the trigger flips to the other side, instead of shrinking to the space it has.",
       "container-scroll-state-queries":
         "Without scroll-state queries, a long menu scrolls without the shadows that mark more items above or below.",
+      "corner-shape":
+        "Without `corner-shape`, the menu keeps round corners when a theme sets `--ui-corner-shape`.",
       "display-animation":
         "Without display animation, the menu disappears at once instead of fading out.",
       overlay:
@@ -186,6 +223,8 @@ export const pages = {
   "number-field": {
     base: "field",
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the field keeps round corners when a theme sets `--ui-corner-shape`.",
       "reading-flow":
         "Without `reading-flow`, nothing changes: the step buttons are already in order.",
     },
@@ -194,6 +233,8 @@ export const pages = {
   },
   "one-time-code": {
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the boxes keep round corners when a theme sets `--ui-corner-shape`.",
       "reading-flow":
         "Without `reading-flow` nothing changes: a one-time code has no parts before its input.",
     },
@@ -208,12 +249,18 @@ export const pages = {
   },
   radio: {
     apis: ["radio", "radio-input", "field-group"],
+    fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, choice cards keep round corners when a theme sets `--ui-corner-shape`.",
+    },
     features: { ignore: ["alt-text-generated-content"] },
     title: "Radio",
   },
   range: {
     base: "field",
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the field keeps round corners when a theme sets `--ui-corner-shape`.",
       "reading-flow":
         "Without `reading-flow`, Tab and screen readers follow the markup, so write any top and start parts before the range.",
     },
@@ -228,6 +275,8 @@ export const pages = {
   select: {
     base: "field",
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the field and its picker keep round corners when a theme sets `--ui-corner-shape`.",
       "customizable-select":
         "Without customizable select, the select gets the field's chevron and the browser's picker, with option text only.",
       "display-animation":
@@ -247,7 +296,14 @@ export const pages = {
   },
   stat: { title: "Stat" },
   stepper: { title: "Stepper" },
-  switch: { apis: ["switch", "switch-input", "field-group"], title: "Switch" },
+  switch: {
+    apis: ["switch", "switch-input", "field-group"],
+    fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, choice cards keep round corners when a theme sets `--ui-corner-shape`.",
+    },
+    title: "Switch",
+  },
   "tab-bar": { apis: ["tab-bar", "button"], title: "Tab bar" },
   table: {
     apis: [
@@ -262,6 +318,8 @@ export const pages = {
     fallbacks: {
       "container-scroll-state-queries":
         "Without scroll-state queries, a sticky header gets no shadow once it's stuck.",
+      "corner-shape":
+        "Without `corner-shape`, the table keeps round corners when a theme sets `--ui-corner-shape`.",
     },
     title: "Table",
   },
@@ -269,6 +327,8 @@ export const pages = {
   "text-field": {
     base: "field",
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, the field keeps round corners when a theme sets `--ui-corner-shape`.",
       "reading-flow":
         "Without `reading-flow`, Tab and screen readers follow the markup, so write the top and start parts before the control.",
     },
@@ -278,6 +338,8 @@ export const pages = {
     base: "field",
     fallbacks: {
       attr: "Without typed `attr()`, a textarea is at least three lines tall, whatever `rows` says.",
+      "corner-shape":
+        "Without `corner-shape`, the field keeps round corners when a theme sets `--ui-corner-shape`.",
       "reading-flow":
         "Without `reading-flow`, Tab and screen readers follow the markup, so write the top and start parts before the control.",
     },
@@ -287,6 +349,8 @@ export const pages = {
   timeline: { title: "Timeline" },
   toast: {
     fallbacks: {
+      "corner-shape":
+        "Without `corner-shape`, toasts keep round corners when a theme sets `--ui-corner-shape`.",
       "interpolate-size":
         "Without `interpolate-size`, a dismissed toast collapses partway at once, hiding its text, before it fades out and the others close the gap.",
     },
@@ -325,6 +389,8 @@ export const pages = {
       attr: "Without typed `attr()`, an ordered list in rich text with a `start` indents for four-digit numbers.",
       "box-decoration-break":
         "Without `box-decoration-break`, a highlight that wraps keeps its padding and rounded corners only at its start and end.",
+      "corner-shape":
+        "Without `corner-shape`, code blocks keep round corners when a theme sets `--ui-corner-shape`.",
       if: "Without `if()`, the compat layer still dims the subtitle of a heading group, and keeps it at full strength with more contrast.",
       "text-wrap-pretty":
         "Without `text-wrap: pretty`, the last line of a paragraph, heading or caption can hold a single word.",

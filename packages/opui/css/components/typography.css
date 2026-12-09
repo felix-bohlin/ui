@@ -291,6 +291,7 @@
     pre {
       background-color: var(--ui-code-block-bg-color);
       border-radius: var(--ui-radius);
+      corner-shape: var(--ui-corner-shape, round);
       color: var(--ui-code-block-text-color);
       font-family: var(--ui-font-family-code);
       max-inline-size: 100%;

@@ -50,6 +50,7 @@
     border-radius: var(--_radius);
     box-shadow: var(--_shadow);
     container-type: scroll-state;
+    corner-shape: var(--ui-corner-shape, round);
     margin: 0;
     max-block-size: var(--_max-block-size);
     min-inline-size: var(--_min-inline-size);

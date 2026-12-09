@@ -84,6 +84,7 @@
       aspect-ratio: var(--_media-aspect-ratio);
       block-size: auto;
       border-radius: var(--_media-radius);
+      corner-shape: var(--ui-corner-shape, round);
       inline-size: 100%;
       object-fit: var(--_media-fit);
     }

@@ -25,6 +25,7 @@
       background-color: var(--_field-bg-color);
       border: var(--ui-border-width) dashed var(--_field-border-color);
       border-radius: var(--ui-radius);
+      corner-shape: var(--ui-corner-shape, round);
       cursor: pointer;
       display: flex;
       flex-direction: column;

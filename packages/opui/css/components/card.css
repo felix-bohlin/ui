@@ -26,6 +26,7 @@
     border-color: var(--_border-color);
     border-radius: var(--ui-radius);
     border-style: solid;
+    corner-shape: var(--ui-corner-shape, round);
     border-width: var(--_border-width);
     box-shadow: var(--_shadow);
     display: flex;

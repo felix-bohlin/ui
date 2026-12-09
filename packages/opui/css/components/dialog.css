@@ -16,6 +16,7 @@
       var(--ui-card-padding, var(--ui-space-4))
     );
     border-radius: var(--ui-dialog-radius, var(--ui-radius));
+    corner-shape: var(--ui-corner-shape, round);
     color: var(--ui-text);
     inline-size: 100%;
     inset: 0;

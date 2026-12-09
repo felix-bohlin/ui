@@ -13,11 +13,9 @@
       oklch(1 0 0 / 16%)
     );
     --ui-button-accent: var(--ui-text-strong);
-    --ui-button-accent-filled: oklch(
-      from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)
-    );
+    --ui-button-accent-filled: var(--ui-primary);
     --ui-button-hover: layer;
-    --ui-button-on-accent-filled: oklch(1 0 0);
+    --ui-button-on-accent-filled: var(--ui-on-primary);
     --ui-button-outlined-bg-color: light-dark(
       oklch(1 0 0 / 42%),
       oklch(1 0 0 / 9%)
@@ -98,9 +96,8 @@
     --ui-menu-padding-inline: calc(0.375rem * var(--ui-space-scale));
     --ui-menu-radius: 1.5rem;
     --ui-palette-source: oklch(0.632 0.202 254.1);
-    --ui-primary-source: light-dark(
-      var(--ui-palette-source),
-      oklch(from var(--ui-palette-source) 0.651 0.192 calc(h - 2.6))
+    --ui-primary-source: oklch(
+      from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)
     );
     --ui-radius: 1.25rem;
     --ui-range-thumb-active-bg-color: light-dark(
@@ -193,8 +190,6 @@
       --ui-backdrop-filter-overlay: revert-layer;
       --ui-backdrop-filter-scroll-edge: revert-layer;
       --ui-border-color-raised: revert-layer;
-      --ui-button-accent-filled: var(--ui-primary);
-      --ui-button-on-accent-filled: var(--ui-on-primary);
       --ui-button-outlined-bg-color: revert-layer;
       --ui-button-selected-bg-color: revert-layer;
       --ui-critical: light-dark(
@@ -233,8 +228,6 @@
     --ui-backdrop-filter-overlay: revert-layer;
     --ui-backdrop-filter-scroll-edge: revert-layer;
     --ui-border-color-raised: revert-layer;
-    --ui-button-accent-filled: var(--ui-primary);
-    --ui-button-on-accent-filled: var(--ui-on-primary);
     --ui-button-outlined-bg-color: revert-layer;
     --ui-button-selected-bg-color: revert-layer;
     --ui-critical: light-dark(oklch(0.594 0.233 24.7), oklch(0.698 0.193 22.1));

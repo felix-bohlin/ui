@@ -32,7 +32,7 @@ const COMPONENT_PAGE = /^\/[^/]+\/components\/[^/]+\/$/
 
 const MARKDOWN_LINK = /\]\((\S+?)\)/g
 
-const NO_MARKDOWN = /^\/[^/]+\/$/
+const NO_MARKDOWN = /^\/[^/]+\/$|\.html$/
 const NOT_IN_LLMS = /^\/[^/]+\/(?:components\/)?$/
 
 export const NETLIFY_ORIGIN = "https://open-props-ui.netlify.app"

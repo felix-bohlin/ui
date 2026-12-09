@@ -207,6 +207,15 @@ describe("check-dist", () => {
     ])
   })
 
+  test("asks no Markdown version of an HTML file served as is", () => {
+    expect(
+      check({
+        ...clean(),
+        "/dev/upstream/cases/bug.html": page("<p>Repro</p>"),
+      }),
+    ).toEqual([])
+  })
+
   test("reports a search index entry for a missing page", () => {
     expect(check(clean(), [{ url: "/html/components/gone/" }])).toEqual([
       "/html/components/gone/ does not exist <- /search-index/",

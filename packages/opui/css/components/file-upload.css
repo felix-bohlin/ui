@@ -270,6 +270,7 @@
         & > .ui-start {
           block-size: 100%;
           border-radius: var(--ui-radius);
+          corner-shape: var(--ui-corner-shape, round);
           inline-size: 100%;
 
           & > button {
@@ -310,6 +311,7 @@
             );
             border: var(--ui-border-width) solid var(--ui-critical);
             border-radius: var(--ui-radius);
+            corner-shape: var(--ui-corner-shape, round);
             box-shadow: var(--ui-shadow-overlay);
             font-size: var(--ui-font-size-small);
             max-inline-size: var(--_description-max-inline-size);

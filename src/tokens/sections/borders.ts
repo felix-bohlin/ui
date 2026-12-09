@@ -38,7 +38,7 @@ export default {
     "--ui-corner-shape": {
       description: {
         note: "A squircle looks less rounded than a round corner of the same radius, so raise the radii with it where `corner-shape` works, as liquid-glass does at 1.75 times.",
-        what: "Shape of the rounded corners of surfaces and fields: `Accordion`, `Callout`, `Card`, the `Carousel` media, choice cards, code blocks, `Dialog`, `Drawer`, fields, the `FileUpload` drop zone, `List` and its rows, `Menu`, a `Message` with `--ui-message-radius`, the `OneTimeCode` boxes, the select picker, `Table` and toasts, such as `squircle` for Apple's continuous corners. Buttons, chips, tabs, toolbars, switches and the other parts that can be capsules or circles keep round corners",
+        what: "Shape of the rounded corners of surfaces and fields: `Accordion`, `Callout`, `Card`, the `Carousel` media, choice cards, code blocks, `Dialog`, `Drawer`, fields, the `FileUpload` drop zone, thumbnails and error popover, `List` and its rows, `Menu`, a `Message` with `--ui-message-radius`, the `OneTimeCode` boxes, the select picker, `Table` and toasts, such as `squircle` for Apple's continuous corners. Buttons, chips, tabs, toolbars, switches and the other parts that can be capsules or circles keep round corners",
       },
       fallback: "round",
       kind: "optional",

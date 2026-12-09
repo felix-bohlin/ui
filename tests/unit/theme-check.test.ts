@@ -11,6 +11,7 @@ import {
   emUnit,
   everyScope,
   exceptionProblems,
+  inheritedRevert,
   renamedToken,
   restatedFallback,
   scaledSize,
@@ -919,6 +920,41 @@ describe("theme rules", () => {
         "    --ui-kbd-font-size: 80%;",
         "    --ui-chip-font-size: var(--ui-font-size-caption);",
       ].flatMap((line) => flagged(emUnit, theme(line))),
+    ).toEqual([])
+  })
+
+  test("samples the inherited-revert rule must flag and must keep", () => {
+    const section = (line: string) =>
+      `:where(.ui-contrast-more, .ui-contrast-more .ui-scope) {\n${line}\n}`
+    expect(
+      [
+        section("  --ui-focus-border-color: revert-layer;"),
+        section("  --ui-accordion-summary-open-bg-color: revert-layer;"),
+        section("  --ui-tabs-selected-bg-color: REVERT-LAYER;"),
+        `@media (prefers-contrast: more) {\n  .ui-contrast-more { --ui-focus-border-color: revert-layer; }\n}`,
+      ].flatMap((css) => flagged(inheritedRevert, css)),
+    ).toEqual([
+      "2 --ui-focus-border-color",
+      "2 --ui-accordion-summary-open-bg-color",
+      "2 --ui-tabs-selected-bg-color",
+      "2 --ui-focus-border-color",
+    ])
+    expect(
+      ruleMessages(
+        inheritedRevert,
+        section("  --ui-focus-border-color: revert-layer;"),
+      ),
+    ).toEqual([
+      "--ui-focus-border-color: revert-layer hands it back to theme.base.css, which doesn't set it, so a .ui-contrast-more section keeps the value it inherits from the page. Write initial, which unsets it on the section too",
+    ])
+    expect(
+      [
+        section("  --ui-border-color: revert-layer;"),
+        section("  --ui-focus-border-color: initial;"),
+        section("  --ui-focus-border-color: oklch(0.4 0.1 250);"),
+        `@media (prefers-contrast: more) {\n  :where(html:not(.ui-contrast-normal), html:not(.ui-contrast-normal) .ui-scope) { --ui-focus-border-color: revert-layer; }\n}`,
+        theme("    --ui-focus-border-color: revert-layer;"),
+      ].flatMap((css) => flagged(inheritedRevert, css)),
     ).toEqual([])
   })
 

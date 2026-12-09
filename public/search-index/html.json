@@ -3804,6 +3804,13 @@
     "url": "/html/guide/customizing/#check-every-scope"
   },
   {
+    "id": "guide-customizing-html-check-inherited-revert",
+    "title": "inherited-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-inherited-revert"
+  },
+  {
     "id": "guide-customizing-html-check-renamed-token",
     "title": "renamed-token",
     "page": "Customizing",

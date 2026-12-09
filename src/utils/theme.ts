@@ -43,12 +43,13 @@ const HANDBACK = [
   "--ui-border-color",
   "--ui-field-border-color",
   "--ui-field-helper-text-color",
-  "--ui-focus-border-color",
   "--ui-focus-ring",
   "--ui-text",
   "--ui-text-strong",
   "--ui-text-subtle",
 ]
+
+const UNSET = ["--ui-focus-border-color"]
 
 const CONTRAST_FLOOR = new Map([["--ui-focus-ring-width", "3px"]])
 
@@ -175,12 +176,19 @@ export const customCss = (tokens: ThemeTokens, icons?: IconBlock | null) => {
     : []
   const entries = all.filter((entry) => !iconEntries.includes(entry))
   const handback = entries
-    .filter(([name]) => HANDBACK.includes(name) || CONTRAST_FLOOR.has(name))
+    .filter(
+      ([name]) =>
+        HANDBACK.includes(name) ||
+        UNSET.includes(name) ||
+        CONTRAST_FLOOR.has(name),
+    )
     .map(([name, value]): [string, string] => [
       name,
       CONTRAST_FLOOR.has(name)
         ? `max(${value}, ${CONTRAST_FLOOR.get(name)})`
-        : "revert-layer",
+        : UNSET.includes(name)
+          ? "initial"
+          : "revert-layer",
     ])
   return [
     "@layer theme.custom {",

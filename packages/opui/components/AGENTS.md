@@ -529,6 +529,7 @@ When a component gains a shadow-only edge or a color-only state, it gets a block
 - `deprecated-token` (warning): a token renamed within a major is set by its new name.
 - `em-unit` (warning): a token with `unit: "em"` takes a multiple of `em`.
 - `every-scope` (warning): a token with `scopes` set on the root element is set on those scopes too, and a line under more contrast counts for `.ui-contrast-more`.
+- `inherited-revert` (warning): an optional or opt-in token isn't set to `revert-layer` under `.ui-contrast-more`, where a section would inherit the page's value; `initial` unsets it.
 - `renamed-token` (error): a renamed token is set by its new name.
 - `restated-fallback` (warning): a line doesn't repeat what the components read when the token is unset, or, with `--base`, the base theme's line in the same scope.
 - `scaled-size` (warning): a `px` or `rem` length on a token with `scaledBy` keeps that primitive, and one on a token whose default is relative keeps a relative unit. `scaledBy` is the primitive the default reads (`scaledTokens` in `src/tokens/tokens-json.ts`). `pnpm check-tokens` fails on a space or part size token whose default is an absolute length that reads no primitive and has no `unscaled` reason in its spec entry (`scaleProblems` in `src/tokens/checks/entries.ts`).

@@ -13,7 +13,7 @@ import {
 /**
  * @typedef {import("./stylesheet.mjs").Declaration} Declaration
  * @typedef {import("./stylesheet.mjs").Stylesheet} Stylesheet
- * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token" | "unmeasured-contrast"} RuleId
+ * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "inherited-revert" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token" | "unmeasured-contrast"} RuleId
  * @typedef {"error" | "warning"} Severity
  * @typedef {{ against: string[], ratio: number }} ContrastPromise
  * @typedef {{ css?: string, fallback?: string[], followsContrast?: boolean, kind?: string, modes?: Record<string, string>, options?: string[], perComponent?: boolean, presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], removeIn?: string, renamedTo?: string, scaledBy?: string, scopes?: string[], since?: string, status?: string, type?: string, unit?: string, value?: string }} TokenFacts
@@ -401,6 +401,29 @@ export const everyScope = rule("every-scope", "warning", (sheet, data) => {
   })
 })
 
+/** @param {TokenFacts | undefined} facts */
+const unsetByBase = (facts) =>
+  facts?.kind === "optional" || facts?.kind === "opt-in"
+
+export const inheritedRevert = rule(
+  "inherited-revert",
+  "warning",
+  (sheet, data) =>
+    themeTokens(sheet).flatMap(({ line, property, scope, value }) =>
+      scope.contrastBy.includes("class") &&
+      tidy(value).toLowerCase() === "revert-layer" &&
+      unsetByBase(data.get(property))
+        ? [
+            {
+              line,
+              message: `${property}: revert-layer hands it back to theme.base.css, which doesn't set it, so a .ui-contrast-more section keeps the value it inherits from the page. Write initial, which unsets it on the section too`,
+              token: property,
+            },
+          ]
+        : [],
+    ),
+)
+
 const TRIGGERS = /** @type {const} */ ([
   ["media", "@media (prefers-contrast: more)"],
   ["class", ".ui-contrast-more"],
@@ -562,7 +585,7 @@ export const contrastRevert = rule(
         const fix =
           losing.length === under.length
             ? `Move ${losing.length > 1 ? "those lines" : "that line"} after this one, in the same or a later layer, at the same or a higher specificity`
-            : `Set it again, or to revert-layer, under ${both(missing)}`
+            : `Set it again, or to ${unsetByBase(facts) ? "initial" : "revert-layer"}, under ${both(missing)}`
         const loses =
           losing.length > 0
             ? ` The ${losing.length > 1 ? "lines" : "line"} under ${both(losing)} ${losing.length > 1 ? "lose" : "loses"} to this one in the cascade.`
@@ -815,6 +838,7 @@ export const THEME_RULES = [
   deprecatedToken,
   emUnit,
   everyScope,
+  inheritedRevert,
   renamedToken,
   restatedFallback,
   scaledSize,

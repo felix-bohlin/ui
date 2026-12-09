@@ -438,7 +438,10 @@ const steps = Array.from({ length: 16 }, (_, i) => i + 1)
       z-index: -1;
     }
 
-    &[data-example-theme="vice-city"]::before {
+    &:is(
+        [data-example-theme="liquid-glass"],
+        [data-example-theme="vice-city"]
+      )::before {
       display: none;
     }
 
@@ -526,6 +529,7 @@ const steps = Array.from({ length: 16 }, (_, i) => i + 1)
         html:is(
           [data-example-theme="brutalist"],
           [data-example-theme="govuk"],
+          [data-example-theme="liquid-glass"],
           [data-example-theme="material"],
           [data-example-theme="shadcn"],
           [data-example-theme="vice-city"]

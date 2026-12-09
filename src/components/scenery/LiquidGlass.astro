@@ -1,0 +1,156 @@
+<div aria-hidden="true" class="scene">
+  <div class="glass-wallpaper">
+    <svg preserveAspectRatio="xMidYMax slice" viewBox="0 0 1600 400">
+      <defs>
+        <linearGradient id="glass-back" x1="0" x2="1" y1="0" y2="0">
+          <stop class="glass-back-start" offset="0" />
+          <stop class="glass-back-end" offset="1" />
+        </linearGradient>
+        <linearGradient id="glass-middle" x1="0" x2="1" y1="0" y2="0">
+          <stop class="glass-middle-start" offset="0" />
+          <stop class="glass-middle-end" offset="1" />
+        </linearGradient>
+        <linearGradient id="glass-front" x1="0" x2="1" y1="0" y2="0">
+          <stop class="glass-front-start" offset="0" />
+          <stop class="glass-front-end" offset="1" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M-120 190C140 110 420 250 760 190S1340 70 1720 150V520H-120Z"
+        fill="url(#glass-back)"
+      />
+      <ellipse class="glass-glow-start" cx="180" cy="260" rx="260" ry="120" />
+      <ellipse class="glass-glow-end" cx="1380" cy="210" rx="300" ry="110" />
+      <path
+        d="M-120 270C220 200 520 320 880 255S1420 190 1720 245V520H-120Z"
+        fill="url(#glass-middle)"
+      />
+      <path
+        d="M-120 345C260 300 640 375 960 330S1460 290 1720 330V520H-120Z"
+        fill="url(#glass-front)"
+      />
+    </svg>
+  </div>
+  <div class="glass-drop glass-drop-capsule"></div>
+  <div class="glass-drop glass-drop-circle"></div>
+  <div class="glass-drop glass-drop-small"></div>
+</div>
+
+<style>
+  .scene {
+    display: none;
+
+    :global(html[data-example-theme="liquid-glass"]) & {
+      display: block;
+    }
+  }
+
+  .glass-wallpaper {
+    inset: 0;
+    mask-image: linear-gradient(transparent, black 50%);
+    overflow: clip;
+    position: absolute;
+
+    svg {
+      block-size: calc(100% + 4rem);
+      filter: blur(1.25rem);
+      inline-size: calc(100% + 4rem);
+      inset: -2rem;
+      max-inline-size: none;
+      position: absolute;
+    }
+  }
+
+  .glass-back-start {
+    stop-color: light-dark(oklch(0.83 0.09 225), oklch(0.42 0.12 240));
+  }
+
+  .glass-back-end {
+    stop-color: light-dark(oklch(0.74 0.14 268), oklch(0.36 0.16 272));
+  }
+
+  .glass-glow-start {
+    fill: light-dark(oklch(0.86 0.1 190 / 70%), oklch(0.5 0.1 195 / 60%));
+  }
+
+  .glass-glow-end {
+    fill: light-dark(oklch(0.8 0.12 345 / 70%), oklch(0.45 0.16 345 / 60%));
+  }
+
+  .glass-middle-start {
+    stop-color: light-dark(oklch(0.72 0.16 295), oklch(0.4 0.18 295));
+  }
+
+  .glass-middle-end {
+    stop-color: light-dark(oklch(0.77 0.15 355), oklch(0.47 0.18 358));
+  }
+
+  .glass-front-start {
+    stop-color: light-dark(oklch(0.8 0.14 40), oklch(0.56 0.17 35));
+  }
+
+  .glass-front-end {
+    stop-color: light-dark(oklch(0.87 0.13 80), oklch(0.62 0.15 65));
+  }
+
+  .glass-drop {
+    backdrop-filter: var(--ui-backdrop-filter-control);
+    background-color: light-dark(oklch(1 0 0 / 14%), oklch(1 0 0 / 6%));
+    background-image: var(--ui-surface-image-raised);
+    border-radius: 1e5px;
+    box-shadow: var(--ui-shadow-overlay);
+    position: absolute;
+  }
+
+  .glass-drop-capsule {
+    block-size: clamp(2.75rem, 4.5vw, 3.75rem);
+    inline-size: clamp(8rem, 15vw, 13rem);
+    inset-block-end: 30%;
+    inset-inline-start: 9%;
+  }
+
+  .glass-drop-circle {
+    aspect-ratio: 1;
+    inline-size: clamp(4rem, 7.5vw, 6.5rem);
+    inset-block-end: 38%;
+    inset-inline-end: 14%;
+  }
+
+  .glass-drop-small {
+    aspect-ratio: 1;
+    inline-size: clamp(2.25rem, 3.5vw, 3rem);
+    inset-block-end: 14%;
+    inset-inline-start: 52%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.ui-motion-off)) .glass-drop {
+      animation: glass-drift 26s ease-in-out infinite alternate;
+    }
+
+    :global(html:not(.ui-motion-off)) .glass-drop-circle {
+      animation-delay: -11s;
+      animation-direction: alternate-reverse;
+      animation-duration: 34s;
+    }
+
+    :global(html:not(.ui-motion-off)) .glass-drop-small {
+      animation-delay: -6s;
+      animation-duration: 21s;
+    }
+  }
+
+  @keyframes glass-drift {
+    from {
+      translate: -2rem 0.75rem;
+    }
+
+    50% {
+      translate: 0.5rem -0.75rem;
+    }
+
+    to {
+      translate: 2.5rem 0.25rem;
+    }
+  }
+</style>

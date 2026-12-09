@@ -175,6 +175,7 @@ const { link } = Astro.locals
     <slot name="toolbar" />
   </div>
 </div>
+<div class="site-header-edge" aria-hidden="true"></div>
 <div class="site-header-backdrop" aria-hidden="true"></div>
 <div class="site-header-panel" aria-hidden="true"></div>
 
@@ -532,6 +533,90 @@ const { link } = Astro.locals
 
       .site-header-panel {
         display: block;
+      }
+    }
+  }
+
+  .site-header-edge {
+    display: none;
+  }
+
+  :global(html[data-example-theme="liquid-glass"]) .site-header-edge {
+    animation-fill-mode: both;
+    animation-name: fade-bg;
+    animation-range: 0 150px;
+    animation-timeline: scroll();
+    animation-timing-function: linear;
+    backdrop-filter: var(--ui-backdrop-filter-scroll-edge, none);
+    background-color: oklch(from var(--ui-surface) l c h / 70%);
+    block-size: 6rem;
+    display: block;
+    inset: 0 0 auto;
+    mask-image: linear-gradient(black 40%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    position: fixed;
+    z-index: 20;
+  }
+
+  :global(html[data-example-theme="liquid-glass"]) .site-header-backdrop,
+  :global(html[data-example-theme="liquid-glass"]) .site-header-panel {
+    animation-name: none;
+    backdrop-filter: var(--ui-backdrop-filter-overlay);
+
+    &::before {
+      background-color: var(--ui-surface-overlay);
+      inset: 0;
+    }
+
+    @media (width >= 1150px) {
+      &::before {
+        --header-radius: 1e5px;
+
+        corner-shape: round;
+      }
+    }
+  }
+
+  :global(html[data-example-theme="liquid-glass"]) header .ui-content::before {
+    background-image: var(--ui-surface-image-raised);
+    border-color: var(--ui-border-color-raised);
+    box-shadow: var(--ui-shadow-overlay);
+
+    @media (width >= 1150px) {
+      border-radius: 1e5px;
+      corner-shape: round;
+    }
+  }
+
+  @media (width >= 1150px) {
+    :global(html[data-example-theme="liquid-glass"]) .site-header-backdrop {
+      border-radius: 1e5px 0 0 1e5px;
+    }
+
+    :global(html[data-example-theme="liquid-glass"]) .site-header-panel {
+      border-radius: 0 1e5px 1e5px 0;
+    }
+  }
+
+  @supports (anchor-name: --site-header) and (container-type: scroll-state) {
+    @media (width >= 900px) {
+      :global(html[data-example-theme="liquid-glass"]) .site-header-backdrop {
+        right: anchor(--site-header right);
+
+        &::before {
+          border-radius: var(--header-radius);
+        }
+      }
+
+      :global(html[data-example-theme="liquid-glass"]) .site-header-panel {
+        display: none;
+      }
+    }
+
+    @media (width >= 1150px) {
+      :global(html[data-example-theme="liquid-glass"]) .site-header-backdrop {
+        border-radius: 1e5px;
       }
     }
   }

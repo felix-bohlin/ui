@@ -376,6 +376,25 @@ const outputId = `${groupName}-output`
       &.flex {
         display: flex;
       }
+
+      :global(html[data-example-theme="liquid-glass"]) & {
+        background-image:
+          radial-gradient(
+            60% 110% at 22% 85%,
+            light-dark(oklch(0.82 0.11 215 / 30%), oklch(0.45 0.13 240 / 45%)),
+            transparent
+          ),
+          radial-gradient(
+            55% 100% at 78% 15%,
+            light-dark(oklch(0.78 0.13 320 / 26%), oklch(0.42 0.16 315 / 40%)),
+            transparent
+          ),
+          radial-gradient(
+            45% 80% at 62% 95%,
+            light-dark(oklch(0.86 0.12 70 / 26%), oklch(0.52 0.14 50 / 32%)),
+            transparent
+          );
+      }
     }
 
     &.example-centered {

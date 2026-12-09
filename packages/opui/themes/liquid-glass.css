@@ -3,11 +3,19 @@
 
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
+    --ui-avatar-bg-color: var(--ui-neutral-fill);
+    --ui-avatar-text-color: var(--ui-on-fill);
     --ui-backdrop-filter-control: blur(1px) saturate(1.8);
     --ui-backdrop-filter-overlay: blur(0.5rem) saturate(1.8);
     --ui-backdrop-filter-scroll-edge: blur(0.5rem);
     --ui-backdrop-bg-color: light-dark(oklch(0 0 0 / 18%), oklch(0 0 0 / 45%));
     --ui-backdrop-blur: 0px;
+    --ui-badge-bg-color: var(--ui-critical-fill);
+    --ui-badge-text-color: var(--ui-on-fill);
+    --ui-border-color: light-dark(
+      oklch(0.359 0.012 286 / 29%),
+      oklch(0.447 0.006 286 / 60%)
+    );
     --ui-border-color-raised: light-dark(
       oklch(1 0 0 / 60%),
       oklch(1 0 0 / 16%)
@@ -120,6 +128,10 @@
     --ui-state-active-scale: 1.04;
     --ui-success: light-dark(oklch(0.73 0.194 147.4), oklch(0.756 0.208 147));
     --ui-surface: light-dark(oklch(0.963 0.007 286.3), oklch(0 0 0));
+    --ui-surface-filled: light-dark(
+      oklch(0.862 0.007 286),
+      oklch(0.227 0.004 286)
+    );
     --ui-surface-image-raised: linear-gradient(
       160deg,
       light-dark(oklch(1 0 0 / 40%), oklch(1 0 0 / 10%)),
@@ -130,6 +142,10 @@
       oklch(0.294 0.004 286 / 45%)
     );
     --ui-surface-raised: light-dark(oklch(1 0 0), oklch(0.227 0.004 286));
+    --ui-surface-tonal: light-dark(
+      oklch(0.923 0.007 286),
+      oklch(0.349 0.003 286)
+    );
     --ui-switch-accent: light-dark(
       oklch(0.73 0.194 147.4),
       oklch(0.756 0.208 147)
@@ -189,6 +205,7 @@
       --ui-backdrop-filter-control: revert-layer;
       --ui-backdrop-filter-overlay: revert-layer;
       --ui-backdrop-filter-scroll-edge: revert-layer;
+      --ui-border-color: revert-layer;
       --ui-border-color-raised: revert-layer;
       --ui-button-outlined-bg-color: revert-layer;
       --ui-button-selected-bg-color: revert-layer;
@@ -227,6 +244,7 @@
     --ui-backdrop-filter-control: revert-layer;
     --ui-backdrop-filter-overlay: revert-layer;
     --ui-backdrop-filter-scroll-edge: revert-layer;
+    --ui-border-color: revert-layer;
     --ui-border-color-raised: revert-layer;
     --ui-button-outlined-bg-color: revert-layer;
     --ui-button-selected-bg-color: revert-layer;

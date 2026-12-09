@@ -423,6 +423,12 @@ const steps = Array.from({ length: 16 }, (_, i) => i + 1)
     );
   }
 
+  html[data-example-theme="liquid-glass"] {
+    --blueprint-ink: var(--ui-text);
+    --blueprint-line-major: var(--ui-border-color);
+    --blueprint-line-strong: var(--ui-border-color);
+  }
+
   html {
     &::before {
       background-image: radial-gradient(

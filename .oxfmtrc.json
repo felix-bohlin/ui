@@ -18,6 +18,7 @@
     "public/search-index",
     "src/component-api/local-defaults.json",
     "src/tokens/tier-counts.json",
+    "src/upstream/cases",
     "src/utils/icon-samples.json",
     "src/utils/icon-sets.json",
     "src/utils/theme-builder-tokens.json",

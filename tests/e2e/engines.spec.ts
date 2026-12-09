@@ -12,6 +12,7 @@ import {
   WEBKIT_INNER_TEXT_HIDDEN_NODES,
   WEBKIT_RADIO_NO_WRAP,
   WEBKIT_RADIO_RTL_ARROWS,
+  WEBKIT_SELECTEDCONTENT_RESET,
   WEBKIT_TOP_LAYER_ANCHOR,
   failsIn,
   type EngineBug,
@@ -581,5 +582,37 @@ repro(WEBKIT_HALF_PIXEL_ANCHOR, () => {
       return count
     })
     expect(scrolls).toBe(0)
+  })
+})
+
+repro(WEBKIT_SELECTEDCONTENT_RESET, () => {
+  test("a form reset shows the default option in the selectedcontent of a customizable select", async ({
+    browserName,
+    page: tab,
+  }) => {
+    failsIn(browserName, { webkit: WEBKIT_SELECTEDCONTENT_RESET })
+    await tab.setContent(`<!doctype html>
+<style>
+  select, ::picker(select) { appearance: base-select }
+</style>
+<form>
+  <select id="fruit">
+    <button><selectedcontent></selectedcontent></button>
+    <option value="apple">Apple</option>
+    <option value="banana" selected>Banana</option>
+    <option value="cherry">Cherry</option>
+  </select>
+  <button type="reset">Reset</button>
+</form>`)
+    test.skip(
+      !(await tab.evaluate(() => CSS.supports("appearance", "base-select"))),
+      "no customizable select in this engine",
+    )
+    await tab.locator("#fruit").click()
+    await tab.getByRole("option", { name: "Apple" }).click()
+    await expect(tab.locator("selectedcontent")).toHaveText("Apple")
+    await tab.getByRole("button", { name: "Reset" }).click()
+    await expect(tab.locator("#fruit")).toHaveValue("banana")
+    await expect(tab.locator("selectedcontent")).toHaveText("Banana")
   })
 })

@@ -116,6 +116,7 @@ Sort lists, arrays, query results and data displays in ascending order (lowest t
 - A test that renders a component in several frameworks goes through `tests/unit/renderers.ts`, so a new framework is added in one place.
 - A test that loads a page in `tests/e2e` calls `instantScrolling()` (`tests/e2e/fixtures.ts`). The e2e browsers are offline but for localhost.
 - `tests/unit/tooling-bugs.test.ts` reproduces every dependency bug a script or component works around, and fails when an update fixes one: remove the workaround it names.
+- `src/upstream/` has a report for every engine and dependency bug the repo works around, with its test case in `src/upstream/cases/<id>/`, and `/dev/upstream` renders them ready to file. `tests/unit/upstream.test.ts` keeps it in step with `tests/expectations.ts`, `tests/unit/tooling-bugs.test.ts` and `TODO.md`.
 
 ### Pages
 

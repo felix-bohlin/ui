@@ -1,0 +1,112 @@
+import type { UpstreamBug } from "./types"
+
+type Repo = {
+  cases: Record<string, string[]>
+  diagnostics: string[]
+  engineBugs: { engine: "firefox" | "webkit"; name: string }[]
+  openTodos: string[]
+  toolingTests: string[]
+}
+
+const TRACKERS = { firefox: "bugzilla", webkit: "webkit" }
+
+const REPORTS = ["to comment on", "to file"]
+
+const EXISTING = ["filed", "to comment on"]
+
+export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
+  const problems: string[] = []
+  const ids = bugs.map((bug) => bug.id)
+  for (const id of new Set(ids)) {
+    if (ids.filter((other) => other === id).length > 1) {
+      problems.push(`${id}: two entries share this id: give each its own`)
+    }
+  }
+  const tracking = (key: string, value: string) =>
+    bugs.filter((bug) => (bug.tracks as Record<string, string>)[key] === value)
+  for (const { engine, name } of repo.engineBugs) {
+    const entries = tracking("engineBug", name)
+    if (entries.length !== 1) {
+      problems.push(
+        `${name}: ${entries.length} entries in src/upstream/ track this engine bug of tests/expectations.ts: give it exactly one, with tracks: { engineBug: "${name}" }`,
+      )
+    }
+    for (const bug of entries) {
+      if (bug.tracker.kind !== TRACKERS[engine]) {
+        problems.push(
+          `${bug.id}: tracks ${name}, a ${engine} bug, so file it on ${TRACKERS[engine] === "bugzilla" ? "Bugzilla" : "bugs.webkit.org"}: set tracker.kind to "${TRACKERS[engine]}"`,
+        )
+      }
+    }
+  }
+  for (const title of repo.toolingTests) {
+    const entries = tracking("test", title)
+    if (entries.length !== 1) {
+      problems.push(
+        `"${title}": ${entries.length} entries in src/upstream/ track this test of tests/unit/tooling-bugs.test.ts: give it exactly one, with tracks: { test } set to its title`,
+      )
+    }
+  }
+  for (const bug of bugs) {
+    const { tracks } = bug
+    if ("diagnostic" in tracks) {
+      if (!repo.diagnostics.includes(tracks.diagnostic)) {
+        problems.push(
+          `${bug.id}: tracks the diagnostic "${tracks.diagnostic}", which tests/unit/framework-diagnostics-allowlist.json doesn't allow: track its pattern, or remove the entry once the framework has fixed it`,
+        )
+      }
+    } else if ("engineBug" in tracks) {
+      if (!repo.engineBugs.some(({ name }) => name === tracks.engineBug)) {
+        problems.push(
+          `${bug.id}: tracks ${tracks.engineBug}, which ENGINE_BUGS in tests/expectations.ts doesn't list: add it there with a repro in tests/e2e/engines.spec.ts, or remove the entry once the engine has fixed it`,
+        )
+      }
+    } else if ("test" in tracks) {
+      if (!repo.toolingTests.includes(tracks.test)) {
+        problems.push(
+          `${bug.id}: tracks "${tracks.test}", which tests/unit/tooling-bugs.test.ts doesn't have: track its title, or remove the entry once the dependency has fixed it`,
+        )
+      }
+    } else {
+      const items = repo.openTodos.filter((text) =>
+        text.startsWith(tracks.todo),
+      )
+      if (items.length !== 1) {
+        problems.push(
+          `${bug.id}: tracks the TODO item starting "${tracks.todo}", which matches ${items.length} open items in TODO.md: quote the start of exactly one, or remove the entry once the item is done`,
+        )
+      }
+    }
+    if (EXISTING.includes(bug.status) && !bug.issues.length) {
+      problems.push(
+        `${bug.id}: is "${bug.status}" without the report it belongs to: put that report first in issues`,
+      )
+    }
+    const files = repo.cases[bug.id]
+    if (REPORTS.includes(bug.status)) {
+      if (!files) {
+        problems.push(
+          `${bug.id}: is "${bug.status}" without a test case: add its files in src/upstream/cases/${bug.id}/`,
+        )
+      }
+      if (!bug.steps?.length || !bug.expected || !bug.actual) {
+        problems.push(
+          `${bug.id}: is "${bug.status}" without steps, expected and actual results: write all three, which the copied report needs`,
+        )
+      }
+    }
+    if ("engineBug" in tracks && files && !files.includes("index.html")) {
+      problems.push(
+        `${bug.id}: an engine bug's test case is one page: name it src/upstream/cases/${bug.id}/index.html`,
+      )
+    }
+  }
+  for (const id of Object.keys(repo.cases)) {
+    if (!ids.includes(id)) {
+      problems.push(
+        `src/upstream/cases/${id}/: no entry in src/upstream/ has the id "${id}": add one, or delete the folder`,
+      )
+    }
+  }
+  return problems
+}

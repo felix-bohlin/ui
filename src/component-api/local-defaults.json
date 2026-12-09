@@ -1704,8 +1704,11 @@
     ]
   },
   "switch": {
+    "--_icon-inset": [
+      "round(down, (var(--_track-inline-size) - var(--_thumb-inline-size) - var(--_thumb-inset-inline) - var(--_icon-size)) / 2, 1px)"
+    ],
     "--_icon-size": [
-      "min(var(--_thumb-size), max(0px, var(--_track-inline-size) - var(--_thumb-inline-size) - var(--_thumb-inset-inline) * 3))"
+      "min(round(down, var(--_track-block-size) / 2, 1px), max(0px, var(--_track-inline-size) - var(--_thumb-inline-size) - var(--_thumb-inset-inline) * 3))"
     ],
     "--_size": [
       "--_track-block-size"

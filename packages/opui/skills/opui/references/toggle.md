@@ -76,9 +76,11 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### toggle-group.css
 
-- `--_bg-color`: Background of the group. Default: `--ui-surface`.
-- `--_border-color`: Color of the outline around the group and the lines between buttons. Default: `--ui-control-border-color`, then `--ui-border-color`.
+- `--_bg-color`: Background of the group. Default: `--ui-toggle-group-bg-color`, then `--ui-surface`.
+- `--_border-color`: Color of the outline around the group and the lines between buttons. Default: `--ui-toggle-group-border-color`, then `--ui-control-border-color`, then `--ui-border-color`.
+- `--_inset`: Padding of the group, and the space between its outline and the buttons: `--ui-toggle-group-selected-inset`, else `0px`. When the theme sets it, the buttons get rounded ends and the selected one `--ui-shadow-selected`. Default: `--ui-toggle-group-selected-inset`, then `0px`.
 - `--_radius`: Corner radius of the group, capped at half of `--_size` so a round radius doesn't clip the end items. Default: `min(var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))), var(--_size) / 2)`.
+- `--_selected-bg-color`: Background of the selected button, set on each button in the group: `--ui-toggle-group-selected-bg-color`, else the `--ui-selected` of a standalone `ToggleButton`. Default: `--ui-toggle-group-selected-bg-color`, then `--ui-selected`, then `--ui-primary`.
 - `--_size`: Height of a button in the group, which caps `--_radius`. Set by the size classes. Default: `--ui-button-size`.
 
 Outputs: `--_divider-border-width`, `--_divider-gap` and `--_divider-shadow`.
@@ -97,7 +99,7 @@ Outputs: `--_bg-color`, `--_border-color` and `--_duration`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-button-hover`, `--ui-button-radius`, `--ui-button-size`, `--ui-button-size-large`, `--ui-button-size-small`, `--ui-button-size-x-small`, `--ui-control-bg-color`, `--ui-control-border-color`, `--ui-control-border-color-filled`, `--ui-control-disabled`, `--ui-control-icon-size`, `--ui-control-radius`, `--ui-duration`, `--ui-ease`, `--ui-ease-move`, `--ui-focus-border-color`, `--ui-focus-ring`, `--ui-focus-ring-inset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-control-large`, `--ui-font-size-control-small`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-motion`, `--ui-on-primary`, `--ui-on-selected`, `--ui-primary`, `--ui-radius`, `--ui-selected`, `--ui-shadow-control`, `--ui-space-2`, `--ui-space-4`, `--ui-state-active-scale`, `--ui-state-disabled-opacity`, `--ui-state-hover-alpha-dark`, `--ui-state-hover-alpha-light`, `--ui-surface`, `--ui-text-disabled`, `--ui-text-strong`, `--ui-toggle-button-font-weight`, `--ui-toggle-button-gap`, `--ui-toggle-button-hover-bg-color` and `--ui-toggle-button-padding-inline`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-button-hover`, `--ui-button-radius`, `--ui-button-size`, `--ui-button-size-large`, `--ui-button-size-small`, `--ui-button-size-x-small`, `--ui-control-bg-color`, `--ui-control-border-color`, `--ui-control-border-color-filled`, `--ui-control-disabled`, `--ui-control-icon-size`, `--ui-control-radius`, `--ui-duration`, `--ui-ease`, `--ui-ease-move`, `--ui-focus-border-color`, `--ui-focus-ring`, `--ui-focus-ring-inset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-caption`, `--ui-font-size-control`, `--ui-font-size-control-large`, `--ui-font-size-control-small`, `--ui-font-size-small`, `--ui-icon-size`, `--ui-motion`, `--ui-on-primary`, `--ui-on-selected`, `--ui-primary`, `--ui-radius`, `--ui-selected`, `--ui-shadow-control`, `--ui-shadow-selected`, `--ui-space-2`, `--ui-space-4`, `--ui-state-active-scale`, `--ui-state-disabled-opacity`, `--ui-state-hover-alpha-dark`, `--ui-state-hover-alpha-light`, `--ui-surface`, `--ui-text-disabled`, `--ui-text-strong`, `--ui-toggle-button-font-weight`, `--ui-toggle-button-gap`, `--ui-toggle-button-hover-bg-color`, `--ui-toggle-button-padding-inline`, `--ui-toggle-group-bg-color`, `--ui-toggle-group-border-color`, `--ui-toggle-group-selected-bg-color`, `--ui-toggle-group-selected-inset` and `--ui-toggle-group-selected-text-color`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

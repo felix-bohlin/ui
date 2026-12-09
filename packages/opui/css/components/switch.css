@@ -4,13 +4,17 @@
       var(--_thumb-size),
       max(
         0px,
-        var(--_track-inline-size) - var(--_thumb-size) -
+        var(--_track-inline-size) - var(--_thumb-inline-size) -
           var(--_thumb-inset-inline) * 3
       )
     );
     --_size: var(--_track-block-size);
     --_thumb-bg-color: var(--ui-switch-thumb-bg-color);
     --_thumb-checked-size: var(--ui-switch-thumb-checked-size, auto);
+    --_thumb-inline-size: round(
+      var(--_thumb-size) * var(--ui-switch-thumb-aspect-ratio, 1),
+      1px
+    );
     --_thumb-inset: round(
       down,
       (var(--_track-block-size) - var(--_thumb-size)) / 2,
@@ -65,7 +69,7 @@
         border: var(--ui-border-width) solid var(--ui-switch-thumb-border-color);
         border-radius: var(--ui-radius-round);
         content: "";
-        inline-size: var(--_thumb-size);
+        inline-size: var(--_thumb-inline-size);
         inset-block-start: var(--_thumb-inset);
         inset-inline-start: var(--_thumb-inset-inline);
         outline: var(--_thumb-outline-width) solid
@@ -112,7 +116,7 @@
           }
 
           inset-inline-start: calc(
-            var(--_track-inline-size) - var(--_thumb-size) -
+            var(--_track-inline-size) - var(--_thumb-inline-size) -
               var(--_thumb-inset-inline)
           );
         }

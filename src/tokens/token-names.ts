@@ -18,6 +18,7 @@ const AXES = [
 
 const ENDINGS = [
   "accent",
+  "aspect-ratio",
   "bg-color",
   "blur",
   "border-color",
@@ -101,6 +102,7 @@ const PREFIXES: Record<string, string[]> = {
   timeline: ["Timeline"],
   toast: ["Toaster"],
   "toggle-button": ["ToggleButton"],
+  "toggle-group": ["ToggleGroup"],
   tooltip: ["Tooltip"],
 }
 
@@ -398,6 +400,7 @@ export const sizeFamily = (name: string) => {
 
 const ENDING_TYPES: Record<string, string> = {
   accent: "color",
+  "aspect-ratio": "number",
   "bg-color": "color",
   blur: "dimension",
   "border-color": "color",

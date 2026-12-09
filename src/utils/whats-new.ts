@@ -1314,6 +1314,7 @@ export const whatsNew = {
   ],
   switch: [
     `Themes can set <a href="#api"><code>--ui-switch-accent</code></a> and <code>--ui-switch-on-accent</code> to color switches apart from checkboxes and radios, like the green switches of the liquid glass theme.`,
+    `Themes can set <a href="#api"><code>--ui-switch-thumb-aspect-ratio</code></a> to widen the thumb at every <a href="#sizes">size</a>, like the capsule thumb of the liquid glass theme.`,
     `Themes can set <a href="#api"><code>--ui-switch-thumb-active-bg-color</code></a> for the thumb while it's pressed, like the glass thumb of the liquid glass theme.`,
     `Themes can set <a href="#api"><code>--ui-switch-thumb-checked-size</code></a> for the size of a checked thumb and <code>--ui-switch-track-border-color</code> for the border of an unchecked track, as the material theme does, and <code>--ui-choice-gap</code> and <code>--ui-choice-card-radius</code> for the label gap and the corners of cards.`,
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
@@ -1585,6 +1586,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> and <code>--ui-font-size-control-small</code> for large and small toggle buttons, as the bootstrap theme does, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for every control at once. With <code>--ui-button-hover: none</code>, toggle buttons keep their fill on hover.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade unchecked disabled toggle buttons like checked ones and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-toggle-button-hover-bg-color</code></a>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code> and <code>--ui-toggle-button-gap</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-toggle-group-selected-inset</code></a> to float the selected item of a <a href="#toggle-group">group</a> on its track like a segmented control, and <code>--ui-toggle-group-bg-color</code>, <code>--ui-toggle-group-border-color</code>, <code>--ui-toggle-group-selected-bg-color</code> and <code>--ui-toggle-group-selected-text-color</code> for the track and the selected item, as the liquid glass theme does.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> on <code>ToggleGroup</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `A <a href="#toggle-button">standalone toggle</a> takes <code>--ui-shadow-control</code> like buttons, and corners are capped at half the height so a round radius doesn't clip <a href="#toggle-group">groups</a>.`,
     `A <a href="#toggle-button">checked <code>ToggleButton</code></a> is filled with <code>--ui-primary</code> in every contrast mode, not only a tint.`,

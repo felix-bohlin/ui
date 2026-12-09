@@ -1705,7 +1705,7 @@
   },
   "switch": {
     "--_icon-size": [
-      "min(var(--_thumb-size), max(0px, var(--_track-inline-size) - var(--_thumb-size) - var(--_thumb-inset-inline) * 3))"
+      "min(var(--_thumb-size), max(0px, var(--_track-inline-size) - var(--_thumb-inline-size) - var(--_thumb-inset-inline) * 3))"
     ],
     "--_size": [
       "--_track-block-size"
@@ -1716,6 +1716,9 @@
     "--_thumb-checked-size": [
       "--ui-switch-thumb-checked-size",
       "auto"
+    ],
+    "--_thumb-inline-size": [
+      "round(var(--_thumb-size) * var(--ui-switch-thumb-aspect-ratio, 1), 1px)"
     ],
     "--_thumb-inset": [
       "round(down, (var(--_track-block-size) - var(--_thumb-size)) / 2, 1px)"
@@ -1989,9 +1992,11 @@
   },
   "toggle-group": {
     "--_bg-color": [
+      "--ui-toggle-group-bg-color",
       "--ui-surface"
     ],
     "--_border-color": [
+      "--ui-toggle-group-border-color",
       "--ui-control-border-color",
       "--ui-border-color"
     ],
@@ -2004,8 +2009,17 @@
     "--_divider-shadow": [
       "none"
     ],
+    "--_inset": [
+      "--ui-toggle-group-selected-inset",
+      "0px"
+    ],
     "--_radius": [
       "min(var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))), var(--_size) / 2)"
+    ],
+    "--_selected-bg-color": [
+      "--ui-toggle-group-selected-bg-color",
+      "--ui-selected",
+      "--ui-primary"
     ],
     "--_size": [
       "--ui-button-size"

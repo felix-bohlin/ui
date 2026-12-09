@@ -1,10 +1,14 @@
 @layer components.extended {
   :where(.ui-toggle-group) {
-    --_bg-color: var(--ui-surface);
-    --_border-color: var(--ui-control-border-color, var(--ui-border-color));
+    --_bg-color: var(--ui-toggle-group-bg-color, var(--ui-surface));
+    --_border-color: var(
+      --ui-toggle-group-border-color,
+      var(--ui-control-border-color, var(--ui-border-color))
+    );
     --_divider-border-width: 0px;
     --_divider-gap: var(--ui-border-width);
     --_divider-shadow: none;
+    --_inset: var(--ui-toggle-group-selected-inset, 0px);
     --_radius: min(
       var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))),
       var(--_size) / 2
@@ -23,19 +27,47 @@
     outline: var(--ui-border-width) solid var(--_border-color);
     outline-offset: calc(-1 * var(--ui-border-width));
     overflow: hidden;
+    padding: var(--_inset);
     row-gap: var(--_divider-gap);
     row-rule: var(--_divider-gap) solid var(--_border-color);
 
     /* Toggle button */
     & > .ui-toggle-button {
       --_border-color: inherit;
+      --_selected-bg-color: var(
+        --ui-toggle-group-selected-bg-color,
+        var(--ui-selected, var(--ui-primary))
+      );
       border: 0;
       border-radius: 0;
       box-shadow: var(--_divider-shadow);
       flex: auto;
       margin: 0;
+      min-block-size: calc(var(--_size) - 2 * var(--_inset));
       scale: none;
       z-index: -1;
+
+      &:has(:where(input[type="checkbox"], input[type="radio"]):checked) {
+        --ui-focus-ring: var(
+          --ui-toggle-group-selected-text-color,
+          var(--ui-on-selected, var(--ui-on-primary))
+        );
+
+        color: var(
+          --ui-toggle-group-selected-text-color,
+          var(--ui-on-selected, var(--ui-on-primary))
+        );
+      }
+    }
+
+    @container style(--ui-toggle-group-selected-inset) {
+      & > .ui-toggle-button {
+        border-radius: calc(var(--_radius) - var(--_inset));
+
+        &:has(:where(input[type="checkbox"], input[type="radio"]):checked) {
+          box-shadow: var(--ui-shadow-selected);
+        }
+      }
     }
 
     &.ui-x-small {
@@ -105,7 +137,9 @@
         box-shadow: none;
         margin-block-start: calc(-1 * var(--_divider-border-width));
         margin-inline-start: calc(-1 * var(--_divider-border-width));
-        min-block-size: calc(var(--_size) + var(--_divider-border-width));
+        min-block-size: calc(
+          var(--_size) - 2 * var(--_inset) + var(--_divider-border-width)
+        );
         min-inline-size: calc(var(--_size) + var(--_divider-border-width));
       }
     }

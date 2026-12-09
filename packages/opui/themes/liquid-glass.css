@@ -156,12 +156,16 @@
       oklch(1 0 0 / 20%)
     );
     --ui-switch-thumb-bg-color: oklch(1 0 0);
+    --ui-switch-thumb-aspect-ratio: calc(38 / 24);
     --ui-switch-thumb-border-color: transparent;
     --ui-switch-thumb-inset: calc(2px * var(--ui-space-scale));
-    --ui-switch-thumb-size: calc(27px * var(--ui-density));
-    --ui-switch-track-block-size: calc(31px * var(--ui-density));
+    --ui-switch-thumb-size: calc(24px * var(--ui-density));
+    --ui-switch-thumb-size-large: calc(28px * var(--ui-density));
+    --ui-switch-track-block-size: calc(28px * var(--ui-density));
+    --ui-switch-track-block-size-large: calc(32px * var(--ui-density));
     --ui-switch-track-border-color: transparent;
-    --ui-switch-track-inline-size: calc(51px * var(--ui-density));
+    --ui-switch-track-inline-size: calc(63px * var(--ui-density));
+    --ui-switch-track-inline-size-large: calc(72px * var(--ui-density));
     --ui-tabs-bg-color: light-dark(
       oklch(0.569 0.015 286 / 12%),
       oklch(0.569 0.015 286 / 24%)
@@ -173,6 +177,17 @@
     --ui-toast-bg-color: var(--ui-surface-overlay);
     --ui-toast-radius: 1.5rem;
     --ui-toast-text-color: var(--ui-text-strong);
+    --ui-toggle-group-bg-color: light-dark(
+      oklch(0.569 0.015 286 / 12%),
+      oklch(0.569 0.015 286 / 24%)
+    );
+    --ui-toggle-group-border-color: transparent;
+    --ui-toggle-group-selected-bg-color: light-dark(
+      oklch(1 0 0),
+      oklch(1 0 0 / 20%)
+    );
+    --ui-toggle-group-selected-inset: calc(2px * var(--ui-space-scale));
+    --ui-toggle-group-selected-text-color: var(--ui-text-strong);
     --ui-warning: light-dark(oklch(0.753 0.172 55.7), oklch(0.762 0.167 57.1));
   }
 
@@ -196,84 +211,6 @@
     }
   }
 
-  @media (prefers-contrast: more) {
-    :where(
-      html:not(.ui-contrast-normal),
-      html:not(.ui-contrast-normal) .ui-scope
-    ) {
-      --ui-backdrop-bg-color: revert-layer;
-      --ui-backdrop-filter-control: revert-layer;
-      --ui-backdrop-filter-overlay: revert-layer;
-      --ui-backdrop-filter-scroll-edge: revert-layer;
-      --ui-border-color: revert-layer;
-      --ui-border-color-raised: revert-layer;
-      --ui-button-outlined-bg-color: revert-layer;
-      --ui-button-selected-bg-color: revert-layer;
-      --ui-critical: light-dark(
-        oklch(0.594 0.233 24.7),
-        oklch(0.698 0.193 22.1)
-      );
-      --ui-field-bg-color: revert-layer;
-      --ui-info: light-dark(oklch(0.573 0.215 260.6), oklch(0.756 0.135 244.3));
-      --ui-primary-source: light-dark(
-        oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
-        oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
-      );
-      --ui-range-thumb-active-bg-color: revert-layer;
-      --ui-range-thumb-bg-color: revert-layer;
-      --ui-success: light-dark(
-        oklch(0.549 0.161 147.4),
-        oklch(0.784 0.197 147.2)
-      );
-      --ui-surface-image-raised: revert-layer;
-      --ui-surface-overlay: revert-layer;
-      --ui-switch-accent: light-dark(
-        oklch(0.549 0.161 147.4),
-        oklch(0.784 0.197 147.2)
-      );
-      --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
-      --ui-switch-thumb-active-bg-color: revert-layer;
-      --ui-tabs-selected-bg-color: revert-layer;
-      --ui-toast-bg-color: revert-layer;
-      --ui-warning: light-dark(oklch(0.581 0.163 46), oklch(0.789 0.144 56.5));
-    }
-  }
-
-  :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
-    --ui-backdrop-bg-color: revert-layer;
-    --ui-backdrop-filter-control: revert-layer;
-    --ui-backdrop-filter-overlay: revert-layer;
-    --ui-backdrop-filter-scroll-edge: revert-layer;
-    --ui-border-color: revert-layer;
-    --ui-border-color-raised: revert-layer;
-    --ui-button-outlined-bg-color: revert-layer;
-    --ui-button-selected-bg-color: revert-layer;
-    --ui-critical: light-dark(oklch(0.594 0.233 24.7), oklch(0.698 0.193 22.1));
-    --ui-field-bg-color: revert-layer;
-    --ui-info: light-dark(oklch(0.573 0.215 260.6), oklch(0.756 0.135 244.3));
-    --ui-primary-source: light-dark(
-      oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
-      oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
-    );
-    --ui-range-thumb-active-bg-color: revert-layer;
-    --ui-range-thumb-bg-color: revert-layer;
-    --ui-success: light-dark(
-      oklch(0.549 0.161 147.4),
-      oklch(0.784 0.197 147.2)
-    );
-    --ui-surface-image-raised: revert-layer;
-    --ui-surface-overlay: revert-layer;
-    --ui-switch-accent: light-dark(
-      oklch(0.549 0.161 147.4),
-      oklch(0.784 0.197 147.2)
-    );
-    --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
-    --ui-switch-thumb-active-bg-color: revert-layer;
-    --ui-tabs-selected-bg-color: revert-layer;
-    --ui-toast-bg-color: revert-layer;
-    --ui-warning: light-dark(oklch(0.581 0.163 46), oklch(0.789 0.144 56.5));
-  }
-
   @supports not ((hanging-punctuation: first) or (-moz-appearance: none)) {
     :where(html, .ui-scope, .ui-contrast-more) {
       --ui-backdrop-filter-control: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22lens%22 color-interpolation-filters=%22sRGB%22%3E%3CfeImage href=%22data:image/svg+xml,%253Csvg xmlns='http://www.w3.org/2000/svg' width='100%2525' height='100%2525'%253E%253Crect width='100%2525' height='100%2525' fill='oklch(0.59987 0 0)'/%253E%253Csvg x='8.3333%2525' y='8.3333%2525' width='83.3333%2525' height='83.3333%2525' viewBox='0 0 1 1' preserveAspectRatio='xMinYMid meet' overflow='visible'%253E%253CradialGradient id='r00' gradientUnits='userSpaceOnUse' cx='0.5' cy='0.5' r='0.5'%253E%253Cstop offset='0.5' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.625' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.75' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.875' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n00' gradientUnits='userSpaceOnUse' x1='0' x2='0.5' y1='0' y2='0'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m00'%253E%253Crect x='0' y='0' width='0.5' height='1' fill='url(%2523r00)'/%253E%253C/mask%253E%253Crect x='0' y='0' width='0.5' height='1' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0' y='0' width='0.5' height='1' fill='url(%2523n00)' mask='url(%2523m00)'/%253E%253C/svg%253E%253Csvg x='8.3333%2525' y='8.3333%2525' width='83.3333%2525' height='83.3333%2525' viewBox='0 0 1 1' preserveAspectRatio='xMaxYMid meet' overflow='visible'%253E%253CradialGradient id='r10' gradientUnits='userSpaceOnUse' cx='0.5' cy='0.5' r='0.5'%253E%253Cstop offset='0.5' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.625' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.75' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.875' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n10' gradientUnits='userSpaceOnUse' x1='1' x2='0.5' y1='0' y2='0'%253E%253Cstop offset='0' stop-color='oklch(1.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m10'%253E%253Crect x='0.5' y='0' width='0.5' height='1' fill='url(%2523r10)'/%253E%253C/mask%253E%253Crect x='0.5' y='0' width='0.5' height='1' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0.5' y='0' width='0.5' height='1' fill='url(%2523n10)' mask='url(%2523m10)'/%253E%253C/svg%253E%253C/svg%253E%22 preserveAspectRatio=%22none%22 result=%22x%22/%3E%3CfeImage href=%22data:image/svg+xml,%253Csvg xmlns='http://www.w3.org/2000/svg' width='100%2525' height='100%2525'%253E%253Crect width='100%2525' height='100%2525' fill='oklch(0.59987 0 0)'/%253E%253ClinearGradient id='near' x2='0' y2='1'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='0.25' stop-color='oklch(0.34070 0 0)'/%253E%253Cstop offset='0.5' stop-color='oklch(0.48906 0 0)'/%253E%253Cstop offset='0.75' stop-color='oklch(0.57268 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.59987 0 0)'/%253E%253C/linearGradient%253E%253ClinearGradient id='far' x2='0' y2='1'%253E%253Cstop offset='0' stop-color='oklch(0.59987 0 0)'/%253E%253Cstop offset='0.25' stop-color='oklch(0.62675 0 0)'/%253E%253Cstop offset='0.5' stop-color='oklch(0.70576 0 0)'/%253E%253Cstop offset='0.75' stop-color='oklch(0.82968 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)'/%253E%253C/linearGradient%253E%253Csvg x='8.3333%2525' y='8.3333%2525' width='83.3333%2525' height='83.3333%2525' viewBox='0 0 1 1' preserveAspectRatio='none'%253E%253Crect width='1' height='0.25' fill='url(%2523near)'/%253E%253Crect y='0.75' width='1' height='0.25' fill='url(%2523far)'/%253E%253C/svg%253E%253Csvg x='8.3333%2525' y='8.3333%2525' width='83.3333%2525' height='83.3333%2525' viewBox='0 0 1 1' preserveAspectRatio='xMinYMid meet' overflow='visible'%253E%253CradialGradient id='r00' gradientUnits='userSpaceOnUse' cx='0.5' cy='0.5' r='0.5'%253E%253Cstop offset='0.5' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.625' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.75' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.875' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n00' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='0' y2='0.5'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m00'%253E%253Crect x='0' y='0' width='0.5' height='0.5' fill='url(%2523r00)'/%253E%253C/mask%253E%253Crect x='0' y='0' width='0.5' height='0.5' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0' y='0' width='0.5' height='0.5' fill='url(%2523n00)' mask='url(%2523m00)'/%253E%253CradialGradient id='r01' gradientUnits='userSpaceOnUse' cx='0.5' cy='0.5' r='0.5'%253E%253Cstop offset='0.5' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.625' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.75' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.875' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n01' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='1' y2='0.5'%253E%253Cstop offset='0' stop-color='oklch(1.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m01'%253E%253Crect x='0' y='0.5' width='0.5' height='0.5' fill='url(%2523r01)'/%253E%253C/mask%253E%253Crect x='0' y='0.5' width='0.5' height='0.5' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0' y='0.5' width='0.5' height='0.5' fill='url(%2523n01)' mask='url(%2523m01)'/%253E%253C/svg%253E%253Csvg x='8.3333%2525' y='8.3333%2525' width='83.3333%2525' height='83.3333%2525' viewBox='0 0 1 1' preserveAspectRatio='xMaxYMid meet' overflow='visible'%253E%253CradialGradient id='r10' gradientUnits='userSpaceOnUse' cx='0.5' cy='0.5' r='0.5'%253E%253Cstop offset='0.5' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.625' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.75' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.875' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n10' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='0' y2='0.5'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m10'%253E%253Crect x='0.5' y='0' width='0.5' height='0.5' fill='url(%2523r10)'/%253E%253C/mask%253E%253Crect x='0.5' y='0' width='0.5' height='0.5' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0.5' y='0' width='0.5' height='0.5' fill='url(%2523n10)' mask='url(%2523m10)'/%253E%253CradialGradient id='r11' gradientUnits='userSpaceOnUse' cx='0.5' cy='0.5' r='0.5'%253E%253Cstop offset='0.5' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.625' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.75' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.875' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n11' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='1' y2='0.5'%253E%253Cstop offset='0' stop-color='oklch(1.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m11'%253E%253Crect x='0.5' y='0.5' width='0.5' height='0.5' fill='url(%2523r11)'/%253E%253C/mask%253E%253Crect x='0.5' y='0.5' width='0.5' height='0.5' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0.5' y='0.5' width='0.5' height='0.5' fill='url(%2523n11)' mask='url(%2523m11)'/%253E%253C/svg%253E%253C/svg%253E%22 preserveAspectRatio=%22none%22 result=%22y%22/%3E%3CfeColorMatrix in=%22x%22 values=%221 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1%22 result=%22red%22/%3E%3CfeColorMatrix in=%22y%22 values=%220 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 1%22 result=%22green%22/%3E%3CfeComposite in=%22red%22 in2=%22green%22 operator=%22arithmetic%22 k2=%221%22 k3=%221%22 result=%22map%22/%3E%3CfeDisplacementMap in=%22SourceGraphic%22 in2=%22map%22 scale=%2224%22 xChannelSelector=%22R%22 yChannelSelector=%22G%22/%3E%3C/filter%3E%3C/svg%3E#lens")
@@ -281,6 +218,94 @@
       --ui-backdrop-filter-overlay: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22lens%22 color-interpolation-filters=%22sRGB%22%3E%3CfeImage href=%22data:image/svg+xml,%253Csvg xmlns='http://www.w3.org/2000/svg' width='100%2525' height='100%2525'%253E%253Crect width='100%2525' height='100%2525' fill='oklch(0.59987 0 0)'/%253E%253ClinearGradient id='near' x2='1' y2='0'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='0.25' stop-color='oklch(0.34070 0 0)'/%253E%253Cstop offset='0.5' stop-color='oklch(0.48906 0 0)'/%253E%253Cstop offset='0.75' stop-color='oklch(0.57268 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.59987 0 0)'/%253E%253C/linearGradient%253E%253ClinearGradient id='far' x2='1' y2='0'%253E%253Cstop offset='0' stop-color='oklch(0.59987 0 0)'/%253E%253Cstop offset='0.25' stop-color='oklch(0.62675 0 0)'/%253E%253Cstop offset='0.5' stop-color='oklch(0.70576 0 0)'/%253E%253Cstop offset='0.75' stop-color='oklch(0.82968 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)'/%253E%253C/linearGradient%253E%253Csvg x='8.3333%2525' overflow='visible'%253E%253Crect width='20' height='100%2525' fill='url(%2523near)'/%253E%253C/svg%253E%253Csvg x='91.6667%2525' overflow='visible'%253E%253Crect x='-20' width='20' height='100%2525' fill='url(%2523far)'/%253E%253C/svg%253E%253Csvg x='8.3333%2525' y='8.3333%2525' overflow='visible'%253E%253CradialGradient id='r0' gradientUnits='userSpaceOnUse' cx='28' cy='28' r='28'%253E%253Cstop offset='0.2857' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.4643' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.6429' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.8214' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n0' gradientUnits='userSpaceOnUse' x1='0' x2='28' y1='0' y2='0'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m0'%253E%253Crect x='0' y='0' width='28' height='28' fill='url(%2523r0)'/%253E%253C/mask%253E%253Crect x='0' y='0' width='28' height='28' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0' y='0' width='28' height='28' fill='url(%2523n0)' mask='url(%2523m0)'/%253E%253C/svg%253E%253Csvg x='91.6667%2525' y='8.3333%2525' overflow='visible'%253E%253CradialGradient id='r1' gradientUnits='userSpaceOnUse' cx='-28' cy='28' r='28'%253E%253Cstop offset='0.2857' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.4643' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.6429' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.8214' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n1' gradientUnits='userSpaceOnUse' x1='0' x2='-28' y1='0' y2='0'%253E%253Cstop offset='0' stop-color='oklch(1.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m1'%253E%253Crect x='-28' y='0' width='28' height='28' fill='url(%2523r1)'/%253E%253C/mask%253E%253Crect x='-28' y='0' width='28' height='28' fill='oklch(0.59987 0 0)'/%253E%253Crect x='-28' y='0' width='28' height='28' fill='url(%2523n1)' mask='url(%2523m1)'/%253E%253C/svg%253E%253Csvg x='8.3333%2525' y='91.6667%2525' overflow='visible'%253E%253CradialGradient id='r2' gradientUnits='userSpaceOnUse' cx='28' cy='-28' r='28'%253E%253Cstop offset='0.2857' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.4643' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.6429' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.8214' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n2' gradientUnits='userSpaceOnUse' x1='0' x2='28' y1='0' y2='0'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m2'%253E%253Crect x='0' y='-28' width='28' height='28' fill='url(%2523r2)'/%253E%253C/mask%253E%253Crect x='0' y='-28' width='28' height='28' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0' y='-28' width='28' height='28' fill='url(%2523n2)' mask='url(%2523m2)'/%253E%253C/svg%253E%253Csvg x='91.6667%2525' y='91.6667%2525' overflow='visible'%253E%253CradialGradient id='r3' gradientUnits='userSpaceOnUse' cx='-28' cy='-28' r='28'%253E%253Cstop offset='0.2857' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.4643' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.6429' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.8214' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n3' gradientUnits='userSpaceOnUse' x1='0' x2='-28' y1='0' y2='0'%253E%253Cstop offset='0' stop-color='oklch(1.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m3'%253E%253Crect x='-28' y='-28' width='28' height='28' fill='url(%2523r3)'/%253E%253C/mask%253E%253Crect x='-28' y='-28' width='28' height='28' fill='oklch(0.59987 0 0)'/%253E%253Crect x='-28' y='-28' width='28' height='28' fill='url(%2523n3)' mask='url(%2523m3)'/%253E%253C/svg%253E%253C/svg%253E%22 preserveAspectRatio=%22none%22 result=%22x%22/%3E%3CfeImage href=%22data:image/svg+xml,%253Csvg xmlns='http://www.w3.org/2000/svg' width='100%2525' height='100%2525'%253E%253Crect width='100%2525' height='100%2525' fill='oklch(0.59987 0 0)'/%253E%253ClinearGradient id='near' x2='0' y2='1'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='0.25' stop-color='oklch(0.34070 0 0)'/%253E%253Cstop offset='0.5' stop-color='oklch(0.48906 0 0)'/%253E%253Cstop offset='0.75' stop-color='oklch(0.57268 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.59987 0 0)'/%253E%253C/linearGradient%253E%253ClinearGradient id='far' x2='0' y2='1'%253E%253Cstop offset='0' stop-color='oklch(0.59987 0 0)'/%253E%253Cstop offset='0.25' stop-color='oklch(0.62675 0 0)'/%253E%253Cstop offset='0.5' stop-color='oklch(0.70576 0 0)'/%253E%253Cstop offset='0.75' stop-color='oklch(0.82968 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)'/%253E%253C/linearGradient%253E%253Csvg y='8.3333%2525' overflow='visible'%253E%253Crect width='100%2525' height='20' fill='url(%2523near)'/%253E%253C/svg%253E%253Csvg y='91.6667%2525' overflow='visible'%253E%253Crect y='-20' width='100%2525' height='20' fill='url(%2523far)'/%253E%253C/svg%253E%253Csvg x='8.3333%2525' y='8.3333%2525' overflow='visible'%253E%253CradialGradient id='r0' gradientUnits='userSpaceOnUse' cx='28' cy='28' r='28'%253E%253Cstop offset='0.2857' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.4643' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.6429' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.8214' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n0' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='0' y2='28'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m0'%253E%253Crect x='0' y='0' width='28' height='28' fill='url(%2523r0)'/%253E%253C/mask%253E%253Crect x='0' y='0' width='28' height='28' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0' y='0' width='28' height='28' fill='url(%2523n0)' mask='url(%2523m0)'/%253E%253C/svg%253E%253Csvg x='91.6667%2525' y='8.3333%2525' overflow='visible'%253E%253CradialGradient id='r1' gradientUnits='userSpaceOnUse' cx='-28' cy='28' r='28'%253E%253Cstop offset='0.2857' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.4643' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.6429' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.8214' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n1' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='0' y2='28'%253E%253Cstop offset='0' stop-color='oklch(0.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(0.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m1'%253E%253Crect x='-28' y='0' width='28' height='28' fill='url(%2523r1)'/%253E%253C/mask%253E%253Crect x='-28' y='0' width='28' height='28' fill='oklch(0.59987 0 0)'/%253E%253Crect x='-28' y='0' width='28' height='28' fill='url(%2523n1)' mask='url(%2523m1)'/%253E%253C/svg%253E%253Csvg x='8.3333%2525' y='91.6667%2525' overflow='visible'%253E%253CradialGradient id='r2' gradientUnits='userSpaceOnUse' cx='28' cy='-28' r='28'%253E%253Cstop offset='0.2857' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.4643' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.6429' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.8214' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n2' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='0' y2='-28'%253E%253Cstop offset='0' stop-color='oklch(1.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m2'%253E%253Crect x='0' y='-28' width='28' height='28' fill='url(%2523r2)'/%253E%253C/mask%253E%253Crect x='0' y='-28' width='28' height='28' fill='oklch(0.59987 0 0)'/%253E%253Crect x='0' y='-28' width='28' height='28' fill='url(%2523n2)' mask='url(%2523m2)'/%253E%253C/svg%253E%253Csvg x='91.6667%2525' y='91.6667%2525' overflow='visible'%253E%253CradialGradient id='r3' gradientUnits='userSpaceOnUse' cx='-28' cy='-28' r='28'%253E%253Cstop offset='0.2857' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253Cstop offset='0.4643' stop-color='oklch(1.00000 0 0)' stop-opacity='0.0625'/%253E%253Cstop offset='0.6429' stop-color='oklch(1.00000 0 0)' stop-opacity='0.25'/%253E%253Cstop offset='0.8214' stop-color='oklch(1.00000 0 0)' stop-opacity='0.5625'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='1'/%253E%253C/radialGradient%253E%253ClinearGradient id='n3' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='0' y2='-28'%253E%253Cstop offset='0' stop-color='oklch(1.00000 0 0)'/%253E%253Cstop offset='1' stop-color='oklch(1.00000 0 0)' stop-opacity='0'/%253E%253C/linearGradient%253E%253Cmask id='m3'%253E%253Crect x='-28' y='-28' width='28' height='28' fill='url(%2523r3)'/%253E%253C/mask%253E%253Crect x='-28' y='-28' width='28' height='28' fill='oklch(0.59987 0 0)'/%253E%253Crect x='-28' y='-28' width='28' height='28' fill='url(%2523n3)' mask='url(%2523m3)'/%253E%253C/svg%253E%253C/svg%253E%22 preserveAspectRatio=%22none%22 result=%22y%22/%3E%3CfeColorMatrix in=%22x%22 values=%221 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1%22 result=%22red%22/%3E%3CfeColorMatrix in=%22y%22 values=%220 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 1%22 result=%22green%22/%3E%3CfeComposite in=%22red%22 in2=%22green%22 operator=%22arithmetic%22 k2=%221%22 k3=%221%22 result=%22map%22/%3E%3CfeDisplacementMap in=%22SourceGraphic%22 in2=%22map%22 scale=%2264%22 xChannelSelector=%22R%22 yChannelSelector=%22G%22/%3E%3C/filter%3E%3C/svg%3E#lens")
         blur(0.5rem) saturate(1.8);
     }
+  }
+
+  @media (prefers-contrast: more) {
+    :where(
+      html:not(.ui-contrast-normal),
+      html:not(.ui-contrast-normal) .ui-scope
+    ) {
+      --ui-backdrop-bg-color: revert-layer;
+      --ui-backdrop-filter-control: initial;
+      --ui-backdrop-filter-overlay: initial;
+      --ui-backdrop-filter-scroll-edge: initial;
+      --ui-border-color: revert-layer;
+      --ui-border-color-raised: initial;
+      --ui-button-outlined-bg-color: initial;
+      --ui-button-selected-bg-color: initial;
+      --ui-critical: light-dark(
+        oklch(0.594 0.233 24.7),
+        oklch(0.698 0.193 22.1)
+      );
+      --ui-field-bg-color: initial;
+      --ui-info: light-dark(oklch(0.573 0.215 260.6), oklch(0.756 0.135 244.3));
+      --ui-primary-source: light-dark(
+        oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
+        oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
+      );
+      --ui-range-thumb-active-bg-color: initial;
+      --ui-range-thumb-bg-color: initial;
+      --ui-success: light-dark(
+        oklch(0.549 0.161 147.4),
+        oklch(0.784 0.197 147.2)
+      );
+      --ui-surface-image-raised: initial;
+      --ui-surface-overlay: initial;
+      --ui-switch-accent: light-dark(
+        oklch(0.549 0.161 147.4),
+        oklch(0.784 0.197 147.2)
+      );
+      --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
+      --ui-switch-thumb-active-bg-color: initial;
+      --ui-tabs-selected-bg-color: initial;
+      --ui-toast-bg-color: initial;
+      --ui-toggle-group-bg-color: initial;
+      --ui-toggle-group-border-color: initial;
+      --ui-toggle-group-selected-bg-color: initial;
+      --ui-toggle-group-selected-inset: initial;
+      --ui-toggle-group-selected-text-color: initial;
+      --ui-warning: light-dark(oklch(0.581 0.163 46), oklch(0.789 0.144 56.5));
+    }
+  }
+
+  :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
+    --ui-backdrop-bg-color: revert-layer;
+    --ui-backdrop-filter-control: initial;
+    --ui-backdrop-filter-overlay: initial;
+    --ui-backdrop-filter-scroll-edge: initial;
+    --ui-border-color: revert-layer;
+    --ui-border-color-raised: initial;
+    --ui-button-outlined-bg-color: initial;
+    --ui-button-selected-bg-color: initial;
+    --ui-critical: light-dark(oklch(0.594 0.233 24.7), oklch(0.698 0.193 22.1));
+    --ui-field-bg-color: initial;
+    --ui-info: light-dark(oklch(0.573 0.215 260.6), oklch(0.756 0.135 244.3));
+    --ui-primary-source: light-dark(
+      oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
+      oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
+    );
+    --ui-range-thumb-active-bg-color: initial;
+    --ui-range-thumb-bg-color: initial;
+    --ui-success: light-dark(
+      oklch(0.549 0.161 147.4),
+      oklch(0.784 0.197 147.2)
+    );
+    --ui-surface-image-raised: initial;
+    --ui-surface-overlay: initial;
+    --ui-switch-accent: light-dark(
+      oklch(0.549 0.161 147.4),
+      oklch(0.784 0.197 147.2)
+    );
+    --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
+    --ui-switch-thumb-active-bg-color: initial;
+    --ui-tabs-selected-bg-color: initial;
+    --ui-toast-bg-color: initial;
+    --ui-toggle-group-bg-color: initial;
+    --ui-toggle-group-border-color: initial;
+    --ui-toggle-group-selected-bg-color: initial;
+    --ui-toggle-group-selected-inset: initial;
+    --ui-toggle-group-selected-text-color: initial;
+    --ui-warning: light-dark(oklch(0.581 0.163 46), oklch(0.789 0.144 56.5));
   }
 
   @media (prefers-reduced-transparency: reduce) {

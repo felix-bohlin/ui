@@ -2287,6 +2287,32 @@
     "kind": "optional",
     "type": "dimension"
   },
+  "--ui-toggle-group-bg-color": {
+    "fallback": "var(--ui-surface)",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-toggle-group-border-color": {
+    "fallback": "var(--ui-control-border-color, var(--ui-border-color))",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-toggle-group-selected-bg-color": {
+    "fallback": "var(--ui-selected, var(--ui-primary))",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-toggle-group-selected-inset": {
+    "fallback": "0px",
+    "kind": "optional",
+    "presence": true,
+    "type": "dimension"
+  },
+  "--ui-toggle-group-selected-text-color": {
+    "fallback": "var(--ui-on-selected, var(--ui-on-primary))",
+    "kind": "optional",
+    "type": "color"
+  },
   "--ui-tooltip-bg-color": {
     "fallback": "var(--ui-surface-inverse)",
     "kind": "optional",
@@ -2626,6 +2652,11 @@
     "fallback": "var(--_thumb-bg-color)",
     "kind": "optional",
     "type": "color"
+  },
+  "--ui-switch-thumb-aspect-ratio": {
+    "fallback": "1",
+    "kind": "optional",
+    "type": "number"
   },
   "--ui-switch-thumb-border-color": {
     "fallback": "var(--_thumb-bg-color)",

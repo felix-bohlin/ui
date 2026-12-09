@@ -30,6 +30,11 @@ export default {
       "Size the checked thumb grows to. The size classes and a `List` or `Menu` set `--ui-switch-thumb-checked-size` to `auto`, where it grows to the track height less four border widths.",
     kind: "output",
   },
+  "--_thumb-inline-size": {
+    description:
+      "Width of the thumb: `--_thumb-size` times `--ui-switch-thumb-aspect-ratio`, else `--_thumb-size` for a round thumb.",
+    kind: "output",
+  },
   "--_thumb-inset": {
     description: "Gap between the thumb and the track edge.",
     kind: "output",
@@ -45,7 +50,8 @@ export default {
     kind: "output",
   },
   "--_thumb-size": {
-    description: "Width and height of the thumb. Set by the size classes.",
+    description:
+      "Height of the thumb, and its width unless the theme sets `--ui-switch-thumb-aspect-ratio`. Set by the size classes.",
     kind: "input",
   },
   "--_track-bg-color": {

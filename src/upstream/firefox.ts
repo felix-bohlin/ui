@@ -67,7 +67,7 @@ export const firefox = [
     tracker: { component: "Layout: Positioned", kind: "bugzilla" },
     tracks: { engineBug: "FIREFOX_SELF_RTL" },
     workaround:
-      "None in the component CSS. The overlay scenarios it breaks carry `failingIn` in `tests/e2e/stress-overlays.ts`, and the `firefox-rtl-menu` example on `/dev/todo` shows it in a Menu.",
+      "None in the component CSS. The overlay scenarios it breaks carry `failingIn` in `tests/e2e/stress-overlays.ts`, and the example at `/dev/todo/example/firefox-rtl-menu/` shows it in a Menu.",
   },
   {
     actual:
@@ -101,7 +101,7 @@ export const firefox = [
     },
     tracks: { engineBug: "FIREFOX_STALE_FALLBACK_OPACITY" },
     workaround:
-      "None. The tooltip scenarios it breaks carry `failingIn` in `tests/e2e/stress-overlays.ts`, and the `firefox-tooltip-fade` example on `/dev/todo` shows it.",
+      "None. The tooltip scenarios it breaks carry `failingIn` in `tests/e2e/stress-overlays.ts`, and the example at `/dev/todo/example/firefox-tooltip-fade/` shows it.",
   },
   {
     actual: "The overlay sits below the header by the page scroll: 1000px.",

@@ -29,13 +29,15 @@ const SEVERITY = {
 } as const
 
 const fixedWhen = ({ tracks }: UpstreamBug) =>
-  "engineBug" in tracks
-    ? `Its repro in \`tests/e2e/engines.spec.ts\`, under \`${tracks.engineBug}\` of \`tests/expectations.ts\`, fails with "expected to fail but passed": remove the reason, its uses and this entry.`
-    : "test" in tracks
-      ? `"${tracks.test}" in \`tests/unit/tooling-bugs.test.ts\` fails: remove the workaround it names, the test and this entry.`
-      : "diagnostic" in tracks
-        ? `\`tests/unit/framework-diagnostics.test.ts\` fails on the unused \`${tracks.diagnostic}\` in \`tests/unit/framework-diagnostics-allowlist.json\`: remove it and this entry.`
-        : `Nothing fails on its own: the TODO item that starts "${tracks.todo}" says how to check it.`
+  !tracks
+    ? "Nothing in the repo works around it, so nothing fails when it's fixed. Once it has a repro, record it as an expected failure in `tests/expectations.ts` and track that."
+    : "engineBug" in tracks
+      ? `Its repro in \`tests/e2e/engines.spec.ts\`, under \`${tracks.engineBug}\` of \`tests/expectations.ts\`, fails with "expected to fail but passed": remove the reason, its uses and this entry.`
+      : "test" in tracks
+        ? `"${tracks.test}" in \`tests/unit/tooling-bugs.test.ts\` fails: remove the workaround it names, the test and this entry.`
+        : "diagnostic" in tracks
+          ? `\`tests/unit/framework-diagnostics.test.ts\` fails on the unused \`${tracks.diagnostic}\` in \`tests/unit/framework-diagnostics-allowlist.json\`: remove it and this entry.`
+          : `Nothing fails on its own: the TODO item that starts "${tracks.todo}" says how to check it.`
 
 const actionOf = (bug: UpstreamBug) =>
   bug.status === "to comment on"

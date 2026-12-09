@@ -204,9 +204,8 @@ export const webkit = [
     title:
       "A scroll-driven animation on a view timeline keeps the page rendering frames while nothing changes",
     tracker: { component: "Animations", kind: "webkit" },
-    tracks: { todo: "Range: in WebKit, the fill animation" },
     workaround:
-      "None yet. Once there is a repro, add its reason to `tests/expectations.ts` with the repro in `tests/e2e/engines.spec.ts`.",
+      "None yet. The fill animation is in `packages/opui/css/components/range.css`, and the Theme builder's two Range inputs in `src/components/ThemeBuilder/PreviewSpecimen.astro`. Once there is a repro, add its reason to `tests/expectations.ts` with the repro in `tests/e2e/engines.spec.ts`.",
   },
   {
     actual:

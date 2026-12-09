@@ -25,6 +25,6 @@ export type UpstreamBug = {
   summary: string
   title: string
   tracker: Tracker
-  tracks: Tracks
+  tracks?: Tracks
   workaround: string
 }

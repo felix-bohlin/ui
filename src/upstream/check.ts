@@ -23,7 +23,10 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
     }
   }
   const tracking = (key: string, value: string) =>
-    bugs.filter((bug) => (bug.tracks as Record<string, string>)[key] === value)
+    bugs.filter(
+      (bug) =>
+        (bug.tracks as Record<string, string> | undefined)?.[key] === value,
+    )
   for (const { engine, name } of repo.engineBugs) {
     const entries = tracking("engineBug", name)
     if (entries.length !== 1) {
@@ -49,7 +52,13 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
   }
   for (const bug of bugs) {
     const { tracks } = bug
-    if ("diagnostic" in tracks) {
+    if (!tracks) {
+      if (bug.status !== "needs a repro") {
+        problems.push(
+          `${bug.id}: is "${bug.status}" and tracks nothing in the repo: record it as an expected failure in tests/expectations.ts or a test in tests/unit/tooling-bugs.test.ts, and track that`,
+        )
+      }
+    } else if ("diagnostic" in tracks) {
       if (!repo.diagnostics.includes(tracks.diagnostic)) {
         problems.push(
           `${bug.id}: tracks the diagnostic "${tracks.diagnostic}", which tests/unit/framework-diagnostics-allowlist.json doesn't allow: track its pattern, or remove the entry once the framework has fixed it`,
@@ -95,7 +104,12 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
         )
       }
     }
-    if ("engineBug" in tracks && files && !files.includes("index.html")) {
+    if (
+      tracks &&
+      "engineBug" in tracks &&
+      files &&
+      !files.includes("index.html")
+    ) {
       problems.push(
         `${bug.id}: an engine bug's test case is one page: name it src/upstream/cases/${bug.id}/index.html`,
       )

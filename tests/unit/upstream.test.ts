@@ -100,12 +100,15 @@ test("the upstream check flags a registry out of step with the repo", () => {
           status: "needs a repro",
           tracks: { todo: "Range: nowhere" },
         }),
+        bug({ id: "webkit-g", tracks: undefined }),
+        bug({ id: "webkit-h", status: "needs a repro", tracks: undefined }),
       ],
       {
         cases: {
           "firefox-b": ["repro.mjs"],
           "orphan-e": ["index.html"],
           "webkit-a": ["index.html"],
+          "webkit-g": ["index.html"],
         },
         diagnostics: ["^here"],
         engineBugs: [
@@ -130,6 +133,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
     'vue-f: tracks the diagnostic "^gone", which tests/unit/framework-diagnostics-allowlist.json doesn\'t allow: track its pattern, or remove the entry once the framework has fixed it',
     'vue-f: is "filed" without the report it belongs to: put that report first in issues',
     'range-d: tracks the TODO item starting "Range: nowhere", which matches 0 open items in TODO.md: quote the start of exactly one, or remove the entry once the item is done',
+    'webkit-g: is "to file" and tracks nothing in the repo: record it as an expected failure in tests/expectations.ts or a test in tests/unit/tooling-bugs.test.ts, and track that',
     'src/upstream/cases/orphan-e/: no entry in src/upstream/ has the id "orphan-e": add one, or delete the folder',
   ])
 })

@@ -24,7 +24,7 @@ Classes for the space between components, in columns, rows and grids.
 - Media: `.ui-layout-media`. A media object: a fixed-size start, such as an avatar, next to text that fills the rest and wraps instead of widening the row.
 - Placement: `block-end` (`.ui-block-end`), `block-start` (default). Where `.ui-layout-scroll-edge` sticks: to the top of the scroll area, or to the bottom, where its tint fades upward.
 - Row: `.ui-layout-row`. A wrapping row with its children centered vertically. On a `ul` or `ol` it also drops the list bullets and margins.
-- Scroll edge: `.ui-layout-scroll-edge`. A band that sticks to the top of the scroll area, or to the bottom with `placement`, and centers a floating `Toolbar` or `TabBar`. Content that scrolls under it fades into a tint of `--ui-surface` toward the edge, and blurs with `--ui-backdrop-filter-scroll-edge` when a theme sets it, like the scroll edge effect of Apple's Liquid Glass.
+- Scroll edge: `.ui-layout-scroll-edge`. A band that sticks to the top of the scroll area, or to the bottom with `placement`, and centers a `Toolbar` or `TabBar`. Content that scrolls under it fades into a tint of `--ui-surface` toward the edge, and blurs when a theme sets `--ui-backdrop-filter-scroll-edge`.
 - Spread: `.ui-spread`. Pushes the children of `.ui-layout-row` to its two ends, for a page header with a heading group and its actions.
 - Sticky: `.ui-sticky`. On a child of `.ui-layout-columns`, keeps it in view at `--_sticky-inset` from the top while the other column scrolls, once the columns sit side by side.
 - Stretch: `.ui-stretch`. Stretches the columns of `.ui-layout-grid` over the row when there are fewer children than fit, instead of leaving the rest empty.

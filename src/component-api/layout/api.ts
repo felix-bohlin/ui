@@ -89,7 +89,7 @@ export default {
     {
       class: ".ui-layout-scroll-edge",
       description:
-        "A band that sticks to the top of the scroll area, or to the bottom with `placement`, and centers a floating `Toolbar` or `TabBar`. Content that scrolls under it fades into a tint of `--ui-surface` toward the edge, and blurs with `--ui-backdrop-filter-scroll-edge` when a theme sets it, like the scroll edge effect of Apple's Liquid Glass.",
+        "A band that sticks to the top of the scroll area, or to the bottom with `placement`, and centers a `Toolbar` or `TabBar`. Content that scrolls under it fades into a tint of `--ui-surface` toward the edge, and blurs when a theme sets `--ui-backdrop-filter-scroll-edge`.",
       group: "Scroll edge",
       prop: "scrollEdge",
     },

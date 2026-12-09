@@ -130,17 +130,12 @@ export const keywords = ["columns", "container", "grid", "stack"]
   <section id="scroll-edge">
     <h2>Scroll edge</h2>
     <p>
-      Put a floating <DocLink href="/components/toolbar">Toolbar</DocLink> or
-      <DocLink href="/components/tab-bar">TabBar</DocLink> in a
-      <code>.ui-layout-scroll-edge</code>, the first or last child of the scroll
-      area. It sticks to the top, or to the bottom with
-      <code>.ui-block-end</code>, and content that scrolls under it fades into
-      the page toward the edge, like the scroll edge effect of Apple's Liquid
-      Glass. A theme can blur that content too, with
-      <code>--ui-backdrop-filter-scroll-edge</code>, as the liquid glass theme
-      does. Set how far the fade reaches past the band with
-      <code>--_extent</code>, and its tint with <code>--_bg-color</code> when
-      the scroll area sits on another surface than the page.
+      <code>.ui-layout-scroll-edge</code> keeps a
+      <DocLink href="/components/toolbar">Toolbar</DocLink> or
+      <DocLink href="/components/tab-bar">TabBar</DocLink> in view at the top of
+      a scroll area, or at the bottom with <code>.ui-block-end</code>, and fades
+      the content that scrolls under it. Make it the first or last child of the
+      scroll area.
     </p>
     <AutoExample name="ScrollEdge" />
   </section>

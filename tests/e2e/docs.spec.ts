@@ -1168,7 +1168,7 @@ test.describe("the theme quick controls", () => {
 
     await quick(page)
       .locator('select[name="theme-preset"]')
-      .selectOption("liquid-glass")
+      .selectOption("bootstrap")
     await expect(
       corners(page).getByRole("radio", { checked: true }),
     ).toHaveCount(0)

@@ -586,6 +586,19 @@ const { link } = Astro.locals
     animation-timeline: scroll();
   }
 
+  :global(body) {
+    animation-name: release-scroll-anchor;
+    animation-range: 0 150px;
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes release-scroll-anchor {
+    from,
+    to {
+      overflow-anchor: none;
+    }
+  }
+
   @keyframes shrink-padding {
     to {
       padding: var(--size-3) var(--site-gap);

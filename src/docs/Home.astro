@@ -12,6 +12,7 @@ import AstroLogo from "../components/AstroLogo.astro"
 import ComponentCard from "../components/ComponentShowcase/ComponentCard.astro"
 import ComponentShowcase from "../components/ComponentShowcase/ComponentShowcase.astro"
 import Html5Logo from "../components/Html5Logo.astro"
+import LayerSection from "../components/LayerSection.astro"
 import NunjucksLogo from "../components/NunjucksLogo.astro"
 import ReactLogo from "../components/ReactLogo.astro"
 import Scenery from "../components/Scenery.astro"
@@ -27,7 +28,6 @@ import { formatInline } from "../utils/format-inline"
 import { FRAMEWORKS, hrefFor, type FrameworkId } from "../utils/framework"
 import { posts } from "../utils/blog-posts"
 import { releaseVersion } from "../utils/release"
-import { themeTokens } from "../utils/theme-tokens"
 
 const description = "Design system. Components. Modern HTML & CSS."
 
@@ -46,10 +46,6 @@ const FRAMEWORK_BRANDING: Record<FrameworkId, { Logo: typeof AstroLogo }> = {
   svelte: { Logo: SvelteLogo },
   vue: { Logo: VueLogo },
 }
-
-const globalTokens = themeTokens().filter(
-  (token) => token.tier === "global" && !token.perComponent,
-).length
 
 const featuredBlocks = allBlocks.filter((block) =>
   [
@@ -81,6 +77,8 @@ const dimensions = [
 ]
 
 const steps = Array.from({ length: 16 }, (_, i) => i + 1)
+
+const layers = ["components", "blocks", "theme", "posts"]
 ---
 
 <Default description={description}>
@@ -174,33 +172,33 @@ const steps = Array.from({ length: 16 }, (_, i) => i + 1)
     </section>
 
     <div class="sheets">
-      <section class="sheet" aria-labelledby="components-heading">
-        <header class="sheet-header">
-          <h2 class="ui-h2" id="components-heading">Components</h2>
-          <p>
-            {components.length} components in plain CSS. Read them, override
-            them, make them yours.
-          </p>
-        </header>
+      <nav class="layer-order" aria-label="Sections">
+        <code>
+          <span class="layer-at" aria-hidden="true">@layer</span>
+          {layers.map((layer, index) => <span
+            ><a href={`#${layer}`}>{layer}</a
+            ><span class="layer-punc" aria-hidden="true"
+              >{index < layers.length - 1 ? "," : ";"}</span
+            ></span
+          >)}
+        </code>
+      </nav>
 
+      <LayerSection
+        layer="components"
+        label="Components"
+        href={link("/components")}
+        more={`Browse all ${components.length} components`}
+      >
         <ComponentShowcase />
+      </LayerSection>
 
-        <div class="hero-ctas">
-          <Button href={link("/components")} variant="outlined" color="primary">
-            Browse all {components.length} components
-          </Button>
-        </div>
-      </section>
-
-      <section class="sheet" aria-labelledby="blocks-heading">
-        <header class="sheet-header">
-          <h2 class="ui-h2" id="blocks-heading">Blocks</h2>
-          <p>
-            {allBlocks.length} pages and sections built from the components,
-            from sign-in forms to dashboards.
-          </p>
-        </header>
-
+      <LayerSection
+        layer="blocks"
+        label="Blocks"
+        href={link("/blocks")}
+        more={`Browse all ${allBlocks.length} blocks`}
+      >
         <Carousel
           aria-label="Blocks"
           class="block-showcase showcase-grid"
@@ -222,23 +220,14 @@ const steps = Array.from({ length: 16 }, (_, i) => i + 1)
             </div>
           </ComponentCard>)}
         </Carousel>
+      </LayerSection>
 
-        <div class="hero-ctas">
-          <Button href={link("/blocks")} variant="outlined" color="primary">
-            Browse all {allBlocks.length} blocks
-          </Button>
-        </div>
-      </section>
-
-      <section class="sheet" aria-labelledby="spec-heading">
-        <header class="sheet-header">
-          <h2 class="ui-h2" id="spec-heading">Build your theme</h2>
-          <p>
-            Three choices drive most of the {globalTokens} global tokens. Try
-            it.
-          </p>
-        </header>
-
+      <LayerSection
+        layer="theme"
+        label="Build your theme"
+        href={builderHref}
+        more="Open the theme builder"
+      >
         <div class="bench">
           <div class="knobs">
             <ThemeQuickControls />
@@ -283,14 +272,14 @@ const steps = Array.from({ length: 16 }, (_, i) => i + 1)
             />
           </div>
         </div>
-      </section>
+      </LayerSection>
 
-      <section class="sheet" aria-labelledby="blog-heading">
-        <header class="sheet-header">
-          <h2 class="ui-h2" id="blog-heading">Then JavaScript, now CSS</h2>
-          <p>Short posts on the new CSS inside each component.</p>
-        </header>
-
+      <LayerSection
+        layer="posts"
+        label="Then JavaScript, now CSS"
+        href={link("/blog")}
+        more={`Read all ${posts.length} posts`}
+      >
         <Carousel
           aria-label="Posts"
           class="blog-showcase showcase-grid"
@@ -332,13 +321,7 @@ const steps = Array.from({ length: 16 }, (_, i) => i + 1)
             </article>
           </li>)}
         </Carousel>
-
-        <div class="hero-ctas">
-          <Button href={link("/blog")} variant="outlined" color="primary">
-            Read all {posts.length} posts
-          </Button>
-        </div>
-      </section>
+      </LayerSection>
     </div>
   </main>
 </Default>
@@ -491,35 +474,72 @@ const steps = Array.from({ length: 16 }, (_, i) => i + 1)
     );
   }
 
-  .sheet {
-    padding-block: var(--size-8);
+  .layer-order {
+    backdrop-filter: blur(12px);
+    background-color: oklch(from var(--ui-surface) l c h / 80%);
+    border-block-end: 1px solid var(--blueprint-line-major);
+    font-family: var(--ui-font-family-code);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    inset-block-start: 3rem;
+    margin-block-start: var(--size-8);
+    padding-block: var(--size-3);
+    position: sticky;
+    scroll-target-group: auto;
+    z-index: 3;
 
-    & + .sheet {
-      border-block-start: 1px solid var(--blueprint-line-major);
+    code {
+      background: none;
+      display: flex;
+      flex-wrap: wrap;
+      font-size: inherit;
+      gap: 0 1ch;
+      padding: 0;
+    }
+
+    a {
+      color: var(--ui-text-strong);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &:target-current {
+        color: var(--ui-primary-text);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.25em;
+      }
+    }
+
+    @media (width < 600px) {
+      container-type: inline-size;
+      padding-block: var(--size-2);
+
+      code {
+        flex-wrap: nowrap;
+        font-size: min(var(--font-size-1), 100cqi / 24.5);
+        overflow-x: auto;
+        scrollbar-width: none;
+        white-space: nowrap;
+      }
     }
 
     @media (width >= 900px) {
-      padding-block: var(--size-10);
+      inset-block-start: 3.5rem;
+    }
+
+    @media (width >= 1140px) {
+      inset-block-start: 4.5rem;
     }
   }
 
-  .sheet-header {
-    display: grid;
-    gap: var(--size-3);
-    margin-block-end: var(--size-6);
-    max-inline-size: 60ch;
+  .layer-at {
+    color: var(--ui-primary-text);
+  }
 
-    h2 {
-      margin: 0;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    code {
-      font-size: 0.9em;
-    }
+  .layer-punc {
+    color: var(--blueprint-ink);
   }
 
   /* Hero */

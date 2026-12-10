@@ -76,7 +76,7 @@ export const pages = {
       "interest-invokers":
         "Without interest invokers, a tooltip on the copy button shows while the button is hovered or has keyboard focus, and the compat layer hides it while the Copied label shows.",
       overlay:
-        "Without `overlay`, the page can cover the Copied label while it slides back.",
+        "Without `overlay`, the Copied label disappears at once instead of sliding back, even in a browser that animates `display`.",
       "popover-hint":
         'Without `popover="hint"`, the tooltip on the copy button is a manual popover, which the compat layer still shows on hover and focus.',
     },
@@ -130,7 +130,7 @@ export const pages = {
       "display-animation":
         "Without display animation, the select picker closes without fading.",
       overlay:
-        "Without `overlay`, the page can cover the select picker while it fades out.",
+        "Without `overlay`, the select picker closes without fading, even in a browser that animates `display`.",
       "reading-flow":
         "Without `reading-flow`, Tab and screen readers follow the markup, so write the top and start parts before the control.",
     },
@@ -170,7 +170,7 @@ export const pages = {
       "display-animation":
         "Without display animation, the menu disappears at once instead of fading out.",
       overlay:
-        "Without `overlay`, the page can cover the menu while it fades out.",
+        "Without `overlay`, the menu disappears at once instead of fading out, even in a browser that animates `display`.",
     },
     title: "Menu",
   },

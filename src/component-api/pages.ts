@@ -116,7 +116,7 @@ export const pages = {
       "display-animation":
         "Without display animation, the dialog disappears at once instead of fading out.",
       overlay:
-        "Without `overlay`, the backdrop disappears as soon as the dialog starts to close, and the page can cover the dialog while it fades out.",
+        "Without `overlay`, the dialog and its backdrop disappear at once when it closes, even in a browser that animates `display`.",
     },
     features: { core: ["overflow-clip", "scrollbar-gutter"] },
     title: "Dialog",
@@ -140,7 +140,7 @@ export const pages = {
       "display-animation":
         "Without display animation, the drawer disappears at once instead of sliding out.",
       overlay:
-        "Without `overlay`, the backdrop disappears as soon as the drawer starts to close, and the page can cover the drawer while it slides out.",
+        "Without `overlay`, the drawer and its backdrop disappear at once when it closes, even in a browser that animates `display`.",
     },
     features: { core: ["scrollbar-gutter"] },
     title: "Drawer",

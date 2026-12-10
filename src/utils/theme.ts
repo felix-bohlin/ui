@@ -43,10 +43,11 @@ const HANDBACK = [
   "--ui-border-color",
   "--ui-field-border-color",
   "--ui-field-helper-text-color",
-  "--ui-focus-border-color",
   "--ui-focus-ring-color",
   "--ui-text-subtle",
 ]
+
+const UNSET = ["--ui-focus-border-color"]
 
 export const BRAND_SWATCHES = [
   { label: "Red", value: "oklch(0.626 0.193 23)" },
@@ -171,8 +172,11 @@ export const customCss = (tokens: ThemeTokens, icons?: IconBlock | null) => {
     : []
   const entries = all.filter((entry) => !iconEntries.includes(entry))
   const handback = entries
-    .filter(([name]) => HANDBACK.includes(name))
-    .map(([name]): [string, string] => [name, "revert-layer"])
+    .filter(([name]) => HANDBACK.includes(name) || UNSET.includes(name))
+    .map(([name]): [string, string] => [
+      name,
+      UNSET.includes(name) ? "initial" : "revert-layer",
+    ])
   return [
     "@layer theme.custom {",
     ...(entries.length > 0

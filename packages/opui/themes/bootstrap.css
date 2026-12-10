@@ -313,13 +313,13 @@
       html:not(.ui-contrast-normal),
       html:not(.ui-contrast-normal) .ui-scope
     ) {
-      --ui-accordion-summary-open-bg-color: revert-layer;
-      --ui-accordion-summary-open-text-color: revert-layer;
+      --ui-accordion-summary-open-bg-color: initial;
+      --ui-accordion-summary-open-text-color: initial;
       --ui-border-color: revert-layer;
       --ui-border-color-raised: var(--ui-border-color);
-      --ui-code-text-color: revert-layer;
+      --ui-code-text-color: initial;
       --ui-field-border-color: revert-layer;
-      --ui-field-focus-border-color: revert-layer;
+      --ui-field-focus-border-color: initial;
       --ui-field-helper-text-color: revert-layer;
       --ui-focus-ring-color: revert-layer;
       --ui-on-primary: revert-layer;
@@ -329,13 +329,13 @@
   }
 
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
-    --ui-accordion-summary-open-bg-color: revert-layer;
-    --ui-accordion-summary-open-text-color: revert-layer;
+    --ui-accordion-summary-open-bg-color: initial;
+    --ui-accordion-summary-open-text-color: initial;
     --ui-border-color: revert-layer;
     --ui-border-color-raised: var(--ui-border-color);
-    --ui-code-text-color: revert-layer;
+    --ui-code-text-color: initial;
     --ui-field-border-color: revert-layer;
-    --ui-field-focus-border-color: revert-layer;
+    --ui-field-focus-border-color: initial;
     --ui-field-helper-text-color: revert-layer;
     --ui-focus-ring-color: revert-layer;
     --ui-on-primary: revert-layer;

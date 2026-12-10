@@ -86,8 +86,15 @@ jobs:
           name: dist-production
           path: dist/
           retention-days: 1
-      - if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+      - if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != 'main')
         run: |
+          if [ -z "$PR" ]; then
+            PR=$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:$BRANCH" --jq '.[0].number // empty')
+            if [ -z "$PR" ]; then
+              echo "No open pull request from $BRANCH, so no preview"
+              exit 0
+            fi
+          fi
           url=$(pnpm --silent --package=netlify-cli@27.11.2 dlx netlify deploy --no-build --dir=dist --filter open-props-ui-docs --alias "pr-$PR" --message "PR #$PR ${SHA::7}" --json | jq -r .deploy_url)
           test -n "$url"
           test "$url" != null
@@ -100,12 +107,13 @@ jobs:
           fi
           echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
         env:
+          BRANCH: ${{ github.ref_name }}
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -1179,6 +1179,11 @@ test.describe("the theme quick controls", () => {
     ).toHaveCount(0)
     await expect(radio("None")).toBeFocused()
 
+    await quick(page)
+      .locator('select[name="theme-preset"]')
+      .selectOption("govuk")
+    await expect(radio("None")).toBeChecked()
+
     await page.evaluate(() =>
       localStorage.setItem(
         "opui-theme",

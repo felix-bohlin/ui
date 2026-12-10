@@ -1,0 +1,99 @@
+---
+type Props = {
+  href: string
+  label: string
+  layer: string
+  more: string
+}
+
+const { href, label, layer, more } = Astro.props
+---
+
+<section class="layer" id={layer} aria-labelledby={`${layer}-heading`}>
+  <h2 class="layer-open" id={`${layer}-heading`}>
+    <code aria-hidden="true">
+      <span class="layer-at">@layer</span>
+      <span class="layer-name">{layer}</span>
+      <span class="layer-punc">{"{"}</span>
+    </code>
+    <span class="ui-sr-only">{label}</span>
+  </h2>
+
+  <div class="layer-body">
+    <slot />
+  </div>
+
+  <p class="layer-close">
+    <code>
+      <span class="layer-punc" aria-hidden="true">{"}"}</span>
+      <a href={href}
+        ><span aria-hidden="true">/* </span
+        >{more}<span aria-hidden="true"> */</span></a
+      >
+    </code>
+  </p>
+</section>
+
+<style>
+  .layer {
+    padding-block: var(--size-6);
+    scroll-margin-block-start: 9rem;
+  }
+
+  .layer-open,
+  .layer-close {
+    font-family: var(--ui-font-family-code);
+    font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+    margin: 0;
+
+    code {
+      align-items: center;
+      background: none;
+      display: flex;
+      flex-wrap: wrap;
+      font-size: inherit;
+      gap: 0 1ch;
+      padding: 0;
+    }
+  }
+
+  .layer-open {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-block-end: var(--size-6);
+  }
+
+  .layer-close {
+    margin-block-start: var(--size-6);
+
+    a {
+      color: var(--ui-text);
+      font-size: var(--font-size-2);
+      font-style: italic;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--ui-primary-text);
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .layer-at {
+    color: var(--ui-primary-text);
+  }
+
+  .layer-name {
+    color: var(--ui-text-strong);
+  }
+
+  .layer-punc {
+    color: var(--blueprint-ink);
+  }
+
+  .layer-body {
+    border-inline-start: 1px dashed var(--blueprint-line-strong);
+    margin-inline-start: 1ch;
+    padding-inline-start: calc(var(--size-5) + 1ch);
+  }
+</style>

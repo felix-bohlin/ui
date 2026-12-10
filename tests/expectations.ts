@@ -7,7 +7,7 @@ const ANCHORS_VISIBLE =
   "A Chromium that takes anchor-visible warns about the anchors-visible fallback in css/compat/anchor.css and copy.css when a page links them unbundled, as the Nunjucks getting-started page does, until Firefox takes anchor-visible and the fallback goes"
 
 export const CHROMIUM_SELECTEDCONTENT_RESET =
-  "Chromium before 158 keeps showing the option the user picked in the <selectedcontent> of a customizable select after a form reset returns the select to its default option"
+  "Chromium before 158 keeps showing the option the user picked in the <selectedcontent> of a customizable select after a form reset returns the select to an option with the selected attribute"
 
 const CONTENTS_ROOT_STATUS =
   "the root is display: contents, so it has no box to hold its status text"

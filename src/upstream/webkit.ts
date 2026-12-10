@@ -235,13 +235,13 @@ export const webkit = [
       "Click Reset and read the console line.",
     ],
     summary:
-      "A customizable select (`appearance: base-select`) in a form starts with Banana selected. After the user picks Apple and the form resets, `select.value` is back at `banana` and the selected option is Banana, but `<selectedcontent>` keeps showing Apple. Picking another option or setting `option.selected` refreshes it. Chromium 158 refreshes it on a reset; Chromium 157 had the same bug.",
+      "A customizable select (`appearance: base-select`) in a form starts with Banana selected. After the user picks Apple and the form resets, `select.value` is back at `banana` and the selected option is Banana, but `<selectedcontent>` keeps showing Apple. Picking another option or setting `option.selected` refreshes it. It happens whether or not the starting option has the `selected` attribute. Chromium 158 refreshes it on a reset; Chromium 153 has the bug only when the starting option has the attribute, and Chromium 157 had it too.",
     title:
       "<selectedcontent> keeps showing the picked option after a form reset returns the select to its default",
     tracker: { component: "Forms", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_SELECTEDCONTENT_RESET" },
     workaround:
-      "None in the components. `tests/e2e/example-state.spec.ts` checks the value after a reset, never the button's text.",
+      "None in the components. `tests/e2e/example-state.spec.ts` checks the button's text after a reset in the Form fixture of every framework, an expected failure in WebKit, like the repro in `tests/e2e/engines.spec.ts`.",
   },
   {
     actual:

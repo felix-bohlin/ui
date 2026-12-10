@@ -77,8 +77,6 @@ const dimensions = [
 ]
 
 const steps = Array.from({ length: 16 }, (_, i) => i + 1)
-
-const layers = ["components", "blocks", "theme", "posts"]
 ---
 
 <Default description={description}>
@@ -172,18 +170,6 @@ const layers = ["components", "blocks", "theme", "posts"]
     </section>
 
     <div class="sheets">
-      <nav class="layer-order" aria-label="Sections">
-        <code>
-          <span class="layer-at" aria-hidden="true">@layer</span>
-          {layers.map((layer, index) => <span
-            ><a href={`#${layer}`}>{layer}</a
-            ><span class="layer-punc" aria-hidden="true"
-              >{index < layers.length - 1 ? "," : ";"}</span
-            ></span
-          >)}
-        </code>
-      </nav>
-
       <LayerSection
         layer="components"
         label="Components"
@@ -452,10 +438,6 @@ const layers = ["components", "blocks", "theme", "posts"]
     gap: var(--size-4);
     margin-block: 0;
   }
-
-  body {
-    timeline-scope: --header-tray-dock, --header-tray-undock;
-  }
 </style>
 
 <style>
@@ -476,181 +458,6 @@ const layers = ["components", "blocks", "theme", "posts"]
       calc(100% - var(--site-page-gutters)),
       calc(var(--site-content-lg) - var(--site-page-gutters))
     );
-  }
-
-  .layer-order {
-    --index-pad: var(--size-3);
-
-    font-family: var(--ui-font-family-code);
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
-    margin-block-start: var(--size-8);
-    scroll-target-group: auto;
-
-    code {
-      border: var(--ui-border-width) solid transparent;
-      display: flex;
-      flex-wrap: wrap;
-      font-size: inherit;
-      gap: 0 1ch;
-      inline-size: fit-content;
-      margin-inline: calc(var(--index-pad) * -1);
-      padding: var(--size-2) var(--index-pad);
-    }
-
-    a {
-      color: var(--ui-text-strong);
-      text-decoration: none;
-
-      &:hover {
-        text-decoration: underline;
-      }
-
-      &:target-current {
-        color: var(--ui-primary-text);
-        text-decoration: underline;
-        text-decoration-thickness: 2px;
-        text-underline-offset: 0.25em;
-      }
-    }
-
-    @media (width < 600px) {
-      --index-pad: var(--size-2);
-
-      code {
-        flex-wrap: nowrap;
-        font-size: min(
-          var(--font-size-1),
-          (100cqi - var(--site-page-gutters)) / 24.5
-        );
-        overflow-x: auto;
-        scrollbar-width: none;
-        white-space: nowrap;
-      }
-    }
-
-    @supports (animation-timeline: view()) and (timeline-scope: none) {
-      inset-block-start: var(--index-top);
-      pointer-events: none;
-      position: sticky;
-      view-timeline: --header-tray-undock block;
-      view-timeline-inset: var(--index-top) auto;
-      z-index: 20;
-
-      code {
-        animation-direction: normal, reverse;
-        animation-fill-mode: both, forwards;
-        animation-name: index-tray, index-tray;
-        animation-range:
-          exit-crossing 0% exit-crossing 3rem,
-          exit-crossing 0% exit-crossing 100%;
-        animation-timeline: --header-tray-dock, --header-tray-undock;
-        animation-timing-function: linear;
-        interpolate-size: allow-keywords;
-        pointer-events: auto;
-      }
-    }
-  }
-
-  .sheets {
-    @supports (animation-timeline: view()) and (timeline-scope: none) {
-      --index-top: 3rem;
-      --tray-corner: square;
-      --tray-inline-size: 100cqi;
-      --tray-pill-radius: var(--radius-3);
-      --tray-radius: 0;
-
-      view-timeline: --header-tray-dock block;
-      view-timeline-inset: calc(var(--index-top) + 3rem) auto;
-
-      @media (width >= 900px) {
-        --index-top: calc(3.75rem - 1px);
-      }
-
-      @media (width >= 1140px) {
-        --index-top: calc(4.75rem - 1px);
-        --tray-inline-size: min(
-          100cqi - var(--site-page-gutters),
-          var(--site-content-lg)
-        );
-      }
-
-      @media (width >= 1150px) {
-        --tray-radius: var(--radius-3);
-
-        @supports (corner-shape: squircle) {
-          --tray-corner: squircle;
-          --tray-radius: var(--radius-round);
-        }
-      }
-
-      @supports (corner-shape: squircle) {
-        --tray-pill-radius: var(--radius-round);
-      }
-    }
-  }
-
-  :global(html[data-example-theme="liquid-glass"]) .sheets {
-    --tray-backdrop: var(--ui-backdrop-filter-overlay);
-    --tray-border: var(--ui-border-color-raised);
-    --tray-image: var(--ui-surface-image-raised);
-    --tray-pill-corner: round;
-    --tray-pill-radius: 1e5px;
-    --tray-shadow: var(--ui-shadow-overlay);
-    --tray-surface: var(--ui-surface-overlay);
-
-    @media (width >= 1150px) {
-      --tray-corner: round;
-      --tray-radius: 1e5px;
-    }
-  }
-
-  @keyframes index-tray {
-    from {
-      backdrop-filter: none;
-      background-color: oklch(from var(--ui-surface-raised) l c h / 0%);
-      background-image: none;
-      border-color: oklch(from var(--ui-primary) l c h / 0);
-      border-radius: var(--tray-pill-radius);
-      box-shadow: none;
-      corner-shape: var(--tray-pill-corner, squircle);
-      inline-size: fit-content;
-      margin-inline: calc(var(--index-pad) * -1);
-      padding-inline: var(--index-pad);
-    }
-
-    to {
-      backdrop-filter: var(--tray-backdrop, blur(3px));
-      background-color: var(
-        --tray-surface,
-        oklch(from var(--ui-surface-raised) l c h / 90%)
-      );
-      background-image: var(--tray-image, none);
-      border-color: var(
-        --tray-border,
-        oklch(from var(--ui-primary) l c h / 0.2)
-      );
-      border-block-start-color: oklch(from var(--ui-primary) l c h / 0);
-      border-end-end-radius: var(--tray-radius);
-      border-end-start-radius: var(--tray-radius);
-      border-start-end-radius: 0;
-      border-start-start-radius: 0;
-      box-shadow: var(--tray-shadow, var(--shadow-2));
-      corner-end-end-shape: var(--tray-corner);
-      corner-end-start-shape: var(--tray-corner);
-      corner-start-end-shape: square;
-      corner-start-start-shape: square;
-      inline-size: var(--tray-inline-size);
-      margin-inline: calc((100% - var(--tray-inline-size)) / 2);
-      padding-inline: max(var(--size-3), (var(--tray-inline-size) - 100%) / 2);
-    }
-  }
-
-  .layer-at {
-    color: var(--ui-primary-text);
-  }
-
-  .layer-punc {
-    color: var(--blueprint-ink);
   }
 
   /* Hero */

@@ -301,22 +301,16 @@ const { link } = Astro.locals
   }
 
   header .ui-content::before {
-    --header-shadow: var(--shadow-2);
-
-    animation-direction: normal, normal, reverse;
-    animation-fill-mode: both, both, forwards;
-    animation-name: fade-bg, header-tray, header-tray;
-    animation-range:
-      0 150px,
-      exit-crossing 2rem exit-crossing 3rem,
-      exit-crossing 0% exit-crossing 100%;
-    animation-timeline: scroll(), --header-tray-dock, --header-tray-undock;
+    animation-fill-mode: both;
+    animation-name: fade-bg;
+    animation-range: 0 150px;
+    animation-timeline: scroll();
     animation-timing-function: linear;
     background-color: var(--ui-surface-raised);
     border: var(--ui-border-width) solid
       oklch(from var(--ui-primary) l c h / 0.2);
     border-radius: 0;
-    box-shadow: var(--header-shadow);
+    box-shadow: var(--shadow-2);
     content: "";
     inset: 0;
     opacity: 0;
@@ -344,14 +338,10 @@ const { link } = Astro.locals
     &::before {
       --header-radius: 0;
 
-      animation-direction: normal, normal, reverse;
-      animation-fill-mode: both, both, forwards;
-      animation-name: fade-bg, header-tray, header-tray;
-      animation-range:
-        0 150px,
-        exit-crossing 2rem exit-crossing 3rem,
-        exit-crossing 0% exit-crossing 100%;
-      animation-timeline: scroll(), --header-tray-dock, --header-tray-undock;
+      animation-fill-mode: both;
+      animation-name: fade-bg;
+      animation-range: 0 150px;
+      animation-timeline: scroll();
       animation-timing-function: linear;
       background-color: var(--ui-surface-raised);
       content: "";
@@ -571,15 +561,7 @@ const { link } = Astro.locals
 
   :global(html[data-example-theme="liquid-glass"]) .site-header-backdrop,
   :global(html[data-example-theme="liquid-glass"]) .site-header-panel {
-    --header-corner: round;
-
-    animation-direction: normal, reverse;
-    animation-fill-mode: both, forwards;
-    animation-name: header-tray, header-tray;
-    animation-range:
-      exit-crossing 2rem exit-crossing 3rem,
-      exit-crossing 0% exit-crossing 100%;
-    animation-timeline: --header-tray-dock, --header-tray-undock;
+    animation-name: none;
     backdrop-filter: var(--ui-backdrop-filter-overlay);
 
     &::before {
@@ -597,11 +579,9 @@ const { link } = Astro.locals
   }
 
   :global(html[data-example-theme="liquid-glass"]) header .ui-content::before {
-    --header-corner: round;
-    --header-shadow: var(--ui-shadow-overlay);
-
     background-image: var(--ui-surface-image-raised);
     border-color: var(--ui-border-color-raised);
+    box-shadow: var(--ui-shadow-overlay);
 
     @media (width >= 1150px) {
       border-radius: 1e5px;
@@ -741,20 +721,6 @@ const { link } = Astro.locals
   @keyframes fade-bg {
     to {
       opacity: 1;
-    }
-  }
-
-  @keyframes header-tray {
-    from {
-      box-shadow: var(--header-shadow, none);
-      corner-end-end-shape: var(--header-corner, squircle);
-      corner-end-start-shape: var(--header-corner, squircle);
-    }
-
-    to {
-      box-shadow: none;
-      corner-end-end-shape: square;
-      corner-end-start-shape: square;
     }
   }
 </style>

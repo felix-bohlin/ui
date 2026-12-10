@@ -32,17 +32,15 @@ const EDGE = "8.3333%"
 
 const OPPOSITE_EDGE = "91.6667%"
 
-const BOX = `x="${EDGE}" y="${EDGE}" width="83.3333%" height="83.3333%"`
-
 type Axis = "x" | "y"
 
+const RING = [0, 0.25, 0.5, 0.75, 1]
+
 const ring = (inner: number) =>
-  [0, 0.25, 0.5, 0.75, 1]
-    .map(
-      (step) =>
-        `<stop offset="${+(inner + (1 - inner) * step).toFixed(4)}" stop-color="${gray(255)}" stop-opacity="${step ** 2}"/>`,
-    )
-    .join("")
+  RING.map(
+    (step) =>
+      `<stop offset="${+(inner + (1 - inner) * step).toFixed(4)}" stop-color="${gray(255)}" stop-opacity="${step ** 2}"/>`,
+  ).join("")
 
 const corner = ({
   axis,
@@ -109,43 +107,10 @@ const rounded = (axis: Axis, bezel: number, radius: number) =>
     )
     .join("")
 
-const capsule = (axis: Axis, bezel: number) =>
-  ["xMinYMid", "xMaxYMid"]
-    .map((align, side) => {
-      const x = side === 0 ? 0 : 0.5
-      const halves =
-        axis === "x"
-          ? [[x, 0, 0.5, 1]]
-          : [
-              [x, 0, 0.5, 0.5],
-              [x, 0.5, 0.5, 0.5],
-            ]
-      return `<svg ${BOX} viewBox="0 0 1 1" preserveAspectRatio="${align} meet" overflow="visible">${halves
-        .map((patch, half) =>
-          corner({
-            axis,
-            bezel,
-            center: [0.5, 0.5],
-            id: `${side}${half}`,
-            patch,
-            radius: 0.5,
-          }),
-        )
-        .join("")}</svg>`
-    })
-    .join("")
-
-const capsuleBands = (bezel: number) =>
-  `<linearGradient id="near" x2="0" y2="1">${stops(NEAR)}</linearGradient><linearGradient id="far" x2="0" y2="1">${stops(FAR)}</linearGradient><svg ${BOX} viewBox="0 0 1 1" preserveAspectRatio="none"><rect width="1" height="${bezel}" fill="url(#near)"/><rect y="${1 - bezel}" width="1" height="${bezel}" fill="url(#far)"/></svg>`
-
 type Shape = { bezel: number; radius: number | "capsule" }
 
-const map = (axis: Axis, { bezel, radius }: Shape) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" fill="${gray(128)}"/>${
-    radius === "capsule"
-      ? `${axis === "y" ? capsuleBands(bezel) : ""}${capsule(axis, bezel)}`
-      : `${bands(axis, bezel)}${rounded(axis, bezel, radius)}`
-  }</svg>`
+const map = (axis: Axis, bezel: number, radius: number) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" fill="${gray(128)}"/>${bands(axis, bezel)}${rounded(axis, bezel, radius)}</svg>`
 
 const encode = (svg: string, characters: RegExp) =>
   svg.replace(characters, (character) => encodeURIComponent(character))
@@ -153,7 +118,121 @@ const encode = (svg: string, characters: RegExp) =>
 const image = (svg: string) =>
   `data:image/svg+xml,${encode(svg.replaceAll('"', "'"), /[#%<>]/g)}`
 
-export const lens = ({ scale, ...shape }: Shape & { scale: number }) => {
-  const filter = `<svg xmlns="http://www.w3.org/2000/svg"><filter id="lens" color-interpolation-filters="sRGB"><feImage href="${image(map("x", shape))}" preserveAspectRatio="none" result="x"/><feImage href="${image(map("y", shape))}" preserveAspectRatio="none" result="y"/><feColorMatrix in="x" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1" result="red"/><feColorMatrix in="y" values="0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 1" result="green"/><feComposite in="red" in2="green" operator="arithmetic" k2="1" k3="1" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`
+const CRC = Array.from({ length: 256 }, (_, index) => {
+  let value = index
+  for (let bit = 0; bit < 8; bit++) {
+    value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1
+  }
+  return value >>> 0
+})
+
+const crc32 = (bytes: number[]) =>
+  (bytes.reduce(
+    (value, byte) => CRC[(value ^ byte) & 0xff] ^ (value >>> 8),
+    0xffffffff,
+  ) ^
+    0xffffffff) >>>
+  0
+
+const adler32 = (bytes: number[]) => {
+  let low = 1
+  let high = 0
+  for (const byte of bytes) {
+    low = (low + byte) % 65521
+    high = (high + low) % 65521
+  }
+  return high * 65536 + low
+}
+
+const word = (value: number) =>
+  [24, 16, 8, 0].map((shift) => (value >>> shift) & 0xff)
+
+const chunk = (type: string, data: number[]) => {
+  const body = [...type]
+    .map((character) => character.charCodeAt(0))
+    .concat(data)
+  return [...word(data.length), ...body, ...word(crc32(body))]
+}
+
+const png = (
+  width: number,
+  height: number,
+  pixel: (column: number, row: number) => number[],
+) => {
+  const rows = Array.from({ length: height }, (_, row) => [
+    0,
+    ...Array.from({ length: width }, (_, column) => pixel(column, row)).flat(),
+  ]).flat()
+  const stored = [
+    0x78,
+    0x01,
+    1,
+    rows.length & 0xff,
+    rows.length >>> 8,
+    ~rows.length & 0xff,
+    (~rows.length >>> 8) & 0xff,
+    ...rows,
+    ...word(adler32(rows)),
+  ]
+  const bytes = [
+    0x89,
+    0x50,
+    0x4e,
+    0x47,
+    0x0d,
+    0x0a,
+    0x1a,
+    0x0a,
+    ...chunk("IHDR", [...word(width), ...word(height), 8, 2, 0, 0, 0]),
+    ...chunk("IDAT", stored),
+    ...chunk("IEND", []),
+  ]
+  return `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}`
+}
+
+const at = (values: number[][], position: number) => {
+  const next = values.findIndex(([offset]) => offset >= position)
+  if (next <= 0) return values.at(next)![1]
+  const [from, start] = values[next - 1]
+  const [to, end] = values[next]
+  return start + ((end - start) * (position - from)) / (to - from)
+}
+
+const byte = (value: number) => Math.min(255, Math.max(0, Math.round(value)))
+
+const SIZE = 32
+
+const capsule = (bezel: number) => {
+  const opacity = RING.map((step) => [1 - 2 * bezel * (1 - step), step ** 2])
+  const edge = (position: number, rim: number) => {
+    const far = position >= 0.5
+    const reach = 1 - 2 * (far ? 1 - position : position)
+    return byte(128 + ((far ? 255 : 0) - 128) * reach * rim)
+  }
+  const cap = (side: number) =>
+    png(SIZE / 2, SIZE, (column, row) => {
+      const x = side / 2 + (column + 0.5) / SIZE
+      const y = (row + 0.5) / SIZE
+      const rim = at(opacity, 2 * Math.hypot(x - 0.5, y - 0.5))
+      return [edge(x, rim), edge(y, rim), 0]
+    })
+  const band = png(1, SIZE * 4, (_, row) => {
+    const y = (row + 0.5) / (SIZE * 4)
+    const value =
+      y < bezel
+        ? at(NEAR, y / bezel)
+        : y > 1 - bezel
+          ? at(FAR, (y - 1 + bezel) / bezel)
+          : 128
+    return [128, byte(value), 0]
+  })
+  return `<feImage href="${band}" preserveAspectRatio="none" result="band"/><feImage href="${cap(0)}" preserveAspectRatio="xMinYMid meet" result="start"/><feImage href="${cap(1)}" preserveAspectRatio="xMaxYMid meet" result="end"/><feMerge result="map"><feMergeNode in="band"/><feMergeNode in="start"/><feMergeNode in="end"/></feMerge>`
+}
+
+const maps = (bezel: number, radius: number) =>
+  `<feImage href="${image(map("x", bezel, radius))}" preserveAspectRatio="none" result="x"/><feImage href="${image(map("y", bezel, radius))}" preserveAspectRatio="none" result="y"/><feColorMatrix in="x" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1" result="red"/><feColorMatrix in="y" values="0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 1" result="green"/><feComposite in="red" in2="green" operator="arithmetic" k2="1" k3="1" result="map"/>`
+
+export const lens = ({ bezel, radius, scale }: Shape & { scale: number }) => {
+  const filter = `<svg xmlns="http://www.w3.org/2000/svg"><filter id="lens"${radius === "capsule" ? ' x="0" y="0" width="1" height="1"' : ""} color-interpolation-filters="sRGB">${radius === "capsule" ? capsule(bezel) : maps(bezel, radius)}<feDisplacementMap in="SourceGraphic" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`
   return `url("data:image/svg+xml,${encode(filter, /["#%<>]/g)}#lens")`
 }

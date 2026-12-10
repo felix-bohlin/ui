@@ -106,9 +106,18 @@ const startFromId = Astro.locals.$id("theme-start-from")
       const theme = themeStore.get()
       const { preset, tokens } = theme
       presetSelect.value = preset ?? ""
-      const start = exampleTheme(preset)?.label ?? "Default"
-      for (const label of form.querySelectorAll(".theme-quick-start")) {
-        label.lastChild!.textContent = start
+      const start = exampleTheme(preset)?.label
+      for (const label of form.querySelectorAll<HTMLElement>(
+        ".theme-quick-start",
+      )) {
+        const input = label.querySelector("input")!
+        if (start) {
+          label.title = `${start} default`
+          input.setAttribute("aria-label", `${start} default`)
+        } else {
+          label.removeAttribute("title")
+          input.removeAttribute("aria-label")
+        }
       }
 
       const brand = tokens["--ui-palette-source"] ?? null
@@ -197,12 +206,19 @@ const startFromId = Astro.locals.$id("theme-start-from")
 
 <style>
   .theme-quick {
+    container-type: inline-size;
     display: grid;
     gap: var(--size-4);
 
     :global([hidden]),
     :global(.theme-quick-custom:not(:has(:checked))) {
       display: none;
+    }
+  }
+
+  @container (inline-size < 22rem) {
+    .theme-quick :global(.ui-toggle-group > .ui-toggle-button) {
+      padding-inline: calc(var(--ui-space-1) * 1.5);
     }
   }
 

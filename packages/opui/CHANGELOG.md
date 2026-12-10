@@ -660,7 +660,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `Spinner` keeps the gap in its ring in forced colors, so the spin stays visible.
 - `Spinner` no longer makes a busy element `position: relative`, which moved a busy `Drawer` and the absolutely positioned descendants of a busy section, form or row.
 - `Switch` is `position: relative`, like `Checkbox`, `Radio` and the fields, so a visually hidden label (`hideLabel`, `.ui-sr-only`) stays inside the control. In a scrolling or clipping box that wasn't positioned, the hidden text sat outside the box and made the page scroll.
-- `Switch` icons shrink to fit beside the dot when the track is too narrow for both, instead of overlapping the dot.
+- `Switch` icons are half the track's height, or smaller where the space beside the dot is narrower, and sit centered between the dot and the end of the track, instead of filling that space against the track's round end or overlapping the dot.
 - `Switch` focus ring is rounded.
 - `Switch` gets the pointer cursor, `--ui-line-height-compact` line height and `user-select: none` of `Checkbox` and `Radio`.
 - `Switch` checked icon uses the dot's contrast color, so it shows on the accent track.

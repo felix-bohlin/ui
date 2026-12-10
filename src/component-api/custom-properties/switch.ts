@@ -6,9 +6,14 @@ export default {
       "Fill and border of the checked track. In forced colors `SelectedItem`, `GrayText` when disabled.",
     kind: "input",
   },
+  "--_icon-inset": {
+    description:
+      "Gap between an icon and the end of the track it sits at, which centers the icon between that end and the thumb.",
+    kind: "output",
+  },
   "--_icon-size": {
     description:
-      "Size of the `.ui-icon-checked` and `.ui-icon-unchecked` icons, computed to fit beside the thumb.",
+      "Size of the `.ui-icon-checked` and `.ui-icon-unchecked` icons: half the track height, or less where the space beside the thumb is narrower.",
     kind: "output",
   },
   "--_on-accent": {

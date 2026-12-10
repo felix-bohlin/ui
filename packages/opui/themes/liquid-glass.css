@@ -97,7 +97,12 @@
     --ui-gray-chroma: 0.007;
     --ui-gray-hue: 286;
     --ui-info: light-dark(oklch(0.632 0.202 254.1), oklch(0.651 0.192 251.5));
-    --ui-letter-spacing-heading: -0.02em;
+    --ui-info-text: light-dark(
+      oklch(from var(--ui-info) min(l, 0.41) c h),
+      oklch(0.756 0.135 244.3)
+    );
+    --ui-letter-spacing-display: 0em;
+    --ui-letter-spacing-heading: 0em;
     --ui-list-item-radius: 1.125rem;
     --ui-menu-padding-block: calc(0.375rem * var(--ui-space-scale));
     --ui-menu-padding-inline: calc(0.375rem * var(--ui-space-scale));
@@ -105,6 +110,10 @@
     --ui-palette-source: oklch(0.632 0.202 254.1);
     --ui-primary-source: oklch(
       from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)
+    );
+    --ui-primary-text: light-dark(
+      oklch(from var(--ui-primary) min(l, 0.41) c h),
+      oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
     );
     --ui-radius: 1.25rem;
     --ui-range-thumb-active-bg-color: light-dark(
@@ -126,6 +135,10 @@
       0 1rem 2.5rem -0.5rem light-dark(oklch(0 0 0 / 22%), oklch(0 0 0 / 55%));
     --ui-state-active-scale: 1.04;
     --ui-success: light-dark(oklch(0.73 0.194 147.4), oklch(0.756 0.208 147));
+    --ui-success-text: light-dark(
+      oklch(from var(--ui-success) min(l, 0.41) c h),
+      oklch(0.756 0.208 147)
+    );
     --ui-surface: light-dark(oklch(0.963 0.007 286.3), oklch(0 0 0));
     --ui-surface-filled: light-dark(
       oklch(0.862 0.007 286),
@@ -160,6 +173,10 @@
     --ui-switch-thumb-inset: calc(2px * var(--ui-space-scale));
     --ui-switch-thumb-size: calc(24px * var(--ui-density));
     --ui-switch-thumb-size-large: calc(28px * var(--ui-density));
+    --ui-switch-track-bg-color: light-dark(
+      oklch(0.575 0.012 286 / 16%),
+      oklch(0.575 0.012 286 / 32%)
+    );
     --ui-switch-track-block-size: calc(28px * var(--ui-density));
     --ui-switch-track-block-size-large: calc(32px * var(--ui-density));
     --ui-switch-track-border-color: transparent;
@@ -187,7 +204,15 @@
     );
     --ui-toggle-group-selected-inset: calc(2px * var(--ui-space-scale));
     --ui-toggle-group-selected-text-color: var(--ui-text-strong);
+    --ui-track-bg-color: light-dark(
+      oklch(0.575 0.012 286 / 20%),
+      oklch(0.575 0.012 286 / 36%)
+    );
     --ui-warning: light-dark(oklch(0.753 0.172 55.7), oklch(0.762 0.167 57.1));
+    --ui-warning-text: light-dark(
+      oklch(from var(--ui-warning) min(l, 0.41) c h),
+      oklch(0.762 0.167 57.1)
+    );
   }
 
   @media (pointer: coarse) {
@@ -238,14 +263,26 @@
       );
       --ui-field-bg-color: initial;
       --ui-info: light-dark(oklch(0.573 0.215 260.6), oklch(0.756 0.135 244.3));
+      --ui-info-text: light-dark(
+        oklch(from var(--ui-info) min(l, 0.41) c h),
+        oklch(0.756 0.135 244.3)
+      );
       --ui-primary-source: light-dark(
         oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
+        oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
+      );
+      --ui-primary-text: light-dark(
+        oklch(from var(--ui-primary) min(l, 0.41) c h),
         oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
       );
       --ui-range-thumb-active-bg-color: initial;
       --ui-range-thumb-bg-color: initial;
       --ui-success: light-dark(
         oklch(0.549 0.161 147.4),
+        oklch(0.784 0.197 147.2)
+      );
+      --ui-success-text: light-dark(
+        oklch(from var(--ui-success) min(l, 0.41) c h),
         oklch(0.784 0.197 147.2)
       );
       --ui-surface-image-raised: initial;
@@ -256,6 +293,7 @@
       );
       --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
       --ui-switch-thumb-active-bg-color: initial;
+      --ui-switch-track-bg-color: initial;
       --ui-tabs-selected-bg-color: initial;
       --ui-toast-bg-color: initial;
       --ui-toggle-group-bg-color: initial;
@@ -263,7 +301,12 @@
       --ui-toggle-group-selected-bg-color: initial;
       --ui-toggle-group-selected-inset: initial;
       --ui-toggle-group-selected-text-color: initial;
+      --ui-track-bg-color: initial;
       --ui-warning: light-dark(oklch(0.581 0.163 46), oklch(0.789 0.144 56.5));
+      --ui-warning-text: light-dark(
+        oklch(from var(--ui-warning) min(l, 0.41) c h),
+        oklch(0.789 0.144 56.5)
+      );
     }
   }
 
@@ -279,14 +322,26 @@
     --ui-critical: light-dark(oklch(0.594 0.233 24.7), oklch(0.698 0.193 22.1));
     --ui-field-bg-color: initial;
     --ui-info: light-dark(oklch(0.573 0.215 260.6), oklch(0.756 0.135 244.3));
+    --ui-info-text: light-dark(
+      oklch(from var(--ui-info) min(l, 0.41) c h),
+      oklch(0.756 0.135 244.3)
+    );
     --ui-primary-source: light-dark(
       oklch(from var(--ui-palette-source) 0.573 0.215 calc(h + 6.5)),
+      oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
+    );
+    --ui-primary-text: light-dark(
+      oklch(from var(--ui-primary) min(l, 0.41) c h),
       oklch(from var(--ui-palette-source) 0.756 0.135 calc(h - 9.8))
     );
     --ui-range-thumb-active-bg-color: initial;
     --ui-range-thumb-bg-color: initial;
     --ui-success: light-dark(
       oklch(0.549 0.161 147.4),
+      oklch(0.784 0.197 147.2)
+    );
+    --ui-success-text: light-dark(
+      oklch(from var(--ui-success) min(l, 0.41) c h),
       oklch(0.784 0.197 147.2)
     );
     --ui-surface-image-raised: initial;
@@ -297,6 +352,7 @@
     );
     --ui-switch-on-accent: light-dark(oklch(1 0 0), oklch(0 0 0));
     --ui-switch-thumb-active-bg-color: initial;
+    --ui-switch-track-bg-color: initial;
     --ui-tabs-selected-bg-color: initial;
     --ui-toast-bg-color: initial;
     --ui-toggle-group-bg-color: initial;
@@ -304,7 +360,18 @@
     --ui-toggle-group-selected-bg-color: initial;
     --ui-toggle-group-selected-inset: initial;
     --ui-toggle-group-selected-text-color: initial;
+    --ui-track-bg-color: initial;
     --ui-warning: light-dark(oklch(0.581 0.163 46), oklch(0.789 0.144 56.5));
+    --ui-warning-text: light-dark(
+      oklch(from var(--ui-warning) min(l, 0.41) c h),
+      oklch(0.789 0.144 56.5)
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(html, .ui-scope) {
+      --ui-state-active-scale: none;
+    }
   }
 
   @media (prefers-reduced-transparency: reduce) {

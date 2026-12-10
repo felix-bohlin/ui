@@ -46,7 +46,6 @@
     --ui-critical: light-dark(oklch(0.653 0.233 25.7), oklch(0.662 0.225 25.1));
     --ui-dialog-padding: calc(1.5rem * var(--ui-space-scale));
     --ui-dialog-radius: 2.25rem;
-    --ui-ease-enter: var(--ui-ease-move);
     --ui-ease-move: linear(
       0,
       0.081 4.5%,

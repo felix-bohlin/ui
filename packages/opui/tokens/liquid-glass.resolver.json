@@ -26,7 +26,6 @@
               "description": "Resolves to a keyword the format has no value for, like none, auto, currentColor or a linear() easing.",
               "tokens": [
                 "--ui-accordion-summary-text-color",
-                "--ui-ease-enter",
                 "--ui-radio-dot-size",
                 "--ui-switch-thumb-checked-size",
                 "--ui-tabs-line-size",
@@ -577,6 +576,7 @@
           "ui-duration": { "$description": "Default transition duration. Multiplied by `--ui-motion`.", "$type": "duration", "$value": { "unit": "ms", "value": 150 } },
           "ui-duration-slow": { "$description": "Transition duration for entering and leaving overlays: `Dialog`, `Drawer` and `Menu`.", "$type": "duration", "$value": { "unit": "ms", "value": 250 } },
           "ui-ease": { "$description": "Default easing for transitions.", "$type": "cubicBezier", "$value": [0.25, 0.1, 0.25, 1] },
+          "ui-ease-enter": { "$description": "Easing for elements entering the screen: opening `Dialog`, `Drawer` and `Menu`, and the `Badge`, `Progress` and `Tooltip` transitions.", "$type": "cubicBezier", "$value": [0, 0, 0.3, 1] },
           "ui-ease-exit": { "$description": "Easing for elements leaving the screen: closing `Dialog`, `Drawer` and `Menu`, and a dismissed toast.", "$type": "cubicBezier", "$value": [0.4, 0, 1, 1] },
           "ui-motion": { "$description": "Motion multiplier. `0` disables transitions, `1` is normal speed. Set to `0` automatically under `prefers-reduced-motion`. See [Motion](/guide/theming#motion).", "$type": "number", "$value": 1 },
           "ui-state-active-scale": { "$description": "Scale of `Button`, `ToggleButton` and button and link `Chip`s while pressed, over `--ui-duration` with `--ui-ease-move`. When unset, `none`. `0.97` gives a light press. Buttons in a `ControlGroup` and toggles in a `ToggleGroup` never scale.", "$type": "number", "$value": 1.04 },

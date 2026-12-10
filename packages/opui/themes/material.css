@@ -93,7 +93,7 @@
     --ui-field-padding-inline: calc(1rem * var(--ui-space-scale));
     --ui-field-radius: 0.25rem;
     --ui-focus-border-width: 2px;
-    --ui-focus-ring: light-dark(
+    --ui-focus-ring-color: light-dark(
       oklch(from var(--ui-palette-source) 0.486 0.036 calc(h + 6)),
       oklch(from var(--ui-palette-source) 0.83 0.037 calc(h + 9))
     );
@@ -262,7 +262,7 @@
     ) {
       --ui-border-color: revert-layer;
       --ui-field-border-color: revert-layer;
-      --ui-focus-ring: revert-layer;
+      --ui-focus-ring-color: revert-layer;
       --ui-text-subtle: revert-layer;
     }
   }
@@ -270,7 +270,7 @@
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
     --ui-border-color: revert-layer;
     --ui-field-border-color: revert-layer;
-    --ui-focus-ring: revert-layer;
+    --ui-focus-ring-color: revert-layer;
     --ui-text-subtle: revert-layer;
   }
 }

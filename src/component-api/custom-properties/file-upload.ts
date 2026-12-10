@@ -26,7 +26,7 @@ export default {
   },
   "--_field-border-color": {
     description:
-      "Border color of the drop zone. `--ui-focus-ring` while files are dragged over it.",
+      "Border color of the drop zone. `--ui-focus-ring-color` while files are dragged over it.",
     kind: "output",
   },
   "--_item-size": {

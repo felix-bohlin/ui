@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
+  jobColorProblems,
   nameProblem,
   PARTS,
   parseTokenName,
@@ -385,6 +386,50 @@ describe("naming problems", () => {
       ].map(nameProblem),
     ).toEqual(Array(7).fill(undefined))
   })
+
+  test("no token gives a color named by its job the ending of a part, which the rule finds in a sample", () => {
+    expect(
+      jobColorProblems(
+        names.flatMap((name) => {
+          const parsed = parseTokenName(name)
+          return parsed ? [{ ...parsed, type: tokenType(name) }] : []
+        }),
+      ),
+    ).toEqual([])
+    expect(
+      jobColorProblems([
+        {
+          family: "focus-ring",
+          kind: "global",
+          name: "--ui-focus-ring",
+          type: "color",
+        },
+        {
+          ending: "width",
+          family: "focus-ring",
+          kind: "global",
+          name: "--ui-focus-ring-width",
+          type: "dimension",
+        },
+        {
+          family: "surface",
+          kind: "global",
+          name: "--ui-surface",
+          type: "color",
+        },
+        {
+          ending: "image",
+          family: "surface",
+          kind: "global",
+          name: "--ui-surface-image",
+        },
+      ]),
+    ).toEqual([
+      expect.stringContaining(
+        "--ui-focus-ring-width gives --ui-focus-ring, a color named by its job, the -width of a part",
+      ),
+    ])
+  })
 })
 
 test("a size step's family is its stem and every step of it", () => {
@@ -407,7 +452,7 @@ test("a token's design token type follows from its parts", () => {
       "--ui-code-bg-strength-dark",
       "--ui-ease-enter",
       "--ui-ease-move",
-      "--ui-focus-ring",
+      "--ui-focus-ring-color",
       "--ui-focus-ring-style",
       "--ui-icon-check",
       "--ui-palette-source",

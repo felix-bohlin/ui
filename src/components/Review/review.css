@@ -205,7 +205,7 @@
 
   &:has(.review-toggle:focus-visible) {
     outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-      var(--ui-focus-ring);
+      var(--ui-focus-ring-color);
     outline-offset: calc(var(--ui-focus-ring-width) * -1);
   }
 }

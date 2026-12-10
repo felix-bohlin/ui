@@ -99,7 +99,10 @@
     --ui-field-label-font-weight: 500;
     --ui-field-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-focus-border-color: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
-    --ui-focus-ring: light-dark(oklch(0.708 0 0 / 0.5), oklch(0.556 0 0 / 0.5));
+    --ui-focus-ring-color: light-dark(
+      oklch(0.708 0 0 / 0.5),
+      oklch(0.556 0 0 / 0.5)
+    );
     --ui-focus-ring-offset: 0px;
     --ui-focus-ring-width: 3px;
     --ui-font-family-body:
@@ -260,7 +263,7 @@
       --ui-border-color: revert-layer;
       --ui-field-border-color: revert-layer;
       --ui-focus-border-color: initial;
-      --ui-focus-ring: revert-layer;
+      --ui-focus-ring-color: revert-layer;
       --ui-select-arrow-text-color: initial;
       --ui-select-heading-font-weight: var(--ui-font-weight-heading);
       --ui-text-subtle: revert-layer;
@@ -271,7 +274,7 @@
     --ui-border-color: revert-layer;
     --ui-field-border-color: revert-layer;
     --ui-focus-border-color: initial;
-    --ui-focus-ring: revert-layer;
+    --ui-focus-ring-color: revert-layer;
     --ui-select-arrow-text-color: initial;
     --ui-select-heading-font-weight: var(--ui-font-weight-heading);
     --ui-text-subtle: revert-layer;

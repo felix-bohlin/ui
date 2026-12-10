@@ -85,7 +85,7 @@ Findings with a page and section in brackets come from the stress pages in `src/
       box-shadow:
         0 0 0 var(--ui-focus-ring-offset) var(--ui-surface),
         0 0 0 calc(var(--ui-focus-ring-offset) + var(--ui-focus-ring-width))
-          var(--ui-focus-ring);
+          var(--ui-focus-ring-color);
     }
     ```
   > Explain further and provide an example
@@ -544,11 +544,11 @@ Findings with a page and section in brackets come from the stress pages in `src/
         )
         > .ui-input[type="radio"]:checked
         + .ui-label::before {
-        --ui-focus-ring: SelectedItemText;
+        --ui-focus-ring-color: SelectedItemText;
       }
     }
     ```
-  - Fixed: `tabs.css` sets `--ui-focus-ring: SelectedItemText` on the checked tab's `::before` in the forced-colors block, for the cases that draw the ring inside (default scroll mode and directly in an Accordion, Card or Dialog); it comes after the `.ui-filled` rule with the same specificity, so it wins there too. Checked in Chromium with emulated forced colors: the inside ring is SelectedItemText on SelectedItem, the outside ring of `.ui-overflow-wrap` and `.ui-vertical` stays CanvasText on Canvas, and nothing changes without forced colors. The Tabs line of the Forced colors list in `packages/opui/components/AGENTS.md` names the ring, and the `Tabs` Fixed entry about inside rings in the CHANGELOG says so. A Windows contrast theme check is still worth doing by hand.
+  - Fixed: `tabs.css` sets `--ui-focus-ring-color: SelectedItemText` on the checked tab's `::before` in the forced-colors block, for the cases that draw the ring inside (default scroll mode and directly in an Accordion, Card or Dialog); it comes after the `.ui-filled` rule with the same specificity, so it wins there too. Checked in Chromium with emulated forced colors: the inside ring is SelectedItemText on SelectedItem, the outside ring of `.ui-overflow-wrap` and `.ui-vertical` stays CanvasText on Canvas, and nothing changes without forced colors. The Tabs line of the Forced colors list in `packages/opui/components/AGENTS.md` names the ring, and the `Tabs` Fixed entry about inside rings in the CHANGELOG says so. A Windows contrast theme check is still worth doing by hand.
 - [x] (2) Table: in the In a card example, the focus ring of the scrolling table is cut off on three sides. The `.ui-flush` table fills the card's width (the card root has `padding-inline: 0`) and is its last child, and `.ui-card` clips with `overflow: hidden`. Only the top edge of the ring outside the table shows (confirmed in Chromium with a screenshot) (`packages/opui/css/components/card.css:31-33`, `packages/opui/css/components/table.css:152-165`, `src/component-examples/table/InCard.html:6`, `src/docs/components/table.astro:177-183`)
   - Summary: Tabbing to the scrolling table in a card shows only a line above it instead of a ring around it.
   - Recommended: Fix. List and Tabs draw the ring inside the element wherever a clipping parent would cut a ring drawn outside it.
@@ -5551,7 +5551,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
       }
 
       &.ui-filled > .ui-input:checked + .ui-label::before {
-        --ui-focus-ring: var(--ui-on-selected-strong);
+        --ui-focus-ring-color: var(--ui-on-selected-strong);
       }
     }
     ```
@@ -5981,7 +5981,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
   - Fix:
     ```css
     &:has(input:checked) {
-      --ui-focus-ring: inherit;
+      --ui-focus-ring-color: inherit;
 
       background-color: oklch(
         from var(--_selected-bg-color) l c h /

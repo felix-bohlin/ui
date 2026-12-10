@@ -1,6 +1,6 @@
 # Token spec pilot: Card, Dialog and Drawer, then every token
 
-Branch `feat/token-spec-pilot`, from `feat/new-components-and-fixes` at `2a0a63bb9`. The question: should theme tokens come from a per-component spec instead of being written by hand in several places? The pilot moved the 34 theme tokens of Card, Dialog and Drawer to a spec (`bbd679561`) and recommended extending it. The catalog work that followed moves all 574 tokens into one catalog in `src/tokens/`. The public changes are the `tokens.json` format, `npx opui-css check` reading switch options from it, 61 reworded descriptions and five renames of tokens that are new in 6.0, two from the pilot and three from the catalog. A last round (section 14) gives the token files flat paths, leaves density to the page, caps the intent fills with a public primitive and registers the switches with `@property`.
+Branch `feat/token-spec-pilot`, from `feat/new-components-and-fixes` at `2a0a63bb9`. The question: should theme tokens come from a per-component spec instead of being written by hand in several places? The pilot moved the 34 theme tokens of Card, Dialog and Drawer to a spec (`bbd679561`) and recommended extending it. The catalog work that followed moves all 574 tokens into one catalog in `src/tokens/`. The public changes are the `tokens.json` format, `npx opui-css check` reading switch options from it, 61 reworded descriptions and eight renames of tokens that are new in 6.0 (section 6). A last round (section 14) gives the token files flat paths, leaves density to the page, caps the intent fills with a public primitive and registers the switches with `@property`.
 
 ## 1. Verdict
 
@@ -161,16 +161,16 @@ The naming module then parsed every name, and three didn't parse. After review t
 
 All five were added in 6.0 and are in no release (`tests/unit/released-tokens.json` lists 5.4.3's tokens), so the CHANGELOG entries and the What's new notes that add them carry the new names, with no Breaking entry. No one builds on a 6.0 prerelease yet, so the old names have no entries: `tokens.json`, the check and the Theme builder know only the new ones.
 
-Seven names parsed but read against a written rule, and stayed at first as exceptions, each with the rule and the reason. A second review renamed five of them and moved the menu prefix, so no exception is left and the grammar no longer reads the old names:
+Seven names parsed but read against a written rule, and stayed at first as exceptions, each with the rule and the reason. A second review renamed five of them and moved the menu prefix, and a last pass gave the focus ring color its name back with a production of its own, so no exception is left:
 
 5. **`--ui-drawer-block-radius` and `--ui-drawer-inline-radius` are now `--ui-drawer-block-side-radius` and `--ui-drawer-inline-side-radius`.** An axis names a size, margin or padding, never a radius, and `block` and `inline` named the side the drawer opens from, not the axis of the radius. The parts `block-side` and `inline-side` say so with the word of the `side` prop. `edge` was the other candidate, but it is already an ending (`--ui-button-edge`, a drawn edge), so a part can't take it.
-6. **`--ui-focus-ring-color` is now `--ui-focus-ring`.** A color says what it paints, and the ring is the thing, so it names its job without a suffix, like `--ui-focus-highlight` beside it (and shadcn's `--ring`). `-width`, `-style`, `-offset` and `-inset` keep the ring's other properties.
+6. **`--ui-focus-ring-color` keeps its name.** The second review renamed it `--ui-focus-ring`, after `--ui-focus-highlight` beside it, and a last pass renamed it back. The ring is a part with `-width`, `-style`, `-offset` and `-inset`, so its color is a property of that part and ends in what it paints, the `outline-color`, like `--ui-focus-border-color` beside it. The bare name made `focus-ring` a job color in the grammar while it took a part's endings, and it read like an `outline` shorthand. The `outline` production of the grammar gives the ring the endings of the `outline-*` properties it sets, and `jobColorProblems` in `src/tokens/token-names.ts` fails on a token that gives a job color the ending of a part, so the two can't meet again.
 7. **`--ui-shadow-color` is now `--ui-shadow-source`.** It is the color every shadow is derived from, a primitive that tunes the shadow family, as `--ui-primary-source` is the color `--ui-primary` is derived from.
 8. **`--ui-surface-raised-image` is now `--ui-surface-image-raised`.** A global token takes its variant last, and it now sorts with `--ui-surface-image`.
 
 `--ui-menu-padding-block` and `--ui-menu-radius` keep their names. They are optional global tokens with a default per reader, and a global token is named by its job, not a component. The `menu` prefix now names the thing it paints, `Menu` and the select picker of `Field`, as `choice` names `Checkbox`, `Radio` and `Switch`, so the names are the job and the Menu section needs no `readBy` entry for `select.css`.
 
-Only `--focus-ring-color` of these was in a release. MIGRATING lists it under the tokens with a new name, `--ui-focus-ring`, and its prefix pattern no longer matches it.
+Only `--focus-ring-color` of these was in a release, and it keeps its name with the prefix, `--ui-focus-ring-color`, which the prefix pattern in MIGRATING matches.
 
 Other names the pilot looked at and keeps:
 
@@ -265,4 +265,4 @@ A last round before 6.0 settles what the token files, the themes and the switche
 - **Naming.** The grammar reads `outlined` and `filled` as a variant: `tokenName` takes a `variant` field, so `--ui-button-accent-filled` and `--ui-button-on-accent-filled` derive their names and lose their overrides. The global rule for `--ui-contrast`, `--ui-density` and `--ui-motion` is called `preference` instead of `mode`.
 - **The tier ratchet.** `src/tokens/tier-counts.json` counts the theme tokens of each tier, and `scripts/check-ratchets.mjs` fails when a count grows without the `Ledger-Change: intended` trailer, so a new token needs a reason.
 
-The numbers after the round: 574 tokens in 52 sections, 450 with a `$value`, 200 of them aliases. By kind, declared 226, optional 277, opt-in 31, palette 32, switch 7 and local 1. By tier, primitive 34, scale 44, global 199 and component 296, and the local token has none. 7 theme exports in 4 modes, and the theme check has 10 rules.
+The numbers now: 576 tokens in 52 sections, 452 with a `$value`, 201 of them aliases. By kind, declared 228, optional 277, opt-in 31, palette 32, switch 7 and local 1. By tier, primitive 34, scale 44, global 201 and component 296, and the local token has none. 7 theme exports in 4 modes, and the theme check has 12 rules.

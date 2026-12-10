@@ -604,7 +604,7 @@ const topicId = Astro.locals.$id("blog-topic")
 
     &:has(a:focus-visible) {
       outline: var(--ui-focus-ring-width, 2px) solid
-        var(--ui-focus-ring, var(--ui-primary));
+        var(--ui-focus-ring-color, var(--ui-primary));
       outline-offset: 2px;
     }
   }
@@ -694,7 +694,7 @@ const topicId = Astro.locals.$id("blog-topic")
 
     &:has(a:focus-visible) {
       outline: var(--ui-focus-ring-width, 2px) solid
-        var(--ui-focus-ring, var(--ui-primary));
+        var(--ui-focus-ring-color, var(--ui-primary));
       outline-offset: 2px;
     }
 
@@ -841,7 +841,7 @@ const topicId = Astro.locals.$id("blog-topic")
 
     &:has(a:focus-visible) {
       outline: var(--ui-focus-ring-width, 2px) solid
-        var(--ui-focus-ring, var(--ui-primary));
+        var(--ui-focus-ring-color, var(--ui-primary));
       outline-offset: 2px;
 
       & a {

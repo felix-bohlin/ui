@@ -60,7 +60,7 @@ const steps = [
 
 .tab-input:focus-visible + .tab-label {
   outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-    var(--ui-focus-ring);
+    var(--ui-focus-ring-color);
   outline-offset: var(--ui-focus-ring-offset);
 }`,
     features: ["clip-path", "focus-visible"],
@@ -122,7 +122,7 @@ const steps = [
 
 .tab-input:focus-visible + .tab-label::before {
   outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-    var(--ui-focus-ring);
+    var(--ui-focus-ring-color);
   outline-offset: var(--ui-focus-ring-offset);
 }`,
     features: ["isolation", "nth-child-of"],

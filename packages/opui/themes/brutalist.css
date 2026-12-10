@@ -113,7 +113,7 @@
       transparent
     );
     --ui-fluid-max-inline-size: 40rem;
-    --ui-focus-ring: light-dark(oklch(0 0 0), oklch(1 0 0));
+    --ui-focus-ring-color: light-dark(oklch(0 0 0), oklch(1 0 0));
     --ui-font-family-body:
       "DM Sans", Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro,
       sans-serif;

@@ -131,7 +131,7 @@ To add the prefix in one pass, search your CSS and markup for each of these regu
 --((?:color|gray)-(?:1[0-6]|[1-9]))(?![\w-])
 --((?:gray|palette)-(?:chroma|hue)|palette-(?:hue-rotate-by|source))(?![\w-])
 --((?:border|field-border)-(?:color|width)|color-scheme|surface-(?:filled|tonal))(?![\w-])
---((?:button|control|field)-size(?:-x-small|-small|-large)?|focus-ring-(?:offset|style|width)|font-size-h[1-6])(?![\w-])
+--((?:button|control|field)-size(?:-x-small|-small|-large)?|focus-ring-(?:color|offset|style|width)|font-size-h[1-6])(?![\w-])
 --(anchor-position-area|motion)(?![\w-])
 ```
 
@@ -143,7 +143,6 @@ These tokens also have a new name, so adding the prefix isn't enough:
 | `--border-radius`         | `--ui-radius`                                             |
 | `--button-border-radius`  | `--ui-button-radius` (unset, falls back to `--ui-radius`) |
 | `--field-border-radius`   | `--ui-field-radius` (unset, falls back to `--ui-radius`)  |
-| `--focus-ring-color`      | `--ui-focus-ring`                                         |
 | `--green`                 | `--ui-success`                                            |
 | `--orange`                | `--ui-warning`                                            |
 | `--primary-contrast`      | `--ui-on-primary`                                         |
@@ -171,12 +170,12 @@ These tokens also have a new name, so adding the prefix isn't enough:
 + .note { font-size: var(--ui-font-size-small); }
 ```
 
-`theme.base.css` sets `--ui-focus-ring` to black on light surfaces and white on dark ones instead of `var(--ui-primary)`, and the global focus ring and the component rings read it. To keep the old value, set it in your theme:
+`theme.base.css` sets `--ui-focus-ring-color` to black on light surfaces and white on dark ones instead of `var(--ui-primary)`, and the global focus ring and the component rings read it. To keep the old value, set it in your theme:
 
 ```css
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
-    --ui-focus-ring: var(--ui-primary);
+    --ui-focus-ring-color: var(--ui-primary);
   }
 }
 ```

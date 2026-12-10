@@ -84,7 +84,7 @@
     &:has(input:focus-visible) {
       animation: ui-focus-ring var(--_duration) var(--_ease);
       outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-        var(--ui-focus-ring);
+        var(--ui-focus-ring-color);
 
       @media (forced-colors: none) {
         border-color: var(--ui-focus-border-color, var(--_border-color));
@@ -126,7 +126,7 @@
         --ui-control-border-color-filled,
         var(--ui-control-border-color, var(--ui-border-color))
       );
-      --ui-focus-ring: var(--ui-on-selected, var(--ui-on-primary));
+      --ui-focus-ring-color: var(--ui-on-selected, var(--ui-on-primary));
 
       color: var(--ui-on-selected, var(--ui-on-primary));
 
@@ -181,7 +181,7 @@
 
     @media (forced-colors: active) {
       &:has(:where(input[type="checkbox"], input[type="radio"]):checked) {
-        --ui-focus-ring: SelectedItemText;
+        --ui-focus-ring-color: SelectedItemText;
 
         background-color: SelectedItem;
         border-color: SelectedItem;

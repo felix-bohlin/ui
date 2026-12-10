@@ -277,7 +277,7 @@ const html = Astro.locals.framework === "html"
     </p>
     <Code
       code={`:where(html, .ui-scope, .ui-contrast-more) {
-  --ui-focus-ring: var(--ui-primary);
+  --ui-focus-ring-color: var(--ui-primary);
 }
 
 :where(html) {
@@ -298,7 +298,7 @@ const html = Astro.locals.framework === "html"
     <Code
       code={`:where(html, .ui-scope, .ui-contrast-more) {
   --ui-focus-border-color: oklch(0.153 0 0);
-  --ui-focus-ring: oklch(0.899 0.186 97.9);
+  --ui-focus-ring-color: oklch(0.899 0.186 97.9);
 }
 
 :where(html) {

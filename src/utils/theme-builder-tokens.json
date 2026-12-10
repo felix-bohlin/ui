@@ -728,7 +728,7 @@
     "perComponent": true,
     "type": "color"
   },
-  "--ui-focus-ring": {
+  "--ui-focus-ring-color": {
     "kind": "declared",
     "promise": {
       "against": [

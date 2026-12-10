@@ -43,7 +43,7 @@ const HANDBACK = [
   "--ui-border-color",
   "--ui-field-border-color",
   "--ui-field-helper-text-color",
-  "--ui-focus-ring",
+  "--ui-focus-ring-color",
   "--ui-text",
   "--ui-text-strong",
   "--ui-text-subtle",

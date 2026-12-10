@@ -71,7 +71,7 @@ const BUILDER_EXCEPTIONS = {
       "the Gray option of Default controls writes white, 5.3:1 on --ui-neutral and 8.5:1 under more contrast, and black, 11.3:1 on --ui-neutral-text in dark mode and 15.6:1 under more contrast",
     "--ui-field-border-color":
       "the Field border color control writes it, and the builder's contrast report measures it against --ui-surface in light and dark mode at both contrast levels",
-    "--ui-focus-ring":
+    "--ui-focus-ring-color":
       "the Focus ring color control writes it, and the builder's contrast report measures it against the focused border or --ui-surface in light and dark mode at both contrast levels",
     "--ui-text":
       "the Text control writes it, and the builder's contrast report measures it against --ui-surface in light and dark mode at both contrast levels",
@@ -738,7 +738,7 @@ describe("theme rules", () => {
         ),
         theme("    --ui-text: currentColor;"),
         theme("    --ui-text: revert-layer;"),
-        theme("    --ui-focus-ring: transparent;"),
+        theme("    --ui-focus-ring-color: transparent;"),
       ].flatMap((css) => flagged(unmeasuredContrast, css)),
     ).toEqual([])
     expect(
@@ -773,7 +773,7 @@ describe("theme rules", () => {
         `${theme("    --ui-text: oklch(0.3 0 0);")}\n@media (prefers-contrast: more) { :where(html, .ui-scope) { --ui-text: revert-layer; } }`,
         `${theme("    --ui-text: oklch(0.3 0 0);")}\n@media (prefers-contrast: more) { .ui-contrast-more { --ui-text: revert-layer; } }`,
         theme("    --ui-button-on-accent: oklch(1 0 0);"),
-        theme("    --ui-focus-ring: oklch(0.4 0.1 250);"),
+        theme("    --ui-focus-ring-color: oklch(0.4 0.1 250);"),
         `@media (prefers-color-scheme: dark) { :where(html, .ui-scope, .ui-contrast-more) { --ui-on-inverse: oklch(0 0 0); } }`,
         theme("    --ui-link-hover-text-color: oklch(0.333 0.078 249);"),
         theme("    --ui-focus-ring-width: 1px;"),
@@ -794,7 +794,7 @@ describe("theme rules", () => {
       "3 --ui-text",
       "3 --ui-text",
       "3 --ui-button-on-accent",
-      "3 --ui-focus-ring",
+      "3 --ui-focus-ring-color",
       "1 --ui-on-inverse",
       "3 --ui-link-hover-text-color",
       "3 --ui-focus-ring-width",

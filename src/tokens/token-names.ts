@@ -229,7 +229,7 @@ const GLOBAL_GRAMMAR = [
   ],
   [
     "job color",
-    `(?:(?<on>on)-)?(?<family>${alternatives([...INTENTS, "focus-highlight", "focus-ring", "primary", "selected"])})(?:-(?<variant>fill|strong|text|tonal))?`,
+    `(?:(?<on>on)-)?(?<family>${alternatives([...INTENTS, "focus-highlight", "primary", "selected"])})(?:-(?<variant>fill|strong|text|tonal))?`,
   ],
   ["on fill", "(?<on>on)-(?<family>fill|inverse)"],
   ["text", "(?<family>text)(?:-(?<variant>disabled|strong|subtle))?"],
@@ -251,7 +251,10 @@ const GLOBAL_GRAMMAR = [
     "(?<family>control)-(?:(?<state>disabled)|(?<ending>accent|bg-color|border-color|icon-size|on-accent)(?:-(?<variant>filled))?)",
   ],
   ["focus", "(?<family>focus)-(?<ending>border-color|border-width)"],
-  ["focus ring", "(?<family>focus-ring)-(?<ending>inset|offset|style|width)"],
+  [
+    "outline",
+    "(?<family>focus-ring)-(?<ending>color|inset|offset|style|width)",
+  ],
   ["backdrop", "(?<family>backdrop)-(?<ending>bg-color|blur)"],
   ["track", "(?<family>track)-(?<ending>bg-color)"],
   ["description", "(?<family>description)-(?<ending>text-color)"],
@@ -400,6 +403,7 @@ const ENDING_TYPES: Record<string, string> = {
   blur: "dimension",
   "border-color": "color",
   "border-width": "dimension",
+  color: "color",
   "font-weight": "fontWeight",
   gap: "dimension",
   inset: "dimension",
@@ -430,7 +434,6 @@ const FAMILY_TYPES: Record<string, string> = {
   ease: "cubicBezier",
   fill: "color",
   "focus-highlight": "color",
-  "focus-ring": "color",
   "font-family": "fontFamily",
   "font-size": "dimension",
   "font-weight": "fontWeight",
@@ -466,6 +469,39 @@ export const tokenType = (name: string) => {
   if (tuning) return tuning === "source" ? "color" : "number"
   if (ending) return endingType(ending)
   return family === "ease" && role === "move" ? undefined : FAMILY_TYPES[family]
+}
+
+type TokenFacts = {
+  ending?: string
+  family?: string
+  kind: string
+  name: string
+  type?: string
+}
+
+const PAINT_ENDINGS = ["image"]
+
+export const jobColorProblems = (tokens: readonly TokenFacts[]) => {
+  const colors = new Set(
+    tokens
+      .filter(
+        ({ family, kind, name, type }) =>
+          kind === "global" && type === "color" && name === `--ui-${family}`,
+      )
+      .map(({ family }) => family),
+  )
+  return tokens
+    .filter(
+      ({ ending, family, kind }) =>
+        kind === "global" &&
+        ending !== undefined &&
+        colors.has(family) &&
+        !PAINT_ENDINGS.includes(ending),
+    )
+    .map(
+      ({ ending, family, name }) =>
+        `${name} gives --ui-${family}, a color named by its job, the -${ending} of a part: a job color takes only another paint of the same job (-image), so the part's color takes an ending too, like --ui-focus-ring-color beside --ui-focus-ring-width in the outline production of src/tokens/token-names.ts`,
+    )
 }
 
 export const tokenPrefix = (component: string) => {

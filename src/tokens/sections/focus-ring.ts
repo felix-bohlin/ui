@@ -32,7 +32,7 @@ export default {
       kind: "optional",
       perComponent: true,
     },
-    "--ui-focus-ring": {
+    "--ui-focus-ring-color": {
       description:
         "Color of the keyboard focus ring. Black on surfaces lighter than OKLCH 0.6 and white on darker ones, so it reaches 3:1 on any `--ui-surface`.",
       promise: {
@@ -48,7 +48,7 @@ export default {
     },
     "--ui-focus-highlight": {
       description:
-        "Fill of a focused link or button that highlights instead of showing the ring, when `--ui-link-focus` or `--ui-button-focus` is `highlight`: `--ui-focus-ring` made opaque. A translucent ring, like Bootstrap's, fills at full strength, since text contrast on a see-through fill depends on what is behind it.",
+        "Fill of a focused link or button that highlights instead of showing the ring, when `--ui-link-focus` or `--ui-button-focus` is `highlight`: `--ui-focus-ring-color` made opaque. A translucent ring, like Bootstrap's, fills at full strength, since text contrast on a see-through fill depends on what is behind it.",
     },
     "--ui-on-focus-highlight": {
       description:

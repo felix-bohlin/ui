@@ -2168,6 +2168,14 @@ Findings with a page and section in brackets come from the stress pages in `src/
       ```
     - B: leave it and say on the Svelte pages of Checkbox, Radio, Rating and Switch that an unbound control must not get its props from a spread of an object that is replaced.
   - Fixed: Fixed without state in the component, in place of option A: `relayChecked` sets an input's `checked` only when the model changes to a value, never to `undefined`, so a value Svelte drops when the parent replaces the spread object leaves what the user entered alone, as on a native input. The `checkbox-spread`, `radio-spread` and `rating-spread` cases in `tests/apps/native/cases.ts` check it in every framework.
+- [ ] (3) ToggleGroup: a group too wide for its container wraps, and the wrapped rows only read as one control in a theme that draws the dividers: Liquid glass makes them transparent and marks the selection with an inset pill, so the Wrap example on the Toggle page shows its third option as loose text in a rounded box under the other two, as the Corners group of the home page quick controls did with five options (`packages/opui/css/components/toggle-group.css:21-32`, `packages/opui/css/components/toggle-group.css:63-71`, `packages/opui/themes/liquid-glass.css:196-206`, `src/component-examples/toggle/Overflow.astro:6-13`)
+  - Summary: In Liquid glass, or any theme that hides the dividers, a toggle group that wraps looks like a broken control instead of a grid of options.
+  - Recommended: Explain further and provide an example. Each option changes how every wrapped toggle group looks, so it needs renders side by side.
+  - Fix: confirm first on `/html/components/toggle/` (Overflow) with the Liquid glass theme, at a width where the Wrap group takes two rows.
+  - Options:
+    - A: keep wrapping, and draw the row rule in the inset style: inside `@container style(--ui-toggle-group-selected-inset)`, give `row-rule` its own color token (`--ui-toggle-group-row-rule-color`, defaulting to `--ui-border-color`). A row rule only shows between rows, so a group on one row looks as it does today.
+    - B: add a theme token for the default overflow, `--ui-toggle-group-overflow` (`wrap`, `scroll` or `shrink`), read with style queries like `--ui-button-hover`, and set it to `shrink` in Liquid glass, as a native segmented control truncates its labels. A theme then changes layout and can hide label text, which `wrap` never does.
+    - C: keep the CSS, and say in the Overflow section of the Toggle page that a group whose options may not fit should set `overflow="scroll"` or `"shrink"`, since a wrapped group looks broken in themes without dividers.
 
 ## Compiler
 
@@ -4774,6 +4782,56 @@ Custom elements (web components) the library could add, for behavior that HTML a
     - A (recommended): in `componentDefaults`, read an unset `color` and `currentColor` as the `color: var(--ui-text)` that `packages/opui/core/normalize.css:19` sets on the root, so a token whose components fall back to the inherited text follows `--ui-text`. `--ui-toast-text-color` also needs the `--_text-color` of `.ui-callout`, which the local resolver doesn't place.
     - B: give the six tokens a `promise` against the surfaces they sit on, so `contrast-revert` checks them through the promise.
   - Fixed: option A. `componentDefaults` in `src/tokens/contrast.ts` reads `currentColor`, and a `color` the component doesn't set before the read, as the `--ui-text` the page inherits, reads a local without a default that a `color` reads the same way, and places a local it can't find in its own file on the component the rule targets, so the toast's `--_text-color` resolves to the `.ui-callout`'s. All six now have `followsContrast`, and so does `--ui-toast-bg-color`, through the callout's tonal surface. Bootstrap already hands its code and accordion colors back under more contrast, so the check flags nothing new in the example themes. The samples are in `tests/unit/build-tokens.test.ts`.
+- [ ] (2) Dialog: a compat fallback that keeps a closed dialog laid out with `visibility: hidden`, so it can fade out without `overlay`, works in Firefox but not in Safari: WebKit's `showModal()` checks focusability against the closed style, so focus stays on `body` instead of moving into the dialog (`packages/opui/css/compat/dialog.css:1-7`, `packages/opui/css/compat/drawer.css:1-7`)
+  - Summary: Safari can't get a CSS fallback for the closing fade, since hiding the closed dialog stops Safari focusing it on open.
+  - Recommended: Fix. The repro says when the fallback can ship.
+  - Fix: add the repro below to `tests/e2e/engines.spec.ts` as a WebKit bug, expected to fail. Measured in Playwright's WebKit 26.6: after `showModal()`, `document.activeElement` is `body`; Chromium 158 and Firefox 155 focus the Inside button. `opacity: 0` alone keeps focus working, but leaves a closed dialog's controls in the Tab order. `content-visibility: hidden` in place of `visibility` lets Tab land on the closed dialog in Safari and Firefox, and Safari then focuses the dialog instead of its button. A `display` keyframe animation doesn't keep a closing dialog displayed in either.
+    ```html
+    <style>
+      dialog:not([open]) {
+        display: block;
+        visibility: hidden;
+      }
+    </style>
+    <button>Open</button>
+    <dialog id="d"><button>Inside</button></dialog>
+    ```
+    Once Safari passes, the rule below in `css/compat/dialog.css` fades a Dialog out in Safari and Firefox, and Drawer takes the same rule with `translate` in place of `opacity` and `scale`. The backdrop still disappears at once, since it leaves the top layer, and with the rule Firefox reports horizontal overflow on the docs pages at load, which needs a look first.
+    ```css
+    @supports not (overlay: auto) {
+      :where(.ui-dialog):not([open]) {
+        display: flex;
+        transition:
+          opacity var(--_duration) var(--_ease),
+          scale var(--_duration) var(--_ease),
+          visibility var(--_duration);
+        visibility: hidden;
+      }
+    }
+    ```
+- [ ] (3) Dialog: WebKit never runs a `display` exit transition on a `<dialog>`, modal or not, or on a popover, though it does on a `div`, and Firefox doesn't animate `display` at all. So in Safari and Firefox a Dialog or Drawer and its backdrop disappear at once when it closes, in every theme (`packages/opui/css/components/dialog.css:28-38`, `packages/opui/css/components/drawer.css:68-71`, `packages/opui/css/components/card.css:401-409`)
+  - Summary: In Safari and Firefox a dialog or drawer vanishes at once when it closes, instead of fading or sliding out.
+  - Recommended: Fix. A plain-HTML repro says when Safari catches up.
+  - Fix: add the repro below to `tests/e2e/engines.spec.ts` as a WebKit bug in `ENGINE_BUGS` (`tests/expectations.ts`), expected to fail, so it fails with "expected to fail but passed" once Safari runs the transition. Measured in Playwright's WebKit 26.6 and Firefox 155: `close()` takes the opacity from 1 to 0 in one frame, after `showModal()` and after `show()`, and `hidePopover()` does the same on a popover, while in WebKit a `div` that toggles an `open` attribute with the same CSS fades out. Chromium 158 fades all of them.
+    ```html
+    <style>
+      #d {
+        opacity: 0;
+        transition:
+          opacity 1s,
+          display 1s allow-discrete,
+          overlay 1s allow-discrete;
+      }
+      #d[open] {
+        opacity: 1;
+        @starting-style {
+          opacity: 0;
+        }
+      }
+    </style>
+    <dialog id="d">Hi</dialog>
+    ```
+    Menu, the customizable Select picker and the Copied label close at once in Safari too, and Menu and the Copied label in Firefox, which shows its own select picker, as the `overlay` notes in `src/component-api/pages.ts` say.
 
 ## Questions
 

@@ -536,6 +536,18 @@ const layers = ["components", "blocks", "theme", "posts"]
       }
     }
 
+    @container scroll-state(stuck: top) {
+      :global(html[data-example-theme="liquid-glass"]) & code {
+        backdrop-filter: var(--ui-backdrop-filter-overlay);
+        background-color: var(--ui-surface-overlay);
+        background-image: var(--ui-surface-image-raised);
+        border-color: var(--ui-border-color-raised);
+        border-radius: 1e5px;
+        box-shadow: var(--ui-shadow-overlay);
+        corner-shape: round;
+      }
+    }
+
     @media (width < 600px) {
       container-type: inline-size;
 

@@ -443,6 +443,10 @@ const layers = ["components", "blocks", "theme", "posts"]
     gap: var(--size-4);
     margin-block: 0;
   }
+
+  body {
+    timeline-scope: --header-tray-dock, --header-tray-undock;
+  }
 </style>
 
 <style>
@@ -466,39 +470,22 @@ const layers = ["components", "blocks", "theme", "posts"]
   }
 
   .layer-order {
-    container-type: scroll-state;
+    --index-pad: var(--size-3);
+
     font-family: var(--ui-font-family-code);
     font-size: clamp(1.125rem, 2vw, 1.5rem);
-    inset-block-start: 3.5rem;
     margin-block-start: var(--size-8);
-    pointer-events: none;
-    position: sticky;
     scroll-target-group: auto;
-    z-index: 20;
 
     code {
-      backdrop-filter: blur(12px);
-      background-color: oklch(from var(--ui-surface-raised) l c h / 85%);
-      border: var(--ui-border-width) solid
-        oklch(from var(--ui-primary) l c h / 0.2);
-      border-radius: var(--radius-3);
-      box-shadow: var(--shadow-2);
+      border: var(--ui-border-width) solid transparent;
       display: flex;
       flex-wrap: wrap;
       font-size: inherit;
       gap: 0 1ch;
       inline-size: fit-content;
-      padding: var(--size-2) var(--size-3);
-      pointer-events: auto;
-      transition-duration: 0.2s;
-      transition-property:
-        backdrop-filter, background-color, border-color, box-shadow,
-        margin-inline;
-
-      @supports (corner-shape: squircle) {
-        border-radius: var(--radius-round);
-        corner-shape: squircle;
-      }
+      margin-inline: calc(var(--index-pad) * -1);
+      padding: var(--size-2) var(--index-pad);
     }
 
     a {
@@ -517,40 +504,112 @@ const layers = ["components", "blocks", "theme", "posts"]
       }
     }
 
-    @container not scroll-state(stuck: top) {
-      code {
-        backdrop-filter: none;
-        background-color: transparent;
-        border-color: transparent;
-        box-shadow: none;
-        margin-inline: calc(var(--size-3) * -1);
-      }
-    }
-
     @media (width < 600px) {
-      container-type: inline-size;
-
-      @supports (container-type: scroll-state) {
-        container-type: inline-size scroll-state;
-      }
+      --index-pad: var(--size-2);
 
       code {
         flex-wrap: nowrap;
-        font-size: min(var(--font-size-1), 100cqi / 24.5);
-        margin-inline: calc(var(--size-2) * -1);
+        font-size: min(
+          var(--font-size-1),
+          (100cqi - var(--site-page-gutters)) / 24.5
+        );
         overflow-x: auto;
-        padding-inline: var(--size-2);
         scrollbar-width: none;
         white-space: nowrap;
       }
     }
 
-    @media (width >= 900px) {
-      inset-block-start: 4.25rem;
+    @supports (animation-timeline: view()) and (timeline-scope: none) {
+      inset-block-start: var(--index-top);
+      pointer-events: none;
+      position: sticky;
+      view-timeline: --header-tray-undock block;
+      view-timeline-inset: var(--index-top) auto;
+      z-index: 20;
+
+      code {
+        animation-direction: normal, reverse;
+        animation-fill-mode: both, forwards;
+        animation-name: index-tray, index-tray;
+        animation-range:
+          exit-crossing 0% exit-crossing 3rem,
+          exit-crossing 0% exit-crossing 100%;
+        animation-timeline: --header-tray-dock, --header-tray-undock;
+        animation-timing-function: linear;
+        interpolate-size: allow-keywords;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  .sheets {
+    @supports (animation-timeline: view()) and (timeline-scope: none) {
+      --index-top: 3rem;
+      --tray-corner: square;
+      --tray-inline-size: 100cqi;
+      --tray-pill-radius: var(--radius-3);
+      --tray-radius: 0;
+
+      view-timeline: --header-tray-dock block;
+      view-timeline-inset: calc(var(--index-top) + 3rem) auto;
+
+      @media (width >= 900px) {
+        --index-top: calc(3.75rem - 1px);
+      }
+
+      @media (width >= 1140px) {
+        --index-top: calc(4.75rem - 1px);
+        --tray-inline-size: min(
+          100cqi - var(--site-page-gutters),
+          var(--site-content-lg)
+        );
+      }
+
+      @media (width >= 1150px) {
+        --tray-radius: var(--radius-3);
+
+        @supports (corner-shape: squircle) {
+          --tray-corner: squircle;
+          --tray-radius: var(--radius-round);
+        }
+      }
+
+      @supports (corner-shape: squircle) {
+        --tray-pill-radius: var(--radius-round);
+      }
+    }
+  }
+
+  @keyframes index-tray {
+    from {
+      backdrop-filter: none;
+      background-color: oklch(from var(--ui-surface-raised) l c h / 0%);
+      border-color: oklch(from var(--ui-primary) l c h / 0);
+      border-radius: var(--tray-pill-radius);
+      box-shadow: none;
+      corner-shape: squircle;
+      inline-size: fit-content;
+      margin-inline: calc(var(--index-pad) * -1);
+      padding-inline: var(--index-pad);
     }
 
-    @media (width >= 1140px) {
-      inset-block-start: 5.25rem;
+    to {
+      backdrop-filter: blur(3px);
+      background-color: oklch(from var(--ui-surface-raised) l c h / 90%);
+      border-color: oklch(from var(--ui-primary) l c h / 0.2);
+      border-block-start-color: oklch(from var(--ui-primary) l c h / 0);
+      border-end-end-radius: var(--tray-radius);
+      border-end-start-radius: var(--tray-radius);
+      border-start-end-radius: 0;
+      border-start-start-radius: 0;
+      box-shadow: var(--shadow-2);
+      corner-end-end-shape: var(--tray-corner);
+      corner-end-start-shape: var(--tray-corner);
+      corner-start-end-shape: square;
+      corner-start-start-shape: square;
+      inline-size: var(--tray-inline-size);
+      margin-inline: calc((100% - var(--tray-inline-size)) / 2);
+      padding-inline: max(var(--size-3), (var(--tray-inline-size) - 100%) / 2);
     }
   }
 

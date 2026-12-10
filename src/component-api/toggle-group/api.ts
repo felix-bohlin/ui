@@ -71,18 +71,6 @@ export default {
       values: { horizontal: null, vertical: ".ui-vertical" },
     },
     {
-      default: '"wrap"',
-      description:
-        "What the items do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size.",
-      group: "Overflow",
-      prop: "overflow",
-      values: {
-        scroll: ".ui-overflow-scroll",
-        shrink: ".ui-overflow-shrink",
-        wrap: null,
-      },
-    },
-    {
       description:
         "The `role` of the root, such as `toolbar`. Without it, `radiogroup`, or `group` with `multiple`.",
       inherited: true,

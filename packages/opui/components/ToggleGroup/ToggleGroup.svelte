@@ -10,7 +10,6 @@
     multiple,
     name,
     orientation,
-    overflow,
     role,
     size,
     value = $bindable(),
@@ -46,7 +45,6 @@
   class={[
     "ui-toggle-group",
     { "ui-vertical": orientation === "vertical" },
-    overflow && overflow !== "wrap" && `ui-overflow-${overflow}`,
     size && size !== "medium" && `ui-${size}`,
     className,
   ]}

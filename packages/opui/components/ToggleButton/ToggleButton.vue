@@ -85,7 +85,8 @@ const target = computed({
         ...defined({ checked: grouped ?? model ?? checked }),
         ...attrs,
       }"
-    />{{ " " }}<slot v-if="$slots.default"></slot>
+    />
+    <slot v-if="$slots.default"></slot>
     <template v-else>{{ label }}</template>
   </label>
 </template>

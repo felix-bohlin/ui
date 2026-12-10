@@ -90,46 +90,6 @@
       }
     }
 
-    /* Overflow */
-    &.ui-overflow-scroll {
-      flex-wrap: nowrap;
-      overflow-block: hidden;
-      overflow-inline: auto;
-      overscroll-behavior-inline: contain;
-
-      & > .ui-toggle-button {
-        flex: none;
-        inline-size: max-content;
-      }
-    }
-
-    &.ui-overflow-shrink {
-      flex-wrap: nowrap;
-
-      & > .ui-toggle-button {
-        min-inline-size: 0;
-        overflow: hidden;
-        white-space: nowrap;
-
-        &:not(:has(> svg)) {
-          align-content: center;
-          display: block;
-          text-align: center;
-          text-overflow: ellipsis;
-        }
-
-        & > span {
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        &:has(> svg):not(:has(> span)) {
-          flex: none;
-          min-inline-size: var(--_size);
-        }
-      }
-    }
-
     @media (forced-colors: active) {
       & > .ui-toggle-button {
         border-block-start: var(--_divider-border-width) solid CanvasText;

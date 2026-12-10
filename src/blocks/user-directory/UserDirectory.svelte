@@ -8,8 +8,8 @@
     CardContent,
     Chip,
     Field,
-    ToggleButton,
-    ToggleGroup,
+    FieldGroup,
+    SelectButton,
   } from "opui-css/svelte"
 </script>
 
@@ -39,41 +39,42 @@
       </svg><span class="ui-text">Invite a bassist</span>
     </Button>
   </div>
-  <search class="ui-layout-row ui-spread user-directory-filters">
-    <Field for="user-directory-q" hideLabel label="Search bassists">
-      <input
-        id="user-directory-q"
-        name="q"
-        placeholder="Search by name, gear or city"
-        type="search"
-      />
-      {#snippet start()}
-        <svg
-          data-icon="search"
-          aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-        >
-          <path
-            fill="currentColor"
-            d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
-          ></path>
-        </svg>
-      {/snippet}
-    </Field>
-    <ToggleGroup
-      aria-label="Bass type"
-      name="user-directory-department"
-      overflow="scroll"
-    >
-      <ToggleButton defaultChecked value="all">All</ToggleButton>
-      <ToggleButton value="four-string">4-string</ToggleButton>
-      <ToggleButton value="five-string">5-string</ToggleButton>
-      <ToggleButton value="fretless">Fretless</ToggleButton>
-      <ToggleButton value="upright">Upright</ToggleButton>
-    </ToggleGroup>
+  <search>
+    <FieldGroup orientation="horizontal">
+      <Field for="user-directory-q" hideLabel label="Search bassists">
+        <input
+          id="user-directory-q"
+          name="q"
+          placeholder="Search by name, gear or city"
+          type="search"
+        />
+        {#snippet start()}
+          <svg
+            data-icon="search"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+          >
+            <path
+              fill="currentColor"
+              d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
+            ></path>
+          </svg>
+        {/snippet}
+      </Field>
+      <Field for="user-directory-type" hideLabel label="Bass type">
+        <select id="user-directory-type" name="type">
+          <SelectButton />
+          <option value="">All bass types</option>
+          <option value="four-string">4-string</option>
+          <option value="five-string">5-string</option>
+          <option value="fretless">Fretless</option>
+          <option value="upright">Upright</option>
+        </select>
+      </Field>
+    </FieldGroup>
   </search>
   <ul
     class="ui-layout-grid user-directory-list"
@@ -484,11 +485,6 @@
 <style>
   :global {
     .user-directory {
-      .user-directory-filters .ui-field {
-        flex: 1 1 16rem;
-        max-inline-size: 28rem;
-      }
-
       .user-directory-list > li {
         display: grid;
       }

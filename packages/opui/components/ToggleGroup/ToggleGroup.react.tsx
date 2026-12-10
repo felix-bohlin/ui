@@ -15,7 +15,6 @@ export default function ToggleGroup({
   name,
   onValueChange,
   orientation,
-  overflow,
   role,
   size,
   value,
@@ -44,7 +43,6 @@ export default function ToggleGroup({
         className={cx([
           "ui-toggle-group",
           { "ui-vertical": orientation === "vertical" },
-          overflow && overflow !== "wrap" && `ui-overflow-${overflow}`,
           size && size !== "medium" && `ui-${size}`,
           className,
         ])}

@@ -85,7 +85,6 @@ const doneIn = (list: typeof items) =>
       class="review-stages"
       multiple
       name="checks-stage"
-      overflow="scroll"
       size="small"
       value={stages.map((stage) => stage.value)}
     >
@@ -240,7 +239,6 @@ const doneIn = (list: typeof items) =>
                     aria-label="Page"
                     class="checks-preview-pages"
                     name={`check-${item.key}-page`}
-                    overflow="scroll"
                     size="x-small"
                     value={item.pages[0].href}
                   >

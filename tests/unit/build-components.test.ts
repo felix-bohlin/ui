@@ -537,8 +537,8 @@ describe("the ports of a sample", () => {
   test.each([
     [
       "a rule on its own class gives it another display in some context",
-      '<label class:list={["ui-toggle-button", className]} {...rest}>\n  <input type="checkbox" />\n  <slot />\n</label>',
-      '<input type="checkbox" /> {children}',
+      '<button class:list={["ui-button", className]} {...rest}>\n  <b>{label}</b>\n  <slot />\n</button>',
+      "<b>{label}</b> {children}",
     ],
     [
       "a neighbour can be display: contents",

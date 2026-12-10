@@ -1,10 +1,4 @@
 @layer components.compat {
-  @supports not (overflow-inline: auto) {
-    :where(.ui-toggle-group).ui-overflow-scroll {
-      overflow-x: auto;
-    }
-  }
-
   @supports not (row-rule: none) {
     :where(.ui-toggle-group) {
       --_divider-border-width: var(--ui-border-width);

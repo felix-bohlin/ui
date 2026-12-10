@@ -2094,7 +2094,7 @@ export const components = {
     slots: [],
   },
   ToggleGroup: {
-    added: ["multiple", "name", "orientation", "overflow", "size", "value"],
+    added: ["multiple", "name", "orientation", "size", "value"],
     depths: { value: 1 },
     folder: "ToggleGroup",
     keepsNone: ["class"],
@@ -2103,7 +2103,6 @@ export const components = {
       "multiple",
       "name",
       "orientation",
-      "overflow",
       "role",
       "size",
       "value",
@@ -2342,7 +2341,7 @@ export const templates = {
   "opui/ToggleButton.njk":
     '{% macro ToggleButton(props = {}) %}\n  {%- set props = props | opuiProps("ToggleButton") -%}\n  {%- set rest = props | opuiRest("ToggleButton") -%}\n  {%- set group = opui.context("ToggleGroup") -%}\n  {%- set finalName = props.name or group.groupName -%}\n  {%- set finalType = "radio"\n    if group.inputType === "radio"\n    else props.type | default("checkbox") -%}\n  {%- set grouped = opui.isSelected(group.value, props.value) -%}\n  {{- opui.warnGroupedChecked("ToggleButton", grouped, props.checked, "ToggleGroup") -}}\n  {%- set checked = grouped if grouped != none else props.checked -%}\n  <label\n    class="ui-toggle-button\n      {%- if props.size and props.size != \'medium\' %} ui-{{ props.size }}{% endif %}\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    {{- { style: props.style } | opuiAttributes }}>\n    <input\n      {%- if checked %} checked{% endif %}\n      {%- if finalName != none %} name="{{ finalName }}"{% endif %}\n      type="{{ finalType }}"\n      {%- if props.value != none %} value="{{ props.value }}"{% endif %}\n      {{- rest | opuiAttributes }}>\n    {% if caller is defined %}{{ caller() }}{% else %}{{ props.label }}{% endif -%}\n  </label>\n{%- endmacro %}\n',
   "opui/ToggleGroup.njk":
-    '{% macro ToggleGroup(props = {}) %}\n  {%- set props = props | opuiProps("ToggleGroup") -%}\n  {%- set rest = props | opuiRest("ToggleGroup") -%}\n  {%- set groupName = props.name or opui.id("toggle-group") -%}\n  {%- set inputType = "checkbox" if props.multiple else "radio" -%}\n  {{- opui.warnUnnamedGroup("ToggleGroup", rest) -}}\n  {%- set role = props.role | default(\'group\' if props.multiple else \'radiogroup\') -%}\n  <div\n    class="ui-toggle-group\n      {%- if props.orientation == \'vertical\' %} ui-vertical{% endif %}\n      {%- if props.overflow and props.overflow != \'wrap\' %} ui-overflow-{{ props.overflow }}\n      {%- endif %}\n      {%- if props.size and props.size != \'medium\' %} ui-{{ props.size }}{% endif %}\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    role="{{ role }}"\n    {{- rest | opuiAttributes }}>\n    {{- opui.provide(\n      "ToggleGroup",\n      { groupName: groupName, inputType: inputType, value: props.value },\n      caller\n    ) -}}\n  </div>\n{%- endmacro %}\n',
+    '{% macro ToggleGroup(props = {}) %}\n  {%- set props = props | opuiProps("ToggleGroup") -%}\n  {%- set rest = props | opuiRest("ToggleGroup") -%}\n  {%- set groupName = props.name or opui.id("toggle-group") -%}\n  {%- set inputType = "checkbox" if props.multiple else "radio" -%}\n  {{- opui.warnUnnamedGroup("ToggleGroup", rest) -}}\n  {%- set role = props.role | default(\'group\' if props.multiple else \'radiogroup\') -%}\n  <div\n    class="ui-toggle-group\n      {%- if props.orientation == \'vertical\' %} ui-vertical{% endif %}\n      {%- if props.size and props.size != \'medium\' %} ui-{{ props.size }}{% endif %}\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    role="{{ role }}"\n    {{- rest | opuiAttributes }}>\n    {{- opui.provide(\n      "ToggleGroup",\n      { groupName: groupName, inputType: inputType, value: props.value },\n      caller\n    ) -}}\n  </div>\n{%- endmacro %}\n',
   "opui/Toolbar.njk":
     '{% macro Toolbar(props = {}) %}\n  {%- set props = props | opuiProps("Toolbar") -%}\n  {%- set rest = props | opuiRest("Toolbar") -%}\n  {%- set role = props.role | default(\'group\') -%}\n  <div\n    class="ui-toolbar\n      {%- if props.orientation == \'vertical\' %} ui-vertical{% endif %}\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    role="{{ role }}"\n    {{- rest | opuiAttributes }}>\n    {{- caller() if caller -}}\n  </div>\n{%- endmacro %}\n',
   "opui/Tooltip.njk":

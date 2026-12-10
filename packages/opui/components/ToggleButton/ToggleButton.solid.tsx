@@ -62,7 +62,7 @@ export default function ToggleButton(props: Props) {
           group?.change?.(event.currentTarget)
           callHandler(props.onChange, event)
         }}
-      />{" "}
+      />
       {resolvedChildren() === undefined ? props.label : resolvedChildren()}
     </label>
   )

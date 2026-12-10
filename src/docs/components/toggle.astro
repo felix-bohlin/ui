@@ -64,6 +64,12 @@ export const keywords = ["pressed", "toggle button"]
 
   <section id="toggle-group">
     <h2>Toggle group</h2>
+    <p>
+      Keep a group to options that fit on one row: one that doesn't wraps onto
+      more rows. For more or longer options, use a
+      <DocLink href="/components/select">Select</DocLink> or a
+      <DocLink href="/components/radio">Radio</DocLink>.
+    </p>
 
     <h3 id="multi-select">Multi-select</h3>
     <p>Use <PropOrClass prop="multiple" class='type="checkbox"' />.</p>
@@ -115,18 +121,6 @@ export const keywords = ["pressed", "toggle button"]
       Use <PropOrClass prop='orientation="vertical"' class=".ui-vertical" />.
     </p>
     <AutoExample name="Vertical" centered />
-
-    <h3 id="overflow">Overflow</h3>
-    <Conditional as="p">
-      <Fragment slot="components">
-        Wraps by default. Use <code>overflow</code> to scroll or shrink.
-      </Fragment>
-      <Fragment slot="html">
-        Wraps by default. Use <code>.ui-overflow-scroll</code> or
-        <code>.ui-overflow-shrink</code>.
-      </Fragment>
-    </Conditional>
-    <AutoExample name="Overflow" />
   </section>
 
   <section id="disabled">

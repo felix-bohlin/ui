@@ -3257,13 +3257,6 @@
     "url": "/html/components/toggle/#vertical-orientation"
   },
   {
-    "id": "component-toggle-html-overflow",
-    "title": "Overflow",
-    "page": "Toggle",
-    "category": "Component",
-    "url": "/html/components/toggle/#overflow"
-  },
-  {
     "id": "component-toggle-html-disabled",
     "title": "Disabled",
     "page": "Toggle",
@@ -5510,7 +5503,7 @@
     "id": "api-toggle-group-html",
     "title": "Toggle group API",
     "description": "Reference for Toggle group HTML component.",
-    "api": ".ui-toggle-group Container element. A toggle button. .ui-toggle-group > .ui-toggle-button:first-child [role=\"group\"] Multiple Lets several buttons be checked, with checkbox inputs. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. .ui-vertical Orientation The orientation of the element. .ui-overflow-scroll .ui-overflow-shrink Overflow What the items do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. .ui-large .ui-small .ui-x-small Sizes The size of the buttons.",
+    "api": ".ui-toggle-group Container element. A toggle button. .ui-toggle-group > .ui-toggle-button:first-child [role=\"group\"] Multiple Lets several buttons be checked, with checkbox inputs. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. .ui-vertical Orientation The orientation of the element. .ui-large .ui-small .ui-x-small Sizes The size of the buttons.",
     "category": "API",
     "url": "/html/api/#toggle-group"
   },

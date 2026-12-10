@@ -2,7 +2,6 @@ export type Props = {
   multiple?: boolean
   name?: string
   orientation?: "horizontal" | "vertical"
-  overflow?: "scroll" | "shrink" | "wrap"
   size?: "x-small" | "small" | "medium" | "large"
 }
 

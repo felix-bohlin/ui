@@ -14,7 +14,6 @@ export default function ToggleGroup(props: Props) {
     "name",
     "onValueChange",
     "orientation",
-    "overflow",
     "role",
     "size",
     "value",
@@ -52,9 +51,6 @@ export default function ToggleGroup(props: Props) {
         class={[
           "ui-toggle-group",
           { "ui-vertical": props.orientation === "vertical" },
-          props.overflow &&
-            props.overflow !== "wrap" &&
-            `ui-overflow-${props.overflow}`,
           props.size && props.size !== "medium" && `ui-${props.size}`,
           props.class,
         ]}

@@ -77,8 +77,6 @@ const dimensions = [
 ]
 
 const steps = Array.from({ length: 16 }, (_, i) => i + 1)
-
-const layers = ["components", "blocks", "theme", "posts"]
 ---
 
 <Default description={description}>
@@ -172,18 +170,6 @@ const layers = ["components", "blocks", "theme", "posts"]
     </section>
 
     <div class="sheets">
-      <nav class="layer-order" aria-label="Sections">
-        <code>
-          <span class="layer-at" aria-hidden="true">@layer</span>
-          {layers.map((layer, index) => <span
-            ><a href={`#${layer}`}>{layer}</a
-            ><span class="layer-punc" aria-hidden="true"
-              >{index < layers.length - 1 ? "," : ";"}</span
-            ></span
-          >)}
-        </code>
-      </nav>
-
       <LayerSection
         layer="components"
         label="Components"
@@ -463,103 +449,6 @@ const layers = ["components", "blocks", "theme", "posts"]
       calc(100% - var(--site-page-gutters)),
       calc(var(--site-content-lg) - var(--site-page-gutters))
     );
-  }
-
-  .layer-order {
-    container-type: scroll-state;
-    font-family: var(--ui-font-family-code);
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
-    inset-block-start: 3.5rem;
-    margin-block-start: var(--size-8);
-    pointer-events: none;
-    position: sticky;
-    scroll-target-group: auto;
-    z-index: 20;
-
-    code {
-      backdrop-filter: blur(12px);
-      background-color: oklch(from var(--ui-surface-raised) l c h / 85%);
-      border: var(--ui-border-width) solid
-        oklch(from var(--ui-primary) l c h / 0.2);
-      border-radius: var(--radius-3);
-      box-shadow: var(--shadow-2);
-      display: flex;
-      flex-wrap: wrap;
-      font-size: inherit;
-      gap: 0 1ch;
-      inline-size: fit-content;
-      padding: var(--size-2) var(--size-3);
-      pointer-events: auto;
-      transition-duration: 0.2s;
-      transition-property:
-        backdrop-filter, background-color, border-color, box-shadow,
-        margin-inline;
-
-      @supports (corner-shape: squircle) {
-        border-radius: var(--radius-round);
-        corner-shape: squircle;
-      }
-    }
-
-    a {
-      color: var(--ui-text-strong);
-      text-decoration: none;
-
-      &:hover {
-        text-decoration: underline;
-      }
-
-      &:target-current {
-        color: var(--ui-primary-text);
-        text-decoration: underline;
-        text-decoration-thickness: 2px;
-        text-underline-offset: 0.25em;
-      }
-    }
-
-    @container not scroll-state(stuck: top) {
-      code {
-        backdrop-filter: none;
-        background-color: transparent;
-        border-color: transparent;
-        box-shadow: none;
-        margin-inline: calc(var(--size-3) * -1);
-      }
-    }
-
-    @media (width < 600px) {
-      container-type: inline-size;
-
-      @supports (container-type: scroll-state) {
-        container-type: inline-size scroll-state;
-      }
-
-      code {
-        flex-wrap: nowrap;
-        font-size: min(var(--font-size-1), 100cqi / 24.5);
-        margin-inline: calc(var(--size-2) * -1);
-        overflow-x: auto;
-        padding-inline: var(--size-2);
-        scrollbar-width: none;
-        white-space: nowrap;
-      }
-    }
-
-    @media (width >= 900px) {
-      inset-block-start: 4.25rem;
-    }
-
-    @media (width >= 1140px) {
-      inset-block-start: 5.25rem;
-    }
-  }
-
-  .layer-at {
-    color: var(--ui-primary-text);
-  }
-
-  .layer-punc {
-    color: var(--blueprint-ink);
   }
 
   /* Hero */

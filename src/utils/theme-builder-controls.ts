@@ -240,6 +240,8 @@ export const UNSET_VALUES: ThemeTokens = {
 
 const ALIASES: ThemeTokens = { "1e5px": "var(--ui-radius-round)" }
 
+const ZERO = /^[+-]?(?:0+\.?0*|\.0+)(?:[a-z]+|%)?$/
+
 export const tidy = (value: string) =>
   value
     .replace(/\s+/g, " ")
@@ -1657,7 +1659,8 @@ export const canonical = (
     ? token in defaults || token in UNSET_VALUES
       ? canonical(defaults[token] ?? UNSET_VALUES[token], token, {})
       : ""
-    : (ALIASES[tidy(value).toLowerCase()] ?? tidy(value).toLowerCase())
+    : (ALIASES[tidy(value).toLowerCase()] ??
+      tidy(value).toLowerCase().replace(ZERO, "0"))
 
 export const nullIfBase = (
   part: Record<string, string | null>,

@@ -4,6 +4,7 @@ import { cornersTokens } from "../../src/utils/theme"
 import {
   CONTROLS,
   MONOCHROME_PRIMARY,
+  canonical,
   changeCount,
   isChanged,
   isFollow,
@@ -19,6 +20,20 @@ const corners = Object.fromEntries(
 )
 
 const material = exampleTheme("material")!.tokens
+
+describe("canonical", () => {
+  test("reads a zero length in any unit as 0", () => {
+    for (const zero of ["0", "0px", "0rem", "0.0em", "-0px", ".0vw", "0%"]) {
+      expect(canonical(zero, "--ui-radius", {})).toBe("0")
+    }
+  })
+
+  test("keeps a length that isn't zero", () => {
+    for (const length of ["0.25rem", "10px", "1e5px", "calc(0px + 1rem)"]) {
+      expect(canonical(length, "--ui-radius", {})).not.toBe("0")
+    }
+  })
+})
 
 describe("isFollow", () => {
   test("matches the corners value however it is spaced", () => {

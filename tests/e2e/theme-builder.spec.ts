@@ -116,6 +116,20 @@ test("a preset card switches the starting point", async ({ page }) => {
   ).toHaveValue("material")
 })
 
+test("the Corners control selects None for a preset whose radius is 0px", async ({
+  page,
+}) => {
+  await open(page)
+  await page.locator(".preset-card", { hasText: "GOV.UK" }).click()
+  await expect(page.locator("[data-preset-name]")).toHaveText("GOV.UK")
+  await room(page, "corners").click()
+  await expect(
+    page
+      .locator('[data-control="corners"]')
+      .getByRole("radio", { checked: true }),
+  ).toHaveAccessibleName("None")
+})
+
 test("each preset card keeps its own theme after a preset is picked", async ({
   page,
 }) => {

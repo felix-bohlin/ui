@@ -73,7 +73,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_track-border-color`: Border of the track. Defaults to `--ui-choice-border-color`, or `--ui-field-border-color` when the theme leaves it unset, like the checkbox and radio borders, and `--ui-choice-checked-border-color`, else `--_accent`, when checked. A focused switch draws `--ui-focus-border-color` instead when the theme sets it.
 - `--_track-inline-size`: Width of the track. Defaults to `--ui-switch-track-inline-size`, set by the size classes.
 
-Outputs: `--_icon-size`, `--_size`, `--_thumb-checked-size`, `--_thumb-inset`, `--_thumb-inset-inline` and `--_thumb-outline-width`.
+Outputs: `--_icon-inset`, `--_icon-size`, `--_size`, `--_thumb-checked-size`, `--_thumb-inset`, `--_thumb-inset-inline` and `--_thumb-outline-width`.
 
 ### choice.css
 

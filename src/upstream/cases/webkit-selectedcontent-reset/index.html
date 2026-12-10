@@ -1,0 +1,22 @@
+<!doctype html>
+<style>
+  select, ::picker(select) { appearance: base-select }
+</style>
+<form id="form">
+  <select id="fruit" name="fruit">
+    <button><selectedcontent></selectedcontent></button>
+    <option value="apple">Apple</option>
+    <option value="banana" selected>Banana</option>
+    <option value="cherry">Cherry</option>
+  </select>
+  <button type="reset">Reset</button>
+</form>
+<script>
+  const select = document.getElementById("fruit")
+  const shown = () => select.querySelector("selectedcontent")?.textContent.trim()
+  document.getElementById("form").addEventListener("reset", () => {
+    setTimeout(() => {
+      console.log(`after reset: value ${select.value}, selected option ${select.selectedOptions[0].label}, selectedcontent ${shown()} (expected banana, Banana, Banana)`)
+    })
+  })
+</script>

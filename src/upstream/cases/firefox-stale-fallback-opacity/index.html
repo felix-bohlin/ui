@@ -1,0 +1,23 @@
+<!doctype html>
+<style>
+  body { margin: 0 }
+  .center { display: flex; justify-content: center; padding-block-start: 0 }
+  #wrap { anchor-name: --wrap; display: inline-block }
+  #popover { inset: auto; margin: 0; opacity: 0; position-anchor: --wrap; position-area: block-start; position-try-fallbacks: flip-block; transition: display 0.3s allow-discrete, opacity 0.3s, overlay 0.3s allow-discrete }
+  #popover:popover-open { opacity: 1; @starting-style { opacity: 0 } }
+  #wrap:has(> :hover) > #popover { display: block; opacity: 1; @starting-style { opacity: 0 } }
+</style>
+<div class="center"><span id="wrap"><button id="trigger">Open</button><span id="popover" popover="hint">Tip</span></span></div>
+<script>
+  const trigger = document.getElementById("trigger")
+  const popover = document.getElementById("popover")
+  trigger.addEventListener("mouseenter", () => {
+    setTimeout(() => {
+      popover.showPopover()
+      setTimeout(() => {
+        const below = Math.round(popover.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom)
+        console.log(`below: ${below}px, computed opacity: ${getComputedStyle(popover).opacity}, animations: ${popover.getAnimations().length} (expected 0px, "1" and 0)`)
+      }, 1000)
+    }, 50)
+  }, { once: true })
+</script>

@@ -14,6 +14,8 @@ export default function Custom() {
           data-icon="more-vertical"
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
           viewBox="0 0 24 24"
         >
           <path
@@ -35,6 +37,8 @@ export default function Custom() {
               data-icon="edit"
               aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
             >
               <path
@@ -55,6 +59,8 @@ export default function Custom() {
               data-icon="copy"
               aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
             >
               <path
@@ -72,6 +78,8 @@ export default function Custom() {
               data-icon="open"
               aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
             >
               <path
@@ -94,6 +102,8 @@ export default function Custom() {
               data-icon="delete"
               aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
             >
               <path

@@ -1,9 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { test } from "@playwright/test"
 import { HYDRATED_FRAMEWORK_IDS } from "../src/utils/framework.js"
 
 const ANCHORS_VISIBLE =
   "A Chromium that takes anchor-visible warns about the anchors-visible fallback in css/compat/anchor.css and copy.css when a page links them unbundled, as the Nunjucks getting-started page does, until Firefox takes anchor-visible and the fallback goes"
+
+export const CHROMIUM_SELECTEDCONTENT_RESET =
+  "Chromium before 158 keeps showing the option the user picked in the <selectedcontent> of a customizable select after a form reset returns the select to an option with the selected attribute"
 
 const CONTENTS_ROOT_STATUS =
   "the root is display: contents, so it has no box to hold its status text"
@@ -62,10 +66,14 @@ export const WEBKIT_RADIO_NO_WRAP =
 export const WEBKIT_RADIO_RTL_ARROWS =
   "WebKit takes Left Arrow as the previous radio of a group in right-to-left text too, instead of following the reading direction"
 
+export const WEBKIT_SELECTEDCONTENT_RESET =
+  "WebKit keeps showing the option the user picked in the <selectedcontent> of a customizable select after a form reset returns the select to its default option"
+
 export const WEBKIT_TOP_LAYER_ANCHOR =
   "WebKit moves a popover up by the page scroll when its anchor is in the top layer too, inside a modal dialog or another popover"
 
 export const ENGINE_BUGS = {
+  chromium: [CHROMIUM_SELECTEDCONTENT_RESET],
   firefox: [
     FIREFOX_DOWNLOAD_NAVIGATE,
     FIREFOX_SELF_RTL,
@@ -79,12 +87,14 @@ export const ENGINE_BUGS = {
     WEBKIT_INNER_TEXT_HIDDEN_NODES,
     WEBKIT_RADIO_NO_WRAP,
     WEBKIT_RADIO_RTL_ARROWS,
+    WEBKIT_SELECTEDCONTENT_RESET,
     WEBKIT_TOP_LAYER_ANCHOR,
   ],
 } as const
 
 const REASONS = {
   ANCHORS_VISIBLE,
+  CHROMIUM_SELECTEDCONTENT_RESET,
   CONTENTS_ROOT_STATUS,
   CONTROL_GROUP_BUTTON,
   FIREFOX_DOWNLOAD_NAVIGATE,
@@ -104,6 +114,7 @@ const REASONS = {
   WEBKIT_INNER_TEXT_HIDDEN_NODES,
   WEBKIT_RADIO_NO_WRAP,
   WEBKIT_RADIO_RTL_ARROWS,
+  WEBKIT_SELECTEDCONTENT_RESET,
   WEBKIT_TOP_LAYER_ANCHOR,
 }
 
@@ -114,6 +125,46 @@ export type EngineBug = (typeof ENGINE_BUGS)[Engine][number]
 export type EngineBugs = {
   [engine in Engine]?: (typeof ENGINE_BUGS)[engine][number]
 }
+
+export const FIXED_IN: { [bug in EngineBug]?: number } = {
+  [CHROMIUM_SELECTEDCONTENT_RESET]: 158,
+}
+
+export const playwrightBrowsers = () => {
+  const require = createRequire(import.meta.url)
+  const playwright = createRequire(require.resolve("@playwright/test"))
+  const core = createRequire(playwright.resolve("playwright"))
+  const manifest = core.resolve("playwright-core/package.json")
+  const { version } = JSON.parse(readFileSync(manifest, "utf-8"))
+  const { browsers } = JSON.parse(
+    readFileSync(manifest.replace(/package\.json$/, "browsers.json"), "utf-8"),
+  )
+  return {
+    version,
+    versions: Object.fromEntries(
+      browsers.map(
+        (browser: { browserVersion: string; name: string }) =>
+          [browser.name, browser.browserVersion] as const,
+      ),
+    ),
+  }
+}
+
+export const shippedFixes = (
+  fixedIn: { [bug in EngineBug]?: number },
+  versions: Record<string, string>,
+) =>
+  Object.entries(ENGINE_BUGS).flatMap(([engine, bugs]) =>
+    bugs
+      .filter(
+        (bug) =>
+          Number.parseInt(versions[engine]) >= (fixedIn[bug] ?? Infinity),
+      )
+      .map(
+        (bug) =>
+          `Playwright runs ${engine} ${versions[engine]}, which fixes "${bug}": remove the reason, its uses, its FIXED_IN version and its entry in src/upstream/`,
+      ),
+  )
 
 type Check =
   | "apps"
@@ -351,9 +402,14 @@ export const expectStill = (
     .toBe(true)
 }
 
-export const failsIn = (browserName: string, bugs: EngineBugs = {}) => {
+export const failsIn = (
+  browserName: string,
+  bugs: EngineBugs = {},
+  version = "",
+) => {
   const bug = bugs[browserName as Engine]
-  test.fail(bug !== undefined, bug)
+  const fixed = bug && Number.parseInt(version) >= (FIXED_IN[bug] ?? Infinity)
+  test.fail(bug !== undefined && !fixed, bug)
 }
 
 export const failsWhere = (where: Where) => {

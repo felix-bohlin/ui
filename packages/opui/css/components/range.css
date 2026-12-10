@@ -18,6 +18,9 @@
     );
     --_focus-ring-duration: calc(var(--ui-duration) * var(--_motion));
     --_thumb-duration: calc(var(--ui-duration-fast) * var(--_motion));
+    --_thumb-inline-size: calc(
+      var(--_thumb-size) * var(--ui-range-thumb-aspect-ratio, 1)
+    );
     --_thumb-size: var(--ui-range-thumb-size, 3ex);
 
     @media print {
@@ -51,7 +54,7 @@
       font-size: var(--ui-field-helper-font-size);
       justify-content: space-between;
       margin-block-start: var(--ui-space-2);
-      padding-inline: calc(var(--_thumb-size) / 2);
+      padding-inline: calc(var(--_thumb-inline-size) / 2);
 
       & > option {
         display: flex;
@@ -62,14 +65,14 @@
 
         &:first-child {
           justify-content: start;
-          margin-inline: calc(var(--_thumb-size) / -2)
-            calc(var(--_thumb-size) / 2);
+          margin-inline: calc(var(--_thumb-inline-size) / -2)
+            calc(var(--_thumb-inline-size) / 2);
         }
 
         &:last-child {
           justify-content: end;
-          margin-inline: calc(var(--_thumb-size) / 2)
-            calc(var(--_thumb-size) / -2);
+          margin-inline: calc(var(--_thumb-inline-size) / 2)
+            calc(var(--_thumb-inline-size) / -2);
         }
       }
     }
@@ -235,12 +238,12 @@
         background: var(--_thumb-bg-color);
         block-size: var(--_thumb-size);
         border: var(--_thumb-border-width) solid var(--_thumb-border-color);
-        border-radius: 50%;
+        border-radius: calc(var(--_thumb-size) / 2);
         box-shadow:
           var(--ui-range-thumb-shadow, 0 0 transparent),
           0 0 0 var(--_thumb-ripple-size) var(--_thumb-ripple-bg-color);
         cursor: ew-resize;
-        inline-size: var(--_thumb-size);
+        inline-size: var(--_thumb-inline-size);
         margin-block-start: var(--_thumb-offset);
 
         transition: box-shadow var(--_thumb-duration) var(--_ease);
@@ -253,12 +256,12 @@
         background: var(--_thumb-bg-color);
         block-size: var(--_thumb-size);
         border: var(--_thumb-border-width) solid var(--_thumb-border-color);
-        border-radius: 50%;
+        border-radius: calc(var(--_thumb-size) / 2);
         box-shadow:
           var(--ui-range-thumb-shadow, 0 0 transparent),
           0 0 0 var(--_thumb-ripple-size) var(--_thumb-ripple-bg-color);
         cursor: ew-resize;
-        inline-size: var(--_thumb-size);
+        inline-size: var(--_thumb-inline-size);
         margin-block-start: var(--_thumb-offset);
 
         transition: box-shadow var(--_thumb-duration) var(--_ease);

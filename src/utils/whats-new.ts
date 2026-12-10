@@ -1232,6 +1232,7 @@ export const whatsNew = {
   ],
   range: [
     `Themes can set <a href="#api"><code>--ui-range-thumb-active-bg-color</code></a> for the thumb while it's dragged, like the glass thumb of the liquid glass theme.`,
+    `Themes can set <a href="#api"><code>--ui-range-thumb-aspect-ratio</code></a> to widen the thumb at every <a href="#sizes">size</a>, like the capsule thumb of the liquid glass theme.`,
     `Themes can set <a href="#api"><code>--ui-range-thumb-size</code></a>, <code>--ui-range-thumb-bg-color</code>, <code>--ui-range-thumb-border-color</code>, <code>--ui-range-thumb-border-width</code>, <code>--ui-range-thumb-shadow</code>, <code>--ui-range-track-block-size</code> and <code>--ui-range-track-bg-color</code>, as the bootstrap, material and shadcn themes do.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to keep the accent on a disabled thumb while the range fades, as the brutalist theme does.`,
     {

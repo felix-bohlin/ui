@@ -6,6 +6,16 @@ export default {
   title: "Range",
   tokens: [
     {
+      description: {
+        note: "Write a number, such as `calc(24 / 20)`, not a `24 / 20` ratio: the range multiplies the thumb's height by it.",
+        what: "Width of the thumb of a range field as a multiple of its height at every size, above 1 for a capsule thumb like Apple's",
+      },
+      fallback: "1",
+      kind: "optional",
+      part: "thumb",
+      property: "aspect-ratio",
+    },
+    {
       description: { what: "Fill of the thumb of a range field" },
       fallback:
         "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-primary)))",

@@ -121,12 +121,13 @@
       oklch(1 0 0 / 35%),
       oklch(1 0 0 / 20%)
     );
+    --ui-range-thumb-aspect-ratio: calc(24 / 20);
     --ui-range-thumb-bg-color: oklch(1 0 0);
     --ui-range-thumb-border-width: 0px;
     --ui-range-thumb-shadow:
       inset 0 1px 0 0 oklch(1 0 0 / 80%), inset 0 0 0 1px oklch(1 0 0 / 40%),
       0 0.5px 4px oklch(0 0 0 / 12%), 0 6px 13px oklch(0 0 0 / 12%);
-    --ui-range-thumb-size: calc(24px * var(--ui-density));
+    --ui-range-thumb-size: calc(20px * var(--ui-density));
     --ui-range-track-block-size: calc(6px * var(--ui-density));
     --ui-shadow-overlay:
       inset 0 1px 0 0 light-dark(oklch(1 0 0 / 75%), oklch(1 0 0 / 24%)),

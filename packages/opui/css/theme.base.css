@@ -344,6 +344,7 @@
     /* Example: --ui-progress-value-border-color: var(--ui-border-color); */
 
     /* Range */
+    /* --ui-range-thumb-aspect-ratio: 1; */
     /* --ui-range-thumb-bg-color: var(--ui-choice-accent); */
     /* Example: --ui-range-thumb-active-bg-color: oklch(1 0 0 / 30%); */
     /* --ui-range-thumb-border-color: var(--ui-surface); */

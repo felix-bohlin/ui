@@ -42,6 +42,11 @@ export default {
     description: "Duration of the thumb ripple transition.",
     kind: "output",
   },
+  "--_thumb-inline-size": {
+    description:
+      "Width of the thumb: `--_thumb-size` times `--ui-range-thumb-aspect-ratio`, else `--_thumb-size` for a round thumb.",
+    kind: "output",
+  },
   "--_thumb-offset": {
     description: "Vertical offset that centers the thumb on the track.",
     kind: "output",
@@ -57,7 +62,7 @@ export default {
   },
   "--_thumb-size": {
     description:
-      "Diameter of the thumb. Set by the size classes, `30px` on touch screens except in `.ui-large`.",
+      "Height of the thumb, and its width unless the theme sets `--ui-range-thumb-aspect-ratio`. Set by the size classes, `30px` on touch screens except in `.ui-large`.",
     kind: "input",
   },
   "--_track-base-bg-color": {

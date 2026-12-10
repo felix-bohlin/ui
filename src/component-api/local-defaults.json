@@ -1465,6 +1465,9 @@
     "--_thumb-duration": [
       "calc(var(--ui-duration-fast) * var(--_motion))"
     ],
+    "--_thumb-inline-size": [
+      "calc(var(--_thumb-size) * var(--ui-range-thumb-aspect-ratio, 1))"
+    ],
     "--_thumb-offset": [
       "calc((var(--_track-block-size) - var(--_thumb-size)) / 2)"
     ],

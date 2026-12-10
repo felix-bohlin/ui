@@ -1927,6 +1927,11 @@
     "kind": "opt-in",
     "type": "color"
   },
+  "--ui-range-thumb-aspect-ratio": {
+    "fallback": "1",
+    "kind": "optional",
+    "type": "number"
+  },
   "--ui-range-thumb-bg-color": {
     "fallback": "var(--ui-choice-accent, var(--ui-control-accent, var(--ui-primary)))",
     "kind": "optional",

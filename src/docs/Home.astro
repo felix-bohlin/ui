@@ -589,29 +589,52 @@ const layers = ["components", "blocks", "theme", "posts"]
     }
   }
 
+  :global(html[data-example-theme="liquid-glass"]) .sheets {
+    --tray-backdrop: var(--ui-backdrop-filter-overlay);
+    --tray-border: var(--ui-border-color-raised);
+    --tray-image: var(--ui-surface-image-raised);
+    --tray-pill-corner: round;
+    --tray-pill-radius: 1e5px;
+    --tray-shadow: var(--ui-shadow-overlay);
+    --tray-surface: var(--ui-surface-overlay);
+
+    @media (width >= 1150px) {
+      --tray-corner: round;
+      --tray-radius: 1e5px;
+    }
+  }
+
   @keyframes index-tray {
     from {
       backdrop-filter: none;
       background-color: oklch(from var(--ui-surface-raised) l c h / 0%);
+      background-image: none;
       border-color: oklch(from var(--ui-primary) l c h / 0);
       border-radius: var(--tray-pill-radius);
       box-shadow: none;
-      corner-shape: squircle;
+      corner-shape: var(--tray-pill-corner, squircle);
       inline-size: fit-content;
       margin-inline: calc(var(--index-pad) * -1);
       padding-inline: var(--index-pad);
     }
 
     to {
-      backdrop-filter: blur(3px);
-      background-color: oklch(from var(--ui-surface-raised) l c h / 90%);
-      border-color: oklch(from var(--ui-primary) l c h / 0.2);
+      backdrop-filter: var(--tray-backdrop, blur(3px));
+      background-color: var(
+        --tray-surface,
+        oklch(from var(--ui-surface-raised) l c h / 90%)
+      );
+      background-image: var(--tray-image, none);
+      border-color: var(
+        --tray-border,
+        oklch(from var(--ui-primary) l c h / 0.2)
+      );
       border-block-start-color: oklch(from var(--ui-primary) l c h / 0);
       border-end-end-radius: var(--tray-radius);
       border-end-start-radius: var(--tray-radius);
       border-start-end-radius: 0;
       border-start-start-radius: 0;
-      box-shadow: var(--shadow-2);
+      box-shadow: var(--tray-shadow, var(--shadow-2));
       corner-end-end-shape: var(--tray-corner);
       corner-end-start-shape: var(--tray-corner);
       corner-start-end-shape: square;

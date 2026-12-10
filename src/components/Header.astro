@@ -571,7 +571,15 @@ const { link } = Astro.locals
 
   :global(html[data-example-theme="liquid-glass"]) .site-header-backdrop,
   :global(html[data-example-theme="liquid-glass"]) .site-header-panel {
-    animation-name: none;
+    --header-corner: round;
+
+    animation-direction: normal, reverse;
+    animation-fill-mode: both, forwards;
+    animation-name: header-tray, header-tray;
+    animation-range:
+      exit-crossing 2rem exit-crossing 3rem,
+      exit-crossing 0% exit-crossing 100%;
+    animation-timeline: --header-tray-dock, --header-tray-undock;
     backdrop-filter: var(--ui-backdrop-filter-overlay);
 
     &::before {
@@ -589,9 +597,11 @@ const { link } = Astro.locals
   }
 
   :global(html[data-example-theme="liquid-glass"]) header .ui-content::before {
+    --header-corner: round;
+    --header-shadow: var(--ui-shadow-overlay);
+
     background-image: var(--ui-surface-image-raised);
     border-color: var(--ui-border-color-raised);
-    box-shadow: var(--ui-shadow-overlay);
 
     @media (width >= 1150px) {
       border-radius: 1e5px;
@@ -737,8 +747,8 @@ const { link } = Astro.locals
   @keyframes header-tray {
     from {
       box-shadow: var(--header-shadow, none);
-      corner-end-end-shape: squircle;
-      corner-end-start-shape: squircle;
+      corner-end-end-shape: var(--header-corner, squircle);
+      corner-end-start-shape: var(--header-corner, squircle);
     }
 
     to {

@@ -4823,7 +4823,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
     </style>
     <dialog id="d">Hi</dialog>
     ```
-    The Menu, Select and Copy notes in `src/component-api/pages.ts` say the page can cover them while they fade out without `overlay`: check them in Safari and Firefox, where they may close at once too.
+    Menu, the customizable Select picker and the Copied label close at once in Safari too, and Menu and the Copied label in Firefox, which shows its own select picker, as the `overlay` notes in `src/component-api/pages.ts` say.
 
 ## Questions
 

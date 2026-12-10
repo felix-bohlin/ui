@@ -109,10 +109,9 @@ import Basics from "../../component-examples/drawer/Basics.astro"
         drawer opens and closes instantly, and still works as a modal
       </li>
       <li>
-        <code>overlay</code> is Chromium only. Elsewhere the drawer leaves the
-        top layer as soon as it closes, so the backdrop goes at once while the
-        drawer slides out, and Firefox, which can't transition
-        <code>display</code>, drops the slide out too
+        <code>overlay</code> is Chromium only. Elsewhere the drawer and its
+        backdrop disappear at once when it closes: Firefox can't transition
+        <code>display</code>, and Safari doesn't on a dialog
       </li>
       <li>
         Without <code>closedby</code> it still closes on <kbd>Esc</kbd>, but not

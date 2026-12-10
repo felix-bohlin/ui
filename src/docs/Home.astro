@@ -466,25 +466,39 @@ const layers = ["components", "blocks", "theme", "posts"]
   }
 
   .layer-order {
-    backdrop-filter: blur(12px);
-    background-color: oklch(from var(--ui-surface) l c h / 80%);
-    border-block-end: 1px solid var(--blueprint-line-major);
+    container-type: scroll-state;
     font-family: var(--ui-font-family-code);
     font-size: clamp(1.125rem, 2vw, 1.5rem);
-    inset-block-start: 3rem;
+    inset-block-start: 3.5rem;
     margin-block-start: var(--size-8);
-    padding-block: var(--size-3);
+    pointer-events: none;
     position: sticky;
     scroll-target-group: auto;
     z-index: 20;
 
     code {
-      background: none;
+      backdrop-filter: blur(12px);
+      background-color: oklch(from var(--ui-surface-raised) l c h / 85%);
+      border: var(--ui-border-width) solid
+        oklch(from var(--ui-primary) l c h / 0.2);
+      border-radius: var(--radius-3);
+      box-shadow: var(--shadow-2);
       display: flex;
       flex-wrap: wrap;
       font-size: inherit;
       gap: 0 1ch;
-      padding: 0;
+      inline-size: fit-content;
+      padding: var(--size-2) var(--size-3);
+      pointer-events: auto;
+      transition-duration: 0.2s;
+      transition-property:
+        backdrop-filter, background-color, border-color, box-shadow,
+        margin-inline;
+
+      @supports (corner-shape: squircle) {
+        border-radius: var(--radius-round);
+        corner-shape: squircle;
+      }
     }
 
     a {
@@ -503,25 +517,40 @@ const layers = ["components", "blocks", "theme", "posts"]
       }
     }
 
+    @container not scroll-state(stuck: top) {
+      code {
+        backdrop-filter: none;
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        margin-inline: calc(var(--size-3) * -1);
+      }
+    }
+
     @media (width < 600px) {
       container-type: inline-size;
-      padding-block: var(--size-2);
+
+      @supports (container-type: scroll-state) {
+        container-type: inline-size scroll-state;
+      }
 
       code {
         flex-wrap: nowrap;
         font-size: min(var(--font-size-1), 100cqi / 24.5);
+        margin-inline: calc(var(--size-2) * -1);
         overflow-x: auto;
+        padding-inline: var(--size-2);
         scrollbar-width: none;
         white-space: nowrap;
       }
     }
 
     @media (width >= 900px) {
-      inset-block-start: 3.5rem;
+      inset-block-start: 4.25rem;
     }
 
     @media (width >= 1140px) {
-      inset-block-start: 4.5rem;
+      inset-block-start: 5.25rem;
     }
   }
 

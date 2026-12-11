@@ -249,7 +249,7 @@ Use `--_motion` on one component:
 
 ### Springy movement
 
-Off by default. Set `--ui-ease-move` and `--ui-state-active-scale` to turn them on.
+Off by default. Set `--ui-ease-move` and `--ui-state-active-scale` to turn them on, and `--ui-ease-shape` with `--ui-duration-shape` to spring the corners of the buttons in a toggle or control group with a gap.
 
 ```css
 :where(html) {

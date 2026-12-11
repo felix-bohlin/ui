@@ -273,7 +273,7 @@ export const whatsNew = {
     `Breaking: <code>--_color</code>, <code>--_color-contrast</code> and <code>--_color-tonal</code> are <code>--_accent</code>, <code>--_on-accent</code> and <code>--_accent-tonal</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `Breaking: <code>--_default-hover-bg-color</code> and <code>--_default-active-bg-color</code> are <a href="#component-properties"><code>--_transparent-hover-bg-color</code></a> and <code>--_transparent-active-bg-color</code>, after the <code>transparent</code> variant.`,
     `Breaking: <a href="#disabled">disabled links</a> have no <code>href</code>, so they can't be focused or followed.`,
-    `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#under-the-hood">Under the hood</a>).`,
+    `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing, and <code>--_shape-duration</code> that of the corners (<a href="#under-the-hood">Under the hood</a>).`,
     `Corners follow <code>--ui-radius</code>, and <a href="#api"><code>--ui-button-radius</code></a> overrides it when a theme sets it, so one token squares or rounds every component.`,
     `Themes set the color of <a href="#colors">default buttons</a> with <a href="#api"><code>--ui-button-accent</code></a> and <code>--ui-button-on-accent</code>, or of every control at once with <code>--ui-control-accent</code> and <code>--ui-control-on-accent</code>, the border with <code>--ui-control-border-color</code> (outlined) and <code>--ui-control-border-color-filled</code> (filled and tonal), the font weight with <code>--ui-button-font-weight</code>, the shadow with <code>--ui-shadow-control</code>, the hover shadow and offset with <code>--ui-button-hover-shadow</code> and <code>--ui-button-hover-translate</code>, and the font size with <code>--ui-font-size-control</code>. In dark mode the text stays at least as light as <code>--ui-control-accent-min-lightness-dark</code>, like the intent text tokens.`,
     `<a href="#colors">Primary</a> outlined and text buttons read <code>--ui-primary-text</code>, the same readable primary as links, and critical ones <code>--ui-critical-text</code>.`,
@@ -284,6 +284,7 @@ export const whatsNew = {
     `<a href="#keyboard">Keyboard hints</a> use <code>--ui-line-height-tight</code> (1.25), shared with card captions and tooltips.`,
     `Borders read <a href="#api"><code>--ui-border-width</code></a> instead of <code>--border-size-1</code>.`,
     `Themes can shrink a button while it's pressed with <a href="#api"><code>--ui-state-active-scale</code></a>, eased by <code>--ui-ease-move</code>. Buttons in a group never scale.`,
+    `Corners transition over <a href="#api"><code>--ui-duration-shape</code></a> with <code>--ui-ease-shape</code> when a theme sets them, else over <code>--ui-duration</code> with the button's easing.`,
     `Buttons only show <a href="#variants">hover styles</a> on devices that can hover, so they no longer stick after a tap.`,
   ],
   callout: [
@@ -597,6 +598,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-button-hover</code></a> to <code>layer</code> for state-layer hover and pressed states, to <code>shade-all</code> to shade tonal buttons like filled ones, or to <code>none</code> to keep the fill, <code>--ui-button-padding-inline</code> with its size variants, and <code>--ui-button-accent-filled</code> with <code>--ui-button-on-accent-filled</code> for the filled color.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade disabled buttons in a group and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-control-group-gap</code></a>, <code>--ui-control-group-inner-radius</code>, <code>--ui-control-group-inner-active-radius</code> and <code>--ui-control-group-button-inline-size</code> to set the buttons of a horizontal group apart, wider and with rounder inner corners that tighten when pressed, like Material's connected button group, as the material theme does.`,
+    `Themes can set <a href="#api"><code>--ui-ease-shape</code></a> and <code>--ui-duration-shape</code> for the inner corners of the buttons in a group with a gap as they are pressed, as the material theme does with Material's fast spatial spring over 350ms.`,
     `Breaking: <code>--_border-radius</code>, <code>--_divider-color</code> and <code>--_min-height</code> are gone. Set <code>--_radius</code> on the buttons and fields and <code>--_size</code> on the buttons, and the lines between buttons follow <code>--_divider-accent</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `Every control keeps its own <a href="#accessibility">focus ring</a> in <code>--ui-focus-ring-color</code>, on top of its neighbours, and the edges between buttons stay visible in forced colors.`,
     `Primary tonal groups read <a href="#api"><code>--ui-primary-tonal</code></a> and <code>--ui-on-primary-tonal</code> when a theme sets them.`,
@@ -1580,6 +1582,7 @@ export const whatsNew = {
     `A <a href="#toggle-button">checked <code>ToggleButton</code></a> reads <code>--ui-control-border-color-filled</code> for its border, like filled buttons.`,
     `<code>ToggleButton</code> and <code>ToggleGroup</code> read <a href="#api"><code>--ui-control-border-color</code></a> for their border, like outlined buttons.`,
     `Themes can set <a href="#api"><code>--ui-toggle-group-gap</code></a>, <code>--ui-toggle-group-inner-radius</code>, <code>--ui-toggle-group-inner-selected-radius</code>, <code>--ui-toggle-group-inner-active-radius</code> and <code>--ui-toggle-group-button-inline-size</code> to set the buttons of a horizontal <code>ToggleGroup</code> apart, each with its own corners, like Material's connected button group, as the material theme does.`,
+    `Themes can set <a href="#api"><code>--ui-ease-shape</code></a> and <code>--ui-duration-shape</code> for the inner corners of the buttons in a <a href="#toggle-group"><code>ToggleGroup</code></a> with a gap as they are selected or pressed, as the material theme does.`,
     slots(
       `Breaking: <a href="#toggle-button"><code>ToggleButton</code></a> no longer generates an input <code>id</code>. Pass <a href="#api"><code>id</code></a> when something outside the component references the input.`,
     ),
@@ -1618,7 +1621,7 @@ export const whatsNew = {
       `<a href="#vertical-orientation"><code>orientation</code></a> on <code>ToggleGroup</code> takes <code>"horizontal"</code>, the default.`,
     ),
     `A <a href="#toggle-button">toggle button</a> grows with its content from <code>--ui-button-size</code> instead of having a fixed height.`,
-    `<code>--_duration</code> and <code>--_ease</code> set the duration and easing of the hover, selected and focus ring transitions (<a href="#under-the-hood">Under the hood</a>).`,
+    `<code>--_duration</code> and <code>--_ease</code> set the duration and easing of the hover, selected and focus ring transitions, <code>--_color-duration</code> that of the fill, border and text, which is <code>--_duration</code> unless <code>--ui-toggle-button-checked</code> is <code>instant</code>, and <code>--_shape-duration</code> that of the corners (<a href="#under-the-hood">Under the hood</a>).`,
     `Corners follow <code>--ui-radius</code>, and <a href="#api"><code>--ui-button-radius</code></a> overrides it when a theme sets it, so one token squares or rounds every component.`,
     `The default size reads <a href="#api"><code>--ui-font-size-control</code></a> for its font size, like buttons.`,
     components(

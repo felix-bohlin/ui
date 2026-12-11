@@ -7,13 +7,12 @@ export default {
     kind: "output",
   },
   "--_bg-color": {
-    description:
-      "Background of the indicator. Defaults to `--ui-primary`, set by the color classes.",
+    description: "Background of the indicator. Set by the color classes.",
     kind: "output",
   },
   "--_border-color": {
     description:
-      "Border color of the indicator, a ring in `--ui-surface` that sets it off from what it sits on. Set it to the background behind the badge on another surface.",
+      "Border color of the indicator, a ring that sets it off from what it sits on. Set it to the background behind the badge on another surface.",
     kind: "input",
   },
   "--_border-width": {
@@ -22,7 +21,7 @@ export default {
   },
   "--_direction": {
     description:
-      "Direction flag that flips `--_shift-x`. `1`, or `-1` in right-to-left.",
+      "Direction flag that flips `--_shift-x`, `-1` in right-to-left.",
     kind: "output",
   },
   "--_dot-size": {
@@ -30,12 +29,11 @@ export default {
     kind: "input",
   },
   "--_duration": {
-    description:
-      "Duration of the indicator fade, `--ui-duration` times `--_motion`.",
+    description: "Duration of the indicator fade.",
     kind: "output",
   },
   "--_ease": {
-    description: "Easing of the indicator fade. Defaults to `--ui-ease-enter`.",
+    description: "Easing of the indicator fade.",
     kind: "input",
   },
   "--_indicator-size": {
@@ -82,8 +80,7 @@ export default {
     kind: "output",
   },
   "--_text-color": {
-    description:
-      "Text color of the indicator. Defaults to `--ui-on-primary`, set by the color classes.",
+    description: "Text color of the indicator. Set by the color classes.",
     kind: "output",
   },
 } satisfies CustomProperties

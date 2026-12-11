@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { omit } from "solid-js"
-import "../../css/js/checkbox.js"
+import "../../elements/checkbox.js"
 import { defined } from "../attrs"
 import { control } from "../solid"
 import type { CheckboxInputProps as Props } from "./types.solid"

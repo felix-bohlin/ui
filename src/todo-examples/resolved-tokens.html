@@ -47,7 +47,10 @@
     const probe = document.querySelector(`#todo-tokens-${scope} > span`)
     const property = properties[token.$type]
     probe.removeAttribute("style")
-    probe.style.setProperty(property, `var(${token.$extensions.opui.cssVar})`)
+    probe.style.setProperty(
+      property,
+      `var(${token.$extensions["dev.opui"].cssVar})`,
+    )
     return getComputedStyle(probe).getPropertyValue(property)
   }
   fetch("/tokens.json")
@@ -58,7 +61,10 @@
       let expressions = 0
       let differ = 0
       for (const token of tokens) {
-        if (!properties[token.$type] || !token.$extensions?.opui?.cssVar) {
+        if (
+          !properties[token.$type] ||
+          !token.$extensions?.["dev.opui"]?.cssVar
+        ) {
           continue
         }
         if (

@@ -31,6 +31,11 @@ export default {
       "Line height of the element around inline `code` in `.ui-rich-text`, so the code's vertical padding fits in the space its line leaves.",
     kind: "output",
   },
+  "--_margin-block-start": {
+    description:
+      "Space above a rich text heading: `--ui-rich-text-heading-margin-block-start`, or `--_flow-gap` times `--_flow-before`, rounded to `--ui-rhythm-step`. A heading takes at least `--_flow-gap` above it, and this space exactly after another heading.",
+    kind: "output",
+  },
   "--_start-digits": {
     description:
       "Digits reserved for the numbers of an `ol`, from its `start` attribute.",
@@ -38,7 +43,7 @@ export default {
   },
   "--_swatch-bg-color": {
     description:
-      "Fill of `.ui-swatch`. Defaults to `--ui-palette-accent`, the accent of the color class on the swatch or of the surrounding severity scope.",
+      "Fill of `.ui-swatch`: the accent of the color class on the swatch or of the surrounding severity scope.",
     kind: "input",
   },
 } satisfies CustomProperties

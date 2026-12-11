@@ -1,11 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import {
+  CHROMIUM_SELECTEDCONTENT_RESET,
   derivedExpectations,
   EXPECTED,
   expectation,
   expectations,
   expectStill,
+  FIXED_IN,
+  playwrightBrowsers,
+  shippedFixes,
   unusedReasons,
   WEBKIT_RADIO_NO_WRAP,
   WEBKIT_TOP_LAYER_ANCHOR,
@@ -146,6 +150,27 @@ describe("the reasons", () => {
       ),
     ).not.toContain("WEBKIT_RADIO_NO_WRAP")
     expect(unusedReasons([], [...EXPECTED])).not.toContain("SVELTE_SPREAD")
+  })
+})
+
+describe("the engine bugs fixed upstream", () => {
+  test("stay expected only while Playwright runs an engine version without the fix", () => {
+    const { versions } = playwrightBrowsers()
+    expect(Object.keys(versions)).toEqual(
+      expect.arrayContaining(["chromium", "firefox", "webkit"]),
+    )
+    expect(shippedFixes(FIXED_IN, versions)).toEqual([])
+  })
+
+  test("a sample the check must flag: a fix that Playwright's engine ships", () => {
+    expect(
+      shippedFixes(
+        { [CHROMIUM_SELECTEDCONTENT_RESET]: 153 },
+        { chromium: "153.0.8010.12", firefox: "155.0", webkit: "26.6" },
+      ),
+    ).toEqual([
+      `Playwright runs chromium 153.0.8010.12, which fixes "${CHROMIUM_SELECTEDCONTENT_RESET}": remove the reason, its uses, its FIXED_IN version and its entry in src/upstream/`,
+    ])
   })
 })
 

@@ -111,16 +111,16 @@ const [LAYERS = "", SUBLAYERS = ""] = [
 ].map(([, layers]) => layers)
 
 const writtenOrderProblems = (file: string, text: string) =>
-  [...text.matchAll(/@layer ((?:openprops|theme\.palette),[^;{]+);/g)]
+  [...text.matchAll(/@layer ((?:libraries|theme\.palette),[^;{]+);/g)]
     .map(([, layers = ""]) => layers.replace(/\s+/g, " "))
     .filter((layers) =>
-      layers.startsWith("openprops")
+      layers.startsWith("libraries")
         ? layers !== LAYERS && !layers.startsWith(`${LAYERS}, `)
         : layers !== SUBLAYERS,
     )
     .map(
       (layers) =>
-        `${file} writes @layer ${layers}; packages/opui/css/layers.css has @layer ${layers.startsWith("openprops") ? LAYERS : SUBLAYERS}`,
+        `${file} writes @layer ${layers}; packages/opui/css/layers.css has @layer ${layers.startsWith("libraries") ? LAYERS : SUBLAYERS}`,
     )
 
 const WRITTEN = [
@@ -134,15 +134,15 @@ const WRITTEN = [
 ]
 
 test("the written layer order check flags a sample that differs from layers.css", () => {
-  expect(LAYERS).toMatch(/^openprops, theme, /)
+  expect(LAYERS).toMatch(/^libraries, theme, /)
   expect(SUBLAYERS).toMatch(/^theme\.palette, /)
   expect(
     writtenOrderProblems(
       "sample.md",
-      `@layer ${LAYERS}, overrides;\n@layer ${SUBLAYERS};\n@layer openprops, theme, utils;\n@layer theme.palette, theme.custom;`,
+      `@layer ${LAYERS}, overrides;\n@layer ${SUBLAYERS};\n@layer libraries, theme, utils;\n@layer theme.palette, theme.custom;`,
     ),
   ).toEqual([
-    `sample.md writes @layer openprops, theme, utils; packages/opui/css/layers.css has @layer ${LAYERS}`,
+    `sample.md writes @layer libraries, theme, utils; packages/opui/css/layers.css has @layer ${LAYERS}`,
     `sample.md writes @layer theme.palette, theme.custom; packages/opui/css/layers.css has @layer ${SUBLAYERS}`,
   ])
 })

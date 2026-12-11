@@ -37,7 +37,7 @@ Groups, parts and slots come from closed lists, so a new component can't invent 
   - `cssVar` is the CSS property an option sets, such as `--ui-anchor-position-area` or `font-size`. It can be combined with a class or `values`.
 - `elements`: the custom elements the component renders, each with its `tag` and its `members`, the `event`, `method` and `property` rows of the Element table, sorted by name. `tests/unit/elements.test.ts` checks them against the element.
 - `slots`: slots that aren't parts, such as `default`.
-- `css`: the stylesheets under `packages/opui/css/components/` that style the component, without the extension. Defaults to the kebab-cased `source`. The CSS variables table lists every theme token those files read, with the default from `theme.css` and the description from `src/utils/theme-token-descriptions.ts`.
+- `css`: the stylesheets under `packages/opui/css/components/` that style the component, without the extension. Defaults to the kebab-cased `source`. The CSS variables table lists every theme token those files read, with the default from `theme.base.css` and the description from its entry in `src/tokens/sections/`.
 - `model`: the bound value, with the Svelte bindables under `frameworks`, held by the part marked `model: true` or the root. `pnpm build-components` compiles the framework files from it; the model kinds it supports are `MODEL_KINDS` in `scripts/component-models.mjs`, and `pnpm build-components --explain <code>` explains a refusal.
 - `notes`: per-framework notes. `default` applies to every framework without its own note, HTML included. For a note that every component framework shares but HTML doesn't, spread `components(note)` from [frameworks.ts](frameworks.ts), imported as `../frameworks.ts` because the search index and skill scripts load `api.ts` in Node. A component that passes unknown attributes to an inner element writes that note with `passThrough(element, root, examples, more)` from the same file: it names the element the attributes go to, the root that gets `class` (`className` in React) and `style` (its element, or its class when the element varies), a few example attributes, and an optional sentence per framework (or `default`) after it.
 
@@ -63,4 +63,6 @@ The `--_` custom properties a stylesheet declares are documented per stylesheet,
 - `input`: a local token to set on the component, such as `--_accent`, `--_size` or `--_motion`.
 - `output`: derived from the inputs, the variant or the state, such as `--_bg-color`. Overriding it freezes it in every state.
 
-A page shows the table of every stylesheet in the `css` of its `api.ts` files (`pageStylesheets` in [custom-properties.ts](custom-properties.ts)). `tests/unit/custom-properties.test.ts` checks the records against the stylesheets.
+The Default column comes from the stylesheet: `pnpm build-tokens` writes each property's value or fallback chain to [local-defaults.json](local-defaults.json) (`src/tokens/local-defaults.ts`).
+
+A page shows the table of every stylesheet in the `css` of its `api.ts` files (`pageStylesheets` in [custom-properties.ts](custom-properties.ts)). `tests/unit/custom-properties.test.ts` checks the records against the stylesheets, and fails on a description that restates the default.

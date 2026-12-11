@@ -87,11 +87,11 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### form.css
 
-- `--_field-min-inline-size`: Width a field in a horizontal `.ui-field-group` wraps at. Fields grow from it to share the row.
+- `--_field-min-inline-size`: Width a field in a horizontal `.ui-field-group` wraps at. Fields grow from it to share the row. Default: `11rem`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-field-group-gap`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-invalid-helper-font-weight`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-required-text-color`, `--ui-fieldset-legend-gap`, `--ui-font-size-body`, `--ui-font-size-small`, `--ui-invalid-text`, `--ui-line-height-compact`, `--ui-space-1`, `--ui-space-12`, `--ui-space-2`, `--ui-space-4`, `--ui-space-5`, `--ui-space-6`, `--ui-state-disabled-opacity` and `--ui-text`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-field-group-gap`, `--ui-field-helper-font-size`, `--ui-field-helper-invalid-font-weight`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-weight`, `--ui-field-label-line-height`, `--ui-field-label-text-color`, `--ui-field-required-text-color`, `--ui-fieldset-legend-gap`, `--ui-font-size-body`, `--ui-font-size-small`, `--ui-invalid-text`, `--ui-line-height-compact`, `--ui-space-1`, `--ui-space-12`, `--ui-space-2`, `--ui-space-4`, `--ui-space-5`, `--ui-space-6`, `--ui-state-disabled-opacity` and `--ui-text`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

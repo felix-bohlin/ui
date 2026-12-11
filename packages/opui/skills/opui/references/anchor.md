@@ -33,8 +33,8 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### anchor.css
 
-- `--_shift-x`: Horizontal shift of `.ui-floating`. Defaults to `0`.
-- `--_shift-y`: Vertical shift of `.ui-floating`. Defaults to `0`.
+- `--_shift-x`: Horizontal shift of `.ui-floating`. Default: `0`.
+- `--_shift-y`: Vertical shift of `.ui-floating`. Default: `0`.
 
 ## HTML
 

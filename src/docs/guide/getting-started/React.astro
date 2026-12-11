@@ -22,12 +22,7 @@ export const keywords = ["install", "npm", "setup", "ssr"]
 
   <section id="quick-start">
     <h2>Quick start</h2>
-    <QuickStart
-      create={`npm create vite@latest my-app -- --template react-ts
-# or Next
-npx create-next-app@latest my-app`}
-      templateCss={["src/index.css", "src/App.css", "app/globals.css"]}
-    >
+    <QuickStart>
       <Fragment slot="install">
         <InstallCommand packages="react@19 react-dom@19" />
         <Code

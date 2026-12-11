@@ -56,6 +56,48 @@ describe("parsePaste", () => {
     })
   })
 
+  test("reads an export back without the values it sets under more contrast", () => {
+    const tokens = {
+      "--ui-focus-ring-width": "1px",
+      "--ui-text-subtle": "oklch(0.68 0 0)",
+    }
+    expect(parsePaste(exportCss({ preset: null, tokens }))).toEqual({
+      kind: "css",
+      theme: { preset: null, tokens },
+    })
+  })
+
+  test("reads a dark line into the dark side of a color, and names one it leaves out because the builder holds no dark side for it", () => {
+    expect(
+      parsePaste(`
+        :root {
+          --ui-primary: oklch(0.5 0.2 250);
+          --ui-radius: 4px;
+          --ui-surface: light-dark(oklch(1 0 0), oklch(0.2 0 0));
+        }
+        @media (prefers-color-scheme: dark) {
+          :root {
+            --ui-primary: oklch(0.7 0.15 250);
+            --ui-radius: 8px;
+            --ui-text: oklch(0.9 0 0);
+          }
+        }
+        .ui-dark { --ui-surface: light-dark(oklch(0.9 0 0), oklch(0.1 0 0)); }
+        @media print { :root { --ui-surface: oklch(1 0 0); } }`),
+    ).toEqual({
+      darkLeftOut: ["--ui-radius", "--ui-text"],
+      kind: "css",
+      theme: {
+        preset: null,
+        tokens: {
+          "--ui-primary": "light-dark(oklch(0.5 0.2 250), oklch(0.7 0.15 250))",
+          "--ui-radius": "4px",
+          "--ui-surface": "light-dark(oklch(1 0 0), oklch(0.1 0 0))",
+        },
+      },
+    })
+  })
+
   test("recognizes an export built on a preset", () => {
     const paste = parsePaste(
       exportCss({ preset: "material", tokens: { "--ui-radius": "0" } }),

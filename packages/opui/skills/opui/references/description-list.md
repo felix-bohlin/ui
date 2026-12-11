@@ -43,8 +43,8 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### description-list.css
 
-- `--_border-style`: Style of the leader, the line between term and description. `.ui-leader-dotted` makes it dotted.
-- `--_border-width`: Width of the leader. Defaults to `--ui-border-width`, and `--ui-border-width-large` in `.ui-leader-dotted`.
+- `--_border-style`: Style of the leader, the line between term and description. `.ui-leader-dotted` makes it dotted. Default: `solid`.
+- `--_border-width`: Width of the leader. `--ui-border-width-large` in `.ui-leader-dotted`. Default: `--ui-border-width`.
 
 ## Theme tokens
 

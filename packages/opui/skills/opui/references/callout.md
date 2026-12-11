@@ -51,23 +51,23 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### callout.css
 
-- `--_border-width`: The border width. `--ui-callout-border-width`, or `--ui-border-width` when a theme leaves it unset.
-- `--_content-gap`: Space between the children of `.ui-content`.
-- `--_font-size`: Font size of `.ui-content`. `--ui-callout-font-size`, or `--ui-font-size-small` when a theme leaves it unset. A toast reads `--ui-toast-font-size` first.
-- `--_gap`: Gap between a direct child `svg` and `.ui-content`.
-- `--_icon-size`: Width of the icon column when there's a direct child `svg`.
-- `--_link-ease`: Easing of the link color transition. Defaults to `--ui-ease`.
-- `--_link-hover-text-color`: Link color on hover and focus. Defaults to `--ui-primary-text`, not used in `.ui-outlined`.
-- `--_motion`: Motion multiplier for the link color transition. `0` turns it off.
-- `--_outlined-bg-color`: Background of `.ui-outlined`. Defaults to `--ui-surface`.
-- `--_outlined-border-color`: Border color of `.ui-outlined`. Defaults to `--ui-border-color`, set by the severity classes.
-- `--_outlined-icon-text-color`: Icon color of `.ui-outlined`. Set by the severity classes.
-- `--_outlined-text-color`: Text color of `.ui-outlined`. Set by the severity classes.
-- `--_padding`: The padding, block then inline. `--ui-callout-padding-block` and `--ui-callout-padding-inline`, then `--ui-callout-padding`, or `--ui-space-4` when a theme leaves them unset. A toast reads `--ui-toast-padding-block` and `--ui-toast-padding-inline` first.
-- `--_radius`: The corner radius. `--ui-callout-radius`, or `--ui-radius` when a theme leaves it unset. A toast reads `--ui-toast-radius` first.
-- `--_shadow`: The shadow. Defaults to `--ui-shadow-surface`.
-- `--_surface-bg-color`: The opaque background under the tint. Defaults to `--ui-surface`.
-- `--_title-font-size`: Font size of headings in `.ui-content`.
+- `--_border-width`: The border width. Default: `--ui-callout-border-width`, then `--ui-border-width`.
+- `--_content-gap`: Space between the children of `.ui-content`. Default: `--ui-callout-content-gap`, then `--ui-space-2`.
+- `--_font-size`: Font size of `.ui-content`. A toast reads `--ui-toast-font-size` first. Default: `--ui-callout-font-size`, then `--ui-font-size-small`.
+- `--_gap`: Gap between a direct child `svg` and `.ui-content`. Default: `--ui-callout-gap`, then `--ui-space-4`.
+- `--_icon-size`: Width of the icon column when there's a direct child `svg`. Default: `--ui-callout-icon-size`, then `--ui-icon-size`.
+- `--_link-ease`: Easing of the link color transition. Default: `--ui-ease`.
+- `--_link-hover-text-color`: Link color on hover and focus, not used in `.ui-outlined`. Default: `--ui-primary-text`.
+- `--_motion`: Motion multiplier for the link color transition. `0` turns it off. Default: `--ui-motion`.
+- `--_outlined-bg-color`: Background of `.ui-outlined`. Default: `--ui-surface`.
+- `--_outlined-border-color`: Border color of `.ui-outlined`. Set by the severity classes. Default: `--ui-border-color`.
+- `--_outlined-icon-text-color`: Icon color of `.ui-outlined`. Set by the severity classes. Default: `currentColor`.
+- `--_outlined-text-color`: Text color of `.ui-outlined`. Set by the severity classes. Default: `--ui-text-strong`.
+- `--_padding`: The padding, block then inline. A toast reads `--ui-toast-padding-block` and `--ui-toast-padding-inline` first. Default: `var(--ui-callout-padding-block, var(--ui-callout-padding, var(--ui-space-4))) var(--ui-callout-padding-inline, var(--ui-callout-padding, var(--ui-space-4)))`.
+- `--_radius`: The corner radius. A toast reads `--ui-toast-radius` first. Default: `--ui-callout-radius`, then `--ui-radius`.
+- `--_shadow`: The shadow. Default: `--ui-shadow-surface`.
+- `--_surface-bg-color`: The opaque background under the tint. Default: `--ui-surface`.
+- `--_title-font-size`: Font size of headings in `.ui-content`. Default: `--ui-callout-title-font-size`, then `--ui-font-size-body`.
 
 Outputs: `--_bg-color`, `--_border-color`, `--_icon-image`, `--_icon-text-color`, `--_link-duration` and `--_text-color`.
 

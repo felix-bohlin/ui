@@ -23,9 +23,8 @@ The project is managed as a monorepo with two main parts:
   - `astro/`: Public entry point and barrel exports for Astro-based projects.
   - `bin/`: The `opui-css` command, which copies the agent skill into a project.
   - `components/`: UI components organized by folder. Each folder contains the Astro, Nunjucks, React, Solid, Svelte and Vue templates (e.g., `Button.astro`, `Button.njk`, `Button.react.tsx`, `Button.solid.tsx`, `Button.svelte`, `Button.vue`) and their types. `pnpm build-components` compiles the Nunjucks, React, Solid, Svelte and Vue files and the type files from the Astro file, `types.ts` and `types.astro.ts`.
-  - `core/`: Normalize, palette and utility classes.
-  - `css/`: Component styles, theme, layer order, entry-point imports and the HTML helper scripts in `css/js/`.
-  - `elements/`: Custom elements for the components that need a script, one module each.
+  - `css/`: Every source stylesheet: the layer order, the theme and palette, the reset, the component styles and their browser fallbacks, the utility classes, the Open Props entry and the entry-point imports.
+  - `elements/`: The scripts of the components that need one: a custom element each, and helpers such as the indeterminate checkbox and closing on navigation.
   - `react/`: Public entry point and barrel exports for React-based projects.
   - `scripts/`: The build that writes the pre-bundled CSS and the compiled React, Solid, Svelte and Vue entry points to `dist/`.
   - `skills/`: The agent skill shipped with the package. `skills/opui/references` is generated.
@@ -101,7 +100,7 @@ One topic per pull request, so it can be reviewed, reverted and logged on its ow
 3. Add the CSS in `packages/opui/css/components/[component-name].css` and list it in `packages/opui/css/components.css`.
 4. Add the docs page `src/docs/components/[component-name].astro`, the `.astro` examples in `src/component-examples/[component-name]/` (`pnpm build-examples` writes the HTML, Nunjucks, React, Solid, Svelte and Vue files), the API data in `src/component-api/[component-name]/api.ts` and the `--_` custom properties in `src/component-api/custom-properties/[component-name].ts` (see `src/docs/components/AGENTS.md` and `src/component-api/AGENTS.md`).
 5. Run `pnpm check` (it writes the new parity snapshots) and `pnpm test:e2e`, and commit the snapshots.
-6. Add the CHANGELOG entry and the What's new note (see `AGENTS.md`), a theme token description for new tokens in `src/utils/theme-token-descriptions.ts`, and the component to a stress page in `src/stress-tests/`.
+6. Add the CHANGELOG entry and the What's new note (see `AGENTS.md`), a spec entry for new tokens in `src/tokens/sections/`, and the component to a stress page in `src/stress-tests/`.
 7. Commit the files `pnpm build` regenerates, listed in `scripts/generated-files.json`. When they're stale on a pull request from this repository, CI commits them to the branch and runs again; on `main` and on forks it fails. New screenshots come from CI: add the `update-snapshots` label.
 
 ### Agent skill

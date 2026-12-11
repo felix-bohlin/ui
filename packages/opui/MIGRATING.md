@@ -4,8 +4,8 @@ v6 has breaking changes for most components. If you only use the Astro or Vue co
 
 Update in this order:
 
-1. Upgrade Node to 26.10 or later, then update `opui-css`.
-2. Fix your imports: `layers.css` first, `choice.css` with the checkbox, radio and switch files, `compat.css` after the components, and `open-props.css` if your own CSS reads Open Props. See [Package and imports](#package-and-imports).
+1. Upgrade Node to 22.12 or later, then update `opui-css`.
+2. Fix your imports: `layers.css` first, `theme.base.css` and `theme.palette.css` for `theme.css` and `palette.css`, `css/` for `core/`, `elements/checkbox.js` for `css/js/checkbox.js`, `choice.css` with the checkbox, radio and switch files, `compat.css` after the components, `open-props.css` if your own CSS reads Open Props, and `libraries` for the `openprops` layer. See [Package and imports](#package-and-imports).
 3. Add `ui-` to the theme tokens with the regular expressions in [Theme and tokens](#theme-and-tokens), and rename the tokens in its table.
 4. Find and replace the other renames. The [Renames table](https://opui.dev/html/guide/migrating/#renames) lists every one, with its section.
 5. Read the sections of the components you use, sorted by name.
@@ -14,13 +14,35 @@ Coming from v3, v4 or an earlier v5? The older guides are in [MIGRATING-legacy.m
 
 ## Package and imports
 
-The package needs Node 26.10 or later instead of 22. Upgrade Node where you install and build, CI included, before you update `opui-css`.
+The package needs Node 22.12 or later instead of 22.0. Upgrade Node where you install and build, CI included, before you update `opui-css`.
 
 Import `opui-css/css/layers.css` first when you import single component files, so the layers keep their order:
 
 ```css
 @import "opui-css/css/layers.css";
 @import "opui-css/css/components/button.css";
+```
+
+`css/theme.css` is `css/theme.base.css` and `core/palette.css` is `css/theme.palette.css`, named after the `theme.base` and `theme.palette` layers they fill, so `theme.css` names your own theme. `core/` is gone, and `core/normalize.css` and `core/utils.css` are `css/normalize.css` and `css/utils.css`, so every source stylesheet is in `css/`. `css/imports.css` and the `dist` bundles load the new paths. Change them where you import single files, or the import fails:
+
+```diff
+  @import "opui-css/css/layers.css";
+- @import "opui-css/core/palette.css";
+- @import "opui-css/css/theme.css";
+- @import "opui-css/core/normalize.css";
++ @import "opui-css/css/theme.palette.css";
++ @import "opui-css/css/theme.base.css";
++ @import "opui-css/css/normalize.css";
+  @import "opui-css/css/components.css";
+- @import "opui-css/core/utils.css";
++ @import "opui-css/css/utils.css";
+```
+
+`css/js/checkbox.js` is `elements/checkbox.js`, next to the other component scripts. Import `opui-css/elements/checkbox.js` for indeterminate checkboxes without a framework:
+
+```diff
+- import "opui-css/css/js/checkbox.js"
++ import "opui-css/elements/checkbox.js"
 ```
 
 `checkbox.css`, `radio.css` and `switch.css` moved their layout, label, end text, sizes and disabled styles into `choice.css`. Import it with them, in any order, or the labels lose their layout:
@@ -39,7 +61,7 @@ Browser fallbacks that take more than the browser default moved out of the compo
 + @import "opui-css/css/compat.css";
 ```
 
-`dist/opui.components.css` needs `core/normalize.css`, or another reset that makes every box `border-box`: `Checkbox` and `Radio` no longer set `box-sizing` themselves, like the other components. If you load it with your own reset, make sure the reset sets it:
+`dist/opui.components.css` needs `css/normalize.css`, or another reset that makes every box `border-box`: `Checkbox` and `Radio` no longer set `box-sizing` themselves, like the other components. If you load it with your own reset, make sure the reset sets it:
 
 ```css
 *,
@@ -64,7 +86,7 @@ The Vue type files are `types.vue-props.ts` instead of `types.d.vue.ts`, since T
 + import type { ButtonProps } from "opui-css/vue"
 ```
 
-`open-props` is an optional peer dependency. `theme.css` and the example themes no longer read Open Props: the values they took from it (`--size-*`, `--radius-*`, `--border-size-2`, `--ease-in-3`, `--ease-out-3`, `--font-sans`, `--font-mono`, `--font-weight-*`, `--hue-*` and the shadows) are written into `theme.css`, with the same results. `dist/opui.css` still bundles most of Open Props, without its `@custom-media` definitions, its palette (`--palette-*`, `--color-1` to `--color-16`) and the dark shadow values. `css/imports.css` no longer imports `open-props.css`: if your own CSS reads Open Props, import `opui-css/open-props.css` after it and install `open-props`. Otherwise drop the `open-props` package, and replace Open Props values in your theme with plain values or global tokens:
+`open-props` is an optional peer dependency. `theme.base.css` and the example themes no longer read Open Props: the values they took from it (`--size-*`, `--radius-*`, `--border-size-2`, `--ease-in-3`, `--ease-out-3`, `--font-sans`, `--font-mono`, `--font-weight-*`, `--hue-*` and the shadows) are written into `theme.base.css`, with the same results. `dist/opui.css` still bundles most of Open Props, without its `@custom-media` definitions, its palette (`--palette-*`, `--color-1` to `--color-16`) and the dark shadow values. `css/imports.css` no longer imports `open-props.css`: if your own CSS reads Open Props, import `opui-css/css/open-props.css` after it and install `open-props`. Otherwise drop the `open-props` package, and replace Open Props values in your theme with plain values or global tokens:
 
 ```diff
   @layer theme.custom {
@@ -77,7 +99,14 @@ The Vue type files are `types.vue-props.ts` instead of `types.d.vue.ts`, since T
   }
 ```
 
-`opui-css/open-props` (`dist/op.css`) no longer includes Open Props' palette (`--palette-*` and `--color-1` to `--color-16`). If you load `op.css` on its own and read those properties, import `opui-css/core/palette.css` with `opui-css/css/theme.css`, which sets the palette primitives, and read the `--ui-` names (`--ui-palette-*` and `--ui-color-1` to `--ui-color-16`).
+`opui-css/open-props` (`dist/op.css`) no longer includes Open Props' palette (`--palette-*` and `--color-1` to `--color-16`). If you load `op.css` on its own and read those properties, import `opui-css/css/theme.palette.css` with `opui-css/css/theme.base.css`, which sets the palette primitives, and read the `--ui-` names (`--ui-palette-*` and `--ui-color-1` to `--ui-color-16`).
+
+The `openprops` layer is `libraries`, for Open Props and any other library's CSS that every opui layer should beat. Rename it where you import a library into it and where you declare the layer order yourself (see [Typography and rich text](#typography-and-rich-text)), or that library's CSS lands in a layer after `utils` and beats every component:
+
+```diff
+- @import "open-props/src/props.sizes.css" layer(openprops);
++ @import "open-props/src/props.sizes.css" layer(libraries);
+```
 
 The `types.solid.ts` files type the Solid 2 components in `opui-css/solid` instead of Solid 1 attributes, so they need `solid-js` and `@solidjs/web` 2. Import the props from the barrel:
 
@@ -141,7 +170,7 @@ These tokens also have a new name, so adding the prefix isn't enough:
 + .note { font-size: var(--ui-font-size-small); }
 ```
 
-`theme.css` sets `--ui-focus-ring-color` to black on light surfaces and white on dark ones instead of `var(--ui-primary)`, and the global focus ring and the component rings read it. To keep the old value, set it in your theme:
+`theme.base.css` sets `--ui-focus-ring-color` to black on light surfaces and white on dark ones instead of `var(--ui-primary)`, and the global focus ring and the component rings read it. To keep the old value, set it in your theme:
 
 ```css
 @layer theme.custom {
@@ -185,9 +214,9 @@ The default palette is blue (hue `222.8`) in both color schemes, and the primary
 }
 ```
 
-`theme.css` is in the `theme.base` layer, and `layers.css` adds an empty `theme.custom` layer after it for your own tokens, then `theme.severity`, where `theme.css` puts the palette source of the severity classes so a theme can't override it on the same element. Overrides in `@layer theme` keep working and now beat the defaults wherever they load. If you copied a complete `theme.css` from the v5 Theme generator, build a new one in the [Theme builder](https://opui.dev/theme-builder/): it only lists the example theme you start from and the tokens you change, so it won't miss tokens added in later releases.
+`theme.base.css` is in the `theme.base` layer, and `layers.css` adds an empty `theme.custom` layer after it for your own tokens, then `theme.severity`, where `theme.base.css` puts the palette source of the severity classes so a theme can't override it on the same element. Overrides in `@layer theme` keep working and now beat the defaults wherever they load. If you copied a complete `theme.css` from the v5 Theme generator, build a new one in the [Theme builder](https://opui.dev/theme-builder/): it only lists the example theme you start from and the tokens you change, so it won't miss tokens added in later releases.
 
-`theme.css` no longer sets `--ui-button-radius` and `--ui-field-radius`, and buttons and fields follow `--ui-radius` while they're unset, also where you set it on a part of the page. If your own styles read them, add the fallback: `var(--ui-button-radius, var(--ui-radius))`. If you set `--ui-radius` and want buttons and fields to keep their corners, set them back:
+`theme.base.css` no longer sets `--ui-button-radius` and `--ui-field-radius`, and buttons and fields follow `--ui-radius` while they're unset, also where you set it on a part of the page. If your own styles read them, add the fallback: `var(--ui-button-radius, var(--ui-radius))`. If you set `--ui-radius` and want buttons and fields to keep their corners, set them back:
 
 ```css
 @layer theme.custom {
@@ -206,9 +235,9 @@ A select's picker and `Drawer` use `--ui-shadow-overlay` (`--shadow-3`, was `--s
 
 `--ui-primary` is derived from `--ui-primary-source` (`oklch(0.499 0.191 222.8)` in light mode and `--ui-color-6` in dark mode), and `--ui-on-primary` is derived from `--ui-primary` with relative color. If you set your own `--ui-primary` on `html` (or on `.ui-scope`), its text color follows it; elsewhere, add `.ui-scope` or set `--ui-on-primary` too.
 
-`palette.css` no longer registers `--color-*`, `--gray-*`, `--palette-source` and `--palette-hue` with `@property`, so they can't be animated as colors anymore.
+`theme.palette.css` no longer registers `--color-*`, `--gray-*`, `--palette-source` and `--palette-hue` with `@property`, so they can't be animated as colors anymore.
 
-`--ui-motion` and its `prefers-reduced-motion` default moved from `core/normalize.css` to `theme.css`, and the `.ui-motion-*` classes moved to `core/utils.css`. `theme.css` also declares `--ui-palette-hue-rotate-by`, `--ui-gray-hue` and `--ui-gray-chroma`. If you import single files, import `theme.css` and `utils.css` too.
+`--ui-motion` and its `prefers-reduced-motion` default moved from `core/normalize.css` to `theme.base.css`, and the `.ui-motion-*` classes moved to `css/utils.css`. `theme.base.css` also declares `--ui-palette-hue-rotate-by`, `--ui-gray-hue` and `--ui-gray-chroma`. If you import single files, import `theme.base.css` and `utils.css` too.
 
 Component borders read `--ui-border-width` (`Accordion`, `Callout`, `Card`, `Chip`, `ControlGroup`, `DescriptionList`, `List`, `Table`, `ToggleButton`, `ToggleGroup`) and `--ui-field-border-width` (`Checkbox`, `Field`, `Radio`, `Switch`) instead of a hardcoded `1px`. If you set either token, check those components too.
 
@@ -291,12 +320,12 @@ Local tokens (`--_*`) follow one scheme: `--_accent` for the accent color, `--_t
 
 `--ui-info` uses hue 240, the same blue as the `.ui-info` palette, so info badges and callouts match. If you relied on the old cyan-ish blue (hue 210), set `--ui-info` in your theme.
 
-Dark mode shadows are darker: every shadow token (`--ui-shadow-elevated`, `--ui-shadow-overlay`, `--ui-shadow-scroll`, `--ui-shadow-selected`) builds its layers from `--ui-shadow-color`, `light-dark(oklch(0.268 0.003 265 / 1%), oklch(0.11 0.01 259 / 20%))`, so it darkens under `.ui-dark`, also on a part of the page, and the OS dark preference. 5.x cards picked a lighter and a darker Open Props shadow per scheme (`--_shadow-light` and `--_shadow-dark`, in the table above); now one `--ui-shadow-elevated` serves both schemes, so set `--ui-shadow-color` to change the color in each scheme, or `--ui-shadow-elevated` to replace the shadow:
+Dark mode shadows are darker: every shadow token (`--ui-shadow-elevated`, `--ui-shadow-overlay`, `--ui-shadow-scroll`, `--ui-shadow-selected`) builds its layers from `--ui-shadow-source`, `light-dark(oklch(0.268 0.003 265 / 1%), oklch(0.11 0.01 259 / 20%))`, so it darkens under `.ui-dark`, also on a part of the page, and the OS dark preference. 5.x cards picked a lighter and a darker Open Props shadow per scheme (`--_shadow-light` and `--_shadow-dark`, in the table above); now one `--ui-shadow-elevated` serves both schemes, so set `--ui-shadow-source` to change the color in each scheme, or `--ui-shadow-elevated` to replace the shadow:
 
 ```css
 @layer theme.custom {
   :where(html, .ui-scope, .ui-contrast-more) {
-    --ui-shadow-color: light-dark(
+    --ui-shadow-source: light-dark(
       oklch(0.28 0.055 290 / 2%),
       oklch(0 0 0 / 30%)
     );
@@ -817,7 +846,7 @@ The footer holds buttons, text or anything else. Wrap the buttons in `.ui-action
 
 `types.ts` no longer exports a `Slots` type.
 
-The page scroll lock behind a modal dialog moved to `core/utils.css`. If you import single files, import `utils.css` too.
+The page scroll lock behind a modal dialog moved to `css/utils.css`. If you import single files, import `utils.css` too.
 
 A dialog takes only `.ui-elevated` from `card.css`. `.ui-tonal`, `.ui-outlined` and `.ui-text`, which a 5.x dialog took through `.ui-card`, no longer change it.
 
@@ -1634,7 +1663,7 @@ Rich text styles live in a new `components.prose` layer, below `components.root`
 
 ```diff
 - @layer openprops, theme, normalize, components.root, components.extended, utils;
-+ @layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
++ @layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 + @layer theme.palette, theme.base, theme.custom, theme.severity;
 ```
 

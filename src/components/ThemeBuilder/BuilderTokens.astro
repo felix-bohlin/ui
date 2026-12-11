@@ -1,15 +1,13 @@
 ---
 import { Field } from "opui-css/astro"
-import { themeTokenDescriptions } from "../../utils/theme-token-descriptions"
-import { themeTokenSections, tokenTier } from "../../utils/theme-tokens"
+import { themeTokenSections } from "../../utils/theme-tokens"
 
 const sections = themeTokenSections()
   .map((section) => ({
     title: section.title,
-    tokens: section.tokens.filter((token) => tokenTier(token.name) !== "local"),
+    tokens: section.tokens.filter((token) => token.kind !== "local"),
   }))
   .filter((section) => section.tokens.length > 0)
-const descriptions = themeTokenDescriptions as Record<string, string>
 const count = sections.reduce((sum, section) => sum + section.tokens.length, 0)
 ---
 
@@ -37,9 +35,9 @@ const count = sections.reduce((sum, section) => sum + section.tokens.length, 0)
     <ul class="builder-token-list">
       {section.tokens.map((token) => <li
         class="builder-token"
-        data-search={`${token.name} ${descriptions[token.name] ?? ""}`}
+        data-search={`${token.name} ${token.description}`}
         data-token={token.name}
-        title={descriptions[token.name]}
+        title={token.description}
       >
         <code class="builder-token-name">{token.name}</code>
         <span class="builder-token-values">

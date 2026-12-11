@@ -1,6 +1,6 @@
 ---
 import { Button, Chip, Field } from "opui-css/astro"
-import themeCss from "../../../packages/opui/css/theme.css?raw"
+import themeCss from "../../../packages/opui/css/theme.base.css?raw"
 import { GROUPS, libraryDefaults } from "../../utils/theme-builder-controls"
 import { MOODS } from "../../utils/theme-remix"
 import BuilderControl from "./BuilderControl.astro"
@@ -147,7 +147,10 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
   } from "../../utils/theme"
   import { resolveOklch, switchPreset } from "../../utils/theme-brand"
   import { imageColor, parsePaste, type Paste } from "../../utils/theme-import"
-  import { resolveTokens } from "../../utils/tokens-export"
+  import { tokenProbes } from "../../utils/dtcg-tokens"
+  import { onPageModeChange, pageMore } from "../../utils/page-mode"
+  import { readTokens } from "../../utils/read-tokens"
+  import { TOKEN_FACTS } from "../../utils/token-facts"
   import {
     BALANCED_PRIMARY,
     BUILDER_TOKENS,
@@ -162,6 +165,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     isChanged,
     isFollow,
     matchOption,
+    nullIfBase,
     ownTokens,
     scaledValue,
     tidy,
@@ -766,17 +770,10 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       }
     }
 
-    const nullIfBase = (part: Update) =>
-      Object.entries(part).every(([token, written]) =>
-        same(token, written ?? undefined, baseOf(token)),
-      )
-        ? Object.fromEntries(Object.keys(part).map((token) => [token, null]))
-        : part
-
     const applyRemix = (remix: Remix) => {
       const update: Update = {}
       for (const part of remix.parts) {
-        Object.assign(update, nullIfBase(part.tokens))
+        Object.assign(update, nullIfBase(part.tokens, presetTokens(), defaults))
       }
       if (remix.brand) {
         dual.delete("brand")
@@ -789,12 +786,21 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     const renderTokenValues = () => {
       tokenTimer = 0
       if (tokensGroup.hidden) return
-      const resolved = resolveTokens(root)
+      const contrast = pageMore() ? "more" : "normal"
+      const resolved = readTokens({
+        modes: (["dark", "light"] as const).map((scheme) => ({
+          contrast,
+          name: scheme,
+          scheme,
+        })),
+        probes: tokenProbes(TOKEN_FACTS),
+      })
       for (const row of tokenRows) {
         const name = row.dataset.token!
         for (const scheme of ["dark", "light"] as const) {
           const cell = row.querySelector<HTMLElement>(`[data-${scheme}]`)!
-          const value = resolved[scheme][name] ?? ""
+          const reading = resolved[scheme][name]
+          const value = reading?.set ? reading.computed || reading.css : ""
           cell.querySelector("[data-text]")!.textContent = value || "unset"
           const swatch = cell.querySelector<HTMLElement>("[data-swatch]")!
           swatch.hidden = !value.startsWith("oklch(")
@@ -825,8 +831,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         const before = themeStore.get()
         const count = Object.keys(paste.theme.tokens).length
         themeStore.set(paste.theme)
+        const leftOut = paste.darkLeftOut ?? []
         say(
-          `Loaded ${exampleTheme(paste.theme.preset)?.label ?? "Default"} with ${count} ${count === 1 ? "token" : "tokens"} from the CSS.`,
+          `Loaded ${exampleTheme(paste.theme.preset)?.label ?? "Default"} with ${count} ${count === 1 ? "token" : "tokens"} from the CSS.${leftOut.length > 0 ? ` Left out the dark ${leftOut.length === 1 ? "value" : "values"} of ${new Intl.ListFormat("en").format(leftOut)}: the builder holds a dark value only for a color that also has a light one.` : ""}`,
           pasteField,
           before,
         )
@@ -954,7 +961,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       } else if (control.kind === "choice" && event.type === "change") {
         const value = (target as HTMLInputElement | HTMLSelectElement).value
         if (target instanceof HTMLInputElement && !target.checked) return
-        write(nullIfBase(choiceTokens(control, value)))
+        write(
+          nullIfBase(choiceTokens(control, value), presetTokens(), defaults),
+        )
       } else if (control.kind === "range") {
         const number = Number((target as HTMLInputElement).value)
         target.setAttribute("aria-valuetext", formatRange(control, number))
@@ -1239,9 +1248,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       theme = next
       render()
     })
-    new MutationObserver(render).observe(document.documentElement, {
-      attributeFilter: ["class"],
-    })
+    onPageModeChange(render)
   }
 </script>
 

@@ -34,7 +34,7 @@
         "packages/opui/solid/elements.ts",
         "packages/opui/svelte/elements.ts",
         "src/env.d.ts",
-        "tests/e2e/css-js.spec.ts",
+        "tests/e2e/checkbox.spec.ts",
         "tests/e2e/elements.spec.ts"
       ],
       "rules": {

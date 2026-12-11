@@ -17,6 +17,7 @@ import {
   testPagesEnabled,
 } from "../../utils/test-pages"
 import { parseTodo, replyOf } from "../../utils/todo"
+import { upstreamBugs } from "../../upstream/index"
 import checklistSource from "../../../docs/releases/6.0.0-checklist.md?raw"
 import checksSource from "../../../docs/releases/6.0.0.md?raw"
 import todoSource from "../../../TODO.md?raw"
@@ -63,6 +64,8 @@ const followUps = open.filter(
 ).length
 
 const stress = Object.keys(stressPages).map(stressSlug).toSorted()
+
+const toFile = upstreamBugs.filter((bug) => bug.status === "to file").length
 ---
 
 <Document
@@ -116,6 +119,28 @@ const stress = Object.keys(stressPages).map(stressSlug).toSorted()
         <Button href={list.href} size="small" variant="filled">Open</Button>
       </CardActions>
     </Card>)}
+
+    <Card variant="outlined">
+      <CardHeader>
+        <h2>Upstream</h2>
+      </CardHeader>
+      <CardContent>
+        <p class="dev-figure">
+          <strong>{toFile}</strong>
+          {` of ${upstreamBugs.length} bugs ready to file.`}
+        </p>
+        <p>
+          The engine and dependency bugs the library works around, with a
+          minimal test case and a report to copy for each one ready to file,
+          from <code>src/upstream/</code>.
+        </p>
+      </CardContent>
+      <CardActions>
+        <Button href="/dev/upstream/" size="small" variant="filled"
+          >Open</Button
+        >
+      </CardActions>
+    </Card>
 
     <Card variant="outlined">
       <CardHeader>

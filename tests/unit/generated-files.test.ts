@@ -15,7 +15,9 @@ test("oxfmt ignores every generated file", () => {
     JSON.parse(readFileSync(".oxfmtrc.json", "utf8")).ignorePatterns,
   )
   expect(
-    generated.files.filter((path) => !ignored.has(path)),
+    [...generated.browser, ...generated.files].filter(
+      (path) => !ignored.has(path),
+    ),
     "add the path to ignorePatterns in .oxfmtrc.json, or list it under sections when the build only writes a part of it and formats it",
   ).toEqual([])
 })

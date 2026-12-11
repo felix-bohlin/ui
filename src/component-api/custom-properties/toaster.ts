@@ -30,8 +30,7 @@ export default {
     kind: "input",
   },
   "--_font-size": {
-    description:
-      "Font size of a toast's text, `--ui-toast-font-size`, then `--ui-callout-font-size`, then `--ui-font-size-small`. `callout.css` declares it.",
+    description: "Font size of a toast's text. `callout.css` declares it.",
     kind: "output",
   },
   "--_gap": {
@@ -49,17 +48,16 @@ export default {
   },
   "--_inset-block": {
     description:
-      "Distance of the stack from the top or bottom edge, `--_inset` by default. Raise it to clear a bottom navigation bar.",
+      "Distance of the stack from the top or bottom edge. Raise it to clear a bottom navigation bar.",
     kind: "input",
   },
   "--_inset-inline": {
     description:
-      "Distance of the stack from the side edges, `--_inset` by default. The stack's width leaves it on both sides.",
+      "Distance of the stack from the side edges. The stack's width leaves it on both sides.",
     kind: "input",
   },
   "--_max-inline-size": {
-    description:
-      "Maximum width of a toast. `--ui-toast-max-inline-size`, or `24rem` when a theme leaves it unset.",
+    description: "Maximum width of a toast.",
     kind: "input",
   },
   "--_motion": {
@@ -68,17 +66,15 @@ export default {
   },
   "--_padding": {
     description:
-      "Padding of a toast, block then inline: `--ui-toast-padding-block` and `--ui-toast-padding-inline`, then the callout's padding tokens, then `--ui-space-4`. `callout.css` declares it.",
+      "Padding of a toast, block then inline. `callout.css` declares it.",
     kind: "output",
   },
   "--_radius": {
-    description:
-      "Corner radius of a toast, `--ui-toast-radius`, then `--ui-callout-radius`, then `--ui-radius`. `callout.css` declares it.",
+    description: "Corner radius of a toast. `callout.css` declares it.",
     kind: "output",
   },
   "--_shadow": {
-    description:
-      "Shadow of a toast, `--ui-toast-shadow`, or `--ui-shadow-overlay` when a theme leaves it unset.",
+    description: "Shadow of a toast.",
     kind: "output",
   },
   "--_text-color": {

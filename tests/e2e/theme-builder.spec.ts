@@ -1,7 +1,9 @@
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Locator, type Page } from "@playwright/test"
+import { checkTheme } from "../../packages/opui/bin/check-theme.mjs"
 import { iconTokensOf } from "../../src/utils/theme-icons"
+import { resolveDocument } from "../dtcg-resolver"
 import { axeNodes, instantScrolling, settle } from "./fixtures"
 
 const PRESETS =
@@ -289,10 +291,106 @@ test("the export drawer holds the CSS", async ({ page }) => {
     "@layer theme.custom",
   )
   await expect(drawer.locator("[data-css]")).toContainText("--ui-radius: 0;")
+  await expect(drawer.locator("[data-exceptions-download]")).toBeHidden()
+  await expect(drawer.locator("[data-exceptions-note]")).toBeHidden()
   await drawer.locator("[data-css-copy]").click()
   await expect(drawer.locator("[data-css-status]")).toHaveText(
     /Copied theme\.css\.|Could not copy\./,
   )
+})
+
+test("the export drawer writes the exceptions for the pinned colors the contrast report measured passing", async ({
+  page,
+}) => {
+  await open(page)
+  const paste = page.locator('input[name="builder-paste"]')
+  await paste.fill(`@layer theme.custom {
+    :where(html, .ui-scope, .ui-contrast-more) {
+      --ui-button-on-accent: oklch(1 0 0);
+      --ui-field-border-color: light-dark(oklch(0.5 0 0), oklch(0.7 0 0));
+      --ui-text: light-dark(oklch(0.3 0 0), oklch(0.9 0 0));
+      --ui-text-subtle: light-dark(oklch(0.8 0 0), oklch(0.4 0 0));
+    }
+  }`)
+  await paste.dispatchEvent("change")
+  await expect(toast(page)).toHaveText(
+    "Loaded Default with 4 tokens from the CSS.",
+  )
+  await page.locator("[data-contrast]").click()
+  const report = page.locator("#builder-contrast")
+  await opened(report)
+  await expect(report.locator("[data-summary='warning']")).toBeVisible()
+  const lowest = async (token: string) =>
+    Math.min(
+      ...(
+        await report
+          .locator("tbody")
+          .filter({
+            has: page.locator(
+              ".preview-contrast-group .preview-contrast-token",
+              { hasText: new RegExp(`^${token}$`) },
+            ),
+          })
+          .locator(".preview-contrast-value")
+          .allTextContents()
+      ).map(Number),
+    )
+  const ratios = {
+    "--ui-field-border-color": await lowest("--ui-field-border-color"),
+    "--ui-text": await lowest("--ui-text"),
+    "--ui-text-subtle": await lowest("--ui-text-subtle"),
+  }
+  expect(ratios["--ui-field-border-color"]).toBeGreaterThanOrEqual(3)
+  expect(ratios["--ui-text"]).toBeGreaterThanOrEqual(4.5)
+  expect(ratios["--ui-text-subtle"]).toBeLessThan(4.5)
+  await page.keyboard.press("Escape")
+  await closed(report)
+
+  await page.getByRole("button", { name: "Export CSS" }).click()
+  const drawer = page.locator("#builder-export")
+  await opened(drawer)
+  await expect(drawer.locator("[data-exceptions-note]")).toBeVisible()
+  const [cssFile] = await Promise.all([
+    page.waitForEvent("download"),
+    drawer.locator("[data-css-download]").click(),
+  ])
+  const [exceptionsFile] = await Promise.all([
+    page.waitForEvent("download"),
+    drawer.locator("[data-exceptions-download]").click(),
+  ])
+  expect(exceptionsFile.suggestedFilename()).toBe("theme-exceptions.json")
+  await expect(drawer.locator("[data-css-status]")).toHaveText(
+    "Downloaded theme-exceptions.json, the pinned colors that pass in light, dark and more contrast.",
+  )
+  const css = readFileSync(await cssFile.path(), "utf8")
+  const exceptions = JSON.parse(
+    readFileSync(await exceptionsFile.path(), "utf8"),
+  )
+  const reason = (ratio: number) =>
+    `${Math.floor(ratio * 10) / 10}:1 or more against --ui-surface, measured in the Theme builder`
+  expect(exceptions).toEqual({
+    "unmeasured-contrast": {
+      "--ui-field-border-color": reason(ratios["--ui-field-border-color"]),
+      "--ui-text": reason(ratios["--ui-text"]),
+    },
+  })
+  const warned = (found: { rule: string; token: string }[]) =>
+    found
+      .filter(({ rule }) => rule === "unmeasured-contrast")
+      .map(({ token }) => token)
+      .toSorted()
+  expect(warned(checkTheme(css).problems)).toEqual([
+    "--ui-button-on-accent",
+    "--ui-field-border-color",
+    "--ui-text",
+    "--ui-text-subtle",
+  ])
+  const { excepted, problems } = checkTheme(css, { exceptions })
+  expect(warned(problems)).toEqual([
+    "--ui-button-on-accent",
+    "--ui-text-subtle",
+  ])
+  expect(warned(excepted)).toEqual(["--ui-field-border-color", "--ui-text"])
 })
 
 test("on a phone the preview opens as a sheet", async ({ page }) => {
@@ -381,9 +479,9 @@ test("undo and redo walk the history, also from the keyboard", async ({
 }) => {
   await open(page)
   await expect(page.locator("[data-undo-history]")).toBeDisabled()
-  await page.locator('[data-mood="corporate"]').click()
+  await page.locator('[data-mood="corporate"]').press("Enter")
   await expect(toast(page)).toHaveText("Corporate applied.")
-  await page.locator('[data-mood="playful"]').click()
+  await page.locator('[data-mood="playful"]').press("Enter")
   await expect(toast(page)).toHaveText("Playful applied.")
   await page.locator("[data-undo-history]").click()
   await expect(toast(page)).toHaveText("Undone.")
@@ -493,7 +591,7 @@ test("the All tokens room resolves every token and takes a value", async ({
   await expect(group(page, "tokens")).toBeVisible()
   await expect(
     page.locator('[data-token="--ui-radius"] [data-light] [data-text]'),
-  ).toHaveText(/^0?\.5rem$/)
+  ).toHaveText("8px")
   await expect(
     page.locator('[data-token="--ui-primary"] [data-dark] [data-text]'),
   ).toContainText("oklch(")
@@ -508,11 +606,15 @@ test("the All tokens room resolves every token and takes a value", async ({
     "is not a value --ui-space-8 can take",
   )
   await expect(field).toHaveValue("9rem")
-  await page.locator('input[name="builder-search"]').fill("space-8")
+  await page.locator('input[name="builder-search"]').fill("space-5")
   await expect(page.locator("[data-search-summary]")).toHaveText(
-    '1 setting matches "space-8".',
+    '2 settings match "space-5".',
   )
-  await expect(page.locator("[data-token]:visible")).toHaveCount(1)
+  await expect(page.locator("[data-token]:visible")).toHaveCount(2)
+  await expect(page.locator('[data-token="--ui-space-5"]')).toBeVisible()
+  await expect(
+    page.locator('[data-token="--ui-field-group-gap"]'),
+  ).toBeVisible()
 })
 
 test("a web font loads on the site and the export imports it", async ({
@@ -532,11 +634,33 @@ test("a web font loads on the site and the export imports it", async ({
   await expect(page.locator("#builder-export [data-font-text]")).toContainText(
     "loads Lora from the Fontsource CDN",
   )
+  const drawer = page.locator("#builder-export")
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.locator("[data-json-download]").click(),
+    drawer.locator("[data-json-download]").click(),
   ])
-  expect(download.suggestedFilename()).toBe("tokens.json")
+  expect(download.suggestedFilename()).toBe("theme.resolver.json")
+  await expect(drawer.locator("[data-css-status]")).toHaveText(
+    "Downloaded theme.resolver.json, the tokens theme.css sets in light, dark and more contrast.",
+  )
+  const changed = JSON.parse(readFileSync(await download.path(), "utf8"))
+  const modes = ["light", "dark", "light-more-contrast", "dark-more-contrast"]
+  const familyOf = (tokens: Map<string, { $value?: unknown }>, path: string) =>
+    ((tokens.get(path)?.$value ?? []) as string[])[0]
+  const css = (await drawer.locator("[data-css]").textContent()) ?? ""
+  const declared = new Set(
+    [
+      ...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/--(ui-[\w-]+)\s*:/g),
+    ].map(([, path]) => path),
+  )
+  const paths = Object.keys(changed.sets.base.sources[0])
+  expect(paths).toContain("ui-font-family-body")
+  expect(paths.filter((path) => !declared.has(path))).toEqual([])
+  for (const mode of modes) {
+    const tokens = resolveDocument(changed, { mode })
+    expect(familyOf(tokens, "ui-font-family-body"), mode).toBe("Lora")
+    expect(tokens.has("ui-radius"), mode).toBe(false)
+  }
 })
 
 test("the Icons setting swaps the icon set, links it by name and credits it in the export", async ({

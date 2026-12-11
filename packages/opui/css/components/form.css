@@ -18,6 +18,7 @@
       color: var(--ui-field-label-text-color);
       font-size: var(--ui-font-size-body);
       font-weight: var(--ui-field-label-font-weight);
+      line-height: var(--ui-field-label-line-height);
       margin-block-end: var(--ui-fieldset-legend-gap, var(--ui-space-4));
 
       &:has(+ :where(.ui-description)) {
@@ -65,8 +66,8 @@
     &:has([aria-invalid="true"], :user-invalid) > :where(.ui-end-text) {
       color: var(--ui-invalid-text);
 
-      @container style(--ui-field-invalid-helper-font-weight) {
-        font-weight: var(--ui-field-invalid-helper-font-weight);
+      @container style(--ui-field-helper-invalid-font-weight) {
+        font-weight: var(--ui-field-helper-invalid-font-weight);
       }
     }
 

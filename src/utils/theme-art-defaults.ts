@@ -1,4 +1,4 @@
-import themeCss from "../../packages/opui/css/theme.css?raw"
+import themeCss from "../../packages/opui/css/theme.base.css?raw"
 import { UNSET_VALUES, libraryDefaults } from "./theme-builder-controls"
 
 const knob = (token: string) =>

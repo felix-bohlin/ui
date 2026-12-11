@@ -2,7 +2,7 @@
  * Icons: Material Symbols 0.49.0 (Apache-2.0), Copyright Google LLC, https://github.com/google/material-design-icons
  * SVG files: @material-symbols/svg-400, a community copy of Google's files.
  */
-@layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 @layer theme.palette, theme.base, theme.custom, theme.severity;
 
 @layer theme.custom {

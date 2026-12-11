@@ -218,12 +218,14 @@ export const keywords = [
       </li>
     </ul>
     <p>
-      <code>theme.css</code> and <code>normalize.css</code> have no file in the
-      layer, so each keeps its fallback next to the rule: the
+      <code>theme.base.css</code> and <code>normalize.css</code> have no file in
+      the layer, so each keeps its fallback next to the rule: the
       <code>clamp()</code> heading sizes without <code>progress()</code>, and
       smooth page scrolling, which follows <code>prefers-reduced-motion</code>
-      and the motion classes without <code>if()</code>. The files below leave
-      them out like the layer's.
+      and the motion classes without <code>if()</code>, and the page's
+      <code>--ui-surface-image</code>, which more contrast drops through
+      <code>prefers-contrast</code> and the contrast classes without it. The
+      files below leave them out like the layer's.
     </p>
     <h3 id="support-level">Support level</h3>
     <p>Pick the file that matches the browsers you support:</p>
@@ -422,8 +424,9 @@ export const keywords = [
 
 <style>
   .filter-section {
-    display: grid;
-    gap: var(--size-6);
+    > div + div {
+      margin-block-start: var(--size-6);
+    }
 
     .filter-group {
       display: grid;

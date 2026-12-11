@@ -34,20 +34,20 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 ### tooltip.css
 
 - `--_arrow-size`: Size of the arrow in `.ui-arrow`.
-- `--_bg-color`: Background of the tooltip and its arrow. Defaults to `--ui-tooltip-bg-color`, else `--ui-surface-inverse`.
-- `--_max-inline-size`: The maximum width. Longer content wraps.
-- `--_min-inline-size`: The minimum width, unless the content is narrower.
-- `--_motion`: Motion multiplier for the fade and the scale. `0` turns them off.
-- `--_offset`: Distance from the trigger. Defaults to `--ui-tooltip-offset`, else `--ui-space-2`. `.ui-arrow` adds half of `--_arrow-size`.
-- `--_shift`: How far a shifted tooltip reaches past the center of the trigger.
-- `--_text-color`: The text color. Defaults to `--ui-tooltip-text-color`, else `--ui-on-inverse`.
+- `--_bg-color`: Background of the tooltip and its arrow. Default: `--ui-tooltip-bg-color`, then `--ui-surface-inverse`.
+- `--_max-inline-size`: The maximum width. Longer content wraps. Default: `15rem`.
+- `--_min-inline-size`: The minimum width, unless the content is narrower. Default: `10rem`.
+- `--_motion`: Motion multiplier for the fade and the scale. `0` turns them off. Default: `--ui-motion`.
+- `--_offset`: Distance from the trigger. `.ui-arrow` adds half of `--_arrow-size`. Default: `--ui-tooltip-offset`, then `--ui-space-2`.
+- `--_shift`: How far a shifted tooltip reaches past the center of the trigger. Default: `--ui-space-5`.
+- `--_text-color`: The text color. Default: `--ui-tooltip-text-color`, then `--ui-on-inverse`.
 
 Outputs: `--_duration`, `--_ease` and `--_ease-move`.
 
 ### anchor.css
 
-- `--_shift-x`: Horizontal shift of `.ui-floating`. Defaults to `0`.
-- `--_shift-y`: Vertical shift of `.ui-floating`. Defaults to `0`.
+- `--_shift-x`: Horizontal shift of `.ui-floating`. Default: `0`.
+- `--_shift-y`: Vertical shift of `.ui-floating`. Default: `0`.
 
 ## Theme tokens
 

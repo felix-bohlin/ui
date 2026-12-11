@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": ["tests/apps/**", "tests/reference/**"],
+  "ignore": ["src/upstream/cases/**", "tests/apps/**", "tests/reference/**"],
   "rules": {
     "optionalPeerDependencies": "off"
   },

@@ -47,7 +47,6 @@
   ],
   "sideEffects": [
     "*.css",
-    "./css/js/*.js",
     "./elements/*.js"
   ],
   "bin": {
@@ -58,19 +57,18 @@
     "bin",
     "components",
     "!components/AGENTS.md",
-    "core",
     "css",
     "dist",
     "elements",
     "env.d.ts",
     "icons",
     "nunjucks",
-    "open-props.css",
     "react",
     "skills",
     "solid",
     "svelte",
     "themes",
+    "tokens",
     "tokens.json",
     "vue",
     "CHANGELOG.md",
@@ -85,7 +83,6 @@
   "exports": {
     ".": "./dist/opui.css",
     "./open-props": "./dist/op.css",
-    "./open-props.css": "./open-props.css",
     "./astro": "./astro/index.ts",
     "./check": {
       "types": "./bin/check.d.mts",
@@ -103,6 +100,10 @@
       "types": "./dist/react/index.d.ts",
       "default": "./dist/react/index.js"
     },
+    "./regroup": {
+      "types": "./bin/regroup.d.mts",
+      "default": "./bin/regroup.mjs"
+    },
     "./solid": {
       "types": "./dist/solid/index.d.ts",
       "solid": "./dist/solid/index.js",
@@ -116,6 +117,8 @@
     "./themes/*.css": "./themes/*.css",
     "./themes/*": "./themes/*.css",
     "./tokens.json": "./tokens.json",
+    "./tokens/*.resolver.json": "./tokens/*.resolver.json",
+    "./tokens/*": "./tokens/*.resolver.json",
     "./vue": {
       "types": "./dist/vue/index.d.ts",
       "node": "./dist/vue/index.server.js",
@@ -154,12 +157,10 @@
       "default": "./dist/components/*.vue.js"
     },
     "./components/*": "./components/*",
-    "./core/*.css": "./core/*.css",
-    "./core/*": "./core/*.css",
-    "./css/js/*": "./css/js/*",
     "./css/*.css": "./css/*.css",
     "./css/*": "./css/*.css",
     "./dist/*": "./dist/*",
+    "./elements/internal/*": null,
     "./elements/*": "./elements/*",
     "./env.d.ts": "./env.d.ts",
     "./icons/*.css": "./icons/*.css",
@@ -236,6 +237,6 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=26.10.0"
+    "node": ">=22.12.0"
   }
 }

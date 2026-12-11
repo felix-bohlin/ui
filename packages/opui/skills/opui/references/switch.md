@@ -66,22 +66,22 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 - `--_accent`: Fill and border of the checked track. In forced colors `SelectedItem`, `GrayText` when disabled.
 - `--_on-accent`: Color of the checked thumb on `--_accent`. `SelectedItemText` in forced colors.
-- `--_thumb-bg-color`: Color of the unchecked thumb. Defaults to `--ui-switch-thumb-bg-color`. The checked thumb uses `--ui-switch-thumb-checked-bg-color`, else `--_on-accent`.
-- `--_thumb-size`: Width and height of the thumb. Defaults to `--ui-switch-thumb-size`, set by the size classes.
-- `--_track-bg-color`: Background of the unchecked track. `--ui-switch-track-bg-color` when the theme sets it, else `--ui-track-bg-color`, otherwise `--ui-surface-tonal`, at `0.58` lightness in dark mode.
-- `--_track-block-size`: Height of the track. Defaults to `--ui-switch-track-block-size`, set by the size classes.
-- `--_track-border-color`: Border of the track. Defaults to `--ui-choice-border-color`, or `--ui-field-border-color` when the theme leaves it unset, like the checkbox and radio borders, and `--ui-choice-checked-border-color`, else `--_accent`, when checked. A focused switch draws `--ui-focus-border-color` instead when the theme sets it.
-- `--_track-inline-size`: Width of the track. Defaults to `--ui-switch-track-inline-size`, set by the size classes.
+- `--_thumb-bg-color`: Color of the unchecked thumb. The checked thumb uses `--ui-switch-thumb-checked-bg-color`, else `--_on-accent`. Default: `--ui-switch-thumb-bg-color`.
+- `--_thumb-size`: Width and height of the thumb. Set by the size classes. Default: `round(var(--ui-switch-thumb-size), 1px)`.
+- `--_track-bg-color`: Background of the unchecked track. Default: `--ui-switch-track-bg-color`, then `--ui-track-bg-color`, then `light-dark(var(--ui-surface-tonal), oklch(from var(--ui-surface-tonal) 0.58 c h))`.
+- `--_track-block-size`: Height of the track. Set by the size classes. Default: `round(var(--ui-switch-track-block-size), 1px)`.
+- `--_track-border-color`: Border of the track, like the checkbox and radio borders, and `--ui-choice-checked-border-color`, else `--_accent`, when checked. A focused switch draws `--ui-focus-border-color` instead when the theme sets it. Default: `--ui-switch-track-border-color`, then `--ui-choice-border-color`, then `--ui-field-border-color`.
+- `--_track-inline-size`: Width of the track. Set by the size classes. Default: `round(var(--ui-switch-track-inline-size), 1px)`.
 
 Outputs: `--_icon-inset`, `--_icon-size`, `--_size`, `--_thumb-checked-size`, `--_thumb-inset`, `--_thumb-inset-inline` and `--_thumb-outline-width`.
 
 ### choice.css
 
-- `--_accent`: Fill and border of the checked input. `--ui-choice-accent` when the theme sets it, else `--ui-control-accent`, otherwise `--ui-primary` with its lightness capped in dark mode, and `--ui-invalid`, capped the same way, when invalid.
-- `--_ease`: Easing of the transitions. Defaults to `--ui-ease`.
+- `--_accent`: Fill and border of the checked input, and `--ui-invalid`, with its lightness capped in dark mode, when invalid. Default: `--ui-choice-accent`, then `--ui-control-accent`, then `--ui-choice-checked-accent`.
+- `--_ease`: Easing of the transitions. Default: `--ui-ease`.
 - `--_hover-bg-color`: Background of a hovered `.ui-card`. Defaults to `--ui-surface-tonal-hover`.
-- `--_motion`: Motion multiplier for the transitions. `0` turns them off.
-- `--_on-accent`: Color of the checkmark, dash and dots on `--_accent`. `--ui-choice-on-accent` when the theme sets it, else `--ui-control-on-accent`, otherwise `--ui-on-primary`, or `--ui-on-fill` in dark mode. `--ui-on-fill` when invalid.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_on-accent`: Color of the checkmark, dash and dots on `--_accent`. `--ui-on-fill` when invalid. Default: `--ui-choice-on-accent`, then `--ui-control-on-accent`, then `light-dark(var(--ui-on-primary), var(--ui-on-fill))`.
 - `--_padding`: Padding of `.ui-card`. `--ui-choice-card-padding`, else `--ui-card-padding`, or `--ui-space-4` when a theme leaves both unset, and `--ui-space-2` in `.ui-small` and `.ui-x-small`.
 - `--_ripple-size`: Size of the hover ripple of checkboxes and radios, relative to the input. Set on `input`.
 - `--_selected-bg-color`: Background of a checked `.ui-card`: `--_accent` at `--ui-state-selected-alpha-accent`, so the fill, the border and the checked input share one color, red when invalid.
@@ -91,33 +91,33 @@ Outputs: `--_bg-color`, `--_border-color`, `--_border-width`, `--_duration`, `--
 
 ### card.css
 
-- `--_actions-padding-inline`: Inline padding of `.ui-actions`. Defaults to `--_padding`. The actions pass it on as `--ui-card-padding`, so a text button at either end keeps its focus ring inside the card.
-- `--_backdrop-bg-color`: Backdrop color of a dialog or drawer. Defaults to `--ui-backdrop-bg-color`.
-- `--_backdrop-blur`: Backdrop filter of a dialog or drawer. Defaults to a `--ui-backdrop-blur` blur.
-- `--_ease`: Easing of the card link border transition, the focus ring animation and the accordion transitions. Defaults to `--ui-ease`.
-- `--_elevated-bg-color`: Background of `.ui-elevated`. Defaults to `--ui-surface-raised`.
-- `--_elevated-bg-image`: Image over the background of `.ui-elevated`. Defaults to `--ui-surface-raised-image`, or none.
-- `--_elevated-shadow`: Shadow of `.ui-elevated`. Defaults to `--ui-shadow-elevated`.
-- `--_footer-gap`: Gap between the items in a dialog's or drawer's `.ui-footer` and between the buttons in its `.ui-actions`. `--ui-dialog-footer-gap`, or `--ui-space-2` when a theme leaves it unset.
-- `--_gap`: Gap between the parts. `--ui-card-gap`, or `--ui-space-4` when a theme leaves it unset, and `--ui-space-2` in `.ui-dense`. The part after an image subtracts it from its padding.
-- `--_media-inline-size`: Width of the image when it sits at the start of the card, and the start margin of the parts next to it. Defaults to `40%` of the card.
-- `--_motion`: Motion multiplier for the card link border transition, the focus ring animation and the accordion transitions. `0` turns them off.
-- `--_outlined-border-color`: Border color of `.ui-outlined`. Defaults to `--ui-border-color`, and on a card to `--ui-card-border-color` when a theme sets it.
-- `--_padding`: Padding of the header, content and actions. `--ui-card-padding`, or `--ui-space-4` when a theme leaves it unset. In an accordion it sets `--_padding-inline`, `--_summary-padding-block` and the block end of `--_content-padding-block`.
-- `--_scroll-shadow`: Shadow at the edges of a dialog's or drawer's `.ui-content` when it scrolls. Defaults to `--ui-shadow-scroll`.
-- `--_surface-bg-color`: Background of default and `.ui-outlined` cards, and border color of `.ui-tonal` and `.ui-elevated` unless a theme sets `--ui-border-color-raised`. Defaults to `--ui-surface`.
-- `--_title-font-size`: Font size of a dialog's or drawer's title, a heading in `.ui-header`. `--ui-dialog-title-font-size` (a drawer reads `--ui-drawer-title-font-size` first), or `--ui-font-size-h4` when a theme leaves it unset.
-- `--_tonal-bg-color`: Background of `.ui-tonal`. Defaults to `--ui-surface-tonal`.
+- `--_actions-padding-inline`: Inline padding of `.ui-actions`. The actions pass it on as `--ui-card-padding`, so a text button at either end keeps its focus ring inside the card. Default: `--_padding`.
+- `--_backdrop-bg-color`: Backdrop color of a dialog or drawer. Default: `--ui-backdrop-bg-color`.
+- `--_backdrop-blur`: Backdrop filter of a dialog or drawer. Default: `blur(var(--ui-backdrop-blur))`.
+- `--_ease`: Easing of the card link border transition, the focus ring animation and the accordion transitions. Default: `--ui-ease`.
+- `--_elevated-bg-color`: Background of `.ui-elevated`. Default: `--ui-surface-raised`.
+- `--_elevated-bg-image`: Image over the background of `.ui-elevated`. Default: `--ui-surface-image-raised`, then `none`.
+- `--_elevated-shadow`: Shadow of `.ui-elevated`. Default: `--ui-shadow-elevated`.
+- `--_footer-gap`: Gap between the items in a dialog's or drawer's `.ui-footer` and between the buttons in its `.ui-actions`. Default: `--ui-dialog-footer-gap`, then `--ui-space-2`.
+- `--_gap`: Gap between the parts. `--ui-space-2` in `.ui-dense`. The part after an image subtracts it from its padding. Default: `--ui-card-gap`, then `--ui-space-4`.
+- `--_media-inline-size`: Width of the image when it sits at the start of the card, as a share of the card, and the start margin of the parts next to it. Default: `40%`.
+- `--_motion`: Motion multiplier for the card link border transition, the focus ring animation and the accordion transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_outlined-border-color`: Border color of `.ui-outlined`. A card reads `--ui-card-border-color` first when a theme sets it. Default: `--ui-border-color`.
+- `--_padding`: Padding of the header, content and actions. In an accordion it sets `--_padding-inline`, `--_summary-padding-block` and the block end of `--_content-padding-block`. Default: `--ui-card-padding`, then `--ui-space-4`.
+- `--_scroll-shadow`: Shadow at the edges of a dialog's or drawer's `.ui-content` when it scrolls. Default: `--ui-shadow-scroll`.
+- `--_surface-bg-color`: Background of default and `.ui-outlined` cards, and border color of `.ui-tonal` and `.ui-elevated` unless a theme sets `--ui-border-color-raised`. Default: `--ui-surface`.
+- `--_title-font-size`: Font size of a dialog's or drawer's title, a heading in `.ui-header`. A drawer reads `--ui-drawer-title-font-size` first. Default: `--ui-dialog-title-font-size`, then `--ui-font-size-h4`.
+- `--_tonal-bg-color`: Background of `.ui-tonal`. Default: `--ui-surface-tonal`.
 
 Outputs: `--_bg-color`, `--_bg-image`, `--_border-color`, `--_border-width`, `--_content-anchor`, `--_duration`, `--_orientation` and `--_shadow`.
 
 ### form.css
 
-- `--_field-min-inline-size`: Width a field in a horizontal `.ui-field-group` wraps at. Fields grow from it to share the row.
+- `--_field-min-inline-size`: Width a field in a horizontal `.ui-field-group` wraps at. Fields grow from it to share the row. Default: `11rem`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-backdrop-bg-color`, `--ui-backdrop-blur`, `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-border-width-large`, `--ui-card-actions-padding-block`, `--ui-card-border-color`, `--ui-card-border-width`, `--ui-card-description-font-size`, `--ui-card-gap`, `--ui-card-header-gap`, `--ui-card-padding`, `--ui-card-title-font-size`, `--ui-choice-accent`, `--ui-choice-bg-color`, `--ui-choice-border-color`, `--ui-choice-border-width`, `--ui-choice-card-padding`, `--ui-choice-card-radius`, `--ui-choice-card-selected-bg-color`, `--ui-choice-card-selected-text-color`, `--ui-choice-card-shadow`, `--ui-choice-checked-accent`, `--ui-choice-checked-border-color`, `--ui-choice-gap`, `--ui-choice-invalid-accent`, `--ui-choice-label-font-weight`, `--ui-choice-label-offset`, `--ui-choice-on-accent`, `--ui-choice-ripple-bg-color`, `--ui-choice-size`, `--ui-choice-size-large`, `--ui-choice-size-small`, `--ui-choice-size-x-small`, `--ui-control-accent`, `--ui-control-accent-max-chroma-dark`, `--ui-control-accent-min-lightness-dark`, `--ui-control-bg-color`, `--ui-control-on-accent`, `--ui-description-text-color`, `--ui-dialog-footer-gap`, `--ui-dialog-title-font-size`, `--ui-dialog-title-font-weight`, `--ui-drawer-title-font-size`, `--ui-duration`, `--ui-ease`, `--ui-field-border-color`, `--ui-field-border-width`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-required-text-color`, `--ui-focus-border-color`, `--ui-focus-border-width`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-size-h4`, `--ui-font-weight-heading`, `--ui-icon-close`, `--ui-invalid`, `--ui-invalid-text`, `--ui-letter-spacing-heading`, `--ui-line-height-compact`, `--ui-line-height-tight`, `--ui-motion`, `--ui-on-fill`, `--ui-on-primary`, `--ui-primary`, `--ui-radius`, `--ui-radius-round`, `--ui-rhythm-step`, `--ui-shadow-elevated`, `--ui-shadow-scroll`, `--ui-shadow-surface`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-5`, `--ui-space-6`, `--ui-space-7`, `--ui-state-disabled-opacity`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-raised`, `--ui-surface-raised-image`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-switch-thumb-bg-color`, `--ui-switch-thumb-border-color`, `--ui-switch-thumb-checked-bg-color`, `--ui-switch-thumb-checked-size`, `--ui-switch-thumb-inset`, `--ui-switch-thumb-size`, `--ui-switch-thumb-size-large`, `--ui-switch-thumb-size-small`, `--ui-switch-thumb-size-x-small`, `--ui-switch-track-bg-color`, `--ui-switch-track-block-size`, `--ui-switch-track-block-size-large`, `--ui-switch-track-block-size-small`, `--ui-switch-track-block-size-x-small`, `--ui-switch-track-border-color`, `--ui-switch-track-inline-size`, `--ui-switch-track-inline-size-large`, `--ui-switch-track-inline-size-small`, `--ui-switch-track-inline-size-x-small`, `--ui-target-min-size`, `--ui-text`, `--ui-text-strong` and `--ui-track-bg-color`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-backdrop-bg-color`, `--ui-backdrop-blur`, `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-border-width-large`, `--ui-card-actions-padding-block`, `--ui-card-border-color`, `--ui-card-border-width`, `--ui-card-description-font-size`, `--ui-card-gap`, `--ui-card-header-gap`, `--ui-card-padding`, `--ui-card-title-font-size`, `--ui-choice-accent`, `--ui-choice-bg-color`, `--ui-choice-border-color`, `--ui-choice-border-width`, `--ui-choice-card-padding`, `--ui-choice-card-radius`, `--ui-choice-card-selected-bg-color`, `--ui-choice-card-selected-text-color`, `--ui-choice-card-shadow`, `--ui-choice-checked-accent`, `--ui-choice-checked-border-color`, `--ui-choice-gap`, `--ui-choice-invalid-accent`, `--ui-choice-label-font-weight`, `--ui-choice-label-offset`, `--ui-choice-on-accent`, `--ui-choice-ripple-bg-color`, `--ui-choice-size`, `--ui-choice-size-large`, `--ui-choice-size-small`, `--ui-choice-size-x-small`, `--ui-contrast`, `--ui-control-accent`, `--ui-control-accent-max-chroma-dark`, `--ui-control-accent-min-lightness-dark`, `--ui-control-bg-color`, `--ui-control-on-accent`, `--ui-description-text-color`, `--ui-dialog-footer-gap`, `--ui-dialog-title-font-size`, `--ui-dialog-title-font-weight`, `--ui-drawer-title-font-size`, `--ui-duration`, `--ui-ease`, `--ui-field-border-color`, `--ui-field-border-width`, `--ui-field-helper-font-size`, `--ui-field-helper-line-height`, `--ui-field-helper-text-color`, `--ui-field-label-font-size`, `--ui-field-label-font-weight`, `--ui-field-label-text-color`, `--ui-field-required-text-color`, `--ui-focus-border-color`, `--ui-focus-border-width`, `--ui-focus-ring-color`, `--ui-focus-ring-inset`, `--ui-focus-ring-offset`, `--ui-focus-ring-style`, `--ui-focus-ring-width`, `--ui-font-size-body`, `--ui-font-size-caption`, `--ui-font-size-h4`, `--ui-font-weight-heading`, `--ui-icon-close`, `--ui-invalid`, `--ui-invalid-text`, `--ui-letter-spacing-heading`, `--ui-line-height-compact`, `--ui-line-height-tight`, `--ui-motion`, `--ui-on-fill`, `--ui-on-primary`, `--ui-primary`, `--ui-radius`, `--ui-radius-round`, `--ui-rhythm-step`, `--ui-shadow-elevated`, `--ui-shadow-scroll`, `--ui-shadow-surface`, `--ui-space-1`, `--ui-space-2`, `--ui-space-4`, `--ui-space-5`, `--ui-space-6`, `--ui-space-7`, `--ui-state-disabled-opacity`, `--ui-state-selected-alpha-accent`, `--ui-surface`, `--ui-surface-image-raised`, `--ui-surface-raised`, `--ui-surface-tonal`, `--ui-surface-tonal-hover`, `--ui-switch-thumb-bg-color`, `--ui-switch-thumb-border-color`, `--ui-switch-thumb-checked-bg-color`, `--ui-switch-thumb-checked-size`, `--ui-switch-thumb-inset`, `--ui-switch-thumb-size`, `--ui-switch-thumb-size-large`, `--ui-switch-thumb-size-small`, `--ui-switch-thumb-size-x-small`, `--ui-switch-track-bg-color`, `--ui-switch-track-block-size`, `--ui-switch-track-block-size-large`, `--ui-switch-track-block-size-small`, `--ui-switch-track-block-size-x-small`, `--ui-switch-track-border-color`, `--ui-switch-track-inline-size`, `--ui-switch-track-inline-size-large`, `--ui-switch-track-inline-size-small`, `--ui-switch-track-inline-size-x-small`, `--ui-target-min-size`, `--ui-text`, `--ui-text-strong` and `--ui-track-bg-color`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 

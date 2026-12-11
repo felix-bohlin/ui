@@ -76,21 +76,26 @@ const webFonts = Object.fromEntries(
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
-  const turned = (value) => {
-    const color = value.trim()
-    if (color.startsWith("light-dark(") && color.endsWith(")")) {
-      const inner = color.slice("light-dark(".length, -1)
-      let depth = 0
-      for (let index = 0; index < inner.length; index++) {
-        if (inner[index] === "(") depth++
-        else if (inner[index] === ")") depth--
-        else if (inner[index] === "," && depth === 0) {
-          return `light-dark(${turned(inner.slice(0, index))}, ${turned(inner.slice(index + 1))})`
-        }
-      }
-    }
-    return `oklch(from ${color} l c calc(h + var(--site-color-scroll)))`
+  const COLOR_SCROLL_CSS = `@property --site-color-scroll { syntax: "<number>"; inherits: true; initial-value: 0; }
+@keyframes site-color-scroll { to { --site-color-scroll: 360; } }
+@supports (animation-timeline: scroll()) {
+  :root {
+    --site-palette-source: var(--ui-palette-source);
+    --site-primary-source: var(--ui-primary-source);
+    animation: site-color-scroll linear both;
+    animation-timeline: scroll(root block);
+    background: none;
   }
+  body {
+    --ui-palette-source: oklch(from var(--site-palette-source) l c calc(h + var(--site-color-scroll)));
+    --ui-primary-source: oklch(from var(--site-primary-source) l c calc(h + var(--site-color-scroll)));
+    background-color: var(--ui-surface);
+    background-image: var(--ui-surface-image, none);
+  }
+  @container style(--ui-contrast: more) {
+    body { background-image: none; }
+  }
+}`
 
   window.themeUtils = {
     getSystemPreference() {
@@ -126,31 +131,23 @@ const webFonts = Object.fromEntries(
     },
     applyColorScroll() {
       const colorScroll = style("opui-color-scroll")
-      colorScroll.textContent = ""
-      if (!window.themeUtils.colorScrollEnabled()) {
+      const enabled = window.themeUtils.colorScrollEnabled()
+      if (!document.body) {
+        document.addEventListener(
+          "DOMContentLoaded",
+          window.themeUtils.applyColorScroll,
+          { once: true },
+        )
+      } else if (document.body.classList.contains("ui-scope") !== enabled) {
+        document.body.classList.toggle("ui-scope", enabled)
+      }
+      if (!enabled) {
         colorScroll.remove()
         return
       }
-      const computed = getComputedStyle(document.documentElement)
-      const source = computed.getPropertyValue("--ui-palette-source").trim()
-      const primary = computed.getPropertyValue("--ui-primary-source").trim()
-      if (!source || !primary) {
-        window.addEventListener("load", window.themeUtils.applyColorScroll, {
-          once: true,
-        })
-        return
+      if (colorScroll.textContent !== COLOR_SCROLL_CSS) {
+        colorScroll.textContent = COLOR_SCROLL_CSS
       }
-      if (/[;{}<]/.test(source + primary)) return
-      colorScroll.textContent = `@property --site-color-scroll { syntax: "<number>"; inherits: true; initial-value: 0; }
-@keyframes site-color-scroll { to { --site-color-scroll: 360; } }
-@supports (animation-timeline: scroll()) {
-  :root {
-    --ui-palette-source: ${turned(source)};
-    --ui-primary-source: ${turned(primary)};
-    animation: site-color-scroll linear both;
-    animation-timeline: scroll(root block);
-  }
-}`
       if (!colorScroll.isConnected) {
         const presetStyle = document.getElementById("opui-example-theme")
         if (presetStyle) presetStyle.before(colorScroll)

@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import ts from "typescript"
+import { SHARED_SHEETS } from "../../scripts/shared-sheets.mjs"
 import {
   frameworks,
   slotProp,
@@ -158,13 +159,7 @@ const readCss = (file: string) =>
 
 const sharedClasses = () =>
   new Set(
-    [
-      ...fs
-        .readdirSync(path.resolve("packages/opui/core"))
-        .filter((file) => file.endsWith(".css"))
-        .map((file) => path.resolve("packages/opui/core", file)),
-      path.resolve("packages/opui/css/theme.css"),
-    ].flatMap((file) => classNames(readCss(file))),
+    SHARED_SHEETS.flatMap((file) => classNames(readCss(path.resolve(file)))),
   )
 
 export const anchorNames = (css: string) => {

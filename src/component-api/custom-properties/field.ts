@@ -3,7 +3,7 @@ import type { CustomProperties } from "../types"
 export default {
   "--_accent": {
     description:
-      "Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. Defaults to `--ui-field-accent`, else `--ui-primary`, and `--ui-invalid` when invalid. Once a theme sets `--ui-field-accent`, it also colors the caret.",
+      "Border color of `.ui-field-container` on focus without `:focus-visible`: a clicked select, file or color input, not a text field. `--ui-invalid` when invalid. Once a theme sets `--ui-field-accent`, it also colors the caret.",
     kind: "input",
   },
   "--_affix-block-size": {
@@ -23,12 +23,12 @@ export default {
   },
   "--_affix-text-color": {
     description:
-      "Text color of `.ui-start`, `.ui-end`, `.ui-top` and `.ui-bottom`. `--ui-text`, `--ui-invalid-text` when invalid.",
+      "Text color of `.ui-start`, `.ui-end`, `.ui-top` and `.ui-bottom`. `--ui-invalid-text` when invalid.",
     kind: "output",
   },
   "--_arrow-inset": {
     description:
-      "Distance of the select and `datalist` arrow from the inline end. `--ui-space-4`, or `--ui-select-arrow-inset` in a field with a select when a theme sets it.",
+      "Distance of the select and `datalist` arrow from the inline end. `--ui-select-arrow-inset` in a field with a select when a theme sets it.",
     kind: "input",
   },
   "--_arrow-padding": {
@@ -38,7 +38,7 @@ export default {
   },
   "--_bg-color": {
     description:
-      "Background of `.ui-field-container`. `--ui-field-bg-color`, else `--ui-surface`; `--ui-select-bg-color` first around a select that shows one option; set by `.ui-filled` and its hover.",
+      "Background of `.ui-field-container`. `--ui-select-bg-color` first around a select that shows one option; set by `.ui-filled` and its hover.",
     kind: "output",
   },
   "--_border-color": {
@@ -47,8 +47,7 @@ export default {
     kind: "output",
   },
   "--_chevron-image": {
-    description:
-      "Mask image of the select and `datalist` arrow. Defaults to `--ui-icon-expand`.",
+    description: "Mask image of the select and `datalist` arrow.",
     kind: "input",
   },
   "--_chevron-size": {
@@ -56,27 +55,26 @@ export default {
     kind: "input",
   },
   "--_duration": {
-    description:
-      "Duration of the transitions and focus ring animation, `--ui-duration` times `--_motion`.",
+    description: "Duration of the transitions and focus ring animation.",
     kind: "output",
   },
   "--_ease": {
-    description: "Easing of the transitions. Defaults to `--ui-ease`.",
+    description: "Easing of the transitions.",
     kind: "input",
   },
   "--_end-end-radius": {
     description:
-      "End-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the next control in a `ControlGroup`.",
+      "End-end corner radius of `.ui-field-container`, `0` against the next control in a `ControlGroup`.",
     kind: "input",
   },
   "--_end-min-inline-size": {
     description:
-      "Least width of the end affix column: `0px`, so a text affix ellipsizes, and `min-content` when the affix holds a `Chip`, so a tag keeps its whole text and the input gives way.",
+      "Least width of the end affix column, so a text affix ellipsizes. `min-content` when the affix holds a `Chip`, so a tag keeps its whole text and the input gives way.",
     kind: "output",
   },
   "--_end-start-radius": {
     description:
-      "End-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.",
+      "End-start corner radius of `.ui-field-container`, `0` against another control in a `ControlGroup`.",
     kind: "input",
   },
   "--_field-padding-block": {
@@ -91,7 +89,7 @@ export default {
   },
   "--_field-padding-inline": {
     description:
-      "Inline padding of the control and affixes. Defaults to `--ui-field-padding-inline` (else `--ui-space-2`), `--ui-field-padding-inline-small` first in `.ui-small`, or `--ui-field-padding-inline-large` (else `--ui-space-4`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`.",
+      "Inline padding of the control and affixes. `--ui-field-padding-inline-small` first in `.ui-small`, or `--ui-field-padding-inline-large` (else `--ui-space-4`) in `.ui-large`. An affix with a `.ui-button` uses `--ui-space-1`.",
     kind: "input",
   },
   "--_file-button-inset": {
@@ -106,17 +104,17 @@ export default {
   },
   "--_focus-border-color": {
     description:
-      "Border of the field container with the focus ring. `--ui-field-focus-border-color`, else `--ui-focus-border-color`, else `--_border-color`; an invalid field skips `--ui-field-focus-border-color`.",
+      "Border of the field container with the focus ring. An invalid field skips `--ui-field-focus-border-color`.",
     kind: "output",
   },
   "--_font-size": {
     description:
-      "Font size of the control, `.ui-start` and `.ui-end`. `--ui-field-font-size`, else `--ui-font-size-control`. Set by `.ui-x-small`, `.ui-small` and `.ui-large` (`--ui-font-size-control-large` first), at least 16px on iPhone and iPad.",
+      "Font size of the control, `.ui-start` and `.ui-end`. Set by `.ui-x-small`, `.ui-small` and `.ui-large` (`--ui-font-size-control-large` first), at least 16px on iPhone and iPad.",
     kind: "input",
   },
   "--_helper-text-color": {
     description:
-      "Text color of `.ui-start-text` and `.ui-end-text`. `--ui-field-helper-text-color`, `--ui-invalid-text` when invalid.",
+      "Text color of `.ui-start-text` and `.ui-end-text`. `--ui-invalid-text` when invalid.",
     kind: "output",
   },
   "--_min-inline-size": {
@@ -130,37 +128,36 @@ export default {
   },
   "--_radius": {
     description:
-      "Corner radius of `.ui-field-container` and the file button. Defaults to `--ui-field-radius`, else `--ui-radius`, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`.",
+      "Corner radius of `.ui-field-container` and the file button, with `--ui-control-radius-small` and `--ui-control-radius-large` first in `.ui-small` and `.ui-large`.",
     kind: "input",
   },
   "--_select-text-color": {
     description:
-      "Text and arrow color of a select. `--ui-text-strong`, or `--ui-select-text-color` around a select that shows one option, unless `.ui-filled`.",
+      "Text and arrow color of a select. `--ui-select-text-color` first around a select that shows one option, unless `.ui-filled`.",
     kind: "input",
   },
   "--_shadow": {
-    description:
-      "Shadow of `.ui-field-container`. Defaults to `--ui-field-shadow`, else `--ui-shadow-control`; `none` in a `ControlGroup`.",
+    description: "Shadow of `.ui-field-container`. `none` in a `ControlGroup`.",
     kind: "input",
   },
   "--_size": {
     description:
-      "Minimum height of `.ui-field-container`, and the width and height of a color field. Defaults to `--ui-field-size`, set by the size classes.",
+      "Minimum height of `.ui-field-container`, and the width and height of a color field. Set by the size classes.",
     kind: "input",
   },
   "--_start-end-radius": {
     description:
-      "Start-end corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against another control in a `ControlGroup`.",
+      "Start-end corner radius of `.ui-field-container`, `0` against another control in a `ControlGroup`.",
     kind: "input",
   },
   "--_start-min-inline-size": {
     description:
-      "Least width of the start affix column: `0px`, so a text affix ellipsizes, and `min-content` when the affix holds a `Chip`, so a tag keeps its whole text and the input gives way.",
+      "Least width of the start affix column, so a text affix ellipsizes. `min-content` when the affix holds a `Chip`, so a tag keeps its whole text and the input gives way.",
     kind: "output",
   },
   "--_start-start-radius": {
     description:
-      "Start-start corner radius of `.ui-field-container`. Defaults to `--_radius`, `0` against the previous control in a `ControlGroup`.",
+      "Start-start corner radius of `.ui-field-container`, `0` against the previous control in a `ControlGroup`.",
     kind: "input",
   },
 } satisfies CustomProperties

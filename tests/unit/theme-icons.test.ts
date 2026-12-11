@@ -21,7 +21,7 @@ import { decodeTheme, encodeTheme } from "../../src/utils/theme-share"
 
 const lucide = iconTokensOf("lucide")!
 const defaults = libraryDefaults(
-  readFileSync("packages/opui/css/theme.css", "utf8"),
+  readFileSync("packages/opui/css/theme.base.css", "utf8"),
 )
 const payload = (encoded: string) =>
   JSON.parse(

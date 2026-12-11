@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 import { describe, expect, test } from "vitest"
 import {
   MODES,
+  OVERLAY_POPOVERS,
   PROPERTIES,
   confirmed,
   diffStyles,
@@ -12,6 +15,7 @@ import {
   stressCss,
   summarize,
   themesOf,
+  toasterModule,
 } from "../../scripts/computed-styles.mjs"
 
 const root = path.resolve(import.meta.dirname, "../..")
@@ -193,5 +197,21 @@ describe("the pages and themes it renders", () => {
 
   test("the properties are listed in ascending order", () => {
     expect(PROPERTIES).toEqual(PROPERTIES.toSorted())
+  })
+})
+
+describe("the overlays it opens", () => {
+  test("every popover but a tooltip, which only opens on interest", () => {
+    const selected = (popover: string) =>
+      OVERLAY_POPOVERS.startsWith("[popover]") &&
+      !OVERLAY_POPOVERS.includes(`[popover="${popover}"]`)
+    expect(["auto", "manual"].map(selected)).toEqual([true, true])
+    expect(selected("hint")).toBe(false)
+  })
+
+  test("the toasts come from the toaster element of this checkout", () => {
+    expect(readFileSync(fileURLToPath(toasterModule(root)), "utf8")).toContain(
+      'customElements.define("opui-toaster", ToasterElement)',
+    )
   })
 })

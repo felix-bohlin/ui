@@ -1,7 +1,6 @@
 // @ts-check
 import fs from "node:fs"
 import path from "node:path"
-import postcss from "postcss"
 import { TYPES_FILES } from "./framework.js"
 
 /** @typedef {import("./framework.js").PackageFrameworkId} PackageFrameworkId */
@@ -56,13 +55,3 @@ export const classNamesIn = (dirs) => {
 
 /** @param {string} source */
 export const stripComments = (source) => source.replaceAll(COMMENT, "")
-
-/** @param {string} css */
-export const declaredProperties = (css) => {
-  /** @type {string[]} */
-  const names = []
-  postcss.parse(css).walkDecls(({ prop }) => {
-    if (prop.startsWith("--")) names.push(prop)
-  })
-  return names
-}

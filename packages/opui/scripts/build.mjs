@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, "..")
 const dist = resolve(root, "dist")
 
-const library = ["css/layers.css", "open-props.css", "css/imports.css"]
+const library = ["css/layers.css", "css/open-props.css", "css/imports.css"]
 
 const targets = [
   { inputs: library, out: "opui.css" },
@@ -19,7 +19,7 @@ const targets = [
     inputs: ["css/components.css", "css/compat.css"],
     out: "opui.components.css",
   },
-  { inputs: ["open-props.css"], out: "op.css" },
+  { inputs: ["css/open-props.css"], out: "op.css" },
   ...baselineYears().map((year) => ({
     inputs: library,
     out: `opui.baseline-${year}.css`,

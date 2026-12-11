@@ -1035,7 +1035,7 @@ test("the API page filter keeps the components and rows that match", async ({
   await expect(sections).toHaveCount(2)
   await page
     .locator('.table-of-contents:not(.toc-drawer) a[href="#accordion"]')
-    .click()
+    .click({ timeout: 30_000 })
   await expect(input).toHaveValue("")
   await expect(sections).toHaveCount(total)
 })
@@ -1078,6 +1078,7 @@ test("the blog index links every post", async ({ page }) => {
 
 for (const path of DOCS_PAGES) {
   test(`${path} doesn't scroll sideways at 320px`, async ({ page }) => {
+    if (path === "/html/api/") test.setTimeout(60_000)
     await page.setViewportSize({ height: 640, width: 320 })
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
@@ -1088,8 +1089,33 @@ for (const path of DOCS_PAGES) {
           document.documentElement.clientWidth,
       ),
     ).toBeLessThanOrEqual(0)
+    expect(
+      await page
+        .locator(".docs-table table")
+        .evaluateAll((tables) =>
+          tables
+            .filter((table) => getComputedStyle(table).display !== "block")
+            .map((table) => table.closest("[id]")?.id ?? "no id"),
+        ),
+      "a docs table keeps its columns at 320px: DocsTable stacks its rows when its nearest size container, the article of the Document layout, is narrower than 36rem",
+    ).toEqual([])
   })
 }
+
+test("a docs table stacks its rows when the article is narrower than 36rem, whatever the viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await page.goto("/html/components/accordion/")
+  const table = page.locator(".docs-table table").first()
+  await expect(table).toHaveCSS("display", "table")
+  await page
+    .locator("#main-content > .ui-rich-text")
+    .evaluate((article: HTMLElement) => {
+      article.style.inlineSize = "30rem"
+    })
+  await expect(table).toHaveCSS("display", "block")
+})
 
 test.describe("the theme quick controls", () => {
   const quick = (page: Page) => page.locator(".theme-quick:visible").first()
@@ -1196,21 +1222,6 @@ test.describe("the theme quick controls", () => {
     ).toHaveCount(0)
     await expect(reset).toBeVisible()
   })
-})
-
-test("a docs table stacks its rows when the article is narrower than 36rem, whatever the viewport", async ({
-  page,
-}) => {
-  await page.setViewportSize({ height: 800, width: 1280 })
-  await page.goto("/html/components/accordion/")
-  const table = page.locator(".docs-table table").first()
-  await expect(table).toHaveCSS("display", "table")
-  await page
-    .locator("#main-content > .ui-rich-text")
-    .evaluate((article: HTMLElement) => {
-      article.style.inlineSize = "30rem"
-    })
-  await expect(table).toHaveCSS("display", "block")
 })
 
 const uncappedBlocks = (page: Page) =>

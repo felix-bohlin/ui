@@ -1,16 +1,19 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import {
+  CHROMIUM_SELECTEDCONTENT_RESET,
   ENGINE_BUGS,
   FIREFOX_DOWNLOAD_NAVIGATE,
   FIREFOX_SELF_RTL,
   FIREFOX_STALE_FALLBACK_OPACITY,
   FIREFOX_STICKY_ANCHOR_SCROLL,
   WEBKIT_ARROW_FOCUS_SCROLL,
+  WEBKIT_HALF_PIXEL_ANCHOR,
   WEBKIT_HIGHLIGHT_HIDDEN_TEXT,
   WEBKIT_INNER_TEXT_HIDDEN_NODES,
   WEBKIT_RADIO_NO_WRAP,
   WEBKIT_RADIO_RTL_ARROWS,
+  WEBKIT_SELECTEDCONTENT_RESET,
   WEBKIT_TOP_LAYER_ANCHOR,
   failsIn,
   type EngineBug,
@@ -19,9 +22,10 @@ import { instantScrolling } from "./fixtures"
 
 const reproduced = new Set<EngineBug>()
 
-const repro = (bug: EngineBug, define: () => void) => {
-  reproduced.add(bug)
-  test.describe(bug, define)
+const repro = (bugs: EngineBug | EngineBug[], define: () => void) => {
+  const all = [bugs].flat()
+  for (const bug of all) reproduced.add(bug)
+  test.describe(all.join("; "), define)
 }
 
 const placement = (page: Page) =>
@@ -543,4 +547,82 @@ repro(WEBKIT_HIGHLIGHT_HIDDEN_TEXT, () => {
       expect(redPixels).toBeGreaterThan(0)
     })
   }
+})
+
+repro(WEBKIT_HALF_PIXEL_ANCHOR, () => {
+  test("a scroll container that scroll anchoring moved by half a pixel stays put while text outside it changes", async ({
+    browserName,
+    page: tab,
+  }) => {
+    failsIn(browserName, { webkit: WEBKIT_HALF_PIXEL_ANCHOR })
+    await tab.setContent(`<!doctype html>
+<style>
+  body { margin: 0 }
+  #live { block-size: 1px; clip-path: inset(50%); inline-size: 1px; overflow: hidden; position: absolute }
+  #scroller { block-size: 400px; overflow: auto }
+  #first { block-size: 100px }
+  .item { block-size: 24px }
+</style>
+<div id="live"></div>
+<div id="scroller"><div id="first"></div>${Array.from({ length: 80 }, (_, index) => `<div class="item">Item ${index + 1}</div>`).join("")}</div>`)
+    const scrolls = await tab.evaluate(async () => {
+      const frame = () => new Promise(requestAnimationFrame)
+      const scroller = document.getElementById("scroller")!
+      scroller.scrollTop = 443
+      await frame()
+      await frame()
+      document.getElementById("first")!.style.blockSize = "85.5px"
+      await frame()
+      await frame()
+      let count = 0
+      scroller.addEventListener("scroll", () => count++)
+      const live = document.getElementById("live")!
+      for (let index = 0; index < 30; index++) {
+        live.textContent = `Update ${index + 1}`
+        await frame()
+      }
+      return count
+    })
+    expect(scrolls).toBe(0)
+  })
+})
+
+repro([CHROMIUM_SELECTEDCONTENT_RESET, WEBKIT_SELECTEDCONTENT_RESET], () => {
+  test("a form reset shows the default option in the selectedcontent of a customizable select", async ({
+    browser,
+    browserName,
+    page: tab,
+  }) => {
+    failsIn(
+      browserName,
+      {
+        chromium: CHROMIUM_SELECTEDCONTENT_RESET,
+        webkit: WEBKIT_SELECTEDCONTENT_RESET,
+      },
+      browser.version(),
+    )
+    await tab.setContent(`<!doctype html>
+<style>
+  select, ::picker(select) { appearance: base-select }
+</style>
+<form>
+  <select id="fruit">
+    <button><selectedcontent></selectedcontent></button>
+    <option value="apple">Apple</option>
+    <option value="banana" selected>Banana</option>
+    <option value="cherry">Cherry</option>
+  </select>
+  <button type="reset">Reset</button>
+</form>`)
+    test.skip(
+      !(await tab.evaluate(() => CSS.supports("appearance", "base-select"))),
+      "no customizable select in this engine",
+    )
+    await tab.locator("#fruit").click()
+    await tab.getByRole("option", { name: "Apple" }).click()
+    await expect(tab.locator("selectedcontent")).toHaveText("Apple")
+    await tab.getByRole("button", { name: "Reset" }).click()
+    await expect(tab.locator("#fruit")).toHaveValue("banana")
+    await expect(tab.locator("selectedcontent")).toHaveText("Banana")
+  })
 })

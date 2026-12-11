@@ -1,3 +1,4 @@
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import { exampleTheme } from "./example-themes"
 import { iconUrl } from "./icon-libraries"
 import ICON_SETS from "./icon-sets.json" with { type: "json" }
@@ -195,10 +196,14 @@ const BUTTON_PADDING_TOKENS = [
 
 const buttonPadding = (values: string[]) =>
   Object.fromEntries(
-    BUTTON_PADDING_TOKENS.map((token, index) => [token, values[index]]),
+    BUTTON_PADDING_TOKENS.map((token, index) => [
+      token,
+      `calc(${values[index]} * var(${SCALE_KNOBS.space}))`,
+    ]),
   )
 
 const SWITCH_TOKENS = [
+  "--ui-switch-thumb-inset",
   "--ui-switch-thumb-size",
   "--ui-switch-track-block-size",
   "--ui-switch-track-inline-size",
@@ -1135,6 +1140,8 @@ export const GROUPS: ControlGroup[] = [
           {
             label: "Compact",
             tokens: {
+              "--ui-switch-thumb-inset":
+                "calc(0.125rem * var(--ui-space-scale))",
               "--ui-switch-thumb-size": "calc(0.75rem * var(--ui-density))",
               "--ui-switch-track-block-size": "calc(1rem * var(--ui-density))",
               "--ui-switch-track-inline-size": "calc(2rem * var(--ui-density))",
@@ -1145,6 +1152,7 @@ export const GROUPS: ControlGroup[] = [
             label: "Wide",
             tokens: {
               ...revert("--ui-switch-thumb-size"),
+              "--ui-switch-thumb-inset": "calc(0.5rem * var(--ui-space-scale))",
               "--ui-switch-track-block-size": "calc(2rem * var(--ui-density))",
               "--ui-switch-track-inline-size":
                 "calc(3.25rem * var(--ui-density))",
@@ -1371,7 +1379,7 @@ export const GROUPS: ControlGroup[] = [
             tokens: {
               ...revert("--ui-control-accent", "--ui-control-on-accent"),
               "--ui-button-accent":
-                "light-dark(oklch(0.525 0.017 245), oklch(0.77 0.014 248))",
+                "light-dark(var(--ui-neutral), var(--ui-neutral-text))",
               "--ui-button-on-accent": "light-dark(oklch(1 0 0), oklch(0 0 0))",
             },
             value: "gray",
@@ -1530,6 +1538,7 @@ export const GROUPS: ControlGroup[] = [
         label: "Field padding",
         max: 1.25,
         min: 0.25,
+        scale: "space",
         step: 0.125,
         tier: "fine",
         token: "--ui-field-padding-inline",
@@ -1617,28 +1626,24 @@ export const BUILDER_TOKENS = [
   ...new Set(CONTROLS.flatMap(controlTokens)),
 ].toSorted()
 
-const block = (css: string, selector: string) => {
-  const start = css.indexOf(`${selector} {`)
-  if (start === -1) return ""
-  let depth = 0
-  for (let index = css.indexOf("{", start); index < css.length; index++) {
-    if (css[index] === "{") depth++
-    if (css[index] === "}" && --depth === 0) return css.slice(start, index)
-  }
-  return ""
-}
-
 export const libraryDefaults = (css: string) => {
+  const { declarations } = scanStylesheet(css)
   const defaults: ThemeTokens = {}
   for (const selector of [
     ":where(html)",
     ":where(html, .ui-scope, .ui-contrast-more)",
   ]) {
-    for (const [, token, value] of block(css, selector).matchAll(
-      /^\s*(--ui-[\w-]+):\s*([^;]+);/gm,
-    )) {
-      if (BUILDER_TOKENS.includes(token) && !(token in defaults)) {
-        defaults[token] = value.replace(/\s+/g, " ").trim()
+    const first = declarations.find(({ rules }) => rules.includes(selector))
+    if (!first) continue
+    const block = first.rules.slice(0, first.rules.indexOf(selector) + 1)
+    for (const { property, rules, value } of declarations) {
+      if (
+        block.every((rule, index) => rules[index] === rule) &&
+        property.startsWith("--ui-") &&
+        BUILDER_TOKENS.includes(property) &&
+        !(property in defaults)
+      ) {
+        defaults[property] = value
       }
     }
   }
@@ -1656,6 +1661,21 @@ export const canonical = (
       : ""
     : (ALIASES[tidy(value).toLowerCase()] ??
       tidy(value).toLowerCase().replace(ZERO, "0"))
+
+export const nullIfBase = (
+  part: Record<string, string | null>,
+  base: ThemeTokens,
+  defaults: ThemeTokens,
+) =>
+  Object.fromEntries(
+    Object.entries(part).map(([token, written]) => [
+      token,
+      canonical(written ?? undefined, token, defaults) ===
+      canonical(base[token], token, defaults)
+        ? null
+        : written,
+    ]),
+  )
 
 export const matchOption = (
   options: ChoiceOption[],

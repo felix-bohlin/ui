@@ -53,7 +53,7 @@ const coreConditionsOf = (root: Root) => {
   return found
 }
 
-const CORE = ["packages/opui/core/normalize.css", `${CSS}/theme.css`]
+const CORE = [`${CSS}/normalize.css`, `${CSS}/theme.base.css`]
 const coreCss = CORE.map((file) => readFileSync(file, "utf8")).join("\n")
 const coreConditions = coreConditionsOf(postcss.parse(coreCss))
 
@@ -192,7 +192,7 @@ test("the plugins leave the component @supports alone", () => {
   }
 })
 
-test("the plugins drop the @supports not fallbacks of normalize.css and theme.css like the compat layer's", () => {
+test("the plugins drop the @supports not fallbacks of normalize.css and theme.base.css like the compat layer's", () => {
   const css = `@layer normalize {
     :where(html) {
       @supports not (field-sizing: content) { color: red; }
@@ -252,7 +252,7 @@ test("the -text and on-fill formulas wait for @function in Firefox and Safari", 
   const { support } = feature.status
   expect(
     !!support.firefox && !!support.safari,
-    "Firefox and Safari ship CSS @function: write the -text and on-fill formulas in theme.css, button.css and copy.css once each",
+    "Firefox and Safari ship CSS @function: write the -text and on-fill formulas in theme.base.css, button.css and copy.css once each",
   ).toBe(false)
 })
 

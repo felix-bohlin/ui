@@ -8,16 +8,16 @@ const files = [
     note: "Open Props for your own CSS",
     tag: "Optional",
   },
-  { name: "core/palette.css", note: "16 color steps from your hue" },
-  { name: "css/theme.css", note: "The tokens components read" },
-  { name: "core/normalize.css", note: "Reset and focus ring" },
+  { name: "css/theme.palette.css", note: "16 color steps from your hue" },
+  { name: "css/theme.base.css", note: "The tokens components read" },
+  { name: "css/normalize.css", note: "Reset and focus ring" },
   {
     name: "css/components.css",
     note: "Every component, or one file each from css/components/",
   },
   { name: "css/compat.css", note: "Browser fallbacks", tag: "Optional" },
   {
-    name: "core/utils.css",
+    name: "css/utils.css",
     note: "Screen reader, motion and contrast classes",
     tag: "Last",
   },
@@ -27,7 +27,7 @@ const files = [
 <p>Each component page lists the files it needs under Installation.</p>
 <LayerStack items={files}>
   <Fragment slot="caption">
-    Import them top to bottom. <code>dist/opui.css</code> on the CDN holds all
-    of them, and <code>css/imports.css</code> all but Open Props.
+    Import them top to bottom. <code>css/imports.css</code> holds all but Open
+    Props, and <code>dist/opui.css</code>, also on the CDN, all of them.
   </Fragment>
 </LayerStack>

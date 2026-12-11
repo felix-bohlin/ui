@@ -1,4 +1,4 @@
-@layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 @layer theme.palette, theme.base, theme.custom, theme.severity;
 
 @layer theme.custom {
@@ -11,8 +11,8 @@
     --ui-avatar-font-size: var(--ui-font-size-small);
     --ui-avatar-font-size-large: var(--ui-font-size-small);
     --ui-avatar-font-size-small: var(--ui-font-size-caption);
-    --ui-avatar-size: calc(2rem * var(--ui-density) / 0.9);
-    --ui-avatar-size-small: calc(1.5rem * var(--ui-density) / 0.9);
+    --ui-avatar-size: calc(2rem * var(--ui-density));
+    --ui-avatar-size-small: calc(1.5rem * var(--ui-density));
     --ui-avatar-text-color: var(--ui-text-subtle);
     --ui-backdrop-bg-color: oklch(0 0 0 / 0.5);
     --ui-backdrop-blur: 0px;
@@ -45,6 +45,7 @@
     --ui-chip-outlined-bg-color: transparent;
     --ui-chip-radius: var(--ui-radius-round);
     --ui-chip-shadow: none;
+    --ui-chip-size-x-small: calc(1.35rem * var(--ui-density));
     --ui-choice-bg-color: var(--ui-field-bg-color);
     --ui-choice-border-color: var(--ui-primary);
     --ui-choice-card-padding: calc(1rem * var(--ui-space-scale));
@@ -52,7 +53,10 @@
     --ui-choice-card-shadow: none;
     --ui-choice-checked: icon;
     --ui-choice-ripple-bg-color: transparent;
-    --ui-choice-size: calc(1rem * var(--ui-density) / 0.9);
+    --ui-choice-size: calc(1rem * var(--ui-density));
+    --ui-choice-size-large: calc(1.35rem * var(--ui-density));
+    --ui-choice-size-small: calc(0.9rem * var(--ui-density));
+    --ui-choice-size-x-small: calc(0.7875rem * var(--ui-density));
     --ui-code-bg-color: var(--ui-surface-tonal);
     --ui-control-accent: var(--ui-primary);
     --ui-control-border-color: var(--ui-field-border-color);
@@ -60,14 +64,14 @@
     --ui-control-icon-size: var(--ui-icon-size);
     --ui-control-on-accent: var(--ui-on-primary);
     --ui-control-radius: 0.5rem;
-    --ui-control-size-large: calc(2.5rem * var(--ui-density) / 0.9);
-    --ui-control-size-small: calc(2rem * var(--ui-density) / 0.9);
-    --ui-control-size-x-small: calc(1.5rem * var(--ui-density) / 0.9);
+    --ui-control-size: calc(2.25rem * var(--ui-density));
+    --ui-control-size-large: calc(2.5rem * var(--ui-density));
+    --ui-control-size-small: calc(2rem * var(--ui-density));
+    --ui-control-size-x-small: calc(1.5rem * var(--ui-density));
     --ui-critical: light-dark(
       oklch(0.577 0.245 27.325),
       oklch(0.704 0.191 22.216)
     );
-    --ui-density: 0.9;
     --ui-description-text-color: var(--ui-text-subtle);
     --ui-dialog-gap: calc(1rem * var(--ui-space-scale));
     --ui-dialog-margin-block-start: auto;
@@ -76,13 +80,13 @@
     --ui-dialog-shadow:
       0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
     --ui-dialog-title-font-size: var(--ui-font-size-h5);
+    --ui-drawer-block-side-radius: var(--ui-dialog-radius);
     --ui-drawer-block-size: calc-size(auto, min(size, 80dvb));
     --ui-drawer-divider-border-width: 0px;
-    --ui-drawer-handle-block-size: calc(0.5rem * var(--ui-space-scale));
-    --ui-drawer-handle-inline-size: calc(6.25rem * var(--ui-space-scale));
+    --ui-drawer-handle-block-size: calc(0.5rem * var(--ui-density));
+    --ui-drawer-handle-inline-size: calc(6.25rem * var(--ui-density));
     --ui-drawer-inline-size: min(24rem, 75vi);
     --ui-drawer-padding: calc(1rem * var(--ui-space-scale));
-    --ui-drawer-radius: var(--ui-dialog-radius);
     --ui-drawer-title-font-size: var(--ui-font-size-h6);
     --ui-duration-slow: 0.2s;
     --ui-field-bg-color: light-dark(
@@ -142,7 +146,7 @@
     --ui-palette-chroma: 0;
     --ui-primary-source: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
     --ui-primary-tonal: var(--ui-surface-tonal);
-    --ui-progress-block-size: calc(0.5rem * var(--ui-space-scale));
+    --ui-progress-block-size: calc(0.5rem * var(--ui-density));
     --ui-radio-checked-bg-color: transparent;
     --ui-radio-dot-bg-color: var(--ui-primary);
     --ui-radius: 0.875rem;
@@ -152,9 +156,9 @@
     --ui-range-thumb-border-color: var(--ui-primary);
     --ui-range-thumb-border-width: 1px;
     --ui-range-thumb-shadow: var(--ui-shadow-control);
-    --ui-range-thumb-size: calc(1rem * var(--ui-density) / 0.9);
+    --ui-range-thumb-size: calc(1rem * var(--ui-density));
     --ui-range-track-bg-color: var(--ui-surface-tonal);
-    --ui-range-track-block-size: calc(0.375rem * var(--ui-density) / 0.9);
+    --ui-range-track-block-size: calc(0.375rem * var(--ui-density));
     --ui-rich-text-line-height: 1.75;
     --ui-select-arrow-inset: calc(0.75rem * var(--ui-space-scale));
     --ui-select-arrow-text-color: oklch(from var(--ui-text-subtle) l c h / 50%);
@@ -191,9 +195,16 @@
       var(--ui-surface),
       var(--ui-surface-raised)
     );
-    --ui-switch-thumb-size: calc(1rem * var(--ui-density) / 0.9);
-    --ui-switch-track-block-size: calc(1.15rem * var(--ui-density) / 0.9);
-    --ui-switch-track-inline-size: calc(2rem * var(--ui-density) / 0.9);
+    --ui-switch-thumb-inset: calc(0.0625rem * var(--ui-space-scale));
+    --ui-switch-thumb-size: calc(1rem * var(--ui-density));
+    --ui-switch-thumb-size-large: calc(1.125rem * var(--ui-density));
+    --ui-switch-thumb-size-small: calc(0.675rem * var(--ui-density));
+    --ui-switch-thumb-size-x-small: calc(0.5625rem * var(--ui-density));
+    --ui-switch-track-block-size: calc(1.15rem * var(--ui-density));
+    --ui-switch-track-block-size-large: calc(1.575rem * var(--ui-density));
+    --ui-switch-track-block-size-small: calc(1.125rem * var(--ui-density));
+    --ui-switch-track-block-size-x-small: calc(0.9rem * var(--ui-density));
+    --ui-switch-track-inline-size: calc(2rem * var(--ui-density));
     --ui-table-caption-padding-block: calc(1rem * var(--ui-space-scale)) 0;
     --ui-table-caption-text-align: center;
     --ui-table-cell-padding-block: calc(0.5rem * var(--ui-space-scale));

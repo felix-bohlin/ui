@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest"
+import tokensJson from "../../packages/opui/tokens.json" with { type: "json" }
 import { colorToOklch } from "../../src/utils/color-utils"
 import { exampleTheme } from "../../src/utils/example-themes"
 import {
@@ -44,9 +45,18 @@ describe("customCss", () => {
     expect(css.match(/--ui-radius/g)).toHaveLength(1)
   })
 
-  test("keeps a user's focus ring width under more contrast", () => {
-    expect(customCss({ "--ui-focus-ring-width": "5px" })).not.toContain(
-      "revert-layer",
+  test("keeps a user's focus ring width under more contrast, at least as wide as theme.base.css's there", () => {
+    const more =
+      tokensJson["ui-focus-ring-width"].$extensions["dev.opui"].modes[
+        "more-contrast"
+      ]
+    const wide = customCss({ "--ui-focus-ring-width": "5px" })
+    expect(wide).not.toContain("revert-layer")
+    expect(wide).toContain(
+      `:where(.ui-contrast-more, .ui-contrast-more .ui-scope) {\n    --ui-focus-ring-width: max(5px, ${more});\n  }`,
+    )
+    expect(customCss({ "--ui-focus-ring-width": "1px" })).toContain(
+      `@media (prefers-contrast: more) {\n    :where(\n      html:not(.ui-contrast-normal),\n      html:not(.ui-contrast-normal) .ui-scope\n    ) {\n      --ui-focus-ring-width: max(1px, ${more});`,
     )
   })
 })

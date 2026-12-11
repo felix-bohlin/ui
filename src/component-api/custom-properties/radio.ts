@@ -23,7 +23,7 @@ export default {
   },
   "--_dot-size": {
     description:
-      "Diameter of the checked dot: `--ui-radio-dot-size`, which the size classes and a dense `List` set to `auto`, else `auto`, where the dot fits the radio.",
+      "Diameter of the checked dot. The size classes and a dense `List` set `--ui-radio-dot-size` to `auto`, where the dot fits the radio.",
     kind: "output",
   },
   "--_on-accent": {
@@ -38,7 +38,7 @@ export default {
   },
   "--_size": {
     description:
-      "Width and height of the radio input. `choice.css` declares it, and the radio sets it to `--ui-radio-size`, which the size classes and a dense `List` set to their `--ui-choice-size`, else `--ui-choice-size`.",
+      "Width and height of the radio input. `choice.css` declares it, and the size classes and a dense `List` set `--ui-radio-size` to their `--ui-choice-size`.",
     kind: "input",
   },
 } satisfies CustomProperties

@@ -1835,6 +1835,7 @@ interaction(
 
     await root.getByRole("button", { name: "React" }).click()
     await expect(menu).toBeVisible()
+    await settle(menu)
     const items = await menu.getByRole("button").all()
     const boxes = await Promise.all(items.map((item) => item.boundingBox()))
     const tops = new Set(boxes.map((box) => Math.round(box!.y)))

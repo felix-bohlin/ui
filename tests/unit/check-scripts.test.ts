@@ -55,9 +55,11 @@ import { fileProblems } from "../../scripts/check-file.mjs"
 import {
   added,
   driftAdditions,
+  followRenames,
   ratchetEntries,
   entries,
   intended,
+  tierGrowth,
 } from "../../scripts/check-ratchets.mjs"
 import {
   frameworkIndex,
@@ -390,10 +392,10 @@ const size = knob("--ui-tpyo")
     ])
   })
 
-  test("counts the optional tokens commented out in theme.css as declared", () => {
+  test("counts the optional tokens commented out in theme.base.css as declared", () => {
     expect([
       ...customProperties(
-        "css/theme.css",
+        "css/theme.base.css",
         ":root {\n  --ui-a: 1;\n  /* --ui-b: var(--ui-a); */\n  /* a note */\n}",
       ).declared,
     ]).toEqual(["--ui-b", "--ui-a"])
@@ -710,6 +712,82 @@ describe("check-ratchets", () => {
     expect(run().status).toBe(0)
   }, 15_000)
 
+  test("an entry follows its file to the path git moved it to, and a new entry under the moved file still counts", () => {
+    const before = entries({
+      "core/normalize.css": { literals: ["min-inline-size: 320px"] },
+      "css/components/radio.css": { literals: ["background-image: 0.25px"] },
+    })
+    const renames = [
+      ["packages/opui/core/normalize.css", "packages/opui/css/normalize.css"],
+      ["packages/opui/old.css", "elsewhere/new.css"],
+    ]
+    expect(followRenames(before, renames)).toEqual([
+      "css/normalize.css: literals: min-inline-size: 320px",
+      "css/components/radio.css: literals: background-image: 0.25px",
+    ])
+    expect(followRenames(["old.css: a", "opui/old.css: b"], renames)).toEqual([
+      "old.css: a",
+      "opui/old.css: b",
+    ])
+    expect(
+      added(
+        followRenames(before, renames),
+        entries({
+          "css/components/radio.css": {
+            literals: ["background-image: 0.25px"],
+          },
+          "css/normalize.css": {
+            literals: ["min-inline-size: 320px", "max-inline-size: 90rem"],
+          },
+        }),
+      ),
+    ).toEqual(["css/normalize.css: literals: max-inline-size: 90rem"])
+  })
+
+  test("an allowlist keeps the entries of a file moved with git and refuses a new one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "opui-renames-"))
+    onTestFinished(() => rmSync(dir, { force: true, recursive: true }))
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-c", "user.email=a@example.com", "-c", "user.name=A", ...args],
+        { cwd: dir, encoding: "utf8", stdio: "pipe" },
+      )
+    const list = join(dir, "scripts/css-vars-allowlist.json")
+    const allow = (file: string, literals: string[]) =>
+      writeFileSync(list, JSON.stringify({ [file]: { literals } }))
+    mkdirSync(join(dir, "scripts"))
+    mkdirSync(join(dir, "packages/opui/core"), { recursive: true })
+    writeFileSync(
+      join(dir, "packages/opui/core/a.css"),
+      "body {\n  min-inline-size: 320px;\n}\n",
+    )
+    allow("core/a.css", ["min-inline-size: 320px"])
+    git("init", "-q", "-b", "main")
+    git("add", ".")
+    git("commit", "-q", "-m", "chore: add the sheet")
+    git("checkout", "-q", "-b", "work")
+    const run = () =>
+      spawnSync(
+        "node",
+        [join(process.cwd(), "scripts/check-ratchets.mjs"), "main"],
+        { cwd: dir, encoding: "utf8" },
+      )
+
+    git("mv", "packages/opui/core", "packages/opui/css")
+    allow("css/a.css", ["min-inline-size: 320px"])
+    git("commit", "-q", "-am", "refactor: move the sheet")
+    expect(run().status).toBe(0)
+
+    allow("css/a.css", ["max-inline-size: 90rem", "min-inline-size: 320px"])
+    git("commit", "-q", "-am", "feat: allow another literal")
+    const refused = run()
+    expect(refused.status).toBe(1)
+    expect(refused.stderr).toContain(
+      'scripts/css-vars-allowlist.json gained "css/a.css: literals: max-inline-size: 90rem"',
+    )
+  }, 15_000)
+
   test("reports a new drift file and new drift lines, not moved context or fewer lines", () => {
     const diff = "===\n--- astro\n+++ react\n@@ -1,2 +1,2 @@\n <a>\n-x\n+y\n"
     expect(
@@ -741,6 +819,65 @@ describe("check-ratchets", () => {
       added(ratchetEntries({}, before), ratchetEntries({}, after)),
     ).toEqual(["scripts/a.mjs: its output is tested elsewhere"])
   })
+
+  test("reports a tier that counts more tokens, not one that counts fewer or as many", () => {
+    expect(
+      tierGrowth(
+        { component: 296, global: 199, primitive: 34, scale: 44 },
+        { component: 298, global: 198, primitive: 35, scale: 44, local: 1 },
+      ),
+    ).toEqual([
+      "src/tokens/tier-counts.json counts 298 component tokens, 2 more than the base",
+      "src/tokens/tier-counts.json counts 35 primitive tokens, 1 more than the base",
+      "src/tokens/tier-counts.json counts 1 local tokens, 1 more than the base",
+    ])
+  })
+
+  test("the token count of a tier grows only with the intended trailer", () => {
+    const dir = mkdtempSync(join(tmpdir(), "opui-tiers-"))
+    onTestFinished(() => rmSync(dir, { force: true, recursive: true }))
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-c", "user.email=a@example.com", "-c", "user.name=A", ...args],
+        { cwd: dir, encoding: "utf8", stdio: "pipe" },
+      )
+    const counts = join(dir, "src/tokens/tier-counts.json")
+    mkdirSync(join(dir, "src/tokens"), { recursive: true })
+    git("init", "-q", "-b", "main")
+    writeFileSync(counts, JSON.stringify({ global: 3, primitive: 2 }))
+    git("add", ".")
+    git("commit", "-q", "-m", "chore: count the tokens")
+    git("checkout", "-q", "-b", "work")
+    const run = () =>
+      spawnSync(
+        "node",
+        [join(process.cwd(), "scripts/check-ratchets.mjs"), "main"],
+        { cwd: dir, encoding: "utf8" },
+      )
+
+    writeFileSync(counts, JSON.stringify({ global: 2, primitive: 2 }))
+    git("commit", "-q", "-am", "chore: drop a global token")
+    expect(run().status).toBe(0)
+
+    writeFileSync(counts, JSON.stringify({ global: 2, primitive: 3 }))
+    git("commit", "-q", "-am", "feat: add a primitive token")
+    const refused = run()
+    expect(refused.status).toBe(1)
+    expect(refused.stderr).toContain(
+      "src/tokens/tier-counts.json counts 3 primitive tokens, 1 more than the base",
+    )
+
+    git(
+      "commit",
+      "-q",
+      "--amend",
+      "--no-edit",
+      "--trailer",
+      "Ledger-Change: intended",
+    )
+    expect(run().status).toBe(0)
+  }, 15_000)
 
   test("accepts the trailer on any commit, in any case", () => {
     expect(intended("\n\nIntended\n")).toBe(true)

@@ -27,7 +27,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### divider.css
 
-- `--_divider-border-color`: The line color. Defaults to `--ui-border-color`, `.ui-filled`, `.ui-primary` and `.ui-tonal` set it.
+- `--_divider-border-color`: The line color. `.ui-filled`, `.ui-primary` and `.ui-tonal` set it. Default: `--ui-border-color`.
 
 ## Theme tokens
 

@@ -30,7 +30,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### stat.css
 
-- `--_value-font-size`: Font size of the value. Defaults to `--ui-font-size-h4`, set by the size classes.
+- `--_value-font-size`: Font size of the value. Set by the size classes. Default: `--ui-font-size-h4`.
 
 ## Theme tokens
 

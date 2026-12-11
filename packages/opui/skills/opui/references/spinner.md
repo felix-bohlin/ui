@@ -25,7 +25,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### spinner.css
 
-- `--_motion`: Motion multiplier for the spin. `0` slows it down instead of stopping it.
+- `--_motion`: Motion multiplier for the spin. `0` slows it down instead of stopping it. Default: `--ui-motion`.
 
 ## Theme tokens
 

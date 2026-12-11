@@ -1,7 +1,7 @@
 ---
 import SchemeFromQuery from "../../../components/SchemeFromQuery.astro"
 import "@opui/css/imports.css"
-import "@opui/open-props.css"
+import "@opui/css/open-props.css"
 import "../../../styles/theme-fonts.css"
 import {
   stressPages,
@@ -67,6 +67,7 @@ const themes = Object.fromEntries(
       }
     </script>
     <script>
+      import "@opui/elements/checkbox.js"
       import samples from "../../../utils/icon-samples.json"
       import sets from "../../../utils/icon-sets.json"
       import { applyIconSwitch, iconSwitchOf } from "../../../utils/icon-switch"

@@ -16,7 +16,7 @@ const fixed = (workaround: string) =>
   `fixed upstream: remove the workaround in ${workaround}, then this entry`
 
 describe("tooling bugs the generator and the components work around", () => {
-  test("Astro drops the end tag of an empty element it doesn't know", async () => {
+  test("Astro drops the end tag of <selectedcontent>", async () => {
     const container = await AstroContainer.create()
     expect(
       await container.renderToString(EmptyUnknown),

@@ -13,7 +13,7 @@ import {
   runtimeImports,
   scriptImports,
 } from "../../scripts/build-examples.mjs"
-import { boundComponents } from "../../scripts/component-models.mjs"
+import { boundComponents } from "../../scripts/component-reader.mjs"
 import { typeDiagnostics } from "../../scripts/example-react-props.mjs"
 import { formatCode } from "../../scripts/format.mjs"
 import {

@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises"
-import { join } from "node:path"
+import ts from "typescript"
 import { FRAMEWORKS, HYDRATED_FRAMEWORK_IDS } from "../src/utils/framework.js"
 import { devOnly, groupWarning, selectionImport } from "./component-emit.mjs"
 import {
@@ -11,13 +10,15 @@ import {
   reads,
   uses,
 } from "./component-fragment.ts"
-import { loadApis, readComponent } from "./component-reader.mjs"
 import {
   byName,
+  elementsIn,
   isArrayType,
-  root,
+  sourceFileOf,
+  spreads,
   unionMembers,
   unsupported,
+  unwrap,
 } from "./component-shared.mjs"
 
 export const isCheckedAttribute = (entry) =>
@@ -576,6 +577,246 @@ const shapeOf = (parts, context, refusal) => {
   }
 }
 
+const CONTROLS = new Set(["input", "select", "textarea"])
+
+const radioGroupOf = (tree, frontmatter, declared) => {
+  const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
+  const radios = elementsIn(tree).filter(
+    (node) => node.tag === "input" && staticAttribute(node, "type") === "radio",
+  )
+  if (declared.prop !== "value" || !prop || radios.length === 0) {
+    return undefined
+  }
+  const values = radios.map((radio) => {
+    const value = radio.attributes.find((item) => item.name === "value")
+    const checked = radio.attributes.find(
+      (item) => item.kind === "expression" && item.name === "checked",
+    )
+    if (!value || !checked || !["expression", "static"].includes(value.kind)) {
+      return undefined
+    }
+    const test = unwrap(
+      sourceFileOf(`(${checked.code})`, "checked.ts").statements[0].expression,
+    )
+    if (
+      !ts.isBinaryExpression(test) ||
+      test.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken
+    ) {
+      return undefined
+    }
+    const compared = test.right.getText()
+    return value.kind === "static"
+      ? compared === value.value || compared === JSON.stringify(value.value)
+        ? JSON.stringify(value.value)
+        : undefined
+      : compared === value.code.trim()
+        ? value.code.trim()
+        : undefined
+  })
+  if (values.includes(undefined)) return undefined
+  return {
+    local: prop.local,
+    radios: new Map(radios.map((radio, index) => [radio, values[index]])),
+  }
+}
+
+const staticAttribute = (node, name) =>
+  node.attributes.find((item) => item.kind === "static" && item.name === name)
+    ?.value
+
+const matchesCompound = (node, compound) => {
+  const [, tag, classes, attributes] =
+    /^([a-z-]*)((?:\.[\w-]+)*)((?:\[[\w-]+="[^"]*"\])*)$/.exec(compound) ?? []
+  if (tag === undefined) return false
+  if (tag && node.tag !== tag) return false
+  const hasClasses = classes
+    .split(".")
+    .filter(Boolean)
+    .every((name) => {
+      const list = node.attributes.find((item) => item.kind === "class")
+      return (
+        (staticAttribute(node, "class") ?? "").split(/\s+/).includes(name) ||
+        (list !== undefined && list.code.includes(`"${name}"`))
+      )
+    })
+  const hasAttributes = [
+    ...attributes.matchAll(/\[([\w-]+)="([^"]*)"\]/g),
+  ].every(([, name, value]) => staticAttribute(node, name) === value)
+  return hasClasses && hasAttributes
+}
+
+const elementsWithParents = (nodes, parent = undefined) =>
+  nodes.flatMap((node) => {
+    if (node.type === "element") {
+      return [{ node, parent }, ...elementsWithParents(node.children, node)]
+    }
+    if (node.type === "if") {
+      return [
+        ...elementsWithParents(node.consequent, parent),
+        ...elementsWithParents(node.alternate ?? [], parent),
+      ]
+    }
+    if (node.type === "each") return elementsWithParents(node.children, parent)
+    if (node.type === "slot") return elementsWithParents(node.fallback, parent)
+    return []
+  })
+
+const matchesSelector = (entry, compounds) => {
+  const [last, ...ancestors] = compounds
+  if (!matchesCompound(entry.node, last)) return false
+  return ancestors.length === 0
+    ? true
+    : !!entry.parent && matchesCompound(entry.parent, ancestors[0])
+}
+
+export const recognizeModel = ({
+  api,
+  apis,
+  file,
+  folder,
+  frontmatter,
+  item,
+  tree,
+}) => {
+  const declared = api?.model
+  if (!declared) return undefined
+  const describe = (what) => ({
+    refusal: unsupported(
+      "BC401",
+      file,
+      `the ${declared.prop} model of ${api.component}, ${what}`,
+      "write the behavior by hand, or extend the model kinds in scripts/component-models.mjs",
+    ),
+  })
+  const bindables = declared.frameworks?.svelte ?? [
+    { prop: declared.prop, type: declared.type },
+  ]
+  if (frontmatter.provide) {
+    const shared = frontmatter.provide.value.some(
+      ({ code, key }) => key === declared.prop && code === declared.prop,
+    )
+    if (!shared) return describe("which its context doesn't share")
+    const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
+    if (!prop || prop.local !== declared.prop) {
+      return describe("whose prop the destructuring doesn't keep by name")
+    }
+    const multiple = unionMembers(declared.type).some(isArrayType)
+    if (
+      multiple &&
+      !frontmatter.props.some(({ prop }) => prop === "multiple")
+    ) {
+      return describe("whose array value needs a multiple prop")
+    }
+    return {
+      bindables,
+      kind: "group",
+      local: prop.local,
+      prop: declared.prop,
+      read: multiple
+        ? `selectionOf(input, multiple, ${prop.local})`
+        : "input.value",
+      type: declared.type,
+    }
+  }
+  const part = api.parts.find((entry) => entry.model) ?? api.root
+  if (!part) return describe("which no part in api.ts is marked as")
+  const compounds = part.selector
+    .split(">")
+    .map((compound) => compound.trim())
+    .toReversed()
+  const matches = elementsWithParents(tree).filter((entry) =>
+    matchesSelector(entry, compounds),
+  )
+  if (matches.length === 0) {
+    const group = radioGroupOf(tree, frontmatter, declared)
+    if (group) {
+      return {
+        bindables,
+        kind: "radioGroup",
+        local: group.local,
+        prop: declared.prop,
+        radios: group.radios,
+        type: declared.type,
+      }
+    }
+    const children = elementsIn(tree).filter(
+      (node) =>
+        node.component &&
+        apis?.get(`${node.component.folder ?? folder}/${node.component.name}`)
+          ?.model,
+    )
+    if (children.length !== 1) {
+      return describe(`whose part ${part.selector} matches no element`)
+    }
+    const [element] = children
+    if (!spreads(element, frontmatter.rest)) {
+      return describe(`whose component doesn't spread ${frontmatter.rest}`)
+    }
+    return {
+      bindables,
+      element,
+      kind: "forward",
+      prop: declared.prop,
+      type: declared.type,
+    }
+  }
+  if (matches.length !== 1) {
+    return describe(
+      `whose part ${part.selector} matches ${matches.length} elements`,
+    )
+  }
+  const element = matches[0].node
+  if (element === item?.input && declared.prop === "checked") {
+    return {
+      bindables,
+      element,
+      kind: "checkedItem",
+      prop: declared.prop,
+      type: declared.type,
+    }
+  }
+  const type = staticAttribute(element, "type")
+  if (
+    declared.prop === "value" &&
+    CONTROLS.has(element.tag) &&
+    type !== "checkbox" &&
+    type !== "radio"
+  ) {
+    return {
+      refusal: unsupported(
+        "BC406",
+        file,
+        `the value model of ${api.component} on its own <${element.tag}>`,
+        "a component no longer binds the value of its own control: the user writes the <input>, <select> or <textarea> in a Field. Remove the model from api.ts and the control from the component",
+      ),
+    }
+  }
+  const kind =
+    declared.prop === "checked" &&
+    element.tag === "input" &&
+    type === "checkbox"
+      ? "checked"
+      : declared.prop === "value" && element.tag === "input" && type === "radio"
+        ? "radio"
+        : undefined
+  if (!kind)
+    return describe("which isn't a checked or radio model of a control")
+  if (!spreads(element, frontmatter.rest)) {
+    return describe(`whose element doesn't spread ${frontmatter.rest}`)
+  }
+  const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
+  if (prop) {
+    return describe(`whose prop ${prop.local} is read by the component`)
+  }
+  return {
+    bindables,
+    element,
+    kind,
+    prop: declared.prop,
+    type: declared.type,
+  }
+}
+
 const kindOf = ({ item, model }) =>
   model ? model.kind : item ? "item" : "none"
 
@@ -630,24 +871,3 @@ export const bindingFor = (component, framework) => {
   }
   return binding
 }
-
-let bound
-
-export const boundComponents = () =>
-  (bound ??= (async () => {
-    const apis = await loadApis()
-    const entries = []
-    for (const api of [...apis.values()].filter(({ model }) => model)) {
-      const file = `packages/opui/components/${api.source}/${api.component}.astro`
-      const component = await readComponent(
-        await readFile(join(root, file), "utf8"),
-        file,
-        api,
-      )
-      entries.push([
-        api.component,
-        bindingOf({ ...component, name: api.component }),
-      ])
-    }
-    return new Map(entries.toSorted(([a], [b]) => byName(a, b)))
-  })())

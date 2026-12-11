@@ -11,11 +11,9 @@ import {
   contextModule,
   contextModules,
   devOnly,
-  edgeTrimmed,
   eventRoots,
   hydratingRoots,
   indent,
-  isLoose,
   objectCode,
   objectMembers,
   propsImport,
@@ -47,27 +45,15 @@ import {
   classMayBeEmpty,
   elementsIn,
   filtersRest,
-  isBlank,
   itemBinding,
   onlyClass,
-  PRESERVED_TAGS,
   propKey,
   staticClass,
   unsupported,
   withoutClassEntry,
 } from "./component-shared.mjs"
-import {
-  slotInputs,
-  sourceText,
-  vueAttribute,
-  vueBinding,
-  vueElement,
-  vueFor,
-  vueInterpolation,
-  vueTemplate,
-} from "./print-vue.ts"
-
-const vueSlot = (name) => (name.includes("-") ? `['${name}']` : `.${name}`)
+import { vueAttribute, vueBinding, vueSlot } from "./print-vue.ts"
+import { templatePrinter } from "./print-template.ts"
 
 const declaredProp = (name) =>
   name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())
@@ -435,7 +421,7 @@ export const toVue = (component) => {
       : spread
   const definedSpread = (item, spread) =>
     item.defined === true ? uses(code`defined(${spread})`, DEFINED) : spread
-  const attribute = (node, item, scope) => {
+  const attribute = (node, item, scope, plain) => {
     if (item.kind === "class") {
       const source = callerClass(node, item)
       if (source === undefined) return []
@@ -481,9 +467,7 @@ export const toVue = (component) => {
       return [binding("v-bind", definedSpread(item, rewrite(item.code, scope)))]
     }
     if (item.kind === "static" || item.kind === "boolean") {
-      return [
-        vueAttribute(item, undefined, { slotted: scope.slotted?.has(node) }),
-      ]
+      return [plain(item)]
     }
     if (rootElements.includes(node) && inheritsAttrs && item.reads.rest) {
       throw unsupported(
@@ -495,252 +479,205 @@ export const toVue = (component) => {
     }
     return [binding(`:${item.name}`, rewrite(item.code, scope))]
   }
-  const directive = (nodes, name, test, scope) => {
-    const significant = nodes.filter((node) => !isBlank(node))
-    const clause = test === undefined ? name : vueBinding(name, test)
-    if (significant.length === 1 && significant[0].type !== "if") {
-      return emitOne(significant[0], clause, scope)
-    }
-    return vueTemplate(clause, body(nodes, scope))
-  }
-  const emitOne = (node, clause, scope) => {
-    if (node.type === "text") return sourceText(node)
-    if (node.type === "expression") {
-      const value = vueInterpolation(rewrite(node.code, scope))
-      return clause ? vueTemplate(clause, value) : value
-    }
-    if (node.type === "slot") {
-      const slotClause = clause ? code` ${clause}` : ""
-      if (node.trimmed) {
-        return uses(
-          code`<TrimmedSlot${slotClause} ${vueBinding(":nodes", `$slots${vueSlot(node.name)}?.()`)} />`,
-          named("../whitespace.vue", "TrimmedSlot"),
+  const print = templatePrinter("vue", {
+    attributes: (node, scope, plain) => {
+      const modelAttributes = model.attributes(node, {
+        rewrite: (source) => rewrite(source, scope),
+      })
+      const ownChecked = modelAttributes.checked
+        ? node.attributes.find(isCheckedAttribute)
+        : undefined
+      const ownAttributes = node.attributes.filter(
+        (item) => item !== ownChecked,
+      )
+      const spreads = ownAttributes.filter(
+        (item) =>
+          item.kind === "spread" &&
+          !(
+            item.code === rest &&
+            item.condition === undefined &&
+            rootElements.includes(node) &&
+            !definedRoot
+          ),
+      )
+      const first = ownAttributes.indexOf(spreads[0])
+      const last = ownAttributes.indexOf(spreads.at(-1))
+      const merged = (item) => {
+        if (item.kind === "spread") {
+          return {
+            spread:
+              item.code === rest
+                ? filteredSpread(
+                    node,
+                    item,
+                    item.condition === undefined
+                      ? "attrs"
+                      : chosenSpreadCode(
+                          item,
+                          "attrs",
+                          rewrite(item.condition, scope),
+                        ),
+                  )
+                : definedSpread(item, rewrite(item.code, scope)),
+          }
+        }
+        if (item.kind === "static") {
+          return {
+            code: rewrite(JSON.stringify(item.value), scope),
+            key: item.name,
+          }
+        }
+        if (item.kind === "boolean") return { code: "true", key: item.name }
+        if (item.kind === "expression") {
+          return { code: rewrite(item.code, scope), key: item.name }
+        }
+        throw unsupported(
+          "BC501",
+          component.file,
+          `a class list between two spreads on <${node.tag}>`,
         )
       }
-      const name = node.name === "default" ? "" : ` name="${node.name}"`
-      if (node.fallback.length === 0) {
-        return code`<slot${slotClause}${name}></slot>`
+      const objectBinding = (entries) => {
+        const printable = entries.map((entry) =>
+          entry.spread === undefined
+            ? { code: asFragment(entry.code).code, key: entry.key }
+            : { spread: asFragment(entry.spread).code },
+        )
+        const options = { shorthand: false }
+        return binding(
+          "v-bind",
+          fragment(
+            objectCode(printable, options),
+            needsOf(entries.map((entry) => entry.spread ?? entry.code)),
+          ),
+          objectMembers(printable, options),
+        )
       }
-      const pair = code`<slot ${vueBinding("v-if", `$slots${vueSlot(node.name)}`)}${name}></slot>\n${directive(node.fallback, "v-else", undefined, scope)}`
-      return clause ? vueTemplate(clause, pair) : pair
-    }
-    if (node.type === "if") {
-      const test = rewrite(node.test, scope)
-      const consequent = directive(node.consequent, "v-if", test, scope)
-      if (!node.alternate) return consequent
-      return code`${consequent}\n${directive(node.alternate, "v-else", undefined, scope)}`
-    }
-    if (node.type === "each") {
+      const bound =
+        spreads.length > 1
+          ? [
+              ...ownAttributes.slice(0, first),
+              {
+                kind: "bound",
+                text: objectBinding(
+                  ownAttributes.slice(first, last + 1).map(merged),
+                ),
+              },
+              ...ownAttributes.slice(last + 1),
+            ]
+          : ownAttributes
+      const bindScope = modelAttributes.rename.length
+        ? {
+            ...scope,
+            rename: new Map([...scope.rename, ...modelAttributes.rename]),
+          }
+        : scope
+      const own = ownChecked && {
+        code: rewrite(ownChecked.code, bindScope),
+        name: "checked",
+      }
+      const withOwn = (listed, entry) => {
+        if (entry === undefined) return listed
+        const ownSpread = uses(
+          code`defined({ ${entry.name === entry.code.code ? entry.name : code`${entry.name}: ${entry.code}`} })`,
+          DEFINED,
+        )
+        const at = listed.findIndex((item) => item.attribute === "v-bind")
+        if (at === -1) return [...listed, binding("v-bind", ownSpread)]
+        const { value } = listed[at]
+        return listed.map((item, index) =>
+          index === at
+            ? binding("v-bind", code`{ ...${ownSpread}, ...${value} }`, [
+                `...${ownSpread.code}`,
+                `...${value.code}`,
+              ])
+            : item,
+        )
+      }
+      const restAt = bound.findIndex(
+        (entry) => entry.kind === "spread" && entry.code === rest,
+      )
+      const listedFor = (extra, checked) =>
+        withOwn(
+          [
+            ...bound.flatMap((entry, index) => [
+              ...(index === restAt ? modelAttributes.rest : []),
+              ...(entry.kind === "bound"
+                ? [entry.text]
+                : attribute(node, entry, bindScope, plain)),
+            ]),
+            ...(restAt === -1 ? modelAttributes.rest : []),
+            ...extra,
+            ...modelAttributes.end,
+            ...(listened.includes(node)
+              ? events.map((event) =>
+                  vueBinding(`@${event}`, `emit('${event}', $event)`),
+                )
+              : []),
+            ...(hydrating.has(node)
+              ? [
+                  hydrating.get(node)
+                    ? vueBinding(
+                        ":data-hydrating",
+                        code`${nameIn(scope, hydrating.get(node))}.includes('-') ? '' : undefined`,
+                      )
+                    : 'data-hydrating=""',
+                  uses("v-hydrated", named("../vue", "vHydrated")),
+                ]
+              : []),
+            ...((rootElements.includes(node) ||
+              (multiRoot &&
+                node.attributes.some(
+                  (entry) => entry.kind === "spread" && entry.code === rest,
+                ))) &&
+            !inheritsAttrs &&
+            !node.attributes.some((entry) => entry.kind === "class")
+              ? [binding(":class", "$attrs.class")]
+              : []),
+          ]
+            .map(asFragment)
+            .filter((entry) => entry.code !== ""),
+          checked,
+        )
+      const pair = modelAttributes.bound
+      if (!pair) return omitEmptyAttributes(listedFor([]), component.file)
+      return {
+        alternate: omitEmptyAttributes(listedFor([], own), component.file),
+        consequent: omitEmptyAttributes(
+          listedFor(pair.attributes),
+          component.file,
+        ),
+        test: pair.condition,
+      }
+    },
+    loop: (node, scope) => {
       const rows = rowsOf(node, scope)
       const declares = new Set([...(scope.declares ?? []), ...node.declares])
-      const inner = rows
-        ? { ...scope, declares }
-        : {
-            ...scope,
-            declares,
-            rename: new Map([
-              ...scope.rename,
-              ...node.consts.map(({ code: source, name }) => [
-                name,
-                rewrite(source, scope),
+      return {
+        head: {
+          index: node.index,
+          item: rows?.item ?? node.item,
+          key: node.key,
+          list: rows ? rows.name : rewrite(node.list, scope),
+        },
+        scope: rows
+          ? { ...scope, declares }
+          : {
+              ...scope,
+              declares,
+              rename: new Map([
+                ...scope.rename,
+                ...node.consts.map(({ code: source, name }) => [
+                  name,
+                  rewrite(source, scope),
+                ]),
               ]),
-            ]),
-          }
-      const root = node.children.find((child) => !isBlank(child))
-      const loop = vueFor({
-        index: node.index,
-        item: rows?.item ?? node.item,
-        key: node.key,
-        list: rows ? rows.name : rewrite(node.list, scope),
-      })
-      return emitOne(root, loop, inner)
-    }
-    const modelAttributes = model.attributes(node, {
-      rewrite: (source) => rewrite(source, scope),
-    })
-    const ownChecked = modelAttributes.checked
-      ? node.attributes.find(isCheckedAttribute)
-      : undefined
-    const ownAttributes = node.attributes.filter((item) => item !== ownChecked)
-    const spreads = ownAttributes.filter(
-      (item) =>
-        item.kind === "spread" &&
-        !(
-          item.code === rest &&
-          item.condition === undefined &&
-          rootElements.includes(node) &&
-          !definedRoot
-        ),
-    )
-    const first = ownAttributes.indexOf(spreads[0])
-    const last = ownAttributes.indexOf(spreads.at(-1))
-    const merged = (item) => {
-      if (item.kind === "spread") {
-        return {
-          spread:
-            item.code === rest
-              ? filteredSpread(
-                  node,
-                  item,
-                  item.condition === undefined
-                    ? "attrs"
-                    : chosenSpreadCode(
-                        item,
-                        "attrs",
-                        rewrite(item.condition, scope),
-                      ),
-                )
-              : definedSpread(item, rewrite(item.code, scope)),
-        }
-      }
-      if (item.kind === "static") {
-        return {
-          code: rewrite(JSON.stringify(item.value), scope),
-          key: item.name,
-        }
-      }
-      if (item.kind === "boolean") return { code: "true", key: item.name }
-      if (item.kind === "expression") {
-        return { code: rewrite(item.code, scope), key: item.name }
-      }
-      throw unsupported(
-        "BC501",
-        component.file,
-        `a class list between two spreads on <${node.tag}>`,
-      )
-    }
-    const objectBinding = (entries) => {
-      const printable = entries.map((entry) =>
-        entry.spread === undefined
-          ? { code: asFragment(entry.code).code, key: entry.key }
-          : { spread: asFragment(entry.spread).code },
-      )
-      const options = { shorthand: false }
-      return binding(
-        "v-bind",
-        fragment(
-          objectCode(printable, options),
-          needsOf(entries.map((entry) => entry.spread ?? entry.code)),
-        ),
-        objectMembers(printable, options),
-      )
-    }
-    const bound =
-      spreads.length > 1
-        ? [
-            ...ownAttributes.slice(0, first),
-            {
-              kind: "bound",
-              text: objectBinding(
-                ownAttributes.slice(first, last + 1).map(merged),
-              ),
             },
-            ...ownAttributes.slice(last + 1),
-          ]
-        : ownAttributes
-    const bindScope = modelAttributes.rename.length
-      ? {
-          ...scope,
-          rename: new Map([...scope.rename, ...modelAttributes.rename]),
-        }
-      : scope
-    const own = ownChecked && {
-      code: rewrite(ownChecked.code, bindScope),
-      name: "checked",
-    }
-    const withOwn = (listed, entry) => {
-      if (entry === undefined) return listed
-      const ownSpread = uses(
-        code`defined({ ${entry.name === entry.code.code ? entry.name : code`${entry.name}: ${entry.code}`} })`,
-        DEFINED,
-      )
-      const at = listed.findIndex((item) => item.attribute === "v-bind")
-      if (at === -1) return [...listed, binding("v-bind", ownSpread)]
-      const { value } = listed[at]
-      return listed.map((item, index) =>
-        index === at
-          ? binding("v-bind", code`{ ...${ownSpread}, ...${value} }`, [
-              `...${ownSpread.code}`,
-              `...${value.code}`,
-            ])
-          : item,
-      )
-    }
-    const restAt = bound.findIndex(
-      (entry) => entry.kind === "spread" && entry.code === rest,
-    )
-    const listedFor = (opening, extra, checked) =>
-      withOwn(
-        [
-          ...(opening ? [opening] : []),
-          ...bound.flatMap((entry, index) => [
-            ...(index === restAt ? modelAttributes.rest : []),
-            ...(entry.kind === "bound"
-              ? [entry.text]
-              : attribute(node, entry, bindScope)),
-          ]),
-          ...(restAt === -1 ? modelAttributes.rest : []),
-          ...extra,
-          ...modelAttributes.end,
-          ...(listened.includes(node)
-            ? events.map((event) =>
-                vueBinding(`@${event}`, `emit('${event}', $event)`),
-              )
-            : []),
-          ...(hydrating.has(node)
-            ? [
-                hydrating.get(node)
-                  ? vueBinding(
-                      ":data-hydrating",
-                      code`${nameIn(scope, hydrating.get(node))}.includes('-') ? '' : undefined`,
-                    )
-                  : 'data-hydrating=""',
-                uses("v-hydrated", named("../vue", "vHydrated")),
-              ]
-            : []),
-          ...((rootElements.includes(node) ||
-            (multiRoot &&
-              node.attributes.some(
-                (entry) => entry.kind === "spread" && entry.code === rest,
-              ))) &&
-          !inheritsAttrs &&
-          !node.attributes.some((entry) => entry.kind === "class")
-            ? [binding(":class", "$attrs.class")]
-            : []),
-        ]
-          .map(asFragment)
-          .filter((entry) => entry.code !== ""),
-        checked,
-      )
-    const render = (listed) =>
-      vueElement(node, {
-        attributes: join(omitEmptyAttributes(listed, component.file), " "),
-        content: body(node.children, {
-          ...scope,
-          preserved: scope.preserved || PRESERVED_TAGS.has(node.tag),
-          slotted: node.component ? slotInputs(node.children) : undefined,
-        }),
-        emptyElements: "foreign",
-        is: node.variable ? nameIn(scope, node.tag) : undefined,
-      })
-    const pair = modelAttributes.bound
-    if (!pair) return render(listedFor(clause, []))
-    const both = code`${render(
-      listedFor(vueBinding("v-if", pair.condition), pair.attributes),
-    )}\n${render(listedFor("v-else", [], own))}`
-    return clause ? vueTemplate(clause, both) : both
-  }
-  const emit = (nodes, scope) =>
-    join(
-      nodes.map((node, index) =>
-        emitOne(node, undefined, {
-          ...scope,
-          hugged: [nodes[index - 1], nodes[index + 1]].some(
-            (sibling) => sibling && !isLoose(sibling),
-          ),
-        }),
-      ),
-    )
+      }
+    },
+    rewrite,
+    tag: (node, scope) => nameIn(scope, node.tag),
+  })
   const rowLists = []
   const rowsOf = (node, scope) => {
     const loopValues = [...node.consts, ...valuesIn(node.children)]
@@ -849,14 +786,7 @@ export const toVue = (component) => {
       name,
     }
   }
-  const body = (nodes, scope) => {
-    const inner =
-      scope.preserved || scope.hugged
-        ? undefined
-        : edgeTrimmed(nodes, { interpolated: false })
-    return inner ? code`\n${emit(inner, scope)}\n` : emit(nodes, scope)
-  }
-  const markup = emit(tree, template)
+  const markup = print(tree, template)
   const slotsType =
     propsType !== "Props" &&
     (component.folderSlots || slots.some((slot) => slot !== "default"))

@@ -40,6 +40,9 @@ export const renderedText = (
     })
     .join("")
 
+export const vueSlot = (name: string) =>
+  name.includes("-") ? `['${name}']` : `.${name}`
+
 export const vueInterpolation = (value: Part) => code`{{ ${value} }}`
 
 const escaped = (value: Part) => {

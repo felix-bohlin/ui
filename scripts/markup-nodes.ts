@@ -35,7 +35,7 @@ export type EachNode = {
 
 export type LoopHead = Pick<EachNode, "index" | "item" | "key" | "list">
 
-export type IfNode = {
+type IfNode = {
   alternate?: MarkupNode[]
   consequent: MarkupNode[]
   test: string

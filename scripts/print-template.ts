@@ -45,6 +45,7 @@ import {
   vueElement,
   vueFor,
   vueInterpolation,
+  vueSlot,
   vueTemplate,
 } from "./print-vue.ts"
 
@@ -131,9 +132,6 @@ const truthyNames = (test: string) => {
   if (ts.isExpressionStatement(statement)) visit(statement.expression)
   return names
 }
-
-const vueSlot = (name: string) =>
-  name.includes("-") ? `['${name}']` : `.${name}`
 
 const isBlankText = (node: MarkupNode | undefined) =>
   node?.type === "text" && !node.value.trim()
@@ -313,6 +311,12 @@ export const templatePrinter = <Scope>(
       siblings: at.nodes,
     })
     if (claimed !== undefined) return claimed
+    if (
+      clause &&
+      (node.type === "text" || node.type === "if" || node.type === "each")
+    ) {
+      return vueTemplate(clause, one(node, at, context))
+    }
     if (node.type === "text") return text(node, at)
     if (node.type === "comment") return `<!--${node.value}-->`
     if (node.type === "expression") {

@@ -115,7 +115,8 @@
                 "--ui-choice-checked",
                 "--ui-contrast",
                 "--ui-control-disabled",
-                "--ui-link-focus"
+                "--ui-link-focus",
+                "--ui-toggle-button-checked"
               ]
             },
             "untyped": {
@@ -561,6 +562,7 @@
           "ui-toggle-button-hover-bg-color": { "$description": "Background of a hovered unselected `ToggleButton`. When unset, `--ui-text-strong` at `--ui-state-hover-alpha-light` in light mode and `--ui-state-hover-alpha-dark` in dark mode. With `--ui-button-hover: none`, toggle buttons keep their fill on hover.", "$type": "color", "$value": { "alpha": 0.1, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" } },
           "ui-toggle-button-padding-inline": { "$description": "Horizontal padding of a default size `ToggleButton` on its own. When unset, `--ui-space-2`. Items in a `ToggleGroup` keep `--ui-space-2`, and `.ui-large` pads `--ui-space-4`.", "$type": "dimension", "$value": { "unit": "px", "value": 12 } },
           "ui-toggle-button-selected-bg-color": { "$description": "Background of a checked `ToggleButton`, alone and in a `ToggleGroup`. When unset, `--ui-selected`, then `--ui-primary`. Chips, `List` rows and `Select` options keep `--ui-selected`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.675, 0.1725, 259.5], "hex": "#5294ff" } },
+          "ui-toggle-button-selected-border-color": { "$description": "Border color of a checked `ToggleButton`, alone and in a `ToggleGroup` with a gap. When unset, `--ui-control-border-color-filled`, then `--ui-control-border-color`, then `--ui-border-color`. `transparent` lets the fill reach the edge, as in Material.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" } },
           "ui-toggle-button-selected-text-color": { "$description": "Text color and focus ring of a checked `ToggleButton`, on `--ui-toggle-button-selected-bg-color`. When unset, `--ui-on-selected`, then `--ui-on-primary`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.1063, 0, "none"], "hex": "#040404" } },
           "ui-toggle-group-button-inline-size": { "$description": "Least width of each button in a `ToggleGroup`. When unset, `0px`. Read only with `--ui-toggle-group-gap`, like Material's 48dp connected buttons. A button is never narrower than its height.", "$type": "dimension", "$value": { "unit": "px", "value": 0 } },
           "ui-toggle-group-inner-active-radius": { "$description": "Corner radius where a pressed button of a `ToggleGroup` meets the next. When unset, `--ui-toggle-group-inner-radius`, then `0px`. Read only with `--ui-toggle-group-gap`. The group's corners cap it, and it beats the selected radius, as in Material.", "$type": "dimension", "$value": { "unit": "px", "value": 0 } },
@@ -885,6 +887,7 @@
           "ui-tabs-selected-border-color": { "$description": "Border of the selected tab in `Tabs` without a variant. When unset, `--ui-control-border-color`, then `--ui-field-border-color`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.925, 0, "none"], "hex": "#e6e6e6" } },
           "ui-timeline-border-color": { "$description": "Border of the current item's marker in a `Timeline`, and the line between the items before it in `.ui-tracked`. When unset, `--ui-selected-strong`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.925, 0, "none"], "hex": "#e6e6e6" } },
           "ui-toggle-button-selected-bg-color": { "$description": "Background of a checked `ToggleButton`, alone and in a `ToggleGroup`. When unset, `--ui-selected`, then `--ui-primary`. Chips, `List` rows and `Select` options keep `--ui-selected`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.93, 0.1, 259.5], "hex": "#d3e9ff" } },
+          "ui-toggle-button-selected-border-color": { "$description": "Border color of a checked `ToggleButton`, alone and in a `ToggleGroup` with a gap. When unset, `--ui-control-border-color-filled`, then `--ui-control-border-color`, then `--ui-border-color`. `transparent` lets the fill reach the edge, as in Material.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.925, 0, "none"], "hex": "#e6e6e6" } },
           "ui-border-strength-dark": { "$description": "How much of `--ui-text-strong` shows through `--ui-border-color` in dark mode. `11%`, and `55%` with more contrast.", "$type": "number", "$value": 0.55 },
           "ui-border-strength-light": { "$description": "How much of `--ui-text-strong` shows through `--ui-border-color` in light mode. `17%`, and `55%` with more contrast.", "$type": "number", "$value": 0.55 },
           "ui-code-bg-strength-dark": { "$description": "Opacity of `--ui-code-bg-color`, the inline `code` background, in dark mode. `10%`, and `6%` with more contrast.", "$type": "number", "$value": 0.06 },

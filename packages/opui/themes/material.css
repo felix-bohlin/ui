@@ -258,9 +258,11 @@
     --ui-toast-radius: 0.25rem;
     --ui-toast-shadow: var(--ui-dialog-shadow);
     --ui-toast-text-color: var(--ui-on-inverse);
+    --ui-toggle-button-checked: instant;
     --ui-toggle-button-font-weight: var(--ui-font-weight-label);
     --ui-toggle-button-padding-inline: calc(0.75rem * var(--ui-space-scale));
     --ui-toggle-button-selected-bg-color: var(--ui-surface-inverse);
+    --ui-toggle-button-selected-border-color: transparent;
     --ui-toggle-button-selected-text-color: var(--ui-on-inverse);
     --ui-toggle-group-button-inline-size: calc(48px * var(--ui-density));
     --ui-toggle-group-gap: 2px;

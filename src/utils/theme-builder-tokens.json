@@ -2273,6 +2273,9 @@
     "kind": "opt-in",
     "type": "color"
   },
+  "--ui-toggle-button-checked": {
+    "kind": "switch"
+  },
   "--ui-toggle-button-font-weight": {
     "kind": "opt-in",
     "type": "fontWeight"
@@ -2294,6 +2297,11 @@
   },
   "--ui-toggle-button-selected-bg-color": {
     "fallback": "var(--ui-selected, var(--ui-primary))",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-toggle-button-selected-border-color": {
+    "fallback": "var(--ui-control-border-color-filled, var(--ui-control-border-color, var(--ui-border-color)))",
     "kind": "optional",
     "type": "color"
   },

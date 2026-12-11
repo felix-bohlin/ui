@@ -1428,6 +1428,49 @@ interaction(
 
 interaction(
   "toggle",
+  "Interactive",
+  "a toggle switched to instant changes its colors at once and takes the selected border color",
+  async ({ root }) => {
+    const group = root.locator(".ui-toggle-group")
+    const buttons = group.locator(":scope > .ui-toggle-button")
+    const colorTransitions = (index: number) =>
+      buttons.nth(index).evaluate((element) =>
+        element
+          .getAnimations()
+          .map((animation) => (animation as CSSTransition).transitionProperty)
+          .filter((property) => property.endsWith("color")),
+      )
+
+    await group.evaluate((element) => {
+      element.style.setProperty("--ui-toggle-group-gap", "2px")
+      element.style.setProperty(
+        "--ui-toggle-button-selected-border-color",
+        "transparent",
+      )
+    })
+    await root.getByText("Commuting").click()
+    expect(await colorTransitions(2)).toContain("background-color")
+    await settle(group)
+
+    await group.evaluate((element) =>
+      element.style.setProperty("--ui-toggle-button-checked", "instant"),
+    )
+    await root.getByText("Cycling").click()
+    expect(await colorTransitions(1)).toEqual([])
+    expect(await colorTransitions(2)).toEqual([])
+    expect(
+      await buttons
+        .nth(1)
+        .evaluate(
+          (element) => getComputedStyle(element).borderInlineStartColor,
+        ),
+    ).toBe("rgba(0, 0, 0, 0)")
+  },
+  ["html"],
+)
+
+interaction(
+  "toggle",
   "Binding",
   "toggle groups bind their values and reset",
   async ({ root }) => {

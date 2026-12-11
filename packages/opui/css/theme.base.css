@@ -40,6 +40,12 @@
   syntax: "highlight | ring";
 }
 
+@property --ui-toggle-button-checked {
+  inherits: true;
+  initial-value: fade;
+  syntax: "fade | instant";
+}
+
 @layer theme.base {
   /* Color scheme */
   .ui-light {
@@ -435,11 +441,13 @@
     /* Example: --ui-toast-text-color: var(--ui-on-inverse); */
 
     /* Toggle button */
+    /* --ui-toggle-button-checked: fade; */
     /* Example: --ui-toggle-button-font-weight: var(--ui-font-weight-heading); */
     /* --ui-toggle-button-gap: var(--ui-space-2); */
     /* --ui-toggle-button-hover-bg-color: light-dark(oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)), oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-dark))); */
     /* --ui-toggle-button-padding-inline: var(--ui-space-2); */
     /* --ui-toggle-button-selected-bg-color: var(--ui-selected); */
+    /* --ui-toggle-button-selected-border-color: var(--ui-control-border-color-filled); */
     /* --ui-toggle-button-selected-text-color: var(--ui-on-selected); */
 
     /* Toggle group */

@@ -3,6 +3,7 @@
     --_motion: var(--ui-motion);
     --_bg-color: var(--ui-control-bg-color, transparent);
     --_border-color: var(--ui-control-border-color, var(--ui-border-color));
+    --_color-duration: var(--_duration);
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
     --_font-size: var(--ui-font-size-control);
@@ -43,13 +44,17 @@
     padding-inline: var(--_padding-inline);
     position: relative;
     transition:
-      background-color var(--_duration) var(--_ease),
-      border-color var(--_duration) var(--_ease),
+      background-color var(--_color-duration) var(--_ease),
+      border-color var(--_color-duration) var(--_ease),
       border-radius var(--_duration) var(--ui-ease-shape, var(--_ease)),
-      color var(--_duration) var(--_ease),
+      color var(--_color-duration) var(--_ease),
       scale var(--_duration) var(--ui-ease-move, var(--_ease));
     -webkit-user-select: none;
     user-select: none;
+
+    @container style(--ui-toggle-button-checked: instant) {
+      --_color-duration: calc(var(--_duration) * 0);
+    }
 
     @media print {
       print-color-adjust: exact;
@@ -131,8 +136,11 @@
     &:has(:where(input[type="checkbox"], input[type="radio"]):checked) {
       --_bg-color: var(--_selected-bg-color);
       --_border-color: var(
-        --ui-control-border-color-filled,
-        var(--ui-control-border-color, var(--ui-border-color))
+        --ui-toggle-button-selected-border-color,
+        var(
+          --ui-control-border-color-filled,
+          var(--ui-control-border-color, var(--ui-border-color))
+        )
       );
       --ui-focus-ring-color: var(--_selected-text-color);
 

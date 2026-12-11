@@ -8,12 +8,17 @@ export default {
   },
   "--_border-color": {
     description:
-      "The current border color. `--ui-control-border-color-filled` when selected and `--ui-text-disabled` when disabled and not selected, unless `--ui-control-disabled` is `fade`. A focused toggle button draws `--ui-focus-border-color` instead when the theme sets it.",
+      "The current border color. `--ui-toggle-button-selected-border-color`, or `--ui-control-border-color-filled`, when selected and `--ui-text-disabled` when disabled and not selected, unless `--ui-control-disabled` is `fade`. A focused toggle button draws `--ui-focus-border-color` instead when the theme sets it.",
+    kind: "output",
+  },
+  "--_color-duration": {
+    description:
+      "Duration of the fill, border and text transitions: `--_duration`, or `0s` with `--ui-toggle-button-checked: instant`, so the colors switch at once while the corners and the press scale keep `--_duration`.",
     kind: "output",
   },
   "--_duration": {
     description:
-      "Duration of the hover and selected transitions and the focus ring animation.",
+      "Duration of the corner and press scale transitions, of the colors through `--_color-duration`, and of the focus ring animation.",
     kind: "output",
   },
   "--_ease": {

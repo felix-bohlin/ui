@@ -7,6 +7,18 @@ export default {
   tokens: [
     {
       description: {
+        effect:
+          "the fill, border and text fade over `--ui-duration` as the toggle is checked, unchecked or hovered",
+        note: "The corners keep their motion either way.",
+        what: "How a `ToggleButton` changes color. `instant` switches its fill, border and text at once, like Material's toggle buttons, whose shape carries the motion",
+      },
+      fallback: "fade",
+      kind: "switch",
+      options: ["fade", "instant"],
+      property: "checked",
+    },
+    {
+      description: {
         unset: "the label inherits its weight",
         what: "Font weight of `ToggleButton` labels",
       },
@@ -53,6 +65,17 @@ export default {
       fallback: "var(--ui-selected, var(--ui-primary))",
       kind: "optional",
       property: "bg-color",
+      state: "selected",
+    },
+    {
+      description: {
+        note: "`transparent` lets the fill reach the edge, as in Material.",
+        what: "Border color of a checked `ToggleButton`, alone and in a `ToggleGroup` with a gap",
+      },
+      fallback:
+        "var(--ui-control-border-color-filled, var(--ui-control-border-color, var(--ui-border-color)))",
+      kind: "optional",
+      property: "border-color",
       state: "selected",
     },
     {

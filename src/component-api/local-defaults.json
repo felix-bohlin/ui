@@ -1962,6 +1962,9 @@
       "--ui-control-border-color",
       "--ui-border-color"
     ],
+    "--_color-duration": [
+      "--_duration"
+    ],
     "--_duration": [
       "calc(var(--ui-duration) * var(--_motion))"
     ],

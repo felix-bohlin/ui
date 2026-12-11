@@ -2,7 +2,7 @@
 
 The steps every release of `opui-css` repeats. The one-off checks of a major release live in `docs/releases/`, for example [`docs/releases/6.0.0.md`](docs/releases/6.0.0.md).
 
-The package has one version, `version` in `packages/opui/package.json`. The home page shows it and the CDN links in the docs point at its major (`opui-css@6`). The docs deploy from `main` on every push, independently of releases, so `src/utils/release.ts` compares the version with the last published one, `version` in `tests/unit/released-api.json`: while it is newer and the CHANGELOG doesn't date it, the home page marks it as not on npm yet, and the pages with CDN links say how to get the files meanwhile. A bump can land on `main` ahead of the release, with `pnpm build-token-export` run after it: `tokens.json` and the token exports carry the version, and `pnpm check-tokens` fails until they match. The root `package.json` is private and has no version, and the docs site has no changelog of its own: `packages/opui/CHANGELOG.md` is the changelog.
+The package has one version, `version` in `packages/opui/package.json`. The home page shows it without a prerelease suffix, and the CDN links in the docs point at its major (`opui-css@6`). The docs deploy from `main` on every push, independently of releases, so `src/utils/release.ts` compares the version with the last published one, `version` in `tests/unit/released-api.json`: while it is a prerelease newer than that and the CHANGELOG doesn't date it, the install commands and CDN links name `opui-css@next` instead (`npmTag`). A bump can land on `main` ahead of the release, with `pnpm build-token-export` run after it: `tokens.json` and the token exports carry the version, and `pnpm check-tokens` fails until they match. The root `package.json` is private and has no version, and the docs site has no changelog of its own: `packages/opui/CHANGELOG.md` is the changelog.
 
 A release goes through a pull request like any other change: the `Release` workflow prepares it on a `release/<version>` branch, CI checks the release commit, merging tags it, and the `Publish` workflow publishes the tag to npm.
 
@@ -32,7 +32,7 @@ npm install opui-css@next
 />
 ```
 
-The home page shows the candidate's version and marks it as a release candidate. Fixes go through pull requests as usual, and each new candidate is another `prerelease` run. When the candidate holds, release the version itself.
+The install commands and CDN links name `opui-css@next` while the candidate is out. Fixes go through pull requests as usual, and each new candidate is another `prerelease` run. When the candidate holds, release the version itself.
 
 ## Release pull request
 

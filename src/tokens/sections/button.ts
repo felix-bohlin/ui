@@ -184,6 +184,7 @@ export default {
     },
     {
       description: {
+        note: "In a `ControlGroup` with a field, the buttons take the field's corners instead, so the group keeps one shape.",
         unset:
           "they follow `--ui-control-radius`, then `--ui-radius`, also where it's set on a part of the page",
         what: "Corner radius for `Button`, `ControlGroup`, `ToggleButton` and `ToggleGroup`",

@@ -252,6 +252,13 @@
       }
     }
 
+    &:has(> .ui-field) > .ui-button {
+      --ui-button-radius: var(
+        --ui-field-radius,
+        var(--ui-control-radius, var(--ui-radius))
+      );
+    }
+
     &.ui-outlined > .ui-button:not(:disabled, [aria-disabled="true"]) {
       position: relative;
     }

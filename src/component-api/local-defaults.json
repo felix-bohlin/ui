@@ -700,6 +700,9 @@
     ]
   },
   "control-group": {
+    "--_button-inline-size": [
+      "calc(var(--ui-control-group-button-inline-size, 0px) * (1 - var(--_joined-fraction)))"
+    ],
     "--_divider-accent": [
       "--ui-surface-tonal"
     ],
@@ -725,9 +728,13 @@
     "--_gap": [
       "--ui-control-group-gap"
     ],
-    "--_inner-radius": [
+    "--_inner-active-radius": [
+      "--ui-control-group-inner-active-radius",
       "--ui-control-group-inner-radius",
       "0px"
+    ],
+    "--_inner-radius": [
+      "calc(var(--ui-control-group-inner-radius, 0px) * (1 - var(--_joined-fraction)))"
     ],
     "--_joined-fraction": [
       "clamp(0, -1 * sign(var(--_gap, -1em)), 1)"
@@ -1568,6 +1575,9 @@
     "--_font-size": [
       "--ui-font-size-caption"
     ],
+    "--_gap": [
+      "initial"
+    ],
     "--_selected-bg-color": [
       "--ui-selected",
       "color-mix(in oklch, var(--ui-primary) var(--ui-state-selected-alpha-accent), var(--ui-surface))"
@@ -1973,8 +1983,14 @@
       "--ui-space-2"
     ],
     "--_selected-bg-color": [
+      "--ui-toggle-button-selected-bg-color",
       "--ui-selected",
       "--ui-primary"
+    ],
+    "--_selected-text-color": [
+      "--ui-toggle-button-selected-text-color",
+      "--ui-on-selected",
+      "--ui-on-primary"
     ],
     "--_size": [
       "--ui-button-size"
@@ -1999,6 +2015,9 @@
     ],
     "--_gap": [
       "--ui-toggle-group-gap"
+    ],
+    "--_inner-active-radius": [
+      "min(var(--ui-toggle-group-inner-active-radius, var(--ui-toggle-group-inner-radius, 0px)), var(--_radius))"
     ],
     "--_inner-radius": [
       "min(var(--ui-toggle-group-inner-radius, 0px), var(--_radius))"

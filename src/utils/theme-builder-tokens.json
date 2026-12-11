@@ -1640,8 +1640,18 @@
     "kind": "optional",
     "type": "color"
   },
+  "--ui-control-group-button-inline-size": {
+    "fallback": "0px",
+    "kind": "optional",
+    "type": "dimension"
+  },
   "--ui-control-group-gap": {
     "kind": "opt-in",
+    "type": "dimension"
+  },
+  "--ui-control-group-inner-active-radius": {
+    "fallback": "var(--ui-control-group-inner-radius, 0px)",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-control-group-inner-radius": {
@@ -2282,8 +2292,28 @@
     "kind": "optional",
     "type": "dimension"
   },
+  "--ui-toggle-button-selected-bg-color": {
+    "fallback": "var(--ui-selected, var(--ui-primary))",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-toggle-button-selected-text-color": {
+    "fallback": "var(--ui-on-selected, var(--ui-on-primary))",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-toggle-group-button-inline-size": {
+    "fallback": "0px",
+    "kind": "optional",
+    "type": "dimension"
+  },
   "--ui-toggle-group-gap": {
     "kind": "opt-in",
+    "type": "dimension"
+  },
+  "--ui-toggle-group-inner-active-radius": {
+    "fallback": "var(--ui-toggle-group-inner-radius, 0px)",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-toggle-group-inner-radius": {
@@ -2360,6 +2390,10 @@
     "type": "cubicBezier"
   },
   "--ui-ease-move": {
+    "fallback": "var(--_ease)",
+    "kind": "optional"
+  },
+  "--ui-ease-shape": {
     "fallback": "var(--_ease)",
     "kind": "optional"
   },

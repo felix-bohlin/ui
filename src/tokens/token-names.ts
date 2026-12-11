@@ -116,7 +116,7 @@ export const PARTS: Record<string, string[]> = {
   chip: ["icon"],
   choice: ["card", "label", "ripple"],
   code: ["block"],
-  "control-group": ["inner"],
+  "control-group": ["button", "inner"],
   dialog: ["content", "divider", "footer", "title"],
   drawer: ["block-side", "divider", "handle", "inline-side", "title"],
   field: [
@@ -142,7 +142,7 @@ export const PARTS: Record<string, string[]> = {
   switch: ["thumb", "track"],
   table: ["caption", "cell", "column", "footer", "header", "row"],
   tabs: ["divider", "indicator", "line"],
-  "toggle-group": ["inner"],
+  "toggle-group": ["button", "inner"],
 }
 
 const VARIANTS = ["filled", "outlined"]
@@ -154,7 +154,7 @@ export const partProblem = (part: string) =>
 
 const ROLES = {
   duration: ["fast", "slow"],
-  ease: ["enter", "exit", "move"],
+  ease: ["enter", "exit", "move", "shape"],
   "font-family": ["body", "code", "code-inline", "heading", "kbd"],
   "font-size": [
     "body",
@@ -472,7 +472,9 @@ export const tokenType = (name: string) => {
   const { ending, family = "", role, tuning } = parsed
   if (tuning) return tuning === "source" ? "color" : "number"
   if (ending) return endingType(ending)
-  return family === "ease" && role === "move" ? undefined : FAMILY_TYPES[family]
+  return family === "ease" && ["move", "shape"].includes(role ?? "")
+    ? undefined
+    : FAMILY_TYPES[family]
 }
 
 type TokenFacts = {

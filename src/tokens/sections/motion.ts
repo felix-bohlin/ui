@@ -37,6 +37,17 @@ export default {
       fallback: "var(--_ease)",
       kind: "optional",
     },
+    "--ui-ease-shape": {
+      description: {
+        unset:
+          "corners take `--ui-ease`, like the other transitions of `Button` and `ToggleButton`",
+        what: "Easing for corners that change shape over `--ui-duration`: the inner corners of the buttons in a `ToggleGroup` or `ControlGroup` with a gap, as they are pressed or selected",
+      },
+      example:
+        "linear(0, 0.099, 0.317, 0.561, 0.775, 0.934, 1.034, 1.083, 1.095, 1.084, 1.063, 1.04, 1.02, 1.005, 0.996, 0.992, 0.991, 0.992, 0.994, 0.996, 1)",
+      fallback: "var(--_ease)",
+      kind: "optional",
+    },
     "--ui-motion": {
       description:
         "Motion multiplier. `0` disables transitions, `1` is normal speed. Set to `0` automatically under `prefers-reduced-motion`. See [Motion](/guide/theming#motion).",

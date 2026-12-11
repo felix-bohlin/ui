@@ -15,6 +15,11 @@ export default {
     description: "Font size of the pills.",
     kind: "output",
   },
+  "--_gap": {
+    description:
+      "Unset on the `.ui-toggle-group`, so the pills keep their own gap and shape when a theme sets `--ui-toggle-group-gap`.",
+    kind: "output",
+  },
   "--_selected-bg-color": {
     description:
       "Fill of a checked pill. Its border is `--ui-selected-strong` and its text `--ui-on-selected`, or `--ui-text-strong`.",

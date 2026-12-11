@@ -1333,21 +1333,25 @@ interaction(
 interaction(
   "toggle",
   "Interactive",
-  "a gap set on the group separates its buttons and rounds the selected one",
-  async ({ root }) => {
+  "a gap set on the group separates its buttons, widens them and rounds the selected one",
+  async ({ page, root }) => {
     const group = root.locator(".ui-toggle-group")
+    const buttons = group.locator(":scope > .ui-toggle-button")
 
     await group.evaluate((element) => {
       element.style.setProperty("--ui-button-radius", "1e5px")
+      element.style.setProperty("--ui-toggle-group-button-inline-size", "150px")
       element.style.setProperty("--ui-toggle-group-gap", "2px")
+      element.style.setProperty("--ui-toggle-group-inner-active-radius", "4px")
       element.style.setProperty("--ui-toggle-group-inner-radius", "8px")
       element.style.setProperty(
         "--ui-toggle-group-inner-selected-radius",
         "1e5px",
       )
     })
-    const measure = () =>
-      group.locator(":scope > .ui-toggle-button").evaluateAll((elements) =>
+    const measure = async () => {
+      await settle(group)
+      return buttons.evaluateAll((elements) =>
         elements.map((element) => {
           const box = element.getBoundingClientRect()
           const style = getComputedStyle(element)
@@ -1358,9 +1362,11 @@ interaction(
             height: box.height,
             start: box.left,
             startRadius: parseFloat(style.borderStartStartRadius),
+            width: box.width,
           }
         }),
       )
+    }
     const style = await group.evaluate((element) => {
       const { backgroundColor, columnRuleWidth, outlineWidth } =
         getComputedStyle(element)
@@ -1372,6 +1378,9 @@ interaction(
 
     const [walking, cycling, commuting] = await measure()
     expect(cycling.start - walking.end).toBeCloseTo(2)
+    for (const { width } of [walking, cycling, commuting]) {
+      expect(width).toBeGreaterThanOrEqual(150)
+    }
     expect(cycling.border).not.toBe("0px")
     expect(walking.startRadius).toBeCloseTo(walking.height / 2)
     expect(walking.endRadius).toBeCloseTo(walking.height / 2)
@@ -1385,6 +1394,34 @@ interaction(
     expect(walked.endRadius).toBe(8)
     expect(cycled.startRadius).toBeCloseTo(cycled.height / 2)
     expect(cycled.endRadius).toBeCloseTo(cycled.height / 2)
+
+    for (const index of [1, 2]) {
+      await buttons.nth(index).hover()
+      await page.mouse.down()
+      const pressed = (await measure())[index]
+      await page.mouse.up()
+      expect(pressed.startRadius).toBe(4)
+    }
+  },
+  ["html"],
+)
+
+interaction(
+  "toggle",
+  "Vertical",
+  "a vertical toggle group stays joined when a gap is set",
+  async ({ root }) => {
+    const group = root.locator(".ui-toggle-group")
+
+    await group.evaluate((element) =>
+      element.style.setProperty("--ui-toggle-group-gap", "2px"),
+    )
+    const { outlineWidth, rowGap } = await group.evaluate((element) => {
+      const { outlineWidth, rowGap } = getComputedStyle(element)
+      return { outlineWidth, rowGap }
+    })
+    expect(outlineWidth).not.toBe("0px")
+    expect(parseFloat(rowGap)).toBeLessThan(2)
   },
   ["html"],
 )
@@ -1629,6 +1666,7 @@ interaction(
       element.style.setProperty("--ui-button-radius", "1e5px")
       element.style.setProperty("--ui-field-radius", "4px")
     })
+    await settle(group)
     const [fieldCorner, buttonCorner] = await Promise.all([
       group
         .locator(":scope > .ui-field > .ui-field-container")
@@ -1648,15 +1686,21 @@ interaction(
 interaction(
   "control-group",
   "Variants",
-  "a gap set on the group separates its buttons with rounder inner corners",
-  async ({ root }) => {
+  "a gap set on the group separates its buttons with wider buttons and rounder inner corners",
+  async ({ page, root }) => {
     const group = root.locator(".ui-control-group.ui-outlined")
 
     await group.evaluate((element) => {
       element.style.setProperty("--ui-button-radius", "1e5px")
+      element.style.setProperty(
+        "--ui-control-group-button-inline-size",
+        "150px",
+      )
       element.style.setProperty("--ui-control-group-gap", "2px")
+      element.style.setProperty("--ui-control-group-inner-active-radius", "4px")
       element.style.setProperty("--ui-control-group-inner-radius", "8px")
     })
+    await settle(group)
     const [rule, buttons] = await Promise.all([
       group.evaluate((element) => getComputedStyle(element).columnRuleWidth),
       group.locator(":scope > .ui-button").evaluateAll((elements) =>
@@ -1671,6 +1715,7 @@ interaction(
             start: box.left,
             startColor: style.borderInlineStartColor,
             startRadius: style.borderStartStartRadius,
+            width: box.width,
           }
         }),
       ),
@@ -1682,6 +1727,73 @@ interaction(
     expect(first.endRadius).toBe("8px")
     expect(second.startRadius).toBe("8px")
     expect(second.startColor).toBe(second.endColor)
+    for (const { width } of buttons) {
+      expect(width).toBeGreaterThanOrEqual(150)
+    }
+
+    const pressed = group.locator(":scope > .ui-button").nth(1)
+    await pressed.hover()
+    await page.mouse.down()
+    await settle(pressed)
+    const radius = await pressed.evaluate(
+      (element) => getComputedStyle(element).borderStartStartRadius,
+    )
+    await page.mouse.up()
+    expect(radius).toBe("4px")
+  },
+  ["html"],
+)
+
+interaction(
+  "control-group",
+  "Fields",
+  "a group with a field stays joined when a gap is set",
+  async ({ root }) => {
+    const group = root.locator(".ui-control-group").first()
+
+    await group.evaluate((element) => {
+      element.style.setProperty("--ui-control-group-gap", "2px")
+      element.style.setProperty("--ui-control-group-inner-radius", "8px")
+    })
+    await settle(group)
+    const [field, button] = await Promise.all([
+      group
+        .locator(":scope > .ui-field")
+        .evaluate((element) => element.getBoundingClientRect().right),
+      group.locator(":scope > .ui-button").evaluate((element) => ({
+        radius: getComputedStyle(element).borderStartStartRadius,
+        start: element.getBoundingClientRect().left,
+      })),
+    ])
+    expect(button.start).toBeLessThanOrEqual(field)
+    expect(button.radius).toBe("0px")
+  },
+  ["html"],
+)
+
+interaction(
+  "control-group",
+  "Vertical",
+  "a vertical control group stays joined when a gap is set",
+  async ({ root }) => {
+    const group = root.locator(".ui-control-group.ui-vertical").first()
+
+    await group.evaluate((element) => {
+      element.style.setProperty("--ui-control-group-gap", "2px")
+      element.style.setProperty("--ui-control-group-inner-radius", "8px")
+    })
+    await settle(group)
+    const [first, second] = await group
+      .locator(":scope > .ui-button")
+      .evaluateAll((elements) =>
+        elements.map((element) => ({
+          bottom: element.getBoundingClientRect().bottom,
+          radius: getComputedStyle(element).borderStartStartRadius,
+          top: element.getBoundingClientRect().top,
+        })),
+      )
+    expect(second.top - first.bottom).toBeLessThan(2)
+    expect(second.radius).toBe("0px")
   },
   ["html"],
 )

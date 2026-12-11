@@ -28,17 +28,22 @@ export default {
   },
   "--_end-radius": {
     description:
-      "Corner radius of a button's end corners once a theme sets `--ui-toggle-group-gap` (its bottom corners in `.ui-vertical`): `--_radius` on the last button, `--_inner-radius` on the others.",
+      "Corner radius of a button's end corners once a theme sets `--ui-toggle-group-gap`: `--_radius` on the last button, `--_inner-radius` on the others.",
     kind: "output",
   },
   "--_gap": {
     description:
-      "`--ui-toggle-group-gap`, read without a fallback, so it is unset until a theme sets the token. The group adds it to `--_divider-gap` between buttons and rows.",
+      "`--ui-toggle-group-gap`, read without a fallback, so it is unset until a theme sets the token, and unset in `.ui-vertical`, which stays joined. The group adds it to `--_divider-gap` between buttons and rows, and its buttons query it to set themselves apart. `Reactions` unsets it on its pills.",
+    kind: "output",
+  },
+  "--_inner-active-radius": {
+    description:
+      "Corner radius where a pressed button meets the next once a theme sets `--ui-toggle-group-gap`, from `--ui-toggle-group-inner-active-radius`, or `--ui-toggle-group-inner-radius` when unset, and at most `--_radius`.",
     kind: "output",
   },
   "--_inner-radius": {
     description:
-      "Corner radius where two buttons meet once a theme sets `--ui-toggle-group-gap`, from `--ui-toggle-group-inner-radius` and at most `--_radius`. A selected button sets it to `--_inner-selected-radius`.",
+      "Corner radius where two buttons meet once a theme sets `--ui-toggle-group-gap`, from `--ui-toggle-group-inner-radius` and at most `--_radius`. A selected button sets it to `--_inner-selected-radius`, and a pressed one to `--_inner-active-radius`, which wins.",
     kind: "output",
   },
   "--_inner-selected-radius": {
@@ -63,7 +68,7 @@ export default {
   },
   "--_start-radius": {
     description:
-      "Corner radius of a button's start corners once a theme sets `--ui-toggle-group-gap` (its top corners in `.ui-vertical`): `--_radius` on the first button, `--_inner-radius` on the others.",
+      "Corner radius of a button's start corners once a theme sets `--ui-toggle-group-gap`: `--_radius` on the first button, `--_inner-radius` on the others.",
     kind: "output",
   },
 } satisfies CustomProperties

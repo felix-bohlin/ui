@@ -45,5 +45,24 @@ export default {
       kind: "optional",
       property: "padding",
     },
+    {
+      description: {
+        note: "Chips, `List` rows and `Select` options keep `--ui-selected`.",
+        what: "Background of a checked `ToggleButton`, alone and in a `ToggleGroup`",
+      },
+      fallback: "var(--ui-selected, var(--ui-primary))",
+      kind: "optional",
+      property: "bg-color",
+      state: "selected",
+    },
+    {
+      description: {
+        what: "Text color and focus ring of a checked `ToggleButton`, on `--ui-toggle-button-selected-bg-color`",
+      },
+      fallback: "var(--ui-on-selected, var(--ui-on-primary))",
+      kind: "optional",
+      property: "text-color",
+      state: "selected",
+    },
   ],
 } satisfies TokenSection

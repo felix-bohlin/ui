@@ -11,7 +11,14 @@
       --ui-toggle-button-padding-inline,
       var(--ui-space-2)
     );
-    --_selected-bg-color: var(--ui-selected, var(--ui-primary));
+    --_selected-bg-color: var(
+      --ui-toggle-button-selected-bg-color,
+      var(--ui-selected, var(--ui-primary))
+    );
+    --_selected-text-color: var(
+      --ui-toggle-button-selected-text-color,
+      var(--ui-on-selected, var(--ui-on-primary))
+    );
     --_size: var(--ui-button-size);
 
     align-items: center;
@@ -38,6 +45,7 @@
     transition:
       background-color var(--_duration) var(--_ease),
       border-color var(--_duration) var(--_ease),
+      border-radius var(--_duration) var(--ui-ease-shape, var(--_ease)),
       color var(--_duration) var(--_ease),
       scale var(--_duration) var(--ui-ease-move, var(--_ease));
     -webkit-user-select: none;
@@ -126,9 +134,9 @@
         --ui-control-border-color-filled,
         var(--ui-control-border-color, var(--ui-border-color))
       );
-      --ui-focus-ring-color: var(--ui-on-selected, var(--ui-on-primary));
+      --ui-focus-ring-color: var(--_selected-text-color);
 
-      color: var(--ui-on-selected, var(--ui-on-primary));
+      color: var(--_selected-text-color);
 
       @media (hover: hover) {
         @container not style(--ui-button-hover: none) {

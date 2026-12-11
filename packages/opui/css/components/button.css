@@ -197,6 +197,8 @@
     transition:
       background-color var(--_duration) var(--_ease),
       border-color var(--_duration) var(--_ease),
+      border-radius calc(var(--ui-duration) * var(--_motion))
+        var(--ui-ease-shape, var(--_ease)),
       box-shadow var(--_duration) var(--_ease),
       color var(--_duration) var(--_ease),
       scale var(--_duration) var(--ui-ease-move, var(--_ease)),

@@ -41,7 +41,13 @@ export default {
     kind: "input",
   },
   "--_selected-bg-color": {
-    description: "Background of the checked button.",
+    description:
+      "Background of the checked button, from `--ui-toggle-button-selected-bg-color`, or `--ui-selected`.",
+    kind: "input",
+  },
+  "--_selected-text-color": {
+    description:
+      "Text color and focus ring of the checked button, from `--ui-toggle-button-selected-text-color`, or `--ui-on-selected`.",
     kind: "input",
   },
   "--_size": {

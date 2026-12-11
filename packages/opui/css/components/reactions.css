@@ -8,6 +8,7 @@
 
     & > .ui-toggle-group {
       --_divider-gap: 0px;
+      --_gap: initial;
 
       background-color: transparent;
       gap: var(--ui-space-1);

@@ -1,5 +1,9 @@
 @layer components.extended {
   :where(.ui-control-group) {
+    --_button-inline-size: calc(
+      var(--ui-control-group-button-inline-size, 0px) *
+        (1 - var(--_joined-fraction))
+    );
     /* button.css > --_accent-tonal */
     --_divider-accent: var(--ui-surface-tonal);
     --_divider-border-color: var(--_divider-enabled-border-color);
@@ -18,7 +22,13 @@
     );
     --_divider-gap: 0px;
     --_gap: var(--ui-control-group-gap);
-    --_inner-radius: var(--ui-control-group-inner-radius, 0px);
+    --_inner-active-radius: var(
+      --ui-control-group-inner-active-radius,
+      var(--ui-control-group-inner-radius, 0px)
+    );
+    --_inner-radius: calc(
+      var(--ui-control-group-inner-radius, 0px) * (1 - var(--_joined-fraction))
+    );
     --_joined-fraction: clamp(0, -1 * sign(var(--_gap, -1em)), 1);
     --_overlap: calc(
       max(var(--ui-border-width), var(--ui-field-border-width)) *
@@ -53,6 +63,10 @@
         ) {
         flex-grow: 0;
       }
+    }
+
+    &:has(> .ui-field) {
+      --_gap: initial;
     }
 
     & > :is(.ui-button, .ui-field) {
@@ -196,6 +210,8 @@
     }
 
     &.ui-vertical {
+      --_gap: initial;
+
       align-items: stretch;
       flex-direction: column;
       flex-wrap: nowrap;
@@ -254,9 +270,14 @@
     /* Button */
     & > .ui-button {
       flex: auto;
+      min-inline-size: var(--_button-inline-size);
 
-      @container style(--ui-control-group-gap) {
+      @container style(--_gap) {
         --_start-border-color: var(--_border-color);
+
+        &:active:not(:disabled, [aria-disabled="true"]) {
+          --_inner-radius: var(--_inner-active-radius);
+        }
       }
 
       @media (forced-colors: active) {
@@ -270,7 +291,7 @@
 
       &:has(> svg:only-child) {
         flex: none;
-        min-inline-size: var(--_size);
+        min-inline-size: max(var(--_size), var(--_button-inline-size));
       }
     }
 

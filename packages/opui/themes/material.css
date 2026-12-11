@@ -48,8 +48,10 @@
     );
     --ui-choice-size: calc(18px * var(--ui-density));
     --ui-control-accent: var(--ui-primary);
-    --ui-control-border-color: var(--ui-field-border-color);
+    --ui-control-border-color: var(--ui-border-color);
+    --ui-control-group-button-inline-size: calc(48px * var(--ui-density));
     --ui-control-group-gap: 2px;
+    --ui-control-group-inner-active-radius: 0.25rem;
     --ui-control-group-inner-radius: 0.5rem;
     --ui-control-icon-size: 1.125rem;
     --ui-control-on-accent: var(--ui-on-primary);
@@ -84,6 +86,29 @@
     --ui-ease: cubic-bezier(0.2, 0, 0, 1);
     --ui-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
     --ui-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --ui-ease-shape: linear(
+      0,
+      0.099,
+      0.317,
+      0.561,
+      0.775,
+      0.934,
+      1.034,
+      1.083,
+      1.095,
+      1.084,
+      1.063,
+      1.04,
+      1.02,
+      1.005,
+      0.996,
+      0.992,
+      0.991,
+      0.992,
+      0.994,
+      0.996,
+      1
+    );
     --ui-field-bg-color: transparent;
     --ui-field-border-color: light-dark(
       oklch(from var(--ui-palette-source) 0.567 0.016 calc(h + 14)),
@@ -235,7 +260,11 @@
     --ui-toast-text-color: var(--ui-on-inverse);
     --ui-toggle-button-font-weight: var(--ui-font-weight-label);
     --ui-toggle-button-padding-inline: calc(0.75rem * var(--ui-space-scale));
+    --ui-toggle-button-selected-bg-color: var(--ui-surface-inverse);
+    --ui-toggle-button-selected-text-color: var(--ui-on-inverse);
+    --ui-toggle-group-button-inline-size: calc(48px * var(--ui-density));
     --ui-toggle-group-gap: 2px;
+    --ui-toggle-group-inner-active-radius: 0.25rem;
     --ui-toggle-group-inner-radius: 0.5rem;
     --ui-toggle-group-inner-selected-radius: 1e5px;
     --ui-tooltip-font-size: var(--ui-font-size-caption);

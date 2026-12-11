@@ -6,6 +6,11 @@ export default {
       "Border color of each button. `ButtonBorder` in forced colors, so the edges between buttons stay visible.",
     kind: "output",
   },
+  "--_button-inline-size": {
+    description:
+      "Least width of each button, from `--ui-control-group-button-inline-size`. `--_joined-fraction` scales it, so it is `0px` while the controls join. A button with only an icon is never narrower than its `--_size`.",
+    kind: "output",
+  },
   "--_divider-accent": {
     description:
       "The color `--_divider-enabled-border-color` lightens or darkens by 0.1, like the button's `--_accent-tonal`: the palette tint in `.ui-critical`, and `--ui-primary-tonal` or the tint in `.ui-primary`. In a filled `.ui-critical` or `.ui-primary` group, `--ui-critical-fill` or `--ui-primary`, like the button's `--_accent-filled`.",
@@ -43,12 +48,17 @@ export default {
   },
   "--_gap": {
     description:
-      "`--ui-control-group-gap`, read without a fallback, so it is unset until a theme sets the token. The group adds it to `--_divider-gap` between the controls.",
+      "`--ui-control-group-gap`, read without a fallback, so it is unset until a theme sets the token, and unset in `.ui-vertical` and in a group with a field, which stay joined. The group adds it to `--_divider-gap` between the controls, and its buttons query it to set themselves apart.",
+    kind: "output",
+  },
+  "--_inner-active-radius": {
+    description:
+      "Corner radius where a pressed button meets the next, from `--ui-control-group-inner-active-radius`, or `--ui-control-group-inner-radius` when unset. A pressed button takes it as its `--_inner-radius` once a theme sets `--ui-control-group-gap`.",
     kind: "output",
   },
   "--_inner-radius": {
     description:
-      "Corner radius where two controls meet, from `--ui-control-group-inner-radius`. Each control takes it at most at its `--_outer-radius`, so a button beside a field never rounds more than the field.",
+      "Corner radius where two buttons meet, from `--ui-control-group-inner-radius`. `--_joined-fraction` scales it, so joined controls meet at square corners. Each button takes it at most at its `--_outer-radius`, and a pressed one `--_inner-active-radius` instead.",
     kind: "output",
   },
   "--_joined-fraction": {

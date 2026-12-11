@@ -6,6 +6,13 @@
     --_divider-gap: calc(var(--ui-border-width) * var(--_joined-fraction));
     --_divider-shadow: none;
     --_gap: var(--ui-toggle-group-gap);
+    --_inner-active-radius: min(
+      var(
+        --ui-toggle-group-inner-active-radius,
+        var(--ui-toggle-group-inner-radius, 0px)
+      ),
+      var(--_radius)
+    );
     --_inner-radius: min(
       var(--ui-toggle-group-inner-radius, 0px),
       var(--_radius)
@@ -67,6 +74,8 @@
     }
 
     &.ui-vertical {
+      --_gap: initial;
+
       flex-direction: column;
 
       & > .ui-toggle-button {
@@ -128,7 +137,7 @@
 
     /* Gap */
     & > .ui-toggle-button {
-      @container style(--ui-toggle-group-gap) {
+      @container style(--_gap) {
         --_border-color: revert-layer;
         --_end-radius: var(--_inner-radius);
         --_start-radius: var(--_inner-radius);
@@ -141,10 +150,17 @@
         box-shadow: none;
         margin: 0;
         min-block-size: revert-layer;
-        min-inline-size: revert-layer;
+        min-inline-size: max(
+          var(--_size),
+          var(--ui-toggle-group-button-inline-size, 0px)
+        );
 
         &:has(:where(input[type="checkbox"], input[type="radio"]):checked) {
           --_inner-radius: var(--_inner-selected-radius);
+        }
+
+        &:active:not(:has(input:is(:disabled, [aria-disabled="true"]))) {
+          --_inner-radius: var(--_inner-active-radius);
         }
 
         &:nth-child(1 of .ui-toggle-button:not([hidden])) {
@@ -154,13 +170,6 @@
         &:nth-last-child(1 of .ui-toggle-button:not([hidden])) {
           --_end-radius: var(--_radius);
         }
-      }
-    }
-
-    &.ui-vertical > .ui-toggle-button {
-      @container style(--ui-toggle-group-gap) {
-        border-end-start-radius: var(--_end-radius);
-        border-start-end-radius: var(--_start-radius);
       }
     }
   }

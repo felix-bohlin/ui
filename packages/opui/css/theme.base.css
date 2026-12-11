@@ -275,7 +275,9 @@
     /* --ui-chip-text-color: var(--ui-text-strong); */
 
     /* Control group */
+    /* --ui-control-group-button-inline-size: 0px; */
     /* Example: --ui-control-group-gap: 2px; */
+    /* --ui-control-group-inner-active-radius: var(--ui-control-group-inner-radius); */
     /* --ui-control-group-inner-radius: 0px; */
 
     /* Dialog */
@@ -437,9 +439,13 @@
     /* --ui-toggle-button-gap: var(--ui-space-2); */
     /* --ui-toggle-button-hover-bg-color: light-dark(oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)), oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-dark))); */
     /* --ui-toggle-button-padding-inline: var(--ui-space-2); */
+    /* --ui-toggle-button-selected-bg-color: var(--ui-selected); */
+    /* --ui-toggle-button-selected-text-color: var(--ui-on-selected); */
 
     /* Toggle group */
+    /* --ui-toggle-group-button-inline-size: 0px; */
     /* Example: --ui-toggle-group-gap: 2px; */
+    /* --ui-toggle-group-inner-active-radius: var(--ui-toggle-group-inner-radius); */
     /* --ui-toggle-group-inner-radius: 0px; */
     /* --ui-toggle-group-inner-selected-radius: var(--ui-toggle-group-inner-radius); */
 
@@ -460,6 +466,7 @@
     --ui-ease-enter: cubic-bezier(0, 0, 0.3, 1);
     --ui-ease-exit: cubic-bezier(0.4, 0, 1, 1);
     /* Example: --ui-ease-move: linear(0, 0.066, 0.218, 0.4, 0.578, 0.731, 0.852, 0.94, 0.998, 1.031, 1.047, 1.05, 1.046, 1.038, 1.029, 1.02, 1.012, 1.007, 1.002, 1, 1); */
+    /* Example: --ui-ease-shape: linear(0, 0.099, 0.317, 0.561, 0.775, 0.934, 1.034, 1.083, 1.095, 1.084, 1.063, 1.04, 1.02, 1.005, 0.996, 0.992, 0.991, 0.992, 0.994, 0.996, 1); */
     --ui-motion: 1;
     /* --ui-state-active-scale: none; */
 

@@ -11,8 +11,8 @@ import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { chromium } from "@playwright/test"
 import { builderTokens } from "../src/tokens/build.ts"
-import { tokenCatalog } from "../src/tokens/catalog.ts"
-import { deprecationNote, withoutShims } from "../src/tokens/deprecated.ts"
+import { deprecationNote } from "../src/tokens/deprecated.ts"
+import { tokenModel } from "../src/tokens/model.ts"
 import { DEPRECATED_TOKENS } from "../src/tokens/renamed.ts"
 import {
   exportDescription,
@@ -43,16 +43,10 @@ export const exportFile = (theme) => `${TOKENS}/${theme}.resolver.json`
 const TOKENS_JSON = `${PACKAGE}/tokens.json`
 
 const catalogOf = (read) =>
-  tokenCatalog({
-    palette: withoutShims(
-      read(`${PACKAGE}/css/theme.palette.css`),
-      DEPRECATED_TOKENS,
-    ),
-    theme: withoutShims(
-      read(`${PACKAGE}/css/theme.base.css`),
-      DEPRECATED_TOKENS,
-    ),
-  })
+  tokenModel({
+    palette: read(`${PACKAGE}/css/theme.palette.css`),
+    theme: read(`${PACKAGE}/css/theme.base.css`),
+  }).tokens
 
 const deprecated = Object.fromEntries(
   Object.entries(DEPRECATED_TOKENS).map(([from, deprecation]) => [

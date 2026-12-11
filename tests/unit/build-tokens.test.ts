@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs"
 import { expect, test } from "vitest"
 import {
+  componentPages,
   generate,
   stylesheets,
   tokenExports,
 } from "../../scripts/build-tokens.mjs"
 import { fallbackChain } from "../../packages/opui/bin/stylesheet.mjs"
+import { tokenData } from "../../packages/opui/bin/token-file.mjs"
 import { type CatalogToken, specTokens } from "../../src/tokens/catalog"
 import { scaleProblems } from "../../src/tokens/checks/entries"
 import { exportDescriptionProblems } from "../../src/tokens/checks/export"
@@ -15,7 +17,9 @@ import { scaledTokens } from "../../src/tokens/tokens-json"
 
 const sheets = stylesheets()
 const exports = tokenExports()
+const components = await componentPages()
 const { outputs, problems } = generate({
+  components,
   exports,
   read: (file: string) => readFileSync(file, "utf8"),
   sheets,
@@ -36,6 +40,7 @@ test("theme.base.css and the stylesheets follow the token spec", () => {
   expect(sheets).toContain("packages/opui/css/normalize.css")
   expect(exports).toContain("packages/opui/tokens/bootstrap.resolver.json")
   expect(exports).toContain("packages/opui/tokens/default.resolver.json")
+  expect(components.length).toBeGreaterThan(50)
   expect(problems).toEqual([])
   for (const [file, code] of outputs) {
     expect(
@@ -43,6 +48,15 @@ test("theme.base.css and the stylesheets follow the token spec", () => {
       `${file} is stale: run pnpm build-tokens`,
     ).toBe(code)
   }
+})
+
+test("the theme check reads every token of tokens.json back with the facts it was written with", () => {
+  const data = tokenData(json)
+  const written = entries.map(({ token }) => facts(token))
+  expect([...data.keys()].toSorted()).toEqual(
+    written.map((it) => it.cssVar).toSorted(),
+  )
+  for (const it of written) expect(data.get(it.cssVar)).toMatchObject(it)
 })
 
 test("samples the export description check must flag and must keep", () => {

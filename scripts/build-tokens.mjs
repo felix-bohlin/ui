@@ -8,6 +8,7 @@ import {
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
+import { stylesheetsOf } from "../src/component-api/catalog.ts"
 import { buildTokens } from "../src/tokens/build.ts"
 import { EXPORT } from "../src/tokens/checks/export.ts"
 import { SHARED_SHEETS } from "./shared-sheets.mjs"
@@ -16,6 +17,7 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const THEME = "packages/opui/css/theme.base.css"
 const PALETTE = "packages/opui/css/theme.palette.css"
 const PACKAGE = "packages/opui/package.json"
+const COMPONENT_API = "src/component-api"
 const TOKEN_EXPORTS = "packages/opui/tokens"
 const STYLESHEET_DIRS = [
   "packages/opui/css/compat",
@@ -38,11 +40,36 @@ export const tokenExports = (read = (dir) => readdirSync(join(root, dir))) =>
     .toSorted()
     .map((file) => `${TOKEN_EXPORTS}/${file}`)
 
+export const componentPages = async () => {
+  const pages = []
+  for (const entry of readdirSync(join(root, COMPONENT_API), {
+    withFileTypes: true,
+  }).toSorted((a, b) => a.name.localeCompare(b.name))) {
+    const file = join(root, COMPONENT_API, entry.name, "api.ts")
+    if (!entry.isDirectory() || !existsSync(file)) continue
+    const { default: api } = await import(file)
+    pages.push({
+      name: api.component,
+      page: api.page ?? entry.name,
+      stylesheets: stylesheetsOf(api),
+    })
+  }
+  return pages
+}
+
 /**
- * @param {{ deprecated?: Record<string, import("../src/tokens/deprecated.ts").DeprecatedToken>, exports?: string[], read: (file: string) => string, renamed?: Record<string, string>, sheets: string[] }} options
+ * @param {{ components?: { name: string, page: string, stylesheets: string[] }[], deprecated?: Record<string, import("../src/tokens/deprecated.ts").DeprecatedToken>, exports?: string[], read: (file: string) => string, renamed?: Record<string, string>, sheets: string[] }} options
  */
-export const generate = ({ deprecated, exports = [], read, renamed, sheets }) =>
+export const generate = ({
+  components,
+  deprecated,
+  exports = [],
+  read,
+  renamed,
+  sheets,
+}) =>
   buildTokens({
+    components,
     deprecated,
     exports: exports.map((file) => ({
       file,
@@ -56,7 +83,7 @@ export const generate = ({ deprecated, exports = [], read, renamed, sheets }) =>
     version: JSON.parse(read(PACKAGE)).version,
   })
 
-const main = () => {
+const main = async () => {
   const { values } = parseArgs({
     options: { check: { type: "boolean" } },
     strict: true,
@@ -66,6 +93,7 @@ const main = () => {
     existsSync(join(root, file)) ? read(file) : undefined
   const sheets = stylesheets()
   const { outputs, problems } = generate({
+    components: await componentPages(),
     exports: tokenExports(),
     read,
     sheets,
@@ -100,10 +128,8 @@ if (
   process.argv[1] &&
   realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  try {
-    main()
-  } catch (error) {
+  main().catch((error) => {
     console.error(error.message)
     process.exit(1)
-  }
+  })
 }

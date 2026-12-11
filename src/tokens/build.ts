@@ -1,4 +1,4 @@
-import { tokenCatalog, type CatalogToken } from "./catalog.ts"
+import type { CatalogToken } from "./catalog.ts"
 import { scaleProblems, specProblems } from "./checks/entries.ts"
 import {
   exportDescriptionProblems,
@@ -7,6 +7,7 @@ import {
 } from "./checks/export.ts"
 import { fallbackProblems, readProblems } from "./checks/reads.ts"
 import { registrationProblems, themeCssProblems } from "./checks/theme.ts"
+import { tierProblems } from "./checks/tiers.ts"
 import { contrastTokens } from "./contrast.ts"
 import { localDefaults } from "./local-defaults.ts"
 import {
@@ -19,6 +20,7 @@ import { DEPRECATED_TOKENS, RENAMED_TOKENS } from "./renamed.ts"
 import { TOKEN_SECTIONS } from "./sections.ts"
 import { switchQueries, tokenScopes } from "./selectors.ts"
 import { tokenTiers, type TokenSection } from "./spec.ts"
+import { tokenModel } from "./model.ts"
 import { tokensJson } from "./tokens-json.ts"
 
 const TOKENS_JSON = "packages/opui/tokens.json"
@@ -60,6 +62,7 @@ export const builderTokens = (tokens: CatalogToken[]) =>
   )
 
 export const buildTokens = ({
+  components,
   deprecated = DEPRECATED_TOKENS,
   exports = [],
   palette: shimmedPalette,
@@ -70,6 +73,7 @@ export const buildTokens = ({
   theme: shimmedTheme,
   version,
 }: {
+  components?: { name: string; page: string; stylesheets: string[] }[]
   deprecated?: Record<string, DeprecatedToken>
   exports?: { file: string; resolver: unknown }[]
   palette: string
@@ -80,13 +84,17 @@ export const buildTokens = ({
   theme: string
   version: string
 }) => {
-  const palette = withoutShims(shimmedPalette, deprecated)
+  const model = tokenModel({
+    deprecated,
+    palette: shimmedPalette,
+    sections,
+    theme: shimmedTheme,
+  })
+  const { palette, theme, tokens } = model
   const sheets = shimmedSheets.map(({ css, file }) => ({
     css: withoutShims(css, deprecated),
     file,
   }))
-  const theme = withoutShims(shimmedTheme, deprecated)
-  const tokens = tokenCatalog({ palette, sections, theme })
   const builder = builderTokens(tokens)
   const exported = exportedTokens(resolver)
   return {
@@ -97,34 +105,28 @@ export const buildTokens = ({
       [
         TOKENS_JSON,
         json(
-          tokensJson(
-            sections.map((section) => ({
-              key: section.key,
-              tokens: tokens.filter((token) => token.section === section.key),
-            })),
-            {
-              derived: {
-                followsContrast: contrastTokens({
-                  sheets,
-                  themes: [theme, palette],
-                  tokens: tokens.filter((token) => token.kind !== "local"),
-                }),
-                queriedBy: switchQueries(
-                  sheets.map(({ css }) => css),
-                  new Set(
-                    tokens
-                      .filter((token) => token.kind === "switch")
-                      .map((token) => token.name),
-                  ),
+          tokensJson(model.sections, {
+            derived: {
+              followsContrast: contrastTokens({
+                sheets,
+                themes: [theme, palette],
+                tokens: model.themeTokens,
+              }),
+              queriedBy: switchQueries(
+                sheets.map(({ css }) => css),
+                new Set(
+                  tokens
+                    .filter((token) => token.kind === "switch")
+                    .map((token) => token.name),
                 ),
-                scopes: tokenScopes([theme, palette]),
-              },
-              deprecated,
-              exported: exported?.values,
-              renamed,
-              version,
+              ),
+              scopes: tokenScopes([theme, palette]),
             },
-          ),
+            deprecated,
+            exported: exported?.values,
+            renamed,
+            version,
+          }),
         ),
       ],
     ]),
@@ -136,6 +138,15 @@ export const buildTokens = ({
       ...renameProblems(tokens, renamed),
       ...registrationProblems(theme, tokens),
       ...scaleProblems(tokens),
+      ...(components
+        ? tierProblems({
+            components,
+            sections,
+            sheets: sheets.filter(({ file }) => file !== PALETTE),
+            themes: [theme, palette],
+            tokens,
+          })
+        : []),
       ...exportProblems(tokens, exported, version),
       ...exportDescriptionProblems(tokens, exports),
       ...deprecationProblems({

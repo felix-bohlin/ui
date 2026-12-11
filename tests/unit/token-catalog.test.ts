@@ -1,10 +1,6 @@
-import { readFileSync } from "node:fs"
 import paletteSource from "@opui/css/theme.palette.css?raw"
 import themeSource from "@opui/css/theme.base.css?raw"
 import { describe, expect, expectTypeOf, test } from "vitest"
-import { stylesheets } from "../../scripts/build-tokens.mjs"
-import { stylesheetsOf } from "../../src/component-api/catalog"
-import type { ComponentApi } from "../../src/component-api/types"
 import { buildTokens } from "../../src/tokens/build"
 import { specTokens, tokenCatalog } from "../../src/tokens/catalog"
 import { specProblems } from "../../src/tokens/checks/entries"
@@ -19,7 +15,7 @@ import {
   renameProblems,
 } from "../../src/tokens/deprecated"
 import { localDefaults } from "../../src/tokens/local-defaults"
-import { TOKEN_SECTIONS } from "../../src/tokens/sections"
+import { tokenModel } from "../../src/tokens/model"
 import type { TokenEntry, TokenSection } from "../../src/tokens/spec"
 import { parseThemeTokens, setThemeToken } from "../../src/tokens/theme-css"
 
@@ -705,31 +701,6 @@ describe("the read check", () => {
 })
 
 describe("the tier check", () => {
-  test("keeps the repo's tiers, which follow the stylesheets that read each token", () => {
-    const apis = Object.entries(
-      import.meta.glob<ComponentApi>("../../src/component-api/*/api.ts", {
-        eager: true,
-        import: "default",
-      }),
-    )
-    expect(apis.length).toBeGreaterThan(50)
-    expect(
-      tierProblems({
-        components: apis.map(([file, api]) => ({
-          name: api.component,
-          page: api.page ?? file.split("/").at(-2)!,
-          stylesheets: stylesheetsOf(api),
-        })),
-        sections: TOKEN_SECTIONS,
-        sheets: stylesheets()
-          .filter((file: string) => !file.endsWith("/theme.palette.css"))
-          .map((file: string) => ({ css: readFileSync(file, "utf8"), file })),
-        themes: [themeSource, paletteSource],
-        tokens: tokenCatalog({ palette: paletteSource, theme: themeSource }),
-      }),
-    ).toEqual([])
-  })
-
   test("flags a global read by one component, a component token another component reads, mixed steps, a scale read and stale reasons", () => {
     const card = {
       key: "card",
@@ -1466,6 +1437,21 @@ describe("a deprecated name", () => {
     sheets: [{ css: sheet, file: "packages/opui/css/components/panel.css" }],
     theme,
     version: "6.1.0",
+  })
+
+  test("stays out of the token model the docs and the build read", () => {
+    const model = tokenModel({
+      deprecated,
+      palette: "",
+      sections,
+      theme: shimmed.theme,
+    })
+    expect(model.tokens).toEqual(
+      tokenModel({ deprecated, palette: "", sections, theme }).tokens,
+    )
+    expect(
+      model.tokens.find((token) => token.name === "--ui-border-width")?.value,
+    ).toBe("1px")
   })
 
   test("keeps its entry after the token it became, with an alias, while theme.base.css and the stylesheets read it as a fallback", () => {

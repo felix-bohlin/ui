@@ -182,6 +182,7 @@ test("a switch set to a value outside its options computes to what unset means, 
     "--ui-contrast",
     "--ui-control-disabled",
     "--ui-link-focus",
+    "--ui-toggle-button-checked",
   ])
   await page.evaluate(() => {
     const extra = document.createElement("div")

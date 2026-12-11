@@ -525,9 +525,9 @@ describe("the template printer", () => {
     tag: "p",
     type: "element",
   })
-  const branch = (consequent: MarkupNode[]): MarkupNode => ({
+  const branch = (consequent: MarkupNode[], test = "open"): MarkupNode => ({
     consequent,
-    test: "open",
+    test,
     type: "if",
   })
 
@@ -555,9 +555,9 @@ describe("the template printer", () => {
   test("Svelte renders a snippet without ?. inside the branch that tests it", () => {
     const outlet: MarkupNode = { fallback: [], name: "header", type: "slot" }
     const print = templatePrinter("svelte")
-    expect(
-      print([{ ...branch([outlet]), test: "header" }, outlet], undefined).code,
-    ).toBe("{#if header}\n{@render header()}\n{/if}{@render header?.()}")
+    expect(print([branch([outlet], "header"), outlet], undefined).code).toBe(
+      "{#if header}\n{@render header()}\n{/if}{@render header?.()}",
+    )
   })
 
   test("a hook claims a node before the printer does, and a rewrite reaches every value", () => {

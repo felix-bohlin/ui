@@ -5755,7 +5755,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
       name={name ?? field?.name}
     />
     ```
-- [ ] (1) Package: the Svelte emitter wraps every const of the Astro frontmatter in `$derived`, also one that is only read inside the `{#if}` of the slot it tests: Field declares nine, and `startId`, `endId`, `topId` and `bottomId` are each read only under `{#if start}`, `{#if end}`, `{#if top}` and `{#if bottom}` (`scripts/component-svelte.mjs:307`, `packages/opui/components/Field/Field.svelte:30-40`)
+- [ ] (1) Package: the Svelte emitter wraps every const of the Astro frontmatter in `$derived`, also one that is only read inside the `{#if}` of the slot it tests: Field declares nine, and `startId`, `endId`, `topId` and `bottomId` are each read only under `{#if start}`, `{#if end}`, `{#if top}` and `{#if bottom}` (`scripts/component-svelte.mjs:238`, `packages/opui/components/Field/Field.svelte:30-40`)
   - Summary: The Svelte Field keeps nine derived signals per instance where a hand-written one would keep two.
   - Recommended: Remove issue. The unread signals are never computed, so the saving is a few allocations per Field.
   - Fix: found by the census (TextField blind port, 2 derived signals per instance against 12 and 2.9% fewer bytes, which is noise) and re-read on the current Field, which replaced TextField. The census's other two small items are gone: the React Rating no longer passes a new `ref` to every radio, and the hand-written Vue Select went with Select. Inline a const in the template when every read sits inside a block that tests the slot or prop it reads.

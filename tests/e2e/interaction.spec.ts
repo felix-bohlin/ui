@@ -1561,6 +1561,33 @@ interaction(
 
 interaction(
   "control-group",
+  "Fields",
+  "a button beside a field takes the field's corners",
+  async ({ root }) => {
+    const group = root.locator(".ui-control-group").first()
+
+    await group.evaluate((element) => {
+      element.style.setProperty("--ui-button-radius", "1e5px")
+      element.style.setProperty("--ui-field-radius", "4px")
+    })
+    const [fieldCorner, buttonCorner] = await Promise.all([
+      group
+        .locator(":scope > .ui-field > .ui-field-container")
+        .evaluate(
+          (element) => getComputedStyle(element).borderStartStartRadius,
+        ),
+      group
+        .locator(":scope > .ui-button")
+        .evaluate((element) => getComputedStyle(element).borderStartEndRadius),
+    ])
+    expect(fieldCorner).toBe("4px")
+    expect(buttonCorner).toBe(fieldCorner)
+  },
+  ["html"],
+)
+
+interaction(
+  "control-group",
   "Variants",
   "a filled control border set on the group joins its buttons by their borders",
   async ({ root }) => {

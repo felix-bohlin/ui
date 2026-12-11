@@ -1,23 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
-import {
-  CHROMIUM_SELECTEDCONTENT_RESET,
-  ENGINE_BUGS,
-  FIREFOX_DOWNLOAD_NAVIGATE,
-  FIREFOX_SELF_RTL,
-  FIREFOX_STALE_FALLBACK_OPACITY,
-  FIREFOX_STICKY_ANCHOR_SCROLL,
-  WEBKIT_ARROW_FOCUS_SCROLL,
-  WEBKIT_HALF_PIXEL_ANCHOR,
-  WEBKIT_HIGHLIGHT_HIDDEN_TEXT,
-  WEBKIT_INNER_TEXT_HIDDEN_NODES,
-  WEBKIT_RADIO_NO_WRAP,
-  WEBKIT_RADIO_RTL_ARROWS,
-  WEBKIT_SELECTEDCONTENT_RESET,
-  WEBKIT_TOP_LAYER_ANCHOR,
-  failsIn,
-  type EngineBug,
-} from "../expectations"
+import { ENGINE_BUGS, textOf, failsIn, type EngineBug } from "../expectations"
 import { instantScrolling } from "./fixtures"
 
 const reproduced = new Set<EngineBug>()
@@ -25,7 +8,7 @@ const reproduced = new Set<EngineBug>()
 const repro = (bugs: EngineBug | EngineBug[], define: () => void) => {
   const all = [bugs].flat()
   for (const bug of all) reproduced.add(bug)
-  test.describe(all.join("; "), define)
+  test.describe(all.map(textOf).join("; "), define)
 }
 
 const placement = (page: Page) =>
@@ -58,24 +41,21 @@ const trigger = `<button id="trigger" commandfor="popover" command="toggle-popov
 
 test("every engine bug has a repro", () => {
   expect(
-    Object.values(ENGINE_BUGS)
-      .flat()
-      .filter((bug) => !reproduced.has(bug)),
+    ENGINE_BUGS.filter(({ name }) => !reproduced.has(name)).map(
+      ({ name }) => name,
+    ),
     "every engine bug in tests/expectations.ts needs a plain-HTML repro here, in a repro() block titled with it",
   ).toEqual([])
 })
 
-repro(WEBKIT_TOP_LAYER_ANCHOR, () => {
+repro("WEBKIT_TOP_LAYER_ANCHOR", () => {
   for (const container of ["modal dialog", "popover"]) {
     for (const scrolled of [false, true]) {
       test(`a popover anchored in a ${container} opens below its trigger ${scrolled ? "on a scrolled page" : "at the top of the page"}`, async ({
         browserName,
         page: tab,
       }) => {
-        failsIn(
-          browserName,
-          scrolled ? { webkit: WEBKIT_TOP_LAYER_ANCHOR } : {},
-        )
+        failsIn(browserName, scrolled ? "WEBKIT_TOP_LAYER_ANCHOR" : [])
         await tab.setContent(
           page(
             container === "popover"
@@ -107,12 +87,12 @@ repro(WEBKIT_TOP_LAYER_ANCHOR, () => {
   })
 })
 
-repro(FIREFOX_DOWNLOAD_NAVIGATE, () => {
+repro("FIREFOX_DOWNLOAD_NAVIGATE", () => {
   test("a link with download fires one navigate event, which carries the download", async ({
     browserName,
     page: tab,
   }) => {
-    failsIn(browserName, { firefox: FIREFOX_DOWNLOAD_NAVIGATE })
+    failsIn(browserName, "FIREFOX_DOWNLOAD_NAVIGATE")
     await tab.route("https://engines.test/**", (route) =>
       route.fulfill({
         body: `<!doctype html>
@@ -141,12 +121,12 @@ repro(FIREFOX_DOWNLOAD_NAVIGATE, () => {
   })
 })
 
-repro(FIREFOX_SELF_RTL, () => {
+repro("FIREFOX_SELF_RTL", () => {
   test("self- position-area keywords mirror in a right-to-left part of the page", async ({
     browserName,
     page: tab,
   }) => {
-    failsIn(browserName, { firefox: FIREFOX_SELF_RTL })
+    failsIn(browserName, "FIREFOX_SELF_RTL")
     await tab.setContent(
       page(
         `<div class="center" dir="rtl">${trigger}</div>`,
@@ -160,16 +140,13 @@ repro(FIREFOX_SELF_RTL, () => {
   })
 })
 
-repro(FIREFOX_STALE_FALLBACK_OPACITY, () => {
+repro("FIREFOX_STALE_FALLBACK_OPACITY", () => {
   for (const flipped of [false, true]) {
     test(`a popover a hover rule fades in reads the opacity it paints ${flipped ? "when a fallback flips it" : "in its first position"}`, async ({
       browserName,
       page: tab,
     }) => {
-      failsIn(
-        browserName,
-        flipped ? { firefox: FIREFOX_STALE_FALLBACK_OPACITY } : {},
-      )
+      failsIn(browserName, flipped ? "FIREFOX_STALE_FALLBACK_OPACITY" : [])
       await tab.setContent(`<!doctype html>
 <style>
   body { margin: 0 }
@@ -198,16 +175,13 @@ repro(FIREFOX_STALE_FALLBACK_OPACITY, () => {
   }
 })
 
-repro(FIREFOX_STICKY_ANCHOR_SCROLL, () => {
+repro("FIREFOX_STICKY_ANCHOR_SCROLL", () => {
   for (const scrolled of [false, true]) {
     test(`a fixed element anchored inside a sticky header lines up with it after a layout ${scrolled ? "on a scrolled page" : "at the top of the page"}`, async ({
       browserName,
       page: tab,
     }) => {
-      failsIn(
-        browserName,
-        scrolled ? { firefox: FIREFOX_STICKY_ANCHOR_SCROLL } : {},
-      )
+      failsIn(browserName, scrolled ? "FIREFOX_STICKY_ANCHOR_SCROLL" : [])
       await tab.setContent(`<!doctype html>
 <style>
   body { margin: 0 }
@@ -344,12 +318,12 @@ const radios = (count: number) =>
       `<input type="radio" name="group" id="radio-${index + 1}"${index === 0 ? " checked" : ""}><label for="radio-${index + 1}">Option ${index + 1}</label>`,
   ).join("")
 
-repro(WEBKIT_RADIO_NO_WRAP, () => {
+repro("WEBKIT_RADIO_NO_WRAP", () => {
   test("the arrow keys wrap from the last radio of a group to the first", async ({
     browserName,
     page: tab,
   }) => {
-    failsIn(browserName, { webkit: WEBKIT_RADIO_NO_WRAP })
+    failsIn(browserName, "WEBKIT_RADIO_NO_WRAP")
     await tab.setContent(`<!doctype html>${radios(3)}`)
     await tab.locator("label").last().click()
     await expect(tab.locator("#radio-3")).toBeChecked()
@@ -358,12 +332,12 @@ repro(WEBKIT_RADIO_NO_WRAP, () => {
   })
 })
 
-repro(WEBKIT_RADIO_RTL_ARROWS, () => {
+repro("WEBKIT_RADIO_RTL_ARROWS", () => {
   test("Left Arrow moves to the next radio of a right-to-left group", async ({
     browserName,
     page: tab,
   }) => {
-    failsIn(browserName, { webkit: WEBKIT_RADIO_RTL_ARROWS })
+    failsIn(browserName, "WEBKIT_RADIO_RTL_ARROWS")
     await tab.setContent(`<!doctype html><div dir="rtl">${radios(3)}</div>`)
     await tab.locator("label").first().click()
     await expect(tab.locator("#radio-1")).toBeChecked()
@@ -372,12 +346,12 @@ repro(WEBKIT_RADIO_RTL_ARROWS, () => {
   })
 })
 
-repro(WEBKIT_ARROW_FOCUS_SCROLL, () => {
+repro("WEBKIT_ARROW_FOCUS_SCROLL", () => {
   test("a scroll container scrolls to the clipped radio the arrow keys focus", async ({
     browserName,
     page: tab,
   }) => {
-    failsIn(browserName, { webkit: WEBKIT_ARROW_FOCUS_SCROLL })
+    failsIn(browserName, "WEBKIT_ARROW_FOCUS_SCROLL")
     await tab.setContent(`<!doctype html>
 <style>
   #strip { display: grid; grid-auto-columns: max-content; inline-size: 16rem; overflow-x: auto; position: relative }
@@ -464,13 +438,13 @@ const READERS = {
   ],
 }
 
-repro(WEBKIT_INNER_TEXT_HIDDEN_NODES, () => {
+repro("WEBKIT_INNER_TEXT_HIDDEN_NODES", () => {
   for (const [name, [spacedMarkup, tightMarkup]] of Object.entries(READERS)) {
     test(`${name} reads the same with and without the whitespace and comments between its elements`, async ({
       browserName,
       page: tab,
     }) => {
-      failsIn(browserName, { webkit: WEBKIT_INNER_TEXT_HIDDEN_NODES })
+      failsIn(browserName, "WEBKIT_INNER_TEXT_HIDDEN_NODES")
       await tab.setContent(readers(spacedMarkup, tightMarkup))
       await tab.evaluate(() => {
         for (const popover of document.querySelectorAll<HTMLElement>(
@@ -487,7 +461,7 @@ repro(WEBKIT_INNER_TEXT_HIDDEN_NODES, () => {
   }
 })
 
-repro(WEBKIT_HIGHLIGHT_HIDDEN_TEXT, () => {
+repro("WEBKIT_HIGHLIGHT_HIDDEN_TEXT", () => {
   for (const kind of ["Range", "StaticRange"]) {
     test(`a highlight with a ${kind} paints text that is shown after it was added`, async ({
       browserName,
@@ -495,7 +469,7 @@ repro(WEBKIT_HIGHLIGHT_HIDDEN_TEXT, () => {
     }) => {
       failsIn(
         browserName,
-        kind === "StaticRange" ? { webkit: WEBKIT_HIGHLIGHT_HIDDEN_TEXT } : {},
+        kind === "StaticRange" ? "WEBKIT_HIGHLIGHT_HIDDEN_TEXT" : [],
       )
       await tab.setContent(`<!doctype html>
 <style>
@@ -549,12 +523,12 @@ repro(WEBKIT_HIGHLIGHT_HIDDEN_TEXT, () => {
   }
 })
 
-repro(WEBKIT_HALF_PIXEL_ANCHOR, () => {
+repro("WEBKIT_HALF_PIXEL_ANCHOR", () => {
   test("a scroll container that scroll anchoring moved by half a pixel stays put while text outside it changes", async ({
     browserName,
     page: tab,
   }) => {
-    failsIn(browserName, { webkit: WEBKIT_HALF_PIXEL_ANCHOR })
+    failsIn(browserName, "WEBKIT_HALF_PIXEL_ANCHOR")
     await tab.setContent(`<!doctype html>
 <style>
   body { margin: 0 }
@@ -587,21 +561,20 @@ repro(WEBKIT_HALF_PIXEL_ANCHOR, () => {
   })
 })
 
-repro([CHROMIUM_SELECTEDCONTENT_RESET, WEBKIT_SELECTEDCONTENT_RESET], () => {
-  test("a form reset shows the default option in the selectedcontent of a customizable select", async ({
-    browser,
-    browserName,
-    page: tab,
-  }) => {
-    failsIn(
+repro(
+  ["CHROMIUM_SELECTEDCONTENT_RESET", "WEBKIT_SELECTEDCONTENT_RESET"],
+  () => {
+    test("a form reset shows the default option in the selectedcontent of a customizable select", async ({
+      browser,
       browserName,
-      {
-        chromium: CHROMIUM_SELECTEDCONTENT_RESET,
-        webkit: WEBKIT_SELECTEDCONTENT_RESET,
-      },
-      browser.version(),
-    )
-    await tab.setContent(`<!doctype html>
+      page: tab,
+    }) => {
+      failsIn(
+        browserName,
+        ["CHROMIUM_SELECTEDCONTENT_RESET", "WEBKIT_SELECTEDCONTENT_RESET"],
+        browser.version(),
+      )
+      await tab.setContent(`<!doctype html>
 <style>
   select, ::picker(select) { appearance: base-select }
 </style>
@@ -614,15 +587,16 @@ repro([CHROMIUM_SELECTEDCONTENT_RESET, WEBKIT_SELECTEDCONTENT_RESET], () => {
   </select>
   <button type="reset">Reset</button>
 </form>`)
-    test.skip(
-      !(await tab.evaluate(() => CSS.supports("appearance", "base-select"))),
-      "no customizable select in this engine",
-    )
-    await tab.locator("#fruit").click()
-    await tab.getByRole("option", { name: "Apple" }).click()
-    await expect(tab.locator("selectedcontent")).toHaveText("Apple")
-    await tab.getByRole("button", { name: "Reset" }).click()
-    await expect(tab.locator("#fruit")).toHaveValue("banana")
-    await expect(tab.locator("selectedcontent")).toHaveText("Banana")
-  })
-})
+      test.skip(
+        !(await tab.evaluate(() => CSS.supports("appearance", "base-select"))),
+        "no customizable select in this engine",
+      )
+      await tab.locator("#fruit").click()
+      await tab.getByRole("option", { name: "Apple" }).click()
+      await expect(tab.locator("selectedcontent")).toHaveText("Apple")
+      await tab.getByRole("button", { name: "Reset" }).click()
+      await expect(tab.locator("#fruit")).toHaveValue("banana")
+      await expect(tab.locator("selectedcontent")).toHaveText("Banana")
+    })
+  },
+)

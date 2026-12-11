@@ -38,6 +38,7 @@ export const LEDGERS = {
   },
   "tests/e2e/a11y-known-violations.json": {
     entries: "paths",
+    gone: "axe no longer reports",
     grows: "intended",
     holds: "Known axe violations still accepted",
     label: "Accessibility ledger",

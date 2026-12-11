@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { posix } from "node:path"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
-import { FIREFOX_DOWNLOAD_NAVIGATE, failsIn } from "../expectations"
+import { failsIn } from "../expectations"
 import { instantScrolling } from "./fixtures"
 
 const ORIGIN = "https://opui.test"
@@ -1085,7 +1085,7 @@ test("close-on-navigate.js keeps a drawer open on a click on a download link in 
   browserName,
   page,
 }) => {
-  failsIn(browserName, { firefox: FIREFOX_DOWNLOAD_NAVIGATE })
+  failsIn(browserName, "FIREFOX_DOWNLOAD_NAVIGATE")
   const { drawer, show } = await navigationDrawer(page)
   await show()
   const downloaded = page.waitForEvent("download")

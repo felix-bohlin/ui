@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { FIREFOX_SELF_RTL, failsIn } from "../expectations"
+import { failsIn } from "../expectations"
 import { openFixture } from "./fixtures"
 import {
   SCENARIOS,
@@ -35,7 +35,7 @@ test("a menu in a right-to-left part of the page opens from its trigger's right 
   browserName,
   page,
 }) => {
-  failsIn(browserName, { firefox: FIREFOX_SELF_RTL })
+  failsIn(browserName, "FIREFOX_SELF_RTL")
   await openFixture(page, "html", "stress/overlays")
   await run(page, { open: "rtl-menu" })
   const edges = () =>

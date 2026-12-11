@@ -1,12 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { expect, test, type Page } from "@playwright/test"
-import {
-  CHROMIUM_SELECTEDCONTENT_RESET,
-  expectation,
-  expectStill,
-  failsIn,
-  WEBKIT_SELECTEDCONTENT_RESET,
-} from "../expectations"
+import { expectation, expectStill, failsIn } from "../expectations"
 import { COMPONENTS, FRAMEWORKS, openFixture, type Framework } from "./fixtures"
 
 const examplesDir = new URL("../../src/component-examples/", import.meta.url)
@@ -135,10 +129,10 @@ for (const framework of FRAMEWORKS) {
     )
     failsIn(
       browserName,
-      {
-        ...(preselected && { chromium: CHROMIUM_SELECTEDCONTENT_RESET }),
-        webkit: WEBKIT_SELECTEDCONTENT_RESET,
-      },
+      [
+        ...(preselected ? (["CHROMIUM_SELECTEDCONTENT_RESET"] as const) : []),
+        "WEBKIT_SELECTEDCONTENT_RESET",
+      ],
       browser.version(),
     )
     for (const select of await selects.all()) {

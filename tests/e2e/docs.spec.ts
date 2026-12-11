@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 import { FRAMEWORK_IDS, PACKAGE_FRAMEWORK_IDS } from "../../src/utils/framework"
-import { FIREFOX_STICKY_ANCHOR_SCROLL, failsIn } from "../expectations"
+import { failsIn } from "../expectations"
 import {
   computed,
   instantScrolling,
@@ -859,7 +859,7 @@ test("a long section heading takes the content width, passes under the header li
   browserName,
   page,
 }) => {
-  failsIn(browserName, { firefox: FIREFOX_STICKY_ANCHOR_SCROLL })
+  failsIn(browserName, "FIREFOX_STICKY_ANCHOR_SCROLL")
   await page.setViewportSize({ height: 800, width: 1300 })
   await page.goto("/html/components/spinner/")
   await page.evaluate(() => document.fonts.ready)

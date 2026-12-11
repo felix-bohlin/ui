@@ -1,18 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import {
-  CHROMIUM_SELECTEDCONTENT_RESET,
   derivedExpectations,
   EXPECTED,
   expectation,
   expectations,
   expectStill,
-  FIXED_IN,
   playwrightBrowsers,
   shippedFixes,
+  textOf,
   unusedReasons,
-  WEBKIT_RADIO_NO_WRAP,
-  WEBKIT_TOP_LAYER_ANCHOR,
 } from "../expectations"
 
 const DERIVED = await derivedExpectations()
@@ -22,19 +19,19 @@ const SAMPLES = [
     app: "sveltekit",
     aspect: ["checkbox-bound", "radio-bound"],
     check: "native",
-    reason: WEBKIT_RADIO_NO_WRAP,
+    reason: "WEBKIT_RADIO_NO_WRAP",
   },
   {
     aspect: ["checkbox-bound", "radio-bound"],
     check: "native",
     framework: "svelte",
-    reason: WEBKIT_TOP_LAYER_ANCHOR,
+    reason: "WEBKIT_TOP_LAYER_ANCHOR",
   },
   {
     check: "example-text",
     engine: "webkit",
     example: "checkbox",
-    reason: WEBKIT_RADIO_NO_WRAP,
+    reason: "WEBKIT_RADIO_NO_WRAP",
   },
 ] as const
 
@@ -144,10 +141,7 @@ describe("the reasons", () => {
   test("a sample the check must flag: a reason nothing uses", () => {
     expect(unusedReasons([], [])).toContain("WEBKIT_RADIO_NO_WRAP")
     expect(
-      unusedReasons(
-        ["failsIn(browserName, { webkit: WEBKIT_RADIO_NO_WRAP })"],
-        [],
-      ),
+      unusedReasons(['failsIn(browserName, "WEBKIT_RADIO_NO_WRAP")'], []),
     ).not.toContain("WEBKIT_RADIO_NO_WRAP")
     expect(unusedReasons([], [...EXPECTED])).not.toContain("SVELTE_SPREAD")
   })
@@ -159,17 +153,23 @@ describe("the engine bugs fixed upstream", () => {
     expect(Object.keys(versions)).toEqual(
       expect.arrayContaining(["chromium", "firefox", "webkit"]),
     )
-    expect(shippedFixes(FIXED_IN, versions)).toEqual([])
+    expect(shippedFixes(versions)).toEqual([])
   })
 
   test("a sample the check must flag: a fix that Playwright's engine ships", () => {
     expect(
       shippedFixes(
-        { [CHROMIUM_SELECTEDCONTENT_RESET]: 153 },
         { chromium: "153.0.8010.12", firefox: "155.0", webkit: "26.6" },
+        [
+          {
+            engine: "chromium",
+            fixedIn: 153,
+            name: "CHROMIUM_SELECTEDCONTENT_RESET",
+          },
+        ],
       ),
     ).toEqual([
-      `Playwright runs chromium 153.0.8010.12, which fixes "${CHROMIUM_SELECTEDCONTENT_RESET}": remove the reason, its uses, its FIXED_IN version and its entry in src/upstream/`,
+      "Playwright runs chromium 153.0.8010.12, which fixes CHROMIUM_SELECTEDCONTENT_RESET: remove the reason, its uses, its fixedIn version and its entry in src/upstream/",
     ])
   })
 })
@@ -193,7 +193,7 @@ describe("the stale-entry check", () => {
       framework: "svelte",
     })
     expect(expectRecorder.failures).toEqual([
-      `native svelte radio-bound: WEBKIT_TOP_LAYER_ANCHOR no longer happens, so remove its entry from tests/expectations.ts (WEBKIT_TOP_LAYER_ANCHOR: ${WEBKIT_TOP_LAYER_ANCHOR})`,
+      `native svelte radio-bound: WEBKIT_TOP_LAYER_ANCHOR no longer happens, so remove its entry from tests/expectations.ts (WEBKIT_TOP_LAYER_ANCHOR: ${textOf("WEBKIT_TOP_LAYER_ANCHOR")})`,
     ])
   })
 

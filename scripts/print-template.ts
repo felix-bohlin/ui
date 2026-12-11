@@ -1,11 +1,14 @@
+import { parserOptions } from "@vue/compiler-dom"
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
   asFragment,
   code,
   type Fragment,
+  fragment,
   join,
   named,
+  needsOf,
   type Part,
   uses,
 } from "./component-fragment.ts"
@@ -15,39 +18,193 @@ import {
   sourceFileOf,
   unwrap,
 } from "./component-shared.mjs"
-import type {
-  Attribute,
-  EachNode,
-  ElementNode,
-  LoopHead,
-  MarkupNode,
-  SlotNode,
-  TextNode,
-  TextPart,
+import { attributeText, markupAttribute } from "./example-encoders.mjs"
+import {
+  atEdge,
+  type Attribute,
+  type EachNode,
+  type Edges,
+  type ElementNode,
+  type LoopHead,
+  type MarkupNode,
+  runLayout,
+  selfCloses,
+  type SlotNode,
+  type TextNode,
+  type TextPart,
 } from "./markup-nodes.ts"
-import {
-  renderedText as svelteRenderedText,
-  sourceText as svelteSourceText,
-  svelteAttribute,
-  svelteEach,
-  svelteElement,
-  svelteExpression,
-  svelteIf,
-  svelteRender,
-  svelteSnippet,
-} from "./print-svelte.ts"
-import {
-  slotInputs,
-  renderedText as vueRenderedText,
-  sourceText as vueSourceText,
-  vueAttribute,
-  vueBinding,
-  vueElement,
-  vueFor,
-  vueInterpolation,
-  vueSlot,
-  vueTemplate,
-} from "./print-vue.ts"
+const SVELTE_SPACE = '{" "}'
+
+const svelteSourceText = (node: TextNode) =>
+  node.value === " " ? SVELTE_SPACE : node.value
+
+const svelteRenderedText = (parts: readonly TextPart[], position: Edges) =>
+  parts
+    .map((part, at) => {
+      if (part.text !== undefined) return part.text
+      if (part.role !== "space") return runLayout(part)
+      return atEdge(parts, at, position) ? SVELTE_SPACE : " "
+    })
+    .join("")
+
+const NUMERIC_ATTRIBUTES = new Set([
+  "colspan",
+  "maxlength",
+  "minlength",
+  "rows",
+  "rowspan",
+  "span",
+  "tabindex",
+])
+
+const svelteAttribute = (node: ElementNode, item: Attribute, value?: Part) => {
+  if (item.kind === "boolean") return item.name
+  if (item.kind === "static") {
+    return node.component &&
+      NUMERIC_ATTRIBUTES.has(item.name) &&
+      /^-?\d+$/.test(item.value)
+      ? `${item.name}={${item.value}}`
+      : markupAttribute(item.name, item.value, true)
+  }
+  return code`${item.name}={${value ?? item.code}}`
+}
+
+const svelteExpression = (value: Part) => code`{${value}}`
+
+export const svelteRender = (
+  name: string,
+  { argument = "", optional = false } = {},
+) => `{@render ${name}${optional ? "?." : ""}(${argument})}`
+
+export const svelteSnippet = (name: string, content: Part) =>
+  code`{#snippet ${name}()}${content}{/snippet}`
+
+const svelteIf = (test: Part, consequent: Part, alternate?: Part) =>
+  alternate === undefined
+    ? code`{#if ${test}}${consequent}{/if}`
+    : code`{#if ${test}}${consequent}{:else}${alternate}{/if}`
+
+const svelteEach = ({ index, item, key, list }: LoopHead, body: Part) =>
+  code`{#each ${list} as ${item}${index ? `, ${index}` : ""} (${key})}${body}{/each}`
+
+const svelteElement = (
+  node: ElementNode,
+  {
+    attributes,
+    content = "",
+    rewrite = (value) => value,
+  }: { attributes: Part; content?: Part; rewrite?: (value: string) => Part },
+) => {
+  const tag = node.variable ? "svelte:element" : node.tag
+  const listed = asFragment(attributes)
+  const open = code`<${tag}${node.variable ? ` this={${node.tag}}` : ""}${listed.code ? code` ${listed}` : ""}`
+  const progress =
+    node.tag === "progress"
+      ? node.attributes.find(
+          (item) => item.kind === "expression" && item.name === "value",
+        )
+      : undefined
+  const keyed = (written: Part) =>
+    progress?.kind === "expression"
+      ? code`{#key ${rewrite(progress.code)} == null}\n${written}\n{/key}`
+      : written
+  return keyed(
+    selfCloses(node, asFragment(content).code, "foreign")
+      ? code`${open} />`
+      : code`${open}>${content}</${tag}>`,
+  )
+}
+
+const VUE_SPACE = '{{ " " }}'
+
+const vueSourceText = (node: TextNode) =>
+  node.value === " " || node.inline ? VUE_SPACE : node.value
+
+const vueRenderedText = (
+  parts: readonly TextPart[],
+  position: Edges & { between?: boolean; blank?: boolean },
+) =>
+  parts
+    .map((part, at) => {
+      if (part.text !== undefined) return part.text
+      if (part.role !== "space") return runLayout(part)
+      return position.between || (position.blank && atEdge(parts, at, position))
+        ? VUE_SPACE
+        : " "
+    })
+    .join("")
+
+export const vueSlot = (name: string) =>
+  name.includes("-") ? `['${name}']` : `.${name}`
+
+const vueInterpolation = (value: Part) => code`{{ ${value} }}`
+
+const escaped = (value: Part) => {
+  const written = asFragment(value)
+  return fragment(attributeText(written.code), needsOf([written]))
+}
+
+export const vueBinding = (attribute: string, value: Part) =>
+  code`${attribute}="${escaped(value)}"`
+
+export const vueAttribute = (
+  item: Attribute,
+  value?: Part,
+  { slotted = false } = {},
+) => {
+  if (item.kind === "boolean") return item.name
+  if (item.kind === "static") {
+    return slotted && item.name === "value"
+      ? vueBinding(
+          ":value.attr",
+          `'${item.value.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}'`,
+        )
+      : markupAttribute(item.name, item.value, false)
+  }
+  return vueBinding(`:${item.name}`, value ?? item.code)
+}
+
+const vueFor = ({ index, item, key, list }: LoopHead) =>
+  code`${vueBinding("v-for", code`${index ? `(${item}, ${index})` : item} in ${list}`)} ${vueBinding(":key", key)}`
+
+const vueTemplate = (clause: Part, content: Part) =>
+  code`<template ${clause}>${content}</template>`
+
+const { isNativeTag } = parserOptions
+if (!isNativeTag) {
+  throw new Error("@vue/compiler-dom no longer sets parserOptions.isNativeTag")
+}
+
+const slotInputs = (children: readonly MarkupNode[]): Set<ElementNode> =>
+  new Set(
+    children.flatMap((child) =>
+      child.type === "fragment"
+        ? [...slotInputs(child.children)]
+        : child.type === "element" &&
+            child.tag === "input" &&
+            !child.component &&
+            !child.attributes.some((item) => item.name === "readonly")
+          ? [child]
+          : [],
+    ),
+  )
+
+const vueElement = (
+  node: ElementNode,
+  {
+    attributes,
+    content = "",
+    is = node.tag,
+  }: { attributes: Part; content?: Part; is?: Part },
+) => {
+  const named = !node.component && !isNativeTag(node.tag)
+  const tag = node.variable || named ? "component" : node.tag
+  const listed = asFragment(attributes)
+  const open = code`<${tag}${node.variable ? code` ${vueBinding(":is", is)}` : named ? ` is="${node.tag}"` : ""}${listed.code ? code` ${listed}` : ""}`
+  return selfCloses(node, asFragment(content).code, "foreign")
+    ? code`${open} />`
+    : code`${open}>${content}</${tag}>`
+}
 
 type Paired = {
   alternate: readonly Part[]
@@ -260,13 +417,11 @@ export const templatePrinter = <Scope>(
         ? vueElement(node, {
             attributes: join(list, " "),
             content,
-            emptyElements: "foreign",
             is: node.variable ? tag(node, scope) : undefined,
           })
         : svelteElement(node, {
             attributes: join(list, " "),
             content,
-            emptyElements: "foreign",
             rewrite: (source) => rewrite(source, scope),
           })
     if (!("test" in listed)) {

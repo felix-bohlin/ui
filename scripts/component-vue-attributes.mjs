@@ -1,0 +1,126 @@
+import { objectCode, objectMembers } from "./component-emit.mjs"
+import {
+  asFragment,
+  code,
+  fragment,
+  join,
+  named,
+  needsOf,
+  uses,
+} from "./component-fragment.ts"
+import { unsupported } from "./component-shared.mjs"
+import { vueBinding } from "./print-template.ts"
+
+const OBJECT = { shorthand: false }
+
+const folded = (entry) => {
+  if (entry.kind !== "object" || entry.members === undefined) return entry
+  const printable = entry.members.map((member) =>
+    member.spread === undefined
+      ? { code: asFragment(member.code).code, key: member.key }
+      : { spread: asFragment(member.spread).code },
+  )
+  return {
+    kind: "object",
+    members: objectMembers(printable, OBJECT),
+    value: fragment(
+      objectCode(printable, OBJECT),
+      needsOf(entry.members.map((member) => member.spread ?? member.code)),
+    ),
+  }
+}
+
+const led = (entries) => {
+  const lead = entries.find((entry) => entry.leads)
+  const at = entries.findIndex(
+    (entry) => entry.kind === "object" && !entry.leads,
+  )
+  if (lead === undefined || at === -1) return entries
+  const { value } = entries[at]
+  return entries
+    .filter((entry) => entry !== lead)
+    .map((entry) =>
+      entry === entries[at]
+        ? {
+            kind: "object",
+            members: [`...${lead.value.code}`, `...${asFragment(value).code}`],
+            value: code`{ ...${lead.value}, ...${value} }`,
+          }
+        : entry,
+    )
+}
+
+const emptyValue = (entry) =>
+  entry.kind === "bind" && entry.name === ":class" && entry.empty
+    ? uses(code`classAttrs(${entry.value})`, named("../cx", "classAttrs"))
+    : entry.kind === "bind" && entry.name === ":style"
+      ? uses(code`styleAttrs(${entry.value})`, named("../style", "styleAttrs"))
+      : undefined
+
+const withEmptiesMerged = (entries, file) => {
+  const omitted = entries.flatMap((entry, at) => {
+    const value = emptyValue(entry)
+    return value ? [{ at, styled: entry.name === ":style", value }] : []
+  })
+  if (omitted.length === 0) return entries
+  const objects = entries.filter((entry) => entry.kind === "object")
+  if (objects.length > 1) {
+    throw unsupported(
+      "BC501",
+      file,
+      `a class list or style that can be empty next to ${objects.length} v-bind objects`,
+    )
+  }
+  const [object] = objects
+  const values = omitted.map(({ value }) => value)
+  const spreads = join(
+    values.map((value) => code`...${value}`),
+    ", ",
+  )
+  const place = object ? entries.indexOf(object) : omitted[0].at
+  const value = !object
+    ? values.length === 1
+      ? values[0]
+      : code`{ ${spreads} }`
+    : omitted.some(({ styled }) => styled)
+      ? uses(
+          code`mergeProps(${join(
+            [...omitted, { at: place, value: object.value }]
+              .toSorted((a, b) => a.at - b.at)
+              .map((entry) => entry.value),
+            ", ",
+          )})`,
+          named("vue", "mergeProps"),
+        )
+      : code`{ ${
+          object.members
+            ? fragment(object.members.join(", "), needsOf([object.value]))
+            : code`...${object.value}`
+        }, ${spreads} }`
+  const dropped = new Set(omitted.map(({ at }) => at))
+  return entries
+    .map((entry, index) =>
+      index === place ? { kind: "object", value } : entry,
+    )
+    .filter((_, index) => index === place || !dropped.has(index))
+}
+
+const printed = (entry) =>
+  entry.kind === "text"
+    ? asFragment(entry.part)
+    : entry.kind === "object"
+      ? vueBinding("v-bind", entry.value)
+      : vueBinding(entry.name, entry.value)
+
+export const vueAttributeList = (entries, file) =>
+  withEmptiesMerged(
+    led(
+      entries
+        .map(folded)
+        .filter(
+          (entry) =>
+            entry.kind !== "text" || asFragment(entry.part).code !== "",
+        ),
+    ),
+    file,
+  ).map(printed)

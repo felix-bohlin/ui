@@ -205,8 +205,8 @@ describe("stale", () => {
     expect(() => stale("package.json", [], source)).toThrow(
       "package.json is not a ledger: add it to LEDGERS in scripts/ledgers.mjs",
     )
-    expect(() => stale(A11Y, [], source)).toThrow(
-      `${A11Y} has no stale-entry check`,
+    expect(() => stale(CSS_VARS, [], source)).toThrow(
+      `${CSS_VARS} has no stale-entry check`,
     )
   })
 

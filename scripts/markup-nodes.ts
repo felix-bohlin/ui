@@ -1,4 +1,3 @@
-import type { Part } from "./component-fragment.ts"
 import { VOID_ELEMENTS } from "./html-tokens.mjs"
 
 export type Attribute =
@@ -92,12 +91,6 @@ export const attributeNode = (
 }
 
 export type EmptyElements = keyof typeof EMPTY_ELEMENTS
-
-export type ElementParts = {
-  attributes: Part
-  content?: Part
-  emptyElements: EmptyElements
-}
 
 const EMPTY_ELEMENTS = {
   components: (node: ElementNode) => !!(node.component || node.variable),

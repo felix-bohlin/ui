@@ -14,7 +14,7 @@ import {
   nunjucksText,
   nunjucksValue,
 } from "./component-nunjucks-expression.mjs"
-import { boundComponents } from "./component-models.mjs"
+import { boundComponents } from "./component-reader.mjs"
 import { unwrap } from "./component-shared.mjs"
 import {
   attributeText,
@@ -59,8 +59,11 @@ import {
   jsxPrinter,
   renderedText as jsxRenderedText,
 } from "./print-jsx.mjs"
-import { svelteRender, svelteSnippet } from "./print-svelte.ts"
-import { templatePrinter } from "./print-template.ts"
+import {
+  svelteRender,
+  svelteSnippet,
+  templatePrinter,
+} from "./print-template.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const componentsDir = join(root, "packages/opui/components")

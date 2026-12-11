@@ -11,6 +11,7 @@ import {
   settle,
   stubExternalHosts,
 } from "./fixtures"
+import { stale } from "../../scripts/ledgers.mjs"
 
 const KNOWN_VIOLATIONS_FILE = new URL(
   "./a11y-known-violations.json",
@@ -124,24 +125,13 @@ for (const component of TARGETS) {
       })),
     ).toEqual([])
 
-    const fixed = Object.entries(known)
-      .filter(([key]) => present.has(key))
-      .flatMap(([key, rules]) =>
-        rules
-          .filter((rule) => !found.get(key)?.has(rule))
-          .map((rule) => `${key}: ${rule}`),
-      )
     expect(
-      fixed,
-      `fixed violations; remove them from a11y-known-violations.json`,
-    ).toEqual([])
-
-    const stale = Object.keys(known).filter(
-      (key) => within(key, prefix) && !present.has(key),
-    )
-    expect(
-      stale,
-      `examples that no longer exist; remove them from a11y-known-violations.json`,
+      stale(
+        "tests/e2e/a11y-known-violations.json",
+        (_: string, [key, rule]: string[]) =>
+          !within(key, prefix) ||
+          (present.has(key) && !!found.get(key)?.has(rule)),
+      ),
     ).toEqual([])
   })
 }

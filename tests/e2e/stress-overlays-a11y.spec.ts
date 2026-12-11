@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
-import { FIREFOX_STALE_FALLBACK_OPACITY, failsIn } from "../expectations"
+import { failsIn } from "../expectations"
 import { axeNodes, computed, openFixture } from "./fixtures"
 import {
   SCENARIOS,
@@ -17,10 +17,11 @@ for (const { axeFailingIn, name, skipAxe, steps } of SCENARIOS) {
     failsIn(browserName, axeFailingIn)
     await openFixture(page, "html", "stress/overlays")
     await needsSelect(page, steps)
-    const fading =
-      axeFailingIn?.firefox === FIREFOX_STALE_FALLBACK_OPACITY
-        ? page.locator(id(opened(steps).at(-1) ?? ""))
-        : undefined
+    const fading = [axeFailingIn ?? []]
+      .flat()
+      .includes("FIREFOX_STALE_FALLBACK_OPACITY")
+      ? page.locator(id(opened(steps).at(-1) ?? ""))
+      : undefined
     await fading?.evaluate((tooltip: HTMLElement) => {
       const read = () => {
         tooltip.getBoundingClientRect()

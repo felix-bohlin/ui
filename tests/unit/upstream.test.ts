@@ -7,19 +7,8 @@ import { upstreamProblems } from "../../src/upstream/check"
 import { cases, upstreamBugs } from "../../src/upstream/index"
 import type { UpstreamBug } from "../../src/upstream/types"
 import { parseTodo } from "../../src/utils/todo"
-import * as expectations from "../expectations"
+import { ENGINE_BUGS } from "../expectations"
 import allowlist from "./framework-diagnostics-allowlist.json"
-
-const engineBugs = Object.entries(expectations.ENGINE_BUGS).flatMap(
-  ([engine, reasons]) =>
-    reasons.map((reason) => ({
-      engine: engine as keyof typeof expectations.ENGINE_BUGS,
-      fixedIn: expectations.FIXED_IN[reason],
-      name: Object.entries(expectations).find(
-        ([, value]) => value === reason,
-      )![0],
-    })),
-)
 
 const COMPAT = "packages/opui/css/compat"
 
@@ -70,7 +59,7 @@ test("every upstream bug the repo works around has one complete entry in src/ups
     upstreamProblems(upstreamBugs, {
       cases,
       diagnostics: Object.keys(allowlist),
-      engineBugs,
+      engineBugs: ENGINE_BUGS,
       engineGates: engineGates(),
       openTodos,
       toolingTests: toolingTests(),
@@ -173,13 +162,13 @@ test("the upstream check flags a registry out of step with the repo", () => {
   ).toEqual([
     "webkit-a: two entries share this id: give each its own",
     'chromium-k: tracks CHROMIUM_K, a chromium bug, so file it on issues.chromium.org: set tracker.kind to "chromium"',
-    'chromium-k: is "fixed upstream", but FIXED_IN in tests/expectations.ts has no chromium version for CHROMIUM_K: add the one that fixes it, so its repro expects the failure only in older versions',
-    'chromium-l: tracks CHROMIUM_L, which FIXED_IN in tests/expectations.ts says chromium 158 fixes: set status to "fixed upstream"',
+    'chromium-k: is "fixed upstream", but CHROMIUM_K in tests/expectations.ts has no fixedIn: add the chromium version that fixes it, so its repro expects the failure only in older versions',
+    'chromium-l: tracks CHROMIUM_L, whose fixedIn in tests/expectations.ts says chromium 158 fixes it: set status to "fixed upstream"',
     'FIREFOX_C: 0 entries in src/upstream/ track this engine bug of tests/expectations.ts: give it exactly one, with tracks: { engineBug: "FIREFOX_C" }',
     'WEBKIT_A: 2 entries in src/upstream/ track this engine bug of tests/expectations.ts: give it exactly one, with tracks: { engineBug: "WEBKIT_A" }',
     'webkit-a: tracks WEBKIT_A, a webkit bug, so file it on bugs.webkit.org: set tracker.kind to "webkit"',
     '"Vue breaks": 0 entries in src/upstream/ track this test of tests/unit/tooling-bugs.test.ts: give it exactly one, with tracks: { test } set to its title',
-    "firefox-b: tracks FIREFOX_B, which ENGINE_BUGS in tests/expectations.ts doesn't list: add it there with a repro in tests/e2e/engines.spec.ts, or remove the entry once the engine has fixed it",
+    "firefox-b: tracks FIREFOX_B, which no reason in tests/expectations.ts names with an engine: add it to REASONS with its engine and a repro in tests/e2e/engines.spec.ts, or remove the entry once the engine has fixed it",
     "firefox-b: an engine bug's test case is one page: name it src/upstream/cases/firefox-b/index.html",
     'nunjucks-c: tracks "Nunjucks gone", which tests/unit/tooling-bugs.test.ts doesn\'t have: track its title, or remove the entry once the dependency has fixed it',
     'nunjucks-c: is "to file" without a test case: add its files in src/upstream/cases/nunjucks-c/',

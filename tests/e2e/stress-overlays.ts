@@ -1,11 +1,6 @@
 import { expect } from "@playwright/test"
 import type { Page } from "@playwright/test"
-import {
-  FIREFOX_SELF_RTL,
-  FIREFOX_STALE_FALLBACK_OPACITY,
-  WEBKIT_TOP_LAYER_ANCHOR,
-  type EngineBugs,
-} from "../expectations"
+import { type EngineBug } from "../expectations"
 import { needs, settle } from "./fixtures"
 
 type Step =
@@ -16,8 +11,8 @@ type Step =
   | { select: string }
 
 export type Scenario = {
-  axeFailingIn?: EngineBugs
-  failingIn?: EngineBugs
+  axeFailingIn?: EngineBug | EngineBug[]
+  failingIn?: EngineBug | EngineBug[]
   name: string
   skipAxe?: string
   steps: Step[]
@@ -165,7 +160,7 @@ export const SCENARIOS: Scenario[] = [
     top: `${id(`side-${side}`)} > .ui-footer`,
   })),
   {
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "menu in block end drawer footer",
     steps: [open("side-block-end"), open("side-block-end-menu")],
     top: id("side-block-end-menu"),
@@ -185,7 +180,7 @@ export const SCENARIOS: Scenario[] = [
     top: id("edge-top-start"),
   },
   {
-    axeFailingIn: { firefox: FIREFOX_STALE_FALLBACK_OPACITY },
+    axeFailingIn: "FIREFOX_STALE_FALLBACK_OPACITY",
     name: "tooltip at top start",
     steps: [
       scroll("edge-top-start-tooltip", "start"),
@@ -233,27 +228,27 @@ export const SCENARIOS: Scenario[] = [
     top: id("edge-bottom-end-tooltip"),
   },
   {
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "inline start submenu at the start edge",
     steps: [open("sub-view"), open("sub-view-zoom")],
     top: id("sub-view-zoom"),
   },
   {
-    axeFailingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    axeFailingIn: "WEBKIT_TOP_LAYER_ANCHOR",
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "second level submenu",
     steps: [open("sub-file"), open("sub-file-export"), open("sub-file-image")],
     top: id("sub-file-image"),
   },
   {
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "submenu at the end edge",
     steps: [open("sub-edit"), open("sub-edit-transform")],
     top: id("sub-edit-transform"),
   },
   {
-    axeFailingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    axeFailingIn: "WEBKIT_TOP_LAYER_ANCHOR",
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "second level submenu at the end edge",
     steps: [
       open("sub-edit"),
@@ -308,7 +303,7 @@ export const SCENARIOS: Scenario[] = [
     })),
   ),
   {
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "split button menu in dialog footer",
     steps: [open("split-dialog"), open("split-dialog-menu")],
     top: id("split-dialog-menu"),
@@ -319,7 +314,7 @@ export const SCENARIOS: Scenario[] = [
     top: id("split-drawer-outlined"),
   },
   {
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "filled split button menu in block end drawer footer",
     steps: [open("split-drawer"), open("split-drawer-filled")],
     top: id("split-drawer-filled"),
@@ -347,7 +342,7 @@ export const SCENARIOS: Scenario[] = [
     top: id("table-sticky-menu-4"),
   },
   {
-    axeFailingIn: { firefox: FIREFOX_STALE_FALLBACK_OPACITY },
+    axeFailingIn: "FIREFOX_STALE_FALLBACK_OPACITY",
     name: "row tooltip over a sticky header",
     steps: [
       scroll("table-sticky-menu-1", "center"),
@@ -391,46 +386,46 @@ export const SCENARIOS: Scenario[] = [
     top: id("toolbar-menu"),
   },
   {
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "tooltip on a square button in a dialog",
     steps: [open("toolbar-dialog"), hover("toolbar-dialog-tip-align-left")],
     top: id("toolbar-dialog-tip-align-left"),
   },
   {
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "tooltip on an aria-disabled rounded button in a dialog",
     steps: [open("toolbar-dialog"), hover("toolbar-dialog-tip-clear")],
     top: id("toolbar-dialog-tip-clear"),
   },
   {
-    axeFailingIn: { firefox: FIREFOX_STALE_FALLBACK_OPACITY },
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    axeFailingIn: "FIREFOX_STALE_FALLBACK_OPACITY",
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "tooltip on a square button in a drawer header",
     steps: [open("toolbar-drawer"), hover("toolbar-drawer-tip-edit")],
     top: id("toolbar-drawer-tip-edit"),
   },
   {
-    axeFailingIn: { firefox: FIREFOX_STALE_FALLBACK_OPACITY },
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    axeFailingIn: "FIREFOX_STALE_FALLBACK_OPACITY",
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "tooltip on an aria-disabled button in a drawer header",
     steps: [open("toolbar-drawer"), hover("toolbar-drawer-tip-share")],
     top: id("toolbar-drawer-tip-share"),
   },
   {
-    axeFailingIn: { firefox: FIREFOX_STALE_FALLBACK_OPACITY },
-    failingIn: { webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    axeFailingIn: "FIREFOX_STALE_FALLBACK_OPACITY",
+    failingIn: "WEBKIT_TOP_LAYER_ANCHOR",
     name: "tooltip on the close button at the drawer edge",
     steps: [open("toolbar-drawer"), hover("toolbar-drawer-tip-close")],
     top: id("toolbar-drawer-tip-close"),
   },
   {
-    failingIn: { firefox: FIREFOX_SELF_RTL },
+    failingIn: "FIREFOX_SELF_RTL",
     name: "rtl menu",
     steps: [open("rtl-menu")],
     top: id("rtl-menu"),
   },
   {
-    failingIn: { firefox: FIREFOX_SELF_RTL, webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: ["FIREFOX_SELF_RTL", "WEBKIT_TOP_LAYER_ANCHOR"],
     name: "rtl submenu",
     steps: [open("rtl-menu"), open("rtl-submenu")],
     top: id("rtl-submenu"),
@@ -461,7 +456,7 @@ export const SCENARIOS: Scenario[] = [
     top: id("rtl-drawer-end"),
   },
   {
-    failingIn: { firefox: FIREFOX_SELF_RTL, webkit: WEBKIT_TOP_LAYER_ANCHOR },
+    failingIn: ["FIREFOX_SELF_RTL", "WEBKIT_TOP_LAYER_ANCHOR"],
     name: "rtl menu in drawer",
     steps: [open("rtl-drawer-start"), open("rtl-drawer-menu")],
     top: id("rtl-drawer-menu"),

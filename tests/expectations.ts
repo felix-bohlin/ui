@@ -284,12 +284,12 @@ const filesIn = (dir: URL, folder: string, extension: string) =>
 
 export const derivedExpectations = async (): Promise<Expectation[]> => {
   const [
-    { namedComponent },
+    { meaningOf, need },
     { customTagsOf },
     { hydratingRoots },
     { htmlMarkup },
   ] = await Promise.all([
-    import("../scripts/build-components.mjs"),
+    import("../scripts/component-meaning.mjs"),
     import("../scripts/component-analysis.mjs"),
     import("../scripts/component-emit.mjs"),
     import("./unit/example-markup"),
@@ -297,10 +297,11 @@ export const derivedExpectations = async (): Promise<Expectation[]> => {
   const hydrating = new Map<string, string[]>()
   for (const folder of foldersIn(COMPONENTS_DIR)) {
     for (const file of filesIn(COMPONENTS_DIR, folder, ".astro")) {
-      const component = await namedComponent(
+      const meaning = await meaningOf(
         readFileSync(new URL(`${folder}/${file}`, COMPONENTS_DIR), "utf8"),
         `packages/opui/components/${folder}/${file}`,
       )
+      const component = { ...meaning, ...need(meaning.typeFacts) }
       const tags = [...hydratingRoots(component).keys()].flatMap((node) =>
         customTagsOf(component, node),
       )

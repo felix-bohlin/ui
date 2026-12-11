@@ -6,7 +6,6 @@ import {
   generate,
   handWrittenProblems,
   loadApis,
-  namedComponent,
   PORTS,
   readComponent,
   readHandWritten,
@@ -19,6 +18,7 @@ import {
   needsOf,
   type Part,
 } from "../../scripts/component-fragment.ts"
+import { meaningOf } from "../../scripts/component-meaning.mjs"
 import {
   bindingFor,
   bindingOf,
@@ -3091,7 +3091,7 @@ describe("model kinds", () => {
     async (kind) => {
       const { sample, ...expected } = CONTRACTS[kind as keyof typeof CONTRACTS]
       const file = `packages/opui/components/${sample}.astro`
-      const component = await namedComponent(readFileSync(file, "utf8"), file)
+      const component = await meaningOf(readFileSync(file, "utf8"), file)
       const binding = bindingIn(component)
       expect(binding.kind).toBe(kind)
       for (const framework of HYDRATED_FRAMEWORK_IDS) {
@@ -3346,4 +3346,14 @@ test.each([
   ["$attrs.class", true],
 ])("a class list %s may be empty: %s", (code, empty) => {
   expect(classMayBeEmpty(code)).toBe(empty)
+})
+
+test("the meaning of a component on disk is read once for its ports and its Nunjucks macro", async () => {
+  const file = "packages/opui/components/Button/Button.astro"
+  const source = readFileSync(file, "utf8")
+  const meaning = meaningOf(source, file)
+  expect(meaningOf(source, file)).toBe(meaning)
+  expect(meaningOf(source, file, { api: undefined })).not.toBe(meaning)
+  const { component } = await compileComponent(source, file)
+  expect(component.tree).toBe((await meaning).tree)
 })

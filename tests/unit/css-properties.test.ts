@@ -1,19 +1,16 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { expect, test } from "vitest"
-import {
-  declaredProperties,
-  stripComments,
-} from "../../src/utils/package-source"
+import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
+import { SHARED_SHEETS } from "../../scripts/shared-sheets.mjs"
+import { nameProblem } from "../../src/tokens/token-names"
+import { stripComments } from "../../src/utils/package-source"
 import { themeTokens } from "../../src/utils/theme-tokens"
 
 const sheets = [
   ...readdirSync("packages/opui/css/components").map(
     (file) => `packages/opui/css/components/${file}`,
   ),
-  ...readdirSync("packages/opui/core").map(
-    (file) => `packages/opui/core/${file}`,
-  ),
-  "packages/opui/css/theme.css",
+  ...SHARED_SHEETS,
 ].filter((file) => file.endsWith(".css"))
 
 const components = [
@@ -28,9 +25,9 @@ const sources = sheets.map((file) => stripComments(readFileSync(file, "utf8")))
 
 const names = new Set(
   sources.flatMap((source) =>
-    declaredProperties(source).filter((name) =>
-      /^--(?:_|ui-)[a-z0-9-]+$/.test(name),
-    ),
+    scanStylesheet(source)
+      .declarations.map(({ property }) => property)
+      .filter((name) => /^--(?:_|ui-)[a-z0-9-]+$/.test(name)),
   ),
 )
 
@@ -80,16 +77,8 @@ const problem = (name: string) => {
   ) {
     return "say what the color paints: -bg-color, -text-color or -border-color"
   }
-  if (
-    name.startsWith("--ui-") &&
-    !SUFFIX.test(name.replace(/-(x-small|small|large|filled)$/, ""))
-  ) {
-    return "end in the property it sets, a value type, -accent, -strength or -lightness"
-  }
+  return nameProblem(name)
 }
-
-const SUFFIX =
-  /-(bg-color|text-color|border-color|size|radius|gap|shadow|(margin|padding)(-(block|inline)(-start|-end)?)?|font-size|font-weight|line-height|opacity|text-align|position-area|blur|offset|inset|translate|hover|focus|checked|edge|border-width|accent|on-accent|strength|lightness)$/
 
 test.each([
   ["--_height", "use -block-size or -inline-size"],
@@ -354,21 +343,22 @@ test("samples the space step rule must flag and must keep", () => {
   ).toEqual([undefined, undefined, undefined])
 })
 
-const ACCENT_GUARDS = [
+const PUBLIC_LIMITS = [
   "--ui-control-accent-max-chroma-dark",
   "--ui-control-accent-min-lightness-dark",
+  "--ui-intent-fill-max-lightness",
 ]
 
 const limitProblem = (name: string) =>
   name.startsWith("--ui-") &&
   /-(max|min)-(chroma|lightness)(-dark|-light)?$/.test(name) &&
-  !ACCENT_GUARDS.includes(name)
-    ? `${name} is a limit of the contrast engine: name it --_ui-${name.slice("--ui-".length)}, private to theme.css, and give components a role that holds the limited color`
+  !PUBLIC_LIMITS.includes(name)
+    ? `${name} is a limit of the contrast engine: name it --_ui-${name.slice("--ui-".length)}, private to theme.base.css, and give components a role that holds the limited color`
     : undefined
 
-test("the contrast engine's limits are private, but for the two accent guards", () => {
+test("the contrast engine's limits are private, but for the two accent guards and the intent fill cap", () => {
   const names = themeTokens().map((token) => token.name)
-  expect(names).toEqual(expect.arrayContaining(ACCENT_GUARDS))
+  expect(names).toEqual(expect.arrayContaining(PUBLIC_LIMITS))
   expect(names.map(limitProblem).filter(Boolean)).toEqual([])
 })
 
@@ -379,9 +369,9 @@ test("samples the limit rule must flag and must keep", () => {
   expect(limitProblem("--ui-primary-min-lightness-dark")).toBeDefined()
   expect(
     [
-      ...ACCENT_GUARDS,
+      ...PUBLIC_LIMITS,
       "--_ui-text-max-lightness",
       "--ui-fluid-max-inline-size",
     ].map(limitProblem),
-  ).toEqual([undefined, undefined, undefined, undefined])
+  ).toEqual([undefined, undefined, undefined, undefined, undefined])
 })

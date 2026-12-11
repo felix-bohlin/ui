@@ -24,10 +24,6 @@ const cssSources = import.meta.glob<string>(
   "../../../packages/opui/css/components/*.css",
   { eager: true, import: "default", query: "?raw" },
 )
-const jsSources = import.meta.glob<string>(
-  "../../../packages/opui/css/js/*.js",
-  { eager: true, import: "default", query: "?raw" },
-)
 const elementSources = import.meta.glob<string>(
   "../../../packages/opui/elements/**/*.js",
   { eager: true, import: "default", query: "?raw" },
@@ -62,7 +58,6 @@ const layers = [
   { core: false, label: "Astro components", sources: astroSources },
   { core: true, label: "Component CSS", sources: cssSources },
   { core: true, label: "Custom elements", sources: elementSources },
-  { core: true, label: "Init helpers", sources: jsSources },
   { core: false, label: "Nunjucks macros", sources: nunjucksSources },
   { core: false, label: "React components", sources: reactSources },
   { core: false, label: "Solid components", sources: solidSources },

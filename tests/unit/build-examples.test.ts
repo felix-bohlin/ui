@@ -1,3 +1,4 @@
+import { load } from "../../scripts/ledgers.mjs"
 import { readFileSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { compile as compileSvelte } from "svelte/compiler"
@@ -19,7 +20,6 @@ import {
   astroSourceOf,
   generatedTargets,
   handWrittenProblems,
-  readHandWritten,
   staleProblems,
   TARGETS,
 } from "../../scripts/example-targets.mjs"
@@ -38,7 +38,7 @@ const keys = Object.keys(sources)
   .map((path) => path.slice(EXAMPLES.length, -".astro".length))
   .toSorted()
 
-const handWritten = readHandWritten()
+const handWritten = load("scripts/hand-written-examples.json")
 const tags = await elementTags()
 const committed = (file: string) => {
   try {
@@ -780,7 +780,7 @@ describe("HTML", () => {
       'import "opui-css/elements/toaster.js"',
     ])
     expect(imports("<input data-indeterminate>")).toEqual([
-      'import "opui-css/css/js/checkbox.js"',
+      'import "opui-css/elements/checkbox.js"',
     ])
     expect(
       imports(
@@ -827,7 +827,7 @@ describe("HTML", () => {
       ),
     ).toEqual([
       'import "opui-css/elements/select-all.js"',
-      'import "opui-css/css/js/checkbox.js"',
+      'import "opui-css/elements/checkbox.js"',
     ])
   })
 
@@ -1231,23 +1231,23 @@ describe("component runtimes", () => {
     ],
     [
       "a named import",
-      'import { a } from "../../css/js/checkbox.js"',
-      ["../../css/js/checkbox.js"],
+      'import { a } from "../../elements/checkbox.js"',
+      ["../../elements/checkbox.js"],
     ],
     [
       "a default import",
-      'import a from "../../css/js/checkbox.js"',
-      ["../../css/js/checkbox.js"],
+      'import a from "../../elements/checkbox.js"',
+      ["../../elements/checkbox.js"],
     ],
     [
       "a namespace import",
-      'import * as a from "../../css/js/checkbox.js"',
-      ["../../css/js/checkbox.js"],
+      'import * as a from "../../elements/checkbox.js"',
+      ["../../elements/checkbox.js"],
     ],
     [
       "a re-export",
-      'export { a } from "../../css/js/checkbox.js"',
-      ["../../css/js/checkbox.js"],
+      'export { a } from "../../elements/checkbox.js"',
+      ["../../elements/checkbox.js"],
     ],
     [
       "a dynamic import",

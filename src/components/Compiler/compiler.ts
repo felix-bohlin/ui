@@ -8,6 +8,11 @@ export const compiler = async () =>
     "scripts/build-components.mjs",
   )) as typeof import("../../../scripts/build-components.mjs")
 
+export const meaning = async () =>
+  (await fromRepo(
+    "scripts/component-meaning.mjs",
+  )) as typeof import("../../../scripts/component-meaning.mjs")
+
 export const modelKinds = async () =>
   Object.keys(
     (

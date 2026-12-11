@@ -1,14 +1,9 @@
-import { readFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
+import { load } from "./ledgers.mjs"
 import {
   exampleExtension,
   extensionPattern,
   FRAMEWORK_IDS,
 } from "../src/utils/framework.js"
-
-const handWrittenFile = fileURLToPath(
-  new URL("hand-written-examples.json", import.meta.url),
-)
 
 export const TARGETS = Object.fromEntries(
   FRAMEWORK_IDS.filter((id) => id !== "astro").map((id) => [
@@ -28,9 +23,6 @@ export const BLOCKS_DIR = "src/blocks"
 export const SOURCE_DIRS = [BLOCKS_DIR, EXAMPLES_DIR]
 
 export const byAttributeName = (a, b) => a.localeCompare(b, "en")
-
-export const readHandWritten = () =>
-  JSON.parse(readFileSync(handWrittenFile, "utf8"))
 
 /** @returns {(keyof typeof TARGETS)[]} */
 export const generatedTargets = (key, handWritten) =>
@@ -72,7 +64,7 @@ export const astroSourceOf = (file, read) => {
   }
   const generated = generatedTargets(
     key,
-    dir === EXAMPLES_DIR ? readHandWritten() : {},
+    dir === EXAMPLES_DIR ? load("scripts/hand-written-examples.json") : {},
   ).some((framework) => TARGETS[framework] === extension)
   return generated ? `${dir}/${key}.astro` : undefined
 }

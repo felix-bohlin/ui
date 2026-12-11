@@ -7,13 +7,11 @@ import { FRAMEWORKS } from "../../../../utils/framework"
 const { framework, link } = Astro.locals
 const label = FRAMEWORKS.find((f) => f.id === framework)!.label
 const count = components.length
-
 const cards = [
   {
-    code: "npx opui-css skill",
-    href: `/${framework}/llms.txt`,
-    note: "copies the agent skill into your project, and every page has a Markdown version.",
-    title: "AI assistants",
+    href: link("/components"),
+    note: `${count} components, each with ${label} examples and its API.`,
+    title: "Components",
   },
   {
     href: link("/blocks"),
@@ -21,19 +19,14 @@ const cards = [
     title: "Blocks",
   },
   {
-    href: link("/components"),
-    note: `${count} components, each with ${label} examples and its API.`,
-    title: "Components",
+    href: `/${framework}/llms.txt`,
+    note: "Every page has a Markdown version for your agent, and llms.txt lists them.",
+    title: "AI assistants",
   },
   {
     href: link("/guide/concepts"),
     note: "Cascade layers, token tiers, props and classes, and what needs JavaScript.",
     title: "Concepts",
-  },
-  {
-    href: link("/theme-builder"),
-    note: "Colors, density, corners and fonts, exported as one CSS file.",
-    title: "Theme builder",
   },
 ]
 ---
@@ -44,7 +37,7 @@ const cards = [
       <h3><a class="ui-card-link" href={card.href}>{card.title}</a></h3>
     </CardHeader>
     <CardContent>
-      <p>{card.code && <code>{card.code}</code>} {card.note}</p>
+      <p>{card.note}</p>
     </CardContent>
   </Card>)}
 </div>
@@ -54,7 +47,7 @@ const cards = [
     display: flex;
     flex-wrap: wrap;
     gap: var(--size-3);
-    margin-block-start: var(--size-5);
+    margin-block-start: var(--size-7);
 
     > :global(*) {
       flex: 1 1 14rem;

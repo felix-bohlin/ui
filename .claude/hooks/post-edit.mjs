@@ -6,6 +6,7 @@ import {
   isNunjucksLibrary,
 } from "../../scripts/build-components.mjs"
 import { astroSourceOf } from "../../scripts/example-targets.mjs"
+import { load, workingTree } from "../../scripts/ledgers.mjs"
 import { input, project, suites, vitest } from "./checks.mjs"
 
 try {
@@ -31,11 +32,10 @@ try {
     )
     process.exit(2)
   }
-  const ledger = resolve(project, "scripts/hand-written-components.json")
   const compiled = compiledFrom(
     file,
     (path) => existsSync(resolve(project, path)),
-    existsSync(ledger) ? JSON.parse(readFileSync(ledger, "utf-8")) : {},
+    load("scripts/hand-written-components.json", workingTree(project)),
   )
   if (compiled) {
     console.error(

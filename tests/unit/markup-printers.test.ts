@@ -28,6 +28,7 @@ import {
   svelteElement,
   svelteRender,
 } from "../../scripts/print-svelte.ts"
+import { templatePrinter } from "../../scripts/print-template.ts"
 import {
   SPACE as VUE_SPACE,
   renderedText as vueRenderedText,
@@ -513,5 +514,70 @@ describe("the Vue printer", () => {
       '{{ " " }}',
     )
     expect(vueRenderedText(space, { ...position, between: false })).toBe(" ")
+  })
+})
+
+describe("the template printer", () => {
+  const text = (value: string): MarkupNode => ({ type: "text", value })
+  const paragraph = (children: MarkupNode[]): MarkupNode => ({
+    attributes: [],
+    children,
+    tag: "p",
+    type: "element",
+  })
+  const branch = (consequent: MarkupNode[], test = "open"): MarkupNode => ({
+    consequent,
+    test,
+    type: "if",
+  })
+
+  test("Vue puts a clause on the one node of a branch, and wraps text, a branch or a loop in a template", () => {
+    const print = templatePrinter("vue")
+    expect(print([branch([paragraph([text("Hi")])])], undefined).code).toBe(
+      '<p v-if="open">Hi</p>',
+    )
+    expect(print([branch([text("Hi")])], undefined).code).toBe(
+      '<template v-if="open">Hi</template>',
+    )
+    const loop: MarkupNode = {
+      children: [branch([paragraph([text("Hi")])])],
+      item: "item",
+      key: "item.id",
+      list: "items",
+      row: paragraph([]),
+      type: "each",
+    }
+    expect(print([loop], undefined).code).toBe(
+      '<template v-for="item in items" :key="item.id"><p v-if="open">Hi</p></template>',
+    )
+  })
+
+  test("Svelte renders a snippet without ?. inside the branch that tests it", () => {
+    const outlet: MarkupNode = { fallback: [], name: "header", type: "slot" }
+    const print = templatePrinter("svelte")
+    expect(print([branch([outlet], "header"), outlet], undefined).code).toBe(
+      "{#if header}\n{@render header()}\n{/if}{@render header?.()}",
+    )
+  })
+
+  test("a hook claims a node before the printer does, and a rewrite reaches every value", () => {
+    const print = templatePrinter("svelte", {
+      claim: (node) => (node.type === "comment" ? "" : undefined),
+      rewrite: (source) => `$${source}`,
+    })
+    expect(
+      print(
+        [
+          { type: "comment", value: " note " },
+          {
+            attributes: [{ code: "label", kind: "expression", name: "title" }],
+            children: [{ code: "count", type: "expression" }],
+            tag: "p",
+            type: "element",
+          },
+        ],
+        undefined,
+      ).code,
+    ).toBe("<p title={$label}>{$count}</p>")
   })
 })

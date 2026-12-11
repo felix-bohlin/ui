@@ -23,6 +23,11 @@ type Value = {
   newEachRender?: boolean
   reads: Reads
   readsSlot: boolean
+  shape: {
+    arrow?: { body: string; head: string }
+    calls: Set<string>
+    passes: Set<string>
+  }
   staticTag?: string
 }
 
@@ -127,6 +132,25 @@ describe("what a value reads", () => {
       ["alias", true],
       ["label", false],
       ["called", false],
+    ])
+  })
+
+  test("a value names the functions it calls and the names it passes to them, and an arrow with an expression body its head and body", async () => {
+    const component = await read(
+      'import { mergeStyle } from "../style"\n\nconst { class: className, name, style, ...rest } = Astro.props\n\nconst onPick = (event) => name.trim()\nconst merged = mergeStyle(style, { name })\nconst run = () => {\n  return name\n}',
+      '<div class:list={["ui-sample", className]} style={merged} {...rest} />',
+    )
+    expect(
+      component.derived.map(({ name, shape }: Value) => [
+        name,
+        shape.arrow,
+        [...shape.calls],
+        [...shape.passes],
+      ]),
+    ).toEqual([
+      ["onPick", { body: "name.trim()", head: "(event) =>" }, [], []],
+      ["merged", undefined, ["mergeStyle"], ["style"]],
+      ["run", undefined, [], []],
     ])
   })
 

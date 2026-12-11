@@ -1,3 +1,4 @@
+import { stale } from "../../scripts/ledgers.mjs"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, test } from "vitest"
@@ -64,11 +65,9 @@ describe("example coverage", () => {
   })
 
   test("the allowlist only lists props and values no example shows, sorted", () => {
-    expect(
-      Object.keys(allowlist).filter((name) => !found.includes(name)),
-      "an example shows these now: remove them from tests/unit/example-coverage-allowlist.json",
-    ).toEqual([])
-    expect(Object.keys(allowlist)).toEqual(Object.keys(allowlist).toSorted())
+    expect(stale("tests/unit/example-coverage-allowlist.json", found)).toEqual(
+      [],
+    )
   })
 
   test("flags a missing prop and a missing value, counts aria-label for aria-labelledby, skips inherited and other-framework options, and ignores names and values inside other attributes and on other components", async () => {

@@ -36,7 +36,7 @@ import {
   under,
 } from "./component-nunjucks-facts.mjs"
 import { valuesIn } from "./component-analysis.mjs"
-import { readComponent } from "./component-reader.mjs"
+import { meaningOf } from "./component-meaning.mjs"
 import {
   elementsIn,
   identifiersIn,
@@ -1264,11 +1264,9 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
   )
 }
 
-export const compileNunjucksComponent = async (source, file) => {
-  const parts = file.split("/")
-  const name = parts.at(-1).replace(/\.astro$/, "")
-  const folder = parts.at(-2)
-  const component = await readComponent(source, file)
+export const compileNunjucksComponent = async (source, file, options) => {
+  const component = await meaningOf(source, file, options)
+  const { folder, name } = component
   const types = astroPropsOf(folder, component.propsType)
   if (!types) {
     throw unsupported(
@@ -1299,7 +1297,7 @@ export const compileNunjucksComponent = async (source, file) => {
         .toSorted(),
     },
     name,
-    template: toNunjucks({ ...component, file, folder, name }, { types }),
+    template: toNunjucks(component, { types }),
   }
 }
 

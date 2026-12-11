@@ -2,36 +2,32 @@ import type { CustomProperties } from "../types"
 
 export default {
   "--_bg-color": {
-    description: "The background. Defaults to `--ui-surface-raised`.",
+    description: "The background.",
     kind: "input",
   },
   "--_bg-image": {
-    description:
-      "The image over the background, such as a gradient. Defaults to `--ui-surface-raised-image`, `none` unless a theme sets it.",
+    description: "The image over the background, such as a gradient.",
     kind: "input",
   },
   "--_border-color": {
-    description:
-      "The edge color. `--ui-border-color-raised` when a theme sets it, otherwise `--ui-border-color`.",
+    description: "The edge color.",
     kind: "input",
   },
   "--_border-width": {
-    description: "The border width. Defaults to `--ui-border-width`.",
+    description: "The border width.",
     kind: "input",
   },
   "--_divider-border-color": {
-    description:
-      "Color of the item separators. Defaults to `--ui-border-color`.",
+    description: "Color of the item separators.",
     kind: "input",
   },
   "--_divider-gap": {
     description:
-      "Room the lines between items take, with the line in its middle: twice `--ui-menu-divider-gap`, which falls back to `--ui-list-divider-gap`, then `--ui-space-2`. Smaller in `.ui-dense`.",
+      "Room the lines between items take, with the line in its middle. Smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_duration": {
-    description:
-      "Duration of the transitions, `--ui-duration-slow` times `--_motion`.",
+    description: "Duration of the transitions.",
     kind: "output",
   },
   "--_ease": {
@@ -60,13 +56,11 @@ export default {
     kind: "output",
   },
   "--_item-min-block-size": {
-    description:
-      "Least height of the items. `--ui-menu-item-size`, which falls back to `--ui-list-item-size`, then `--ui-control-size`.",
+    description: "Least height of the items.",
     kind: "input",
   },
   "--_item-padding-block": {
-    description:
-      "Vertical padding of the items. `--ui-menu-item-padding-block`, which falls back to `--ui-list-item-padding-block`, then `--ui-space-2`.",
+    description: "Vertical padding of the items.",
     kind: "input",
   },
   "--_margin-block": {
@@ -90,7 +84,7 @@ export default {
   },
   "--_min-inline-size": {
     description:
-      "Minimum width. `--ui-menu-min-inline-size`, or `12rem` when a theme leaves it unset. A popover menu is also at least as wide as its invoker.",
+      "Minimum width. A popover menu is also at least as wide as its invoker.",
     kind: "input",
   },
   "--_motion": {
@@ -103,12 +97,12 @@ export default {
   },
   "--_padding-block": {
     description:
-      "Vertical padding of the menu, which also places its scroll shadows. `--ui-menu-padding-block`, or `--ui-space-1` when a theme leaves it unset.",
+      "Vertical padding of the menu, which also places its scroll shadows.",
     kind: "input",
   },
   "--_padding-inline": {
     description:
-      "Horizontal padding between the edge of the menu and its items. `--ui-menu-padding-inline`, or `0px` when a theme leaves it unset.",
+      "Horizontal padding between the edge of the menu and its items.",
     kind: "input",
   },
   "--_position-area": {
@@ -117,13 +111,12 @@ export default {
     kind: "output",
   },
   "--_radius": {
-    description:
-      "The corner radius. Defaults to `--ui-menu-radius`, or `--ui-radius` when the theme doesn't set it.",
+    description: "The corner radius.",
     kind: "input",
   },
   "--_scroll-shadow": {
     description:
-      "The shadow at an edge of a scrolling menu with more beyond it. Defaults to `--ui-shadow-scroll`.",
+      "The shadow at an edge of a scrolling menu with more beyond it.",
     kind: "input",
   },
   "--_selected-shadow": {
@@ -132,7 +125,7 @@ export default {
     kind: "output",
   },
   "--_shadow": {
-    description: "The shadow. Defaults to `--ui-shadow-overlay`.",
+    description: "The shadow.",
     kind: "input",
   },
   "--_side": {

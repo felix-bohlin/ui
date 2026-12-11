@@ -76,22 +76,22 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### toggle-group.css
 
-- `--_bg-color`: Background of the group. Defaults to `--ui-surface`.
-- `--_border-color`: Color of the outline around the group and the lines between buttons. Defaults to `--ui-control-border-color`, or `--ui-border-color` when the theme doesn't set it.
-- `--_radius`: Corner radius of the group. Defaults to `--ui-button-radius`, or `--ui-radius` when the theme doesn't set it, capped at half of `--_size` so a round radius doesn't clip the end items.
-- `--_size`: Height of a button in the group, which caps `--_radius`. Defaults to `--ui-button-size`, set by the size classes.
+- `--_bg-color`: Background of the group. Default: `--ui-surface`.
+- `--_border-color`: Color of the outline around the group and the lines between buttons. Default: `--ui-control-border-color`, then `--ui-border-color`.
+- `--_radius`: Corner radius of the group, capped at half of `--_size` so a round radius doesn't clip the end items. Default: `min(var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))), var(--_size) / 2)`.
+- `--_size`: Height of a button in the group, which caps `--_radius`. Set by the size classes. Default: `--ui-button-size`.
 
 Outputs: `--_divider-border-width`, `--_divider-gap` and `--_divider-shadow`.
 
 ### toggle-button.css
 
-- `--_ease`: Easing of the hover and selected transitions and the focus ring animation. Defaults to `--ui-ease`.
-- `--_font-size`: The font size. Defaults to `--ui-font-size-control`. Set by the size classes on the button or its group.
-- `--_icon-size`: Size of a direct child `svg`. Defaults to `--ui-control-icon-size`, else `--ui-icon-size`.
-- `--_motion`: Motion multiplier for the hover and selected transitions and the focus ring animation. `0` turns them off.
-- `--_padding-inline`: The inline padding. Defaults to `--ui-toggle-button-padding-inline`, else `--ui-space-2`. `--ui-space-2` in a `ToggleGroup`, and `--ui-space-4` with `.ui-large`.
-- `--_selected-bg-color`: Background of the checked button. `--ui-selected` when the theme sets it, otherwise `--ui-primary`.
-- `--_size`: Height and minimum width. Defaults to `--ui-button-size`, set by the size classes on the button or its group.
+- `--_ease`: Easing of the hover and selected transitions and the focus ring animation. Default: `--ui-ease`.
+- `--_font-size`: The font size. Set by the size classes on the button or its group. Default: `--ui-font-size-control`.
+- `--_icon-size`: Size of a direct child `svg`. Default: `--ui-control-icon-size`, then `--ui-icon-size`.
+- `--_motion`: Motion multiplier for the hover and selected transitions and the focus ring animation. `0` turns them off. Default: `--ui-motion`.
+- `--_padding-inline`: The inline padding. `--ui-space-2` in a `ToggleGroup`, and `--ui-space-4` with `.ui-large`. Default: `--ui-toggle-button-padding-inline`, then `--ui-space-2`.
+- `--_selected-bg-color`: Background of the checked button. Default: `--ui-selected`, then `--ui-primary`.
+- `--_size`: Height and minimum width. Set by the size classes on the button or its group. Default: `--ui-button-size`.
 
 Outputs: `--_bg-color`, `--_border-color` and `--_duration`.
 

@@ -37,14 +37,14 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### chip.css
 
-- `--_ease`: Easing of the hover and pressed transitions. Defaults to `--ui-ease`.
-- `--_font-size`: The font size. `.ui-large` sets it.
-- `--_icon-padding-inline`: Inline padding on the side of a leading or trailing `svg`. Defaults to `--ui-chip-icon-padding-inline`, else `--ui-space-1`. `.ui-large` sets it.
-- `--_icon-size`: Width of an `svg`. Defaults to `--ui-chip-icon-size`, else `--ui-icon-size-small`. `.ui-large` sets it.
-- `--_motion`: Motion multiplier for the hover and pressed transitions. `0` turns them off.
-- `--_padding-inline`: The inline padding. Defaults to `--ui-chip-padding-inline`, else `--ui-space-2`. `.ui-large` sets it.
-- `--_selected-bg-color`: Background of a button chip with `aria-pressed="true"`. `--ui-selected` when the theme sets it, otherwise `--ui-primary`.
-- `--_size`: The height. Defaults to `--ui-chip-size`, set by the size classes.
+- `--_ease`: Easing of the hover and pressed transitions. Default: `--ui-ease`.
+- `--_font-size`: The font size. `.ui-large` sets it. Default: `--ui-chip-font-size`, then `--ui-font-size-caption`.
+- `--_icon-padding-inline`: Inline padding on the side of a leading or trailing `svg`. `.ui-large` sets it. Default: `--ui-chip-icon-padding-inline`, then `--ui-space-1`.
+- `--_icon-size`: Width of an `svg`. `.ui-large` sets it. Default: `--ui-chip-icon-size`, then `--ui-control-icon-size`, then `--ui-icon-size-small`.
+- `--_motion`: Motion multiplier for the hover and pressed transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_padding-inline`: The inline padding. `.ui-large` sets it. Default: `--ui-chip-padding-inline`, then `--ui-space-2`.
+- `--_selected-bg-color`: Background of a button chip with `aria-pressed="true"`. Default: `--ui-selected`, then `--ui-primary`.
+- `--_size`: The height. Set by the size classes. Default: `--ui-chip-size`.
 
 Outputs: `--_bg-color`, `--_border-color`, `--_dot-bg-color`, `--_duration` and `--_text-color`.
 

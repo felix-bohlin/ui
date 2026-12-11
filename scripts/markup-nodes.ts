@@ -16,6 +16,7 @@ export type ElementNode = {
   component?: unknown
   custom?: boolean
   foreign?: boolean
+  slot?: string
   tag: string
   type: "element"
   variable?: boolean
@@ -23,6 +24,7 @@ export type ElementNode = {
 
 export type EachNode = {
   children: MarkupNode[]
+  consts?: { code: string; name: string }[]
   index?: string
   item: string
   key: string
@@ -40,16 +42,30 @@ type IfNode = {
   type: "if"
 }
 
-export type TextNode = { inline?: boolean; type: "text"; value: string }
+export type TextNode = {
+  inline?: boolean
+  start?: number
+  type: "text"
+  value: string
+}
+
+export type SlotNode = {
+  fallback: MarkupNode[]
+  name: string
+  trimmed?: boolean
+  type: "slot"
+}
 
 export type MarkupNode =
   | EachNode
   | ElementNode
   | IfNode
+  | SlotNode
   | TextNode
-  | { children: MarkupNode[]; type: "fragment" }
+  | { children: MarkupNode[]; slot?: string; type: "fragment" }
   | { code: string; type: "expression" }
-  | { fallback: MarkupNode[]; name: string; type: "slot" }
+  | { name: string; type: "html" }
+  | { type: "comment"; value: string }
 
 export type TextPart =
   | { role: string; run: string; text?: undefined }

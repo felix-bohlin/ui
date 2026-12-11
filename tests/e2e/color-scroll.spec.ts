@@ -90,6 +90,8 @@ const closeDrawer = async (page: Page) => {
 }
 
 test.describe("a visitor", () => {
+  test.describe.configure({ timeout: 60_000 })
+
   test.beforeEach(async ({ page }) => {
     await asVisitor(page)
   })

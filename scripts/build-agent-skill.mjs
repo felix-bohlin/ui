@@ -13,7 +13,9 @@ const REFERENCES = path.resolve(ROOT, "packages/opui/skills/opui/references")
 const COMPONENT_API = path.resolve(ROOT, "src/component-api")
 const COMPONENTS = path.resolve(ROOT, "packages/opui/components")
 const EXAMPLES = path.resolve(ROOT, "src/component-examples")
-const TOKENS = path.resolve(ROOT, "packages/opui/tokens.json")
+const LOCAL_DEFAULTS = JSON.parse(
+  fs.readFileSync(path.join(COMPONENT_API, "local-defaults.json"), "utf8"),
+)
 
 process.chdir(ROOT)
 
@@ -52,7 +54,7 @@ registerHooks({
 const { default: config } = await import("../astro.config.mjs")
 const { parseHtml } = await import("../src/integrations/html-to-markdown.mjs")
 const { hrefRewriter, pageFrom } = await import("../src/integrations/llms.mjs")
-const { kebab } = await import("../src/component-api/catalog.ts")
+const { kebab } = await import("../src/utils/kebab.ts")
 const { cssVarRows, hydrationRows } =
   await import("../src/component-api/rows.ts")
 const { frameworks, slotProp } =
@@ -91,7 +93,11 @@ async function readCustomProperties(stylesheet) {
   if (!fs.existsSync(file)) return []
   const { default: properties } = await import(pathToFileURL(file).href)
   return Object.entries(properties)
-    .map(([name, property]) => ({ name, ...property }))
+    .map(([name, property]) => ({
+      default: LOCAL_DEFAULTS[stylesheet]?.[name],
+      name,
+      ...property,
+    }))
     .toSorted((a, b) => a.name.localeCompare(b.name, "en"))
 }
 
@@ -475,7 +481,7 @@ async function stylesheetSection(stylesheets) {
         "",
         ...inputs.map(
           (property) =>
-            `- ${code(property.name)}: ${sentenceEnd(property.description)}`,
+            `- ${code(property.name)}: ${sentenceEnd(property.description)}${property.default ? ` Default: ${property.default.map(code).join(", then ")}.` : ""}`,
         ),
         ...(outputs.length > 0
           ? [
@@ -649,7 +655,7 @@ async function gettingStarted() {
   return `${compact(
     [
       "# Getting started",
-      "Every framework needs the CSS. The HTML section covers the CDN file, the npm imports and the files to copy. The Astro, Nunjucks, React, Solid, Svelte and Vue sections add their install, CSS and component import steps.",
+      "Every framework needs the CSS. The HTML section covers the npm imports, the files to copy and the CDN file. The Astro, Nunjucks, React, Solid, Svelte and Vue sections add their install, CSS and component import steps.",
       ...sections,
     ].join("\n\n"),
   )}\n`
@@ -724,7 +730,7 @@ async function buildSkill() {
   const index = [
     "# References",
     "",
-    "Guides: `getting-started.md` (setup, with a section per framework), `theming.md` (colors, scopes, density, spacing, corners, fonts, elevation, motion and contrast) and `customizing.md` (the `theme.custom` layer and component properties).",
+    "Guides: `getting-started.md` (setup, with a section per framework), `theming.md` (colors, scopes, density, spacing, corners, fonts, elevation, motion and contrast) and `customizing.md` (the `theme.custom` layer, the rules of `npx opui-css check` for a theme and component properties).",
     "",
     "Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and Vue: the parts, props, classes, slots and notes they share, the component properties and theme tokens, then a section per framework with its import line, slots, hydration and an example.",
     "",
@@ -744,7 +750,6 @@ async function buildSkill() {
   ].join("\n")
 
   fs.writeFileSync(path.join(REFERENCES, "index.md"), index)
-  fs.copyFileSync(path.join(DIST, "tokens.json"), TOKENS)
   console.log(
     `Wrote ${components.length} component references and ${GUIDES.length + 1} guides to ${REFERENCES}`,
   )

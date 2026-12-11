@@ -1,5 +1,5 @@
 <script lang="ts">
-  import "../../css/js/checkbox.js"
+  import "../../elements/checkbox.js"
   import { untrack } from "svelte"
   import { relayChecked } from "../svelte"
   import { toggleInGroup } from "../group"

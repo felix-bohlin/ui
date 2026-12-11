@@ -14,7 +14,6 @@ import {
   nunjucksText,
   nunjucksValue,
 } from "./component-nunjucks-expression.mjs"
-import { join as joinParts } from "./component-fragment.ts"
 import { boundComponents } from "./component-models.mjs"
 import { unwrap } from "./component-shared.mjs"
 import {
@@ -44,7 +43,6 @@ import {
   EXAMPLES_DIR,
   generatedTargets,
   handWrittenProblems,
-  readHandWritten,
   SOURCE_DIRS,
   staleProblems,
   TARGETS,
@@ -52,6 +50,7 @@ import {
 import { BLANK_LINE, markWhitespace, RAW_TEXT } from "./example-whitespace.mjs"
 import { formatStably } from "./format.mjs"
 import { parseHtml, VOID_ELEMENTS } from "./html-tokens.mjs"
+import { load } from "./ledgers.mjs"
 import { attributeNode } from "./markup-nodes.ts"
 import {
   JSX_DIALECTS,
@@ -60,24 +59,8 @@ import {
   jsxPrinter,
   renderedText as jsxRenderedText,
 } from "./print-jsx.mjs"
-import {
-  renderedText as svelteRenderedText,
-  svelteAttribute,
-  svelteEach,
-  svelteElement,
-  svelteExpression,
-  svelteRender,
-  svelteSnippet,
-} from "./print-svelte.ts"
-import {
-  renderedText as vueRenderedText,
-  slotInputs,
-  vueAttribute,
-  vueElement,
-  vueFor,
-  vueInterpolation,
-  vueTemplate,
-} from "./print-vue.ts"
+import { svelteRender, svelteSnippet } from "./print-svelte.ts"
+import { templatePrinter } from "./print-template.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const componentsDir = join(root, "packages/opui/components")
@@ -834,66 +817,6 @@ const kebabCase = (name) =>
 
 const markupTarget = (framework, textParts, models) => {
   const vue = framework === "vue"
-  const isBlankText = (node) => node.type === "text" && !node.value.trim()
-  const markupText = (node, index, nodes) => {
-    const content = nodes.filter((item) => !item.slot)
-    const at = content.indexOf(node)
-    const blank = isBlankText(node)
-    return (vue ? vueRenderedText : svelteRenderedText)(textParts(node), {
-      between:
-        blank &&
-        nodes[index - 1]?.type !== "text" &&
-        nodes[index + 1]?.type !== "text",
-      blank,
-      leading: content.slice(0, at).every(isBlankText),
-      trailing: content.slice(at + 1).every(isBlankText),
-    })
-  }
-  const emit = (nodes, html, slotted = new Set()) =>
-    nodes
-      .map((node, index) => {
-        if (node.type === "text") return markupText(node, index, nodes)
-        if (node.type === "comment") return `<!--${node.value}-->`
-        if (node.type === "expression") {
-          return (vue ? vueInterpolation : svelteExpression)(node.code).code
-        }
-        if (node.type === "html") {
-          const item = html.get(node.name)
-          return item.shared && !vue
-            ? svelteRender(node.name)
-            : emit(item.tree, html)
-        }
-        if (node.type === "each") {
-          return vue
-            ? element(node.row, html, { clause: vueFor(node) })
-            : svelteEach(node, `\n${element(node.row, html)}\n`).code
-        }
-        const block = (code) =>
-          `${/\s$/.test(nodes[index - 1]?.value ?? "") ? "" : "\n"}${code}${/^\s/.test(nodes[index + 1]?.value ?? "") ? "" : "\n"}`
-        if (node.type === "fragment") {
-          return block(
-            slotWrapper(node.slot, emit(node.children, html, slotted)),
-          )
-        }
-        const options = { slotted: slotted.has(node) }
-        return node.slot
-          ? block(
-              slotWrapper(
-                node.slot,
-                element({ ...node, slot: undefined }, html, options),
-              ),
-            )
-          : element(node, html, options)
-      })
-      .join("")
-  const slotWrapper = (slot, content) => {
-    const inner = `${content.startsWith("<") ? "\n" : ""}${content}${content.endsWith(">") ? "\n" : ""}`
-    return (
-      vue
-        ? vueTemplate(`#${slot}`, inner)
-        : svelteSnippet(slotProp(slot), inner)
-    ).code
-  }
   const svelteDefaults = (node) => {
     if (vue || !node.component) return node
     const checked = reactPropsOf(node.tag, node.component)?.has(
@@ -928,30 +851,21 @@ const markupTarget = (framework, textParts, models) => {
         }
       : node
   }
-  const element = (node, html, { clause, slotted = false } = {}) => {
-    const attributes = joinParts(
-      [
-        ...(clause ? [clause] : []),
-        ...starting(svelteDefaults(node)).attributes.map((item) =>
-          vue
-            ? vueAttribute(item, undefined, { slotted })
-            : svelteAttribute(node, item),
-        ),
-      ],
-      " ",
-    )
-    const children = emit(
-      node.children,
-      html,
-      vue && node.component ? slotInputs(node.children) : undefined,
-    )
-    return (vue ? vueElement : svelteElement)(node, {
-      attributes,
-      content: children,
-      emptyElements: "components",
-    }).code
+  return (nodes, html) => {
+    const print = templatePrinter(framework, {
+      attributes: (node, _, plain) =>
+        starting(svelteDefaults(node)).attributes.map(plain),
+      claim: (node, __, { print: printed }) => {
+        if (node.type !== "html") return undefined
+        const item = html.get(node.name)
+        return item.shared && !vue
+          ? svelteRender(node.name)
+          : printed(item.tree)
+      },
+      rendered: textParts,
+    })
+    return print(nodes).code
   }
-  return emit
 }
 
 const NUNJUCKS_WIDTH = 80
@@ -1671,10 +1585,10 @@ const HTML_SCRIPT_RULES = [
         .map((path) => `import "opui-css/${path}"`),
   },
   {
-    covers: (path) => path === "css/js/checkbox.js",
+    covers: (path) => path === "elements/checkbox.js",
     lines: (elements) =>
       elements.some(({ attrs }) => attrs.has("data-indeterminate"))
-        ? ['import "opui-css/css/js/checkbox.js"']
+        ? ['import "opui-css/elements/checkbox.js"']
         : [],
   },
   {
@@ -1947,7 +1861,7 @@ const checkScriptRules = async () => {
 /** @param {{ only?: string[], handWritten?: Record<string, string> }} [options] */
 export const generate = async ({
   only = [],
-  handWritten = readHandWritten(),
+  handWritten = load("scripts/hand-written-examples.json"),
 } = {}) => {
   await checkScriptRules()
   const keys = await exampleKeys(only)

@@ -1,6 +1,17 @@
+import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
+import { tokenData } from "../../packages/opui/bin/token-file.mjs"
 import { THEMES, computed, needs, openFixture, resolveColor } from "./fixtures"
+
+const SWITCHES = [
+  ...tokenData(JSON.parse(readFileSync("packages/opui/tokens.json", "utf8"))),
+]
+  .filter(([, facts]) => facts.kind === "switch")
+  .map(([name, facts]) => ({
+    name,
+    unset: facts.fallback?.[0] ?? facts.value,
+  }))
 
 const example = (page: Page, name: string) =>
   page.locator(`[data-example="${name}"]`)
@@ -38,7 +49,9 @@ test("a .ui-light subtree renders light", async ({ page }) => {
   )
 })
 
-test("a .ui-scope subtree re-derives its colors", async ({ page }) => {
+test("a .ui-scope subtree re-derives its colors, accent, caret and text colors included", async ({
+  page,
+}) => {
   const scope = example(page, "Palette").locator(".scope")
   const button = scope.locator(".ui-button.ui-primary")
   const reference = example(page, "Default").locator(".ui-button.ui-primary")
@@ -48,6 +61,18 @@ test("a .ui-scope subtree re-derives its colors", async ({ page }) => {
     await computed(reference, "background-color"),
   )
   expect(await resolveColor(scope, "var(--ui-primary)")).toMatch(/ 120\)$/)
+  for (const [property, token] of [
+    ["accent-color", "--ui-primary"],
+    ["caret-color", "--ui-primary"],
+    ["color", "--ui-text"],
+  ]) {
+    expect(await computed(scope, property)).toBe(
+      await resolveColor(scope, `var(${token})`),
+    )
+  }
+  expect(await computed(scope, "accent-color")).not.toBe(
+    await computed(example(page, "Default"), "accent-color"),
+  )
 })
 
 for (const theme of THEMES) {
@@ -143,4 +168,97 @@ test("the page's smooth scrolling follows --ui-motion", async ({ page }) => {
     element.style.setProperty("--ui-motion", "0")
   })
   expect(await computed(html, "scroll-behavior")).toBe("auto")
+})
+
+test("a switch set to a value outside its options computes to what unset means, and changes nothing", async ({
+  page,
+}) => {
+  test.setTimeout(60_000)
+  expect(SWITCHES.map(({ name }) => name).toSorted()).toEqual([
+    "--ui-button-edge",
+    "--ui-button-focus",
+    "--ui-button-hover",
+    "--ui-choice-checked",
+    "--ui-contrast",
+    "--ui-control-disabled",
+    "--ui-link-focus",
+  ])
+  await page.evaluate(() => {
+    const extra = document.createElement("div")
+    extra.innerHTML = `<p><a class="ui-link" href="#switches">Read the switches</a></p><hr class="ui-divider" /><button class="ui-button" type="button" disabled>Save</button><label class="ui-checkbox"><input type="checkbox" checked /><span>Remember me</span></label><label class="ui-radio"><input type="radio" checked /><span>Weekly</span></label>`
+    document.body.append(extra)
+  })
+  const render = (name: string) =>
+    page.evaluate((name) => {
+      const root = document.documentElement
+      const targets = [
+        ...document.querySelectorAll(
+          ".ui-button, .ui-checkbox, .ui-checkbox input, .ui-chip, .ui-divider, .ui-field, .ui-link, .ui-radio, .ui-radio input, .ui-toggle-button",
+        ),
+      ].flatMap((element) =>
+        [null, "::after", "::before"].map((pseudo) => ({
+          names: new Set<string>(),
+          style: getComputedStyle(element, pseudo),
+        })),
+      )
+      const list = () => {
+        for (const { names, style } of targets) {
+          for (const property of style) names.add(property)
+        }
+      }
+      const read = () =>
+        targets.map(({ names, style }) =>
+          [...names]
+            .toSorted()
+            .map(
+              (property) => `${property}: ${style.getPropertyValue(property)}`,
+            )
+            .join("; "),
+        )
+      list()
+      root.style.setProperty(name, "bogus")
+      list()
+      const value = getComputedStyle(root).getPropertyValue(name)
+      const bogus = read()
+      root.style.removeProperty(name)
+      return { bogus, unset: read(), value }
+    }, name)
+  for (const { name, unset } of SWITCHES) {
+    const styles = await render(name)
+    expect(styles.value, name).toBe(unset)
+    expect(styles.bogus, name).toEqual(styles.unset)
+  }
+})
+
+test("a heading keeps the rich text flow gap above it when its token is 0px, also after a block without a margin, and takes the token's space after another heading", async ({
+  page,
+}) => {
+  const gaps = await page.evaluate(() => {
+    const article = document.createElement("article")
+    article.className = "ui-rich-text"
+    article.style.setProperty(
+      "--ui-rich-text-heading-margin-block-start",
+      "0px",
+    )
+    article.innerHTML = `<p>Paint dries overnight.</p><div class="ui-card">Order summary</div><h2>Delivery</h2><p>Ships in two days.</p><h3>Returns</h3><h4>Exchanges</h4>`
+    document.body.append(article)
+    const children = [...article.children]
+    const [, card, afterCard, paragraph, afterParagraph, afterHeading] =
+      children.map((element) => element.getBoundingClientRect())
+    const flow = getComputedStyle(article).getPropertyValue("--_flow-gap")
+    const headingEnd = getComputedStyle(children[4]!).marginBlockEnd
+    article.remove()
+    return {
+      afterCard: afterCard!.top - card!.bottom,
+      afterHeading: afterHeading!.top - afterParagraph!.bottom,
+      afterParagraph: afterParagraph!.top - paragraph!.bottom,
+      flow: parseFloat(flow),
+      headingEnd: parseFloat(headingEnd),
+    }
+  })
+  expect(gaps.flow).toBeGreaterThan(0)
+  expect(gaps.afterCard).toBeCloseTo(gaps.flow, 0)
+  expect(gaps.afterParagraph).toBeCloseTo(gaps.flow, 0)
+  expect(gaps.headingEnd).toBeLessThan(gaps.flow)
+  expect(gaps.afterHeading).toBeCloseTo(gaps.headingEnd, 0)
 })

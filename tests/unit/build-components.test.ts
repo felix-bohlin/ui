@@ -1,3 +1,4 @@
+import { load, stale } from "../../scripts/ledgers.mjs"
 import { existsSync, readFileSync } from "node:fs"
 import { beforeAll, describe, expect, test } from "vitest"
 import {
@@ -6,10 +7,8 @@ import {
   generate,
   handWrittenProblems,
   loadApis,
-  namedComponent,
   PORTS,
   readComponent,
-  readHandWritten,
   readTypes,
   toTypes,
   TYPE_FILES,
@@ -19,6 +18,7 @@ import {
   needsOf,
   type Part,
 } from "../../scripts/component-fragment.ts"
+import { meaningOf } from "../../scripts/component-meaning.mjs"
 import {
   bindingFor,
   bindingOf,
@@ -3091,7 +3091,7 @@ describe("model kinds", () => {
     async (kind) => {
       const { sample, ...expected } = CONTRACTS[kind as keyof typeof CONTRACTS]
       const file = `packages/opui/components/${sample}.astro`
-      const component = await namedComponent(readFileSync(file, "utf8"), file)
+      const component = await meaningOf(readFileSync(file, "utf8"), file)
       const binding = bindingIn(component)
       expect(binding.kind).toBe(kind)
       for (const framework of HYDRATED_FRAMEWORK_IDS) {
@@ -3216,7 +3216,7 @@ describe("model kinds", () => {
 describe("the compiled components", () => {
   let all: Awaited<ReturnType<typeof generate>>
   let unledgered: Awaited<ReturnType<typeof generate>>
-  const handWritten = readHandWritten()
+  const handWritten = load("scripts/hand-written-components.json")
 
   beforeAll(async () => {
     all = await generate()
@@ -3257,13 +3257,13 @@ describe("the compiled components", () => {
       }),
     )
     expect(
-      Object.keys(handWritten).filter(
-        (file) =>
-          !refused.has(file) &&
-          unledgered.outputs.get(`packages/opui/components/${file}`) ===
+      stale(
+        "scripts/hand-written-components.json",
+        (file: string) =>
+          refused.has(file) ||
+          unledgered.outputs.get(`packages/opui/components/${file}`) !==
             read(`packages/opui/components/${file}`),
       ),
-      "these files compile to what is committed: remove them from scripts/hand-written-components.json",
     ).toEqual([])
   })
 
@@ -3346,4 +3346,14 @@ test.each([
   ["$attrs.class", true],
 ])("a class list %s may be empty: %s", (code, empty) => {
   expect(classMayBeEmpty(code)).toBe(empty)
+})
+
+test("the meaning of a component on disk is read once for its ports and its Nunjucks macro", async () => {
+  const file = "packages/opui/components/Button/Button.astro"
+  const source = readFileSync(file, "utf8")
+  const meaning = meaningOf(source, file)
+  expect(meaningOf(source, file)).toBe(meaning)
+  expect(meaningOf(source, file, { api: undefined })).not.toBe(meaning)
+  const { component } = await compileComponent(source, file)
+  expect(component.tree).toBe((await meaning).tree)
 })

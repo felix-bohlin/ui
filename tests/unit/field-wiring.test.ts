@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "node:fs"
-import { describe, expect, test } from "vitest"
+import { describe, expect, expectTypeOf, test } from "vitest"
 
+import { checkHtml as implemented } from "../../packages/opui/bin/check-html.mjs"
 import { checkHtml } from "../../packages/opui/bin/check.mjs"
 
 const ROOTS = ["ui-field", "ui-one-time-code"]
@@ -115,4 +116,8 @@ describe("every field in the HTML examples and blocks points at the control you 
       ),
     ).toEqual([])
   })
+})
+
+test("check.d.mts declares checkHtml as check-html.mjs types it", () => {
+  expectTypeOf(implemented).toEqualTypeOf<typeof checkHtml>()
 })

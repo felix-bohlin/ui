@@ -9,7 +9,6 @@ import {
 } from "./component-fragment.ts"
 import {
   byName,
-  isBlank,
   isIdentifierName,
   printer,
   sourceFileOf,
@@ -531,42 +530,3 @@ export const hydratingRoots = (component, listened = eventRoots(component)) =>
       .filter((node) => component.customRoots.has(node))
       .map((node) => [node, component.customRoots.get(node)]),
   )
-
-export const isLoose = (node) =>
-  isBlank(node) && node.value !== " " && !node.inline
-
-export const edgeTrimmed = (nodes, { interpolated = true } = {}) => {
-  let start = 0
-  let end = nodes.length
-  while (start < end && isLoose(nodes[start])) start++
-  while (end > start && isLoose(nodes[end - 1])) end--
-  const inner = nodes.slice(start, end)
-  const edges = [inner[0], inner.at(-1)]
-  const lone = inner.length === 1 && inner[0].type === "expression"
-  return inner.length > 0 &&
-    !lone &&
-    edges.every(
-      (edge) =>
-        edge.type !== "text" && (interpolated || edge.type !== "expression"),
-    )
-    ? inner
-    : undefined
-}
-
-export const truthyNames = (code) => {
-  const names = []
-  const visit = (node) => {
-    const inner = unwrap(node)
-    if (
-      ts.isBinaryExpression(inner) &&
-      inner.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-    ) {
-      visit(inner.left)
-      visit(inner.right)
-    } else if (ts.isIdentifier(inner)) {
-      names.push(inner.text)
-    }
-  }
-  visit(sourceFileOf(`(${code})`, "test.ts").statements[0].expression)
-  return names
-}

@@ -1,6 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { expect, test, type Page } from "@playwright/test"
-import { expectation, expectStill } from "../expectations"
+import {
+  CHROMIUM_SELECTEDCONTENT_RESET,
+  expectation,
+  expectStill,
+  failsIn,
+  WEBKIT_SELECTEDCONTENT_RESET,
+} from "../expectations"
 import { COMPONENTS, FRAMEWORKS, openFixture, type Framework } from "./fixtures"
 
 const examplesDir = new URL("../../src/component-examples/", import.meta.url)
@@ -101,6 +107,60 @@ for (const component of WITH_CONTROLS) {
           )
           .toBe(astro.reset[name])
       }
+    }
+  })
+}
+
+for (const framework of FRAMEWORKS) {
+  test(`${framework} customizable selects show their default option after a form reset`, async ({
+    browser,
+    browserName,
+    page,
+  }) => {
+    await openFixture(page, framework, "form")
+    test.skip(
+      !(await page.evaluate(() => CSS.supports("appearance", "base-select"))),
+      "no customizable select in this engine",
+    )
+    const selects = page.locator(
+      "[data-example] form select:has(selectedcontent)",
+    )
+    await expect(selects).not.toHaveCount(0)
+    const preselected = await selects.evaluateAll((elements) =>
+      elements.some((element) =>
+        [...(element as HTMLSelectElement).options].some(
+          (option) => option.defaultSelected,
+        ),
+      ),
+    )
+    failsIn(
+      browserName,
+      {
+        ...(preselected && { chromium: CHROMIUM_SELECTEDCONTENT_RESET }),
+        webkit: WEBKIT_SELECTEDCONTENT_RESET,
+      },
+      browser.version(),
+    )
+    for (const select of await selects.all()) {
+      const other = select.locator("option:not(:checked, :disabled)").first()
+      const name = (await other.textContent())!.trim()
+      await select.click()
+      await other.click()
+      await expect(select.locator("selectedcontent")).toHaveText(name)
+    }
+    await page.evaluate(() => {
+      for (const form of document.querySelectorAll<HTMLFormElement>(
+        "[data-example] form",
+      )) {
+        form.reset()
+      }
+    })
+    for (const select of await selects.all()) {
+      const selected = await select.evaluate(
+        (element: HTMLSelectElement) =>
+          element.selectedOptions[0]?.textContent?.trim() ?? "",
+      )
+      await expect(select.locator("selectedcontent")).toHaveText(selected)
     }
   })
 }

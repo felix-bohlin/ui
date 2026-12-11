@@ -8,13 +8,33 @@ import {
   ToggleButton,
   ToggleGroup,
 } from "opui-css/astro"
+import themeCss from "../../packages/opui/css/theme.base.css?raw"
 import { EXAMPLE_THEMES } from "../utils/example-themes"
 import { CORNERS } from "../utils/theme"
+import { canonical, libraryDefaults } from "../utils/theme-builder-controls"
 import BrandPicker from "./BrandPicker.astro"
 const startFromId = Astro.locals.$id("theme-start-from")
+const cornersLabelId = Astro.locals.$id("theme-corners-label")
+const defaults = libraryDefaults(themeCss)
+const radiusOf = (value?: string) => canonical(value, "--ui-radius", defaults)
+const startCorner = (radius?: string) =>
+  CORNERS.find((corner) => radiusOf(corner.value) === radiusOf(radius))
+    ?.value ?? null
+const startCorners = {
+  "": startCorner(),
+  ...Object.fromEntries(
+    EXAMPLE_THEMES.map((theme) => [
+      theme.name,
+      startCorner(theme.tokens["--ui-radius"]),
+    ]),
+  ),
+}
 ---
 
-<form class="theme-quick ui-form">
+<form
+  class="theme-quick ui-form"
+  data-start-corners={JSON.stringify(startCorners)}
+>
   <Field for={startFromId} label="Start from" size="small">
     <select id={startFromId} name="theme-preset">
       <SelectButton />
@@ -30,18 +50,41 @@ const startFromId = Astro.locals.$id("theme-start-from")
     <BrandPicker name="theme-brand" />
   </Fieldset>
 
-  <Fieldset>
-    <FieldLegend>Corners</FieldLegend>
-    <ToggleGroup aria-label="Corners" name="theme-corners" size="small">
-      <ToggleButton checked class="theme-quick-start" value="">
-        Default
-      </ToggleButton>
+  <Fieldset aria-labelledby={cornersLabelId}>
+    <FieldLegend class="theme-quick-head">
+      <span id={cornersLabelId}>Corners</span>
+      <Button
+        aria-label="Reset corners"
+        class="theme-quick-corners-reset"
+        disabled
+        round
+        size="x-small"
+        title="Back to the start theme's corners"
+        type="button"
+        variant="transparent"
+      >
+        <svg
+          aria-hidden="true"
+          height="24"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            fill="currentColor"
+            d="M12 5V2.21c0-.45-.54-.67-.85-.35l-3.8 3.79c-.2.2-.2.51 0 .71l3.79 3.79c.32.31.86.09.86-.36V7c3.73 0 6.68 3.42 5.86 7.29c-.47 2.27-2.31 4.1-4.57 4.57c-3.57.75-6.75-1.7-7.23-5.01a1 1 0 0 0-.98-.85c-.6 0-1.08.53-1 1.13c.62 4.39 4.8 7.64 9.53 6.72c3.12-.61 5.63-3.12 6.24-6.24C20.84 9.48 16.94 5 12 5"
+          ></path>
+        </svg>
+      </Button>
+    </FieldLegend>
+    <ToggleGroup
+      aria-labelledby={cornersLabelId}
+      name="theme-corners"
+      size="small"
+    >
       {CORNERS.map((option) => <ToggleButton value={option.value}
         >{option.label}</ToggleButton
       >)}
-      <ToggleButton class="theme-quick-custom" value="custom"
-        >Custom</ToggleButton
-      >
     </ToggleGroup>
   </Fieldset>
 
@@ -63,7 +106,6 @@ const startFromId = Astro.locals.$id("theme-start-from")
 
 <script>
   import { syncBrandPicker } from "../utils/brand-picker"
-  import { exampleTheme } from "../utils/example-themes"
   import type { OklchInput } from "../utils/oklch-input"
   import {
     cornersOf,
@@ -94,6 +136,12 @@ const startFromId = Astro.locals.$id("theme-start-from")
     const presetSelect = form.querySelector<HTMLSelectElement>(
       'select[name="theme-preset"]',
     )!
+    const cornersReset = form.querySelector<HTMLButtonElement>(
+      ".theme-quick-corners-reset",
+    )!
+    const startCorners: Record<string, string | null> = JSON.parse(
+      form.dataset.startCorners!,
+    )
     let pendingColor: string | null = null
     let undoTheme: Theme | null = null
     let undoFingerprint = ""
@@ -106,10 +154,6 @@ const startFromId = Astro.locals.$id("theme-start-from")
       const theme = themeStore.get()
       const { preset, tokens } = theme
       presetSelect.value = preset ?? ""
-      const start = exampleTheme(preset)?.label ?? "Default"
-      for (const label of form.querySelectorAll(".theme-quick-start")) {
-        label.lastChild!.textContent = start
-      }
 
       const brand = tokens["--ui-palette-source"] ?? null
       syncBrandPicker(picker, preset, brand)
@@ -118,7 +162,9 @@ const startFromId = Astro.locals.$id("theme-start-from")
           ? brand
           : (resolveOklch("var(--ui-primary)") ?? custom.value)
 
-      check("theme-corners", cornersOf(tokens) ?? "")
+      const corners = cornersOf(tokens)
+      check("theme-corners", corners ?? startCorners[preset ?? ""] ?? null)
+      cornersReset.disabled = corners === null
 
       if (undoTheme && fingerprint(theme) !== undoFingerprint) {
         undoTheme = null
@@ -156,12 +202,15 @@ const startFromId = Astro.locals.$id("theme-start-from")
       if (target.name === "theme-brand") {
         applyBrand(target.value || null)
       } else if (target.name === "theme-corners") {
-        if (target.value !== "custom") {
-          themeStore.update(
-            cornersUpdate(themeStore.get().tokens, target.value || null),
-          )
-        }
+        themeStore.update(cornersUpdate(themeStore.get().tokens, target.value))
       }
+    })
+
+    cornersReset.addEventListener("click", () => {
+      themeStore.update(cornersUpdate(themeStore.get().tokens, null))
+      const corners = radios("theme-corners")
+      const target = corners.find((radio) => radio.checked) ?? corners[0]
+      target.focus()
     })
 
     form
@@ -200,9 +249,18 @@ const startFromId = Astro.locals.$id("theme-start-from")
     display: grid;
     gap: var(--size-4);
 
-    :global([hidden]),
-    :global(.theme-quick-custom:not(:has(:checked))) {
+    :global([hidden]) {
       display: none;
+    }
+
+    :global(.theme-quick-corners-reset:disabled) {
+      visibility: hidden;
+    }
+
+    :global(.theme-quick-head) {
+      align-items: center;
+      display: flex;
+      gap: var(--size-2);
     }
   }
 

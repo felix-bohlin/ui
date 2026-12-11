@@ -60,18 +60,18 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### stepper.css
 
-- `--_accent`: Fill of a complete marker, border of the current one and color of the line after a complete step. Defaults to `--ui-selected-strong`.
-- `--_description-text-color`: Color of the description. Defaults to `--ui-text-subtle`.
-- `--_ease`: Easing of the marker and line transitions. Defaults to `--ui-ease`.
-- `--_gap`: Space between the steps and between a marker and its label.
-- `--_icon-size`: Size of the check, the exclamation mark and a `.ui-icon-complete`. 60% of `--_marker-size`.
-- `--_line-border-width`: Width of the line to the next step. Defaults to `--ui-border-width-large`.
-- `--_marker-border-width`: Width of the marker border. Defaults to `--ui-border-width-large`.
-- `--_marker-complete-image`: The check cut out of a complete marker, as an image used as a mask. Defaults to `--ui-icon-check`.
-- `--_marker-error-image`: The exclamation mark cut out of the marker of a step with an error, as an image used as a mask.
-- `--_marker-size`: Size of the marker. Defaults to `--ui-space-7`, `--ui-space-6` with `.ui-small`.
-- `--_motion`: Motion multiplier for the marker and line transitions.
-- `--_on-accent`: Color of a `.ui-icon-complete` on the `--_accent` fill. Defaults to `--ui-on-selected-strong`.
+- `--_accent`: Fill of a complete marker, border of the current one and color of the line after a complete step. Default: `--ui-selected-strong`.
+- `--_description-text-color`: Color of the description. Default: `--ui-text-subtle`.
+- `--_ease`: Easing of the marker and line transitions. Default: `--ui-ease`.
+- `--_gap`: Space between the steps and between a marker and its label. Default: `--ui-space-2`.
+- `--_icon-size`: Size of the check, the exclamation mark and a `.ui-icon-complete`. Default: `calc(var(--_marker-size) * 0.6)`.
+- `--_line-border-width`: Width of the line to the next step. Default: `--ui-border-width-large`.
+- `--_marker-border-width`: Width of the marker border. Default: `--ui-border-width-large`.
+- `--_marker-complete-image`: The check cut out of a complete marker, as an image used as a mask. Default: `--ui-icon-check`.
+- `--_marker-error-image`: The exclamation mark cut out of the marker of a step with an error, as an image used as a mask. Default: `--ui-icon-invalid`.
+- `--_marker-size`: Size of the marker. `--ui-space-6` with `.ui-small`. Default: `--ui-space-7`.
+- `--_motion`: Motion multiplier for the marker and line transitions. Default: `--ui-motion`.
+- `--_on-accent`: Color of a `.ui-icon-complete` on the `--_accent` fill. Default: `--ui-on-selected-strong`.
 
 Outputs: `--_duration`, `--_label-text-color`, `--_line-border-color`, `--_marker-bg-color`, `--_marker-border-color`, `--_marker-image`, `--_marker-text-color` and `--_orientation`.
 

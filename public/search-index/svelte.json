@@ -3649,7 +3649,7 @@
   {
     "id": "guide-customizing-svelte",
     "title": "Customizing",
-    "description": "A theme in theme.custom, --_* local tokens for one component, and your own layer for the rest.",
+    "description": "Your theme is one CSS file: load it after opui-css and check it with one command. For one component, or for anything a theme doesn't reach, write your own CSS.",
     "keywords": "css variables custom properties override restyle",
     "category": "Guide",
     "url": "/svelte/guide/customizing/"
@@ -3669,6 +3669,20 @@
     "url": "/svelte/guide/customizing/#example-themes"
   },
   {
+    "id": "guide-customizing-svelte-where-to-set",
+    "title": "Where to set a token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#where-to-set"
+  },
+  {
+    "id": "guide-customizing-svelte-check",
+    "title": "Checking your theme",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check"
+  },
+  {
     "id": "guide-customizing-svelte-component-properties",
     "title": "Local tokens",
     "page": "Customizing",
@@ -3681,6 +3695,104 @@
     "page": "Customizing",
     "category": "Guide",
     "url": "/svelte/guide/customizing/#unlayered-or-your-own-layer"
+  },
+  {
+    "id": "guide-customizing-svelte-token-files",
+    "title": "From token files",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#token-files"
+  },
+  {
+    "id": "guide-customizing-svelte-check-rules",
+    "title": "Check rules",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-rules"
+  },
+  {
+    "id": "guide-customizing-svelte-check-contrast-revert",
+    "title": "contrast-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-contrast-revert"
+  },
+  {
+    "id": "guide-customizing-svelte-check-deprecated-token",
+    "title": "deprecated-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-deprecated-token"
+  },
+  {
+    "id": "guide-customizing-svelte-check-em-unit",
+    "title": "em-unit",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-em-unit"
+  },
+  {
+    "id": "guide-customizing-svelte-check-every-scope",
+    "title": "every-scope",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-every-scope"
+  },
+  {
+    "id": "guide-customizing-svelte-check-inherited-revert",
+    "title": "inherited-revert",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-inherited-revert"
+  },
+  {
+    "id": "guide-customizing-svelte-check-renamed-token",
+    "title": "renamed-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-renamed-token"
+  },
+  {
+    "id": "guide-customizing-svelte-check-restated-fallback",
+    "title": "restated-fallback",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-restated-fallback"
+  },
+  {
+    "id": "guide-customizing-svelte-check-scaled-size",
+    "title": "scaled-size",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-scaled-size"
+  },
+  {
+    "id": "guide-customizing-svelte-check-switch-ancestor",
+    "title": "switch-ancestor",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-switch-ancestor"
+  },
+  {
+    "id": "guide-customizing-svelte-check-switch-value",
+    "title": "switch-value",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-switch-value"
+  },
+  {
+    "id": "guide-customizing-svelte-check-unknown-token",
+    "title": "unknown-token",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-unknown-token"
+  },
+  {
+    "id": "guide-customizing-svelte-check-unmeasured-contrast",
+    "title": "unmeasured-contrast",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-unmeasured-contrast"
   },
   {
     "id": "guide-migrating-svelte",
@@ -3701,7 +3813,7 @@
   {
     "id": "guide-theme-tokens-svelte",
     "title": "Theme tokens",
-    "description": "Every token, its default and what it does.",
+    "description": "Every token, its default and what it does, also as a file for agents and tools.",
     "keywords": "css variables custom properties design tokens variables",
     "category": "Guide",
     "url": "/svelte/guide/theme-tokens/"
@@ -3714,13 +3826,6 @@
     "url": "/svelte/guide/theme-tokens/#overriding"
   },
   {
-    "id": "guide-theme-tokens-svelte-tokens-json",
-    "title": "tokens.json",
-    "page": "Theme tokens",
-    "category": "Guide",
-    "url": "/svelte/guide/theme-tokens/#tokens-json"
-  },
-  {
     "id": "guide-theme-tokens-svelte-naming",
     "title": "How tokens are named",
     "page": "Theme tokens",
@@ -3728,9 +3833,44 @@
     "url": "/svelte/guide/theme-tokens/#naming"
   },
   {
+    "id": "guide-theme-tokens-svelte-token-files",
+    "title": "Token files",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/svelte/guide/theme-tokens/#token-files"
+  },
+  {
+    "id": "guide-theme-tokens-svelte-tokens-json",
+    "title": "tokens.json",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/svelte/guide/theme-tokens/#tokens-json"
+  },
+  {
+    "id": "guide-theme-tokens-svelte-token-export",
+    "title": "Token export",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/svelte/guide/theme-tokens/#token-export"
+  },
+  {
+    "id": "guide-theme-tokens-svelte-grouped-tokens",
+    "title": "A group per section",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/svelte/guide/theme-tokens/#grouped-tokens"
+  },
+  {
+    "id": "guide-theme-tokens-svelte-importing-tokens",
+    "title": "Token tools",
+    "page": "Theme tokens",
+    "category": "Guide",
+    "url": "/svelte/guide/theme-tokens/#importing-tokens"
+  },
+  {
     "id": "guide-theming-svelte",
     "title": "Theming",
-    "description": "The primitive and global tokens behind colors, density, spacing, corners, fonts, elevation, motion and contrast, and the classes that scope them.",
+    "description": "Change the colors, fonts, corners and spacing of every component with a few settings. The sections below go deeper, one setting at a time.",
     "keywords": "brand color color scheme dark mode dark theme light mode radius shadows theme",
     "category": "Guide",
     "url": "/svelte/guide/theming/"

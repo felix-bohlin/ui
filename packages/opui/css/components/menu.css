@@ -2,7 +2,7 @@
   :where(.ui-menu) {
     --_motion: var(--ui-motion);
     --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
-    --_bg-image: var(--ui-surface-raised-image, none);
+    --_bg-image: var(--ui-surface-image-raised, none);
     --_border-color: var(--ui-border-color-raised, var(--ui-border-color));
     --_border-width: var(--ui-border-width);
     --_divider-border-color: var(--ui-border-color);
@@ -58,6 +58,10 @@
     padding-inline: var(--_padding-inline);
 
     /* A menu that scrolls shows a shadow at each edge with more beyond it. */
+    @container style(--ui-contrast: more) {
+      --_bg-image: none;
+    }
+
     &::before,
     &::after {
       block-size: var(--ui-space-2);

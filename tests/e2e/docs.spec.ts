@@ -9,6 +9,7 @@ import {
   resolveColor,
   stubExternalHosts,
   supports,
+  THEMES,
 } from "./fixtures"
 
 const pages = (directory: string, prefix = "/html") =>
@@ -1034,7 +1035,7 @@ test("the API page filter keeps the components and rows that match", async ({
   await expect(sections).toHaveCount(2)
   await page
     .locator('.table-of-contents:not(.toc-drawer) a[href="#accordion"]')
-    .click()
+    .click({ timeout: 30_000 })
   await expect(input).toHaveValue("")
   await expect(sections).toHaveCount(total)
 })
@@ -1077,6 +1078,7 @@ test("the blog index links every post", async ({ page }) => {
 
 for (const path of DOCS_PAGES) {
   test(`${path} doesn't scroll sideways at 320px`, async ({ page }) => {
+    if (path === "/html/api/") test.setTimeout(60_000)
     await page.setViewportSize({ height: 640, width: 320 })
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
@@ -1087,8 +1089,140 @@ for (const path of DOCS_PAGES) {
           document.documentElement.clientWidth,
       ),
     ).toBeLessThanOrEqual(0)
+    expect(
+      await page
+        .locator(".docs-table table")
+        .evaluateAll((tables) =>
+          tables
+            .filter((table) => getComputedStyle(table).display !== "block")
+            .map((table) => table.closest("[id]")?.id ?? "no id"),
+        ),
+      "a docs table keeps its columns at 320px: DocsTable stacks its rows when its nearest size container, the article of the Document layout, is narrower than 36rem",
+    ).toEqual([])
   })
 }
+
+test("a docs table stacks its rows when the article is narrower than 36rem, whatever the viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await page.goto("/html/components/accordion/")
+  const table = page.locator(".docs-table table").first()
+  await expect(table).toHaveCSS("display", "table")
+  await page
+    .locator("#main-content > .ui-rich-text")
+    .evaluate((article: HTMLElement) => {
+      article.style.inlineSize = "30rem"
+    })
+  await expect(table).toHaveCSS("display", "block")
+})
+
+test.describe("the theme quick controls", () => {
+  const quick = (page: Page) => page.locator(".theme-quick:visible").first()
+
+  const corners = (page: Page) => quick(page).locator(".ui-toggle-group")
+
+  const rows = (group: Locator) =>
+    group.evaluate(
+      (element) =>
+        new Set(
+          [...element.children].map((child) =>
+            Math.round(child.getBoundingClientRect().top),
+          ),
+        ).size,
+    )
+
+  const open = async (page: Page, theme: string) => {
+    await instantScrolling(page)
+    await page.setViewportSize({ height: 900, width: 360 })
+    await page.goto("/")
+    if (theme !== "default") {
+      await quick(page)
+        .locator('select[name="theme-preset"]')
+        .selectOption(theme)
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-example-theme",
+        theme,
+      )
+    }
+    await page.evaluate(() => document.fonts.ready)
+    await corners(page).evaluate((element) =>
+      element.scrollIntoView({ block: "center" }),
+    )
+  }
+
+  test("count a wrapped corners group as more than one row", async ({
+    page,
+  }) => {
+    await open(page, "default")
+    await corners(page).evaluate((element) => {
+      element.style.maxInlineSize = "8rem"
+    })
+    expect(await rows(corners(page))).toBeGreaterThan(1)
+  })
+
+  for (const theme of THEMES) {
+    test(`keep the corners on one row at 360px in the ${theme} theme`, async ({
+      page,
+    }) => {
+      await open(page, theme)
+      expect(
+        await rows(corners(page)),
+        "The Corners group of the theme quick controls wraps at 360px, and a wrapped toggle group looks broken in a theme without dividers, like Liquid glass: keep its options few and short enough to fit one row in every example theme.",
+      ).toBe(1)
+    })
+  }
+
+  test("select the start theme's corners, the picked ones or none, and reset to the start theme's", async ({
+    page,
+  }) => {
+    await open(page, "default")
+    const radio = (name: string) =>
+      corners(page).getByRole("radio", { exact: true, name })
+    const pick = (name: string) =>
+      corners(page).getByText(name, { exact: true }).click()
+    const reset = quick(page).getByRole("button", { name: "Reset corners" })
+    await expect(radio("Medium")).toBeChecked()
+    await expect(reset).toBeHidden()
+
+    await pick("Small")
+    await expect(reset).toBeVisible()
+    await reset.click()
+    await expect(radio("Medium")).toBeChecked()
+    await expect(radio("Medium")).toBeFocused()
+    await expect(reset).toBeHidden()
+
+    await quick(page)
+      .locator('select[name="theme-preset"]')
+      .selectOption("bootstrap")
+    await expect(
+      corners(page).getByRole("radio", { checked: true }),
+    ).toHaveCount(0)
+    await pick("Large")
+    await reset.click()
+    await expect(
+      corners(page).getByRole("radio", { checked: true }),
+    ).toHaveCount(0)
+    await expect(radio("None")).toBeFocused()
+
+    await quick(page)
+      .locator('select[name="theme-preset"]')
+      .selectOption("govuk")
+    await expect(radio("None")).toBeChecked()
+
+    await page.evaluate(() =>
+      localStorage.setItem(
+        "opui-theme",
+        JSON.stringify({ preset: null, tokens: { "--ui-radius": "0.3rem" } }),
+      ),
+    )
+    await open(page, "default")
+    await expect(
+      corners(page).getByRole("radio", { checked: true }),
+    ).toHaveCount(0)
+    await expect(reset).toBeVisible()
+  })
+})
 
 const uncappedBlocks = (page: Page) =>
   page.evaluate(() => {

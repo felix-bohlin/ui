@@ -1,3 +1,5 @@
+import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
+
 const files = import.meta.glob<string>("../../packages/opui/themes/*.css", {
   eager: true,
   import: "default",
@@ -12,19 +14,17 @@ const LABELS = new Map([
 export const EXAMPLE_THEMES = Object.entries(files)
   .map(([path, css]) => {
     const name = path.match(/themes\/([^/]+)\.css$/)![1]
+    const { declarations } = scanStylesheet(css)
+    const block = declarations
+      .find(({ rules }) => /^:where\(html[^)]*\)$/.test(rules.at(-1) ?? ""))
+      ?.rules.join(" > ")
     const tokens = Object.fromEntries(
-      [
-        ...(css.match(/:where\(html[^)]*\)\s*\{([^}]*)\}/)?.[1] ?? "").matchAll(
-          /^\s*(--[\w-]+):\s*([^;]+);/gm,
-        ),
-      ].map(([, token, value]) => [
-        token,
-        value
-          .replace(/\s+/g, " ")
-          .replace(/\(\s/g, "(")
-          .replace(/\s\)/g, ")")
-          .trim(),
-      ]),
+      declarations
+        .filter(
+          ({ property, rules }) =>
+            rules.join(" > ") === block && property.startsWith("--"),
+        )
+        .map(({ property, value }) => [property, tidy(value)]),
     )
     return {
       css,

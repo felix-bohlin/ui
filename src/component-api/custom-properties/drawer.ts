@@ -12,23 +12,20 @@ export default {
     kind: "input",
   },
   "--_bg-color": {
-    description:
-      "The background. `--ui-drawer-bg-color`, which falls back to `--ui-surface-overlay`, then `--ui-surface-raised`.",
+    description: "The background.",
     kind: "input",
   },
   "--_bg-image": {
-    description:
-      "The image over the background, such as a gradient. Defaults to `--ui-surface-raised-image`, `none` unless a theme sets it.",
+    description: "The image over the background, such as a gradient.",
     kind: "input",
   },
   "--_block-size": {
-    description:
-      "Height of `.ui-block-start` and `.ui-block-end` drawers. `--ui-drawer-block-size`, or 80% of the viewport, at most `650px`, when a theme leaves it unset.",
+    description: "Height of `.ui-block-start` and `.ui-block-end` drawers.",
     kind: "input",
   },
   "--_border-color": {
     description:
-      "Color of the `.ui-header` and `.ui-footer` dividers, and of the inner edge unless a theme sets `--ui-border-color-raised`. Defaults to `--ui-border-color`.",
+      "Color of the `.ui-header` and `.ui-footer` dividers, and of the inner edge unless a theme sets `--ui-border-color-raised`.",
     kind: "input",
   },
   "--_border-width": {
@@ -42,8 +39,7 @@ export default {
     kind: "output",
   },
   "--_content-padding": {
-    description:
-      "Padding of `.ui-content`. `--ui-drawer-padding`, then `--ui-card-padding`, or `--ui-space-4` when a theme sets neither.",
+    description: "Padding of `.ui-content`.",
     kind: "input",
   },
   "--_direction": {
@@ -51,8 +47,7 @@ export default {
     kind: "output",
   },
   "--_duration": {
-    description:
-      "Duration of the transitions, `--ui-duration-slow` times `--_motion`.",
+    description: "Duration of the transitions.",
     kind: "output",
   },
   "--_ease": {
@@ -61,28 +56,33 @@ export default {
     kind: "output",
   },
   "--_edge-border-color": {
-    description:
-      "Color of the inner edge border. `--ui-border-color-raised` when a theme sets it, otherwise `--_border-color`.",
+    description: "Color of the inner edge border.",
     kind: "input",
   },
   "--_footer-padding": {
-    description:
-      "Padding of `.ui-footer`. `--ui-drawer-padding`, then `--ui-card-padding`, or `--ui-space-4` when a theme sets neither.",
+    description: "Padding of `.ui-footer`.",
+    kind: "input",
+  },
+  "--_handle-block-size": {
+    description: "Thickness of the grab handle.",
     kind: "input",
   },
   "--_handle-border-color": {
     description:
-      "Color of the grab handle a drawer at the block start or end shows on a touch screen, or with every pointer when a theme sets `--ui-drawer-handle-block-size` or `--ui-drawer-handle-inline-size`. `--ui-drawer-handle-border-color`, or `--ui-border-color` when a theme leaves it unset.",
+      "Color of the grab handle a drawer at the block start or end shows on a touch screen, or with every pointer when a theme sets `--ui-drawer-handle-block-size` or `--ui-drawer-handle-inline-size`.",
+    kind: "input",
+  },
+  "--_handle-inline-size": {
+    description: "Length of the grab handle.",
     kind: "input",
   },
   "--_header-padding": {
-    description:
-      "Padding of `.ui-header`. `--ui-drawer-padding`, then `--ui-card-padding`, or `--ui-space-4` when a theme sets neither.",
+    description: "Padding of `.ui-header`.",
     kind: "input",
   },
   "--_inline-size": {
     description:
-      "Width of drawers that open from the inline start or end. `--ui-drawer-inline-size`, or `375px` when a theme leaves it unset, capped to the viewport.",
+      "Width of drawers that open from the inline start or end, capped to the viewport.",
     kind: "input",
   },
   "--_motion": {
@@ -90,22 +90,21 @@ export default {
     kind: "input",
   },
   "--_shadow": {
-    description:
-      "The shadow. `--ui-drawer-shadow`, or `--ui-shadow-overlay` when a theme leaves it unset.",
+    description: "The shadow.",
     kind: "input",
   },
   "--_swipe-offset": {
     description:
-      "How far a swipe has moved the open drawer toward its edge. `opui-css/elements/drawer-swipe.js` sets it on the drawer while a finger drags it. `0px` otherwise.",
+      "How far a swipe has moved the open drawer toward its edge. `opui-css/elements/drawer-swipe.js` sets it on the drawer while a finger drags it.",
     kind: "input",
   },
   "--_swipe-progress": {
     description:
-      "The share of its size a swipe has moved the drawer, from `0` to `1`. `opui-css/elements/drawer-swipe.js` sets it while a finger drags the drawer, and the backdrop fades by it. `0` otherwise.",
+      "The share of its size a swipe has moved the drawer, from `0` to `1`. `opui-css/elements/drawer-swipe.js` sets it while a finger drags the drawer, and the backdrop fades by it.",
     kind: "input",
   },
   "--_text-color": {
-    description: "The text color. Defaults to `--ui-text-strong`.",
+    description: "The text color.",
     kind: "input",
   },
 } satisfies CustomProperties

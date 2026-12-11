@@ -1,7 +1,7 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import { importedNames } from "./component-emit.mjs"
-import { scanCode } from "./component-shared.mjs"
+import { scanCode, unwrap } from "./component-shared.mjs"
 
 const CUSTOM_TAG_LITERAL = /(["'`])[a-z][\w.]*-[\w.-]*\1/
 
@@ -93,14 +93,24 @@ export const valuesIn = (nodes) =>
     if (node.type === "expression") return [node]
     if (node.type === "each") {
       return [
-        { code: node.list, reads: node.reads, readsSlot: node.readsSlot },
+        {
+          code: node.list,
+          reads: node.reads,
+          readsSlot: node.readsSlot,
+          shape: node.shape,
+        },
         ...node.consts,
         ...valuesIn(node.children),
       ]
     }
     if (node.type === "if") {
       return [
-        { code: node.test, reads: node.reads, readsSlot: node.readsSlot },
+        {
+          code: node.test,
+          reads: node.reads,
+          readsSlot: node.readsSlot,
+          shape: node.shape,
+        },
         ...valuesIn(node.consequent),
         ...valuesIn(node.alternate ?? []),
       ]
@@ -131,6 +141,36 @@ export const allValues = (component) => [
   ...scriptValues(component),
 ]
 
+const shapeOf = (expression) => {
+  const calls = new Set()
+  const passes = new Set()
+  const visit = (node) => {
+    if (ts.isCallExpression(node)) {
+      if (ts.isIdentifier(node.expression)) calls.add(node.expression.text)
+      for (const argument of node.arguments) {
+        if (ts.isIdentifier(argument)) passes.add(argument.text)
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  if (expression) visit(expression)
+  const arrow = expression && unwrap(expression)
+  return {
+    ...(arrow &&
+      ts.isArrowFunction(arrow) &&
+      !ts.isBlock(arrow.body) && {
+        arrow: {
+          body: arrow.body.getText(),
+          head: arrow
+            .getSourceFile()
+            .text.slice(arrow.getStart(), arrow.equalsGreaterThanToken.end),
+        },
+      }),
+    calls,
+    passes,
+  }
+}
+
 export const analyse = (component) => {
   const { derived, ids, props, provide, reads, rest, slots, trimmedSlots } =
     component
@@ -146,6 +186,7 @@ export const analyse = (component) => {
     const read = [...names.keys()]
     return {
       expression,
+      shape: shapeOf(expression),
       reads: {
         contexts: read.filter((name) => scope.contexts.has(name)),
         derived: unique(
@@ -178,28 +219,30 @@ export const analyse = (component) => {
   const readsSlot = ({ derived: consts, slots: checked }) =>
     checked.length > 0 || consts.some((name) => slotReaders.has(name))
   const analysedDerived = derived.map((value, index) => {
-    const { expression, reads: valueReads } = scans[index]
+    const { expression, reads: valueReads, shape } = scans[index]
     const facts = {
       ...value,
       newEachRender: buildsAnew(expression, expressions, new Set([value.name])),
       reads: valueReads,
       readsSlot: readsSlot(valueReads),
+      shape,
     }
     if (facts.readsSlot) slotReaders.add(value.name)
     return facts
   })
   const valueOf = (value, loop) => {
-    const { expression, reads: valueReads } = scanned(value.code, loop)
+    const { expression, reads: valueReads, shape } = scanned(value.code, loop)
     return {
       ...value,
       newEachRender: buildsAnew(expression, expressions, new Set()),
       reads: valueReads,
       readsSlot: readsSlot(valueReads),
+      shape,
     }
   }
   const readsOf = (code, loop) => {
-    const { reads: codeReads } = scanned(code, loop)
-    return { reads: codeReads, readsSlot: readsSlot(codeReads) }
+    const { reads: codeReads, shape } = scanned(code, loop)
+    return { reads: codeReads, readsSlot: readsSlot(codeReads), shape }
   }
   const annotate = (nodes, loop) => {
     for (const node of nodes) {
@@ -252,6 +295,6 @@ export const analyse = (component) => {
       const slot = slots.find((name) => slotProp(name) === prop)
       return slot === undefined ? [] : [{ local, prop, slot }]
     }),
-    warnings: component.warnings.map((code) => valueOf({ code }, new Set())),
+    warnings: component.warnings.map((warning) => valueOf(warning, new Set())),
   }
 }

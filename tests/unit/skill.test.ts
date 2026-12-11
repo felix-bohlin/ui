@@ -64,7 +64,7 @@ describe("SKILL.md import advice", () => {
 
   test("puts layers.css first and utils.css last", () => {
     expect(advice).toContain("`opui-css/css/layers.css` first")
-    expect(advice).toContain("`opui-css/core/utils.css` last")
+    expect(advice).toContain("`opui-css/css/utils.css` last")
   })
 
   test("pairs choice.css with the controls it styles", () => {

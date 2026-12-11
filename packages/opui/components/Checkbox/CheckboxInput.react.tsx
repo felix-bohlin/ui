@@ -1,6 +1,6 @@
 "use client"
 
-import "../../css/js/checkbox.js"
+import "../../elements/checkbox.js"
 import { defined } from "../attrs"
 import type { CheckboxInputProps as Props } from "./types.react"
 

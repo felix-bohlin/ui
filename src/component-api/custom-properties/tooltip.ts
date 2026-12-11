@@ -6,13 +6,11 @@ export default {
     kind: "input",
   },
   "--_bg-color": {
-    description:
-      "Background of the tooltip and its arrow. Defaults to `--ui-tooltip-bg-color`, else `--ui-surface-inverse`.",
+    description: "Background of the tooltip and its arrow.",
     kind: "input",
   },
   "--_duration": {
-    description:
-      "Duration of the fade and, without an arrow, the scale, `--ui-duration` times `--_motion`.",
+    description: "Duration of the fade and, without an arrow, the scale.",
     kind: "output",
   },
   "--_ease": {
@@ -22,7 +20,7 @@ export default {
   },
   "--_ease-move": {
     description:
-      "Easing of the scale. `--ui-ease-move` while opening when a theme sets it, otherwise `--_ease`.",
+      "Easing of the scale. `--ui-ease-move` while opening when a theme sets it.",
     kind: "output",
   },
   "--_max-inline-size": {
@@ -40,7 +38,7 @@ export default {
   },
   "--_offset": {
     description:
-      "Distance from the trigger. Defaults to `--ui-tooltip-offset`, else `--ui-space-2`. `.ui-arrow` adds half of `--_arrow-size`.",
+      "Distance from the trigger. `.ui-arrow` adds half of `--_arrow-size`.",
     kind: "input",
   },
   "--_shift": {
@@ -49,8 +47,7 @@ export default {
     kind: "input",
   },
   "--_text-color": {
-    description:
-      "The text color. Defaults to `--ui-tooltip-text-color`, else `--ui-on-inverse`.",
+    description: "The text color.",
     kind: "input",
   },
 } satisfies CustomProperties

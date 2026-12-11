@@ -1,168 +1,16 @@
 # Getting started
 
-Every framework needs the CSS. The HTML section covers the CDN file, the npm imports and the files to copy. The Astro, Nunjucks, React, Solid, Svelte and Vue sections add their install, CSS and component import steps.
+Every framework needs the CSS. The HTML section covers the npm imports, the files to copy and the CDN file. The Astro, Nunjucks, React, Solid, Svelte and Vue sections add their install, CSS and component import steps.
 
 ## HTML
 
-Add the CSS from the CDN, from npm or by copying the files, then write the class names.
+Install the CSS from npm, copy the files or link the CDN file, then write the class names.
 
 ### Quick start
 
-#### Add the CSS
+#### Install and import the CSS
 
-One file with the theme, the reset and every component.
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
-```
-
-#### Write the classes
-
-A class on a native element. Options are classes too.
-
-```html
-<button class="ui-button ui-filled ui-primary" type="button">
-  Save
-</button>
-```
-
-| Class | Sets |
-| --- | --- |
-| `.ui-button` | Component |
-| `.ui-filled` | Variant |
-| `.ui-primary` | Color |
-
-#### Make it yours
-
-Load the `theme.css` the Theme builder exports after opui-css:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
-<link rel="stylesheet" href="/theme.css" />
-```
-
-Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/themes/material.css" />
-```
-
-[Theme builder](https://opui.dev/theme-builder.md)
-
-### What's in the CSS
-
-Each component page lists the files it needs under Installation.
-
-1. `css/layers.css` The layer order First
-2. `dist/op.css` Open Props for your own CSS Optional
-3. `core/palette.css` 16 color steps from your hue
-4. `css/theme.css` The tokens components read
-5. `core/normalize.css` Reset and focus ring
-6. `css/components.css` Every component, or one file each from css/components/
-7. `css/compat.css` Browser fallbacks Optional
-8. `core/utils.css` Screen reader, motion and contrast classes Last
-
-Import them top to bottom. `dist/opui.css` on the CDN holds all of them, and `css/imports.css` all but Open Props.
-
-### Pick an install
-
-#### [CDN](#cdn)
-
-One link with every component. No build step.
-
-#### [Copy the files](#manual-setup)
-
-The files in your project, yours to change. No build step.
-
-#### [npm](#installation)
-
-Everything or only the parts you use, through your bundler.
-
-### Install via CDN
-
-One file with everything, in the right cascade layers.
-
-Use `dist/opui.no-compat.css` without the [browser fallbacks](https://opui.dev/html/guide/browser-support.md#compat), or `dist/opui.baseline-<year>.css` for one Baseline year. Pin an exact version, like `@6.0.0`, for full control.
-
-### Install manually
-
-No build step needed. Download the package, or browse it on [jsDelivr](https://cdn.jsdelivr.net/npm/opui-css@next/). The tarball extracts to `package`, so rename it to `opui`:
-
-```sh
-npm pack opui-css@next
-tar -xzf opui-css-*.tgz
-mv package opui
-```
-
-Then import the files:
-
-```css
-@import "./opui/css/layers.css";
-
-@import "./opui/core/palette.css";
-@import "./opui/css/theme.css";
-@import "./opui/core/normalize.css";
-@import "./opui/css/components.css";
-@import "./opui/css/compat.css";
-@import "./opui/core/utils.css";
-```
-
-If your own CSS reads Open Props, import `./opui/dist/op.css` right after `layers.css`.
-
-The files in the package
-
-```text
-opui
-├─ core
-│  ├─ normalize.css
-│  ├─ palette.css
-│  └─ utils.css
-├─ css
-│  ├─ compat
-│  │  ├─ avatar.css
-│  │  └─ ...
-│  ├─ components
-│  │  ├─ accordion.css
-│  │  └─ ...
-│  ├─ js
-│  │  └─ checkbox.js
-│  ├─ compat.css
-│  ├─ components.css
-│  ├─ imports.css
-│  ├─ layers.css
-│  └─ theme.css
-├─ dist
-│  ├─ op.css
-│  ├─ opui.baseline-2023.css
-│  ├─ ...
-│  ├─ opui.components.css
-│  ├─ opui.css
-│  └─ opui.no-compat.css
-├─ elements
-│  ├─ step-button.js
-│  └─ ...
-├─ themes
-│  ├─ bootstrap.css
-│  ├─ brutalist.css
-│  ├─ govuk.css
-│  ├─ material.css
-│  ├─ shadcn.css
-│  └─ vice-city.css
-├─ open-props.css
-└─ tokens.json
-```
-
-`dist/op.css` and `open-props.css` are Open Props, optional, for your own CSS. `themes/` holds the [example themes](https://opui.dev/html/guide/customizing.md#example-themes) and `tokens.json` the [design tokens](https://opui.dev/html/guide/theme-tokens.md#tokens-json).
-
-### Install via NPM
-
-For a bundler that resolves CSS `@import`s, like Vite, on Node 26.10 or later. Starting from an empty folder? Create the project first:
-
-```sh
-npm create vite@latest my-app -- --template vanilla-ts
-```
-
-The template's `src/style.css` is unlayered CSS, which beats every OPUI layer: delete it, or its import.
+Needs Node 22.12 or later. Import the CSS once, where your app starts.
 
 `pnpm`
 
@@ -188,9 +36,99 @@ yarn add opui-css@next
 bun add opui-css@next
 ```
 
+```ts
+import "opui-css/css/imports.css"
+```
+
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/html/guide/customizing.md#unlayered-or-your-own-layer).
+
+No build step? [Copy the files](https://opui.dev/html/guide/getting-started.md#manual-setup) or [link the CDN file](https://opui.dev/html/guide/getting-started.md#cdn) instead.
+
+#### Optional: add the agent skill
+
+Working with an AI agent? This copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
+
+```sh
+npx opui-css skill
+```
+
+For another agent, pass its skills folder with `--dir`.
+
+#### Write the classes
+
+A class on a native element. Options are classes too.
+
+```html
+<button class="ui-button ui-filled ui-primary" type="button">
+  Save
+</button>
+```
+
+| Class | Sets |
+| --- | --- |
+| `.ui-button` | Component |
+| `.ui-filled` | Variant |
+| `.ui-primary` | Color |
+
+#### Make it yours
+
+##### [Theming](https://opui.dev/html/guide/theming.md)
+
+Ask your agent, or set a few broad settings by hand: colors, fonts, corners and spacing.
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Start from a preset, shuffle, or paste a color or an image. You can also paste a `theme.css`, including one an agent wrote, and adjust it.
+
+Either way you get one `theme.css`. Load it after opui-css:
+
+```ts
+import "opui-css/css/imports.css"
+import "./theme.css"
+```
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
+
+```ts
+import "opui-css/themes/material.css"
+```
+
+### What's in the CSS
+
+Each component page lists the files it needs under Installation.
+
+1. `css/layers.css` The layer order First
+2. `dist/op.css` Open Props for your own CSS Optional
+3. `css/theme.palette.css` 16 color steps from your hue
+4. `css/theme.base.css` The tokens components read
+5. `css/normalize.css` Reset and focus ring
+6. `css/components.css` Every component, or one file each from css/components/
+7. `css/compat.css` Browser fallbacks Optional
+8. `css/utils.css` Screen reader, motion and contrast classes Last
+
+Import them top to bottom. `css/imports.css` holds all but Open Props, and `dist/opui.css`, also on the CDN, all of them.
+
+### Pick an install
+
+#### [npm](#installation)
+
+Everything or only the parts you use, through your bundler.
+
+#### [Copy the files](#manual-setup)
+
+The files in your project, yours to change. No build step.
+
+#### [CDN](#cdn)
+
+One link with every component. No build step.
+
+### Install via npm
+
+For a bundler that resolves CSS `@import`s, like Vite, on Node 22.12 or later.
+
 #### Import the CSS
 
-Either import everything in your main CSS file:
+Import everything once, as the Quick start does in `src/main.ts`, or from your main CSS file:
 
 ```css
 @import "opui-css/css/imports.css";
@@ -200,14 +138,14 @@ Or import only the parts you use:
 
 ```css
 @import "opui-css/css/layers.css";
-@import "opui-css/core/palette.css";
-@import "opui-css/css/theme.css";
-@import "opui-css/core/normalize.css";
+@import "opui-css/css/theme.palette.css";
+@import "opui-css/css/theme.base.css";
+@import "opui-css/css/normalize.css";
 @import "opui-css/css/components/button.css";
 @import "opui-css/css/components/choice.css";
 @import "opui-css/css/components/checkbox.css";
 @import "opui-css/css/compat.css";
-@import "opui-css/core/utils.css";
+@import "opui-css/css/utils.css";
 ```
 
 Keep the order from [What's in the CSS](#whats-in-the-css), and add `choice.css` with `checkbox.css`, `radio.css` or `switch.css`.
@@ -225,6 +163,84 @@ build: {
 
 Vite also prints warnings like `'scroll-button' is not recognized as a valid pseudo-element` for the Carousel, even without one on the page. They're harmless: the rules stay in the output.
 
+### Install manually
+
+No build step needed. Download the package, or browse it on [jsDelivr](https://cdn.jsdelivr.net/npm/opui-css@next/). The tarball extracts to `package`, so rename it to `opui`:
+
+```sh
+npm pack opui-css@next
+tar -xzf opui-css-*.tgz
+mv package opui
+```
+
+Then import the files:
+
+```css
+@import "./opui/css/layers.css";
+
+@import "./opui/css/theme.palette.css";
+@import "./opui/css/theme.base.css";
+@import "./opui/css/normalize.css";
+@import "./opui/css/components.css";
+@import "./opui/css/compat.css";
+@import "./opui/css/utils.css";
+```
+
+If your own CSS reads Open Props, import `./opui/dist/op.css` right after `layers.css`.
+
+The files in the package
+
+```text
+opui
+├─ css
+│  ├─ compat
+│  │  ├─ avatar.css
+│  │  └─ ...
+│  ├─ components
+│  │  ├─ accordion.css
+│  │  └─ ...
+│  ├─ compat.css
+│  ├─ components.css
+│  ├─ imports.css
+│  ├─ layers.css
+│  ├─ normalize.css
+│  ├─ open-props.css
+│  ├─ theme.base.css
+│  ├─ theme.palette.css
+│  └─ utils.css
+├─ dist
+│  ├─ op.css
+│  ├─ opui.baseline-2023.css
+│  ├─ ...
+│  ├─ opui.components.css
+│  ├─ opui.css
+│  └─ opui.no-compat.css
+├─ elements
+│  ├─ checkbox.js
+│  ├─ step-button.js
+│  └─ ...
+├─ themes
+│  ├─ bootstrap.css
+│  ├─ brutalist.css
+│  ├─ govuk.css
+│  ├─ material.css
+│  ├─ shadcn.css
+│  └─ vice-city.css
+└─ tokens.json
+```
+
+`dist/op.css` and `css/open-props.css` are Open Props, optional, for your own CSS. `themes/` holds the [example themes](https://opui.dev/html/guide/customizing.md#example-themes) and `tokens.json` the [design tokens](https://opui.dev/html/guide/theme-tokens.md#tokens-json).
+
+### Install via CDN
+
+One file with everything, in the right cascade layers.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
+```
+
+Use `dist/opui.no-compat.css` without the [browser fallbacks](https://opui.dev/html/guide/browser-support.md#compat), or `dist/opui.baseline-<year>.css` for one Baseline year. Pin an exact version, like `@6.0.0`, for full control.
+
 ### Scripts
 
 A few features need a script in plain HTML:
@@ -236,7 +252,7 @@ A few features need a script in plain HTML:
 | [Copy](https://opui.dev/html/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
 | [Dismissible callout](https://opui.dev/html/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
 | [File upload](https://opui.dev/html/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
-| [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | `opui-css/css/js/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
+| [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | `opui-css/elements/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
 | [Step button](https://opui.dev/html/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
 | [Password toggle](https://opui.dev/html/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
 | [Reactions](https://opui.dev/html/components/message.md#saving-reactions) | `opui-css/elements/reactions.js` | Asks your server before a reaction changes |
@@ -254,25 +270,21 @@ Without a bundler, add this import map to the `head`:
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/html/llms.txt)
+#### [Components](https://opui.dev/html/components.md)
 
-`npx opui-css skill` copies the agent skill into your project, and every page has a Markdown version.
+45 components, each with HTML examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
 59 pages and sections built from the components.
 
-#### [Components](https://opui.dev/html/components.md)
+#### [AI assistants](https://opui.dev/html/llms.txt)
 
-45 components, each with HTML examples and its API.
+Every page has a Markdown version for your agent, and llms.txt lists them.
 
 #### [Concepts](https://opui.dev/html/guide/concepts.md)
 
 Cascade layers, token tiers, props and classes, and what needs JavaScript.
-
-#### [Theme builder](https://opui.dev/theme-builder.md)
-
-Colors, density, corners and fonts, exported as one CSS file.
 
 ## Astro
 
@@ -281,14 +293,6 @@ OPUI ships Astro 7 components. Install the package and import what you need.
 ### Quick start
 
 #### Install and import the CSS
-
-Needs Node 26.10 or later. Import the CSS once, where your app starts.
-
-Starting from an empty folder? Create the project first:
-
-```sh
-npm create astro@latest my-app
-```
 
 ```sh
 pnpm add opui-css@next astro@7
@@ -312,6 +316,10 @@ import "opui-css/css/imports.css"
 ---
 ```
 
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/astro/guide/customizing.md#unlayered-or-your-own-layer).
+
+#### Optional: add the agent skill
+
 #### Use a component
 
 Each prop renders one class.
@@ -332,16 +340,13 @@ import { Button } from "opui-css/astro"
 
 #### Make it yours
 
-```ts
-import "opui-css/css/imports.css"
-import "./theme.css"
-```
+##### [Theming](https://opui.dev/astro/guide/theming.md)
 
-Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
+##### [Theme builder](https://opui.dev/theme-builder.md)
 
-```ts
-import "opui-css/themes/material.css"
-```
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
+
+Same code as in the HTML section.
 
 ### What's in the CSS
 
@@ -375,7 +380,7 @@ A [Field](https://opui.dev/astro/components/field.md) wraps your own control. Gi
 
 ### Server runtime
 
-Runs on Node, Deno and Bun. On Cloudflare, enable `nodejs_compat`.
+Runs on Node 22.12 or later, Deno and Bun. On Cloudflare, enable `nodejs_compat`.
 
 #### Ids
 
@@ -399,17 +404,15 @@ Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create t
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/astro/llms.txt)
-
-#### [Blocks](https://opui.dev/blocks.md)
-
 #### [Components](https://opui.dev/astro/components.md)
 
 45 components, each with Astro examples and its API.
 
-#### [Concepts](https://opui.dev/astro/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/astro/llms.txt)
+
+#### [Concepts](https://opui.dev/astro/guide/concepts.md)
 
 ## Nunjucks
 
@@ -419,7 +422,7 @@ OPUI ships every component as a Nunjucks 3 macro. Install the package, add the p
 
 #### Install and add the plugin
 
-Needs Node 26.10 or later. Configure Nunjucks once, and link the CSS in your layout.
+Needs Node 22.12 or later. Configure Nunjucks once, and link the CSS in your layout.
 
 ```sh
 pnpm add opui-css@next @11ty/eleventy nunjucks
@@ -452,6 +455,10 @@ export default (eleventyConfig) => {
 <link rel="stylesheet" href="/opui.css" />
 ```
 
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/nunjucks/guide/customizing.md#unlayered-or-your-own-layer).
+
+#### Optional: add the agent skill
+
 #### Call a macro
 
 ```html
@@ -468,12 +475,16 @@ export default (eleventyConfig) => {
 
 #### Make it yours
 
+##### [Theming](https://opui.dev/nunjucks/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
 ```html
 <link rel="stylesheet" href="/opui.css" />
 <link rel="stylesheet" href="/theme.css" />
 ```
 
-Or start from one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
 
 ```js
 eleventyConfig.addPassthroughCopy({
@@ -493,7 +504,6 @@ Copy the CSS folders and your own `css` folder to your site:
 
 ```js
 eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/core": "opui/core",
   "node_modules/opui-css/css": "opui/css",
 })
 eleventyConfig.addPassthroughCopy("css")
@@ -503,14 +513,14 @@ List the files in a CSS file, and link it instead of `opui.css`:
 
 ```css
 @import "/opui/css/layers.css";
-@import "/opui/core/palette.css";
-@import "/opui/css/theme.css";
-@import "/opui/core/normalize.css";
+@import "/opui/css/theme.palette.css";
+@import "/opui/css/theme.base.css";
+@import "/opui/css/normalize.css";
 @import "/opui/css/components/button.css";
 @import "/opui/css/components/choice.css";
 @import "/opui/css/components/checkbox.css";
 @import "/opui/css/compat.css";
-@import "/opui/core/utils.css";
+@import "/opui/css/utils.css";
 ```
 
 ### Without Eleventy
@@ -556,7 +566,7 @@ The macros render markup only. A few features need a script:
 | [Copy](https://opui.dev/nunjucks/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
 | [Dismissible callout](https://opui.dev/nunjucks/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
 | [File upload](https://opui.dev/nunjucks/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
-| [Indeterminate checkbox](https://opui.dev/nunjucks/components/checkbox.md#indeterminate) | `opui-css/css/js/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
+| [Indeterminate checkbox](https://opui.dev/nunjucks/components/checkbox.md#indeterminate) | `opui-css/elements/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
 | [Step button](https://opui.dev/nunjucks/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
 | [Password toggle](https://opui.dev/nunjucks/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
 | [Reactions](https://opui.dev/nunjucks/components/message.md#saving-reactions) | `opui-css/elements/reactions.js` | Asks your server before a reaction changes |
@@ -568,7 +578,6 @@ Without a bundler, copy the scripts to your site:
 
 ```js
 eleventyConfig.addPassthroughCopy({
-  "node_modules/opui-css/css/js": "opui/css/js",
   "node_modules/opui-css/elements": "opui/elements",
 })
 ```
@@ -597,17 +606,15 @@ A macro called with anything but one dict, such as `Button("Save")`, throws ther
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/nunjucks/llms.txt)
-
-#### [Blocks](https://opui.dev/blocks.md)
-
 #### [Components](https://opui.dev/nunjucks/components.md)
 
 45 components, each with Nunjucks examples and its API.
 
-#### [Concepts](https://opui.dev/nunjucks/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/nunjucks/llms.txt)
+
+#### [Concepts](https://opui.dev/nunjucks/guide/concepts.md)
 
 ## React
 
@@ -616,12 +623,6 @@ OPUI ships React 19 components. Install the package and import what you need.
 ### Quick start
 
 #### Install and import the CSS
-
-```sh
-npm create vite@latest my-app -- --template react-ts
-# or Next
-npx create-next-app@latest my-app
-```
 
 ```sh
 pnpm add opui-css@next react@19 react-dom@19
@@ -644,7 +645,9 @@ bun add opui-css@next react@19 react-dom@19
 import "opui-css/css/imports.css"
 ```
 
-The template's `src/index.css` , `src/App.css` or `app/globals.css` are unlayered CSS, which beats every OPUI layer: delete them, or their imports.
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/react/guide/customizing.md#unlayered-or-your-own-layer).
+
+#### Optional: add the agent skill
 
 #### Use a component
 
@@ -658,7 +661,11 @@ export default function App() {
 
 #### Make it yours
 
-Or start from one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
+##### [Theming](https://opui.dev/react/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 
@@ -747,8 +754,8 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 | [`CardHeader`](https://opui.dev/react/components/card.md) | Yes | Yes | Yes | - |
 | [`Carousel`](https://opui.dev/react/components/carousel.md) | Yes | Yes | Yes | - |
 | [`CharacterCount`](https://opui.dev/react/components/field.md) | Yes | Yes | No | - |
-| [`Checkbox`](https://opui.dev/react/components/checkbox.md) | Yes | No | Yes | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`CheckboxInput`](https://opui.dev/react/components/checkbox.md) | Yes | No | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Checkbox`](https://opui.dev/react/components/checkbox.md) | Yes | No | Yes | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/elements/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/react/components/checkbox.md) | Yes | No | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component loads the module once it hydrates, so the box looks unchecked until then. Import `opui-css/elements/checkbox.js` in the page. |
 | [`Chip`](https://opui.dev/react/components/chip.md) | Yes | Yes | Yes | - |
 | [`ControlGroup`](https://opui.dev/react/components/control-group.md) | Yes | Yes | Yes | - |
 | [`Copy`](https://opui.dev/react/components/copy.md) | Yes | Yes | No | - |
@@ -808,17 +815,15 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/react/llms.txt)
-
-#### [Blocks](https://opui.dev/blocks.md)
-
 #### [Components](https://opui.dev/react/components.md)
 
 45 components, each with React examples and its API.
 
-#### [Concepts](https://opui.dev/react/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/react/llms.txt)
+
+#### [Concepts](https://opui.dev/react/guide/concepts.md)
 
 ## Solid
 
@@ -848,6 +853,10 @@ bun add opui-css@next solid-js@2 @solidjs/web@2
 import "opui-css/css/imports.css"
 ```
 
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/solid/guide/customizing.md#unlayered-or-your-own-layer).
+
+#### Optional: add the agent skill
+
 #### Use a component
 
 ```tsx
@@ -860,7 +869,11 @@ export default function App() {
 
 #### Make it yours
 
-Or start from one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
+##### [Theming](https://opui.dev/solid/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 
@@ -922,9 +935,7 @@ export default defineConfig({
 
 With `start`, the plugin builds its entries from `src/App.tsx` instead of `index.html` and `src/index.tsx`, so import the CSS there:
 
-```ts
-import "opui-css/css/imports.css"
-```
+Same code as in the HTML section.
 
 A page with more than one root gives each its own `renderId` in `renderToString` and `hydrate`, so the ids the components generate differ between the roots. Roots hydrated in the same task each claim their server markup. A root hydrated in a later task renders again over its markup, so load the code of every root first and call `hydrate` for all of them in one loop.
 
@@ -953,8 +964,8 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 | [`CardHeader`](https://opui.dev/solid/components/card.md) | Yes | Yes | - |
 | [`Carousel`](https://opui.dev/solid/components/carousel.md) | Yes | Yes | - |
 | [`CharacterCount`](https://opui.dev/solid/components/field.md) | Yes | Yes | - |
-| [`Checkbox`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`CheckboxInput`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Checkbox`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/solid/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. |
 | [`Chip`](https://opui.dev/solid/components/chip.md) | Yes | Yes | - |
 | [`ControlGroup`](https://opui.dev/solid/components/control-group.md) | Yes | Yes | - |
 | [`Copy`](https://opui.dev/solid/components/copy.md) | Yes | Yes | - |
@@ -1014,17 +1025,15 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/solid/llms.txt)
-
-#### [Blocks](https://opui.dev/blocks.md)
-
 #### [Components](https://opui.dev/solid/components.md)
 
 45 components, each with Solid examples and its API.
 
-#### [Concepts](https://opui.dev/solid/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/solid/llms.txt)
+
+#### [Concepts](https://opui.dev/solid/guide/concepts.md)
 
 ## Svelte
 
@@ -1033,10 +1042,6 @@ OPUI ships components for Svelte 5.57 and later. Install the package and import 
 ### Quick start
 
 #### Install and import the CSS
-
-```sh
-npx sv create my-app
-```
 
 ```sh
 pnpm add opui-css@next svelte@5
@@ -1064,6 +1069,10 @@ bun add opui-css@next svelte@5
 {@render children()}
 ```
 
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/svelte/guide/customizing.md#unlayered-or-your-own-layer).
+
+#### Optional: add the agent skill
+
 #### Use a component
 
 ```svelte
@@ -1076,7 +1085,11 @@ bun add opui-css@next svelte@5
 
 #### Make it yours
 
-Or start from one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
+##### [Theming](https://opui.dev/svelte/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 
@@ -1187,8 +1200,8 @@ Every component renders full HTML on the server. The props in the last column ne
 | [`CardHeader`](https://opui.dev/svelte/components/card.md) | Yes | Yes | - |
 | [`Carousel`](https://opui.dev/svelte/components/carousel.md) | Yes | Yes | - |
 | [`CharacterCount`](https://opui.dev/svelte/components/field.md) | Yes | Yes | - |
-| [`Checkbox`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
-| [`CheckboxInput`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. |
+| [`Checkbox`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. |
+| [`CheckboxInput`](https://opui.dev/svelte/components/checkbox.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. , `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. |
 | [`Chip`](https://opui.dev/svelte/components/chip.md) | Yes | Yes | - |
 | [`ControlGroup`](https://opui.dev/svelte/components/control-group.md) | Yes | Yes | - |
 | [`Copy`](https://opui.dev/svelte/components/copy.md) | Yes | Yes | - |
@@ -1248,17 +1261,15 @@ Every component renders full HTML on the server. The props in the last column ne
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/svelte/llms.txt)
-
-#### [Blocks](https://opui.dev/blocks.md)
-
 #### [Components](https://opui.dev/svelte/components.md)
 
 45 components, each with Svelte examples and its API.
 
-#### [Concepts](https://opui.dev/svelte/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/svelte/llms.txt)
+
+#### [Concepts](https://opui.dev/svelte/guide/concepts.md)
 
 ## Vue
 
@@ -1267,12 +1278,6 @@ OPUI ships components for Vue 3.5.2 and later. Install the package and import wh
 ### Quick start
 
 #### Install and import the CSS
-
-```sh
-npm create vue@latest my-app
-# or Nuxt
-npm create nuxt@latest my-app
-```
 
 ```sh
 pnpm add opui-css@next vue@3
@@ -1306,7 +1311,9 @@ export default defineNuxtConfig({
 })
 ```
 
-The template's `src/assets/main.css` is unlayered CSS, which beats every OPUI layer: delete it, or its import.
+Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/vue/guide/customizing.md#unlayered-or-your-own-layer).
+
+#### Optional: add the agent skill
 
 #### Use a component
 
@@ -1322,7 +1329,11 @@ import { Button } from "opui-css/vue"
 
 #### Make it yours
 
-Or start from one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
+##### [Theming](https://opui.dev/vue/guide/theming.md)
+
+##### [Theme builder](https://opui.dev/theme-builder.md)
+
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 
@@ -1397,8 +1408,8 @@ const dialog = useTemplateRef("dialog")
 | [`CardHeader`](https://opui.dev/vue/components/card.md) | Yes | Yes | - |
 | [`Carousel`](https://opui.dev/vue/components/carousel.md) | Yes | Yes | - |
 | [`CharacterCount`](https://opui.dev/vue/components/field.md) | Yes | Yes | - |
-| [`Checkbox`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
-| [`CheckboxInput`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/css/js/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/css/js/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`Checkbox`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
+| [`CheckboxInput`](https://opui.dev/vue/components/checkbox.md) | Yes | No | `indeterminate` **Needs hydration** A DOM property, which `opui-css/elements/checkbox.js` sets from `data-indeterminate`. The component imports the module, so the box looks unchecked until its script runs. Import `opui-css/elements/checkbox.js` in the page. , `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`Chip`](https://opui.dev/vue/components/chip.md) | Yes | Yes | - |
 | [`ControlGroup`](https://opui.dev/vue/components/control-group.md) | Yes | Yes | - |
 | [`Copy`](https://opui.dev/vue/components/copy.md) | Yes | Yes | - |
@@ -1458,14 +1469,12 @@ const dialog = useTemplateRef("dialog")
 
 ### Next steps
 
-#### [AI assistants](https://opui.dev/vue/llms.txt)
-
-#### [Blocks](https://opui.dev/blocks.md)
-
 #### [Components](https://opui.dev/vue/components.md)
 
 45 components, each with Vue examples and its API.
 
-#### [Concepts](https://opui.dev/vue/guide/concepts.md)
+#### [Blocks](https://opui.dev/blocks.md)
 
-#### [Theme builder](https://opui.dev/theme-builder.md)
+#### [AI assistants](https://opui.dev/vue/llms.txt)
+
+#### [Concepts](https://opui.dev/vue/guide/concepts.md)

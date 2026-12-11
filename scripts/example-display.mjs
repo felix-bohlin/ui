@@ -5,7 +5,7 @@ import postcss from "postcss"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const componentCssDir = join(root, "packages/opui/css/components")
-const coreCssDir = join(root, "packages/opui/core")
+const coreCssDir = join(root, "packages/opui/css")
 const layersFile = join(root, "packages/opui/css/layers.css")
 
 const CORE_CSS = ["normalize.css", "utils.css"]

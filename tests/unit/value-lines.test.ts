@@ -35,13 +35,13 @@ test("sets each color of a light-dark() on its own lines", () => {
 test("breaks a list at its commas", () => {
   expect(
     text(
-      "0 1px 2px oklch(from var(--ui-shadow-color) l c h), 0 4px 8px oklch(from var(--ui-shadow-color) l c h)",
+      "0 1px 2px oklch(from var(--ui-shadow-source) l c h), 0 4px 8px oklch(from var(--ui-shadow-source) l c h)",
     ),
   ).toEqual([
     "0 1px 2px",
-    "oklch(from var(--ui-shadow-color) l c h),",
+    "oklch(from var(--ui-shadow-source) l c h),",
     "0 4px 8px",
-    "oklch(from var(--ui-shadow-color) l c h)",
+    "oklch(from var(--ui-shadow-source) l c h)",
   ])
 })
 

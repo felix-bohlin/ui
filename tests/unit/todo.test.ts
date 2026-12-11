@@ -1,3 +1,4 @@
+import { stale } from "../../scripts/ledgers.mjs"
 import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { describe, expect, test } from "vitest"
@@ -1074,23 +1075,19 @@ describe("TODO.md", () => {
 
   test("the allowlist only lists open problems", () => {
     expect(
-      [
-        ...allowlist.citations.filter(
-          (citation) =>
-            !items.some(({ text }) =>
-              citationProblems(text).some((problem) =>
-                problem.startsWith(`${citation} `),
+      stale(
+        "tests/unit/todo-allowlist.json",
+        (_: string, [kind, listed]: string[]) =>
+          kind === "citations"
+            ? items.some(({ text }) =>
+                citationProblems(text).some((problem) =>
+                  problem.startsWith(`${listed} `),
+                ),
+              )
+            : items.some(
+                (item) => unnamed(item) && item.text.startsWith(listed),
               ),
-            ),
-        ),
-        ...allowlist.prefixes.filter(
-          (prefix) =>
-            !items.some(
-              (item) => unnamed(item) && item.text.startsWith(prefix),
-            ),
-        ),
-      ],
-      "fixed, remove from tests/unit/todo-allowlist.json",
+      ),
     ).toEqual([])
   })
 })

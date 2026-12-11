@@ -8,7 +8,7 @@ export default {
   },
   "--_border-width": {
     description:
-      "Width of the leader. Defaults to `--ui-border-width`, and `--ui-border-width-large` in `.ui-leader-dotted`.",
+      "Width of the leader. `--ui-border-width-large` in `.ui-leader-dotted`.",
     kind: "input",
   },
 } satisfies CustomProperties

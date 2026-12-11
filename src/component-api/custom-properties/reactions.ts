@@ -12,16 +12,16 @@ export default {
     kind: "output",
   },
   "--_font-size": {
-    description: "Font size of the pills, set to `--ui-font-size-caption`.",
+    description: "Font size of the pills.",
     kind: "output",
   },
   "--_selected-bg-color": {
     description:
-      "Fill of a checked pill. `--ui-selected` when the theme sets it, otherwise `--ui-primary` mixed into `--ui-surface` at `--ui-state-selected-alpha-accent`. Its border is `--ui-selected-strong` and its text `--ui-on-selected`, or `--ui-text-strong`.",
+      "Fill of a checked pill. Its border is `--ui-selected-strong` and its text `--ui-on-selected`, or `--ui-text-strong`.",
     kind: "output",
   },
   "--_size": {
-    description: "Size of the pills, set to `--ui-button-size-x-small`.",
+    description: "Size of the pills.",
     kind: "output",
   },
 } satisfies CustomProperties

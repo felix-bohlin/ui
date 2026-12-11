@@ -1,13 +1,13 @@
+import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
 import { srgbToOklch, formatOklch } from "./color-utils"
 import { EXAMPLE_THEMES } from "./example-themes"
 import { isSafeToken, type Theme, type ThemeTokens } from "./theme"
+import { TOKEN_FACTS } from "./token-facts"
 
 export type Paste =
   | { colors: string[]; kind: "colors" }
-  | { kind: "css"; theme: Theme }
+  | { darkLeftOut?: string[]; kind: "css"; theme: Theme }
   | { kind: "none" }
-
-const DECLARATION = /(--ui-[a-z\d-]+)\s*:\s*([^;{}]+)(?:;|(?=\})|$)/g
 
 const COLOR =
   /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?:[^()]|\([^()]*\))*\)/gi
@@ -21,13 +21,49 @@ const expandHex = (hex: string) => {
   return `#${r}${r}${g}${g}${b}${b}${a ? `${a}${a}` : ""}`
 }
 
+const sideOf = (value: string, side: 0 | 1) => {
+  const inner = tidy(value).match(/^light-dark\(([\s\S]*)\)$/i)?.[1]
+  if (inner === undefined) return value
+  let depth = 0
+  for (const [index, char] of [...inner].entries()) {
+    if (char === "(") depth++
+    else if (char === ")") depth--
+    else if (char === "," && depth === 0) {
+      return (
+        side === 0 ? inner.slice(0, index) : inner.slice(index + 1)
+      ).trim()
+    }
+  }
+  return value
+}
+
 const tokensIn = (css: string) => {
   const tokens: ThemeTokens = {}
-  for (const [, name, raw] of css.matchAll(DECLARATION)) {
-    const value = raw.replace(/\s+/g, " ").trim()
-    if (isSafeToken(name, value)) tokens[name] = value
+  const dark: ThemeTokens = {}
+  for (const { property, scope, value } of scanStylesheet(css).declarations) {
+    if (
+      scope.contrast ||
+      scope.print ||
+      scope.rtl ||
+      scope.styles.length > 0 ||
+      scope.supportsNot.length > 0 ||
+      !isSafeToken(property, value)
+    ) {
+      continue
+    }
+    if (scope.dark) dark[property] = value
+    else tokens[property] = value
   }
-  return tokens
+  const darkLeftOut: string[] = []
+  for (const [property, value] of Object.entries(dark)) {
+    const light = tokens[property]
+    if (light === undefined || TOKEN_FACTS[property]?.type !== "color") {
+      if (tidy(value) !== tidy(light ?? "")) darkLeftOut.push(property)
+      continue
+    }
+    tokens[property] = `light-dark(${sideOf(light, 0)}, ${sideOf(value, 1)})`
+  }
+  return { darkLeftOut: darkLeftOut.toSorted(), tokens }
 }
 
 export const parsePaste = (text: string): Paste => {
@@ -38,9 +74,11 @@ export const parsePaste = (text: string): Paste => {
       trimmed.includes(theme.css.trim()),
     )
     const custom = preset ? trimmed.replace(preset.css.trim(), "") : trimmed
+    const { darkLeftOut, tokens } = tokensIn(custom)
     return {
+      ...(darkLeftOut.length > 0 && { darkLeftOut }),
       kind: "css",
-      theme: { preset: preset?.name ?? null, tokens: tokensIn(custom) },
+      theme: { preset: preset?.name ?? null, tokens },
     }
   }
   const colors = [...new Set(trimmed.match(COLOR) ?? [])].map(expandHex)

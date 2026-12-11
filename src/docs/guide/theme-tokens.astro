@@ -5,16 +5,11 @@ import DocLink from "../../components/DocLink.astro"
 import DocsTable from "../../components/DocsTable.astro"
 import TokenValue from "../../components/TokenValue.astro"
 import Guide from "../../layouts/Guide.astro"
+import tokensJson from "../../../packages/opui/tokens.json"
+import defaultExport from "../../../packages/opui/tokens/default.resolver.json"
 import { formatInline } from "../../utils/format-inline"
-import { themeTokenDescriptions } from "../../utils/theme-token-descriptions"
-import { themeTokenPromises } from "../../utils/theme-token-promises"
-import {
-  themeTokenSections,
-  tokenTier,
-  tokenTierNotes,
-  tokenTiers,
-} from "../../utils/theme-tokens"
-import { tokenType } from "../../utils/tokens-json"
+import { tokenTierNotes, tokenTiers } from "../../tokens/spec"
+import { themeTokenSections } from "../../utils/theme-tokens"
 import { leadSentence } from "../../utils/lead-sentence"
 import { valueLines } from "../../utils/value-lines"
 
@@ -37,22 +32,17 @@ const sections = themeTokenSections()
   .map((section) => ({
     ...section,
     tokens: section.tokens.map((token) => {
-      const type = tokenType(token.name)
-      const [lead, rest] = leadSentence(
-        themeTokenDescriptions[token.name] ?? "",
-      )
+      const [lead, rest] = leadSentence(token.description)
       return {
         ...token,
         lead,
-        promise: themeTokenPromises[token.name],
         rest,
-        draw: token.optional ? undefined : drawing(token.name, type),
+        draw: token.optional ? undefined : drawing(token.name, token.type),
         fold:
-          type === "color" &&
+          token.type === "color" &&
           !token.optional &&
           valueLines(token.value).length > 1,
-        swatch: type === "color" && !token.optional,
-        tier: tokenTier(token.name),
+        swatch: token.type === "color" && !token.optional,
       }
     }),
   }))
@@ -65,9 +55,9 @@ const slug = (title: string) =>
 const tiers = tokenTiers.map((tier) => [tier, tokenTierNotes[tier]])
 
 const scopes = [
-  ["Global tokens", "<code>html</code> or any element"],
+  ["Most tokens", "<code>html</code> or any element"],
   [
-    "Global tokens derived from other tokens",
+    "Tokens derived from others, such as <code>--ui-primary</code>",
     "<code>html</code>, <code>.ui-scope</code>, <code>.ui-contrast-more</code>",
   ],
   [
@@ -75,6 +65,10 @@ const scopes = [
     "<code>html</code>, <code>.ui-scope</code>, <code>.ui-contrast-more</code>",
   ],
   ["<code>--ui-palette-*</code>", "<code>html</code>, <code>.ui-scope</code>"],
+  [
+    "Switches that pick a style by name, such as <code>--ui-button-hover</code>",
+    "An ancestor of the component, never the component itself",
+  ],
 ]
 
 const parts = [
@@ -102,19 +96,28 @@ const parts = [
   ],
 ]
 
+const shortened = (token: { $description: string }) => ({
+  ...token,
+  $description: `${token.$description.split(":")[0]}...`,
+})
+
 const sample = JSON.stringify(
   {
-    "ui-radius": {
-      $description: "Corner radius for every component...",
-      $type: "dimension",
-      $value: { unit: "rem", value: 0.5 },
-      $extensions: {
-        opui: { css: "0.5rem", cssVar: "--ui-radius", tier: "global" },
-      },
-    },
+    $extensions: tokensJson.$extensions,
+    "ui-radius": shortened(tokensJson["ui-radius"]),
+    "ui-card-padding": shortened(tokensJson["ui-card-padding"]),
   },
   null,
   2,
+)
+
+const exportSample = JSON.stringify(
+  { "ui-primary": defaultExport.sets.base.sources[0]["ui-primary"] },
+  null,
+  2,
+).replace(
+  /\[\s+([^\]]*?)\s+\]/g,
+  (_, items: string) => `[${items.split(/,\s+/).join(", ")}]`,
 )
 
 export const keywords = [
@@ -128,36 +131,17 @@ export const keywords = [
 <Guide overline="Guide">
   <Fragment slot="title">Theme tokens</Fragment>
   <Fragment slot="preamble">
-    Every token, its default and what it does.
+    Every token, its default and what it does, also as a file for agents and
+    tools.
   </Fragment>
-
-  <section>
-    <dl class="tier-legend ui-not-rich-text">
-      {tiers.map(([name, note]) => <div>
-        <dt>
-          <span class="ui-chip ui-outlined ui-x-small">
-            <span class="ui-text">{name}</span>
-          </span>
-        </dt>
-        <dd>{note}</dd>
-      </div>)}
-    </dl>
-    <p>
-      <span class="ui-chip ui-x-small"><span class="ui-text">4.5:1</span></span>
-      marks a contrast the tests check in light and dark mode, and with more
-      contrast. See
-      <DocLink href="/guide/concepts#token-tiers">Token tiers</DocLink>.
-    </p>
-  </section>
 
   <section id="overriding">
     <h2>Overriding tokens</h2>
     <p>
-      Set them in
-      <DocLink href="/guide/customizing#your-theme"
-        ><code>@layer theme.custom</code></DocLink
-      >, or let the <DocLink href="/theme-builder">Theme builder</DocLink> write
-      them.
+      Set the tokens you change in
+      <DocLink href="/guide/customizing#your-theme">your theme</DocLink>, or let
+      the <DocLink href="/theme-builder">Theme builder</DocLink> write them.
+      Where each kind takes effect:
     </p>
     <DocsTable columns={[{ label: "Token" }, { label: "Takes effect on" }]}>
       {scopes.map(([token, where]) => <TableRow>
@@ -165,34 +149,6 @@ export const keywords = [
         <TableCell set:html={where} />
       </TableRow>)}
     </DocsTable>
-  </section>
-
-  <section id="tokens-json">
-    <h2>tokens.json</h2>
-    <p>
-      The same list in the
-      <a href="https://www.designtokens.org/" class="ui-link"
-        >W3C design tokens</a
-      >
-      format, as <code>opui-css/tokens.json</code> and
-      <a href="/tokens.json" class="ui-link">/tokens.json</a>:
-    </p>
-    <Code code={sample} lang="json" />
-    <ul>
-      <li>
-        Numbers, <code>px</code> and <code>rem</code> lengths and aliases are
-        native values, with the CSS in <code>$extensions.opui.css</code>.
-      </li>
-      <li>Other values are the CSS expression. Resolve them first.</li>
-      <li>
-        Unset tokens have no <code>$value</code>, only an <code>example</code>.
-      </li>
-      <li>
-        Each group has a fixed key, such as <code>intent</code> or
-        <code>field</code>, which starts every alias path, like
-        <code>{"{typography.ui-font-size-100}"}</code>.
-      </li>
-    </ul>
   </section>
 
   <section id="naming">
@@ -214,6 +170,26 @@ export const keywords = [
         <TableCell>{means}</TableCell>
       </TableRow>)}
     </DocsTable>
+    <p>
+      A chip beside a token in the tables below says how far it reaches, and a
+      token without one is global:
+    </p>
+    <dl class="tier-legend ui-not-rich-text">
+      {tiers.map(([name, note]) => <div>
+        <dt>
+          <span class="ui-chip ui-outlined ui-x-small">
+            <span class="ui-text">{name}</span>
+          </span>
+        </dt>
+        <dd>{note}</dd>
+      </div>)}
+    </dl>
+    <p>
+      <span class="ui-chip ui-x-small"><span class="ui-text">4.5:1</span></span>
+      marks a contrast the tests check in light and dark mode, and with more
+      contrast. See
+      <DocLink href="/guide/concepts#token-tiers">Token tiers</DocLink>.
+    </p>
   </section>
 
   {sections.map((section) => <section id={slug(section.title)}>
@@ -254,6 +230,10 @@ export const keywords = [
               aria-label={token.name.replace("--ui-icon-", "")}
               style={`mask-image: var(${token.name})`}
             />
+          ) : token.optional && token.example === undefined ? (
+            <Fragment>
+              Unset. Falls back to <code>{token.value}</code>
+            </Fragment>
           ) : token.draw ? (
             <Fragment>
               <span
@@ -292,6 +272,243 @@ export const keywords = [
       </TableRow>)}
     </DocsTable>
   </section>)}
+
+  <section id="token-files">
+    <h2>Token files</h2>
+    <p>
+      The tokens on this page also come as files, for agents and design token
+      tools. You only need them when a tool reads your tokens or writes your
+      theme. A token's name in a file is its CSS variable without the dashes:
+      <code>ui-card-padding</code> is <code>--ui-card-padding</code>.
+    </p>
+    <h3 id="tokens-json">tokens.json</h3>
+    <p>
+      The machine-readable reference, for agents and tools: every token with its
+      default, what it does, what it falls back to, the options of a switch and
+      whether it follows density or the space scale. It's a
+      <a href="https://www.designtokens.org/" class="ui-link"
+        >Design Tokens Community Group</a
+      >
+      2025.10 file, as <code>opui-css/tokens.json</code> and
+      <a href="/tokens.json" class="ui-link">/tokens.json</a>. A token's
+      <code>$value</code> is what the default theme gives it in light mode at
+      normal contrast, the value the
+      <a href="#token-export" class="ui-link">token export</a> holds, or the
+      alias of the token its default or first fallback reads, so a design token
+      tool resolves it on its own. What the format has no field for goes under
+      <code>$extensions["dev.opui"]</code>: each token's CSS, CSS variable,
+      kind, fallback chain or example, switch options, presence, dark and
+      more-contrast CSS, contrast promise, scaling primitive, size steps, tier
+      and section.
+    </p>
+    <Code code={sample} lang="json" />
+    <ul>
+      <li>
+        Values take the types of the token export: lengths in <code>px</code>,
+        strengths and alphas as numbers from 0 to 1, colors in OKLCH with an
+        sRGB <code>hex</code> fallback. A declared token has the CSS it holds as
+        <code>css</code>, such as <code>0.5rem</code> beside 8px, or the
+        <code>light-dark()</code> of a color.
+      </li>
+      <li>
+        An alias, like <code>{"{ui-space-4}"}</code>, points at the token the
+        default reads, when that token has a value of the same type. An optional
+        token with one keeps the kind <code>optional</code>, so a CSS build
+        doesn't declare it.
+      </li>
+      <li>
+        A token without one fixed value has no <code>$value</code>: switches,
+        opt-in, presence, per-component and local tokens, tokens with no type,
+        such as icons, and values that are a keyword, a percentage or relative
+        to the font or the viewport. The token export lists each with its
+        reason. The format reads such an entry as a group with no tokens, so the
+        file stays valid.
+      </li>
+      <li>
+        <code>kind</code> says how a theme sets the token: <code>declared</code
+        >, <code>optional</code>, <code>opt-in</code>, <code>switch</code>,
+        <code>local</code> or <code>palette</code>. An optional token has its
+        <code>fallback</code>, the tokens and the value it falls back to in
+        order, unless each component that reads it has a default of its own,
+        which <code>perComponent: true</code> marks. Those, opt-in and local
+        tokens have an <code>example</code>, and so does an optional token whose
+        fallback starts at a local token of the component, since no one value is
+        what an unset theme gets.
+      </li>
+      <li>
+        An optional token that a style query tests for being set has
+        <code>presence: true</code>. Opt-in and presence tokens change the
+        output just by being set, so a tool must never write them out with a
+        default.
+      </li>
+      <li>
+        A switch token lists its <code>options</code>, and the first token of a
+        size scale its steps in <code>sizes</code>.
+      </li>
+      <li>
+        <code>modes</code> holds the CSS <code>theme.base.css</code> sets for
+        the token in dark mode and with more contrast, such as <code>3px</code>
+        for <code>--ui-focus-ring-width</code>. The
+        <a href="#token-export" class="ui-link">token export</a> has the values
+        each mode resolves to.
+      </li>
+      <li>
+        A 6.x release renames a token without breaking a theme: the old name
+        keeps an entry, after the token it became, with <code>$deprecated</code
+        >, the new name in <code>renamedTo</code>,
+        <code>status: "deprecated"</code>, the release it was renamed in as
+        <code>since</code>, the major that removes it as <code>removeIn</code>
+        and the alias of the new token. It keeps working until that major, and
+        <code>npx opui-css check</code> warns on it. From then on the entry has
+        <code>status: "renamed"</code>, and the check fails on it.
+      </li>
+      <li>
+        A token's path is its CSS variable without the dashes, so an alias reads
+        <code>{"{ui-font-size-100}"}</code>, and
+        <a href="#grouped-tokens"><code>npx opui-css tokens --grouped</code></a>
+        puts each token in the group of its section. <code>section</code> names
+        the group it's in on this page, such as <code>intent</code> or
+        <code>field</code>, and <code>tier</code> its tier, except on a local
+        token, which no theme sets.
+      </li>
+      <li>
+        <code>$extensions["dev.opui"]</code> at the root holds the package
+        <code>version</code> and the file <code>format</code>, 1. The format
+        goes up when a field changes its meaning or shape or goes away, so a
+        tool can refuse one it doesn't know. A new field, token or group keeps
+        it.
+      </li>
+    </ul>
+    <h3 id="token-export">Token export</h3>
+    <p>
+      For token tools, each theme also comes resolved, one file per theme: the
+      default theme and the six example themes, as
+      <code>opui-css/tokens/&lt;theme&gt;.resolver.json</code> and at
+      <a href="/tokens/default.resolver.json" class="ui-link"
+        >/tokens/default.resolver.json</a
+      >. Each file is a strict DTCG 2025.10 Resolver document. It's a snapshot
+      of the values Chromium computes in light and dark mode, at normal and more
+      contrast, not of how the tokens refer to each other, so its only aliases
+      are the old names of tokens a 6.x release renamed, each with
+      <code>$deprecated</code>. <strong>Design tokens</strong> in the
+      <DocLink href="/theme-builder">Theme builder</DocLink> exports your theme
+      the same way, with the values your browser computes: the tokens your
+      <code>theme.css</code> sets, as <code>theme.resolver.json</code>.
+    </p>
+    <Code code={exportSample} lang="json" />
+    <ul>
+      <li>
+        Colors are OKLCH with their alpha and an sRGB <code>hex</code> fallback.
+        A color outside sRGB gets the hex of the CSS Color 4 gamut mapping: its
+        chroma drops, at the same lightness and hue, until it's within a just
+        noticeable difference of the clipped color.
+      </li>
+      <li>
+        Lengths are in <code>px</code> at a 16px root font size, durations in
+        <code>ms</code>, easings are four numbers, font stacks lists and weights
+        numbers. Lightness, chroma, alpha and numbers keep 4 decimals, hues 2
+        and lengths 3, so every run writes the same file.
+      </li>
+      <li>
+        Paths are the ones in <code>tokens.json</code>, like
+        <code>ui-radius</code>, so you can join the two by path, and every set
+        carries each token's description.
+      </li>
+      <li>
+        The <code>base</code> set holds light mode at normal contrast, and the
+        <code>mode</code> modifier has the contexts <code>light</code>,
+        <code>dark</code>, <code>light-more-contrast</code> and
+        <code>dark-more-contrast</code>. Each adds the tokens it changes, and
+        <code>dark-more-contrast</code> adds its own on top of the dark set.
+        More contrast changes other tokens in dark mode than in light mode, so
+        scheme and contrast can't be two modifiers.
+      </li>
+      <li>
+        A token the format has no value for is left out in every mode and listed
+        with the reason under <code>$extensions["dev.opui"].omitted</code> of
+        the base set: switches, tokens with no type, such as images and icons,
+        opt-in, presence and per-component tokens the theme doesn't set,
+        keywords such as <code>auto</code>, percentages of the element, values
+        relative to the font or the viewport, and lists. A <code>none</code>
+        shadow is one transparent layer with no offset, blur or spread, since
+        the format has no empty shadow. The base set also holds the
+        <code>version</code> and <code>format</code> that
+        <code>tokens.json</code> has.
+      </li>
+    </ul>
+    <h3 id="grouped-tokens">A group per section</h3>
+    <p>
+      Both files put each token at the top level, like
+      <code>ui-card-padding</code>. For a tool that expects a group per section,
+      like <code>spacing.ui-space-4</code>, convert either file, or a token file
+      of your own, and back:
+    </p>
+    <Code
+      code={`npx opui-css tokens --grouped tokens.json -o grouped.json
+npx opui-css tokens --flat grouped.json -o tokens.json`}
+      lang="sh"
+    />
+    <p>
+      It moves the opui tokens and rewrites every alias to them, leaves your own
+      tokens where they are, and fails when two tokens would get the same path.
+      <code>regroup(document, "grouped", {"{"} tokens {"}"})</code> from
+      <code>opui-css/regroup</code> does the same in a script, with the parsed
+      <code>tokens.json</code> as <code>tokens</code>.
+    </p>
+    <h3 id="importing-tokens">Token tools</h3>
+    <p>
+      Terrazzo 2.11 reads <code>tokens.json</code> and the Resolver documents as
+      they are, with no setup. The tests check that it resolves every token and
+      mode to the values a reference resolver gives, and that the CSS it builds
+      from them sets only opui tokens, under their own names:
+      <code>--ui-card-padding: var(--ui-space-4)</code>.
+    </p>
+    <p>
+      To write your theme with it, install <code>@terrazzo/cli</code> and
+      <code>@terrazzo/plugin-css</code>, and keep the tokens you change in a
+      file of their own, <code>my-theme.tokens.json</code>:
+    </p>
+    <Code
+      code={`{
+  "ui-radius": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } },
+  "ui-card-padding": { "$type": "dimension", "$value": "{ui-space-6}" }
+}`}
+      lang="json"
+    />
+    <p>Then build only those, with <code>terrazzo.config.mjs</code>:</p>
+    <Code
+      code={`import { readFileSync } from "node:fs"
+import { defineConfig } from "@terrazzo/cli"
+import css from "@terrazzo/plugin-css"
+
+const mine = JSON.parse(readFileSync("./my-theme.tokens.json", "utf8"))
+
+export default defineConfig({
+  tokens: ["./node_modules/opui-css/tokens.json", "./my-theme.tokens.json"],
+  outDir: "./",
+  plugins: [css({ filename: "theme.css", include: Object.keys(mine) })],
+})`}
+      lang="js"
+    />
+    <p>
+      <code>npx tz build</code> writes a <code>theme.css</code> with your two
+      lines, <code>--ui-card-padding: var(--ui-space-6)</code> and
+      <code>--ui-radius: 12px</code>. Load it after opui-css and run
+      <code>npx opui-css check theme.css</code> on it. <code>include</code>
+      keeps the file to your tokens: without it, Terrazzo writes every opui
+      token with its default fixed on <code>:root</code>, where it stops
+      following scopes, more contrast and the space scale, and the check warns
+      on almost every line.
+    </p>
+    <p>
+      Style Dictionary 5.8 takes <code>tokens.json</code> as its
+      <code>source</code>, color objects included, and writes the same names
+      with its default CSS transforms. With <code>outputReferences: true</code>
+      it keeps the aliases as <code>var()</code>. That's a check by hand: the
+      tests don't run it.
+    </p>
+    <p>Support for Figma comes in a later release.</p>
+  </section>
 </Guide>
 
 <style>

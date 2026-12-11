@@ -47,7 +47,7 @@ describe.each(sections)("$title", ({ entries }) => {
   test("entries are sorted by their leading name", () => {
     expect(
       entries,
-      "sort the entries by their backticked name: components A to Z, then files and tokens (theme.css, normalize.css)",
+      "sort the entries by their backticked name: components A to Z, then files and tokens (theme.base.css, normalize.css)",
     ).toEqual(entries.toSorted(compare))
   })
 })
@@ -220,7 +220,7 @@ test("classes added since the last release are named in the CHANGELOG", () => {
   const named = namedIn(sinceRelease(releasedApi.version))
   const released = new Set(releasedApi.classes)
   expect(
-    [...classNamesIn(["packages/opui/css", "packages/opui/core"])]
+    [...classNamesIn(["packages/opui/css"])]
       .filter((name) => !released.has(name) && !named(name))
       .toSorted(),
     "name each class in backticks in an entry of the unreleased version",
@@ -273,13 +273,13 @@ describe("the changelog rules flag their samples", () => {
       log(
         "### Added",
         "",
-        "- `theme.css` has a token.",
+        "- `theme.base.css` has a token.",
         "- `Tabs` take a variant.",
       ),
     )
     expect(added.entries.toSorted(compare)).toEqual([
       "- `Tabs` take a variant.",
-      "- `theme.css` has a token.",
+      "- `theme.base.css` has a token.",
     ])
   })
 

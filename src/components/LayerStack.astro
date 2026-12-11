@@ -12,12 +12,12 @@ type Props = {
 }
 
 const layers: Item[] = [
-  { name: "openprops", note: "Open Props, optional" },
+  { name: "libraries", note: "Open Props, other libraries" },
   {
     name: "theme",
     sublayers: [
-      { name: "theme.palette", note: "palette.css" },
-      { name: "theme.base", note: "theme.css" },
+      { name: "theme.palette", note: "theme.palette.css" },
+      { name: "theme.base", note: "theme.base.css" },
       { name: "theme.custom", note: "Your theme", yours: true },
       { name: "theme.severity", note: "Severity scopes" },
     ],

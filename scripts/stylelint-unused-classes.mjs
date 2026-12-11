@@ -10,7 +10,7 @@ const {
 
 const ruleName = "opui/unused-classes"
 
-const SOURCES = ["packages/opui/components", "packages/opui/css/js", "src"]
+const SOURCES = ["packages/opui/components", "packages/opui/elements", "src"]
 
 const messages = ruleMessages(ruleName, {
   rejected: (name) =>

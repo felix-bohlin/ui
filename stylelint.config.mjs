@@ -39,6 +39,7 @@ export default {
         "opui/hover-media": true,
         "opui/logical-shorthands": true,
         "opui/motion-duration": true,
+        "opui/selector-list-support": true,
         "opui/state-classes": true,
         "opui/vendor-prefix": true,
         "property-disallowed-list": [...PHYSICAL, PHYSICAL_OVERFLOW],
@@ -54,9 +55,9 @@ export default {
     },
     {
       files: [
-        "packages/opui/core/*.css",
         "packages/opui/css/compat/*.css",
         "packages/opui/css/components/*.css",
+        "packages/opui/css/{normalize,theme.palette,utils}.css",
       ],
       rules: { "opui/unused-classes": true },
     },
@@ -65,7 +66,7 @@ export default {
       rules: { "property-disallowed-list": PHYSICAL },
     },
     {
-      files: ["packages/opui/core/normalize.css"],
+      files: ["packages/opui/css/normalize.css"],
       rules: {
         "opui/motion-duration": [
           true,
@@ -103,6 +104,7 @@ export default {
     "./scripts/stylelint-hover-media.mjs",
     "./scripts/stylelint-logical-shorthands.mjs",
     "./scripts/stylelint-motion-duration.mjs",
+    "./scripts/stylelint-selector-list-support.mjs",
     "./scripts/stylelint-state-classes.mjs",
     "./scripts/stylelint-unused-classes.mjs",
     "./scripts/stylelint-vendor-prefix.mjs",

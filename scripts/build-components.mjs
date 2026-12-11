@@ -10,7 +10,8 @@ import {
 } from "../src/utils/framework.js"
 import { DIAGNOSTICS, explain, SAMPLE_FILE } from "./component-diagnostics.mjs"
 import { toReact } from "./component-react.mjs"
-import { apiOf, loadApis, readComponent } from "./component-reader.mjs"
+import { meaningOf, need } from "./component-meaning.mjs"
+import { loadApis, readComponent } from "./component-reader.mjs"
 import {
   compileNunjucksComponent,
   componentFiles,
@@ -20,14 +21,10 @@ import {
 import { root, unsupported } from "./component-shared.mjs"
 import { toSolid } from "./component-solid.mjs"
 import { toSvelte } from "./component-svelte.mjs"
-import {
-  folderTypes,
-  readTypes,
-  toTypes,
-  typeFactsOf,
-} from "./component-types.mjs"
+import { folderTypes, readTypes, toTypes } from "./component-types.mjs"
 import { toVue } from "./component-vue.mjs"
 import { formatStably } from "./format.mjs"
+import { load } from "./ledgers.mjs"
 
 export { loadApis, readComponent, readTypes, toTypes }
 
@@ -54,28 +51,9 @@ export const EMITTERS = {
   vue: toVue,
 }
 
-export const namedComponent = async (source, file, options = {}) => {
-  const name = file
-    .split("/")
-    .at(-1)
-    .replace(/\.astro$/, "")
-  const folder = file.split("/").at(-2)
-  const { api, types = folderTypes(folder) } = options
-  const component = await readComponent(
-    source,
-    file,
-    "api" in options ? api : await apiOf(folder, name),
-  )
-  return {
-    ...component,
-    folder,
-    name,
-    ...typeFactsOf(types, name, component),
-  }
-}
-
 export const compileComponent = async (source, file, options = {}) => {
-  const named = await namedComponent(source, file, options)
+  const meaning = await meaningOf(source, file, options)
+  const named = { ...meaning, ...need(meaning.typeFacts) }
   const { folder, name } = named
   const outputs = new Map()
   const refused = new Map()
@@ -92,13 +70,6 @@ export const compileComponent = async (source, file, options = {}) => {
   if (refused.size === ports.length) throw [...refused.values()][0]
   return { component: named, outputs, refused }
 }
-
-const handWrittenFile = join(root, "scripts/hand-written-components.json")
-
-export const readHandWritten = () =>
-  existsSync(handWrittenFile)
-    ? JSON.parse(readFileSync(handWrittenFile, "utf8"))
-    : {}
 
 export const handWrittenProblems = (handWritten, exists) => {
   const files = Object.keys(handWritten)
@@ -136,7 +107,7 @@ export const isNunjucksLibrary = (file) => NUNJUCKS_FILES.has(file)
 export const astroSourceOf = (
   file,
   exists,
-  handWritten = readHandWritten(),
+  handWritten = load("scripts/hand-written-components.json"),
 ) => {
   const match = COMPILED_FILE.exec(file)
   if (!match) return undefined
@@ -187,13 +158,15 @@ export const refusalsOf = async (sample) => {
       ),
     )
   }
-  await attempt(() => compileNunjucksComponent(astro, file))
+  await attempt(() =>
+    compileNunjucksComponent(astro, file, { ...(api && { api }), types: read }),
+  )
   return refusals
 }
 
 export const generate = async ({
   only = [],
-  handWritten = readHandWritten(),
+  handWritten = load("scripts/hand-written-components.json"),
 } = {}) => {
   const folders = (await readdir(componentsDir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
@@ -225,7 +198,6 @@ export const generate = async ({
         } = await compileComponent(
           await readFile(join(componentsDir, key), "utf8"),
           relative,
-          { types },
         )
         for (const [target, error] of refused) {
           allCompiled = false

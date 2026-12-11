@@ -29,7 +29,7 @@ const LEGACY_KEYS = [
   "opui-example-theme",
 ]
 
-export const LAYERS = `@layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+export const LAYERS = `@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 @layer theme.palette, theme.base, theme.custom, theme.severity;
 `
 
@@ -43,10 +43,15 @@ const HANDBACK = [
   "--ui-border-color",
   "--ui-field-border-color",
   "--ui-field-helper-text-color",
-  "--ui-focus-border-color",
   "--ui-focus-ring-color",
+  "--ui-text",
+  "--ui-text-strong",
   "--ui-text-subtle",
 ]
+
+const UNSET = ["--ui-focus-border-color"]
+
+const CONTRAST_FLOOR = new Map([["--ui-focus-ring-width", "3px"]])
 
 export const BRAND_SWATCHES = [
   { label: "Red", value: "oklch(0.626 0.193 23)" },
@@ -171,8 +176,20 @@ export const customCss = (tokens: ThemeTokens, icons?: IconBlock | null) => {
     : []
   const entries = all.filter((entry) => !iconEntries.includes(entry))
   const handback = entries
-    .filter(([name]) => HANDBACK.includes(name))
-    .map(([name]): [string, string] => [name, "revert-layer"])
+    .filter(
+      ([name]) =>
+        HANDBACK.includes(name) ||
+        UNSET.includes(name) ||
+        CONTRAST_FLOOR.has(name),
+    )
+    .map(([name, value]): [string, string] => [
+      name,
+      CONTRAST_FLOOR.has(name)
+        ? `max(${value}, ${CONTRAST_FLOOR.get(name)})`
+        : UNSET.includes(name)
+          ? "initial"
+          : "revert-layer",
+    ])
   return [
     "@layer theme.custom {",
     ...(entries.length > 0
@@ -230,6 +247,9 @@ export const exportCss = (theme: Theme, icons?: IconBlock | null) => {
 export const normalizeTheme = (value: unknown): Theme => {
   if (!value || typeof value !== "object") return emptyTheme()
   const { preset, tokens } = value as Partial<Theme>
+  const entries = Object.entries(
+    tokens && typeof tokens === "object" ? tokens : {},
+  )
   return {
     preset:
       typeof preset === "string" &&
@@ -238,9 +258,7 @@ export const normalizeTheme = (value: unknown): Theme => {
         : null,
     tokens: sortTokens(
       Object.fromEntries(
-        Object.entries(
-          tokens && typeof tokens === "object" ? tokens : {},
-        ).filter(
+        entries.filter(
           ([name, token]) =>
             typeof token === "string" && isSafeToken(name, token),
         ),

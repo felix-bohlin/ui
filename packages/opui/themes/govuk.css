@@ -1,4 +1,4 @@
-@layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 @layer theme.palette, theme.base, theme.custom, theme.severity;
 
 @layer theme.custom {
@@ -9,6 +9,8 @@
       0.625rem * var(--ui-space-scale) / 1.25
     );
     --ui-backdrop-blur: 0px;
+    --ui-badge-dot-size: calc(0.625rem * var(--ui-density));
+    --ui-badge-size: calc(1.5625rem * var(--ui-density));
     --ui-border-color: light-dark(oklch(0.851 0 0), oklch(0.404 0 0));
     --ui-border-color-raised: var(--ui-border-color);
     --ui-breadcrumb-font-size: var(--ui-font-size-small);
@@ -56,7 +58,6 @@
     --ui-choice-size-small: calc(1.5rem * var(--ui-density));
     --ui-choice-size-x-small: calc(1.25rem * var(--ui-density));
     --ui-critical: oklch(0.558 0.186 25.6);
-    --ui-critical-fill: oklch(from var(--ui-critical) min(l, 0.56) c h);
     --ui-critical-text: light-dark(
       oklch(from var(--ui-critical) min(l, 0.56) c h),
       oklch(
@@ -69,13 +70,13 @@
       clamp(1.25rem, 3.75vi, 1.875rem) * var(--ui-space-scale) / 1.25
     );
     --ui-field-affix-bg-color: var(--ui-surface-tonal);
-    --ui-field-border-color: light-dark(oklch(0.153 0 0), oklch(1 0 0));
+    --ui-field-border-strength: 100%;
     --ui-field-border-width: 2px;
     --ui-field-group-gap: calc(
       clamp(1.25rem, 3.75vi, 1.875rem) * var(--ui-space-scale) / 1.25
     );
     --ui-field-helper-font-size: 1.1875rem;
-    --ui-field-invalid-helper-font-weight: var(--ui-font-weight-label);
+    --ui-field-helper-invalid-font-weight: var(--ui-font-weight-label);
     --ui-field-label-font-size: 1.1875rem;
     --ui-field-label-font-weight: 400;
     --ui-field-padding-inline: calc(0.3125rem * var(--ui-space-scale) / 1.25);
@@ -107,7 +108,6 @@
     --ui-gray-chroma: 0;
     --ui-gray-hue: 0;
     --ui-info: oklch(0.535 0.136 249.9);
-    --ui-info-fill: oklch(from var(--ui-info) min(l, 0.56) c h);
     --ui-info-text: light-dark(
       oklch(from var(--ui-info) min(l, 0.56) c h),
       oklch(
@@ -115,6 +115,7 @@
           min(c, var(--ui-control-accent-max-chroma-dark)) h
       )
     );
+    --ui-intent-fill-max-lightness: 0.56;
     --ui-invalid-text: light-dark(
       oklch(from var(--ui-invalid) min(l, 0.56) c h),
       oklch(
@@ -137,7 +138,6 @@
       oklch(0.422 0.168 292.3),
       oklch(0.715 0.081 299.4)
     );
-    --ui-neutral-fill: oklch(from var(--ui-neutral) min(l, 0.56) c h);
     --ui-neutral-text: light-dark(
       oklch(from var(--ui-neutral) min(l, 0.56) c h),
       oklch(
@@ -153,6 +153,7 @@
       oklch(from var(--ui-palette-source) 0.497 0.125 calc(h - 0.1)),
       oklch(from var(--ui-palette-source) 0.765 0.069 calc(h - 5.2))
     );
+    --ui-progress-block-size: calc(0.3125rem * var(--ui-density));
     --ui-radius: 0px;
     --ui-rhythm-step: 0.125rem;
     --ui-rich-text-flow-gap: calc(
@@ -167,7 +168,6 @@
     --ui-space-scale: 1.25;
     --ui-state-disabled-opacity: 0.5;
     --ui-success: oklch(0.514 0.11 161);
-    --ui-success-fill: oklch(from var(--ui-success) min(l, 0.56) c h);
     --ui-success-text: light-dark(
       oklch(from var(--ui-success) min(l, 0.56) c h),
       oklch(
@@ -185,6 +185,7 @@
     --ui-surface-raised: light-dark(oklch(1 0 0), oklch(0.2 0 0));
     --ui-surface-tonal: light-dark(oklch(0.964 0 0), oklch(0.26 0 0));
     --ui-switch-thumb-bg-color: var(--ui-field-border-color);
+    --ui-switch-thumb-inset: calc(0.25rem * var(--ui-space-scale) / 1.25);
     --ui-switch-track-bg-color: var(--ui-surface);
     --ui-table-border-width: 0px;
     --ui-table-caption-font-size: var(--ui-font-size-h3);
@@ -224,19 +225,16 @@
       html:not(.ui-contrast-normal) .ui-scope
     ) {
       --ui-border-color: revert-layer;
-      --ui-critical-fill: revert-layer;
+      --ui-button-accent-filled: oklch(0.411 0.102 154.5);
       --ui-critical-text: revert-layer;
-      --ui-focus-border-color: revert-layer;
+      --ui-focus-border-color: initial;
       --ui-focus-ring-color: revert-layer;
-      --ui-info-fill: revert-layer;
       --ui-info-text: revert-layer;
       --ui-invalid-text: revert-layer;
-      --ui-link-hover-text-color: revert-layer;
-      --ui-link-visited-text-color: revert-layer;
-      --ui-neutral-fill: revert-layer;
+      --ui-link-hover-text-color: initial;
+      --ui-link-visited-text-color: initial;
       --ui-neutral-text: revert-layer;
       --ui-primary-text: revert-layer;
-      --ui-success-fill: revert-layer;
       --ui-success-text: revert-layer;
       --ui-warning-text: revert-layer;
     }
@@ -244,19 +242,16 @@
 
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
     --ui-border-color: revert-layer;
-    --ui-critical-fill: revert-layer;
+    --ui-button-accent-filled: oklch(0.411 0.102 154.5);
     --ui-critical-text: revert-layer;
-    --ui-focus-border-color: revert-layer;
+    --ui-focus-border-color: initial;
     --ui-focus-ring-color: revert-layer;
-    --ui-info-fill: revert-layer;
     --ui-info-text: revert-layer;
     --ui-invalid-text: revert-layer;
-    --ui-link-hover-text-color: revert-layer;
-    --ui-link-visited-text-color: revert-layer;
-    --ui-neutral-fill: revert-layer;
+    --ui-link-hover-text-color: initial;
+    --ui-link-visited-text-color: initial;
     --ui-neutral-text: revert-layer;
     --ui-primary-text: revert-layer;
-    --ui-success-fill: revert-layer;
     --ui-success-text: revert-layer;
     --ui-warning-text: revert-layer;
   }

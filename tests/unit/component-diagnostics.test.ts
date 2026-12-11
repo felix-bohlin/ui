@@ -157,6 +157,9 @@ test("refusalsOf collects the refusals of the reader, each port, the types and t
     ).map((refusal) => refusal.code),
   ).toEqual(["BC601", "BC706"])
   expect(
+    (await refusalsOf(DIAGNOSTICS.BC603.sample)).map((refusal) => refusal.code),
+  ).toEqual(["BC603", "BC606", "BC706"])
+  expect(
     (
       await refusalsOf({
         astro:

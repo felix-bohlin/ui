@@ -9,7 +9,7 @@
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
     --_elevated-bg-color: var(--ui-surface-raised);
-    --_elevated-bg-image: var(--ui-surface-raised-image, none);
+    --_elevated-bg-image: var(--ui-surface-image-raised, none);
     --_elevated-shadow: var(--ui-shadow-elevated);
     --_gap: var(--ui-card-gap, var(--ui-space-4));
     --_media-inline-size: 40%;
@@ -36,6 +36,10 @@
     overflow-wrap: break-word;
     padding-inline: 0;
     position: relative;
+
+    @container style(--ui-contrast: more) {
+      --_elevated-bg-image: none;
+    }
 
     @media print {
       break-inside: avoid;

@@ -3,37 +3,34 @@ import type { CustomProperties } from "../types"
 export default {
   "--_accent": {
     description:
-      "Color of the selected label, and of the indicator of `.ui-line`. `--ui-tabs-accent`, or `--ui-text-strong` when a theme leaves it unset.",
+      "Color of the selected label, and of the indicator of `.ui-line`.",
     kind: "input",
   },
   "--_duration": {
-    description:
-      "Duration of the color transitions, `--ui-duration-fast` times `--_motion`.",
+    description: "Duration of the color transitions.",
     kind: "output",
   },
   "--_ease": {
-    description:
-      "Easing of the transitions and focus ring. Defaults to `--ui-ease`.",
+    description: "Easing of the transitions and focus ring.",
     kind: "input",
   },
   "--_focus-ring-duration": {
     description:
-      "Duration of the focus ring animation, `--ui-duration` times `--_motion`, slower than the `--_duration` of the transitions.",
+      "Duration of the focus ring animation, slower than the `--_duration` of the transitions.",
     kind: "output",
   },
   "--_indicator-bg-color": {
     description:
-      "Color of the line under the selected tab. `transparent` unless `.ui-line`, which reads `--ui-tabs-indicator-bg-color` and falls back to `--_accent`.",
+      "Color of the line under the selected tab. `.ui-line` reads `--ui-tabs-indicator-bg-color` and falls back to `--_accent`.",
     kind: "input",
   },
   "--_indicator-duration": {
     description:
-      "Duration of the slide of the selected pill or line to another tab, `--ui-duration` times `--_motion`. Where anchor positioning works, one indicator on the root follows the selected tab.",
+      "Duration of the slide of the selected pill or line to another tab. Where anchor positioning works, one indicator on the root follows the selected tab.",
     kind: "output",
   },
   "--_indicator-size": {
-    description:
-      "Thickness of the line under the selected tab. `--ui-tabs-indicator-size`, or `--ui-border-width-large` when a theme leaves it unset.",
+    description: "Thickness of the line under the selected tab.",
     kind: "input",
   },
   "--_inset": {
@@ -46,13 +43,11 @@ export default {
     kind: "input",
   },
   "--_padding-inline": {
-    description:
-      "Inline padding of a tab. `--ui-tabs-padding-inline`, or `--ui-space-4` when a theme leaves it unset.",
+    description: "Inline padding of a tab.",
     kind: "input",
   },
   "--_panel-gap": {
-    description:
-      "Space between the tab list and the panel. Defaults to `--ui-space-2`.",
+    description: "Space between the tab list and the panel.",
     kind: "input",
   },
   "--_panel-padding": {
@@ -66,43 +61,40 @@ export default {
     kind: "input",
   },
   "--_selected-bg-color": {
-    description:
-      "Background of the selected tab. Defaults to `--ui-surface`, and in dark mode to `--ui-text-strong` at `--ui-state-selected-alpha-accent`; the variant classes set it.",
+    description: "Background of the selected tab. The variant classes set it.",
     kind: "input",
   },
   "--_selected-border-color": {
     description:
-      "Border color of the selected tab. `--ui-control-border-color`, or `--ui-field-border-color` when the theme doesn't set it, so the pill reaches 3:1 against the track. `.ui-filled` sets it to `--ui-control-border-color-filled`, `transparent` when the theme doesn't set it, and `.ui-line` and `.ui-outlined` to `transparent`.",
+      "Border color of the selected tab, so the pill reaches 3:1 against the track. `.ui-filled` sets it to `--ui-control-border-color-filled`, `transparent` when the theme doesn't set it, and `.ui-line` and `.ui-outlined` to `transparent`.",
     kind: "input",
   },
   "--_selected-radius": {
-    description:
-      "Corner radius of the selected tab. `--ui-tabs-selected-radius`, or `--_radius` less `--_inset` and `--_track-border-width`, so the corners nest.",
+    description: "Corner radius of the selected tab, so the corners nest.",
     kind: "input",
   },
   "--_selected-shadow": {
     description:
-      "Shadow of the selected tab. Defaults to `--ui-shadow-selected`. `.ui-line` and `.ui-outlined` remove it.",
+      "Shadow of the selected tab. `.ui-line` and `.ui-outlined` remove it.",
     kind: "input",
   },
   "--_selected-text-color": {
     description:
-      "Text color of the selected tab. Defaults to `--_accent`, and `.ui-filled` sets it to `--ui-on-selected-strong`.",
+      "Text color of the selected tab. `.ui-filled` sets it to `--ui-on-selected-strong`.",
     kind: "input",
   },
   "--_size": {
     description:
-      "Least height of a tab. `--ui-tabs-size`, or `auto` when a theme leaves it unset. `auto` in `.ui-line` and `.ui-vertical`.",
+      "Least height of a tab. `auto` in `.ui-line` and `.ui-vertical`.",
     kind: "input",
   },
   "--_text-color": {
-    description:
-      "Text color of the unselected tabs. Defaults to `--ui-text-subtle`.",
+    description: "Text color of the unselected tabs.",
     kind: "input",
   },
   "--_track-bg-color": {
     description:
-      "Background of each tab label, which together make the track behind the selected pill. `--ui-tabs-bg-color`, or `--ui-surface-tonal` when a theme leaves it unset.",
+      "Background of each tab label, which together make the track behind the selected pill.",
     kind: "input",
   },
   "--_track-border-color": {

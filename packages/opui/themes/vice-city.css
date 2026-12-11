@@ -1,4 +1,4 @@
-@layer openprops, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
+@layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 @layer theme.palette, theme.base, theme.custom, theme.severity;
 
 @layer theme.custom {
@@ -41,7 +41,7 @@
     --ui-radius: 1rem;
     --ui-radius-small: 0.5rem;
     --ui-radius-x-small: 0.25rem;
-    --ui-shadow-color: light-dark(
+    --ui-shadow-source: light-dark(
       oklch(from var(--ui-palette-source) 0.55 0.2 calc(h + 5) / 6%),
       oklch(from var(--ui-palette-source) 0.08 0.04 calc(h - 35) / 45%)
     );
@@ -87,7 +87,7 @@
       oklch(1 0 0),
       oklch(from var(--ui-palette-source) 0.255 0.045 calc(h - 43))
     );
-    --ui-surface-raised-image: linear-gradient(
+    --ui-surface-image-raised: linear-gradient(
       in oklab,
       light-dark(
         oklch(from var(--ui-palette-source) 0.955 0.03 calc(h + 5)),
@@ -116,8 +116,6 @@
     ) {
       --ui-border-color: revert-layer;
       --ui-focus-ring-color: revert-layer;
-      --ui-surface-image: revert-layer;
-      --ui-surface-raised-image: revert-layer;
       --ui-text-subtle: revert-layer;
     }
   }
@@ -125,8 +123,6 @@
   :where(.ui-contrast-more, .ui-contrast-more .ui-scope) {
     --ui-border-color: revert-layer;
     --ui-focus-ring-color: revert-layer;
-    --ui-surface-image: revert-layer;
-    --ui-surface-raised-image: revert-layer;
     --ui-text-subtle: revert-layer;
   }
 }

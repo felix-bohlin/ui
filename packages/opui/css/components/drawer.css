@@ -8,7 +8,7 @@
         var(--ui-surface-overlay, var(--ui-surface-raised))
       )
     );
-    --_bg-image: var(--ui-surface-raised-image, none);
+    --_bg-image: var(--ui-surface-image-raised, none);
     --_block-size: var(--ui-drawer-block-size, min(80dvb, 650px));
     --_border-color: var(--ui-border-color);
     --_border-width: var(--ui-border-width);
@@ -25,9 +25,17 @@
       --ui-drawer-padding,
       var(--ui-dialog-padding, var(--ui-card-padding, var(--ui-space-4)))
     );
+    --_handle-block-size: var(
+      --ui-drawer-handle-block-size,
+      calc(0.25rem * var(--ui-density))
+    );
     --_handle-border-color: var(
-      --ui-drawer-handle-border-color,
+      --ui-drawer-handle-bg-color,
       var(--ui-border-color)
+    );
+    --_handle-inline-size: var(
+      --ui-drawer-handle-inline-size,
+      calc(2rem * var(--ui-density))
     );
     --_header-padding: var(
       --ui-drawer-padding,
@@ -60,6 +68,10 @@
       overlay var(--_duration) allow-discrete,
       translate var(--_duration) var(--_ease);
     translate: var(--_closed-translate);
+
+    @container style(--ui-contrast: more) {
+      --_bg-image: none;
+    }
 
     &:dir(rtl) {
       --_direction: -1;
@@ -104,9 +116,9 @@
     }
 
     &:not(.ui-block-end, .ui-block-start, .ui-inline-end) {
-      border-end-end-radius: var(--ui-drawer-inline-radius, 0px);
+      border-end-end-radius: var(--ui-drawer-inline-side-radius, 0px);
       border-inline-end: var(--_border-width) solid var(--_edge-border-color);
-      border-start-end-radius: var(--ui-drawer-inline-radius, 0px);
+      border-start-end-radius: var(--ui-drawer-inline-side-radius, 0px);
       inset-inline-end: auto;
       inset-inline-start: 0;
       padding-inline-start: var(--ui-safe-area-inset-inline-start);
@@ -115,9 +127,9 @@
     &.ui-inline-end {
       --_closed-translate: calc(100% * var(--_direction)) 0;
 
-      border-end-start-radius: var(--ui-drawer-inline-radius, 0px);
+      border-end-start-radius: var(--ui-drawer-inline-side-radius, 0px);
       border-inline-start: var(--_border-width) solid var(--_edge-border-color);
-      border-start-start-radius: var(--ui-drawer-inline-radius, 0px);
+      border-start-start-radius: var(--ui-drawer-inline-side-radius, 0px);
       inset-inline-end: 0;
       inset-inline-start: auto;
       padding-inline-end: var(--ui-safe-area-inset-inline-end);
@@ -137,8 +149,8 @@
       --_closed-translate: 0 -100%;
 
       border-block-end: var(--_border-width) solid var(--_edge-border-color);
-      border-end-end-radius: var(--ui-drawer-radius, 0px);
-      border-end-start-radius: var(--ui-drawer-radius, 0px);
+      border-end-end-radius: var(--ui-drawer-block-side-radius, 0px);
+      border-end-start-radius: var(--ui-drawer-block-side-radius, 0px);
       inset-block-end: auto;
       inset-block-start: 0;
       padding-block-start: var(--ui-safe-area-inset-block-start);
@@ -148,8 +160,8 @@
       --_closed-translate: 0 100%;
 
       border-block-start: var(--_border-width) solid var(--_edge-border-color);
-      border-start-end-radius: var(--ui-drawer-radius, 0px);
-      border-start-start-radius: var(--ui-drawer-radius, 0px);
+      border-start-end-radius: var(--ui-drawer-block-side-radius, 0px);
+      border-start-start-radius: var(--ui-drawer-block-side-radius, 0px);
       inset-block-end: 0;
       inset-block-start: auto;
       padding-block-end: var(--ui-safe-area-inset-block-end);
@@ -171,14 +183,11 @@
       &.ui-block-start::after {
         align-self: center;
         block-size: 0;
-        border-block-start: var(
-            --ui-drawer-handle-block-size,
-            var(--ui-space-1)
-          )
-          solid var(--_handle-border-color);
+        border-block-start: var(--_handle-block-size) solid
+          var(--_handle-border-color);
         border-radius: var(--ui-radius-round);
         flex: none;
-        inline-size: var(--ui-drawer-handle-inline-size, var(--ui-space-8));
+        inline-size: var(--_handle-inline-size);
         margin-block: var(--ui-space-2);
       }
 
@@ -221,7 +230,7 @@
     }
   }
 
-  /* Scroll-lock is provided by the shared `.ui-scroll-lock` utility in core/utils.css. */
+  /* Scroll-lock is provided by the shared `.ui-scroll-lock` utility in css/utils.css. */
   @media (width < 31.25rem) {
     html:has(
       dialog.ui-drawer.ui-backdrop-transparent:is(:modal, .ui-scroll-lock[open])

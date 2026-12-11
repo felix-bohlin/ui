@@ -16,7 +16,7 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import ts from "typescript"
-import { afterAll, beforeAll, describe, expect, test } from "vitest"
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 import * as dev from "../../packages/opui/components/dev"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework.js"
 import { lightDarkSettings } from "./readme.ts"
@@ -92,6 +92,34 @@ const bin = (dir: string, { bin: name, package: pkg }: Command) => {
     typeof manifest.bin === "string" ? manifest.bin : manifest.bin[name ?? pkg]
   return path.join(dir, "node_modules", pkg, file)
 }
+
+const supportsNode = (range: string, version: string) => {
+  const [major, minor, patch] = version.split(".").map(Number)
+  return range.split("||").some((set) => {
+    const match = set.trim().match(/^(>=|\^)\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?$/)
+    if (!match) throw new Error(`can't read the Node range "${range}"`)
+    const [floorMajor, floorMinor, floorPatch] = match
+      .slice(2)
+      .map((part) => Number(part ?? 0))
+    const atLeast =
+      major !== floorMajor
+        ? major > floorMajor
+        : minor !== floorMinor
+          ? minor > floorMinor
+          : patch >= floorPatch
+    return atLeast && (match[1] === ">=" || major === floorMajor)
+  })
+}
+
+const nodeRefusals = (dir: string, commands: Command[], version: string) =>
+  [...new Set(commands.map((command) => command.package))].flatMap((pkg) => {
+    const range = JSON.parse(
+      readFileSync(path.join(dir, "node_modules", pkg, "package.json"), "utf8"),
+    ).engines?.node
+    return range && !supportsNode(range, version)
+      ? [`${pkg} needs Node ${range}`]
+      : []
+  })
 
 const linkModules = (from: string, to: string) => {
   mkdirSync(to, { recursive: true })
@@ -297,6 +325,16 @@ const DEEP_IMPORTS = {
   vue: ["Dialog/Dialog.vue", "Dialog/DialogTitle.vue"],
 }
 
+test("reads the Node range a fixture tool declares", () => {
+  expect(supportsNode(">=22.23.4", "22.12.0")).toBe(false)
+  expect(supportsNode(">=22.23.4", "22.23.4")).toBe(true)
+  expect(supportsNode(">= 18.0.0", "22.12.0")).toBe(true)
+  expect(supportsNode("^20.19.0 || >=22.12.0", "21.7.3")).toBe(false)
+  expect(supportsNode("^20.19.0 || >=22.12.0", "20.19.0")).toBe(true)
+  expect(supportsNode("^20.19.0 || >=22.12.0", "26.10.0")).toBe(true)
+  expect(() => supportsNode("22.x", "22.12.0")).toThrow('"22.x"')
+})
+
 let work: string
 let tarball: string
 let files: string[]
@@ -334,12 +372,12 @@ test("the tarball ships the package and nothing else", () => {
     "components/Button/Button.solid.tsx",
     "components/Button/Button.svelte",
     "components/Button/Button.vue",
-    "core/normalize.css",
     "css/compat.css",
     "css/compat/avatar.css",
     "css/components/button.css",
     "css/imports.css",
-    "css/js/checkbox.js",
+    "css/normalize.css",
+    "css/open-props.css",
     "dist/op.css",
     "dist/opui.baseline-2023.css",
     "dist/opui.components.css",
@@ -347,6 +385,7 @@ test("the tarball ships the package and nothing else", () => {
     "dist/opui.no-compat.css",
     "elements/callout.js",
     "elements/character-count.js",
+    "elements/checkbox.js",
     "elements/copy.js",
     "elements/file-upload.js",
     "elements/password-toggle.js",
@@ -357,7 +396,6 @@ test("the tarball ships the package and nothing else", () => {
     "elements/toaster.js",
     "env.d.ts",
     "icons/lucide.css",
-    "open-props.css",
     "package.json",
     "react/index.ts",
     "skills/opui/SKILL.md",
@@ -366,6 +404,8 @@ test("the tarball ships the package and nothing else", () => {
     "svelte/index.ts",
     "themes/material.css",
     "tokens.json",
+    "tokens/default.resolver.json",
+    "tokens/vice-city.resolver.json",
     "vue/index.ts",
   ]) {
     expect(files).toContain(file)
@@ -382,11 +422,13 @@ test("every entry point is in the tarball", () => {
     readFileSync(path.join(packageDir, "package.json"), "utf8"),
   )
   const targets = (entry: string, value: unknown): [string, string][] =>
-    typeof value === "string"
-      ? [[entry, value]]
-      : Object.values(value as object).flatMap((nested) =>
-          targets(entry, nested),
-        )
+    value === null
+      ? []
+      : typeof value === "string"
+        ? [[entry, value]]
+        : Object.values(value as object).flatMap((nested) =>
+            targets(entry, nested),
+          )
   const missing = [
     ...targets("style", manifest.style),
     ...Object.entries(manifest.bin).flatMap(([name, value]) =>
@@ -430,7 +472,7 @@ test("sideEffects keeps every file the package imports for its side effects or t
   const sample = ["*.css", "./elements/*.js"]
   expect(keptBy(sample, "css/components/button.css")).toBe(true)
   expect(keptBy(sample, "elements/copy.js")).toBe(true)
-  expect(keptBy(sample, "css/js/checkbox.js")).toBe(false)
+  expect(keptBy(sample, "elements/internal/nullish.js")).toBe(false)
   expect(
     sideEffectImports(
       "components/Copy/Copy.vue",
@@ -511,13 +553,14 @@ test("every entry point's types and the declarations they import resolve with bu
     "opui-css/react",
     "opui-css/svelte",
     "opui-css/tokens.json",
+    "opui-css/tokens/default.resolver.json",
     "opui-css/vue",
     ...files
-      .filter((file) => /^(css\/js|elements)\/[^/]+\.js$/.test(file))
+      .filter((file) => /^elements\/[^/]+\.js$/.test(file))
       .map((file) => `opui-css/${file}`),
   ]
   expect(entries).toContain("opui-css/elements/toaster.js")
-  expect(entries).toContain("opui-css/css/js/checkbox.js")
+  expect(entries).toContain("opui-css/elements/checkbox.js")
   expect(
     (["Bundler", "Node16", "NodeNext"] as const).flatMap((resolution) => {
       const options = {
@@ -597,7 +640,7 @@ test("dist/opui.css starts with the layer order", () => {
     .trim()
     .split("\n")
   const css = readFileSync(path.join(unpacked, "dist/opui.css"), "utf8")
-  expect(layers[0]).toMatch(/^@layer openprops, theme, /)
+  expect(layers[0]).toMatch(/^@layer libraries, theme, /)
   expect(css.split("\n").slice(0, layers.length)).toEqual(layers)
 })
 
@@ -616,7 +659,7 @@ test("dist/op.css has no palette, as MIGRATING.md promises", () => {
     [...css.matchAll(/(?<![\w-])(--(?:color|palette)-[\w-]*)\s*:/g)].map(
       ([, name]) => name,
     ),
-    "open-props.css imports Open Props' palette again",
+    "css/open-props.css imports Open Props' palette again",
   ).toEqual([])
 })
 
@@ -686,6 +729,8 @@ describe("every opui-css specifier resolves in the tarball", () => {
     expect(exported("css/imports.css")).toBe(true)
     expect(exported("css/components/<name>.css")).toBe(true)
     expect(exported("elements/")).toBe(true)
+    expect(exported("elements/checkbox.js")).toBe(true)
+    expect(exported("elements/internal/nullish.js")).toBe(false)
     expect(exported("css/nope.css")).toBe(false)
     expect(exported("nope/")).toBe(false)
   })
@@ -804,6 +849,8 @@ describe("the opui-css command", () => {
     { args: ["unknown"], name: "an unknown command" },
     { args: ["check"], name: "check without a file" },
     { args: ["check", "missing.html"], name: "check with a missing file" },
+    { args: ["tokens", "--flat"], name: "tokens without a file" },
+    { args: ["tokens", "mine.json"], name: "tokens without a layout" },
   ])("$name prints the usage and fails", ({ args }) => {
     const { output, status } = opui(...args)
     expect(status).not.toBe(0)
@@ -841,6 +888,198 @@ describe("the opui-css command", () => {
     )
     expect(output).toContain("2 problems in 2 tokens in 1 stylesheet.")
     rmSync(path.join(dir, "broken.css"))
+  })
+
+  test("check prints a theme warning with its rule's link and passes, and skips what --exceptions lists", () => {
+    writeFileSync(
+      path.join(dir, "keys.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-kbd-font-size: 12px;\n  }\n}",
+    )
+    const warned = opui("check", "keys.css")
+    expect(warned.status).toBe(0)
+    expect(warned.output).toContain(
+      "keys.css:3: warning: --ui-kbd-font-size: 12px sizes text",
+    )
+    expect(warned.output).toContain("[em-unit]")
+    expect(warned.output).toContain(
+      "em-unit: https://opui.dev/html/guide/customizing/#check-em-unit",
+    )
+    expect(warned.output).toContain("1 warning in 1 token in 1 stylesheet.")
+    writeFileSync(
+      path.join(dir, "exceptions.json"),
+      JSON.stringify({
+        "contrast-revert": { "--ui-on-primary": "14.2:1 on our primary" },
+        "em-unit": { "--ui-kbd-font-size": "our keys stay 12px" },
+      }),
+    )
+    const excepted = opui(
+      "check",
+      "keys.css",
+      "--exceptions",
+      "exceptions.json",
+    )
+    expect(excepted.status).toBe(0)
+    expect(excepted.output).not.toContain("keys.css:3")
+    expect(excepted.output).toContain(
+      "exceptions.json: warning: contrast-revert excepts --ui-on-primary, which no checked stylesheet needs. Remove it.",
+    )
+    writeFileSync(
+      path.join(dir, "exceptions.json"),
+      JSON.stringify({ "em-unti": { "--ui-kbd-font-size": "a reason" } }),
+    )
+    const refused = opui("check", "keys.css", "--exceptions", "exceptions.json")
+    expect(refused.status).not.toBe(0)
+    expect(refused.output).toContain(
+      "exceptions.json: em-unti is no rule of the theme check.",
+    )
+    expect(opui("skill", "--exceptions", "exceptions.json").output).toContain(
+      "--exceptions is an option of check.",
+    )
+    rmSync(path.join(dir, "keys.css"))
+    rmSync(path.join(dir, "exceptions.json"))
+  })
+
+  test("check --base compares a theme with the theme it builds on", () => {
+    writeFileSync(
+      path.join(dir, "base.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-button-hover: none;\n  }\n}",
+    )
+    writeFileSync(
+      path.join(dir, "mine.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-button-hover: shade;\n  }\n}",
+    )
+    expect(opui("check", "mine.css").output).toContain(
+      "mine.css:3: warning: --ui-button-hover: shade repeats what the components read",
+    )
+    const based = opui("check", "mine.css", "base.css", "--base", "base.css")
+    expect(based.status).toBe(0)
+    expect(based.output).not.toContain("warning")
+    expect(opui("check", "mine.css", "--base", "missing.css").output).toContain(
+      "missing.css: not found",
+    )
+    expect(opui("skill", "--base", "base.css").output).toContain(
+      "--base is an option of check.",
+    )
+    rmSync(path.join(dir, "base.css"))
+    rmSync(path.join(dir, "mine.css"))
+  })
+
+  test("tokens moves the opui tokens of a file into a group per section and back", () => {
+    const mine = {
+      brand: { $type: "dimension", gap: { $value: "{ui-space-4}" } },
+      "ui-card-padding": { $type: "dimension", $value: "{brand.gap}" },
+    }
+    writeFileSync(path.join(dir, "mine.json"), JSON.stringify(mine))
+    const grouped = opui("tokens", "--grouped", "mine.json")
+    expect(grouped.status).toBe(0)
+    expect(JSON.parse(grouped.output)).toEqual({
+      brand: { $type: "dimension", gap: { $value: "{spacing.ui-space-4}" } },
+      card: {
+        "ui-card-padding": { $type: "dimension", $value: "{brand.gap}" },
+      },
+    })
+    writeFileSync(path.join(dir, "grouped.json"), grouped.output)
+    const written = opui("tokens", "--flat", "grouped.json", "-o", "flat.json")
+    expect(written).toEqual({
+      output: "Wrote flat tokens from grouped.json to flat.json\n",
+      status: 0,
+    })
+    expect(readFileSync(path.join(dir, "flat.json"), "utf8")).toBe(
+      `${JSON.stringify(mine, null, 2)}\n`,
+    )
+    writeFileSync(
+      path.join(dir, "both.json"),
+      JSON.stringify({
+        brand: { "ui-space-4": { $value: "1px" } },
+        "ui-space-4": { $value: "2px" },
+      }),
+    )
+    expect(opui("tokens", "--flat", "both.json")).toEqual({
+      output:
+        "both.json: brand.ui-space-4 and ui-space-4 would both be ui-space-4: rename one of them\n",
+      status: 1,
+    })
+    expect(opui("check", "mine.json", "--grouped").output).toContain(
+      "--grouped is an option of tokens.",
+    )
+    for (const file of [
+      "both.json",
+      "flat.json",
+      "grouped.json",
+      "mine.json",
+    ]) {
+      rmSync(path.join(dir, file))
+    }
+  })
+
+  test("opui-css/regroup exports regroup, with its types", () => {
+    mkdirSync(path.join(work, "node_modules"))
+    symlinkSync(unpacked, path.join(work, "node_modules/opui-css"))
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        'import { regroup } from "opui-css/regroup"\nimport tokens from "opui-css/tokens.json" with { type: "json" }\nconsole.log(JSON.stringify(regroup(tokens, "grouped").card["ui-card-padding"].$value))',
+      ],
+      { cwd: dir, encoding: "utf8" },
+    )
+    const { resolvedModule } = ts.resolveModuleName(
+      "opui-css/regroup",
+      path.join(dir, "index.ts"),
+      {
+        module: ts.ModuleKind.NodeNext,
+        moduleResolution: ts.ModuleResolutionKind.NodeNext,
+      },
+      ts.sys,
+    )
+    rmSync(path.join(work, "node_modules"), { force: true, recursive: true })
+    expect(result.stderr).toBe("")
+    expect(JSON.parse(result.stdout)).toBe("{spacing.ui-space-4}")
+    expect(
+      resolvedModule &&
+        path.relative(
+          realpathSync(unpacked),
+          realpathSync(resolvedModule.resolvedFileName),
+        ),
+    ).toBe(path.join("bin", "regroup.d.mts"))
+  })
+
+  test("opui-css/check exports checkTheme, which runs without parse5", () => {
+    mkdirSync(path.join(work, "node_modules"))
+    symlinkSync(unpacked, path.join(work, "node_modules/opui-css"))
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "--eval",
+        'import { checkTheme } from "opui-css/check"\nconsole.log(JSON.stringify(checkTheme(process.argv[1], { exceptions: { "every-scope": { "--ui-text": "a sample" } } })))',
+        ":root {\n  --ui-buton-hover: none;\n  --ui-text: oklch(0.3 0 0);\n}",
+      ],
+      { cwd: dir, encoding: "utf8" },
+    )
+    rmSync(path.join(work, "node_modules"), { force: true, recursive: true })
+    expect(result.stderr).toBe("")
+    const { excepted, problems, tokens } = JSON.parse(result.stdout)
+    expect(tokens).toBe(2)
+    expect(
+      problems.map(
+        ({ line, rule, severity }: { [key: string]: string }) =>
+          `${line} ${severity} ${rule}`,
+      ),
+    ).toEqual([
+      "2 error unknown-token",
+      "3 warning contrast-revert",
+      "3 warning unmeasured-contrast",
+    ])
+    expect(excepted).toEqual([
+      expect.objectContaining({
+        reason: "a sample",
+        rule: "every-scope",
+        token: "--ui-text",
+        url: "https://opui.dev/html/guide/customizing/#check-every-scope",
+      }),
+    ])
   })
 
   describe("with parse5 installed", () => {
@@ -940,6 +1179,15 @@ describe.each(FIXTURES)(
   "$framework fixture",
   ({ build, check, framework, server }) => {
     let dir: string
+    const refusals = nodeRefusals(
+      path.join(fixturesDir, framework),
+      [build, check],
+      process.versions.node,
+    )
+
+    beforeEach(({ skip }) => {
+      skip(refusals.length > 0, refusals.join(", "))
+    })
 
     beforeAll(() => {
       const fixture = path.join(fixturesDir, framework)
@@ -972,7 +1220,7 @@ describe.each(FIXTURES)(
           : /<script type="module"/,
       )
       const css = cssIn(dist)
-      expect(css).toContain("@layer openprops")
+      expect(css).toContain("@layer libraries")
       expect(css).toContain(".ui-button")
       expect(lightDarkProblems(css)).toEqual([])
     })

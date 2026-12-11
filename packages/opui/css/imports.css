@@ -1,15 +1,15 @@
 @import "./layers.css";
 
 /* Theme */
-@import "../core/palette.css";
-@import "./theme.css";
+@import "./theme.palette.css";
+@import "./theme.base.css";
 
 /* Normalize */
-@import "../core/normalize.css";
+@import "./normalize.css";
 
 /* Components */
 @import "./components.css";
 @import "./compat.css";
 
 /* Utils */
-@import "../core/utils.css";
+@import "./utils.css";

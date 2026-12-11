@@ -8,9 +8,11 @@ import { astroSourceOf } from "./example-targets.mjs"
 const root =
   process.env.OPUI_ROOT ?? fileURLToPath(new URL("..", import.meta.url))
 
-const GENERATED = JSON.parse(
+const { browser = [], files } = JSON.parse(
   readFileSync(join(root, "scripts/generated-files.json"), "utf-8"),
-).files
+)
+
+const GENERATED = [...browser, ...files]
 
 const SKIPPED = ["TODO.md", "tests"]
 

@@ -716,8 +716,27 @@
     "--_divider-gap": [
       "0px"
     ],
+    "--_end-end-radius": [
+      "--_outer-radius"
+    ],
+    "--_end-start-radius": [
+      "--_outer-radius"
+    ],
+    "--_gap": [
+      "--ui-control-group-gap"
+    ],
+    "--_inner-radius": [
+      "--ui-control-group-inner-radius",
+      "0px"
+    ],
+    "--_joined-fraction": [
+      "clamp(0, -1 * sign(var(--_gap, -1px)), 1)"
+    ],
+    "--_outer-radius": [
+      "min(var(--_radius), var(--_size) / 2)"
+    ],
     "--_overlap": [
-      "max(var(--ui-border-width), var(--ui-field-border-width))"
+      "calc(max(var(--ui-border-width), var(--ui-field-border-width)) * var(--_joined-fraction))"
     ],
     "--_ring-reach": [
       "calc(var(--ui-focus-ring-width) + max(0px, var(--ui-focus-ring-offset)))"
@@ -727,6 +746,12 @@
     ],
     "--_start-border-color": [
       "--_divider-border-color"
+    ],
+    "--_start-end-radius": [
+      "--_outer-radius"
+    ],
+    "--_start-start-radius": [
+      "--_outer-radius"
     ]
   },
   "copy": {

@@ -316,6 +316,7 @@ test("tokens.json gives a length token the primitive its default reads as scaled
     "--ui-callout-icon-size",
     "--ui-carousel-button-icon-size",
     "--ui-chip-icon-size",
+    "--ui-control-group-gap",
     "--ui-drawer-block-size",
     "--ui-drawer-inline-size",
     "--ui-focus-ring-inset",

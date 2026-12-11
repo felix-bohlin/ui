@@ -77,6 +77,7 @@ const PREFIXES: Record<string, string[]> = {
   chip: ["Chip"],
   choice: ["Checkbox", "Radio", "Switch"],
   code: ["Typography"],
+  "control-group": ["ControlGroup"],
   dialog: ["Dialog"],
   divider: ["Divider"],
   drawer: ["Drawer"],
@@ -114,6 +115,7 @@ export const PARTS: Record<string, string[]> = {
   chip: ["icon"],
   choice: ["card", "label", "ripple"],
   code: ["block"],
+  "control-group": ["inner"],
   dialog: ["content", "divider", "footer", "title"],
   drawer: ["block-side", "divider", "handle", "inline-side", "title"],
   field: [

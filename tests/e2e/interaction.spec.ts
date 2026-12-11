@@ -1591,6 +1591,47 @@ interaction(
 interaction(
   "control-group",
   "Variants",
+  "a gap set on the group separates its buttons with rounder inner corners",
+  async ({ root }) => {
+    const group = root.locator(".ui-control-group.ui-outlined")
+
+    await group.evaluate((element) => {
+      element.style.setProperty("--ui-button-radius", "1e5px")
+      element.style.setProperty("--ui-control-group-gap", "2px")
+      element.style.setProperty("--ui-control-group-inner-radius", "8px")
+    })
+    const [rule, buttons] = await Promise.all([
+      group.evaluate((element) => getComputedStyle(element).columnRuleWidth),
+      group.locator(":scope > .ui-button").evaluateAll((elements) =>
+        elements.map((element) => {
+          const box = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          return {
+            end: box.right,
+            endColor: style.borderInlineEndColor,
+            endRadius: style.borderStartEndRadius,
+            height: box.height,
+            start: box.left,
+            startColor: style.borderInlineStartColor,
+            startRadius: style.borderStartStartRadius,
+          }
+        }),
+      ),
+    ])
+    expect(rule).toBe("0px")
+    const [first, second] = buttons
+    expect(second.start - first.end).toBeCloseTo(2)
+    expect(parseFloat(first.startRadius)).toBeCloseTo(first.height / 2)
+    expect(first.endRadius).toBe("8px")
+    expect(second.startRadius).toBe("8px")
+    expect(second.startColor).toBe(second.endColor)
+  },
+  ["html"],
+)
+
+interaction(
+  "control-group",
+  "Variants",
   "a filled control border set on the group joins its buttons by their borders",
   async ({ root }) => {
     const group = root.locator(".ui-control-group.ui-tonal")

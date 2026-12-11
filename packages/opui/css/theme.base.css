@@ -274,6 +274,10 @@
     /* --ui-chip-shadow: var(--ui-shadow-control); */
     /* --ui-chip-text-color: var(--ui-text-strong); */
 
+    /* Control group */
+    /* Example: --ui-control-group-gap: 2px; */
+    /* --ui-control-group-inner-radius: 0px; */
+
     /* Dialog */
     /* --ui-dialog-bg-color: var(--ui-surface-overlay); */
     /* Example: --ui-dialog-content-font-size: var(--ui-font-size-small); */

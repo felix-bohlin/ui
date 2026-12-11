@@ -12,6 +12,7 @@ import choiceControls from "./sections/choice-controls.ts"
 import code from "./sections/code.ts"
 import colorScheme from "./sections/color-scheme.ts"
 import contrast from "./sections/contrast.ts"
+import controlGroup from "./sections/control-group.ts"
 import controlSizes from "./sections/control-sizes.ts"
 import controls from "./sections/controls.ts"
 import dialog from "./sections/dialog.ts"
@@ -80,6 +81,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
   card,
   carousel,
   chip,
+  controlGroup,
   dialog,
   drawer,
   list,

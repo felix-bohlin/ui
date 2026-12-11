@@ -1640,6 +1640,15 @@
     "kind": "optional",
     "type": "color"
   },
+  "--ui-control-group-gap": {
+    "kind": "opt-in",
+    "type": "dimension"
+  },
+  "--ui-control-group-inner-radius": {
+    "fallback": "0px",
+    "kind": "optional",
+    "type": "dimension"
+  },
   "--ui-dialog-bg-color": {
     "fallback": "var(--ui-surface-overlay, var(--ui-surface-raised))",
     "kind": "optional",

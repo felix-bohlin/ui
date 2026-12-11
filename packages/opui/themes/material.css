@@ -49,6 +49,8 @@
     --ui-choice-size: calc(18px * var(--ui-density));
     --ui-control-accent: var(--ui-primary);
     --ui-control-border-color: var(--ui-field-border-color);
+    --ui-control-group-gap: 2px;
+    --ui-control-group-inner-radius: 0.5rem;
     --ui-control-icon-size: 1.125rem;
     --ui-control-on-accent: var(--ui-on-primary);
     --ui-critical: light-dark(oklch(0.5 0.1783 28.71), oklch(0.834 0.068 22));

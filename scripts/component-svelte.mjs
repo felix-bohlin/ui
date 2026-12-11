@@ -5,7 +5,6 @@ import {
   contextLines,
   contextModule,
   contextModules,
-  edgeTrimmed,
   eventRoots,
   hydratingRoots,
   propsImport,
@@ -13,7 +12,6 @@ import {
   rewriteStatementFragment,
   scriptImports,
   slotOrder,
-  truthyNames,
 } from "./component-emit.mjs"
 import {
   asFragment,
@@ -31,19 +29,11 @@ import {
   classMayBeEmpty,
   filtersSpread,
   onlyClass,
-  PRESERVED_TAGS,
   propKey,
   unsupported,
 } from "./component-shared.mjs"
-import {
-  sourceText,
-  svelteAttribute,
-  svelteEach,
-  svelteElement,
-  svelteExpression,
-  svelteIf,
-  svelteRender,
-} from "./print-svelte.ts"
+import { svelteRender } from "./print-svelte.ts"
+import { templatePrinter } from "./print-template.ts"
 
 const CONTENT = named("../content.svelte", "content")
 
@@ -120,7 +110,7 @@ export const toSvelte = (component) => {
         : `${prop === local ? prop : `${propKey(prop)}: ${local}`}${fallback ? ` = ${fallback}` : ""}`,
     )
   const slotEntries = slotOrder(slots).map((slot) => slotProp(slot))
-  const attribute = (node, item) => {
+  const attribute = (node, item, plain) => {
     if (item.kind === "class") {
       const value = rewrite(onlyClass(item.code) ?? item.code)
       if (!classMayBeEmpty(item.code)) return code`class={${value}}`
@@ -166,124 +156,65 @@ export const toSvelte = (component) => {
       }
       return code`{...${spread}}`
     }
-    return svelteAttribute(
-      node,
-      item,
-      item.kind === "expression" ? rewrite(item.code) : undefined,
-    )
+    return plain(item)
   }
-  const body = (nodes, scope, head = "") => {
-    const inner = scope.preserved ? undefined : edgeTrimmed(nodes)
-    const first = code`${head}`
-    return inner
-      ? code`\n${first.code && code`${first}\n`}${emit(inner, scope)}\n`
-      : code`${first}${emit(nodes, scope)}`
-  }
-  const guarded = (scope, test) => ({
-    ...scope,
-    guards: new Set([...scope.guards, ...truthyNames(test)]),
+  const print = templatePrinter("svelte", {
+    attributes: (node, _, plain) => {
+      const modelAttributes = model.attributes(node, { rewrite })
+      const spreadAt = node.attributes.findIndex(
+        (item) => item.kind === "spread" && item.code === rest,
+      )
+      const restAt = listened.includes(node) ? spreadAt : -1
+      const listeners = listened.includes(node)
+        ? [
+            ...handlers.map((handler) => `{${handler}}`),
+            ...(hydrating.has(node)
+              ? [
+                  hydrating.get(node)
+                    ? code`data-hydrating={${rewrite(hydrating.get(node))}.includes("-") ? "" : undefined}`
+                    : 'data-hydrating=""',
+                  uses("{@attach hydrated}", named("../svelte", "hydrated")),
+                ]
+              : []),
+          ]
+        : []
+      return [
+        ...node.attributes.flatMap((item, index) => [
+          ...(index === spreadAt ? modelAttributes.rest : []),
+          ...(index === restAt ? listeners : []),
+          ...(modelAttributes.checked && isCheckedAttribute(item)
+            ? modelAttributes.checked
+            : [attribute(node, item, plain)]),
+        ]),
+        ...(spreadAt === -1 ? modelAttributes.rest : []),
+        ...(restAt === -1 ? listeners : []),
+        ...modelAttributes.end,
+      ]
+    },
+    claim: (node, __, { siblings }) => {
+      if (node.type === "expression") {
+        const string = stringSlots.find(
+          ({ local }) => local === node.code.trim(),
+        )
+        if (!string) return undefined
+        return siblings.some(
+          (sibling) => sibling.type === "slot" && sibling.name === string.slot,
+        )
+          ? ""
+          : uses(svelteRender("content", { argument: string.prop }), CONTENT)
+      }
+      if (node.type === "slot") {
+        const name = slotProp(node.name)
+        return stringSlots.some(({ slot }) => slot === node.name) ||
+          component.stringTypedSlots.includes(name)
+          ? uses(svelteRender("content", { argument: name }), CONTENT)
+          : undefined
+      }
+      return undefined
+    },
+    rewrite,
   })
-  const emit = (nodes, scope) =>
-    join(
-      nodes.map((node) => {
-        if (node.type === "text") return sourceText(node)
-        if (node.type === "expression") {
-          const string = stringSlots.find(
-            ({ local }) => local === node.code.trim(),
-          )
-          if (string) {
-            return nodes.some(
-              (sibling) =>
-                sibling.type === "slot" && sibling.name === string.slot,
-            )
-              ? ""
-              : uses(
-                  svelteRender("content", { argument: string.prop }),
-                  CONTENT,
-                )
-          }
-          return svelteExpression(rewrite(node.code))
-        }
-        if (node.type === "slot") {
-          const name = slotProp(node.name)
-          if (
-            stringSlots.some(({ slot }) => slot === node.name) ||
-            component.stringTypedSlots.includes(name)
-          ) {
-            return uses(svelteRender("content", { argument: name }), CONTENT)
-          }
-          if (node.fallback.length === 0) {
-            return svelteRender(name, { optional: !scope.guards.has(name) })
-          }
-          return svelteIf(
-            name,
-            `\n${svelteRender(name)}\n`,
-            body(node.fallback, scope),
-          )
-        }
-        if (node.type === "if") {
-          const test = rewrite(node.test)
-          return svelteIf(
-            test,
-            body(node.consequent, guarded(scope, test.code)),
-            node.alternate && body(node.alternate, scope),
-          )
-        }
-        if (node.type === "each") {
-          const consts = join(
-            node.consts.map(
-              ({ code: source, name }) =>
-                code`{@const ${name} = ${rewrite(source)}}`,
-            ),
-            "\n",
-          )
-          return svelteEach(node, body(node.children, scope, consts))
-        }
-        const modelAttributes = model.attributes(node, { rewrite })
-        const spreadAt = node.attributes.findIndex(
-          (item) => item.kind === "spread" && item.code === rest,
-        )
-        const restAt = listened.includes(node) ? spreadAt : -1
-        const listeners = listened.includes(node)
-          ? [
-              ...handlers.map((handler) => `{${handler}}`),
-              ...(hydrating.has(node)
-                ? [
-                    hydrating.get(node)
-                      ? code`data-hydrating={${rewrite(hydrating.get(node))}.includes("-") ? "" : undefined}`
-                      : 'data-hydrating=""',
-                    uses("{@attach hydrated}", named("../svelte", "hydrated")),
-                  ]
-                : []),
-            ]
-          : []
-        const attributes = join(
-          [
-            ...node.attributes.flatMap((item, index) => [
-              ...(index === spreadAt ? modelAttributes.rest : []),
-              ...(index === restAt ? listeners : []),
-              ...(modelAttributes.checked && isCheckedAttribute(item)
-                ? modelAttributes.checked
-                : [attribute(node, item)]),
-            ]),
-            ...(spreadAt === -1 ? modelAttributes.rest : []),
-            ...(restAt === -1 ? listeners : []),
-            ...modelAttributes.end,
-          ],
-          " ",
-        )
-        return svelteElement(node, {
-          attributes,
-          content: body(node.children, {
-            ...scope,
-            preserved: scope.preserved || PRESERVED_TAGS.has(node.tag),
-          }),
-          emptyElements: "foreign",
-          rewrite,
-        })
-      }),
-    )
-  const markup = emit(tree, { guards: new Set(), preserved: false })
+  const markup = print(tree)
   const lines = [
     ...entries.map((entry) => `    ${entry},`),
     ...(slotEntries.length

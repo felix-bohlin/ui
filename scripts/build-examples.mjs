@@ -44,7 +44,6 @@ import {
   EXAMPLES_DIR,
   generatedTargets,
   handWrittenProblems,
-  readHandWritten,
   SOURCE_DIRS,
   staleProblems,
   TARGETS,
@@ -52,6 +51,7 @@ import {
 import { BLANK_LINE, markWhitespace, RAW_TEXT } from "./example-whitespace.mjs"
 import { formatStably } from "./format.mjs"
 import { parseHtml, VOID_ELEMENTS } from "./html-tokens.mjs"
+import { load } from "./ledgers.mjs"
 import { attributeNode } from "./markup-nodes.ts"
 import {
   JSX_DIALECTS,
@@ -1947,7 +1947,7 @@ const checkScriptRules = async () => {
 /** @param {{ only?: string[], handWritten?: Record<string, string> }} [options] */
 export const generate = async ({
   only = [],
-  handWritten = readHandWritten(),
+  handWritten = load("scripts/hand-written-examples.json"),
 } = {}) => {
   await checkScriptRules()
   const keys = await exampleKeys(only)

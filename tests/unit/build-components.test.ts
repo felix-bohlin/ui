@@ -1,3 +1,4 @@
+import { load, stale } from "../../scripts/ledgers.mjs"
 import { existsSync, readFileSync } from "node:fs"
 import { beforeAll, describe, expect, test } from "vitest"
 import {
@@ -8,7 +9,6 @@ import {
   loadApis,
   PORTS,
   readComponent,
-  readHandWritten,
   readTypes,
   toTypes,
   TYPE_FILES,
@@ -3216,7 +3216,7 @@ describe("model kinds", () => {
 describe("the compiled components", () => {
   let all: Awaited<ReturnType<typeof generate>>
   let unledgered: Awaited<ReturnType<typeof generate>>
-  const handWritten = readHandWritten()
+  const handWritten = load("scripts/hand-written-components.json")
 
   beforeAll(async () => {
     all = await generate()
@@ -3257,13 +3257,13 @@ describe("the compiled components", () => {
       }),
     )
     expect(
-      Object.keys(handWritten).filter(
-        (file) =>
-          !refused.has(file) &&
-          unledgered.outputs.get(`packages/opui/components/${file}`) ===
+      stale(
+        "scripts/hand-written-components.json",
+        (file: string) =>
+          refused.has(file) ||
+          unledgered.outputs.get(`packages/opui/components/${file}`) !==
             read(`packages/opui/components/${file}`),
       ),
-      "these files compile to what is committed: remove them from scripts/hand-written-components.json",
     ).toEqual([])
   })
 

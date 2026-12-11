@@ -1,3 +1,4 @@
+import { stale } from "../../scripts/ledgers.mjs"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, test } from "vitest"
@@ -111,12 +112,12 @@ describe("example copy", () => {
 
   test("the allowlist only lists copy the examples still have", () => {
     expect(
-      Object.entries(allowed).flatMap(([file, problems]) =>
-        problems
-          .filter((problem) => !found[file]?.includes(problem))
-          .map((problem) => `${file}: ${problem}`),
+      stale(
+        "tests/unit/example-copy-allowlist.json",
+        Object.entries(found).flatMap(([file, problems]) =>
+          problems.map((problem) => `${file}: ${problem}`),
+        ),
       ),
-      "the example changed: remove these from tests/unit/example-copy-allowlist.json",
     ).toEqual([])
   })
 

@@ -1,3 +1,4 @@
+import { stale } from "../../scripts/ledgers.mjs"
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { format, stripVTControlCharacters } from "node:util"
@@ -218,7 +219,6 @@ describe.each(FRAMEWORKS)(
 
 test("every allowed diagnostic is still reported", () => {
   expect(
-    Object.keys(allowlist).filter((pattern) => !matched.has(pattern)),
-    "nothing reports these now: remove them from tests/unit/framework-diagnostics-allowlist.json",
+    stale("tests/unit/framework-diagnostics-allowlist.json", matched),
   ).toEqual([])
 })

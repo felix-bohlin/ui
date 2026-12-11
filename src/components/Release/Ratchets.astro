@@ -1,85 +1,42 @@
 ---
 import ciSource from "../../../.github/workflows/ci.yml?raw"
-import {
-  driftLines,
-  entries,
-  ratchetEntries,
-} from "../../../scripts/check-ratchets.mjs"
+import { inMemory, LEDGERS, summary } from "../../../scripts/ledgers.mjs"
 
 const id = "ratchets"
 
-const ledgerSources = import.meta.glob<string>(
+const sources = import.meta.glob<string>(
   [
     "../../../scripts/css-vars-allowlist.json",
+    "../../../scripts/hand-written-components.json",
+    "../../../scripts/hand-written-examples.json",
+    "../../../src/tokens/tier-counts.json",
     "../../../tests/e2e/a11y-known-violations.json",
+    "../../../tests/unit/__snapshots__/**/*.diff",
+    "../../../tests/unit/example-copy-allowlist.json",
+    "../../../tests/unit/example-coverage-allowlist.json",
+    "../../../tests/unit/framework-diagnostics-allowlist.json",
     "../../../tests/unit/todo-allowlist.json",
     "../../../tests/unit/untested-scripts.json",
   ],
   { eager: true, import: "default", query: "?raw" },
 )
-const driftSources = import.meta.glob<string>(
-  "../../../tests/unit/__snapshots__/**/*.diff",
-  { eager: true, import: "default", query: "?raw" },
+
+const ledgers = summary(
+  inMemory(
+    Object.fromEntries(
+      Object.entries(sources).map(([file, source]) => [
+        file.replace("../../../", ""),
+        source,
+      ]),
+    ),
+  ),
 )
 
-const read = (file: string) => {
-  const source = ledgerSources[`../../../${file}`]
-  if (source === undefined) {
-    throw new Error(`Ratchets.astro: ${file} is missing`)
-  }
-  return JSON.parse(source)
-}
-
-const plural = (count: number, word: string) =>
-  `${count.toLocaleString("en")} ${word}${count === 1 ? "" : "s"}`
-
-const driftFiles = Object.values(driftSources)
-const driftLineCount = driftFiles.reduce(
-  (sum, diff) => sum + driftLines(diff).length,
-  0,
+const growing = new Intl.ListFormat("en").format(
+  ledgers
+    .filter(({ grows }) => grows === "intended")
+    .map(({ label }, index) => (index ? label.toLowerCase() : label)),
 )
-
-const ledgers = [
-  {
-    count: entries(read("tests/e2e/a11y-known-violations.json")).length,
-    file: "tests/e2e/a11y-known-violations.json",
-    holds: "Known axe violations still accepted",
-    label: "Accessibility ledger",
-    unit: "violation",
-  },
-  {
-    count: ratchetEntries({}, read("scripts/css-vars-allowlist.json")).length,
-    file: "scripts/css-vars-allowlist.json",
-    holds: "Literal lengths and palette reads in component CSS",
-    label: "CSS vars allowlist",
-    unit: "entry",
-  },
-  {
-    count: driftFiles.length,
-    detail: plural(driftLineCount, "drift line"),
-    file: "tests/unit/__snapshots__/**/*.diff",
-    holds: "Accepted markup drift between frameworks",
-    label: "Parity drift",
-    unit: "file",
-  },
-  {
-    count: ratchetEntries({}, read("tests/unit/todo-allowlist.json")).length,
-    file: "tests/unit/todo-allowlist.json",
-    holds: "Old TODO.md items exempt from the headline rules",
-    label: "TODO allowlist",
-    unit: "entry",
-  },
-  {
-    count: ratchetEntries(
-      { keys: true },
-      read("tests/unit/untested-scripts.json"),
-    ).length,
-    file: "tests/unit/untested-scripts.json",
-    holds: "Scripts that only their output can test",
-    label: "Untested scripts",
-    unit: "script",
-  },
-].toSorted((a, b) => a.label.localeCompare(b.label, "en"))
 
 const unitOf = (count: number, unit: string) =>
   count === 1
@@ -122,8 +79,9 @@ const command = historyJob[1]
   <p class="ratchets-ci">
     Each list only shrinks: the <code>history</code> job in
     <code>.github/workflows/ci.yml</code> runs <code>{command}</code> on every
-    pull request. The a11y ledger and the parity drift may grow only in a commit
-    marked <code>Ledger-Change: intended</code>.
+    pull request. The {Object.keys(LEDGERS).length} lists are in
+    <code>scripts/ledgers.mjs</code>. {growing} may grow only in a commit marked
+    <code>Ledger-Change: intended</code>.
   </p>
 </div>
 

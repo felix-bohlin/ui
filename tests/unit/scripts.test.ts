@@ -1,3 +1,4 @@
+import { stale } from "../../scripts/ledgers.mjs"
 import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, normalize } from "node:path"
@@ -104,10 +105,10 @@ test("every script and hook is imported or run by a test", () => {
 
 test("untested-scripts.json only lists scripts no test reaches", () => {
   expect(
-    Object.keys(untested).filter(
-      (file) => !SCRIPTS.includes(file) || reached.has(file),
+    stale(
+      "tests/unit/untested-scripts.json",
+      (file: string) => SCRIPTS.includes(file) && !reached.has(file),
     ),
-    "remove the entry",
   ).toEqual([])
 })
 

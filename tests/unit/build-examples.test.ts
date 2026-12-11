@@ -1,3 +1,4 @@
+import { load } from "../../scripts/ledgers.mjs"
 import { readFileSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { compile as compileSvelte } from "svelte/compiler"
@@ -19,7 +20,6 @@ import {
   astroSourceOf,
   generatedTargets,
   handWrittenProblems,
-  readHandWritten,
   staleProblems,
   TARGETS,
 } from "../../scripts/example-targets.mjs"
@@ -38,7 +38,7 @@ const keys = Object.keys(sources)
   .map((path) => path.slice(EXAMPLES.length, -".astro".length))
   .toSorted()
 
-const handWritten = readHandWritten()
+const handWritten = load("scripts/hand-written-examples.json")
 const tags = await elementTags()
 const committed = (file: string) => {
   try {

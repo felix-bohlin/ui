@@ -53,15 +53,6 @@ import {
 } from "../../scripts/check-css-vars.mjs"
 import { fileProblems } from "../../scripts/check-file.mjs"
 import {
-  added,
-  driftAdditions,
-  followRenames,
-  ratchetEntries,
-  entries,
-  intended,
-  tierGrowth,
-} from "../../scripts/check-ratchets.mjs"
-import {
   frameworkIndex,
   indexProblems,
   readHeadings,
@@ -638,18 +629,6 @@ describe("file discovery", { timeout: 15_000 }, () => {
 })
 
 describe("check-ratchets", () => {
-  test("reports a new ledger key and a new rule under a known key", () => {
-    expect(
-      added(
-        entries({ "light/html/a": ["region"] }),
-        entries({
-          "dark/html/b": ["list"],
-          "light/html/a": ["color-contrast", "region"],
-        }),
-      ),
-    ).toEqual(["dark/html/b: list", "light/html/a: color-contrast"])
-  })
-
   test("the hand-written examples list grows only with the intended trailer", () => {
     const dir = mkdtempSync(join(tmpdir(), "opui-ratchets-"))
     onTestFinished(() => rmSync(dir, { force: true, recursive: true }))
@@ -712,38 +691,6 @@ describe("check-ratchets", () => {
     expect(run().status).toBe(0)
   }, 15_000)
 
-  test("an entry follows its file to the path git moved it to, and a new entry under the moved file still counts", () => {
-    const before = entries({
-      "core/normalize.css": { literals: ["min-inline-size: 320px"] },
-      "css/components/radio.css": { literals: ["background-image: 0.25px"] },
-    })
-    const renames = [
-      ["packages/opui/core/normalize.css", "packages/opui/css/normalize.css"],
-      ["packages/opui/old.css", "elsewhere/new.css"],
-    ]
-    expect(followRenames(before, renames)).toEqual([
-      "css/normalize.css: literals: min-inline-size: 320px",
-      "css/components/radio.css: literals: background-image: 0.25px",
-    ])
-    expect(followRenames(["old.css: a", "opui/old.css: b"], renames)).toEqual([
-      "old.css: a",
-      "opui/old.css: b",
-    ])
-    expect(
-      added(
-        followRenames(before, renames),
-        entries({
-          "css/components/radio.css": {
-            literals: ["background-image: 0.25px"],
-          },
-          "css/normalize.css": {
-            literals: ["min-inline-size: 320px", "max-inline-size: 90rem"],
-          },
-        }),
-      ),
-    ).toEqual(["css/normalize.css: literals: max-inline-size: 90rem"])
-  })
-
   test("an allowlist keeps the entries of a file moved with git and refuses a new one", () => {
     const dir = mkdtempSync(join(tmpdir(), "opui-renames-"))
     onTestFinished(() => rmSync(dir, { force: true, recursive: true }))
@@ -787,51 +734,6 @@ describe("check-ratchets", () => {
       'scripts/css-vars-allowlist.json gained "css/a.css: literals: max-inline-size: 90rem"',
     )
   }, 15_000)
-
-  test("reports a new drift file and new drift lines, not moved context or fewer lines", () => {
-    const diff = "===\n--- astro\n+++ react\n@@ -1,2 +1,2 @@\n <a>\n-x\n+y\n"
-    expect(
-      driftAdditions(
-        { "a.react.diff": diff, "b.vue.diff": diff, "c.vue.diff": diff },
-        {
-          "a.react.diff": diff.replace("@@ -1,2 +1,2 @@", "@@ -3,2 +3,2 @@"),
-          "b.vue.diff": `${diff}-z\n`,
-          "c.vue.diff": diff.replace("+y\n", ""),
-          "d.svelte.diff": diff,
-        },
-      ),
-    ).toEqual([
-      "b.vue.diff gained 1 drift line",
-      "d.svelte.diff records new drift",
-    ])
-  })
-
-  test("a keyed ratchet reads the keys, so a reworded reason is no new entry", () => {
-    const before = { "scripts/a.mjs": "only its output can be tested" }
-    const after = { "scripts/a.mjs": "its output is tested elsewhere" }
-    expect(
-      added(
-        ratchetEntries({ keys: true }, before),
-        ratchetEntries({ keys: true }, after),
-      ),
-    ).toEqual([])
-    expect(
-      added(ratchetEntries({}, before), ratchetEntries({}, after)),
-    ).toEqual(["scripts/a.mjs: its output is tested elsewhere"])
-  })
-
-  test("reports a tier that counts more tokens, not one that counts fewer or as many", () => {
-    expect(
-      tierGrowth(
-        { component: 296, global: 199, primitive: 34, scale: 44 },
-        { component: 298, global: 198, primitive: 35, scale: 44, local: 1 },
-      ),
-    ).toEqual([
-      "src/tokens/tier-counts.json counts 298 component tokens, 2 more than the base",
-      "src/tokens/tier-counts.json counts 35 primitive tokens, 1 more than the base",
-      "src/tokens/tier-counts.json counts 1 local tokens, 1 more than the base",
-    ])
-  })
 
   test("the token count of a tier grows only with the intended trailer", () => {
     const dir = mkdtempSync(join(tmpdir(), "opui-tiers-"))
@@ -878,11 +780,6 @@ describe("check-ratchets", () => {
     )
     expect(run().status).toBe(0)
   }, 15_000)
-
-  test("accepts the trailer on any commit, in any case", () => {
-    expect(intended("\n\nIntended\n")).toBe(true)
-    expect(intended("\nnot intended\n")).toBe(false)
-  })
 })
 
 describe("checkVariableTagClassList", () => {

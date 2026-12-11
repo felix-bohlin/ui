@@ -1,6 +1,7 @@
 ---
 import { readdirSync, readFileSync } from "node:fs"
 import { DIAGNOSTICS } from "../../../scripts/component-diagnostics.mjs"
+import { load } from "../../../scripts/ledgers.mjs"
 import TechniquePost from "../../layouts/TechniquePost.astro"
 import Code from "../../components/Code.astro"
 import DocLink from "../../components/DocLink.astro"
@@ -37,7 +38,7 @@ const ports = components * compiled.length
 const portOf = (file: string) =>
   compiled.find((id) => file.endsWith(`.${EXAMPLE_EXTENSIONS[id]}`))
 const handWritten = Object.keys(
-  JSON.parse(readFileSync("scripts/hand-written-components.json", "utf8")),
+  load("scripts/hand-written-components.json"),
 ).filter((file) => portOf(file) !== undefined)
 const handWrittenFiles = listOf(
   [...new Set(handWritten.map((file) => file.split("/")[0]))].map(

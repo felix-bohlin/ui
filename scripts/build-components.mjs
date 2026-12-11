@@ -24,6 +24,7 @@ import { toSvelte } from "./component-svelte.mjs"
 import { folderTypes, readTypes, toTypes } from "./component-types.mjs"
 import { toVue } from "./component-vue.mjs"
 import { formatStably } from "./format.mjs"
+import { load } from "./ledgers.mjs"
 
 export { loadApis, readComponent, readTypes, toTypes }
 
@@ -70,13 +71,6 @@ export const compileComponent = async (source, file, options = {}) => {
   return { component: named, outputs, refused }
 }
 
-const handWrittenFile = join(root, "scripts/hand-written-components.json")
-
-export const readHandWritten = () =>
-  existsSync(handWrittenFile)
-    ? JSON.parse(readFileSync(handWrittenFile, "utf8"))
-    : {}
-
 export const handWrittenProblems = (handWritten, exists) => {
   const files = Object.keys(handWritten)
   const list = "scripts/hand-written-components.json"
@@ -113,7 +107,7 @@ export const isNunjucksLibrary = (file) => NUNJUCKS_FILES.has(file)
 export const astroSourceOf = (
   file,
   exists,
-  handWritten = readHandWritten(),
+  handWritten = load("scripts/hand-written-components.json"),
 ) => {
   const match = COMPILED_FILE.exec(file)
   if (!match) return undefined
@@ -172,7 +166,7 @@ export const refusalsOf = async (sample) => {
 
 export const generate = async ({
   only = [],
-  handWritten = readHandWritten(),
+  handWritten = load("scripts/hand-written-components.json"),
 } = {}) => {
   const folders = (await readdir(componentsDir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())

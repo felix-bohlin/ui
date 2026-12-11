@@ -6667,7 +6667,7 @@ Custom elements (web components) the library could add, for behavior that HTML a
       {(shownTag) => <Tag ...>{content()}</Tag>}
     </Show>
     ```
-- [ ] (2) Accordion: in Svelte, `<Accordion bind:open>` fails the type check and, without it, never updates the bound value, though Svelte binds `open` on a native `<details>`. The compiler only knows checked and radio models, so an `open` model on the `details` root has no kind (`packages/opui/components/Accordion/Accordion.svelte:4-27`, `scripts/component-reader.mjs:1499-1507`, `src/component-api/accordion/api.ts:45-52`)
+- [ ] (2) Accordion: in Svelte, `<Accordion bind:open>` fails the type check and, without it, never updates the bound value, though Svelte binds `open` on a native `<details>`. The compiler only knows checked and radio models, so an `open` model on the `details` root has no kind (`packages/opui/components/Accordion/Accordion.svelte:4-27`, `scripts/component-models.mjs:720-728`, `src/component-api/accordion/api.ts:45-52`)
   - Summary: Svelte users can't bind an accordion's open state the way they bind a native details element.
   - Recommended: Fix with option A. Svelte binds `open` on a native details, and the other frameworks already behave like theirs.
   - Fix: only Svelte lacks the binding. React passes `open` through and reports `onToggle`, Vue passes `:open` and `@toggle` through to the `<details>`, and Solid writes the `open` attribute only when it changes, so each behaves like its native element; Vue has no `v-model` on a native `<details>` either. A plain `bind:open` isn't enough in Svelte: its render effect writes `open` from the binding as soon as it starts, which closes an accordion the user opened before the page hydrated.

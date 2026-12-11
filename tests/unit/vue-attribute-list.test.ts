@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest"
+import { asFragment, type Part } from "../../scripts/component-fragment.ts"
 import { vueAttributeList } from "../../scripts/component-vue-attributes.mjs"
 
 const codes = (entries: Parameters<typeof vueAttributeList>[0]) =>
-  vueAttributeList(entries, "Sample.astro").map((part) =>
-    typeof part === "string" ? part : part.code,
+  vueAttributeList(entries, "Sample.astro").map(
+    (part: Part) => asFragment(part).code,
   )
 
 describe("the Vue attribute list", () => {

@@ -213,7 +213,7 @@ export const toVue = (component) => {
     ) || attributeProps.length > 0
   if (
     attrsOnInner &&
-    values.some(({ code: source }) => /\bmergeStyle\(/.test(source))
+    values.some(({ shape }) => shape.calls.has("mergeStyle"))
   ) {
     throw unsupported(
       "BC502",

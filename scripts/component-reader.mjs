@@ -461,7 +461,7 @@ const readFrontmatter = (code, file) => {
       throw unsupported("BC102", here, `the frontmatter statement \`${text}\``)
     }
     if (isWarning(statement)) {
-      result.warnings.push(statement.expression.getText(sourceFile))
+      result.warnings.push({ code: statement.expression.getText(sourceFile) })
       continue
     }
     if (
@@ -472,7 +472,10 @@ const readFrontmatter = (code, file) => {
         : [statement.thenStatement]
       ).every(isWarning)
     ) {
-      result.warnings.push(statement.getText(sourceFile))
+      result.warnings.push({
+        block: true,
+        code: statement.getText(sourceFile),
+      })
       continue
     }
     throw unsupported("BC102", here, `the frontmatter statement \`${text}\``)
@@ -1201,7 +1204,7 @@ export const readComponent = async (source, file, api) => {
     file,
     item,
     warnings: item
-      ? frontmatter.warnings.filter((code) => !callsGroupWarning(code))
+      ? frontmatter.warnings.filter(({ code }) => !callsGroupWarning(code))
       : frontmatter.warnings,
     chosenRest: chosenRest.length > 0,
     ids,

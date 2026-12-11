@@ -44,7 +44,6 @@ import {
   onlyClass,
   sourceFileOf,
   unsupported,
-  unwrap,
 } from "./component-shared.mjs"
 import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.mjs"
 
@@ -81,35 +80,6 @@ const isCondition = (code) => {
       (ts.isBinaryExpression(expression) &&
         CONDITION_OPERATORS.includes(expression.operatorToken.kind)))
   )
-}
-
-const expressionOf = (code) => {
-  const [statement] = sourceFileOf(`(${code})`, "expression.ts").statements
-  return statement && ts.isExpressionStatement(statement)
-    ? unwrap(statement.expression)
-    : undefined
-}
-
-const passesAsArgument = (code, name) => {
-  const visit = (node) =>
-    (ts.isCallExpression(node) &&
-      node.arguments.some(
-        (argument) => ts.isIdentifier(argument) && argument.text === name,
-      )) ||
-    !!ts.forEachChild(node, visit)
-  return visit(sourceFileOf(`(${code})`, "argument.ts"))
-}
-
-const arrowOf = (code) => {
-  const arrow = expressionOf(code)
-  if (!arrow || !ts.isArrowFunction(arrow) || ts.isBlock(arrow.body)) {
-    return undefined
-  }
-  const text = arrow.getSourceFile().text
-  return {
-    body: arrow.body.getText(),
-    head: text.slice(arrow.getStart(), arrow.equalsGreaterThanToken.end),
-  }
 }
 
 const slotsIn = (nodes) =>
@@ -293,8 +263,7 @@ const solidFile = (component, resolvedSlots) => {
       name,
       code`const ${name} = () => ${functionBody(narrowed(name, source, valueReads.names))}`,
     )
-  const functionCode = (name, source) => {
-    const arrow = arrowOf(source)
+  const functionCode = ({ code: source, name, shape: { arrow } }) => {
     const parts =
       arrow && narrowed(name, arrow.body, identifierCounts(arrow.body))
     return declaration(
@@ -401,7 +370,7 @@ const solidFile = (component, resolvedSlots) => {
       }
       return [
         fn
-          ? functionCode(name, source)
+          ? functionCode(value)
           : declaration(name, code`const ${name} = ${rewrite(source)}`),
       ]
     }),
@@ -553,9 +522,7 @@ const solidFile = (component, resolvedSlots) => {
         elementsIn(node.consequent).some(
           (element) => element.variable && element.tag === name,
         ) ||
-        valuesOf(node.consequent).some(({ code: source }) =>
-          passesAsArgument(source, name),
-        )
+        valuesOf(node.consequent).some(({ shape }) => shape.passes.has(name))
       )
     ) {
       return undefined

@@ -306,9 +306,9 @@ export const toSvelte = (component) => {
         ? code`const ${name} = ${rewrite(source)}`
         : code`const ${name} = $derived(${rewrite(source)})`,
     ),
-    ...warnings.map(({ code: source }) =>
+    ...warnings.map(({ block, code: source }) =>
       uses(
-        /^if\b/.test(source)
+        block
           ? code`if (DEV) untrack(() => {\n${rewriteStatementFragment(source, options)}\n})`
           : code`if (DEV) untrack(() => ${rewrite(source)})`,
         DEV,

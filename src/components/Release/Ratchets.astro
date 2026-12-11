@@ -1,4 +1,5 @@
 ---
+import { posix } from "node:path"
 import ciSource from "../../../.github/workflows/ci.yml?raw"
 import { inMemory, LEDGERS, summary } from "../../../scripts/ledgers.mjs"
 
@@ -9,7 +10,7 @@ const sources = import.meta.glob<string>(
     "../../../scripts/css-vars-allowlist.json",
     "../../../scripts/hand-written-components.json",
     "../../../scripts/hand-written-examples.json",
-    "../../../src/tokens/tier-counts.json",
+    "../../tokens/tier-counts.json",
     "../../../tests/e2e/a11y-known-violations.json",
     "../../../tests/unit/__snapshots__/**/*.diff",
     "../../../tests/unit/example-copy-allowlist.json",
@@ -25,7 +26,7 @@ const ledgers = summary(
   inMemory(
     Object.fromEntries(
       Object.entries(sources).map(([file, source]) => [
-        file.replace("../../../", ""),
+        posix.join("src/components/Release", file),
         source,
       ]),
     ),

@@ -79,7 +79,7 @@ describe("themeIconLibrary", () => {
 describe("iconCredit", () => {
   test("names the library, its licence, SVG package and official components", () => {
     expect(iconCredit("lucide")).toBe(
-      `Icons: Lucide ${sets.lucide.version} (ISC), ${sets.lucide.copyright}, https://lucide.dev\nSVG files: lucide-static. Components: lucide-react (React), @lucide/svelte (Svelte), @lucide/vue (Vue).\nStylesheet: opui-css/icons/lucide.css sets the same tokens.`,
+      `Icons: Lucide ${sets.lucide.version} (ISC), ${sets.lucide.copyright}, https://lucide.dev\nSVG files: lucide-static. Components: lucide-react (React), @lucide/solid (Solid), @lucide/svelte (Svelte), @lucide/vue (Vue).\nStylesheet: opui-css/icons/lucide.css sets the same tokens.`,
     )
   })
 

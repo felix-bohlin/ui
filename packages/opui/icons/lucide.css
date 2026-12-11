@@ -1,6 +1,6 @@
 /*
  * Icons: Lucide 1.80.0 (ISC), Copyright (c) 2026 Lucide Icons and Contributors, https://lucide.dev
- * SVG files: lucide-static. Components: lucide-react (React), @lucide/svelte (Svelte), @lucide/vue (Vue).
+ * SVG files: lucide-static. Components: lucide-react (React), @lucide/solid (Solid), @lucide/svelte (Svelte), @lucide/vue (Vue).
  */
 @layer libraries, theme, normalize, components.prose, components.root, components.extended, components.compat, utils;
 @layer theme.palette, theme.base, theme.custom, theme.severity;

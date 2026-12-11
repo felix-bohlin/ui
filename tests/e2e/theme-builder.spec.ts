@@ -687,7 +687,7 @@ test("the Icons setting swaps the icon set, links it by name and credits it in t
     "Icons: Lucide",
   )
   await expect(page.locator("#builder-export [data-css]")).toContainText(
-    "Components: lucide-react (React), @lucide/svelte (Svelte), @lucide/vue (Vue).",
+    "Components: lucide-react (React), @lucide/solid (Solid), @lucide/svelte (Svelte), @lucide/vue (Vue).",
   )
 
   const link = Buffer.from(

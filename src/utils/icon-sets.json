@@ -33,6 +33,7 @@
     "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
     "frameworks": {
       "react": "lucide-react",
+      "solid": "@lucide/solid",
       "svelte": "@lucide/svelte",
       "vue": "@lucide/vue"
     },

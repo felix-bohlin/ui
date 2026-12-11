@@ -250,6 +250,7 @@ export const ICON_LIBRARIES = {
   lucide: {
     frameworks: {
       react: "lucide-react",
+      solid: "@lucide/solid",
       svelte: "@lucide/svelte",
       vue: "@lucide/vue",
     },

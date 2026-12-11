@@ -19,7 +19,7 @@
     --_divider-gap: 0px;
     --_gap: var(--ui-control-group-gap);
     --_inner-radius: var(--ui-control-group-inner-radius, 0px);
-    --_joined-fraction: clamp(0, -1 * sign(var(--_gap, -1px)), 1);
+    --_joined-fraction: clamp(0, -1 * sign(var(--_gap, -1em)), 1);
     --_overlap: calc(
       max(var(--ui-border-width), var(--ui-field-border-width)) *
         var(--_joined-fraction)

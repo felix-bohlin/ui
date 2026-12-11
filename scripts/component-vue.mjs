@@ -49,8 +49,12 @@ import {
   withoutClassEntry,
 } from "./component-shared.mjs"
 import { vueAttributeList } from "./component-vue-attributes.mjs"
-import { vueAttribute, vueBinding, vueSlot } from "./print-vue.ts"
-import { templatePrinter } from "./print-template.ts"
+import {
+  templatePrinter,
+  vueAttribute,
+  vueBinding,
+  vueSlot,
+} from "./print-template.ts"
 
 const declaredProp = (name) =>
   name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())

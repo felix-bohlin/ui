@@ -59,8 +59,11 @@ import {
   jsxPrinter,
   renderedText as jsxRenderedText,
 } from "./print-jsx.mjs"
-import { svelteRender, svelteSnippet } from "./print-svelte.ts"
-import { templatePrinter } from "./print-template.ts"
+import {
+  svelteRender,
+  svelteSnippet,
+  templatePrinter,
+} from "./print-template.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const componentsDir = join(root, "packages/opui/components")

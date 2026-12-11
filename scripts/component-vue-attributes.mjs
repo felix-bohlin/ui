@@ -9,7 +9,7 @@ import {
   uses,
 } from "./component-fragment.ts"
 import { unsupported } from "./component-shared.mjs"
-import { vueBinding } from "./print-vue.ts"
+import { vueBinding } from "./print-template.ts"
 
 const OBJECT = { shorthand: false }
 

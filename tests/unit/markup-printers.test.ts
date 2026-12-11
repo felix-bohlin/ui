@@ -5,7 +5,6 @@ import {
   attributeNode,
   type EachNode,
   type ElementNode,
-  type EmptyElements,
   type MarkupNode,
   selfCloses,
   type TextNode,
@@ -20,25 +19,11 @@ import {
   sourceText as jsxSourceText,
 } from "../../scripts/print-jsx.mjs"
 import {
-  SPACE as SVELTE_SPACE,
-  renderedText as svelteRenderedText,
-  sourceText as svelteSourceText,
-  svelteAttribute,
-  svelteEach,
-  svelteElement,
   svelteRender,
-} from "../../scripts/print-svelte.ts"
-import { templatePrinter } from "../../scripts/print-template.ts"
-import {
-  SPACE as VUE_SPACE,
-  renderedText as vueRenderedText,
-  slotInputs,
-  sourceText as vueSourceText,
+  templatePrinter,
   vueAttribute,
   vueBinding,
-  vueElement,
-  vueFor,
-} from "../../scripts/print-vue.ts"
+} from "../../scripts/print-template.ts"
 
 const element = (
   tag: string,
@@ -324,84 +309,57 @@ describe("the JSX printer", () => {
 })
 
 describe("the Svelte printer", () => {
+  const print = (nodes: MarkupNode[], hooks = {}) =>
+    templatePrinter("svelte", hooks)(nodes, undefined).code
+
   test("a static value takes braces for a brace, a line break or a double quote, and a component's numeric attribute is a number", () => {
     expect(
-      QUOTED.map((title) =>
-        written(svelteAttribute(element("a"), statics(title))),
-      ),
+      QUOTED.map((title) => print([element("a", [statics(title)])])),
     ).toEqual([
-      String.raw`title={"say \"hi\""}`,
-      String.raw`title="a\b"`,
-      'title={"{x}"}',
-      String.raw`title={"a\nb"}`,
+      String.raw`<a title={"say \"hi\""}></a>`,
+      String.raw`<a title="a\b"></a>`,
+      '<a title={"{x}"}></a>',
+      String.raw`<a title={"a\nb"}></a>`,
     ])
     const tabindex = { kind: "static", name: "tabindex", value: "0" } as const
+    expect(print([element("Table", [tabindex], [], { component: true })])).toBe(
+      "<Table tabindex={0} />",
+    )
+    expect(print([element("div", [tabindex])])).toBe('<div tabindex="0"></div>')
     expect(
-      svelteAttribute(element("Table", [], [], { component: true }), tabindex),
-    ).toBe("tabindex={0}")
-    expect(svelteAttribute(element("div"), tabindex)).toBe('tabindex="0"')
-    expect(
-      written(
-        svelteAttribute(element("a"), {
-          code: "href",
-          kind: "expression",
-          name: "href",
-        }),
-      ),
-    ).toBe("href={href}")
+      print([
+        element("a", [{ code: "href", kind: "expression", name: "href" }]),
+      ]),
+    ).toBe("<a href={href}></a>")
   })
 
-  test("an element closes by the policy, a variable tag is svelte:element and a bound progress value is keyed", () => {
-    const print = (
-      node: ElementNode,
-      content = "",
-      emptyElements: EmptyElements = "components",
-    ) =>
-      written(svelteElement(node, { attributes: "", content, emptyElements }))
-    expect(print(element("input"))).toBe("<input />")
-    expect(print(element("Table", [], [], { component: true }))).toBe(
+  test("an empty element closes itself when it is void, a component or foreign, a variable tag is svelte:element and a bound progress value is keyed", () => {
+    expect(print([element("input")])).toBe("<input />")
+    expect(print([element("Table", [], [], { component: true })])).toBe(
       "<Table />",
     )
-    expect(print(element("div"))).toBe("<div></div>")
-    expect(print(element("path", [], [], { foreign: true }))).toBe(
-      "<path></path>",
-    )
-    expect(
-      print(element("path", [], [], { foreign: true }), "", "foreign"),
-    ).toBe("<path />")
-    expect(print(element("Tag", [], [], { variable: true }), "Hi")).toBe(
+    expect(print([element("div")])).toBe("<div></div>")
+    expect(print([element("path", [], [], { foreign: true })])).toBe("<path />")
+    expect(print([element("Tag", [], [text("Hi")], { variable: true })])).toBe(
       "<svelte:element this={Tag}>Hi</svelte:element>",
     )
-    const progress = element("progress", [
-      { code: "value", kind: "expression", name: "value" },
-    ])
     expect(
-      written(
-        svelteElement(progress, {
-          attributes: "value={value}",
-          emptyElements: "foreign",
-        }),
-      ),
+      print([
+        element("progress", [
+          { code: "value", kind: "expression", name: "value" },
+        ]),
+      ]),
     ).toBe("{#key value == null}\n<progress value={value}></progress>\n{/key}")
   })
 
   test("a loop is keyed by its key and a snippet renders with ?. unless it is guarded", () => {
+    const row = element("li")
+    expect(print([each(row, "rows", "{ id }", "id")])).toBe(
+      "{#each rows as { id } (id)}\n<li></li>\n{/each}",
+    )
     expect(
-      written(
-        svelteEach(
-          { index: undefined, item: "{ id }", key: "id", list: "rows" },
-          "row",
-        ),
-      ),
-    ).toBe("{#each rows as { id } (id)}row{/each}")
-    expect(
-      written(
-        svelteEach(
-          { index: "index", item: "item", key: "index", list: "rows" },
-          "row",
-        ),
-      ),
-    ).toBe("{#each rows as item, index (index)}row{/each}")
+      print([{ ...each(row, "rows", "item", "index"), index: "index" }]),
+    ).toBe("{#each rows as item, index (index)}\n<li></li>\n{/each}")
     expect(svelteRender("icon", { optional: true })).toBe("{@render icon?.()}")
     expect(svelteRender("content", { argument: "label" })).toBe(
       "{@render content(label)}",
@@ -409,9 +367,8 @@ describe("the Svelte printer", () => {
   })
 
   test("a space at the edge of the content is the explicit token, since Svelte trims it", () => {
-    expect(SVELTE_SPACE).toBe('{" "}')
-    expect(svelteSourceText(text(" "))).toBe('{" "}')
-    expect(svelteSourceText(text("\n", { inline: true }))).toBe("\n")
+    expect(print([text(" ")])).toBe('{" "}')
+    expect(print([text("\n", { inline: true })])).toBe("\n")
     const parts = [
       { role: "space", run: " " },
       { text: "a" },
@@ -419,13 +376,16 @@ describe("the Svelte printer", () => {
       { text: "b" },
       { role: "drop", run: "\n\n" },
     ]
-    expect(svelteRenderedText(parts, { leading: true, trailing: false })).toBe(
+    expect(print([text(" a\nb")], { rendered: () => parts })).toBe(
       '{" "}a b\n\n',
     )
   })
 })
 
 describe("the Vue printer", () => {
+  const print = (nodes: MarkupNode[], hooks = {}) =>
+    templatePrinter("vue", hooks)(nodes, undefined).code
+
   test("a bound value escapes its double quotes, and a static one takes the quote it doesn't contain", () => {
     expect(written(vueBinding(":items", '[{ label: "A" }]'))).toBe(
       ':items="[{ label: &quot;A&quot; }]"',
@@ -447,73 +407,62 @@ describe("the Vue printer", () => {
 
   test("a static value of an input straight in a component's slot is written as an attribute", () => {
     const value = { kind: "static", name: "value", value: "it's" } as const
-    const input = element("input", [value])
-    const readonly = element("input", [{ kind: "boolean", name: "readonly" }])
-    const nested = element("input")
-    const inputs = slotInputs([
-      input,
-      readonly,
-      { children: [nested], type: "fragment" },
-      element("div", [], [element("input")]),
-    ])
-    expect([...inputs]).toEqual([input, nested])
-    expect(written(vueAttribute(value, undefined, { slotted: true }))).toBe(
-      ":value.attr=\"'it\\'s'\"",
+    expect(
+      print([
+        element(
+          "Field",
+          [],
+          [
+            element("input", [value]),
+            element("input", [value, { kind: "boolean", name: "readonly" }]),
+            element("div", [], [element("input", [value])]),
+          ],
+          { component: true },
+        ),
+      ]),
+    ).toBe(
+      `<Field>\n<input :value.attr="'it\\'s'" /><input value="it's" readonly /><div><input value="it's" /></div>\n</Field>`,
     )
   })
 
   test("a loop is a v-for with its key, with the index in parentheses", () => {
+    const row = element("li")
+    expect(print([each(row, "rows", "{ id }", "id")])).toBe(
+      '<li v-for="{ id } in rows" :key="id"></li>',
+    )
     expect(
-      written(
-        vueFor({ index: undefined, item: "{ id }", key: "id", list: "rows" }),
-      ),
-    ).toBe('v-for="{ id } in rows" :key="id"')
-    expect(
-      written(
-        vueFor({ index: "index", item: "item", key: "index", list: "rows" }),
-      ),
-    ).toBe('v-for="(item, index) in rows" :key="index"')
+      print([{ ...each(row, "rows", "item", "index"), index: "index" }]),
+    ).toBe('<li v-for="(item, index) in rows" :key="index"></li>')
   })
 
   test("a variable tag, a custom element and a tag Vue can't resolve render through component", () => {
-    const print = (node: ElementNode, is?: string) =>
-      written(
-        vueElement(node, {
-          attributes: 'class="a"',
-          content: "Hi",
-          emptyElements: "foreign",
-          is,
-        }),
-      )
-    expect(print(element("Tag", [], [], { variable: true }), "tag")).toBe(
-      '<component :is="tag" class="a">Hi</component>',
+    const hi = [text("Hi")]
+    expect(print([element("Tag", [], hi, { variable: true })])).toBe(
+      '<component :is="Tag">Hi</component>',
     )
-    expect(print(element("opui-copy", [], [], { custom: true }))).toBe(
-      '<component is="opui-copy" class="a">Hi</component>',
+    expect(print([element("opui-copy", [], hi, { custom: true })])).toBe(
+      '<component is="opui-copy">Hi</component>',
     )
-    expect(print(element("search"))).toBe(
-      '<component is="search" class="a">Hi</component>',
+    expect(print([element("search", [], hi)])).toBe(
+      '<component is="search">Hi</component>',
     )
-    expect(
-      written(
-        vueElement(element("path", [], [], { foreign: true }), {
-          attributes: "",
-          emptyElements: "components",
-        }),
-      ),
-    ).toBe("<path></path>")
+    expect(print([element("path", [], [], { foreign: true })])).toBe("<path />")
   })
 
   test("a space between two elements or at the edge of blank text is the explicit token, since Vue drops it", () => {
-    expect(VUE_SPACE).toBe('{{ " " }}')
-    expect(vueSourceText(text(" "))).toBe('{{ " " }}')
-    expect(vueSourceText(text("\n", { inline: true }))).toBe('{{ " " }}')
-    const space = [{ role: "space", run: "\n  " }]
-    const position = { blank: true, leading: false, trailing: false }
-    expect(vueRenderedText(space, { ...position, between: true })).toBe(
-      '{{ " " }}',
+    expect(print([text(" ")])).toBe('{{ " " }}')
+    expect(print([text("\n", { inline: true })])).toBe('{{ " " }}')
+    const rendered = (node: TextNode) =>
+      node.value.trim()
+        ? [{ text: node.value }]
+        : [{ role: "space", run: node.value }]
+    const space = text("\n  ")
+    expect(print([element("b"), space, element("i")], { rendered })).toBe(
+      '<b></b>{{ " " }}<i></i>',
     )
-    expect(vueRenderedText(space, { ...position, between: false })).toBe(" ")
+    expect(print([text("a"), space, element("i")], { rendered })).toBe(
+      "a <i></i>",
+    )
   })
 })
 

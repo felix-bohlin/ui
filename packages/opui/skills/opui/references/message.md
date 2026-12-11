@@ -113,7 +113,7 @@ Outputs: `--_block-end-radius`, `--_block-start-radius`, `--_dot-image`, `--_dur
 
 ### reactions.css
 
-Outputs: `--_border-color`, `--_divider-gap`, `--_font-size`, `--_selected-bg-color` and `--_size`.
+Outputs: `--_border-color`, `--_divider-gap`, `--_font-size`, `--_gap`, `--_selected-bg-color` and `--_size`.
 
 ### avatar.css
 

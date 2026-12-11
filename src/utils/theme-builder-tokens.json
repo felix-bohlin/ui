@@ -2282,6 +2282,20 @@
     "kind": "optional",
     "type": "dimension"
   },
+  "--ui-toggle-group-gap": {
+    "kind": "opt-in",
+    "type": "dimension"
+  },
+  "--ui-toggle-group-inner-radius": {
+    "fallback": "0px",
+    "kind": "optional",
+    "type": "dimension"
+  },
+  "--ui-toggle-group-inner-selected-radius": {
+    "fallback": "var(--ui-toggle-group-inner-radius, 0px)",
+    "kind": "optional",
+    "type": "dimension"
+  },
   "--ui-tooltip-bg-color": {
     "fallback": "var(--ui-surface-inverse)",
     "kind": "optional",

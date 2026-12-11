@@ -1579,6 +1579,7 @@ export const whatsNew = {
     `A checked <code>ToggleButton</code> reads <a href="#api"><code>--ui-selected</code></a> and <code>--ui-on-selected</code> when a theme sets them.`,
     `A <a href="#toggle-button">checked <code>ToggleButton</code></a> reads <code>--ui-control-border-color-filled</code> for its border, like filled buttons.`,
     `<code>ToggleButton</code> and <code>ToggleGroup</code> read <a href="#api"><code>--ui-control-border-color</code></a> for their border, like outlined buttons.`,
+    `Themes can set <a href="#api"><code>--ui-toggle-group-gap</code></a>, <code>--ui-toggle-group-inner-radius</code> and <code>--ui-toggle-group-inner-selected-radius</code> to set the buttons of a <code>ToggleGroup</code> apart, each with its own corners, like Material's connected button group, as the material theme does.`,
     slots(
       `Breaking: <a href="#toggle-button"><code>ToggleButton</code></a> no longer generates an input <code>id</code>. Pass <a href="#api"><code>id</code></a> when something outside the component references the input.`,
     ),

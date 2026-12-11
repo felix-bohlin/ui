@@ -326,6 +326,7 @@ test("tokens.json gives a length token the primitive its default reads as scaled
     "--ui-safe-area-inset-inline-start",
     "--ui-select-check-size",
     "--ui-tabs-indicator-size",
+    "--ui-toggle-group-gap",
   ])
 })
 

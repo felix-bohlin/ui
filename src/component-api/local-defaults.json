@@ -1992,10 +1992,22 @@
       "0px"
     ],
     "--_divider-gap": [
-      "--ui-border-width"
+      "calc(var(--ui-border-width) * var(--_joined-fraction))"
     ],
     "--_divider-shadow": [
       "none"
+    ],
+    "--_gap": [
+      "--ui-toggle-group-gap"
+    ],
+    "--_inner-radius": [
+      "min(var(--ui-toggle-group-inner-radius, 0px), var(--_radius))"
+    ],
+    "--_inner-selected-radius": [
+      "min(var(--ui-toggle-group-inner-selected-radius, var(--ui-toggle-group-inner-radius, 0px)), var(--_radius))"
+    ],
+    "--_joined-fraction": [
+      "clamp(0, -1 * sign(var(--_gap, -1em)), 1)"
     ],
     "--_radius": [
       "min(var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))), var(--_size) / 2)"

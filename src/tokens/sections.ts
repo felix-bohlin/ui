@@ -49,6 +49,7 @@ import text from "./sections/text.ts"
 import timeline from "./sections/timeline.ts"
 import toast from "./sections/toast.ts"
 import toggleButton from "./sections/toggle-button.ts"
+import toggleGroup from "./sections/toggle-group.ts"
 import tooltip from "./sections/tooltip.ts"
 import typography from "./sections/typography.ts"
 import type { TokenSection } from "./spec.ts"
@@ -98,6 +99,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
   timeline,
   toast,
   toggleButton,
+  toggleGroup,
   tooltip,
   divider,
   motion,

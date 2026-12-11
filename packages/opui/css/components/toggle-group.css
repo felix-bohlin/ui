@@ -3,27 +3,43 @@
     --_bg-color: var(--ui-surface);
     --_border-color: var(--ui-control-border-color, var(--ui-border-color));
     --_divider-border-width: 0px;
-    --_divider-gap: var(--ui-border-width);
+    --_divider-gap: calc(var(--ui-border-width) * var(--_joined-fraction));
     --_divider-shadow: none;
+    --_gap: var(--ui-toggle-group-gap);
+    --_inner-radius: min(
+      var(--ui-toggle-group-inner-radius, 0px),
+      var(--_radius)
+    );
+    --_inner-selected-radius: min(
+      var(
+        --ui-toggle-group-inner-selected-radius,
+        var(--ui-toggle-group-inner-radius, 0px)
+      ),
+      var(--_radius)
+    );
+    --_joined-fraction: clamp(0, -1 * sign(var(--_gap, -1em)), 1);
     --_radius: min(
       var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))),
       var(--_size) / 2
     );
     --_size: var(--ui-button-size);
 
-    background-color: var(--_bg-color);
-    border-radius: var(--_radius);
-    column-gap: var(--_divider-gap);
+    background-color: oklch(
+      from var(--_bg-color) l c h / calc(alpha * var(--_joined-fraction))
+    );
+    border-radius: calc(var(--_radius) * var(--_joined-fraction));
+    column-gap: calc(var(--_divider-gap) + var(--_gap, 0px));
     column-rule: var(--_divider-gap) solid var(--_border-color);
     display: inline-flex;
     flex-wrap: wrap;
     inline-size: fit-content;
     isolation: isolate;
     max-inline-size: 100%;
-    outline: var(--ui-border-width) solid var(--_border-color);
-    outline-offset: calc(-1 * var(--ui-border-width));
+    outline: calc(var(--ui-border-width) * var(--_joined-fraction)) solid
+      var(--_border-color);
+    outline-offset: calc(-1 * var(--ui-border-width) * var(--_joined-fraction));
     overflow: hidden;
-    row-gap: var(--_divider-gap);
+    row-gap: calc(var(--_divider-gap) + var(--_gap, 0px));
     row-rule: var(--_divider-gap) solid var(--_border-color);
 
     /* Toggle button */
@@ -107,6 +123,44 @@
         margin-inline-start: calc(-1 * var(--_divider-border-width));
         min-block-size: calc(var(--_size) + var(--_divider-border-width));
         min-inline-size: calc(var(--_size) + var(--_divider-border-width));
+      }
+    }
+
+    /* Gap */
+    & > .ui-toggle-button {
+      @container style(--ui-toggle-group-gap) {
+        --_border-color: revert-layer;
+        --_end-radius: var(--_inner-radius);
+        --_start-radius: var(--_inner-radius);
+
+        border: revert-layer;
+        border-end-end-radius: var(--_end-radius);
+        border-end-start-radius: var(--_start-radius);
+        border-start-end-radius: var(--_end-radius);
+        border-start-start-radius: var(--_start-radius);
+        box-shadow: none;
+        margin: 0;
+        min-block-size: revert-layer;
+        min-inline-size: revert-layer;
+
+        &:has(:where(input[type="checkbox"], input[type="radio"]):checked) {
+          --_inner-radius: var(--_inner-selected-radius);
+        }
+
+        &:nth-child(1 of .ui-toggle-button:not([hidden])) {
+          --_start-radius: var(--_radius);
+        }
+
+        &:nth-last-child(1 of .ui-toggle-button:not([hidden])) {
+          --_end-radius: var(--_radius);
+        }
+      }
+    }
+
+    &.ui-vertical > .ui-toggle-button {
+      @container style(--ui-toggle-group-gap) {
+        border-end-start-radius: var(--_end-radius);
+        border-start-end-radius: var(--_start-radius);
       }
     }
   }

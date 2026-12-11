@@ -1332,6 +1332,65 @@ interaction(
 
 interaction(
   "toggle",
+  "Interactive",
+  "a gap set on the group separates its buttons and rounds the selected one",
+  async ({ root }) => {
+    const group = root.locator(".ui-toggle-group")
+
+    await group.evaluate((element) => {
+      element.style.setProperty("--ui-button-radius", "1e5px")
+      element.style.setProperty("--ui-toggle-group-gap", "2px")
+      element.style.setProperty("--ui-toggle-group-inner-radius", "8px")
+      element.style.setProperty(
+        "--ui-toggle-group-inner-selected-radius",
+        "1e5px",
+      )
+    })
+    const measure = () =>
+      group.locator(":scope > .ui-toggle-button").evaluateAll((elements) =>
+        elements.map((element) => {
+          const box = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          return {
+            border: style.borderInlineStartWidth,
+            end: box.right,
+            endRadius: parseFloat(style.borderStartEndRadius),
+            height: box.height,
+            start: box.left,
+            startRadius: parseFloat(style.borderStartStartRadius),
+          }
+        }),
+      )
+    const style = await group.evaluate((element) => {
+      const { backgroundColor, columnRuleWidth, outlineWidth } =
+        getComputedStyle(element)
+      return { backgroundColor, columnRuleWidth, outlineWidth }
+    })
+    expect(style.backgroundColor).toMatch(/\/ 0\)$/)
+    expect(style.columnRuleWidth).toBe("0px")
+    expect(style.outlineWidth).toBe("0px")
+
+    const [walking, cycling, commuting] = await measure()
+    expect(cycling.start - walking.end).toBeCloseTo(2)
+    expect(cycling.border).not.toBe("0px")
+    expect(walking.startRadius).toBeCloseTo(walking.height / 2)
+    expect(walking.endRadius).toBeCloseTo(walking.height / 2)
+    expect(cycling.startRadius).toBe(8)
+    expect(cycling.endRadius).toBe(8)
+    expect(commuting.startRadius).toBe(8)
+    expect(commuting.endRadius).toBeCloseTo(commuting.height / 2)
+
+    await root.getByText("Cycling").click()
+    const [walked, cycled] = await measure()
+    expect(walked.endRadius).toBe(8)
+    expect(cycled.startRadius).toBeCloseTo(cycled.height / 2)
+    expect(cycled.endRadius).toBeCloseTo(cycled.height / 2)
+  },
+  ["html"],
+)
+
+interaction(
+  "toggle",
   "Binding",
   "toggle groups bind their values and reset",
   async ({ root }) => {

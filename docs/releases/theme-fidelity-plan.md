@@ -109,7 +109,7 @@ A mode switches a behavior with `@container style()`, like `--ui-button-hover` d
 
 ## What stays out
 
-Layout, not tokens: separate ToggleGroup items, joined OneTimeCode cells, boxed List items, Accordion items apart, Message header and footer outside the bubble, the Toast stack, Menu check glyphs, a Skeleton component. The Carousel arrow color needs its own icon layer (the button is a `::scroll-button`, which has no child to color).
+Layout, not tokens: joined OneTimeCode cells, boxed List items, Accordion items apart, Message header and footer outside the bubble, the Toast stack, Menu check glyphs, a Skeleton component. The Carousel arrow color needs its own icon layer (the button is a `::scroll-button`, which has no child to color). Separate ToggleGroup items came in after all, as `--ui-toggle-group-gap` with its inner and selected inner radii, for Material's connected toggle group.
 
 ## Regression audit: every theme, every step
 

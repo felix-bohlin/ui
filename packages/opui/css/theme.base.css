@@ -438,6 +438,11 @@
     /* --ui-toggle-button-hover-bg-color: light-dark(oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-light)), oklch(from var(--ui-text-strong) l c h / var(--ui-state-hover-alpha-dark))); */
     /* --ui-toggle-button-padding-inline: var(--ui-space-2); */
 
+    /* Toggle group */
+    /* Example: --ui-toggle-group-gap: 2px; */
+    /* --ui-toggle-group-inner-radius: 0px; */
+    /* --ui-toggle-group-inner-selected-radius: var(--ui-toggle-group-inner-radius); */
+
     /* Tooltip */
     /* --ui-tooltip-bg-color: var(--ui-surface-inverse); */
     /* --ui-tooltip-border-width: 0px; */

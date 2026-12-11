@@ -102,6 +102,7 @@ const PREFIXES: Record<string, string[]> = {
   timeline: ["Timeline"],
   toast: ["Toaster"],
   "toggle-button": ["ToggleButton"],
+  "toggle-group": ["ToggleGroup"],
   tooltip: ["Tooltip"],
 }
 
@@ -141,6 +142,7 @@ export const PARTS: Record<string, string[]> = {
   switch: ["thumb", "track"],
   table: ["caption", "cell", "column", "footer", "header", "row"],
   tabs: ["divider", "indicator", "line"],
+  "toggle-group": ["inner"],
 }
 
 const VARIANTS = ["filled", "outlined"]

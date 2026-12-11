@@ -63,7 +63,8 @@
                 "--ui-table-caption-font-weight",
                 "--ui-toast-bg-color",
                 "--ui-toast-text-color",
-                "--ui-toggle-button-font-weight"
+                "--ui-toggle-button-font-weight",
+                "--ui-toggle-group-gap"
               ]
             },
             "per-component": {
@@ -554,6 +555,8 @@
           "ui-toggle-button-gap": { "$description": "Space between the icon and the label of a `ToggleButton`. When unset, `--ui-space-2`.", "$type": "dimension", "$value": { "unit": "px", "value": 8 } },
           "ui-toggle-button-hover-bg-color": { "$description": "Background of a hovered unselected `ToggleButton`. When unset, `--ui-text-strong` at `--ui-state-hover-alpha-light` in light mode and `--ui-state-hover-alpha-dark` in dark mode. With `--ui-button-hover: none`, toggle buttons keep their fill on hover.", "$type": "color", "$value": { "alpha": 0.1, "colorSpace": "oklch", "components": [0.262, 0.01, 248], "hex": "#212529" } },
           "ui-toggle-button-padding-inline": { "$description": "Horizontal padding of a default size `ToggleButton` on its own. When unset, `--ui-space-2`. Items in a `ToggleGroup` keep `--ui-space-2`, and `.ui-large` pads `--ui-space-4`.", "$type": "dimension", "$value": { "unit": "px", "value": 12 } },
+          "ui-toggle-group-inner-radius": { "$description": "Corner radius where two buttons of a `ToggleGroup` meet. When unset, `0px`. Read only with `--ui-toggle-group-gap`. The group's corners cap it.", "$type": "dimension", "$value": { "unit": "px", "value": 0 } },
+          "ui-toggle-group-inner-selected-radius": { "$description": "Corner radius where a selected button of a `ToggleGroup` meets the next. When unset, `--ui-toggle-group-inner-radius`, then `0px`. Read only with `--ui-toggle-group-gap`. The group's corners cap it, so a large value rounds a selected button fully, as Material does.", "$type": "dimension", "$value": { "unit": "px", "value": 0 } },
           "ui-tooltip-bg-color": { "$description": "Background of `Tooltip` and its arrow. When unset, `--ui-surface-inverse`. Pair it with `--ui-tooltip-text-color`.", "$type": "color", "$value": { "alpha": 0.9, "colorSpace": "oklch", "components": [0, 0, "none"], "hex": "#000000" } },
           "ui-tooltip-border-width": { "$description": "Width of the `Tooltip` border, in `--ui-border-color`. When unset, `0px`. The arrow has none.", "$type": "dimension", "$value": { "unit": "px", "value": 0 } },
           "ui-tooltip-font-size": { "$description": "Font size of a `Tooltip`. When unset, `--ui-font-size-small`.", "$type": "dimension", "$value": { "unit": "px", "value": 14 } },

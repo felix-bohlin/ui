@@ -235,6 +235,9 @@
     --ui-toast-text-color: var(--ui-on-inverse);
     --ui-toggle-button-font-weight: var(--ui-font-weight-label);
     --ui-toggle-button-padding-inline: calc(0.75rem * var(--ui-space-scale));
+    --ui-toggle-group-gap: 2px;
+    --ui-toggle-group-inner-radius: 0.5rem;
+    --ui-toggle-group-inner-selected-radius: 1e5px;
     --ui-tooltip-font-size: var(--ui-font-size-caption);
     --ui-tooltip-offset: calc(0.25rem * var(--ui-space-scale));
     --ui-track-bg-color: var(--ui-surface-filled);

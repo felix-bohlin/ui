@@ -33,11 +33,20 @@ const ledgers = summary(
   ),
 )
 
-const growing = new Intl.ListFormat("en").format(
-  ledgers
-    .filter(({ grows }) => grows === "intended")
-    .map(({ label }, index) => (index ? label.toLowerCase() : label)),
-)
+const groups = [
+  {
+    grows: "never",
+    title: "Only shrink",
+  },
+  {
+    grows: "intended",
+    title: "Grow only in a commit marked",
+    trailer: "Ledger-Change: intended",
+  },
+].map(({ grows, ...heading }) => ({
+  ...heading,
+  ledgers: ledgers.filter((ledger) => ledger.grows === grows),
+}))
 
 const unitOf = (count: number, unit: string) =>
   count === 1
@@ -58,31 +67,36 @@ const command = historyJob[1]
 ---
 
 <div class="ratchets ui-not-rich-text" id={id}>
-  <ul class="ratchets-tiles">
-    {ledgers.map(({ count, detail, file, holds, label, unit }) => <li
-      class="ratchets-tile"
-    >
-      <p class="ratchets-label">{label}</p>
-      <p class="ratchets-count">
-        <span class="ratchets-number">{count.toLocaleString("en")}</span>
-        <span class="ratchets-unit">
-          {[unitOf(count, unit), detail].filter(Boolean).join(", ")}
-        </span>
-      </p>
-      <p class="ratchets-holds">{holds}</p>
-      <code class="ratchets-file">
-        {file
-          .split(/(?<=\/)/)
-          .map((segment) => <span class="ratchets-segment">{segment}</span>)}
-      </code>
-    </li>)}
-  </ul>
+  {groups.map(({ ledgers: group, title, trailer }) => <section
+    class="ratchets-group"
+  >
+    <p class="ratchets-group-title">
+      {title}{trailer && <Fragment> <code>{trailer}</code></Fragment>}
+    </p>
+    <ul class="ratchets-tiles">
+      {group.map(({ count, detail, file, holds, label, unit }) => <li
+        class="ratchets-tile"
+      >
+        <p class="ratchets-label">{label}</p>
+        <p class="ratchets-count">
+          <span class="ratchets-number">{count.toLocaleString("en")}</span>
+          <span class="ratchets-unit">
+            {[unitOf(count, unit), detail].filter(Boolean).join(", ")}
+          </span>
+        </p>
+        <p class="ratchets-holds">{holds}</p>
+        <code class="ratchets-file">
+          {file
+            .split(/(?<=\/)/)
+            .map((segment) => <span class="ratchets-segment">{segment}</span>)}
+        </code>
+      </li>)}
+    </ul>
+  </section>)}
   <p class="ratchets-ci">
-    Each list only shrinks: the <code>history</code> job in
-    <code>.github/workflows/ci.yml</code> runs <code>{command}</code> on every
-    pull request. The {Object.keys(LEDGERS).length} lists are in
-    <code>scripts/ledgers.mjs</code>. {growing} may grow only in a commit marked
-    <code>Ledger-Change: intended</code>.
+    The <code>history</code> job in <code>.github/workflows/ci.yml</code> runs
+    <code>{command}</code> on every pull request, against the
+    {Object.keys(LEDGERS).length} lists in <code>scripts/ledgers.mjs</code>.
   </p>
 </div>
 
@@ -91,6 +105,19 @@ const command = historyJob[1]
     display: grid;
     gap: var(--ui-space-5);
     margin-block: var(--ui-space-6);
+  }
+
+  .ratchets-group {
+    display: grid;
+    gap: var(--ui-space-3);
+  }
+
+  .ratchets-group-title {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+    margin: 0;
   }
 
   .ratchets-tiles {

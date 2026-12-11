@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
-import { tokenData } from "../../packages/opui/bin/theme-rules.mjs"
+import { tokenData } from "../../packages/opui/bin/token-file.mjs"
 import { THEMES, computed, needs, openFixture, resolveColor } from "./fixtures"
 
 const SWITCHES = [

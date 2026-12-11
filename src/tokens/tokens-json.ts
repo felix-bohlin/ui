@@ -3,7 +3,8 @@ import { parseTokenName, sizeFamily } from "./token-names.ts"
 import type { DtcgToken } from "../utils/dtcg-tokens.ts"
 import type { CatalogToken } from "./catalog.ts"
 import { deprecationNote, type DeprecatedToken } from "./deprecated.ts"
-import { fileFacts, VENDOR } from "./format.ts"
+import { VENDOR } from "../../packages/opui/bin/token-file.mjs"
+import { fileFacts } from "./format.ts"
 
 const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
 const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/

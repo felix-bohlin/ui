@@ -1,4 +1,5 @@
 // @ts-check
+import { factsOf, isObject } from "./token-file.mjs"
 
 /**
  * @typedef {"flat" | "grouped"} Layout
@@ -7,25 +8,9 @@
  * @typedef {{ tree: Json, where: string }} Tree
  */
 
-const VENDOR = "dev.opui"
-
 const LAYOUTS = ["flat", "grouped"]
 
 const ALIAS = /^\{([^{}]+)\}$/
-
-/**
- * @param {unknown} value
- * @returns {value is Json}
- */
-const isObject = (value) =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-
-/** @param {unknown} value */
-const factsOf = (value) => {
-  const facts = isObject(value) ? value.$extensions : undefined
-  const own = isObject(facts) ? facts[VENDOR] : undefined
-  return isObject(own) && typeof own.cssVar === "string" ? own : undefined
-}
 
 /**
  * @param {unknown} value

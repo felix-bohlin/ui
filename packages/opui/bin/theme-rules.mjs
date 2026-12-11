@@ -15,9 +15,8 @@ import {
  * @typedef {import("./stylesheet.mjs").Stylesheet} Stylesheet
  * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "inherited-revert" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token" | "unmeasured-contrast"} RuleId
  * @typedef {"error" | "warning"} Severity
- * @typedef {{ against: string[], ratio: number }} ContrastPromise
- * @typedef {{ css?: string, fallback?: string[], followsContrast?: boolean, kind?: string, modes?: Record<string, string>, options?: string[], perComponent?: boolean, presence?: boolean, promise?: ContrastPromise, queriedBy?: string[], removeIn?: string, renamedTo?: string, scaledBy?: string, scopes?: string[], since?: string, status?: string, type?: string, unit?: string, value?: string }} TokenFacts
- * @typedef {Map<string, TokenFacts>} TokenData
+ * @typedef {import("./token-file.mjs").TokenData} TokenData
+ * @typedef {import("./token-file.mjs").TokenFacts} TokenFacts
  * @typedef {Partial<Record<RuleId, Record<string, string>>>} Exceptions
  * @typedef {{ base?: Stylesheet, exceptions?: Exceptions }} RuleOptions
  * @typedef {{ line: number, message: string, token: string }} Finding
@@ -172,70 +171,6 @@ const themeTokens = (sheet) =>
 /** @param {Stylesheet} sheet */
 const byToken = (sheet) =>
   Map.groupBy(themeTokens(sheet), ({ property }) => property)
-
-const VENDOR = "dev.opui"
-
-/**
- * @param {any} token
- * @returns {any}
- */
-const factsOf = (token) => {
-  const facts = token?.$extensions?.[VENDOR]
-  return typeof facts?.cssVar === "string" ? facts : undefined
-}
-
-/**
- * @param {any} facts
- * @param {unknown} $value
- * @param {Map<string, string>} paths
- * @returns {string | undefined}
- */
-const cssValue = (facts, $value, paths) => {
-  if (typeof facts.css === "string") return facts.css
-  const alias =
-    typeof $value === "string" ? $value.match(/^\{(.+)\}$/)?.[1] : undefined
-  const target = alias === undefined ? undefined : paths.get(alias)
-  return target === undefined ? undefined : `var(${target})`
-}
-
-/**
- * @param {unknown} tokens
- * @returns {TokenData}
- */
-export const tokenData = (tokens) => {
-  /** @type {TokenData} */
-  const data = new Map()
-  /** @param {unknown} value */
-  const entries = (value) =>
-    value && typeof value === "object"
-      ? Object.entries(value).filter(([key]) => !key.startsWith("$"))
-      : []
-  /**
-   * @param {unknown} group
-   * @param {string[]} path
-   * @returns {{ path: string, token: any }[]}
-   */
-  const found = (group, path) =>
-    entries(group).flatMap(([key, token]) =>
-      factsOf(token)
-        ? [{ path: [...path, key].join("."), token }]
-        : found(token, [...path, key]),
-    )
-  const groups = found(tokens, [])
-  const paths = new Map(
-    groups.map(({ path, token }) => [path, factsOf(token).cssVar]),
-  )
-  for (const { token } of groups) {
-    const facts = factsOf(token)
-    const value = cssValue(facts, token.$value, paths)
-    data.set(facts.cssVar, {
-      ...facts,
-      ...(typeof token.$type === "string" && { type: token.$type }),
-      ...(value !== undefined && { value }),
-    })
-  }
-  return data
-}
 
 /**
  * @param {RuleId} id

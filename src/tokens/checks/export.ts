@@ -2,7 +2,7 @@ import { tidy } from "../../../packages/opui/bin/stylesheet.mjs"
 import { both } from "../../../packages/opui/bin/theme-rules.mjs"
 import type { DtcgToken } from "../../utils/dtcg-tokens.ts"
 import type { CatalogToken } from "../catalog.ts"
-import { TOKEN_FORMAT, VENDOR } from "../format.ts"
+import { TOKEN_FORMAT, VENDOR } from "../../../packages/opui/bin/token-file.mjs"
 import { tokenPath } from "../tokens-json.ts"
 
 export const EXPORT = "packages/opui/tokens/default.resolver.json"

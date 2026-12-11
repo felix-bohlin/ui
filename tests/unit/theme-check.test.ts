@@ -17,10 +17,10 @@ import {
   scaledSize,
   switchAncestor,
   switchValue,
-  tokenData,
   unknownToken,
   unmeasuredContrast,
 } from "../../packages/opui/bin/theme-rules.mjs"
+import { tokenData } from "../../packages/opui/bin/token-file.mjs"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
 import { EXAMPLE_THEMES } from "../../src/utils/example-themes"
 import { exportCss } from "../../src/utils/theme"

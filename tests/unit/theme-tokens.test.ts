@@ -6,8 +6,8 @@ import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import {
   type Exceptions,
   THEME_RULES,
-  tokenData,
 } from "../../packages/opui/bin/theme-rules.mjs"
+import { tokenData } from "../../packages/opui/bin/token-file.mjs"
 import { SHARED_SHEETS } from "../../scripts/shared-sheets.mjs"
 import {
   generate,

@@ -1,12 +1,13 @@
 // @ts-check
 import { readFileSync } from "node:fs"
 import { scanStylesheet } from "./stylesheet.mjs"
-import { THEME_RULES, exceptionProblems, tokenData } from "./theme-rules.mjs"
+import { THEME_RULES, exceptionProblems } from "./theme-rules.mjs"
+import { tokenData } from "./token-file.mjs"
 
 /**
  * @typedef {import("./theme-rules.mjs").Exceptions} Exceptions
  * @typedef {import("./theme-rules.mjs").Problem} Problem
- * @typedef {import("./theme-rules.mjs").TokenData} TokenData
+ * @typedef {import("./token-file.mjs").TokenData} TokenData
  */
 
 /** @type {TokenData | undefined} */

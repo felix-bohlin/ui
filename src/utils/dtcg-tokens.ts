@@ -1,5 +1,6 @@
 import { splitTopLevel } from "../../packages/opui/bin/stylesheet.mjs"
-import { fileFacts, VENDOR } from "../tokens/format.ts"
+import { VENDOR } from "../../packages/opui/bin/token-file.mjs"
+import { fileFacts } from "../tokens/format.ts"
 import type { TokenFacts } from "./token-facts.ts"
 import { oklchToHex } from "./color-utils.ts"
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import { checkTheme } from "../../packages/opui/bin/check-theme.mjs"
-import { tokenData } from "../../packages/opui/bin/theme-rules.mjs"
+import { tokenData } from "../../packages/opui/bin/token-file.mjs"
 import {
   promisePairs,
   type ContrastRow,

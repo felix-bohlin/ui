@@ -483,7 +483,7 @@ const solidFile = (component, resolvedSlots) => {
         value:
           value &&
           (node.component || node.variable) &&
-          isCondition(value.code) &&
+          isCondition(entry.code) &&
           reactiveIn(entry, scope)
             ? call(hoist(node, entry, value, scope))
             : value,

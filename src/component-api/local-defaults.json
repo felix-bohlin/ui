@@ -315,6 +315,9 @@
     "--_shadow": [
       "none"
     ],
+    "--_shape-duration": [
+      "calc(var(--ui-duration-shape, var(--ui-duration)) * var(--_motion))"
+    ],
     "--_size": [
       "--ui-button-size"
     ],
@@ -1994,6 +1997,9 @@
       "--ui-toggle-button-selected-text-color",
       "--ui-on-selected",
       "--ui-on-primary"
+    ],
+    "--_shape-duration": [
+      "calc(var(--ui-duration-shape, var(--ui-duration)) * var(--_motion))"
     ],
     "--_size": [
       "--ui-button-size"

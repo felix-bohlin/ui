@@ -40,7 +40,8 @@ export default {
     kind: "input",
   },
   "--_duration": {
-    description: "Duration of the transitions.",
+    description:
+      "Duration of every transition but the corners, which take `--_shape-duration`.",
     kind: "output",
   },
   "--_ease": {
@@ -167,6 +168,11 @@ export default {
   "--_shadow": {
     description:
       "The shadow. `--_rest-shadow` on `.ui-filled`, `.ui-outlined` and `.ui-tonal`, `--ui-button-hover-shadow` on hover and `--ui-button-active-shadow` while pressed when a theme sets them, none on text buttons and in a `ControlGroup`.",
+    kind: "output",
+  },
+  "--_shape-duration": {
+    description:
+      "Duration of the corner transition: `--ui-duration-shape`, else `--ui-duration`, multiplied by `--_motion`.",
     kind: "output",
   },
   "--_size": {

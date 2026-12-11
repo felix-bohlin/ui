@@ -2385,6 +2385,11 @@
     "kind": "declared",
     "type": "duration"
   },
+  "--ui-duration-shape": {
+    "fallback": "var(--ui-duration)",
+    "kind": "optional",
+    "type": "duration"
+  },
   "--ui-ease": {
     "kind": "declared",
     "type": "cubicBezier"

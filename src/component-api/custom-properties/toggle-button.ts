@@ -13,12 +13,12 @@ export default {
   },
   "--_color-duration": {
     description:
-      "Duration of the fill, border and text transitions: `--_duration`, or `0s` with `--ui-toggle-button-checked: instant`, so the colors switch at once while the corners and the press scale keep `--_duration`.",
+      "Duration of the fill, border and text transitions: `--_duration`, or `0s` with `--ui-toggle-button-checked: instant`, so the colors switch at once while the press scale keeps `--_duration` and the corners `--_shape-duration`.",
     kind: "output",
   },
   "--_duration": {
     description:
-      "Duration of the corner and press scale transitions, of the colors through `--_color-duration`, and of the focus ring animation.",
+      "Duration of the press scale transition, of the colors through `--_color-duration`, and of the focus ring animation.",
     kind: "output",
   },
   "--_ease": {
@@ -54,6 +54,11 @@ export default {
     description:
       "Text color and focus ring of the checked button, from `--ui-toggle-button-selected-text-color`, or `--ui-on-selected`.",
     kind: "input",
+  },
+  "--_shape-duration": {
+    description:
+      "Duration of the corner transition: `--ui-duration-shape`, else `--ui-duration`, multiplied by `--_motion`.",
+    kind: "output",
   },
   "--_size": {
     description:

@@ -153,7 +153,7 @@ export const partProblem = (part: string) =>
     .find((word) => `-${part}-`.includes(`-${word}-`))
 
 const ROLES = {
-  duration: ["fast", "slow"],
+  duration: ["fast", "shape", "slow"],
   ease: ["enter", "exit", "move", "shape"],
   "font-family": ["body", "code", "code-inline", "heading", "kbd"],
   "font-size": [

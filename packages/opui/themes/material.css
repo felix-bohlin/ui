@@ -82,6 +82,7 @@
     --ui-drawer-shadow: var(--ui-shadow-elevated);
     --ui-drawer-title-font-size: var(--ui-font-size-h6);
     --ui-duration: 0.3s;
+    --ui-duration-shape: 0.35s;
     --ui-duration-slow: 0.5s;
     --ui-ease: cubic-bezier(0.2, 0, 0, 1);
     --ui-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);

@@ -470,6 +470,7 @@
     --ui-duration-fast: 0.1s;
     --ui-duration: 0.15s;
     --ui-duration-slow: 0.25s;
+    /* --ui-duration-shape: var(--ui-duration); */
     --ui-ease: ease;
     --ui-ease-enter: cubic-bezier(0, 0, 0.3, 1);
     --ui-ease-exit: cubic-bezier(0.4, 0, 1, 1);

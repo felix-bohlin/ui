@@ -15,6 +15,13 @@ export default {
       description:
         "Transition duration for entering and leaving overlays: `Dialog`, `Drawer` and `Menu`.",
     },
+    "--ui-duration-shape": {
+      description: {
+        what: "Duration of corners that change shape with `--ui-ease-shape`, multiplied by `--ui-motion`: the inner corners of the buttons in a `ToggleGroup` or `ControlGroup` with a gap, as they are pressed or selected",
+      },
+      fallback: "var(--ui-duration)",
+      kind: "optional",
+    },
     "--ui-ease": {
       description: "Default easing for transitions.",
     },
@@ -41,7 +48,7 @@ export default {
       description: {
         unset:
           "corners take `--ui-ease`, like the other transitions of `Button` and `ToggleButton`",
-        what: "Easing for corners that change shape over `--ui-duration`: the inner corners of the buttons in a `ToggleGroup` or `ControlGroup` with a gap, as they are pressed or selected",
+        what: "Easing for corners that change shape over `--ui-duration-shape`: the inner corners of the buttons in a `ToggleGroup` or `ControlGroup` with a gap, as they are pressed or selected",
       },
       example:
         "linear(0, 0.099, 0.317, 0.561, 0.775, 0.934, 1.034, 1.083, 1.095, 1.084, 1.063, 1.04, 1.02, 1.005, 0.996, 0.992, 0.991, 0.992, 0.994, 0.996, 1)",

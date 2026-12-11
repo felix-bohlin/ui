@@ -20,6 +20,9 @@
       --ui-toggle-button-selected-text-color,
       var(--ui-on-selected, var(--ui-on-primary))
     );
+    --_shape-duration: calc(
+      var(--ui-duration-shape, var(--ui-duration)) * var(--_motion)
+    );
     --_size: var(--ui-button-size);
 
     align-items: center;
@@ -46,7 +49,7 @@
     transition:
       background-color var(--_color-duration) var(--_ease),
       border-color var(--_color-duration) var(--_ease),
-      border-radius var(--_duration) var(--ui-ease-shape, var(--_ease)),
+      border-radius var(--_shape-duration) var(--ui-ease-shape, var(--_ease)),
       color var(--_color-duration) var(--_ease),
       scale var(--_duration) var(--ui-ease-move, var(--_ease));
     -webkit-user-select: none;

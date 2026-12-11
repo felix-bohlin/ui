@@ -1330,6 +1330,19 @@ interaction(
   },
 )
 
+const radiusDurations = async (locator: Locator) => [
+  ...new Set(
+    await locator.evaluate((element) =>
+      element
+        .getAnimations()
+        .filter((animation) =>
+          (animation as CSSTransition).transitionProperty.endsWith("radius"),
+        )
+        .map((animation) => animation.effect?.getTiming().duration),
+    ),
+  ),
+]
+
 interaction(
   "toggle",
   "Interactive",
@@ -1340,6 +1353,7 @@ interaction(
 
     await group.evaluate((element) => {
       element.style.setProperty("--ui-button-radius", "1e5px")
+      element.style.setProperty("--ui-duration-shape", "0.35s")
       element.style.setProperty("--ui-toggle-group-button-inline-size", "150px")
       element.style.setProperty("--ui-toggle-group-gap", "2px")
       element.style.setProperty("--ui-toggle-group-inner-active-radius", "4px")
@@ -1390,6 +1404,7 @@ interaction(
     expect(commuting.endRadius).toBeCloseTo(commuting.height / 2)
 
     await root.getByText("Cycling").click()
+    expect(await radiusDurations(buttons.nth(1))).toEqual([350])
     const [walked, cycled] = await measure()
     expect(walked.endRadius).toBe(8)
     expect(cycled.startRadius).toBeCloseTo(cycled.height / 2)
@@ -1735,6 +1750,7 @@ interaction(
 
     await group.evaluate((element) => {
       element.style.setProperty("--ui-button-radius", "1e5px")
+      element.style.setProperty("--ui-duration-shape", "0.35s")
       element.style.setProperty(
         "--ui-control-group-button-inline-size",
         "150px",
@@ -1777,6 +1793,7 @@ interaction(
     const pressed = group.locator(":scope > .ui-button").nth(1)
     await pressed.hover()
     await page.mouse.down()
+    expect(await radiusDurations(pressed)).toEqual([350])
     await settle(pressed)
     const radius = await pressed.evaluate(
       (element) => getComputedStyle(element).borderStartStartRadius,

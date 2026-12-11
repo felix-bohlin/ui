@@ -84,6 +84,9 @@
       from var(--_accent) l c h / var(--ui-state-selected-alpha-accent)
     );
     --_shadow: none;
+    --_shape-duration: calc(
+      var(--ui-duration-shape, var(--ui-duration)) * var(--_motion)
+    );
     --_size: var(--ui-button-size);
     --_start-end-radius: var(--_radius);
     --_start-start-radius: var(--_radius);
@@ -197,8 +200,7 @@
     transition:
       background-color var(--_duration) var(--_ease),
       border-color var(--_duration) var(--_ease),
-      border-radius calc(var(--ui-duration) * var(--_motion))
-        var(--ui-ease-shape, var(--_ease)),
+      border-radius var(--_shape-duration) var(--ui-ease-shape, var(--_ease)),
       box-shadow var(--_duration) var(--_ease),
       color var(--_duration) var(--_ease),
       scale var(--_duration) var(--ui-ease-move, var(--_ease)),

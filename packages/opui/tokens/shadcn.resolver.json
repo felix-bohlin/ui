@@ -582,6 +582,7 @@
           "ui-duration-fast": { "$description": "Transition duration for hover and press feedback.", "$type": "duration", "$value": { "unit": "ms", "value": 100 } },
           "ui-duration": { "$description": "Default transition duration. Multiplied by `--ui-motion`.", "$type": "duration", "$value": { "unit": "ms", "value": 150 } },
           "ui-duration-slow": { "$description": "Transition duration for entering and leaving overlays: `Dialog`, `Drawer` and `Menu`.", "$type": "duration", "$value": { "unit": "ms", "value": 200 } },
+          "ui-duration-shape": { "$description": "Duration of corners that change shape with `--ui-ease-shape`, multiplied by `--ui-motion`: the inner corners of the buttons in a `ToggleGroup` or `ControlGroup` with a gap, as they are pressed or selected. When unset, `--ui-duration`.", "$type": "duration", "$value": { "unit": "ms", "value": 150 } },
           "ui-ease": { "$description": "Default easing for transitions.", "$type": "cubicBezier", "$value": [0.25, 0.1, 0.25, 1] },
           "ui-ease-enter": { "$description": "Easing for elements entering the screen: opening `Dialog`, `Drawer` and `Menu`, and the `Badge`, `Progress` and `Tooltip` transitions.", "$type": "cubicBezier", "$value": [0, 0, 0.3, 1] },
           "ui-ease-exit": { "$description": "Easing for elements leaving the screen: closing `Dialog`, `Drawer` and `Menu`, and a dismissed toast.", "$type": "cubicBezier", "$value": [0.4, 0, 1, 1] },

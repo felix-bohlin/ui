@@ -1,13 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { CDPSession, Locator, Page } from "@playwright/test"
 import { PACKAGE_FRAMEWORK_IDS } from "../../src/utils/framework"
-import {
-  failsIn,
-  WEBKIT_ARROW_FOCUS_SCROLL,
-  WEBKIT_RADIO_NO_WRAP,
-  WEBKIT_RADIO_RTL_ARROWS,
-  WEBKIT_TOP_LAYER_ANCHOR,
-} from "../expectations"
+import { failsIn } from "../expectations"
 import {
   computed,
   FRAMEWORKS,
@@ -1136,9 +1130,10 @@ interaction(
   "Basics",
   "tabs wrap between the last and the first tab with the arrow keys",
   async ({ page, root }) => {
-    failsIn(page.context().browser()!.browserType().name(), {
-      webkit: WEBKIT_RADIO_NO_WRAP,
-    })
+    failsIn(
+      page.context().browser()!.browserType().name(),
+      "WEBKIT_RADIO_NO_WRAP",
+    )
     const tabs = root.locator(".ui-tabs > .ui-label")
     const panels = root.locator(".ui-tabs > .ui-panel")
 
@@ -1162,9 +1157,10 @@ interaction(
   "Basics",
   "tabs in right-to-left text move to the next tab with Left Arrow",
   async ({ page, root }) => {
-    failsIn(page.context().browser()!.browserType().name(), {
-      webkit: WEBKIT_RADIO_RTL_ARROWS,
-    })
+    failsIn(
+      page.context().browser()!.browserType().name(),
+      "WEBKIT_RADIO_RTL_ARROWS",
+    )
     const tabs = root.locator(".ui-tabs > .ui-label")
     const panels = root.locator(".ui-tabs > .ui-panel")
     await root
@@ -1190,9 +1186,10 @@ interaction(
     await needs(page, "sibling-index()", () =>
       CSS.supports("order", "sibling-index()"),
     )
-    failsIn(page.context().browser()!.browserType().name(), {
-      webkit: WEBKIT_ARROW_FOCUS_SCROLL,
-    })
+    failsIn(
+      page.context().browser()!.browserType().name(),
+      "WEBKIT_ARROW_FOCUS_SCROLL",
+    )
     const tabs = root.locator(".ui-tabs")
     const inputs = tabs.locator(":scope > .ui-input")
     const labels = tabs.locator(":scope > .ui-label")
@@ -1297,9 +1294,10 @@ interaction(
   "Interactive",
   "toggle groups in right-to-left text move to the next button with Left Arrow",
   async ({ page, root }) => {
-    failsIn(page.context().browser()!.browserType().name(), {
-      webkit: WEBKIT_RADIO_RTL_ARROWS,
-    })
+    failsIn(
+      page.context().browser()!.browserType().name(),
+      "WEBKIT_RADIO_RTL_ARROWS",
+    )
     const options = root.getByRole("radio")
     await root
       .locator(".ui-toggle-group")
@@ -2020,9 +2018,10 @@ interaction(
   "Submenu",
   "submenu opens from its item and an item in it closes both",
   async ({ page, root }) => {
-    failsIn(page.context().browser()!.browserType().name(), {
-      webkit: WEBKIT_TOP_LAYER_ANCHOR,
-    })
+    failsIn(
+      page.context().browser()!.browserType().name(),
+      "WEBKIT_TOP_LAYER_ANCHOR",
+    )
     const menu = root.locator("menu.ui-menu").first()
     const submenu = menu.locator("menu.ui-menu")
 

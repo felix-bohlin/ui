@@ -33,7 +33,7 @@ const fixedWhen = ({ status, tracks }: UpstreamBug) =>
   !tracks
     ? "Nothing in the repo works around it, so nothing fails when it's fixed. Once it has a repro, record it as an expected failure in `tests/expectations.ts` and track that."
     : "engineBug" in tracks && status === "fixed upstream"
-      ? `\`tests/unit/expectations.test.ts\` fails once Playwright runs the version that \`FIXED_IN\` in \`tests/expectations.ts\` gives \`${tracks.engineBug}\`: remove the reason, its uses, its version and this entry.`
+      ? `\`tests/unit/expectations.test.ts\` fails once Playwright runs the \`fixedIn\` version of \`${tracks.engineBug}\` in \`tests/expectations.ts\`: remove the reason, its uses, its version and this entry.`
       : "engineBug" in tracks
         ? `Its repro in \`tests/e2e/engines.spec.ts\`, under \`${tracks.engineBug}\` of \`tests/expectations.ts\`, fails with "expected to fail but passed": remove the reason, its uses and this entry.`
         : "engineGate" in tracks

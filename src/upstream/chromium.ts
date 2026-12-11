@@ -18,6 +18,6 @@ export const chromium = [
     tracker: { component: "Blink>Forms>Select", kind: "chromium" },
     tracks: { engineBug: "CHROMIUM_SELECTEDCONTENT_RESET" },
     workaround:
-      "None in the components. The reset repro in `tests/e2e/engines.spec.ts` expects the failure in Chromium before 158, the version `FIXED_IN` in `tests/expectations.ts` gives `CHROMIUM_SELECTEDCONTENT_RESET`.",
+      "None in the components. The reset repro in `tests/e2e/engines.spec.ts` expects the failure in Chromium before 158, the `fixedIn` of `CHROMIUM_SELECTEDCONTENT_RESET` in `tests/expectations.ts`.",
   },
 ] satisfies UpstreamBug[]

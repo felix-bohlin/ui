@@ -52,12 +52,12 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
       }
       if (fixedIn && bug.status !== "fixed upstream") {
         problems.push(
-          `${bug.id}: tracks ${name}, which FIXED_IN in tests/expectations.ts says ${engine} ${fixedIn} fixes: set status to "fixed upstream"`,
+          `${bug.id}: tracks ${name}, whose fixedIn in tests/expectations.ts says ${engine} ${fixedIn} fixes it: set status to "fixed upstream"`,
         )
       }
       if (!fixedIn && bug.status === "fixed upstream") {
         problems.push(
-          `${bug.id}: is "fixed upstream", but FIXED_IN in tests/expectations.ts has no ${engine} version for ${name}: add the one that fixes it, so its repro expects the failure only in older versions`,
+          `${bug.id}: is "fixed upstream", but ${name} in tests/expectations.ts has no fixedIn: add the ${engine} version that fixes it, so its repro expects the failure only in older versions`,
         )
       }
     }
@@ -87,7 +87,7 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
     } else if ("engineBug" in tracks) {
       if (!repo.engineBugs.some(({ name }) => name === tracks.engineBug)) {
         problems.push(
-          `${bug.id}: tracks ${tracks.engineBug}, which ENGINE_BUGS in tests/expectations.ts doesn't list: add it there with a repro in tests/e2e/engines.spec.ts, or remove the entry once the engine has fixed it`,
+          `${bug.id}: tracks ${tracks.engineBug}, which no reason in tests/expectations.ts names with an engine: add it to REASONS with its engine and a repro in tests/e2e/engines.spec.ts, or remove the entry once the engine has fixed it`,
         )
       }
     } else if ("engineGate" in tracks) {

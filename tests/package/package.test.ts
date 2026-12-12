@@ -663,6 +663,33 @@ test("dist/op.css has no palette, as MIGRATING.md promises", () => {
   ).toEqual([])
 })
 
+test("only dist/op.css declares Open Props, as MIGRATING.md promises", () => {
+  const declared = (css: string) =>
+    new Set(
+      [...css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map(([, name]) => name),
+    )
+  const openProps = declared(
+    readFileSync(path.join(unpacked, "dist/op.css"), "utf8"),
+  )
+  const leaks = (file: string, css: string) =>
+    [...declared(css)]
+      .filter((name) => openProps.has(name))
+      .map((name) => `${file} declares ${name}`)
+  expect(leaks("sample.css", ":where(html) { --size-3: 1rem; }")).toEqual([
+    "sample.css declares --size-3",
+  ])
+  const bundles = readdirSync(path.join(unpacked, "dist")).filter(
+    (file) => file.endsWith(".css") && file !== "op.css",
+  )
+  expect(bundles).toContain("opui.css")
+  expect(
+    bundles.flatMap((file) =>
+      leaks(file, readFileSync(path.join(unpacked, "dist", file), "utf8")),
+    ),
+    "scripts/build.mjs bundles css/open-props.css again",
+  ).toEqual([])
+})
+
 const specifiersIn = (text: string) => [
   ...new Set(
     [...text.matchAll(/(?<![\w@/.-])opui-css\/((?:[\w.*/-]|<[\w-]+>)+)/g)]

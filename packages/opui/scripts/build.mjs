@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, "..")
 const dist = resolve(root, "dist")
 
-const library = ["css/layers.css", "css/open-props.css", "css/imports.css"]
+const library = ["css/imports.css"]
 
 const targets = [
   { inputs: library, out: "opui.css" },

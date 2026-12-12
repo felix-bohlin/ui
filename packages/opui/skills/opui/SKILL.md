@@ -9,7 +9,7 @@ A CSS UI library whose tokens started from [Open Props](https://open-props.style
 
 ## Setup
 
-Install with `npm install opui-css`. Open Props is bundled in `dist/opui.css` for your own CSS, and the components don't read it; install `open-props` only to import `opui-css/css/open-props.css` with a bundler.
+Install with `npm install opui-css`. The components don't read Open Props, and `dist/opui.css` doesn't include it: if your own CSS reads it, load `opui-css/dist/op.css` too, or install `open-props` and import its files with `layer(libraries)`.
 
 - With a bundler, import everything with `@import "opui-css/css/imports.css"`, or import `opui-css/css/layers.css` first, then `opui-css/css/theme.palette.css`, `opui-css/css/theme.base.css`, `opui-css/css/normalize.css`, the components from `opui-css/css/components/<name>.css` (`choice.css` with `checkbox.css`, `radio.css` or `switch.css`), the browser fallbacks from `opui-css/css/compat.css`, and `opui-css/css/utils.css` last. `references/getting-started.md` has the full list.
 - Without a bundler, link `https://cdn.jsdelivr.net/npm/opui-css@6/dist/opui.css`. It includes the browser fallbacks of the `components.compat` layer: `dist/opui.no-compat.css` leaves them out, and `dist/opui.baseline-<year>.css` keeps only the ones browsers of that Baseline year need.

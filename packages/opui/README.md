@@ -17,7 +17,7 @@ It needs Node 22.12 or later. Peer dependencies:
 
 - `astro` `^7` (only required if you use the Astro components)
 - `nunjucks` `^3.2.4` (only required if you use the Nunjucks macros)
-- `open-props` `^1.7.23` (only required if you import `opui-css/css/open-props.css`, the Open Props source)
+- `open-props` `^1.7.23` (only required if you import `opui-css/css/open-props.css`, the Open Props source, see [Open Props](#open-props))
 - `react` and `react-dom` `^19` (only required if you use the React components)
 - `solid-js` and `@solidjs/web` `^2.0.0` (only required if you use the Solid components)
 - `svelte` `^5.57` (only required if you use the Svelte components)
@@ -156,7 +156,7 @@ import { Button, Card } from "opui-css/vue"
 With a bundler that resolves CSS `@import`s (Vite, Astro, webpack, …), import the source so you only ship what you use, and use the documented class names:
 
 ```css
-@import "opui-css/css/imports.css"; /* dist/opui.css without Open Props */
+@import "opui-css/css/imports.css"; /* everything in dist/opui.css */
 @import "opui-css/css/components/button.css"; /* or pick à la carte */
 ```
 
@@ -173,9 +173,35 @@ No build step? Copy `dist/opui.css` from the package into your project, or link 
 />
 ```
 
-`dist/opui.css` is a single self-contained file (Open Props + palette + theme + normalize + every component + browser fallbacks + utils, in the correct cascade layers). `dist/opui.components.css` has only the layer order, the component styles, their browser fallbacks and the `Layout` classes. The components need `css/theme.palette.css` and `css/theme.base.css` to look right and `css/normalize.css`, or a reset that makes every box `border-box`, to size right, and `css/utils.css` holds `.ui-sr-only` and the motion and contrast classes, so load those yourself when you use it. Nothing in the package reads Open Props: `theme.base.css` holds its own values, and Open Props is in the bundle for your own CSS.
+`dist/opui.css` is a single self-contained file (palette + theme + normalize + every component + browser fallbacks + utils, in the correct cascade layers). `dist/opui.components.css` has only the layer order, the component styles, their browser fallbacks and the `Layout` classes. The components need `css/theme.palette.css` and `css/theme.base.css` to look right and `css/normalize.css`, or a reset that makes every box `border-box`, to size right, and `css/utils.css` holds `.ui-sr-only` and the motion and contrast classes, so load those yourself when you use it. Nothing in the package reads Open Props, and only `dist/op.css` includes it ([Open Props](#open-props)).
 
 The browser fallbacks are the `components.compat` layer and the `@supports not` blocks of `theme.base.css` and `css/normalize.css`: the `clamp()` heading sizes for browsers without `progress()`, and smooth page scrolling that follows `prefers-reduced-motion` for browsers without `if()`. A feature test only applies in browsers without the feature, and an engine fix, like the iOS submenu anchor, applies in that engine until it's removed. `dist/opui.no-compat.css` is `dist/opui.css` without them, and `dist/opui.baseline-<year>.css` keeps only the ones that browsers of that Baseline year need ([Compat layer](https://opui.dev/html/guide/browser-support/#compat)).
+
+### Open Props
+
+The tokens started from [Open Props](https://open-props.style/), and the components don't read it. If your own CSS does, load `dist/op.css` next to opui-css. It needs no other package and holds Open Props in the `libraries` layer, the first one, so it can load before or after opui-css:
+
+```css
+@import "opui-css/css/imports.css";
+@import "opui-css/dist/op.css";
+```
+
+```html
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/opui-css@6/dist/opui.css"
+/>
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/opui-css@6/dist/op.css"
+/>
+```
+
+For only some of it, install `open-props` and import its files into the same layer:
+
+```css
+@import "open-props/src/props.sizes.css" layer(libraries);
+```
 
 ## AI assistants
 
@@ -310,7 +336,7 @@ The library defines this layer order:
 
 Import `opui-css/css/layers.css` first to set this order when you import single files, and `opui-css/css/compat.css` after the components for the browser fallbacks.
 
-`libraries` holds Open Props in `dist/opui.css`. Import another library's CSS into it, with `layer(libraries)`, and every layer after it wins.
+`libraries` holds Open Props when you load `dist/op.css` ([Open Props](#open-props)). Import another library's CSS into it, with `layer(libraries)`, and every layer after it wins.
 
 Put your theme tokens in `@layer theme.custom`, which beats the defaults in `theme.base`. `theme.severity` comes after it and only holds the palette source of the severity classes, so a theme that sets `--ui-palette-source` doesn't recolor a `.ui-critical` on the same element. Wrap other overrides in a layer above `utils` (or unlayered).
 
@@ -345,14 +371,14 @@ Vite 8's lightningcss also prints warnings such as `'scroll-button' is not recog
 | `opui-css/css/open-props.css`            | Source: the Open Props imports (needs `open-props` installed)                                                                                                                                                                                                                                                                              |
 | `opui-css/dist/opui.css`                 | Same as default - explicit path                                                                                                                                                                                                                                                                                                            |
 | `opui-css/dist/opui.baseline-<year>.css` | Pre-bundled: everything, with only the browser fallbacks that browsers of that Baseline year need                                                                                                                                                                                                                                          |
-| `opui-css/dist/opui.components.css`      | Pre-bundled: components only (no Open Props, palette, theme, reset or utils)                                                                                                                                                                                                                                                               |
+| `opui-css/dist/opui.components.css`      | Pre-bundled: components only (no palette, theme, reset or utils)                                                                                                                                                                                                                                                                           |
 | `opui-css/dist/opui.no-compat.css`       | Pre-bundled: everything but the browser fallbacks                                                                                                                                                                                                                                                                                          |
 | `opui-css/dist/op.css`                   | Same as `opui-css/open-props` - explicit path                                                                                                                                                                                                                                                                                              |
-| `opui-css/css/imports.css`               | Source: everything but Open Props (resolved by your bundler)                                                                                                                                                                                                                                                                               |
+| `opui-css/css/imports.css`               | Source: everything in `dist/opui.css` (resolved by your bundler)                                                                                                                                                                                                                                                                           |
 | `opui-css/css/layers.css`                | `@layer` order only                                                                                                                                                                                                                                                                                                                        |
 | `opui-css/css/compat.css`                | All browser fallbacks, in the `components.compat` layer                                                                                                                                                                                                                                                                                    |
 | `opui-css/css/compat/*.css`              | The browser fallbacks of one component                                                                                                                                                                                                                                                                                                     |
-| `opui-css/css/components.css`            | All component styles (no Open Props, palette, theme, reset or utils)                                                                                                                                                                                                                                                                       |
+| `opui-css/css/components.css`            | All component styles (no palette, theme, reset or utils)                                                                                                                                                                                                                                                                                   |
 | `opui-css/css/components/*.css`          | One component at a time                                                                                                                                                                                                                                                                                                                    |
 | `opui-css/css/theme.base.css`            | Theme tokens (colors, sizes, motion, state)                                                                                                                                                                                                                                                                                                |
 | `opui-css/css/theme.palette.css`         | OKLCH palette (required by the components)                                                                                                                                                                                                                                                                                                 |

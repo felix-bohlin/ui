@@ -5,7 +5,7 @@ v6 has breaking changes for most components. If you only use the Astro or Vue co
 Update in this order:
 
 1. Upgrade Node to 22.12 or later, then update `opui-css`.
-2. Fix your imports: `layers.css` first, `theme.base.css` and `theme.palette.css` for `theme.css` and `palette.css`, `css/` for `core/`, `elements/checkbox.js` for `css/js/checkbox.js`, `choice.css` with the checkbox, radio and switch files, `compat.css` after the components, `open-props.css` if your own CSS reads Open Props, and `libraries` for the `openprops` layer. See [Package and imports](#package-and-imports).
+2. Fix your imports: `layers.css` first, `theme.base.css` and `theme.palette.css` for `theme.css` and `palette.css`, `css/` for `core/`, `elements/checkbox.js` for `css/js/checkbox.js`, `choice.css` with the checkbox, radio and switch files, `compat.css` after the components, `dist/op.css` if your own CSS reads Open Props, and `libraries` for the `openprops` layer. See [Package and imports](#package-and-imports).
 3. Add `ui-` to the theme tokens with the regular expressions in [Theme and tokens](#theme-and-tokens), and rename the tokens in its table.
 4. Find and replace the other renames. The [Renames table](https://opui.dev/html/guide/migrating/#renames) lists every one, with its section.
 5. Read the sections of the components you use, sorted by name.
@@ -86,7 +86,19 @@ The Vue type files are `types.vue-props.ts` instead of `types.d.vue.ts`, since T
 + import type { ButtonProps } from "opui-css/vue"
 ```
 
-`open-props` is an optional peer dependency. `theme.base.css` and the example themes no longer read Open Props: the values they took from it (`--size-*`, `--radius-*`, `--border-size-2`, `--ease-in-3`, `--ease-out-3`, `--font-sans`, `--font-mono`, `--font-weight-*`, `--hue-*` and the shadows) are written into `theme.base.css`, with the same results. `dist/opui.css` still bundles most of Open Props, without its `@custom-media` definitions, its palette (`--palette-*`, `--color-1` to `--color-16`) and the dark shadow values. `css/imports.css` no longer imports `open-props.css`: if your own CSS reads Open Props, import `opui-css/css/open-props.css` after it and install `open-props`. Otherwise drop the `open-props` package, and replace Open Props values in your theme with plain values or global tokens:
+`open-props` is an optional peer dependency. `theme.base.css` and the example themes no longer read Open Props: the values they took from it (`--size-*`, `--radius-*`, `--border-size-2`, `--ease-in-3`, `--ease-out-3`, `--font-sans`, `--font-mono`, `--font-weight-*`, `--hue-*` and the shadows) are written into `theme.base.css`, with the same results. `dist/opui.css`, `css/imports.css` and the other bundles no longer include Open Props. If your own CSS reads it, such as `var(--size-3)` or `var(--shadow-2)`, load `opui-css/dist/op.css` next to opui-css, from the package or the CDN. It needs no other package, and it holds Open Props in the `libraries` layer, the first one, so it can load before or after opui-css:
+
+```diff
+  @import "opui-css/css/imports.css";
++ @import "opui-css/dist/op.css";
+```
+
+```diff
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@6/dist/opui.css" />
++ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@6/dist/op.css" />
+```
+
+`dist/op.css` holds most of Open Props, without its `@custom-media` definitions, its palette (`--palette-*`, `--color-1` to `--color-16`) and the dark shadow values. For only some of it, install `open-props` and import its files with `layer(libraries)`. If nothing of yours reads Open Props, drop the `open-props` package, and replace Open Props values in your theme with plain values or global tokens:
 
 ```diff
   @layer theme.custom {

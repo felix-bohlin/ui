@@ -1,5 +1,7 @@
 ---
+import Code from "../../../../components/Code.astro"
 import LayerStack from "../../../../components/LayerStack.astro"
+import { npmTag } from "../../../../utils/release"
 
 const files = [
   { name: "css/layers.css", note: "The layer order", tag: "First" },
@@ -28,6 +30,29 @@ const files = [
 <LayerStack items={files}>
   <Fragment slot="caption">
     Import them top to bottom. <code>css/imports.css</code> holds all but Open
-    Props, and <code>dist/opui.css</code>, also on the CDN, all of them.
+    Props, and so does <code>dist/opui.css</code>, in one file that's also on
+    the CDN.
   </Fragment>
 </LayerStack>
+
+<h3 id="open-props">Open Props</h3>
+<p>
+  The tokens started from <a href="https://open-props.style/">Open Props</a>,
+  and the components don't read it. If your own CSS does, load
+  <code>dist/op.css</code> next to opui. It needs no other package and holds
+  Open Props in the <code>libraries</code> layer, the first one, so it can load
+  before or after opui:
+</p>
+<Code code={`@import "opui-css/dist/op.css";`} lang="css" />
+<Code
+  code={`<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@${npmTag}/dist/op.css" />`}
+  lang="html"
+/>
+<p>
+  For only some of it, install <code>open-props</code> and import its files into
+  the same layer:
+</p>
+<Code
+  code={`@import "open-props/src/props.sizes.css" layer(libraries);`}
+  lang="css"
+/>

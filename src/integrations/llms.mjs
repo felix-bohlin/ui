@@ -63,6 +63,7 @@ const header = (framework) =>
     "",
     "- Every class is prefixed with `ui-` (e.g. `.ui-button`, `.ui-filled`).",
     '- With a bundler, import everything with `@import "opui-css/css/imports.css"`, or the files you need one by one: `opui-css/css/layers.css`, `opui-css/css/theme.palette.css`, `opui-css/css/theme.base.css`, `opui-css/css/normalize.css`, `opui-css/css/components/<name>.css` (plus `choice.css` for checkbox, radio and switch), optionally `opui-css/css/compat.css`, then `opui-css/css/utils.css`. Without one, link `https://cdn.jsdelivr.net/npm/opui-css@6/dist/opui.css`.',
+    "- The components don't read Open Props, and only `opui-css/dist/op.css` includes it: load it too if your own CSS reads Open Props.",
     ...(framework.id === DEFAULT_FRAMEWORK
       ? []
       : [

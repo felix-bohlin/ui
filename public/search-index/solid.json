@@ -3767,6 +3767,13 @@
     "url": "/solid/guide/customizing/#check-scaled-size"
   },
   {
+    "id": "guide-customizing-solid-check-scope-hue",
+    "title": "scope-hue",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/solid/guide/customizing/#check-scope-hue"
+  },
+  {
     "id": "guide-customizing-solid-check-switch-ancestor",
     "title": "switch-ancestor",
     "page": "Customizing",

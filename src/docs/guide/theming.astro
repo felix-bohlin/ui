@@ -105,9 +105,26 @@ export const keywords = [
     </ul>
 
     <p>
-      Or set <code>--ui-palette-source</code> to any color. Recolor a severity
-      scope through its intent token, like <code>--ui-warning</code>. The
-      library's own rule:
+      Or set <code>--ui-palette-source</code> to any color, such as a brand
+      color. Write its hue as <code>var(--ui-palette-hue)</code> and set the hue
+      on <code>html</code>, so a <code>.ui-scope</code> can still change it, as
+      in <a href="#any-color">Any color</a>:
+    </p>
+
+    <Code
+      code={`:where(html, .ui-scope, .ui-contrast-more) {
+  --ui-palette-source: oklch(0.5 0.13 var(--ui-palette-hue));
+}
+
+:where(html) {
+  --ui-palette-hue: 294;
+}`}
+      lang="css"
+    />
+
+    <p>
+      Recolor a severity scope through its intent token, like
+      <code>--ui-warning</code>. The library's own rule:
     </p>
 
     <Code
@@ -188,7 +205,10 @@ export const keywords = [
       info, success, warning and neutral. For any other color, give that part of
       the page a palette of its own. <code>.ui-scope</code> with
       <code>--ui-palette-hue</code> derives the 16 palette steps and the palette
-      shades from that hue, within the same contrast limits as the page palette:
+      shades from that hue, within the same contrast limits as the page palette.
+      The example themes keep their own lightness and chroma, and a theme of
+      your own does when it writes its <a href="#palette">palette source</a>
+      with <code>var(--ui-palette-hue)</code>:
     </p>
     <Example centered row>
       <section

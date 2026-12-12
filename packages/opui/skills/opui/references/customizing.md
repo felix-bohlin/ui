@@ -214,6 +214,10 @@ Warning. An optional or switch token is set to what the components read when it 
 
 Warning. `tokens.json` gives a length token the primitive its default reads as `scaledBy`: `--ui-space-scale` or `--ui-density`, directly or through another scaled token. A `px` or `rem` length that reads neither, nor another scaled token, keeps its size when they change. Write `calc(2rem * var(--ui-density))`, the size at a density of 1, since the page sets the density, or `calc(1rem * var(--ui-space-scale) / 1.25)` for 1rem at the space scale of 1.25 your theme sets. A length in `em` or `ex` follows the text and passes. A token whose default is relative, in `em`, `ex`, `lh`, a viewport or container unit or a percentage, is flagged too when your theme sets a `px` or `rem` length, since it stops following what the default follows. `ch` is left out: a width in characters, such as the dialog's `60ch`, is a measure a theme may fix. The lengths that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets, have no `scaledBy`.
 
+### scope-hue
+
+Warning. `--ui-palette-source` is set on `.ui-scope` to a color that doesn't read `--ui-palette-hue`, such as `oklch(0.5 0.13 294)`. A `.ui-scope` that sets `--ui-palette-hue`, as in [Any color](https://opui.dev/html/guide/theming.md#any-color), then keeps your color, and its palette doesn't change. Write the hue as `oklch(0.5 0.13 var(--ui-palette-hue))` and set `--ui-palette-hue: 294` on `:where(html)`, as the example themes and the Theme builder do: the page keeps your color, and a scope changes its hue. The rule leaves alone a source set on `html` alone, which [every-scope](#check-every-scope) flags, and a source on a severity scope, such as `.ui-critical`.
+
 ### switch-ancestor
 
 Error. A switch token with `queriedBy` in `tokens.json` is set on one of those components itself, such as `.toolbar .ui-button`. They test it with [`@container style()`](#where-to-set), which reads the parent's value, so the line does nothing for them. Set it on an ancestor. The rule follows nesting, `&` and `@scope` to the element a rule sets, and leaves alone a child or a pseudo-element of the component.

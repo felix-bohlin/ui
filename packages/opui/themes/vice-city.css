@@ -33,7 +33,7 @@
     --ui-gray-chroma: 0.04;
     --ui-gray-hue: 295;
     --ui-menu-radius: 0.75rem;
-    --ui-palette-source: oklch(0.62 0.15 335);
+    --ui-palette-source: oklch(0.62 0.15 var(--ui-palette-hue));
     --ui-primary-source: light-dark(
       oklch(from var(--ui-palette-source) 0.52 0.17 calc(h + 10)),
       oklch(from var(--ui-palette-source) 0.86 0.07 calc(h + 20))
@@ -107,6 +107,10 @@
       oklch(from var(--ui-palette-source) 0.44 0.06 calc(h - 30)),
       oklch(from var(--ui-palette-source) 0.76 0.04 calc(h - 35))
     );
+  }
+
+  :where(html) {
+    --ui-palette-hue: 335;
   }
 
   @media (prefers-contrast: more) {

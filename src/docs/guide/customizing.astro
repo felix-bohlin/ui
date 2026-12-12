@@ -444,6 +444,22 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       lengths that follow neither, such as the icon sizes, the drawer's panel
       and the safe-area insets, have no <code>scaledBy</code>.
     </p>
+    <h3 id="check-scope-hue">scope-hue</h3>
+    <p>
+      Warning. <code>--ui-palette-source</code> is set on <code>.ui-scope</code>
+      to a color that doesn't read <code>--ui-palette-hue</code>, such as
+      <code>oklch(0.5 0.13 294)</code>. A <code>.ui-scope</code> that sets
+      <code>--ui-palette-hue</code>, as in
+      <DocLink href="/guide/theming#any-color">Any color</DocLink>, then keeps
+      your color, and its palette doesn't change. Write the hue as
+      <code>oklch(0.5 0.13 var(--ui-palette-hue))</code> and set
+      <code>--ui-palette-hue: 294</code> on <code>:where(html)</code>, as the
+      example themes and the Theme builder do: the page keeps your color, and a
+      scope changes its hue. The rule leaves alone a source set on
+      <code>html</code> alone, which
+      <a href="#check-every-scope">every-scope</a> flags, and a source on a
+      severity scope, such as <code>.ui-critical</code>.
+    </p>
     <h3 id="check-switch-ancestor">switch-ancestor</h3>
     <p>
       Error. A switch token with <code>queriedBy</code> in

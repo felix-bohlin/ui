@@ -533,6 +533,7 @@ When a component gains a shadow-only edge or a color-only state, it gets a block
 - `renamed-token` (error): a renamed token is set by its new name.
 - `restated-fallback` (warning): a line doesn't repeat what the components read when the token is unset, or, with `--base`, the base theme's line in the same scope.
 - `scaled-size` (warning): a `px` or `rem` length on a token with `scaledBy` keeps that primitive, and one on a token whose default is relative keeps a relative unit. `scaledBy` is the primitive the default reads (`scaledTokens` in `src/tokens/tokens-json.ts`). `pnpm check-tokens` fails on a space or part size token whose default is an absolute length that reads no primitive and has no `unscaled` reason in its spec entry (`scaleProblems` in `src/tokens/checks/entries.ts`).
+- `scope-hue` (warning): `--ui-palette-source` set on `.ui-scope` reads `--ui-palette-hue`, so a scope that sets the hue recolors its palette. The example themes and the Theme builder's export (`splitHue` in `src/utils/palette-hue.ts`) write the brand color's lightness and chroma with `var(--ui-palette-hue)` and set the hue on `:where(html)`.
 - `switch-ancestor` (error): a switch token with `queriedBy` is set on an ancestor of those components.
 - `switch-value` (error): a switch token takes one of its `options`.
 - `unknown-token` (error): every `--ui-*` property a theme sets is a token, and the message names the nearest tokens by shared name parts.

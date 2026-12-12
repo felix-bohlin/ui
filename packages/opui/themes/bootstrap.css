@@ -142,7 +142,7 @@
     --ui-on-inverse: light-dark(oklch(1 0 0), oklch(0.262 0.01 248));
     --ui-on-primary: oklch(1 0 0);
     --ui-on-selected: var(--ui-on-primary);
-    --ui-palette-source: oklch(0.578 0.228 260);
+    --ui-palette-source: oklch(0.578 0.228 var(--ui-palette-hue));
     --ui-primary-source: var(--ui-palette-source);
     --ui-primary-text: light-dark(
       oklch(from var(--ui-palette-source) 0.492 0.19 calc(h - 0.2)),
@@ -225,6 +225,10 @@
     --ui-underline-hover-thickness: auto;
     --ui-underline-offset: auto;
     --ui-warning: oklch(0.844 0.17217 85);
+  }
+
+  :where(html) {
+    --ui-palette-hue: 260;
   }
 
   :where(.ui-critical) {

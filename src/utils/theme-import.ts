@@ -1,6 +1,7 @@
 import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
 import { srgbToOklch, formatOklch } from "./color-utils"
 import { EXAMPLE_THEMES } from "./example-themes"
+import { foldHue } from "./palette-hue"
 import { isSafeToken, type Theme, type ThemeTokens } from "./theme"
 import { TOKEN_FACTS } from "./token-facts"
 
@@ -63,7 +64,7 @@ const tokensIn = (css: string) => {
     }
     tokens[property] = `light-dark(${sideOf(light, 0)}, ${sideOf(value, 1)})`
   }
-  return { darkLeftOut: darkLeftOut.toSorted(), tokens }
+  return { darkLeftOut: darkLeftOut.toSorted(), tokens: foldHue(tokens) }
 }
 
 export const parsePaste = (text: string): Paste => {

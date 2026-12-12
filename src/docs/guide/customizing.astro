@@ -55,39 +55,20 @@ export const keywords = [
     </p>
     <h3 id="example-themes">Example themes</h3>
     <p>
-      Tokens only, no component CSS. They name their fonts but don't load them.
-      Each borrows the look of a design system or site it isn't affiliated with.
+      Ideas for your theme, made of tokens only, with no component CSS. Each
+      borrows the look of a design system or site it isn't affiliated with, and
+      names its fonts without loading them. The
+      <DocLink href="/theme-builder">Theme builder</DocLink> starts from any of
+      them and shows it on every component.
     </p>
     <ul>
-      {EXAMPLE_THEMES.map(({ name }) => {
-        const { description, original } = exampleThemeNotes(name)
-        return <li>
-          <code>{name}</code>: {original}.{" "}
-          <Fragment set:html={description} />
-        </li>
-      })}
+      {EXAMPLE_THEMES.map(({ name }) => <li>
+        <code>{name}</code>: {exampleThemeNotes(name).original}
+      </li>)}
     </ul>
     <Code
       code={`@import "opui-css/css/imports.css";
 @import "opui-css/themes/brutalist.css";`}
-      lang="css"
-    />
-    <p>
-      The bootstrap, brutalist, govuk, material and vice-city themes derive
-      their primary color and their tinted surfaces, text and borders from
-      <code>--ui-palette-source</code>, so setting it recolors them, on the page
-      or in a
-      <DocLink href="/guide/theming#scopes"><code>.ui-scope</code></DocLink>
-      scope. The shadcn theme stays black, white and gray. The gray ramp keeps
-      <code>--ui-gray-hue</code>, so set it too. <code>theme.palette.css</code>
-      derives the source again on <code>.ui-scope</code>, so set both on the
-      scopes as well as on <code>html</code>:
-    </p>
-    <Code
-      code={`:where(html, .ui-scope, .ui-contrast-more) {
-  --ui-palette-source: oklch(0.65 0.15 30);
-  --ui-gray-hue: 30;
-}`}
       lang="css"
     />
     <h3 id="where-to-set">Where to set a token</h3>

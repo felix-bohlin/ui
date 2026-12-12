@@ -124,6 +124,8 @@ Use `--ui-density` to change the size of every control. Density is the page's ch
 
 A `Button` in a field's start or end, a checkbox, radio or switch whose label is hidden, the stars of a rating and the markers of a carousel stay at least `--ui-target-min-size` (24px, the minimum target size) at any density. A field with less than 24px inside its border grows to fit its button, such as an x-small field at `0.875` or a small one at `0.75`.
 
+Controls follow `--ui-density`, and gaps and padding follow `--ui-space-scale`:
+
 The sizes are computed where the scope classes are, so set the density of a part of the page on an element with `.ui-scope`, like a compact toolbar:
 
 ```html
@@ -235,7 +237,7 @@ Headings grow with the viewport. Move the window, reuse the ramp, or pin a headi
 
 ## Motion
 
-`--ui-motion` multiplies every duration. It's `0` with reduced motion.
+`--ui-motion` multiplies every duration. It's `0` with reduced motion. Set it to `10` to watch a transition, and turn on [springy movement](#motion-personality):
 
 ### Global classes
 

@@ -24,8 +24,9 @@ Usage: npx opui-css skill [--dir <path>] [--force]
        npx opui-css tokens (--flat | --grouped) <file> [--output <file>]
 
 Commands:
-  skill                Copy the opui agent skill into .claude/skills/opui
-  check                Check the fields in HTML files and the theme in CSS files,
+  skill                Copy the opui agent skill into .agents/skills/opui, and into
+                       .claude/skills/opui in a project with .claude or CLAUDE.md
+  check               Check the fields in HTML files and the theme in CSS files,
                        and in the .html and .css files of a folder
   tokens               Write a DTCG token or resolver file with the opui tokens
                        at the top level or in a group per section
@@ -300,19 +301,37 @@ optionsOf("check", ["base", "exceptions"])
 optionsOf("tokens", TOKEN_OPTIONS)
 
 const source = path.join(packageDir, "skills", "opui")
-const target = path.resolve(
-  values.dir ?? path.join(".claude", "skills"),
-  "opui",
-)
-const shown = shownPath(target)
+const claude = existsSync(".claude") || existsSync("CLAUDE.md")
+const folders =
+  values.dir === undefined
+    ? [
+        path.join(".agents", "skills"),
+        ...(claude ? [path.join(".claude", "skills")] : []),
+      ]
+    : [values.dir]
+const targets = folders.map((folder) => path.resolve(folder, "opui"))
+const listed = (paths) =>
+  new Intl.ListFormat("en-GB", { type: "conjunction" }).format(
+    paths.map(shownPath),
+  )
 
-if (existsSync(target) && !values.force) {
+const existing = targets.filter((target) => existsSync(target))
+if (existing.length > 0 && !values.force) {
   console.error(
-    `${shown} already exists. Run the command again with --force to replace it.`,
+    `${listed(existing)} already ${existing.length === 1 ? "exists" : "exist"}. Run the command again with --force to replace ${existing.length === 1 ? "it" : "them"}.`,
   )
   process.exit(1)
 }
 
-rmSync(target, { force: true, recursive: true })
-cpSync(source, target, { recursive: true })
-console.log(`Copied the opui skill from opui-css ${version} to ${shown}`)
+for (const target of targets) {
+  rmSync(target, { force: true, recursive: true })
+  cpSync(source, target, { recursive: true })
+}
+console.log(
+  `Copied the opui skill from opui-css ${version} to ${listed(targets)}`,
+)
+if (values.dir === undefined && !claude) {
+  console.log(
+    "Claude Code reads only .claude/skills: for it, run npx opui-css skill --dir .claude/skills",
+  )
+}

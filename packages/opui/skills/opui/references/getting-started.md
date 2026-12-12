@@ -46,13 +46,13 @@ No build step? [Copy the files](https://opui.dev/html/guide/getting-started.md#m
 
 #### Optional: add the agent skill
 
-Working with an AI agent? This copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
+Working with an AI agent? This copies the opui skill into your project, so your agent knows the components and the theme:
 
 ```sh
 npx opui-css skill
 ```
 
-For another agent, pass its skills folder with `--dir`.
+It writes `.agents/skills/opui`, which most agents read, and `.claude/skills/opui` too in a Claude Code project. For another agent, pass its skills folder with `--dir`.
 
 #### Write the classes
 

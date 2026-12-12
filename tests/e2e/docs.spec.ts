@@ -1117,6 +1117,53 @@ test("a docs table stacks its rows when the article is narrower than 36rem, what
   await expect(table).toHaveCSS("display", "block")
 })
 
+test("the theming guide's density demo sets each slider's property on its scope: controls follow --ui-density, gaps --ui-space-scale", async ({
+  page,
+}) => {
+  await page.goto("/html/guide/theming/")
+  const demo = page.locator(".density-demo")
+  const apply = demo.getByRole("button", { name: "Apply" })
+  const height = async () => (await apply.boundingBox())?.height ?? 0
+  const before = await height()
+  const gap = parseFloat(await computed(demo, "row-gap"))
+
+  await page.getByLabel("--ui-density").fill("0.75")
+  expect(await computed(demo, "--ui-density")).toBe("0.75")
+  await expect(page.locator('output[for="density-demo-density"]')).toHaveText(
+    "0.75",
+  )
+  expect(await height()).toBeLessThan(before)
+  expect(parseFloat(await computed(demo, "row-gap"))).toBe(gap)
+
+  await page.getByLabel("--ui-space-scale").fill("1.5")
+  expect(parseFloat(await computed(demo, "row-gap"))).toBe(gap * 1.5)
+})
+
+test("the theming guide's motion demo sets --ui-motion and springy movement on its scope, and with reduced motion says why it stays still instead", async ({
+  page,
+}) => {
+  await page.goto("/html/guide/theming/")
+  const demo = page.locator(".motion-demo")
+  const controls = page.locator(".motion-knobs")
+  const note = controls.locator(".motion-reduced")
+  await expect(
+    controls.getByRole("radio", { exact: true, name: "1" }),
+  ).toBeChecked()
+  await expect(note).toBeHidden()
+
+  await controls.getByText("10", { exact: true }).click()
+  expect(await computed(demo, "--ui-motion")).toBe("10")
+  await controls.getByText("Springy").click()
+  expect(parseFloat(await computed(demo, "--ui-state-active-scale"))).toBe(0.97)
+
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.reload()
+  await expect(note).toBeVisible()
+  await expect(controls.getByRole("radiogroup")).toBeHidden()
+  await expect(controls.getByRole("switch")).toBeHidden()
+  expect(await computed(demo, "--ui-motion")).toBe("0")
+})
+
 test.describe("the theme quick controls", () => {
   const quick = (page: Page) => page.locator(".theme-quick:visible").first()
 

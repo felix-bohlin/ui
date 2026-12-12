@@ -806,14 +806,16 @@ describe("the opui-css command", () => {
   let dir: string
   let skill: string[]
 
-  const opui = (...args: string[]) => {
+  const opuiIn = (cwd: string, ...args: string[]) => {
     const result = spawnSync(
       "node",
       [path.join(unpacked, "bin/opui-css.mjs"), ...args],
-      { cwd: dir, encoding: "utf8" },
+      { cwd, encoding: "utf8" },
     )
     return { output: `${result.stdout}${result.stderr}`, status: result.status }
   }
+
+  const opui = (...args: string[]) => opuiIn(dir, ...args)
 
   const files = (folder: string) =>
     readdirSync(folder, { recursive: true })
@@ -834,11 +836,13 @@ describe("the opui-css command", () => {
     expect(manifest.bin).toEqual({ "opui-css": "./bin/opui-css.mjs" })
   })
 
-  test("skill copies the skill into .claude/skills/opui", () => {
+  test("skill copies the skill into .agents/skills/opui, and says how to copy it for Claude Code", () => {
     const { output, status } = opui("skill")
-    const target = path.join(dir, ".claude/skills/opui")
+    const target = path.join(dir, ".agents/skills/opui")
     expect(status).toBe(0)
-    expect(output).toContain(".claude/skills/opui")
+    expect(output).toContain(path.join(".agents", "skills", "opui"))
+    expect(output).toContain("npx opui-css skill --dir .claude/skills")
+    expect(existsSync(path.join(dir, ".claude"))).toBe(false)
     expect(output).toContain(
       JSON.parse(readFileSync(path.join(unpacked, "package.json"), "utf8"))
         .version,
@@ -853,7 +857,7 @@ describe("the opui-css command", () => {
   })
 
   test("skill refuses to replace a copy without --force", () => {
-    const target = path.join(dir, ".claude/skills/opui")
+    const target = path.join(dir, ".agents/skills/opui")
     writeFileSync(path.join(target, "stale.md"), "")
     const refused = opui("skill")
     expect(refused.status).not.toBe(0)
@@ -863,10 +867,46 @@ describe("the opui-css command", () => {
     expect(files(target)).toEqual(skill)
   })
 
-  test("skill --dir copies it into another skills folder", () => {
+  test.each([
+    {
+      make: (project: string) => mkdirSync(path.join(project, ".claude")),
+      name: "a .claude folder",
+    },
+    {
+      make: (project: string) =>
+        writeFileSync(path.join(project, "CLAUDE.md"), ""),
+      name: "a CLAUDE.md",
+    },
+  ])(
+    "skill also copies it into .claude/skills/opui in a project with $name",
+    ({ make }) => {
+      const project = mkdtempSync(path.join(work, "claude-"))
+      make(project)
+      const { output, status } = opuiIn(project, "skill")
+      expect(status).toBe(0)
+      expect(output).toContain(path.join(".agents", "skills", "opui"))
+      expect(output).toContain(path.join(".claude", "skills", "opui"))
+      expect(output).not.toContain("--dir")
+      expect(files(path.join(project, ".agents/skills/opui"))).toEqual(skill)
+      expect(files(path.join(project, ".claude/skills/opui"))).toEqual(skill)
+    },
+  )
+
+  test("skill names the copy that exists and writes neither without --force", () => {
+    const project = mkdtempSync(path.join(work, "claude-"))
+    mkdirSync(path.join(project, ".claude/skills/opui"), { recursive: true })
+    const refused = opuiIn(project, "skill")
+    expect(refused.status).not.toBe(0)
+    expect(refused.output).toContain(path.join(".claude", "skills", "opui"))
+    expect(refused.output).toContain("--force")
+    expect(existsSync(path.join(project, ".agents"))).toBe(false)
+  })
+
+  test("skill --dir copies it into another skills folder only", () => {
     const { output, status } = opui("skill", "--dir", "agents/skills")
     expect(status).toBe(0)
     expect(output).toContain(path.join("agents", "skills", "opui"))
+    expect(output).not.toContain(".claude")
     expect(files(path.join(dir, "agents/skills/opui"))).toEqual(skill)
   })
 

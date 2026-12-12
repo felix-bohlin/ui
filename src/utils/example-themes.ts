@@ -1,4 +1,5 @@
 import { scanStylesheet, tidy } from "../../packages/opui/bin/stylesheet.mjs"
+import { foldHue } from "./palette-hue"
 
 const files = import.meta.glob<string>("../../packages/opui/themes/*.css", {
   eager: true,
@@ -18,13 +19,17 @@ export const EXAMPLE_THEMES = Object.entries(files)
     const block = declarations
       .find(({ rules }) => /^:where\(html[^)]*\)$/.test(rules.at(-1) ?? ""))
       ?.rules.join(" > ")
-    const tokens = Object.fromEntries(
-      declarations
-        .filter(
-          ({ property, rules }) =>
-            rules.join(" > ") === block && property.startsWith("--"),
-        )
-        .map(({ property, value }) => [property, tidy(value)]),
+    const tokens = foldHue(
+      Object.fromEntries(
+        declarations
+          .filter(
+            ({ property, rules }) =>
+              (rules.join(" > ") === block && property.startsWith("--")) ||
+              (rules.at(-1) === ":where(html)" &&
+                property === "--ui-palette-hue"),
+          )
+          .map(({ property, value }) => [property, tidy(value)]),
+      ),
     )
     return {
       css,

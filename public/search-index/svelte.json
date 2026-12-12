@@ -3767,6 +3767,13 @@
     "url": "/svelte/guide/customizing/#check-scaled-size"
   },
   {
+    "id": "guide-customizing-svelte-check-scope-hue",
+    "title": "scope-hue",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-scope-hue"
+  },
+  {
     "id": "guide-customizing-svelte-check-switch-ancestor",
     "title": "switch-ancestor",
     "page": "Customizing",

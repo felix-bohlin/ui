@@ -731,7 +731,24 @@
     &.ui-x-small,
     :where(.ui-control-group.ui-x-small) > & {
       --_field-padding-block: calc(var(--ui-space-1) * 0.75);
-      --_font-size: var(--ui-font-size-caption);
+      --_field-padding-inline: var(
+        --ui-field-padding-inline-x-small,
+        var(
+          --ui-field-padding-inline-small,
+          var(--ui-field-padding-inline, var(--ui-space-2))
+        )
+      );
+      --_font-size: var(
+        --ui-font-size-control-x-small,
+        var(--ui-font-size-caption)
+      );
+      --_radius: var(
+        --ui-control-radius-x-small,
+        var(
+          --ui-control-radius-small,
+          var(--ui-field-radius, var(--ui-control-radius, var(--ui-radius)))
+        )
+      );
       --_size: var(--ui-field-size-x-small);
     }
 

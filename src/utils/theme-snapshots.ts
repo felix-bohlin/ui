@@ -43,23 +43,6 @@ export const addSnapshot = (
 export const removeSnapshot = (snapshots: Snapshot[], id: string) =>
   snapshots.filter((snapshot) => snapshot.id !== id)
 
-export const renameSnapshot = (
-  snapshots: Snapshot[],
-  id: string,
-  name: string,
-) =>
-  snapshots.map((snapshot) =>
-    snapshot.id === id
-      ? {
-          ...snapshot,
-          name: snapshotName(
-            name,
-            snapshots.filter((entry) => entry.id !== id),
-          ),
-        }
-      : snapshot,
-  )
-
 export const readSnapshots = (): Snapshot[] => {
   const stored = readStored<unknown>(SNAPSHOTS_KEY, [])
   return Array.isArray(stored)

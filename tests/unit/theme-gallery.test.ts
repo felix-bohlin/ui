@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 import { normalizeTheme } from "../../src/utils/theme"
-import { GALLERY, galleryUrl } from "../../src/utils/theme-gallery"
-import { decodeTheme, SHARE_PARAM } from "../../src/utils/theme-share"
+import { GALLERY } from "../../src/utils/theme-gallery"
+import { decodeTheme, SHARE_PARAM, shareUrl } from "../../src/utils/theme-share"
 
 describe("GALLERY", () => {
   test("is sorted by name with unique ids and safe themes", () => {
@@ -18,7 +18,7 @@ describe("GALLERY", () => {
 
   test("every entry round trips through its share link", () => {
     for (const entry of GALLERY) {
-      const url = new URL(galleryUrl(entry, "https://example.test"))
+      const url = new URL(shareUrl(entry.theme, "https://example.test"))
       expect(url.pathname).toBe("/theme-builder/")
       expect(decodeTheme(url.searchParams.get(SHARE_PARAM))).toEqual(
         entry.theme,

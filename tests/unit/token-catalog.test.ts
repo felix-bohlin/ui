@@ -17,7 +17,7 @@ import {
 import { localDefaults } from "../../src/tokens/local-defaults"
 import { tokenModel } from "../../src/tokens/model"
 import type { TokenEntry, TokenSection } from "../../src/tokens/spec"
-import { parseThemeTokens, setThemeToken } from "../../src/tokens/theme-css"
+import { parseThemeTokens } from "../../src/tokens/theme-css"
 
 const panel = {
   key: "panel",
@@ -241,16 +241,6 @@ describe("the theme.base.css reader", () => {
         ],
       },
     ])
-  })
-
-  test("setThemeToken replaces the light declaration only", () => {
-    const css = setThemeToken(
-      "html {\n  --x: 1;\n}\nhtml.ui-dark {\n  --x: 2;\n}\n",
-      "--x",
-      "3",
-    )
-    expect(css).toBe("html {\n  --x: 3;\n}\nhtml.ui-dark {\n  --x: 2;\n}\n")
-    expect(() => setThemeToken(css, "--missing", "1")).toThrow()
   })
 })
 

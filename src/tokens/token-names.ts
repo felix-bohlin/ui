@@ -1,5 +1,3 @@
-import { kebab } from "../utils/kebab.ts"
-
 const alternatives = (words: readonly string[]) =>
   [...words]
     .toSorted((a, b) => b.length - a.length || a.localeCompare(b))
@@ -508,14 +506,6 @@ export const jobColorProblems = (tokens: readonly TokenFacts[]) => {
       ({ ending, family, name }) =>
         `${name} gives --ui-${family}, a color named by its job, the -${ending} of a part: a job color takes only another paint of the same job (-image), so the part's color takes an ending too, like --ui-focus-ring-color beside --ui-focus-ring-width in the outline production of src/tokens/token-names.ts`,
     )
-}
-
-export const tokenPrefix = (component: string) => {
-  const slug = kebab(component)
-  const prefixes = Object.keys(PREFIXES).filter((prefix) =>
-    PREFIXES[prefix].includes(component),
-  )
-  return prefixes.includes(slug) || prefixes.length !== 1 ? slug : prefixes[0]
 }
 
 export type NameFields = {

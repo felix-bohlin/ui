@@ -3,7 +3,6 @@ import {
   MAX_SNAPSHOTS,
   addSnapshot,
   removeSnapshot,
-  renameSnapshot,
   snapshotName,
 } from "../../src/utils/theme-snapshots"
 
@@ -41,12 +40,10 @@ describe("addSnapshot", () => {
   })
 })
 
-describe("removeSnapshot and renameSnapshot", () => {
-  test("remove drops by id and rename keeps names unique", () => {
+describe("removeSnapshot", () => {
+  test("drops by id", () => {
     const snapshots = addSnapshot(addSnapshot([], "A", theme, 1), "B", theme, 2)
     const [b, a] = snapshots
     expect(removeSnapshot(snapshots, a.id)).toEqual([b])
-    expect(renameSnapshot(snapshots, b.id, "A")[0].name).toBe("A 2")
-    expect(renameSnapshot(snapshots, b.id, "C")[0].name).toBe("C")
   })
 })

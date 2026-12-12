@@ -292,13 +292,6 @@ const usesFeature = ({ atRules, rules, source, tries }, pattern, elements) => {
   )
 }
 
-export const usedFeatureIds = (source, elements) => {
-  const sheet = parseSource(source, "sample.css")
-  return patterns
-    .filter(({ pattern }) => usesFeature(sheet, pattern, elements))
-    .map(({ id }) => id)
-}
-
 export const detectedFeatureIds = ({ classes, examples, stylesheets }) => {
   const elements = exampleElements(examples)
   const known = elements && new Set([...elements, ...classes])

@@ -25,9 +25,7 @@ type Line = { line: number } & (
       kind: "declaration"
       contrast: boolean
       dark: boolean
-      end: number
       name: string
-      start: number
       value: string
     }
   | { kind: "header"; note?: string; title: string }
@@ -71,14 +69,12 @@ const themeLines = (css: string): Line[] => {
         !scope.rtl &&
         (scope.contrast || rules.some((rule) => THEME_SCOPE.test(rule))),
     )
-    .map(({ end, line, property, scope, start, value }): Line => ({
+    .map(({ line, property, scope, value }): Line => ({
       contrast: scope.contrast,
       dark: scope.dark,
-      end,
       kind: "declaration",
       line,
       name: property,
-      start,
       value,
     }))
   return [...commented, ...declared].toSorted((a, b) => a.line - b.line)
@@ -132,18 +128,4 @@ export const parseThemeTokens = (css: string): ThemeSection[] => {
     section.tokens.push(token)
   }
   return sections
-}
-
-export const setThemeToken = (css: string, name: string, value: string) => {
-  for (const line of themeLines(css)) {
-    if (
-      line.kind !== "declaration" ||
-      line.contrast ||
-      line.dark ||
-      line.name !== name
-    )
-      continue
-    return `${css.slice(0, line.start)}${name}: ${value}${css.slice(line.end)}`
-  }
-  throw new Error(`${name} is not declared in theme.base.css`)
 }

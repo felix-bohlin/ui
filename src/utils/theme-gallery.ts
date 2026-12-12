@@ -1,5 +1,4 @@
 import type { Theme } from "./theme"
-import { shareUrl } from "./theme-share"
 
 type GalleryEntry = {
   author: string
@@ -160,6 +159,3 @@ export const GALLERY: GalleryEntry[] = [
     },
   },
 ]
-
-export const galleryUrl = (entry: GalleryEntry, base: string) =>
-  shareUrl(entry.theme, base)

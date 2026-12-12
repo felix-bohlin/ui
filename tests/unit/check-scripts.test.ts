@@ -67,8 +67,8 @@ import { releasedApi } from "../../scripts/released-api.mjs"
 import { sortSource } from "../../scripts/sort-css.mjs"
 import logicalShorthands from "../../scripts/stylelint-logical-shorthands.mjs"
 import {
+  detectedFeatureIds,
   htmlFeatureIds,
-  usedFeatureIds,
 } from "../../src/component-api/browser-features.mjs"
 import { SHARED_FEATURES } from "../../src/utils/browser-support"
 
@@ -218,21 +218,31 @@ describe("check-browser-support", () => {
     ).toEqual([])
   })
 
+  const detected = (source: string, example: string) =>
+    detectedFeatureIds({
+      classes: [],
+      examples: [example],
+      stylesheets: [{ file: "sample.css", source }],
+    })
+
   test("a rule inside @scope applies only when its root can match the examples", () => {
     const css =
       "@scope (.ui-rich-text) to (.ui-not-rich-text) { .ui-callout { border: 0; } }"
-    expect(usedFeatureIds(css, new Set([".ui-callout"]))).toEqual([])
+    expect(detected(css, `<div class="ui-callout"></div>`)).toEqual([])
     expect(
-      usedFeatureIds(css, new Set([".ui-callout", ".ui-rich-text"])),
+      detected(
+        css,
+        `<div class="ui-rich-text"><div class="ui-callout"></div></div>`,
+      ),
     ).toEqual(["scope"])
   })
 
   test("counts a feature in a selector only for the branch of the list that holds it", () => {
     const css = ".ui-list, .ui-field select::picker(select) { padding: 0; }"
-    expect(usedFeatureIds(css, new Set([".ui-list"]))).toEqual([])
-    expect(usedFeatureIds(css, new Set([".ui-field", "select"]))).toEqual([
-      "customizable-select",
-    ])
+    expect(detected(css, `<ul class="ui-list"></ul>`)).toEqual([])
+    expect(
+      detected(css, `<div class="ui-field"><select></select></div>`),
+    ).toEqual(["customizable-select"])
   })
 
   test("reads the HTML features from the attributes and elements of the examples", () => {

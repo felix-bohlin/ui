@@ -10,7 +10,6 @@ import {
   sizeFamily,
   SPACE_STEPS,
   tokenName,
-  tokenPrefix,
   tokenType,
 } from "../../src/tokens/token-names"
 import { TOKEN_SECTIONS } from "../../src/tokens/sections"
@@ -63,28 +62,6 @@ describe("deriving a name", () => {
     expect(() => tokenName("card", { max: true, property: "gap" })).toThrow(
       "max only bounds a size, not -gap",
     )
-  })
-
-  test("a component's prefix is its kebab-cased name, or the one prefix it is listed under", () => {
-    expect(
-      [
-        "Card",
-        "Checkbox",
-        "Radio",
-        "SidePanel",
-        "Switch",
-        "Toaster",
-        "ToggleButton",
-      ].map(tokenPrefix),
-    ).toEqual([
-      "card",
-      "choice",
-      "radio",
-      "side-panel",
-      "switch",
-      "toast",
-      "toggle-button",
-    ])
   })
 
   test("every component token in tokens.json derives back from its parts", () => {

@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "open-props": "catalog:",
     "opui-css": "workspace:*",
     "svelte": "catalog:"
   },

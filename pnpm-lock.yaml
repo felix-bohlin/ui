@@ -490,9 +490,6 @@ importers:
       astro:
         specifier: 'catalog:'
         version: 7.4.13(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
-      open-props:
-        specifier: 'catalog:'
-        version: 1.7.23
       opui-css:
         specifier: workspace:*
         version: link:../../../../packages/opui
@@ -509,9 +506,6 @@ importers:
       nunjucks:
         specifier: 'catalog:'
         version: 3.2.4
-      open-props:
-        specifier: 'catalog:'
-        version: 1.7.23
       opui-css:
         specifier: workspace:*
         version: link:../../../../packages/opui
@@ -528,9 +522,6 @@ importers:
 
   tests/package/fixtures/react:
     dependencies:
-      open-props:
-        specifier: 'catalog:'
-        version: 1.7.23
       opui-css:
         specifier: workspace:*
         version: link:../../../../packages/opui
@@ -562,9 +553,6 @@ importers:
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.4(solid-js@2.0.4)
-      open-props:
-        specifier: 'catalog:'
-        version: 1.7.23
       opui-css:
         specifier: workspace:*
         version: link:../../../../packages/opui
@@ -584,9 +572,6 @@ importers:
 
   tests/package/fixtures/svelte:
     dependencies:
-      open-props:
-        specifier: 'catalog:'
-        version: 1.7.23
       opui-css:
         specifier: workspace:*
         version: link:../../../../packages/opui
@@ -609,9 +594,6 @@ importers:
 
   tests/package/fixtures/vue:
     dependencies:
-      open-props:
-        specifier: 'catalog:'
-        version: 1.7.23
       opui-css:
         specifier: workspace:*
         version: link:../../../../packages/opui

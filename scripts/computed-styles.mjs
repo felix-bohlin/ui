@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process"
 import {
   createWriteStream,
-  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -178,11 +177,6 @@ export const stressCss = (root) => {
 export const pageHtml = ({ body, pageCss, root, theme }) => {
   const href = (file) =>
     pathToFileURL(path.join(root, "packages/opui", file)).href
-  const openProps = existsSync(
-    path.join(root, "packages/opui/css/open-props.css"),
-  )
-    ? "css/open-props.css"
-    : "open-props.css"
   const themeLink =
     theme === "default"
       ? ""
@@ -191,7 +185,6 @@ export const pageHtml = ({ body, pageCss, root, theme }) => {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="${href(openProps)}">
 <link rel="stylesheet" href="${href("css/imports.css")}">
 ${themeLink}
 <style>${pageCss}</style>

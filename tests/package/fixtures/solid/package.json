@@ -4,7 +4,6 @@
   "type": "module",
   "dependencies": {
     "@solidjs/web": "catalog:",
-    "open-props": "catalog:",
     "opui-css": "workspace:*",
     "solid-js": "catalog:"
   },

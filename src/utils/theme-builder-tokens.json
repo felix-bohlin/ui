@@ -1073,6 +1073,18 @@
     "kind": "declared",
     "type": "dimension"
   },
+  "--ui-space-9": {
+    "kind": "declared",
+    "type": "dimension"
+  },
+  "--ui-space-10": {
+    "kind": "declared",
+    "type": "dimension"
+  },
+  "--ui-space-11": {
+    "kind": "declared",
+    "type": "dimension"
+  },
   "--ui-space-12": {
     "kind": "declared",
     "type": "dimension"

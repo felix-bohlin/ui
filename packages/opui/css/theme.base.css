@@ -722,6 +722,9 @@
     --ui-space-6: calc(1.5rem * var(--ui-space-scale));
     --ui-space-7: calc(1.75rem * var(--ui-space-scale));
     --ui-space-8: calc(2rem * var(--ui-space-scale));
+    --ui-space-9: calc(2.25rem * var(--ui-space-scale));
+    --ui-space-10: calc(2.5rem * var(--ui-space-scale));
+    --ui-space-11: calc(2.75rem * var(--ui-space-scale));
     --ui-space-12: calc(3rem * var(--ui-space-scale));
 
     /* Controls */

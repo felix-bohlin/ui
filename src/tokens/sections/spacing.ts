@@ -42,6 +42,18 @@ export default {
       description:
         "Spacing step 8, 2rem times `--ui-space-scale`: a step's number is its size in quarter rems.",
     },
+    "--ui-space-9": {
+      description:
+        "Spacing step 9, 2.25rem times `--ui-space-scale`: a step's number is its size in quarter rems.",
+    },
+    "--ui-space-10": {
+      description:
+        "Spacing step 10, 2.5rem times `--ui-space-scale`: a step's number is its size in quarter rems.",
+    },
+    "--ui-space-11": {
+      description:
+        "Spacing step 11, 2.75rem times `--ui-space-scale`: a step's number is its size in quarter rems.",
+    },
     "--ui-space-12": {
       description:
         "Spacing step 12, 3rem times `--ui-space-scale`: a step's number is its size in quarter rems.",

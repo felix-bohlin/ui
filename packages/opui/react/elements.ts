@@ -22,6 +22,10 @@ declare module "react" {
         HTMLAttributes<HTMLElement>,
         HTMLElement
       > & { label?: string | undefined }
+      "opui-combobox": DetailedHTMLProps<
+        HTMLAttributes<HTMLElement>,
+        HTMLElement
+      >
       "opui-copy": DetailedHTMLProps<
         HTMLAttributes<HTMLElement>,
         HTMLElement

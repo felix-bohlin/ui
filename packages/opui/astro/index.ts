@@ -23,6 +23,7 @@ export { default as CharacterCount } from "../components/CharacterCount/Characte
 export { default as Checkbox } from "../components/Checkbox/Checkbox.astro"
 export { default as CheckboxInput } from "../components/Checkbox/CheckboxInput.astro"
 export { default as Chip } from "../components/Chip/Chip.astro"
+export { default as Combobox } from "../components/Combobox/Combobox.astro"
 export { default as ControlGroup } from "../components/ControlGroup/ControlGroup.astro"
 export { default as Copy } from "../components/Copy/Copy.astro"
 export { default as DescriptionList } from "../components/DescriptionList/DescriptionList.astro"
@@ -130,6 +131,8 @@ export type {
   Props as CheckboxProps,
 } from "../components/Checkbox/types.astro"
 export type { Props as ChipProps } from "../components/Chip/types.astro"
+export type { ComboboxItem } from "../components/Combobox/types"
+export type { Props as ComboboxProps } from "../components/Combobox/types.astro"
 export type { Props as ControlGroupProps } from "../components/ControlGroup/types.astro"
 export type { Props as CopyProps } from "../components/Copy/types.astro"
 export type {

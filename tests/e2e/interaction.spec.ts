@@ -1576,6 +1576,148 @@ interaction(
 )
 
 interaction(
+  "combobox",
+  "Basics",
+  "combobox filters as you type, moves with the arrow keys and picks with Enter",
+  async ({ root }) => {
+    const input = root.locator("input")
+    const listbox = root.getByRole("listbox", { name: "Suggestions" })
+    const option = (name: string) => listbox.getByRole("option", { name })
+
+    await expect(listbox).toBeHidden()
+    await expect(input).not.toHaveAttribute("role")
+    await input.click()
+    await expect(input).toHaveAttribute("role", "combobox")
+    await expect(input).toHaveAttribute("aria-autocomplete", "list")
+    await expect(input).toHaveAttribute(
+      "aria-controls",
+      "combobox-basics-1-listbox",
+    )
+    await expect(input).toHaveAttribute("aria-expanded", "true")
+    await expect(listbox.getByRole("option")).toHaveCount(3)
+
+    await input.pressSequentially("AD")
+    await expect(listbox.getByRole("option")).toHaveCount(2)
+    await expect(option("Mohini Hertz")).toBeHidden()
+
+    await input.press("ArrowDown")
+    await expect(option("Adam Groove")).toHaveAttribute("aria-selected", "true")
+    await expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      "combobox-basics-1-option-0",
+    )
+    await input.press("ArrowDown")
+    await expect(option("Kinga Headstock")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    await expect(option("Adam Groove")).toHaveAttribute(
+      "aria-selected",
+      "false",
+    )
+    await input.press("ArrowDown")
+    await expect(option("Adam Groove")).toHaveAttribute("aria-selected", "true")
+    await input.press("ArrowUp")
+    await expect(option("Kinga Headstock")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+
+    await input.press("Enter")
+    await expect(input).toHaveValue("Kinga Headstock")
+    await expect(listbox).toBeHidden()
+    await expect(input).toHaveAttribute("aria-expanded", "false")
+    await expect(input).not.toHaveAttribute("aria-activedescendant")
+    await expect(input).toBeFocused()
+  },
+)
+
+interaction(
+  "combobox",
+  "Basics",
+  "combobox closes with Esc and Tab, and opens with Down Arrow",
+  async ({ page, root }) => {
+    const input = root.locator("input")
+    const listbox = root.getByRole("listbox", { name: "Suggestions" })
+
+    await input.focus()
+    await input.pressSequentially("m")
+    await expect(listbox).toBeVisible()
+    await expect(listbox.getByRole("option")).toHaveCount(2)
+    await input.press("Escape")
+    await expect(listbox).toBeHidden()
+    await expect(input).toHaveValue("m")
+    await expect(input).toHaveAttribute("aria-expanded", "false")
+
+    await input.press("ArrowDown")
+    await expect(listbox).toBeVisible()
+    await expect(
+      listbox.getByRole("option", { name: "Adam Groove" }),
+    ).toHaveAttribute("aria-selected", "true")
+    await page.keyboard.press("Tab")
+    await expect(listbox).toBeHidden()
+    await expect(input).toHaveValue("m")
+  },
+)
+
+interaction(
+  "combobox",
+  "Basics",
+  "combobox picks the option you click and keeps focus in the input",
+  async ({ root }) => {
+    const input = root.locator("input")
+    const listbox = root.getByRole("listbox", { name: "Suggestions" })
+
+    await input.click()
+    await expect(listbox).toBeVisible()
+    await settle(listbox)
+    const field = (await root.locator(".ui-field-container").boundingBox())!
+    await expect
+      .poll(async () => {
+        const list = (await listbox.boundingBox())!
+        return [
+          Math.abs(list.x - field.x) <= 1,
+          Math.abs(list.width - field.width) <= 1,
+          list.y >= field.y + field.height,
+        ]
+      })
+      .toEqual([true, true, true])
+
+    await listbox.getByRole("option", { name: "Mohini Hertz" }).click()
+    await expect(input).toHaveValue("Mohini Hertz")
+    await expect(listbox).toBeHidden()
+    await expect(input).toBeFocused()
+  },
+)
+
+interaction(
+  "combobox",
+  "Values",
+  "combobox writes an option's value and fires input and change",
+  async ({ root }) => {
+    const input = root.locator("input")
+    const listbox = root.getByRole("listbox", { name: "Suggestions" })
+
+    await input.evaluate((element) => {
+      const seen: string[] = []
+      for (const type of ["input", "change"]) {
+        element.addEventListener(type, (event) => {
+          if (!event.isTrusted) seen.push(type)
+          element.dataset.seen = seen.join(" ")
+        })
+      }
+    })
+    await input.click()
+    await input.pressSequentially("kinga")
+    await expect(listbox.getByRole("option")).toHaveCount(1)
+    await input.press("ArrowDown")
+    await input.press("Enter")
+    await expect(input).toHaveValue("kinga@bassmail.example")
+    await expect(input).toHaveAttribute("data-seen", "input change")
+  },
+)
+
+interaction(
   "control-group",
   "SplitButton",
   "split button opens its menu",

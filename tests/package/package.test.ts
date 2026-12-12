@@ -386,6 +386,7 @@ test("the tarball ships the package and nothing else", () => {
     "elements/callout.js",
     "elements/character-count.js",
     "elements/checkbox.js",
+    "elements/combobox.js",
     "elements/copy.js",
     "elements/file-upload.js",
     "elements/password-toggle.js",

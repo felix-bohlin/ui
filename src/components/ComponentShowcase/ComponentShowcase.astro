@@ -20,6 +20,7 @@ import {
   Carousel,
   Checkbox,
   Chip,
+  Combobox,
   ControlGroup,
   DescriptionList,
   DescriptionListDescription,
@@ -225,6 +226,22 @@ const emailId = Astro.locals.$id("component-showcase-email")
       <div aria-hidden="true" class="showcase-chips">
         <Chip variant="outlined" label="HTML" />
         <Chip variant="outlined" label="CSS" />
+      </div>
+    </Fragment>
+
+    <Fragment slot="combobox">
+      <div aria-hidden="true" inert>
+        <Field for="component-showcase-bassist" hideLabel label="Bassist">
+          <input
+            id="component-showcase-bassist"
+            list="component-showcase-bassist-list"
+            value="Kinga Headstock"
+          />
+          <Combobox
+            for="component-showcase-bassist"
+            items={["Adam Groove", "Kinga Headstock", "Mohini Hertz"]}
+          />
+        </Field>
       </div>
     </Fragment>
 

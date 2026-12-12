@@ -61,6 +61,18 @@ export const pages = {
     title: "Checkbox",
   },
   chip: { examples: ["Variants"], title: "Chip" },
+  combobox: {
+    base: "field",
+    fallbacks: {
+      "display-animation":
+        "Without display animation, the list closes without fading.",
+      overlay:
+        "Without `overlay`, the page can cover the list while it fades out.",
+      "reading-flow":
+        "Without `reading-flow`, Tab and screen readers follow the markup, so write the top and start parts before the control.",
+    },
+    title: "Combobox",
+  },
   "control-group": {
     apis: ["control-group", "button"],
     examples: ["Variants"],

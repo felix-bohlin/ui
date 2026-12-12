@@ -19,6 +19,7 @@ declare module "svelte/elements" {
     "opui-character-count": HTMLAttributes<HTMLElement> & {
       label?: string | undefined | null
     }
+    "opui-combobox": HTMLAttributes<HTMLElement>
     "opui-copy": HTMLAttributes<HTMLElement> & {
       "copied-label"?: string | undefined | null
       "failed-label"?: string | undefined | null

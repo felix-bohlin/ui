@@ -830,6 +830,42 @@
     "url": "/vue/components/chip/#keyboard-support"
   },
   {
+    "id": "component-combobox-vue",
+    "title": "Combobox",
+    "description": "A text input in a Field with a list of suggestions that narrows as you type, for a value like a name from a long list.",
+    "keywords": "autocomplete autosuggest search typeahead",
+    "category": "Component",
+    "url": "/vue/components/combobox/"
+  },
+  {
+    "id": "component-combobox-vue-basics",
+    "title": "Basics",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/vue/components/combobox/#basics"
+  },
+  {
+    "id": "component-combobox-vue-values",
+    "title": "Values",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/vue/components/combobox/#values"
+  },
+  {
+    "id": "component-combobox-vue-label",
+    "title": "Label",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/vue/components/combobox/#label"
+  },
+  {
+    "id": "component-combobox-vue-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/vue/components/combobox/#keyboard-support"
+  },
+  {
     "id": "component-control-group-vue",
     "title": "Control group",
     "description": "Buttons and fields joined into one control, like a split button or a search field with its button.",
@@ -4969,6 +5005,14 @@
     "api": "Chip Container element. Can be a `<div>`, `<span>`, `<a>` or `<button>`. Optional content at the start, such as an icon. start The label, text or rich content. label label Optional content at the end, such as an icon. end as The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. Use `\"span\"` inside a `<label>` or `<button>`, like a count in a tab. disabled Disables a button chip. A link chip drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"` instead. color Paints the chip in the current palette, with no meaning or dot shape. Put the chip or a parent in a `.ui-scope` with `--ui-palette-hue` to pick the color. A `severity` wins over it. dot Adds a leading dot in the chip's color. `critical`, `warning` and `neutral` shape it. href The link to use. Renders an `<a>`. multiline Lets the label wrap to multiple lines. severity The severity of a status chip. It tints a tonal chip, and colors and shapes its dot, the only mark on an outlined one. size The size of the element. variant The variant to use.",
     "category": "API",
     "url": "/vue/api/#chip"
+  },
+  {
+    "id": "api-combobox-vue",
+    "title": "Combobox API",
+    "description": "Reference for Combobox Vue component.",
+    "api": "Combobox Once defined, gives the field's input `role=\"combobox\"`, `aria-autocomplete=\"list\"`, `aria-controls` and `aria-expanded` when it takes focus, and `aria-activedescendant` for the current suggestion. Picking a suggestion writes it into the input and fires `input` and `change` there. The suggestions the input's `list` names, which the browser offers while `<opui-combobox>` isn't defined. items The `role=\"listbox\"` popover under the field, with an `li` of `role=\"option\"` for each suggestion. Typing hides the ones that don't match, and the current one has `aria-selected=\"true\"`. items label for The `id` of the input. Names the `<datalist>` `<id>-list` and the listbox `<id>-listbox`. items The suggestions, as strings or `{ label, value }` objects. The list shows `label`, and picking one writes its `value` into the input, or `label` without one. label The accessible name of the list. Pass it translated. input The field's `<input>`, or `null` outside a field. Read-only. listbox The `.ui-list` with `role=\"listbox\"`, or `null`. Read-only.",
+    "category": "API",
+    "url": "/vue/api/#combobox"
   },
   {
     "id": "api-control-group-vue",

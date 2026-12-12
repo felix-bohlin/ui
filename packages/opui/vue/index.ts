@@ -23,6 +23,7 @@ export { default as CharacterCount } from "../components/CharacterCount/Characte
 export { default as Checkbox } from "../components/Checkbox/Checkbox.vue"
 export { default as CheckboxInput } from "../components/Checkbox/CheckboxInput.vue"
 export { default as Chip } from "../components/Chip/Chip.vue"
+export { default as Combobox } from "../components/Combobox/Combobox.vue"
 export { default as ControlGroup } from "../components/ControlGroup/ControlGroup.vue"
 export { default as Copy } from "../components/Copy/Copy.vue"
 export { default as DescriptionList } from "../components/DescriptionList/DescriptionList.vue"
@@ -131,6 +132,8 @@ export type {
   PropsWithModel as CheckboxProps,
 } from "../components/Checkbox/types.vue-props"
 export type { Props as ChipProps } from "../components/Chip/types.vue-props"
+export type { ComboboxItem } from "../components/Combobox/types"
+export type { Props as ComboboxProps } from "../components/Combobox/types.vue-props"
 export type { Props as ControlGroupProps } from "../components/ControlGroup/types.vue-props"
 export type { Props as CopyProps } from "../components/Copy/types.vue-props"
 export type {

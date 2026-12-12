@@ -246,6 +246,59 @@ const ELEMENTS: Scenario[] = [
   },
   {
     busy: async (page) => {
+      await page.locator("input").focus()
+      await page.locator("input").press("ArrowDown")
+      await expect(page.getByRole("listbox")).toBeVisible()
+    },
+    detached: async (page) => {
+      await expect(page.locator("input")).not.toHaveAttribute("role")
+      await expect(page.locator("input")).not.toHaveAttribute("aria-expanded")
+      expect(
+        await page.evaluate(
+          () => window.removed.element.querySelector("datalist")!.id,
+        ),
+      ).toBe("bassist-list")
+    },
+    file: "combobox.js",
+    markup: `<div class="ui-field">
+      <label class="ui-label" for="bassist">Bassist</label>
+      <span class="ui-field-container">
+        <input id="bassist" list="bassist-list" />
+        <opui-combobox>
+          <datalist id="bassist-list"><option value="Adam Groove"></option><option value="Kinga Headstock"></option></datalist>
+          <ul aria-label="Suggestions" class="ui-list" id="bassist-listbox" popover="manual" role="listbox">
+            <li aria-selected="false" data-value="Adam Groove" id="bassist-option-0" role="option">Adam Groove</li>
+            <li aria-selected="false" data-value="Kinga Headstock" id="bassist-option-1" role="option">Kinga Headstock</li>
+          </ul>
+        </opui-combobox>
+      </span>
+    </div>`,
+    ready: async (page) => {
+      await expect(page.getByRole("listbox")).toBeHidden()
+      expect(
+        await page.evaluate(
+          () => document.querySelector("opui-combobox")!.input?.id,
+        ),
+      ).toBe("bassist")
+    },
+    selector: "opui-combobox",
+    title: "filters the suggestions as you type and picks one",
+    works: async (page) => {
+      const input = page.locator("input")
+      await input.focus()
+      await expect(input).toHaveAttribute("role", "combobox")
+      await expect(page.locator("datalist")).not.toHaveAttribute("id")
+      await input.clear()
+      await input.pressSequentially("kin")
+      await expect(page.getByRole("option")).toHaveCount(1)
+      await input.press("ArrowDown")
+      await input.press("Enter")
+      await expect(input).toHaveValue("Kinga Headstock")
+      await expect(page.getByRole("listbox")).toBeHidden()
+    },
+  },
+  {
+    busy: async (page) => {
       await page.getByRole("button", { name: "Copy" }).click()
       await expect(page.locator(".ui-floating")).toBeVisible()
     },

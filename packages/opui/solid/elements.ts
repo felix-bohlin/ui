@@ -21,6 +21,7 @@ declare module "@solidjs/web/jsx-runtime" {
       "opui-character-count": HTMLAttributes<HTMLElement> & {
         label?: string | RemoveAttribute
       }
+      "opui-combobox": HTMLAttributes<HTMLElement>
       "opui-copy": HTMLAttributes<HTMLElement> & {
         "copied-label"?: string | RemoveAttribute
         "failed-label"?: string | RemoveAttribute

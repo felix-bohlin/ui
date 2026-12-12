@@ -585,6 +585,12 @@ export const whatsNew = {
     `<a href="#button">Button and link chips</a> fade their hover and <a href="#pressed">pressed</a> colors, like buttons.`,
     `Themes can shrink a button or link chip while it's pressed with <a href="#api"><code>--ui-state-active-scale</code></a>.`,
   ],
+  combobox: [
+    {
+      default: `New component. A <a href="#basics"><code>Combobox</code></a> narrows the suggestions in a list under your <code>&lt;input&gt;</code> as you type, to pick with the arrow keys and Enter, and the input keeps its <code>&lt;datalist&gt;</code> until the <code>&lt;opui-combobox&gt;</code> custom element, which the component loads, runs. Suggestions can write <a href="#values">another value</a> than the one they show.`,
+      html: `New component. <a href="#basics"><code>&lt;opui-combobox&gt;</code></a> narrows the suggestions in a list under your <code>&lt;input&gt;</code> as you type, to pick with the arrow keys and Enter, and the input keeps its <code>&lt;datalist&gt;</code> until it runs. Import <code>opui-css/elements/combobox.js</code> for it. Suggestions can write <a href="#values">another value</a> than the one they show.`,
+    },
+  ],
   "control-group": [
     {
       ...slots(
@@ -1748,6 +1754,7 @@ export const highlighted = new Set<string>([
   "button",
   "card",
   "carousel",
+  "combobox",
   "control-group",
   "copy",
   "field",
@@ -1770,6 +1777,7 @@ export const highlighted = new Set<string>([
 export const added = new Set<string>([
   "breadcrumb",
   "carousel",
+  "combobox",
   "copy",
   "field",
   "file-upload",

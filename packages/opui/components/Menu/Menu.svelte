@@ -4,7 +4,7 @@
   import { untrack } from "svelte"
   import { getMenuContext, setMenuContext } from "./context.svelte"
   import { DEV, warnMissingId } from "../dev"
-  import { disabledLink, tagAttrs } from "../tag"
+  import { tagAttrs } from "../tag"
   import { defined } from "../attrs"
   import { classAttrs } from "../cx"
   import type { Props } from "./types.svelte"
@@ -48,14 +48,13 @@
     side && side !== "block-end" && `ui-${side}`,
     className,
   ]}
+  focusgroup={orientation === "horizontal" ? "menu inline" : "menu"}
   {id}
   popover={popover === "auto" ? "" : popover}
-  {...rest}
+  {...defined(rest)}
 >
   {#each items as { as, borderTop, color, disabled, href, keepOpen, label, shortcut, ...itemRest }, index (index)}
-    {@const Tag = disabledLink(as, disabled)
-      ? "a"
-      : (as ?? (href ? "a" : "button"))}
+    {@const Tag = as ?? (href ? "a" : "button")}
     {@const closes =
       !href &&
       !keepOpen &&
@@ -80,7 +79,8 @@
           <div class="ui-end">
             <kbd>{shortcut}</kbd>
           </div>
-        {/if}{#if iconChecked}
+        {/if}
+        {#if iconChecked}
           <span aria-hidden="true" class="ui-icon-checked">
             {@render iconChecked()}
           </span>

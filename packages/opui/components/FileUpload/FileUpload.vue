@@ -25,7 +25,7 @@ const uid = useId()
 
 const base = computed(() => id || `file-upload-${uid}`)
 
-const inputId = computed(() => base.value)
+const inputId = base
 
 const descriptionId = computed(() =>
   description ? `${base.value}-description` : undefined,
@@ -36,6 +36,7 @@ const descriptionId = computed(() =>
   <component
     is="opui-file-upload"
     class="ui-file-upload"
+    @reject="emit('reject', $event)"
     @remove="emit('remove', $event)"
     @select="emit('select', $event)"
     data-hydrating=""
@@ -62,18 +63,19 @@ const descriptionId = computed(() =>
             viewBox="0 0 24 24"
           ></svg>
         </label>
-        <span v-if="description" class="ui-description" :id="descriptionId">{{
-          description
-        }}</span>
+        <span v-if="description" class="ui-description" :id="descriptionId">
+          {{ description }}
+        </span>
       </div>
       <ul v-if="items && items.length > 0" class="ui-list">
         <li
           v-for="(item, index) in items"
-          :key="index"
+          :key="item.value"
           v-bind="classAttrs([{ 'ui-state-error': item.state === 'error' }])"
         >
           <div class="ui-start">
-            <img v-if="item.preview" alt="" :src="item.preview" /><button
+            <img v-if="item.preview" alt="" :src="item.preview" />{{ " "
+            }}<button
               v-if="item.state === 'error' && item.description"
               :aria-labelledby="`${inputId}-label-${index} ${inputId}-description-${index}`"
               :popovertarget="`${inputId}-description-${index}`"

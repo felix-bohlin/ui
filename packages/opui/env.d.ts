@@ -7,6 +7,10 @@ declare namespace App {
 }
 
 declare namespace astroHTML.JSX {
+  interface HTMLAttributes {
+    focusgroup?: string
+  }
+
   interface AnchorHTMLAttributes {
     interestfor?: string
   }

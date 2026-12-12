@@ -15,6 +15,7 @@
     items,
     label,
     multiple,
+    onreject,
     onremove,
     onselect,
     progressLabel = "Uploading {label}",
@@ -33,6 +34,7 @@
 
 <opui-file-upload
   class={["ui-file-upload", className]}
+  {onreject}
   {onremove}
   {onselect}
   data-hydrating=""
@@ -61,17 +63,20 @@
         ></svg>
       </label>
       {#if description}
-        <span class="ui-description" id={descriptionId}>{description}</span>
+        <span class="ui-description" id={descriptionId}>
+          {description}
+        </span>
       {/if}
     </div>
     {#if items && items.length > 0}
       <ul class="ui-list">
-        {#each items as item, index (index)}
+        {#each items as item, index (item.value)}
           <li {...classAttrs([{ "ui-state-error": item.state === "error" }])}>
             <div class="ui-start">
               {#if item.preview}
                 <img alt="" src={item.preview} />
-              {/if}{#if item.state === "error" && item.description}
+              {/if}
+              {#if item.state === "error" && item.description}
                 <button
                   aria-labelledby={`${inputId}-label-${index} ${inputId}-description-${index}`}
                   popovertarget={`${inputId}-description-${index}`}
@@ -88,7 +93,8 @@
                     ? (item.progress ?? 0)
                     : undefined}
                 />
-              {/if}{#if item.description}
+              {/if}
+              {#if item.description}
                 <p
                   class="ui-description"
                   id={`${inputId}-description-${index}`}

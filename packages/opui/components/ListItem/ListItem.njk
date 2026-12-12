@@ -31,30 +31,38 @@
       },
       {} if hasControl else opui.tagAttrs(tag, props.disabled, props.href),
       opui.defined({} if restOnItem else rest)
-    ) | opuiAttributes(tag) }}>{% if props.slots.start != none %}<div class="ui-start">
+    ) | opuiAttributes(tag) }}>
+      {%- if props.slots.start != none %}<div class="ui-start">
         {{- props.slots.start | safe -}}
-      </div>{% endif %}{% if hasLabel or hasDescription %}<div class="ui-text">
-        {%- if hasLabel %}<p>{{ props.label }}{{ props.slots.label | safe }}</p>{% endif %}
+      </div>{% endif %}
+      {% if hasLabel or hasDescription %}<div class="ui-text">
+        {%- if hasLabel %}<p>{{ props.label }}
+          {{ props.slots.label | safe }}</p>{% endif %}
         {% if hasDescription %}<p>{{ props.description }}
-          {{- props.slots.description | safe }}</p>{% endif %}
+          {{ props.slots.description | safe }}</p>{% endif %}
         {{ caller() if caller -}}
       </div>{% else %}{{ caller() if caller }}{% endif %}
-      {%- if props.slots.end != none %}<div class="ui-end">
+      {% if props.slots.end != none %}<div class="ui-end">
         {{- props.slots.end | safe -}}
-      </div>{% endif %}{% if props.slots.iconChecked != none -%}
+      </div>{% endif %}
+      {% if props.slots.iconChecked != none -%}
         <span aria-hidden="true" class="ui-icon-checked">{{ props.slots.iconChecked | safe }}</span>
-      {%- endif %}</{{ tag | opuiTag }}>{% else %}{% if props.slots.start != none -%}
-      <div class="ui-start">
+      {%- endif -%}
+    </{{ tag | opuiTag }}>{% else %}
+    {% if props.slots.start != none %}<div class="ui-start">
       {{- props.slots.start | safe -}}
-    </div>{% endif %}{% if hasLabel or hasDescription %}<div class="ui-text">
-      {%- if hasLabel %}<p>{{ props.label }}{{ props.slots.label | safe }}</p>{% endif %}
+    </div>{% endif %}
+    {% if hasLabel or hasDescription %}<div class="ui-text">
+      {%- if hasLabel %}<p>{{ props.label }}
+        {{ props.slots.label | safe }}</p>{% endif %}
       {% if hasDescription %}<p>{{ props.description }}
-        {{- props.slots.description | safe }}</p>{% endif %}
+        {{ props.slots.description | safe }}</p>{% endif %}
       {{ caller() if caller -}}
     </div>{% else %}{{ caller() if caller }}{% endif %}
-    {%- if props.slots.end != none %}<div class="ui-end">
+    {% if props.slots.end != none %}<div class="ui-end">
       {{- props.slots.end | safe -}}
-    </div>{% endif %}{% if props.slots.iconChecked != none -%}
+    </div>{% endif %}
+    {% if props.slots.iconChecked != none -%}
       <span aria-hidden="true" class="ui-icon-checked">{{ props.slots.iconChecked | safe }}</span>
     {%- endif %}{% endif %}{{ submenu -}}
   </li>

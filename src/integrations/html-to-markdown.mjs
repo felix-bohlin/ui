@@ -279,7 +279,11 @@ export async function articleToMarkdown(
   const source = select("#main-content > article", tree)
   if (!source) return null
   const article = structuredClone(source)
-  unwrapTemplates(article, isClass("example-code"))
+  unwrapTemplates(
+    article,
+    (node) =>
+      isClass("example-code")(node) || isClass("api-section-tables")(node),
+  )
 
   if (omitInstallationCode) {
     const installation = select("section#installation", article)

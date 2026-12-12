@@ -911,8 +911,8 @@ export const whatsNew = {
   ],
   "file-upload": [
     {
-      default: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. It uploads nothing: start each upload from its <a href="#upload-as-you-pick"><code>select</code> event</a> and pass the state back in <code>items</code>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
-      html: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. Import <code>opui-css/elements/file-upload.js</code> for the <code>&lt;opui-file-upload&gt;</code> custom element, and render the rows from its <a href="#upload-as-you-pick"><code>select</code> and <code>remove</code> events</a>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
+      default: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. It uploads nothing: start each upload from its <a href="#upload-as-you-pick"><code>select</code> event</a> and pass the state back in <code>items</code>, and say why a file was <a href="#errors">left out</a> from its <code>reject</code> event. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
+      html: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. Import <code>opui-css/elements/file-upload.js</code> for the <code>&lt;opui-file-upload&gt;</code> custom element, and render the rows from its <a href="#upload-as-you-pick"><code>select</code> and <code>remove</code> events</a>, and say why a file was <a href="#errors">left out</a> from <code>reject</code>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
     },
   ],
   form: [
@@ -1057,6 +1057,10 @@ export const whatsNew = {
     {
       default: `A link item, and an item that submits or resets a form, <a href="#basics">closes the menu on click</a>.`,
       html: `Import <code>opui-css/elements/menu.js</code> to <a href="#basics">close the menu</a> on a click on a link, or on a submit or reset button.`,
+    },
+    {
+      default: `In Chromium, the <a href="#keyboard-support">arrow keys</a> move between the items and the menu is one tab stop, through the <code>focusgroup</code> attribute it renders.`,
+      html: `Give the <code>&lt;menu&gt;</code> <code>focusgroup="menu"</code>, and in Chromium the <a href="#keyboard-support">arrow keys</a> move between the items and the menu is one tab stop.`,
     },
     `Mark the <a href="#current-item">current item</a> with <code>aria-current</code>, like the language in use. It gets a check at the end.`,
     `A <a href="#pressed-items">pressed item</a> (<code>aria-pressed="true"</code>) gets a check at the end, and a <a href="#long-menus">menu that scrolls</a> shows a shadow at each edge with more beyond it.`,
@@ -1440,6 +1444,10 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-stepper-border-color</code></a> for the current and done markers and the line between done steps, and <code>--ui-stepper-current-bg-color</code> for the current marker, as the brutalist theme does.`,
     `The <a href="#custom-check">check</a> reads <code>--ui-icon-check</code>, shared with menus and selects.`,
     `New: a <a href="#basics">Stepper</a> shows where someone is in a flow of steps, like a checkout, with <a href="#complete">complete</a> steps, steps with an <a href="#errors">error</a> and a <a href="#narrow">vertical</a> layout in narrow containers.`,
+    routed(
+      (link) =>
+        `The link of a passed step takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>.`,
+    ),
   ],
   tabs: [
     `Themes can set <a href="#api"><code>--ui-tabs-text-color</code></a>, <code>--ui-tabs-radius</code>, <code>--ui-tabs-selected-border-color</code>, <code>--ui-tabs-gap</code> to set tabs apart, <code>--ui-tabs-line-size</code>, and <code>--ui-tabs-divider-border-width</code> for a line under <code>.ui-line</code> tabs, as the bootstrap, govuk, material and shadcn themes do.`,

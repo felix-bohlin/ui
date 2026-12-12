@@ -28,7 +28,10 @@
         {{- labelSlot }}</span>
     {%- endif %}
     {% if props.endText or props.slots.endText != none -%}
-      <span class="ui-end-text">{{ props.endText }}{{ props.slots.endText | safe }}</span>
+      <span class="ui-end-text">
+        {{- props.endText }}
+        {{ props.slots.endText | safe -}}
+      </span>
     {%- endif -%}
   </label>
 {%- endmacro %}

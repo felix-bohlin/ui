@@ -2281,6 +2281,61 @@ interaction(
 interaction(
   "menu",
   "Basics",
+  "in a browser with focusgroup, the arrow keys, Home and End move between the items of an open menu, skipping disabled ones and wrapping, and the menu is one tab stop",
+  async ({ page, root }) => {
+    await needs(page, "focusgroup", () => "focusGroup" in HTMLElement.prototype)
+    const trigger = root.getByRole("button", { name: "Options" })
+    const menu = root.locator("menu.ui-menu")
+    const item = (name: string) => menu.getByRole("button", { name })
+
+    await trigger.focus()
+    await page.keyboard.press("Enter")
+    await expect(menu).toBeVisible()
+    await page.keyboard.press("Tab")
+    await expect(item("Edit")).toBeFocused()
+    await page.keyboard.press("ArrowDown")
+    await expect(item("Duplicate")).toBeFocused()
+    await page.keyboard.press("ArrowDown")
+    await expect(menu.getByRole("link", { name: "Help" })).toBeFocused()
+    await page.keyboard.press("End")
+    await expect(item("Delete")).toBeFocused()
+    await page.keyboard.press("ArrowDown")
+    await expect(item("Edit")).toBeFocused()
+    await page.keyboard.press("ArrowUp")
+    await expect(item("Delete")).toBeFocused()
+    await page.keyboard.press("Home")
+    await expect(item("Edit")).toBeFocused()
+    await page.keyboard.press("Shift+Tab")
+    await expect(trigger).toBeFocused()
+    await expect(menu).toBeVisible()
+  },
+)
+
+interaction(
+  "menu",
+  "Horizontal",
+  "in a browser with focusgroup, Left Arrow and Right Arrow move between the items of a horizontal menu",
+  async ({ page, root }) => {
+    await needs(page, "focusgroup", () => "focusGroup" in HTMLElement.prototype)
+    const menu = root.locator("menu.ui-menu")
+
+    await root.getByRole("button", { name: "React" }).focus()
+    await page.keyboard.press("Enter")
+    await expect(menu).toBeVisible()
+    await page.keyboard.press("Tab")
+    await expect(menu.getByRole("button", { name: "Thumbs up" })).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await expect(menu.getByRole("button", { name: "Heart" })).toBeFocused()
+    await page.keyboard.press("ArrowDown")
+    await expect(menu.getByRole("button", { name: "Heart" })).toBeFocused()
+    await page.keyboard.press("ArrowLeft")
+    await expect(menu.getByRole("button", { name: "Thumbs up" })).toBeFocused()
+  },
+)
+
+interaction(
+  "menu",
+  "Basics",
   "menu closes on an outside click",
   async ({ page, root }) => {
     const menu = root.locator("menu.ui-menu")
@@ -3846,7 +3901,7 @@ const dragFiles = (root: Locator, type: string, kind: "files" | "text") =>
 interaction(
   "file-upload",
   "Controlled",
-  "file upload fires select once per pick, with only the accepted files",
+  "file upload fires select once per pick, with only the accepted files, and says why it left a file out",
   async ({ root }) => {
     const input = root.getByLabel("Choose photos", { exact: true })
     const element = root.locator("opui-file-upload")
@@ -3865,6 +3920,7 @@ interaction(
     await expect(rows.nth(0)).toContainText("kinga.png")
     await expect(rows.nth(1)).toContainText("adam.png")
     await expect(element).toHaveAttribute("data-select-count", "1")
+    await expect(root.getByRole("status")).toHaveText("a.txt isn't a photo.")
     await expect(input).toHaveValue("")
 
     await input.setInputFiles([photo("kinga.png")])

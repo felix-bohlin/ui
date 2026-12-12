@@ -1,5 +1,5 @@
 /** @jsxImportSource @solidjs/web */
-import { Dynamic } from "@solidjs/web"
+import { dynamic } from "@solidjs/web"
 import { children, createUniqueId, For, omit } from "solid-js"
 import { filled } from "../attrs"
 import Button from "../Button/Button.solid"
@@ -44,6 +44,7 @@ export default function Breadcrumb(props: Props) {
         <For each={head()} keyed={false}>
           {(item, index) => {
             const itemTag = () => (item().href ? "a" : "span")
+            const ItemTag = dynamic(itemTag)
             const resolvedSeparator = children(() => props.separator)
             const itemTagCurrent = () =>
               (item().current ?? index === lastIndex()) ? "page" : undefined
@@ -53,14 +54,10 @@ export default function Breadcrumb(props: Props) {
                   <span aria-hidden="true" class="ui-separator">
                     {resolvedSeparator()}
                   </span>
-                )}
-                <Dynamic
-                  component={itemTag()}
-                  aria-current={itemTagCurrent()}
-                  href={item().href}
-                >
+                )}{" "}
+                <ItemTag aria-current={itemTagCurrent()} href={item().href}>
                   {item().label}
-                </Dynamic>
+                </ItemTag>
               </li>
             )
           }}
@@ -71,7 +68,7 @@ export default function Breadcrumb(props: Props) {
               <span aria-hidden="true" class="ui-separator">
                 {resolvedSeparator()}
               </span>
-            )}
+            )}{" "}
             <Button
               aria-label={props.menuLabel}
               command="toggle-popover"
@@ -80,13 +77,14 @@ export default function Breadcrumb(props: Props) {
               size="x-small"
             >
               …
-            </Button>
+            </Button>{" "}
             <Menu id={menuId} items={collapsed()} />
           </li>
         )}
         <For each={tail()} keyed={false}>
           {(item, index) => {
             const tailTag = () => (item().href ? "a" : "span")
+            const TailTag = dynamic(tailTag)
             const resolvedSeparator = children(() => props.separator)
             const tailTagCurrent = () =>
               (item().current ?? index === lastIndex() - 1) ? "page" : undefined
@@ -96,14 +94,10 @@ export default function Breadcrumb(props: Props) {
                   <span aria-hidden="true" class="ui-separator">
                     {resolvedSeparator()}
                   </span>
-                )}
-                <Dynamic
-                  component={tailTag()}
-                  aria-current={tailTagCurrent()}
-                  href={item().href}
-                >
+                )}{" "}
+                <TailTag aria-current={tailTagCurrent()} href={item().href}>
                   {item().label}
-                </Dynamic>
+                </TailTag>
               </li>
             )
           }}

@@ -42,8 +42,8 @@ if (DEV) warnControlAttributes("OneTimeCode", attrs)
     <span class="ui-field-container">
       <slot></slot>
     </span>
-    <span v-if="hasEndText()" class="ui-end-text" :id="endTextId()"
-      >{{ endText }}<slot name="end-text"></slot
-    ></span>
+    <span v-if="hasEndText()" class="ui-end-text" :id="endTextId()">
+      {{ endText }}{{ " " }}<slot name="end-text"></slot>
+    </span>
   </div>
 </template>

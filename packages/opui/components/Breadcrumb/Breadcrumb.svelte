@@ -45,7 +45,8 @@
           <span aria-hidden="true" class="ui-separator">
             {@render separator()}
           </span>
-        {/if}<svelte:element
+        {/if}
+        <svelte:element
           this={ItemTag}
           aria-current={(current ?? index === lastIndex) ? "page" : undefined}
           {href}>{label}</svelte:element
@@ -58,13 +59,15 @@
           <span aria-hidden="true" class="ui-separator">
             {@render separator()}
           </span>
-        {/if}<Button
+        {/if}
+        <Button
           aria-label={menuLabel}
           command="toggle-popover"
           commandfor={menuId}
           round
           size="x-small">…</Button
-        ><Menu id={menuId} items={collapsed} />
+        >
+        <Menu id={menuId} items={collapsed} />
       </li>
     {/if}
     {#each tail as { current, href, label }, index (index)}
@@ -74,7 +77,8 @@
           <span aria-hidden="true" class="ui-separator">
             {@render separator()}
           </span>
-        {/if}<svelte:element
+        {/if}
+        <svelte:element
           this={TailTag}
           aria-current={(current ?? index === lastIndex - 1)
             ? "page"

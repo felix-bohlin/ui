@@ -128,6 +128,42 @@ export const keywords = ["attachment", "drop zone", "dropzone", "photos"]
         the <code>role="status"</code> region, which screen readers announce.
       </Fragment>
     </Conditional>
+    <Conditional as="p">
+      <Fragment slot="react">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onReject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="solid">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onReject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="svelte">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onreject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="vue">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>@reject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="html">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, fires
+        <code>reject</code> with each file and its reason. Say why in the status
+        region, as the <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+    </Conditional>
     <AutoExample name="Errors" column />
   </section>
 

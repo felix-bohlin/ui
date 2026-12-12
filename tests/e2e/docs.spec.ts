@@ -1017,7 +1017,6 @@ test("a long section heading takes the content width, passes under the header li
 test("the API page filter keeps the components and rows that match", async ({
   page,
 }) => {
-  test.setTimeout(120_000)
   await page.goto("/html/api/")
   const input = page.locator(".api-filter input")
   const sections = page.locator(".api-section:visible")
@@ -1035,13 +1034,12 @@ test("the API page filter keeps the components and rows that match", async ({
   await expect(sections).toHaveCount(2)
   await page
     .locator('.table-of-contents:not(.toc-drawer) a[href="#accordion"]')
-    .click({ timeout: 30_000 })
+    .click()
   await expect(input).toHaveValue("")
   await expect(sections).toHaveCount(total)
 })
 
 test("the API page lands on a section far down the page", async ({ page }) => {
-  test.setTimeout(120_000)
   await page.goto("/html/api/#tooltip")
   await expect(page.locator("#tooltip h2")).toBeInViewport()
   for (const id of ["button", "menu", "tooltip"]) {
@@ -1050,6 +1048,21 @@ test("the API page lands on a section far down the page", async ({ page }) => {
       .click()
     await expect(page.locator(`#${id} h2`)).toBeInViewport()
   }
+})
+
+test("the API page renders the tables of a section as it nears the viewport and wires them", async ({
+  page,
+}) => {
+  await page.goto("/html/api/#tooltip-css-variables")
+  await expect(page.locator("#tooltip-css-variables")).toBeInViewport()
+  await expect(page.locator("#carousel template")).toHaveCount(1)
+  const menu = page.locator("#menu")
+  await menu.scrollIntoViewIfNeeded()
+  await expect(menu.locator("template")).toHaveCount(0)
+  const toggle = menu.locator("[data-table-toggle]").first()
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-expanded", "true")
+  await expect(toggle).toHaveText("Show fewer rows")
 })
 
 test("the blog feed lists every post", async ({ page }) => {
@@ -1078,7 +1091,6 @@ test("the blog index links every post", async ({ page }) => {
 
 for (const path of DOCS_PAGES) {
   test(`${path} doesn't scroll sideways at 320px`, async ({ page }) => {
-    if (path === "/html/api/") test.setTimeout(60_000)
     await page.setViewportSize({ height: 640, width: 320 })
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
@@ -1252,7 +1264,6 @@ for (const path of DOCS_PAGES.filter(
   test(`${path} keeps its blocks within the content width`, async ({
     page,
   }) => {
-    if (path === "/html/api/") test.setTimeout(60_000)
     await page.goto(path)
     await page
       .locator("#main-content > .ui-rich-text > section")

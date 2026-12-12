@@ -21,10 +21,13 @@
     {{- { style: props.style } | opuiAttributes }}>
     {%- if props.slots.iconUnchecked != none -%}
       <span class="ui-icon-unchecked" aria-hidden="true">
-        {{- props.slots.iconUnchecked | safe }}</span>
+        {{- props.slots.iconUnchecked | safe -}}
+      </span>
     {%- endif %}
     {% if props.slots.iconChecked != none -%}
-      <span class="ui-icon-checked" aria-hidden="true">{{ props.slots.iconChecked | safe }}</span>
+      <span class="ui-icon-checked" aria-hidden="true">
+        {{- props.slots.iconChecked | safe -}}
+      </span>
     {%- endif %}
     {{ SwitchInput(opui.merge(
       rest,
@@ -35,7 +38,10 @@
         {{- labelSlot }}</span>
     {%- endif %}
     {% if props.endText or props.slots.endText != none -%}
-      <span class="ui-end-text">{{ props.endText }}{{ props.slots.endText | safe }}</span>
+      <span class="ui-end-text">
+        {{- props.endText }}
+        {{ props.slots.endText | safe -}}
+      </span>
     {%- endif -%}
   </label>
 {%- endmacro %}

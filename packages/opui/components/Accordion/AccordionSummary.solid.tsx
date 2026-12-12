@@ -3,11 +3,11 @@ import { children, omit } from "solid-js"
 import type { AccordionSummaryProps as Props } from "./types.solid"
 
 export default function AccordionSummary(props: Props) {
-  const rest = omit(props, "class", "children", "marker")
+  const rest = omit(props, "children", "marker")
   const resolvedMarker = children(() => props.marker)
 
   return (
-    <summary class={props.class} {...rest}>
+    <summary {...rest}>
       {props.children}{" "}
       {resolvedMarker() === undefined ? (
         <svg

@@ -793,40 +793,46 @@ describe("the emitter refuses what it can't write", () => {
       "BC703",
       `---\n${FRONTMATTER}import { tabsContext } from "./context.astro"\nconst { ...rest } = Astro.props\nconst html = await tabsContext.provide({ rest }, () => Astro.slots.render("start"))\n---\n\n<div {...rest}><Fragment set:html={html} /></div>\n`,
       "a context provided around the slot start",
+      "8:16",
     ],
     [
       "BC704",
       `---\n${FRONTMATTER}import Button from "../Button/Button.astro"\nconst { ...rest } = Astro.props\n---\n\n<div {...rest}><Button><span slot="icon">+</span>Add</Button></div>\n`,
       "a named slot passed to Button",
+      "7:16",
     ],
     [
       "BC703",
       `---\n${FRONTMATTER}import { tabsContext } from "./context.astro"\nconst { ...rest } = Astro.props\nconst html = await tabsContext.provide({ rest }, () => Astro.slots.render("default"))\n---\n\n<div {...rest}><Fragment set:html={html} /><slot>No tabs</slot></div>\n`,
       "a context provided around a default slot with fallback content",
+      "8:44",
     ],
     [
       "BC704",
       `---\n${FRONTMATTER}import Button from "../Button/Button.astro"\nconst { icon, ...rest } = Astro.props\n---\n\n<div {...rest}><Button>{icon && <span slot="icon">+</span>}Add</Button></div>\n`,
       "a named slot passed to Button",
+      "7:16",
     ],
     [
       "BC705",
       `---\n${FRONTMATTER}const { value, ...rest } = Astro.props\nconst loop = value || "x"\n---\n\n<div {...rest}>{loop}</div>\n`,
       "the name loop",
+      "4:7",
     ],
     [
       "BC706",
       `---\nimport type { Missing } from "./types.astro"\nconst { value, ...rest } = Astro.props\n---\n\n<div {...rest}>{value}</div>\n`,
       "the props type Missing",
+      "",
     ],
-  ])("%s", async (code, source, what) => {
+  ])("%s", async (code, source, what, place) => {
     await expect(
       compileNunjucks(source, "packages/opui/components/Tabs/Sample.astro"),
     ).rejects.toThrow(
       expect.objectContaining({
         code,
         message: expect.stringContaining(
-          `packages/opui/components/Tabs/Sample.astro uses ${what}, which scripts/component-nunjucks.mjs can't compile`,
+          `packages/opui/components/Tabs/Sample.astro${place && `:${place}`} uses ${what}, which scripts/component-nunjucks.mjs can't compile`,
         ),
       }),
     )

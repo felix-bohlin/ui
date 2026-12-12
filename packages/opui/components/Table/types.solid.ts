@@ -12,7 +12,7 @@ export type TableCellProps = Base.TableCellProps & ComponentProps<"td">
 export type TableColumnGroupProps = ComponentProps<"colgroup">
 
 export type TableColumnProps = Base.TableColumnProps &
-  Omit<ComponentProps<"col">, "children" | "width">
+  Omit<ComponentProps<"col">, "children">
 
 export type TableFootProps = ComponentProps<"tfoot">
 

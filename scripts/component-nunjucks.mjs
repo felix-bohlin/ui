@@ -38,6 +38,8 @@ import {
 import { valuesIn } from "./component-analysis.mjs"
 import { meaningOf } from "./component-meaning.mjs"
 import {
+  at as placeAt,
+  declarationAt,
   elementsIn,
   identifiersIn,
   itemBinding,
@@ -169,11 +171,11 @@ const camel = (name) =>
 
 export const toNunjucks = (component, { types = new Map() } = {}) => {
   const { file } = component
-  const reserve = (name) => {
+  const reserve = (name, place = declarationAt(component, name)) => {
     if (RESERVED.has(name) || name.startsWith("__")) {
       throw unsupported(
         "BC705",
-        file,
+        place,
         `the name ${name}`,
         "rename the local",
         COMPILER,
@@ -210,7 +212,7 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       idsName,
     ]
       .filter(Boolean)
-      .map(reserve),
+      .map((name) => reserve(name)),
   )
   const taken = new Set([...locals, ...RESERVED])
   const renames = new Map()
@@ -378,9 +380,10 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       inline.set(entry.name, code)
       continue
     }
+    const declared = { ...scope, file: declarationAt(component, entry.name) }
     derivedLines.set(
       entry.name,
-      `{% set ${localName(entry.name)} = ${expression(code, agnostic ? sink(scope) : scope)} %}`,
+      `{% set ${localName(entry.name)} = ${expression(code, agnostic ? sink(declared) : declared)} %}`,
     )
     if (isNonNull(code, scope)) scope.nonNull.add(entry.name)
     const node = unwrap(
@@ -779,7 +782,7 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       if (node.name !== "default") {
         throw unsupported(
           "BC703",
-          file,
+          placeAt(file, node.position),
           `a context provided around the slot ${node.name}`,
           "provide the context around the default slot",
           COMPILER,
@@ -788,7 +791,7 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       if (node.fallback.length) {
         throw unsupported(
           "BC703",
-          file,
+          placeAt(file, node.position),
           "a context provided around a default slot with fallback content",
           "move the fallback out of the provided slot",
           COMPILER,
@@ -842,7 +845,7 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
     if (!binding) {
       throw unsupported(
         "BC701",
-        file,
+        placeAt(file, node.position),
         `the loop item ${node.item}`,
         "name the item and read its fields in the loop",
         COMPILER,
@@ -862,7 +865,7 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       ...node.consts.map(({ name }) => name),
     ]
       .filter(Boolean)
-      .map(reserve)
+      .map((name) => reserve(name, placeAt(file, node.position)))
     names.forEach((name) => taken.add(name))
     if (!binding.name) {
       binding.fields.forEach(({ local }) => taken.add(local))
@@ -1003,7 +1006,7 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
     if (slotted(node.children)) {
       throw unsupported(
         "BC704",
-        file,
+        placeAt(file, node.position),
         `a named slot passed to ${node.tag}`,
         "pass the content in the inner component's default slot, or teach the compiler to capture it into props.slots",
         COMPILER,
@@ -1174,10 +1177,14 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       ? value.replace(/\n[ ]*$/, `\n${indent(Math.max(ctx.depth - 1, 0))}`)
       : value
   }
-  const emit = (nodes, ctx, closing = false) =>
-    joined(nodes, ctx, (node, index) => {
+  const emit = (nodes, outer, closing = false) =>
+    joined(nodes, outer, (node, index) => {
       if (node.type === "text") {
-        return textNode(node, ctx, closing && index === nodes.length - 1)
+        return textNode(node, outer, closing && index === nodes.length - 1)
+      }
+      const ctx = {
+        ...outer,
+        scope: { ...outer.scope, file: placeAt(file, node.position) },
       }
       if (node.type === "expression") return textOf(node.code, ctx.scope)
       if (node.type === "slot") return slotNode(node, ctx)

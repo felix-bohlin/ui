@@ -8,6 +8,7 @@ declare module "react" {
   interface HTMLAttributes<T> {
     command?: string | undefined
     commandfor?: string | undefined
+    focusgroup?: string | undefined
     interestfor?: string | undefined
   }
 

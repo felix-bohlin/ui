@@ -19,7 +19,7 @@
     {%- endif %}
     {% if props.label or props.slots.label != none -%}
       <{{ heading | opuiTag }}{{ { class: "ui-h6" } | opuiAttributes(heading) }}>{{ props.label }}
-        {{- props.slots.label | safe }}</{{ heading | opuiTag }}>
+        {{ props.slots.label | safe }}</{{ heading | opuiTag }}>
     {%- endif %}
     {{ caller() if caller -}}
   </li>

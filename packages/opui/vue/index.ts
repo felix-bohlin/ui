@@ -127,8 +127,8 @@ export type {
 export type { Props as CarouselProps } from "../components/Carousel/types.vue-props"
 export type { Props as CharacterCountProps } from "../components/CharacterCount/types.vue-props"
 export type {
-  CheckboxInputProps,
-  Props as CheckboxProps,
+  CheckboxInputPropsWithModel as CheckboxInputProps,
+  PropsWithModel as CheckboxProps,
 } from "../components/Checkbox/types.vue-props"
 export type { Props as ChipProps } from "../components/Chip/types.vue-props"
 export type { Props as ControlGroupProps } from "../components/ControlGroup/types.vue-props"
@@ -161,6 +161,8 @@ export type { Props as FieldLegendProps } from "../components/FieldLegend/types.
 export type { Props as FieldsetProps } from "../components/Fieldset/types.vue-props"
 export type {
   FileUploadItem,
+  RejectDetail,
+  RejectedFile,
   RemoveDetail,
   SelectDetail,
 } from "../components/FileUpload/types"
@@ -181,10 +183,10 @@ export type { Props as OneTimeCodeProps } from "../components/OneTimeCode/types.
 export type { Props as PasswordToggleProps } from "../components/PasswordToggle/types.vue-props"
 export type { Props as ProgressProps } from "../components/Progress/types.vue-props"
 export type {
-  RadioInputProps,
-  Props as RadioProps,
+  RadioInputPropsWithModel as RadioInputProps,
+  PropsWithModel as RadioProps,
 } from "../components/Radio/types.vue-props"
-export type { Props as RatingProps } from "../components/Rating/types.vue-props"
+export type { PropsWithModel as RatingProps } from "../components/Rating/types.vue-props"
 export type {
   ReactionDetail,
   ReactionsItem,
@@ -201,8 +203,8 @@ export type {
   Props as StepperProps,
 } from "../components/Stepper/types.vue-props"
 export type {
-  SwitchInputProps,
-  Props as SwitchProps,
+  SwitchInputPropsWithModel as SwitchInputProps,
+  PropsWithModel as SwitchProps,
 } from "../components/Switch/types.vue-props"
 export type {
   TableBodyProps,
@@ -220,13 +222,13 @@ export type {
   TabsItemProps,
   TabsLabelProps,
   TabsPanelProps,
-  Props as TabsProps,
+  PropsWithModel as TabsProps,
 } from "../components/Tabs/types.vue-props"
 export type {
   TimelineItemProps,
   Props as TimelineProps,
 } from "../components/Timeline/types.vue-props"
 export type { Props as ToasterProps } from "../components/Toaster/types.vue-props"
-export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.vue-props"
-export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.vue-props"
+export type { PropsWithModel as ToggleButtonProps } from "../components/ToggleButton/types.vue-props"
+export type { PropsWithModel as ToggleGroupProps } from "../components/ToggleGroup/types.vue-props"
 export type { Props as TooltipProps } from "../components/Tooltip/types.vue-props"

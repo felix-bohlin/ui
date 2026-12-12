@@ -3,6 +3,7 @@ import { onBeforeUnmount, ref } from "vue"
 import {
   FileUpload,
   type FileUploadItem,
+  type RejectDetail,
   type RemoveDetail,
   type SelectDetail,
 } from "opui-css/vue"
@@ -40,6 +41,12 @@ const upload = (file: File) => {
 const select = (event: CustomEvent<SelectDetail>) =>
   event.detail.files.forEach(upload)
 
+const reject = (event: CustomEvent<RejectDetail>) => {
+  status.value = event.detail.rejected
+    .map(({ file }) => `${file.name} isn't a photo.`)
+    .join(" ")
+}
+
 const remove = (event: CustomEvent<RemoveDetail>) => {
   const { value } = event.detail
   clearInterval(uploads.get(value))
@@ -59,6 +66,7 @@ const remove = (event: CustomEvent<RemoveDetail>) => {
     label="Choose photos"
     multiple
     :status="status"
+    @reject="reject"
     @remove="remove"
     @select="select"
   />

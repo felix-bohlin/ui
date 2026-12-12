@@ -163,6 +163,8 @@ export type { Props as FieldLegendProps } from "../components/FieldLegend/types.
 export type { Props as FieldsetProps } from "../components/Fieldset/types.svelte"
 export type {
   FileUploadItem,
+  RejectDetail,
+  RejectedFile,
   RemoveDetail,
   SelectDetail,
 } from "../components/FileUpload/types"

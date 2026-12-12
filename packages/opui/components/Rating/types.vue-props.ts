@@ -6,3 +6,5 @@ export type Props = BaseProps & {
     | IntrinsicElementAttributes["fieldset"]["lang"]
     | IntrinsicElementAttributes["meter"]["lang"]
 }
+
+export type PropsWithModel = Props & { modelValue?: number | string }

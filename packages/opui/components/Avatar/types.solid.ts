@@ -5,12 +5,8 @@ import type { Component } from "solid-js"
 export type Props = Base.Props<Component<any>> &
   (
     | ({ as?: "div"; href?: never } & ComponentProps<"div">)
-    | ({ as: "button" } & Omit<ComponentProps<"button">, "disabled"> &
-        Base.Named)
-    | ({ as?: "a" | Component<any> } & Omit<
-        ComponentProps<"a">,
-        "href" | "shape"
-      > &
+    | ({ as: "button" } & ComponentProps<"button"> & Base.Named)
+    | ({ as?: "a" | Component<any> } & Omit<ComponentProps<"a">, "shape"> &
         Base.Named)
   )
 

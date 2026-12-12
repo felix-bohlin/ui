@@ -43,7 +43,7 @@ export default function Reactions({
       >
         {pills.map((item, index) => (
           <ToggleButton
-            key={index}
+            key={item.value}
             aria-label={item["aria-label"]}
             checked={!!item.checked}
             className={cx([{ "ui-suggested": quick && !used && index === 0 }])}

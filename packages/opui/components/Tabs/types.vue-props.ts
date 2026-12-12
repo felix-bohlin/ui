@@ -11,6 +11,8 @@ export type Props = BaseProps & {
   role?: IntrinsicElementAttributes["div"]["role"]
 }
 
+export type PropsWithModel = Props & { modelValue?: string }
+
 export type TabsItemProps = BaseTabsItemProps & {
   id?: IntrinsicElementAttributes["input"]["id"]
   value?: IntrinsicElementAttributes["input"]["value"]

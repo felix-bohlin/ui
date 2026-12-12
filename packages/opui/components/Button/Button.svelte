@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { disabledLink, tagAttrs } from "../tag"
+  import { tagAttrs } from "../tag"
   import { defined } from "../attrs"
   import type { Props } from "./types.svelte"
 
@@ -18,9 +18,7 @@
     ...rest
   }: Props = $props()
 
-  const Tag = $derived(
-    disabledLink(as, disabled) ? "a" : as || (href ? "a" : "button"),
-  )
+  const Tag = $derived(as || (href ? "a" : "button"))
 </script>
 
 <svelte:element

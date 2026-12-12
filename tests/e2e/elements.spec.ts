@@ -309,7 +309,8 @@ const ELEMENTS: Scenario[] = [
       await expect(page.getByLabel("Choose photos")).toHaveValue("")
     },
     selector: "opui-file-upload",
-    title: "fires select for the accepted files of a pick and remove for a row",
+    title:
+      "fires select for the accepted files of a pick, reject for the others and remove for a row",
     works: async (page) => {
       const heard = (type: string) =>
         page.evaluate(
@@ -318,10 +319,19 @@ const ELEMENTS: Scenario[] = [
               document.querySelector("opui-file-upload")!.addEventListener(
                 type,
                 (event) => {
-                  const { files, value } = (
-                    event as CustomEvent<{ files?: File[]; value?: string }>
+                  const { files, rejected, value } = (
+                    event as CustomEvent<{
+                      files?: File[]
+                      rejected?: { file: File; reason: string }[]
+                      value?: string
+                    }>
                   ).detail
-                  resolve(files?.map((file) => file.name) ?? [value ?? ""])
+                  resolve(
+                    files?.map((file) => file.name) ??
+                      rejected?.map(
+                        ({ file, reason }) => `${file.name} ${reason}`,
+                      ) ?? [value ?? ""],
+                  )
                 },
                 { once: true },
               )
@@ -330,12 +340,41 @@ const ELEMENTS: Scenario[] = [
         )
       const input = page.getByLabel("Choose photos")
       const selected = heard("select")
+      const rejected = heard("reject")
       await input.setInputFiles([
         { buffer: Buffer.from("text"), mimeType: "text/plain", name: "a.txt" },
         { buffer: Buffer.from("png"), mimeType: "image/png", name: "b.png" },
         { buffer: Buffer.from("png"), mimeType: "image/png", name: "c.png" },
       ])
       expect(await selected).toEqual(["b.png", "c.png"])
+      expect(await rejected).toEqual(["a.txt accept"])
+      await input.evaluate((element: HTMLInputElement) => {
+        element.multiple = false
+      })
+      const single = heard("select")
+      const extra = heard("reject")
+      await input.setInputFiles([
+        { buffer: Buffer.from("png"), mimeType: "image/png", name: "d.png" },
+      ])
+      expect(await single).toEqual(["d.png"])
+      await page.evaluate(() => {
+        const element = document.querySelector("opui-file-upload")!
+        const dataTransfer = new DataTransfer()
+        for (const name of ["e.png", "f.png"]) {
+          dataTransfer.items.add(new File(["png"], name, { type: "image/png" }))
+        }
+        element.dispatchEvent(
+          new DragEvent("drop", {
+            bubbles: true,
+            cancelable: true,
+            dataTransfer,
+          }),
+        )
+      })
+      expect(await extra).toEqual(["f.png multiple"])
+      await input.evaluate((element: HTMLInputElement) => {
+        element.multiple = true
+      })
       await expect(input).toHaveValue("")
       const removed = heard("remove")
       await page.getByRole("button", { name: "Remove kinga.png" }).click()

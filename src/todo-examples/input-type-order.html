@@ -1,0 +1,81 @@
+<p class="todo-note">
+  Why <code>CheckboxInput</code>, <code>RadioInput</code>,
+  <code>SwitchInput</code> and <code>TabsItem</code> filter their attributes on
+  every render, and what moving <code>type</code> after the rest would change.
+  The same four lines of Astro compile differently because a spread that carries
+  <code>type: undefined</code> means something else in each framework.
+</p>
+<div class="todo-compare">
+  <section class="todo-current">
+    <p class="todo-label">Today, type before the rest</p>
+    <pre class="todo-measure">
+&lt;!-- CheckboxInput.astro --&gt;
+&lt;input
+  type="checkbox"
+  data-indeterminate={indeterminate ? "" : undefined}
+  {...rest}
+/&gt;
+
+// CheckboxInput.react.tsx
+&lt;input
+  type="checkbox"
+  data-indeterminate={indeterminate ? "" : undefined}
+  {...defined(rest)}
+/&gt;</pre>
+    <ol class="todo-note">
+      <li>
+        Astro drops an <code>undefined</code> attribute, so a caller's
+        <code>type={undefined}</code> leaves <code>type="checkbox"</code>.
+      </li>
+      <li>
+        In React, Solid, Svelte and Vue a later
+        <code>type: undefined</code> removes it, and the input becomes a text
+        field. So the compiler wraps the rest in <code>defined()</code>, an
+        <code>Object.entries</code>, a filter and a <code>fromEntries</code> per
+        render, and Vue turns off attribute inheritance to bind that filtered
+        copy.
+      </li>
+      <li>
+        The HTML examples read <code>type</code> first:
+        <code>&lt;input type="checkbox" checked name="newsletter" /&gt;</code>.
+      </li>
+    </ol>
+  </section>
+  <section class="todo-fixed">
+    <p class="todo-label">Type after the rest</p>
+    <pre class="todo-measure">
+&lt;!-- CheckboxInput.astro --&gt;
+&lt;input
+  {...rest}
+  type="checkbox"
+  data-indeterminate={indeterminate ? "" : undefined}
+/&gt;
+
+// CheckboxInput.react.tsx
+&lt;input
+  {...rest}
+  type="checkbox"
+  data-indeterminate={indeterminate ? "" : undefined}
+/&gt;</pre>
+    <ol class="todo-note">
+      <li>
+        Whatever the caller passes, <code>type</code> is the component's, so no
+        port needs <code>defined()</code> or its import.
+      </li>
+      <li>
+        The HTML examples read <code>type</code> last, in every checkbox, radio,
+        switch and tab of the examples and blocks:
+        <code>&lt;input checked name="newsletter" type="checkbox" /&gt;</code>,
+        and the parity snapshots are re-recorded.
+      </li>
+      <li>
+        <code>Tabs.astro</code> likewise leaves <code>role</code> in the rest
+        and reads <code>rest.role</code> for its warning.
+      </li>
+    </ol>
+  </section>
+</div>
+<p class="todo-note">
+  The filter costs one small object per input per render, which the census
+  measured as noise next to the bytes of the file (3 to 6%).
+</p>

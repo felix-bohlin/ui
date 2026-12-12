@@ -106,7 +106,25 @@ Each component page lists the files it needs under Installation.
 7. `css/compat.css` Browser fallbacks Optional
 8. `css/utils.css` Screen reader, motion and contrast classes Last
 
-Import them top to bottom. `css/imports.css` holds all but Open Props, and `dist/opui.css`, also on the CDN, all of them.
+Import them top to bottom. `css/imports.css` holds all but Open Props, and so does `dist/opui.css`, in one file that's also on the CDN.
+
+#### Open Props
+
+The tokens started from [Open Props](https://open-props.style/), and the components don't read it. If your own CSS does, load `dist/op.css` next to opui. It needs no other package and holds Open Props in the `libraries` layer, the first one, so it can load before or after opui:
+
+```css
+@import "opui-css/dist/op.css";
+```
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/op.css" />
+```
+
+For only some of it, install `open-props` and import its files into the same layer:
+
+```css
+@import "open-props/src/props.sizes.css" layer(libraries);
+```
 
 ### Pick an install
 
@@ -186,7 +204,7 @@ Then import the files:
 @import "./opui/css/utils.css";
 ```
 
-If your own CSS reads Open Props, import `./opui/dist/op.css` right after `layers.css`.
+If your own CSS reads [Open Props](#open-props), import `./opui/dist/op.css` right after `layers.css`.
 
 The files in the package
 
@@ -239,7 +257,7 @@ One file with everything, in the right cascade layers.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/opui-css@next/dist/opui.css" />
 ```
 
-Use `dist/opui.no-compat.css` without the [browser fallbacks](https://opui.dev/html/guide/browser-support.md#compat), or `dist/opui.baseline-<year>.css` for one Baseline year. Pin an exact version, like `@6.0.0`, for full control.
+Use `dist/opui.no-compat.css` without the [browser fallbacks](https://opui.dev/html/guide/browser-support.md#compat), or `dist/opui.baseline-<year>.css` for one Baseline year. Add `dist/op.css` if your own CSS reads [Open Props](#open-props). Pin an exact version, like `@6.0.0`, for full control.
 
 ### Scripts
 
@@ -318,8 +336,6 @@ import "opui-css/css/imports.css"
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/astro/guide/customizing.md#unlayered-or-your-own-layer).
 
-#### Optional: add the agent skill
-
 #### Use a component
 
 Each prop renders one class.
@@ -347,8 +363,6 @@ import { Button } from "opui-css/astro"
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
-
-### What's in the CSS
 
 ### Import only what you use
 
@@ -457,8 +471,6 @@ export default (eleventyConfig) => {
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/nunjucks/guide/customizing.md#unlayered-or-your-own-layer).
 
-#### Optional: add the agent skill
-
 #### Call a macro
 
 ```html
@@ -495,8 +507,6 @@ eleventyConfig.addPassthroughCopy({
 ```html
 <link rel="stylesheet" href="/material.css" />
 ```
-
-### What's in the CSS
 
 ### Link only what you use
 
@@ -647,8 +657,6 @@ import "opui-css/css/imports.css"
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/react/guide/customizing.md#unlayered-or-your-own-layer).
 
-#### Optional: add the agent skill
-
 #### Use a component
 
 ```tsx
@@ -668,8 +676,6 @@ export default function App() {
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
-
-### What's in the CSS
 
 ### Import only what you use
 
@@ -855,8 +861,6 @@ import "opui-css/css/imports.css"
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/solid/guide/customizing.md#unlayered-or-your-own-layer).
 
-#### Optional: add the agent skill
-
 #### Use a component
 
 ```tsx
@@ -876,8 +880,6 @@ export default function App() {
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
-
-### What's in the CSS
 
 ### Import only what you use
 
@@ -1071,8 +1073,6 @@ bun add opui-css@next svelte@5
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/svelte/guide/customizing.md#unlayered-or-your-own-layer).
 
-#### Optional: add the agent skill
-
 #### Use a component
 
 ```svelte
@@ -1092,8 +1092,6 @@ Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
-
-### What's in the CSS
 
 ### Import only what you use
 
@@ -1313,8 +1311,6 @@ export default defineNuxtConfig({
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/vue/guide/customizing.md#unlayered-or-your-own-layer).
 
-#### Optional: add the agent skill
-
 #### Use a component
 
 ```vue
@@ -1336,8 +1332,6 @@ import { Button } from "opui-css/vue"
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
-
-### What's in the CSS
 
 ### Import only what you use
 

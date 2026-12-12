@@ -629,6 +629,22 @@ const blocksOf = (markdown) =>
           .filter(Boolean),
   )
 
+const headingLevel = (block) => block.match(/^(#+) /)?.[1].length ?? 0
+
+const withoutEmptyHeadings = (blocks) =>
+  blocks.filter((block, index) => {
+    const level = headingLevel(block)
+    if (!level || block.includes("](")) return true
+    const rest = blocks.slice(index + 1)
+    const end = rest.findIndex((next) => {
+      const nextLevel = headingLevel(next)
+      return nextLevel > 0 && nextLevel <= level
+    })
+    return (end < 0 ? rest : rest.slice(0, end)).some(
+      (next) => !headingLevel(next),
+    )
+  })
+
 async function gettingStarted() {
   const seen = new Set()
   const sections = []
@@ -650,7 +666,7 @@ async function gettingStarted() {
       seen.add(block)
       lines.push(block)
     }
-    sections.push(lines.join("\n\n"))
+    sections.push(withoutEmptyHeadings(lines).join("\n\n"))
   }
   return `${compact(
     [

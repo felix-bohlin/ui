@@ -1,6 +1,0 @@
-/*
-* Open Props
-* Import as many props as you need here.
-*/
-@import "open-props/src/index.css" layer(openprops);
-@import "open-props/src/props.colors-oklch-hues.css" layer(openprops);

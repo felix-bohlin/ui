@@ -1,0 +1,369 @@
+@layer components.extended {
+  :where(.ui-control-group) {
+    --_button-inline-size: calc(
+      var(--ui-control-group-button-inline-size, 0px) *
+        (1 - var(--_joined-fraction))
+    );
+    /* button.css > --_accent-tonal */
+    --_divider-accent: var(--ui-surface-tonal);
+    --_divider-border-color: var(--_divider-enabled-border-color);
+    --_divider-disabled-border-color: color-mix(
+      in oklch,
+      var(--_divider-enabled-border-color)
+        calc(var(--ui-state-disabled-opacity) * 100%),
+      transparent
+    );
+    --_divider-enabled-border-color: var(
+      --ui-control-border-color-filled,
+      light-dark(
+        oklch(from var(--_divider-accent) calc(l - 0.1) c h),
+        oklch(from var(--_divider-accent) calc(l + 0.1) c h)
+      )
+    );
+    --_divider-gap: 0px;
+    --_gap: var(--ui-control-group-gap);
+    --_inner-active-radius: var(
+      --ui-control-group-inner-active-radius,
+      var(--ui-control-group-inner-radius, 0px)
+    );
+    --_inner-radius: calc(
+      var(--ui-control-group-inner-radius, 0px) * (1 - var(--_joined-fraction))
+    );
+    --_joined-fraction: clamp(0, -1 * sign(var(--_gap, -1em)), 1);
+    --_overlap: calc(
+      max(var(--ui-border-width), var(--ui-field-border-width)) *
+        var(--_joined-fraction)
+    );
+    --_ring-reach: calc(
+      var(--ui-focus-ring-width) + max(0px, var(--ui-focus-ring-offset))
+    );
+    --_start-border-color: var(--_divider-border-color);
+
+    align-items: end;
+    display: inline-flex;
+    flex-wrap: wrap;
+    inline-size: fit-content;
+    isolation: isolate;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+
+    &:has(
+      > .ui-field:not(.ui-auto-fit)
+        > :where(.ui-field-container)
+        > :where(input, textarea)
+    ) {
+      display: flex;
+      inline-size: auto;
+
+      &
+        > :not(
+          .ui-field:not(.ui-auto-fit):where(
+              :not(:has(> .ui-field-container > select))
+            )
+        ) {
+        flex-grow: 0;
+      }
+    }
+
+    &:has(> .ui-field) {
+      --_gap: initial;
+    }
+
+    & > :is(.ui-button, .ui-field) {
+      --_end-end-radius: var(--_outer-radius);
+      --_end-start-radius: var(--_outer-radius);
+      --_outer-radius: min(var(--_radius), var(--_size) / 2);
+      --_shadow: none;
+      --_start-end-radius: var(--_outer-radius);
+      --_start-start-radius: var(--_outer-radius);
+
+      min-inline-size: 0;
+      scale: none;
+    }
+
+    &:where(:not(.ui-outlined)) > :where(.ui-field) {
+      z-index: 1;
+    }
+
+    @media (hover: hover) {
+      & > :where(.ui-field):hover,
+      &:where(.ui-outlined)
+        > :where(.ui-button):where(
+          :not(:disabled, [aria-disabled="true"])
+        ):hover {
+        z-index: 2;
+      }
+    }
+
+    &
+      > :where(.ui-button, .ui-field):has(
+        [aria-invalid="true"],
+        :user-invalid
+      ) {
+      z-index: 3;
+    }
+
+    & > :where(.ui-button):focus-visible,
+    & > :where(.ui-field):focus-within {
+      z-index: 4;
+    }
+
+    &
+      > :where(.ui-field:not(:has(> .ui-field-container > select))):not(
+        .ui-auto-fit
+      ) {
+      flex: auto;
+    }
+
+    &:not(.ui-overflow-scroll, .ui-overflow-shrink, .ui-vertical)
+      > :where(.ui-field:has(> .ui-field-container > input)):not(.ui-auto-fit) {
+      flex-basis: 0;
+      min-inline-size: 10ch;
+    }
+
+    &:is(.ui-filled, .ui-tonal) {
+      --_start-border-color: var(--_divider-enabled-border-color);
+    }
+
+    &.ui-critical {
+      --_divider-accent: var(--ui-palette-tonal);
+    }
+
+    &.ui-primary {
+      --_divider-accent: var(--ui-primary-tonal, var(--ui-palette-tonal));
+    }
+
+    /* button.css > --_accent */
+    &.ui-filled.ui-critical {
+      --_divider-accent: var(--ui-critical-fill);
+    }
+
+    &.ui-filled.ui-primary {
+      --_divider-accent: var(--ui-primary);
+    }
+
+    &:not(
+      .ui-outlined,
+      :has(
+        > :is(.ui-field)
+          > :is(.ui-end-text, .ui-label, .ui-start-text):not([hidden])
+      )
+    ) {
+      @media (forced-colors: none) {
+        --_divider-gap: calc(var(--ui-border-width) * var(--_joined-fraction));
+        --_start-border-color: transparent;
+
+        &:is(.ui-filled, .ui-tonal) {
+          --_divider-gap: if(
+            not
+              style(--ui-control-border-color-filled): calc(
+                var(--ui-border-width) * var(--_joined-fraction)
+              );
+              else: 0px
+          );
+          --_start-border-color: if(
+            not style(--ui-control-border-color-filled): transparent;
+              else: var(--_divider-enabled-border-color)
+          );
+        }
+      }
+    }
+
+    &:not(.ui-vertical) {
+      column-gap: calc(var(--_divider-gap) + var(--_gap, 0px));
+      column-rule: var(--_divider-gap) solid var(--_divider-border-color);
+      row-gap: var(--ui-space-1);
+
+      &
+        > :nth-child(
+          n + 2 of :is(
+            .ui-button,
+            .ui-field:where(:not(:has(> .ui-field-container > textarea)))
+          ):not([hidden])
+        ) {
+        --_end-start-radius: min(var(--_inner-radius), var(--_outer-radius));
+        --_start-start-radius: min(var(--_inner-radius), var(--_outer-radius));
+
+        &:not(.ui-button) {
+          margin-inline-start: calc(-1 * var(--_divider-gap));
+        }
+      }
+
+      &
+        > :nth-last-child(
+          n + 2 of :is(
+            .ui-button,
+            .ui-field:where(:not(:has(> .ui-field-container > textarea)))
+          ):not([hidden])
+        ) {
+        --_end-end-radius: min(var(--_inner-radius), var(--_outer-radius));
+        --_start-end-radius: min(var(--_inner-radius), var(--_outer-radius));
+
+        margin-inline-end: calc(-1 * var(--_overlap));
+
+        &.ui-button {
+          margin-inline-end: calc(
+            var(--_divider-gap) - var(--_border-width) * var(--_joined-fraction)
+          );
+        }
+      }
+    }
+
+    &.ui-vertical {
+      --_gap: initial;
+
+      align-items: stretch;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      row-gap: calc(var(--_divider-gap) + var(--_gap, 0px));
+      row-rule: var(--_divider-gap) solid var(--_divider-border-color);
+
+      & > :nth-child(n + 2 of :is(.ui-button, .ui-field):not([hidden])) {
+        --_start-end-radius: min(var(--_inner-radius), var(--_outer-radius));
+        --_start-start-radius: min(var(--_inner-radius), var(--_outer-radius));
+
+        &:not(.ui-button) {
+          margin-block-start: calc(-1 * var(--_divider-gap));
+        }
+      }
+
+      & > :nth-last-child(n + 2 of :is(.ui-button, .ui-field):not([hidden])) {
+        --_end-end-radius: min(var(--_inner-radius), var(--_outer-radius));
+        --_end-start-radius: min(var(--_inner-radius), var(--_outer-radius));
+
+        margin-block-end: calc(-1 * var(--_overlap));
+
+        &.ui-button {
+          margin-block-end: calc(
+            var(--_divider-gap) - var(--_border-width) * var(--_joined-fraction)
+          );
+        }
+      }
+
+      & > .ui-button {
+        padding: var(--ui-space-2);
+
+        &:has(> svg:only-child) {
+          padding: var(--ui-space-1);
+        }
+      }
+
+      &:is(.ui-small, .ui-x-small) > .ui-button {
+        padding-block: 0;
+      }
+    }
+
+    &:not(:has(> .ui-button:not(:disabled, [aria-disabled="true"]))) {
+      --_divider-border-color: var(--_divider-disabled-border-color);
+    }
+
+    &.ui-filled:not(.ui-critical, .ui-primary) {
+      --_divider-enabled-border-color: var(
+        --ui-control-border-color-filled,
+        currentColor
+      );
+
+      column-rule-color: transparent;
+      row-rule-color: transparent;
+    }
+
+    /* Button */
+    & > .ui-button {
+      flex: auto;
+      min-inline-size: var(--_button-inline-size);
+
+      @container style(--_gap) {
+        --_start-border-color: var(--_border-color);
+
+        &:active:not(:disabled, [aria-disabled="true"]) {
+          --_inner-radius: var(--_inner-active-radius);
+        }
+      }
+
+      @media (forced-colors: active) {
+        --_border-color: ButtonBorder;
+        --_start-border-color: ButtonBorder;
+
+        &[aria-current="page"] {
+          --_start-border-color: SelectedItem;
+        }
+      }
+
+      &:has(> svg:only-child) {
+        flex: none;
+        min-inline-size: max(var(--_size), var(--_button-inline-size));
+      }
+    }
+
+    &:has(> .ui-field) > .ui-button {
+      --ui-button-radius: var(
+        --ui-field-radius,
+        var(--ui-control-radius, var(--ui-radius))
+      );
+    }
+
+    &.ui-outlined > .ui-button:not(:disabled, [aria-disabled="true"]) {
+      position: relative;
+    }
+
+    &.ui-filled
+      > :is(.ui-button, .ui-field):is(:focus-visible, :has(:focus-visible)) {
+      --_shadow: 0 0 0 var(--ui-focus-ring-offset) var(--ui-surface);
+    }
+
+    &:not(.ui-outlined, .ui-vertical)
+      > .ui-button:not(:focus-visible):nth-child(
+        n + 2 of :is(
+          .ui-button,
+          .ui-field:where(:not(:has(> .ui-field-container > textarea)))
+        ):not([hidden])
+      ) {
+      border-inline-start-color: var(--_start-border-color);
+    }
+
+    &.ui-vertical:not(.ui-outlined)
+      > .ui-button:not(:focus-visible):nth-child(
+        n + 2 of :is(.ui-button, .ui-field):not([hidden])
+      ) {
+      border-block-start-color: var(--_start-border-color);
+    }
+
+    /* Overflow */
+    &.ui-overflow-scroll {
+      flex-wrap: nowrap;
+      margin: calc(-1 * var(--_ring-reach));
+      max-inline-size: calc(100% + var(--_ring-reach) * 2);
+      overflow-block: hidden;
+      overflow-inline: auto;
+      overscroll-behavior-inline: contain;
+      padding: var(--_ring-reach);
+
+      & > * {
+        flex: none;
+      }
+    }
+
+    &.ui-overflow-shrink {
+      flex-wrap: nowrap;
+
+      & > .ui-button {
+        white-space: nowrap;
+
+        &:not(:has(> svg:only-child)) {
+          overflow: hidden;
+        }
+
+        &:not(:has(> *)) {
+          align-content: center;
+          display: block;
+          text-overflow: ellipsis;
+        }
+
+        & > span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    }
+  }
+}

@@ -1,54 +1,174 @@
-@layer components.root {
+@layer components.extended {
   :where(.ui-toggle-group) {
-    --_bg-color: var(--surface-default);
-    --_border-color: var(--border-color);
-    --_border-radius: var(--button-border-radius);
+    --_bg-color: var(--ui-surface);
+    --_border-color: var(--ui-control-border-color, var(--ui-border-color));
+    --_divider-border-width: 0px;
+    --_divider-gap: calc(var(--ui-border-width) * var(--_joined-fraction));
+    --_divider-shadow: none;
+    --_gap: var(--ui-toggle-group-gap);
+    --_inner-active-radius: min(
+      var(
+        --ui-toggle-group-inner-active-radius,
+        var(--ui-toggle-group-inner-radius, 0px)
+      ),
+      var(--_radius)
+    );
+    --_inner-radius: min(
+      var(--ui-toggle-group-inner-radius, 0px),
+      var(--_radius)
+    );
+    --_inner-selected-radius: min(
+      var(
+        --ui-toggle-group-inner-selected-radius,
+        var(--ui-toggle-group-inner-radius, 0px)
+      ),
+      var(--_radius)
+    );
+    --_joined-fraction: clamp(0, -1 * sign(var(--_gap, -1em)), 1);
+    --_radius: min(
+      var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius))),
+      var(--_size) / 2
+    );
+    --_size: var(--ui-button-size);
 
-    background-color: var(--_bg-color);
-    border: 1px solid var(--_border-color);
-    border-radius: var(--_border-radius);
+    background-color: oklch(
+      from var(--_bg-color) l c h / calc(alpha * var(--_joined-fraction))
+    );
+    border-radius: calc(var(--_radius) * var(--_joined-fraction));
+    column-gap: calc(var(--_divider-gap) + var(--_gap, 0px));
+    column-rule: var(--_divider-gap) solid var(--_border-color);
     display: inline-flex;
+    flex-wrap: wrap;
     inline-size: fit-content;
+    isolation: isolate;
+    max-inline-size: 100%;
+    outline: calc(var(--ui-border-width) * var(--_joined-fraction)) solid
+      var(--_border-color);
+    outline-offset: calc(-1 * var(--ui-border-width) * var(--_joined-fraction));
     overflow: hidden;
+    row-gap: calc(var(--_divider-gap) + var(--_gap, 0px));
+    row-rule: var(--_divider-gap) solid var(--_border-color);
 
-    /* Sizes */
-    &.ui-small {
-      .ui-toggle-button {
-        --_size: var(--field-size-small);
-      }
+    /* Toggle button */
+    & > .ui-toggle-button {
+      --_border-color: inherit;
+      border: 0;
+      border-radius: 0;
+      box-shadow: var(--_divider-shadow);
+      flex: auto;
+      margin: 0;
+      scale: none;
+      z-index: -1;
     }
 
     &.ui-x-small {
-      .ui-toggle-button {
-        --_size: var(--field-size-x-small);
+      --_size: var(--ui-button-size-x-small);
+    }
+
+    &.ui-small {
+      --_size: var(--ui-button-size-small);
+    }
+
+    &.ui-large {
+      --_size: var(--ui-button-size-large);
+    }
+
+    &.ui-vertical {
+      --_gap: initial;
+
+      flex-direction: column;
+
+      & > .ui-toggle-button {
+        inline-size: auto;
       }
     }
 
-    /* Toggle button */
-    .ui-toggle-button {
-      border: 0;
-      border-radius: 0;
-      margin: 0;
+    /* Overflow */
+    &.ui-overflow-scroll {
+      flex-wrap: nowrap;
+      overflow-block: hidden;
+      overflow-inline: auto;
+      overscroll-behavior-inline: contain;
+
+      & > .ui-toggle-button {
+        flex: none;
+        inline-size: max-content;
+      }
     }
 
-    &:not(.ui-vertical) {
-      .ui-toggle-button {
-        border-inline-end: 1px solid var(--_border-color);
+    &.ui-overflow-shrink {
+      flex-wrap: nowrap;
 
-        &:last-of-type {
-          border-inline-end: 0;
+      & > .ui-toggle-button {
+        min-inline-size: 0;
+        overflow: hidden;
+        white-space: nowrap;
+
+        &:not(:has(> svg)) {
+          align-content: center;
+          display: block;
+          text-align: center;
+          text-overflow: ellipsis;
+        }
+
+        & > span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        &:has(> svg):not(:has(> span)) {
+          flex: none;
+          min-inline-size: var(--_size);
         }
       }
     }
 
-    &.ui-vertical {
-      flex-direction: column;
+    @media (forced-colors: active) {
+      & > .ui-toggle-button {
+        border-block-start: var(--_divider-border-width) solid CanvasText;
+        border-inline-start: var(--_divider-border-width) solid CanvasText;
+        box-shadow: none;
+        margin-block-start: calc(-1 * var(--_divider-border-width));
+        margin-inline-start: calc(-1 * var(--_divider-border-width));
+        min-block-size: calc(var(--_size) + var(--_divider-border-width));
+        min-inline-size: calc(var(--_size) + var(--_divider-border-width));
+      }
+    }
 
-      .ui-toggle-button {
-        border-block-end: 1px solid var(--_border-color);
+    /* Gap */
+    & > .ui-toggle-button {
+      @container style(--_gap) {
+        --_border-color: revert-layer;
+        --_end-radius: var(--_inner-radius);
+        --_start-radius: var(--_inner-radius);
 
-        &:last-of-type {
-          border-block-end: 0;
+        border: revert-layer;
+        border-end-end-radius: var(--_end-radius);
+        border-end-start-radius: var(--_start-radius);
+        border-start-end-radius: var(--_end-radius);
+        border-start-start-radius: var(--_start-radius);
+        box-shadow: none;
+        margin: 0;
+        min-block-size: revert-layer;
+        min-inline-size: max(
+          var(--_size),
+          var(--ui-toggle-group-button-inline-size, 0px)
+        );
+
+        &:has(:where(input[type="checkbox"], input[type="radio"]):checked) {
+          --_inner-radius: var(--_inner-selected-radius);
+        }
+
+        &:active:not(:has(input:is(:disabled, [aria-disabled="true"]))) {
+          --_inner-radius: var(--_inner-active-radius);
+        }
+
+        &:nth-child(1 of .ui-toggle-button:not([hidden])) {
+          --_start-radius: var(--_radius);
+        }
+
+        &:nth-last-child(1 of .ui-toggle-button:not([hidden])) {
+          --_end-radius: var(--_radius);
         }
       }
     }

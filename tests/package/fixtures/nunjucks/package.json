@@ -1,0 +1,14 @@
+{
+  "name": "opui-fixture-nunjucks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "nunjucks": "catalog:",
+    "opui-css": "workspace:*"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@types/nunjucks": "catalog:",
+    "typescript": "^6.0.3"
+  }
+}

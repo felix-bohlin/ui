@@ -1,0 +1,201 @@
+---
+import { posix } from "node:path"
+import ciSource from "../../../.github/workflows/ci.yml?raw"
+import { inMemory, LEDGERS, summary } from "../../../scripts/ledgers.mjs"
+
+const id = "ratchets"
+
+const sources = import.meta.glob<string>(
+  [
+    "../../../scripts/css-vars-allowlist.json",
+    "../../../scripts/hand-written-components.json",
+    "../../../scripts/hand-written-examples.json",
+    "../../tokens/tier-counts.json",
+    "../../../tests/e2e/a11y-known-violations.json",
+    "../../../tests/unit/__snapshots__/**/*.diff",
+    "../../../tests/unit/example-copy-allowlist.json",
+    "../../../tests/unit/example-coverage-allowlist.json",
+    "../../../tests/unit/framework-diagnostics-allowlist.json",
+    "../../../tests/unit/todo-allowlist.json",
+    "../../../tests/unit/untested-scripts.json",
+  ],
+  { eager: true, import: "default", query: "?raw" },
+)
+
+const ledgers = summary(
+  inMemory(
+    Object.fromEntries(
+      Object.entries(sources).map(([file, source]) => [
+        posix.join("src/components/Release", file),
+        source,
+      ]),
+    ),
+  ),
+)
+
+const groups = [
+  {
+    grows: "never",
+    title: "Only shrink",
+  },
+  {
+    grows: "intended",
+    title: "Grow only in a commit marked",
+    trailer: "Ledger-Change: intended",
+  },
+].map(({ grows, ...heading }) => ({
+  ...heading,
+  ledgers: ledgers.filter((ledger) => ledger.grows === grows),
+}))
+
+const unitOf = (count: number, unit: string) =>
+  count === 1
+    ? unit
+    : unit.endsWith("y")
+      ? `${unit.slice(0, -1)}ies`
+      : `${unit}s`
+
+const historyJob = ciSource.match(
+  /^ {2}history:\n(?: {4,}.*\n|\n)*? {6}- run: (node scripts\/check-ratchets\.mjs .+)$/m,
+)
+if (!historyJob) {
+  throw new Error(
+    "Ratchets.astro: the history job in .github/workflows/ci.yml no longer runs scripts/check-ratchets.mjs",
+  )
+}
+const command = historyJob[1]
+---
+
+<div class="ratchets ui-not-rich-text" id={id}>
+  {groups.map(({ ledgers: group, title, trailer }) => <section
+    class="ratchets-group"
+  >
+    <p class="ratchets-group-title">
+      {title}{trailer && <Fragment> <code>{trailer}</code></Fragment>}
+    </p>
+    <ul class="ratchets-tiles">
+      {group.map(({ count, detail, file, holds, label, unit }) => <li
+        class="ratchets-tile"
+      >
+        <p class="ratchets-label">{label}</p>
+        <p class="ratchets-count">
+          <span class="ratchets-number">{count.toLocaleString("en")}</span>
+          <span class="ratchets-unit">
+            {[unitOf(count, unit), detail].filter(Boolean).join(", ")}
+          </span>
+        </p>
+        <p class="ratchets-holds">{holds}</p>
+        <code class="ratchets-file">
+          {file
+            .split(/(?<=\/)/)
+            .map((segment) => <span class="ratchets-segment">{segment}</span>)}
+        </code>
+      </li>)}
+    </ul>
+  </section>)}
+  <p class="ratchets-ci">
+    The <code>history</code> job in <code>.github/workflows/ci.yml</code> runs
+    <code>{command}</code> on every pull request, against the
+    {Object.keys(LEDGERS).length} lists in <code>scripts/ledgers.mjs</code>.
+  </p>
+</div>
+
+<style is:global>
+  .ratchets {
+    display: grid;
+    gap: var(--ui-space-5);
+    margin-block: var(--ui-space-6);
+  }
+
+  .ratchets-group {
+    display: grid;
+    gap: var(--ui-space-3);
+  }
+
+  .ratchets-group-title {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+    margin: 0;
+  }
+
+  .ratchets-tiles {
+    display: grid;
+    gap: var(--ui-space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ratchets-tile {
+    align-content: start;
+    background-color: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius-large);
+    display: grid;
+    font-family: var(--ui-font-family-body);
+    min-inline-size: 0;
+    padding: var(--ui-space-4);
+    row-gap: var(--ui-space-1);
+  }
+
+  .ratchets-label {
+    color: var(--ui-text-strong);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+    margin: 0;
+  }
+
+  .ratchets-count {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ui-space-2);
+    margin: 0;
+  }
+
+  .ratchets-number {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-heading);
+    font-size: var(--ui-font-size-h3);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ui-font-weight-heading);
+    line-height: 1.1;
+  }
+
+  .ratchets-unit {
+    color: var(--ui-text-subtle);
+    font-size: var(--ui-font-size-caption);
+  }
+
+  .ratchets-holds {
+    color: var(--ui-text);
+    font-size: var(--ui-font-size-small);
+    margin: var(--ui-space-2) 0 0;
+  }
+
+  .ratchets-file {
+    color: var(--ui-text-subtle);
+    font-family: var(--ui-font-family-code);
+    font-size: var(--ui-font-size-caption);
+  }
+
+  .ratchets-segment {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .ratchets-ci {
+    color: var(--ui-text-subtle);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    margin: 0;
+
+    & code {
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

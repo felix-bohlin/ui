@@ -1,0 +1,15 @@
+{
+  "name": "opui-fixture-vue",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "opui-css": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.11",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vue-tsc": "^3.3.14"
+  }
+}

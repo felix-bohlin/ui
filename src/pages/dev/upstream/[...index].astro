@@ -1,0 +1,418 @@
+---
+import { Button, Chip, Copy } from "opui-css/astro"
+import Code from "../../../components/Code.astro"
+import InlineText from "../../../components/Todo/InlineText.astro"
+import Document from "../../../layouts/Document.astro"
+import {
+  STATUSES,
+  caseFiles,
+  fileUrlOf,
+  pageCase,
+  reportOf,
+  searchUrlOf,
+  trackerLabel,
+  upstreamBugs,
+} from "../../../upstream/index"
+import type { UpstreamBug } from "../../../upstream/types"
+import { testPagesEnabled } from "../../../utils/test-pages"
+
+export function getStaticPaths() {
+  if (!testPagesEnabled()) return []
+  return [{ params: { index: undefined } }]
+}
+
+const SEVERITY = {
+  filed: "neutral",
+  "fixed upstream": "success",
+  "needs a repro": "warning",
+  "to comment on": "info",
+  "to file": "critical",
+} as const
+
+const fixedWhen = ({ status, tracks }: UpstreamBug) =>
+  !tracks
+    ? "Nothing in the repo works around it, so nothing fails when it's fixed. Once it has a repro, record it as an expected failure in `tests/expectations.ts` and track that."
+    : "engineBug" in tracks && status === "fixed upstream"
+      ? `\`tests/unit/expectations.test.ts\` fails once Playwright runs the \`fixedIn\` version of \`${tracks.engineBug}\` in \`tests/expectations.ts\`: remove the reason, its uses, its version and this entry.`
+      : "engineBug" in tracks
+        ? `Its repro in \`tests/e2e/engines.spec.ts\`, under \`${tracks.engineBug}\` of \`tests/expectations.ts\`, fails with "expected to fail but passed": remove the reason, its uses and this entry.`
+        : "engineGate" in tracks
+          ? `Nothing fails on its own, since the e2e projects don't run iOS. Once its steps show the expected result on a device, remove the engine gate's \`@supports\` block from \`${tracks.engineGate}\`, its line in \`src/docs/guide/browser-support.astro\` and this entry.`
+          : "test" in tracks
+            ? `"${tracks.test}" in \`tests/unit/tooling-bugs.test.ts\` fails: remove the workaround it names, the test and this entry.`
+            : "diagnostic" in tracks
+              ? `\`tests/unit/framework-diagnostics.test.ts\` fails on the unused \`${tracks.diagnostic}\` in \`tests/unit/framework-diagnostics-allowlist.json\`: remove it and this entry.`
+              : `Nothing fails on its own: the TODO item that starts "${tracks.todo}" says how to check it.`
+
+const actionOf = (bug: UpstreamBug) =>
+  bug.status === "to comment on"
+    ? { href: bug.issues[0].href, label: "Open the report to comment on" }
+    : bug.status === "filed"
+      ? { href: bug.issues[0].href, label: "Open the report" }
+      : bug.status === "to file"
+        ? { href: fileUrlOf(bug), label: "File it" }
+        : undefined
+
+const bugs = upstreamBugs.map((bug) => ({
+  ...bug,
+  action: actionOf(bug),
+  files: caseFiles(bug.id),
+  fixed: fixedWhen(bug),
+  page: pageCase(bug.id) && `/dev/upstream/cases/${bug.id}.html`,
+  report:
+    bug.status === "to comment on" || bug.status === "to file"
+      ? reportOf(bug)
+      : undefined,
+}))
+
+const statuses = Object.entries(STATUSES)
+  .map(([status, description]) => ({
+    bugs: bugs.filter((bug) => bug.status === status),
+    description,
+    severity: SEVERITY[status as UpstreamBug["status"]],
+    status,
+  }))
+  .filter((group) => group.bugs.length > 0)
+---
+
+<Document
+  description="Every bug in a browser engine or a dependency that the library works around, with a minimal test case and a report for each one ready to file upstream."
+  showToc={false}
+  wide
+>
+  <Fragment slot="title">Upstream</Fragment>
+  <p slot="preamble">
+    The bugs in browser engines and dependencies that the library works around
+    or marks as expected failures, from <code>src/upstream/</code>. Each one to
+    file or comment on has a minimal test case and a report ready to paste:
+    search the tracker first, then file it with the copied report, and add the
+    new link to the entry's <code>issues</code> with the status
+    <code>filed</code>. <code>tests/unit/upstream.test.ts</code> keeps the list
+    in step with <code>tests/expectations.ts</code>,
+    <code>tests/unit/tooling-bugs.test.ts</code>, the engine gates of the compat
+    layer and <code>TODO.md</code>.
+  </p>
+
+  <div class="upstream ui-not-rich-text">
+    <div class="upstream-statuses">
+      {statuses.map((group) => <section>
+        <h2 class="upstream-status">
+          <Chip
+            as="span"
+            label={`${group.bugs.length} ${group.status}`}
+            severity={group.severity}
+            size="small"
+            variant="tonal"
+          />
+          <span>{group.description}</span>
+        </h2>
+        <ul>
+          {group.bugs.map((bug) => <li>
+            <a class="ui-link" href={`#${bug.id}`}>{bug.title}</a>
+            {` (${bug.project})`}
+          </li>)}
+        </ul>
+      </section>)}
+    </div>
+
+    {bugs.map((bug) => <article
+      aria-labelledby={`${bug.id}-title`}
+      class="upstream-bug"
+      id={bug.id}
+    >
+      <header>
+        <h2 id={`${bug.id}-title`}>{bug.title}</h2>
+        <p class="upstream-meta">
+          <Chip
+            as="span"
+            label={bug.status}
+            severity={SEVERITY[bug.status]}
+            size="small"
+            variant="tonal"
+          />
+          <span>{`${bug.project}, ${trackerLabel(bug.tracker)}`}</span>
+        </p>
+      </header>
+
+      <p><InlineText links text={bug.summary} /></p>
+
+      <div class="upstream-actions">
+        {bug.report && <Button
+          command="--copy"
+          commandfor={`${bug.id}-report`}
+          size="small"
+          variant="filled"
+          >{bug.status === "to comment on"
+            ? "Copy the comment"
+            : "Copy the report"}</Button
+        >}
+        {bug.status === "to file" && <Button
+          command="--copy"
+          commandfor={`${bug.id}-title-text`}
+          size="small"
+          variant="tonal"
+          >Copy the title</Button
+        >}
+        {bug.action && <Button
+          href={bug.action.href}
+          rel="noopener"
+          size="small"
+          target="_blank"
+          variant="outlined"
+          >{bug.action.label}</Button
+        >}
+        {bug.page && <Button
+          href={bug.page}
+          rel="noopener"
+          size="small"
+          target="_blank"
+          variant="outlined"
+          >Open the test case</Button
+        >}
+      </div>
+      {bug.report && <Copy id={`${bug.id}-report`}>
+        <textarea hidden readonly>{bug.report}</textarea>
+      </Copy>}
+      {bug.status === "to file" && <Copy id={`${bug.id}-title-text`}>
+        <textarea hidden readonly>{bug.title}</textarea>
+      </Copy>}
+
+      <dl class="upstream-facts">
+        <div>
+          <dt>Seen in</dt>
+          <dd><InlineText text={bug.seenIn} /></dd>
+        </div>
+        <div>
+          <dt>Impact</dt>
+          <dd><InlineText links text={bug.impact} /></dd>
+        </div>
+        {bug.fix && <div>
+          <dt>Suggested fix</dt>
+          <dd><InlineText links text={bug.fix} /></dd>
+        </div>}
+        {bug.search.length > 0 && <div>
+          <dt>Search first</dt>
+          <dd>
+            <ul class="upstream-inline">
+              {bug.search.map((term) => <li>
+                <a
+                  class="ui-link"
+                  href={searchUrlOf(bug.tracker, term)}
+                  rel="noopener"
+                  target="_blank"
+                  ><code>{term}</code></a
+                >
+              </li>)}
+            </ul>
+          </dd>
+        </div>}
+        {bug.issues.length > 0 && <div>
+          <dt>Reports</dt>
+          <dd>
+            <ul>
+              {bug.issues.map((issue) => <li>
+                <a
+                  class="ui-link"
+                  href={issue.href}
+                  rel="noopener"
+                  target="_blank"
+                  >{issue.href.replace(/^https:\/\//, "")}</a
+                >: <InlineText text={issue.note} />
+              </li>)}
+            </ul>
+          </dd>
+        </div>}
+        <div>
+          <dt>Workaround</dt>
+          <dd><InlineText links text={bug.workaround} /></dd>
+        </div>
+        <div>
+          <dt>Once fixed</dt>
+          <dd><InlineText text={bug.fixed} /></dd>
+        </div>
+      </dl>
+
+      {bug.files.length > 0 && <section class="upstream-case">
+        <h3>Test case</h3>
+        {bug.files.map((file) => <div class="upstream-file">
+          <p class="upstream-file-head">
+            <code>{file.name}</code>
+            <a
+              class="ui-link"
+              download={file.name.split("/").at(-1)}
+              href={`data:text/plain;charset=utf-8,${encodeURIComponent(file.code)}`}
+              >Download</a
+            >
+          </p>
+          <Code code={file.code} lang={file.language} />
+        </div>)}
+      </section>}
+
+      {bug.steps && <section>
+        <h3>Steps to reproduce</h3>
+        <ol>
+          {bug.steps.map((step) => <li><InlineText links text={step} /></li>)}
+        </ol>
+      </section>}
+      {bug.expected && <section>
+        <h3>Expected result</h3>
+        <p><InlineText text={bug.expected} /></p>
+      </section>}
+      {bug.actual && <section>
+        <h3>Actual result</h3>
+        <p><InlineText text={bug.actual} /></p>
+      </section>}
+
+      {bug.report && <details class="upstream-preview">
+        <summary>
+          {bug.status === "to comment on" ? "The comment" : "The report"} as it
+          will be copied
+        </summary>
+        <pre>{bug.report}</pre>
+      </details>}
+    </article>)}
+  </div>
+</Document>
+
+<style>
+  .upstream {
+    display: grid;
+    gap: var(--size-6);
+
+    h2 {
+      font-size: var(--ui-font-size-large);
+      margin: 0;
+    }
+
+    h3 {
+      font-size: var(--font-size-2);
+      margin: 0 0 var(--size-2);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .upstream-statuses {
+    display: grid;
+    gap: var(--size-4);
+
+    ul {
+      margin: var(--size-2) 0 0;
+    }
+  }
+
+  .upstream .upstream-status {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-5);
+    gap: var(--size-2);
+  }
+
+  .upstream-facts {
+    display: grid;
+    gap: var(--size-2) var(--size-4);
+    grid-template-columns: max-content minmax(0, 1fr);
+    margin: 0;
+
+    > div {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    dt {
+      font-weight: var(--font-weight-6);
+    }
+
+    dd {
+      margin: 0;
+    }
+
+    ul {
+      margin: 0;
+      padding-inline-start: var(--size-4);
+    }
+
+    @container (inline-size < 36rem) {
+      grid-template-columns: minmax(0, 1fr);
+
+      > div {
+        gap: var(--size-1);
+      }
+    }
+  }
+
+  .upstream-bug {
+    border-block-start: var(--ui-border-width) solid var(--ui-border-color);
+    display: grid;
+    gap: var(--size-4);
+    min-inline-size: 0;
+    padding-block-start: var(--size-5);
+    scroll-margin-block-start: var(--size-8);
+
+    header {
+      display: grid;
+      gap: var(--size-2);
+    }
+  }
+
+  .upstream-meta {
+    align-items: center;
+    color: var(--ui-text);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+  }
+
+  .upstream-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+  }
+
+  .upstream-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-1) var(--size-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .upstream-case {
+    display: grid;
+    gap: var(--size-3);
+    min-inline-size: 0;
+  }
+
+  .upstream-file {
+    display: grid;
+    gap: var(--size-1);
+    min-inline-size: 0;
+  }
+
+  .upstream-file-head {
+    align-items: baseline;
+    display: flex;
+    gap: var(--size-3);
+    justify-content: space-between;
+  }
+
+  .upstream-preview {
+    min-inline-size: 0;
+
+    pre {
+      background: var(--ui-surface-tonal);
+      border-radius: var(--ui-radius);
+      font-size: var(--font-size-0);
+      margin: var(--size-2) 0 0;
+      overflow: auto;
+      padding: var(--size-3);
+      white-space: pre-wrap;
+    }
+  }
+</style>

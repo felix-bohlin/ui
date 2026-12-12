@@ -1,0 +1,7 @@
+<!doctype html>
+<a download="export.csv" href="data:text/csv,a%2Cb">Export</a>
+<script>
+  navigation.addEventListener("navigate", (event) => {
+    console.log(`navigate: downloadRequest ${JSON.stringify(event.downloadRequest)} (expected one line, with "export.csv")`)
+  })
+</script>

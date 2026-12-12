@@ -593,6 +593,11 @@
     "kind": "optional",
     "type": "number"
   },
+  "--ui-field-padding-inline-x-small": {
+    "fallback": "var(--ui-field-padding-inline-small, var(--ui-field-padding-inline, var(--ui-space-2)))",
+    "kind": "optional",
+    "type": "dimension"
+  },
   "--ui-field-padding-inline-small": {
     "fallback": "var(--ui-field-padding-inline, var(--ui-space-2))",
     "kind": "optional",
@@ -813,6 +818,11 @@
   },
   "--ui-font-size-900": {
     "kind": "declared",
+    "type": "dimension"
+  },
+  "--ui-font-size-control-x-small": {
+    "fallback": "var(--ui-font-size-caption)",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-font-size-control-small": {
@@ -1073,6 +1083,18 @@
     "kind": "declared",
     "type": "dimension"
   },
+  "--ui-space-9": {
+    "kind": "declared",
+    "type": "dimension"
+  },
+  "--ui-space-10": {
+    "kind": "declared",
+    "type": "dimension"
+  },
+  "--ui-space-11": {
+    "kind": "declared",
+    "type": "dimension"
+  },
   "--ui-space-12": {
     "kind": "declared",
     "type": "dimension"
@@ -1106,6 +1128,11 @@
     "kind": "switch"
   },
   "--ui-control-icon-size": {
+    "kind": "optional",
+    "perComponent": true,
+    "type": "dimension"
+  },
+  "--ui-control-radius-x-small": {
     "kind": "optional",
     "perComponent": true,
     "type": "dimension"
@@ -1202,6 +1229,11 @@
     "kind": "declared",
     "type": "dimension"
   },
+  "--ui-avatar-size-x-small": {
+    "fallback": "var(--ui-control-size-x-small)",
+    "kind": "optional",
+    "type": "dimension"
+  },
   "--ui-avatar-size-small": {
     "fallback": "var(--ui-control-size-small)",
     "kind": "optional",
@@ -1294,6 +1326,11 @@
     "fallback": "var(--ui-surface)",
     "kind": "optional",
     "type": "color"
+  },
+  "--ui-avatar-font-size-x-small": {
+    "fallback": "var(--ui-font-size-caption)",
+    "kind": "optional",
+    "type": "dimension"
   },
   "--ui-avatar-font-size-small": {
     "fallback": "var(--ui-font-size-small)",

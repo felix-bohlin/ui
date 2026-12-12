@@ -111,7 +111,7 @@ export const whatsNew = {
   ],
   avatar: [
     `Themes can set <a href="#api"><code>--ui-avatar-size</code></a> for the default size, as the shadcn theme does.`,
-    `Themes can set <a href="#api"><code>--ui-avatar-bg-color</code></a>, <code>--ui-avatar-text-color</code> and <code>--ui-avatar-border-color</code> for a ring, and the small and large sizes and the letter sizes, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-avatar-bg-color</code></a>, <code>--ui-avatar-text-color</code> and <code>--ui-avatar-border-color</code> for a ring, and the x-small, small and large sizes and the letter sizes, as the brutalist theme does.`,
     routed(
       (link) =>
         `A link avatar takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
@@ -228,7 +228,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
     `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-selected-bg-color</code> and <code>--ui-button-selected-text-color</code> for their current page, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-edge: shade</code></a> for a bottom edge in each button's own fill, as the govuk theme does, and <code>--ui-button-text-padding-inline</code> and <code>--ui-button-icon-padding-inline</code> for the padding of text buttons and beside an icon, as the material and brutalist themes do.`,
-    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> and <code>--ui-font-size-control-small</code> for large and small buttons, <code>--ui-control-radius</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for their corners, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for the fill and icons of every control at once, as the bootstrap, brutalist, material and shadcn themes do.`,
+    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a>, <code>--ui-font-size-control-small</code> and <code>--ui-font-size-control-x-small</code> for large, small and x-small buttons, <code>--ui-control-radius</code>, <code>--ui-control-radius-x-small</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for their corners, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for the fill and icons of every control at once, as the bootstrap, brutalist, material and shadcn themes do.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> and <code>--_min-height</code> is <code>--_size</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `The <a href="#file-upload">file input</a> takes <code>--ui-field-shadow</code> and <code>--ui-radius-small</code> like other fields.`,
@@ -872,7 +872,7 @@ export const whatsNew = {
     },
     `Placeholders and helper text read <a href="#api"><code>--ui-text-subtle</code></a>. Themes can set <code>--ui-field-bg-color</code>, <code>--ui-field-padding-inline</code>, <code>--ui-field-padding-inline-large</code> and <code>--ui-field-placeholder-text-color</code>.`,
     `Themes can set <a href="#api"><code>--ui-field-gap</code></a> for the space around the control, <code>--ui-field-line-height</code> for its text, and <code>--ui-field-accent</code> for the border of a field the pointer focused and the caret, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-helper-invalid-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and material themes do.`,
+    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-padding-inline-x-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-helper-invalid-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-font-size-control-x-small</code>, <code>--ui-control-radius-x-small</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and material themes do.`,
     components(
       `<a href="#hidden-label">Hidden label</a> with <code>hideLabel</code>.`,
     ),
@@ -1586,7 +1586,7 @@ export const whatsNew = {
     },
   ],
   toggle: [
-    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> and <code>--ui-font-size-control-small</code> for large and small toggle buttons, as the bootstrap theme does, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for every control at once. With <code>--ui-button-hover: none</code>, toggle buttons keep their fill on hover.`,
+    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a>, <code>--ui-font-size-control-small</code> and <code>--ui-font-size-control-x-small</code> for large, small and x-small toggle buttons, as the bootstrap theme does, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for every control at once. With <code>--ui-button-hover: none</code>, toggle buttons keep their fill on hover.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade unchecked disabled toggle buttons like checked ones and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-toggle-button-hover-bg-color</code></a>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code> and <code>--ui-toggle-button-gap</code>, as the brutalist theme does.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> on <code>ToggleGroup</code> (<a href="#under-the-hood">Under the hood</a>).`,

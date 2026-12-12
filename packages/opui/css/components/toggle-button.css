@@ -175,7 +175,10 @@
 
     &.ui-x-small,
     :where(.ui-toggle-group.ui-x-small) > & {
-      --_font-size: var(--ui-font-size-caption);
+      --_font-size: var(
+        --ui-font-size-control-x-small,
+        var(--ui-font-size-caption)
+      );
       --_size: var(--ui-button-size-x-small);
     }
 

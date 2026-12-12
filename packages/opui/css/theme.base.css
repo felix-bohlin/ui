@@ -109,6 +109,7 @@
     --ui-font-size-700: 2rem;
     --ui-font-size-800: 2.5rem;
     --ui-font-size-900: 3.5rem;
+    /* --ui-font-size-control-x-small: var(--ui-font-size-caption); */
     /* --ui-font-size-control-small: var(--ui-font-size-small); */
     /* Example: --ui-font-size-control-large: var(--ui-font-size-control); */
 
@@ -165,6 +166,7 @@
     /* --ui-field-group-gap: var(--ui-space-5); */
     /* Example: --ui-field-helper-invalid-font-weight: var(--ui-font-weight-label); */
     /* --ui-field-line-height: var(--ui-line-height-tight); */
+    /* --ui-field-padding-inline-x-small: var(--ui-field-padding-inline-small); */
     /* --ui-field-padding-inline-small: var(--ui-field-padding-inline); */
     /* --ui-field-padding-inline: var(--ui-space-2); */
     /* --ui-field-padding-inline-large: var(--ui-space-4); */
@@ -194,6 +196,7 @@
     /* Avatar */
     /* --ui-avatar-bg-color: var(--ui-primary); */
     /* --ui-avatar-border-color: var(--ui-surface); */
+    /* --ui-avatar-font-size-x-small: var(--ui-font-size-caption); */
     /* --ui-avatar-font-size-small: var(--ui-font-size-small); */
     /* --ui-avatar-font-size: var(--ui-font-size-body); */
     /* --ui-avatar-font-size-large: var(--ui-font-size-large); */
@@ -722,6 +725,9 @@
     --ui-space-6: calc(1.5rem * var(--ui-space-scale));
     --ui-space-7: calc(1.75rem * var(--ui-space-scale));
     --ui-space-8: calc(2rem * var(--ui-space-scale));
+    --ui-space-9: calc(2.25rem * var(--ui-space-scale));
+    --ui-space-10: calc(2.5rem * var(--ui-space-scale));
+    --ui-space-11: calc(2.75rem * var(--ui-space-scale));
     --ui-space-12: calc(3rem * var(--ui-space-scale));
 
     /* Controls */
@@ -732,6 +738,7 @@
     /* Example: --ui-control-border-color-filled: oklch(0 0 0); */
     /* --ui-control-disabled: gray; */
     /* Example: --ui-control-icon-size: var(--ui-icon-size); */
+    /* Example: --ui-control-radius-x-small: var(--ui-radius); */
     /* Example: --ui-control-radius-small: var(--ui-radius); */
     /* --ui-control-radius: var(--ui-radius); */
     /* Example: --ui-control-radius-large: var(--ui-radius); */
@@ -758,6 +765,7 @@
     --ui-chip-size: var(--ui-control-size-small);
     --ui-chip-size-large: var(--ui-control-size);
 
+    /* --ui-avatar-size-x-small: var(--ui-control-size-x-small); */
     /* --ui-avatar-size-small: var(--ui-control-size-small); */
     /* --ui-avatar-size: var(--ui-control-size); */
     /* --ui-avatar-size-large: var(--ui-control-size-large); */

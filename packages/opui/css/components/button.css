@@ -350,9 +350,19 @@
     /* Sizes */
     &.ui-x-small,
     :where(.ui-control-group.ui-x-small) > & {
-      --_font-size: var(--ui-font-size-caption);
+      --_font-size: var(
+        --ui-font-size-control-x-small,
+        var(--ui-font-size-caption)
+      );
       --_icon-padding-inline: calc(var(--_padding-inline) * 0.75);
       --_padding-inline: var(--ui-button-padding-inline-x-small, 1ex);
+      --_radius: var(
+        --ui-control-radius-x-small,
+        var(
+          --ui-control-radius-small,
+          var(--ui-button-radius, var(--ui-control-radius, var(--ui-radius)))
+        )
+      );
       --_size: var(--ui-button-size-x-small);
       padding-block: 0;
     }

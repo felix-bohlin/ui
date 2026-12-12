@@ -19,7 +19,7 @@ export default {
     },
     "--ui-palette-source": {
       description: {
-        note: "Set it to replace those two primitives. Any color works: the palette keeps its oklch hue, scales its chroma and sets the lightness per step. See [Palette](/guide/theming#palette).",
+        note: "Set it to replace those two primitives. Any color works: the palette keeps its oklch hue, scales its chroma and sets the lightness per step. Write its hue as `var(--ui-palette-hue)`, like `oklch(0.5 0.13 var(--ui-palette-hue))`, and set the hue on `html`, so a `.ui-scope` with `--ui-palette-hue` still changes it. See [Palette](/guide/theming#palette).",
         unset:
           "`theme.palette.css` builds it from `--ui-palette-hue` and `--ui-palette-chroma`: `oklch(58% 0.105 222.8)` by default",
         what: "The source color the palette is derived from",

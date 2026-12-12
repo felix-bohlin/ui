@@ -46,13 +46,13 @@ No build step? [Copy the files](https://opui.dev/html/guide/getting-started.md#m
 
 #### Optional: add the agent skill
 
-Working with an AI agent? This copies the opui skill into `.claude/skills/opui`, so your agent knows the components and the theme:
+Working with an AI agent? This copies the opui skill into your project, so your agent knows the components and the theme:
 
 ```sh
 npx opui-css skill
 ```
 
-For another agent, pass its skills folder with `--dir`.
+It writes `.agents/skills/opui`, which most agents read, and `.claude/skills/opui` too in a Claude Code project. For another agent, pass its skills folder with `--dir`.
 
 #### Write the classes
 
@@ -87,7 +87,7 @@ import "opui-css/css/imports.css"
 import "./theme.css"
 ```
 
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/html/guide/customizing.md#example-themes), loaded the same way:
 
 ```ts
 import "opui-css/themes/material.css"
@@ -361,7 +361,7 @@ import { Button } from "opui-css/astro"
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/astro/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 
@@ -497,7 +497,7 @@ Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own
 <link rel="stylesheet" href="/theme.css" />
 ```
 
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
 
 ```js
 eleventyConfig.addPassthroughCopy({
@@ -675,7 +675,7 @@ export default function App() {
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/react/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 
@@ -880,7 +880,7 @@ export default function App() {
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/solid/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 
@@ -1093,7 +1093,7 @@ Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/svelte/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 
@@ -1334,7 +1334,7 @@ import { Button } from "opui-css/vue"
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
-Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. Or start from one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
+Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
 

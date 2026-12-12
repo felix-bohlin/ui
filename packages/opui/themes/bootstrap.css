@@ -140,7 +140,16 @@
     --ui-menu-padding-block: var(--ui-space-2);
     --ui-neutral: oklch(0.558 0.016 245);
     --ui-on-inverse: light-dark(oklch(1 0 0), oklch(0.262 0.01 248));
-    --ui-on-primary: oklch(1 0 0);
+    --ui-on-primary: color(
+      from
+        color(
+          from var(--ui-primary) srgb clamp(0, r, 1) clamp(0, g, 1)
+            clamp(0, b, 1)
+        )
+        xyz-d65 calc(0.9505 * clamp(0, (0.18333 - y) * 100000, 1))
+        clamp(0, (0.18333 - y) * 100000, 1)
+        calc(1.089 * clamp(0, (0.18333 - y) * 100000, 1))
+    );
     --ui-on-selected: var(--ui-on-primary);
     --ui-palette-source: oklch(0.578 0.228 var(--ui-palette-hue));
     --ui-primary-source: var(--ui-palette-source);

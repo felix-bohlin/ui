@@ -18,7 +18,7 @@ const listProblems = (files: string[], entries: Omit<Entry, "href">[]) => {
       .filter((file) => !entries.some((entry) => entry.file === file))
       .map(
         (file) =>
-          `${file} has no entry in scripts in ${DATA}: add its label, what it does, the page that documents it and what's missing without it`,
+          `${file} has no entry in scripts in ${DATA}: add its label, what it does, the page that documents it and a plain tip for the script chip`,
       ),
     ...entries
       .filter((entry) => !files.includes(entry.file))

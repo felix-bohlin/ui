@@ -17,14 +17,14 @@ const names = scripts.map(({ file }) => code(file.replace(/^elements\//, "")))
 const label = formatInline(
   `${scripts.length > 1 ? "Scripts" : "Script"}: ${names.join(", ")}`,
 )
-const one = scripts.length === 1
-const how =
+const files = scripts.map(({ file }) => code(`opui-css/${file}`)).join(" and ")
+const how = formatInline(
   framework === "html"
-    ? `Import ${one ? "it" : "them"} on the page.`
+    ? `Import ${files}.`
     : framework === "nunjucks"
-      ? `Load ${one ? "it" : "them"} on the page.`
-      : "Loaded for you."
-const without = `Without ${one ? "it" : "them"}: ${scripts.map((script) => script.without).join(", ")}.`
+      ? `Load ${files} on the page.`
+      : "The component loads it for you.",
+)
 ---
 
 <Tooltip id={tooltipId} class="script-tooltip">
@@ -43,9 +43,9 @@ const without = `Without ${one ? "it" : "them"}: ${scripts.map((script) => scrip
     <Fragment slot="label" set:html={label} />
   </Chip>
   <TooltipContent>
-    <strong class="tooltip-heading">Needs JavaScript</strong>
-    <span class="tooltip-line">{how}</span>
-    <span class="tooltip-line">{without}</span>
+    <strong class="tooltip-heading">Uses JavaScript</strong>
+    <span class="tooltip-line" set:html={how} />
+    {scripts.map(({ tip }) => <span class="tooltip-line">{tip}</span>)}
   </TooltipContent>
 </Tooltip>
 

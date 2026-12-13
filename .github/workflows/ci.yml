@@ -158,9 +158,11 @@ jobs:
       matrix:
         include:
           - project: light
-            shard: 1/2
+            shard: 1/3
           - project: light
-            shard: 2/2
+            shard: 2/3
+          - project: light
+            shard: 3/3
           - project: dark
             shard: 1/1
     steps:

@@ -266,17 +266,19 @@ A few features need a script in plain HTML:
 | Feature | Import | What it does |
 | --- | --- | --- |
 | [Character count](https://opui.dev/html/components/field.md#character-count) | `opui-css/elements/character-count.js` | Counts the characters left, in a Field |
+| [Close on click](https://opui.dev/html/components/menu.md#basics) | `opui-css/elements/menu.js` | Closes a menu on a click on a link, submit or reset item |
 | [Close on navigate](https://opui.dev/html/components/drawer.md#navigation) | `opui-css/elements/close-on-navigate.js` | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates |
 | [Combobox](https://opui.dev/html/components/combobox.md) | `opui-css/elements/combobox.js` | Filters a field's suggestions into a listbox as you type |
 | [Copy](https://opui.dev/html/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
 | [Dismissible callout](https://opui.dev/html/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
-| [File upload](https://opui.dev/html/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
+| [File upload](https://opui.dev/html/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files, `remove` for a file's remove button and `reject` for files it left out |
 | [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | `opui-css/elements/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
-| [Step button](https://opui.dev/html/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
 | [Password toggle](https://opui.dev/html/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
 | [Reactions](https://opui.dev/html/components/message.md#saving-reactions) | `opui-css/elements/reactions.js` | Asks your server before a reaction changes |
 | [Select all](https://opui.dev/html/components/checkbox.md#select-all) | `opui-css/elements/select-all.js` | Checks or clears a group of checkboxes from one |
 | [Sortable table](https://opui.dev/html/components/table.md#sorting) | `opui-css/elements/sortable-table.js` | Sorts the rows by a column |
+| [Step button](https://opui.dev/html/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
+| [Swipe to close](https://opui.dev/html/components/drawer.md#swipe-to-close) | `opui-css/elements/drawer-swipe.js` | Closes a drawer at the top or bottom when it's swiped toward its edge |
 | [Toast](https://opui.dev/html/components/toast.md) | `opui-css/elements/toaster.js` | Shows toasts and dismisses them |
 
 Without a bundler, add this import map to the `head`:
@@ -573,17 +575,19 @@ The macros render markup only. A few features need a script:
 | Feature | Import | What it does |
 | --- | --- | --- |
 | [Character count](https://opui.dev/nunjucks/components/field.md#character-count) | `opui-css/elements/character-count.js` | Counts the characters left, in a Field |
+| [Close on click](https://opui.dev/nunjucks/components/menu.md#basics) | `opui-css/elements/menu.js` | Closes a menu on a click on a link, submit or reset item |
 | [Close on navigate](https://opui.dev/nunjucks/components/drawer.md#navigation) | `opui-css/elements/close-on-navigate.js` | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates |
 | [Combobox](https://opui.dev/nunjucks/components/combobox.md) | `opui-css/elements/combobox.js` | Filters a field's suggestions into a listbox as you type |
 | [Copy](https://opui.dev/nunjucks/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
 | [Dismissible callout](https://opui.dev/nunjucks/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
-| [File upload](https://opui.dev/nunjucks/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
+| [File upload](https://opui.dev/nunjucks/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files, `remove` for a file's remove button and `reject` for files it left out |
 | [Indeterminate checkbox](https://opui.dev/nunjucks/components/checkbox.md#indeterminate) | `opui-css/elements/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
-| [Step button](https://opui.dev/nunjucks/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
 | [Password toggle](https://opui.dev/nunjucks/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
 | [Reactions](https://opui.dev/nunjucks/components/message.md#saving-reactions) | `opui-css/elements/reactions.js` | Asks your server before a reaction changes |
 | [Select all](https://opui.dev/nunjucks/components/checkbox.md#select-all) | `opui-css/elements/select-all.js` | Checks or clears a group of checkboxes from one |
 | [Sortable table](https://opui.dev/nunjucks/components/table.md#sorting) | `opui-css/elements/sortable-table.js` | Sorts the rows by a column |
+| [Step button](https://opui.dev/nunjucks/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
+| [Swipe to close](https://opui.dev/nunjucks/components/drawer.md#swipe-to-close) | `opui-css/elements/drawer-swipe.js` | Closes a drawer at the top or bottom when it's swiped toward its edge |
 | [Toast](https://opui.dev/nunjucks/components/toast.md) | `opui-css/elements/toaster.js` | Shows toasts and dismisses them |
 
 Without a bundler, copy the scripts to your site:

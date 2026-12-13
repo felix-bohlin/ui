@@ -1,0 +1,79 @@
+---
+import { Chip, Tooltip, TooltipContent } from "opui-css/astro"
+import type { pageScripts } from "../utils/element-scripts"
+import type { FrameworkId } from "../utils/framework"
+import { formatInline } from "../utils/format-inline"
+import Script from "./icons/Script.astro"
+
+type Props = {
+  framework: FrameworkId
+  scripts: ReturnType<typeof pageScripts>
+}
+
+const { framework, scripts } = Astro.props
+const tooltipId = Astro.locals.$id("scripts")
+const code = (text: string) => "`" + text + "`"
+const names = scripts.map(({ file }) => code(file.replace(/^elements\//, "")))
+const label = formatInline(
+  `${scripts.length > 1 ? "Scripts" : "Script"}: ${names.join(", ")}`,
+)
+const one = scripts.length === 1
+const how =
+  framework === "html"
+    ? `Import ${one ? "it" : "them"} on the page.`
+    : framework === "nunjucks"
+      ? `Load ${one ? "it" : "them"} on the page.`
+      : "Loaded for you."
+const without = `Without ${one ? "it" : "them"}: ${scripts.map((script) => script.without).join(", ")}.`
+---
+
+<Tooltip id={tooltipId} class="script-tooltip">
+  <Chip
+    as="button"
+    type="button"
+    multiline
+    size="small"
+    variant="outlined"
+    class="script-chip"
+    interestfor={tooltipId}
+    commandfor={tooltipId}
+    command="toggle-popover"
+  >
+    <Script slot="start" />
+    <Fragment slot="label" set:html={label} />
+  </Chip>
+  <TooltipContent>
+    <strong class="tooltip-heading">Needs JavaScript</strong>
+    <span class="tooltip-line">{how}</span>
+    <span class="tooltip-line">{without}</span>
+  </TooltipContent>
+</Tooltip>
+
+<style>
+  .script-chip {
+    cursor: help;
+
+    :global(svg) {
+      color: var(--ui-text);
+    }
+  }
+
+  .script-tooltip {
+    max-inline-size: 100%;
+  }
+
+  .script-tooltip :global(.ui-floating) {
+    max-inline-size: 20rem;
+    text-align: start;
+  }
+
+  .tooltip-heading,
+  .tooltip-line {
+    display: block;
+  }
+
+  .tooltip-heading,
+  .tooltip-line:not(:last-child) {
+    margin-block-end: var(--size-1);
+  }
+</style>

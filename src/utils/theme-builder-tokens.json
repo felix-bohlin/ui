@@ -1382,6 +1382,11 @@
     "kind": "optional",
     "type": "color"
   },
+  "--ui-breadcrumb-font-size-small": {
+    "fallback": "var(--ui-font-size-small)",
+    "kind": "optional",
+    "type": "dimension"
+  },
   "--ui-breadcrumb-font-size": {
     "fallback": "var(--ui-font-size-body)",
     "kind": "optional",

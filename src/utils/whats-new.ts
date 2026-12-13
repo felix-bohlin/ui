@@ -214,7 +214,7 @@ export const whatsNew = {
     `Text on a primary <a href="#colors">badge</a> reads <code>--ui-on-primary</code>.`,
   ],
   breadcrumb: [
-    `Themes can set <a href="#api"><code>--ui-breadcrumb-font-size</code></a> and <code>--ui-breadcrumb-text-color</code>, as the govuk and shadcn themes do.`,
+    `Themes can set <a href="#api"><code>--ui-breadcrumb-font-size</code></a>, <code>--ui-breadcrumb-font-size-small</code> and <code>--ui-breadcrumb-text-color</code>, as the govuk and shadcn themes do.`,
     `New: a <a href="#basics">Breadcrumb</a> shows where the page sits in a hierarchy, and long trails can <a href="#overflow">scroll, shrink</a> or <a href="#overflow-menu">collapse into a menu</a>.`,
   ],
   button: [

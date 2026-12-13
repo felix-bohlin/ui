@@ -14,6 +14,7 @@
     --ui-border-color: light-dark(oklch(0.851 0 0), oklch(0.404 0 0));
     --ui-border-color-raised: var(--ui-border-color);
     --ui-breadcrumb-font-size: var(--ui-font-size-small);
+    --ui-breadcrumb-font-size-small: var(--ui-font-size-caption);
     --ui-breadcrumb-text-color: var(--ui-text);
     --ui-button-accent: var(--ui-text-strong);
     --ui-button-accent-filled: oklch(0.514 0.11 161);

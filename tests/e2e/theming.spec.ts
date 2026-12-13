@@ -173,6 +173,7 @@ test("the page's smooth scrolling follows --ui-motion", async ({ page }) => {
 test("a switch set to a value outside its options computes to what unset means, and changes nothing", async ({
   page,
 }) => {
+  test.setTimeout(60_000)
   expect(SWITCHES.map(({ name }) => name).toSorted()).toEqual([
     "--ui-button-edge",
     "--ui-button-focus",

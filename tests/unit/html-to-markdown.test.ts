@@ -27,3 +27,11 @@ test("keeps the first file of a code group without tabs", async () => {
     ),
   ).toBe("```css\na {}\n```")
 })
+
+test("drops the summary of the Usage accordion, which repeats the section heading", async () => {
+  expect(
+    await markdown(
+      '<section id="usage"><h2>Usage</h2><details class="ui-accordion component-usage"><summary><span>Usage <span>When to use it, and what to use instead</span></span></summary><div class="ui-content"><h3>When to use</h3><ul><li>A value.</li></ul></div></details></section>',
+    ),
+  ).toBe("## Usage\n\n### When to use\n\n- A value.")
+})

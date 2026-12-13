@@ -19,6 +19,7 @@ const REMOVE_SELECTORS = [
   ".build-up-stage",
   ".build-up-steps legend",
   ".component-footer",
+  ".component-usage > summary",
   ".controls",
   ".example-preview",
   ".guide-footer",

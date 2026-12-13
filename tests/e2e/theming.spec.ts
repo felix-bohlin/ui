@@ -173,7 +173,6 @@ test("the page's smooth scrolling follows --ui-motion", async ({ page }) => {
 test("a switch set to a value outside its options computes to what unset means, and changes nothing", async ({
   page,
 }) => {
-  test.setTimeout(60_000)
   expect(SWITCHES.map(({ name }) => name).toSorted()).toEqual([
     "--ui-button-edge",
     "--ui-button-focus",
@@ -189,8 +188,8 @@ test("a switch set to a value outside its options computes to what unset means, 
     extra.innerHTML = `<p><a class="ui-link" href="#switches">Read the switches</a></p><hr class="ui-divider" /><button class="ui-button" type="button" disabled>Save</button><label class="ui-checkbox"><input type="checkbox" checked /><span>Remember me</span></label><label class="ui-radio"><input type="radio" checked /><span>Weekly</span></label>`
     document.body.append(extra)
   })
-  const render = (name: string) =>
-    page.evaluate((name) => {
+  const results = await page.evaluate(
+    (names) => {
       const root = document.documentElement
       const targets = [
         ...document.querySelectorAll(
@@ -198,36 +197,49 @@ test("a switch set to a value outside its options computes to what unset means, 
         ),
       ].flatMap((element) =>
         [null, "::after", "::before"].map((pseudo) => ({
-          names: new Set<string>(),
+          label: `${element.localName}.${[...element.classList].join(".")}${pseudo ?? ""}`,
           style: getComputedStyle(element, pseudo),
         })),
       )
-      const list = () => {
-        for (const { names, style } of targets) {
-          for (const property of style) names.add(property)
-        }
-      }
-      const read = () =>
-        targets.map(({ names, style }) =>
-          [...names]
-            .toSorted()
-            .map(
-              (property) => `${property}: ${style.getPropertyValue(property)}`,
-            )
-            .join("; "),
+      const read = (style: CSSStyleDeclaration, properties: Iterable<string>) =>
+        new Map(
+          [...properties].map((property) => [
+            property,
+            style.getPropertyValue(property),
+          ]),
         )
-      list()
-      root.style.setProperty(name, "bogus")
-      list()
-      const value = getComputedStyle(root).getPropertyValue(name)
-      const bogus = read()
-      root.style.removeProperty(name)
-      return { bogus, unset: read(), value }
-    }, name)
+      const before = targets.map(({ style }) => read(style, style))
+      return names.map((name) => {
+        root.style.setProperty(name, "bogus")
+        const value = getComputedStyle(root).getPropertyValue(name)
+        const bogus = targets.map(({ style }, index) =>
+          read(style, new Set([...before[index].keys(), ...style])),
+        )
+        root.style.removeProperty(name)
+        const changes = bogus.flatMap((values, index) => {
+          const { label, style } = targets[index]
+          const unset = before[index]
+          for (const property of values.keys()) {
+            if (!unset.has(property)) {
+              unset.set(property, style.getPropertyValue(property))
+            }
+          }
+          return [...values]
+            .filter(([property, text]) => text !== unset.get(property))
+            .map(
+              ([property, text]) =>
+                `${label} ${property}: ${unset.get(property)} -> ${text}`,
+            )
+        })
+        return { changes, name, value }
+      })
+    },
+    SWITCHES.map(({ name }) => name),
+  )
   for (const { name, unset } of SWITCHES) {
-    const styles = await render(name)
-    expect(styles.value, name).toBe(unset)
-    expect(styles.bogus, name).toEqual(styles.unset)
+    const result = results.find((entry) => entry.name === name)
+    expect(result?.value, name).toBe(unset)
+    expect(result?.changes, name).toEqual([])
   }
 })
 

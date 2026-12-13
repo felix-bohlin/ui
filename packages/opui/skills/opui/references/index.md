@@ -17,6 +17,7 @@ Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and 
 | Carousel | `carousel.md` | A scrolling list with snap points, buttons and markers. |
 | Checkbox | `checkbox.md` | A box people check for choices submitted with a form, alone or in a group. |
 | Chip | `chip.md` | A compact label or control for filters, tags and choices. |
+| Combobox | `combobox.md` | A text input in a Field with a list of suggestions that narrows as you type, for a value like a name from a long list. |
 | Control group | `control-group.md` | Buttons and fields joined into one control, like a split button or a search field with its button. |
 | Copy | `copy.md` | A button that copies text or a field's value to the clipboard. |
 | Description list | `description-list.md` | A list of terms and their values, like order details or totals. |

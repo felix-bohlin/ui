@@ -7,6 +7,14 @@ import type {
 
 export type CheckboxInputProps = BaseCheckboxInputProps
 
+export type CheckboxInputPropsWithModel = CheckboxInputProps & {
+  modelValue?: boolean | (string | number)[]
+}
+
 export type Props = BaseProps
+
+export type PropsWithModel = Props & {
+  modelValue?: boolean | (string | number)[]
+}
 
 export type Slots = { "end-text"?: Slot } & DefaultSlots

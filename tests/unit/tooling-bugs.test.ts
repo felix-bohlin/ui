@@ -250,6 +250,26 @@ describe("tooling bugs the generator and the components work around", () => {
     ).toBe("<p>card</p>")
   })
 
+  test("Svelte writes an empty value to a <progress> whose value becomes undefined, which reads as 0, instead of removing the attribute", async () => {
+    const internals = "svelte/internal/client" as string
+    const { set_value: setValue } = (await import(internals)) as {
+      set_value: (element: HTMLProgressElement, value?: number) => void
+    }
+    const progress = {
+      namespaceURI: "http://www.w3.org/1999/xhtml",
+      nodeName: "PROGRESS",
+      value: 0,
+    } as unknown as HTMLProgressElement
+    setValue(progress, 0.5)
+    setValue(progress, undefined)
+    expect(
+      progress.value,
+      fixed(
+        "the {#key value == null} that scripts/print-template.ts puts around the <progress> in packages/opui/components/Progress/Progress.svelte, after tests/e2e/updates.spec.ts passes without it",
+      ),
+    ).toBe("")
+  })
+
   test("parse5 drops the button and div inside a select", () => {
     const [select] = parseFragment(
       "<select><button><selectedcontent></selectedcontent></button><div><option>a</option></div></select>",

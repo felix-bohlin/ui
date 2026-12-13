@@ -36,7 +36,9 @@ export const svelte = [
       newIssue: "https://github.com/sveltejs/svelte/issues/new/choose",
       repo: "sveltejs/svelte",
     },
-    tracks: { todo: "Progress: the Svelte Progress remounts its `<progress>`" },
+    tracks: {
+      test: "Svelte writes an empty value to a <progress> whose value becomes undefined, which reads as 0, instead of removing the attribute",
+    },
     workaround:
       "`packages/opui/components/Progress/Progress.svelte` remounts its `<progress>` with `{#key}` when the value goes from set to unset.",
   },

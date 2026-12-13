@@ -39,6 +39,11 @@
   {items}
   label="Choose photos"
   multiple
+  onreject={(event) => {
+    status = event.detail.rejected
+      .map(({ file }) => `${file.name} isn't a photo.`)
+      .join(" ")
+  }}
   onremove={(event) => {
     const { value } = event.detail
     clearInterval(uploads.get(value))

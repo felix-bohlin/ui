@@ -6,4 +6,8 @@ export type Props = BaseProps & {
   role?: IntrinsicElementAttributes["div"]["role"]
 }
 
+export type PropsWithModel =
+  | (Props & { modelValue?: string; multiple?: false })
+  | (Props & { modelValue?: string[]; multiple: true })
+
 export type Slots = DefaultSlots

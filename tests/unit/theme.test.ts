@@ -33,6 +33,28 @@ describe("customCss", () => {
 `)
   })
 
+  test("writes a brand color's hue as --ui-palette-hue on html, so a .ui-scope can change it", () => {
+    expect(
+      customCss({
+        "--ui-palette-source": "oklch(0.6 0.15 30)",
+        "--ui-radius": "1rem",
+      }),
+    ).toBe(`@layer theme.custom {
+  :where(html, .ui-scope, .ui-contrast-more) {
+    --ui-palette-source: oklch(0.6 0.15 var(--ui-palette-hue));
+    --ui-radius: 1rem;
+  }
+
+  :where(html) {
+    --ui-palette-hue: 30;
+  }
+}
+`)
+    expect(customCss({ "--ui-palette-source": "#ff0000" })).toContain(
+      "--ui-palette-source: #ff0000;",
+    )
+  })
+
   test("hands contrast-sensitive roles back under more contrast", () => {
     const css = customCss({
       "--ui-radius": "1rem",

@@ -25,6 +25,7 @@ const BASES = {
   "accordion.css": ["card.css"],
   "badge.css": ["avatar.css"],
   "checkbox.css": ["choice.css"],
+  "combobox.css": ["field.css", "list.css"],
   "control-group.css": ["button.css"],
   "dialog.css": ["card.css"],
   "meter.css": ["progress.css"],

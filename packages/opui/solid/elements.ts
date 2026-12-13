@@ -1,11 +1,16 @@
 import type {} from "@solidjs/web/jsx-runtime"
-import type { RemoveDetail, SelectDetail } from "../components/FileUpload/types"
+import type {
+  RejectDetail,
+  RemoveDetail,
+  SelectDetail,
+} from "../components/FileUpload/types"
 import type { ReactionDetail } from "../components/Reactions/types"
 import type { SortDetail } from "../components/SortableTable/types"
 
 declare module "@solidjs/web/jsx-runtime" {
   namespace JSX {
     interface HTMLAttributes<T> {
+      focusgroup?: string | RemoveAttribute
       interestfor?: string | RemoveAttribute
     }
 
@@ -16,11 +21,13 @@ declare module "@solidjs/web/jsx-runtime" {
       "opui-character-count": HTMLAttributes<HTMLElement> & {
         label?: string | RemoveAttribute
       }
+      "opui-combobox": HTMLAttributes<HTMLElement>
       "opui-copy": HTMLAttributes<HTMLElement> & {
         "copied-label"?: string | RemoveAttribute
         "failed-label"?: string | RemoveAttribute
       }
       "opui-file-upload": Omit<HTMLAttributes<HTMLElement>, "onSelect"> & {
+        onReject?: EventHandlerUnion<HTMLElement, CustomEvent<RejectDetail>>
         onRemove?: EventHandlerUnion<HTMLElement, CustomEvent<RemoveDetail>>
         onSelect?: EventHandlerUnion<HTMLElement, CustomEvent<SelectDetail>>
       }

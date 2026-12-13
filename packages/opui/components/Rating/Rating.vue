@@ -58,7 +58,7 @@ const invalid = computed(() => (error ? "true" : attrs.value["aria-invalid"]))
     ]"
     :disabled="disabled"
     :lang="lang"
-    v-bind="mergeProps(styleAttrs($attrs.style), restAttrs)"
+    v-bind="restAttrs"
   >
     <legend>{{ label }}</legend>
     <template v-if="!required"
@@ -79,8 +79,9 @@ const invalid = computed(() => (error ? "true" : attrs.value["aria-invalid"]))
         :name="name"
         type="radio"
         :value="0"
-        v-bind="defined({ checked: rating.current === 0 })" /></template
-    ><template v-for="(star, index) in rating.stars" :key="index"
+        v-bind="defined({ checked: rating.current === 0 })"
+    /></template>
+    <template v-for="(star, index) in rating.stars" :key="index"
       ><input
         v-if="bound"
         :aria-describedby="attrs['aria-describedby']"

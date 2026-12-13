@@ -463,6 +463,47 @@ const outputId = `${groupName}-output`
       if (event.target instanceof HTMLInputElement) toggle(event.target)
     })
 
+    const setProperty = (input: HTMLInputElement) => {
+      const control = input.closest<HTMLElement>("[data-set-property]")
+      const { setProperty: property, setTarget } = control?.dataset ?? {}
+      if (!control || !property || !setTarget) return
+      if (input.type === "radio" && !input.checked) return
+      container
+        .querySelectorAll<HTMLElement>(`.example-preview :is(${setTarget})`)
+        .forEach((el) => el.style.setProperty(property, input.value))
+      const output = control.querySelector("output")
+      if (output) output.textContent = input.value
+    }
+
+    container
+      .querySelectorAll<HTMLElement>("[data-set-property]")
+      .forEach((control) => {
+        const { setProperty: property, setTarget } = control.dataset
+        const target =
+          setTarget &&
+          container.querySelector(`.example-preview :is(${setTarget})`)
+        if (!property || !target) return
+        const current = parseFloat(
+          getComputedStyle(target).getPropertyValue(property),
+        )
+        if (Number.isNaN(current)) return
+        control.querySelectorAll("input").forEach((input) => {
+          if (input.type === "radio") {
+            input.checked = Number(input.value) === current
+          } else {
+            input.value = String(current)
+          }
+        })
+        const output = control.querySelector("output")
+        const range = control.querySelector<HTMLInputElement>(
+          'input[type="range"]',
+        )
+        if (output && range) output.textContent = range.value
+      })
+    container.addEventListener("input", (event) => {
+      if (event.target instanceof HTMLInputElement) setProperty(event.target)
+    })
+
     const localize = (event: Event) => {
       const link = (event.target as Element | null)?.closest?.("a[href]")
       const href = link?.getAttribute("href") ?? ""

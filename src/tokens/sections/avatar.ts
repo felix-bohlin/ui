@@ -32,6 +32,15 @@ export default {
     },
     {
       description: {
+        what: "Font size of the letters in an `Avatar` with `.ui-x-small`",
+      },
+      fallback: "var(--ui-font-size-caption)",
+      kind: "optional",
+      property: "font-size",
+      step: "x-small",
+    },
+    {
+      description: {
         what: "Font size of the letters in an `Avatar` with `.ui-small`",
       },
       fallback: "var(--ui-font-size-small)",

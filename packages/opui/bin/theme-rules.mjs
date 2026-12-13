@@ -13,7 +13,7 @@ import {
 /**
  * @typedef {import("./stylesheet.mjs").Declaration} Declaration
  * @typedef {import("./stylesheet.mjs").Stylesheet} Stylesheet
- * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "inherited-revert" | "renamed-token" | "restated-fallback" | "scaled-size" | "switch-ancestor" | "switch-value" | "unknown-token" | "unmeasured-contrast"} RuleId
+ * @typedef {"contrast-revert" | "deprecated-token" | "em-unit" | "every-scope" | "inherited-revert" | "renamed-token" | "restated-fallback" | "scaled-size" | "scope-hue" | "switch-ancestor" | "switch-value" | "unknown-token" | "unmeasured-contrast"} RuleId
  * @typedef {"error" | "warning"} Severity
  * @typedef {import("./token-file.mjs").TokenData} TokenData
  * @typedef {import("./token-file.mjs").TokenFacts} TokenFacts
@@ -767,6 +767,28 @@ export const scaledSize = rule("scaled-size", "warning", (sheet, data) =>
   }),
 )
 
+export const scopeHue = rule("scope-hue", "warning", (sheet) =>
+  themeTokens(sheet).flatMap(({ line, property, rules, value }) => {
+    if (
+      property !== "--ui-palette-source" ||
+      cssWide(value) ||
+      varsIn(value).includes("--ui-palette-hue") ||
+      !ruleSelectors(rules).some((selector) =>
+        subjectClasses(selector).includes("ui-scope"),
+      )
+    ) {
+      return []
+    }
+    return [
+      {
+        line,
+        message: `${property}: ${value} is set on .ui-scope without --ui-palette-hue, so a .ui-scope that sets --ui-palette-hue keeps this color and its palette doesn't change. Write the hue as var(--ui-palette-hue), like oklch(0.5 0.13 var(--ui-palette-hue)), and set --ui-palette-hue to your hue on :where(html), as the example themes do`,
+        token: property,
+      },
+    ]
+  }),
+)
+
 /** @type {ThemeRule[]} */
 export const THEME_RULES = [
   contrastRevert,
@@ -777,6 +799,7 @@ export const THEME_RULES = [
   renamedToken,
   restatedFallback,
   scaledSize,
+  scopeHue,
   switchAncestor,
   switchValue,
   unknownToken,

@@ -21,6 +21,10 @@ const HTML_FEATURES = [
       attribute(element, "closedby") !== undefined,
   },
   {
+    id: "focusgroup",
+    test: (element) => attribute(element, "focusgroup") !== undefined,
+  },
+  {
     id: "interest-invokers",
     test: (element) => attribute(element, "interestfor") !== undefined,
   },

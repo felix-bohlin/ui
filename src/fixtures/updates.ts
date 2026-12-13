@@ -185,7 +185,9 @@ const settle = () =>
 
 const snapshot = (target: HTMLElement) => {
   const live = [...target.querySelectorAll<HTMLElement>("*")]
-  const copy = target.cloneNode(true) as HTMLElement
+  const copy = document.implementation
+    .createHTMLDocument("")
+    .importNode(target, true)
   const copies = [...copy.querySelectorAll<HTMLElement>("*")]
   const refs = new Map<string, string>()
   const refOf = (token: string) => {

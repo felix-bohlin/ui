@@ -1,0 +1,12 @@
+<!doctype html>
+<menu focusgroup="menu" id="menu">
+  <li><button>One</button></li>
+  <li><button>Two</button></li>
+</menu>
+<button id="remove">Remove focusgroup</button>
+<script>
+  document.getElementById("remove").addEventListener("click", () => {
+    document.getElementById("menu").removeAttribute("focusgroup")
+    console.log("Removed the attribute. Any error above this line came from the removal.")
+  })
+</script>

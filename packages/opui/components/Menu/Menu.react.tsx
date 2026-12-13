@@ -28,6 +28,7 @@ export default function Menu({
   const parent = useMenuContext()
   const rootId = parent?.rootId ?? id
   if (DEV) warnMissingId("Menu", id)
+  const attrs = defined(rest)
   const context = useMemo<Context>(() => ({ rootId }), [rootId])
 
   return (
@@ -44,9 +45,10 @@ export default function Menu({
           side && side !== "block-end" && `ui-${side}`,
           className,
         ])}
+        focusgroup={orientation === "horizontal" ? "menu inline" : "menu"}
         id={id}
         popover={popover === "auto" ? "" : popover}
-        {...rest}
+        {...attrs}
       >
         {items?.map(
           (
@@ -94,7 +96,7 @@ export default function Menu({
                     <div className="ui-end">
                       <kbd>{shortcut}</kbd>
                     </div>
-                  )}
+                  )}{" "}
                   {filled(iconChecked) && (
                     <span aria-hidden="true" className="ui-icon-checked">
                       {iconChecked}

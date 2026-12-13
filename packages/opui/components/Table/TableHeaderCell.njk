@@ -8,6 +8,7 @@
     {%- if dataSort != none %} data-sort="{{ dataSort }}"{% endif %}
     {{- rest | opuiAttributes }}>
     {%- if props.sortable %}<button type="button">
-      {{- caller() if caller }}</button>{% else %}{{ caller() if caller }}{% endif -%}
+      {{- caller() if caller -}}
+    </button>{% else %}{{ caller() if caller }}{% endif -%}
   </th>
 {%- endmacro %}

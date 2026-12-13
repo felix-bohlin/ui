@@ -111,7 +111,7 @@ export const whatsNew = {
   ],
   avatar: [
     `Themes can set <a href="#api"><code>--ui-avatar-size</code></a> for the default size, as the shadcn theme does.`,
-    `Themes can set <a href="#api"><code>--ui-avatar-bg-color</code></a>, <code>--ui-avatar-text-color</code> and <code>--ui-avatar-border-color</code> for a ring, and the small and large sizes and the letter sizes, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-avatar-bg-color</code></a>, <code>--ui-avatar-text-color</code> and <code>--ui-avatar-border-color</code> for a ring, and the x-small, small and large sizes and the letter sizes, as the brutalist theme does.`,
     routed(
       (link) =>
         `A link avatar takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
@@ -228,7 +228,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-button-accent-filled</code></a> and <code>--ui-button-on-accent-filled</code> to give filled buttons a color of their own.`,
     `Themes can set <a href="#api"><code>--ui-button-outlined-bg-color</code></a> for the fill of outlined buttons, and <code>--ui-button-selected-bg-color</code> and <code>--ui-button-selected-text-color</code> for their current page, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-button-edge: shade</code></a> for a bottom edge in each button's own fill, as the govuk theme does, and <code>--ui-button-text-padding-inline</code> and <code>--ui-button-icon-padding-inline</code> for the padding of text buttons and beside an icon, as the material and brutalist themes do.`,
-    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> and <code>--ui-font-size-control-small</code> for large and small buttons, <code>--ui-control-radius</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for their corners, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for the fill and icons of every control at once, as the bootstrap, brutalist, material and shadcn themes do.`,
+    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a>, <code>--ui-font-size-control-small</code> and <code>--ui-font-size-control-x-small</code> for large, small and x-small buttons, <code>--ui-control-radius</code>, <code>--ui-control-radius-x-small</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for their corners, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for the fill and icons of every control at once, as the bootstrap, brutalist, material and shadcn themes do.`,
     `Themes can set <a href="#api"><code>--ui-button-focus: highlight</code></a> to fill a focused button with the focus color instead of drawing the ring, like GOV.UK.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> and <code>--_min-height</code> is <code>--_size</code> (<a href="#under-the-hood">Under the hood</a>).`,
     `The <a href="#file-upload">file input</a> takes <code>--ui-field-shadow</code> and <code>--ui-radius-small</code> like other fields.`,
@@ -585,6 +585,12 @@ export const whatsNew = {
     `<a href="#button">Button and link chips</a> fade their hover and <a href="#pressed">pressed</a> colors, like buttons.`,
     `Themes can shrink a button or link chip while it's pressed with <a href="#api"><code>--ui-state-active-scale</code></a>.`,
   ],
+  combobox: [
+    {
+      default: `New component. A <a href="#basics"><code>Combobox</code></a> narrows the suggestions in a list under your <code>&lt;input&gt;</code> as you type, to pick with the arrow keys and Enter, and the input keeps its <code>&lt;datalist&gt;</code> until the <code>&lt;opui-combobox&gt;</code> custom element, which the component loads, runs. Suggestions can write <a href="#values">another value</a> than the one they show.`,
+      html: `New component. <a href="#basics"><code>&lt;opui-combobox&gt;</code></a> narrows the suggestions in a list under your <code>&lt;input&gt;</code> as you type, to pick with the arrow keys and Enter, and the input keeps its <code>&lt;datalist&gt;</code> until it runs. Import <code>opui-css/elements/combobox.js</code> for it. Suggestions can write <a href="#values">another value</a> than the one they show.`,
+    },
+  ],
   "control-group": [
     {
       ...slots(
@@ -866,7 +872,7 @@ export const whatsNew = {
     },
     `Placeholders and helper text read <a href="#api"><code>--ui-text-subtle</code></a>. Themes can set <code>--ui-field-bg-color</code>, <code>--ui-field-padding-inline</code>, <code>--ui-field-padding-inline-large</code> and <code>--ui-field-placeholder-text-color</code>.`,
     `Themes can set <a href="#api"><code>--ui-field-gap</code></a> for the space around the control, <code>--ui-field-line-height</code> for its text, and <code>--ui-field-accent</code> for the border of a field the pointer focused and the caret, as the brutalist theme does.`,
-    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-helper-invalid-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and material themes do.`,
+    `Themes can set <a href="#api"><code>--ui-field-font-size</code></a> for the text in a field, <code>--ui-field-focus-border-color</code> for the border with the focus ring, <code>--ui-field-padding-inline-small</code>, <code>--ui-field-padding-inline-x-small</code>, <code>--ui-field-start-text-gap</code> and <code>--ui-field-end-text-gap</code> for the space around the helper texts, <code>--ui-field-helper-invalid-font-weight</code>, <code>--ui-field-disabled-bg-color</code> and <code>--ui-field-affix-bg-color</code> for a box behind start and end text, and <code>--ui-font-size-control-large</code>, <code>--ui-font-size-control-x-small</code>, <code>--ui-control-radius-x-small</code>, <code>--ui-control-radius-small</code> and <code>--ui-control-radius-large</code> for the sizes, as the bootstrap, govuk and material themes do.`,
     components(
       `<a href="#hidden-label">Hidden label</a> with <code>hideLabel</code>.`,
     ),
@@ -911,8 +917,8 @@ export const whatsNew = {
   ],
   "file-upload": [
     {
-      default: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. It uploads nothing: start each upload from its <a href="#upload-as-you-pick"><code>select</code> event</a> and pass the state back in <code>items</code>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
-      html: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. Import <code>opui-css/elements/file-upload.js</code> for the <code>&lt;opui-file-upload&gt;</code> custom element, and render the rows from its <a href="#upload-as-you-pick"><code>select</code> and <code>remove</code> events</a>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
+      default: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. It uploads nothing: start each upload from its <a href="#upload-as-you-pick"><code>select</code> event</a> and pass the state back in <code>items</code>, and say why a file was <a href="#errors">left out</a> from its <code>reject</code> event. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
+      html: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. Import <code>opui-css/elements/file-upload.js</code> for the <code>&lt;opui-file-upload&gt;</code> custom element, and render the rows from its <a href="#upload-as-you-pick"><code>select</code> and <code>remove</code> events</a>, and say why a file was <a href="#errors">left out</a> from <code>reject</code>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
     },
   ],
   form: [
@@ -1057,6 +1063,10 @@ export const whatsNew = {
     {
       default: `A link item, and an item that submits or resets a form, <a href="#basics">closes the menu on click</a>.`,
       html: `Import <code>opui-css/elements/menu.js</code> to <a href="#basics">close the menu</a> on a click on a link, or on a submit or reset button.`,
+    },
+    {
+      default: `In Chromium, the <a href="#keyboard-support">arrow keys</a> move between the items and the menu is one tab stop, through the <code>focusgroup</code> attribute it renders.`,
+      html: `Give the <code>&lt;menu&gt;</code> <code>focusgroup="menu"</code>, and in Chromium the <a href="#keyboard-support">arrow keys</a> move between the items and the menu is one tab stop.`,
     },
     `Mark the <a href="#current-item">current item</a> with <code>aria-current</code>, like the language in use. It gets a check at the end.`,
     `A <a href="#pressed-items">pressed item</a> (<code>aria-pressed="true"</code>) gets a check at the end, and a <a href="#long-menus">menu that scrolls</a> shows a shadow at each edge with more beyond it.`,
@@ -1440,6 +1450,10 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-stepper-border-color</code></a> for the current and done markers and the line between done steps, and <code>--ui-stepper-current-bg-color</code> for the current marker, as the brutalist theme does.`,
     `The <a href="#custom-check">check</a> reads <code>--ui-icon-check</code>, shared with menus and selects.`,
     `New: a <a href="#basics">Stepper</a> shows where someone is in a flow of steps, like a checkout, with <a href="#complete">complete</a> steps, steps with an <a href="#errors">error</a> and a <a href="#narrow">vertical</a> layout in narrow containers.`,
+    routed(
+      (link) =>
+        `The link of a passed step takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>.`,
+    ),
   ],
   tabs: [
     `Themes can set <a href="#api"><code>--ui-tabs-text-color</code></a>, <code>--ui-tabs-radius</code>, <code>--ui-tabs-selected-border-color</code>, <code>--ui-tabs-gap</code> to set tabs apart, <code>--ui-tabs-line-size</code>, and <code>--ui-tabs-divider-border-width</code> for a line under <code>.ui-line</code> tabs, as the bootstrap, govuk, material and shadcn themes do.`,
@@ -1572,7 +1586,7 @@ export const whatsNew = {
     },
   ],
   toggle: [
-    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a> and <code>--ui-font-size-control-small</code> for large and small toggle buttons, as the bootstrap theme does, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for every control at once. With <code>--ui-button-hover: none</code>, toggle buttons keep their fill on hover.`,
+    `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a>, <code>--ui-font-size-control-small</code> and <code>--ui-font-size-control-x-small</code> for large, small and x-small toggle buttons, as the bootstrap theme does, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for every control at once. With <code>--ui-button-hover: none</code>, toggle buttons keep their fill on hover.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade unchecked disabled toggle buttons like checked ones and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-toggle-button-hover-bg-color</code></a>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code> and <code>--ui-toggle-button-gap</code>, as the brutalist theme does.`,
     `Breaking: <code>--_border-radius</code> is <code>--_radius</code> on <code>ToggleGroup</code> (<a href="#under-the-hood">Under the hood</a>).`,
@@ -1740,6 +1754,7 @@ export const highlighted = new Set<string>([
   "button",
   "card",
   "carousel",
+  "combobox",
   "control-group",
   "copy",
   "field",
@@ -1762,6 +1777,7 @@ export const highlighted = new Set<string>([
 export const added = new Set<string>([
   "breadcrumb",
   "carousel",
+  "combobox",
   "copy",
   "field",
   "file-upload",

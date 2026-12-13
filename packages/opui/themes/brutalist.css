@@ -171,7 +171,7 @@
     --ui-message-radius: var(--ui-radius);
     --ui-on-inverse: var(--ui-on-primary);
     --ui-on-selected: var(--ui-on-primary);
-    --ui-palette-source: oklch(0.675 0.1725 259.5);
+    --ui-palette-source: oklch(0.675 0.1725 var(--ui-palette-hue));
     --ui-primary-source: var(--ui-palette-source);
     --ui-primary-text: var(--ui-text);
     --ui-progress-block-size: calc(0.75rem * var(--ui-density));
@@ -292,6 +292,10 @@
         var(--ui-font-size-500)
       );
     }
+  }
+
+  :where(html) {
+    --ui-palette-hue: 259.5;
   }
 
   :where(.ui-critical, .ui-info, .ui-neutral, .ui-success, .ui-warning) {

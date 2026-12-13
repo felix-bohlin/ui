@@ -12,6 +12,7 @@ export type ThemeRule =
   | "renamed-token"
   | "restated-fallback"
   | "scaled-size"
+  | "scope-hue"
   | "switch-ancestor"
   | "switch-value"
   | "unknown-token"

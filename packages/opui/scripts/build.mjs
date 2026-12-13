@@ -5,33 +5,16 @@ import postcss from "postcss"
 import atImport from "postcss-import"
 
 import { buildFrameworks } from "./build-frameworks.mjs"
-import { baselineYear, baselineYears, withoutCompat } from "./features.mjs"
+import { bundles } from "./bundles.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, "..")
 const dist = resolve(root, "dist")
 
-const library = ["css/imports.css"]
-
-const targets = [
-  { inputs: library, out: "opui.css" },
-  {
-    inputs: ["css/components.css", "css/compat.css"],
-    out: "opui.components.css",
-  },
-  { inputs: ["css/open-props.css"], out: "op.css" },
-  ...baselineYears().map((year) => ({
-    inputs: library,
-    out: `opui.baseline-${year}.css`,
-    plugins: [baselineYear(year)],
-  })),
-  { inputs: library, out: "opui.no-compat.css", plugins: [withoutCompat()] },
-]
-
 await rm(dist, { force: true, recursive: true })
 await mkdir(dist, { recursive: true })
 
-for (const { inputs, out, plugins = [] } of targets) {
+for (const { inputs, out, plugins = [] } of bundles) {
   const from = resolve(root, inputs.at(-1))
   const to = resolve(dist, out)
   const source = inputs

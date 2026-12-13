@@ -73,6 +73,13 @@ import { FileUpload } from "opui-css/astro"
     event.detail.files.forEach(upload)
   })
 
+  root?.addEventListener("reject", (event) => {
+    if (!(event instanceof CustomEvent) || !status) return
+    status.textContent = event.detail.rejected
+      .map(({ file }: { file: File }) => `${file.name} isn't a photo.`)
+      .join(" ")
+  })
+
   root?.addEventListener("remove", (event) => {
     if (!(event instanceof CustomEvent)) return
     const { value } = event.detail

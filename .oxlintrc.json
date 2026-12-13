@@ -21,6 +21,7 @@
       "files": [
         "packages/opui/elements/callout.d.ts",
         "packages/opui/elements/character-count.d.ts",
+        "packages/opui/elements/combobox.d.ts",
         "packages/opui/elements/copy.d.ts",
         "packages/opui/elements/file-upload.d.ts",
         "packages/opui/elements/password-toggle.d.ts",

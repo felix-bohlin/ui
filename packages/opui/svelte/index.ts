@@ -25,6 +25,7 @@ export { default as CharacterCount } from "../components/CharacterCount/Characte
 export { default as Checkbox } from "../components/Checkbox/Checkbox.svelte"
 export { default as CheckboxInput } from "../components/Checkbox/CheckboxInput.svelte"
 export { default as Chip } from "../components/Chip/Chip.svelte"
+export { default as Combobox } from "../components/Combobox/Combobox.svelte"
 export { default as ControlGroup } from "../components/ControlGroup/ControlGroup.svelte"
 export { default as Copy } from "../components/Copy/Copy.svelte"
 export { default as DescriptionList } from "../components/DescriptionList/DescriptionList.svelte"
@@ -133,6 +134,8 @@ export type {
   Props as CheckboxProps,
 } from "../components/Checkbox/types.svelte"
 export type { Props as ChipProps } from "../components/Chip/types.svelte"
+export type { ComboboxItem } from "../components/Combobox/types"
+export type { Props as ComboboxProps } from "../components/Combobox/types.svelte"
 export type { Props as ControlGroupProps } from "../components/ControlGroup/types.svelte"
 export type { Props as CopyProps } from "../components/Copy/types.svelte"
 export type {
@@ -163,6 +166,8 @@ export type { Props as FieldLegendProps } from "../components/FieldLegend/types.
 export type { Props as FieldsetProps } from "../components/Fieldset/types.svelte"
 export type {
   FileUploadItem,
+  RejectDetail,
+  RejectedFile,
   RemoveDetail,
   SelectDetail,
 } from "../components/FileUpload/types"

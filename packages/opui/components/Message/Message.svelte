@@ -49,7 +49,8 @@
         <p class="ui-footer">
           {#if time}
             <time {datetime}>{time}</time>
-          {/if}{#if end}
+          {/if}
+          {#if end}
             <span class="ui-end">
               {@render end()}
             </span>

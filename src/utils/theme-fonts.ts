@@ -59,15 +59,42 @@ const quote = (family: string) =>
 export const fontStack = (font: WebFont) =>
   `${quote(font.family)}, ${FALLBACKS[font.category]}`
 
+export const GENERIC_FAMILIES = [
+  "-apple-system",
+  "blinkmacsystemfont",
+  "cursive",
+  "emoji",
+  "fangsong",
+  "fantasy",
+  "math",
+  "monospace",
+  "sans-serif",
+  "serif",
+  "system-ui",
+  "ui-monospace",
+  "ui-rounded",
+  "ui-sans-serif",
+  "ui-serif",
+]
+
+const familiesOf = (stack: string | undefined) =>
+  (stack ?? "")
+    .split(",")
+    .map((family) => family.trim().replace(/^["']|["']$/g, ""))
+    .filter(Boolean)
+
 export const firstFamily = (stack: string | undefined) =>
-  stack
-    ?.split(",")[0]
-    .trim()
-    .replace(/^["']|["']$/g, "") ?? ""
+  familiesOf(stack)[0] ?? ""
 
 export const webFontOf = (stack: string | undefined) => {
-  const family = firstFamily(stack).toLowerCase()
-  return WEB_FONTS.find((font) => font.family.toLowerCase() === family)
+  for (const family of familiesOf(stack).map((name) => name.toLowerCase())) {
+    if (GENERIC_FAMILIES.includes(family)) return undefined
+    const font = WEB_FONTS.find(
+      (entry) => entry.family.toLowerCase() === family,
+    )
+    if (font) return font
+  }
+  return undefined
 }
 
 export const fontCssUrls = (id: string) =>

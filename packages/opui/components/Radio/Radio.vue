@@ -62,8 +62,8 @@ if (DEV) warnUnnamed("Radio", hasName({ ...attrs.value, label }, slots.default))
       :class="hideLabel ? 'ui-sr-only' : 'ui-label'"
       >{{ label }}<TrimmedSlot :nodes="$slots.default?.()"
     /></span>
-    <span v-if="endText || $slots['end-text']" class="ui-end-text"
-      >{{ endText }}<slot name="end-text"></slot
-    ></span>
+    <span v-if="endText || $slots['end-text']" class="ui-end-text">
+      {{ endText }}{{ " " }}<slot name="end-text"></slot>
+    </span>
   </label>
 </template>

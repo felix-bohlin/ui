@@ -702,6 +702,22 @@
       "light-dark(var(--ui-on-primary), var(--ui-on-fill))"
     ]
   },
+  "combobox": {
+    "--_bg-color": [
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_bg-image": [
+      "--ui-surface-image-raised",
+      "none"
+    ],
+    "--_max-block-size": [
+      "40dvb"
+    ],
+    "--_offset": [
+      "--ui-space-1"
+    ]
+  },
   "control-group": {
     "--_button-inline-size": [
       "calc(var(--ui-control-group-button-inline-size, 0px) * (1 - var(--_joined-fraction)))"

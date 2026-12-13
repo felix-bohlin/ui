@@ -7,6 +7,7 @@ import BrowserSupportChips from "../components/BrowserSupportChips.astro"
 import ComponentAPI from "../components/ComponentAPI.astro"
 import ComponentProperties from "../components/ComponentProperties.astro"
 import HydrationChip from "../components/HydrationChip.astro"
+import ScriptChip from "../components/ScriptChip.astro"
 import { kebab } from "../utils/kebab"
 import { catalog } from "../component-api/catalog.glob"
 import Installation, { type Tab } from "../components/Installation.astro"
@@ -38,6 +39,7 @@ import {
   type ChangelogPathEntry,
 } from "../utils/changelog"
 import { withSharedFeatures } from "../utils/browser-support"
+import { pageScripts } from "../utils/element-scripts"
 import { FRAMEWORKS, isHydratedFramework } from "../utils/framework"
 import { posts } from "../utils/blog-posts"
 import { whatsNewFor } from "../utils/whats-new"
@@ -95,6 +97,7 @@ const apis = shownApis.length > 0 ? shownApis : null
 
 const browserSupport = docsPage ? catalog.featuresOf(currentSlug) : undefined
 const fallbacks = docsPage ? catalog.fallbacksOf(currentSlug) : undefined
+const scripts = docsPage ? pageScripts(currentSlug) : []
 
 const hydrationFramework = isHydratedFramework(currentFramework)
   ? currentFramework
@@ -221,11 +224,16 @@ const moreBlocks = usedInBlocks.slice(BLOCK_THUMBNAILS)
   )}
   <slot name="preamble" slot="preamble" />
 
-  {(browserSupport || hydrationApis.length > 0) && <BrowserSupportChips
+  {(browserSupport ||
+    hydrationApis.length > 0 ||
+    scripts.length > 0) && <BrowserSupportChips
     ids={browserSupport ? withSharedFeatures(browserSupport) : []}
   >
     {hydrationApis.length > 0 && (
       <HydrationChip apis={hydrationApis} framework={hydrationFramework!} />
+    )}
+    {scripts.length > 0 && (
+      <ScriptChip framework={currentFramework} scripts={scripts} />
     )}
   </BrowserSupportChips>}
 

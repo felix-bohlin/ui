@@ -7,6 +7,24 @@ export default {
   },
   options: [
     {
+      description:
+        "The link component of your router for the link of a step with `href`, such as Next's `Link`, which gets the `href`. Without it the link is an `<a>`.",
+      frameworks: ["react"],
+      prop: "as",
+    },
+    {
+      description:
+        "The link component of your router for the link of a step with `href`, such as Solid Router's `A`, which gets the `href`. Without it the link is an `<a>`.",
+      frameworks: ["solid"],
+      prop: "as",
+    },
+    {
+      description:
+        "The link component of your router for the link of a step with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Without it the link is an `<a>`.",
+      frameworks: ["vue"],
+      prop: "as",
+    },
+    {
       default: '", completed"',
       description: "Screen reader text after the label of a complete step.",
       group: "Complete label",

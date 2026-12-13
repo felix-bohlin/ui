@@ -64,11 +64,19 @@ export const todoExamples = {
   "icon-only-shrink": {
     match: "ButtonGroup: with `.ui-overflow-shrink`, icon-only buttons",
   },
+  "input-type-order": {
+    match:
+      "Package: four input parts set `type` before `{...rest}` in their Astro file",
+  },
   "ios-one-time-code": {
     match: "OneTimeCode: the iOS fixed width in the compat layer",
   },
   "ios-submenu-anchor": {
     match: "Menu: the iOS submenu anchor in the compat layer",
+  },
+  "list-item-body": {
+    match:
+      "ListItem: ListItem writes its row body twice in React, Solid and Vue too",
   },
   "one-time-code-radius": {
     match: "OneTimeCode: the three box masks fix `rx='8'`",
@@ -83,6 +91,10 @@ export const todoExamples = {
   },
   "rating-invalid": {
     match: "Rating: the input sets `aria-invalid` on every radio",
+  },
+  "rating-react-client": {
+    match:
+      "Rating: in React, a read-only Rating ships and hydrates as a client component",
   },
   "react-element-import": {
     match:

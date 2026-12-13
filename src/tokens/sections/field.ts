@@ -93,6 +93,13 @@ export default {
       fallback: "var(--ui-line-height-tight)",
       kind: "optional",
     },
+    "--ui-field-padding-inline-x-small": {
+      description: {
+        what: "Horizontal padding inside a `Field` with `.ui-x-small`",
+      },
+      extends: "--ui-field-padding-inline-small",
+      kind: "optional",
+    },
     "--ui-field-padding-inline-small": {
       description: {
         what: "Horizontal padding inside a `Field` with `.ui-small`",

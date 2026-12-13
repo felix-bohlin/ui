@@ -147,7 +147,7 @@
       )
     );
     --ui-on-inverse: light-dark(oklch(1 0 0), oklch(0.153 0 0));
-    --ui-palette-source: oklch(0.535 0.136 249.9);
+    --ui-palette-source: oklch(0.535 0.136 var(--ui-palette-hue));
     --ui-primary-source: var(--ui-palette-source);
     --ui-primary-text: light-dark(
       oklch(from var(--ui-palette-source) 0.497 0.125 calc(h - 0.1)),
@@ -217,6 +217,10 @@
           min(c, var(--ui-control-accent-max-chroma-dark)) h
       )
     );
+  }
+
+  :where(html) {
+    --ui-palette-hue: 249.9;
   }
 
   @media (prefers-contrast: more) {

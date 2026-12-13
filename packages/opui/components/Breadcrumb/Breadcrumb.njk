@@ -28,7 +28,8 @@
             <span aria-hidden="true" class="ui-separator">
               {{- props.slots.separator | safe -}}
             </span>
-          {%- endif %}<{{ itemTag | opuiTag }}{{ {
+          {%- endif %}
+          <{{ itemTag | opuiTag }}{{ {
             "aria-current": "page"
               if (item.current if item.current != none else index === lastIndex)
               else none,
@@ -42,13 +43,15 @@
             <span aria-hidden="true" class="ui-separator">
               {{- props.slots.separator | safe -}}
             </span>
-          {%- endif %}{% call Button({
+          {%- endif %}
+          {% call Button({
             "aria-label": props.menuLabel,
             command: "toggle-popover",
             commandfor: menuId,
             round: true,
             size: "x-small"
-          }) %}…{% endcall %}{{ Menu({ id: menuId, items: collapsed }) -}}
+          }) %}…{% endcall %}
+          {{ Menu({ id: menuId, items: collapsed }) -}}
         </li>
       {%- endif %}
       {% for entry in tail %}
@@ -59,7 +62,8 @@
             <span aria-hidden="true" class="ui-separator">
               {{- props.slots.separator | safe -}}
             </span>
-          {%- endif %}<{{ tailTag | opuiTag }}{{ {
+          {%- endif %}
+          <{{ tailTag | opuiTag }}{{ {
             "aria-current": "page"
               if (entry.current if entry.current != none else index === lastIndex - 1)
               else none,

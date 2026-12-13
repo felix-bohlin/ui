@@ -191,16 +191,21 @@ test("a switch set to a value outside its options computes to what unset means, 
   const results = await page.evaluate(
     (names) => {
       const root = document.documentElement
-      const targets = [
+      const styles = [
         ...document.querySelectorAll(
           ".ui-button, .ui-checkbox, .ui-checkbox input, .ui-chip, .ui-divider, .ui-field, .ui-link, .ui-radio, .ui-radio input, .ui-toggle-button",
         ),
       ].flatMap((element) =>
         [null, "::after", "::before"].map((pseudo) => ({
           label: `${element.localName}.${[...element.classList].join(".")}${pseudo ?? ""}`,
+          pseudo,
           style: getComputedStyle(element, pseudo),
         })),
       )
+      const ungenerated = ({ pseudo, style }: (typeof styles)[number]) =>
+        pseudo !== null && style.content === "none"
+      const targets = styles.filter((target) => !ungenerated(target))
+      const hidden = styles.filter(ungenerated)
       const read = (style: CSSStyleDeclaration, properties: Iterable<string>) =>
         new Map(
           [...properties].map((property) => [
@@ -215,6 +220,11 @@ test("a switch set to a value outside its options computes to what unset means, 
         const bogus = targets.map(({ style }, index) =>
           read(style, new Set([...before[index].keys(), ...style])),
         )
+        const generated = hidden
+          .filter(({ style }) => style.content !== "none")
+          .map(
+            ({ label, style }) => `${label} content: none -> ${style.content}`,
+          )
         root.style.removeProperty(name)
         const changes = bogus.flatMap((values, index) => {
           const { label, style } = targets[index]
@@ -231,7 +241,7 @@ test("a switch set to a value outside its options computes to what unset means, 
                 `${label} ${property}: ${unset.get(property)} -> ${text}`,
             )
         })
-        return { changes, name, value }
+        return { changes: [...generated, ...changes], name, value }
       })
     },
     SWITCHES.map(({ name }) => name),

@@ -6,10 +6,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency:
-  group: ci-${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format('fork-{0}', github.event.pull_request.number) || github.head_ref || github.ref_name }}
-  cancel-in-progress: true
-
 jobs:
   apps:
     permissions:
@@ -48,7 +44,19 @@ jobs:
         run: |
           mapfile -t files < <(jq -r '.files[], .sections[]' scripts/generated-files.json)
           git diff --exit-code -- "${files[@]}"
-      - if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+      - if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        name: Find whether a newer commit is on the branch
+        id: head
+        run: |
+          if [ "$(git ls-remote origin "refs/heads/$BRANCH" | cut -f 1)" = "$SHA" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$BRANCH has moved on from ${SHA::7}: the newer run commits the regenerated files and deploys the preview"
+          fi
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && steps.head.outputs.latest == 'true'
         name: Commit the regenerated files
         run: |
           mapfile -t files < <(jq -r '.files[], .sections[]' scripts/generated-files.json)
@@ -86,7 +94,7 @@ jobs:
           name: dist-production
           path: dist/
           retention-days: 1
-      - if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != 'main')
+      - if: ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != 'main')) && steps.head.outputs.latest == 'true'
         run: |
           if [ -z "$PR" ]; then
             PR=$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:$BRANCH" --jq '.[0].number // empty')
@@ -118,6 +126,9 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [apps, check, e2e, reference]
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     env:
       GIT_LFS_SKIP_SMUDGE: "1"
@@ -140,7 +151,7 @@ jobs:
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
 
   e2e:
-    if: always()
+    if: ${{ !cancelled() && needs.e2e-chromium.result != 'cancelled' }}
     needs: e2e-chromium
     runs-on: ubuntu-latest
     steps:
@@ -153,6 +164,9 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.63.0-noble
+    concurrency:
+      group: e2e-${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format('fork-{0}', github.event.pull_request.number) || github.head_ref || github.ref_name }}-${{ matrix.project }}-${{ matrix.shard }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:

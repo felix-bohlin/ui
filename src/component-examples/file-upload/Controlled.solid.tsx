@@ -45,6 +45,7 @@ export default function Controlled() {
       items={items()}
       label="Choose photos"
       multiple
+      onAdd={(event) => event.detail.files.forEach(upload)}
       onRemove={(event) => {
         const { value } = event.detail
         clearInterval(uploads.get(value))
@@ -53,7 +54,6 @@ export default function Controlled() {
         )
         setItems((items) => items.filter((item) => item.value !== value))
       }}
-      onSelect={(event) => event.detail.files.forEach(upload)}
       status={status()}
     />
   )

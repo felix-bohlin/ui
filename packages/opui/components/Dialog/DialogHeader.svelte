@@ -2,7 +2,7 @@
   import { untrack } from "svelte"
   import Button from "../Button/Button.svelte"
   import { getDialogContext } from "./context.svelte"
-  import { DEV, warnMissingCloseTarget } from "../dev"
+  import { DEV, warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
   import type { DialogHeaderProps as Props } from "./types.svelte"
 
   let {
@@ -22,6 +22,11 @@
   if (DEV)
     untrack(() => {
       if (closeButton) warnMissingCloseTarget("DialogHeader", target, "Dialog")
+    })
+  if (DEV)
+    untrack(() => {
+      if (closeButton === undefined)
+        warnIgnoredCloseIcon("DialogHeader", closeIcon)
     })
 </script>
 

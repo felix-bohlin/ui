@@ -23,12 +23,10 @@ const emit = defineEmits<Emits>()
 
 const uid = useId()
 
-const base = computed(() => id || `file-upload-${uid}`)
-
-const inputId = computed(() => base.value)
+const inputId = computed(() => id || `file-upload-${uid}`)
 
 const descriptionId = computed(() =>
-  description ? `${base.value}-description` : undefined,
+  description ? `${inputId.value}-description` : undefined,
 )
 </script>
 
@@ -36,8 +34,8 @@ const descriptionId = computed(() =>
   <component
     is="opui-file-upload"
     class="ui-file-upload"
+    @add="emit('add', $event)"
     @remove="emit('remove', $event)"
-    @select="emit('select', $event)"
     data-hydrating=""
     v-hydrated
   >

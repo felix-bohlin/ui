@@ -4,17 +4,18 @@ import { computed, provide, reactive, useId } from "vue"
 import { vHydrated } from "../vue"
 import Button from "../Button/Button.vue"
 import { CalloutKey } from "./context.vue"
+import { DEV, warnIgnoredCloseIcon } from "../dev"
 import type { Props, Emits, Slots } from "./types.vue-props"
 
 const {
-  closeButton,
+  closeButton = undefined,
   closeLabel = "Close",
   color,
   id,
   severity,
   variant,
 } = defineProps<Props>()
-defineSlots<Slots>()
+const slots = defineSlots<Slots>()
 const emit = defineEmits<Emits>()
 
 const uid = useId()
@@ -24,6 +25,9 @@ const base = computed(() => id || `callout-${uid}`)
 const Root = computed(() => (closeButton ? "opui-callout" : "div"))
 
 const rootId = computed(() => (closeButton ? base.value : id))
+
+if (DEV && closeButton === undefined)
+  warnIgnoredCloseIcon("Callout", slots["close-icon"])
 
 provide(CalloutKey, reactive({ severity: computed(() => severity) }))
 </script>

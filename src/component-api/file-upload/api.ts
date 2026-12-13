@@ -2,13 +2,13 @@ import { elementNotes } from "../frameworks.ts"
 import type { ComponentApi } from "../types"
 
 const controlledNote =
-  "The component uploads nothing and keeps no files: start the upload from the `select` event, and pass each file's state back in `items`. Attributes that aren't props go to the `<opui-file-upload>`, and `id` names the file input."
+  "The component uploads nothing and keeps no files: start the upload from the `add` event, and pass each file's state back in `items`. Attributes that aren't props go to the `<opui-file-upload>`, and `id` names the file input."
+
+const addEvent =
+  "Called with the new files of one pick or drop in `event.detail.files`, after the `accept` check, and with only the first one without `multiple`."
 
 const removeEvent =
   "Called when a remove button is pressed, with the item's `value` in `event.detail.value`. Take the item out of `items`, and cancel its upload."
-
-const selectEvent =
-  "Called with the new files of one pick or drop in `event.detail.files`, after the `accept` check, and with only the first one without `multiple`."
 
 const element = elementNotes("file-upload.js", controlledNote)
 
@@ -20,6 +20,12 @@ export default {
       members: [
         {
           description:
+            "Fires after a pick or a drop, with the new files in `event.detail.files`: the ones the input's `accept` allows, and only the first without `multiple`. It bubbles. The input is already empty by then, so the same file can be picked again: read the files from `event.detail.files`.",
+          kind: "event",
+          name: "add",
+        },
+        {
+          description:
             'The `<input type="file">` inside, or `null`. Read-only.',
           kind: "property",
           name: "input",
@@ -29,12 +35,6 @@ export default {
             "Fires when a remove button is pressed, with its `value` in `event.detail.value`. It bubbles. Once the row is gone, focus moves to the next row's remove button, or else the previous one, or else the input.",
           kind: "event",
           name: "remove",
-        },
-        {
-          description:
-            "Fires after a pick or a drop, with the new files in `event.detail.files`: the ones the input's `accept` allows, and only the first without `multiple`. It bubbles. The input is already empty by then, so the same file can be picked again: read the files from `event.detail.files`.",
-          kind: "event",
-          name: "select",
         },
       ],
       tag: "opui-file-upload",
@@ -58,18 +58,18 @@ export default {
   ],
   notes: {
     ...element,
-    html: 'Import `opui-css/elements/file-upload.js`, and render the rows yourself from the `select` and `remove` events: one `<li>` per file in a `<ul class="ui-list">` after the `.ui-field-container`, with the preview in `.ui-start`, the name, a `.ui-progress` and the message in `.ui-text`, and the remove button in `.ui-end` with `command="--remove"`, `commandfor` set to the input\'s id and the file\'s id as its `value`. A failed file\'s message has `popover` and an `id`, and a `<button type="button" popovertarget>` in `.ui-start` opens it in the compact row.',
+    html: 'Import `opui-css/elements/file-upload.js`, and render the rows yourself from the `add` and `remove` events: one `<li>` per file in a `<ul class="ui-list">` after the `.ui-field-container`, with the preview in `.ui-start`, the name, a `.ui-progress` and the message in `.ui-text`, and the remove button in `.ui-end` with `command="--remove"`, `commandfor` set to the input\'s id and the file\'s id as its `value`. A failed file\'s message has `popover` and an `id`, and a `<button type="button" popovertarget>` in `.ui-start` opens it in the compact row.',
   },
   options: [
+    {
+      description: addEvent,
+      frameworks: ["vue"],
+      prop: "@add",
+    },
     {
       description: removeEvent,
       frameworks: ["vue"],
       prop: "@remove",
-    },
-    {
-      description: selectEvent,
-      frameworks: ["vue"],
-      prop: "@select",
     },
     {
       attribute: "[accept]",
@@ -120,10 +120,20 @@ export default {
       attribute: "[multiple]",
       default: "false",
       description:
-        "Takes several files in one pick or drop. Without it, `select` gets the first accepted file.",
+        "Takes several files in one pick or drop. Without it, `add` gets the first accepted file.",
       group: "Multiple",
       part: "input",
       prop: "multiple",
+    },
+    {
+      description: addEvent,
+      frameworks: ["svelte"],
+      prop: "onadd",
+    },
+    {
+      description: addEvent,
+      frameworks: ["react", "solid"],
+      prop: "onAdd",
     },
     {
       description: removeEvent,
@@ -134,16 +144,6 @@ export default {
       description: removeEvent,
       frameworks: ["react", "solid"],
       prop: "onRemove",
-    },
-    {
-      description: selectEvent,
-      frameworks: ["svelte"],
-      prop: "onselect",
-    },
-    {
-      description: selectEvent,
-      frameworks: ["react", "solid"],
-      prop: "onSelect",
     },
     {
       default: '"Uploading {label}"',
@@ -242,7 +242,7 @@ export default {
   ],
   root: {
     description:
-      "The `<opui-file-upload>` custom element, a size container. It fires `select` for picks and drops and `remove` for the remove buttons, and has the `drag-over` custom state while files are dragged over it. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, it holds picked files back and remove buttons do nothing.",
+      "The `<opui-file-upload>` custom element, a size container. It fires `add` for picks and drops and `remove` for the remove buttons, and has the `drag-over` custom state while files are dragged over it. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, it holds picked files back and remove buttons do nothing.",
     selector: "opui-file-upload.ui-file-upload",
   },
   source: "FileUpload",

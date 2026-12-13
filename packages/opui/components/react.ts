@@ -16,6 +16,14 @@ const attach = <T extends HTMLElement>(ref: Ref<T> | undefined, element: T) => {
   }
 }
 
+export const useLatest = <T>(value: T) => {
+  const latest = useRef(value)
+  useInsertionEffect(() => {
+    latest.current = value
+  })
+  return latest
+}
+
 export const useListener = <
   E extends Event,
   T extends HTMLElement = HTMLElement,
@@ -24,10 +32,7 @@ export const useListener = <
   type: string,
   listener: ((event: E) => void) | undefined,
 ) => {
-  const latest = useRef(listener)
-  useInsertionEffect(() => {
-    latest.current = listener
-  })
+  const latest = useLatest(listener)
   return useCallback(
     (element: T) => {
       const detach = attach(ref, element)
@@ -38,7 +43,7 @@ export const useListener = <
         detach()
       }
     },
-    [ref, type],
+    [latest, ref, type],
   )
 }
 

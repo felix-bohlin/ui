@@ -167,7 +167,31 @@ const lowerFirst = (name) => `${name[0].toLowerCase()}${name.slice(1)}`
 const camel = (name) =>
   name.replace(/[-:]+(\w)/g, (_, letter) => letter.toUpperCase())
 
-export const toNunjucks = (component, { types = new Map() } = {}) => {
+const withIdsCall = (component) => {
+  const [idBase] = component.idBases
+  if (!idBase || idBase[1] === "base") return component
+  const [ids, name] = idBase
+  return {
+    ...component,
+    derived: component.derived.flatMap((entry) =>
+      entry.name === name
+        ? [
+            { ...entry, name: "base" },
+            {
+              code: `${ids}()`,
+              fn: false,
+              name,
+              reads: { names: new Map([[ids, 1]]) },
+            },
+          ]
+        : [entry],
+    ),
+    idBases: [[ids, "base"]],
+  }
+}
+
+export const toNunjucks = (read, { types = new Map() } = {}) => {
+  const component = withIdsCall(read)
   const { file } = component
   const reserve = (name) => {
     if (RESERVED.has(name) || name.startsWith("__")) {

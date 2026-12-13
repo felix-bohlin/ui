@@ -36,9 +36,10 @@ export const react = [
       repo: "facebook/react",
     },
     tracks: {
-      todo: "Anchor, Carousel, Rating: in React, a component that sets style variables keeps an empty",
+      test: "React leaves an empty style attribute when the style prop goes from an object to undefined",
     },
-    workaround: "None: the components pass `undefined`, as they should.",
+    workaround:
+      "None: the components pass `undefined`, as they should, and the React pages of the four components say so under Limitations.",
   },
   {
     actual:

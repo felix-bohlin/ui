@@ -3855,7 +3855,7 @@ interaction(
     await expect(input).toHaveAccessibleDescription(
       "Or drop them here. Nothing leaves your browser.",
     )
-    await countEvents(root, "select")
+    await countEvents(root, "add")
     await input.setInputFiles([
       photo("kinga.png"),
       { buffer: Buffer.from("notes"), mimeType: "text/plain", name: "a.txt" },
@@ -3864,12 +3864,12 @@ interaction(
     await expect(rows).toHaveCount(2)
     await expect(rows.nth(0)).toContainText("kinga.png")
     await expect(rows.nth(1)).toContainText("adam.png")
-    await expect(element).toHaveAttribute("data-select-count", "1")
+    await expect(element).toHaveAttribute("data-add-count", "1")
     await expect(input).toHaveValue("")
 
     await input.setInputFiles([photo("kinga.png")])
     await expect(rows).toHaveCount(3)
-    await expect(element).toHaveAttribute("data-select-count", "2")
+    await expect(element).toHaveAttribute("data-add-count", "2")
   },
 )
 
@@ -3938,10 +3938,10 @@ interaction(
     const element = root.locator("opui-file-upload")
 
     await expect(element).not.toHaveAttribute("data-hydrating")
-    await countEvents(root, "select")
+    await countEvents(root, "add")
     expect(await dragFiles(root, "dragover", "files")).toBe(false)
     expect(await dragFiles(root, "drop", "files")).toBe(false)
-    await expect(element).toHaveAttribute("data-select-count", "0")
+    await expect(element).toHaveAttribute("data-add-count", "0")
     await expect(root.getByLabel("Choose photos")).toBeDisabled()
   },
 )

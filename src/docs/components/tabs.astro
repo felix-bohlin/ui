@@ -163,11 +163,17 @@ export const keywords = ["tab panel", "tablist"]
       </Fragment>
       <Fragment slot="react">
         Use <code>value</code> and <code>onValueChange</code> on
-        <code>Tabs</code>.
+        <code>Tabs</code>. <code>onValueChange</code> passes a
+        <code>string</code>, so state typed as a union of tab values, such as
+        <code>"profile" | "settings"</code>, takes it through a guard:
+        <code>(value) =&gt; isTab(value) &amp;&amp; setTab(value)</code>.
       </Fragment>
       <Fragment slot="solid">
         Use <code>value</code> and <code>onValueChange</code> on
-        <code>Tabs</code>.
+        <code>Tabs</code>. <code>onValueChange</code> passes a
+        <code>string</code>, so state typed as a union of tab values, such as
+        <code>"profile" | "settings"</code>, takes it through a guard:
+        <code>(value) =&gt; isTab(value) &amp;&amp; setTab(value)</code>.
       </Fragment>
       <Fragment slot="svelte">
         Use <code>bind:value</code> on <code>Tabs</code>.

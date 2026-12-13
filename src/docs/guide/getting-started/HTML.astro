@@ -14,6 +14,7 @@ import ScriptTable from "../../../components/ScriptTable.astro"
 import Builds from "./partials/Builds.astro"
 import CssFiles from "./partials/CssFiles.astro"
 import InstallCommand from "./partials/InstallCommand.astro"
+import { EXAMPLE_THEMES } from "../../../utils/example-themes"
 import { npmTag } from "../../../utils/release"
 import NextSteps from "./partials/NextSteps.astro"
 import PickAndChoose from "./partials/PickAndChoose.astro"
@@ -38,6 +39,11 @@ const installs = [
     title: "CDN",
   },
 ]
+
+const themeTree = EXAMPLE_THEMES.map(
+  ({ name }, index) =>
+    `│  ${index === EXAMPLE_THEMES.length - 1 ? "└─" : "├─"} ${name}.css`,
+).join("\n")
 
 export const keywords = ["cdn", "install", "npm", "setup"]
 ---
@@ -180,12 +186,7 @@ mv package opui`}
 │  ├─ step-button.js
 │  └─ ...
 ├─ themes
-│  ├─ bootstrap.css
-│  ├─ brutalist.css
-│  ├─ govuk.css
-│  ├─ material.css
-│  ├─ shadcn.css
-│  └─ vice-city.css
+${themeTree}
 └─ tokens.json`}
           lang="text"
         />

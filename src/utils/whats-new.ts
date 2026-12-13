@@ -911,8 +911,8 @@ export const whatsNew = {
   ],
   "file-upload": [
     {
-      default: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. It uploads nothing: start each upload from its <a href="#upload-as-you-pick"><code>select</code> event</a> and pass the state back in <code>items</code>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
-      html: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. Import <code>opui-css/elements/file-upload.js</code> for the <code>&lt;opui-file-upload&gt;</code> custom element, and render the rows from its <a href="#upload-as-you-pick"><code>select</code> and <code>remove</code> events</a>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
+      default: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. It uploads nothing: start each upload from its <a href="#upload-as-you-pick"><code>add</code> event</a> and pass the state back in <code>items</code>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
+      html: `New component. A <a href="#basics">drop zone</a> that lists the <a href="#files">files</a> your app uploads, with a preview, a progress bar, a message and a remove button for each. Import <code>opui-css/elements/file-upload.js</code> for the <code>&lt;opui-file-upload&gt;</code> custom element, and render the rows from its <a href="#upload-as-you-pick"><code>add</code> and <code>remove</code> events</a>. Narrower than 28rem it is a <a href="#compact">compact row</a> of previews behind an add tile.`,
     },
   ],
   form: [

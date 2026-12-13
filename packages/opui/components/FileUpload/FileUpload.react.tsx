@@ -17,8 +17,8 @@ export default function FileUpload({
   items,
   label,
   multiple,
+  onAdd,
   onRemove,
-  onSelect,
   progressLabel = "Uploading {label}",
   ref,
   removeLabel = "Remove {label}",
@@ -26,11 +26,10 @@ export default function FileUpload({
   ...rest
 }: Props) {
   const uid = useId()
-  const base = id || `file-upload-${uid}`
-  const inputId = base
-  const descriptionId = description ? `${base}-description` : undefined
+  const inputId = id || `file-upload-${uid}`
+  const descriptionId = description ? `${inputId}-description` : undefined
   const rootRef = useHydrated(
-    useListener(useListener(ref, "remove", onRemove), "select", onSelect),
+    useListener(useListener(ref, "add", onAdd), "remove", onRemove),
   )
 
   return (

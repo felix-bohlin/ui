@@ -192,8 +192,9 @@ const group = (component) => {
           declaration(
             "change",
             uses(
-              code`const change = useCallback(\n  (input: HTMLInputElement) => {\n  ${report(component, "onValueChange", "multiple", model.local)}\n},\n  [${generic ? `multiple, onValueChange, ${model.local}` : "onValueChange"}],\n)`,
+              code`const latest = useLatest((input: HTMLInputElement) => {\n  ${report(component, "onValueChange", "multiple", model.local)}\n})\nconst change = useCallback(\n  (input: HTMLInputElement) => latest.current(input),\n  [latest],\n)`,
               named("react", "useCallback"),
+              named("../react", "useLatest"),
             ),
           ),
         ],

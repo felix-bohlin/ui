@@ -13,7 +13,6 @@ export default function Tabs(props: Props) {
     "onValueChange",
     "orientation",
     "overflow",
-    "role",
     "stretch",
     "value",
     "variant",
@@ -25,7 +24,7 @@ export default function Tabs(props: Props) {
   }
   if (DEV)
     untrack(() => {
-      if (props.role === "radiogroup") warnUnnamedGroup("Tabs", rest)
+      if (rest.role === "radiogroup") warnUnnamedGroup("Tabs", rest)
     })
 
   return (
@@ -54,7 +53,6 @@ export default function Tabs(props: Props) {
           props.variant && props.variant !== "tonal" && `ui-${props.variant}`,
           props.class,
         ]}
-        role={props.role}
         {...rest}
       >
         {props.children}

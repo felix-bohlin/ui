@@ -84,9 +84,14 @@ export const toSvelte = (component) => {
   const rewrite = (source) => rewriteFragment(source, options)
   const bindableProps = model.props.bound.map(({ prop }) => prop)
   const listened = eventRoots(component)
-  const handlers = (component.events ?? []).map((event) =>
-    eventProp("svelte", event),
+  const carried = listened.every((node) =>
+    node.attributes.some(
+      (item) => item.kind === "spread" && item.code === rest,
+    ),
   )
+  const handlers = carried
+    ? []
+    : (component.events ?? []).map((event) => eventProp("svelte", event))
   const hydrating = hydratingRoots(component, listened)
   const plainProps = [...model.props.added, ...handlers]
   const added = [...bindableProps, ...plainProps]
@@ -112,7 +117,12 @@ export const toSvelte = (component) => {
   const attribute = (node, item, plain) => {
     if (item.kind === "class") {
       const value = rewrite(onlyClass(item.code) ?? item.code)
-      if (!classMayBeEmpty(item.code)) return code`class={${value}}`
+      if (
+        !classMayBeEmpty(item.code) ||
+        !node.attributes.some((entry) => entry.kind === "spread")
+      ) {
+        return code`class={${value}}`
+      }
       return uses(code`{...classAttrs(${value})}`, named("../cx", "classAttrs"))
     }
     if (item.kind === "spread") {

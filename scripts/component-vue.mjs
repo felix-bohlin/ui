@@ -302,6 +302,28 @@ export const toVue = (component) => {
         !props.some((entry) => entry.prop === key),
     )
     .toSorted(byName)
+  const checkedForUndefined = new Set(
+    component.warnings.flatMap(({ code: source }) => {
+      const names = []
+      const visit = (node) => {
+        if (
+          ts.isBinaryExpression(node) &&
+          [
+            ts.SyntaxKind.EqualsEqualsEqualsToken,
+            ts.SyntaxKind.ExclamationEqualsEqualsToken,
+          ].includes(node.operatorToken.kind) &&
+          ts.isIdentifier(node.left) &&
+          ts.isIdentifier(node.right) &&
+          node.right.text === "undefined"
+        ) {
+          names.push(node.left.text)
+        }
+        ts.forEachChild(node, visit)
+      }
+      visit(ts.createSourceFile("warning.ts", source, ts.ScriptTarget.Latest))
+      return names
+    }),
+  )
   const castsToFalse = (prop) => {
     if (!component.element || component.baseProps?.includes(prop)) return false
     const attributes = reactPropsOf(component.element, false) ?? new Map()
@@ -328,7 +350,9 @@ export const toVue = (component) => {
         text: `${local === prop ? prop : `${propKey(prop)}: ${local}`}${
           fallback
             ? ` = ${fallback}`
-            : model.props.unset.includes(prop) || castsToFalse(prop)
+            : model.props.unset.includes(prop) ||
+                checkedForUndefined.has(local) ||
+                castsToFalse(prop)
               ? " = undefined"
               : ""
         }`,

@@ -3,7 +3,6 @@
   import { hydrated } from "../svelte"
   import Button from "../Button/Button.svelte"
   import Progress from "../Progress/Progress.svelte"
-  import { classAttrs } from "../cx"
   import type { Props } from "./types.svelte"
 
   let {
@@ -15,8 +14,6 @@
     items,
     label,
     multiple,
-    onremove,
-    onselect,
     progressLabel = "Uploading {label}",
     removeLabel = "Remove {label}",
     status,
@@ -24,17 +21,14 @@
   }: Props = $props()
 
   const uid = $props.id()
-  const base = $derived(id || `file-upload-${uid}`)
-  const inputId = $derived(base)
+  const inputId = $derived(id || `file-upload-${uid}`)
   const descriptionId = $derived(
-    description ? `${base}-description` : undefined,
+    description ? `${inputId}-description` : undefined,
   )
 </script>
 
 <opui-file-upload
   class={["ui-file-upload", className]}
-  {onremove}
-  {onselect}
   data-hydrating=""
   {@attach hydrated}
   {...rest}
@@ -67,7 +61,7 @@
     {#if items && items.length > 0}
       <ul class="ui-list">
         {#each items as item, index (index)}
-          <li {...classAttrs([{ "ui-state-error": item.state === "error" }])}>
+          <li class={[{ "ui-state-error": item.state === "error" }]}>
             <div class="ui-start">
               {#if item.preview}
                 <img alt="" src={item.preview} />

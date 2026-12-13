@@ -7,6 +7,8 @@
   {%- set ids = opui.ids("callout", props.id) -%}
   {%- set root = "opui-callout" if props.closeButton else "div" -%}
   {%- set rootId = ids() if props.closeButton else props.id -%}
+  {{- opui.warnIgnoredCloseIcon("Callout", props.slots.closeIcon != none)
+    if props.closeButton is undefined -}}
   {%- set classes = [
     "ui-callout",
     props.color and "ui-" ~ props.color,

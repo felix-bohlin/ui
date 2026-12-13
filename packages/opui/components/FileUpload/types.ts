@@ -1,4 +1,4 @@
-import type { RemoveDetail, SelectDetail } from "../../elements/file-upload.js"
+import type { AddDetail, RemoveDetail } from "../../elements/file-upload.js"
 
 export type FileUploadItem = {
   description?: string
@@ -22,8 +22,8 @@ export type Props = {
 }
 
 export type Events = {
+  add: CustomEvent<AddDetail>
   remove: CustomEvent<RemoveDetail>
-  select: CustomEvent<SelectDetail>
 }
 
-export type { RemoveDetail, SelectDetail }
+export type { AddDetail, RemoveDetail }

@@ -159,7 +159,9 @@ export const keywords = [
         character while the input sizes itself to its content. A required field
         hides its caret once the code is complete, since iOS draws the caret
         past the last box, where the field's <code>overflow: clip</code> doesn't
-        reach it.
+        reach it. On iPhone and iPad, each size sets its digits in its own font
+        size or 16px, whichever is larger, because iOS Safari zooms the page in
+        on a focused field with text under 16px.
       </li>
       <li>
         Select (<code>css/compat/select.css</code>): without customizable
@@ -185,7 +187,7 @@ export const keywords = [
         <code>.ui-overflow-wrap</code> scroll through <code>overflow-x</code>.
       </li>
       <li>
-        Number field, One-time code, Select, Text field and Textarea
+        Number field, Select, Text field and Textarea
         (<code>css/compat/field.css</code>): on iPhone and iPad, fields of every
         size set their text in <code>--ui-font-size-control</code> or 16px,
         whichever is larger, because iOS Safari zooms the page in on a focused

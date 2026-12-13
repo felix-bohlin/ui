@@ -269,7 +269,7 @@ A few features need a script in plain HTML:
 | [Close on navigate](https://opui.dev/html/components/drawer.md#navigation) | `opui-css/elements/close-on-navigate.js` | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates |
 | [Copy](https://opui.dev/html/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
 | [Dismissible callout](https://opui.dev/html/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
-| [File upload](https://opui.dev/html/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
+| [File upload](https://opui.dev/html/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `add` for picked and dropped files and `remove` for a file's remove button |
 | [Indeterminate checkbox](https://opui.dev/html/components/checkbox.md#indeterminate) | `opui-css/elements/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
 | [Step button](https://opui.dev/html/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
 | [Password toggle](https://opui.dev/html/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |
@@ -575,7 +575,7 @@ The macros render markup only. A few features need a script:
 | [Close on navigate](https://opui.dev/nunjucks/components/drawer.md#navigation) | `opui-css/elements/close-on-navigate.js` | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates |
 | [Copy](https://opui.dev/nunjucks/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
 | [Dismissible callout](https://opui.dev/nunjucks/components/callout.md#dismissible) | `opui-css/elements/callout.js` | Hides a callout with its close button |
-| [File upload](https://opui.dev/nunjucks/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `select` for picked and dropped files and `remove` for a file's remove button |
+| [File upload](https://opui.dev/nunjucks/components/file-upload.md) | `opui-css/elements/file-upload.js` | Fires `add` for picked and dropped files and `remove` for a file's remove button |
 | [Indeterminate checkbox](https://opui.dev/nunjucks/components/checkbox.md#indeterminate) | `opui-css/elements/checkbox.js` | Sets `indeterminate` from `data-indeterminate` |
 | [Step button](https://opui.dev/nunjucks/components/number-field.md) | `opui-css/elements/step-button.js` | Steps a number input's value with its button |
 | [Password toggle](https://opui.dev/nunjucks/components/text-field.md#password-toggle) | `opui-css/elements/password-toggle.js` | Shows and hides the password |

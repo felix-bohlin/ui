@@ -39,6 +39,7 @@
   {items}
   label="Choose photos"
   multiple
+  onadd={(event) => event.detail.files.forEach(upload)}
   onremove={(event) => {
     const { value } = event.detail
     clearInterval(uploads.get(value))
@@ -47,6 +48,5 @@
     )
     items = items.filter((item) => item.value !== value)
   }}
-  onselect={(event) => event.detail.files.forEach(upload)}
   {status}
 />

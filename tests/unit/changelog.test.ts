@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import { catalog } from "../../src/component-api/catalog.glob"
 import {
@@ -6,6 +6,7 @@ import {
   changesSince,
   releaseHeadings,
 } from "../../src/utils/changelog-file"
+import { inWords, listOf } from "../../src/utils/count-words"
 import { FRAMEWORK_IDS } from "../../src/utils/framework"
 import { migratingAnchor } from "../../src/utils/migrating"
 import { classNamesIn } from "../../src/utils/package-source"
@@ -246,6 +247,26 @@ test("theme tokens added since the last release are named in the CHANGELOG", () 
   ).toEqual([])
 })
 
+const exampleThemes = readdirSync("packages/opui/themes")
+  .filter((file) => file.endsWith(".css"))
+  .map((file) => file.slice(0, -".css".length))
+  .toSorted()
+
+const themeSummary = (text: string, themes: string[]) => {
+  const unreleased = text.split(/^## /m)[1] ?? ""
+  const summary = unreleased.match(/\S+ example themes in `themes\/` \([^)]*\)/)
+  const expected = `${inWords(themes.length)} example themes in \`themes/\` (${listOf(themes.map((theme) => `\`${theme}\``))})`
+  return !summary || summary[0] === expected
+    ? []
+    : [
+        `The summary of the unreleased version says "${summary[0]}": write "${expected}", from the files in packages/opui/themes/.`,
+      ]
+}
+
+test("the summary counts and names the example themes in packages/opui/themes/", () => {
+  expect(themeSummary(changelog, exampleThemes)).toEqual([])
+})
+
 describe("the changelog rules flag their samples", () => {
   const log = (...lines: string[]) =>
     [
@@ -262,6 +283,16 @@ describe("the changelog rules flag their samples", () => {
       "- `Card` is fixed.",
       "",
     ].join("\n")
+
+  test("a summary that misses an example theme", () => {
+    const summary = log(
+      "- **Themes**: two example themes in `themes/` (`brutalist` and `material`).",
+    )
+    expect(themeSummary(summary, ["brutalist", "material"])).toEqual([])
+    expect(themeSummary(summary, ["brutalist", "govuk", "material"])).toEqual([
+      'The summary of the unreleased version says "two example themes in `themes/` (`brutalist` and `material`)": write "three example themes in `themes/` (`brutalist`, `govuk` and `material`)", from the files in packages/opui/themes/.',
+    ])
+  })
 
   test("an entry without a backticked name", () => {
     const [added] = sectionsOf(log("### Added", "", "- Tabs take a variant."))

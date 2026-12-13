@@ -480,6 +480,18 @@ const readFrontmatter = (code, file) => {
     }
     throw unsupported("BC102", here, `the frontmatter statement \`${text}\``)
   }
+  const [idBase] = result.idBases
+  const alias =
+    idBase &&
+    result.derived.find(({ code }) => code.trim() === `${idBase[0]}()`)
+  if (alias) {
+    result.derived = result.derived
+      .filter((entry) => entry !== alias)
+      .map((entry) =>
+        entry.name === ID_BASE ? { ...entry, name: alias.name } : entry,
+      )
+    idBase[1] = alias.name
+  }
   if (!result.propsType) throw unsupported("BC104", file, "no Props import")
   if (result.props.length === 0 && !result.rest) {
     throw unsupported("BC105", file, "no Astro.props destructuring")

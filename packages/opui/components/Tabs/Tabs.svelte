@@ -9,7 +9,6 @@
     name,
     orientation,
     overflow,
-    role,
     stretch,
     value = $bindable(),
     variant,
@@ -23,7 +22,7 @@
   const groupName = $derived(name || `tabs-${uid}`)
   if (DEV)
     untrack(() => {
-      if (role === "radiogroup") warnUnnamedGroup("Tabs", rest)
+      if (rest.role === "radiogroup") warnUnnamedGroup("Tabs", rest)
     })
   setTabsContext({
     change(input) {
@@ -48,7 +47,6 @@
     variant && variant !== "tonal" && `ui-${variant}`,
     className,
   ]}
-  {role}
   {...rest}
 >
   {@render children?.()}

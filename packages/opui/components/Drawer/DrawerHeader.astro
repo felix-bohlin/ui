@@ -2,7 +2,7 @@
 import Button from "../Button/Button.astro"
 
 import type { DrawerHeaderProps as Props } from "./types.astro"
-import { warnMissingCloseTarget } from "../dev"
+import { warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
 import { drawerContext } from "./context.astro"
 import { trimEdges } from "../whitespace"
 
@@ -17,6 +17,8 @@ const {
 const drawer = drawerContext.get()
 const target = commandfor ?? drawer?.id
 if (closeButton) warnMissingCloseTarget("DrawerHeader", target, "Drawer")
+if (closeButton === undefined)
+  warnIgnoredCloseIcon("DrawerHeader", Astro.slots.has("close-icon"))
 const content = Astro.slots.has("default")
   ? trimEdges(await Astro.slots.render("default"))
   : ""

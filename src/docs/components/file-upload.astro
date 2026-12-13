@@ -86,28 +86,28 @@ export const keywords = ["attachment", "drop zone", "dropzone", "photos"]
     <h2>Upload as you pick</h2>
     <Conditional as="p">
       <Fragment slot="react">
-        The component uploads nothing. Start each upload in <code>onSelect</code
-        >, keep its state in <code>items</code>, and cancel it in
+        The component uploads nothing. Start each upload in <code>onAdd</code>,
+        keep its state in <code>items</code>, and cancel it in
         <code>onRemove</code>.
       </Fragment>
       <Fragment slot="solid">
-        The component uploads nothing. Start each upload in <code>onSelect</code
-        >, keep its state in <code>items</code>, and cancel it in
+        The component uploads nothing. Start each upload in <code>onAdd</code>,
+        keep its state in <code>items</code>, and cancel it in
         <code>onRemove</code>.
       </Fragment>
       <Fragment slot="svelte">
-        The component uploads nothing. Start each upload in <code>onselect</code
-        >, keep its state in <code>items</code>, and cancel it in
+        The component uploads nothing. Start each upload in <code>onadd</code>,
+        keep its state in <code>items</code>, and cancel it in
         <code>onremove</code>.
       </Fragment>
       <Fragment slot="vue">
-        The component uploads nothing. Start each upload in <code>@select</code
-        >, keep its state in <code>items</code>, and cancel it in
+        The component uploads nothing. Start each upload in <code>@add</code>,
+        keep its state in <code>items</code>, and cancel it in
         <code>@remove</code>.
       </Fragment>
       <Fragment slot="html">
         The element uploads nothing. Add a row and start its upload in the
-        <code>select</code> event, and take the row out and cancel the upload in
+        <code>add</code> event, and take the row out and cancel the upload in
         <code>remove</code>.
       </Fragment>
     </Conditional>

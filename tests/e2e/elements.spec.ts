@@ -329,13 +329,13 @@ const ELEMENTS: Scenario[] = [
           type,
         )
       const input = page.getByLabel("Choose photos")
-      const selected = heard("select")
+      const added = heard("add")
       await input.setInputFiles([
         { buffer: Buffer.from("text"), mimeType: "text/plain", name: "a.txt" },
         { buffer: Buffer.from("png"), mimeType: "image/png", name: "b.png" },
         { buffer: Buffer.from("png"), mimeType: "image/png", name: "c.png" },
       ])
-      expect(await selected).toEqual(["b.png", "c.png"])
+      expect(await added).toEqual(["b.png", "c.png"])
       await expect(input).toHaveValue("")
       const removed = heard("remove")
       await page.getByRole("button", { name: "Remove kinga.png" }).click()

@@ -645,7 +645,7 @@ describe("the ports of a sample", () => {
     expect(ports["react.tsx"]).not.toContain("useEffect")
   })
 
-  test("an event in types.ts listens on the root: a ref callback in React, a handler prop in Svelte, an emit in Vue and the on<Event> prop the rest spread carries in Solid, and each lifts data-hydrating from a custom element", async () => {
+  test("an event in types.ts listens on the root: a ref callback in React, an emit in Vue and the on<Event> prop the rest spread carries in Solid and Svelte, and each lifts data-hydrating from a custom element", async () => {
     const { outputs } = await compileComponent(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<opui-sample class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</opui-sample>\n\n<script>\n  import "../../elements/sample.js"\n</script>\n',
       sampleFile(),
@@ -661,13 +661,13 @@ describe("the ports of a sample", () => {
       '"use client"\n\nimport "../../elements/sample.js"\nimport { cx } from "../cx"\nimport { useHydrated, useListener } from "../react"\nimport type { Props } from "./types.react"\n\nexport default function Sample({\n  className,\n  onClose,\n  ref,\n  children,\n  ...rest\n}: Props) {\n  const rootRef = useHydrated(useListener(ref, "close", onClose))\n\n  return (\n    <opui-sample\n      className={cx(["ui-sample", className])}\n      data-hydrating=""\n      ref={rootRef}\n      {...rest}\n    >\n      {children}\n    </opui-sample>\n  )\n}\n',
     )
     expect(port(".svelte")).toContain(
-      "  let {\n    class: className,\n    onclose,\n\n    // Snippets\n    children,\n    ...rest\n  }: Props = $props()\n",
+      "  let {\n    class: className,\n\n    // Snippets\n    children,\n    ...rest\n  }: Props = $props()\n",
     )
     expect(port(".svelte")).toContain(
       '  import { hydrated } from "../svelte"\n',
     )
     expect(port(".svelte")).toContain(
-      '<opui-sample\n  class={["ui-sample", className]}\n  {onclose}\n  data-hydrating=""\n  {@attach hydrated}\n  {...rest}\n>',
+      '<opui-sample\n  class={["ui-sample", className]}\n  data-hydrating=""\n  {@attach hydrated}\n  {...rest}\n>',
     )
     expect(port(".vue")).toContain(
       'import type { Props, Emits, Slots } from "./types.vue-props"\n\ndefineProps<Props>()\ndefineSlots<Slots>()\nconst emit = defineEmits<Emits>()\n',
@@ -686,6 +686,25 @@ describe("the ports of a sample", () => {
       '    <opui-sample\n      class={["ui-sample", props.class]}\n      {...hydrating()}\n      ref={[props.ref, hydrated]}\n      {...rest}\n    >',
     )
     expect(port(".solid.tsx")).not.toMatch(/data-hydrating|onClose/)
+  })
+
+  test("an event on a root whose rest goes to an inner element is destructured and written back on the root in Svelte", async () => {
+    const { outputs } = await compileComponent(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<opui-sample class:list={["ui-sample", className]}>\n  <input {...rest} />\n</opui-sample>\n\n<script>\n  import "../../elements/sample.js"\n</script>\n',
+      sampleFile(),
+      {
+        types: readTypes("Sample", {
+          base: "export type Props = {}\n\nexport type Events = {\n  close: Event\n}\n",
+        }),
+      },
+    )
+    const svelte = outputs.get(sampleFile().replace(".astro", ".svelte")) ?? ""
+    expect(svelte).toContain(
+      "  let { class: className, onclose, ...rest }: Props = $props()\n",
+    )
+    expect(svelte).toContain(
+      '<opui-sample\n  class={["ui-sample", className]}\n  {onclose}\n',
+    )
   })
 
   test("an event on a root tag that can be a custom element renders data-hydrating on the custom element only, and none on a plain root", async () => {
@@ -1549,7 +1568,7 @@ describe("the ports of a sample", () => {
     )
     const react = outputs.get(sampleFile().replace(".astro", ".react.tsx"))
     expect(react).toContain(
-      "export default function Sample({\n  className,\n  defaultValue,\n  name,\n  onValueChange,\n  value,\n  children,\n  ...rest\n}: Props) {\n  const change = useCallback(\n    (input: HTMLInputElement) => {\n      onValueChange?.(input.value)\n    },\n    [onValueChange],\n  )\n",
+      "export default function Sample({\n  className,\n  defaultValue,\n  name,\n  onValueChange,\n  value,\n  children,\n  ...rest\n}: Props) {\n  const latest = useLatest((input: HTMLInputElement) => {\n    onValueChange?.(input.value)\n  })\n  const change = useCallback(\n    (input: HTMLInputElement) => latest.current(input),\n    [latest],\n  )\n",
     )
     expect(react).toContain("<SampleContext value={context}>")
     expect(outputs.get(sampleFile().replace(".astro", ".svelte"))).toContain(
@@ -1716,7 +1735,7 @@ describe("the ports of a sample", () => {
       "const model = defineModel<Model>()\n\nconst bound = useBound()\n\nprovide(SampleKey, reactive({ bound, value: model }))",
     )
     expect(outputs.get(sampleFile().replace(".astro", ".react.tsx"))).toContain(
-      "      if (multiple) onValueChange?.(checkedValues(input, value))\n      else onValueChange?.(input.value)\n    },\n    [multiple, onValueChange, value],\n",
+      "    if (multiple) onValueChange?.(checkedValues(input, value))\n    else onValueChange?.(input.value)\n  })\n  const change = useCallback(\n    (input: HTMLInputElement) => latest.current(input),\n    [latest],\n",
     )
     expect(outputs.get(sampleFile().replace(".astro", ".solid.tsx"))).toContain(
       "    if (props.multiple) props.onValueChange?.(checkedValues(input, props.value))\n    else props.onValueChange?.(input.value)\n",
@@ -2926,7 +2945,11 @@ describe("model kinds", () => {
       react: {
         context: ["change", "defaultValue", "groupName", "inputType", "value"],
         declares: ["change"],
-        imports: ["checkedValues from ./selection", "useCallback from react"],
+        imports: [
+          "checkedValues from ./selection",
+          "useCallback from react",
+          "useLatest from ../react",
+        ],
         props: {
           added: ["defaultValue", "onValueChange"],
           initial: ["value as defaultValue"],
@@ -3158,6 +3181,7 @@ describe("model kinds", () => {
     const single = groupOf("string")
     expect(importsIn(single.react.script().before)).toEqual([
       "useCallback from react",
+      "useLatest from ../react",
     ])
     expect(importsIn(single.solid.script().before)).toEqual([])
     expect(importsIn(texts(single.svelte.context))).toEqual([])
@@ -3165,6 +3189,7 @@ describe("model kinds", () => {
     expect(importsIn(multiple.react.script().before)).toEqual([
       "checkedValues from ../ToggleGroup/selection",
       "useCallback from react",
+      "useLatest from ../react",
     ])
     expect(importsIn(multiple.solid.script().before)).toEqual([
       "checkedValues from ../ToggleGroup/selection",

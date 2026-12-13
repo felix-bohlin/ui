@@ -5,6 +5,13 @@ import DocLink from "../../components/DocLink.astro"
 import Example from "../../components/Example/index"
 import { exampleThemeNotes } from "../../utils/example-theme-notes"
 import { EXAMPLE_THEMES } from "../../utils/example-themes"
+import { listOf } from "../../utils/count-words"
+
+const [derived, fixed] = [true, false].map((reads) =>
+  EXAMPLE_THEMES.filter(
+    ({ css }) => css.includes("var(--ui-palette-source)") === reads,
+  ).map(({ name }) => name),
+)
 
 export const keywords = [
   "css variables",
@@ -73,15 +80,16 @@ export const keywords = [
       lang="css"
     />
     <p>
-      The bootstrap, brutalist, govuk, material and vice-city themes derive
-      their primary color and their tinted surfaces, text and borders from
-      <code>--ui-palette-source</code>, so setting it recolors them, on the page
-      or in a
+      The {listOf(derived)} themes derive their primary color and their tinted
+      surfaces, text and borders from <code>--ui-palette-source</code>, so
+      setting it recolors them, on the page or in a
       <DocLink href="/guide/theming#scopes"><code>.ui-scope</code></DocLink>
-      scope. The shadcn theme stays black, white and gray. The gray ramp keeps
-      <code>--ui-gray-hue</code>, so set it too. <code>theme.palette.css</code>
-      derives the source again on <code>.ui-scope</code>, so set both on the
-      scopes as well as on <code>html</code>:
+      scope. The {listOf(fixed)}
+      {fixed.length === 1 ? "theme keeps its" : "themes keep their"} own colors.
+      The gray ramp keeps <code>--ui-gray-hue</code>, so set it too.
+      <code>theme.palette.css</code> derives the source again on
+      <code>.ui-scope</code>, so set both on the scopes as well as on
+      <code>html</code>:
     </p>
     <Code
       code={`:where(html, .ui-scope, .ui-contrast-more) {

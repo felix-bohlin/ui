@@ -8,6 +8,8 @@
   {%- set content = (caller() if caller) | opuiTrim -%}
   {%- set target = props.commandfor | default(drawer.id) -%}
   {{- opui.warnMissingCloseTarget("DrawerHeader", target, "Drawer") if props.closeButton -}}
+  {{- opui.warnIgnoredCloseIcon("DrawerHeader", props.slots.closeIcon != none)
+    if props.closeButton is undefined -}}
   <div
     class="ui-header
       {%- if props.class %} {{ props.class }}{% endif %}"

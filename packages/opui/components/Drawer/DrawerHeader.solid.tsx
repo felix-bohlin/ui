@@ -1,8 +1,9 @@
 /** @jsxImportSource @solidjs/web */
 import { children, omit, untrack } from "solid-js"
+import { filled } from "../attrs"
 import Button from "../Button/Button.solid"
 import { useDrawerContext } from "./context.solid"
-import { DEV, warnMissingCloseTarget } from "../dev"
+import { DEV, warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
 import type { DrawerHeaderProps as Props } from "./types.solid"
 
 export default function DrawerHeader(props: Props) {
@@ -24,6 +25,11 @@ export default function DrawerHeader(props: Props) {
     untrack(() => {
       if (props.closeButton)
         warnMissingCloseTarget("DrawerHeader", target(), "Drawer")
+    })
+  if (DEV)
+    untrack(() => {
+      if (props.closeButton === undefined)
+        warnIgnoredCloseIcon("DrawerHeader", filled(resolvedCloseIcon()))
     })
 
   return (

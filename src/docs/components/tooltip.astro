@@ -100,6 +100,15 @@ export const keywords = ["hint", "hover", "title", "toggletip"]
     </p>
 
     <AutoExample name="Position" row spacious />
+    <Conditional as="p">
+      <Fragment slot="react">
+        Once <code>positionArea</code> goes from set to unset, React keeps an
+        empty <code>style=""</code> on the element: it clears each property of
+        the <code>style</code> prop and leaves the attribute, where a fresh
+        render has none. Nothing changes on screen; only a <code>[style]</code>
+        selector, a DOM snapshot or a <code>MutationObserver</code> sees it.
+      </Fragment>
+    </Conditional>
   </section>
 
   <section id="arrow">

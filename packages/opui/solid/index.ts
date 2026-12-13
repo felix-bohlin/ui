@@ -161,9 +161,9 @@ export type { Props as FieldGroupProps } from "../components/FieldGroup/types.so
 export type { Props as FieldLegendProps } from "../components/FieldLegend/types.solid"
 export type { Props as FieldsetProps } from "../components/Fieldset/types.solid"
 export type {
+  AddDetail,
   FileUploadItem,
   RemoveDetail,
-  SelectDetail,
 } from "../components/FileUpload/types"
 export type { Props as FileUploadProps } from "../components/FileUpload/types.solid"
 export type { Props as FormProps } from "../components/Form/types.solid"

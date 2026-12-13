@@ -7,9 +7,7 @@ import type {
   TabsPanelProps as BaseTabsPanelProps,
 } from "./types"
 
-export type Props = BaseProps & {
-  role?: IntrinsicElementAttributes["div"]["role"]
-}
+export type Props = BaseProps
 
 export type TabsItemProps = BaseTabsItemProps & {
   id?: IntrinsicElementAttributes["input"]["id"]

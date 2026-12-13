@@ -1,4 +1,4 @@
-import type { RemoveDetail, SelectDetail } from "../components/FileUpload/types"
+import type { AddDetail, RemoveDetail } from "../components/FileUpload/types"
 import type { ReactionDetail } from "../components/Reactions/types"
 import type { SortDetail } from "../components/SortableTable/types"
 
@@ -18,13 +18,13 @@ declare module "svelte/elements" {
       "copied-label"?: string | undefined | null
       "failed-label"?: string | undefined | null
     }
-    "opui-file-upload": Omit<HTMLAttributes<HTMLElement>, "onselect"> & {
-      onremove?:
-        | EventHandler<CustomEvent<RemoveDetail>, HTMLElement>
+    "opui-file-upload": HTMLAttributes<HTMLElement> & {
+      onadd?:
+        | EventHandler<CustomEvent<AddDetail>, HTMLElement>
         | undefined
         | null
-      onselect?:
-        | EventHandler<CustomEvent<SelectDetail>, HTMLElement>
+      onremove?:
+        | EventHandler<CustomEvent<RemoveDetail>, HTMLElement>
         | undefined
         | null
     }

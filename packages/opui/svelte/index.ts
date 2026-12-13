@@ -162,9 +162,9 @@ export type { Props as FieldGroupProps } from "../components/FieldGroup/types.sv
 export type { Props as FieldLegendProps } from "../components/FieldLegend/types.svelte"
 export type { Props as FieldsetProps } from "../components/Fieldset/types.svelte"
 export type {
+  AddDetail,
   FileUploadItem,
   RemoveDetail,
-  SelectDetail,
 } from "../components/FileUpload/types"
 export type { Props as FileUploadProps } from "../components/FileUpload/types.svelte"
 export type { Props as FormProps } from "../components/Form/types.svelte"

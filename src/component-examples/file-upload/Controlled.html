@@ -89,7 +89,7 @@
     )
   }
 
-  root?.addEventListener("select", (event) => {
+  root?.addEventListener("add", (event) => {
     if (!(event instanceof CustomEvent)) return
     event.detail.files.forEach(upload)
   })

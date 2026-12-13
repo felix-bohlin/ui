@@ -6,7 +6,6 @@
   import { DEV, warnMissingId } from "../dev"
   import { disabledLink, tagAttrs } from "../tag"
   import { defined } from "../attrs"
-  import { classAttrs } from "../cx"
   import type { Props } from "./types.svelte"
 
   let {
@@ -62,9 +61,7 @@
       !disabled &&
       itemRest.type !== "submit" &&
       itemRest.type !== "reset"}
-    <li
-      {...classAttrs([{ "ui-border-top": borderTop }, color && `ui-${color}`])}
-    >
+    <li class={[{ "ui-border-top": borderTop }, color && `ui-${color}`]}>
       <svelte:element
         this={Tag}
         {...tagAttrs(Tag, disabled, href)}

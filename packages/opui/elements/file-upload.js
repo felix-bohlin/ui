@@ -65,7 +65,7 @@ export class FileUploadElement extends Base {
     })
   }
 
-  #select(list) {
+  #receive(list) {
     const input = this.input
     if (!input) return
     const accepted = [...(list ?? [])].filter((file) =>
@@ -74,7 +74,7 @@ export class FileUploadElement extends Base {
     const files = input.multiple ? accepted : accepted.slice(0, 1)
     if (files.length === 0) return
     this.dispatchEvent(
-      new CustomEvent("select", { bubbles: true, detail: { files } }),
+      new CustomEvent("add", { bubbles: true, detail: { files } }),
     )
   }
 
@@ -83,7 +83,7 @@ export class FileUploadElement extends Base {
     if (!input?.files?.length || this.hasAttribute("data-hydrating")) return
     const files = [...input.files]
     input.value = ""
-    this.#select(files)
+    this.#receive(files)
   }
 
   #change(event) {
@@ -146,7 +146,7 @@ export class FileUploadElement extends Base {
     this.#internals?.states?.delete("drag-over")
     if (!this.#carriesFiles(event)) return
     event.preventDefault()
-    this.#select(event.dataTransfer.files)
+    this.#receive(event.dataTransfer.files)
   }
 }
 

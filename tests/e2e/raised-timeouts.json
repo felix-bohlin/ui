@@ -39,9 +39,6 @@
   "tests/e2e/themes.spec.ts": {
     "${component} works with the ${theme} theme": "180_000"
   },
-  "tests/e2e/theming.spec.ts": {
-    "a switch set to a value outside its options computes to what unset means, and changes nothing": "60_000"
-  },
   "tests/e2e/todo.spec.ts": {
     "todo page": "60_000"
   },

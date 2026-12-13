@@ -1194,7 +1194,7 @@ test.describe("the theme quick controls", () => {
   const open = async (page: Page, theme: string) => {
     await instantScrolling(page)
     await page.setViewportSize({ height: 900, width: 360 })
-    await page.goto("/")
+    await page.goto("/html/")
     if (theme !== "default") {
       await quick(page)
         .locator('select[name="theme-preset"]')

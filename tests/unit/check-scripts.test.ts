@@ -1062,7 +1062,7 @@ describe("check-components", () => {
         react("items.map((item) => (<li>{item}</li>))"),
       ),
     ).toEqual([
-      "builds <li>{item}</li> with .map() and no key: React matches the rows of a list by their key, so give each row key={...}, the item's own value where it has one and the index otherwise",
+      "builds <li>{item}</li> with .map() and no key: React matches the rows of a list by their key, so give each row key={...}, the field the api.ts option of the list names as its key, such as item.value, and the index otherwise",
     ])
     expect(
       checkLoopKeys(
@@ -1090,7 +1090,7 @@ describe("check-components", () => {
         "<ul>\n  {#each items as { label }, index}\n    <li>{label}</li>\n  {/each}\n</ul>\n",
       ),
     ).toEqual([
-      "has {#each items as { label }, index} without a key: Svelte matches the rows of a list by their key, so end the block's opening with (key), the item's own value where it has one and the index otherwise",
+      "has {#each items as { label }, index} without a key: Svelte matches the rows of a list by their key, so end the block's opening with (key), the field the api.ts option of the list names as its key, such as item.value, and the index otherwise",
     ])
     expect(
       checkLoopKeys(
@@ -1104,7 +1104,7 @@ describe("check-components", () => {
         '<template>\n  <ul>\n    <li v-for="(item, index) in items" :title="item">{{ item }}</li>\n    <li :key="1" />\n  </ul>\n</template>\n',
       ),
     ).toEqual([
-      'has v-for="(item, index) in items" on <li> without :key: Vue matches the rows of a list by their key, so bind :key on the element with v-for, the item\'s own value where it has one and the index otherwise',
+      'has v-for="(item, index) in items" on <li> without :key: Vue matches the rows of a list by their key, so bind :key on the element with v-for, the field the api.ts option of the list names as its key, such as item.value, and the index otherwise',
     ])
     expect(checkLoopKeys("List.solid.tsx", "items.map(() => <li />)")).toEqual(
       [],
@@ -1151,6 +1151,22 @@ describe("check-components", () => {
     expect(
       checkSolidProps("Badge.solid.tsx", solid("  return <span />"), [], false),
     ).toEqual([])
+    expect(
+      checkSolidProps(
+        "Badge.solid.tsx",
+        solid("  return <span {...props} />"),
+        [],
+        true,
+      ),
+    ).toEqual([])
+    expect(
+      checkSolidProps(
+        "Badge.solid.tsx",
+        solid("  return <span {...props} title={props.label} />"),
+        [],
+        true,
+      ),
+    ).toEqual([expect.stringContaining("does not take the rest with omit")])
     expect(
       checkSolidProps(
         "Badge.solid.tsx",

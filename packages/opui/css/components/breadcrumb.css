@@ -100,7 +100,10 @@
     }
 
     &.ui-small {
-      --_font-size: var(--ui-font-size-caption);
+      --_font-size: var(
+        --ui-breadcrumb-font-size-small,
+        var(--ui-font-size-small)
+      );
       --_gap: var(--ui-space-1);
     }
 

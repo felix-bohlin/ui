@@ -12,13 +12,14 @@ const {
   name,
   orientation,
   overflow,
+  role,
   stretch,
   value,
   variant,
   ...rest
 } = Astro.props
 
-if (rest.role === "radiogroup") warnUnnamedGroup("Tabs", rest)
+if (role === "radiogroup") warnUnnamedGroup("Tabs", rest)
 
 const groupName = name || idOf("tabs")
 const html = await tabsContext.provide({ groupName, value }, () =>
@@ -35,6 +36,7 @@ const html = await tabsContext.provide({ groupName, value }, () =>
     variant && variant !== "tonal" && `ui-${variant}`,
     className,
   ]}
+  role={role}
   {...rest}
 >
   <Fragment set:html={html} />

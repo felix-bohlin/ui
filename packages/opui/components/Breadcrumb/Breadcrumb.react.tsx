@@ -43,7 +43,7 @@ export default function Breadcrumb({
                 <span aria-hidden="true" className="ui-separator">
                   {separator}
                 </span>
-              )}
+              )}{" "}
               <ItemTag
                 aria-current={
                   (current ?? index === lastIndex) ? "page" : undefined
@@ -61,7 +61,7 @@ export default function Breadcrumb({
               <span aria-hidden="true" className="ui-separator">
                 {separator}
               </span>
-            )}
+            )}{" "}
             <Button
               aria-label={menuLabel}
               command="toggle-popover"
@@ -70,7 +70,7 @@ export default function Breadcrumb({
               size="x-small"
             >
               …
-            </Button>
+            </Button>{" "}
             <Menu id={menuId} items={collapsed} />
           </li>
         )}
@@ -82,7 +82,7 @@ export default function Breadcrumb({
                 <span aria-hidden="true" className="ui-separator">
                   {separator}
                 </span>
-              )}
+              )}{" "}
               <TailTag
                 aria-current={
                   (current ?? index === lastIndex - 1) ? "page" : undefined

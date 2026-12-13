@@ -25,10 +25,12 @@ import {
   asFragment,
   code,
   declaration,
+  fragment,
   importsOf,
   join,
   named,
   needed,
+  needsOf,
   reads,
   typed,
   uses,
@@ -37,8 +39,11 @@ import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
 import { emitsTypeOf } from "./component-types.mjs"
 import { allValues, scriptValues, valuesIn } from "./component-analysis.mjs"
 import {
+  aliasedName,
+  at,
   byName,
   classMayBeEmpty,
+  declarationAt,
   elementsIn,
   filtersRest,
   itemBinding,
@@ -128,7 +133,12 @@ export const toVue = (component) => {
   ) {
     throw unsupported(
       "BC502",
-      component.file,
+      at(
+        component.file,
+        elementsIn(component.tree).find((node) =>
+          node.attributes.some((item) => item.shape?.calls.has("mergeStyle")),
+        )?.position,
+      ),
       `mergeStyle with ${rest} on an inner element`,
     )
   }
@@ -143,7 +153,7 @@ export const toVue = (component) => {
   if (providedReader) {
     throw unsupported(
       "BC403",
-      component.file,
+      at(component.file, provide.position),
       `the provided \`${providedReader.key}\`, which reads a slot`,
       "Vue doesn't track slots, so a provided value can't follow one: provide a prop instead",
     )
@@ -158,7 +168,7 @@ export const toVue = (component) => {
   if (events.length > 0 && used.has("emit")) {
     throw unsupported(
       "BC301",
-      component.file,
+      declarationAt(component, "emit"),
       "the name `emit`, which the Vue port also declares for its events",
       "rename the prop or const in the Astro file",
     )
@@ -230,7 +240,7 @@ export const toVue = (component) => {
   if (classInScript && !inheritsAttrs) {
     throw unsupported(
       "BC504",
-      component.file,
+      declarationAt(component, classProp.local),
       `\`${classProp.local}\` in the frontmatter of a component that passes its attributes to an inner element`,
       "read it in the template",
     )
@@ -243,7 +253,7 @@ export const toVue = (component) => {
     if (!dropped && classReads.names.has(classProp.local)) {
       throw unsupported(
         "BC504",
-        component.file,
+        at(component.file, node.position),
         `a class list on the root that reads \`${classProp.local}\` without ending in it`,
         `end the list in \`${classProp.local}\``,
       )
@@ -442,7 +452,7 @@ export const toVue = (component) => {
     if (rootElements.includes(node) && inheritsAttrs && item.reads.rest) {
       throw unsupported(
         "BC503",
-        component.file,
+        at(component.file, node.position),
         `the attribute \`${item.name}\` on the root element, which reads \`${rest}\``,
         "Vue merges the attributes that fall through after it, so the caller's value wins: destructure the prop in the Astro file",
       )
@@ -505,7 +515,7 @@ export const toVue = (component) => {
         }
         throw unsupported(
           "BC501",
-          component.file,
+          at(component.file, node.position),
           `a class list between two spreads on <${node.tag}>`,
         )
       }
@@ -530,16 +540,16 @@ export const toVue = (component) => {
           }
         : scope
       const own = ownChecked && {
-        code: rewrite(ownChecked.code, bindScope),
+        code: rewrite(ownChecked.code, scope),
         name: "checked",
       }
-      const listedFor = (extra, checked) =>
+      const listedFor = (extra, checked, attributeScope = bindScope) =>
         vueAttributeList(
           [
             ...bound.flatMap((entry) =>
               entry.kind === "bound"
                 ? [entry.entry]
-                : attribute(node, entry, bindScope, plain),
+                : attribute(node, entry, attributeScope, plain),
             ),
             ...extra.map((part) => ({ kind: "text", part })),
             ...(listened.includes(node)
@@ -594,12 +604,12 @@ export const toVue = (component) => {
                 ]
               : []),
           ],
-          component.file,
+          at(component.file, node.position),
         )
       const pair = modelAttributes.bound
       if (!pair) return listedFor([])
       return {
-        alternate: listedFor([], own),
+        alternate: listedFor([], own, scope),
         consequent: listedFor(pair.attributes),
         test: pair.condition,
       }
@@ -654,7 +664,7 @@ export const toVue = (component) => {
     if (!binding) {
       throw unsupported(
         "BC203",
-        component.file,
+        at(component.file, node.position),
         `the loop item \`${node.item}\`, whose consts the Vue port computes once per row`,
         "take the item as one name, or as an object pattern of plain names",
       )
@@ -671,7 +681,7 @@ export const toVue = (component) => {
       if (!found) {
         throw unsupported(
           "BC301",
-          component.file,
+          at(component.file, node.position),
           `the names ${bases.join(", ")}`,
           "rename one: the Vue port declares it for the rows of a loop",
         )
@@ -775,10 +785,12 @@ export const toVue = (component) => {
         ? code`const ${name} = ${rewrite(source, script)}`
         : getters.has(name)
           ? code`const ${name} = () => ${arrowBody(rewrite(source, script))}`
-          : uses(
-              code`const ${name} = computed(() => ${arrowBody(rewrite(source, script))})`,
-              COMPUTED,
-            ),
+          : derivedNames.has(aliasedName(component, source))
+            ? code`const ${name} = ${fragment(aliasedName(component, source), needsOf([rewrite(source, script)]))}`
+            : uses(
+                code`const ${name} = computed(() => ${arrowBody(rewrite(source, script))})`,
+                COMPUTED,
+              ),
     ),
   )
   const modelScript = model.script((source) => rewrite(source, script))

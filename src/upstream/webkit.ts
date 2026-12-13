@@ -99,6 +99,36 @@ export const webkit = [
   },
   {
     actual:
+      "The lines for the modal dialog, the dialog and the popover read `display none, opacity 0`. The line for the div reads `display block` and an opacity of about 0.7.",
+    expected:
+      "Every line reads `display block` and an opacity of about 0.7, as in Chromium: each element keeps showing while it fades out.",
+    id: "webkit-dialog-exit-transition",
+    impact:
+      "opui's Dialog, Drawer and Menu, and their backdrops, disappear at once when they close in Safari instead of fading or sliding out.",
+    issues: [],
+    project: "WebKit",
+    search: [
+      "dialog exit transition display allow-discrete",
+      "popover close transition overlay",
+      "transition-behavior allow-discrete dialog",
+    ],
+    seenIn,
+    status: "to file",
+    steps: [
+      "Open the test case. The script opens and closes a modal dialog, a dialog, a popover and a div with an `open` attribute in turn, each with the same transition.",
+      "Read the console: one line per element, 300ms after it closes.",
+    ],
+    summary:
+      "Each element fades in over 1s from `@starting-style` and should fade out over 1s when it closes, with `display` and `overlay` transitioned with `allow-discrete` so it stays shown until the fade ends. WebKit runs the exit transition on a `div` that loses its `open` attribute, but a `<dialog>` closed with `close()`, after `showModal()` or `show()`, and a popover closed with `hidePopover()` take `display: none` and opacity 0 in the same frame.",
+    title:
+      "A dialog or popover doesn't run its display exit transition when it closes",
+    tracker: { component: "CSS", kind: "webkit" },
+    tracks: { engineBug: "WEBKIT_DIALOG_EXIT_TRANSITION" },
+    workaround:
+      "None: the components close at once in Safari, and the repro in `tests/e2e/engines.spec.ts` is an expected failure until it passes.",
+  },
+  {
+    actual:
       "Every line says `different`. If a case reads `same`, check it alone, with only its two `div`s in the body.",
     expected: "Every line says `same`, as in Chromium and Firefox.",
     id: "webkit-inner-text-hidden-nodes",

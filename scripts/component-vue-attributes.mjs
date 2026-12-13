@@ -112,15 +112,27 @@ const printed = (entry) =>
       ? vueBinding("v-bind", entry.value)
       : vueBinding(entry.name, entry.value)
 
+const KEEPS_STYLE = new Set(["attrs", "restAttrs"])
+
+const withoutOwnStyle = (entries) =>
+  entries.some(
+    (entry) =>
+      entry.kind === "object" && KEEPS_STYLE.has(asFragment(entry.value).code),
+  )
+    ? entries.filter(
+        (entry) =>
+          entry.kind !== "bind" ||
+          entry.name !== ":style" ||
+          asFragment(entry.value).code !== "$attrs.style",
+      )
+    : entries
+
 export const vueAttributeList = (entries, file) =>
   withEmptiesMerged(
     led(
-      entries
-        .map(folded)
-        .filter(
-          (entry) =>
-            entry.kind !== "text" || asFragment(entry.part).code !== "",
-        ),
+      withoutOwnStyle(entries.map(folded)).filter(
+        (entry) => entry.kind !== "text" || asFragment(entry.part).code !== "",
+      ),
     ),
     file,
   ).map(printed)

@@ -33,7 +33,9 @@
             viewBox="0 0 24 24"></svg>
         </label>
         {% if props.description -%}
-          <span class="ui-description" id="{{ descriptionId }}">{{ props.description }}</span>
+          <span class="ui-description" id="{{ descriptionId }}">
+            {{- props.description -}}
+          </span>
         {%- endif -%}
       </div>
       {% if props.items and props.items.length > 0 -%}
@@ -43,7 +45,7 @@
             <li{% if item.state == 'error' %} class="ui-state-error"{% endif %}>
               <div class="ui-start">
                 {%- if item.preview %}<img alt="" src="{{ item.preview }}">{% endif %}
-                {%- if item.state == "error" and item.description -%}
+                {% if item.state == "error" and item.description -%}
                   <button
                     aria-labelledby="{{ inputId }}-label-{{ index }} {{ inputId }}-description-
                     {{- index }}"
@@ -53,14 +55,15 @@
               </div>
               <div class="ui-text">
                 <p dir="auto" id="{{ inputId }}-label-{{ index }}">{{ item.label }}</p>
-                {%- if item.state == "queued" or item.state == "uploading" -%}
+                {% if item.state == "queued" or item.state == "uploading" -%}
                   {{ Progress({
                     "aria-label": progressLabel.replace("{label}", item.label),
                     value: (item.progress if item.progress != none else 0)
                       if item.state == "uploading"
                       else undefined
                   }) }}
-                {%- endif %}{% if item.description -%}
+                {%- endif %}
+                {% if item.description -%}
                   <p
                     class="ui-description"
                     id="{{ inputId }}-description-{{ index }}"
@@ -76,14 +79,14 @@
                   round: true,
                   size: "small",
                   value: item.value
-                }) -%}
+                }) %}
                   <svg
                     aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg"
                     width="32"
                     height="32"
                     viewBox="0 0 32 32"></svg>
-                {%- endcall -%}
+                {% endcall -%}
               </div>
             </li>
           {%- endfor -%}

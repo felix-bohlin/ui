@@ -39,7 +39,8 @@
     {style}
     {...rest as SvelteHTMLElements["fieldset"]}
   >
-    <legend>{label}</legend>{#if !required}
+    <legend>{label}</legend>
+    {#if !required}
       <input
         aria-describedby={ariaDescribedBy}
         aria-invalid={invalid}
@@ -56,7 +57,8 @@
           () => (value === undefined ? undefined : rating.current === 0),
         )}
       />
-    {/if}{#each rating.stars as star, index (index)}
+    {/if}
+    {#each rating.stars as star, index (index)}
       <input
         aria-describedby={ariaDescribedBy}
         aria-invalid={invalid}

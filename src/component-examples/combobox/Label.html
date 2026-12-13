@@ -1,0 +1,55 @@
+<div lang="sv">
+  <div class="ui-field">
+    <label class="ui-label" for="combobox-label-1">Basist</label>
+    <span class="ui-field-container">
+      <input
+        id="combobox-label-1"
+        list="combobox-label-1-list"
+        placeholder="Sök basister"
+      />
+      <opui-combobox>
+        <datalist id="combobox-label-1-list">
+          <option value="Adam Groove"></option>
+          <option value="Kinga Headstock"></option>
+          <option value="Mohini Hertz"></option>
+        </datalist>
+        <ul
+          aria-label="Förslag"
+          class="ui-list"
+          id="combobox-label-1-listbox"
+          popover="manual"
+          role="listbox"
+        >
+          <li
+            aria-selected="false"
+            data-value="Adam Groove"
+            id="combobox-label-1-option-0"
+            role="option"
+          >
+            Adam Groove
+          </li>
+          <li
+            aria-selected="false"
+            data-value="Kinga Headstock"
+            id="combobox-label-1-option-1"
+            role="option"
+          >
+            Kinga Headstock
+          </li>
+          <li
+            aria-selected="false"
+            data-value="Mohini Hertz"
+            id="combobox-label-1-option-2"
+            role="option"
+          >
+            Mohini Hertz
+          </li>
+        </ul>
+      </opui-combobox>
+    </span>
+  </div>
+</div>
+
+<script type="module">
+  import "opui-css/elements/combobox.js"
+</script>

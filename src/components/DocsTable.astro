@@ -128,21 +128,25 @@ const rows = runs
       if (target instanceof Element) sync(target)
     }),
   )
-  document
-    .querySelectorAll(".docs-table[data-count]")
-    .forEach((table) =>
-      collapse.observe(table, { attributeFilter: ["data-collapsed"] }),
-    )
+  const observeCollapse = (root: ParentNode) =>
+    root
+      .querySelectorAll(".docs-table[data-count]")
+      .forEach((table) =>
+        collapse.observe(table, { attributeFilter: ["data-collapsed"] }),
+      )
+  observeCollapse(document)
 
-  document.querySelectorAll("[data-table-toggle]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const table = button.closest(".docs-table")
-      if (!table) return
-      const collapsed = table.toggleAttribute("data-collapsed")
-      sync(table)
-      if (collapsed) button.scrollIntoView({ block: "nearest" })
+  const bindToggles = (root: ParentNode) =>
+    root.querySelectorAll("[data-table-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const table = button.closest(".docs-table")
+        if (!table) return
+        const collapsed = table.toggleAttribute("data-collapsed")
+        sync(table)
+        if (collapsed) button.scrollIntoView({ block: "nearest" })
+      })
     })
-  })
+  bindToggles(document)
 
   document.addEventListener(
     "beforematch",
@@ -267,9 +271,19 @@ const rows = runs
       changes.forEach((change) => change())
     })
   })
-  document
-    .querySelectorAll(".docs-table")
-    .forEach((table) => resize.observe(table))
+  const observeResize = (root: ParentNode) =>
+    root
+      .querySelectorAll(".docs-table")
+      .forEach((table) => resize.observe(table))
+  observeResize(document)
+
+  document.addEventListener("docs-tables-added", ({ target }) => {
+    if (!(target instanceof Element)) return
+    observeCollapse(target)
+    bindToggles(target)
+    observeResize(target)
+    target.querySelectorAll(".docs-table[data-count]").forEach(sync)
+  })
 
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return

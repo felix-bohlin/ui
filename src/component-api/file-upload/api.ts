@@ -5,7 +5,10 @@ const controlledNote =
   "The component uploads nothing and keeps no files: start the upload from the `add` event, and pass each file's state back in `items`. Attributes that aren't props go to the `<opui-file-upload>`, and `id` names the file input."
 
 const addEvent =
-  "Called with the new files of one pick or drop in `event.detail.files`, after the `accept` check, and with only the first one without `multiple`."
+  "Called with the new files of one pick or drop in `event.detail.files`, after the `accept` check, and with only the first one without `multiple`. The files left out go to `reject`."
+
+const rejectEvent =
+  'Called after a pick or drop that left files out, with each one in `event.detail.rejected` as `{ file, reason }`: `reason` is `"accept"` for a type the input doesn\'t accept and `"multiple"` for a file after the first without `multiple`. Say why in `status`.'
 
 const removeEvent =
   "Called when a remove button is pressed, with the item's `value` in `event.detail.value`. Take the item out of `items`, and cancel its upload."
@@ -29,6 +32,12 @@ export default {
             'The `<input type="file">` inside, or `null`. Read-only.',
           kind: "property",
           name: "input",
+        },
+        {
+          description:
+            'Fires after a pick or a drop that left files out, after `add`, with each one in `event.detail.rejected` as `{ file, reason }`: `reason` is `"accept"` for a type the input\'s `accept` doesn\'t allow and `"multiple"` for a file after the first without `multiple`. It bubbles.',
+          kind: "event",
+          name: "reject",
         },
         {
           description:
@@ -58,13 +67,18 @@ export default {
   ],
   notes: {
     ...element,
-    html: 'Import `opui-css/elements/file-upload.js`, and render the rows yourself from the `add` and `remove` events: one `<li>` per file in a `<ul class="ui-list">` after the `.ui-field-container`, with the preview in `.ui-start`, the name, a `.ui-progress` and the message in `.ui-text`, and the remove button in `.ui-end` with `command="--remove"`, `commandfor` set to the input\'s id and the file\'s id as its `value`. A failed file\'s message has `popover` and an `id`, and a `<button type="button" popovertarget>` in `.ui-start` opens it in the compact row.',
+    html: 'Import `opui-css/elements/file-upload.js`, and render the rows yourself from the `add` and `remove` events: one `<li>` per file in a `<ul class="ui-list">` after the `.ui-field-container`, with the preview in `.ui-start`, the name, a `.ui-progress` and the message in `.ui-text`, and the remove button in `.ui-end` with `command="--remove"`, `commandfor` set to the input\'s id and the file\'s id as its `value`. A failed file\'s message has `popover` and an `id`, and a `<button type="button" popovertarget>` in `.ui-start` opens it in the compact row. Say why a file was left out in the status region from `reject`.',
   },
   options: [
     {
       description: addEvent,
       frameworks: ["vue"],
       prop: "@add",
+    },
+    {
+      description: rejectEvent,
+      frameworks: ["vue"],
+      prop: "@reject",
     },
     {
       description: removeEvent,
@@ -104,10 +118,11 @@ export default {
     {
       class: ".ui-state-error",
       description:
-        'The files, as `{ description, label, preview, progress, state, value }` objects. `label` is the file name, `value` the id the `remove` event names, `preview` the URL of an image, `state` one of `"complete"`, `"error"`, `"queued"` and `"uploading"`, `progress` a fraction from 0 to 1 while uploading, and `description` a message, which a failed file shows in the critical color.',
+        'The files, as `{ description, label, preview, progress, state, value }` objects. `label` is the file name, `value` the id the `remove` event names, unique in the list, `preview` the URL of an image, `state` one of `"complete"`, `"error"`, `"queued"` and `"uploading"`, `progress` a fraction from 0 to 1 while uploading, and `description` a message, which a failed file shows in the critical color.',
       group: "Items",
       htmlDescription:
         "Marks the `<li>` of a file that failed: its message in the critical color, and in the compact row a critical border.",
+      key: "value",
       part: ".ui-list > li",
       prop: "items",
     },
@@ -134,6 +149,16 @@ export default {
       description: addEvent,
       frameworks: ["react", "solid"],
       prop: "onAdd",
+    },
+    {
+      description: rejectEvent,
+      frameworks: ["svelte"],
+      prop: "onreject",
+    },
+    {
+      description: rejectEvent,
+      frameworks: ["react", "solid"],
+      prop: "onReject",
     },
     {
       description: removeEvent,
@@ -242,7 +267,7 @@ export default {
   ],
   root: {
     description:
-      "The `<opui-file-upload>` custom element, a size container. It fires `add` for picks and drops and `remove` for the remove buttons, and has the `drag-over` custom state while files are dragged over it. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, it holds picked files back and remove buttons do nothing.",
+      "The `<opui-file-upload>` custom element, a size container. It fires `add` for picks and drops, `reject` for the files they leave out and `remove` for the remove buttons, and has the `drag-over` custom state while files are dragged over it. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, it holds picked files back and remove buttons do nothing.",
     selector: "opui-file-upload.ui-file-upload",
   },
   source: "FileUpload",

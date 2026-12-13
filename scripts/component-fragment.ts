@@ -144,6 +144,20 @@ const withImport = (lines: string[], module: string, name: string) => {
   return lines.with(index, `import { ${names.join(", ")} } from "${module}"`)
 }
 
+export const withoutImport = (
+  lines: readonly string[],
+  module: string,
+  name: string,
+) =>
+  lines.flatMap((line) => {
+    const entry = namedImport(line)
+    if (entry?.module !== module || !entry.names.includes(name)) return [line]
+    const names = entry.names.filter((other) => other !== name)
+    return names.length
+      ? [`import { ${names.join(", ")} } from "${module}"`]
+      : []
+  })
+
 const importText = (
   module: string,
   entries: readonly Import[],

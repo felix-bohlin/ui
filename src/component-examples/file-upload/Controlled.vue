@@ -4,6 +4,7 @@ import {
   type AddDetail,
   FileUpload,
   type FileUploadItem,
+  type RejectDetail,
   type RemoveDetail,
 } from "opui-css/vue"
 
@@ -40,6 +41,12 @@ const upload = (file: File) => {
 const add = (event: CustomEvent<AddDetail>) =>
   event.detail.files.forEach(upload)
 
+const reject = (event: CustomEvent<RejectDetail>) => {
+  status.value = event.detail.rejected
+    .map(({ file }) => `${file.name} isn't a photo.`)
+    .join(" ")
+}
+
 const remove = (event: CustomEvent<RemoveDetail>) => {
   const { value } = event.detail
   clearInterval(uploads.get(value))
@@ -60,6 +67,7 @@ const remove = (event: CustomEvent<RemoveDetail>) => {
     multiple
     :status="status"
     @add="add"
+    @reject="reject"
     @remove="remove"
   />
 </template>

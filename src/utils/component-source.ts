@@ -399,8 +399,12 @@ export const frameworkProps = (
     .filter((symbol) => symbol.name !== "class")
     .forEach((symbol) => {
       if (props.has(symbol.name)) return
+      const declared = checker.getTypeOfSymbolAtLocation(symbol, alias)
+      if (checker.getNonNullableType(declared).flags & ts.TypeFlags.Never) {
+        return
+      }
       const type = checker.typeToString(
-        checker.getTypeOfSymbolAtLocation(symbol, alias),
+        declared,
         undefined,
         ts.TypeFormatFlags.NoTruncation,
       )

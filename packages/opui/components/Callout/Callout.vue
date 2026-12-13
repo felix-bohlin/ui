@@ -54,7 +54,8 @@ provide(CalloutKey, reactive({ severity: computed(() => severity) }))
       :commandfor="rootId"
       round
       size="small"
-      ><slot v-if="$slots['close-icon']" name="close-icon"></slot>
+    >
+      <slot v-if="$slots['close-icon']" name="close-icon"></slot>
       <svg
         v-else
         aria-hidden="true"
@@ -62,7 +63,7 @@ provide(CalloutKey, reactive({ severity: computed(() => severity) }))
         width="32"
         height="32"
         viewBox="0 0 32 32"
-      ></svg
-    ></Button>
+      ></svg>
+    </Button>
   </component>
 </template>

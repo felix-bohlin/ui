@@ -86,19 +86,35 @@ test("unsupported() names the line and column it is given", () => {
 })
 
 test.each([
-  ["BC103", "Sample.astro:6:1"],
-  ["BC201", "Sample.astro:7:6"],
-  ["BC202", "Sample.astro:8:3"],
-  ["BC204", "Sample.astro:8:3"],
-  ["BC602", "types.astro.ts:4:34"],
-  ["BC603", "types.ts:6:3"],
+  ["BC103", "Sample/Sample.astro:6:1"],
+  ["BC201", "Sample/Sample.astro:7:6"],
+  ["BC202", "Sample/Sample.astro:8:3"],
+  ["BC204", "Sample/Sample.astro:8:3"],
+  ["BC301", "Sample/Sample.astro:6:7"],
+  ["BC302", "Sample/Sample.astro:6:7"],
+  ["BC401", "Sample/Sample.astro:4:9"],
+  ["BC403", "Sample/Sample.astro:8:7"],
+  ["BC404", "Sample/Sample.astro:7:1"],
+  ["BC405", "Sample/Sample.astro:7:7"],
+  ["BC406", "Sample/Sample.astro:8:3"],
+  ["BC501", "Sample/Sample.astro:9:1"],
+  ["BC502", "Sample/Sample.astro:9:3"],
+  ["BC503", "Sample/Sample.astro:7:1"],
+  ["BC504", "Sample/Sample.astro:7:1"],
+  ["BC602", "Sample/types.astro.ts:4:34"],
+  ["BC603", "Sample/types.ts:6:3"],
+  ["BC701", "Tabs/Sample.astro:6:7"],
+  ["BC702", "Tabs/Sample.astro:7:7"],
+  ["BC703", "Tabs/Sample.astro:13:3"],
+  ["BC704", "Tabs/Sample.astro:9:3"],
+  ["BC705", "Tabs/Sample.astro:6:7"],
 ] as const)(
   "the refusal of the sample of %s names the line and column of the construct",
   async (code, place) => {
     const refusal = (await refusalsOf(DIAGNOSTICS[code].sample)).find(
       (error) => error.code === code,
     )
-    expect(refusal?.message).toContain(`/Sample/${place} uses `)
+    expect(refusal?.message).toContain(`/${place} uses `)
   },
 )
 

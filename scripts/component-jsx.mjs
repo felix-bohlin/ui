@@ -35,6 +35,15 @@ export const componentPrinter = (
     },
     emptyElements: "every",
     ignored: (node) => stringSlot(node) !== undefined,
+    merges: (before, after) =>
+      [
+        [before, after],
+        [after, before],
+      ].some(
+        ([slot, expression]) =>
+          expression.type === "expression" &&
+          stringSlot(slot)?.local === expression.code.trim(),
+      ),
     other: (node, scope, { branch, siblings }) => {
       const name = slotProp(node.name)
       const string = stringSlot(node)

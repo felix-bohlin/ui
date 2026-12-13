@@ -20,11 +20,11 @@
   )) %}
     {{ caller() if caller }}
     {% call AnchorContent({}) %}
-      <span class="ui-indicator">{% if hidden -%}
+      <span class="ui-indicator">{% if hidden %}
           {% if not props.dot and indicatorSlot %}<span aria-hidden="true">
-            {{- indicatorSlot }}</span>{% endif %}{% if props.label %}<span class="ui-sr-only">
-            {{- props.label }}</span>{% endif %}
-        {%- endif %}{{ none if hidden else props.label }}
+            {{- indicatorSlot }}</span>{% endif %}
+          {% if props.label %}<span class="ui-sr-only">{{ props.label }}</span>{% endif %}
+        {% endif %}{{ none if hidden else props.label }}
         {%- if not hidden %}{{ indicatorSlot }}{% endif %}</span>
     {% endcall %}
   {% endcall %}

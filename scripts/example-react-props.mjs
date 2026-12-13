@@ -186,6 +186,46 @@ export const propsOf = (framework, tag, component) => {
   return state.cache.get(key)
 }
 
+const valuesOfParts = (checker, all) => {
+  const values = { literals: new Set(), wide: new Set() }
+  for (const member of all) {
+    const { flags } = member
+    if (flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) {
+      for (const kind of ["boolean", "number", "string"]) values.wide.add(kind)
+    } else if (flags & ts.TypeFlags.String) values.wide.add("string")
+    else if (flags & ts.TypeFlags.Number) values.wide.add("number")
+    else if (
+      flags &
+      (ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral)
+    ) {
+      values.literals.add(member.value)
+    } else if (flags & ts.TypeFlags.BooleanLiteral) {
+      values.literals.add(checker.typeToString(member) === "true")
+    }
+  }
+  if (values.literals.has(true) && values.literals.has(false)) {
+    values.wide.add("boolean")
+  }
+  return values
+}
+
+export const attributeValuesOf = (framework, tag, name) => {
+  const { checker, intrinsic } = load(framework)
+  const container = checker.getTypeFromTypeNode(intrinsic.type)
+  const element = checker.getPropertyOfType(container, tag)
+  if (!element) return undefined
+  const type = checker.getTypeOfSymbolAtLocation(element, intrinsic)
+  const symbol = members(type)
+    .map((member) => checker.getPropertyOfType(member, name))
+    .find(Boolean)
+  return symbol
+    ? valuesOfParts(
+        checker,
+        members(checker.getTypeOfSymbolAtLocation(symbol, intrinsic)),
+      )
+    : undefined
+}
+
 export const reactPropsOf = (tag, component) => propsOf("react", tag, component)
 
 export const resolveReactProp = (props, name) => {

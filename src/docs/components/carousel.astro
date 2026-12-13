@@ -117,16 +117,6 @@ const aspectRatioId = Astro.locals.$id("carousel-aspect-ratio")
     <p>Set <PropOrClass prop="itemsPerView" class="--_items-per-view" />.</p>
 
     <AutoExample name="ItemsPerView" />
-    <Conditional as="p">
-      <Fragment slot="react">
-        Once <code>itemsPerView</code>, <code>aspectRatio</code> or a label goes
-        from set to unset, React keeps an empty <code>style=""</code> on the
-        element: it clears each property of the <code>style</code> prop and
-        leaves the attribute, where a fresh render has none. Nothing changes on
-        screen; only a <code>[style]</code> selector, a DOM snapshot or a
-        <code>MutationObserver</code> sees it.
-      </Fragment>
-    </Conditional>
   </section>
 
   <section id="stretch">

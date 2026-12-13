@@ -13,7 +13,7 @@ export type Props = Without<
     | ({ as?: never; href?: never } & ComponentProps<"li">)
     | ({ as?: "a" | Component<any>; href: string } & Omit<
         ComponentProps<"a">,
-        "href" | "type"
+        "type"
       >)
-    | ({ as: "button" } & Omit<ComponentProps<"button">, "disabled">)
+    | ({ as: "button" } & ComponentProps<"button">)
   )

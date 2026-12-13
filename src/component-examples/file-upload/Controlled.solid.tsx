@@ -46,6 +46,13 @@ export default function Controlled() {
       label="Choose photos"
       multiple
       onAdd={(event) => event.detail.files.forEach(upload)}
+      onReject={(event) =>
+        setStatus(
+          event.detail.rejected
+            .map(({ file }) => `${file.name} isn't a photo.`)
+            .join(" "),
+        )
+      }
       onRemove={(event) => {
         const { value } = event.detail
         clearInterval(uploads.get(value))

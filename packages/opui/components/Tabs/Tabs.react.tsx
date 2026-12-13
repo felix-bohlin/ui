@@ -1,8 +1,8 @@
 "use client"
 
-import { useCallback, useId, useMemo } from "react"
+import { useId, useMemo } from "react"
 import { cx } from "../cx"
-import { useLatest } from "../react"
+import { useHandler } from "../react"
 import { TabsContext } from "./context.react"
 import { DEV, warnUnnamedGroup } from "../dev"
 import type { Props } from "./types.react"
@@ -15,6 +15,7 @@ export default function Tabs({
   onValueChange,
   orientation,
   overflow,
+  role,
   stretch,
   value,
   variant,
@@ -22,15 +23,11 @@ export default function Tabs({
   ...rest
 }: Props) {
   const uid = useId()
-  const latest = useLatest((input: HTMLInputElement) => {
+  const change = useHandler((input: HTMLInputElement) => {
     onValueChange?.(input.value)
   })
-  const change = useCallback(
-    (input: HTMLInputElement) => latest.current(input),
-    [latest],
-  )
   const groupName = name || `tabs-${uid}`
-  if (DEV && rest.role === "radiogroup") warnUnnamedGroup("Tabs", rest)
+  if (DEV && role === "radiogroup") warnUnnamedGroup("Tabs", rest)
   const context = useMemo<Context>(
     () => ({ change, defaultValue, groupName, value }),
     [change, defaultValue, groupName, value],
@@ -47,6 +44,7 @@ export default function Tabs({
           variant && variant !== "tonal" && `ui-${variant}`,
           className,
         ])}
+        role={role}
         {...rest}
       >
         {children}

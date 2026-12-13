@@ -2,6 +2,15 @@ export type AddDetail = {
   files: File[]
 }
 
+export type RejectDetail = {
+  rejected: RejectedFile[]
+}
+
+export type RejectedFile = {
+  file: File
+  reason: "accept" | "multiple"
+}
+
 export type RemoveDetail = {
   value: string
 }

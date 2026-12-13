@@ -11,7 +11,8 @@
       {{- caller() if caller -}}
     </dd>
     {% if props.description or props.slots.description != none -%}
-      <dd class="ui-description">{{ props.description }}{{ props.slots.description | safe }}</dd>
+      <dd class="ui-description">{{ props.description }}
+        {{ props.slots.description | safe }}</dd>
     {%- endif -%}
   </dl>
 {%- endmacro %}

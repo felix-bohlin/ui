@@ -30,7 +30,13 @@ export const pages = {
     title: "Avatar",
   },
   badge: { title: "Badge" },
-  breadcrumb: { title: "Breadcrumb" },
+  breadcrumb: {
+    fallbacks: {
+      focusgroup:
+        "Without `focusgroup`, the arrow keys don't move between the items of the overflow menu, and Tab moves through each one.",
+    },
+    title: "Breadcrumb",
+  },
   button: { examples: ["Variants"], title: "Button" },
   callout: { examples: ["Variants"], title: "Callout" },
   card: {
@@ -55,12 +61,26 @@ export const pages = {
     title: "Checkbox",
   },
   chip: { examples: ["Variants"], title: "Chip" },
+  combobox: {
+    base: "field",
+    fallbacks: {
+      "display-animation":
+        "Without display animation, the list closes without fading.",
+      overlay:
+        "Without `overlay`, the page can cover the list while it fades out.",
+      "reading-flow":
+        "Without `reading-flow`, Tab and screen readers follow the markup, so write the top and start parts before the control.",
+    },
+    title: "Combobox",
+  },
   "control-group": {
     apis: ["control-group", "button"],
     examples: ["Variants"],
     fallbacks: {
       "customizable-select":
         "Without customizable select, a select in the group opens the browser's own picker.",
+      focusgroup:
+        "Without `focusgroup`, the arrow keys don't move between the items of a split button's menu, and Tab moves through each one.",
       "gap-decorations":
         "Without gap decorations, the compat layer overlaps the controls and draws each line with a control's start border, so a row that wraps starts with a line.",
       if: "Without `if()`, the compat layer draws the lines of a filled or tonal group with the controls' start borders.",
@@ -169,6 +189,8 @@ export const pages = {
         "Without scroll-state queries, a long menu scrolls without the shadows that mark more items above or below.",
       "display-animation":
         "Without display animation, the menu disappears at once instead of fading out.",
+      focusgroup:
+        "Without `focusgroup`, the arrow keys don't move between the items, and Tab moves through each item instead of stopping once on the menu.",
       overlay:
         "Without `overlay`, the menu disappears at once instead of fading out, even in a browser that animates `display`.",
     },
@@ -179,6 +201,8 @@ export const pages = {
     fallbacks: {
       "corner-shape":
         "Without `corner-shape`, the bubbles keep plain rounded corners.",
+      focusgroup:
+        "Without `focusgroup`, the arrow keys don't move between the reactions of the quick reaction menu, and Tab moves through each one.",
     },
     title: "Message",
   },

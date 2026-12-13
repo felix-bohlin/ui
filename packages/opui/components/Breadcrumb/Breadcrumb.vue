@@ -41,7 +41,8 @@ const tail = computed(() => (collapsing.value ? items?.slice(1) : undefined))
           class="ui-separator"
         >
           <slot name="separator"></slot> </span
-        ><component
+        >{{ " "
+        }}<component
           :is="href ? 'a' : 'span'"
           :aria-current="(current ?? index === lastIndex) ? 'page' : undefined"
           :href="href"
@@ -51,19 +52,21 @@ const tail = computed(() => (collapsing.value ? items?.slice(1) : undefined))
       <li v-if="collapsing">
         <span v-if="$slots.separator" aria-hidden="true" class="ui-separator">
           <slot name="separator"></slot> </span
-        ><Button
+        >{{ " "
+        }}<Button
           :aria-label="menuLabel"
           command="toggle-popover"
           :commandfor="menuId"
           round
           size="x-small"
           >…</Button
-        ><Menu :id="menuId" :items="collapsed" />
+        >{{ " " }}<Menu :id="menuId" :items="collapsed" />
       </li>
       <li v-for="({ current, href, label }, index) in tail" :key="index">
         <span v-if="$slots.separator" aria-hidden="true" class="ui-separator">
           <slot name="separator"></slot> </span
-        ><component
+        >{{ " "
+        }}<component
           :is="href ? 'a' : 'span'"
           :aria-current="
             (current ?? index === lastIndex - 1) ? 'page' : undefined

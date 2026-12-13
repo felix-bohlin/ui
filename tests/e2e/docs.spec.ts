@@ -1017,7 +1017,6 @@ test("a long section heading takes the content width, passes under the header li
 test("the API page filter keeps the components and rows that match", async ({
   page,
 }) => {
-  test.setTimeout(120_000)
   await page.goto("/html/api/")
   const input = page.locator(".api-filter input")
   const sections = page.locator(".api-section:visible")
@@ -1035,13 +1034,12 @@ test("the API page filter keeps the components and rows that match", async ({
   await expect(sections).toHaveCount(2)
   await page
     .locator('.table-of-contents:not(.toc-drawer) a[href="#accordion"]')
-    .click({ timeout: 30_000 })
+    .click()
   await expect(input).toHaveValue("")
   await expect(sections).toHaveCount(total)
 })
 
 test("the API page lands on a section far down the page", async ({ page }) => {
-  test.setTimeout(120_000)
   await page.goto("/html/api/#tooltip")
   await expect(page.locator("#tooltip h2")).toBeInViewport()
   for (const id of ["button", "menu", "tooltip"]) {
@@ -1050,6 +1048,21 @@ test("the API page lands on a section far down the page", async ({ page }) => {
       .click()
     await expect(page.locator(`#${id} h2`)).toBeInViewport()
   }
+})
+
+test("the API page renders the tables of a section as it nears the viewport and wires them", async ({
+  page,
+}) => {
+  await page.goto("/html/api/#tooltip-css-variables")
+  await expect(page.locator("#tooltip-css-variables")).toBeInViewport()
+  await expect(page.locator("#carousel template")).toHaveCount(1)
+  const menu = page.locator("#menu")
+  await menu.scrollIntoViewIfNeeded()
+  await expect(menu.locator("template")).toHaveCount(0)
+  const toggle = menu.locator("[data-table-toggle]").first()
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-expanded", "true")
+  await expect(toggle).toHaveText("Show fewer rows")
 })
 
 test("the blog feed lists every post", async ({ page }) => {
@@ -1078,7 +1091,6 @@ test("the blog index links every post", async ({ page }) => {
 
 for (const path of DOCS_PAGES) {
   test(`${path} doesn't scroll sideways at 320px`, async ({ page }) => {
-    if (path === "/html/api/") test.setTimeout(60_000)
     await page.setViewportSize({ height: 640, width: 320 })
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
@@ -1115,6 +1127,53 @@ test("a docs table stacks its rows when the article is narrower than 36rem, what
       article.style.inlineSize = "30rem"
     })
   await expect(table).toHaveCSS("display", "block")
+})
+
+test("the theming guide's density demo sets each slider's property on its scope: controls follow --ui-density, gaps --ui-space-scale", async ({
+  page,
+}) => {
+  await page.goto("/html/guide/theming/")
+  const demo = page.locator(".density-demo")
+  const apply = demo.getByRole("button", { name: "Apply" })
+  const height = async () => (await apply.boundingBox())?.height ?? 0
+  const before = await height()
+  const gap = parseFloat(await computed(demo, "row-gap"))
+
+  await page.getByLabel("--ui-density").fill("0.75")
+  expect(await computed(demo, "--ui-density")).toBe("0.75")
+  await expect(page.locator('output[for="density-demo-density"]')).toHaveText(
+    "0.75",
+  )
+  expect(await height()).toBeLessThan(before)
+  expect(parseFloat(await computed(demo, "row-gap"))).toBe(gap)
+
+  await page.getByLabel("--ui-space-scale").fill("1.5")
+  expect(parseFloat(await computed(demo, "row-gap"))).toBe(gap * 1.5)
+})
+
+test("the theming guide's motion demo sets --ui-motion and springy movement on its scope, and with reduced motion says why it stays still instead", async ({
+  page,
+}) => {
+  await page.goto("/html/guide/theming/")
+  const demo = page.locator(".motion-demo")
+  const controls = page.locator(".motion-knobs")
+  const note = controls.locator(".motion-reduced")
+  await expect(
+    controls.getByRole("radio", { exact: true, name: "1" }),
+  ).toBeChecked()
+  await expect(note).toBeHidden()
+
+  await controls.getByText("10", { exact: true }).click()
+  expect(await computed(demo, "--ui-motion")).toBe("10")
+  await controls.getByText("Springy").click()
+  expect(parseFloat(await computed(demo, "--ui-state-active-scale"))).toBe(0.97)
+
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.reload()
+  await expect(note).toBeVisible()
+  await expect(controls.getByRole("radiogroup")).toBeHidden()
+  await expect(controls.getByRole("switch")).toBeHidden()
+  expect(await computed(demo, "--ui-motion")).toBe("0")
 })
 
 test.describe("the theme quick controls", () => {
@@ -1252,7 +1311,6 @@ for (const path of DOCS_PAGES.filter(
   test(`${path} keeps its blocks within the content width`, async ({
     page,
   }) => {
-    if (path === "/html/api/") test.setTimeout(60_000)
     await page.goto(path)
     await page
       .locator("#main-content > .ui-rich-text > section")

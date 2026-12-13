@@ -18,6 +18,7 @@ export default function FileUpload({
   label,
   multiple,
   onAdd,
+  onReject,
   onRemove,
   progressLabel = "Uploading {label}",
   ref,
@@ -26,10 +27,15 @@ export default function FileUpload({
   ...rest
 }: Props) {
   const uid = useId()
-  const inputId = id || `file-upload-${uid}`
-  const descriptionId = description ? `${inputId}-description` : undefined
+  const base = id || `file-upload-${uid}`
+  const inputId = base
+  const descriptionId = description ? `${base}-description` : undefined
   const rootRef = useHydrated(
-    useListener(useListener(ref, "add", onAdd), "remove", onRemove),
+    useListener(
+      useListener(useListener(ref, "add", onAdd), "reject", onReject),
+      "remove",
+      onRemove,
+    ),
   )
 
   return (
@@ -70,11 +76,11 @@ export default function FileUpload({
           <ul className="ui-list">
             {items.map((item, index) => (
               <li
-                key={index}
+                key={item.value}
                 className={cx([{ "ui-state-error": item.state === "error" }])}
               >
                 <div className="ui-start">
-                  {item.preview && <img alt="" src={item.preview} />}
+                  {item.preview && <img alt="" src={item.preview} />}{" "}
                   {item.state === "error" && item.description && (
                     <button
                       aria-labelledby={`${inputId}-label-${index} ${inputId}-description-${index}`}

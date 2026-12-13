@@ -83,6 +83,11 @@ export default {
     "--ui-chip-size-large": {
       description: "`Chip` height with `.ui-large`.",
     },
+    "--ui-avatar-size-x-small": {
+      description: { what: "Size of an `Avatar` with `.ui-x-small`" },
+      fallback: "var(--ui-control-size-x-small)",
+      kind: "optional",
+    },
     "--ui-avatar-size-small": {
       description: { what: "Size of an `Avatar` with `.ui-small`" },
       fallback: "var(--ui-control-size-small)",

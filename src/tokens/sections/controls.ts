@@ -82,6 +82,17 @@ export default {
       kind: "optional",
       perComponent: true,
     },
+    "--ui-control-radius-x-small": {
+      description: {
+        note: "Round buttons stay round.",
+        unset:
+          "each takes `--ui-control-radius-small`, then keeps its own: `--ui-button-radius` and `--ui-field-radius`, then `--ui-radius`",
+        what: "Corner radius of a `Button` and a `Field` with `.ui-x-small`",
+      },
+      example: "var(--ui-radius)",
+      kind: "optional",
+      perComponent: true,
+    },
     "--ui-control-radius-small": {
       description: {
         note: "Round buttons stay round.",
@@ -95,7 +106,7 @@ export default {
     },
     "--ui-control-radius": {
       description: {
-        note: "Their own tokens come first, and `.ui-small` and `.ui-large` take `--ui-control-radius-small` and `--ui-control-radius-large`.",
+        note: "Their own tokens come first, and `.ui-x-small`, `.ui-small` and `.ui-large` take `--ui-control-radius-x-small`, `--ui-control-radius-small` and `--ui-control-radius-large`.",
         what: "Corner radius of the default-size controls: `Button`, fields, `Chip` and the `Tabs` track",
       },
       fallback: "var(--ui-radius)",

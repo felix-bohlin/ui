@@ -8,7 +8,7 @@ export type Props = Base.Props & {
 } & Omit<ComponentProps<"div">, "defaultValue">
 
 export type TabsItemProps = Base.TabsItemProps &
-  Omit<ComponentProps<"input">, "checked" | "name" | "type">
+  Omit<ComponentProps<"input">, "type">
 
 export type TabsPanelProps = Base.TabsPanelProps & ComponentProps<"div">
 

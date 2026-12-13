@@ -36,7 +36,8 @@ if (DEV && closeButton === undefined)
       :commandfor="target"
       round
       size="small"
-      ><slot v-if="$slots['close-icon']" name="close-icon"></slot>
+    >
+      <slot v-if="$slots['close-icon']" name="close-icon"></slot>
       <svg
         v-else
         aria-hidden="true"
@@ -44,7 +45,7 @@ if (DEV && closeButton === undefined)
         width="32"
         height="32"
         viewBox="0 0 32 32"
-      ></svg
-    ></Button>
+      ></svg>
+    </Button>
   </div>
 </template>

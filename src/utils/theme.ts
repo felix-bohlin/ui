@@ -1,4 +1,5 @@
 import { EXAMPLE_THEMES } from "./example-themes"
+import { splitHue } from "./palette-hue"
 import { readStored, removeStored, writeStored } from "./storage"
 import { BUNDLED_FONTS, fontImports, webFontIds } from "./theme-fonts"
 
@@ -169,8 +170,9 @@ const commentLines = (comment: string, indent: string) =>
   ].join("\n")
 
 export const customCss = (tokens: ThemeTokens, icons?: IconBlock | null) => {
-  const all = Object.entries(sortTokens(tokens))
-  if (all.length === 0) return ""
+  const { hue, tokens: scoped } = splitHue(tokens)
+  const all = Object.entries(sortTokens(scoped))
+  if (all.length === 0 && hue === undefined) return ""
   const iconEntries = icons
     ? all.filter(([name]) => icons.tokens.includes(name))
     : []
@@ -195,9 +197,15 @@ export const customCss = (tokens: ThemeTokens, icons?: IconBlock | null) => {
     ...(entries.length > 0
       ? [rule(":where(html, .ui-scope, .ui-contrast-more)", entries)]
       : []),
+    ...(hue === undefined
+      ? []
+      : [
+          ...(entries.length > 0 ? [""] : []),
+          rule(":where(html)", [["--ui-palette-hue", hue]]),
+        ]),
     ...(icons && iconEntries.length > 0
       ? [
-          ...(entries.length > 0 ? [""] : []),
+          ...(entries.length > 0 || hue !== undefined ? [""] : []),
           commentLines(icons.comment, "  "),
           rule(":where(html, .ui-scope, .ui-contrast-more)", iconEntries),
         ]

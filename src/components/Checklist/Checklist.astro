@@ -963,16 +963,33 @@ const doneIn = (list: typeof items) =>
       ".checks-preview-open",
     )!
     const stage = preview.querySelector<HTMLElement>(".checks-preview-stage")!
+    let fragment = ""
+    const show = (href: string) => {
+      const [path, hash = ""] = href.split("#")
+      fragment = decodeURIComponent(hash)
+      frame.src = path!
+    }
+    frame.addEventListener("load", () => {
+      const view = frame.contentWindow
+      const target = fragment && view?.document.getElementById(fragment)
+      if (!view || !target) return
+      view.scrollTo({
+        behavior: "instant",
+        top:
+          target.getBoundingClientRect().top +
+          view.scrollY -
+          Number.parseFloat(view.getComputedStyle(target).scrollMarginTop),
+      })
+    })
     preview.addEventListener("toggle", () => {
-      if (preview.open && !frame.getAttribute("src"))
-        frame.src = frame.dataset.src!
+      if (preview.open && !frame.getAttribute("src")) show(frame.dataset.src!)
     })
     for (const input of preview.querySelectorAll<HTMLInputElement>(
       ".checks-preview-pages input",
     )) {
       input.addEventListener("change", () => {
         frame.dataset.src = input.value
-        frame.src = input.value
+        show(input.value)
         frame.title = `${input.closest("label")!.textContent!.trim()} preview`
         link.href = input.value
       })

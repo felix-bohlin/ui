@@ -305,6 +305,7 @@ const readFrontmatter = (code, file) => {
                 ? rewriteExpression(element.initializer.getText(sourceFile))
                 : element.initializer?.getText(sourceFile),
             local: element.name.text,
+            position: positionOf(element),
             prop: element.propertyName
               ? element.propertyName.text
               : element.name.text,
@@ -423,6 +424,7 @@ const readFrontmatter = (code, file) => {
           result.provide = {
             context: contextOf(call.expression),
             html: declaration.name.text,
+            position: positionOf(declaration),
             slot: rendered[1],
             value: value.properties.map((property) => ({
               code: ts.isShorthandPropertyAssignment(property)
@@ -455,6 +457,7 @@ const readFrontmatter = (code, file) => {
             ts.isArrowFunction(initializer) ||
             ts.isFunctionExpression(initializer),
           name: declaration.name.text,
+          position: positionOf(declaration),
         })
         continue
       }
@@ -479,18 +482,6 @@ const readFrontmatter = (code, file) => {
       continue
     }
     throw unsupported("BC102", here, `the frontmatter statement \`${text}\``)
-  }
-  const [idBase] = result.idBases
-  const alias =
-    idBase &&
-    result.derived.find(({ code }) => code.trim() === `${idBase[0]}()`)
-  if (alias) {
-    result.derived = result.derived
-      .filter((entry) => entry !== alias)
-      .map((entry) =>
-        entry.name === ID_BASE ? { ...entry, name: alias.name } : entry,
-      )
-    idBase[1] = alias.name
   }
   if (!result.propsType) throw unsupported("BC104", file, "no Props import")
   if (result.props.length === 0 && !result.rest) {
@@ -818,6 +809,25 @@ const expressionNode = (node, context) => {
     if (roots.length !== 1 || root.type !== "element") {
       throw describe("map callback doesn't return one element")
     }
+    const list = expression.expression.expression.getText(sourceFile)
+    const keyField = context.listKeys?.get(list.trim())
+    const keyOf = () => {
+      if (keyField === undefined) return index
+      if (ts.isIdentifier(parameter.name)) {
+        return `${parameter.name.text}.${keyField}`
+      }
+      const field = ts.isObjectBindingPattern(parameter.name)
+        ? parameter.name.elements.find(
+            (element) =>
+              !element.dotDotDotToken &&
+              ts.isIdentifier(element.name) &&
+              (element.propertyName ?? element.name).getText(sourceFile) ===
+                keyField,
+          )
+        : undefined
+      if (!field) throw describe(`item drops the ${keyField} it is keyed by`)
+      return field.name.text
+    }
     return [
       {
         children,
@@ -829,8 +839,9 @@ const expressionNode = (node, context) => {
         ],
         index,
         item: parameter.getText(sourceFile),
-        key: index,
-        list: expression.expression.expression.getText(sourceFile),
+        key: keyOf(),
+        ...(keyField !== undefined && { keyField }),
+        list,
         optional: !!expression.expression.questionDotToken,
         row: root,
         type: "each",
@@ -882,171 +893,176 @@ const slotOfHtml = (value, context) => {
 
 const toTree = (nodes, context) =>
   nodes.flatMap((node) => {
-    if (node.type === "text") {
-      if (isBlank(node) && context.jsx && node.value.includes("\n")) return []
-      return [
-        {
-          type: "text",
-          value: isBlank(node)
-            ? node.value.includes("\n")
-              ? "\n"
-              : " "
-            : node.value,
-        },
-      ]
+    const tree = nodeTree(node, context)
+    if (node.type === "text") return tree
+    const position = startOf(node, context)
+    for (const entry of tree) {
+      if (entry.type !== "text") entry.position ??= position
     }
-    if (node.type === "comment") return []
-    if (node.type === "expression") return expressionNode(node, context)
-    if (node.type === "element" && node.name === "slot") {
-      const name = node.attributes.find((item) => item.name === "name")
-      if (node.attributes.some((item) => item.name !== "name")) {
-        throw unsupported(
-          "BC204",
-          at(context.file, startOf(node, context)),
-          "a slot with attributes other than name",
-        )
-      }
-      return [
-        {
-          fallback: toTree(node.children, context),
-          name: name?.value ?? "default",
-          type: "slot",
-        },
-      ]
-    }
-    if (node.type === "fragment") {
-      const [attribute] = node.attributes
-      if (node.attributes.length === 0) return toTree(node.children, context)
-      const slot =
-        node.attributes.length === 1 &&
-        attribute.kind === "expression" &&
-        attribute.name === "set:html" &&
-        node.children.length === 0
-          ? slotOfHtml(attribute.value, context)
-          : undefined
-      if (slot) return [slot]
-      throw unsupported(
-        "BC205",
-        at(context.file, startOf(node, context)),
-        `<Fragment ${attribute.name}>`,
-      )
-    }
-    if (
-      node.type === "element" ||
-      node.type === "component" ||
-      node.type === "custom-element"
-    ) {
-      if (node.type === "element" && /^(script|style)$/.test(node.name)) {
-        throw unsupported(
-          "BC206",
-          at(context.file, startOf(node, context)),
-          `a <${node.name}>`,
-        )
-      }
-      const optionalTag = context.optionalTags?.get(node.name)
-      if (optionalTag) {
-        const children = toTree(node.children, context)
-        const tested = identifiersIn(optionalTag.test)
-        const emptyWithout = children
-          .filter((child) => !isBlank(child))
-          .every(
-            (child) =>
-              (child.type === "expression" && tested.has(child.code.trim())) ||
-              (child.type === "slot" &&
-                child.trimmed &&
-                [...context.trimmedSlots].some(
-                  ([local, slot]) => slot === child.name && tested.has(local),
-                )),
-          )
-        return [
-          {
-            alternate: emptyWithout ? undefined : children,
-            consequent: [
-              {
-                attributes: node.attributes.map((item) =>
-                  attributeOf(item, context, true),
-                ),
-                children,
-                component: undefined,
-                custom: false,
-                foreign: context.foreign === true,
-                tag: optionalTag.tag,
-                type: "element",
-                variable: false,
-              },
-            ],
-            test: optionalTag.test,
-            type: "if",
-          },
-        ]
-      }
-      const component = context.components.find(
-        (entry) => entry.local === node.name,
-      )
-      const unimported = node.type === "component" && !component
-      const staticTag = unimported
-        ? context.staticTags.get(node.name)
-        : undefined
-      const variable = unimported && !staticTag && context.locals.has(node.name)
-      if (unimported && !staticTag && !variable) {
-        throw unsupported(
-          "BC206",
-          at(context.file, startOf(node, context)),
-          `<${node.name}>`,
-        )
-      }
-      const tag = staticTag ?? node.name
-      const inner =
-        (node.type === "element" || staticTag) && /^(math|svg)$/.test(tag)
-          ? { ...context, foreign: true }
-          : context
-      const html = node.attributes.find((item) => item.name === "set:html")
-      const external =
-        html?.kind === "quoted" &&
-        html.value === "" &&
-        node.children.length === 0
-      if (BROWSER_FILLED.has(tag) && !external) {
-        throw unsupported(
-          "BC212",
-          at(context.file, startOf(node, context)),
-          `a <${tag}> without set:html=""`,
-          `write <${node.name} set:html="" /> with no children`,
-        )
-      }
-      const htmlSlot =
-        html && node.children.length === 0 && html.kind === "expression"
-          ? slotOfHtml(html.value, context)
-          : undefined
-      if (html && !htmlSlot && !external) {
-        throw unsupported(
-          "BC207",
-          at(context.file, startOf(node, context)),
-          `set:html={${html.value}}`,
-        )
-      }
-      const children = htmlSlot ? [htmlSlot] : toTree(node.children, inner)
-      return [
-        {
-          attributes: node.attributes
-            .filter((item) => item !== html)
-            .map((item) => attributeOf(item, context, node.type === "element")),
-          children,
-          component,
-          custom: node.type === "custom-element" || !!staticTag?.includes("-"),
-          external,
-          foreign: context.foreign === true,
-          tag,
-          type: "element",
-          variable,
-        },
-      ]
-    }
-    throw unsupported(
-      "BC208",
-      at(context.file, startOf(node, context)),
-      `a ${node.type} node`,
-    )
+    return tree
   })
+
+const nodeTree = (node, context) => {
+  if (node.type === "text") {
+    return [
+      {
+        type: "text",
+        value: isBlank(node)
+          ? node.value.includes("\n")
+            ? "\n"
+            : " "
+          : node.value,
+      },
+    ]
+  }
+  if (node.type === "comment") return []
+  if (node.type === "expression") return expressionNode(node, context)
+  if (node.type === "element" && node.name === "slot") {
+    const name = node.attributes.find((item) => item.name === "name")
+    if (node.attributes.some((item) => item.name !== "name")) {
+      throw unsupported(
+        "BC204",
+        at(context.file, startOf(node, context)),
+        "a slot with attributes other than name",
+      )
+    }
+    return [
+      {
+        fallback: toTree(node.children, context),
+        name: name?.value ?? "default",
+        type: "slot",
+      },
+    ]
+  }
+  if (node.type === "fragment") {
+    const [attribute] = node.attributes
+    if (node.attributes.length === 0) return toTree(node.children, context)
+    const slot =
+      node.attributes.length === 1 &&
+      attribute.kind === "expression" &&
+      attribute.name === "set:html" &&
+      node.children.length === 0
+        ? slotOfHtml(attribute.value, context)
+        : undefined
+    if (slot) return [slot]
+    throw unsupported(
+      "BC205",
+      at(context.file, startOf(node, context)),
+      `<Fragment ${attribute.name}>`,
+    )
+  }
+  if (
+    node.type === "element" ||
+    node.type === "component" ||
+    node.type === "custom-element"
+  ) {
+    if (node.type === "element" && /^(script|style)$/.test(node.name)) {
+      throw unsupported(
+        "BC206",
+        at(context.file, startOf(node, context)),
+        `a <${node.name}>`,
+      )
+    }
+    const optionalTag = context.optionalTags?.get(node.name)
+    if (optionalTag) {
+      const children = toTree(node.children, context)
+      const tested = identifiersIn(optionalTag.test)
+      const emptyWithout = children
+        .filter((child) => !isBlank(child))
+        .every(
+          (child) =>
+            (child.type === "expression" && tested.has(child.code.trim())) ||
+            (child.type === "slot" &&
+              child.trimmed &&
+              [...context.trimmedSlots].some(
+                ([local, slot]) => slot === child.name && tested.has(local),
+              )),
+        )
+      return [
+        {
+          alternate: emptyWithout ? undefined : children,
+          consequent: [
+            {
+              attributes: node.attributes.map((item) =>
+                attributeOf(item, context, true),
+              ),
+              children,
+              component: undefined,
+              custom: false,
+              foreign: context.foreign === true,
+              tag: optionalTag.tag,
+              type: "element",
+              variable: false,
+            },
+          ],
+          test: optionalTag.test,
+          type: "if",
+        },
+      ]
+    }
+    const component = context.components.find(
+      (entry) => entry.local === node.name,
+    )
+    const unimported = node.type === "component" && !component
+    const staticTag = unimported ? context.staticTags.get(node.name) : undefined
+    const variable = unimported && !staticTag && context.locals.has(node.name)
+    if (unimported && !staticTag && !variable) {
+      throw unsupported(
+        "BC206",
+        at(context.file, startOf(node, context)),
+        `<${node.name}>`,
+      )
+    }
+    const tag = staticTag ?? node.name
+    const inner =
+      (node.type === "element" || staticTag) && /^(math|svg)$/.test(tag)
+        ? { ...context, foreign: true }
+        : context
+    const html = node.attributes.find((item) => item.name === "set:html")
+    const external =
+      html?.kind === "quoted" && html.value === "" && node.children.length === 0
+    if (BROWSER_FILLED.has(tag) && !external) {
+      throw unsupported(
+        "BC212",
+        at(context.file, startOf(node, context)),
+        `a <${tag}> without set:html=""`,
+        `write <${node.name} set:html="" /> with no children`,
+      )
+    }
+    const htmlSlot =
+      html && node.children.length === 0 && html.kind === "expression"
+        ? slotOfHtml(html.value, context)
+        : undefined
+    if (html && !htmlSlot && !external) {
+      throw unsupported(
+        "BC207",
+        at(context.file, startOf(node, context)),
+        `set:html={${html.value}}`,
+      )
+    }
+    const children = htmlSlot ? [htmlSlot] : toTree(node.children, inner)
+    return [
+      {
+        attributes: node.attributes
+          .filter((item) => item !== html)
+          .map((item) => attributeOf(item, context, node.type === "element")),
+        children,
+        component,
+        custom: node.type === "custom-element" || !!staticTag?.includes("-"),
+        external,
+        foreign: context.foreign === true,
+        tag,
+        type: "element",
+        variable,
+      },
+    ]
+  }
+  throw unsupported(
+    "BC208",
+    at(context.file, startOf(node, context)),
+    `a ${node.type} node`,
+  )
+}
 
 const callsGroupWarning = (code) =>
   containsKind(
@@ -1093,9 +1109,30 @@ export const readComponent = async (source, file, api) => {
       return tag ? [[name, tag]] : []
     }),
   )
+  const keyedProps = new Map(
+    (api?.options ?? []).flatMap(({ key, prop }) =>
+      key === undefined
+        ? []
+        : frontmatter.props
+            .filter((entry) => entry.prop === prop)
+            .map(({ local }) => [local, key]),
+    ),
+  )
+  const listKeys = new Map([
+    ...keyedProps,
+    ...frontmatter.derived.flatMap(({ code, name }) => {
+      const keys = new Set(
+        [...identifiersIn(code)].flatMap((local) =>
+          keyedProps.has(local) ? [keyedProps.get(local)] : [],
+        ),
+      )
+      return keys.size === 1 ? [[name, ...keys]] : []
+    }),
+  ])
   const context = {
     components: frontmatter.components,
     file,
+    listKeys,
     locals: new Set([
       ...frontmatter.props.map(({ local }) => local),
       ...frontmatter.derived.map(({ name }) => name),

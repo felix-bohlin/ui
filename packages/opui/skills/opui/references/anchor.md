@@ -26,6 +26,7 @@ Floating content placed next to an element with CSS anchor positioning.
 ### Notes
 
 - HTML: To show on hover, give `.ui-floating` `popover="hint"` and an id. Add `interestfor` with that id to the trigger.
+- React: Unsetting `positionArea` after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.
 
 ## Local tokens
 

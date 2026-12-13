@@ -77,6 +77,13 @@ export default {
         "The largest step of the type scale, 56px. `--ui-font-size-h1` grows to it.",
       tier: "scale",
     },
+    "--ui-font-size-control-x-small": {
+      description: {
+        what: "Font size of a `Button`, `Field` and `ToggleButton` with `.ui-x-small`",
+      },
+      fallback: "var(--ui-font-size-caption)",
+      kind: "optional",
+    },
     "--ui-font-size-control-small": {
       description: {
         what: "Font size of a `Button`, `Field` and `ToggleButton` with `.ui-small`",

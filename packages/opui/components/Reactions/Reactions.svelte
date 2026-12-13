@@ -39,7 +39,7 @@
     multiple
     {name}
   >
-    {#each pills as item, index (index)}
+    {#each pills as item, index (item.value)}
       <ToggleButton
         aria-label={item["aria-label"]}
         checked={!!item.checked}

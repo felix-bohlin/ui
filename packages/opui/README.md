@@ -87,7 +87,7 @@ export default function App() {
 }
 ```
 
-Containers take parts, such as `CardHeader` and `DialogFooter`. Other slots are props: `children`, and camelCased names such as `endText`. Form controls take the native `value`/`defaultValue`, `checked`/`defaultChecked` and `onChange` props, and Rating, Tabs and ToggleGroup report a choice with `onValueChange(value)`. Components that need context, state or effects (Anchor, Callout, CharacterCount, Copy, Dialog, Drawer, FieldLegend, Fieldset, FileUpload, Menu, PasswordToggle, Rating, Reactions, SelectAll, SortableTable, StepButton, Tabs, Toaster, ToggleButton and ToggleGroup, and the CheckboxInput part) are marked `"use client"`; the rest also render as React Server Components.
+Containers take parts, such as `CardHeader` and `DialogFooter`. Other slots are props: `children`, and camelCased names such as `endText`. Form controls take the native `value`/`defaultValue`, `checked`/`defaultChecked` and `onChange` props, and Rating, Tabs and ToggleGroup report a choice with `onValueChange(value)`. Components that need context, state or effects (Anchor, Callout, CharacterCount, Combobox, Copy, Dialog, Drawer, FieldLegend, Fieldset, FileUpload, Menu, PasswordToggle, Rating, Reactions, SelectAll, SortableTable, StepButton, Tabs, Toaster, ToggleButton and ToggleGroup, and the CheckboxInput part) are marked `"use client"`; the rest also render as React Server Components.
 
 ### Solid components
 
@@ -211,7 +211,7 @@ Optional, for working with an AI agent. The package ships an agent skill in `ski
 npx opui-css skill
 ```
 
-It writes `.claude/skills/opui` and prints the version it copied. Pass `--dir <path>` to copy it into another agent's skills folder (`<path>/opui`), and `--force` to replace an older copy after an upgrade. Without the command: `mkdir -p .claude/skills && cp -r node_modules/opui-css/skills/opui .claude/skills/opui`.
+It writes `.agents/skills/opui`, which most agents read (Codex, Cursor, GitHub Copilot and Gemini CLI among them), and prints the version it copied. Claude Code reads only `.claude/skills`, so in a project with a `.claude` folder or a `CLAUDE.md` it writes `.claude/skills/opui` too. Pass `--dir <path>` to copy it into another agent's skills folder (`<path>/opui`) instead, and `--force` to replace an older copy after an upgrade. Without the command: `mkdir -p .agents/skills && cp -r node_modules/opui-css/skills/opui .agents/skills/opui`.
 
 The docs are also available as [llms.txt](https://opui.dev/llms.txt), and every docs page has a Markdown version, e.g. [/html/components/button.md](https://opui.dev/html/components/button.md).
 

@@ -26,6 +26,7 @@ A short label or hint for a control, shown on hover and focus.
 ### Notes
 
 - HTML: Give `.ui-floating` `popover="hint"` and an id, and add `interestfor` with that id to the trigger. A toggletip trigger also takes `commandfor` and `command="toggle-popover"`.
+- React: Unsetting `positionArea` after a render leaves an empty `style` attribute on the anchor, which React never removes. Nothing on screen changes.
 
 ## Local tokens
 

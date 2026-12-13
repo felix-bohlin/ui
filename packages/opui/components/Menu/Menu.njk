@@ -5,6 +5,7 @@
   {%- set parent = opui.context("Menu") -%}
   {%- set rootId = parent.rootId if parent.rootId != none else props.id -%}
   {{- opui.warnMissingId("Menu", props.id) -}}
+  {%- set focusgroup = 'menu inline' if props.orientation == 'horizontal' else 'menu' -%}
   <menu
     class="ui-menu
       {%- if props.align == 'end' %} ui-align-end{% endif %}
@@ -14,6 +15,7 @@
       {%- endif %}
       {%- if props.side and props.side != 'block-end' %} ui-{{ props.side }}{% endif %}
       {%- if props.class %} {{ props.class }}{% endif %}"
+    focusgroup="{{ focusgroup }}"
     {%- if props.id != none %} id="{{ props.id }}"{% endif %}
     {{- { popover: '' if popover == 'auto' else popover } | opuiAttributes }}
     {{- rest | opuiAttributes }}>
@@ -49,16 +51,20 @@
             "data-keep-open": "" if item.keepOpen else none
           },
           opui.defined(itemRest)
-        ) | opuiAttributes(tag) }}><div class="ui-text">
+        ) | opuiAttributes(tag) }}>
+          <div class="ui-text">
             <p>{{ item.label }}</p>
-          </div>{% if item.shortcut -%}
+          </div>
+          {% if item.shortcut -%}
             <div class="ui-end">
               <kbd>{{ item.shortcut }}</kbd>
             </div>
-          {%- endif %}{% if props.slots.iconChecked != none -%}
+          {%- endif %}
+          {% if props.slots.iconChecked != none -%}
             <span aria-hidden="true" class="ui-icon-checked">
               {{- props.slots.iconChecked | safe }}</span>
-          {%- endif %}</{{ tag | opuiTag }}>
+          {%- endif -%}
+        </{{ tag | opuiTag }}>
       </li>
     {%- endfor %}
     {{ opui.provide("Menu", { rootId: rootId }, caller) -}}

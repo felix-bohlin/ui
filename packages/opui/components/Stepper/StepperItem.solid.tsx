@@ -1,4 +1,5 @@
 /** @jsxImportSource @solidjs/web */
+import { dynamic } from "@solidjs/web"
 import { children, omit } from "solid-js"
 import { filled } from "../attrs"
 import { cx } from "../cx"
@@ -8,6 +9,7 @@ export default function StepperItem(props: Props) {
   const rest = omit(
     props,
     "aria-current",
+    "as",
     "class",
     "completeLabel",
     "current",
@@ -32,6 +34,8 @@ export default function StepperItem(props: Props) {
         ? completeLabel()
         : undefined
   const link = () => props.href && !props.current && props.state
+  const tag = () => props.as ?? "a"
+  const Tag = dynamic(tag)
 
   return (
     <li
@@ -47,10 +51,10 @@ export default function StepperItem(props: Props) {
         </span>
       )}{" "}
       {link() ? (
-        <a href={props.href}>
+        <Tag href={props.href}>
           {resolvedLabel()}
           {stateLabel() && <span class="ui-sr-only">{stateLabel()}</span>}
-        </a>
+        </Tag>
       ) : (
         <>
           {resolvedLabel()}

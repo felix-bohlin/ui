@@ -8,6 +8,7 @@ declare module "react" {
   interface HTMLAttributes<T> {
     command?: string | undefined
     commandfor?: string | undefined
+    focusgroup?: string | undefined
     interestfor?: string | undefined
   }
 
@@ -21,6 +22,10 @@ declare module "react" {
         HTMLAttributes<HTMLElement>,
         HTMLElement
       > & { label?: string | undefined }
+      "opui-combobox": DetailedHTMLProps<
+        HTMLAttributes<HTMLElement>,
+        HTMLElement
+      >
       "opui-copy": DetailedHTMLProps<
         HTMLAttributes<HTMLElement>,
         HTMLElement

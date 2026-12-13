@@ -12,7 +12,8 @@ import { TabsKey } from "./context.vue"
 import { DEV, warnUnnamedGroup } from "../dev"
 import type { Props, Slots } from "./types.vue-props"
 
-const { name, orientation, overflow, stretch, variant } = defineProps<Props>()
+const { name, orientation, overflow, role, stretch, variant } =
+  defineProps<Props>()
 defineSlots<Slots>()
 
 const attrs = useAttrs() as HTMLAttributes
@@ -25,7 +26,7 @@ const uid = useId()
 
 const groupName = computed(() => name || `tabs-${uid}`)
 
-if (DEV && attrs.role === "radiogroup") warnUnnamedGroup("Tabs", attrs)
+if (DEV && role === "radiogroup") warnUnnamedGroup("Tabs", attrs)
 
 provide(TabsKey, reactive({ bound, groupName, value: model }))
 </script>
@@ -39,6 +40,7 @@ provide(TabsKey, reactive({ bound, groupName, value: model }))
       stretch && 'ui-stretch',
       variant && variant !== 'tonal' && `ui-${variant}`,
     ]"
+    :role="role"
   >
     <slot></slot>
   </div>

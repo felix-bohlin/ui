@@ -43,6 +43,7 @@ export type ApiOption = {
   frameworks?: Framework[]
   group?: string
   htmlDescription?: string
+  key?: string
   part?: string
   prop: string
   values?: Partial<Record<string, string | null>>

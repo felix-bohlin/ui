@@ -100,6 +100,7 @@ Sort lists, arrays, query results and data displays in ascending order (lowest t
 ### Generated files
 
 - `pnpm build-components` compiles the components and `pnpm build-examples` the examples and blocks (see `scripts/AGENTS.md`). `pnpm check-ports` and `pnpm check-examples` fail on a stale file, and the post-edit hook rejects an agent edit to a generated one: change the source and rebuild. Commit what they write; CI doesn't.
+- In a merge, git keeps our side of a generated file that both sides changed (`merge=regenerate` in `.gitattributes`, the driver in `scripts/merge-generated.mjs` that `pnpm install` registers), and the `post-merge` and `post-commit` git hooks run its generator: commit what it writes.
 - `scripts/hand-written-components.json` and `scripts/hand-written-examples.json` list the files written by hand with the reason, and gain an entry only with the `Ledger-Change: intended` trailer.
 - The build also regenerates the files in `scripts/generated-files.json`. Commit them; CI commits them on a pull request from this repository and fails elsewhere. `pnpm build-token-export` writes the ones under `browser` in Chromium, and `tests/e2e/token-export.spec.ts` fails when one is stale.
 

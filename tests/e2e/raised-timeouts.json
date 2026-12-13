@@ -11,12 +11,18 @@
     "previews the pages a check or checklist item links to": "60_000",
     "starts from the file and keeps checks saved as a list": "60_000"
   },
+  "tests/e2e/color-scroll.spec.ts": {
+    "a visitor": "60_000"
+  },
   "tests/e2e/docs.spec.ts": {
     "${path} shows focus on every Tab stop": "180_000",
     "keeps the component page and the section": "60_000"
   },
   "tests/e2e/example-display.spec.ts": {
     "${component}: the display model agrees with the browser": "120_000"
+  },
+  "tests/e2e/example-icons.spec.ts": {
+    "the ${framework} examples draw their icons from the theme's icon set": "90_000"
   },
   "tests/e2e/example-state.spec.ts": {
     "${component} examples hold the same control state in every framework": "120_000"

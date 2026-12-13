@@ -2,7 +2,13 @@ import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, realpathSync } from "node:fs"
 import { matchesGlob, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { run, styledGlobs, suites, vitest } from "../.claude/hooks/checks.mjs"
+import {
+  customProperties,
+  run,
+  styledGlobs,
+  suites,
+  vitest,
+} from "../.claude/hooks/checks.mjs"
 import { fileProblems } from "./check-file.mjs"
 
 const LINTED = /\.(?:astro|cjs|js|jsx|mjs|svelte|ts|tsx|vue)$/
@@ -37,6 +43,7 @@ export const checkFiles = async (files, cwd) => {
       linted.length ? run("oxlint", ["--deny-warnings", ...linted], cwd) : [],
     ],
     ["Stylelint", styled.length ? run("stylelint", styled, cwd) : []],
+    ["Custom properties", customProperties(files, cwd)],
     ["Unit tests", vitest(suites(files))],
   ].filter(([, problems]) => problems.length)
 }

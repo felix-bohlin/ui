@@ -12,9 +12,11 @@ import { join, resolve } from "node:path"
 import { afterAll, beforeEach, describe, expect, test } from "vitest"
 import {
   binOf,
+  customProperties,
   run,
   styledGlobs,
   suites,
+  watchesCustomProperties,
   watchesUnused,
 } from "../../.claude/hooks/checks.mjs"
 import { checkFiles, report } from "../../scripts/check-staged.mjs"
@@ -285,6 +287,31 @@ test("the stop hook runs Knip when code, a package.json or knip.json changed", (
   expect(watchesUnused(["TODO.md", "packages/opui/css/a.css"])).toBe(false)
 })
 
+test("the hooks check custom properties when a file check-css-vars reads changed", () => {
+  expect(watchesCustomProperties(["packages/opui/css/components/a.css"])).toBe(
+    true,
+  )
+  expect(watchesCustomProperties(["packages/opui/components/A/A.vue"])).toBe(
+    true,
+  )
+  expect(watchesCustomProperties(["scripts/css-vars-allowlist.json"])).toBe(
+    true,
+  )
+  expect(watchesCustomProperties(["src/blocks/a/A.html"])).toBe(true)
+  expect(
+    watchesCustomProperties(["src/component-api/custom-properties/a.ts"]),
+  ).toBe(true)
+  expect(
+    watchesCustomProperties(["TODO.md", "a.css", "scripts/a.mjs", "src/a.ts"]),
+  ).toBe(false)
+})
+
+test("customProperties skips a project without check-css-vars", () => {
+  expect(
+    customProperties(["packages/opui/css/a.css"], tempDir("opui-")),
+  ).toEqual([])
+})
+
 describe("commit-msg", () => {
   const dir = tempDir("opui-commit-")
   const commit = (message: string) => {
@@ -385,5 +412,19 @@ describe("pre-commit", () => {
       "oxfmt",
     ])
     expect(report(groups, "Intro")).toMatch(/^Intro\n\nCharacters/)
+  })
+
+  test("checkFiles reports what check-css-vars finds", async () => {
+    mkdirSync(join(dir, "scripts"), { recursive: true })
+    writeFileSync(
+      join(dir, "scripts/check-css-vars.mjs"),
+      'console.error("--ui-x is read but never defined (a.css)")\nprocess.exit(1)\n',
+    )
+    stage("scripts/css-vars-allowlist.json", "{}\n")
+    expect(await checkFiles(["scripts/css-vars-allowlist.json"], dir)).toEqual([
+      ["Custom properties", ["--ui-x is read but never defined (a.css)"]],
+    ])
+    stage("notes.md", "# Notes\n")
+    expect(await checkFiles(["notes.md"], dir)).toEqual([])
   })
 })

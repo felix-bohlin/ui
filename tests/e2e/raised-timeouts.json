@@ -21,9 +21,6 @@
   "tests/e2e/example-display.spec.ts": {
     "${component}: the display model agrees with the browser": "120_000"
   },
-  "tests/e2e/example-icons.spec.ts": {
-    "the ${framework} examples draw their icons from the theme's icon set": "90_000"
-  },
   "tests/e2e/example-state.spec.ts": {
     "${component} examples hold the same control state in every framework": "120_000"
   },

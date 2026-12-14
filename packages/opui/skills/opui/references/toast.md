@@ -43,6 +43,19 @@ Short messages that confirm an action and dismiss themselves.
 - Svelte: Attributes that aren't props go to the root `<opui-toaster>`. Toasts show as soon as the component's code loads, which imports `opui-css/elements/toaster.js`. `opui-css/svelte` exports `toast()` next to `Toaster`.
 - Vue: Attributes that aren't props go to the root `<opui-toaster>`. Toasts show as soon as the component's code loads, which imports `opui-css/elements/toaster.js`. `opui-css/vue` exports `toast()` next to `Toaster`.
 
+## Accessibility
+
+- Put the toaster near the content it confirms, or at the end of the page.
+- Give a modal [Dialog](https://opui.dev/html/components/dialog.md) or [Drawer](https://opui.dev/html/components/drawer.md) that shows toasts a [toaster of its own](https://opui.dev/html/components/toast.md#in-a-dialog), since the page behind it is inert. `toast()` uses it while the dialog is open.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the action and close buttons of the toasts, where the toaster sits in the page. While focus is in a toast, the toasts stay. |
+| `Enter`, `Space` | On a button with `command="--toast"`, shows its toast. On an action button, runs the action and dismisses the toast. On a close button, dismisses the toast and moves focus like Esc. |
+| `Esc` | Dismisses the toast that has focus. Focus moves to the next toast, or back to where it was before the toasts once the last one is gone. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

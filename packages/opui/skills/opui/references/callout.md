@@ -45,6 +45,23 @@ A message in the flow of the page, without interrupting the task.
 - React: For a custom icon, put your own `<svg aria-hidden="true">` in the Callout instead of `CalloutIcon`, before `CalloutContent`. The component loads `opui-css/elements/callout.js` once it mounts, unless the page imports it first. With `closeButton`, the root is `<opui-callout>`, and the close button shows and works once the element runs.
 - Solid, Svelte and Vue: For a custom icon, put your own `<svg aria-hidden="true">` in the Callout instead of `CalloutIcon`, before `CalloutContent`. The component imports `opui-css/elements/callout.js`, so the element runs as soon as the component's code loads. With `closeButton`, the root is `<opui-callout>`, and the close button shows and works once the element runs.
 
+## Accessibility
+
+- The root is a `<div>` with no role, so a screen reader reads the callout as part of the content around it. Pass a `role` to mark it, like `role="note"`.
+- A callout that appears after an action needs a `role="status"` container already on the page.
+- The icon and color aren't announced: say the severity in the text, like "Payment failed".
+- When a [dismissible](https://opui.dev/html/components/callout.md#dismissible) callout hides with focus in it, focus moves to the next focusable element after it, or else the one before.
+- HTML, Astro and Nunjucks: The callout fires a cancelable `dismiss` event first. Listen for it to remember the choice, and call `preventDefault()` to keep the callout, for example to ask first.
+- React and Solid: `onDismiss` runs first, with the cancelable `dismiss` event. Use it to remember the choice, and call `preventDefault()` to keep the callout, for example to ask first.
+- Svelte: `ondismiss` runs first, with the cancelable `dismiss` event. Use it to remember the choice, and call `preventDefault()` to keep the callout, for example to ask first.
+- Vue: `@dismiss` runs first, with the cancelable `dismiss` event. Use it to remember the choice, and call `preventDefault()` to keep the callout, for example to ask first.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Enter`, `Space` | On the close button, hides the callout and moves focus to the next focusable element after it, or else the one before. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

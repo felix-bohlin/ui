@@ -28,6 +28,11 @@ A progress bar on the native progress element, for a task that reports how far a
 - Astro, Nunjucks, Solid, Svelte and Vue: Attributes that aren't props go to the `<progress>`, like `aria-describedby`, `aria-label` and `id`, and `class` and `style` go to the root `<div>`.
 - React: Attributes that aren't props go to the `<progress>`, like `aria-describedby`, `aria-label` and `id`, and `className` and `style` go to the root `<div>`.
 
+## Accessibility
+
+- Name the bar with `aria-label` or `aria-labelledby`.
+- For a loading section, set `aria-busy="true"` on it and point its `aria-describedby` at the bar.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

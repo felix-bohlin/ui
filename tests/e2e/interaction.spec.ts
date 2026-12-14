@@ -520,6 +520,34 @@ interaction(
   },
 )
 
+for (const component of ["dialog", "drawer"]) {
+  test(`html non-modal ${component} stays over positioned content after it`, async ({
+    page,
+  }) => {
+    await openFixture(page, "html", component)
+    const hit = await page.evaluate(async (className) => {
+      const dialog = document.createElement("dialog")
+      dialog.className = className
+      dialog.textContent = "Uploads"
+      const cover = document.createElement("div")
+      cover.style.cssText = "inset: 0; position: fixed"
+      document.body.append(dialog, cover)
+      dialog.show()
+      await Promise.all(
+        dialog.getAnimations().map((animation) => animation.finished),
+      )
+      const box = dialog.getBoundingClientRect()
+      return dialog.contains(
+        document.elementFromPoint(
+          box.left + box.width / 2,
+          box.top + box.height / 2,
+        ),
+      )
+    }, `ui-${component}`)
+    expect(hit).toBe(true)
+  })
+}
+
 const clickBackdrop = async (page: Page, dialog: Locator) => {
   const box = (await dialog.boundingBox())!
   const { height, width } = page.viewportSize()!
@@ -2846,6 +2874,58 @@ interaction(
     await expect(menu).toBeHidden()
     await expect(add).toBeFocused()
   },
+)
+
+interaction(
+  "message",
+  "Reactions",
+  "a suggested reaction under a message shows with the actions, and a used one always shows",
+  async ({ page, root }) => {
+    const message = root.locator(".ui-message").first()
+    const suggested = message.locator(".ui-toggle-button").first()
+    const used = message.locator(".ui-toggle-button").nth(1)
+    await suggested.evaluate((pill) => {
+      pill.classList.add("ui-suggested")
+      pill.querySelector("input")!.checked = false
+    })
+    const opacity = (pill: Locator) => () => computed(pill, "opacity")
+
+    await page.mouse.move(0, 0)
+    await expect.poll(opacity(suggested)).toBe("0")
+    await expect.poll(opacity(used)).toBe("1")
+    await message.locator(".ui-content").hover()
+    await expect.poll(opacity(suggested)).toBe("1")
+    await page.mouse.move(0, 0)
+    await expect.poll(opacity(suggested)).toBe("0")
+    await suggested.getByRole("checkbox").focus()
+    await expect.poll(opacity(suggested)).toBe("1")
+  },
+  ["html"],
+)
+
+interaction(
+  "message",
+  "Basics",
+  "a paragraph in a message takes the direction of its own text in a right-to-left list",
+  async ({ root }) => {
+    const paragraph = root
+      .locator(".ui-message > .ui-content > p:not(.ui-header, .ui-footer)")
+      .first()
+    const [first, last] = await paragraph.evaluate((element) => {
+      element.closest(".ui-message-list")!.setAttribute("dir", "rtl")
+      element.textContent = "Can we buy fish fingers?"
+      const text = element.firstChild!
+      const x = (offset: number) => {
+        const range = document.createRange()
+        range.setStart(text, offset)
+        range.setEnd(text, offset + 1)
+        return range.getBoundingClientRect().x
+      }
+      return [x(0), x(text.textContent!.length - 1)]
+    })
+    expect(last).toBeGreaterThan(first)
+  },
+  ["html"],
 )
 
 const reactionRequests = async (root: Locator) => {

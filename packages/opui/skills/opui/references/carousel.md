@@ -23,7 +23,7 @@ A scrolling list with snap points, buttons and markers.
 - `aria-labelledby`: `string`. The id of the element that names the carousel, instead of `aria-label`.
 - `aspectRatio`: `number | string`, `--_media-aspect-ratio`, default `"16 / 9"`. Aspect ratio that images, videos and iframes are cropped to.
 - `buttons`: `"inside"` (default), `"none"` (`.ui-buttons-none`), `"outside"` (`.ui-buttons-outside`). Previous and next buttons. `outside` places them beside the items, and `none` leaves them out.
-- `itemsPerView`: `number`, `--_items-per-view`, default `1`. Number of visible items.
+- `itemsPerView`: `number`, `--_items-per-view`, default `1`. Number of visible items. For a number per width, leave it out and set `--_items-per-view` in a media or container query.
 - `markerLabel`: `string`, `--_marker-label`, default `"Slide {number}"`. Accessible name of each marker, with `{number}` where the item number goes. The Astro, React, Solid and Svelte types take it only with `markers`.
 - `markers`: `boolean`, `.ui-markers`. One marker per item, after the list.
 - `nextLabel`: `string`, `--_button-next-label`, default `"Next"`. Accessible name of the next button.
@@ -39,6 +39,25 @@ A scrolling list with snap points, buttons and markers.
 - HTML: The root is a `<ul>` with an `aria-label`. CSS adds the buttons, and `.ui-markers` the markers. Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
 - Astro, Nunjucks, Solid, Svelte and Vue: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
 - React: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off. Unsetting the last of `aspectRatio`, `itemsPerView` and the labels after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.
+
+## Accessibility
+
+### Work in progress
+
+The buttons and markers are CSS-generated, and browsers still differ in how they're announced. Test with your users' screen readers.
+
+- Name the carousel with `aria-label` or `aria-labelledby`.
+- Keep `role="list"` for Safari.
+
+### Keyboard support
+
+Chromium's keys. Other browsers may differ.
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the current marker, then the previous and next buttons, then the scroll box. A disabled button is skipped, and the scroll box only takes focus when its items hold nothing focusable. |
+| `Enter`, `Space` | On the previous or next button, scrolls about one view, to an item boundary (one item less than the view when several are visible). The button that reaches the start or end gets disabled, and focus moves to the page. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | On a marker, moves to the previous or next marker and scrolls to its item, wrapping around at the ends. In the scroll box, scrolls to the previous or next item along the carousel's axis. Left and Right follow the reading direction. |
 
 ## Local tokens
 
@@ -58,7 +77,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_button-size`: Size of the scroll buttons. Default: `--ui-carousel-button-size`, then `--ui-button-size-small`.
 - `--_ease`: Easing of the transitions. Default: `--ui-ease`.
 - `--_gap`: Space between items. Default: `--ui-space-4`.
-- `--_items-per-view`: Number of items per view. Default: `1`.
+- `--_items-per-view`: Number of items per view. Set it in a media or container query to change it with the width. Default: `1`.
 - `--_marker-bg-color`: Fill of the other markers. Default: `transparent`.
 - `--_marker-border-color`: Ring of the other markers. Default: `--ui-text`.
 - `--_marker-gap`: Space between markers. Default: `0px`.

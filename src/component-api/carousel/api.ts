@@ -80,7 +80,8 @@ export default {
     {
       cssVar: "--_items-per-view",
       default: "1",
-      description: "Number of visible items.",
+      description:
+        "Number of visible items. For a number per width, leave it out and set `--_items-per-view` in a media or container query.",
       group: "Items per view",
       prop: "itemsPerView",
     },

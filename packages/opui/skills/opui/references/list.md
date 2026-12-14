@@ -65,6 +65,19 @@ Rows of similar items, like contacts, files or settings, with icons, controls an
 - Astro, Nunjucks, Solid, Svelte and Vue: With `as` or `href`, attributes that aren't props go to the `<a>` or `<button>`, like `aria-current`, `target` or `style`, and `type` to the `<button>`. Without them, and with `choice`, they go to the `<li>`. `class` always goes to the `<li>`.
 - React: With `as` or `href`, attributes that aren't props go to the `<a>` or `<button>`, like `aria-current`, `target` or `style`, and `type` to the `<button>`. Without them, and with `choice`, they go to the `<li>`. `className` always goes to the `<li>`.
 
+## Accessibility
+
+- Keep `role="list"` for Safari.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the next link, button or control in the list. Disabled items are skipped, and radio items that share a `name` are one tab stop, at the checked one. |
+| `Enter` | Follows a link item or activates a button item. |
+| `Space` | Activates a button item, checks or unchecks a checkbox or switch item, and checks a radio item. A link item ignores it. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | On a radio item, moves focus to the previous or next radio item with the same `name` and checks it, wrapping around at the ends (Safari stops at the first and the last). Left and Right follow the reading direction in Chromium and Firefox; Safari always takes Left as the previous item. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

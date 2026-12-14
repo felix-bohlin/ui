@@ -82,7 +82,8 @@ export default {
       slots: ["start"],
     },
     {
-      description: "The bubble.",
+      description:
+        "The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order.",
       selector: ".ui-content",
       slots: ["default"],
     },
@@ -109,7 +110,7 @@ export default {
     },
     {
       description:
-        "The `Reactions`, whose pills sit over the bottom edge of the bubble.",
+        "The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions.",
       selector: ".ui-bottom",
       slots: ["bottom"],
     },

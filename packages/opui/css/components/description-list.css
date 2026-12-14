@@ -44,6 +44,10 @@
         text-align: end;
       }
 
+      &:where(:has(> dd :is(.ui-progress, meter.ui-meter))) {
+        grid-template-columns: auto 1fr;
+      }
+
       &.ui-total {
         border-block-start: var(--ui-border-width) solid var(--ui-border-color);
         color: var(--ui-text-strong);

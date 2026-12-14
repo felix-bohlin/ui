@@ -55,6 +55,8 @@ npx opui-css skill
 
 It writes `.agents/skills/opui`, which most agents read, and `.claude/skills/opui` too in a Claude Code project. For another agent, pass its skills folder with `--dir`.
 
+With pnpm 12, skip the command and allow the package's skill in `permissions` in `pnpm-workspace.yaml` instead: pnpm links it itself, and a copy next to it loads as a second `opui` skill.
+
 #### Write the classes
 
 A class on a native element. Options are classes too.
@@ -819,7 +821,7 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 | [`Breadcrumb`](https://opui.dev/react/components/breadcrumb.md) | Yes | Yes | Yes | - |
 | [`BreadcrumbItem`](https://opui.dev/react/components/breadcrumb.md) | Yes | Yes | Yes | - |
 | [`Button`](https://opui.dev/react/components/button.md) | Yes | Yes | Yes | - |
-| [`Callout`](https://opui.dev/react/components/callout.md) | Yes | Yes | No | - |
+| [`Callout`](https://opui.dev/react/components/callout.md) | Yes | Yes | No but `CalloutActions` and `CalloutContent` are | - |
 | [`Card`](https://opui.dev/react/components/card.md) | Yes | Yes | Yes | - |
 | [`CardActions`](https://opui.dev/react/components/card.md) | Yes | Yes | Yes | - |
 | [`CardHeader`](https://opui.dev/react/components/card.md) | Yes | Yes | Yes | - |
@@ -833,11 +835,11 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 | [`Copy`](https://opui.dev/react/components/copy.md) | Yes | Yes | No | - |
 | [`DescriptionList`](https://opui.dev/react/components/description-list.md) | Yes | Yes | Yes | - |
 | [`DescriptionListItem`](https://opui.dev/react/components/description-list.md) | Yes | Yes | Yes | - |
-| [`Dialog`](https://opui.dev/react/components/dialog.md) | Yes | Yes | No | - |
+| [`Dialog`](https://opui.dev/react/components/dialog.md) | Yes | Yes | No but `DialogContent` is | - |
 | [`DialogFooter`](https://opui.dev/react/components/dialog.md) | Yes | Yes | Yes | - |
 | [`DialogHeader`](https://opui.dev/react/components/dialog.md) | Yes | Yes | No | - |
 | [`Divider`](https://opui.dev/react/components/divider.md) | Yes | Yes | Yes | - |
-| [`Drawer`](https://opui.dev/react/components/drawer.md) | Yes | Yes | No | - |
+| [`Drawer`](https://opui.dev/react/components/drawer.md) | Yes | Yes | No but `DrawerContent` is | - |
 | [`DrawerFooter`](https://opui.dev/react/components/drawer.md) | Yes | Yes | Yes | - |
 | [`DrawerHeader`](https://opui.dev/react/components/drawer.md) | Yes | Yes | No | - |
 | [`Field`](https://opui.dev/react/components/field.md) | Yes | Yes | Yes | - |

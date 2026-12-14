@@ -1080,6 +1080,13 @@
     "url": "/html/components/dialog/#footer"
   },
   {
+    "id": "component-dialog-html-form",
+    "title": "Form",
+    "page": "Dialog",
+    "category": "Component",
+    "url": "/html/components/dialog/#form"
+  },
+  {
     "id": "component-dialog-html-alert-dialog",
     "title": "Alert dialog",
     "page": "Dialog",
@@ -1185,6 +1192,13 @@
     "page": "Drawer",
     "category": "Component",
     "url": "/html/components/drawer/#navigation"
+  },
+  {
+    "id": "component-drawer-html-form",
+    "title": "Form",
+    "page": "Drawer",
+    "category": "Component",
+    "url": "/html/components/drawer/#form"
   },
   {
     "id": "component-drawer-html-non-modal",
@@ -5016,7 +5030,7 @@
     "id": "api-button-html",
     "title": "Button API",
     "description": "Reference for Button HTML component.",
-    "api": ".ui-button Container element. An optional icon. .ui-button > svg The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. .ui-button > span An optional keyboard hint. .ui-button kbd .ui-critical .ui-primary Colors Optional colors. [aria-current=\"page\"] [disabled] a[aria-disabled=\"true\"] State Marks the link to the current page in navigation with the selected tint and strong text (a filled button drops its fill), or dims a disabled one. A link button, which can't take `disabled`, drops its `href` and takes `role=\"link\"` and `aria-disabled=\"true\"` instead. .ui-round Shape Fully rounded corners, a circle when icon-only. .ui-large .ui-small .ui-x-small Sizes The size of the element. .ui-filled .ui-outlined .ui-tonal Variants The variant to use.",
+    "api": ".ui-button Container element. An optional icon. .ui-button > svg The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it. .ui-button > span An optional keyboard hint. .ui-button kbd .ui-critical .ui-primary Colors Optional colors. [aria-current=\"page\"] [disabled] a[aria-disabled=\"true\"] State Marks the link to the current page in navigation with the selected tint and strong text (a filled button drops its fill), or dims a disabled one. A link button, which can't take `disabled`, drops its `href` and takes `role=\"link\"` and `aria-disabled=\"true\"` instead. .ui-round Shape Fully rounded corners, a circle when icon-only. .ui-large .ui-small .ui-x-small Sizes The size of the element. .ui-filled .ui-outlined .ui-tonal Variants The variant to use.",
     "category": "API",
     "url": "/html/api/#button"
   },
@@ -5056,7 +5070,7 @@
     "id": "api-carousel-html",
     "title": "Carousel API",
     "description": "Reference for Carousel HTML component.",
-    "api": "ul.ui-carousel The scroller. The previous button. `::scroll-button(block-start)` when vertical. .ui-carousel::scroll-button(inline-start) An item. .ui-carousel > :first-child The next button. `::scroll-button(block-end)` when vertical. .ui-carousel::scroll-button(inline-end) A marker, one per item. .ui-carousel > :first-child::scroll-marker .ui-align-center Alignment Where items snap. [aria-label] Label The accessible name of the carousel. Give it one, or `aria-labelledby`. --_media-aspect-ratio Aspect ratio Aspect ratio that images, videos and iframes are cropped to. .ui-buttons-none .ui-buttons-outside Buttons Previous and next buttons. `outside` places them beside the items, and `none` leaves them out. --_items-per-view Items per view Number of visible items. --_marker-label Marker label Accessible name of each marker, with `{number}` where the item number goes. The Astro, React, Solid and Svelte types take it only with `markers`. .ui-markers Markers One marker per item, after the list. --_button-next-label Next label Accessible name of the next button. .ui-vertical Orientation The orientation of the element. A vertical carousel is `--_block-size` tall, `24rem` by default. .ui-peek Peek Shows part of the neighboring items. .ui-persistent-buttons Persistent buttons Keeps the buttons visible at the ends. A disabled button has a muted border. --_button-previous-label Previous label Accessible name of the previous button. .ui-stretch Stretch Makes each item a grid, so its content (a card, a link) fills the item's height. Media with an aspect ratio keeps it.",
+    "api": "ul.ui-carousel The scroller. The previous button. `::scroll-button(block-start)` when vertical. .ui-carousel::scroll-button(inline-start) An item. .ui-carousel > :first-child The next button. `::scroll-button(block-end)` when vertical. .ui-carousel::scroll-button(inline-end) A marker, one per item. .ui-carousel > :first-child::scroll-marker .ui-align-center Alignment Where items snap. [aria-label] Label The accessible name of the carousel. Give it one, or `aria-labelledby`. --_media-aspect-ratio Aspect ratio Aspect ratio that images, videos and iframes are cropped to. .ui-buttons-none .ui-buttons-outside Buttons Previous and next buttons. `outside` places them beside the items, and `none` leaves them out. --_items-per-view Items per view Number of visible items. For a number per width, leave it out and set `--_items-per-view` in a media or container query. --_marker-label Marker label Accessible name of each marker, with `{number}` where the item number goes. The Astro, React, Solid and Svelte types take it only with `markers`. .ui-markers Markers One marker per item, after the list. --_button-next-label Next label Accessible name of the next button. .ui-vertical Orientation The orientation of the element. A vertical carousel is `--_block-size` tall, `24rem` by default. .ui-peek Peek Shows part of the neighboring items. .ui-persistent-buttons Persistent buttons Keeps the buttons visible at the ends. A disabled button has a muted border. --_button-previous-label Previous label Accessible name of the previous button. .ui-stretch Stretch Makes each item a grid, so its content (a card, a link) fills the item's height. Media with an aspect ratio keeps it.",
     "category": "API",
     "url": "/html/api/#carousel"
   },
@@ -5240,7 +5254,7 @@
     "id": "api-form-html",
     "title": "Form API",
     "description": "Reference for Form HTML component.",
-    "api": ".ui-form Container element. Spaces its fieldsets and fields.",
+    "api": ".ui-form Container element. Spaces its fieldsets and field groups.",
     "category": "API",
     "url": "/html/api/#form"
   },
@@ -5288,7 +5302,7 @@
     "id": "api-message-html",
     "title": "Message API",
     "description": "Reference for Message HTML component.",
-    "api": "li.ui-message A message. The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message. .ui-avatar The bubble. .ui-content The sender's name. .ui-header The time, and content such as a read receipt. .ui-footer Content after the time, such as a read receipt. .ui-end Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open. .ui-actions The `Reactions`, whose pills sit over the bottom edge of the bubble. .ui-bottom [datetime] Datetime The machine-readable date and time of `time`. .ui-new-author New author Starts a new run when the author changes, for a group chat. .ui-outgoing Outgoing A message you sent. It aligns to the end in the primary color, and its author is visually hidden. .ui-typing Typing Shows animated dots instead of the content. The default slot becomes the status text for screen readers.",
+    "api": "li.ui-message A message. The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message. .ui-avatar The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order. .ui-content The sender's name. .ui-header The time, and content such as a read receipt. .ui-footer Content after the time, such as a read receipt. .ui-end Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open. .ui-actions The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions. .ui-bottom [datetime] Datetime The machine-readable date and time of `time`. .ui-new-author New author Starts a new run when the author changes, for a group chat. .ui-outgoing Outgoing A message you sent. It aligns to the end in the primary color, and its author is visually hidden. .ui-typing Typing Shows animated dots instead of the content. The default slot becomes the status text for screen readers.",
     "category": "API",
     "url": "/html/api/#message"
   },
@@ -5368,7 +5382,7 @@
     "id": "api-reactions-html",
     "title": "Reactions API",
     "description": "Reference for Reactions HTML component.",
-    "api": "opui-reactions.ui-reactions The `<opui-reactions>` custom element, a row that wraps, and `display: contents` in the `bottom` slot of a `Message`. A click on a pill, or on a button with `command=\"--react\"`, this element in `commandfor` and the emoji as its `value`, fires a `reaction` event that bubbles, and changes nothing. A pick of an emoji you already reacted with asks to uncheck it, and the menu the button is in closes. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, clicks ask for nothing. The `ToggleGroup` of pills, named by the `aria-label` or `aria-labelledby` of the component. .ui-toggle-group A reaction: a checkbox `ToggleButton` drawn as a pill, checked when you reacted with it. .ui-toggle-button The live region that `announce()` writes to, visually hidden with `.ui-sr-only`. [role=\"status\"] [quick-label] Quick label The name of the quick reaction without a count, such as `Thumbs up`, which `delete()` gives its pill. [quick-text] Quick text The emoji of the quick reaction without a count, which `delete()` gives its pill. [quick-value] Quick value The `value` of the quick reaction, the one-tap reaction whose pill comes first and stays when `delete()` is called with it. .ui-suggested Suggested The pill of the quick reaction while nobody has picked it, which suggests it: a dashed border. announce(message) Reads `message` to screen readers, through the `role=\"status\"` child. delete(value) Removes the pill of `value`, and moves focus to the next pill, the previous one or the first button after the pills when the removed pill had it. The pill of the `quick-value` reaction stays, unchecked and `.ui-suggested`, with the `quick-label` and `quick-text` attributes as its name and text, and keeps focus. group The `.ui-toggle-group` of pills, or `null`. Read-only. reaction Fires when a pill is clicked, or a button with `command=\"--react\"` and this element in `commandfor`, with the `value` and the `checked` state asked for in `event.detail`. It bubbles, and changes nothing. set(value, reaction) Updates the pill of `value` with `{ checked, label, text }`, the accessible name in `label` and the emoji and count in `text`, or adds one at the end, and the `quick-value` reaction first. It removes `.ui-suggested` from the pill.",
+    "api": "opui-reactions.ui-reactions The `<opui-reactions>` custom element, a row that wraps, and `display: contents` in the `bottom` slot of a `Message`. A click on a pill, or on a button with `command=\"--react\"`, this element in `commandfor` and the emoji as its `value`, fires a `reaction` event that bubbles, and changes nothing. A pick of an emoji you already reacted with asks to uncheck it, and the menu the button is in closes. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, clicks ask for nothing. The `ToggleGroup` of pills, named by the `aria-label` or `aria-labelledby` of the component. .ui-toggle-group A reaction: a checkbox `ToggleButton` drawn as a pill, checked when you reacted with it. .ui-toggle-button The live region that `announce()` writes to, visually hidden with `.ui-sr-only`. [role=\"status\"] [quick-label] Quick label The name of the quick reaction without a count, such as `Thumbs up`, which `delete()` gives its pill. [quick-text] Quick text The emoji of the quick reaction without a count, which `delete()` gives its pill. [quick-value] Quick value The `value` of the quick reaction, the one-tap reaction whose pill comes first and stays when `delete()` is called with it. .ui-suggested Suggested The pill of the quick reaction while nobody has picked it, which suggests it: a dashed border. Under a `Message`, on a device that can hover, it shows with the message's actions. announce(message) Reads `message` to screen readers, through the `role=\"status\"` child. delete(value) Removes the pill of `value`, and moves focus to the next pill, the previous one or the first button after the pills when the removed pill had it. The pill of the `quick-value` reaction stays, unchecked and `.ui-suggested`, with the `quick-label` and `quick-text` attributes as its name and text, and keeps focus. group The `.ui-toggle-group` of pills, or `null`. Read-only. reaction Fires when a pill is clicked, or a button with `command=\"--react\"` and this element in `commandfor`, with the `value` and the `checked` state asked for in `event.detail`. It bubbles, and changes nothing. set(value, reaction) Updates the pill of `value` with `{ checked, label, text }`, the accessible name in `label` and the emoji and count in `text`, or adds one at the end, and the `quick-value` reaction first. It removes `.ui-suggested` from the pill.",
     "category": "API",
     "url": "/html/api/#reactions"
   },
@@ -5576,7 +5590,7 @@
     "id": "api-tooltip-content-html",
     "title": "Tooltip content API",
     "description": "Reference for Tooltip content HTML component.",
-    "api": ".ui-floating The tooltip, a `popover=\"hint\"`.",
+    "api": ".ui-floating The tooltip, a `popover=\"hint\"` with `role=\"tooltip\"`.",
     "category": "API",
     "url": "/html/api/#tooltip-content"
   },
@@ -5584,7 +5598,7 @@
     "id": "api-tooltip-html",
     "title": "Tooltip API",
     "description": "Reference for Tooltip HTML component.",
-    "api": ".ui-tooltip Container element. The tooltip, a `popover=\"hint\"`. .ui-floating The trigger that shows the tooltip on hover and focus. .ui-tooltip > :first-child .ui-arrow Arrow Adds an arrow that points to the trigger. --ui-anchor-position-area Position Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
+    "api": ".ui-tooltip Container element. The tooltip, a `popover=\"hint\"` with `role=\"tooltip\"`. .ui-floating The trigger that shows the tooltip on hover and focus. .ui-tooltip > :first-child .ui-arrow Arrow Adds an arrow that points to the trigger. --ui-anchor-position-area Position Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
     "category": "API",
     "url": "/html/api/#tooltip"
   },

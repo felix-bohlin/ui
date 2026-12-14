@@ -160,16 +160,36 @@ const fieldProblems = (root) => {
   return problems
 }
 
+/** @param {Element} button */
+const buttonProblems = (button) => {
+  const elements = children(button)
+  const text = button.childNodes
+    .filter((child) => child.nodeName === "#text")
+    .map((child) => /** @type {Tree["textNode"]} */ (child).value.trim())
+    .filter(Boolean)
+    .join(" ")
+  if (elements.length !== 1 || elements[0].tagName !== "svg" || !text) {
+    return []
+  }
+  return [
+    `.ui-button: "${text}" is bare text beside its only element, an <svg>, so the button takes the icon-only shape without padding. Put the text in a <span class="ui-text">.`,
+  ]
+}
+
 /** @param {string} html */
 export function checkHtml(html) {
-  const roots = descendants(
-    parser()(html, { sourceCodeLocationInfo: true }),
-  ).filter((element) => ROOTS.some((name) => hasClass(element, name)))
+  const elements = descendants(parser()(html, { sourceCodeLocationInfo: true }))
+  const roots = elements.filter((element) =>
+    ROOTS.some((name) => hasClass(element, name)),
+  )
   return {
     fields: roots.length,
-    problems: roots.flatMap((root) =>
-      fieldProblems(root).map((message) => ({
-        line: root.sourceCodeLocation?.startLine ?? 0,
+    problems: elements.flatMap((element) =>
+      [
+        ...(roots.includes(element) ? fieldProblems(element) : []),
+        ...(hasClass(element, "ui-button") ? buttonProblems(element) : []),
+      ].map((message) => ({
+        line: element.sourceCodeLocation?.startLine ?? 0,
         message,
       })),
     ),

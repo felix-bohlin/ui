@@ -70,6 +70,19 @@ Model: `checked` (`boolean`), the checked state of a standalone button. Astro, N
 - Svelte: Attributes that aren't props go to the `<input>`, like `autofocus` and `form`, and `class` and `style` go to the root `<label>`. `bind:checked` binds a standalone checkbox button. A radio fires no `change` when another one takes the check, so for a choice of one, use a `ToggleGroup` with `bind:value`. In a `ToggleGroup`, `checked` only sets the starting state: the group's value wins once it has one.
 - Vue: Attributes that aren't props go to the `<input>`, like `autofocus` and `form`, and `class` and `style` go to the root `<label>`. `v-model` binds a standalone checkbox button. A radio fires no `change` when another one takes the check, so for a choice of one, use a `ToggleGroup` with `v-model`. In a `ToggleGroup`, `checked` only sets the starting state: the group's value wins once it has one.
 
+## Accessibility
+
+- HTML: Give a single-select group `role="radiogroup"` and a multi-select one `role="group"`. Name it with `aria-label`.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: `ToggleGroup` renders `role="radiogroup"`, or `role="group"` with `multiple`. Name it with `aria-label`.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to a standalone toggle button, or into a group. A single-select group is one tab stop, at the checked button, and a multi-select group has a tab stop per button. Disabled buttons are skipped, but buttons with `aria-disabled="true"` aren't. |
+| `Space` | Turns a standalone or multi-select toggle button on or off, and checks the focused button of a single-select group. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | In a single-select group, moves focus to the previous or next button and checks it, wrapping around at the ends (Safari stops at the first and the last). Left and Right follow the reading direction in Chromium and Firefox; Safari always takes Left as the previous button. A multi-select group ignores them. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

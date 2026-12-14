@@ -44,6 +44,12 @@ A list of dated events with markers and a connecting line.
 
 - `default`: The content of the event, after the title.
 
+## Accessibility
+
+- Put the items in reading order: `reversed` changes nothing.
+- Put dates in a `<time datetime>`. Hide marker icons with `aria-hidden="true"`.
+- A marker's [color](https://opui.dev/html/components/timeline.md#colors) isn't announced: the label carries the status.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

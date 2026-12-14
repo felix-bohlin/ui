@@ -21,6 +21,15 @@ A line between content, plain or with a label at the start, middle or end.
 
 - `default`: Optional content in the middle of the line. Renders a `<div>`.
 
+### Notes
+
+- Set `--ui-divider-gap` on a wrapper to change the space around the dividers in it. Accordions, callouts, cards, dialogs and drawers set it to `--ui-space-4`, and a divider straight in an accordion, a card, a dialog or a form has no margin.
+
+## Accessibility
+
+- A divider without text is an `hr`, which screen readers announce as a separator.
+- A divider with text is a `div`, so screen readers read only the text. Write text that makes sense on its own, like a section name.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

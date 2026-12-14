@@ -144,7 +144,7 @@ export default {
     {
       code: '<span class="ui-text">',
       description:
-        "The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles.",
+        "The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it.",
       selector: ".ui-button > span",
     },
     {

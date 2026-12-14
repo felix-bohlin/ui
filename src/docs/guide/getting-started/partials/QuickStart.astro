@@ -67,6 +67,12 @@ const skill = "npx opui-css skill"
       <code>.claude/skills/opui</code> too in a Claude Code project. For another
       agent, pass its skills folder with <code>--dir</code>.
     </p>
+    <p>
+      With pnpm 12, skip the command and allow the package's skill in
+      <code>permissions</code> in <code>pnpm-workspace.yaml</code> instead: pnpm
+      links it itself, and a copy next to it loads as a second <code>opui</code>
+      skill.
+    </p>
   </div>
   <div role="listitem">
     <h3>

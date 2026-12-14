@@ -78,11 +78,23 @@ Model: `checked` (`boolean | (string | number)[]`), the checked state, or the ch
 
 ### Notes
 
-- HTML: Wrap the group in `<opui-select-all class="ui-select-all">`, add `data-select-all` to the controlling checkbox and import `opui-css/elements/select-all.js`.
-- Astro: The component loads `opui-css/elements/select-all.js`. Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`.
-- Nunjucks: The macro renders the element without its script, so load `opui-css/elements/select-all.js` on the page. Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`.
-- React: The component loads `opui-css/elements/select-all.js` once it mounts, unless the page imports it first. Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`.
-- Solid, Svelte and Vue: The component imports `opui-css/elements/select-all.js`, so the element runs as soon as the component's code loads. Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`.
+- HTML: Wrap the group in `<opui-select-all class="ui-select-all">`, add `data-select-all` to the controlling checkbox and import `opui-css/elements/select-all.js`. It clicks each checkbox it changes, so each one fires its own `input` and `change` events: batch work you do on every change, like a count, into one frame.
+- Astro: The component loads `opui-css/elements/select-all.js`. Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`. It clicks each checkbox it changes, so each one fires its own `input` and `change` events: batch work you do on every change, like a count, into one frame.
+- Nunjucks: The macro renders the element without its script, so load `opui-css/elements/select-all.js` on the page. Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`. It clicks each checkbox it changes, so each one fires its own `input` and `change` events: batch work you do on every change, like a count, into one frame.
+- React: The component loads `opui-css/elements/select-all.js` once it mounts, unless the page imports it first. Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`. It clicks each checkbox it changes, so each one fires its own `input` and `change` events: batch work you do on every change, like a count, into one frame.
+- Solid, Svelte and Vue: The component imports `opui-css/elements/select-all.js`, so the element runs as soon as the component's code loads. Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`. It clicks each checkbox it changes, so each one fires its own `input` and `change` events: batch work you do on every change, like a count, into one frame.
+
+## Accessibility
+
+- HTML: The label text names the checkbox. To hide it, use `.ui-sr-only`.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: The label text names the checkbox. To hide it, use `hideLabel`.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the next checkbox. Every checkbox in a group is a tab stop. |
+| `Space` | Checks or unchecks the focused checkbox. An indeterminate checkbox gets checked. |
 
 ## Local tokens
 

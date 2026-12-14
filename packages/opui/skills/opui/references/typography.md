@@ -34,6 +34,12 @@ Text styles: classes on single elements, or .ui-rich-text around content.
 - Astro, Nunjucks and Vue: Add the classes to elements in your templates.
 - React, Solid and Svelte: Add the classes to elements in your markup.
 
+## Accessibility
+
+- Hide a decorative [`svg.ui-icon`](https://opui.dev/html/components/typography.md#icon) with `aria-hidden="true"`.
+- A [`.ui-swatch`](https://opui.dev/html/components/typography.md#swatch) has no text: a screen reader only gets the words next to it.
+- Give a [code block](https://opui.dev/html/components/typography.md#code-block) that scrolls sideways `tabindex="0"`, `role="region"` and a unique `aria-label`, so a keyboard can scroll it.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

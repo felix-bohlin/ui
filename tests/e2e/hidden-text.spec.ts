@@ -58,3 +58,18 @@ for (const component of COMPONENTS) {
     ).toEqual([])
   })
 }
+
+test("visually hidden text after the content adds nothing to the scroll height", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "toast")
+  const scrollHeight = await page.evaluate(() => {
+    const box = document.createElement("div")
+    box.style.cssText = "block-size: 100px; overflow: auto; position: relative"
+    box.innerHTML =
+      '<div style="block-size: 100px"></div><div class="ui-sr-only">Saved</div>'
+    document.body.append(box)
+    return box.scrollHeight
+  })
+  expect(scrollHeight).toBe(100)
+})

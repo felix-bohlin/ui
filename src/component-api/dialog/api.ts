@@ -7,7 +7,7 @@ export default {
   keyboard: modalKeyboard("dialog"),
   notes: {
     default:
-      'Attributes that aren\'t props go to the `<dialog>`, like `id`, which also starts the generated title id: `x-title` for `id="x"`. Without `aria-label` or `aria-labelledby`, the `DialogTitle` names the dialog. A dialog without a `DialogTitle` needs an `aria-label`. An `id` on `DialogTitle` only applies when the dialog has `aria-label` or `aria-labelledby`.',
+      "Attributes that aren't props go to the `<dialog>`, like `id`, which also starts the generated title id: `x-title` for `id=\"x\"`. Without `aria-label` or `aria-labelledby`, the `DialogTitle` names the dialog. A dialog without a `DialogTitle` needs an `aria-label`. An `id` on `DialogTitle` only applies when the dialog has `aria-label` or `aria-labelledby`. A form goes inside `DialogContent`, and the footer's submit button points at it with `form`: a form around the content and the footer takes them out of the dialog's layout.",
     html: "Add `.ui-elevated` to the root for the raised surface.",
   },
   options: [

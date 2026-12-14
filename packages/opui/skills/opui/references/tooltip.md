@@ -10,7 +10,7 @@ A short label or hint for a control, shown on hover and focus.
 ### Parts
 
 - `.ui-tooltip` (root): Container element.
-- `.ui-floating` (`TooltipContent`): The tooltip, a `popover="hint"`.
+- `.ui-floating` (`TooltipContent`): The tooltip, a `popover="hint"` with `role="tooltip"`.
 - `& > :first-child`: The trigger that shows the tooltip on hover and focus.
 
 ### Props and modifiers
@@ -24,22 +24,37 @@ A short label or hint for a control, shown on hover and focus.
 
 ### Notes
 
-- HTML: Give `.ui-floating` `popover="hint"` and an id, and add `interestfor` with that id to the trigger. A toggletip trigger also takes `commandfor` and `command="toggle-popover"`.
+- HTML: Give `.ui-floating` `popover="hint"`, `role="tooltip"` and an id, and add `interestfor` with that id to the trigger. A toggletip trigger also takes `commandfor` and `command="toggle-popover"`.
 - React: Unsetting `positionArea` after a render leaves an empty `style` attribute on the anchor, which React never removes. Nothing on screen changes.
 
 ## TooltipContent
 
 ### Parts
 
-- `.ui-floating` (root): The tooltip, a `popover="hint"`.
+- `.ui-floating` (root): The tooltip, a `popover="hint"` with `role="tooltip"`.
 
 ### Props and modifiers
 
 - `id`: `string`. The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command="toggle-popover"` too. Required.
+- `role`: `string`, default `"tooltip"`. The `role` of the tooltip. A passed role replaces `tooltip`.
 
 ### Slots
 
 - `default`: The tooltip text, or richer content.
+
+## Accessibility
+
+- Point a trigger with visible text at the tooltip with `aria-describedby`.
+- Give an [icon-only trigger](https://opui.dev/html/components/tooltip.md#icon-button) an `aria-label` with the tooltip text and no `aria-describedby`, so its name isn't read twice.
+- Put what the user must know in the trigger's own name.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moving focus to the trigger shows the tooltip after a short delay, and moving focus away hides it. |
+| `Enter`, `Space` | Runs the trigger's own action. On a toggletip, a trigger with `commandfor` and `command="toggle-popover"`, toggles the tooltip. |
+| `Esc` | Hides the tooltip. Focus stays on the trigger. In browsers without interest invokers, the tooltip stays until the pointer and focus leave the trigger. |
 
 ## Local tokens
 
@@ -81,7 +96,7 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-duration`, 
   >
     Save
   </button>
-  <span class="ui-floating" id="tooltip-basics-1" popover="hint"
+  <span class="ui-floating" id="tooltip-basics-1" popover="hint" role="tooltip"
     >Save your changes</span
   >
 </span>

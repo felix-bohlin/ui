@@ -1080,6 +1080,13 @@
     "url": "/react/components/dialog/#footer"
   },
   {
+    "id": "component-dialog-react-form",
+    "title": "Form",
+    "page": "Dialog",
+    "category": "Component",
+    "url": "/react/components/dialog/#form"
+  },
+  {
     "id": "component-dialog-react-alert-dialog",
     "title": "Alert dialog",
     "page": "Dialog",
@@ -1185,6 +1192,13 @@
     "page": "Drawer",
     "category": "Component",
     "url": "/react/components/drawer/#navigation"
+  },
+  {
+    "id": "component-drawer-react-form",
+    "title": "Form",
+    "page": "Drawer",
+    "category": "Component",
+    "url": "/react/components/drawer/#form"
   },
   {
     "id": "component-drawer-react-non-modal",
@@ -5009,7 +5023,7 @@
     "id": "api-button-react",
     "title": "Button API",
     "description": "Reference for Button React component.",
-    "api": "Button Container element. An optional icon. The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. An optional keyboard hint. aria-label The accessible name, for a button without visible text. The types require it, or `aria-labelledby`, when there are no `children`. aria-labelledby The id of the element that names a button without visible text, instead of `aria-label`. as The element to render, or the link component of your router with `href`, such as Next's `Link`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. color Optional colors. disabled Disables the button. A link button drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"`. href The link to use. Renders an `<a>`. round Fully rounded corners, a circle when icon-only. size The size of the element. type The button type. Use `\"submit\"` to submit a form, which a native `<button>` does by default. variant The variant to use.",
+    "api": "Button Container element. An optional icon. The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it. An optional keyboard hint. aria-label The accessible name, for a button without visible text. The types require it, or `aria-labelledby`, when there are no `children`. aria-labelledby The id of the element that names a button without visible text, instead of `aria-label`. as The element to render, or the link component of your router with `href`, such as Next's `Link`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. color Optional colors. disabled Disables the button. A link button drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"`. href The link to use. Renders an `<a>`. round Fully rounded corners, a circle when icon-only. size The size of the element. type The button type. Use `\"submit\"` to submit a form, which a native `<button>` does by default. variant The variant to use.",
     "category": "API",
     "url": "/react/api/#button"
   },
@@ -5049,7 +5063,7 @@
     "id": "api-carousel-react",
     "title": "Carousel API",
     "description": "Reference for Carousel React component.",
-    "api": "Carousel The scroller. The previous button. `::scroll-button(block-start)` when vertical. buttons previousLabel An item. default The next button. `::scroll-button(block-end)` when vertical. buttons nextLabel A marker, one per item. markerLabel markers align Where items snap. aria-label The accessible name of the carousel. The types require it, or `aria-labelledby`. aria-labelledby The id of the element that names the carousel, instead of `aria-label`. aspectRatio Aspect ratio that images, videos and iframes are cropped to. buttons Previous and next buttons. `outside` places them beside the items, and `none` leaves them out. itemsPerView Number of visible items. markerLabel Accessible name of each marker, with `{number}` where the item number goes. The Astro, React, Solid and Svelte types take it only with `markers`. markers One marker per item, after the list. nextLabel Accessible name of the next button. orientation The orientation of the element. A vertical carousel is `--_block-size` tall, `24rem` by default. peek Shows part of the neighboring items. persistentButtons Keeps the buttons visible at the ends. A disabled button has a muted border. previousLabel Accessible name of the previous button. role The `role` of the `<ul>`. `list` keeps Safari announcing a list. stretch Makes each item a grid, so its content (a card, a link) fills the item's height. Media with an aspect ratio keeps it.",
+    "api": "Carousel The scroller. The previous button. `::scroll-button(block-start)` when vertical. buttons previousLabel An item. default The next button. `::scroll-button(block-end)` when vertical. buttons nextLabel A marker, one per item. markerLabel markers align Where items snap. aria-label The accessible name of the carousel. The types require it, or `aria-labelledby`. aria-labelledby The id of the element that names the carousel, instead of `aria-label`. aspectRatio Aspect ratio that images, videos and iframes are cropped to. buttons Previous and next buttons. `outside` places them beside the items, and `none` leaves them out. itemsPerView Number of visible items. For a number per width, leave it out and set `--_items-per-view` in a media or container query. markerLabel Accessible name of each marker, with `{number}` where the item number goes. The Astro, React, Solid and Svelte types take it only with `markers`. markers One marker per item, after the list. nextLabel Accessible name of the next button. orientation The orientation of the element. A vertical carousel is `--_block-size` tall, `24rem` by default. peek Shows part of the neighboring items. persistentButtons Keeps the buttons visible at the ends. A disabled button has a muted border. previousLabel Accessible name of the previous button. role The `role` of the `<ul>`. `list` keeps Safari announcing a list. stretch Makes each item a grid, so its content (a card, a link) fills the item's height. Media with an aspect ratio keeps it.",
     "category": "API",
     "url": "/react/api/#carousel"
   },
@@ -5233,7 +5247,7 @@
     "id": "api-form-react",
     "title": "Form API",
     "description": "Reference for Form React component.",
-    "api": "Form Container element. Spaces its fieldsets and fields. as The element to render.",
+    "api": "Form Container element. Spaces its fieldsets and field groups. as The element to render.",
     "category": "API",
     "url": "/react/api/#form"
   },
@@ -5281,7 +5295,7 @@
     "id": "api-message-react",
     "title": "Message API",
     "description": "Reference for Message React component.",
-    "api": "Message A message. The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message. start The bubble. default The sender's name. author The time, and content such as a read receipt. datetime time Content after the time, such as a read receipt. end Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open. actions The `Reactions`, whose pills sit over the bottom edge of the bubble. bottom author The sender, shown on the first message of a run and read by screen readers on every message. datetime The machine-readable date and time of `time`. newAuthor Starts a new run when the author changes, for a group chat. outgoing A message you sent. It aligns to the end in the primary color, and its author is visually hidden. time The time as shown, at the end of the bubble. typing Shows animated dots instead of the content. The default slot becomes the status text for screen readers.",
+    "api": "Message A message. The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message. start The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order. default The sender's name. author The time, and content such as a read receipt. datetime time Content after the time, such as a read receipt. end Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open. actions The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions. bottom author The sender, shown on the first message of a run and read by screen readers on every message. datetime The machine-readable date and time of `time`. newAuthor Starts a new run when the author changes, for a group chat. outgoing A message you sent. It aligns to the end in the primary color, and its author is visually hidden. time The time as shown, at the end of the bubble. typing Shows animated dots instead of the content. The default slot becomes the status text for screen readers.",
     "category": "API",
     "url": "/react/api/#message"
   },
@@ -5569,7 +5583,7 @@
     "id": "api-tooltip-content-react",
     "title": "Tooltip content API",
     "description": "Reference for Tooltip content React component.",
-    "api": "TooltipContent The tooltip, a `popover=\"hint\"`. id The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command=\"toggle-popover\"` too. Required.",
+    "api": "TooltipContent The tooltip, a `popover=\"hint\"` with `role=\"tooltip\"`. id The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command=\"toggle-popover\"` too. Required. role The `role` of the tooltip. A passed role replaces `tooltip`.",
     "category": "API",
     "url": "/react/api/#tooltip-content"
   },
@@ -5577,7 +5591,7 @@
     "id": "api-tooltip-react",
     "title": "Tooltip API",
     "description": "Reference for Tooltip React component.",
-    "api": "Tooltip Container element. The tooltip, a `popover=\"hint\"`. The trigger that shows the tooltip on hover and focus. arrow Adds an arrow that points to the trigger. positionArea Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
+    "api": "Tooltip Container element. The tooltip, a `popover=\"hint\"` with `role=\"tooltip\"`. The trigger that shows the tooltip on hover and focus. arrow Adds an arrow that points to the trigger. positionArea Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
     "category": "API",
     "url": "/react/api/#tooltip"
   },

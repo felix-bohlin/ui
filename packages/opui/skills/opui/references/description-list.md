@@ -37,6 +37,11 @@ A list of terms and their values, like order details or totals.
 
 - `default`: The term and the description.
 
+## Accessibility
+
+- Screen readers read each `dt` as a term and each `dd` as its definition. The `div` around a pair adds nothing to what they announce.
+- The leader lines aren't read, so a term and its value have to make sense one after the other.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

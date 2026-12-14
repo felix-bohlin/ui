@@ -37,6 +37,18 @@ A button that copies text or a field's value to the clipboard.
 - React: The component loads `opui-css/elements/copy.js` once it mounts, unless the page imports it first. Attributes that aren't props go to the root `<opui-copy>`, and the button works once the element runs.
 - Solid, Svelte and Vue: The component imports `opui-css/elements/copy.js`, so the element runs as soon as the component's code loads. Attributes that aren't props go to the root `<opui-copy>`, and the button works once the element runs.
 
+## Accessibility
+
+- Screen readers announce the copied label, or the failed label when the clipboard is blocked.
+- A failed copy moves focus to the field, or selects the text.
+- Name an icon-only copy button with `aria-label`.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Enter`, `Space` | On a button with `command="--copy"`, copies the text and announces it. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

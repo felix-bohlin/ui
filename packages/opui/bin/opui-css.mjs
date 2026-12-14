@@ -26,8 +26,8 @@ Usage: npx opui-css skill [--dir <path>] [--force]
 Commands:
   skill                Copy the opui agent skill into .agents/skills/opui, and into
                        .claude/skills/opui in a project with .claude or CLAUDE.md
-  check               Check the fields in HTML files and the theme in CSS files,
-                       and in the .html and .css files of a folder
+  check                Check the fields and buttons in HTML files and the theme in
+                       CSS files, and in the .html and .css files of a folder
   tokens               Write a DTCG token or resolver file with the opui tokens
                        at the top level or in a group per section
 

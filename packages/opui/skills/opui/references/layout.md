@@ -32,6 +32,11 @@ Classes for the space between components, in columns, rows and grids.
 - Astro, Nunjucks and Vue: Add the classes to elements in your templates.
 - React, Solid and Svelte: Add the classes to elements in your markup.
 
+## Accessibility
+
+- The layout classes only place elements, so screen readers and the Tab key follow the source order. Write the markup in the order it reads.
+- Make a grid of items that belong together a list, so screen readers say how many there are (see [Grid](https://opui.dev/html/components/layout.md#grid)).
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

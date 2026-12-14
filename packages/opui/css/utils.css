@@ -26,6 +26,7 @@ Screen-reader only
     block-size: 1px;
     clip-path: inset(50%);
     inline-size: 1px;
+    margin: -1px;
     overflow: hidden;
     position: absolute;
     white-space: nowrap;
@@ -41,6 +42,7 @@ Screen-reader only
       inline-size: auto;
       inset-block-start: var(--ui-space-2);
       inset-inline-start: var(--ui-space-2);
+      margin: 0;
       padding-block: var(--ui-space-2);
       padding-inline: var(--ui-space-3);
       position: fixed;

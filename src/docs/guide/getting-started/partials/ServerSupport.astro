@@ -17,13 +17,15 @@ type Props = {
 
 const { framework } = Astro.props
 
+const ownRows = new Set(catalog.apis.map(({ api }) => api.component))
+
 const rows = catalog.apis
   .filter(({ api }) => shipped(api, framework))
   .map(({ api, page }) => {
-    const names = [
-      api.component,
-      ...api.parts.flatMap((part) => (part.component ? [part.component] : [])),
-    ]
+    const parts = api.parts.flatMap((part) =>
+      part.component ? [part.component] : [],
+    )
+    const names = [api.component, ...parts]
     const props = [
       ...new Map(
         hydrationRows(api, framework).map((row) => [row.prop, row]),
@@ -34,6 +36,9 @@ const rows = catalog.apis
       page,
       props,
       serverComponent: !names.some(isClientComponent),
+      serverParts: parts
+        .filter((part) => !ownRows.has(part) && !isClientComponent(part))
+        .toSorted(),
     }
   })
   .sort((a, b) => a.component.localeCompare(b.component, "en"))
@@ -92,7 +97,7 @@ const columns = [
       >
     </TableCell>
     {[true, !row.props.length, ...(react ? [row.serverComponent] : [])].map(
-      (supported) => <TableCell>
+      (supported, index) => <TableCell>
         {supported ? (
           <Checkmark
             class="support-icon"
@@ -108,6 +113,18 @@ const columns = [
             aria-hidden="false"
           />
         )}
+        {index === 2 && !supported && row.serverParts.length > 0 && <span
+          class="server-parts"
+        >
+          but
+          {row.serverParts.map((part, partIndex) => <Fragment
+            >{partIndex > 0 &&
+              (partIndex === row.serverParts.length - 1 ? " and " : ", ")}<code
+              >{part}</code
+            ></Fragment
+          >)}
+          {row.serverParts.length === 1 ? "is" : "are"}
+        </span>}
       </TableCell>,
     )}
     <TableCell>
@@ -155,6 +172,10 @@ const columns = [
       color: var(--ui-text);
       font-size: var(--ui-font-size-small);
     }
+  }
+
+  .server-parts {
+    font-size: var(--ui-font-size-small);
   }
 
   :global(.support-icon) {

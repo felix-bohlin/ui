@@ -126,6 +126,27 @@ export const keywords = ["lightbox", "modal", "overlay", "popup"]
     <AutoExample name="FooterContent" row />
   </section>
 
+  <section id="form">
+    <h2>Form</h2>
+    <p>
+      Put the form inside
+      <Conditional
+        ><Fragment slot="components"><code>DialogContent</code></Fragment
+        ><Fragment slot="html"><code>.ui-content</code></Fragment></Conditional
+      >, and point the footer's submit button at it with <code>form</code>. A
+      form around the content and the footer takes them out of the dialog's
+      layout.
+    </p>
+    <Conditional as="p">
+      <Fragment slot="react">
+        Read the pending state from <code>useActionState</code>, since
+        <code>useFormStatus</code> only sees a form around the button.
+      </Fragment>
+    </Conditional>
+
+    <AutoExample name="Form" row />
+  </section>
+
   <section id="alert-dialog">
     <h2>Alert dialog</h2>
     <p>

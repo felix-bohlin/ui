@@ -66,6 +66,23 @@ The label, hints and box around a form control you write: an input, a select or 
 - React and Solid: Put it in `endText`. It loads `opui-css/elements/character-count.js`.
 - Svelte: Put it in the `endText` snippet. It loads `opui-css/elements/character-count.js`.
 
+## Accessibility
+
+- The label is the control's name. The parts in its `aria-describedby` are read after it.
+- A character count is only read near the limit, so name the limit in the end text.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Closes an open select list without changing the value. In a textarea, moves focus on instead of typing a tab. |
+| `Enter` | Submits the form from an input, and starts a new line in a textarea. Opens a file picker or a select list, and in the list picks the focused option. Shows or hides the password on the password toggle. |
+| `Space` | Opens a file picker or a select list, and in the list picks the focused option. Shows or hides the password on the password toggle. |
+| `Up Arrow`, `Down Arrow` | Opens a select list, and moves through its options. |
+| `Home`, `End` | Moves to the first or last option in a select list. |
+| `Esc` | Closes a select list without changing the value. Clears a `type="search"` field in Chromium. |
+| Printable characters | On a select, moves to the first option that starts with the typed text, and picks it while the list is closed. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

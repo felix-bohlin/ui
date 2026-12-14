@@ -173,3 +173,41 @@ test("the index lists every component reference", () => {
   const index = readFileSync(path.join(REFERENCES, "index.md"), "utf8")
   expect(pages.filter((page) => !index.includes(`\`${page}.md\``))).toEqual([])
 })
+
+const withoutAccessibility = (
+  sources: Record<string, string>,
+  referencesByPage: Record<string, string>,
+) =>
+  Object.keys(sources).filter(
+    (page) =>
+      sources[page].includes('slot="accessibility"') &&
+      !referencesByPage[page]?.includes("\n## Accessibility\n"),
+  )
+
+test("a reference carries its page's accessibility notes", () => {
+  expect(
+    withoutAccessibility(
+      { sample: '<Fragment slot="accessibility"><ul></ul></Fragment>' },
+      { sample: "# Sample\n\n## Local tokens\n" },
+    ),
+  ).toEqual(["sample"])
+  expect(
+    withoutAccessibility(
+      Object.fromEntries(
+        pages.map((page) => [
+          page,
+          readFileSync(`src/docs/components/${page}.astro`, "utf8"),
+        ]),
+      ),
+      Object.fromEntries(
+        pages.map((page) => [
+          page,
+          readFileSync(path.join(REFERENCES, `${page}.md`), "utf8"),
+        ]),
+      ),
+    ),
+  ).toEqual([])
+  expect(readFileSync(path.join(REFERENCES, "tooltip.md"), "utf8")).toContain(
+    "icon-only trigger",
+  )
+})

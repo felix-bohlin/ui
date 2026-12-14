@@ -4,7 +4,7 @@ import { DEV, warnMissingId } from "../dev"
 import { defined } from "../attrs"
 import type { TooltipContentProps as Props, Slots } from "./types.vue-props"
 
-const { id } = defineProps<Props>()
+const { id, role } = defineProps<Props>()
 defineSlots<Slots>()
 
 defineOptions({
@@ -21,6 +21,7 @@ if (DEV) warnMissingId("TooltipContent", id, "interestfor")
     :class="['ui-floating', $attrs.class]"
     :id="id"
     popover="hint"
+    :role="role ?? 'tooltip'"
     v-bind="defined(attrs)"
   >
     <slot></slot>

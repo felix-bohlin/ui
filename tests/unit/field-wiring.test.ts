@@ -127,6 +127,30 @@ describe("every field in the HTML examples and blocks points at the control you 
   })
 })
 
+describe("a button with an icon keeps its text in an element", () => {
+  test("a sample the check must flag: bare text beside a lone icon, which takes the icon-only shape", () => {
+    expect(
+      checkHtml(
+        '<p>Items</p>\n<a class="ui-button ui-tonal" href="/new"><svg aria-hidden="true"></svg>\n  New item\n</a>',
+      ).problems,
+    ).toEqual([
+      {
+        line: 2,
+        message:
+          '.ui-button: "New item" is bare text beside its only element, an <svg>, so the button takes the icon-only shape without padding. Put the text in a <span class="ui-text">.',
+      },
+    ])
+  })
+
+  test("an icon with its text in an element, an icon alone and text alone pass", () => {
+    expect(
+      wiringProblems(
+        '<button class="ui-button"><svg aria-hidden="true"></svg><span class="ui-text">New item</span></button><button class="ui-button" aria-label="New item"><svg aria-hidden="true"></svg>\n</button><button class="ui-button">New item</button><button class="ui-button"><svg aria-hidden="true"></svg>New<kbd>N</kbd></button>',
+      ),
+    ).toEqual([])
+  })
+})
+
 test("check.d.mts declares checkHtml as check-html.mjs types it", () => {
   expectTypeOf(implemented).toEqualTypeOf<typeof checkHtml>()
 })

@@ -10,7 +10,7 @@ import {
   screen,
   test,
 } from "./fixtures.ts"
-import { ANCHORS_VISIBLE, KNOWN } from "./known.ts"
+import { ANCHORS_VISIBLE } from "./known.ts"
 
 for (const { id, label, path } of SCREENS) {
   test(`${label} renders in the shell and passes axe`, async ({ page }) => {
@@ -64,7 +64,6 @@ test("the skip link is the first tab stop and moves focus to main", async ({
 test("the header doesn't move when the skip link takes focus", async ({
   page,
 }) => {
-  test.fail(true, KNOWN.skipLink)
   await open(page, "/settings")
   const header = page.locator(".app-header")
   const before = await header.boundingBox()

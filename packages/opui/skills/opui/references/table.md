@@ -116,6 +116,20 @@ A table for data people scan and compare, with sticky headers, sorting and expan
 - React: The component loads `opui-css/elements/sortable-table.js` once it mounts, unless the page imports it first. The element moves the rows it sorts, so when the framework renders the rows from data, call `preventDefault()` on the `sort` event and sort the data instead.
 - Solid, Svelte and Vue: The component imports `opui-css/elements/sortable-table.js`, so the element runs as soon as the component's code loads. The element moves the rows it sorts, so when the framework renders the rows from data, call `preventDefault()` on the `sort` event and sort the data instead.
 
+## Accessibility
+
+- Name the table with a `<caption>`.
+- A scroll box needs `tabindex="0"`, `role="region"` and an `aria-label`.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to a scrolling table, or to its scroll box. Safari only stops on it when it has `tabindex="0"`. |
+| `Enter`, `Space` | On a sortable header's button, sorts the rows by that column, ascending first, then the other way. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | Scrolls the focused table or scroll box a little at a time. |
+| `Home`, `End`, `Page Up`, `Page Down` | Scrolls a focused box that scrolls up and down, like the one around a sticky header, to the top or bottom, or by a page. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

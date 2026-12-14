@@ -50,6 +50,23 @@ Shows where the page sits in a hierarchy, with a link to each level above it.
 
 - `default`: The name of the level, after `label`, such as an icon.
 
+## Accessibility
+
+- Name the landmark with `aria-label`.
+- Screen readers skip the separators.
+- HTML: Name the `…` button with `aria-label`.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: Name the `…` button with `menuLabel`.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the next link or the `…` button. |
+| `Shift` + `Tab` | Moves focus to the previous link or the `…` button. |
+| `Enter` | Follows the link, or opens the menu from the `…` button. |
+| `Space` | Opens the menu from the `…` button. |
+| `Esc` | Closes the menu. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

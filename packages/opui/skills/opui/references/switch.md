@@ -58,6 +58,24 @@ Model: `checked` (`boolean | (string | number)[]`), the checked state, or the ch
 
 - Astro, Nunjucks, React, Solid, Svelte and Vue: The switch `<input>` without the label, for a custom layout such as the end of a list item. Attributes that aren't props go to the `<input>`.
 
+## Accessibility
+
+- HTML: The label text names the switch, also an icon-only one. To hide it, use `.ui-sr-only`.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: The label text names the switch, also an icon-only one. To hide it, use `hideLabel`.
+
+### Role & attributes
+
+| Role/attribute | Usage |
+| --- | --- |
+| `role="switch"` | Required on the `input` element. Identifies the element that serves as a switch. |
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the next switch. Every switch in a group is a tab stop. |
+| `Space` | Turns the focused switch on or off. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

@@ -19,6 +19,20 @@ A slider for picking a number by moving a thumb along a track.
 - Astro, Nunjucks, Solid, Svelte and Vue: Write an `<input type="range">` in a `Field`, with its `id` set to `for`. Show the value yourself, and set `aria-valuetext` when the number alone doesn't say it.
 - React: Write an `<input type="range">` in a `Field`, with its `id` set to `htmlFor`. Show the value yourself, and set `aria-valuetext` when the number alone doesn't say it.
 
+## Accessibility
+
+- Set `aria-valuetext` when the number alone doesn't say the value, like a unit or a label.
+- Leave an end text that only holds the `<output>` out of `aria-describedby`.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Up Arrow`, `Right Arrow` | Increases the value by one step. In right-to-left text, Right Arrow decreases it. |
+| `Down Arrow`, `Left Arrow` | Decreases the value by one step. In right-to-left text, Left Arrow increases it. |
+| `Home`, `End` | Sets the value to the minimum or the maximum. |
+| `Page Up`, `Page Down` | Changes the value by a larger step, 10% of the range in Chromium. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

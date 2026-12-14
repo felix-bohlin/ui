@@ -21,6 +21,11 @@ A line between content, plain or with a label at the start, middle or end.
 
 - `default`: Optional content in the middle of the line. Renders a `<div>`.
 
+## Accessibility
+
+- A divider without text is an `hr`, which screen readers announce as a separator.
+- A divider with text is a `div`, so screen readers read only the text. Write text that makes sense on its own, like a section name.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

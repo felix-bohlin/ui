@@ -58,6 +58,15 @@ Model: `open` (`boolean`), whether the accordion is open. Astro, Nunjucks, React
 
 - `default`: The actions, such as buttons.
 
+## Accessibility
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the next summary, or into the content of an open accordion. The content of a closed accordion is skipped. |
+| `Enter`, `Space` | Opens or closes the accordion. In accordions that share a `name`, opening one closes the others. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

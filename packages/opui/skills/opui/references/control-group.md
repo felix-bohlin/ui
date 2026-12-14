@@ -31,6 +31,22 @@ Buttons and fields joined into one control, like a split button or a search fiel
 
 - HTML: The root needs `role="group"` and a name.
 
+## Accessibility
+
+- Name a group of actions with `aria-label`, or one value with a visible legend.
+- Name icon-only buttons with `aria-label`.
+- Every field keeps its own label, visible or hidden.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to each control in turn. The group isn't a single tab stop, unlike a single-select [toggle group](https://opui.dev/html/components/toggle.md#toggle-group). From a split button's trigger, Tab moves into its open menu. |
+| `Enter` | Activates the focused button, or follows its link. |
+| `Space` | Activates the focused button. A link ignores it. |
+| `Left Arrow`, `Right Arrow` | Don't move focus between the controls. They move the caret in a field, change or open a select, and scroll a group with `overflow="scroll"` sideways. |
+| `Esc` | Closes a split button's menu and returns focus to its trigger. See [Menu](https://opui.dev/html/components/menu.md#keyboard-support). |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

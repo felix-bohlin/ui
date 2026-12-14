@@ -40,6 +40,15 @@ Floating content placed next to an element with CSS anchor positioning.
 
 - `default`: The floating content, such as a card.
 
+## Accessibility
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moving focus to a trigger with `interestfor` shows the floating content after a short delay. The next Tab moves into it when it holds links or buttons, and it hides once focus leaves both. |
+| `Esc` | Hides the floating content and returns focus to the trigger. In browsers without interest invokers, it stays until the pointer and focus leave the anchor and its content. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

@@ -41,6 +41,17 @@ Model: `value` (`number | string`), the score of the meter, fractions included, 
 - Svelte: Bind the input with `bind:value`.
 - Vue: Bind the input with `v-model`.
 
+## Accessibility
+
+- Screen readers may read a meter as a percentage: put the score in the label.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus into the input, to the checked radio, or to the first one when none is checked. The next Tab leaves it. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | Moves to the previous or next star and checks it. Left and Right follow the reading direction. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

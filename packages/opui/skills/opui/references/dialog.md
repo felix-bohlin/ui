@@ -26,7 +26,7 @@ A window over the page for a question or a short task, modal or not.
 ### Notes
 
 - HTML: Add `.ui-elevated` to the root for the raised surface.
-- Astro, Nunjucks, React, Solid, Svelte and Vue: Attributes that aren't props go to the `<dialog>`, like `id`, which also starts the generated title id: `x-title` for `id="x"`. Without `aria-label` or `aria-labelledby`, the `DialogTitle` names the dialog. A dialog without a `DialogTitle` needs an `aria-label`. An `id` on `DialogTitle` only applies when the dialog has `aria-label` or `aria-labelledby`.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: Attributes that aren't props go to the `<dialog>`, like `id`, which also starts the generated title id: `x-title` for `id="x"`. Without `aria-label` or `aria-labelledby`, the `DialogTitle` names the dialog. A dialog without a `DialogTitle` needs an `aria-label`. An `id` on `DialogTitle` only applies when the dialog has `aria-label` or `aria-labelledby`. A form goes inside `DialogContent`, and the footer's submit button points at it with `form`: a form around the content and the footer takes them out of the dialog's layout.
 
 ## DialogHeader
 
@@ -59,6 +59,28 @@ A window over the page for a question or a short task, modal or not.
 ### Slots
 
 - `default`: The footer content, such as buttons.
+
+## Accessibility
+
+### Role & attributes
+
+The `<dialog>` element has the dialog role, and opening it with `command="show-modal"` (or `showModal()`) makes it modal and the page behind it inert.
+
+| Role/attribute | Usage |
+| --- | --- |
+| `aria-labelledby="IDREF"` | Gives the dialog an accessible name by referring to the element that provides the dialog title. |
+| `aria-describedby="IDREF"` | Optional. Gives the dialog an accessible description by referring to the dialog content that describes the primary message or purpose of the dialog. |
+| `role="alertdialog"` | Only if the dialog is a confirmation window communicating an important message that requires a confirmation or other user response. See [alert dialog](https://opui.dev/html/components/dialog.md#alert-dialog). |
+
+Source: [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog#accessibility). The [APG modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) wraps focus with a script. A native modal dialog doesn't need one.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the next focusable element in the dialog. After the last one, focus moves to the browser's own controls (like the address bar), then back to the first element in the dialog. The page behind it is inert. |
+| `Shift` + `Tab` | Moves focus to the previous focusable element. Before the first one, focus moves to the browser's controls, then to the last element in the dialog. |
+| `Esc` | Closes the dialog, unless `closedby="none"`, and returns focus to the element that opened it. |
 
 ## Local tokens
 

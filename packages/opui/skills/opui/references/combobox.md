@@ -33,6 +33,22 @@ A text input in a Field with a list of suggestions that narrows as you type, for
 - Nunjucks: Put it after the `<input>` in a `Field`, with `for` set to the input's `id`, give the input `list="<id>-list"`, and load `opui-css/elements/combobox.js` on the page. Attributes that aren't props, `class` and `style` go to the `<opui-combobox>`.
 - React: Put it after the `<input>` in a `Field`, with `htmlFor` set to the input's `id`, and give the input `list="<id>-list"`. It loads `opui-css/elements/combobox.js`. Attributes that aren't props, `className` and `style` go to the `<opui-combobox>`.
 
+## Accessibility
+
+- Focus stays in the input. Screen readers read the current suggestion through `aria-activedescendant`.
+- Until the script runs, the input offers the `<datalist>` suggestions in the browser's own list.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Closes the list and moves focus on, keeping the text as typed. |
+| `Enter` | Writes the current suggestion into the input and closes the list. With no current suggestion, closes the list and lets the form submit. |
+| `Up Arrow` | Moves to the previous suggestion, from the first to the last. Opens the list on the last one when it's closed. |
+| `Down Arrow` | Moves to the next suggestion, from the last to the first. Opens the list on the first one when it's closed. |
+| `Esc` | Closes the list. |
+| Printable characters | Shows the suggestions that contain the text, in any case, and opens the list. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

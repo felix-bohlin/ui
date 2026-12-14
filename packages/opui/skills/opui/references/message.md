@@ -93,6 +93,24 @@ Chat bubbles that group by sender, with attachments, reactions and a typing indi
 - React: The component loads `opui-css/elements/reactions.js` once it mounts, unless the page imports it first. A click never checks or unchecks a pill on its own: change `items` when your server answers. `announce(message)` on `event.target` reads a message to screen readers.
 - Solid, Svelte and Vue: The component imports `opui-css/elements/reactions.js`, so the element runs as soon as the component's code loads. A click never checks or unchecks a pill on its own: change `items` when your server answers. `announce(message)` on `event.target` reads a message to screen readers.
 
+## Accessibility
+
+- Name the list with `aria-label`. Keep `role="list"` for Safari.
+- Keep every child an `li`: a `div` or `p` in the list breaks it for screen readers, without a sign on screen.
+- Put the time in a `<time datetime>`.
+- Wrap the list of a live conversation in `<div role="log" aria-label="…">` so screen readers announce new messages. The list keeps its items and count.
+- The add reaction button has no visible text, so give it an `aria-label`, and give each emoji in the menu one with its name, such as "Thumbs up". The actions hide with `opacity`, so they stay in the tab order and are read by screen readers.
+- A reaction changes after the server answers, so the change itself isn't read. Pass a sentence to `announce()`, which writes it to the visually hidden `role="status"` region inside `opui-reactions`, in the page's language, for a failure too.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves to the buttons in the actions, such as the add reaction button, and then to the reactions. On a device that can hover, the actions show while focus is in the message. An open picker comes right after its button, and from its last emoji focus moves on while it stays open. |
+| `Enter` | On the add reaction button, opens or closes the picker. On an emoji, asks for it with a `reaction` event, closes the picker and returns focus to the button. |
+| `Space` | Asks to check or uncheck the focused reaction with a `reaction` event. It changes when the reply is applied. On a button, works like Enter. |
+| `Esc` | Closes the picker and returns focus to the add reaction button. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

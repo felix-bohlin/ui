@@ -46,6 +46,24 @@ A popover list of actions or links.
 - React and Solid: Attributes that aren't props go to the `<menu>`. Item keys that aren't listed go to the item's `<a>` or `<button>`, like `onClick`, `target` or `data-*`. Open menus close when the page navigates, also with a client router, through `opui-css/elements/close-on-navigate.js`, which the component loads. A link item, and an item that submits or resets a form, closes the menu on click through `opui-css/elements/menu.js`, which the component loads too.
 - Svelte: Attributes that aren't props go to the `<menu>`. Item keys that aren't listed go to the item's `<a>` or `<button>`, like `onclick`, `target` or `data-*`. Open menus close when the page navigates, also with a client router, through `opui-css/elements/close-on-navigate.js`, which the component loads. A link item, and an item that submits or resets a form, closes the menu on click through `opui-css/elements/menu.js`, which the component loads too.
 
+## Accessibility
+
+### Role & attributes
+
+A `<menu>` of buttons and links, not an ARIA `role="menu"`. Its `focusgroup="menu"` (`"menu inline"` in a horizontal menu) gives the items the arrow keys in Chromium and keeps the list role.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | From the trigger, moves into the open menu, because the browser puts a popover opened with `commandfor` right after its trigger in the focus order. In Chromium, which has `focusgroup`, the menu is one tab stop: Tab moves to the item focused last, or the first one, and the next Tab moves out of the menu. In Firefox and Safari, it moves to the next item, skipping disabled ones, and after the last one, out of the menu. The menu stays open. |
+| `Shift` + `Tab` | Moves back to the trigger, in Chromium from any item and in Firefox and Safari through the previous items. The menu stays open. |
+| `Enter` | On the trigger, opens or closes the menu, and focus stays on the trigger. On an item, runs it or follows its link, and an item that closes the menu returns focus to the trigger. A submenu item opens its submenu. |
+| `Space` | Works like Enter on the trigger and on button items. A link item ignores it. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | In Chromium, move to the previous or next item, skipping disabled ones, and from the last item to the first and back. In a horizontal menu, Left Arrow and Right Arrow do this instead. Firefox and Safari don't have `focusgroup` yet, so there the arrow keys don't move focus. |
+| `Home`, `End` | In Chromium, move to the first or the last item. Firefox and Safari don't move focus. |
+| `Esc` | Closes the menu and returns focus to the trigger. In a submenu, it closes only the submenu, and focus moves to the page instead of the submenu's item, in Chromium, Firefox and Safari alike. A menu with `popover="manual"` stays open. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

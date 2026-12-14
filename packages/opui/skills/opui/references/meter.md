@@ -24,6 +24,12 @@ A bar on the native meter element, for a value in a known range, like disk usage
 - HTML: Add `.ui-meter` to a `<meter>`. `value`, `min`, `max`, `low`, `high` and `optimum` are its native attributes.
 - Astro, Nunjucks, React, Solid, Svelte and Vue: `value`, `min`, `max`, `low`, `high` and `optimum` are the native attributes of the `<meter>`, which gets every extra attribute.
 
+## Accessibility
+
+- Name the meter with `aria-label` or `aria-labelledby`.
+- Screen readers may read the value as a percentage of the range: put the reading in the label, as the [poll](https://opui.dev/html/components/meter.md#poll) does with a label that is hidden from them as text.
+- The [range colors](https://opui.dev/html/components/meter.md#ranges) say nothing on their own: put the state in the label too.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

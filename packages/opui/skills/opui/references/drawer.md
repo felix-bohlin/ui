@@ -31,7 +31,7 @@ A panel that slides in from an edge of the screen, for navigation, filters or si
 ### Notes
 
 - HTML: Add `autofocus` to the element that gets focus on open. It can be the root or an element inside. For `[data-close-on-navigate]`, import `opui-css/elements/close-on-navigate.js`. For swiping a `.ui-block-start` or `.ui-block-end` drawer closed, import `opui-css/elements/drawer-swipe.js`.
-- Astro, Nunjucks, React, Solid, Svelte and Vue: Attributes that aren't props go to the `<dialog>`. Without `aria-label` or `aria-labelledby`, the `DrawerTitle` names the drawer, with the id `x-title` for `id="x"`. A drawer without a `DrawerTitle` needs an `aria-label`. An `id` on `DrawerTitle` only applies when the drawer has `aria-label` or `aria-labelledby`. `data-drawer-swipe` on an element in a drawer at the block start or end lets a swipe on it close the drawer.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: Attributes that aren't props go to the `<dialog>`. Without `aria-label` or `aria-labelledby`, the `DrawerTitle` names the drawer, with the id `x-title` for `id="x"`. A drawer without a `DrawerTitle` needs an `aria-label`. An `id` on `DrawerTitle` only applies when the drawer has `aria-label` or `aria-labelledby`. `data-drawer-swipe` on an element in a drawer at the block start or end lets a swipe on it close the drawer. A form goes inside `DrawerContent`, and the footer's submit button points at it with `form`.
 
 ## DrawerHeader
 
@@ -64,6 +64,32 @@ A panel that slides in from an edge of the screen, for navigation, filters or si
 ### Slots
 
 - `default`: The footer content, such as buttons.
+
+## Accessibility
+
+### Role & attributes
+
+The `<dialog>` element has the dialog role, and opening it with `command="show-modal"` (or `showModal()`) makes it modal and the page behind it inert.
+
+| Role/attribute | Usage |
+| --- | --- |
+| `aria-labelledby="IDREF"` | Gives the drawer an accessible name by referring to the element that provides the drawer title. |
+| `aria-describedby="IDREF"` | Optional. Gives the drawer an accessible description by referring to the drawer content that describes the primary message or purpose of the drawer. |
+
+- HTML: Point `aria-labelledby` at the heading, not `.ui-header`.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: Without a `DrawerTitle`, add an `aria-label`.
+- HTML, Astro, Nunjucks, Solid, Svelte and Vue: Put `autofocus` on the first thing to interact with, or the close button.
+- React: Put `autoFocus` on the first thing to interact with, or the close button.
+
+Source: [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the next focusable element in the drawer. After the last one, focus moves to the browser's own controls (like the address bar), then back to the first element in the drawer. The page behind it is inert. |
+| `Shift` + `Tab` | Moves focus to the previous focusable element. Before the first one, focus moves to the browser's controls, then to the last element in the drawer. |
+| `Esc` | Closes the drawer, unless `closedby="none"`, and returns focus to the element that opened it. |
 
 ## Local tokens
 

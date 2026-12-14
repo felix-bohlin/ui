@@ -1080,6 +1080,13 @@
     "url": "/html/components/dialog/#footer"
   },
   {
+    "id": "component-dialog-html-form",
+    "title": "Form",
+    "page": "Dialog",
+    "category": "Component",
+    "url": "/html/components/dialog/#form"
+  },
+  {
     "id": "component-dialog-html-alert-dialog",
     "title": "Alert dialog",
     "page": "Dialog",
@@ -1185,6 +1192,13 @@
     "page": "Drawer",
     "category": "Component",
     "url": "/html/components/drawer/#navigation"
+  },
+  {
+    "id": "component-drawer-html-form",
+    "title": "Form",
+    "page": "Drawer",
+    "category": "Component",
+    "url": "/html/components/drawer/#form"
   },
   {
     "id": "component-drawer-html-non-modal",
@@ -5511,7 +5525,7 @@
     "id": "api-tooltip-content-html",
     "title": "Tooltip content API",
     "description": "Reference for Tooltip content HTML component.",
-    "api": ".ui-floating The tooltip, a `popover=\"hint\"`.",
+    "api": ".ui-floating The tooltip, a `popover=\"hint\"` with `role=\"tooltip\"`.",
     "category": "API",
     "url": "/html/api/#tooltip-content"
   },
@@ -5519,7 +5533,7 @@
     "id": "api-tooltip-html",
     "title": "Tooltip API",
     "description": "Reference for Tooltip HTML component.",
-    "api": ".ui-tooltip Container element. The tooltip, a `popover=\"hint\"`. .ui-floating The trigger that shows the tooltip on hover and focus. .ui-tooltip > :first-child .ui-arrow Arrow Adds an arrow that points to the trigger. --ui-anchor-position-area Position Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
+    "api": ".ui-tooltip Container element. The tooltip, a `popover=\"hint\"` with `role=\"tooltip\"`. .ui-floating The trigger that shows the tooltip on hover and focus. .ui-tooltip > :first-child .ui-arrow Arrow Adds an arrow that points to the trigger. --ui-anchor-position-area Position Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
     "category": "API",
     "url": "/html/api/#tooltip"
   },

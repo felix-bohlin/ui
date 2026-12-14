@@ -89,6 +89,25 @@ Model: `value` (`string`), the `value` of the selected tab. Astro, Nunjucks, Rea
 
 - `default`: The panel content.
 
+## Accessibility
+
+HTML: Tabs are radios, not ARIA tabs, so screen readers announce each tab as one of the set, such as "1 of 3". Tabs with panels take no role: the root holds the panels, and a radio group holds only radios. Put `role="radiogroup"` and an `aria-label` on [tabs without panels](https://opui.dev/html/components/tabs.md#without-panels).
+
+Astro, Nunjucks, React, Solid, Svelte and Vue: Tabs are radios, not ARIA tabs, so screen readers announce each tab as one of the set, such as "1 of 3". Tabs with panels take no role: the root holds the panels, and a radio group holds only radios. Make [tabs without panels](https://opui.dev/html/components/tabs.md#without-panels) a radio group with `role="radiogroup"` and name it with `aria-label`. `Tabs` warns in development when that group has no name.
+
+| Element | Attribute | Description |
+| --- | --- | --- |
+| `input` | `name` | Groups the radio buttons together for exclusive selection. |
+| `input` | `checked` | Selects the tab that is open initially. |
+| `label` | `for` | Names the radio button after the tab. |
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the selected tab, then to the focusable elements in its panel, then out of the tabs. The other tabs aren't tab stops. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | Moves focus to the previous or next tab and selects it, wrapping around at the ends (Safari stops at the first and the last). Left and Right follow the reading direction in Chromium and Firefox; Safari always takes Left as the previous tab. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

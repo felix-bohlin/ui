@@ -35,6 +35,19 @@ A number input in a Field with step buttons that step the value down and up, for
 - Nunjucks: Put one with `command="--step-down"` in `slots.start` and one with `command="--step-up"` in `slots.end`, next to an `<input type="number">`, and load `opui-css/elements/step-button.js` on the page. Attributes that aren't props, `class` and `style` go to the `<opui-step-button>`, not the button.
 - React: Put one with `command="--step-down"` in `start` and one with `command="--step-up"` in `end`, next to an `<input type="number">`. It loads `opui-css/elements/step-button.js`. Attributes that aren't props, `className` and `style` go to the `<opui-step-button>`, not the button.
 
+## Accessibility
+
+- Screen readers don't announce a value the step buttons change. The arrow keys on the input do.
+- Leave parts that only hold step buttons out of `aria-describedby`.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus between the decrease button, the input and the increase button. |
+| `Enter`, `Space` | On a step button, steps the value, repeating while held. |
+| `Up Arrow`, `Down Arrow` | In the input, steps the value up or down by `step`. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

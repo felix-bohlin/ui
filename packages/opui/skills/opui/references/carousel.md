@@ -40,6 +40,25 @@ A scrolling list with snap points, buttons and markers.
 - Astro, Nunjucks, Solid, Svelte and Vue: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
 - React: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off. Unsetting the last of `aspectRatio`, `itemsPerView` and the labels after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.
 
+## Accessibility
+
+### Work in progress
+
+The buttons and markers are CSS-generated, and browsers still differ in how they're announced. Test with your users' screen readers.
+
+- Name the carousel with `aria-label` or `aria-labelledby`.
+- Keep `role="list"` for Safari.
+
+### Keyboard support
+
+Chromium's keys. Other browsers may differ.
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the current marker, then the previous and next buttons, then the scroll box. A disabled button is skipped, and the scroll box only takes focus when its items hold nothing focusable. |
+| `Enter`, `Space` | On the previous or next button, scrolls about one view, to an item boundary (one item less than the view when several are visible). The button that reaches the start or end gets disabled, and focus moves to the page. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | On a marker, moves to the previous or next marker and scrolls to its item, wrapping around at the ends. In the scroll box, scrolls to the previous or next item along the carousel's axis. Left and Right follow the reading direction. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

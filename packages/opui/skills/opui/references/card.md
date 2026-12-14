@@ -59,6 +59,12 @@ A surface for related content and actions.
 
 - `default`: The actions, such as buttons.
 
+## Accessibility
+
+- A card is a `div` with no role, so screen readers read its content in place. Make cards in a feed `article`s (see [Semantics](https://opui.dev/html/components/card.md#semantics)).
+- A `section` card is a region only when it has a name, such as `aria-labelledby` pointing at its heading.
+- In a clickable card, the link's name is the heading, so put what tells the cards apart there. Buttons and links in the card stay their own tab stops.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

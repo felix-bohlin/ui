@@ -24,6 +24,11 @@ A number with its label and its change, like revenue on a dashboard.
 
 - `default`: The value.
 
+## Accessibility
+
+- Screen readers read the label as a term, and the value and the description as its definitions.
+- The color of a change isn't read, so keep its sign or a word in the text, like `+12.4%`.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

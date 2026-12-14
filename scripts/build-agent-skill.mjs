@@ -555,6 +555,89 @@ const stripSections = (markdown) =>
     .join("")
     .trimEnd()
 
+const ACCESSIBILITY = "## Accessibility\n"
+
+function accessibilityOf(framework, slug) {
+  const markdown = fs.readFileSync(
+    path.join(DIST, framework, "components", `${slug}.md`),
+    "utf-8",
+  )
+  const section = markdown
+    .split(/^(?=## )/m)
+    .find((part) => part.startsWith(ACCESSIBILITY))
+  return compactTables(
+    (section?.slice(ACCESSIBILITY.length).trim() ?? "").replaceAll(
+      "](#",
+      `](${markdownUrl(framework, slug)}#`,
+    ),
+  )
+}
+
+const unitsOf = (text) =>
+  blocksOf(text).flatMap((block) =>
+    block.startsWith("- ") ? block.split(/\n(?=- )/) : [block],
+  )
+
+const joinUnits = (units) =>
+  units
+    .map((unit, index) =>
+      index === 0
+        ? unit
+        : `${unit.startsWith("- ") && units[index - 1].startsWith("- ") ? "\n" : "\n\n"}${unit}`,
+    )
+    .join("")
+
+function accessibilitySection(entries) {
+  const withLinks = (text, from, to) =>
+    text.replaceAll(
+      new URL(`/${from}/`, config.site).href,
+      new URL(`/${to}/`, config.site).href,
+    )
+  const units = entries
+    .filter(([, text]) => text)
+    .map(([id, text]) => [id, unitsOf(withLinks(text, id, "html"))])
+  if (units.length === 0) return []
+  const lines = []
+  const sameShape = units.every(
+    ([, list]) => list.length === units[0][1].length,
+  )
+  const prefixable = (unit) => !/^(?:#|\||```)/.test(unit)
+  if (sameShape && units.length === entries.length) {
+    for (const [index] of units[0][1].entries()) {
+      const groups = grouped(units.map(([id, list]) => [id, list[index]]))
+      if (groups.length === 1) {
+        lines.push(groups[0].text)
+        continue
+      }
+      if (groups.every(({ text }) => text.startsWith("```"))) continue
+      if (!groups.every(({ text }) => prefixable(text)))
+        return accessibilityByFramework(entries)
+      for (const { ids, text } of groups) {
+        const label = list(ids.map(labelOf))
+        lines.push(
+          text.startsWith("- ")
+            ? `- ${label}: ${text.slice(2)}`
+            : `${label}: ${text}`,
+        )
+      }
+    }
+    return [`${ACCESSIBILITY}\n${joinUnits(lines)}`]
+  }
+  return accessibilityByFramework(entries)
+}
+
+function accessibilityByFramework(entries) {
+  return [
+    [
+      ACCESSIBILITY,
+      ...grouped(entries).map(
+        ({ ids, text }) =>
+          `\n### ${list(ids.map(labelOf))}\n\n${text.replace(/^### /gm, "#### ")}`,
+      ),
+    ].join(""),
+  ]
+}
+
 async function componentReference(component, catalog) {
   const { slug } = component
   const pageFrameworks = FRAMEWORKS
@@ -583,9 +666,14 @@ async function componentReference(component, catalog) {
     ),
   ].join("\n")
 
+  const accessibility = accessibilitySection(
+    frameworkIds.map((id) => [id, accessibilityOf(id, slug)]),
+  )
+
   const sections = [
     header,
     ...ordered.map(({ api }) => apiSection(api, frameworkIds)),
+    ...accessibility,
     ...(await stylesheetSection(stylesheets)),
     ...(tokens.length > 0
       ? [
@@ -748,7 +836,7 @@ async function buildSkill() {
     "",
     "Guides: `getting-started.md` (setup, with a section per framework), `theming.md` (colors, scopes, density, spacing, corners, fonts, elevation, motion and contrast) and `customizing.md` (the `theme.custom` layer, the rules of `npx opui-css check` for a theme and component properties).",
     "",
-    "Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and Vue: the parts, props, classes, slots and notes they share, the component properties and theme tokens, then a section per framework with its import line, slots, hydration and an example.",
+    "Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and Vue: the parts, props, classes, slots and notes they share, the accessibility notes and keyboard support, the component properties and theme tokens, then a section per framework with its import line, slots, hydration and an example.",
     "",
     "| Component | File | Description |",
     "| --- | --- | --- |",

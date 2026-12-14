@@ -36,6 +36,19 @@ A button for actions, like saving a form, with variants, colors, sizes and icons
 
 - `default`: The label and an optional icon.
 
+## Accessibility
+
+- A [`<kbd>`](https://opui.dev/html/components/button.md#keyboard) hint is part of the name. Handle the shortcut in your own script, and name it in `aria-keyshortcuts`.
+- A link button with `aria-current="page"` gets the current page style, and screen readers announce it as the current page.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus to the button. A disabled button is skipped, and so is a disabled link button, which has no `href`. |
+| `Enter` | Activates the button, or follows the link of a button with `href`. |
+| `Space` | Activates the button. A button with `href` is a link, which ignores it. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

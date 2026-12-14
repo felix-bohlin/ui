@@ -54,6 +54,14 @@ An image, initials or icon that stands for a person or an entity.
 
 - HTML: The root needs `role="group"` and an `aria-label`.
 
+## Accessibility
+
+- HTML: Give an image the name as `alt`. Hide initials and icons with `aria-hidden="true"` and put the name after them in a `.ui-sr-only` element.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: `label` is the avatar's name: the `alt` of an image, or visually hidden text after initials or an icon, which are hidden from assistive technology.
+- HTML: Next to the visible name, leave the name out and give an image `alt=""`: the avatar is decorative.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: Next to the visible name, leave `label` out: the avatar is decorative.
+- A link or button avatar needs a name. Initials stand in for a photo, so the name is the person's, not the letters.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

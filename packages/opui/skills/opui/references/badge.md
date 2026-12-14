@@ -22,6 +22,10 @@ A small count or status dot on the corner of another element.
 - `invisible`: `boolean`, `.ui-invisible`. Hides the indicator.
 - `label`: `string`. The indicator text, such as a count. With `hideLabel` or `dot`, only screen readers get it.
 
+## Accessibility
+
+- On a button or link, put the sentence in its name too, like `aria-label="Inbox, 5 unread messages"`.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

@@ -81,6 +81,11 @@ Classes that space and group form fields, with fieldsets and field groups.
 
 - HTML: To label the group, wrap it in a `.ui-fieldset` with a `<legend>`.
 
+## Accessibility
+
+- A fieldset is a group named by its legend.
+- Point `aria-describedby` on the fieldset at the description.
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

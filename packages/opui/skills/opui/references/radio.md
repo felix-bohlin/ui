@@ -55,6 +55,16 @@ Model: `value` (`string | number | boolean`), the selected value of the group. A
 
 - Astro, Nunjucks, React, Solid, Svelte and Vue: The radio `<input>` without the label, for a custom layout inside a `label.ui-radio`, such as the end of a `ListItem` with `choice="radio"`. Attributes that aren't props go to the `<input>`.
 
+## Accessibility
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | Moves focus into the group, to the checked radio. When none is checked, focus goes to the first radio. The next Tab leaves the group. |
+| `Space` | Checks the focused radio. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | Moves focus to the previous or next radio and checks it, wrapping around at the ends (Safari stops at the first and the last). Left and Right follow the reading direction. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

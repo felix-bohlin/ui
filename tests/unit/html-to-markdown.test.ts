@@ -44,6 +44,9 @@ test("keeps the file name of a code block as a comment in its language", async (
   expect(await markdown(block("astro", "---\nlet a\n---"))).toBe(
     "```astro\n---\n// file.astro\nlet a\n---\n```",
   )
+  expect(await markdown(block("html", "---\nlayout: a\n---"))).toBe(
+    "```html\n---\n# file.html\nlayout: a\n---\n```",
+  )
 })
 
 test("writes a list in a table cell inline, since a cell holds one line", async () => {

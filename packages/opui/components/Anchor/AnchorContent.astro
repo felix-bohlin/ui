@@ -1,18 +1,18 @@
 ---
 import type { AnchorContentProps as Props } from "./types.astro"
-import { anchorContext } from "./context.astro"
-import { warnReplacedAnchorAttributes } from "../dev"
+import { warnMissingId } from "../dev"
 
 const { class: className, id, popover, ...rest } = Astro.props
 
-const anchor = anchorContext.get()
-warnReplacedAnchorAttributes(id, popover, anchor?.floatingId, anchor?.popover)
+if (popover) {
+  warnMissingId("AnchorContent", id, "interestfor")
+}
 ---
 
 <span
   class:list={["ui-floating", className]}
-  id={anchor?.floatingId ?? id}
-  popover={anchor?.popover ?? popover}
+  id={id}
+  popover={popover}
   {...rest}
 >
   <slot />

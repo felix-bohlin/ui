@@ -151,7 +151,7 @@ The Solid component (`<Name>.solid.tsx`, Solid 2) starts with `/** @jsxImportSou
 ### Key Rules:
 
 - **Undefined attributes and attributes before the spread**: `tests/unit/component-contract.test.ts` renders every case again with each attribute set to `undefined`, `null` and a value, and says how to keep the component's attribute or settle which value wins.
-- **Attributes from the root**: the contract test renders a part without its root, so it can't see an attribute the root hands down through context. When another element points at it, the part destructures the attribute, renders the root's value over its own (`id={dialog?.titleId ?? id}`) and warns in development when it gets a different one (`warnReplacedId` on `DialogTitle`, `warnReplacedAnchorAttributes` on `AnchorContent`). `tests/unit/dev-warnings.test.ts` renders each part inside its root.
+- **Attributes from the root**: the contract test renders a part without its root, so it can't see an attribute the root hands down through context. When another element points at it, the part destructures the attribute, renders the root's value over its own (`id={dialog?.titleId ?? id}`) and warns in development when it gets a different one (`warnReplacedId` on `DialogTitle`). `tests/unit/dev-warnings.test.ts` renders each part inside its root.
 
 ---
 
@@ -236,7 +236,7 @@ One concept has one prop name and one set of values in every component. `tests/u
   - `line` is an indicator with no track.
 - **Every enum names its default:**
   - The default adds no class. It maps to `null` in `api.ts`, where it shows as the default.
-  - The exceptions are `as` and `type`; `choice`, `color`, `leader`, `severity` and `state`, where leaving the prop out means none; `trigger`, where leaving it out means always shown; and free strings.
+  - The exceptions are `as` and `type`; `choice`, `color`, `leader`, `severity` and `state`, where leaving the prop out means none; `popover` on a part that always shows without it; and free strings.
 - **One class shape per kind of value:**
   - A value of `variant`, `size`, `color`, `severity`, `side`, `orientation`, `density`, `shape` or `corner` renders `.ui-<value>` (`.ui-filled`, `.ui-block-start`).
   - A value of `align`, `overflow` or a component's own enum renders `.ui-<prop>-<value>`, so the class says which prop it belongs to (`.ui-align-end`, `.ui-overflow-scroll`, `.ui-backdrop-transparent`, `.ui-marker-animation-flip`).
@@ -265,7 +265,7 @@ One concept has one prop name and one set of values in every component. `tests/u
 - **Native names:**
   - A prop that passes straight to the element keeps its lowercase native name (`closedby`, `commandfor`, `popover`, `for`). React maps `for` to `htmlFor`, like the element. An inherited native attribute such as `title` keeps its name, so the `label` rule only applies to props the component defines.
   - A prop the component interprets is camelCase, and never reuses a native name for something else (Badge `invisible`, not `hidden`).
-  - An overlay that a trigger addresses with `commandfor` or `interestfor` requires `id` in its types (Drawer, Menu, Tooltip and a hover Anchor).
+  - An overlay that a trigger addresses with `commandfor` or `interestfor` requires `id` in its types (Drawer, Menu, `TooltipContent` and an `AnchorContent` with `popover`).
 - **One class, one meaning:**
   - A part class (`.ui-text`, `.ui-label`) is never also a variant.
   - Size words on a component root are its size. On a text element they are its text size, and a component's own rules win.

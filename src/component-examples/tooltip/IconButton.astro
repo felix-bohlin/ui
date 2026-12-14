@@ -2,7 +2,7 @@
 import { Button, Tooltip, TooltipContent } from "opui-css/astro"
 ---
 
-<Tooltip id="tooltip-icon-button-1">
+<Tooltip>
   <Button
     aria-label="Save to wishlist"
     interestfor="tooltip-icon-button-1"
@@ -23,5 +23,5 @@ import { Button, Tooltip, TooltipContent } from "opui-css/astro"
       ></path>
     </svg>
   </Button>
-  <TooltipContent>Save to wishlist</TooltipContent>
+  <TooltipContent id="tooltip-icon-button-1">Save to wishlist</TooltipContent>
 </Tooltip>

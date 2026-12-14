@@ -92,7 +92,7 @@ export { default as Toaster } from "../components/Toaster/Toaster.svelte"
 export { default as ToggleButton } from "../components/ToggleButton/ToggleButton.svelte"
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.svelte"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.svelte"
-export { default as TooltipContent } from "../components/Anchor/AnchorContent.svelte"
+export { default as TooltipContent } from "../components/Tooltip/TooltipContent.svelte"
 export { toast } from "../elements/toaster.js"
 export type {
   AccordionActionsProps,
@@ -103,7 +103,6 @@ export type {
 export type {
   AnchorContentProps,
   Props as AnchorProps,
-  AnchorContentProps as TooltipContentProps,
 } from "../components/Anchor/types.svelte"
 export type {
   AvatarGroupProps,
@@ -236,4 +235,7 @@ export type {
 export type { Props as ToasterProps } from "../components/Toaster/types.svelte"
 export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.svelte"
 export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.svelte"
-export type { Props as TooltipProps } from "../components/Tooltip/types.svelte"
+export type {
+  TooltipContentProps,
+  Props as TooltipProps,
+} from "../components/Tooltip/types.svelte"

@@ -27,7 +27,7 @@ const how = formatInline(
 )
 ---
 
-<Tooltip id={tooltipId} class="script-tooltip">
+<Tooltip class="script-tooltip">
   <Chip
     as="button"
     type="button"
@@ -42,7 +42,7 @@ const how = formatInline(
     <Script slot="start" />
     <Fragment slot="label" set:html={label} />
   </Chip>
-  <TooltipContent>
+  <TooltipContent id={tooltipId}>
     <strong class="tooltip-heading">Uses JavaScript</strong>
     <span class="tooltip-line" set:html={how} />
     {scripts.map(({ tip }) => <span class="tooltip-line">{tip}</span>)}

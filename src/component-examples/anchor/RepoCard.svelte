@@ -11,17 +11,13 @@
 </script>
 
 <div>
-  The source lives in <Anchor
-    id="anchor-repo-card-1"
-    positionArea="block-end span-inline-end"
-    trigger="hover"
-  >
+  The source lives in <Anchor positionArea="block-end span-inline-end">
     <a
       class="ui-link"
       href="https://github.com/felix-bohlin/ui"
       interestfor="anchor-repo-card-1">felix-bohlin/ui</a
     >
-    <AnchorContent>
+    <AnchorContent id="anchor-repo-card-1" popover="hint">
       <Card class="repo-card" variant="elevated">
         <CardContent>
           <div class="repo-card-identity">

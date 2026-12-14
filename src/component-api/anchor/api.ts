@@ -15,16 +15,10 @@ export default {
     },
   ],
   notes: {
-    html: 'To show on hover, give `.ui-floating` `popover="hint"` and an id. Add `interestfor` with that id to the trigger.',
     react:
       "Unsetting `positionArea` after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.",
   },
   options: [
-    {
-      description:
-        'The id of the root. With `trigger="hover"`, the id of `AnchorContent`. Add `interestfor` with the same id to the trigger. Required with `trigger="hover"`.',
-      prop: "id",
-    },
     {
       cssVar: "--ui-anchor-position-area",
       default: '"self-start self-end"',
@@ -32,14 +26,6 @@ export default {
         "Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
       group: "Position",
       prop: "positionArea",
-    },
-    {
-      description:
-        'Shows the floating content on hover and focus with `popover="hint"`. Without it, the content always shows.',
-      group: "Trigger",
-      part: ".ui-floating",
-      prop: "trigger",
-      values: { hover: '[popover="hint"]' },
     },
   ],
   parts: [
@@ -50,8 +36,7 @@ export default {
     },
     {
       component: "AnchorContent",
-      description:
-        'The floating content. With `trigger="hover"`, it takes the anchor\'s `id` and `popover="hint"` over its own, so the trigger\'s `interestfor` always reaches it. In an anchor that always shows it, its own `id` and `popover` stay.',
+      description: "The floating content.",
       selector: ".ui-floating",
     },
   ],

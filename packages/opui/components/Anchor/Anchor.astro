@@ -1,37 +1,17 @@
 ---
 import type { Props } from "./types.astro"
-import { anchorContext } from "./context.astro"
-import { warnMissingId } from "../dev"
 import { mergeStyle } from "../style"
 import { extendsAnchor } from "./root"
 
 export const title = "Anchor"
 
-const {
-  class: className,
-  id: idProp,
-  positionArea,
-  style,
-  trigger,
-  ...rest
-} = Astro.props
-
-const isHover = trigger === "hover"
-const id = isHover ? idProp || undefined : undefined
-if (isHover && !extendsAnchor(className)) {
-  warnMissingId("Anchor", id, "interestfor")
-}
-const html = await anchorContext.provide(
-  { floatingId: id, popover: isHover ? ("hint" as const) : undefined },
-  () => Astro.slots.render("default"),
-)
+const { class: className, positionArea, style, ...rest } = Astro.props
 ---
 
 <span
   class:list={[!extendsAnchor(className) && "ui-anchor", className]}
-  id={isHover ? undefined : idProp}
   style={mergeStyle({ "--ui-anchor-position-area": positionArea }, style)}
   {...rest}
 >
-  <Fragment set:html={html} />
+  <slot />
 </span>

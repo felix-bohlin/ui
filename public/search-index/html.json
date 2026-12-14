@@ -4900,10 +4900,18 @@
     "url": "/html/api/#accordion"
   },
   {
+    "id": "api-anchor-content-html",
+    "title": "Anchor content API",
+    "description": "Reference for Anchor content HTML component.",
+    "api": ".ui-floating The floating content. [popover=\"hint\"] Behavior Shows the content on hover and focus of a trigger with `interestfor`. Without it, the content always shows.",
+    "category": "API",
+    "url": "/html/api/#anchor-content"
+  },
+  {
     "id": "api-anchor-html",
     "title": "Anchor API",
     "description": "Reference for Anchor HTML component.",
-    "api": ".ui-anchor Container element. Scopes the anchor to its content. The content the floating content is anchored to. .ui-anchor > :first-child The floating content. With `trigger=\"hover\"`, it takes the anchor's `id` and `popover=\"hint\"` over its own, so the trigger's `interestfor` always reaches it. In an anchor that always shows it, its own `id` and `popover` stay. .ui-floating --ui-anchor-position-area Position Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page. [popover=\"hint\"] Trigger Shows the floating content on hover and focus with `popover=\"hint\"`. Without it, the content always shows.",
+    "api": ".ui-anchor Container element. Scopes the anchor to its content. The content the floating content is anchored to. .ui-anchor > :first-child The floating content. .ui-floating --ui-anchor-position-area Position Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
     "category": "API",
     "url": "/html/api/#anchor"
   },
@@ -5498,6 +5506,14 @@
     "api": ".ui-toggle-group Container element. A toggle button. .ui-toggle-group > .ui-toggle-button:first-child [role=\"group\"] Multiple Lets several buttons be checked, with checkbox inputs. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. .ui-vertical Orientation The orientation of the element. .ui-overflow-scroll .ui-overflow-shrink Overflow What the items do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. .ui-large .ui-small .ui-x-small Sizes The size of the buttons.",
     "category": "API",
     "url": "/html/api/#toggle-group"
+  },
+  {
+    "id": "api-tooltip-content-html",
+    "title": "Tooltip content API",
+    "description": "Reference for Tooltip content HTML component.",
+    "api": ".ui-floating The tooltip, a `popover=\"hint\"`.",
+    "category": "API",
+    "url": "/html/api/#tooltip-content"
   },
   {
     "id": "api-tooltip-html",

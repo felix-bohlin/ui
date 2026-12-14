@@ -1,6 +1,6 @@
 {% from "opui/index.njk" import Button, Tooltip, TooltipContent %}
 
-{% call Tooltip({ id: "tooltip-toggletip-1" }) %}
+{% call Tooltip() %}
   {% call Button({
     "aria-label": "About Bassbook Gold",
     command: "toggle-popover",
@@ -22,5 +22,5 @@
       ></path>
     </svg>
   {% endcall %}
-  {% call TooltipContent() %}Bassbook Gold renews on the first day of each month.{% endcall %}
+  {% call TooltipContent({ id: "tooltip-toggletip-1" }) %}Bassbook Gold renews on the first day of each month.{% endcall %}
 {% endcall %}

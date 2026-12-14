@@ -35,7 +35,7 @@ const HEADINGS = {
   {entries.map((entry) => {
     const tooltipId = $id(`browser-support-${entry.engine}`)
     const heading = HEADINGS[entry.level]
-    return <Tooltip id={tooltipId}>
+    return <Tooltip>
       <Chip
         as="button"
         type="button"
@@ -84,7 +84,7 @@ const HEADINGS = {
           )}
         </svg>
       </Chip>
-      <TooltipContent>
+      <TooltipContent id={tooltipId}>
         <strong class="tooltip-heading">{heading}</strong>
         {entry.level === "full" && entry.sinceVersion && <span
           >Supported since v{entry.sinceVersion}.</span

@@ -97,19 +97,19 @@ export const whatsNew = {
       html: `Breaking: the floating content is <a href="#api"><code>.ui-floating</code></a> instead of <code>.ui-anchor-floating</code>.`,
     },
     slots(
-      `Breaking: <a href="#hover-trigger"><code>trigger</code></a> only takes <code>"hover"</code>. Leave it out instead of <code>trigger="always"</code>.`,
+      `Breaking: <code>trigger</code> is gone. A <a href="#hover-trigger">hover card</a> is an <code>AnchorContent</code> with <code>popover="hint"</code>, and one without <code>popover</code> always shows, like <code>trigger="always"</code>.`,
     ),
     slots(
       `Breaking: <a href="#api"><code>AnchorContent</code></a> replaces the <code>anchored</code> slot.`,
     ),
     slots(
-      `Breaking: <a href="#hover-trigger">hover anchors</a> no longer wrap the trigger in a <code>&lt;span interestfor&gt;</code>. Give the anchor an <code>id</code> and put <code>interestfor</code> on the trigger.`,
+      `Breaking: <a href="#hover-trigger">hover cards</a> no longer wrap the trigger in a <code>&lt;span interestfor&gt;</code>. Give <code>AnchorContent</code> an <code>id</code> and put <code>interestfor</code> on the trigger.`,
     ),
     slots(
       `Breaking: <code>alignment</code> is <a href="#always-visible"><code>positionArea</code></a>.`,
     ),
     components(
-      `A <a href="#hover-trigger">hover anchor</a> without an <code>id</code> warns in development, since its trigger points at it with <code>interestfor</code>.`,
+      `An <code>AnchorContent</code> with <code>popover</code> and without an <code>id</code> warns in development, since its trigger points at it with <code>interestfor</code> (<a href="#hover-trigger">Hover trigger</a>).`,
     ),
   ],
   avatar: [
@@ -1677,9 +1677,11 @@ export const whatsNew = {
     slots(
       `Breaking: <a href="#api"><code>TooltipContent</code></a> replaces <code>label</code> and the <code>content</code> slot.`,
     ),
-    slots(`Breaking: <a href="#api"><code>id</code></a> is required.`),
     slots(
-      `Breaking: no <code>&lt;span interestfor&gt;</code> around the trigger. Put <code>interestfor</code> with the tooltip <code>id</code> on the <a href="#basics">trigger</a>.`,
+      `Breaking: the <a href="#api"><code>id</code></a> goes on <code>TooltipContent</code>, which requires it.`,
+    ),
+    slots(
+      `Breaking: no <code>&lt;span interestfor&gt;</code> around the trigger. Put <code>interestfor</code> with the <code>TooltipContent</code> <code>id</code> on the <a href="#basics">trigger</a>.`,
     ),
     `The <a href="#arrow">arrow</a> points at the trigger in every position, also after a flip.`,
     `Breaking: <code>--_tooltip-bg</code> and <code>--_tooltip-color</code> are <code>--_bg-color</code> and <code>--_text-color</code>, and <code>--_tooltip-offset</code> is <code>--_offset</code> (<a href="#under-the-hood">Under the hood</a>).`,
@@ -1696,7 +1698,7 @@ export const whatsNew = {
     `The tooltip sits on <a href="#api"><code>--ui-surface-inverse</code></a> with <code>--ui-on-inverse</code> text, like <code>kbd</code>.`,
     `Styles use logical properties only, so the <a href="#basics">layout</a> follows the writing mode. Horizontal left-to-right rendering is unchanged.`,
     components(
-      `A <code>Tooltip</code> without an <code>id</code> warns in development, since its trigger points at it with <code>interestfor</code> (<a href="#basics">Basics</a>).`,
+      `A <code>TooltipContent</code> without an <code>id</code> warns in development, since its trigger points at it with <code>interestfor</code> (<a href="#basics">Basics</a>).`,
     ),
     `In browsers without interest invokers, the compat layer shows the tooltip while its trigger is hovered or has keyboard focus (<a href="#accessibility">Accessibility</a>).`,
     `A <a href="#basics">tooltip</a> scales in as it fades and closes with <code>--ui-ease-exit</code>, like a menu. One with an <a href="#arrow">arrow</a> only fades.`,

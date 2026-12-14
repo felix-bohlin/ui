@@ -12,7 +12,7 @@ const { hydration } = Astro.props
 const tooltipId = Astro.locals.$id("hydration-prop")
 ---
 
-<Tooltip id={tooltipId} class="hydration-marker-tooltip">
+<Tooltip class="hydration-marker-tooltip">
   <button
     type="button"
     class="hydration-marker"
@@ -23,7 +23,7 @@ const tooltipId = Astro.locals.$id("hydration-prop")
   >
     <Server crossed />
   </button>
-  <TooltipContent>
+  <TooltipContent id={tooltipId}>
     <strong class="tooltip-heading">Needs hydration</strong>
     <span set:html={formatInline(hydration.description, Astro.locals.link)} />
     {hydration.fallback && (

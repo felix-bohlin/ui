@@ -1,7 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte"
-  import { getAnchorContext } from "./context.svelte"
-  import { DEV, warnReplacedAnchorAttributes } from "../dev"
+  import { DEV, warnMissingId } from "../dev"
   import type { AnchorContentProps as Props } from "./types.svelte"
 
   let {
@@ -14,23 +13,14 @@
     ...rest
   }: Props = $props()
 
-  const anchor = getAnchorContext()
   if (DEV)
-    untrack(() =>
-      warnReplacedAnchorAttributes(
-        id,
-        popover,
-        anchor?.floatingId,
-        anchor?.popover,
-      ),
-    )
+    untrack(() => {
+      if (popover) {
+        warnMissingId("AnchorContent", id, "interestfor")
+      }
+    })
 </script>
 
-<span
-  class={["ui-floating", className]}
-  id={anchor?.floatingId ?? id}
-  popover={anchor?.popover ?? popover}
-  {...rest}
->
+<span class={["ui-floating", className]} {id} {popover} {...rest}>
   {@render children?.()}
 </span>

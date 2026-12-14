@@ -13,6 +13,7 @@ import {
 } from "../utils/framework.js"
 import { guideIndex } from "../utils/guide.ts"
 import { markdownPath } from "../utils/markdown.js"
+import { installName, npmTag } from "../utils/release.ts"
 import { articleToMarkdown, pageMeta, parseHtml } from "./html-to-markdown.mjs"
 
 /** @typedef {(typeof FRAMEWORKS)[number]} Framework */
@@ -59,10 +60,12 @@ const header = (framework) =>
     "",
     `> ${SUMMARY}`,
     "",
-    `These docs show ${framework.label} usage. Install with \`npm install opui-css\`.`,
+    `These docs show ${framework.label} usage. Install with \`npm install ${installName}\`.`,
     "",
     "- Every class is prefixed with `ui-` (e.g. `.ui-button`, `.ui-filled`).",
-    '- With a bundler, import everything with `@import "opui-css/css/imports.css"`, or the files you need one by one: `opui-css/css/layers.css`, `opui-css/css/theme.palette.css`, `opui-css/css/theme.base.css`, `opui-css/css/normalize.css`, `opui-css/css/components/<name>.css` (plus `choice.css` for checkbox, radio and switch), optionally `opui-css/css/compat.css`, then `opui-css/css/utils.css`. Without one, link `https://cdn.jsdelivr.net/npm/opui-css@6/dist/opui.css`.',
+    '- With a bundler, import everything with `@import "opui-css/css/imports.css"`, or the files you need one by one: `opui-css/css/layers.css`, `opui-css/css/theme.palette.css`, `opui-css/css/theme.base.css`, `opui-css/css/normalize.css`, `opui-css/css/components/<name>.css` (plus `choice.css` for checkbox, radio and switch), optionally `opui-css/css/compat.css`, then `opui-css/css/utils.css`. Without one, link `https://cdn.jsdelivr.net/npm/opui-css@' +
+      npmTag +
+      "/dist/opui.css`.",
     "- The components don't read Open Props, and only `opui-css/dist/op.css` includes it: load it too if your own CSS reads Open Props.",
     ...(framework.id === DEFAULT_FRAMEWORK
       ? []

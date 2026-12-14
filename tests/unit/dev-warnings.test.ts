@@ -1,15 +1,8 @@
 import { createElement } from "react"
-import { ssr } from "@solidjs/web"
 import { createComponent } from "solid-js"
 import { h } from "vue"
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest"
 import type { ComponentFramework } from "../../src/component-api/frameworks"
-import AnchorReact from "../../packages/opui/components/Anchor/Anchor.react"
-import AnchorSolid from "../../packages/opui/components/Anchor/Anchor.solid"
-import AnchorVue from "../../packages/opui/components/Anchor/Anchor.vue"
-import AnchorContentReact from "../../packages/opui/components/Anchor/AnchorContent.react"
-import AnchorContentSolid from "../../packages/opui/components/Anchor/AnchorContent.solid"
-import AnchorContentVue from "../../packages/opui/components/Anchor/AnchorContent.vue"
 import AvatarAstro from "../../packages/opui/components/Avatar/Avatar.astro"
 import AvatarReact from "../../packages/opui/components/Avatar/Avatar.react"
 import AvatarSolid from "../../packages/opui/components/Avatar/Avatar.solid"
@@ -84,8 +77,6 @@ import ToggleGroupSolid from "../../packages/opui/components/ToggleGroup/ToggleG
 import ToggleGroupSvelte from "../../packages/opui/components/ToggleGroup/ToggleGroup.svelte"
 import ToggleGroupVue from "../../packages/opui/components/ToggleGroup/ToggleGroup.vue"
 import { resetWarnings, WARNED_ONCE } from "../../packages/opui/components/dev"
-import AnchorContentAttributesAstro from "./fixtures/AnchorContentAttributes.astro"
-import AnchorContentAttributesSvelte from "./fixtures/AnchorContentAttributes.svelte"
 import ReplacedIdsAstro from "./fixtures/ReplacedIds.astro"
 import ReplacedIdsSvelte from "./fixtures/ReplacedIds.svelte"
 import { render, renderNunjucks } from "./renderers"
@@ -473,134 +464,6 @@ describe("DialogTitle, DrawerTitle and FieldLegend ids", () => {
       expect(html).toContain('id="own-dialog-title"')
       expect(html).toContain('id="own-title"')
       expect(html).toContain('id="own-legend"')
-      expect(warnings()).toEqual([])
-    },
-  )
-})
-
-const anchorContentAttributes: Record<
-  ComponentFramework,
-  (hover: boolean) => Promise<string>
-> = {
-  astro: (hover) => render.astro(AnchorContentAttributesAstro, { hover }),
-  nunjucks: async (hover) =>
-    renderNunjucks(
-      `{% from "opui/index.njk" import Anchor, AnchorContent %}
-{% if hover %}
-  {% call Anchor({ id: "card", trigger: "hover" }) %}
-    <a href="/repo" interestfor="card"> Repo </a>
-    {% call AnchorContent({ id: "own", popover: "manual" }) %} Card {% endcall %}
-  {% endcall %}
-{% else %}
-  {% call Anchor() %}
-    <button popovertarget="own">Repo</button>
-    {% call AnchorContent({ id: "own", popover: "manual" }) %} Card {% endcall %}
-  {% endcall %}
-{% endif %}`,
-      { hover },
-    ),
-  react: (hover) =>
-    render.react(() =>
-      hover
-        ? createElement(
-            AnchorReact,
-            { id: "card", trigger: "hover" },
-            createElement("a", { href: "/repo", interestfor: "card" }, "Repo"),
-            createElement(
-              AnchorContentReact,
-              { id: "own", popover: "manual" },
-              "Card",
-            ),
-          )
-        : createElement(
-            AnchorReact,
-            null,
-            createElement("button", { popoverTarget: "own" }, "Repo"),
-            createElement(
-              AnchorContentReact,
-              { id: "own", popover: "manual" },
-              "Card",
-            ),
-          ),
-    ),
-  solid: (hover) =>
-    render.solid(() =>
-      hover
-        ? createComponent(AnchorSolid, {
-            get children() {
-              return [
-                ssr('<a href="/repo" interestfor="card">Repo</a>'),
-                createComponent(AnchorContentSolid, {
-                  children: "Card",
-                  id: "own",
-                  popover: "manual",
-                }),
-              ]
-            },
-            id: "card",
-            trigger: "hover",
-          })
-        : createComponent(AnchorSolid, {
-            get children() {
-              return [
-                ssr('<button popovertarget="own">Repo</button>'),
-                createComponent(AnchorContentSolid, {
-                  children: "Card",
-                  id: "own",
-                  popover: "manual",
-                }),
-              ]
-            },
-          }),
-    ),
-  svelte: (hover) => render.svelte(AnchorContentAttributesSvelte, { hover }),
-  vue: (hover) =>
-    render.vue({
-      render: () =>
-        hover
-          ? h(AnchorVue, { id: "card", trigger: "hover" }, () => [
-              h("a", { href: "/repo", interestfor: "card" }, "Repo"),
-              h(
-                AnchorContentVue,
-                { id: "own", popover: "manual" },
-                () => "Card",
-              ),
-            ])
-          : h(AnchorVue, null, () => [
-              h("button", { popovertarget: "own" }, "Repo"),
-              h(
-                AnchorContentVue,
-                { id: "own", popover: "manual" },
-                () => "Card",
-              ),
-            ]),
-    }),
-}
-
-const floatingAttributes = (html: string) =>
-  [...html.matchAll(/<span\s+class="ui-floating"([^>]*)>/g)].map(
-    ([, attributes]) => attributes.trim().replace(/\s+/g, " "),
-  )
-
-describe("AnchorContent id and popover", () => {
-  test.each(FRAMEWORKS)(
-    "%s keeps the hover anchor's and warns",
-    async (framework) => {
-      expect(
-        floatingAttributes(await anchorContentAttributes[framework](true)),
-      ).toEqual(['id="card" popover="hint"'])
-      expect(warnings()).toEqual([
-        '[OPUI AnchorContent] `id` and `popover` are replaced by the anchor\'s, since `trigger="hover"` shows the content through `interestfor` on the trigger. Pass `id` on the Anchor.',
-      ])
-    },
-  )
-
-  test.each(FRAMEWORKS)(
-    "%s keeps its own without a warning when the anchor always shows it",
-    async (framework) => {
-      expect(
-        floatingAttributes(await anchorContentAttributes[framework](false)),
-      ).toEqual(['id="own" popover="manual"'])
       expect(warnings()).toEqual([])
     },
   )

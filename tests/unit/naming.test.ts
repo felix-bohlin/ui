@@ -114,9 +114,9 @@ const optionalModifiers = new Set([
   "choice",
   "color",
   "leader",
+  "popover",
   "severity",
   "state",
-  "trigger",
   "type",
 ])
 const prefixed = new Set(["align", "overflow"])

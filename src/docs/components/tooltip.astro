@@ -31,8 +31,8 @@ export const keywords = ["hint", "hover", "title", "toggletip"]
     </p>
     <Conditional as="p">
       <Fragment slot="components">
-        Set <code>interestfor</code> on the trigger to the tooltip's
-        <code>id</code>.
+        Set <code>interestfor</code> on the trigger to the <code>id</code> of
+        <code>TooltipContent</code>.
       </Fragment>
       <Fragment slot="html">
         Set <code>interestfor</code> on the trigger to the
@@ -43,7 +43,7 @@ export const keywords = ["hint", "hover", "title", "toggletip"]
 
   <Fragment slot="anatomy">
     <Anatomy>
-      <UITooltip arrow id="tooltip-anatomy" style="margin: 3rem 3rem 0">
+      <UITooltip arrow style="margin: 3rem 3rem 0">
         <UIButton
           aria-describedby="tooltip-anatomy"
           interestfor="tooltip-anatomy"
@@ -51,6 +51,7 @@ export const keywords = ["hint", "hover", "title", "toggletip"]
           >Save</UIButton
         >
         <UITooltipContent
+          id="tooltip-anatomy"
           style="display: block; opacity: 1; position: absolute; position-anchor: --anchor"
           >Save your changes</UITooltipContent
         >

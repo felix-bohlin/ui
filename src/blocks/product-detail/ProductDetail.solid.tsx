@@ -184,7 +184,7 @@ export default function ProductDetail() {
                   </svg>
                   <span class="ui-text">Add to cart</span>
                 </Button>
-                <Tooltip id="product-detail-wishlist-tip">
+                <Tooltip>
                   <Button
                     aria-label="Save to wishlist"
                     interestfor="product-detail-wishlist-tip"
@@ -205,7 +205,9 @@ export default function ProductDetail() {
                       ></path>
                     </svg>
                   </Button>
-                  <TooltipContent>Save to wishlist</TooltipContent>
+                  <TooltipContent id="product-detail-wishlist-tip">
+                    Save to wishlist
+                  </TooltipContent>
                 </Tooltip>
               </div>
             </Form>

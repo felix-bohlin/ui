@@ -3,7 +3,7 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
 </script>
 
 <template>
-  <Tooltip id="tooltip-toggletip-1">
+  <Tooltip>
     <Button
       aria-label="About Bassbook Gold"
       command="toggle-popover"
@@ -25,7 +25,7 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
         ></path>
       </svg>
     </Button>
-    <TooltipContent
+    <TooltipContent id="tooltip-toggletip-1"
       >Bassbook Gold renews on the first day of each month.</TooltipContent
     >
   </Tooltip>

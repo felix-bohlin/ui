@@ -44,7 +44,11 @@ export default (eleventyConfig) => {
       </Fragment>
       <Code
         slot="use"
-        code={`{% from "opui/index.njk" import Button %}
+        code={`---
+# index.njk
+layout: layout.njk
+---
+{% from "opui/index.njk" import Button %}
 
 {% call Button({ color: "primary", variant: "filled" }) %}Save{% endcall %}`}
         lang="html"

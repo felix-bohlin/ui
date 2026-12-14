@@ -505,6 +505,10 @@ Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own
 #### Call a macro
 
 ```html
+---
+# index.njk
+layout: layout.njk
+---
 {% from "opui/index.njk" import Button %}
 
 {% call Button({ color: "primary", variant: "filled" }) %}Save{% endcall %}
@@ -797,16 +801,17 @@ Every component renders full HTML on the server. Components with state or effect
 
 A choice the user makes before the page hydrates stays on screen. The form controls pass `value`, `checked`, their defaults and `onChange` to the native input, and `Rating`, `Tabs` and `ToggleGroup` render their inputs like native radios, so they work like plain React inputs: React doesn't call `onChange` or `onValueChange` for that choice, and a controlled value misses it. A form that reads its values on submit gets it.
 
-- **73** of 75 need no hydration
+- **75** of 77 need no hydration
 - **2** hydrate for `indeterminate`
-- **49** are Server Components
+- **52** are Server Components
 
 | Component | Client | Server | Server Component | Needs hydration |
 | --- | --- | --- | --- | --- |
 | [`Accordion`](https://opui.dev/react/components/accordion.md) | Yes | Yes | Yes | - |
 | [`AccordionActions`](https://opui.dev/react/components/accordion.md) | Yes | Yes | Yes | - |
 | [`AccordionSummary`](https://opui.dev/react/components/accordion.md) | Yes | Yes | Yes | - |
-| [`Anchor`](https://opui.dev/react/components/anchor.md) | Yes | Yes | No | - |
+| [`Anchor`](https://opui.dev/react/components/anchor.md) | Yes | Yes | Yes | - |
+| [`AnchorContent`](https://opui.dev/react/components/anchor.md) | Yes | Yes | Yes | - |
 | [`Avatar`](https://opui.dev/react/components/avatar.md) | Yes | Yes | Yes | - |
 | [`AvatarGroup`](https://opui.dev/react/components/avatar.md) | Yes | Yes | Yes | - |
 | [`Badge`](https://opui.dev/react/components/badge.md) | Yes | Yes | Yes | - |
@@ -878,6 +883,7 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 | [`ToggleButton`](https://opui.dev/react/components/toggle.md) | Yes | Yes | No | - |
 | [`ToggleGroup`](https://opui.dev/react/components/toggle.md) | Yes | Yes | No | - |
 | [`Tooltip`](https://opui.dev/react/components/tooltip.md) | Yes | Yes | Yes | - |
+| [`TooltipContent`](https://opui.dev/react/components/tooltip.md) | Yes | Yes | Yes | - |
 
 ### Next steps
 
@@ -1011,7 +1017,7 @@ The props in the last column need hydration.
 
 A choice the user makes before the page hydrates stays on screen, as on a plain Solid input: Solid doesn't call `onChange` or `onValueChange` for it, and a controlled value misses it. A form that reads its values on submit gets it.
 
-- **73** of 75 need no hydration
+- **75** of 77 need no hydration
 - **2** hydrate for `indeterminate`
 
 | Component | Client | Server | Needs hydration |
@@ -1020,6 +1026,7 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 | [`AccordionActions`](https://opui.dev/solid/components/accordion.md) | Yes | Yes | - |
 | [`AccordionSummary`](https://opui.dev/solid/components/accordion.md) | Yes | Yes | - |
 | [`Anchor`](https://opui.dev/solid/components/anchor.md) | Yes | Yes | - |
+| [`AnchorContent`](https://opui.dev/solid/components/anchor.md) | Yes | Yes | - |
 | [`Avatar`](https://opui.dev/solid/components/avatar.md) | Yes | Yes | - |
 | [`AvatarGroup`](https://opui.dev/solid/components/avatar.md) | Yes | Yes | - |
 | [`Badge`](https://opui.dev/solid/components/badge.md) | Yes | Yes | - |
@@ -1091,6 +1098,7 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 | [`ToggleButton`](https://opui.dev/solid/components/toggle.md) | Yes | Yes | - |
 | [`ToggleGroup`](https://opui.dev/solid/components/toggle.md) | Yes | Yes | - |
 | [`Tooltip`](https://opui.dev/solid/components/tooltip.md) | Yes | Yes | - |
+| [`TooltipContent`](https://opui.dev/solid/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
 
@@ -1236,7 +1244,7 @@ Every component spreads its other props on its root element, attachments too, so
 
 Every component renders full HTML on the server. The props in the last column need hydration.
 
-- **64** of 75 need no hydration
+- **66** of 77 need no hydration
 - **11** hydrate for `bind:checked`, `bind:group`, `bind:open`, `bind:value`, `indeterminate`
 
 | Component | Client | Server | Needs hydration |
@@ -1245,6 +1253,7 @@ Every component renders full HTML on the server. The props in the last column ne
 | [`AccordionActions`](https://opui.dev/svelte/components/accordion.md) | Yes | Yes | - |
 | [`AccordionSummary`](https://opui.dev/svelte/components/accordion.md) | Yes | Yes | - |
 | [`Anchor`](https://opui.dev/svelte/components/anchor.md) | Yes | Yes | - |
+| [`AnchorContent`](https://opui.dev/svelte/components/anchor.md) | Yes | Yes | - |
 | [`Avatar`](https://opui.dev/svelte/components/avatar.md) | Yes | Yes | - |
 | [`AvatarGroup`](https://opui.dev/svelte/components/avatar.md) | Yes | Yes | - |
 | [`Badge`](https://opui.dev/svelte/components/badge.md) | Yes | Yes | - |
@@ -1316,6 +1325,7 @@ Every component renders full HTML on the server. The props in the last column ne
 | [`ToggleButton`](https://opui.dev/svelte/components/toggle.md) | Yes | No | `bind:checked` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`ToggleGroup`](https://opui.dev/svelte/components/toggle.md) | Yes | No | `bind:value` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`Tooltip`](https://opui.dev/svelte/components/tooltip.md) | Yes | Yes | - |
+| [`TooltipContent`](https://opui.dev/svelte/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
 
@@ -1391,6 +1401,15 @@ import { Button } from "opui-css/vue"
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
+In Nuxt, list `theme.css` in `css` after opui-css:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ["opui-css/css/imports.css", "~/theme.css"],
+})
+```
+
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
 
 Same code as in the HTML section.
@@ -1444,7 +1463,7 @@ const dialog = useTemplateRef("dialog")
 
 ### Server rendering
 
-- **65** of 75 need no hydration
+- **67** of 77 need no hydration
 - **10** hydrate for `indeterminate`, `v-model`
 
 | Component | Client | Server | Needs hydration |
@@ -1453,6 +1472,7 @@ const dialog = useTemplateRef("dialog")
 | [`AccordionActions`](https://opui.dev/vue/components/accordion.md) | Yes | Yes | - |
 | [`AccordionSummary`](https://opui.dev/vue/components/accordion.md) | Yes | Yes | - |
 | [`Anchor`](https://opui.dev/vue/components/anchor.md) | Yes | Yes | - |
+| [`AnchorContent`](https://opui.dev/vue/components/anchor.md) | Yes | Yes | - |
 | [`Avatar`](https://opui.dev/vue/components/avatar.md) | Yes | Yes | - |
 | [`AvatarGroup`](https://opui.dev/vue/components/avatar.md) | Yes | Yes | - |
 | [`Badge`](https://opui.dev/vue/components/badge.md) | Yes | Yes | - |
@@ -1524,6 +1544,7 @@ const dialog = useTemplateRef("dialog")
 | [`ToggleButton`](https://opui.dev/vue/components/toggle.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`ToggleGroup`](https://opui.dev/vue/components/toggle.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`Tooltip`](https://opui.dev/vue/components/tooltip.md) | Yes | Yes | - |
+| [`TooltipContent`](https://opui.dev/vue/components/tooltip.md) | Yes | Yes | - |
 
 ### Next steps
 

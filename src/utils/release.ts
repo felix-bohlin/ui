@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { releaseDate } from "./changelog-file"
+import { releaseDate } from "./changelog-file.ts"
 import opui from "../../packages/opui/package.json" with { type: "json" }
 import released from "../../tests/unit/released-api.json" with { type: "json" }
 
@@ -31,3 +31,6 @@ export const unreleased = isUnreleased(
 
 export const npmTag =
   prerelease && unreleased ? "next" : releaseVersion.split(".")[0]
+
+export const installName =
+  prerelease && unreleased ? `opui-css@${npmTag}` : "opui-css"

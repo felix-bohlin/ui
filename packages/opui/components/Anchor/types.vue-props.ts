@@ -9,8 +9,6 @@ export type AnchorContentProps = BaseAnchorContentProps & {
   id?: IntrinsicElementAttributes["span"]["id"]
 }
 
-export type Props = BaseProps & {
-  id?: IntrinsicElementAttributes["span"]["id"]
-}
+export type Props = BaseProps
 
 export type Slots = DefaultSlots

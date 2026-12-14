@@ -3,7 +3,7 @@ import { Button, Tooltip, TooltipContent } from "opui-css/solid"
 
 export default function IconButton() {
   return (
-    <Tooltip id="tooltip-icon-button-1">
+    <Tooltip>
       <Button
         aria-label="Save to wishlist"
         interestfor="tooltip-icon-button-1"
@@ -24,7 +24,9 @@ export default function IconButton() {
           ></path>
         </svg>
       </Button>
-      <TooltipContent>Save to wishlist</TooltipContent>
+      <TooltipContent id="tooltip-icon-button-1">
+        Save to wishlist
+      </TooltipContent>
     </Tooltip>
   )
 }

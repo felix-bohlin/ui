@@ -1,12 +1,12 @@
 @layer components.compat {
   @supports not selector(:interest-source) {
-    :where(.ui-anchor):has(:focus-visible) > .ui-floating[popover] {
+    :where(.ui-anchor):has(:focus-visible) > .ui-floating[popover="hint"] {
       display: block;
       position-anchor: --anchor;
     }
 
     @media (hover: hover) {
-      :where(.ui-anchor):hover > .ui-floating[popover] {
+      :where(.ui-anchor):hover > .ui-floating[popover="hint"] {
         display: block;
         position-anchor: --anchor;
       }

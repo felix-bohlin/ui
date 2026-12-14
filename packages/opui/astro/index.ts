@@ -90,7 +90,7 @@ export { default as Toaster } from "../components/Toaster/Toaster.astro"
 export { default as ToggleButton } from "../components/ToggleButton/ToggleButton.astro"
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.astro"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.astro"
-export { default as TooltipContent } from "../components/Anchor/AnchorContent.astro"
+export { default as TooltipContent } from "../components/Tooltip/TooltipContent.astro"
 export type {
   AccordionActionsProps,
   AccordionContentProps,
@@ -100,7 +100,6 @@ export type {
 export type {
   AnchorContentProps,
   Props as AnchorProps,
-  AnchorContentProps as TooltipContentProps,
 } from "../components/Anchor/types.astro"
 export type {
   AvatarGroupProps,
@@ -233,4 +232,7 @@ export type {
 export type { Props as ToasterProps } from "../components/Toaster/types.astro"
 export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.astro"
 export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.astro"
-export type { Props as TooltipProps } from "../components/Tooltip/types.astro"
+export type {
+  TooltipContentProps,
+  Props as TooltipProps,
+} from "../components/Tooltip/types.astro"

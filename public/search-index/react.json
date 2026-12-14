@@ -4893,10 +4893,18 @@
     "url": "/react/api/#accordion"
   },
   {
+    "id": "api-anchor-content-react",
+    "title": "Anchor content API",
+    "description": "Reference for Anchor content React component.",
+    "api": "AnchorContent The floating content. id The id the trigger's `interestfor` points to. Required with `popover`. popover Shows the content on hover and focus of a trigger with `interestfor`. Without it, the content always shows.",
+    "category": "API",
+    "url": "/react/api/#anchor-content"
+  },
+  {
     "id": "api-anchor-react",
     "title": "Anchor API",
     "description": "Reference for Anchor React component.",
-    "api": "Anchor Container element. Scopes the anchor to its content. The content the floating content is anchored to. The floating content. With `trigger=\"hover\"`, it takes the anchor's `id` and `popover=\"hint\"` over its own, so the trigger's `interestfor` always reaches it. In an anchor that always shows it, its own `id` and `popover` stay. id The id of the root. With `trigger=\"hover\"`, the id of `AnchorContent`. Add `interestfor` with the same id to the trigger. Required with `trigger=\"hover\"`. positionArea Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page. trigger Shows the floating content on hover and focus with `popover=\"hint\"`. Without it, the content always shows.",
+    "api": "Anchor Container element. Scopes the anchor to its content. The content the floating content is anchored to. The floating content. positionArea Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
     "category": "API",
     "url": "/react/api/#anchor"
   },
@@ -5493,10 +5501,18 @@
     "url": "/react/api/#toggle-group"
   },
   {
+    "id": "api-tooltip-content-react",
+    "title": "Tooltip content API",
+    "description": "Reference for Tooltip content React component.",
+    "api": "TooltipContent The tooltip, a `popover=\"hint\"`. id The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command=\"toggle-popover\"` too. Required.",
+    "category": "API",
+    "url": "/react/api/#tooltip-content"
+  },
+  {
     "id": "api-tooltip-react",
     "title": "Tooltip API",
     "description": "Reference for Tooltip React component.",
-    "api": "Tooltip Container element. The tooltip, a `popover=\"hint\"`. The trigger that shows the tooltip on hover and focus. arrow Adds an arrow that points to the trigger. id The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command=\"toggle-popover\"` too. Required. positionArea Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
+    "api": "Tooltip Container element. The tooltip, a `popover=\"hint\"`. The trigger that shows the tooltip on hover and focus. arrow Adds an arrow that points to the trigger. positionArea Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
     "category": "API",
     "url": "/react/api/#tooltip"
   },

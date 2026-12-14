@@ -1,8 +1,5 @@
-"use client"
-
 import { cx } from "../cx"
-import { useAnchorContext } from "./context.react"
-import { DEV, warnReplacedAnchorAttributes } from "../dev"
+import { DEV, warnMissingId } from "../dev"
 import type { AnchorContentProps as Props } from "./types.react"
 
 export default function AnchorContent({
@@ -12,20 +9,15 @@ export default function AnchorContent({
   children,
   ...rest
 }: Props) {
-  const anchor = useAnchorContext()
-  if (DEV)
-    warnReplacedAnchorAttributes(
-      id,
-      popover,
-      anchor?.floatingId,
-      anchor?.popover,
-    )
+  if (DEV && popover) {
+    warnMissingId("AnchorContent", id, "interestfor")
+  }
 
   return (
     <span
       className={cx(["ui-floating", className])}
-      id={anchor?.floatingId ?? id}
-      popover={anchor?.popover ?? popover}
+      id={id}
+      popover={popover}
       {...rest}
     >
       {children}

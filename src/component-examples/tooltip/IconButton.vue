@@ -3,7 +3,7 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
 </script>
 
 <template>
-  <Tooltip id="tooltip-icon-button-1">
+  <Tooltip>
     <Button
       aria-label="Save to wishlist"
       interestfor="tooltip-icon-button-1"
@@ -24,6 +24,6 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
         ></path>
       </svg>
     </Button>
-    <TooltipContent>Save to wishlist</TooltipContent>
+    <TooltipContent id="tooltip-icon-button-1">Save to wishlist</TooltipContent>
   </Tooltip>
 </template>

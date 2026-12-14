@@ -44,7 +44,7 @@ const label = needs.length
   : "SSR: no hydration needed"
 ---
 
-<Tooltip id={tooltipId} class="hydration-tooltip">
+<Tooltip class="hydration-tooltip">
   <Chip
     as="button"
     type="button"
@@ -59,7 +59,7 @@ const label = needs.length
     <Server slot="start" crossed={needs.length > 0} />
     <Fragment slot="label" set:html={label} />
   </Chip>
-  <TooltipContent>
+  <TooltipContent id={tooltipId}>
     <strong class="tooltip-heading"
       >{needs.length ? "Needs hydration" : "No hydration needed"}</strong
     >

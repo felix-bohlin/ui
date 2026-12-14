@@ -135,7 +135,7 @@
     outline-offset: var(--ui-focus-ring-offset);
   }
 
-  :where(dialog):focus-visible {
+  :where(dialog, main[tabindex="-1"]):focus-visible {
     outline: none;
   }
 

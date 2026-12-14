@@ -269,3 +269,25 @@ test("links and buttons keep the ring when the theme leaves the focus modes unse
     expect(style.decoration === "none" && id === "wrapped", id).toBe(false)
   }
 })
+
+test("a skip link shows over the page on Tab, and its main target takes focus without a ring", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "blocks/app-shell")
+  const header = page.locator(".shell-header")
+  const before = await header.boundingBox()
+  await page.keyboard.press("Tab")
+  const link = page.getByRole("link", { name: "Skip to content" })
+  await expect(link).toBeFocused()
+  await expect(link).toBeInViewport()
+  expect(
+    await link.evaluate((element) => getComputedStyle(element).position),
+  ).toBe("fixed")
+  expect(await header.boundingBox()).toEqual(before)
+  await page.keyboard.press("Enter")
+  const main = page.locator("#app-shell-main")
+  await expect(main).toBeFocused()
+  expect(
+    await main.evaluate((element) => getComputedStyle(element).outlineStyle),
+  ).toBe("none")
+})

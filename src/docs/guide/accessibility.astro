@@ -18,6 +18,7 @@ export const keywords = [
 ]
 
 const html = Astro.locals.framework === "html"
+const react = Astro.locals.framework === "react"
 ---
 
 <Guide
@@ -270,6 +271,26 @@ const html = Astro.locals.framework === "html"
 
   <section id="focus">
     <h2>Focus</h2>
+    <p>
+      A skip link is a <code>.ui-sr-only</code> link with
+      <code>.ui-focusable</code>, first in the page. It stays hidden until it
+      has keyboard focus, then shows over the page in the top start corner, so a
+      sticky header doesn't move. Point it at the <code>main</code> and give
+      that <code>tabindex="-1"</code>, so focus moves into the content, without
+      a ring around it:
+    </p>
+    <Code
+      code={
+        react
+          ? `<a className="ui-sr-only ui-focusable" href="#main">Skip to content</a>
+<header>...</header>
+<main id="main" tabIndex={-1}>...</main>`
+          : `<a class="ui-sr-only ui-focusable" href="#main">Skip to content</a>
+<header>...</header>
+<main id="main" tabindex="-1">...</main>`
+      }
+      lang={react ? "tsx" : "html"}
+    />
     <p>
       Every focusable element gets a <code>:focus-visible</code> ring from
       <code>normalize.css</code>. By default it's black on light surfaces and

@@ -37,6 +37,7 @@ bun add opui-css@next
 ```
 
 ```ts
+// src/main.ts
 import "opui-css/css/imports.css"
 ```
 
@@ -193,9 +194,10 @@ tar -xzf opui-css-*.tgz
 mv package opui
 ```
 
-Then import the files:
+Then import the files in a CSS file next to `opui`:
 
 ```css
+/* styles.css */
 @import "./opui/css/layers.css";
 
 @import "./opui/css/theme.palette.css";
@@ -204,6 +206,12 @@ Then import the files:
 @import "./opui/css/components.css";
 @import "./opui/css/compat.css";
 @import "./opui/css/utils.css";
+```
+
+And link it in the `head`:
+
+```html
+<link rel="stylesheet" href="styles.css" />
 ```
 
 If your own CSS reads [Open Props](#open-props), import `./opui/dist/op.css` right after `layers.css`.
@@ -291,6 +299,8 @@ Without a bundler, add this import map to the `head`:
 </script>
 ```
 
+If you [copied the files](#manual-setup), map `opui-css/` to your `opui` folder instead.
+
 ### Next steps
 
 #### [Components](https://opui.dev/html/components.md)
@@ -335,6 +345,7 @@ bun add opui-css@next astro@7
 
 ```astro
 ---
+// src/layouts/Layout.astro
 import "opui-css/css/imports.css"
 ---
 ```
@@ -373,10 +384,22 @@ Same code as in the HTML section.
 
 List the files in a CSS file, and import that file in the layout instead of `imports.css`:
 
-Same code as in the HTML section.
+```css
+/* src/styles/global.css */
+@import "opui-css/css/layers.css";
+@import "opui-css/css/theme.palette.css";
+@import "opui-css/css/theme.base.css";
+@import "opui-css/css/normalize.css";
+@import "opui-css/css/components/button.css";
+@import "opui-css/css/components/choice.css";
+@import "opui-css/css/components/checkbox.css";
+@import "opui-css/css/compat.css";
+@import "opui-css/css/utils.css";
+```
 
 ```astro
 ---
+// src/layouts/Layout.astro
 import "../styles/global.css"
 ---
 ```
@@ -406,6 +429,7 @@ Runs on Node 22.12 or later, Deno and Bun. On Cloudflare, enable `nodejs_compat`
 Components a trigger points at need an `id`. A field takes your control's `id` through `for` and generates none. For stable generated ids, define `Astro.locals.$id`:
 
 ```ts
+// src/middleware.ts
 import { defineMiddleware } from "astro:middleware"
 
 export const onRequest = defineMiddleware((context, next) => {
@@ -460,6 +484,7 @@ bun add opui-css@next @11ty/eleventy nunjucks
 ```
 
 ```js
+// eleventy.config.mjs
 import opui from "opui-css/nunjucks/eleventy"
 
 export default (eleventyConfig) => {
@@ -471,6 +496,7 @@ export default (eleventyConfig) => {
 ```
 
 ```html
+<!-- _includes/layout.njk -->
 <link rel="stylesheet" href="/opui.css" />
 ```
 
@@ -496,6 +522,13 @@ Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
 
+Either way you get one `theme.css`. Copy it to your site and link it after opui-css:
+
+```js
+// eleventy.config.mjs
+eleventyConfig.addPassthroughCopy("theme.css")
+```
+
 ```html
 <link rel="stylesheet" href="/opui.css" />
 <link rel="stylesheet" href="/theme.css" />
@@ -504,6 +537,7 @@ Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/nunjucks/guide/customizing.md#example-themes), loaded the same way:
 
 ```js
+// eleventy.config.mjs
 eleventyConfig.addPassthroughCopy({
   "node_modules/opui-css/themes/material.css": "material.css",
 })
@@ -518,6 +552,7 @@ eleventyConfig.addPassthroughCopy({
 Copy the CSS folders and your own `css` folder to your site:
 
 ```js
+// eleventy.config.mjs
 eleventyConfig.addPassthroughCopy({
   "node_modules/opui-css/css": "opui/css",
 })
@@ -527,6 +562,7 @@ eleventyConfig.addPassthroughCopy("css")
 List the files in a CSS file, and link it instead of `opui.css`:
 
 ```css
+/* css/main.css */
 @import "/opui/css/layers.css";
 @import "/opui/css/theme.palette.css";
 @import "/opui/css/theme.base.css";
@@ -595,6 +631,7 @@ The macros render markup only. A few features need a script:
 Without a bundler, copy the scripts to your site:
 
 ```js
+// eleventy.config.mjs
 eleventyConfig.addPassthroughCopy({
   "node_modules/opui-css/elements": "opui/elements",
 })
@@ -689,7 +726,18 @@ Same code as in the HTML section.
 
 List the files in a CSS file, and import that file in your entry instead of `imports.css`:
 
-Same code as in the HTML section.
+```css
+/* src/styles/main.css */
+@import "opui-css/css/layers.css";
+@import "opui-css/css/theme.palette.css";
+@import "opui-css/css/theme.base.css";
+@import "opui-css/css/normalize.css";
+@import "opui-css/css/components/button.css";
+@import "opui-css/css/components/choice.css";
+@import "opui-css/css/components/checkbox.css";
+@import "opui-css/css/compat.css";
+@import "opui-css/css/utils.css";
+```
 
 ```tsx
 // src/main.tsx, or app/layout.tsx in Next
@@ -701,6 +749,7 @@ import "./styles/main.css"
 Next 16 and Vite 8 rewrite `light-dark()` for older browsers by default. The colors still follow the OS, and `.ui-light` or `.ui-dark` on `html` still works, but on a part of the page it stops switching after a build. Target browsers that have `light-dark()`:
 
 ```js
+// next.config
 experimental: {
   lightningCssFeatures: {
     exclude: ["light-dark"]
@@ -723,6 +772,8 @@ A [Field](https://opui.dev/react/components/field.md) wraps your own control. Gi
 Every component hands `ref` to its root element, typed for it: a `Dialog` ref is an `HTMLDialogElement`. Most of the time you need none: a `Button` with `command="show-modal"` and `commandfor` opens a dialog by its `id`, and its click handler can set your state at the same time. When a script opens it, such as after a check, reach the element:
 
 ```tsx
+"use client"
+
 import { useRef } from "react"
 import { Button, Dialog, DialogContent } from "opui-css/react"
 
@@ -865,6 +916,7 @@ bun add opui-css@next solid-js@2 @solidjs/web@2
 ```
 
 ```tsx
+// src/index.tsx
 import "opui-css/css/imports.css"
 ```
 
@@ -893,6 +945,7 @@ Same code as in the HTML section.
 ### Import only what you use
 
 ```tsx
+// src/index.tsx
 import "./styles/main.css"
 ```
 
@@ -936,6 +989,7 @@ export function Confirm() {
 Every component renders full HTML on the server and hydrates. Solid 2 renders on the server with the `start` and `ssr` options of `@solidjs/vite-plugin`, which need no setting for the package:
 
 ```ts
+// vite.config.ts
 import solid from "@solidjs/vite-plugin"
 import { defineConfig } from "vite"
 
@@ -946,7 +1000,10 @@ export default defineConfig({
 
 With `start`, the plugin builds its entries from `src/App.tsx` instead of `index.html` and `src/index.tsx`, so import the CSS there:
 
-Same code as in the HTML section.
+```ts
+// src/App.tsx
+import "opui-css/css/imports.css"
+```
 
 A page with more than one root gives each its own `renderId` in `renderToString` and `hydrate`, so the ids the components generate differ between the roots. Roots hydrated in the same task each claim their server markup. A root hydrated in a later task renders again over its markup, so load the code of every root first and call `hydrate` for all of them in one loop.
 
@@ -1072,6 +1129,7 @@ bun add opui-css@next svelte@5
 ```
 
 ```svelte
+<!-- src/routes/+layout.svelte -->
 <script lang="ts">
   import "opui-css/css/imports.css"
 
@@ -1110,6 +1168,7 @@ List the files in a CSS file, and import that file in your layout instead of `im
 Same code as in the HTML section.
 
 ```svelte
+<!-- src/routes/+layout.svelte -->
 <script lang="ts">
   import "../styles/main.css"
 
@@ -1127,7 +1186,7 @@ Same code as in the HTML section.
 
 ### TypeScript
 
-The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`. `svelte-check` 4.7 runs on TypeScript 6. For TypeScript 7, install it next to TypeScript 6 and run `svelte-check --tsgo`:
+The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`. `svelte-check` 4.8 runs on TypeScript 6. For TypeScript 7, install it next to TypeScript 6 and run `svelte-check --tsgo`:
 
 ```sh
 npm install -D typescript@6 @typescript/native@npm:typescript@7
@@ -1145,21 +1204,10 @@ These components bind their own value:
 
 | Binding | Components |
 | --- | --- |
-| `bind:checked` | - [Checkbox](https://opui.dev/svelte/components/checkbox.md)
-- [CheckboxInput](https://opui.dev/svelte/components/checkbox.md)
-- [Switch](https://opui.dev/svelte/components/switch.md)
-- [SwitchInput](https://opui.dev/svelte/components/switch.md)
-- [ToggleButton](https://opui.dev/svelte/components/toggle.md)                                                     |
-| `bind:group` | * [Checkbox](https://opui.dev/svelte/components/checkbox.md)
-* [CheckboxInput](https://opui.dev/svelte/components/checkbox.md)
-* [Radio](https://opui.dev/svelte/components/radio.md)
-* [RadioInput](https://opui.dev/svelte/components/radio.md)
-* [Switch](https://opui.dev/svelte/components/switch.md)
-* [SwitchInput](https://opui.dev/svelte/components/switch.md) |
-| `bind:open` | - [Accordion](https://opui.dev/svelte/components/accordion.md) |
-| `bind:value` | * [Rating](https://opui.dev/svelte/components/rating.md)
-* [Tabs](https://opui.dev/svelte/components/tabs.md)
-* [ToggleGroup](https://opui.dev/svelte/components/toggle.md)                                                                                                                                                                                              |
+| `bind:checked` | [Checkbox](https://opui.dev/svelte/components/checkbox.md), [CheckboxInput](https://opui.dev/svelte/components/checkbox.md), [Switch](https://opui.dev/svelte/components/switch.md), [SwitchInput](https://opui.dev/svelte/components/switch.md), [ToggleButton](https://opui.dev/svelte/components/toggle.md) |
+| `bind:group` | [Checkbox](https://opui.dev/svelte/components/checkbox.md), [CheckboxInput](https://opui.dev/svelte/components/checkbox.md), [Radio](https://opui.dev/svelte/components/radio.md), [RadioInput](https://opui.dev/svelte/components/radio.md), [Switch](https://opui.dev/svelte/components/switch.md), [SwitchInput](https://opui.dev/svelte/components/switch.md) |
+| `bind:open` | [Accordion](https://opui.dev/svelte/components/accordion.md) |
+| `bind:value` | [Rating](https://opui.dev/svelte/components/rating.md), [Tabs](https://opui.dev/svelte/components/tabs.md), [ToggleGroup](https://opui.dev/svelte/components/toggle.md) |
 
 ### Reaching the element
 
@@ -1306,6 +1354,7 @@ bun add opui-css@next vue@3
 ```
 
 ```ts
+// src/main.ts
 import { createApp } from "vue"
 import "opui-css/css/imports.css"
 import App from "./App.vue"
@@ -1316,6 +1365,7 @@ createApp(App).mount("#app")
 Nuxt has no `main.ts`: list the file in its config.
 
 ```ts
+// nuxt.config.ts
 export default defineNuxtConfig({
   css: ["opui-css/css/imports.css"],
 })
@@ -1354,6 +1404,7 @@ Same code as in the HTML section.
 In Nuxt, add the file to `css` in `nuxt.config.ts` instead.
 
 ```ts
+// src/main.ts
 import "./styles/main.css"
 ```
 
@@ -1365,7 +1416,7 @@ Same code as in the HTML section.
 
 ### TypeScript
 
-Vue needs the TypeScript version `vue-tsc` supports, since it checks the `.vue` files: vue-tsc 3.3 runs on TypeScript 6, not on 7. The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`.
+Vue needs the TypeScript version `vue-tsc` supports, since it checks the `.vue` files: vue-tsc 3.4 runs on TypeScript 6, not on 7. The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`.
 
 ### How to use
 

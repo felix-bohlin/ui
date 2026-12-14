@@ -1055,7 +1055,8 @@ export const toTypes = (types, components) => {
     const component = componentOf(name)
     const model = modelOf(component)
     if (!model) return []
-    const { generic } = bindingNamed(component).vue
+    const { declares, generic } = bindingNamed(component).vue
+    if (declares.length === 0) return []
     if (!generic) {
       return [
         `export type ${name}WithModel = ${name} & { modelValue?: ${model.type} }`,

@@ -50,6 +50,9 @@ const REASONS = {
   SVELTE_ONE_WAY: {
     text: "a value passed without bind: is a starting value: the group keeps the selection itself until the parent passes another",
   },
+  SVELTE_OPEN_HYDRATION: {
+    text: "Svelte writes the bind:open of a native details again when it hydrates, which undoes a toggle made before hydration, where the Accordion renders open on the server only and hands the toggle to the binding",
+  },
   SVELTE_SELECT_PROBE: {
     text: "Svelte builds one select it never inserts, to test whether the browser keeps elements inside an option",
   },
@@ -58,6 +61,9 @@ const REASONS = {
   },
   VUE_ONE_WAY: {
     text: "a model-value passed without a listener is a starting value: the group keeps the selection itself until the parent passes another",
+  },
+  VUE_OPEN_HYDRATION: {
+    text: "Vue writes the bound :open of a native details again when it hydrates, which undoes a toggle made before hydration, where the Accordion gets open as a fallthrough attribute, which Vue leaves alone when it hydrates, so the toggle stays",
   },
   WEBKIT_ARROW_FOCUS_SCROLL: {
     engine: "webkit",
@@ -236,6 +242,18 @@ export const EXPECTED: Expectation[] = [
   { check: "models", framework: "svelte", reason: "SVELTE_ONE_WAY" },
   { check: "models", framework: "vue", reason: "VUE_ONE_WAY" },
   {
+    app: "nuxt",
+    aspect: "accordion-bound",
+    check: "native",
+    reason: "VUE_OPEN_HYDRATION",
+  },
+  {
+    app: "sveltekit",
+    aspect: "accordion-bound",
+    check: "native",
+    reason: "SVELTE_OPEN_HYDRATION",
+  },
+  {
     app: "sveltekit",
     aspect: SVELTE_BOUND_CASES,
     check: "native",
@@ -252,6 +270,18 @@ export const EXPECTED: Expectation[] = [
     check: "native",
     framework: "svelte",
     reason: "SVELTE_SPREAD",
+  },
+  {
+    aspect: "accordion-bound",
+    check: "native",
+    framework: "svelte",
+    reason: "SVELTE_OPEN_HYDRATION",
+  },
+  {
+    aspect: "accordion-bound",
+    check: "native",
+    framework: "vue",
+    reason: "VUE_OPEN_HYDRATION",
   },
 ]
 

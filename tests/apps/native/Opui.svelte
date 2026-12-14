@@ -1,5 +1,8 @@
 <script lang="ts">
   import {
+    Accordion,
+    AccordionContent,
+    AccordionSummary,
     Checkbox,
     Field,
     Radio,
@@ -21,6 +24,7 @@
   let round = $state(0)
 
   const values = $state({
+    accordion: false,
     checkbox: true,
     group: "week",
     radio: "coffee",
@@ -33,6 +37,13 @@
   })
 </script>
 
+<form data-case="accordion-bound">
+  <Accordion bind:open={values.accordion}>
+    <AccordionSummary>Shipping</AccordionSummary>
+    <AccordionContent>Ships in two days.</AccordionContent>
+  </Accordion>
+  <output>{values.accordion}</output>
+</form>
 <form data-case="checkbox-bound">
   <Checkbox bind:checked={values.checkbox} label="Agree" />
   <output>{values.checkbox}</output>

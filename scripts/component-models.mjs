@@ -33,6 +33,8 @@ const COMPUTED = named("vue", "computed")
 const CONTROL = named("../solid", "control")
 const DEV = named("../dev", "DEV")
 const RELAY_CHECKED = named("../svelte", "relayChecked")
+const RELAY_OPEN = named("../svelte", "relayOpen")
+const SERVER_ONLY = named("../svelte", "serverOnly")
 const SOLID_UNTRACK = named("solid-js", "untrack")
 const SVELTE_UNTRACK = named("svelte", "untrack")
 const USE_BOUND = named("../vue", "useBound")
@@ -152,6 +154,28 @@ const radio = ({ model }) => ({
     ],
   }),
   vue: vueModel(model, ['v-model="modelValue"'], "modelValue"),
+})
+
+const open = ({ model }) => ({
+  react: NOTHING,
+  solid: NOTHING,
+  svelte: svelteRelay(model, {
+    added: [],
+    attributes: [
+      uses(
+        "{@attach relayOpen(\n  (details) => (open = details.open),\n  () => open,\n)}",
+        RELAY_OPEN,
+      ),
+      uses("{...serverOnly({ open: initialOpen })}", SERVER_ONLY),
+    ],
+    script: [
+      declaration(
+        "initialOpen",
+        uses("const initialOpen = untrack(() => open)", SVELTE_UNTRACK),
+      ),
+    ],
+  }),
+  vue: NOTHING,
 })
 
 const forward = ({ model }) => ({
@@ -538,6 +562,7 @@ export const MODEL_KINDS = {
   group,
   item: (component) => groupItem(component),
   none,
+  open,
   radio,
   radioGroup,
 }
@@ -803,10 +828,12 @@ export const recognizeModel = ({
       ? "checked"
       : declared.prop === "value" && element.tag === "input" && type === "radio"
         ? "radio"
-        : undefined
+        : declared.prop === "open" && element.tag === "details"
+          ? "open"
+          : undefined
   if (!kind)
     return describe(
-      "which isn't a checked or radio model of a control",
+      "which isn't a checked or radio model of a control, or an open model of a details",
       element.position,
     )
   if (!spreads(element, frontmatter.rest)) {

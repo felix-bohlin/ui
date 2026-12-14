@@ -36,6 +36,13 @@
     "url": "/astro/components/accordion/#mutually-exclusive"
   },
   {
+    "id": "component-accordion-astro-binding",
+    "title": "Binding",
+    "page": "Accordion",
+    "category": "Component",
+    "url": "/astro/components/accordion/#binding"
+  },
+  {
     "id": "component-accordion-astro-actions",
     "title": "Actions",
     "page": "Accordion",

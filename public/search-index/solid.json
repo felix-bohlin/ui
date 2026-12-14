@@ -36,6 +36,13 @@
     "url": "/solid/components/accordion/#mutually-exclusive"
   },
   {
+    "id": "component-accordion-solid-binding",
+    "title": "Binding",
+    "page": "Accordion",
+    "category": "Component",
+    "url": "/solid/components/accordion/#binding"
+  },
+  {
     "id": "component-accordion-solid-actions",
     "title": "Actions",
     "page": "Accordion",

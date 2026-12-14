@@ -26,6 +26,9 @@ const routed = (note: (link: string) => string) => ({
 
 export const whatsNew = {
   accordion: [
+    {
+      svelte: `<a href="#binding"><code>bind:open</code></a> keeps a bound value in step with the accordion, also when it was opened before the page hydrated.`,
+    },
     `Themes can set <a href="#api"><code>--ui-accordion-summary-font-size</code></a>, <code>--ui-accordion-summary-font-weight</code>, <code>--ui-accordion-summary-padding-block</code>, <code>--ui-accordion-padding-inline</code>, and <code>--ui-accordion-summary-open-bg-color</code> and <code>--ui-accordion-summary-open-text-color</code> for an open summary, as the bootstrap, govuk and shadcn themes do.`,
     `Themes can set <a href="#api"><code>--ui-accordion-summary-bg-color</code></a> and <code>--ui-accordion-summary-text-color</code> for a filled summary, <code>--ui-accordion-summary-border-color</code> for a line under it, <code>--ui-accordion-bg-color</code> and <code>--ui-accordion-border-color</code> to box a plain accordion, and <code>--ui-accordion-padding</code>, <code>--ui-accordion-content-font-size</code> and <code>--ui-accordion-icon-size</code>, as the brutalist theme does.`,
     slots(

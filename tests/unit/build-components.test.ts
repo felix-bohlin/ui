@@ -1451,7 +1451,7 @@ describe("the ports of a sample", () => {
     [
       '<input type="text" {...rest} />',
       modelApi("checked", "input"),
-      "the checked model of Sample, which isn't a checked or radio model of a control",
+      "the checked model of Sample, which isn't a checked or radio model of a control, or an open model of a details",
     ],
     [
       '<span {...rest}><input type="text" /><input type="text" /></span>',
@@ -3132,6 +3132,23 @@ describe("model kinds", () => {
       },
     },
     none: { sample: "Card/Card", ...NOTHING },
+    open: {
+      sample: "Accordion/Accordion",
+      react: {},
+      solid: {},
+      svelte: {
+        attributes: ["<details> end 2"],
+        declares: ["initialOpen"],
+        imports: [
+          "relayOpen from ../svelte",
+          "serverOnly from ../svelte",
+          "untrack from svelte",
+        ],
+        props: { bound: ["open"] },
+        script: ["1 before"],
+      },
+      vue: {},
+    },
     radio: {
       sample: "Radio/RadioInput",
       react: {},

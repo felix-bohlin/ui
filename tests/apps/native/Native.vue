@@ -9,6 +9,7 @@ const views = ["day", "week", "month"]
 const round = ref(0)
 
 const state = ref({
+  accordion: false,
   checkbox: true,
   group: "week",
   radio: "coffee",
@@ -22,6 +23,16 @@ const state = ref({
 </script>
 
 <template>
+  <form data-case="accordion-bound">
+    <details
+      :open="state.accordion"
+      @toggle="state.accordion = ($event.target as HTMLDetailsElement).open"
+    >
+      <summary>Shipping</summary>
+      <p>Ships in two days.</p>
+    </details>
+    <output>{{ state.accordion }}</output>
+  </form>
   <form data-case="checkbox-bound">
     <input v-model="state.checkbox" aria-label="Agree" type="checkbox" />
     <output>{{ state.checkbox }}</output>

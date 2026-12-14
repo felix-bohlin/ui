@@ -36,6 +36,13 @@
     "url": "/svelte/components/accordion/#mutually-exclusive"
   },
   {
+    "id": "component-accordion-svelte-binding",
+    "title": "Binding",
+    "page": "Accordion",
+    "category": "Component",
+    "url": "/svelte/components/accordion/#binding"
+  },
+  {
     "id": "component-accordion-svelte-actions",
     "title": "Actions",
     "page": "Accordion",

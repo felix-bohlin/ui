@@ -1156,9 +1156,10 @@ These components bind their own value:
 * [RadioInput](https://opui.dev/svelte/components/radio.md)
 * [Switch](https://opui.dev/svelte/components/switch.md)
 * [SwitchInput](https://opui.dev/svelte/components/switch.md) |
-| `bind:value` | - [Rating](https://opui.dev/svelte/components/rating.md)
-- [Tabs](https://opui.dev/svelte/components/tabs.md)
-- [ToggleGroup](https://opui.dev/svelte/components/toggle.md)                                                                                                                                                                                              |
+| `bind:open` | - [Accordion](https://opui.dev/svelte/components/accordion.md) |
+| `bind:value` | * [Rating](https://opui.dev/svelte/components/rating.md)
+* [Tabs](https://opui.dev/svelte/components/tabs.md)
+* [ToggleGroup](https://opui.dev/svelte/components/toggle.md)                                                                                                                                                                                              |
 
 ### Reaching the element
 
@@ -1187,12 +1188,12 @@ Every component spreads its other props on its root element, attachments too, so
 
 Every component renders full HTML on the server. The props in the last column need hydration.
 
-- **65** of 75 need no hydration
-- **10** hydrate for `bind:checked`, `bind:group`, `bind:value`, `indeterminate`
+- **64** of 75 need no hydration
+- **11** hydrate for `bind:checked`, `bind:group`, `bind:open`, `bind:value`, `indeterminate`
 
 | Component | Client | Server | Needs hydration |
 | --- | --- | --- | --- |
-| [`Accordion`](https://opui.dev/svelte/components/accordion.md) | Yes | Yes | - |
+| [`Accordion`](https://opui.dev/svelte/components/accordion.md) | Yes | No | `bind:open` **Needs hydration** The bound value only updates on the client. The accordion still opens and closes, and one opened before the page hydrates hands `true` to the binding. |
 | [`AccordionActions`](https://opui.dev/svelte/components/accordion.md) | Yes | Yes | - |
 | [`AccordionSummary`](https://opui.dev/svelte/components/accordion.md) | Yes | Yes | - |
 | [`Anchor`](https://opui.dev/svelte/components/anchor.md) | Yes | Yes | - |

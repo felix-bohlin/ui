@@ -8,6 +8,7 @@ const tabs = ["one", "two", "three"]
 const views = ["day", "week", "month"]
 
 const START = {
+  accordion: false,
   checkbox: true,
   group: "week",
   radio: "coffee",
@@ -29,6 +30,16 @@ export default function Native() {
 
   return (
     <>
+      <form data-case="accordion-bound">
+        <details
+          onToggle={(event) => set("accordion", event.currentTarget.open)}
+          open={state.accordion}
+        >
+          <summary>Shipping</summary>
+          <p>Ships in two days.</p>
+        </details>
+        <output>{String(state.accordion)}</output>
+      </form>
       <form data-case="checkbox-bound">
         <input
           aria-label="Agree"

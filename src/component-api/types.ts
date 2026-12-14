@@ -49,7 +49,12 @@ export type ApiOption = {
   values?: Partial<Record<string, string | null>>
 } & ({ inherited: true; type: string } | { inherited?: never; type?: string })
 
-type ApiModel = { description: string; prop: string; type: string }
+type ApiModel = {
+  description: string
+  hydration?: Omit<ApiHydration, "prop">
+  prop: string
+  type: string
+}
 
 export type CustomProperties = Record<
   string,

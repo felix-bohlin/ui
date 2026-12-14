@@ -36,6 +36,13 @@
     "url": "/html/components/accordion/#mutually-exclusive"
   },
   {
+    "id": "component-accordion-html-binding",
+    "title": "Binding",
+    "page": "Accordion",
+    "category": "Component",
+    "url": "/html/components/accordion/#binding"
+  },
+  {
     "id": "component-accordion-html-actions",
     "title": "Actions",
     "page": "Accordion",

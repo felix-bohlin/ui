@@ -36,6 +36,13 @@
     "url": "/nunjucks/components/accordion/#mutually-exclusive"
   },
   {
+    "id": "component-accordion-nunjucks-binding",
+    "title": "Binding",
+    "page": "Accordion",
+    "category": "Component",
+    "url": "/nunjucks/components/accordion/#binding"
+  },
+  {
     "id": "component-accordion-nunjucks-actions",
     "title": "Actions",
     "page": "Accordion",

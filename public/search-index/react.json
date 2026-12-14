@@ -36,6 +36,13 @@
     "url": "/react/components/accordion/#mutually-exclusive"
   },
   {
+    "id": "component-accordion-react-binding",
+    "title": "Binding",
+    "page": "Accordion",
+    "category": "Component",
+    "url": "/react/components/accordion/#binding"
+  },
+  {
     "id": "component-accordion-react-actions",
     "title": "Actions",
     "page": "Accordion",

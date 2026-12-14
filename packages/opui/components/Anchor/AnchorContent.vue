@@ -1,24 +1,17 @@
 <script setup lang="ts">
-import { inject } from "vue"
-import { AnchorKey } from "./context.vue"
-import { DEV, warnReplacedAnchorAttributes } from "../dev"
+import { DEV, warnMissingId } from "../dev"
 import type { AnchorContentProps as Props, Slots } from "./types.vue-props"
 
 const { id, popover } = defineProps<Props>()
 defineSlots<Slots>()
 
-const anchor = inject(AnchorKey, undefined)
-
-if (DEV)
-  warnReplacedAnchorAttributes(id, popover, anchor?.floatingId, anchor?.popover)
+if (DEV && popover) {
+  warnMissingId("AnchorContent", id, "interestfor")
+}
 </script>
 
 <template>
-  <span
-    class="ui-floating"
-    :id="anchor?.floatingId ?? id"
-    :popover="anchor?.popover ?? popover"
-  >
+  <span class="ui-floating" :id="id" :popover="popover">
     <slot></slot>
   </span>
 </template>

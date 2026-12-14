@@ -1,6 +1,6 @@
 {% from "opui/index.njk" import Button, Tooltip, TooltipContent %}
 
-{% call Tooltip({ id: "tooltip-icon-button-1" }) %}
+{% call Tooltip() %}
   {% call Button({
     "aria-label": "Save to wishlist",
     interestfor: "tooltip-icon-button-1",
@@ -21,5 +21,5 @@
       ></path>
     </svg>
   {% endcall %}
-  {% call TooltipContent() %}Save to wishlist{% endcall %}
+  {% call TooltipContent({ id: "tooltip-icon-button-1" }) %}Save to wishlist{% endcall %}
 {% endcall %}

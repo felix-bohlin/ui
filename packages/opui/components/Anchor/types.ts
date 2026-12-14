@@ -1,20 +1,12 @@
 export type Props = {
   positionArea?: string
-} & (
+}
+
+export type AnchorContentProps =
   | {
-      trigger?: never
+      popover?: never
     }
   | {
       id: string
-      trigger: "hover"
+      popover: "hint"
     }
-)
-
-export type AnchorContentProps = {
-  popover?: "auto" | "hint" | "manual"
-}
-
-export type Context = {
-  floatingId?: string
-  popover?: "hint"
-}

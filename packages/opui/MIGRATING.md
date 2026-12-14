@@ -417,7 +417,17 @@ In Astro and Vue the content no longer has `role="region"` and `aria-labelledby`
 
 ## Anchor
 
-`Anchor` with `trigger="hover"` no longer wraps the trigger in a `<span interestfor>`. Give the anchor an `id` and add `interestfor` with that id to the trigger, like `Tooltip`.
+`Anchor` with `trigger="hover"` no longer wraps the trigger in a `<span interestfor>`, and `trigger` is gone. Give `AnchorContent` `popover="hint"` and an `id` (the types require the `id` with `popover`), and add `interestfor` with that id to the trigger, like `Tooltip`. The `id` is no longer generated.
+
+```diff
+- <Anchor trigger="hover">
+-   <a href="/repo">opui</a>
+-   <Card slot="anchored">…</Card>
++ <Anchor>
++   <a href="/repo" interestfor="repo-card">opui</a>
++   <AnchorContent id="repo-card" popover="hint"><Card>…</Card></AnchorContent>
+  </Anchor>
+```
 
 In Astro and Vue the floating content goes in `AnchorContent` instead of the `anchored` slot.
 
@@ -431,13 +441,6 @@ In Astro and Vue the floating content goes in `AnchorContent` instead of the `an
 
 `types.ts` no longer exports a `Slots` type.
 
-With `trigger="hover"`, `id` is required and no longer generated. Pass the same `id` to `interestfor` on the trigger.
-
-```diff
-- <Anchor trigger="hover">
-+ <Anchor id="repo-card" trigger="hover">
-```
-
 `alignment` is `positionArea`, named after the CSS `position-area` value it takes.
 
 ```diff
@@ -445,7 +448,7 @@ With `trigger="hover"`, `id` is required and no longer generated. Pass the same 
 + <Anchor positionArea="inline-end">
 ```
 
-The floating content is `.ui-floating` instead of `.ui-anchor-floating`, also inside `Badge` and `Tooltip`. `trigger` only takes `"hover"`, so leave it out instead of `trigger="always"`.
+The floating content is `.ui-floating` instead of `.ui-anchor-floating`, also inside `Badge` and `Tooltip`. An `AnchorContent` without `popover` always shows, so leave `trigger` out instead of `trigger="always"`.
 
 ```diff
 - <Anchor trigger="always">
@@ -1629,16 +1632,16 @@ The floating content is `.ui-floating` instead of `.ui-anchor-floating`.
 + <span class="ui-floating">
 ```
 
-`Tooltip` no longer wraps the trigger in a `<span interestfor>`. Give the tooltip an `id` (now required in the types) and add `interestfor` with that id to the trigger.
+`Tooltip` no longer wraps the trigger in a `<span interestfor>`. Give `TooltipContent` the `id` (required in the types) and add `interestfor` with that id to the trigger.
 
 In Astro and Vue the text goes in `TooltipContent` instead of `label` or the `content` slot.
 
 ```diff
 - <Tooltip label="Save your changes">
 -   <Button>Save</Button>
-+ <Tooltip id="save-tooltip">
++ <Tooltip>
 +   <Button interestfor="save-tooltip">Save</Button>
-+   <TooltipContent>Save your changes</TooltipContent>
++   <TooltipContent id="save-tooltip">Save your changes</TooltipContent>
   </Tooltip>
 ```
 
@@ -1649,8 +1652,8 @@ Tooltips use `--ui-surface-inverse` and `--ui-on-inverse`, and shift along the v
 `alignment` is `positionArea`, and `.ui-with-arrow` is `.ui-arrow`, like the `arrow` prop.
 
 ```diff
-- <Tooltip alignment="block-end" id="hint">
-+ <Tooltip id="hint" positionArea="block-end">
+- <Tooltip alignment="block-end">
++ <Tooltip positionArea="block-end">
 ```
 
 ```diff

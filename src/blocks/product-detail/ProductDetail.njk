@@ -182,7 +182,7 @@
               ></path>
             </svg><span class="ui-text">Add to cart</span>
           {% endcall %}
-          {% call Tooltip({ id: "product-detail-wishlist-tip" }) %}
+          {% call Tooltip() %}
             {% call Button({
               "aria-label": "Save to wishlist",
               interestfor: "product-detail-wishlist-tip",
@@ -203,7 +203,7 @@
                 ></path>
               </svg>
             {% endcall %}
-            {% call TooltipContent() %}Save to wishlist{% endcall %}
+            {% call TooltipContent({ id: "product-detail-wishlist-tip" }) %}Save to wishlist{% endcall %}
           {% endcall %}
         </div>
       {% endcall %}

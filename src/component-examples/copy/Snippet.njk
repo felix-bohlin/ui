@@ -2,7 +2,7 @@
 
 {% call Copy({ id: "copy-snippet-1" }) %}
   <pre class="ui-code-block"><code><span data-copy-ignore>$ </span>npm install opui-css</code></pre>
-  {% call Tooltip({ id: "copy-snippet-2" }) %}
+  {% call Tooltip() %}
     {% call Button({
       "aria-label": "Copy",
       command: "--copy",
@@ -24,7 +24,7 @@
         ></path>
       </svg>
     {% endcall %}
-    {% call TooltipContent() %}Copy{% endcall %}
+    {% call TooltipContent({ id: "copy-snippet-2" }) %}Copy{% endcall %}
   {% endcall %}
 {% endcall %}
 

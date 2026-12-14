@@ -1,0 +1,12 @@
+---
+import type { TooltipContentProps as Props } from "./types.astro"
+import { warnMissingId } from "../dev"
+
+const { class: className, id, ...rest } = Astro.props
+
+warnMissingId("TooltipContent", id, "interestfor")
+---
+
+<span class:list={["ui-floating", className]} id={id} popover="hint" {...rest}>
+  <slot />
+</span>

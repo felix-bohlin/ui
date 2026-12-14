@@ -10,7 +10,7 @@
       }
     }
 
-    :where(.ui-tooltip):has(> :focus-visible) > .ui-floating[popover] {
+    :where(.ui-tooltip):has(> :focus-visible) > .ui-floating[popover="hint"] {
       --_ease: var(--ui-ease-enter);
 
       display: block;
@@ -23,7 +23,7 @@
     }
 
     @media (hover: hover) {
-      :where(.ui-tooltip):has(> :hover) > .ui-floating[popover] {
+      :where(.ui-tooltip):has(> :hover) > .ui-floating[popover="hint"] {
         --_ease: var(--ui-ease-enter);
 
         display: block;

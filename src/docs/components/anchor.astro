@@ -5,7 +5,6 @@ import Usage from "./partials/Usage.astro"
 import Anatomy from "../../components/Anatomy.astro"
 import DocLink from "../../components/DocLink.astro"
 import AutoExample from "../../components/AutoExample.astro"
-import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 import {
   Anchor as UIAnchor,
@@ -65,16 +64,10 @@ export const keywords = [
 
   <section id="hover-trigger">
     <h2>Hover trigger</h2>
-    <Conditional as="p">
-      <Fragment slot="components">
-        Set <code>trigger="hover"</code>, and <code>interestfor</code> on the
-        trigger.
-      </Fragment>
-      <Fragment slot="html">
-        Use <code>popover="hint"</code>, and <code>interestfor</code> on the
-        trigger.
-      </Fragment>
-    </Conditional>
+    <p>
+      Give the floating content <code>popover="hint"</code> and an
+      <code>id</code>, and point <code>interestfor</code> on the trigger at it.
+    </p>
     <AutoExample name="RepoCard" />
   </section>
 

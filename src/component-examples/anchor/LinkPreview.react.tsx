@@ -5,11 +5,7 @@ export default function LinkPreview() {
     <>
       <div>
         Learn more about{" "}
-        <Anchor
-          id="anchor-link-preview-1"
-          positionArea="block-end span-inline-end"
-          trigger="hover"
-        >
+        <Anchor positionArea="block-end span-inline-end">
           <a
             className="ui-link"
             href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning"
@@ -17,7 +13,7 @@ export default function LinkPreview() {
           >
             CSS anchor positioning
           </a>
-          <AnchorContent>
+          <AnchorContent id="anchor-link-preview-1" popover="hint">
             <Card className="link-preview" variant="elevated">
               <img src="https://picsum.photos/id/1018/800/450" alt="" />
               <CardHeader>

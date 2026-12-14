@@ -3,13 +3,10 @@
 {% macro Tooltip(props = {}) %}
   {%- set props = props | opuiProps("Tooltip") -%}
   {%- set rest = props | opuiRest("Tooltip") -%}
-  {{- opui.warnMissingId("Tooltip", props.id, "interestfor") -}}
   {% call Anchor(opui.merge(
     {
       class: ["ui-tooltip", { "ui-arrow": props.arrow }, props.class] | opuiClass,
-      id: props.id,
-      positionArea: props.positionArea,
-      trigger: "hover"
+      positionArea: props.positionArea
     },
     rest
   )) %}

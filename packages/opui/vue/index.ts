@@ -89,7 +89,7 @@ export { default as Toaster } from "../components/Toaster/Toaster.vue"
 export { default as ToggleButton } from "../components/ToggleButton/ToggleButton.vue"
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.vue"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.vue"
-export { default as TooltipContent } from "../components/Anchor/AnchorContent.vue"
+export { default as TooltipContent } from "../components/Tooltip/TooltipContent.vue"
 export { toast } from "../elements/toaster.js"
 export type {
   AccordionActionsProps,
@@ -100,7 +100,6 @@ export type {
 export type {
   AnchorContentProps,
   Props as AnchorProps,
-  AnchorContentProps as TooltipContentProps,
 } from "../components/Anchor/types.vue-props"
 export type {
   AvatarGroupProps,
@@ -229,4 +228,7 @@ export type {
 export type { Props as ToasterProps } from "../components/Toaster/types.vue-props"
 export type { Props as ToggleButtonProps } from "../components/ToggleButton/types.vue-props"
 export type { Props as ToggleGroupProps } from "../components/ToggleGroup/types.vue-props"
-export type { Props as TooltipProps } from "../components/Tooltip/types.vue-props"
+export type {
+  TooltipContentProps,
+  Props as TooltipProps,
+} from "../components/Tooltip/types.vue-props"

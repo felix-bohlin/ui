@@ -32,11 +32,6 @@ export default {
       prop: "arrow",
     },
     {
-      description:
-        'The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command="toggle-popover"` too. Required.',
-      prop: "id",
-    },
-    {
       cssVar: "--ui-anchor-position-area",
       default: '"self-block-start"',
       description:

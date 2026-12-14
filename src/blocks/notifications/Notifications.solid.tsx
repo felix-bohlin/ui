@@ -43,7 +43,7 @@ export default function Notifications() {
                   </svg>
                   <span class="ui-text">Mark all as read</span>
                 </Button>
-                <Tooltip id="notifications-settings-tip">
+                <Tooltip>
                   <Button
                     aria-label="Notification settings"
                     href="#notifications-settings"
@@ -65,7 +65,9 @@ export default function Notifications() {
                       ></path>
                     </svg>
                   </Button>
-                  <TooltipContent>Pick what gets a ping</TooltipContent>
+                  <TooltipContent id="notifications-settings-tip">
+                    Pick what gets a ping
+                  </TooltipContent>
                 </Tooltip>
               </div>
             </div>

@@ -9,7 +9,7 @@ export default function Snippet() {
           <span data-copy-ignore="">$ </span>npm install opui-css
         </code>
       </pre>
-      <Tooltip id="copy-snippet-2">
+      <Tooltip>
         <Button
           aria-label="Copy"
           command="--copy"
@@ -31,7 +31,7 @@ export default function Snippet() {
             ></path>
           </svg>
         </Button>
-        <TooltipContent>Copy</TooltipContent>
+        <TooltipContent id="copy-snippet-2">Copy</TooltipContent>
       </Tooltip>
     </Copy>
   )

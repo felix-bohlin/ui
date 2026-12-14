@@ -13,11 +13,7 @@ export default function RepoCard() {
     <>
       <div>
         The source lives in{" "}
-        <Anchor
-          id="anchor-repo-card-1"
-          positionArea="block-end span-inline-end"
-          trigger="hover"
-        >
+        <Anchor positionArea="block-end span-inline-end">
           <a
             className="ui-link"
             href="https://github.com/felix-bohlin/ui"
@@ -25,7 +21,7 @@ export default function RepoCard() {
           >
             felix-bohlin/ui
           </a>
-          <AnchorContent>
+          <AnchorContent id="anchor-repo-card-1" popover="hint">
             <Card className="repo-card" variant="elevated">
               <CardContent>
                 <div className="repo-card-identity">

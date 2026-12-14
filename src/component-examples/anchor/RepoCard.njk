@@ -10,17 +10,13 @@
 
 <div>
   The source lives in
-  {% call Anchor({
-    id: "anchor-repo-card-1",
-    positionArea: "block-end span-inline-end",
-    trigger: "hover"
-  }) %}
+  {% call Anchor({ positionArea: "block-end span-inline-end" }) %}
     <a
       class="ui-link"
       href="https://github.com/felix-bohlin/ui"
       interestfor="anchor-repo-card-1"
     >felix-bohlin/ui</a>
-    {% call AnchorContent() %}
+    {% call AnchorContent({ id: "anchor-repo-card-1", popover: "hint" }) %}
       {% call Card({ class: "repo-card", variant: "elevated" }) %}
         {% call CardContent() %}
           <div class="repo-card-identity">

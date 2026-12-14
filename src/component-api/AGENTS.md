@@ -6,7 +6,7 @@ How to write the `api.ts` files in `src/component-api/`, which render the API ta
 
 - **Inline code**: Wrap classes, selectors, tags and props in backticks in descriptions and notes. `formatInline` renders them as `<code>` and escapes HTML, so never write `<code>` tags. Link to docs pages with `[label](/components/name)`.
 - **Short descriptions**: often a single sentence fragment. Reuse the standard phrases: `The variant to use.`, `The size of the element.`, `Optional colors.` and `The orientation of the element.`
-- **Enum values**: `values` maps each value to its class, with the `ui-` prefix and a leading dot (`.ui-primary`), or to `null` when it adds none, which the table shows as `default`. `default` names the value that maps to `null` (`'"medium"'`), except for `as`, `choice`, `color`, `leader`, `severity`, `state`, `trigger` and `type`. `tests/unit/naming.test.ts` checks values, defaults and groups against the naming model in [packages/opui/components/AGENTS.md](../../packages/opui/components/AGENTS.md#naming-props-values-and-classes).
+- **Enum values**: `values` maps each value to its class, with the `ui-` prefix and a leading dot (`.ui-primary`), or to `null` when it adds none, which the table shows as `default`. `default` names the value that maps to `null` (`'"medium"'`), except for `as`, `choice`, `color`, `leader`, `popover`, `severity`, `state` and `type`. `tests/unit/naming.test.ts` checks values, defaults and groups against the naming model in [packages/opui/components/AGENTS.md](../../packages/opui/components/AGENTS.md#naming-props-values-and-classes).
 
 `ApiTables` generates the rest: the columns, `default` and `-` in the Default column, and comma-separated types.
 

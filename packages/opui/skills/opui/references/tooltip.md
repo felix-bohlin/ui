@@ -16,7 +16,6 @@ A short label or hint for a control, shown on hover and focus.
 ### Props and modifiers
 
 - `arrow`: `boolean`, `.ui-arrow`. Adds an arrow that points to the trigger.
-- `id`: `string`. The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command="toggle-popover"` too. Required.
 - `positionArea`: `string`, `--ui-anchor-position-area`, default `"self-block-start"`. Any valid `position-area` value. Controls where the tooltip is placed. The `self-` keywords follow the tooltip's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.
 
 ### Slots
@@ -27,6 +26,20 @@ A short label or hint for a control, shown on hover and focus.
 
 - HTML: Give `.ui-floating` `popover="hint"` and an id, and add `interestfor` with that id to the trigger. A toggletip trigger also takes `commandfor` and `command="toggle-popover"`.
 - React: Unsetting `positionArea` after a render leaves an empty `style` attribute on the anchor, which React never removes. Nothing on screen changes.
+
+## TooltipContent
+
+### Parts
+
+- `.ui-floating` (root): The tooltip, a `popover="hint"`.
+
+### Props and modifiers
+
+- `id`: `string`. The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command="toggle-popover"` too. Required.
+
+### Slots
+
+- `default`: The tooltip text, or richer content.
 
 ## Local tokens
 
@@ -85,11 +98,11 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-duration`, 
 import { Button, Tooltip, TooltipContent } from "opui-css/astro"
 ---
 
-<Tooltip id="tooltip-basics-1">
+<Tooltip>
   <Button aria-describedby="tooltip-basics-1" interestfor="tooltip-basics-1"
     >Save</Button
   >
-  <TooltipContent>Save your changes</TooltipContent>
+  <TooltipContent id="tooltip-basics-1">Save your changes</TooltipContent>
 </Tooltip>
 ```
 
@@ -102,12 +115,12 @@ import { Button, Tooltip, TooltipContent } from "opui-css/astro"
 ```njk
 {% from "opui/index.njk" import Button, Tooltip, TooltipContent %}
 
-{% call Tooltip({ id: "tooltip-basics-1" }) %}
+{% call Tooltip() %}
   {% call Button({
     "aria-describedby": "tooltip-basics-1",
     interestfor: "tooltip-basics-1"
   }) %}Save{% endcall %}
-  {% call TooltipContent() %}Save your changes{% endcall %}
+  {% call TooltipContent({ id: "tooltip-basics-1" }) %}Save your changes{% endcall %}
 {% endcall %}
 ```
 
@@ -122,14 +135,14 @@ import { Button, Tooltip, TooltipContent } from "opui-css/react"
 
 export default function Basics() {
   return (
-    <Tooltip id="tooltip-basics-1">
+    <Tooltip>
       <Button
         aria-describedby="tooltip-basics-1"
         interestfor="tooltip-basics-1"
       >
         Save
       </Button>
-      <TooltipContent>Save your changes</TooltipContent>
+      <TooltipContent id="tooltip-basics-1">Save your changes</TooltipContent>
     </Tooltip>
   )
 }
@@ -147,14 +160,14 @@ import { Button, Tooltip, TooltipContent } from "opui-css/solid"
 
 export default function Basics() {
   return (
-    <Tooltip id="tooltip-basics-1">
+    <Tooltip>
       <Button
         aria-describedby="tooltip-basics-1"
         interestfor="tooltip-basics-1"
       >
         Save
       </Button>
-      <TooltipContent>Save your changes</TooltipContent>
+      <TooltipContent id="tooltip-basics-1">Save your changes</TooltipContent>
     </Tooltip>
   )
 }
@@ -171,11 +184,11 @@ export default function Basics() {
   import { Button, Tooltip, TooltipContent } from "opui-css/svelte"
 </script>
 
-<Tooltip id="tooltip-basics-1">
+<Tooltip>
   <Button aria-describedby="tooltip-basics-1" interestfor="tooltip-basics-1"
     >Save</Button
   >
-  <TooltipContent>Save your changes</TooltipContent>
+  <TooltipContent id="tooltip-basics-1">Save your changes</TooltipContent>
 </Tooltip>
 ```
 
@@ -191,11 +204,11 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
 </script>
 
 <template>
-  <Tooltip id="tooltip-basics-1">
+  <Tooltip>
     <Button aria-describedby="tooltip-basics-1" interestfor="tooltip-basics-1"
       >Save</Button
     >
-    <TooltipContent>Save your changes</TooltipContent>
+    <TooltipContent id="tooltip-basics-1">Save your changes</TooltipContent>
   </Tooltip>
 </template>
 ```

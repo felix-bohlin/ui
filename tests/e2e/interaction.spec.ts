@@ -1455,6 +1455,16 @@ interaction(
           .map((animation) => (animation as CSSTransition).transitionProperty)
           .filter((property) => property.endsWith("color")),
       )
+    const colorDurations = (index: number) =>
+      buttons.nth(index).evaluate((element) => {
+        const style = getComputedStyle(element)
+        const durations = style.transitionDuration.split(", ")
+        return style.transitionProperty
+          .split(", ")
+          .flatMap((property, i) =>
+            property.endsWith("color") ? [durations[i % durations.length]] : [],
+          )
+      })
 
     await group.evaluate((element) => {
       element.style.setProperty("--ui-toggle-group-gap", "2px")
@@ -1464,13 +1474,16 @@ interaction(
       )
     })
     await root.getByText("Commuting").click()
-    expect(await colorTransitions(2)).toContain("background-color")
+    const durations = await colorDurations(2)
+    expect(durations).toHaveLength(3)
+    expect(durations).not.toContain("0s")
     await settle(group)
 
     await group.evaluate((element) =>
       element.style.setProperty("--ui-toggle-button-checked", "instant"),
     )
     await root.getByText("Cycling").click()
+    expect(await colorDurations(1)).toEqual(["0s", "0s", "0s"])
     expect(await colorTransitions(1)).toEqual([])
     expect(await colorTransitions(2)).toEqual([])
     expect(

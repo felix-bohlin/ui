@@ -26,7 +26,7 @@ test.describe("todo page", () => {
     await expect(sections.filter({ visible: true })).toHaveCount(1)
 
     await page.locator("#todo-filter-section").selectOption("")
-    await page.locator("input[data-stage-filter=open]").uncheck({ force: true })
+    await page.locator("label:has(> input[data-stage-filter=open])").click()
     await expect(page).toHaveURL(/status=/)
     await expect(
       page.locator('.todo-item:visible[data-stage="open"]'),

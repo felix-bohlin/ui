@@ -85,7 +85,7 @@ test.describe("checklist pages", () => {
     const items = page.locator(".checks-item")
     const total = await items.count()
 
-    await page.locator("input[data-stage-filter=done]").uncheck({ force: true })
+    await page.locator("label:has(> input[data-stage-filter=done])").click()
     await expect(page.locator(".checks-item:visible")).not.toHaveCount(total)
     expect(
       await page

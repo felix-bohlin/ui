@@ -127,7 +127,6 @@ test.describe("checklist pages", () => {
   test("filters by section and keeps the filters in the URL", async ({
     page,
   }) => {
-    test.setTimeout(60_000)
     await page.goto("/dev/checklist/")
     const sections = page.locator("section[data-check-section]")
     const slug = await sections.nth(1).getAttribute("id")
@@ -137,7 +136,7 @@ test.describe("checklist pages", () => {
     await expect(sections.filter({ visible: true })).toHaveCount(1)
     await expect(sections.nth(1)).toBeVisible()
 
-    await page.locator("input[data-stage-filter=todo]").uncheck({ force: true })
+    await page.locator("label:has(> input[data-stage-filter=todo])").click()
     await expect(page).toHaveURL(/status=/)
     await expect(page).not.toHaveURL(/status=[^&]*todo/)
 
@@ -161,7 +160,6 @@ test.describe("checklist pages", () => {
   })
 
   test("accepts a recommended reply and copies it", async ({ page }) => {
-    test.setTimeout(60_000)
     await page.goto("/dev/checklist/")
     const item = page
       .locator(".checks-item[data-check-recommended]:not([data-check-done])")

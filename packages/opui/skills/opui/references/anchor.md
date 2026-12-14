@@ -11,13 +11,11 @@ Floating content placed next to an element with CSS anchor positioning.
 
 - `.ui-anchor` (root): Container element. Scopes the anchor to its content.
 - `& > :first-child`: The content the floating content is anchored to.
-- `.ui-floating` (`AnchorContent`): The floating content. With `trigger="hover"`, it takes the anchor's `id` and `popover="hint"` over its own, so the trigger's `interestfor` always reaches it. In an anchor that always shows it, its own `id` and `popover` stay.
+- `.ui-floating` (`AnchorContent`): The floating content.
 
 ### Props and modifiers
 
-- `id`: `string`. The id of the root. With `trigger="hover"`, the id of `AnchorContent`. Add `interestfor` with the same id to the trigger. Required with `trigger="hover"`.
 - `positionArea`: `string`, `--ui-anchor-position-area`, default `"self-start self-end"`. Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.
-- `trigger`: `"hover"` (`.ui-floating[popover="hint"]`). Shows the floating content on hover and focus with `popover="hint"`. Without it, the content always shows.
 
 ### Slots
 
@@ -25,8 +23,22 @@ Floating content placed next to an element with CSS anchor positioning.
 
 ### Notes
 
-- HTML: To show on hover, give `.ui-floating` `popover="hint"` and an id. Add `interestfor` with that id to the trigger.
 - React: Unsetting `positionArea` after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.
+
+## AnchorContent
+
+### Parts
+
+- `.ui-floating` (root): The floating content.
+
+### Props and modifiers
+
+- `id`: `string`. The id the trigger's `interestfor` points to. Required with `popover`.
+- `popover`: `"hint"` (`[popover="hint"]`). Shows the content on hover and focus of a trigger with `interestfor`. Without it, the content always shows.
+
+### Slots
+
+- `default`: The floating content, such as a card.
 
 ## Local tokens
 
@@ -137,8 +149,6 @@ import {
 ## React
 
 `import { Anchor, AnchorContent } from "opui-css/react"`
-
-- Client components (`"use client"`): `Anchor`.
 
 ### Example: Always visible
 

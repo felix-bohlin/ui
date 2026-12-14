@@ -7,6 +7,7 @@
   let {
     class: className,
     id,
+    role,
 
     // Snippets
     children,
@@ -16,6 +17,12 @@
   if (DEV) untrack(() => warnMissingId("TooltipContent", id, "interestfor"))
 </script>
 
-<span class={["ui-floating", className]} {id} popover="hint" {...defined(rest)}>
+<span
+  class={["ui-floating", className]}
+  {id}
+  popover="hint"
+  role={role ?? "tooltip"}
+  {...defined(rest)}
+>
   {@render children?.()}
 </span>

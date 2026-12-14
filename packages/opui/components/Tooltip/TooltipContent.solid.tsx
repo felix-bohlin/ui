@@ -5,7 +5,7 @@ import { DEV, warnMissingId } from "../dev"
 import type { TooltipContentProps as Props } from "./types.solid"
 
 export default function TooltipContent(props: Props) {
-  const rest = omit(props, "class", "id", "children")
+  const rest = omit(props, "class", "id", "role", "children")
   if (DEV)
     untrack(() => {
       warnMissingId("TooltipContent", props.id, "interestfor")
@@ -16,6 +16,7 @@ export default function TooltipContent(props: Props) {
       class={["ui-floating", props.class]}
       id={props.id}
       popover="hint"
+      role={props.role ?? "tooltip"}
       {...defined(rest)}
     >
       {props.children}

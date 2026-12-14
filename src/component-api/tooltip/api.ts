@@ -21,7 +21,7 @@ export default {
     },
   ],
   notes: {
-    html: 'Give `.ui-floating` `popover="hint"` and an id, and add `interestfor` with that id to the trigger. A toggletip trigger also takes `commandfor` and `command="toggle-popover"`.',
+    html: 'Give `.ui-floating` `popover="hint"`, `role="tooltip"` and an id, and add `interestfor` with that id to the trigger. A toggletip trigger also takes `commandfor` and `command="toggle-popover"`.',
     react:
       "Unsetting `positionArea` after a render leaves an empty `style` attribute on the anchor, which React never removes. Nothing on screen changes.",
   },
@@ -46,7 +46,7 @@ export default {
     {
       anchorName: "--ui-tooltip",
       component: "TooltipContent",
-      description: 'The tooltip, a `popover="hint"`.',
+      description: 'The tooltip, a `popover="hint"` with `role="tooltip"`.',
       selector: ".ui-floating",
     },
     {

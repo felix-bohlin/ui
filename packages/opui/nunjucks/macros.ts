@@ -2128,7 +2128,7 @@ export const components = {
     depths: {},
     folder: "Tooltip",
     keepsNone: ["class"],
-    props: ["class", "id"],
+    props: ["class", "id", "role"],
     removed: ["popover"],
     slots: [],
   },
@@ -2350,5 +2350,5 @@ export const templates = {
   "opui/Tooltip.njk":
     '{% from "opui/Anchor.njk" import Anchor %}\n\n{% macro Tooltip(props = {}) %}\n  {%- set props = props | opuiProps("Tooltip") -%}\n  {%- set rest = props | opuiRest("Tooltip") -%}\n  {% call Anchor(opui.merge(\n    {\n      class: ["ui-tooltip", { "ui-arrow": props.arrow }, props.class] | opuiClass,\n      positionArea: props.positionArea\n    },\n    rest\n  )) %}\n    {{ caller() if caller }}\n  {% endcall %}\n{%- endmacro %}\n',
   "opui/TooltipContent.njk":
-    '{% macro TooltipContent(props = {}) %}\n  {%- set props = props | opuiProps("TooltipContent") -%}\n  {%- set rest = props | opuiRest("TooltipContent") -%}\n  {{- opui.warnMissingId("TooltipContent", props.id, "interestfor") -}}\n  <span\n    class="ui-floating\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    {%- if props.id != none %} id="{{ props.id }}"{% endif %}\n    popover="hint"\n    {{- rest | opuiAttributes }}>\n    {{- caller() if caller -}}\n  </span>\n{%- endmacro %}\n',
+    '{% macro TooltipContent(props = {}) %}\n  {%- set props = props | opuiProps("TooltipContent") -%}\n  {%- set rest = props | opuiRest("TooltipContent") -%}\n  {{- opui.warnMissingId("TooltipContent", props.id, "interestfor") -}}\n  {%- set role = props.role | default(\'tooltip\') -%}\n  <span\n    class="ui-floating\n      {%- if props.class %} {{ props.class }}{% endif %}"\n    {%- if props.id != none %} id="{{ props.id }}"{% endif %}\n    popover="hint"\n    role="{{ role }}"\n    {{- rest | opuiAttributes }}>\n    {{- caller() if caller -}}\n  </span>\n{%- endmacro %}\n',
 }

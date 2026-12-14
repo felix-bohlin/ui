@@ -9,11 +9,19 @@ export default {
         'The id of the tooltip. Add `interestfor` with the same id to the trigger, and on a toggletip `commandfor` and `command="toggle-popover"` too. Required.',
       prop: "id",
     },
+    {
+      default: '"tooltip"',
+      description:
+        "The `role` of the tooltip. A passed role replaces `tooltip`.",
+      inherited: true,
+      prop: "role",
+      type: "string",
+    },
   ],
   page: "tooltip",
   parts: [],
   root: {
-    description: 'The tooltip, a `popover="hint"`.',
+    description: 'The tooltip, a `popover="hint"` with `role="tooltip"`.',
     selector: ".ui-floating",
   },
   slots: [

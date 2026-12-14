@@ -1,6 +1,9 @@
 import { elementNotes } from "../frameworks.ts"
 import type { ComponentApi } from "../types"
 
+const EVENTS =
+  "It clicks each checkbox it changes, so each one fires its own `input` and `change` events: batch work you do on every change, like a count, into one frame."
+
 export default {
   component: "SelectAll",
   css: ["select-all"],
@@ -32,9 +35,9 @@ export default {
   notes: {
     ...elementNotes(
       "select-all.js",
-      "Leave the controlling checkbox uncontrolled: the element sets its `checked` and `indeterminate`.",
+      `Leave the controlling checkbox uncontrolled: the element sets its \`checked\` and \`indeterminate\`. ${EVENTS}`,
     ),
-    html: 'Wrap the group in `<opui-select-all class="ui-select-all">`, add `data-select-all` to the controlling checkbox and import `opui-css/elements/select-all.js`.',
+    html: `Wrap the group in \`<opui-select-all class="ui-select-all">\`, add \`data-select-all\` to the controlling checkbox and import \`opui-css/elements/select-all.js\`. ${EVENTS}`,
   },
   options: [],
   page: "checkbox",

@@ -2212,6 +2212,63 @@
     "url": "/svelte/components/one-time-code/#paste-and-auto-submit"
   },
   {
+    "id": "component-popover-svelte",
+    "title": "Popover",
+    "description": "A panel that opens on a click and sits next to the button that opened it.",
+    "keywords": "dropdown flyout overlay panel toggletip",
+    "category": "Component",
+    "url": "/svelte/components/popover/"
+  },
+  {
+    "id": "component-popover-svelte-basics",
+    "title": "Basics",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/svelte/components/popover/#basics"
+  },
+  {
+    "id": "component-popover-svelte-placement",
+    "title": "Placement",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/svelte/components/popover/#placement"
+  },
+  {
+    "id": "component-popover-svelte-match-width",
+    "title": "Match width",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/svelte/components/popover/#match-width"
+  },
+  {
+    "id": "component-popover-svelte-form",
+    "title": "Form",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/svelte/components/popover/#form"
+  },
+  {
+    "id": "component-popover-svelte-manual",
+    "title": "Manual",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/svelte/components/popover/#manual"
+  },
+  {
+    "id": "component-popover-svelte-role-attributes",
+    "title": "Role & attributes",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/svelte/components/popover/#role-attributes"
+  },
+  {
+    "id": "component-popover-svelte-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/svelte/components/popover/#keyboard-support"
+  },
+  {
     "id": "component-progress-svelte",
     "title": "Progress",
     "description": "A progress bar on the native progress element, for a task that reports how far along it is, or one that doesn't.",
@@ -5251,6 +5308,14 @@
     "api": "PasswordToggle A `.ui-button.ui-round` with `aria-pressed` that shows and hides the password, with an eye in `.ui-icon-unchecked` and a crossed-out eye in `.ui-icon-checked`, or your icons. It follows the input's `disabled` and `aria-disabled`, and stays hidden until `<opui-password-toggle>` is defined. for The `id` of the password input, as its button's `commandfor`. label The accessible name of the toggle. Pass it translated. hidePassword() Hides the password, as on a form reset or submit. input The `<input>` its button's `commandfor` names, or `null`. Read-only. showPassword() Shows the password.",
     "category": "API",
     "url": "/svelte/api/#password-toggle"
+  },
+  {
+    "id": "api-popover-svelte",
+    "title": "Popover API",
+    "description": "Reference for Popover Svelte component.",
+    "api": "Popover The popover surface, anchored to its trigger. align Which edge of the trigger the popover lines up with. `center` centers it on the trigger. id The id of the popover, which the trigger's `commandfor` points at. Required. matchWidth Makes the popover as wide as its trigger, for a popover above or below it. popover The popover type. With `manual`, Esc and a click outside don't close the popover, and opening another popover doesn't either. side The side of the trigger the popover opens on.",
+    "category": "API",
+    "url": "/svelte/api/#popover"
   },
   {
     "id": "api-progress-svelte",

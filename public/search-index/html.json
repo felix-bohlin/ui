@@ -2212,6 +2212,63 @@
     "url": "/html/components/one-time-code/#paste-and-auto-submit"
   },
   {
+    "id": "component-popover-html",
+    "title": "Popover",
+    "description": "A panel that opens on a click and sits next to the button that opened it.",
+    "keywords": "dropdown flyout overlay panel toggletip",
+    "category": "Component",
+    "url": "/html/components/popover/"
+  },
+  {
+    "id": "component-popover-html-basics",
+    "title": "Basics",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#basics"
+  },
+  {
+    "id": "component-popover-html-placement",
+    "title": "Placement",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#placement"
+  },
+  {
+    "id": "component-popover-html-match-width",
+    "title": "Match width",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#match-width"
+  },
+  {
+    "id": "component-popover-html-form",
+    "title": "Form",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#form"
+  },
+  {
+    "id": "component-popover-html-manual",
+    "title": "Manual",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#manual"
+  },
+  {
+    "id": "component-popover-html-role-attributes",
+    "title": "Role & attributes",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#role-attributes"
+  },
+  {
+    "id": "component-popover-html-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#keyboard-support"
+  },
+  {
     "id": "component-progress-html",
     "title": "Progress",
     "description": "A progress bar on the native progress element, for a task that reports how far along it is, or one that doesn't.",
@@ -5258,6 +5315,14 @@
     "api": "opui-password-toggle > .ui-button A `.ui-button.ui-round` with `aria-pressed` that shows and hides the password, with an eye in `.ui-icon-unchecked` and a crossed-out eye in `.ui-icon-checked`, or your icons. It follows the input's `disabled` and `aria-disabled`, and stays hidden until `<opui-password-toggle>` is defined. aria-label Label The accessible name of the toggle. Pass it translated. hidePassword() Hides the password, as on a form reset or submit. input The `<input>` its button's `commandfor` names, or `null`. Read-only. showPassword() Shows the password.",
     "category": "API",
     "url": "/html/api/#password-toggle"
+  },
+  {
+    "id": "api-popover-html",
+    "title": "Popover API",
+    "description": "Reference for Popover HTML component.",
+    "api": "div.ui-popover[popover] The popover surface, anchored to its trigger. .ui-align-center .ui-align-end Alignment Which edge of the trigger the popover lines up with. `center` centers it on the trigger. --ui-anchor-position-area Anchor position area Any valid `position-area` value. Overrides the side and alignment classes. The `self-` keywords follow the popover's own direction, so the placement mirrors in a right-to-left part of a left-to-right page. .ui-match-width Match width Makes the popover as wide as its trigger, for a popover above or below it. [popover=\"manual\"] Behavior The popover type. With `manual`, Esc and a click outside don't close the popover, and opening another popover doesn't either. .ui-block-start .ui-inline-end .ui-inline-start Position The side of the trigger the popover opens on. [commandfor][command=\"toggle-popover\"] Trigger Opens the popover. `commandfor` is the popover id.",
+    "category": "API",
+    "url": "/html/api/#popover"
   },
   {
     "id": "api-progress-html",

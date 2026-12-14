@@ -122,6 +122,29 @@ function unwrapTemplates(node, test) {
   node.children.forEach((child) => unwrapTemplates(child, test))
 }
 
+const MARKUP_LANGS = ["html", "njk", "svelte", "vue", "xml"]
+const HASH_LANGS = ["bash", "sh", "shell", "toml", "yaml", "yml", "zsh"]
+
+/**
+ * @param {string} code
+ * @param {unknown} lang
+ * @param {string} title
+ */
+function withTitle(code, lang, title) {
+  if (lang === "astro" && code.startsWith("---\n")) {
+    return `---\n// ${title}\n${code.slice(4)}`
+  }
+  const comment =
+    lang === "css"
+      ? `/* ${title} */`
+      : lang === "astro" || MARKUP_LANGS.includes(String(lang))
+        ? `<!-- ${title} -->`
+        : HASH_LANGS.includes(String(lang))
+          ? `# ${title}`
+          : `// ${title}`
+  return `${comment}\n${code}`
+}
+
 /** @param {Element} node */
 const codeBlock = (node) => {
   const lang = node.properties?.dataLanguage
@@ -135,12 +158,38 @@ const codeBlock = (node) => {
         })
         .join("\n")
     : textContent(select("code", node) ?? node)
+  const title = select(".code-title", node)
   return element("pre", {}, [
     element("code", { className: lang ? [`language-${lang}`] : [] }, [
-      text(code),
+      text(title ? withTitle(code, lang, textContent(title).trim()) : code),
     ]),
   ])
 }
+
+/** @param {ElementContent} node */
+const isBlank = (node) => node.type === "text" && !node.value.trim()
+
+/** @param {ElementContent[]} nodes */
+const trimmed = (nodes) => {
+  const start = nodes.findIndex((node) => !isBlank(node))
+  const end = nodes.findLastIndex((node) => !isBlank(node))
+  return start === -1 ? [] : nodes.slice(start, end + 1)
+}
+
+/** @param {Element} list */
+const inlineList = (list) =>
+  element(
+    "span",
+    {},
+    list.children
+      .flatMap((item) =>
+        item.type === "element" && item.tagName === "li" ? [item] : [],
+      )
+      .flatMap((item, index) => [
+        ...(index ? [text(", ")] : []),
+        ...trimmed(item.children),
+      ]),
+  )
 
 /** @param {Element} node */
 const codeGroup = (node) => {
@@ -329,6 +378,13 @@ export async function articleToMarkdown(
   replace(article, isClass("feature-support"), featureSupport)
   replace(article, isClass("code-group"), codeGroup)
   replace(article, isClass("code-block"), codeBlock)
+  for (const cell of selectAll("td, th", article)) {
+    replace(
+      cell,
+      (node) => node.tagName === "ol" || node.tagName === "ul",
+      inlineList,
+    )
+  }
   replace(
     article,
     (node) =>

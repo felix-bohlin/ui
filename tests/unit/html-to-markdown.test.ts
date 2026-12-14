@@ -27,3 +27,29 @@ test("keeps the first file of a code group without tabs", async () => {
     ),
   ).toBe("```css\na {}\n```")
 })
+
+test("keeps the file name of a code block as a comment in its language", async () => {
+  const block = (lang: string, code: string) =>
+    `<div class="code-block" data-language="${lang}"><div class="code-header"><span class="code-title">file.${lang}</span></div><pre><code>${code}</code></pre></div>`
+  expect(await markdown(block("css", "a {}"))).toBe(
+    "```css\n/* file.css */\na {}\n```",
+  )
+  expect(await markdown(block("html", "&lt;p&gt;&lt;/p&gt;"))).toBe(
+    "```html\n<!-- file.html -->\n<p></p>\n```",
+  )
+  expect(await markdown(block("sh", "ls"))).toBe("```sh\n# file.sh\nls\n```")
+  expect(await markdown(block("ts", "let a"))).toBe(
+    "```ts\n// file.ts\nlet a\n```",
+  )
+  expect(await markdown(block("astro", "---\nlet a\n---"))).toBe(
+    "```astro\n---\n// file.astro\nlet a\n---\n```",
+  )
+})
+
+test("writes a list in a table cell inline, since a cell holds one line", async () => {
+  expect(
+    await markdown(
+      '<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>a</td><td><ul>\n<li> <a href="/x">X</a> </li>\n<li>Y</li>\n</ul></td></tr></tbody></table>',
+    ),
+  ).toBe("| A | B          |\n| - | ---------- |\n| a | [X](/x), Y |")
+})

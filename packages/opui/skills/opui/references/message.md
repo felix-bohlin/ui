@@ -31,12 +31,12 @@ Chat bubbles that group by sender, with attachments, reactions and a typing indi
 
 - `li.ui-message` (root): A message.
 - `.ui-avatar` (slot `start`): The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message.
-- `.ui-content` (slot `default`): The bubble.
+- `.ui-content` (slot `default`): The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order.
 - `.ui-header` (prop `author`): The sender's name.
 - `.ui-footer` (prop `datetime`, prop `time`): The time, and content such as a read receipt.
 - `.ui-end` (slot `end`): Content after the time, such as a read receipt.
 - `.ui-actions` (slot `actions`): Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open.
-- `.ui-bottom` (slot `bottom`): The `Reactions`, whose pills sit over the bottom edge of the bubble.
+- `.ui-bottom` (slot `bottom`): The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions.
 
 ### Props and modifiers
 
@@ -70,7 +70,7 @@ Chat bubbles that group by sender, with attachments, reactions and a typing indi
 - Quick label (HTML): `[quick-label]`. The name of the quick reaction without a count, such as `Thumbs up`, which `delete()` gives its pill.
 - Quick text (HTML): `[quick-text]`. The emoji of the quick reaction without a count, which `delete()` gives its pill.
 - Quick value (HTML): `[quick-value]`. The `value` of the quick reaction, the one-tap reaction whose pill comes first and stays when `delete()` is called with it.
-- Suggested (HTML): `.ui-toggle-button.ui-suggested`. The pill of the quick reaction while nobody has picked it, which suggests it: a dashed border.
+- Suggested (HTML): `.ui-toggle-button.ui-suggested`. The pill of the quick reaction while nobody has picked it, which suggests it: a dashed border. Under a `Message`, on a device that can hover, it shows with the message's actions.
 
 ### Slots
 

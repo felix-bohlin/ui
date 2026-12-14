@@ -133,7 +133,7 @@ export default {
     {
       class: ".ui-suggested",
       description:
-        "The pill of the quick reaction while nobody has picked it, which suggests it: a dashed border.",
+        "The pill of the quick reaction while nobody has picked it, which suggests it: a dashed border. Under a `Message`, on a device that can hover, it shows with the message's actions.",
       frameworks: ["html"],
       group: "Suggested",
       part: ".ui-toggle-button",

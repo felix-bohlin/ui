@@ -115,6 +115,10 @@
         font-weight: var(--ui-font-weight-label);
       }
 
+      & :where(p, li):not(.ui-header, .ui-footer) {
+        unicode-bidi: plaintext;
+      }
+
       & > .ui-footer {
         color: var(--ui-text-subtle);
         display: flex;
@@ -142,8 +146,11 @@
     }
 
     @media (hover: hover) {
-      &:not(:hover, :focus-within, :has(:popover-open)) > .ui-actions {
-        opacity: var(--_actions-opacity);
+      &:not(:hover, :focus-within, :has(:popover-open)) {
+        & > .ui-actions,
+        & > .ui-bottom .ui-suggested:not(:has(:checked)) {
+          opacity: var(--_actions-opacity);
+        }
       }
     }
 

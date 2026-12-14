@@ -315,7 +315,7 @@ test("a meter or progress bar in a description list takes the rest of the row", 
   page,
 }) => {
   await openFixture(page, "html", "stress/forms")
-  const widths = await page.evaluate(() => {
+  const rows = await page.evaluate(() => {
     const list = document.createElement("dl")
     list.className = "ui-description-list"
     list.style.inlineSize = "40rem"
@@ -323,16 +323,18 @@ test("a meter or progress bar in a description list takes the rest of the row", 
       <div><dt>Fill</dt><dd><meter class="ui-meter" value="0.4">40%</meter></dd></div>
       <div><dt>Packed</dt><dd><progress class="ui-progress" value="3" max="4">3 of 4</progress></dd></div>`
     document.body.prepend(list)
-    const width = (selector: string) =>
-      list.querySelector(selector)!.getBoundingClientRect().width
-    return {
-      list: width("div"),
-      meter: width("meter"),
-      progress: width("progress"),
-      term: width("dt"),
-    }
+    return [...list.children].map((row) => {
+      const box = (element: Element) => element.getBoundingClientRect()
+      return {
+        bar: box(row.querySelector("meter, progress")!),
+        row: box(row),
+        term: box(row.querySelector("dt")!),
+      }
+    })
   })
-  expect(widths.meter).toBeGreaterThan(widths.list / 2)
-  expect(widths.progress).toBeCloseTo(widths.meter, 0)
-  expect(widths.meter + widths.term).toBeLessThanOrEqual(widths.list)
+  for (const { bar, row, term } of rows) {
+    expect(bar.width).toBeGreaterThan(row.width / 2)
+    expect(bar.left).toBeGreaterThanOrEqual(term.right)
+    expect(bar.right).toBeCloseTo(row.right, 0)
+  }
 })

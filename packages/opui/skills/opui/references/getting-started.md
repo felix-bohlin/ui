@@ -757,7 +757,8 @@ Next 16 and Vite 8 rewrite `light-dark()` for older browsers by default. The col
 experimental: {
   lightningCssFeatures: {
     exclude: ["light-dark"]
-  }
+  },
+  useLightningcss: true
 }
 ```
 

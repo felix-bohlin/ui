@@ -20,6 +20,9 @@ export default function AppShell() {
   return (
     <>
       <div className="app-shell">
+        <a className="ui-sr-only ui-focusable" href="#app-shell-main">
+          Skip to content
+        </a>
         <header className="shell-header ui-layout-row ui-gap-small">
           <Button
             aria-label="Open navigation"
@@ -269,7 +272,11 @@ export default function AppShell() {
               />
             </List>
           </nav>
-          <main className="ui-layout-column ui-gap-large">
+          <main
+            className="ui-layout-column ui-gap-large"
+            id="app-shell-main"
+            tabIndex={-1}
+          >
             <div className="ui-layout-row ui-spread">
               <hgroup className="ui-hgroup">
                 <p>Wednesday, 8 October</p>

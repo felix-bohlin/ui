@@ -109,6 +109,7 @@ test.describe("checklist pages", () => {
     await expect(page.locator("#checks-empty")).toBeVisible()
     await page.locator("#checks-show-all").click()
     await expect(page.locator(".checks-item:visible")).toHaveCount(total)
+    await expect(page).not.toHaveURL(/status=/)
 
     const item = page.locator(".checks-item:not([data-check-done])").first()
     await center(item)
@@ -121,6 +122,79 @@ test.describe("checklist pages", () => {
     await reply.click()
     await expect(item.locator("textarea")).toHaveValue("")
     await expect(reply).toHaveAttribute("aria-pressed", "false")
+  })
+
+  test("filters by section and keeps the filters in the URL", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000)
+    await page.goto("/dev/checklist/")
+    const sections = page.locator("section[data-check-section]")
+    const slug = await sections.nth(1).getAttribute("id")
+
+    await page.locator("#checks-filter-section").selectOption(slug!)
+    await expect(page).toHaveURL(new RegExp(`section=${slug}`))
+    await expect(sections.filter({ visible: true })).toHaveCount(1)
+    await expect(sections.nth(1)).toBeVisible()
+
+    await page.locator("input[data-stage-filter=todo]").uncheck({ force: true })
+    await expect(page).toHaveURL(/status=/)
+    await expect(page).not.toHaveURL(/status=[^&]*todo/)
+
+    await page.goto("/dev/checklist/")
+    await expect(page.locator("#checks-filter-section")).toHaveValue("")
+    await expect(
+      page.locator("input[data-stage-filter=todo]"),
+    ).not.toBeChecked()
+
+    await page.goto(`/dev/checklist/?section=${slug}&status=todo,done`)
+    await expect(page.locator("#checks-filter-section")).toHaveValue(slug!)
+    await expect(
+      page.locator("input[data-stage-filter=doing]"),
+    ).not.toBeChecked()
+    await expect(page.locator("input[data-stage-filter=done]")).toBeChecked()
+    for (const stage of await page
+      .locator(".checks-item:visible")
+      .evaluateAll((list) => list.map((item) => item.dataset.stage))) {
+      expect(["done", "todo"]).toContain(stage)
+    }
+  })
+
+  test("accepts a recommended reply and copies it", async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.goto("/dev/checklist/")
+    const item = page
+      .locator(".checks-item[data-check-recommended]:not([data-check-done])")
+      .first()
+    test.skip((await item.count()) === 0, "no recommended item")
+    const recommended = await item.getAttribute("data-check-recommended")
+    const line = await item.getAttribute("data-check-line")
+    const accept = item.locator("[data-accept]")
+
+    await center(item)
+    await accept.click()
+    await expect(accept).toHaveAttribute("aria-pressed", "true")
+    await expect(item.locator("textarea")).toHaveValue(recommended!)
+    await expect(item.locator("[data-comment-preview]")).toHaveText(
+      recommended!,
+    )
+    await expect(page.locator("#checks-status")).toHaveText(
+      `Accepted: ${recommended}`,
+    )
+
+    await page.locator("#checks-review-open").click()
+    await expect(page.locator("#checks-review-text")).toContainText(
+      `${line}\n  > ${recommended}`,
+    )
+    await page
+      .locator("#checks-review")
+      .getByRole("button", { name: "Close" })
+      .click()
+
+    await item.locator(".checks-toggle").focus()
+    await page.keyboard.press("a")
+    await expect(accept).toHaveAttribute("aria-pressed", "false")
+    await expect(item.locator("textarea")).toHaveValue("")
   })
 
   test("works through the items with the keyboard", async ({ page }) => {
@@ -159,6 +233,19 @@ test.describe("checklist pages", () => {
       "aria-expanded",
       "false",
     )
+
+    await page.keyboard.press("n")
+    const opened = page.locator(".checks-item[data-open]")
+    await expect(opened).toHaveCount(1)
+    const next = page.locator(
+      `#check-${await opened.getAttribute("data-check-key")}`,
+    )
+    await expect(next.locator(".checks-toggle")).toBeFocused()
+    await expect(next.locator(".checks-done input")).not.toBeChecked()
+    await expect(next.locator("textarea")).toHaveValue("")
+    await page.locator("#checks-next").click()
+    await expect(opened).toHaveCount(1)
+    await expect(next).not.toHaveAttribute("data-open")
   })
 
   test("starts from the file and keeps checks saved as a list", async ({

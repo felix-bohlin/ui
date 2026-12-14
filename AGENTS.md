@@ -77,9 +77,10 @@ Sort lists, arrays, query results and data displays in ascending order (lowest t
 
 ## Release checklists
 
-- `docs/releases/6.0.0.md` holds the manual checks before the release and renders at `/dev/checks`, and `docs/releases/6.0.0-checklist.md` the polish and launch work and renders at `/dev/checklist`, both with the test pages. Items are `- [ ] Headline` with indented notes, and the pages save checks and comments under the headline (`tests/unit/release.test.ts` checks the headlines).
+- `docs/releases/6.0.0.md` holds the manual checks before the release and renders at `/dev/checks`, and `docs/releases/6.0.0-checklist.md` the polish and launch work and renders at `/dev/checklist`, both with the test pages. Items are `- [ ] Headline` with indented notes, and the pages save checks and comments under the headline (`tests/unit/release.test.ts` checks the headlines). `src/utils/release-lists.ts` names the two files and each page's quick replies.
+- Every open item starts its notes with a `Summary:` and, when one of its page's quick replies fits, a `Recommended:` note, which the page offers with an Accept button (`tests/unit/release.test.ts`). Write them for a new item and keep them in step when an item moves.
 - Text copied from either page starts with "<file> with my comments". Set each pasted item's box in the file as pasted, add its `> ` lines under the item, do what they ask and note the outcome below them, like the `rc.1:` notes in `docs/releases/6.0.0.md`. An item with the note `New item` goes into its section with the notes it needs.
-- Start each outcome note with `Done:`, `Fixed:`, `Started:`, `Update:`, `Still open:`, `Drafts:`, `Skipped.` or `rc.<n>:`. The pages show an open item whose last outcome note is `Skipped.` as Skipped and one with any other as In progress (`src/utils/checklist.ts`).
+- Start each outcome note with `Done:`, `Fixed:`, `Started:`, `Update:` (or `Update (<date>):`), `Still open:`, `Drafts:`, `Skipped.` or `rc.<n>:`. The pages show an open item whose last note is a `> ` reply as Waiting, one whose last outcome note is `Skipped.` as Skipped, one with other notes after its last reply as Follow-up and one with any other outcome note as In progress (`src/utils/checklist.ts`).
 
 ## Testing
 

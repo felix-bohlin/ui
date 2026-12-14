@@ -12,6 +12,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   Field,
+  SelectButton,
   ToggleButton,
   ToggleGroup,
 } from "opui-css/astro"
@@ -41,7 +42,7 @@ const widths = [
   { label: "Phone", value: "phone" },
 ]
 
-const { intro, sections } = parseChecklist(source)
+const { intro, sections } = parseChecklist(source, replies)
 const items = sections.flatMap((section) => section.items)
 const countOf = (stage: string) =>
   items.filter((item) => item.stage === stage).length
@@ -104,6 +105,21 @@ const doneIn = (list: typeof items) =>
         >
       </ToggleButton>)}
     </ToggleGroup>
+    <Field
+      autoFit
+      for="checks-filter-section"
+      hideLabel
+      label="Section"
+      size="small"
+    >
+      <select id="checks-filter-section">
+        <SelectButton />
+        <option value="">All sections</option>
+        {sections.map((section) => <option value={section.id}>
+          {section.title}
+        </option>)}
+      </select>
+    </Field>
     <Button id="checks-expand" size="small" variant="transparent"
       >Expand all</Button
     >
@@ -111,9 +127,10 @@ const doneIn = (list: typeof items) =>
 
   <p class="review-shortcuts">
     <kbd>j</kbd>
-    <kbd>k</kbd> next and previous, <kbd>x</kbd> check, <kbd>e</kbd> open,
-    <kbd>c</kbd> comment, <kbd>1</kbd> to <kbd>{replies.length}</kbd> quick
-    replies,{previews && <><kbd>p</kbd> preview,</>} <kbd>/</kbd> filter.
+    <kbd>k</kbd> next and previous, <kbd>n</kbd> next open, <kbd>x</kbd> check,
+    <kbd>a</kbd> accept, <kbd>1</kbd> to <kbd>{replies.length}</kbd> quick
+    replies, <kbd>c</kbd> comment, <kbd>e</kbd>
+    open,{previews && <>{" "}<kbd>p</kbd> preview,</>} <kbd>/</kbd> filter.
   </p>
 
   <div class="review-empty ui-not-rich-text" id="checks-empty" hidden>
@@ -146,6 +163,7 @@ const doneIn = (list: typeof items) =>
         data-check-done={item.status === "x" ? "" : undefined}
         data-check-key={item.key}
         data-check-line={item.line}
+        data-check-recommended={item.recommended?.action}
         data-check-reply={replyOf(item.notes).reply.join("\n") || undefined}
         data-open-stage={item.openStage}
         data-stage={item.stage}
@@ -160,6 +178,7 @@ const doneIn = (list: typeof items) =>
               aria-controls={`check-${item.key}-body`}
               aria-expanded="false"
               class="checks-toggle review-toggle"
+              id={`check-${item.key}-toggle`}
               type="button"
             >
               <InlineText text={item.text} />
@@ -178,6 +197,25 @@ const doneIn = (list: typeof items) =>
             </p>
           </div>
           <div class="review-tags">
+            {item.openStage === "follow-up" && (
+              <Chip
+                class="checks-stage-tag"
+                dot
+                label="Follow-up"
+                severity="warning"
+                size="x-small"
+                variant="tonal"
+              />
+            )}
+            {item.openStage === "waiting" && (
+              <Chip
+                class="checks-stage-tag"
+                label="Waiting"
+                severity="info"
+                size="x-small"
+                variant="tonal"
+              />
+            )}
             {item.openStage === "doing" && (
               <Chip
                 class="checks-stage-tag"
@@ -203,6 +241,15 @@ const doneIn = (list: typeof items) =>
               size="x-small"
               variant="outlined"
             />
+            {item.recommended && <Button
+              aria-describedby={`check-${item.key}-toggle`}
+              aria-pressed="false"
+              class="checks-accept review-control review-pressable"
+              data-accept
+              size="x-small"
+              variant="outlined"
+              >Accept</Button
+            >}
             <svg
               aria-hidden="true"
               class="review-chevron"
@@ -224,6 +271,9 @@ const doneIn = (list: typeof items) =>
           id={`check-${item.key}-body`}
         >
           <div class="review-body-content">
+            {item.summary && <p class="checks-summary">
+              <InlineText links text={item.summary} />
+            </p>}
             <TodoNotes notes={item.notes} />
             {previews && item.pages.length > 0 && <Accordion
               class="checks-preview"
@@ -275,6 +325,18 @@ const doneIn = (list: typeof items) =>
                 </div>
               </AccordionContent>
             </Accordion>}
+            {item.recommended && <p class="review-recommended">
+              <span class="review-preview-label">Recommended</span>
+              <strong>
+                {`${item.recommended.action}${item.recommended.reason ? "." : ""}`}
+              </strong>
+              {item.recommended.reason && (
+                <>
+                  {" "}
+                  <InlineText links text={item.recommended.reason} />
+                </>
+              )}
+            </p>}
             <div class="review-reply">
               <div
                 aria-label="Quick replies"
@@ -367,6 +429,13 @@ const doneIn = (list: typeof items) =>
     <p class="review-status" id="checks-status" role="status"></p>
     <div class="review-dock-actions">
       <Button
+        aria-label="Next open"
+        id="checks-next"
+        size="small"
+        variant="transparent"
+        >Next<span class="review-wide-only"> open</span></Button
+      >
+      <Button
         command="show-modal"
         commandfor="checks-review"
         id="checks-review-open"
@@ -447,6 +516,7 @@ const doneIn = (list: typeof items) =>
   const addedKey = `${prefix}-added`
   const commentsKey = `${prefix}-comments`
   const doneKey = `${prefix}-done`
+  const hiddenStagesKey = `${prefix}-hidden-stages`
   const hideKey = `${prefix}-hide-done`
   const stagesKey = `${prefix}-stages`
 
@@ -480,6 +550,9 @@ const doneIn = (list: typeof items) =>
     "[data-copy-fallback]",
   )!
   const search = root.querySelector<HTMLInputElement>("#checks-search")!
+  const sectionFilter = root.querySelector<HTMLSelectElement>(
+    "#checks-filter-section",
+  )!
   const stageInputs = [
     ...root.querySelectorAll<HTMLInputElement>(".review-stages input"),
   ]
@@ -533,6 +606,12 @@ const doneIn = (list: typeof items) =>
       item.toggleAttribute("data-answered", Boolean(comment))
       item.toggleAttribute("data-marked", changed(item) || Boolean(comment))
       item.querySelector("[data-comment-preview]")!.textContent = comment
+      item
+        .querySelector("[data-accept]")
+        ?.setAttribute(
+          "aria-pressed",
+          String(comment === item.dataset.checkRecommended),
+        )
       for (const button of item.querySelectorAll<HTMLElement>(
         "[data-quick-reply]",
       )) {
@@ -644,8 +723,21 @@ const doneIn = (list: typeof items) =>
         : `${current}\n${reply}`
     field.dispatchEvent(new Event("input", { bubbles: true }))
     comments.saveAll()
+  }
+
+  const reply = (item: HTMLElement, text: string) => {
+    quickReply(item, text)
     status.set(
-      `${field.value ? "Replied to" : "Removed the reply to"} ${toggleOf(item).textContent!.trim()}.`,
+      `${fieldOf(item).value ? "Replied to" : "Removed the reply to"} ${toggleOf(item).textContent!.trim()}.`,
+    )
+  }
+
+  const accept = (item: HTMLElement) => {
+    const recommended = item.dataset.checkRecommended
+    if (!recommended) return
+    quickReply(item, recommended)
+    status.set(
+      `${fieldOf(item).value === recommended ? "Accepted" : "Took back"}: ${recommended}`,
     )
   }
 
@@ -654,9 +746,12 @@ const doneIn = (list: typeof items) =>
       "[data-quick-reply]",
     )) {
       button.addEventListener("click", () =>
-        quickReply(item, button.dataset.quickReply!),
+        reply(item, button.dataset.quickReply!),
       )
     }
+    item
+      .querySelector("[data-accept]")
+      ?.addEventListener("click", () => accept(item))
   }
 
   const searchTexts = new Map(
@@ -664,7 +759,11 @@ const doneIn = (list: typeof items) =>
       item,
       [
         toggleOf(item).textContent,
-        item.querySelector(".todo-notes")?.textContent ?? "",
+        ...[
+          ...item.querySelectorAll(
+            ".checks-summary, .todo-notes, .review-recommended",
+          ),
+        ].map((part) => part.textContent),
       ]
         .join(" ")
         .toLowerCase(),
@@ -676,50 +775,106 @@ const doneIn = (list: typeof items) =>
       stageInputs.filter((input) => input.checked).map((input) => input.value),
     )
 
+  const sectionOf = (item: HTMLElement) =>
+    sections.find((section) => section.contains(item))!
+
   const applyFilter = () => {
     const query = search.value.trim().toLowerCase()
     const shown = shownStages()
+    const wanted = sectionFilter.value
     const everything = !query && shown.size === stageInputs.length
     for (const item of items) {
       item.hidden =
+        Boolean(wanted && sectionOf(item).id !== wanted) ||
         !shown.has(stageOf(item)) ||
         Boolean(query && !searchTexts.get(item)!.includes(query))
     }
     for (const section of sections) {
       section.hidden =
-        !everything && itemsOf(section).every((item) => item.hidden)
+        Boolean(wanted && section.id !== wanted) ||
+        (!everything && itemsOf(section).every((item) => item.hidden))
     }
     empty.hidden = sections.some((section) => !section.hidden)
     highlightMatches(
       visibleItems().flatMap((item) => [
-        ...item.querySelectorAll(".review-toggle, .todo-notes"),
+        ...item.querySelectorAll(
+          ".review-toggle, .checks-summary, .todo-notes, .review-recommended",
+        ),
       ]),
       query,
     )
     updateExpandAll()
   }
 
+  const syncFiltersToUrl = () => {
+    const params = new URLSearchParams(location.search)
+    if (sectionFilter.value) params.set("section", sectionFilter.value)
+    else params.delete("section")
+    const shown = shownStages()
+    if (shown.size === stageInputs.length) params.delete("status")
+    else params.set("status", [...shown].join(","))
+    const query = params.toString()
+    history.replaceState(
+      null,
+      "",
+      `${location.pathname}${query ? `?${query}` : ""}${location.hash}`,
+    )
+  }
+
+  const saveFilters = () => {
+    const shown = shownStages()
+    write(
+      hiddenStagesKey,
+      stageInputs
+        .map((input) => input.value)
+        .filter((stage) => !shown.has(stage)),
+    )
+    syncFiltersToUrl()
+  }
+
   const showAll = () => {
     search.value = ""
+    sectionFilter.value = ""
     for (const input of stageInputs) input.checked = true
-    write(stagesKey, [...shownStages()])
+    saveFilters()
     applyFilter()
   }
 
-  const savedStages = read<string[] | undefined>(stagesKey, undefined)
-  const initialStages = new Set(
-    savedStages ??
-      stageInputs
+  const savedHidden = () => {
+    const hidden = read<string[] | undefined>(hiddenStagesKey, undefined)
+    if (hidden) return hidden
+    const shown = read<string[] | undefined>(stagesKey, undefined)
+    if (shown)
+      return ["doing", "done", "skipped", "todo"].filter(
+        (stage) => !shown.includes(stage),
+      )
+    return read(hideKey, false) ? ["done"] : []
+  }
+
+  const params = new URLSearchParams(location.search)
+  const hidden = params.has("status")
+    ? stageInputs
         .map((input) => input.value)
-        .filter((stage) => stage !== "done" || !read(hideKey, false)),
-  )
+        .filter((stage) => !params.get("status")!.split(",").includes(stage))
+    : savedHidden()
   for (const input of stageInputs) {
-    input.checked = initialStages.has(input.value)
+    input.checked = !hidden.includes(input.value)
     input.addEventListener("change", () => {
-      write(stagesKey, [...shownStages()])
+      saveFilters()
       applyFilter()
     })
   }
+  if (
+    [...sectionFilter.options].some(
+      (option) => option.value === params.get("section"),
+    )
+  )
+    sectionFilter.value = params.get("section")!
+  sectionFilter.addEventListener("change", () => {
+    syncFiltersToUrl()
+    applyFilter()
+  })
+  syncFiltersToUrl()
 
   search.addEventListener("input", applyFilter)
   root
@@ -895,28 +1050,57 @@ const doneIn = (list: typeof items) =>
   })
 
   let lastItem: HTMLElement | undefined
+  let openedByNext: HTMLElement | undefined
 
   const currentItem = () =>
     document.activeElement?.closest<HTMLElement>(".checks-item") ??
     (lastItem && !lastItem.hidden ? lastItem : undefined)
 
-  const goTo = (item: HTMLElement | undefined) => {
-    if (!item) return
+  const goTo = (item: HTMLElement, block: ScrollLogicalPosition) => {
     lastItem = item
-    item.scrollIntoView({ block: "nearest" })
+    item.scrollIntoView({ block })
     toggleOf(item).focus({ preventScroll: true })
+  }
+
+  const stillOpen = (item: HTMLElement) =>
+    !doneOf(item).checked &&
+    !commentOf(item) &&
+    ["doing", "follow-up", "todo"].includes(item.dataset.openStage!)
+
+  const nextOpen = () => {
+    const candidates = visibleItems().filter(stillOpen)
+    const current = currentItem()
+    const top = current ? current.getBoundingClientRect().top : 0
+    const next =
+      candidates.find(
+        (item) => item !== current && item.getBoundingClientRect().top > top,
+      ) ?? candidates.find((item) => item !== current)
+    if (!next) {
+      status.set("No open items.")
+      return
+    }
+    if (openedByNext && openedByNext !== next) setOpen(openedByNext, false)
+    if (!panels.get(next)!.isOpen()) {
+      setOpen(next, true)
+      openedByNext = next
+    }
+    goTo(next, "start")
   }
 
   const step = (direction: 1 | -1) => {
     const visible = visibleItems()
     const current = currentItem()
     const index = current ? visible.indexOf(current) : -1
-    goTo(
+    const item =
       visible[
         index < 0 ? (direction > 0 ? 0 : visible.length - 1) : index + direction
-      ],
-    )
+      ]
+    if (item) goTo(item, "nearest")
   }
+
+  root
+    .querySelector("#checks-next")!
+    .addEventListener("click", () => nextOpen())
 
   document.addEventListener("keydown", (event) => {
     if (shortcutsOff(event)) return
@@ -930,23 +1114,25 @@ const doneIn = (list: typeof items) =>
       return
     }
     const item = currentItem()
-    const reply = /^[1-9]$/.test(event.key)
+    const quick = /^[1-9]$/.test(event.key)
       ? item?.querySelectorAll<HTMLElement>("[data-quick-reply]")[
           Number(event.key) - 1
         ]
       : undefined
     if (event.key === "j") step(1)
     else if (event.key === "k") step(-1)
+    else if (event.key === "n") nextOpen()
     else if (event.key === "/") search.focus()
+    else if (event.key === "a" && item) accept(item)
     else if (event.key === "x" && item) doneOf(item).click()
     else if (event.key === "e" && item)
       setOpen(item, !panels.get(item)!.isOpen())
     else if (event.key === "c" && item) {
       setOpen(item, true)
       fieldOf(item).focus()
-    } else if (reply && item) {
+    } else if (quick && item) {
       setOpen(item, true)
-      quickReply(item, reply.dataset.quickReply!)
+      reply(item, quick.dataset.quickReply!)
     } else if (event.key === "p" && item?.querySelector(".checks-preview")) {
       setOpen(item, true)
       const preview = item.querySelector<HTMLDetailsElement>(".checks-preview")!
@@ -1049,9 +1235,14 @@ const doneIn = (list: typeof items) =>
       display: inline-flex;
     }
 
-    &[data-stage="done"] :global(.checks-stage-tag) {
+    &[data-stage="done"] :global(:is(.checks-accept, .checks-stage-tag)) {
       display: none;
     }
+  }
+
+  .checks-summary {
+    color: var(--ui-text-strong);
+    margin: 0;
   }
 
   .checks-new-list {

@@ -4,8 +4,10 @@ import opui from "../../packages/opui/package.json"
 import released from "./released-api.json"
 import { recommendationOf } from "../../src/utils/checklist"
 import {
+  installName,
   isUnreleased,
   newer,
+  npmTag,
   packageVersion,
   prerelease,
   publishedVersion,
@@ -73,6 +75,9 @@ test("reads the package and the released guards", () => {
       released.version,
       readFileSync("packages/opui/CHANGELOG.md", "utf8"),
     ),
+  )
+  expect(installName).toBe(
+    prerelease && unreleased ? `opui-css@${npmTag}` : "opui-css",
   )
 })
 

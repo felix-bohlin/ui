@@ -505,6 +505,10 @@ Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own
 #### Call a macro
 
 ```html
+---
+# index.njk
+layout: layout.njk
+---
 {% from "opui/index.njk" import Button %}
 
 {% call Button({ color: "primary", variant: "filled" }) %}Save{% endcall %}
@@ -1390,6 +1394,15 @@ import { Button } from "opui-css/vue"
 ##### [Theming](https://opui.dev/vue/guide/theming.md)
 
 ##### [Theme builder](https://opui.dev/theme-builder.md)
+
+In Nuxt, list `theme.css` in `css` after opui-css:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ["opui-css/css/imports.css", "~/theme.css"],
+})
+```
 
 Then pass its path to `npx opui-css check`, which finds a misspelled token or a value that does nothing. For ideas, try one of the [example themes](https://opui.dev/vue/guide/customizing.md#example-themes), loaded the same way:
 

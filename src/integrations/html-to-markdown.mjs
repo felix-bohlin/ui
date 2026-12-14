@@ -132,8 +132,8 @@ const HASH_LANGS = ["bash", "sh", "shell", "toml", "yaml", "yml", "zsh"]
  * @param {string} title
  */
 function withTitle(code, lang, title) {
-  if (lang === "astro" && code.startsWith("---\n")) {
-    return `---\n// ${title}\n${code.slice(4)}`
+  if (code.startsWith("---\n")) {
+    return `---\n${lang === "astro" ? "//" : "#"} ${title}\n${code.slice(4)}`
   }
   const comment =
     lang === "css"

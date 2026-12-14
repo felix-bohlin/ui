@@ -10,7 +10,9 @@
     {{- rest | opuiAttributes }}>
     {{- props.slots.start | safe }}
     {% if props.typing %}<div class="ui-content" role="status">
-      <span class="ui-sr-only">{{ caller() if caller }}</span>
+      <span class="ui-sr-only">
+        {{- caller() if caller -}}
+      </span>
     </div>{% else %}<div class="ui-content">
       {%- if props.author %}<p class="ui-header">{{ props.author }}</p>{% endif %}
       {{ caller() if caller }}
@@ -19,8 +21,12 @@
           {%- if props.time -%}
             <time{% if props.datetime != none %} datetime="{{ props.datetime }}"{% endif %}>
               {{- props.time }}</time>
-          {%- endif %}{% if props.slots.end != none %}<span class="ui-end">
-            {{- props.slots.end | safe }}</span>{% endif -%}
+          {%- endif %}
+          {% if props.slots.end != none -%}
+            <span class="ui-end">
+              {{- props.slots.end | safe -}}
+            </span>
+          {%- endif -%}
         </p>
       {%- endif -%}
     </div>{% endif %}

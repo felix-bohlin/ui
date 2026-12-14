@@ -617,6 +617,25 @@ test("the All tokens room resolves every token and takes a value", async ({
   ).toBeVisible()
 })
 
+test("the site loads the first web font of a stack past a font it doesn't ship, and none after a generic family", async ({
+  page,
+}) => {
+  await page.route("**/fontsource/css/**", (route) =>
+    route.fulfill({ body: "", contentType: "text/css" }),
+  )
+  await open(page)
+  await page.evaluate(() => {
+    window.themeUtils.applyThemeCss(null, "", {
+      "--ui-font-family-body": 'GTAArtDeco, "Crimson Pro", serif',
+      "--ui-font-family-heading": "system-ui, Lora, sans-serif",
+    })
+  })
+  await expect(
+    page.locator('link[href*="fontsource/css/crimson-pro"]'),
+  ).toHaveCount(4)
+  await expect(page.locator('link[href*="fontsource/css/lora"]')).toHaveCount(0)
+})
+
 test("a web font loads on the site and the export imports it", async ({
   page,
 }) => {

@@ -58,12 +58,15 @@ const skill = "npx opui-css skill"
   <div data-optional role="listitem">
     <h3>Optional: add the agent skill</h3>
     <p>
-      Working with an AI agent? This copies the opui skill into
-      <code>.claude/skills/opui</code>, so your agent knows the components and
-      the theme:
+      Working with an AI agent? This copies the opui skill into your project, so
+      your agent knows the components and the theme:
     </p>
     <Code code={skill} lang="sh" />
-    <p>For another agent, pass its skills folder with <code>--dir</code>.</p>
+    <p>
+      It writes <code>.agents/skills/opui</code>, which most agents read, and
+      <code>.claude/skills/opui</code> too in a Claude Code project. For another
+      agent, pass its skills folder with <code>--dir</code>.
+    </p>
   </div>
   <div role="listitem">
     <h3>

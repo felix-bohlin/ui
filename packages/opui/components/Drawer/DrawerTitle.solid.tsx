@@ -5,7 +5,7 @@ import { DEV, warnReplacedId } from "../dev"
 import type { DrawerTitleProps as Props } from "./types.solid"
 
 export default function DrawerTitle(props: Props) {
-  const rest = omit(props, "class", "id", "children")
+  const rest = omit(props, "id", "children")
   const drawer = useDrawerContext()
   if (DEV)
     untrack(() => {
@@ -13,7 +13,7 @@ export default function DrawerTitle(props: Props) {
     })
 
   return (
-    <h2 class={props.class} id={drawer?.titleId ?? props.id} {...rest}>
+    <h2 id={drawer?.titleId ?? props.id} {...rest}>
       {props.children}
     </h2>
   )

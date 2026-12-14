@@ -349,6 +349,14 @@
   }
 }
 
+.review-recommended {
+  background-color: oklch(from var(--ui-primary) l c h / 8%);
+  border-radius: var(--ui-radius);
+  font-size: var(--ui-font-size-small);
+  margin: 0;
+  padding: var(--size-2) var(--size-3);
+}
+
 .review-pressable[aria-pressed="true"] {
   background-color: var(--ui-primary);
   border-color: var(--ui-primary);

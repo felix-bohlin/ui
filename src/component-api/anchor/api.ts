@@ -14,6 +14,10 @@ export default {
       keys: ["Esc"],
     },
   ],
+  notes: {
+    react:
+      "Unsetting `positionArea` after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.",
+  },
   options: [
     {
       cssVar: "--ui-anchor-position-area",

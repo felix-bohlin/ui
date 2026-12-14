@@ -581,6 +581,62 @@ test("item keys follow the naming model", () => {
   ).toEqual([])
 })
 
+const dom = readFileSync("node_modules/typescript/lib/lib.dom.d.ts", "utf8")
+const nativeEvents = new Set(
+  [
+    "ElementEventMap",
+    "GlobalEventHandlersEventMap",
+    "HTMLElementEventMap",
+  ].flatMap((map) =>
+    [
+      ...(
+        dom.match(new RegExp(`interface ${map}\\b[^{]*\\{([^}]*)\\}`))?.[1] ??
+        ""
+      ).matchAll(/"([^"]+)":/g),
+    ].map(([, name]) => name),
+  ),
+)
+
+const eventProblems = (elements: NonNullable<ComponentApi["elements"]>) =>
+  elements.flatMap(({ members, tag }) =>
+    members
+      .filter(({ kind }) => kind === "event")
+      .flatMap(({ name }) => [
+        ...(name === name.toLowerCase()
+          ? []
+          : [
+              `${tag} ${name}: write the event in lowercase, since React and Svelte listen for an on<event> prop of a custom element as it is spelled`,
+            ]),
+        ...(nativeEvents.has(name)
+          ? [
+              `${tag} ${name}: native elements fire an event of this name, which bubbles to the same listeners and which React maps to its own: pick another`,
+            ]
+          : []),
+      ]),
+  )
+
+test("element events are lowercase and no native event name", () => {
+  expect(nativeEvents).toContain("select")
+  expect(eventProblems(apis.flatMap(({ elements = [] }) => elements))).toEqual(
+    [],
+  )
+  expect(
+    eventProblems([
+      {
+        members: [
+          { description: "", kind: "event", name: "Add" },
+          { description: "", kind: "event", name: "select" },
+          { description: "", kind: "method", name: "toggle()" },
+        ],
+        tag: "opui-sample",
+      },
+    ]),
+  ).toEqual([
+    "opui-sample Add: write the event in lowercase, since React and Svelte listen for an on<event> prop of a custom element as it is spelled",
+    "opui-sample select: native elements fire an event of this name, which bubbles to the same listeners and which React maps to its own: pick another",
+  ])
+})
+
 test.each([
   ["noBorder", true],
   ["gutterless", true],

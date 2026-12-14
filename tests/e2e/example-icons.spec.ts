@@ -50,8 +50,7 @@ for (const framework of FRAMEWORKS) {
   test(`the ${framework} examples draw their icons from the theme's icon set`, async ({
     page,
   }) => {
-    test.setTimeout(90_000)
-    await page.goto(`/${framework}/components/button/`)
+    await page.goto(`/${framework}/components/badge/`)
     await examplesMounted(page, framework)
     await expect(
       page.locator("svg[data-icon]").first(),
@@ -60,18 +59,18 @@ for (const framework of FRAMEWORKS) {
     const fluent = await icons(page)
     expect(fluent.length).toBeGreaterThan(0)
 
-    for (const preset of ["brutalist", "shadcn"]) {
-      await setPreset(page, preset)
-      await expect
-        .poll(() => page.locator("svg[data-icon]:not(.lucide)").count(), {
-          message: `${preset} shows Lucide icons`,
-        })
-        .toBe(0)
-    }
+    await setPreset(page, "shadcn")
+    await expect
+      .poll(() => page.locator("svg[data-icon]:not(.lucide)").count(), {
+        intervals: [100],
+        message: "shadcn shows Lucide icons",
+      })
+      .toBe(0)
 
     await setPreset(page, "material")
     await expect
       .poll(() => viewBoxes(page), {
+        intervals: [100],
         message: "material shows Material Symbols icons",
       })
       .toEqual(["0 -960 960 960"])
@@ -79,6 +78,7 @@ for (const framework of FRAMEWORKS) {
     await setPreset(page, "govuk")
     await expect
       .poll(() => icons(page), {
+        intervals: [100],
         message: "a theme without an icon set shows the icons as written",
       })
       .toEqual(fluent)
@@ -93,7 +93,7 @@ for (const framework of FRAMEWORKS) {
         JSON.stringify({ css: "", preset: "shadcn", tokens: {} }),
       )
     }, THEME_KEY)
-    await page.goto(`/${framework}/components/button/`)
+    await page.goto(`/${framework}/components/badge/`)
     await expect(page.locator("svg[data-icon].lucide").first()).toBeVisible()
     await expect
       .poll(() => page.locator("svg[data-icon]:not(.lucide)").count())

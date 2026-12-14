@@ -87,7 +87,7 @@ export default function App() {
 }
 ```
 
-Containers take parts, such as `CardHeader` and `DialogFooter`. Other slots are props: `children`, and camelCased names such as `endText`. Form controls take the native `value`/`defaultValue`, `checked`/`defaultChecked` and `onChange` props, and Rating, Tabs and ToggleGroup report a choice with `onValueChange(value)`. Components that need context, state or effects (Callout, CharacterCount, Copy, Dialog, Drawer, FieldLegend, Fieldset, FileUpload, Menu, PasswordToggle, Rating, Reactions, SelectAll, SortableTable, StepButton, Tabs, Toaster, ToggleButton and ToggleGroup, and the CheckboxInput part) are marked `"use client"`; the rest also render as React Server Components.
+Containers take parts, such as `CardHeader` and `DialogFooter`. Other slots are props: `children`, and camelCased names such as `endText`. Form controls take the native `value`/`defaultValue`, `checked`/`defaultChecked` and `onChange` props, and Rating, Tabs and ToggleGroup report a choice with `onValueChange(value)`. Components that need context, state or effects (Callout, CharacterCount, Combobox, Copy, Dialog, Drawer, FieldLegend, Fieldset, FileUpload, Menu, PasswordToggle, Rating, Reactions, SelectAll, SortableTable, StepButton, Tabs, Toaster, ToggleButton and ToggleGroup, and the CheckboxInput part) are marked `"use client"`; the rest also render as React Server Components.
 
 ### Solid components
 
@@ -211,7 +211,7 @@ Optional, for working with an AI agent. The package ships an agent skill in `ski
 npx opui-css skill
 ```
 
-It writes `.claude/skills/opui` and prints the version it copied. Pass `--dir <path>` to copy it into another agent's skills folder (`<path>/opui`), and `--force` to replace an older copy after an upgrade. Without the command: `mkdir -p .claude/skills && cp -r node_modules/opui-css/skills/opui .claude/skills/opui`.
+It writes `.agents/skills/opui`, which most agents read (Codex, Cursor, GitHub Copilot and Gemini CLI among them), and prints the version it copied. Claude Code reads only `.claude/skills`, so in a project with a `.claude` folder or a `CLAUDE.md` it writes `.claude/skills/opui` too. Pass `--dir <path>` to copy it into another agent's skills folder (`<path>/opui`) instead, and `--force` to replace an older copy after an upgrade. Without the command: `mkdir -p .agents/skills && cp -r node_modules/opui-css/skills/opui .agents/skills/opui`.
 
 The docs are also available as [llms.txt](https://opui.dev/llms.txt), and every docs page has a Markdown version, e.g. [/html/components/button.md](https://opui.dev/html/components/button.md).
 
@@ -293,8 +293,8 @@ The `.d.ts` files work with TypeScript 6 and 7. The TypeScript version a project
 - Astro: `astro check` (`@astrojs/check` 0.9) runs on TypeScript 6, not on 7.
 - React: `tsc` on TypeScript 6 or 7.
 - Solid: `tsc` on TypeScript 6 or 7, with `jsxImportSource: "@solidjs/web"`.
-- Svelte: `svelte-check` 4.7 runs on TypeScript 6. For TypeScript 7, install it next to TypeScript 6 (`npm install -D typescript@6 @typescript/native@npm:typescript@7`) and run `svelte-check --tsgo`.
-- Vue: `vue-tsc` checks the `.vue` files, and vue-tsc 3.3 runs on TypeScript 6, not on 7. Vue needs the TypeScript version vue-tsc supports.
+- Svelte: `svelte-check` 4.8 runs on TypeScript 6. For TypeScript 7, install it next to TypeScript 6 (`npm install -D typescript@6 @typescript/native@npm:typescript@7`) and run `svelte-check --tsgo`.
+- Vue: `vue-tsc` checks the `.vue` files, and vue-tsc 3.4 runs on TypeScript 6, not on 7. Vue needs the TypeScript version vue-tsc supports.
 
 The Astro components import their `.ts` sources, which your `tsconfig.json` type-checks with your own `compilerOptions`. They are checked with `strict: true`, `verbatimModuleSyntax` and `isolatedModules`. `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess` aren't checked, so they can report errors in the package, and `skipLibCheck` doesn't skip its `.ts` files. They need `moduleResolution: "bundler"`, which Astro's `tsconfig.json` presets set: the sources import without file extensions, so with `"node16"` or `"nodenext"` the props aren't checked.
 

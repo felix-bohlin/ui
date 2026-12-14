@@ -14,6 +14,7 @@ import {
   imageComparator,
   passingBaselines,
   report,
+  themeNames,
 } from "../../scripts/baseline-changes.mjs"
 
 const sha = (content: string) =>
@@ -203,8 +204,56 @@ describe("commitMessage", () => {
         "light: 1 changed, 1 removed",
         "Moves 1 baselines from plain PNGs to Git LFS pointers.",
         "",
+        "Light and dark together, per area:",
+        "examples: 1 added, 1 changed, 1 removed",
+        "",
       ].join("\n"),
     )
+  })
+
+  test("counts the changes per example theme and per other area", () => {
+    const themed = compareBaselines(
+      {
+        "dark/themes-vice-city-stress-forms-A.png": plain("a"),
+        "light/blocks-article-390.png": plain("b"),
+        "light/themes-brutalist-stress-forms-A.png": plain("c"),
+      },
+      {
+        "dark/icons-lucide-stress-forms-A.png": plain("d"),
+        "dark/themes-vice-city-stress-forms-A.png": plain("e"),
+        "light/blocks-article-390.png": plain("f"),
+        "light/button-Basics.png": plain("g"),
+        "light/stress-forms-A.png": plain("h"),
+        "light/themes-brutalist-stress-forms-A.png": plain("i"),
+        "light/themes-vice-stress-forms-A.png": plain("j"),
+      },
+    )
+    expect(
+      commitMessage(themed, ["brutalist", "vice", "vice-city"])
+        .split("\n")
+        .slice(6),
+    ).toEqual([
+      "Light and dark together, per area:",
+      "blocks: 1 changed",
+      "brutalist theme: 1 changed",
+      "examples: 1 added",
+      "icons: 1 added",
+      "stress pages: 1 added",
+      "vice theme: 1 added",
+      "vice-city theme: 1 changed",
+      "",
+    ])
+    expect(
+      report(themed, { themes: ["brutalist", "vice", "vice-city"] }),
+    ).toContain(
+      "Per area, light and dark together: blocks (1 changed), brutalist theme (1 changed), examples (1 added)",
+    )
+  })
+
+  test("reads the example themes from the themes folder", () => {
+    expect(themeNames()).toContain("brutalist")
+    expect(themeNames()).toContain("vice-city")
+    expect(themeNames(path.join(tmpdir(), "opui-no-themes-here"))).toEqual([])
   })
 
   test("says when no image changed", () => {
@@ -259,11 +308,11 @@ describe("report", () => {
     const short = report(result, {
       after,
       before,
-      limit: 400,
+      limit: 500,
       more: "See the run.",
       repository,
     })
-    expect(short.length).toBeLessThanOrEqual(400)
+    expect(short.length).toBeLessThanOrEqual(500)
     expect(short).toMatch(/\n\d more not listed\. See the run\.\n$/)
   })
 })

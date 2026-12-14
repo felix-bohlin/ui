@@ -6,6 +6,7 @@ import {
   pageLinksOf,
   parseChecklist,
   previewOf,
+  recommendationOf,
 } from "../../src/utils/checklist"
 
 const item = (text: string) => ({ kind: "item" as const, level: 0, text })
@@ -35,6 +36,10 @@ describe("outcomeOf", () => {
       "Update: tag b66be4df",
       { label: "Update", text: "tag b66be4df", tone: "progress" },
     ],
+    [
+      "Update (2026-12-11): rc.7 is out",
+      { label: "Update (2026-12-11)", text: "rc.7 is out", tone: "progress" },
+    ],
     ["rc.1: fails", { label: "rc.1", text: "fails", tone: "release" }],
     [
       "Explained: the page says so",
@@ -58,6 +63,7 @@ describe("outcomeOf", () => {
     "Limitations: Vue warns",
     "Five target the branch",
     "Still open in Firefox: the tooltip",
+    "Update (soon): the tooltip",
     "Replaces: the prose in the guide",
   ])("leaves %s alone", (text) => {
     expect(outcomeOf(text)).toBeUndefined()
@@ -88,6 +94,25 @@ describe("openStageOf", () => {
     )
   })
 
+  test("a reply as the last note waits for an agent", () => {
+    expect(
+      openStageOf([
+        item("Skipped."),
+        { kind: "comment", level: 0, text: "do it after all" },
+      ]),
+    ).toBe("waiting")
+  })
+
+  test("a note after the reply is a follow-up", () => {
+    expect(
+      openStageOf([
+        item("Check the console."),
+        { kind: "comment", level: 0, text: "do it" },
+        item("Still open: the console after the deploy."),
+      ]),
+    ).toBe("follow-up")
+  })
+
   test("nested notes are not outcomes", () => {
     expect(
       openStageOf([
@@ -109,6 +134,40 @@ describe("previewOf", () => {
     ).toEqual({ label: "Still open", text: "the console.", tone: "open" })
   })
 
+  test("shows the reply that waits for an agent", () => {
+    expect(
+      previewOf([
+        item("Started: a draft."),
+        { kind: "comment", level: 0, text: "do it" },
+        { kind: "comment", level: 0, text: "with [links](/blog/)" },
+      ]),
+    ).toEqual({ label: "Your reply", text: "do it with links", tone: "you" })
+  })
+
+  test("shows the first note after a reply", () => {
+    expect(
+      previewOf([
+        item("Started: a draft."),
+        { kind: "comment", level: 0, text: "do it" },
+        item("The search console needs the deploy."),
+      ]),
+    ).toEqual({
+      label: undefined,
+      text: "The search console needs the deploy.",
+      tone: undefined,
+    })
+  })
+
+  test("shows the summary before the first note", () => {
+    expect(
+      previewOf([item("Read the page again.")], "Proofread the [guide](/g/)."),
+    ).toEqual({
+      label: undefined,
+      text: "Proofread the guide.",
+      tone: undefined,
+    })
+  })
+
   test("falls back to the first note without its links", () => {
     expect(
       previewOf([
@@ -119,6 +178,46 @@ describe("previewOf", () => {
       label: undefined,
       text: "Read the page again.",
       tone: undefined,
+    })
+  })
+})
+
+describe("recommendationOf", () => {
+  const replies = ["Do it", "Skip"]
+
+  test("takes the first top-level note that names a reply", () => {
+    expect(
+      recommendationOf(
+        {
+          notes: [
+            item("Recommended: Skip. Nobody asked for it."),
+            item("Recommended: Do it."),
+            item("Five pull requests."),
+          ],
+        },
+        replies,
+      ),
+    ).toEqual({
+      notes: [item("Recommended: Do it."), item("Five pull requests.")],
+      recommended: { action: "Skip", reason: "Nobody asked for it." },
+    })
+  })
+
+  test("keeps a recommendation the TODO.md parser took when it's a reply", () => {
+    const recommended = { action: "Explain further" }
+    expect(
+      recommendationOf({ notes: [], recommended }, ["Explain further"]),
+    ).toEqual({ notes: [], recommended })
+  })
+
+  test("leaves a reply the page doesn't offer in the notes", () => {
+    const notes = [
+      item("Recommended: Fix it. It is small."),
+      { kind: "item" as const, level: 1, text: "Recommended: Do it" },
+    ]
+    expect(recommendationOf({ notes }, replies)).toEqual({
+      notes,
+      recommended: undefined,
     })
   })
 })
@@ -152,6 +251,28 @@ describe("pageLinksOf", () => {
       ]),
     ).toEqual([])
   })
+})
+
+test("parseChecklist reads the summary and the recommended reply", () => {
+  const [parsed] = parseChecklist(
+    [
+      "## Launch",
+      "",
+      "- [ ] Write the post",
+      "  - Summary: A post that says what changed.",
+      "  - Recommended: Explain further. Nobody has read the draft.",
+      "  - The draft is in the blog folder.",
+    ].join("\n"),
+    ["Do it", "Explain further"],
+  ).sections[0].items
+
+  expect(parsed.summary).toBe("A post that says what changed.")
+  expect(parsed.recommended).toEqual({
+    action: "Explain further",
+    reason: "Nobody has read the draft.",
+  })
+  expect(parsed.notes).toEqual([item("The draft is in the blog folder.")])
+  expect(parsed.preview.text).toBe("A post that says what changed.")
 })
 
 test("parseChecklist keys items by headline and marks checked ones done", () => {

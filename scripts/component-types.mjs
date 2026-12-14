@@ -5,6 +5,7 @@ import { slotProp } from "../src/component-api/frameworks.ts"
 import { bindingOf } from "./component-models.mjs"
 import {
   REACT_ATTRIBUTE_NAMES,
+  attributeValuesOf,
   propsOf,
   reactAttributeName,
 } from "./example-react-props.mjs"
@@ -12,10 +13,12 @@ import {
   at,
   byName,
   containsKind,
+  isArrayType,
   positionOf,
   propKey,
   root,
   sourceFileOf,
+  unionMembers,
   unsupported,
 } from "./component-shared.mjs"
 
@@ -194,9 +197,78 @@ const replacing = (node, text) => ({
 
 const appending = (node, text) => ({ end: node.end, start: node.end, text })
 
-const declaredAttributes = (element, keys) => {
-  const attributes = propsOf("solid", JSON.parse(element), false)
-  return attributes ? keys.filter((key) => attributes.has(key)) : []
+const keyTypes = (node, key, aliases) => {
+  const types = []
+  const visit = (child) => {
+    if (
+      ts.isPropertySignature(child) &&
+      child.name.getText().replace(/^["']|["']$/g, "") === key
+    ) {
+      if (child.type) types.push(child.type)
+      return
+    }
+    if (
+      ts.isTypeReferenceNode(child) &&
+      aliases.some((alias) => alias.name.text === child.typeName.getText())
+    ) {
+      visit(
+        aliases.find((alias) => alias.name.text === child.typeName.getText())
+          .type,
+      )
+      return
+    }
+    ts.forEachChild(child, visit)
+  }
+  visit(node)
+  return types
+}
+
+const holds = (values, node) => {
+  if (ts.isParenthesizedTypeNode(node)) return holds(values, node.type)
+  if (ts.isUnionTypeNode(node)) {
+    return node.types.every((type) => holds(values, type))
+  }
+  if (node.kind === ts.SyntaxKind.NeverKeyword) return true
+  if (node.kind === ts.SyntaxKind.BooleanKeyword) {
+    return values.wide.has("boolean")
+  }
+  if (node.kind === ts.SyntaxKind.StringKeyword)
+    return values.wide.has("string")
+  if (node.kind === ts.SyntaxKind.NumberKeyword)
+    return values.wide.has("number")
+  if (ts.isLiteralTypeNode(node)) {
+    const { literal } = node
+    if (ts.isStringLiteral(literal)) {
+      return values.wide.has("string") || values.literals.has(literal.text)
+    }
+    if (ts.isNumericLiteral(literal)) {
+      return (
+        values.wide.has("number") || values.literals.has(Number(literal.text))
+      )
+    }
+    if (literal.kind === ts.SyntaxKind.TrueKeyword) {
+      return values.literals.has(true)
+    }
+    if (literal.kind === ts.SyntaxKind.FalseKeyword) {
+      return values.literals.has(false)
+    }
+  }
+  return false
+}
+
+const declaredAttributes = (element, keys, base, aliases) => {
+  const tag = JSON.parse(element)
+  const attributes = propsOf("solid", tag, false)
+  return attributes
+    ? keys.filter((key) => {
+        if (!attributes.has(key)) return false
+        const values = attributeValuesOf("solid", tag, key)
+        return (
+          !values ||
+          !keyTypes(base, key, aliases).every((type) => holds(values, type))
+        )
+      })
+    : []
 }
 
 const omitted = (framework, element, keys, others = []) =>
@@ -649,6 +721,8 @@ export const toTypes = (types, components) => {
                       ? declaredAttributes(
                           tag ? JSON.stringify(tag) : ref.element,
                           known,
+                          baseAliasOf(types, name)?.type,
+                          types.baseAliases,
                         )
                       : []),
                   ]
@@ -977,6 +1051,24 @@ export const toTypes = (types, components) => {
   const extrasByAlias = new Map(
     propsAliases.map((alias) => [alias.name, extrasOf(alias)]),
   )
+  const publicModelType = (name) => {
+    const component = componentOf(name)
+    const model = modelOf(component)
+    if (!model) return []
+    const { declares, generic } = bindingNamed(component).vue
+    if (declares.length === 0) return []
+    if (!generic) {
+      return [
+        `export type ${name}WithModel = ${name} & { modelValue?: ${model.type} }`,
+      ]
+    }
+    const members = unionMembers(model.type)
+    const single = members.filter((member) => !isArrayType(member))
+    const multiple = members.filter(isArrayType)
+    return [
+      `export type ${name}WithModel =\n  | (${name} & { modelValue?: ${single.join(" | ")}; multiple?: false })\n  | (${name} & { modelValue?: ${multiple.join(" | ")}; multiple: true })`,
+    ]
+  }
   const vueAliases = aliases
     .toSorted((a, b) => byName(a.name, b.name))
     .map((alias) => {
@@ -1027,7 +1119,10 @@ export const toTypes = (types, components) => {
         ...withoutAttributes,
         ...(extras.length ? [`{ ${extras.join("; ")} }`] : []),
       ]
-      return `export type ${name} = ${parts.length ? parts.join(" & ") : "{}"}`
+      return [
+        `export type ${name} = ${parts.length ? parts.join(" & ") : "{}"}`,
+        ...publicModelType(name),
+      ].join("\n\n")
     })
   const vueTypeImports = [
     ...(linking ? ["Component"] : []),

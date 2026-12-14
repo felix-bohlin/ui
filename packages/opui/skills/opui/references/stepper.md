@@ -19,7 +19,7 @@ A list of steps that shows where someone is in a flow, like a checkout.
 - `completeLabel`: `string`, default `", completed"`. Screen reader text after the label of a complete step in `items`.
 - `current`: `number`. The index of the current step in `items`, from 0. The steps before it are complete.
 - `errorLabel`: `string`, default `", error"`. Screen reader text after the label of a step with an error in `items`.
-- `items`: `StepperItemProps[]`. The steps, as `{ completeLabel, current, description, errorLabel, href, label, state }` objects. A step's own `state` wins over the `complete` the stepper and `current` give it.
+- `items`: `StepperItemProps[]`. The steps, as `{ as, completeLabel, current, description, errorLabel, href, label, state }` objects. A step's own `state` wins over the `complete` the stepper and `current` give it.
 - `orientation`: `"auto"` (default), `"horizontal"` (`.ui-horizontal`), `"vertical"` (`.ui-vertical`). The orientation of the element. `auto` stacks the steps below `32rem`.
 - `size`: `"medium"` (default), `"small"` (`.ui-small`). The size of the element.
 
@@ -42,6 +42,9 @@ A list of steps that shows where someone is in a flow, like a checkout.
 
 ### Props and modifiers
 
+- `as` (React): `ComponentType<any>`. The link component of your router for the link of a step with `href`, such as Next's `Link`, which gets the `href`. Without it the link is an `<a>`.
+- `as` (Solid): `Component<any>`. The link component of your router for the link of a step with `href`, such as Solid Router's `A`, which gets the `href`. Without it the link is an `<a>`.
+- `as` (Vue): `Component`. The link component of your router for the link of a step with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Without it the link is an `<a>`.
 - `completeLabel`: `string`, default `", completed"`. Screen reader text after the label of a complete step.
 - `current`: `boolean`, `[aria-current="step"]`. Marks the current step. The steps before it show as complete, with or without `.ui-state-complete`.
 - `description`: `string`. A short line under the label.

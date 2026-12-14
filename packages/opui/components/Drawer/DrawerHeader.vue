@@ -3,14 +3,18 @@ import { computed, inject } from "vue"
 import { TrimmedSlot } from "../whitespace.vue"
 import Button from "../Button/Button.vue"
 import { DrawerKey } from "./context.vue"
-import { DEV, warnMissingCloseTarget } from "../dev"
+import { DEV, warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
 import type {
   DrawerHeaderProps as Props,
   DrawerHeaderSlots,
 } from "./types.vue-props"
 
-const { closeButton, closeLabel = "Close", commandfor } = defineProps<Props>()
-defineSlots<DrawerHeaderSlots>()
+const {
+  closeButton = undefined,
+  closeLabel = "Close",
+  commandfor,
+} = defineProps<Props>()
+const slots = defineSlots<DrawerHeaderSlots>()
 
 const drawer = inject(DrawerKey, undefined)
 
@@ -18,6 +22,9 @@ const target = computed(() => commandfor ?? drawer?.id)
 
 if (DEV && closeButton)
   warnMissingCloseTarget("DrawerHeader", target.value, "Drawer")
+
+if (DEV && closeButton === undefined)
+  warnIgnoredCloseIcon("DrawerHeader", slots["close-icon"])
 </script>
 
 <template>
@@ -29,7 +36,8 @@ if (DEV && closeButton)
       :commandfor="target"
       round
       size="small"
-      ><slot v-if="$slots['close-icon']" name="close-icon"></slot>
+    >
+      <slot v-if="$slots['close-icon']" name="close-icon"></slot>
       <svg
         v-else
         aria-hidden="true"
@@ -37,7 +45,7 @@ if (DEV && closeButton)
         width="32"
         height="32"
         viewBox="0 0 32 32"
-      ></svg
-    ></Button>
+      ></svg>
+    </Button>
   </div>
 </template>

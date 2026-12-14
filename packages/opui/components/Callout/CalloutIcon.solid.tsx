@@ -5,7 +5,7 @@ import { useCalloutContext } from "./context.solid"
 import type { CalloutIconProps as Props } from "./types.solid"
 
 export default function CalloutIcon(props: Props) {
-  const rest = omit(props, "class")
+  const rest = omit(props)
   const callout = useCalloutContext()
   const severity = () => callout?.severity
 
@@ -14,7 +14,6 @@ export default function CalloutIcon(props: Props) {
       {severity() && severity() !== "neutral" && (
         <svg
           aria-hidden="true"
-          class={props.class}
           xmlns="http://www.w3.org/2000/svg"
           width="32"
           height="32"

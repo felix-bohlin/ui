@@ -8,6 +8,11 @@ import AvatarReact from "../../packages/opui/components/Avatar/Avatar.react"
 import AvatarSolid from "../../packages/opui/components/Avatar/Avatar.solid"
 import AvatarSvelte from "../../packages/opui/components/Avatar/Avatar.svelte"
 import AvatarVue from "../../packages/opui/components/Avatar/Avatar.vue"
+import CalloutAstro from "../../packages/opui/components/Callout/Callout.astro"
+import CalloutReact from "../../packages/opui/components/Callout/Callout.react"
+import CalloutSolid from "../../packages/opui/components/Callout/Callout.solid"
+import CalloutSvelte from "../../packages/opui/components/Callout/Callout.svelte"
+import CalloutVue from "../../packages/opui/components/Callout/Callout.vue"
 import CheckboxAstro from "../../packages/opui/components/Checkbox/Checkbox.astro"
 import CheckboxReact from "../../packages/opui/components/Checkbox/Checkbox.react"
 import CheckboxSolid from "../../packages/opui/components/Checkbox/Checkbox.solid"
@@ -464,6 +469,53 @@ describe("DialogTitle, DrawerTitle and FieldLegend ids", () => {
   )
 })
 
+const ICON = '<svg aria-hidden="true"></svg>'
+
+const CALLOUT: Record<ComponentFramework, unknown> = {
+  astro: CalloutAstro,
+  nunjucks: "Callout",
+  react: CalloutReact,
+  solid: CalloutSolid,
+  svelte: CalloutSvelte,
+  vue: CalloutVue,
+}
+
+describe("Callout", () => {
+  test.each(FRAMEWORKS)(
+    "%s doesn't warn with a close button and its icon",
+    async (framework) => {
+      await render[framework](
+        CALLOUT[framework],
+        { closeButton: true },
+        { "close-icon": ICON },
+      )
+      expect(warnings()).toEqual([])
+    },
+  )
+
+  test.each(FRAMEWORKS)(
+    "%s warns when a close icon is passed without closeButton",
+    async (framework) => {
+      await render[framework](CALLOUT[framework], {}, { "close-icon": ICON })
+      expect(warnings()).toEqual([
+        "[OPUI Callout] The close icon is ignored without `closeButton`, since it only shows in the close button. Set `closeButton` to add the button.",
+      ])
+    },
+  )
+
+  test.each(FRAMEWORKS)(
+    "%s doesn't warn about a close icon when closeButton is false",
+    async (framework) => {
+      await render[framework](
+        CALLOUT[framework],
+        { closeButton: false },
+        { "close-icon": ICON },
+      )
+      expect(warnings()).toEqual([])
+    },
+  )
+})
+
 const DIALOG_HEADER: Record<ComponentFramework, unknown> = {
   astro: DialogHeaderAstro,
   nunjucks: "DialogHeader",
@@ -505,6 +557,32 @@ describe("DialogHeader", () => {
       expect(warnings()).toEqual([])
     },
   )
+
+  test.each(FRAMEWORKS)(
+    "%s warns when a close icon is passed without closeButton",
+    async (framework) => {
+      await render[framework](
+        DIALOG_HEADER[framework],
+        {},
+        { "close-icon": ICON },
+      )
+      expect(warnings()).toEqual([
+        "[OPUI DialogHeader] The close icon is ignored without `closeButton`, since it only shows in the close button. Set `closeButton` to add the button.",
+      ])
+    },
+  )
+
+  test.each(FRAMEWORKS)(
+    "%s doesn't warn about a close icon when closeButton is false",
+    async (framework) => {
+      await render[framework](
+        DIALOG_HEADER[framework],
+        { closeButton: false },
+        { "close-icon": ICON },
+      )
+      expect(warnings()).toEqual([])
+    },
+  )
 })
 
 const DRAWER_HEADER: Record<ComponentFramework, unknown> = {
@@ -543,6 +621,32 @@ describe("DrawerHeader", () => {
     "%s doesn't warn without a close button",
     async (framework) => {
       await render[framework](DRAWER_HEADER[framework], {})
+      expect(warnings()).toEqual([])
+    },
+  )
+
+  test.each(FRAMEWORKS)(
+    "%s warns when a close icon is passed without closeButton",
+    async (framework) => {
+      await render[framework](
+        DRAWER_HEADER[framework],
+        {},
+        { "close-icon": ICON },
+      )
+      expect(warnings()).toEqual([
+        "[OPUI DrawerHeader] The close icon is ignored without `closeButton`, since it only shows in the close button. Set `closeButton` to add the button.",
+      ])
+    },
+  )
+
+  test.each(FRAMEWORKS)(
+    "%s doesn't warn about a close icon when closeButton is false",
+    async (framework) => {
+      await render[framework](
+        DRAWER_HEADER[framework],
+        { closeButton: false },
+        { "close-icon": ICON },
+      )
       expect(warnings()).toEqual([])
     },
   )

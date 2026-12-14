@@ -96,25 +96,61 @@ export const compareBaselines = (before, after) => {
 
 const projectOf = (file) => file.split("/")[0]
 
-export const byProject = (result) =>
-  [...new Set(STATUSES.flatMap((status) => result[status].map(projectOf)))]
+const AREAS = [
+  ["blocks-", "blocks"],
+  ["icons-", "icons"],
+  ["stress-", "stress pages"],
+]
+
+export const themeNames = (
+  dir = fileURLToPath(new URL("../packages/opui/themes", import.meta.url)),
+) =>
+  existsSync(dir)
+    ? readdirSync(dir)
+        .filter((file) => file.endsWith(".css"))
+        .map((file) => file.slice(0, -".css".length))
+        .toSorted()
+    : []
+
+export const areaOf = (file, themes) => {
+  const name = file.slice(file.indexOf("/") + 1)
+  const theme = themes
+    .toSorted((a, b) => b.length - a.length)
+    .find((candidate) => name.startsWith(`themes-${candidate}-`))
+  if (theme) return `${theme} theme`
+  return AREAS.find(([prefix]) => name.startsWith(prefix))?.[1] ?? "examples"
+}
+
+const grouped = (result, keyOf) =>
+  [...new Set(STATUSES.flatMap((status) => result[status].map(keyOf)))]
     .toSorted()
-    .map((project) => ({
-      project,
+    .map((key) => ({
+      key,
       ...Object.fromEntries(
         STATUSES.map((status) => [
           status,
-          result[status].filter((file) => projectOf(file) === project),
+          result[status].filter((file) => keyOf(file) === key),
         ]),
       ),
     }))
+
+export const byProject = (result) =>
+  grouped(result, projectOf).map(({ key, ...changes }) => ({
+    project: key,
+    ...changes,
+  }))
+
+export const byArea = (result, themes = themeNames()) =>
+  grouped(result, (file) => areaOf(file, themes)).map(
+    ({ key, ...changes }) => ({ area: key, ...changes }),
+  )
 
 const counts = (changes) =>
   STATUSES.filter((status) => changes[status].length > 0)
     .map((status) => `${changes[status].length} ${status}`)
     .join(", ")
 
-export const commitMessage = (result) => {
+export const commitMessage = (result, themes = themeNames()) => {
   const body = byProject(result).map(
     (changes) => `${changes.project}: ${counts(changes)}`,
   )
@@ -123,9 +159,15 @@ export const commitMessage = (result) => {
       `Moves ${result.converted} baselines from plain PNGs to Git LFS pointers.`,
     )
   }
+  const areas = byArea(result, themes).map(
+    (changes) => `${changes.area}: ${counts(changes)}`,
+  )
   return [
     `chore: update visual snapshots (${counts(result) || "no image changed"})`,
     ...(body.length > 0 ? ["", ...body] : []),
+    ...(areas.length > 0
+      ? ["", "Light and dark together, per area:", ...areas]
+      : []),
     "",
   ].join("\n")
 }
@@ -142,6 +184,7 @@ export const report = (result, options) => {
     limit = Infinity,
     more = "",
     repository,
+    themes = themeNames(),
   } = options ?? {}
   const listed = STATUSES.reduce(
     (sum, status) => sum + result[status].length,
@@ -159,6 +202,13 @@ export const report = (result, options) => {
       ? `Changed by content${commit}: ${counts(result)}, ${result.unchanged} unchanged.`
       : `Nothing changed by content${commit}: ${result.unchanged} unchanged.`,
   ]
+  const areas = byArea(result, themes)
+  if (areas.length > 0) {
+    head.push(
+      "",
+      `Per area, light and dark together: ${areas.map((changes) => `${changes.area} (${counts(changes)})`).join(", ")}.`,
+    )
+  }
   if (result.converted > 0) {
     head.push(
       "",

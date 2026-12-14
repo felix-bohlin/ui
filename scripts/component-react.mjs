@@ -30,8 +30,10 @@ import { componentFunction, componentPrinter } from "./component-jsx.mjs"
 import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
 import { eventProp } from "./component-types.mjs"
 import {
+  at,
   byName,
   classText,
+  declarationAt,
   filtersSpread,
   isIdentifierName,
   sourceFileOf,
@@ -124,7 +126,7 @@ export const toReact = (component) => {
   if (clash) {
     throw unsupported(
       "BC301",
-      component.file,
+      declarationAt(component, clash),
       `the name \`${clash}\`, which the React port also declares for its events`,
       "rename the prop or const in the Astro file",
     )
@@ -321,7 +323,8 @@ export const toReact = (component) => {
       },
       {
         policy: "keep",
-        refuse: (what) => unsupported("BC201", component.file, what),
+        refuse: (what) =>
+          unsupported("BC201", at(component.file, node.position), what),
       },
     )
   }
@@ -387,7 +390,7 @@ export const toReact = (component) => {
     ) {
       throw unsupported(
         "BC301",
-        component.file,
+        declarationAt(component, "Context"),
         "the name `Context`, which the React port imports for the type of its provided value",
         "rename the prop, const or import in the Astro file",
       )
@@ -396,7 +399,7 @@ export const toReact = (component) => {
     if (dependencies.includes(rest)) {
       throw unsupported(
         "BC405",
-        component.file,
+        at(component.file, component.provide.position),
         `\`${rest}\` itself in the provided context value, an object that is new on every render, so the memo of the React port would never hold`,
         `read a member of it (\`${rest}.id\`) or destructure the attribute in the Astro file`,
       )
@@ -407,7 +410,7 @@ export const toReact = (component) => {
     if (unstable) {
       throw unsupported(
         "BC405",
-        component.file,
+        at(component.file, component.provide.position),
         `the const \`${unstable.name}\` in the provided context value, a function, an object or an array that is new on every render, itself or through a condition or another const, so the memo of the React port would never hold`,
         "provide the primitive values it is built from in the Astro file",
       )

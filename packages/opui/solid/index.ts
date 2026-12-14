@@ -24,6 +24,7 @@ export { default as CharacterCount } from "../components/CharacterCount/Characte
 export { default as Checkbox } from "../components/Checkbox/Checkbox.solid"
 export { default as CheckboxInput } from "../components/Checkbox/CheckboxInput.solid"
 export { default as Chip } from "../components/Chip/Chip.solid"
+export { default as Combobox } from "../components/Combobox/Combobox.solid"
 export { default as ControlGroup } from "../components/ControlGroup/ControlGroup.solid"
 export { default as Copy } from "../components/Copy/Copy.solid"
 export { default as DescriptionList } from "../components/DescriptionList/DescriptionList.solid"
@@ -131,6 +132,8 @@ export type {
   Props as CheckboxProps,
 } from "../components/Checkbox/types.solid"
 export type { Props as ChipProps } from "../components/Chip/types.solid"
+export type { ComboboxItem } from "../components/Combobox/types"
+export type { Props as ComboboxProps } from "../components/Combobox/types.solid"
 export type { Props as ControlGroupProps } from "../components/ControlGroup/types.solid"
 export type { Props as CopyProps } from "../components/Copy/types.solid"
 export type {
@@ -160,9 +163,11 @@ export type { Props as FieldGroupProps } from "../components/FieldGroup/types.so
 export type { Props as FieldLegendProps } from "../components/FieldLegend/types.solid"
 export type { Props as FieldsetProps } from "../components/Fieldset/types.solid"
 export type {
+  AddDetail,
   FileUploadItem,
+  RejectDetail,
+  RejectedFile,
   RemoveDetail,
-  SelectDetail,
 } from "../components/FileUpload/types"
 export type { Props as FileUploadProps } from "../components/FileUpload/types.solid"
 export type { Props as FormProps } from "../components/Form/types.solid"

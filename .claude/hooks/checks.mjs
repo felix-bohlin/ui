@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join, matchesGlob } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -50,9 +50,21 @@ export const binOf = (name) => {
   return join(folder, typeof bin === "string" ? bin : bin[name])
 }
 
-export const run = (name, args, cwd = code) => {
+const CUSTOM_PROPERTY_INPUTS = [
+  "packages/opui/**/*.{astro,css,svelte,tsx,vue}",
+  "scripts/css-vars-allowlist.json",
+  "src/**/*.{astro,css,html,svelte,tsx,vue}",
+  "src/component-api/custom-properties/*.ts",
+]
+
+export const watchesCustomProperties = (files) =>
+  files.some((file) =>
+    CUSTOM_PROPERTY_INPUTS.some((glob) => matchesGlob(file, glob)),
+  )
+
+export const runScript = (file, args, cwd = code) => {
   try {
-    execFileSync(process.execPath, [binOf(name), ...args], {
+    execFileSync(process.execPath, [file, ...args], {
       cwd,
       encoding: "utf-8",
       env: { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1" },
@@ -66,6 +78,15 @@ export const run = (name, args, cwd = code) => {
       .map((line) => line.trimEnd())
       .filter(Boolean)
   }
+}
+
+export const run = (name, args, cwd = code) => runScript(binOf(name), args, cwd)
+
+export const customProperties = (files, cwd = code) => {
+  const script = join(cwd, "scripts/check-css-vars.mjs")
+  return watchesCustomProperties(files) && existsSync(script)
+    ? runScript(script, [], cwd)
+    : []
 }
 
 export const unused = (files) =>

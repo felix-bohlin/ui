@@ -58,6 +58,14 @@ export const warnGroupedChecked = (
   }
 }
 
+export const warnIgnoredCloseIcon = (component: string, icon: unknown) => {
+  if (DEV && icon) {
+    warnOnce(
+      `[OPUI ${component}] The close icon is ignored without \`closeButton\`, since it only shows in the close button. Set \`closeButton\` to add the button.`,
+    )
+  }
+}
+
 export const warnMissingCloseTarget = (
   component: string,
   target: unknown,

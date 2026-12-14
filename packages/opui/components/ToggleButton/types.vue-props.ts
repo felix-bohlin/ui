@@ -7,4 +7,6 @@ export type Props = BaseProps & {
   value?: IntrinsicElementAttributes["input"]["value"]
 }
 
+export type PropsWithModel = Props & { modelValue?: boolean }
+
 export type Slots = DefaultSlots

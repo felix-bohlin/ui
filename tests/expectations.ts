@@ -7,6 +7,10 @@ const REASONS = {
   ANCHORS_VISIBLE: {
     text: "A Chromium that takes anchor-visible warns about the anchors-visible fallback in css/compat/anchor.css and copy.css when a page links them unbundled, as the Nunjucks getting-started page does, until Firefox takes anchor-visible and the fallback goes",
   },
+  CHROMIUM_FOCUSGROUP_REMOVE_ERROR: {
+    engine: "chromium",
+    text: "Chromium logs the console error that focusgroup requires a recognized behavior token when the focusgroup attribute is removed, though an element without the attribute asks for no focusgroup",
+  },
   CHROMIUM_SELECTEDCONTENT_RESET: {
     engine: "chromium",
     fixedIn: 158,
@@ -46,6 +50,9 @@ const REASONS = {
   SVELTE_ONE_WAY: {
     text: "a value passed without bind: is a starting value: the group keeps the selection itself until the parent passes another",
   },
+  SVELTE_OPEN_HYDRATION: {
+    text: "Svelte writes the bind:open of a native details again when it hydrates, which undoes a toggle made before hydration, where the Accordion renders open on the server only and hands the toggle to the binding",
+  },
   SVELTE_SELECT_PROBE: {
     text: "Svelte builds one select it never inserts, to test whether the browser keeps elements inside an option",
   },
@@ -55,9 +62,16 @@ const REASONS = {
   VUE_ONE_WAY: {
     text: "a model-value passed without a listener is a starting value: the group keeps the selection itself until the parent passes another",
   },
+  VUE_OPEN_HYDRATION: {
+    text: "Vue writes the bound :open of a native details again when it hydrates, which undoes a toggle made before hydration, where the Accordion gets open as a fallthrough attribute, which Vue leaves alone when it hydrates, so the toggle stays",
+  },
   WEBKIT_ARROW_FOCUS_SCROLL: {
     engine: "webkit",
     text: "WebKit doesn't bring the label of a clipped radio that the arrow keys focus fully into view in its scroll container",
+  },
+  WEBKIT_DIALOG_EXIT_TRANSITION: {
+    engine: "webkit",
+    text: "WebKit never runs a display exit transition on a <dialog>, modal or not, or on a popover, so they disappear at once when they close, though a div with the same transition fades out",
   },
   WEBKIT_HALF_PIXEL_ANCHOR: {
     engine: "webkit",
@@ -228,6 +242,18 @@ export const EXPECTED: Expectation[] = [
   { check: "models", framework: "svelte", reason: "SVELTE_ONE_WAY" },
   { check: "models", framework: "vue", reason: "VUE_ONE_WAY" },
   {
+    app: "nuxt",
+    aspect: "accordion-bound",
+    check: "native",
+    reason: "VUE_OPEN_HYDRATION",
+  },
+  {
+    app: "sveltekit",
+    aspect: "accordion-bound",
+    check: "native",
+    reason: "SVELTE_OPEN_HYDRATION",
+  },
+  {
     app: "sveltekit",
     aspect: SVELTE_BOUND_CASES,
     check: "native",
@@ -244,6 +270,18 @@ export const EXPECTED: Expectation[] = [
     check: "native",
     framework: "svelte",
     reason: "SVELTE_SPREAD",
+  },
+  {
+    aspect: "accordion-bound",
+    check: "native",
+    framework: "svelte",
+    reason: "SVELTE_OPEN_HYDRATION",
+  },
+  {
+    aspect: "accordion-bound",
+    check: "native",
+    framework: "vue",
+    reason: "VUE_OPEN_HYDRATION",
   },
 ]
 

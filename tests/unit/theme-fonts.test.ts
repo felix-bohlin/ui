@@ -38,6 +38,15 @@ describe("fontStack and webFontOf", () => {
     expect(webFontOf(fontStack(plex))?.id).toBe("ibm-plex-mono")
     expect(webFontOf("system-ui, sans-serif")).toBeUndefined()
     expect(webFontOf(undefined)).toBeUndefined()
+    expect(webFontOf('GTAArtDeco, "IBM Plex Mono", monospace')?.id).toBe(
+      "ibm-plex-mono",
+    )
+    expect(webFontOf("system-ui, -apple-system, Roboto, sans-serif")).toBe(
+      undefined,
+    )
+    expect(webFontOf('"Helvetica Neue", Arial, sans-serif, Inter')).toBe(
+      undefined,
+    )
   })
 })
 

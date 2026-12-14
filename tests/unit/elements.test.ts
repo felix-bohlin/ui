@@ -6,6 +6,7 @@ import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import type { ComponentApi } from "../../src/component-api/types"
 import type { CalloutElement } from "../../packages/opui/elements/callout.js"
 import type { CharacterCountElement } from "../../packages/opui/elements/character-count.js"
+import type { ComboboxElement } from "../../packages/opui/elements/combobox.js"
 import type { CopyElement } from "../../packages/opui/elements/copy.js"
 import { watchValue } from "../../packages/opui/elements/internal/field-part.js"
 import { removeOnNullish } from "../../packages/opui/elements/internal/nullish.js"
@@ -614,6 +615,7 @@ test("querySelector returns the element class of an opui tag", () => {
   const query = (root: ParentNode) => ({
     callout: root.querySelector("opui-callout"),
     characterCount: root.querySelector("opui-character-count"),
+    combobox: root.querySelector("opui-combobox"),
     copy: root.querySelector("opui-copy"),
     passwordToggle: root.querySelector("opui-password-toggle"),
     reactions: root.querySelector("opui-reactions"),
@@ -625,6 +627,7 @@ test("querySelector returns the element class of an opui tag", () => {
   expectTypeOf(query).returns.toEqualTypeOf<{
     callout: CalloutElement | null
     characterCount: CharacterCountElement | null
+    combobox: ComboboxElement | null
     copy: CopyElement | null
     passwordToggle: PasswordToggleElement | null
     reactions: ReactionsElement | null

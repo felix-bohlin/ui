@@ -21,12 +21,14 @@ import {
   named,
   typed,
   uses,
+  withoutImport,
 } from "./component-fragment.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
 import { eventProp } from "./component-types.mjs"
 import {
   byName,
   classMayBeEmpty,
+  declarationAt,
   filtersSpread,
   onlyClass,
   propKey,
@@ -43,6 +45,8 @@ const DEV = named("../dev", "DEV")
 const ELEMENTS = typed("svelte/elements", "SvelteHTMLElements")
 
 const UNTRACK = named("svelte", "untrack")
+
+const COMPONENT_TAG_CHECKS = ["disabledLink"]
 
 export const toSvelte = (component) => {
   const {
@@ -63,6 +67,9 @@ export const toSvelte = (component) => {
   } = component
   const model = bindingFor(component, "svelte")
   const options = {
+    falseCalls: new Set(
+      component.helpers.filter((name) => COMPONENT_TAG_CHECKS.includes(name)),
+    ),
     rename: new Map(
       trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)]),
     ),
@@ -76,7 +83,7 @@ export const toSvelte = (component) => {
   if (reserved) {
     throw unsupported(
       "BC302",
-      component.file,
+      declarationAt(component, reserved.name),
       `the const \`${reserved.name}\`, whose \`$\` prefix Svelte reserves`,
       "rename the const in the Astro file",
     )
@@ -84,9 +91,14 @@ export const toSvelte = (component) => {
   const rewrite = (source) => rewriteFragment(source, options)
   const bindableProps = model.props.bound.map(({ prop }) => prop)
   const listened = eventRoots(component)
-  const handlers = (component.events ?? []).map((event) =>
-    eventProp("svelte", event),
+  const carried = listened.every((node) =>
+    node.attributes.some(
+      (item) => item.kind === "spread" && item.code === rest,
+    ),
   )
+  const handlers = carried
+    ? []
+    : (component.events ?? []).map((event) => eventProp("svelte", event))
   const hydrating = hydratingRoots(component, listened)
   const plainProps = [...model.props.added, ...handlers]
   const added = [...bindableProps, ...plainProps]
@@ -96,7 +108,7 @@ export const toSvelte = (component) => {
   if (clash) {
     throw unsupported(
       "BC301",
-      component.file,
+      declarationAt(component, clash.local),
       `the name \`${clash.local}\`, which the Svelte port also declares as a prop`,
       "rename the import or const in the Astro file",
     )
@@ -112,7 +124,12 @@ export const toSvelte = (component) => {
   const attribute = (node, item, plain) => {
     if (item.kind === "class") {
       const value = rewrite(onlyClass(item.code) ?? item.code)
-      if (!classMayBeEmpty(item.code)) return code`class={${value}}`
+      if (
+        !classMayBeEmpty(item.code) ||
+        !node.attributes.some((entry) => entry.kind === "spread")
+      ) {
+        return code`class={${value}}`
+      }
       return uses(code`{...classAttrs(${value})}`, named("../cx", "classAttrs"))
     }
     if (item.kind === "spread") {
@@ -280,7 +297,13 @@ export const toSvelte = (component) => {
       .map((entry) => componentImport(entry, ".svelte"))
       .toSorted(byName),
     ...contextLines(component, "svelte", needed),
-    ...needed.merged(imports, ["../attrs", "../dev", "../cx"]),
+    ...needed.merged(
+      COMPONENT_TAG_CHECKS.reduce(
+        (lines, name) => withoutImport(lines, "../tag", name),
+        imports,
+      ),
+      ["../attrs", "../dev", "../cx"],
+    ),
     propsImport(propsType, "types.svelte"),
     ...needed.line("svelte/elements"),
   ]

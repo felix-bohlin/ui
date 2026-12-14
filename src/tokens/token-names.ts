@@ -207,7 +207,20 @@ const TUNINGS = {
 }
 
 const INTENTS = ["critical", "info", "invalid", "neutral", "success", "warning"]
-export const SPACE_STEPS = ["1", "2", "3", "4", "5", "6", "7", "8", "12"]
+export const SPACE_STEPS = [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+]
 const STEP = `(?<step>${alternatives(SIZE_STEPS)})`
 const SCHEME = "(?<scheme>dark|light)"
 

@@ -7,10 +7,29 @@ const { framework, link } = Astro.locals
 const macros = framework === "nunjucks"
 
 const theme = macros
-  ? `<link rel="stylesheet" href="/opui.css" />
-<link rel="stylesheet" href="/theme.css" />`
-  : `import "opui-css/css/imports.css"
-import "./theme.css"`
+  ? [
+      {
+        code: `// eleventy.config.mjs
+eleventyConfig.addPassthroughCopy("theme.css")`,
+        lang: "js",
+      },
+      {
+        code: `<link rel="stylesheet" href="/opui.css" />
+<link rel="stylesheet" href="/theme.css" />`,
+        lang: "html",
+      },
+    ]
+  : [
+      {
+        code: `import "opui-css/css/imports.css"
+import "./theme.css"`,
+        lang: "ts",
+      },
+    ]
+const nuxtTheme = `// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ["opui-css/css/imports.css", "~/theme.css"],
+})`
 const exampleTheme = macros
   ? [
       {
@@ -67,11 +86,26 @@ const steps = Array.from({ length: 16 }, (_, index) => index + 1)
       </CardContent>
     </Card>
   </div>
-  <p>Either way you get one <code>theme.css</code>. Load it after opui-css:</p>
-  <Code code={theme} lang={macros ? "html" : "ts"} />
+  <p>
+    Either way you get one <code>theme.css</code>.
+    {macros
+      ? "Copy it to your site and link it after opui-css:"
+      : "Load it after opui-css:"}
+  </p>
+  {theme.map(({ code, lang }) => (
+    <Code code={code} lang={lang} />
+  ))}
+  {framework === "vue" && (
+    <>
+      <p>
+        In Nuxt, list <code>theme.css</code> in <code>css</code> after opui-css:
+      </p>
+      <Code code={nuxtTheme} lang="ts" />
+    </>
+  )}
   <p>
     Then pass its path to <code>npx opui-css check</code>, which finds a
-    misspelled token or a value that does nothing. Or start from one of the
+    misspelled token or a value that does nothing. For ideas, try one of the
     <DocLink href="/guide/customizing#example-themes">example themes</DocLink>,
     loaded the same way:
   </p>

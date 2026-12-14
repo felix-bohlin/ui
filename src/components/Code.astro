@@ -118,6 +118,10 @@ const id = Astro.locals.$id("code")
       &:focus-visible {
         outline-offset: var(--ui-focus-ring-inset);
       }
+
+      @media (hover: none) {
+        padding-block-start: calc(var(--ui-control-size-small) + 0.5rem);
+      }
     }
 
     code {

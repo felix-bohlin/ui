@@ -9,6 +9,25 @@ export const SOLID_PRAGMA = "/** @jsxImportSource @solidjs/web */"
 export const at = (file, position) =>
   position ? { column: position.column, file, line: position.line } : file
 
+export const declarationAt = (component, name) =>
+  at(
+    component.file,
+    [
+      ...component.props.map(({ local, position }) => ({
+        name: local,
+        position,
+      })),
+      ...component.derived,
+    ].find((entry) => entry.name === name)?.position,
+  )
+
+export const aliasedName = (component, source) => {
+  const text = source.trim()
+  return (
+    component.idBases?.find(([factory]) => text === `${factory}()`)?.[1] ?? text
+  )
+}
+
 export const positionOf = (node) => {
   const sourceFile = node.getSourceFile()
   const { character, line } = sourceFile.getLineAndCharacterOfPosition(

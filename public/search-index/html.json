@@ -36,6 +36,13 @@
     "url": "/html/components/accordion/#mutually-exclusive"
   },
   {
+    "id": "component-accordion-html-binding",
+    "title": "Binding",
+    "page": "Accordion",
+    "category": "Component",
+    "url": "/html/components/accordion/#binding"
+  },
+  {
     "id": "component-accordion-html-actions",
     "title": "Actions",
     "page": "Accordion",
@@ -828,6 +835,42 @@
     "page": "Chip",
     "category": "Component",
     "url": "/html/components/chip/#keyboard-support"
+  },
+  {
+    "id": "component-combobox-html",
+    "title": "Combobox",
+    "description": "A text input in a Field with a list of suggestions that narrows as you type, for a value like a name from a long list.",
+    "keywords": "autocomplete autosuggest search typeahead",
+    "category": "Component",
+    "url": "/html/components/combobox/"
+  },
+  {
+    "id": "component-combobox-html-basics",
+    "title": "Basics",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/html/components/combobox/#basics"
+  },
+  {
+    "id": "component-combobox-html-values",
+    "title": "Values",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/html/components/combobox/#values"
+  },
+  {
+    "id": "component-combobox-html-label",
+    "title": "Label",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/html/components/combobox/#label"
+  },
+  {
+    "id": "component-combobox-html-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/html/components/combobox/#keyboard-support"
   },
   {
     "id": "component-control-group-html",
@@ -3767,6 +3810,13 @@
     "url": "/html/guide/customizing/#check-scaled-size"
   },
   {
+    "id": "guide-customizing-html-check-scope-hue",
+    "title": "scope-hue",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/html/guide/customizing/#check-scope-hue"
+  },
+  {
     "id": "guide-customizing-html-check-switch-ancestor",
     "title": "switch-ancestor",
     "page": "Customizing",
@@ -4986,6 +5036,14 @@
     "url": "/html/api/#chip"
   },
   {
+    "id": "api-combobox-html",
+    "title": "Combobox API",
+    "description": "Reference for Combobox HTML component.",
+    "api": "opui-combobox Once defined, gives the field's input `role=\"combobox\"`, `aria-autocomplete=\"list\"`, `aria-controls` and `aria-expanded` when it takes focus, and `aria-activedescendant` for the current suggestion. Picking a suggestion writes it into the input and fires `input` and `change` there. The suggestions the input's `list` names, which the browser offers while `<opui-combobox>` isn't defined. opui-combobox > datalist The `role=\"listbox\"` popover under the field, with an `li` of `role=\"option\"` for each suggestion. Typing hides the ones that don't match, and the current one has `aria-selected=\"true\"`. opui-combobox > .ui-list aria-label Label The accessible name of the list. Pass it translated. input The field's `<input>`, or `null` outside a field. Read-only. listbox The `.ui-list` with `role=\"listbox\"`, or `null`. Read-only.",
+    "category": "API",
+    "url": "/html/api/#combobox"
+  },
+  {
     "id": "api-control-group-html",
     "title": "Control group API",
     "description": "Reference for Control group HTML component.",
@@ -5117,7 +5175,7 @@
     "id": "api-file-upload-html",
     "title": "File upload API",
     "description": "Reference for File upload HTML component.",
-    "api": "opui-file-upload.ui-file-upload The `<opui-file-upload>` custom element, a size container. It fires `select` for picks and drops and `remove` for the remove buttons, and has the `drag-over` custom state while files are dragged over it. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, it holds picked files back and remove buttons do nothing. Lays out the drop zone and the files: stacked, or in one row when the root is narrower than `28rem`. .ui-content The drop zone, dashed, and solid while files are dragged over the root. In the compact row it is a square add tile. .ui-content > .ui-field-container Names the file input and covers the drop zone, so a click anywhere in it opens the picker. Its plus `<svg>` shows in the compact row. .ui-field-container > .ui-label The file input, visually hidden. Its focus ring is drawn on the drop zone. .ui-label > input The visible trigger, a `<span>` since a label can't hold a button. Visually hidden in the compact row. .ui-label > .ui-button The hint, linked to the input with `aria-describedby`. .ui-field-container > .ui-description The files, one `<li>` each: List rows, or square previews that scroll sideways in the compact row. .ui-content > .ui-list The preview: the `<img>` of the file, or a tonal placeholder until there is one. On a failed file it also holds the `<button popovertarget>` that opens the message in the compact row. .ui-list > li > .ui-start The file name, a `Progress` while the file is queued or uploading, and the message in a `.ui-description`. In the compact row the name is visually hidden and the progress lies along the bottom edge. .ui-list > li > .ui-text The remove button, a round `.ui-button` with `command=\"--remove\"`, in every state. .ui-list > li > .ui-end The live region. It is always in the page, so a change of its text is announced. [role=\"status\"] [accept] Accept The file types the input takes, as on a file input: extensions, MIME types and `type/*`. The element applies it to picks as well as drops. :disabled State Disables the input and dims the trigger. A drop does nothing. .ui-state-error Items The files, as `{ description, label, preview, progress, state, value }` objects. `label` is the file name, `value` the id the `remove` event names, `preview` the URL of an image, `state` one of `\"complete\"`, `\"error\"`, `\"queued\"` and `\"uploading\"`, `progress` a fraction from 0 to 1 while uploading, and `description` a message, which a failed file shows in the critical color. [multiple] Multiple Takes several files in one pick or drop. Without it, `select` gets the first accepted file. input The `<input type=\"file\">` inside, or `null`. Read-only. remove Fires when a remove button is pressed, with its `value` in `event.detail.value`. It bubbles. Once the row is gone, focus moves to the next row's remove button, or else the previous one, or else the input. select Fires after a pick or a drop, with the new files in `event.detail.files`: the ones the input's `accept` allows, and only the first without `multiple`. It bubbles. The input is already empty by then, so the same file can be picked again: read the files from `event.detail.files`.",
+    "api": "opui-file-upload.ui-file-upload The `<opui-file-upload>` custom element, a size container. It fires `add` for picks and drops, `reject` for the files they leave out and `remove` for the remove buttons, and has the `drag-over` custom state while files are dragged over it. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, it holds picked files back and remove buttons do nothing. Lays out the drop zone and the files: stacked, or in one row when the root is narrower than `28rem`. .ui-content The drop zone, dashed, and solid while files are dragged over the root. In the compact row it is a square add tile. .ui-content > .ui-field-container Names the file input and covers the drop zone, so a click anywhere in it opens the picker. Its plus `<svg>` shows in the compact row. .ui-field-container > .ui-label The file input, visually hidden. Its focus ring is drawn on the drop zone. .ui-label > input The visible trigger, a `<span>` since a label can't hold a button. Visually hidden in the compact row. .ui-label > .ui-button The hint, linked to the input with `aria-describedby`. .ui-field-container > .ui-description The files, one `<li>` each: List rows, or square previews that scroll sideways in the compact row. .ui-content > .ui-list The preview: the `<img>` of the file, or a tonal placeholder until there is one. On a failed file it also holds the `<button popovertarget>` that opens the message in the compact row. .ui-list > li > .ui-start The file name, a `Progress` while the file is queued or uploading, and the message in a `.ui-description`. In the compact row the name is visually hidden and the progress lies along the bottom edge. .ui-list > li > .ui-text The remove button, a round `.ui-button` with `command=\"--remove\"`, in every state. .ui-list > li > .ui-end The live region. It is always in the page, so a change of its text is announced. [role=\"status\"] [accept] Accept The file types the input takes, as on a file input: extensions, MIME types and `type/*`. The element applies it to picks as well as drops. :disabled State Disables the input and dims the trigger. A drop does nothing. .ui-state-error Items The files, as `{ description, label, preview, progress, state, value }` objects. `label` is the file name, `value` the id the `remove` event names, unique in the list, `preview` the URL of an image, `state` one of `\"complete\"`, `\"error\"`, `\"queued\"` and `\"uploading\"`, `progress` a fraction from 0 to 1 while uploading, and `description` a message, which a failed file shows in the critical color. [multiple] Multiple Takes several files in one pick or drop. Without it, `add` gets the first accepted file. add Fires after a pick or a drop, with the new files in `event.detail.files`: the ones the input's `accept` allows, and only the first without `multiple`. It bubbles. The input is already empty by then, so the same file can be picked again: read the files from `event.detail.files`. input The `<input type=\"file\">` inside, or `null`. Read-only. reject Fires after a pick or a drop that left files out, after `add`, with each one in `event.detail.rejected` as `{ file, reason }`: `reason` is `\"accept\"` for a type the input's `accept` doesn't allow and `\"multiple\"` for a file after the first without `multiple`. It bubbles. remove Fires when a remove button is pressed, with its `value` in `event.detail.value`. It bubbles. Once the row is gone, focus moves to the next row's remove button, or else the previous one, or else the input.",
     "category": "API",
     "url": "/html/api/#file-upload"
   },

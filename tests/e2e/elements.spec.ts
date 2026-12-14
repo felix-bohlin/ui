@@ -246,6 +246,59 @@ const ELEMENTS: Scenario[] = [
   },
   {
     busy: async (page) => {
+      await page.locator("input").focus()
+      await page.locator("input").press("ArrowDown")
+      await expect(page.getByRole("listbox")).toBeVisible()
+    },
+    detached: async (page) => {
+      await expect(page.locator("input")).not.toHaveAttribute("role")
+      await expect(page.locator("input")).not.toHaveAttribute("aria-expanded")
+      expect(
+        await page.evaluate(
+          () => window.removed.element.querySelector("datalist")!.id,
+        ),
+      ).toBe("bassist-list")
+    },
+    file: "combobox.js",
+    markup: `<div class="ui-field">
+      <label class="ui-label" for="bassist">Bassist</label>
+      <span class="ui-field-container">
+        <input id="bassist" list="bassist-list" />
+        <opui-combobox>
+          <datalist id="bassist-list"><option value="Adam Groove"></option><option value="Kinga Headstock"></option></datalist>
+          <ul aria-label="Suggestions" class="ui-list" id="bassist-listbox" popover="manual" role="listbox">
+            <li aria-selected="false" data-value="Adam Groove" id="bassist-option-0" role="option">Adam Groove</li>
+            <li aria-selected="false" data-value="Kinga Headstock" id="bassist-option-1" role="option">Kinga Headstock</li>
+          </ul>
+        </opui-combobox>
+      </span>
+    </div>`,
+    ready: async (page) => {
+      await expect(page.getByRole("listbox")).toBeHidden()
+      expect(
+        await page.evaluate(
+          () => document.querySelector("opui-combobox")!.input?.id,
+        ),
+      ).toBe("bassist")
+    },
+    selector: "opui-combobox",
+    title: "filters the suggestions as you type and picks one",
+    works: async (page) => {
+      const input = page.locator("input")
+      await input.focus()
+      await expect(input).toHaveAttribute("role", "combobox")
+      await expect(page.locator("datalist")).not.toHaveAttribute("id")
+      await input.clear()
+      await input.pressSequentially("kin")
+      await expect(page.getByRole("option")).toHaveCount(1)
+      await input.press("ArrowDown")
+      await input.press("Enter")
+      await expect(input).toHaveValue("Kinga Headstock")
+      await expect(page.getByRole("listbox")).toBeHidden()
+    },
+  },
+  {
+    busy: async (page) => {
       await page.getByRole("button", { name: "Copy" }).click()
       await expect(page.locator(".ui-floating")).toBeVisible()
     },
@@ -309,7 +362,8 @@ const ELEMENTS: Scenario[] = [
       await expect(page.getByLabel("Choose photos")).toHaveValue("")
     },
     selector: "opui-file-upload",
-    title: "fires select for the accepted files of a pick and remove for a row",
+    title:
+      "fires select for the accepted files of a pick, reject for the others and remove for a row",
     works: async (page) => {
       const heard = (type: string) =>
         page.evaluate(
@@ -318,10 +372,19 @@ const ELEMENTS: Scenario[] = [
               document.querySelector("opui-file-upload")!.addEventListener(
                 type,
                 (event) => {
-                  const { files, value } = (
-                    event as CustomEvent<{ files?: File[]; value?: string }>
+                  const { files, rejected, value } = (
+                    event as CustomEvent<{
+                      files?: File[]
+                      rejected?: { file: File; reason: string }[]
+                      value?: string
+                    }>
                   ).detail
-                  resolve(files?.map((file) => file.name) ?? [value ?? ""])
+                  resolve(
+                    files?.map((file) => file.name) ??
+                      rejected?.map(
+                        ({ file, reason }) => `${file.name} ${reason}`,
+                      ) ?? [value ?? ""],
+                  )
                 },
                 { once: true },
               )
@@ -329,13 +392,42 @@ const ELEMENTS: Scenario[] = [
           type,
         )
       const input = page.getByLabel("Choose photos")
-      const selected = heard("select")
+      const added = heard("add")
+      const rejected = heard("reject")
       await input.setInputFiles([
         { buffer: Buffer.from("text"), mimeType: "text/plain", name: "a.txt" },
         { buffer: Buffer.from("png"), mimeType: "image/png", name: "b.png" },
         { buffer: Buffer.from("png"), mimeType: "image/png", name: "c.png" },
       ])
-      expect(await selected).toEqual(["b.png", "c.png"])
+      expect(await added).toEqual(["b.png", "c.png"])
+      expect(await rejected).toEqual(["a.txt accept"])
+      await input.evaluate((element: HTMLInputElement) => {
+        element.multiple = false
+      })
+      const single = heard("add")
+      const extra = heard("reject")
+      await input.setInputFiles([
+        { buffer: Buffer.from("png"), mimeType: "image/png", name: "d.png" },
+      ])
+      expect(await single).toEqual(["d.png"])
+      await page.evaluate(() => {
+        const element = document.querySelector("opui-file-upload")!
+        const dataTransfer = new DataTransfer()
+        for (const name of ["e.png", "f.png"]) {
+          dataTransfer.items.add(new File(["png"], name, { type: "image/png" }))
+        }
+        element.dispatchEvent(
+          new DragEvent("drop", {
+            bubbles: true,
+            cancelable: true,
+            dataTransfer,
+          }),
+        )
+      })
+      expect(await extra).toEqual(["f.png multiple"])
+      await input.evaluate((element: HTMLInputElement) => {
+        element.multiple = true
+      })
       await expect(input).toHaveValue("")
       const removed = heard("remove")
       await page.getByRole("button", { name: "Remove kinga.png" }).click()

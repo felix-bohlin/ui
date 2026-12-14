@@ -15,6 +15,7 @@ import {
   renamedToken,
   restatedFallback,
   scaledSize,
+  scopeHue,
   switchAncestor,
   switchValue,
   unknownToken,
@@ -705,6 +706,45 @@ describe("theme rules", () => {
 }`,
         ":where(html, .ui-scope) { --ui-text: oklch(0.2 0 0); }\n:where(.ui-contrast-more, .ui-contrast-more .ui-scope) { --ui-text: revert-layer; }",
       ].flatMap((css) => flagged(everyScope, css)),
+    ).toEqual([])
+  })
+
+  test("samples the scope-hue rule must flag and must keep", () => {
+    expect(
+      [
+        theme("    --ui-palette-source: oklch(0.5 0.13 294);"),
+        ":where(html, .ui-scope) { --ui-palette-source: #6750a4; }",
+        ".ui-dark .ui-scope { --ui-palette-source: oklch(from var(--ui-info) l c h); }",
+      ].flatMap((css) => flagged(scopeHue, css)),
+    ).toEqual([
+      "3 --ui-palette-source",
+      "1 --ui-palette-source",
+      "1 --ui-palette-source",
+    ])
+    expect(scopeHue.severity).toBe("warning")
+    expect(
+      ruleMessages(
+        scopeHue,
+        theme("    --ui-palette-source: oklch(0.5 0.13 294);"),
+      ),
+    ).toEqual([
+      expect.stringContaining(
+        "set --ui-palette-hue to your hue on :where(html)",
+      ),
+    ])
+    expect(
+      [
+        theme(
+          "    --ui-palette-source: oklch(0.5 0.13 var(--ui-palette-hue));",
+        ),
+        theme(
+          "    --ui-palette-source: oklch(0.5 calc(0.21 * var(--ui-palette-chroma)) var(--ui-palette-hue));",
+        ),
+        ":root { --ui-palette-source: oklch(0.5 0.13 294); }",
+        ".ui-critical { --ui-palette-source: oklch(0.5 0.13 25); }",
+        theme("    --ui-palette-source: revert-layer;"),
+        theme("    --ui-primary-source: oklch(0.5 0.13 294);"),
+      ].flatMap((css) => flagged(scopeHue, css)),
     ).toEqual([])
   })
 

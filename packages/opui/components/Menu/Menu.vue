@@ -2,6 +2,7 @@
 import "../../elements/close-on-navigate.js"
 import "../../elements/menu.js"
 import { computed, inject, provide, reactive } from "vue"
+import { useRestAttrs } from "../vue"
 import { MenuKey } from "./context.vue"
 import { DEV, warnMissingId } from "../dev"
 import { disabledLink, tagAttrs } from "../tag"
@@ -20,6 +21,12 @@ const {
   side,
 } = defineProps<Props>()
 defineSlots<Slots>()
+
+defineOptions({
+  inheritAttrs: false,
+})
+
+const attrs = useRestAttrs()
 
 const parent = inject(MenuKey, undefined)
 
@@ -67,9 +74,12 @@ provide(MenuKey, reactive({ rootId }))
       },
       orientation && orientation !== 'vertical' && `ui-${orientation}`,
       side && side !== 'block-end' && `ui-${side}`,
+      $attrs.class,
     ]"
+    :focusgroup="orientation === 'horizontal' ? 'menu inline' : 'menu'"
     :id="id"
     :popover="popover === 'auto' ? '' : popover"
+    v-bind="defined(attrs)"
   >
     <li
       v-for="(
@@ -111,7 +121,8 @@ provide(MenuKey, reactive({ rootId }))
         <div v-if="shortcut" class="ui-end">
           <kbd>{{ shortcut }}</kbd>
         </div>
-        <span
+        {{ " "
+        }}<span
           v-if="$slots['icon-checked']"
           aria-hidden="true"
           class="ui-icon-checked"

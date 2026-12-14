@@ -54,7 +54,19 @@ One hue and chroma derive the 16 palette steps. The [global tokens](https://opui
 - `--ui-palette-hue`: a hue angle in degrees.
 - `--ui-palette-hue-rotate-by`: degrees of hue per step.
 
-Or set `--ui-palette-source` to any color. Recolor a severity scope through its intent token, like `--ui-warning`. The library's own rule:
+Or set `--ui-palette-source` to any color, such as a brand color. Write its hue as `var(--ui-palette-hue)` and set the hue on `html`, so a `.ui-scope` can still change it, as in [Any color](#any-color):
+
+```css
+:where(html, .ui-scope, .ui-contrast-more) {
+  --ui-palette-source: oklch(0.5 0.13 var(--ui-palette-hue));
+}
+
+:where(html) {
+  --ui-palette-hue: 294;
+}
+```
+
+Recolor a severity scope through its intent token, like `--ui-warning`. The library's own rule:
 
 ```css
 :where(.ui-warning) {
@@ -73,7 +85,7 @@ A scope class re-themes an element and everything inside it:
 
 ## Any color
 
-The theme names its colors by job: the primary and the intents critical, info, success, warning and neutral. For any other color, give that part of the page a palette of its own. `.ui-scope` with `--ui-palette-hue` derives the 16 palette steps and the palette shades from that hue, within the same contrast limits as the page palette:
+The theme names its colors by job: the primary and the intents critical, info, success, warning and neutral. For any other color, give that part of the page a palette of its own. `.ui-scope` with `--ui-palette-hue` derives the 16 palette steps and the palette shades from that hue, within the same contrast limits as the page palette. The example themes keep their own lightness and chroma, and a theme of your own does when it writes its [palette source](#palette) with `var(--ui-palette-hue)`:
 
 ```html
 <div class="ui-scope" style="--ui-palette-hue: 300">
@@ -111,6 +123,8 @@ Use `--ui-density` to change the size of every control. Density is the page's ch
 ```
 
 A `Button` in a field's start or end, a checkbox, radio or switch whose label is hidden, the stars of a rating and the markers of a carousel stay at least `--ui-target-min-size` (24px, the minimum target size) at any density. A field with less than 24px inside its border grows to fit its button, such as an x-small field at `0.875` or a small one at `0.75`.
+
+Controls follow `--ui-density`, and gaps and padding follow `--ui-space-scale`:
 
 The sizes are computed where the scope classes are, so set the density of a part of the page on an element with `.ui-scope`, like a compact toolbar:
 
@@ -223,7 +237,7 @@ Headings grow with the viewport. Move the window, reuse the ramp, or pin a headi
 
 ## Motion
 
-`--ui-motion` multiplies every duration. It's `0` with reduced motion.
+`--ui-motion` multiplies every duration. It's `0` with reduced motion. Set it to `10` to watch a transition, and turn on [springy movement](#motion-personality):
 
 ### Global classes
 

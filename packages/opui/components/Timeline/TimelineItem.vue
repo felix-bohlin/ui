@@ -48,7 +48,7 @@ const Heading = computed(
       ><slot name="marker"></slot></span
     >{{ " " }}<time v-if="time" :datetime="datetime">{{ time }}</time>
     <component :is="Heading" v-if="label || $slots.label" class="ui-h6"
-      >{{ label }}<slot name="label"></slot
+      >{{ label }}{{ " " }}<slot name="label"></slot
     ></component>
     <slot></slot>
   </li>

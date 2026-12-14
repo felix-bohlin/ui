@@ -20,7 +20,10 @@
     opui.defined(rest)
   ) | opuiAttributes(tag) }}>
     {{- props.slots.start | safe }}{% if props.label or props.slots.label != none -%}
-      <span class="ui-text">{{ props.label }}{{ props.slots.label | safe }}</span>
+      <span class="ui-text">
+        {{- props.label }}
+        {{ props.slots.label | safe -}}
+      </span>
     {%- endif %}{{ props.slots.end | safe -}}
   </{{ tag | opuiTag }}>
 {%- endmacro %}

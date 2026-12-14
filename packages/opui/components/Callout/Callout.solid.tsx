@@ -1,9 +1,11 @@
 /** @jsxImportSource @solidjs/web */
 import { dynamic } from "@solidjs/web"
-import { children, createUniqueId, omit } from "solid-js"
+import { children, createUniqueId, omit, untrack } from "solid-js"
 import "../../elements/callout.js"
+import { filled } from "../attrs"
 import Button from "../Button/Button.solid"
 import { CalloutContext } from "./context.solid"
+import { DEV, warnIgnoredCloseIcon } from "../dev"
 import { hydrated, hydrating } from "../solid"
 import type { Props } from "./types.solid"
 
@@ -30,6 +32,11 @@ export default function Callout(props: Props) {
   const rootId = () => (props.closeButton ? base() : props.id)
   const content = () => {
     const resolvedCloseIcon = children(() => props.closeIcon)
+    if (DEV)
+      untrack(() => {
+        if (props.closeButton === undefined)
+          warnIgnoredCloseIcon("Callout", filled(resolvedCloseIcon()))
+      })
     return (
       <Root
         class={[

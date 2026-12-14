@@ -53,7 +53,7 @@ const pills = computed(() => pillsOf(items, quick, used.value))
     >
       <ToggleButton
         v-for="(item, index) in pills"
-        :key="index"
+        :key="item.value"
         :aria-label="item['aria-label']"
         :checked="!!item.checked"
         v-bind="classAttrs([{ 'ui-suggested': quick && !used && index === 0 }])"

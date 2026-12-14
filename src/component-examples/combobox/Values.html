@@ -1,0 +1,54 @@
+<div class="ui-field">
+  <label class="ui-label" for="combobox-values-1">Send to</label>
+  <span class="ui-field-container">
+    <input
+      id="combobox-values-1"
+      list="combobox-values-1-list"
+      placeholder="name@bassmail.example"
+      type="email"
+    />
+    <opui-combobox>
+      <datalist id="combobox-values-1-list">
+        <option label="Adam Groove" value="adam@bassmail.example"></option>
+        <option label="Kinga Headstock" value="kinga@bassmail.example"></option>
+        <option label="Mohini Hertz" value="mohini@bassmail.example"></option>
+      </datalist>
+      <ul
+        aria-label="Suggestions"
+        class="ui-list"
+        id="combobox-values-1-listbox"
+        popover="manual"
+        role="listbox"
+      >
+        <li
+          aria-selected="false"
+          data-value="adam@bassmail.example"
+          id="combobox-values-1-option-0"
+          role="option"
+        >
+          Adam Groove
+        </li>
+        <li
+          aria-selected="false"
+          data-value="kinga@bassmail.example"
+          id="combobox-values-1-option-1"
+          role="option"
+        >
+          Kinga Headstock
+        </li>
+        <li
+          aria-selected="false"
+          data-value="mohini@bassmail.example"
+          id="combobox-values-1-option-2"
+          role="option"
+        >
+          Mohini Hertz
+        </li>
+      </ul>
+    </opui-combobox>
+  </span>
+</div>
+
+<script type="module">
+  import "opui-css/elements/combobox.js"
+</script>

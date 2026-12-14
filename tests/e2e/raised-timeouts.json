@@ -1,0 +1,52 @@
+{
+  "tests/e2e/anatomy.spec.ts": {
+    "${framework}/${slug} anatomy fits its layout": [
+      "slow when browserName === \"webkit\"",
+      "slow when slug === \"carousel\""
+    ]
+  },
+  "tests/e2e/checklist.spec.ts": {
+    "copies checks, comments and new items for the file": "60_000",
+    "filters by status and text, and replies in one click": "60_000",
+    "previews the pages a check or checklist item links to": "60_000",
+    "starts from the file and keeps checks saved as a list": "60_000"
+  },
+  "tests/e2e/color-scroll.spec.ts": {
+    "a visitor": "60_000"
+  },
+  "tests/e2e/docs.spec.ts": {
+    "${path} shows focus on every Tab stop": "180_000",
+    "keeps the component page and the section": "60_000"
+  },
+  "tests/e2e/example-display.spec.ts": {
+    "${component}: the display model agrees with the browser": "120_000"
+  },
+  "tests/e2e/example-state.spec.ts": {
+    "${component} examples hold the same control state in every framework": "120_000"
+  },
+  "tests/e2e/example-text.spec.ts": {
+    "${component} examples read the same in every framework": "120_000"
+  },
+  "tests/e2e/icons.spec.ts": {
+    "${component} keeps its layout with hostile icons": "180_000",
+    "${component} works with the ${library} icons": "180_000"
+  },
+  "tests/e2e/stress-data-display.spec.ts": {
+    "stands out and stays readable in the ${theme} theme in ${colorScheme} mode": "60_000"
+  },
+  "tests/e2e/theme-builder.spec.ts": {
+    "a mood applies a bundle of changes that Undo or a second press takes back": "60_000",
+    "a saved theme loads and compares": "60_000",
+    "has no axe violations, with the drawers open too": "90_000"
+  },
+  "tests/e2e/themes.spec.ts": {
+    "${component} works with the ${theme} theme": "180_000"
+  },
+  "tests/e2e/todo.spec.ts": {
+    "todo page": "60_000"
+  },
+  "tests/e2e/visual.spec.ts": {
+    "${block} looks the same at ${width}px": "180_000",
+    "${component} looks the same": "180_000"
+  }
+}

@@ -1,0 +1,79 @@
+---
+import { Chip, Tooltip, TooltipContent } from "opui-css/astro"
+import type { pageScripts } from "../utils/element-scripts"
+import type { FrameworkId } from "../utils/framework"
+import { formatInline } from "../utils/format-inline"
+import Script from "./icons/Script.astro"
+
+type Props = {
+  framework: FrameworkId
+  scripts: ReturnType<typeof pageScripts>
+}
+
+const { framework, scripts } = Astro.props
+const tooltipId = Astro.locals.$id("scripts")
+const code = (text: string) => "`" + text + "`"
+const names = scripts.map(({ file }) => code(file.replace(/^elements\//, "")))
+const label = formatInline(
+  `${scripts.length > 1 ? "Scripts" : "Script"}: ${names.join(", ")}`,
+)
+const files = scripts.map(({ file }) => code(`opui-css/${file}`)).join(" and ")
+const how = formatInline(
+  framework === "html"
+    ? `Import ${files}.`
+    : framework === "nunjucks"
+      ? `Load ${files} on the page.`
+      : "The component loads it for you.",
+)
+---
+
+<Tooltip class="script-tooltip">
+  <Chip
+    as="button"
+    type="button"
+    multiline
+    size="small"
+    variant="outlined"
+    class="script-chip"
+    interestfor={tooltipId}
+    commandfor={tooltipId}
+    command="toggle-popover"
+  >
+    <Script slot="start" />
+    <Fragment slot="label" set:html={label} />
+  </Chip>
+  <TooltipContent id={tooltipId}>
+    <strong class="tooltip-heading">Uses JavaScript</strong>
+    <span class="tooltip-line" set:html={how} />
+    {scripts.map(({ tip }) => <span class="tooltip-line">{tip}</span>)}
+  </TooltipContent>
+</Tooltip>
+
+<style>
+  .script-chip {
+    cursor: help;
+
+    :global(svg) {
+      color: var(--ui-text);
+    }
+  }
+
+  .script-tooltip {
+    max-inline-size: 100%;
+  }
+
+  .script-tooltip :global(.ui-floating) {
+    max-inline-size: 20rem;
+    text-align: start;
+  }
+
+  .tooltip-heading,
+  .tooltip-line {
+    display: block;
+  }
+
+  .tooltip-heading,
+  .tooltip-line:not(:last-child) {
+    margin-block-end: var(--size-1);
+  }
+</style>

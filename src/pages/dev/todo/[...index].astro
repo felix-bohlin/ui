@@ -465,7 +465,7 @@ const actions = ["None", ...actionValues]
                   </figure>)}
                 </AccordionContent>
               </Accordion>}
-              {item.recommended && <p class="todo-recommended">
+              {item.recommended && <p class="review-recommended">
                 <span class="review-preview-label">Recommended</span>
                 <strong>
                   {`${item.recommended.action}${item.recommended.reason ? "." : ""}`}
@@ -1288,14 +1288,6 @@ const actions = ["None", ...actionValues]
     list-style: none;
     margin: var(--size-2) 0 0;
     padding: 0;
-  }
-
-  .todo-recommended {
-    background-color: oklch(from var(--ui-primary) l c h / 8%);
-    border-radius: var(--ui-radius);
-    font-size: var(--ui-font-size-small);
-    margin: 0;
-    padding: var(--size-2) var(--size-3);
   }
 
   .todo-mark {

@@ -4,7 +4,7 @@ Status: built on this branch. This file started as the plan for a native form co
 
 ## Summary
 
-FileUpload is a drop zone around a visually hidden `<input type="file">` and a list of the files the app is uploading, each with a preview, its name, a `Progress`, a message and a remove button. It is controlled and uploads nothing: the app passes the files as `items`, and the `<opui-file-upload>` custom element reports `select` (the new files of one pick or drop) and `remove` (which file). Narrower than `28rem` of its own width it is one row: an add tile, then square previews that scroll sideways.
+FileUpload is a drop zone around a visually hidden `<input type="file">` and a list of the files the app is uploading, each with a preview, its name, a `Progress`, a message and a remove button. It is controlled and uploads nothing: the app passes the files as `items`, and the `<opui-file-upload>` custom element reports `add` (the new files of one pick or drop) and `remove` (which file). Narrower than `28rem` of its own width it is one row: an add tile, then square previews that scroll sideways.
 
 ## Why the model changed
 
@@ -104,10 +104,10 @@ So the component follows the working version: controlled `items`, two events, an
 
 `packages/opui/elements/file-upload.js`, light DOM, defined as `opui-file-upload`.
 
-- A pick: on `change` the element reads `input.files`, keeps the files the input's `accept` allows (extensions, MIME types and `type/*`, the same check for picks and drops, since a desktop dialog lets the person switch its filter off), keeps only the first without `multiple`, clears the input so the same file can be picked again, and fires `select` with `detail.files`. Files the browser restores into the input, or that were picked before a framework hydrated, fire `select` the same way once the element is ready.
+- A pick: on `change` the element reads `input.files`, keeps the files the input's `accept` allows (extensions, MIME types and `type/*`, the same check for picks and drops, since a desktop dialog lets the person switch its filter off), keeps only the first without `multiple`, clears the input so the same file can be picked again, and fires `add` with `detail.files`. Files the browser restores into the input, or that were picked before a framework hydrated, fire `select` the same way once the element is ready.
 - A drop: `dragenter` and `dragover` set the `drag-over` state and allow the drop only when `dataTransfer.types` includes `"Files"` and the input doesn't match `:disabled`, which also covers a disabled fieldset. A drop anywhere on the root counts.
 - Removal: a button with `command="--remove"` whose `commandfor` is the input fires `remove` with its `value` in `detail.value`. The element removes nothing. When the row is gone, and focus was lost with it, focus moves to the remove button of the row now in its place, or else the last row's, or else the input.
-- Property: `readonly input`. Events: `select` and `remove`, both bubbling.
+- Property: `readonly input`. Events: `add` and `remove`, both bubbling.
 
 ## Component API
 
@@ -126,17 +126,17 @@ So the component follows the working version: controlled `items`, two events, an
 | `status`        | `string`           |                       |
 
 - A `FileUploadItem` is `{ description?, label, preview?, progress?, state, value }`, with `state` one of `"done"`, `"error"`, `"queued"` and `"uploading"` and `progress` from 0 to 1. The keys follow the naming model (`label`, `value` and `description`).
-- Events: `onSelect` and `onRemove` in React and Solid, `onselect` and `onremove` in Svelte, `@select` and `@remove` in Vue, each with the element's `CustomEvent`.
+- Events: `onAdd` and `onRemove` in React and Solid, `onadd` and `onremove` in Svelte, `@add` and `@remove` in Vue, each with the element's `CustomEvent`.
 - Other attributes go to the root. `id` names the input, and the description, label and message ids start with it.
 - No `name`: the input is cleared after each pick, so it would post an empty file.
 
 ## Open questions
 
 1. A native form mode, the first plan: accumulate `input.files` through a `DataTransfer`, so the files post with the form, reset with it, validate `required` and work before the script loads. It needs rows the element renders itself, since `items` can't come from the server for files that exist only in the browser.
-2. `max-size` and `max-files`, with a `reject` event (`reason`: `"accept"`, `"count"` or `"size"`). Today a file outside `accept` is left out silently, and the app enforces its own limits in `select`.
+2. `max-size` and `max-files`, with a `reject` event (`reason`: `"accept"`, `"count"` or `"size"`). Today a file outside `accept` is left out silently, and the app enforces its own limits in `add`.
 3. Label and description slots for rich content, and `remove-icon` for the remove button, which need the slot names added to the naming model.
 4. A message on a file that hasn't failed is visually hidden in the compact row. Should every file with a message open it there?
-5. De-duplication stays with the app: `select` fires again for a file that is already listed, so a failed file can be retried by picking it again.
+5. De-duplication stays with the app: `add` fires again for a file that is already listed, so a failed file can be retried by picking it again.
 6. Pasting files, folders (`webkitdirectory`) and image decoding or resizing are the app's job.
 7. An anatomy diagram on the docs page, and the blocks the first plan named (`account-settings`, `file-manager`).
 8. Phones: checked in Chromium at phone widths only. `TODO.md` has no item yet for a real iPhone and Android pass.

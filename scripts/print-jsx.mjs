@@ -229,6 +229,7 @@ export const jsxPrinter = (
     emptyElements,
     ignored = () => false,
     lists = "static",
+    merges = () => false,
     narrow = () => undefined,
     other,
     props,
@@ -269,7 +270,7 @@ export const jsxPrinter = (
       : code`(\n${body}\n)`
     if (!dialect.keyed && lists === "reactive") {
       return uses(
-        code`<For each={${row.list}} keyed={false}>{(${row.parameters}) => ${returned}}</For>`,
+        code`<For each={${row.list}} keyed={${row.keyed ?? "false"}}>{(${row.parameters}) => ${returned}}</For>`,
         named("solid-js", "For"),
       )
     }
@@ -306,7 +307,13 @@ export const jsxPrinter = (
     return other(node, scope, { branch, emit, siblings })
   }
   const emit = (nodes, scope) => {
-    const content = nodes.filter((node) => !node.slot)
+    const shown = nodes.filter((node) => !node.slot)
+    const content = shown.filter((node, index) => {
+      if (!isBlank(node)) return true
+      const before = shown.slice(0, index).findLast((item) => !isBlank(item))
+      const after = shown.slice(index + 1).find((item) => !isBlank(item))
+      return !(before && after && merges(before, after))
+    })
     const parts = []
     for (let index = 0; index < content.length; index++) {
       if (content[index].type !== "text") {

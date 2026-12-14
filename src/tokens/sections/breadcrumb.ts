@@ -6,6 +6,13 @@ export default {
   title: "Breadcrumb",
   tokens: [
     {
+      description: { what: "Font size of a `Breadcrumb` with `.ui-small`" },
+      fallback: "var(--ui-font-size-small)",
+      kind: "optional",
+      property: "font-size",
+      step: "small",
+    },
+    {
       description: { what: "Font size of a `Breadcrumb`" },
       fallback: "var(--ui-font-size-body)",
       kind: "optional",

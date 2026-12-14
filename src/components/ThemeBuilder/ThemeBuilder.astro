@@ -65,15 +65,21 @@ import PreviewStrip from "./PreviewStrip.astro"
     const consumers = document.querySelectorAll<HTMLElement>(
       "[data-builder-header]",
     )
+    let height = 0
     const measure = () => {
+      if (header.offsetHeight === height) return false
+      height = header.offsetHeight
       for (const consumer of consumers) {
-        consumer.style.setProperty(
-          "--builder-header",
-          `${header.offsetHeight}px`,
-        )
+        consumer.style.setProperty("--builder-header", `${height}px`)
       }
+      return true
     }
-    new ResizeObserver(measure).observe(header)
+    const observer = new ResizeObserver(() => {
+      if (!measure()) return
+      observer.unobserve(header)
+      requestAnimationFrame(() => observer.observe(header))
+    })
+    observer.observe(header)
     measure()
   }
 

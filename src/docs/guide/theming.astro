@@ -105,9 +105,26 @@ export const keywords = [
     </ul>
 
     <p>
-      Or set <code>--ui-palette-source</code> to any color. Recolor a severity
-      scope through its intent token, like <code>--ui-warning</code>. The
-      library's own rule:
+      Or set <code>--ui-palette-source</code> to any color, such as a brand
+      color. Write its hue as <code>var(--ui-palette-hue)</code> and set the hue
+      on <code>html</code>, so a <code>.ui-scope</code> can still change it, as
+      in <a href="#any-color">Any color</a>:
+    </p>
+
+    <Code
+      code={`:where(html, .ui-scope, .ui-contrast-more) {
+  --ui-palette-source: oklch(0.5 0.13 var(--ui-palette-hue));
+}
+
+:where(html) {
+  --ui-palette-hue: 294;
+}`}
+      lang="css"
+    />
+
+    <p>
+      Recolor a severity scope through its intent token, like
+      <code>--ui-warning</code>. The library's own rule:
     </p>
 
     <Code
@@ -188,7 +205,10 @@ export const keywords = [
       info, success, warning and neutral. For any other color, give that part of
       the page a palette of its own. <code>.ui-scope</code> with
       <code>--ui-palette-hue</code> derives the 16 palette steps and the palette
-      shades from that hue, within the same contrast limits as the page palette:
+      shades from that hue, within the same contrast limits as the page palette.
+      The example themes keep their own lightness and chroma, and a theme of
+      your own does when it writes its <a href="#palette">palette source</a>
+      with <code>var(--ui-palette-hue)</code>:
     </p>
     <Example centered row>
       <section
@@ -304,6 +324,103 @@ export const keywords = [
       its border grows to fit its button, such as an x-small field at
       <code>0.875</code> or a small one at <code>0.75</code>.
     </p>
+    <p>
+      Controls follow <code>--ui-density</code>, and gaps and padding follow
+      <code>--ui-space-scale</code>:
+    </p>
+    <Example centered showCode={false}>
+      <div class="demo-knobs" slot="controls">
+        <div
+          class="ui-field ui-small"
+          data-set-property="--ui-density"
+          data-set-target=".ui-scope"
+        >
+          <label class="ui-label" for="density-demo-density"
+            ><code>--ui-density</code></label
+          >
+          <span class="ui-field-container">
+            <input
+              id="density-demo-density"
+              max="1.25"
+              min="0.75"
+              step="0.125"
+              type="range"
+              value="1"
+            />
+          </span>
+          <span class="ui-end-text">
+            <output aria-live="off" for="density-demo-density">1</output>
+          </span>
+        </div>
+        <div
+          class="ui-field ui-small"
+          data-set-property="--ui-space-scale"
+          data-set-target=".ui-scope"
+        >
+          <label class="ui-label" for="density-demo-space"
+            ><code>--ui-space-scale</code></label
+          >
+          <span class="ui-field-container">
+            <input
+              id="density-demo-space"
+              max="1.5"
+              min="0.5"
+              step="0.25"
+              type="range"
+              value="1"
+            />
+          </span>
+          <span class="ui-end-text">
+            <output aria-live="off" for="density-demo-space">1</output>
+          </span>
+        </div>
+      </div>
+      <div class="ui-scope scope-demo density-demo">
+        <div class="ui-field ui-small">
+          <label class="ui-label" for="density-demo-search"
+            >Find a setlist</label
+          >
+          <span class="ui-field-container">
+            <input id="density-demo-search" value="Funk" />
+            <span class="ui-end">
+              <button
+                aria-label="Clear"
+                class="ui-button ui-round"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+              </button>
+            </span>
+          </span>
+        </div>
+        <label class="ui-switch">
+          <input checked role="switch" type="checkbox" />
+          <span class="ui-label">Only my setlists</span>
+        </label>
+        <label class="ui-checkbox">
+          <input type="checkbox" />
+          <span class="ui-label">Include drafts</span>
+        </label>
+        <div class="density-demo-actions">
+          <button class="ui-button ui-small" type="button">Reset</button>
+          <button class="ui-button ui-filled ui-primary ui-small" type="button">
+            Apply
+          </button>
+        </div>
+      </div>
+    </Example>
     <p>
       The sizes are computed where the scope classes are, so set the density of
       a part of the page on an element with <code>.ui-scope</code>, like a
@@ -456,8 +573,76 @@ export const keywords = [
     <h2>Motion</h2>
     <p>
       <code>--ui-motion</code> multiplies every duration. It's <code>0</code>
-      with reduced motion.
+      with reduced motion. Set it to <code>10</code> to watch a transition, and
+      turn on <a href="#motion-personality">springy movement</a>:
     </p>
+    <Example centered showCode={false}>
+      <div class="demo-knobs motion-knobs" slot="controls">
+        <div class="motion-knob">
+          <span class="ui-label" id="motion-demo-label"
+            ><code>--ui-motion</code></span
+          >
+          <div
+            aria-labelledby="motion-demo-label"
+            class="ui-toggle-group ui-small"
+            data-set-property="--ui-motion"
+            data-set-target=".ui-scope"
+            role="radiogroup"
+          >
+            <label class="ui-toggle-button">
+              <input name="motion-demo-motion" type="radio" value="0" />
+              0
+            </label>
+            <label class="ui-toggle-button">
+              <input checked name="motion-demo-motion" type="radio" value="1" />
+              1
+            </label>
+            <label class="ui-toggle-button">
+              <input name="motion-demo-motion" type="radio" value="10" />
+              10
+            </label>
+          </div>
+        </div>
+        <label
+          class="ui-switch"
+          data-toggle-class="springy-demo"
+          data-toggle-target=".ui-scope"
+        >
+          <input role="switch" type="checkbox" />
+          <span class="ui-label">Springy</span>
+        </label>
+        <p class="ui-caption motion-reduced">
+          Your system asks for reduced motion, so the demo stays still.
+        </p>
+      </div>
+      <div class="ui-scope scope-demo motion-demo">
+        <div
+          aria-label="Range"
+          class="ui-toggle-group motion-demo-group"
+          role="radiogroup"
+        >
+          <label class="ui-toggle-button">
+            <input checked name="motion-demo-range" type="radio" value="day" />
+            Day
+          </label>
+          <label class="ui-toggle-button">
+            <input name="motion-demo-range" type="radio" value="week" />
+            Week
+          </label>
+          <label class="ui-toggle-button">
+            <input name="motion-demo-range" type="radio" value="month" />
+            Month
+          </label>
+        </div>
+        <label class="ui-switch">
+          <input role="switch" type="checkbox" />
+          <span class="ui-label">Metronome</span>
+        </label>
+        <button class="ui-button ui-filled ui-primary" type="button">
+          Record
+        </button>
+      </div>
+    </Example>
 
     <h3 id="motion-global">Global classes</h3>
     <p>On <code>html</code>, these override the OS preference:</p>
@@ -712,6 +897,117 @@ export const keywords = [
 
   .any-color-demo {
     justify-items: start;
+  }
+
+  .demo-knobs {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-4) var(--ui-space-6);
+    inline-size: 100%;
+
+    .ui-field {
+      flex: 1 1 12rem;
+    }
+  }
+
+  .density-demo {
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    inline-size: min(100%, 22rem);
+  }
+
+  .density-demo-actions {
+    display: flex;
+    gap: var(--ui-space-2);
+    justify-content: end;
+  }
+
+  .motion-knobs {
+    align-items: center;
+  }
+
+  .motion-knob {
+    align-items: center;
+    display: flex;
+    gap: var(--ui-space-3);
+  }
+
+  .motion-reduced {
+    display: none;
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion-knobs > :not(.motion-reduced) {
+      display: none;
+    }
+
+    .motion-reduced {
+      display: block;
+    }
+  }
+
+  .motion-demo {
+    justify-items: start;
+  }
+
+  .motion-demo-group {
+    --ui-button-radius: 1e5px;
+    --ui-toggle-group-gap: 2px;
+    --ui-toggle-group-inner-active-radius: 0.25rem;
+    --ui-toggle-group-inner-radius: 0.5rem;
+    --ui-toggle-group-inner-selected-radius: 1e5px;
+  }
+
+  .springy-demo {
+    --ui-duration-shape: 0.35s;
+    --ui-ease-move: linear(
+      0,
+      0.066,
+      0.218,
+      0.4,
+      0.578,
+      0.731,
+      0.852,
+      0.94,
+      0.998,
+      1.031,
+      1.047,
+      1.05,
+      1.046,
+      1.038,
+      1.029,
+      1.02,
+      1.012,
+      1.007,
+      1.002,
+      1,
+      1
+    );
+    --ui-ease-shape: linear(
+      0,
+      0.099,
+      0.317,
+      0.561,
+      0.775,
+      0.934,
+      1.034,
+      1.083,
+      1.095,
+      1.084,
+      1.063,
+      1.04,
+      1.02,
+      1.005,
+      0.996,
+      0.992,
+      0.991,
+      0.992,
+      0.994,
+      0.996,
+      1
+    );
+    --ui-state-active-scale: 0.97;
   }
 
   .contrast-demo {

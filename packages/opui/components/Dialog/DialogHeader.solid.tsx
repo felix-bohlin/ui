@@ -1,8 +1,9 @@
 /** @jsxImportSource @solidjs/web */
 import { children, omit, untrack } from "solid-js"
+import { filled } from "../attrs"
 import Button from "../Button/Button.solid"
 import { useDialogContext } from "./context.solid"
-import { DEV, warnMissingCloseTarget } from "../dev"
+import { DEV, warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
 import type { DialogHeaderProps as Props } from "./types.solid"
 
 export default function DialogHeader(props: Props) {
@@ -24,6 +25,11 @@ export default function DialogHeader(props: Props) {
     untrack(() => {
       if (props.closeButton)
         warnMissingCloseTarget("DialogHeader", target(), "Dialog")
+    })
+  if (DEV)
+    untrack(() => {
+      if (props.closeButton === undefined)
+        warnIgnoredCloseIcon("DialogHeader", filled(resolvedCloseIcon()))
     })
 
   return (

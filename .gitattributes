@@ -1,3 +1,27 @@
 * text=auto eol=lf
 pnpm-lock.yaml text eol=lf
 tests/e2e/__screenshots__/**/*.png filter=lfs diff=lfs merge=lfs -text
+packages/opui/components/*/*.njk merge=regenerate
+packages/opui/components/*/*.react.tsx merge=regenerate
+packages/opui/components/*/*.solid.tsx merge=regenerate
+packages/opui/components/*/*.svelte merge=regenerate
+packages/opui/components/*/*.vue merge=regenerate
+packages/opui/components/*/types.react.ts merge=regenerate
+packages/opui/components/*/types.solid.ts merge=regenerate
+packages/opui/components/*/types.svelte.ts merge=regenerate
+packages/opui/components/*/types.vue-props.ts merge=regenerate
+packages/opui/nunjucks/index.njk merge=regenerate
+packages/opui/nunjucks/macros.ts merge=regenerate
+src/blocks/*/*.html merge=regenerate
+src/blocks/*/*.njk merge=regenerate
+src/blocks/*/*.react.tsx merge=regenerate
+src/blocks/*/*.solid.tsx merge=regenerate
+src/blocks/*/*.svelte merge=regenerate
+src/blocks/*/*.vue merge=regenerate
+src/component-examples/*/*.html merge=regenerate
+src/component-examples/*/*.njk merge=regenerate
+src/component-examples/*/*.react.tsx merge=regenerate
+src/component-examples/*/*.solid.tsx merge=regenerate
+src/component-examples/*/*.svelte merge=regenerate
+src/component-examples/*/*.vue merge=regenerate
+src/component-examples/typography/Default.html merge=text

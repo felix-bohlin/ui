@@ -36,6 +36,13 @@
     "url": "/svelte/components/accordion/#mutually-exclusive"
   },
   {
+    "id": "component-accordion-svelte-binding",
+    "title": "Binding",
+    "page": "Accordion",
+    "category": "Component",
+    "url": "/svelte/components/accordion/#binding"
+  },
+  {
     "id": "component-accordion-svelte-actions",
     "title": "Actions",
     "page": "Accordion",
@@ -828,6 +835,42 @@
     "page": "Chip",
     "category": "Component",
     "url": "/svelte/components/chip/#keyboard-support"
+  },
+  {
+    "id": "component-combobox-svelte",
+    "title": "Combobox",
+    "description": "A text input in a Field with a list of suggestions that narrows as you type, for a value like a name from a long list.",
+    "keywords": "autocomplete autosuggest search typeahead",
+    "category": "Component",
+    "url": "/svelte/components/combobox/"
+  },
+  {
+    "id": "component-combobox-svelte-basics",
+    "title": "Basics",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/svelte/components/combobox/#basics"
+  },
+  {
+    "id": "component-combobox-svelte-values",
+    "title": "Values",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/svelte/components/combobox/#values"
+  },
+  {
+    "id": "component-combobox-svelte-label",
+    "title": "Label",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/svelte/components/combobox/#label"
+  },
+  {
+    "id": "component-combobox-svelte-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Combobox",
+    "category": "Component",
+    "url": "/svelte/components/combobox/#keyboard-support"
   },
   {
     "id": "component-control-group-svelte",
@@ -3767,6 +3810,13 @@
     "url": "/svelte/guide/customizing/#check-scaled-size"
   },
   {
+    "id": "guide-customizing-svelte-check-scope-hue",
+    "title": "scope-hue",
+    "page": "Customizing",
+    "category": "Guide",
+    "url": "/svelte/guide/customizing/#check-scope-hue"
+  },
+  {
     "id": "guide-customizing-svelte-check-switch-ancestor",
     "title": "switch-ancestor",
     "page": "Customizing",
@@ -4979,6 +5029,14 @@
     "url": "/svelte/api/#chip"
   },
   {
+    "id": "api-combobox-svelte",
+    "title": "Combobox API",
+    "description": "Reference for Combobox Svelte component.",
+    "api": "Combobox Once defined, gives the field's input `role=\"combobox\"`, `aria-autocomplete=\"list\"`, `aria-controls` and `aria-expanded` when it takes focus, and `aria-activedescendant` for the current suggestion. Picking a suggestion writes it into the input and fires `input` and `change` there. The suggestions the input's `list` names, which the browser offers while `<opui-combobox>` isn't defined. items The `role=\"listbox\"` popover under the field, with an `li` of `role=\"option\"` for each suggestion. Typing hides the ones that don't match, and the current one has `aria-selected=\"true\"`. items label for The `id` of the input. Names the `<datalist>` `<id>-list` and the listbox `<id>-listbox`. items The suggestions, as strings or `{ label, value }` objects. The list shows `label`, and picking one writes its `value` into the input, or `label` without one. label The accessible name of the list. Pass it translated. input The field's `<input>`, or `null` outside a field. Read-only. listbox The `.ui-list` with `role=\"listbox\"`, or `null`. Read-only.",
+    "category": "API",
+    "url": "/svelte/api/#combobox"
+  },
+  {
     "id": "api-control-group-svelte",
     "title": "Control group API",
     "description": "Reference for Control group Svelte component.",
@@ -5110,7 +5168,7 @@
     "id": "api-file-upload-svelte",
     "title": "File upload API",
     "description": "Reference for File upload Svelte component.",
-    "api": "FileUpload The `<opui-file-upload>` custom element, a size container. It fires `select` for picks and drops and `remove` for the remove buttons, and has the `drag-over` custom state while files are dragged over it. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, it holds picked files back and remove buttons do nothing. Lays out the drop zone and the files: stacked, or in one row when the root is narrower than `28rem`. The drop zone, dashed, and solid while files are dragged over the root. In the compact row it is a square add tile. Names the file input and covers the drop zone, so a click anywhere in it opens the picker. Its plus `<svg>` shows in the compact row. The file input, visually hidden. Its focus ring is drawn on the drop zone. accept disabled multiple The visible trigger, a `<span>` since a label can't hold a button. Visually hidden in the compact row. label The hint, linked to the input with `aria-describedby`. description The files, one `<li>` each: List rows, or square previews that scroll sideways in the compact row. items The preview: the `<img>` of the file, or a tonal placeholder until there is one. On a failed file it also holds the `<button popovertarget>` that opens the message in the compact row. The file name, a `Progress` while the file is queued or uploading, and the message in a `.ui-description`. In the compact row the name is visually hidden and the progress lies along the bottom edge. progressLabel The remove button, a round `.ui-button` with `command=\"--remove\"`, in every state. removeLabel The live region. It is always in the page, so a change of its text is announced. status accept The file types the input takes, as on a file input: extensions, MIME types and `type/*`. The element applies it to picks as well as drops. description The hint in the drop zone. It describes the input, and is visually hidden in the compact row. disabled Disables the input and dims the trigger. A drop does nothing. id The id of the file input. The remove buttons point at it, so the component generates one when it's left out. The ids the component generates start with it: `x-description` for the hint, and `x-label-0` and `x-description-0` for the first file's name and message, for `id=\"x\"`. items The files, as `{ description, label, preview, progress, state, value }` objects. `label` is the file name, `value` the id the `remove` event names, `preview` the URL of an image, `state` one of `\"complete\"`, `\"error\"`, `\"queued\"` and `\"uploading\"`, `progress` a fraction from 0 to 1 while uploading, and `description` a message, which a failed file shows in the critical color. label The text of the trigger, which names the file input. multiple Takes several files in one pick or drop. Without it, `select` gets the first accepted file. onremove Called when a remove button is pressed, with the item's `value` in `event.detail.value`. Take the item out of `items`, and cancel its upload. onselect Called with the new files of one pick or drop in `event.detail.files`, after the `accept` check, and with only the first one without `multiple`. progressLabel The name of each file's progress bar, with `{label}` where the file's `label` goes. removeLabel The name of each file's remove button, with `{label}` where the file's `label` goes. status The text of the `role=\"status\"` region, which a screen reader announces when it changes, like \"2 photos didn't upload.\" input The `<input type=\"file\">` inside, or `null`. Read-only. remove Fires when a remove button is pressed, with its `value` in `event.detail.value`. It bubbles. Once the row is gone, focus moves to the next row's remove button, or else the previous one, or else the input. select Fires after a pick or a drop, with the new files in `event.detail.files`: the ones the input's `accept` allows, and only the first without `multiple`. It bubbles. The input is already empty by then, so the same file can be picked again: read the files from `event.detail.files`.",
+    "api": "FileUpload The `<opui-file-upload>` custom element, a size container. It fires `add` for picks and drops, `reject` for the files they leave out and `remove` for the remove buttons, and has the `drag-over` custom state while files are dragged over it. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, it holds picked files back and remove buttons do nothing. Lays out the drop zone and the files: stacked, or in one row when the root is narrower than `28rem`. The drop zone, dashed, and solid while files are dragged over the root. In the compact row it is a square add tile. Names the file input and covers the drop zone, so a click anywhere in it opens the picker. Its plus `<svg>` shows in the compact row. The file input, visually hidden. Its focus ring is drawn on the drop zone. accept disabled multiple The visible trigger, a `<span>` since a label can't hold a button. Visually hidden in the compact row. label The hint, linked to the input with `aria-describedby`. description The files, one `<li>` each: List rows, or square previews that scroll sideways in the compact row. items The preview: the `<img>` of the file, or a tonal placeholder until there is one. On a failed file it also holds the `<button popovertarget>` that opens the message in the compact row. The file name, a `Progress` while the file is queued or uploading, and the message in a `.ui-description`. In the compact row the name is visually hidden and the progress lies along the bottom edge. progressLabel The remove button, a round `.ui-button` with `command=\"--remove\"`, in every state. removeLabel The live region. It is always in the page, so a change of its text is announced. status accept The file types the input takes, as on a file input: extensions, MIME types and `type/*`. The element applies it to picks as well as drops. description The hint in the drop zone. It describes the input, and is visually hidden in the compact row. disabled Disables the input and dims the trigger. A drop does nothing. id The id of the file input. The remove buttons point at it, so the component generates one when it's left out. The ids the component generates start with it: `x-description` for the hint, and `x-label-0` and `x-description-0` for the first file's name and message, for `id=\"x\"`. items The files, as `{ description, label, preview, progress, state, value }` objects. `label` is the file name, `value` the id the `remove` event names, unique in the list, `preview` the URL of an image, `state` one of `\"complete\"`, `\"error\"`, `\"queued\"` and `\"uploading\"`, `progress` a fraction from 0 to 1 while uploading, and `description` a message, which a failed file shows in the critical color. label The text of the trigger, which names the file input. multiple Takes several files in one pick or drop. Without it, `add` gets the first accepted file. onadd Called with the new files of one pick or drop in `event.detail.files`, after the `accept` check, and with only the first one without `multiple`. The files left out go to `reject`. onreject Called after a pick or drop that left files out, with each one in `event.detail.rejected` as `{ file, reason }`: `reason` is `\"accept\"` for a type the input doesn't accept and `\"multiple\"` for a file after the first without `multiple`. Say why in `status`. onremove Called when a remove button is pressed, with the item's `value` in `event.detail.value`. Take the item out of `items`, and cancel its upload. progressLabel The name of each file's progress bar, with `{label}` where the file's `label` goes. removeLabel The name of each file's remove button, with `{label}` where the file's `label` goes. status The text of the `role=\"status\"` region, which a screen reader announces when it changes, like \"2 photos didn't upload.\" add Fires after a pick or a drop, with the new files in `event.detail.files`: the ones the input's `accept` allows, and only the first without `multiple`. It bubbles. The input is already empty by then, so the same file can be picked again: read the files from `event.detail.files`. input The `<input type=\"file\">` inside, or `null`. Read-only. reject Fires after a pick or a drop that left files out, after `add`, with each one in `event.detail.rejected` as `{ file, reason }`: `reason` is `\"accept\"` for a type the input's `accept` doesn't allow and `\"multiple\"` for a file after the first without `multiple`. It bubbles. remove Fires when a remove button is pressed, with its `value` in `event.detail.value`. It bubbles. Once the row is gone, focus moves to the next row's remove button, or else the previous one, or else the input.",
     "category": "API",
     "url": "/svelte/api/#file-upload"
   },
@@ -5238,7 +5296,7 @@
     "id": "api-reactions-svelte",
     "title": "Reactions API",
     "description": "Reference for Reactions Svelte component.",
-    "api": "Reactions The `<opui-reactions>` custom element, a row that wraps, and `display: contents` in the `bottom` slot of a `Message`. A click on a pill, or on a button with `command=\"--react\"`, this element in `commandfor` and the emoji as its `value`, fires a `reaction` event that bubbles, and changes nothing. A pick of an emoji you already reacted with asks to uncheck it, and the menu the button is in closes. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, clicks ask for nothing. The `ToggleGroup` of pills, named by the `aria-label` or `aria-labelledby` of the component. A reaction: a checkbox `ToggleButton` drawn as a pill, checked when you reacted with it. items quick The live region that `announce()` writes to, visually hidden with `.ui-sr-only`. aria-label The accessible name of the group of pills. The types require it, or `aria-labelledby`. aria-labelledby The id of the element that names the group of pills, instead of `aria-label`. items The reactions in use, as `{ aria-label, checked, label, value }` objects: the name with the count in `aria-label`, such as `Thumbs up, 2`, the emoji with the count in `label`, and `checked` on the ones you reacted with. name The `name` of the checkboxes. onreaction Called when a pill is clicked or an emoji is picked, with the emoji's `value` and the `checked` state asked for in `event.detail`. Nothing changes until you change `items`. quick The one-tap reaction, as an item without a count: `{ aria-label, label, value }`. Its pill always comes first. While `items` has no entry with its `value`, the pill is unchecked, has a dashed border and shows `label` alone. announce(message) Reads `message` to screen readers, through the `role=\"status\"` child. delete(value) Removes the pill of `value`, and moves focus to the next pill, the previous one or the first button after the pills when the removed pill had it. The pill of the `quick-value` reaction stays, unchecked and `.ui-suggested`, with the `quick-label` and `quick-text` attributes as its name and text, and keeps focus. group The `.ui-toggle-group` of pills, or `null`. Read-only. reaction Fires when a pill is clicked, or a button with `command=\"--react\"` and this element in `commandfor`, with the `value` and the `checked` state asked for in `event.detail`. It bubbles, and changes nothing. set(value, reaction) Updates the pill of `value` with `{ checked, label, text }`, the accessible name in `label` and the emoji and count in `text`, or adds one at the end, and the `quick-value` reaction first. It removes `.ui-suggested` from the pill.",
+    "api": "Reactions The `<opui-reactions>` custom element, a row that wraps, and `display: contents` in the `bottom` slot of a `Message`. A click on a pill, or on a button with `command=\"--react\"`, this element in `commandfor` and the emoji as its `value`, fires a `reaction` event that bubbles, and changes nothing. A pick of an emoji you already reacted with asks to uncheck it, and the menu the button is in closes. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, clicks ask for nothing. The `ToggleGroup` of pills, named by the `aria-label` or `aria-labelledby` of the component. A reaction: a checkbox `ToggleButton` drawn as a pill, checked when you reacted with it. items quick The live region that `announce()` writes to, visually hidden with `.ui-sr-only`. aria-label The accessible name of the group of pills. The types require it, or `aria-labelledby`. aria-labelledby The id of the element that names the group of pills, instead of `aria-label`. items The reactions in use, as `{ aria-label, checked, label, value }` objects: the name with the count in `aria-label`, such as `Thumbs up, 2`, the emoji with the count in `label`, a `value` unique in the list, and `checked` on the ones you reacted with. name The `name` of the checkboxes. onreaction Called when a pill is clicked or an emoji is picked, with the emoji's `value` and the `checked` state asked for in `event.detail`. Nothing changes until you change `items`. quick The one-tap reaction, as an item without a count: `{ aria-label, label, value }`. Its pill always comes first. While `items` has no entry with its `value`, the pill is unchecked, has a dashed border and shows `label` alone. announce(message) Reads `message` to screen readers, through the `role=\"status\"` child. delete(value) Removes the pill of `value`, and moves focus to the next pill, the previous one or the first button after the pills when the removed pill had it. The pill of the `quick-value` reaction stays, unchecked and `.ui-suggested`, with the `quick-label` and `quick-text` attributes as its name and text, and keeps focus. group The `.ui-toggle-group` of pills, or `null`. Read-only. reaction Fires when a pill is clicked, or a button with `command=\"--react\"` and this element in `commandfor`, with the `value` and the `checked` state asked for in `event.detail`. It bubbles, and changes nothing. set(value, reaction) Updates the pill of `value` with `{ checked, label, text }`, the accessible name in `label` and the emoji and count in `text`, or adds one at the end, and the `quick-value` reaction first. It removes `.ui-suggested` from the pill.",
     "category": "API",
     "url": "/svelte/api/#reactions"
   },
@@ -5302,7 +5360,7 @@
     "id": "api-stepper-svelte",
     "title": "Stepper API",
     "description": "Reference for Stepper Svelte component.",
-    "api": "Stepper The list of steps. A step, with its marker and the line to the next one. current items aria-label Accessible name of the stepper. complete Marks every step in `items` complete. completeLabel Screen reader text after the label of a complete step in `items`. current The index of the current step in `items`, from 0. The steps before it are complete. errorLabel Screen reader text after the label of a step with an error in `items`. items The steps, as `{ completeLabel, current, description, errorLabel, href, label, state }` objects. A step's own `state` wins over the `complete` the stepper and `current` give it. orientation The orientation of the element. `auto` stacks the steps below `32rem`. size The size of the element.",
+    "api": "Stepper The list of steps. A step, with its marker and the line to the next one. current items aria-label Accessible name of the stepper. complete Marks every step in `items` complete. completeLabel Screen reader text after the label of a complete step in `items`. current The index of the current step in `items`, from 0. The steps before it are complete. errorLabel Screen reader text after the label of a step with an error in `items`. items The steps, as `{ as, completeLabel, current, description, errorLabel, href, label, state }` objects. A step's own `state` wins over the `complete` the stepper and `current` give it. orientation The orientation of the element. `auto` stacks the steps below `32rem`. size The size of the element.",
     "category": "API",
     "url": "/svelte/api/#stepper"
   },

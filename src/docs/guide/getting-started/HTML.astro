@@ -14,6 +14,7 @@ import ScriptTable from "../../../components/ScriptTable.astro"
 import Builds from "./partials/Builds.astro"
 import CssFiles from "./partials/CssFiles.astro"
 import InstallCommand from "./partials/InstallCommand.astro"
+import { EXAMPLE_THEMES } from "../../../utils/example-themes"
 import { npmTag } from "../../../utils/release"
 import NextSteps from "./partials/NextSteps.astro"
 import PickAndChoose from "./partials/PickAndChoose.astro"
@@ -38,6 +39,11 @@ const installs = [
     title: "CDN",
   },
 ]
+
+const themeTree = EXAMPLE_THEMES.map(
+  ({ name }, index) =>
+    `│  ${index === EXAMPLE_THEMES.length - 1 ? "└─" : "├─"} ${name}.css`,
+).join("\n")
 
 export const keywords = ["cdn", "install", "npm", "setup"]
 ---
@@ -131,9 +137,10 @@ tar -xzf opui-css-*.tgz
 mv package opui`}
       lang="sh"
     />
-    <p>Then import the files:</p>
+    <p>Then import the files in a CSS file next to <code>opui</code>:</p>
     <Code
-      code={`@import "./opui/css/layers.css";
+      code={`/* styles.css */
+@import "./opui/css/layers.css";
 
 @import "./opui/css/theme.palette.css";
 @import "./opui/css/theme.base.css";
@@ -143,6 +150,8 @@ mv package opui`}
 @import "./opui/css/utils.css";`}
       lang="css"
     />
+    <p>And link it in the <code>head</code>:</p>
+    <Code code={`<link rel="stylesheet" href="styles.css" />`} lang="html" />
     <p>
       If your own CSS reads <a href="#open-props">Open Props</a>, import
       <code>./opui/dist/op.css</code> right after <code>layers.css</code>.
@@ -180,12 +189,7 @@ mv package opui`}
 │  ├─ step-button.js
 │  └─ ...
 ├─ themes
-│  ├─ bootstrap.css
-│  ├─ brutalist.css
-│  ├─ govuk.css
-│  ├─ material.css
-│  ├─ shadcn.css
-│  └─ vice-city.css
+${themeTree}
 └─ tokens.json`}
           lang="text"
         />
@@ -228,6 +232,10 @@ mv package opui`}
 </script>`}
       lang="html"
     />
+    <p>
+      If you <a href="#manual-setup">copied the files</a>, map
+      <code>opui-css/</code> to your <code>opui</code> folder instead.
+    </p>
   </section>
 
   <section id="next-steps">

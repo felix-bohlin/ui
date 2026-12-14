@@ -67,6 +67,17 @@ describe("parsePaste", () => {
     })
   })
 
+  test("reads an exported brand color back with its hue", () => {
+    const tokens = {
+      "--ui-palette-source": "oklch(0.6 0.15 30)",
+      "--ui-radius": "1rem",
+    }
+    expect(parsePaste(exportCss({ preset: null, tokens }))).toEqual({
+      kind: "css",
+      theme: { preset: null, tokens },
+    })
+  })
+
   test("reads a dark line into the dark side of a color, and names one it leaves out because the builder holds no dark side for it", () => {
     expect(
       parsePaste(`

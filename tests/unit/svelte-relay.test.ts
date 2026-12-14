@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest"
-import { relayChecked } from "../../packages/opui/components/svelte"
+import { relayChecked, relayOpen } from "../../packages/opui/components/svelte"
 
 type Listener = (event: { defaultPrevented: boolean; target: unknown }) => void
 
@@ -173,5 +173,71 @@ describe("relayChecked", () => {
     expect(reported).toEqual([])
     vi.runAllTimers()
     expect(reported).toEqual([["italic", false]])
+  })
+})
+
+const detailsOf = (open: boolean) => {
+  const listeners: Record<string, (() => void)[]> = {}
+  return {
+    addEventListener: (name: string, listener: () => void) => {
+      ;(listeners[name] ??= []).push(listener)
+    },
+    fire: (name: string) => listeners[name]?.forEach((listener) => listener()),
+    open,
+    removeEventListener: (name: string, listener: () => void) => {
+      listeners[name] = (listeners[name] ?? []).filter(
+        (entry) => entry !== listener,
+      )
+    },
+  } as unknown as HTMLDetailsElement & { fire: (name: string) => void }
+}
+
+const opened = () => {
+  const reported: boolean[] = []
+  const write = (details: HTMLDetailsElement) => {
+    reported.push(details.open)
+  }
+  return { reported, write }
+}
+
+describe("relayOpen", () => {
+  test("an accordion opened before hydration stays open and hands true to the binding", () => {
+    const { reported, write } = opened()
+    const details = detailsOf(true)
+    relayOpen(write, () => false)(details)
+    expect(details.open).toBe(true)
+    expect(reported).toEqual([true])
+  })
+
+  test("an unbound accordion hands its state to the binding", () => {
+    const { reported, write } = opened()
+    relayOpen(write, () => undefined)(detailsOf(true))
+    relayOpen(write, () => undefined)(detailsOf(false))
+    expect(reported).toEqual([true, false])
+  })
+
+  test("a bound value opens an accordion that renders without the attribute, as a mount does", () => {
+    const { reported, write } = opened()
+    const details = detailsOf(false)
+    relayOpen(write, () => true)(details)
+    expect(details.open).toBe(true)
+    expect(reported).toEqual([])
+  })
+
+  test("a new value opens or closes the accordion, undefined leaves it, and a toggle writes the binding", () => {
+    const { reported, write } = opened()
+    const details = detailsOf(false)
+    let value: boolean | undefined = false
+    const attach = relayOpen(write, () => value)
+    attach(details)()
+    value = true
+    attach(details)()
+    expect(details.open).toBe(true)
+    value = undefined
+    attach(details)
+    expect(details.open).toBe(true)
+    details.open = false
+    details.fire("toggle")
+    expect(reported).toEqual([false])
   })
 })

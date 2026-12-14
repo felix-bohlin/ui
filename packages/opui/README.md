@@ -356,9 +356,12 @@ build: {
 experimental: {
   lightningCssFeatures: {
     exclude: ["light-dark"]
-  }
+  },
+  useLightningcss: true
 }
 ```
+
+Turbopack applies `lightningCssFeatures` on its own, but Next 16 then warns that it has no effect, and a `next build --webpack` ignores it: `useLightningcss` covers both.
 
 Vite 8's lightningcss also prints warnings such as `'scroll-button' is not recognized as a valid pseudo-element` for the Carousel's `::scroll-button()`, `::scroll-marker`, `::scroll-marker-group` and `:target-current`, once per CSS bundle and also when a page has no Carousel. It keeps the rules in the output, so the warnings are harmless, and they stop once lightningcss knows the selectors ([parcel-bundler/lightningcss#1321](https://github.com/parcel-bundler/lightningcss/pull/1321)).
 

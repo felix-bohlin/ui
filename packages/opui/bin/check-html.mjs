@@ -96,7 +96,7 @@ const readable = (node) => {
 
 /** @param {string[]} tokens */
 const listed = (tokens) =>
-  tokens.length > 0 ? `"${tokens.join(" ")}"` : "no part"
+  tokens.length > 0 ? `"${tokens.join(" ")}"` : "nothing"
 
 /** @param {Element} root */
 const fieldProblems = (root) => {
@@ -119,10 +119,13 @@ const fieldProblems = (root) => {
       `#${id}: the label's for is "${attribute(label, "for") ?? ""}", not "${id}"`,
     )
   }
+  /** @type {string[]} */
+  const silent = []
   const shown = PARTS.flatMap((part) => {
     const element = [...children(root), ...children(field)].find((child) =>
       hasClass(child, `ui-${part}`),
     )
+    if (element && !readable(element)) silent.push(part)
     if (!element || !readable(element)) return []
     const partId = attribute(element, "id")
     if (partId !== `${id}-${part}`) {
@@ -136,8 +139,9 @@ const fieldProblems = (root) => {
     .split(/\s+/)
     .filter((token) => token.startsWith(`${id}-`))
   if (described.join(" ") !== shown.join(" ")) {
+    const unread = silent.filter((part) => described.includes(`${id}-${part}`))
     problems.push(
-      `#${id}: aria-describedby lists ${listed(described)}, not ${listed(shown)}`,
+      `#${id}: aria-describedby should list ${listed(shown)}, not ${listed(described)}${unread.length > 0 ? `, since ${unread.map((part) => `.ui-${part}`).join(" and ")} has nothing to read, like a lone button or a hidden icon` : ""}`,
     )
   }
   for (const element of descendants(root).filter((child) =>

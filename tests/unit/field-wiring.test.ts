@@ -32,7 +32,7 @@ describe("every field in the HTML examples and blocks points at the control you 
     ).toEqual([
       '#x: the label\'s for is "y", not "x"',
       '#x: .ui-end has the id "z", not "x-end"',
-      '#x: aria-describedby lists "x-end-text", not "x-start-text x-end x-end-text"',
+      '#x: aria-describedby should list "x-start-text x-end x-end-text", not "x-end-text"',
     ])
   })
 
@@ -70,14 +70,21 @@ describe("every field in the HTML examples and blocks points at the control you 
     ).toEqual([])
     expect(
       wiringProblems(
+        '<div class="ui-field"><label class="ui-label" for="x">Password</label><span class="ui-field-container"><input aria-describedby="x-end" id="x" type="password"><span class="ui-end" id="x-end"><button class="ui-button" type="button">Show password</button></span></span></div>',
+      ),
+    ).toEqual([
+      '#x: aria-describedby should list nothing, not "x-end", since .ui-end has nothing to read, like a lone button or a hidden icon',
+    ])
+    expect(
+      wiringProblems(
         '<div class="ui-field"><label class="ui-label" for="x">Price</label><span class="ui-field-container"><input id="x"><span class="ui-end" id="x-end">EUR</span></span></div>',
       ),
-    ).toEqual(['#x: aria-describedby lists no part, not "x-end"'])
+    ).toEqual(['#x: aria-describedby should list "x-end", not nothing'])
     expect(
       wiringProblems(
         '<div class="ui-field"><label class="ui-label" for="x">Price</label><span class="ui-field-container"><input id="x"><span class="ui-end" id="x-end">EUR<button class="ui-button" type="button">Convert</button></span></span></div>',
       ),
-    ).toEqual(['#x: aria-describedby lists no part, not "x-end"'])
+    ).toEqual(['#x: aria-describedby should list "x-end", not nothing'])
   })
 
   test("a part that only holds a hidden icon stays out of the description", () => {
@@ -85,7 +92,9 @@ describe("every field in the HTML examples and blocks points at the control you 
       wiringProblems(
         '<div class="ui-field"><label class="ui-label" for="x">Search</label><span class="ui-field-container"><span class="ui-start" id="x-start"><svg aria-hidden="true"><path d="M0 0"></path></svg></span><input aria-describedby="x-start" id="x"></span></div>',
       ),
-    ).toEqual(['#x: aria-describedby lists "x-start", not no part'])
+    ).toEqual([
+      '#x: aria-describedby should list nothing, not "x-start", since .ui-start has nothing to read, like a lone button or a hidden icon',
+    ])
   })
 
   test("a sample the check must flag: a step button that acts on another control", () => {

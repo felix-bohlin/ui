@@ -1,0 +1,37 @@
+{% from "opui/index.njk" import Button, Field, Popover %}
+
+{% call Button({
+  command: "toggle-popover",
+  commandfor: "popover-form-1",
+  variant: "outlined"
+}) %}
+  Rename
+{% endcall %}
+{% call Popover({
+  "aria-labelledby": "popover-form-1-title",
+  id: "popover-form-1",
+  role: "dialog"
+}) %}
+  <div class="ui-layout-column ui-gap-small">
+    <p class="ui-h6" id="popover-form-1-title">Rename playlist</p>
+    {% call Field({ for: "popover-form-1-name", label: "Name" }) %}
+      <input id="popover-form-1-name" name="name" value="Late set" />
+    {% endcall %}
+    <div class="ui-layout-row ui-align-end ui-gap-small">
+      {% call Button({
+        command: "hide-popover",
+        commandfor: "popover-form-1",
+        variant: "transparent"
+      }) %}
+        Cancel
+      {% endcall %}
+      {% call Button({
+        command: "hide-popover",
+        commandfor: "popover-form-1",
+        variant: "filled"
+      }) %}
+        Save
+      {% endcall %}
+    </div>
+  </div>
+{% endcall %}

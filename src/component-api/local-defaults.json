@@ -1433,6 +1433,62 @@
       "round(max(var(--_size) * 1.2, var(--_font-size) * 1.6), var(--ui-space-2))"
     ]
   },
+  "popover": {
+    "--_bg-color": [
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_bg-image": [
+      "--ui-surface-image-raised",
+      "none"
+    ],
+    "--_border-color": [
+      "--ui-border-color-raised",
+      "--ui-border-color"
+    ],
+    "--_border-width": [
+      "--ui-border-width"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration-slow) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-exit"
+    ],
+    "--_margin-block": [
+      "--_offset"
+    ],
+    "--_margin-inline": [
+      "0"
+    ],
+    "--_max-inline-size": [
+      "24rem"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_offset": [
+      "--ui-space-1"
+    ],
+    "--_padding": [
+      "--ui-space-3"
+    ],
+    "--_position-area": [
+      "var(--_side) var(--_span)"
+    ],
+    "--_radius": [
+      "--ui-radius"
+    ],
+    "--_shadow": [
+      "--ui-shadow-overlay"
+    ],
+    "--_side": [
+      "self-block-end"
+    ],
+    "--_span": [
+      "span-self-inline-end"
+    ]
+  },
   "progress": {
     "--_accent": [
       "--ui-selected-strong"

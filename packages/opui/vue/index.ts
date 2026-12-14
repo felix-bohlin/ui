@@ -56,6 +56,7 @@ export { default as MessageList } from "../components/Message/MessageList.vue"
 export { default as Meter } from "../components/Meter/Meter.vue"
 export { default as OneTimeCode } from "../components/OneTimeCode/OneTimeCode.vue"
 export { default as PasswordToggle } from "../components/PasswordToggle/PasswordToggle.vue"
+export { default as Popover } from "../components/Popover/Popover.vue"
 export { default as Progress } from "../components/Progress/Progress.vue"
 export { default as Radio } from "../components/Radio/Radio.vue"
 export { default as RadioInput } from "../components/Radio/RadioInput.vue"
@@ -183,6 +184,7 @@ export type {
 export type { Props as MeterProps } from "../components/Meter/types.vue-props"
 export type { Props as OneTimeCodeProps } from "../components/OneTimeCode/types.vue-props"
 export type { Props as PasswordToggleProps } from "../components/PasswordToggle/types.vue-props"
+export type { Props as PopoverProps } from "../components/Popover/types.vue-props"
 export type { Props as ProgressProps } from "../components/Progress/types.vue-props"
 export type {
   RadioInputPropsWithModel as RadioInputProps,

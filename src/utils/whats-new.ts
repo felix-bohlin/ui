@@ -1139,6 +1139,12 @@ export const whatsNew = {
   "one-time-code": [
     `New: a <a href="#basics">One-time code</a> field draws one input as a box per character, with <a href="#grouped">grouped</a> halves, a <a href="#length">length</a> from 4 to 8, <a href="#alphanumeric">alphanumeric</a> codes, a <a href="#hidden-label">hidden label</a> and autofill you can turn off for a code read off <a href="#another-screen">another screen</a>.`,
   ],
+  popover: [
+    {
+      default: `New component. A <a href="#basics"><code>Popover</code></a> is a panel that a button with <code>commandfor</code> opens, anchored to that button, with <a href="#placement"><code>side</code> and <code>align</code></a> and <a href="#match-width"><code>matchWidth</code></a>.`,
+      html: `New component. <a href="#basics"><code>.ui-popover</code></a> is a panel that a button with <code>commandfor</code> opens, anchored to that button, with <a href="#placement">side and alignment classes</a> and <a href="#match-width"><code>.ui-match-width</code></a>.`,
+    },
+  ],
   progress: [
     `Themes can set <a href="#api"><code>--ui-progress-block-size</code></a> for the height of the track and <code>--ui-progress-value-border-color</code> for a line at the end of the fill, as the brutalist theme does.`,
     `The <a href="#determinate">track</a> is always outlined with <code>--ui-field-border-color</code>, so the empty part is visible.`,
@@ -1770,6 +1776,7 @@ export const highlighted = new Set<string>([
   "meter",
   "number-field",
   "one-time-code",
+  "popover",
   "rating",
   "stat",
   "stepper",
@@ -1792,6 +1799,7 @@ export const added = new Set<string>([
   "meter",
   "number-field",
   "one-time-code",
+  "popover",
   "rating",
   "stat",
   "stepper",

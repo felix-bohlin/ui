@@ -2546,6 +2546,123 @@ interaction(
 )
 
 interaction(
+  "popover",
+  "Basics",
+  "popover opens below its trigger and Esc closes it",
+  async ({ page, root }) => {
+    const trigger = root.getByRole("button", { name: "Shipping" })
+    const popover = root.locator("div.ui-popover")
+
+    await expect(popover).toBeHidden()
+    await trigger.click()
+    await expect(popover).toBeVisible()
+    await settle(popover)
+    const [popoverBox, triggerBox] = await Promise.all([
+      popover.boundingBox(),
+      trigger.boundingBox(),
+    ])
+    expect(Math.round(popoverBox!.x)).toBe(Math.round(triggerBox!.x))
+    expect(popoverBox!.y).toBeGreaterThan(triggerBox!.y + triggerBox!.height)
+    await page.keyboard.press("Escape")
+    await expect(popover).toBeHidden()
+    await expect(trigger).toBeFocused()
+  },
+)
+
+interaction(
+  "popover",
+  "Placement",
+  "popover sides and alignments place it around its trigger",
+  async ({ root }) => {
+    await root.evaluate((element) => (element.style.justifyItems = "center"))
+    const place = async (name: string) => {
+      const trigger = root.getByRole("button", { name })
+      const popover = root.locator(
+        `#${await trigger.getAttribute("commandfor")}`,
+      )
+      await trigger.click()
+      await expect(popover).toBeVisible()
+      await settle(popover)
+      const [box, anchor] = await Promise.all([
+        popover.boundingBox(),
+        trigger.boundingBox(),
+      ])
+      await trigger.click()
+      await expect(popover).toBeHidden()
+      return { anchor: anchor!, box: box! }
+    }
+
+    const above = await place("Block start")
+    expect(above.box.y + above.box.height).toBeLessThan(above.anchor.y)
+
+    const center = await place("Align center")
+    expect(Math.round(center.box.x + center.box.width / 2)).toBe(
+      Math.round(center.anchor.x + center.anchor.width / 2),
+    )
+
+    const end = await place("Align end")
+    expect(Math.round(end.box.x + end.box.width)).toBe(
+      Math.round(end.anchor.x + end.anchor.width),
+    )
+  },
+)
+
+interaction(
+  "popover",
+  "MatchWidth",
+  "a popover with matchWidth is as wide as its trigger",
+  async ({ root }) => {
+    const trigger = root.getByRole("button")
+    const popover = root.locator("div.ui-popover")
+
+    await trigger.click()
+    await expect(popover).toBeVisible()
+    await settle(popover)
+    const [popoverBox, triggerBox] = await Promise.all([
+      popover.boundingBox(),
+      trigger.boundingBox(),
+    ])
+    expect(Math.round(popoverBox!.width)).toBe(Math.round(triggerBox!.width))
+  },
+)
+
+interaction(
+  "popover",
+  "Form",
+  "Tab moves from the trigger into the popover and a hide-popover button closes it",
+  async ({ page, root }) => {
+    const trigger = root.getByRole("button", { name: "Rename" })
+    const popover = root.getByRole("dialog", { name: "Rename playlist" })
+
+    await trigger.focus()
+    await page.keyboard.press("Enter")
+    await expect(popover).toBeVisible()
+    await page.keyboard.press("Tab")
+    await expect(popover.getByRole("textbox", { name: "Name" })).toBeFocused()
+    await popover.getByRole("button", { name: "Save" }).click()
+    await expect(popover).toBeHidden()
+  },
+)
+
+interaction(
+  "popover",
+  "Manual",
+  "a manual popover stays open on Esc and a click outside",
+  async ({ page, root }) => {
+    const trigger = root.getByRole("button", { name: "Tips" })
+    const popover = root.locator("div.ui-popover")
+
+    await trigger.click()
+    await expect(popover).toBeVisible()
+    await page.keyboard.press("Escape")
+    await page.mouse.click(1, 1)
+    await expect(popover).toBeVisible()
+    await popover.getByRole("button", { name: "Got it" }).click()
+    await expect(popover).toBeHidden()
+  },
+)
+
+interaction(
   "rating",
   "Input",
   "a rating input moves its checked star to the one chosen",

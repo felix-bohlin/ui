@@ -57,6 +57,7 @@ export { default as MessageList } from "../components/Message/MessageList.solid"
 export { default as Meter } from "../components/Meter/Meter.solid"
 export { default as OneTimeCode } from "../components/OneTimeCode/OneTimeCode.solid"
 export { default as PasswordToggle } from "../components/PasswordToggle/PasswordToggle.solid"
+export { default as Popover } from "../components/Popover/Popover.solid"
 export { default as Progress } from "../components/Progress/Progress.solid"
 export { default as Radio } from "../components/Radio/Radio.solid"
 export { default as RadioInput } from "../components/Radio/RadioInput.solid"
@@ -184,6 +185,7 @@ export type {
 export type { Props as MeterProps } from "../components/Meter/types.solid"
 export type { Props as OneTimeCodeProps } from "../components/OneTimeCode/types.solid"
 export type { Props as PasswordToggleProps } from "../components/PasswordToggle/types.solid"
+export type { Props as PopoverProps } from "../components/Popover/types.solid"
 export type { Props as ProgressProps } from "../components/Progress/types.solid"
 export type {
   RadioInputProps,

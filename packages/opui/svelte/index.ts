@@ -58,6 +58,7 @@ export { default as MessageList } from "../components/Message/MessageList.svelte
 export { default as Meter } from "../components/Meter/Meter.svelte"
 export { default as OneTimeCode } from "../components/OneTimeCode/OneTimeCode.svelte"
 export { default as PasswordToggle } from "../components/PasswordToggle/PasswordToggle.svelte"
+export { default as Popover } from "../components/Popover/Popover.svelte"
 export { default as Progress } from "../components/Progress/Progress.svelte"
 export { default as Radio } from "../components/Radio/Radio.svelte"
 export { default as RadioInput } from "../components/Radio/RadioInput.svelte"
@@ -185,6 +186,7 @@ export type {
 export type { Props as MeterProps } from "../components/Meter/types.svelte"
 export type { Props as OneTimeCodeProps } from "../components/OneTimeCode/types.svelte"
 export type { Props as PasswordToggleProps } from "../components/PasswordToggle/types.svelte"
+export type { Props as PopoverProps } from "../components/Popover/types.svelte"
 export type { Props as ProgressProps } from "../components/Progress/types.svelte"
 export type {
   RadioInputProps,

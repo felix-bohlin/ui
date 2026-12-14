@@ -504,6 +504,12 @@ const emailId = Astro.locals.$id("component-showcase-email")
       </OneTimeCode>
     </Fragment>
 
+    <Fragment slot="popover">
+      <div aria-hidden="true" class="ui-popover showcase-popover" inert>
+        <p>Orders ship within two business days.</p>
+      </div>
+    </Fragment>
+
     <Fragment slot="progress">
       <Progress variant="filled" aria-busy="true" aria-hidden="true" />
     </Fragment>
@@ -890,6 +896,10 @@ const emailId = Astro.locals.$id("component-showcase-email")
 
     .showcase-menu {
       inline-size: 100%;
+      max-inline-size: 14rem;
+    }
+
+    .showcase-popover {
       max-inline-size: 14rem;
     }
 

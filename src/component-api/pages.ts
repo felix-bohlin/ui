@@ -223,6 +223,16 @@ export const pages = {
     },
     title: "One-time code",
   },
+  popover: {
+    examples: ["Basics"],
+    fallbacks: {
+      "display-animation":
+        "Without display animation, the popover disappears at once instead of fading out.",
+      overlay:
+        "Without `overlay`, the popover disappears at once instead of fading out, even in a browser that animates `display`.",
+    },
+    title: "Popover",
+  },
   progress: {
     examples: ["Indeterminate"],
     fallbacks: {

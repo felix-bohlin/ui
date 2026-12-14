@@ -93,31 +93,31 @@ export default {
     },
     {
       description:
-        'The items, as `{ borderTop, color, disabled, href, keepOpen, label, shortcut }` objects. `borderTop` adds a border above the item, `color: "critical"` marks a destructive one, a disabled link has no `href`, and `keepOpen` keeps the menu open on click. Other keys go to the item\'s `<a>` or `<button>`, like `type: "submit"` with `form` for an item that submits a form.',
+        'The items, as `{ borderTop, color, disabled, href, keepOpen, label, shortcut }` objects. `borderTop` adds a border above the item, `color: "critical"` marks a destructive one, a disabled link has no `href`, and `keepOpen` keeps the menu open on click. An `aria-current` key marks the current item with a check, `"page"` on a link and `"true"` on a button. Other keys go to the item\'s `<a>` or `<button>`, like `type: "submit"` with `form` for an item that submits a form.',
       frameworks: ["astro", "html", "nunjucks", "svelte"],
       prop: "items",
     },
     {
       description:
-        'The items, as `{ as, borderTop, color, disabled, href, keepOpen, label, shortcut }` objects. `as` takes the link component of your router for a link item, such as Next\'s `Link`, which gets the `href`. `borderTop` adds a border above the item, `color: "critical"` marks a destructive one, a disabled link has no `href`, also with `as`, and `keepOpen` keeps the menu open on click. Other keys go to the item\'s `<a>`, `<button>` or link component, like `type: "submit"` with `form` for an item that submits a form.',
+        'The items, as `{ as, borderTop, color, disabled, href, keepOpen, label, shortcut }` objects. `as` takes the link component of your router for a link item, such as Next\'s `Link`, which gets the `href`. `Menu` is a client component, so a Server Component can\'t pass it a function such as `Link`: write those items as `ListItem` children, which take `as` too. `borderTop` adds a border above the item, `color: "critical"` marks a destructive one, a disabled link has no `href`, also with `as`, and `keepOpen` keeps the menu open on click. An `aria-current` key marks the current item with a check, `"page"` on a link and `"true"` on a button. Other keys go to the item\'s `<a>`, `<button>` or link component, like `type: "submit"` with `form` for an item that submits a form.',
       frameworks: ["react"],
       prop: "items",
     },
     {
       description:
-        'The items, as `{ as, borderTop, color, disabled, href, keepOpen, label, shortcut }` objects. `as` takes the link component of your router for a link item, such as Solid Router\'s `A`, which gets the `href`. `borderTop` adds a border above the item, `color: "critical"` marks a destructive one, a disabled link has no `href`, also with `as`, and `keepOpen` keeps the menu open on click. Other keys go to the item\'s `<a>`, `<button>` or link component, like `type: "submit"` with `form` for an item that submits a form.',
+        'The items, as `{ as, borderTop, color, disabled, href, keepOpen, label, shortcut }` objects. `as` takes the link component of your router for a link item, such as Solid Router\'s `A`, which gets the `href`. `borderTop` adds a border above the item, `color: "critical"` marks a destructive one, a disabled link has no `href`, also with `as`, and `keepOpen` keeps the menu open on click. An `aria-current` key marks the current item with a check, `"page"` on a link and `"true"` on a button. Other keys go to the item\'s `<a>`, `<button>` or link component, like `type: "submit"` with `form` for an item that submits a form.',
       frameworks: ["solid"],
       prop: "items",
     },
     {
       description:
-        'The items, as `{ as, borderTop, color, disabled, href, keepOpen, label, shortcut }` objects. `as` takes the link component of your router for a link item, such as Nuxt\'s `NuxtLink`, which gets the `href`. `borderTop` adds a border above the item, `color: "critical"` marks a destructive one, a disabled link has no `href`, also with `as`, and `keepOpen` keeps the menu open on click. Other keys go to the item\'s `<a>`, `<button>` or link component, like `type: "submit"` with `form` for an item that submits a form.',
+        'The items, as `{ as, borderTop, color, disabled, href, keepOpen, label, shortcut }` objects. `as` takes the link component of your router for a link item, such as Nuxt\'s `NuxtLink`, which gets the `href`. `borderTop` adds a border above the item, `color: "critical"` marks a destructive one, a disabled link has no `href`, also with `as`, and `keepOpen` keeps the menu open on click. An `aria-current` key marks the current item with a check, `"page"` on a link and `"true"` on a button. Other keys go to the item\'s `<a>`, `<button>` or link component, like `type: "submit"` with `form` for an item that submits a form.',
       frameworks: ["vue"],
       prop: "items",
     },
     {
       description:
-        "The item states. `close` closes the whole menu on click, also from a submenu, and only plain button items take it. A link, and a submit or reset button, closes it through `opui-css/elements/menu.js` unless it has `keepOpen`. A disabled link has no `href`.",
+        'The item states. `current` marks the current page or choice with a check, `aria-current="page"` on a link and `"true"` on a button. `close` closes the whole menu on click, also from a submenu, and only plain button items take it. A link, and a submit or reset button, closes it through `opui-css/elements/menu.js` unless it has `keepOpen`. A disabled link has no `href`.',
       frameworks: ["html"],
       group: "Items",
       prop: "items",
@@ -125,6 +125,7 @@ export default {
         borderTop: "li.ui-border-top",
         close: 'li > button[command="hide-popover"]',
         critical: "li.ui-critical",
+        current: 'li > [aria-current]:not([aria-current="false"])',
         disabled: 'li > button[disabled], li > a[aria-disabled="true"]',
         keepOpen: "li > [data-keep-open]",
       },

@@ -110,7 +110,11 @@ const setup = `@import "opui-css/css/imports.css";
   import { pageMore } from "../../utils/page-mode"
   import { exportCss, themeFontIds, themeStore } from "../../utils/theme"
   import { builderExceptions } from "../../utils/theme-exceptions"
-  import { WEB_FONTS, firstFamily } from "../../utils/theme-fonts"
+  import {
+    GENERIC_FAMILIES,
+    WEB_FONTS,
+    firstFamily,
+  } from "../../utils/theme-fonts"
   import { iconExport } from "../../utils/theme-icons"
   import {
     exportDescription,
@@ -138,20 +142,7 @@ const setup = `@import "opui-css/css/imports.css";
     const exceptionsNote = section.querySelector<HTMLElement>(
       "[data-exceptions-note]",
     )!
-    const GENERIC = new Set([
-      "-apple-system",
-      "blinkmacsystemfont",
-      "cursive",
-      "fantasy",
-      "monospace",
-      "sans-serif",
-      "serif",
-      "system-ui",
-      "ui-monospace",
-      "ui-rounded",
-      "ui-sans-serif",
-      "ui-serif",
-    ])
+    const GENERIC = new Set(GENERIC_FAMILIES)
     let css = ""
     let exceptions = builderExceptions("", [])
     let timer = 0

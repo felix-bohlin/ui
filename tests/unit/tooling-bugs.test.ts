@@ -5,7 +5,9 @@ import { pathToFileURL } from "node:url"
 import { experimental_AstroContainer as AstroContainer } from "astro/container"
 import nunjucks from "nunjucks"
 import { parseFragment } from "parse5"
-import { describe, expect, test } from "vitest"
+import { act, createElement } from "react"
+import { createRoot } from "react-dom/client"
+import { describe, expect, test, vi } from "vitest"
 import { createRenderer, defineComponent, h, nextTick, ref } from "vue"
 import { compileTemplate } from "vue/compiler-sfc"
 import BooleanSpread from "./fixtures/BooleanSpread.astro"
@@ -78,6 +80,65 @@ describe("tooling bugs the generator and the components work around", () => {
       types,
       fixed("the selectedcontent entry in packages/opui/react/elements.ts"),
     ).not.toMatch(/\bselectedcontent\??:/)
+  })
+
+  test("React leaves an empty style attribute when the style prop goes from an object to undefined", () => {
+    type Stub = Record<string, unknown> & { childNodes: Stub[] }
+    const removed: string[] = []
+    const set: unknown[][] = []
+    const nodeOf = (nodeType: number, nodeName: string) => {
+      const node: Stub = {
+        addEventListener: () => {},
+        appendChild: (child: Stub) => {
+          child.parentNode = node
+          node.childNodes.push(child)
+          return child
+        },
+        childNodes: [],
+        namespaceURI: "http://www.w3.org/1999/xhtml",
+        nodeName,
+        nodeType,
+        removeAttribute: (name: string) => removed.push(name),
+        removeChild: (child: Stub) => {
+          node.childNodes.splice(node.childNodes.indexOf(child), 1)
+          return child
+        },
+        setAttribute: () => {},
+        style: { setProperty: (...args: unknown[]) => set.push(args) },
+        tagName: nodeName,
+      }
+      return node
+    }
+    const document = nodeOf(9, "#document")
+    const elementOf = (tag: string) => {
+      const element = nodeOf(1, tag.toUpperCase())
+      element.ownerDocument = document
+      return element
+    }
+    Object.assign(document, {
+      activeElement: null,
+      createElement: elementOf,
+      defaultView: { document, HTMLIFrameElement: class {} },
+    })
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+    vi.stubGlobal("window", {})
+    try {
+      const container = elementOf("div")
+      const root = createRoot(container as unknown as Element)
+      act(() => root.render(createElement("span", { style: { "--x": 1 } })))
+      act(() => root.render(createElement("span", { style: undefined })))
+      act(() => root.unmount())
+      expect(set).toEqual([
+        ["--x", 1],
+        ["--x", ""],
+      ])
+      expect(
+        removed,
+        "fixed upstream: remove the Limitations note on the React pages of Anchor, Carousel, Rating and Tooltip, then this entry and react-empty-style in src/upstream/react.ts",
+      ).not.toContain("style")
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   test("Vue keeps the attributes a component passed through to a component root once they are all removed", async () => {
@@ -248,6 +309,26 @@ describe("tooling bugs the generator and the components work around", () => {
         "nunjucksOutputs in scripts/component-nunjucks.mjs, which writes each macro to a template of its own, the one-macro check in tests/unit/nunjucks.test.ts and the replacement rule on the Nunjucks getting-started page",
       ),
     ).toBe("<p>card</p>")
+  })
+
+  test("Svelte writes an empty value to a <progress> whose value becomes undefined, which reads as 0, instead of removing the attribute", async () => {
+    const internals = "svelte/internal/client" as string
+    const { set_value: setValue } = (await import(internals)) as {
+      set_value: (element: HTMLProgressElement, value?: number) => void
+    }
+    const progress = {
+      namespaceURI: "http://www.w3.org/1999/xhtml",
+      nodeName: "PROGRESS",
+      value: 0,
+    } as unknown as HTMLProgressElement
+    setValue(progress, 0.5)
+    setValue(progress, undefined)
+    expect(
+      progress.value,
+      fixed(
+        "the {#key value == null} that scripts/print-template.ts puts around the <progress> in packages/opui/components/Progress/Progress.svelte, after tests/e2e/updates.spec.ts passes without it",
+      ),
+    ).toBe("")
   })
 
   test("parse5 drops the button and div inside a select", () => {

@@ -48,6 +48,91 @@ test("every engine bug has a repro", () => {
   ).toEqual([])
 })
 
+repro("CHROMIUM_FOCUSGROUP_REMOVE_ERROR", () => {
+  test("removing the focusgroup attribute logs no error", async ({
+    browserName,
+    page: tab,
+  }) => {
+    failsIn(browserName, "CHROMIUM_FOCUSGROUP_REMOVE_ERROR")
+    const errors: string[] = []
+    tab.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text())
+    })
+    await tab.setContent(
+      '<!doctype html><menu focusgroup="menu" id="menu"><li><button>One</button></li><li><button>Two</button></li></menu>',
+    )
+    await tab.evaluate(() =>
+      document.getElementById("menu")!.removeAttribute("focusgroup"),
+    )
+    await tab.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(resolve)),
+    )
+    expect(errors).toEqual([])
+  })
+})
+
+repro("WEBKIT_DIALOG_EXIT_TRANSITION", () => {
+  const fade = `<!doctype html>
+<style>
+  .fade {
+    opacity: 0;
+    transition:
+      opacity 1s linear,
+      display 1s allow-discrete,
+      overlay 1s allow-discrete;
+  }
+  .fade:is([open], :popover-open) {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  #element:not([open], [popover]) {
+    display: none;
+  }
+</style>`
+  const markup = {
+    dialog: '<dialog class="fade" id="element">Hi</dialog>',
+    div: '<div class="fade" id="element">Hi</div>',
+    "modal dialog": '<dialog class="fade" id="element">Hi</dialog>',
+    popover: '<div class="fade" id="element" popover>Hi</div>',
+  }
+  for (const kind of ["dialog", "div", "modal dialog", "popover"] as const) {
+    test(`a ${kind} keeps showing while it fades out after it closes`, async ({
+      browserName,
+      page: tab,
+    }) => {
+      test.skip(browserName === "firefox", "Firefox doesn't transition display")
+      failsIn(
+        browserName,
+        kind === "div" ? [] : "WEBKIT_DIALOG_EXIT_TRANSITION",
+      )
+      await tab.setContent(`${fade}${markup[kind]}`)
+      await tab.evaluate(async (kind) => {
+        const element = document.getElementById("element")!
+        if (element instanceof HTMLDialogElement) {
+          if (kind === "modal dialog") element.showModal()
+          else element.show()
+        } else if (kind === "popover") element.showPopover()
+        else element.setAttribute("open", "")
+        await Promise.all(
+          element.getAnimations().map(({ finished }) => finished),
+        )
+        if (element instanceof HTMLDialogElement) element.close()
+        else if (kind === "popover") element.hidePopover()
+        else element.removeAttribute("open")
+      }, kind)
+      await tab.waitForTimeout(300)
+      expect(
+        await tab.evaluate(() => {
+          const style = getComputedStyle(document.getElementById("element")!)
+          return { display: style.display, fading: Number(style.opacity) > 0 }
+        }),
+      ).toEqual({ display: "block", fading: true })
+    })
+  }
+})
+
 repro("WEBKIT_TOP_LAYER_ANCHOR", () => {
   for (const container of ["modal dialog", "popover"]) {
     for (const scrolled of [false, true]) {

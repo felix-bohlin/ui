@@ -11,7 +11,9 @@ import {
   uses,
 } from "./component-fragment.ts"
 import {
+  at,
   byName,
+  declarationAt,
   elementsIn,
   isArrayType,
   sourceFileOf,
@@ -31,6 +33,8 @@ const COMPUTED = named("vue", "computed")
 const CONTROL = named("../solid", "control")
 const DEV = named("../dev", "DEV")
 const RELAY_CHECKED = named("../svelte", "relayChecked")
+const RELAY_OPEN = named("../svelte", "relayOpen")
+const SERVER_ONLY = named("../svelte", "serverOnly")
 const SOLID_UNTRACK = named("solid-js", "untrack")
 const SVELTE_UNTRACK = named("svelte", "untrack")
 const USE_BOUND = named("../vue", "useBound")
@@ -149,11 +153,29 @@ const radio = ({ model }) => ({
       ),
     ],
   }),
-  vue: vueModel(
-    model,
-    [':value="attrs.value"', 'v-model="modelValue"'],
-    "modelValue",
-  ),
+  vue: vueModel(model, ['v-model="modelValue"'], "modelValue"),
+})
+
+const open = ({ model }) => ({
+  react: NOTHING,
+  solid: NOTHING,
+  svelte: svelteRelay(model, {
+    added: [],
+    attributes: [
+      uses(
+        "{@attach relayOpen(\n  (details) => (open = details.open),\n  () => open,\n)}",
+        RELAY_OPEN,
+      ),
+      uses("{...serverOnly({ open: initialOpen })}", SERVER_ONLY),
+    ],
+    script: [
+      declaration(
+        "initialOpen",
+        uses("const initialOpen = untrack(() => open)", SVELTE_UNTRACK),
+      ),
+    ],
+  }),
+  vue: NOTHING,
 })
 
 const forward = ({ model }) => ({
@@ -192,8 +214,8 @@ const group = (component) => {
           declaration(
             "change",
             uses(
-              code`const change = useCallback(\n  (input: HTMLInputElement) => {\n  ${report(component, "onValueChange", "multiple", model.local)}\n},\n  [${generic ? `multiple, onValueChange, ${model.local}` : "onValueChange"}],\n)`,
-              named("react", "useCallback"),
+              code`const change = useHandler((input: HTMLInputElement) => {\n  ${report(component, "onValueChange", "multiple", model.local)}\n})`,
+              named("../react", "useHandler"),
             ),
           ),
         ],
@@ -540,6 +562,7 @@ export const MODEL_KINDS = {
   group,
   item: (component) => groupItem(component),
   none,
+  open,
   radio,
   radioGroup,
 }
@@ -680,10 +703,10 @@ export const recognizeModel = ({
 }) => {
   const declared = api?.model
   if (!declared) return undefined
-  const describe = (what) => ({
+  const describe = (what, position) => ({
     refusal: unsupported(
       "BC401",
-      file,
+      at(file, position),
       `the ${declared.prop} model of ${api.component}, ${what}`,
       "write the behavior by hand, or extend the model kinds in scripts/component-models.mjs",
     ),
@@ -698,7 +721,10 @@ export const recognizeModel = ({
     if (!shared) return describe("which its context doesn't share")
     const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
     if (!prop || prop.local !== declared.prop) {
-      return describe("whose prop the destructuring doesn't keep by name")
+      return describe(
+        "whose prop the destructuring doesn't keep by name",
+        prop?.position,
+      )
     }
     const multiple = unionMembers(declared.type).some(isArrayType)
     if (
@@ -750,7 +776,10 @@ export const recognizeModel = ({
     }
     const [element] = children
     if (!spreads(element, frontmatter.rest)) {
-      return describe(`whose component doesn't spread ${frontmatter.rest}`)
+      return describe(
+        `whose component doesn't spread ${frontmatter.rest}`,
+        element.position,
+      )
     }
     return {
       bindables,
@@ -763,6 +792,7 @@ export const recognizeModel = ({
   if (matches.length !== 1) {
     return describe(
       `whose part ${part.selector} matches ${matches.length} elements`,
+      matches[1].node.position,
     )
   }
   const element = matches[0].node
@@ -785,7 +815,7 @@ export const recognizeModel = ({
     return {
       refusal: unsupported(
         "BC406",
-        file,
+        at(file, element.position),
         `the value model of ${api.component} on its own <${element.tag}>`,
         "a component no longer binds the value of its own control: the user writes the <input>, <select> or <textarea> in a Field. Remove the model from api.ts and the control from the component",
       ),
@@ -798,15 +828,26 @@ export const recognizeModel = ({
       ? "checked"
       : declared.prop === "value" && element.tag === "input" && type === "radio"
         ? "radio"
-        : undefined
+        : declared.prop === "open" && element.tag === "details"
+          ? "open"
+          : undefined
   if (!kind)
-    return describe("which isn't a checked or radio model of a control")
+    return describe(
+      "which isn't a checked or radio model of a control, or an open model of a details",
+      element.position,
+    )
   if (!spreads(element, frontmatter.rest)) {
-    return describe(`whose element doesn't spread ${frontmatter.rest}`)
+    return describe(
+      `whose element doesn't spread ${frontmatter.rest}`,
+      element.position,
+    )
   }
   const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
   if (prop) {
-    return describe(`whose prop ${prop.local} is read by the component`)
+    return describe(
+      `whose prop ${prop.local} is read by the component`,
+      prop.position,
+    )
   }
   return {
     bindables,
@@ -864,7 +905,7 @@ export const bindingFor = (component, framework) => {
   if (clash) {
     throw unsupported(
       "BC301",
-      component.file,
+      declarationAt(component, clash),
       `the name \`${clash}\`, which the ${labelOf(framework)} port also declares for its ${component.model ? `${component.model.prop} model` : "group item"}`,
       "rename the prop or const in the Astro file",
     )

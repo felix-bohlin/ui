@@ -12,7 +12,7 @@ defineSlots<Slots>()
       <slot></slot>
     </dd>
     <dd v-if="description || $slots.description" class="ui-description">
-      {{ description }}<slot name="description"></slot>
+      {{ description }}{{ " " }}<slot name="description"></slot>
     </dd>
   </dl>
 </template>

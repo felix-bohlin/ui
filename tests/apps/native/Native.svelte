@@ -7,6 +7,7 @@
   let round = $state(0)
 
   const values = $state({
+    accordion: false,
     checkbox: true,
     group: "week",
     radio: "coffee",
@@ -19,6 +20,13 @@
   })
 </script>
 
+<form data-case="accordion-bound">
+  <details bind:open={values.accordion}>
+    <summary>Shipping</summary>
+    <p>Ships in two days.</p>
+  </details>
+  <output>{values.accordion}</output>
+</form>
 <form data-case="checkbox-bound">
   <input aria-label="Agree" bind:checked={values.checkbox} type="checkbox" />
   <output>{values.checkbox}</output>

@@ -37,7 +37,8 @@ A scrolling list with snap points, buttons and markers.
 ### Notes
 
 - HTML: The root is a `<ul>` with an `aria-label`. CSS adds the buttons, and `.ui-markers` the markers. Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
-- Astro, Nunjucks, React, Solid, Svelte and Vue: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
+- Astro, Nunjucks, Solid, Svelte and Vue: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.
+- React: Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off. Unsetting the last of `aspectRatio`, `itemsPerView` and the labels after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.
 
 ## Local tokens
 

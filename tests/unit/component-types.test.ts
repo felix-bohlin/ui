@@ -202,6 +202,34 @@ test("a group's array value is tied to multiple in React and Svelte", () => {
   expectTypeOf<ToggleGroupVue.Props>().not.toHaveProperty("value")
 })
 
+test("Vue's props type leaves modelValue to defineModel, and the type the barrel exports adds it, tied to multiple in a group", () => {
+  expectTypeOf<TabsVue.Props>().not.toHaveProperty("modelValue")
+  expectTypeOf<TabsVue.PropsWithModel["modelValue"]>().toEqualTypeOf<
+    string | undefined
+  >()
+  expectTypeOf<RatingVue.PropsWithModel["modelValue"]>().toEqualTypeOf<
+    number | string | undefined
+  >()
+  expectTypeOf<
+    SwitchVue.SwitchInputPropsWithModel["modelValue"]
+  >().toEqualTypeOf<boolean | (string | number)[] | undefined>()
+  expectTypeOf<
+    Single<ToggleGroupVue.PropsWithModel>["modelValue"]
+  >().toEqualTypeOf<string | undefined>()
+  expectTypeOf<
+    Multiple<ToggleGroupVue.PropsWithModel>["modelValue"]
+  >().toEqualTypeOf<string[] | undefined>()
+})
+
+test("Solid keeps a base prop the element also declares, and leaves the element's out only where it can't hold the base values", () => {
+  expectTypeOf<ButtonSolid.Props["disabled"]>().toEqualTypeOf<
+    boolean | undefined
+  >()
+  expectTypeOf<
+    Extract<AvatarSolid.Props, { href: string }>["shape"]
+  >().toEqualTypeOf<"circle" | "rounded" | "squared" | "squircle" | undefined>()
+})
+
 test("an Omit of keyof Base.Props leaves the component's own type for a prop the element also has", () => {
   expectTypeOf<RatingReact.Props["value"]>().toEqualTypeOf<
     number | string | undefined

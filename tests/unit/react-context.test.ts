@@ -386,12 +386,16 @@ describe("the context a React ToggleGroup provides", () => {
     expect(seen.renders).toBe(4)
   })
 
-  test("a memoized consumer skips a render of the group's parent, an uncontrolled group keeps its context when the choice changes, and onValueChange is called once per change", () => {
+  test("a memoized consumer skips a render of the group's parent, also with an inline onValueChange, an uncontrolled group keeps its context when the choice changes, and onValueChange is called once per change", () => {
     const onValueChange = vi.fn<(value: string) => void>()
     const { change, renderParent, seen } = mountGroup((consumer) =>
       createElement(
         ToggleGroup,
-        { "aria-label": "Format", defaultValue: "bold", onValueChange },
+        {
+          "aria-label": "Format",
+          defaultValue: "bold",
+          onValueChange: (value: string) => onValueChange(value),
+        },
         consumer,
       ),
     )
@@ -420,7 +424,7 @@ describe("the context a React ToggleGroup provides", () => {
           "aria-label": "Format",
           defaultValue,
           multiple: true,
-          onValueChange,
+          onValueChange: (value: string[]) => onValueChange(value),
         },
         consumer,
       ),

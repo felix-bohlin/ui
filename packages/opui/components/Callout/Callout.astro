@@ -6,6 +6,7 @@ import type { Props } from "./types.astro"
 import { defined } from "../attrs"
 import { calloutContext } from "./context.astro"
 import { cx } from "../cx"
+import { warnIgnoredCloseIcon } from "../dev"
 import { createIds } from "../id"
 
 export const title = "Callout"
@@ -24,6 +25,8 @@ const {
 const ids = createIds(Astro.locals, "callout", id)
 const Root = closeButton ? "opui-callout" : "div"
 const rootId = closeButton ? ids() : id
+if (closeButton === undefined)
+  warnIgnoredCloseIcon("Callout", Astro.slots.has("close-icon"))
 
 const html = await calloutContext.provide({ severity }, () =>
   Astro.slots.render("default"),

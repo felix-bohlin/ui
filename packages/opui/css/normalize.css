@@ -205,11 +205,14 @@
   }
 
   :where(img, svg, video) {
-    block-size: auto;
     max-inline-size: 100%;
   }
 
-  :where(svg:not([width])) {
+  :where(img, svg[width], video) {
+    block-size: auto;
+  }
+
+  :where(svg:not([width], [height])) {
     inline-size: var(--ui-icon-size-large);
   }
 

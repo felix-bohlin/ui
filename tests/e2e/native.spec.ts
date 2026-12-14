@@ -44,3 +44,22 @@ for (const { id, label } of FRAMEWORKS) {
     }
   })
 }
+
+test("the Svelte Accordion keeps an accordion opened before hydration open and hands it to bind:open", async ({
+  page,
+}) => {
+  const errors = pageErrors(page)
+  await instantScrolling(page)
+  await page.goto("/dev/fixtures/svelte-native/?hold")
+  const form = page.locator(
+    '[data-example="native/Opui"] [data-case="accordion-bound"]',
+  )
+  await form
+    .locator("summary")
+    .evaluate((summary) => (summary as HTMLElement).click())
+  await page.evaluate(() => document.dispatchEvent(new Event("hydrate-native")))
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "")
+  await expect(form.locator("details")).toHaveJSProperty("open", true)
+  await expect(form.locator("output")).toHaveText("true")
+  expect(errors).toEqual([])
+})

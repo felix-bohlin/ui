@@ -7,6 +7,12 @@ import type {
 
 export type Props = BaseProps
 
+export type PropsWithModel = Props & { modelValue?: string | number | boolean }
+
 export type RadioInputProps = BaseRadioInputProps
+
+export type RadioInputPropsWithModel = RadioInputProps & {
+  modelValue?: string | number | boolean
+}
 
 export type Slots = { "end-text"?: Slot } & DefaultSlots

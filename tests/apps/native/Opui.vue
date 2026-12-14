@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import {
+  Accordion,
+  AccordionContent,
+  AccordionSummary,
   Checkbox,
   Field,
   Radio,
@@ -22,6 +25,7 @@ const views = ["day", "week", "month"]
 const round = ref(0)
 
 const state = ref({
+  accordion: false,
   checkbox: true,
   group: "week",
   radio: "coffee",
@@ -35,6 +39,16 @@ const state = ref({
 </script>
 
 <template>
+  <form data-case="accordion-bound">
+    <Accordion
+      :open="state.accordion"
+      @toggle="state.accordion = ($event.target as HTMLDetailsElement).open"
+    >
+      <AccordionSummary>Shipping</AccordionSummary>
+      <AccordionContent>Ships in two days.</AccordionContent>
+    </Accordion>
+    <output>{{ state.accordion }}</output>
+  </form>
   <form data-case="checkbox-bound">
     <Checkbox v-model="state.checkbox" label="Agree" />
     <output>{{ state.checkbox }}</output>

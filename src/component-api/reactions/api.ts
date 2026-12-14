@@ -83,7 +83,8 @@ export default {
     },
     {
       description:
-        "The reactions in use, as `{ aria-label, checked, label, value }` objects: the name with the count in `aria-label`, such as `Thumbs up, 2`, the emoji with the count in `label`, and `checked` on the ones you reacted with.",
+        "The reactions in use, as `{ aria-label, checked, label, value }` objects: the name with the count in `aria-label`, such as `Thumbs up, 2`, the emoji with the count in `label`, a `value` unique in the list, and `checked` on the ones you reacted with.",
+      key: "value",
       prop: "items",
     },
     {

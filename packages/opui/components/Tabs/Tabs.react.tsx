@@ -1,7 +1,8 @@
 "use client"
 
-import { useCallback, useId, useMemo } from "react"
+import { useId, useMemo } from "react"
 import { cx } from "../cx"
+import { useHandler } from "../react"
 import { TabsContext } from "./context.react"
 import { DEV, warnUnnamedGroup } from "../dev"
 import type { Props } from "./types.react"
@@ -22,12 +23,9 @@ export default function Tabs({
   ...rest
 }: Props) {
   const uid = useId()
-  const change = useCallback(
-    (input: HTMLInputElement) => {
-      onValueChange?.(input.value)
-    },
-    [onValueChange],
-  )
+  const change = useHandler((input: HTMLInputElement) => {
+    onValueChange?.(input.value)
+  })
   const groupName = name || `tabs-${uid}`
   if (DEV && role === "radiogroup") warnUnnamedGroup("Tabs", rest)
   const context = useMemo<Context>(

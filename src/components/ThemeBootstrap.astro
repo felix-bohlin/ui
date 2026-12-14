@@ -10,7 +10,12 @@ import {
   THEME_SESSION_KEY,
   VIEW_KEYS,
 } from "../utils/theme"
-import { BUNDLED_FONTS, WEB_FONTS, fontCssUrls } from "../utils/theme-fonts"
+import {
+  BUNDLED_FONTS,
+  GENERIC_FAMILIES,
+  WEB_FONTS,
+  fontCssUrls,
+} from "../utils/theme-fonts"
 
 type Props = {
   overrides?: boolean
@@ -32,9 +37,9 @@ const exampleFonts = Object.fromEntries(
   ]),
 )
 const webFonts = Object.fromEntries(
-  WEB_FONTS.filter((font) => !BUNDLED_FONTS.includes(font.id)).map((font) => [
+  WEB_FONTS.map((font) => [
     font.family.toLowerCase(),
-    fontCssUrls(font.id),
+    BUNDLED_FONTS.includes(font.id) ? [] : fontCssUrls(font.id),
   ]),
 )
 ---
@@ -45,6 +50,7 @@ const webFonts = Object.fromEntries(
     exampleFonts,
     exampleThemes,
     FONT_TOKENS,
+    GENERIC_FAMILIES,
     LAYERS,
     overrides,
     PRESETS_WITHOUT_COLOR_SCROLL,
@@ -220,11 +226,18 @@ const webFonts = Object.fromEntries(
       const stacks = { ...exampleFonts[preset], ...tokens }
       for (const name of [...FONT_TOKENS, "--ui-font-family-code"]) {
         const family = String(stacks[name] ?? "")
-          .split(",")[0]
-          .trim()
-          .replace(/^["']|["']$/g, "")
-          .toLowerCase()
-        for (const url of webFonts[family] ?? []) {
+          .split(",")
+          .map((part) =>
+            part
+              .trim()
+              .replace(/^["']|["']$/g, "")
+              .toLowerCase(),
+          )
+          .find(
+            (part) =>
+              GENERIC_FAMILIES.includes(part) || Object.hasOwn(webFonts, part),
+          )
+        for (const url of (family && webFonts[family]) ?? []) {
           if (!document.querySelector(`link[href="${url}"]`)) {
             const link = document.createElement("link")
             link.rel = "stylesheet"

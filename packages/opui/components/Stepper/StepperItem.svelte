@@ -5,6 +5,7 @@
 
   let {
     "aria-current": ariaCurrent,
+    as,
     class: className,
     completeLabel = ", completed",
     current,
@@ -27,6 +28,7 @@
         : undefined,
   )
   const link = $derived(href && !current && state)
+  const Tag = $derived(as ?? "a")
 </script>
 
 <li
@@ -40,11 +42,11 @@
     </span>
   {/if}
   {#if link}
-    <a {href}>
+    <svelte:element this={Tag} {href}>
       {@render content(label)}{#if stateLabel}
         <span class="ui-sr-only">{stateLabel}</span>
       {/if}
-    </a>
+    </svelte:element>
   {:else}
     {@render content(label)}{#if stateLabel}
       <span class="ui-sr-only">{stateLabel}</span>

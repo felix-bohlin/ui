@@ -23,6 +23,8 @@ export default {
     default:
       "Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.",
     html: "The root is a `<ul>` with an `aria-label`. CSS adds the buttons, and `.ui-markers` the markers. Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off.",
+    react:
+      "Smooth scrolling follows `--ui-motion`: `.ui-motion-off` on the carousel or a parent turns it off. Unsetting the last of `aspectRatio`, `itemsPerView` and the labels after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.",
   },
   options: [
     {

@@ -16,7 +16,8 @@
     {%- if props.lang != none %} lang="{{ props.lang }}"{% endif %}
     {{- { style: props.style } | opuiAttributes }}
     {{- rest | opuiAttributes }}>
-    <legend>{{ props.label }}</legend>{% if not props.required -%}
+    <legend>{{ props.label }}</legend>
+    {% if not props.required -%}
       {% set checked = rating.current == 0 %}<input
         {%- if ariaDescribedBy != none %} aria-describedby="{{ ariaDescribedBy }}"{% endif %}
         {%- if invalid != none %} aria-invalid="{{ invalid }}"{% endif %}
@@ -25,7 +26,8 @@
         name="{{ props.name }}"
         type="radio"
         value="0">
-    {%- endif %}{% for star in rating.stars -%}
+    {%- endif %}
+    {% for star in rating.stars -%}
       {% set ariaLabel = opui.pluralLabel(starLabel, star, props.lang) %}
       {%- set checkedValue = rating.current == star %}<input
         {%- if ariaDescribedBy != none %} aria-describedby="{{ ariaDescribedBy }}"{% endif %}

@@ -44,6 +44,14 @@ export const LEDGERS = {
     label: "Accessibility ledger",
     unit: "violation",
   },
+  "tests/e2e/raised-timeouts.json": {
+    entries: "paths",
+    gone: "no longer raises its time limit",
+    grows: "intended",
+    holds: "E2E tests that raise their own time limit",
+    label: "Raised e2e time limits",
+    unit: "test",
+  },
   "tests/unit/__snapshots__": {
     entries: "drift",
     grows: "intended",

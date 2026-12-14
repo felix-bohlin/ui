@@ -509,14 +509,23 @@ export const run = async (page: Page, step: Step) => {
     const control = page
       .locator(`[interestfor="stress-overlays-${step.hover}"]`)
       .first()
-    await control.hover()
     await control.evaluate((element) => {
       if (!(element instanceof HTMLElement) || "interestForElement" in element)
         return
-      document
-        .getElementById(element.getAttribute("interestfor")!)
-        ?.showPopover({ source: element })
+      const tooltip = document.getElementById(
+        element.getAttribute("interestfor")!,
+      )
+      element.addEventListener(
+        "pointerenter",
+        () => {
+          if (!tooltip) return
+          getComputedStyle(tooltip).getPropertyValue("opacity")
+          tooltip.showPopover({ source: element })
+        },
+        { once: true },
+      )
     })
+    await control.hover()
     await expect.poll(() => isOpen(page, id(step.hover)), step.hover).toBe(true)
     await settle(page.locator(id(step.hover)))
     return

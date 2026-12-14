@@ -72,6 +72,13 @@ export const keywords = ["font", "heading", "prose", "text"]
     <h3 id="icon">Icon</h3>
     <p>Use <code>.ui-icon</code> on an <code>svg</code> in your own markup.</p>
     <AutoExample name="Icon" />
+    <p>
+      Without a <code>width</code> or <code>height</code> attribute, any
+      <code>svg</code> is <code>--ui-icon-size-large</code> wide
+      (<code>normalize.css</code>). With only a <code>height</code>, its width
+      follows its <code>viewBox</code>. An illustration you size by its height
+      in CSS also needs <code>inline-size: auto</code>.
+    </p>
 
     <h3 id="swatch">Swatch</h3>
     <p>

@@ -19,6 +19,7 @@
     --ui-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 0.1));
     --ui-border-color-raised: var(--ui-border-color);
     --ui-breadcrumb-font-size: var(--ui-font-size-small);
+    --ui-breadcrumb-font-size-small: var(--ui-font-size-caption);
     --ui-button-font-weight: 500;
     --ui-button-hover: layer;
     --ui-button-outlined-bg-color: var(--ui-field-bg-color);

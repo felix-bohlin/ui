@@ -2,7 +2,7 @@
   import { untrack } from "svelte"
   import Button from "../Button/Button.svelte"
   import { getDrawerContext } from "./context.svelte"
-  import { DEV, warnMissingCloseTarget } from "../dev"
+  import { DEV, warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
   import type { DrawerHeaderProps as Props } from "./types.svelte"
 
   let {
@@ -22,6 +22,11 @@
   if (DEV)
     untrack(() => {
       if (closeButton) warnMissingCloseTarget("DrawerHeader", target, "Drawer")
+    })
+  if (DEV)
+    untrack(() => {
+      if (closeButton === undefined)
+        warnIgnoredCloseIcon("DrawerHeader", closeIcon)
     })
 </script>
 

@@ -2,10 +2,12 @@
 
 import { type HTMLAttributes, useId, useMemo } from "react"
 import "../../elements/callout.js"
+import { filled } from "../attrs"
 import { cx } from "../cx"
 import { useHydrated, useListener } from "../react"
 import Button from "../Button/Button.react"
 import { CalloutContext } from "./context.react"
+import { DEV, warnIgnoredCloseIcon } from "../dev"
 import type { Props } from "./types.react"
 import type { Context } from "./types"
 
@@ -27,6 +29,8 @@ export default function Callout({
   const base = id || `callout-${uid}`
   const Root = closeButton ? "opui-callout" : "div"
   const rootId = closeButton ? base : id
+  if (DEV && closeButton === undefined)
+    warnIgnoredCloseIcon("Callout", filled(closeIcon))
   const rootRef = useHydrated(useListener(ref, "dismiss", onDismiss))
   const context = useMemo<Context>(() => ({ severity }), [severity])
 

@@ -27,9 +27,9 @@ Each module owns one invariant, and one test enforces it.
 ### Component compiler
 
 - `scripts/build-components.mjs`: the entry. `compileComponent` compiles one file, `generate()` every folder, `refusalsOf` lists a source's refusals, and the CLI takes `--check`, `--explain`, `--only` and `--report`. `tests/unit/build-components.test.ts`, `pnpm check-ports`.
-- `scripts/component-shared.mjs`: `unsupported()`, `at()` and the TypeScript helpers. `tests/unit/build-components.test.ts`.
+- `scripts/component-shared.mjs`: `unsupported()`, `at()`, `declarationAt()` and the TypeScript helpers. `tests/unit/build-components.test.ts`.
 - `scripts/component-diagnostics.mjs`: `DIAGNOSTICS`, each refusal code with its explanation and sample. `tests/unit/component-diagnostics.test.ts`.
-- `scripts/component-reader.mjs`: `readComponent`, the frontmatter, the template tree and the `model` kind from `api.ts`. Anything outside the grammar is refused. `tests/unit/build-components.test.ts`.
+- `scripts/component-reader.mjs`: `readComponent`, the frontmatter, the template tree and the `model` kind from `api.ts`. Anything outside the grammar is refused. Every node of the tree but text, and every prop, const and context provide, keeps the `position` of its source. `tests/unit/build-components.test.ts`.
 - `scripts/component-meaning.mjs`: `meaningOf`, what a component means, read once for its ports, its type files and its Nunjucks macro: the reader's tree and facts, and its type facts, or the refusal they hit, kept as a value that `need` throws for the ports. `tests/unit/build-components.test.ts`, `tests/unit/component-diagnostics.test.ts`.
 - `scripts/component-analysis.mjs`: `analyse`, the facts every emitter reads, worked out once: what each value reads, whether it reads a slot or is new on every render, its shape (the functions it calls, the names it passes them, an arrow's head and body), static tags and custom-element roots. An emitter reads these facts, never the code's text. `tests/unit/component-analysis.test.ts`.
 - `scripts/component-layout.mjs`: `shapeWhitespace`, which template whitespace a port keeps. Whitespace goes only where no CSS can make it render. `tests/unit/build-components.test.ts`, `tests/unit/parity.test.ts`.
@@ -54,7 +54,7 @@ A workaround for a dependency bug comes with its repro in `tests/unit/tooling-bu
 
 ## Adding support for a construct
 
-- Reject first: throw `unsupported()` with the fix, then make it work. In the component compiler it takes a code from `scripts/component-diagnostics.mjs` first: reuse the code of the same kind of refusal, or add one with its explanation and a sample. Pass the file as `at(file, position)` where the construct's node is at hand, so the refusal names its line and column.
+- Reject first: throw `unsupported()` with the fix, then make it work. In the component compiler it takes a code from `scripts/component-diagnostics.mjs` first: reuse the code of the same kind of refusal, or add one with its explanation and a sample. Pass the file as `at(file, node.position)` where the construct's node is at hand, or `declarationAt(component, name)` for a prop or const, so the refusal names its line and column. `tests/unit/component-diagnostics.test.ts` checks the place of each code it lists.
 - A new rule gets its line in the root `AGENTS.md` Testing section.
 - A list that could be derived (React's value-holding components, the input types React fixes, the custom element tags) is derived in a test, not maintained by hand.
 - Run `pnpm build-components` and `pnpm build-examples` and commit what they regenerate.

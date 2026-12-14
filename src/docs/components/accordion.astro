@@ -84,6 +84,43 @@ export const keywords = [
     <AutoExample name="GroupSingle" column />
   </section>
 
+  <section id="binding">
+    <h2>Binding</h2>
+    <Conditional as="p">
+      <Fragment slot="astro">
+        Set <code>open</code> on the accordion. After that, read
+        <code>open</code> on the <code>&lt;details&gt;</code> and listen for its
+        <code>toggle</code> event.
+      </Fragment>
+      <Fragment slot="html">
+        Read <code>open</code> on the <code>&lt;details&gt;</code> and listen
+        for its <code>toggle</code> event.
+      </Fragment>
+      <Fragment slot="nunjucks">
+        Set <code>open</code> on the accordion. After that, read
+        <code>open</code> on the <code>&lt;details&gt;</code> and listen for its
+        <code>toggle</code> event.
+      </Fragment>
+      <Fragment slot="react">
+        Use <code>open</code> and <code>onToggle</code>, and read
+        <code>event.currentTarget.open</code>.
+      </Fragment>
+      <Fragment slot="solid">
+        Use <code>open</code> and <code>onToggle</code>, and read
+        <code>event.currentTarget.open</code>.
+      </Fragment>
+      <Fragment slot="svelte">
+        Use <code>bind:open</code>. An accordion opened before the page hydrates
+        stays open and hands <code>true</code> to the binding.
+      </Fragment>
+      <Fragment slot="vue">
+        Use <code>:open</code> and <code>@toggle</code>, as on a
+        <code>&lt;details&gt;</code>, which takes no <code>v-model</code>.
+      </Fragment>
+    </Conditional>
+    <AutoExample name="Binding" column />
+  </section>
+
   <section id="actions">
     <h2>Actions</h2>
     <p>

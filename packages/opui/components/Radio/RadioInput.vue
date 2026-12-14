@@ -25,7 +25,6 @@ const bound = useBound()
     v-if="bound"
     type="radio"
     v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
-    :value="attrs.value"
     v-model="modelValue"
   />
   <input

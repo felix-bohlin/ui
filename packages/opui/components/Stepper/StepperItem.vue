@@ -9,6 +9,7 @@ import type {
 } from "./types.vue-props"
 
 const {
+  as,
   completeLabel = ", completed",
   current,
   description,
@@ -39,6 +40,8 @@ const stateLabel = computed(() =>
 )
 
 const link = computed(() => href && !current && state)
+
+const Tag = computed(() => as ?? "a")
 </script>
 
 <template>
@@ -55,12 +58,12 @@ const link = computed(() => href && !current && state)
       class="ui-icon-complete"
       ><slot name="icon-complete"></slot></span
     >{{ " "
-    }}<a v-if="link" :href="href"
+    }}<component :is="Tag" v-if="link" :href="href"
       >{{ label }}<TrimmedSlot :nodes="$slots.label?.()" /><span
         v-if="stateLabel"
         class="ui-sr-only"
         >{{ stateLabel }}</span
-      ></a
+      ></component
     >
     <template v-else
       >{{ label }}<TrimmedSlot :nodes="$slots.label?.()" /><span
@@ -69,8 +72,8 @@ const link = computed(() => href && !current && state)
         >{{ stateLabel }}</span
       ></template
     >{{ " "
-    }}<span v-if="description || $slots.description" class="ui-description"
-      >{{ description }}<slot name="description"></slot
-    ></span>
+    }}<span v-if="description || $slots.description" class="ui-description">
+      {{ description }}{{ " " }}<slot name="description"></slot>
+    </span>
   </li>
 </template>

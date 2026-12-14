@@ -1,0 +1,36 @@
+<details class="ui-accordion accordion-binding">
+  <summary>
+    Do you offer refunds?
+    <svg
+      aria-hidden="true"
+      class="ui-marker"
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+    ></svg>
+  </summary>
+  <div class="ui-content">
+    <p>Within 14 days of purchase, for any reason.</p>
+  </div>
+</details>
+<p class="accordion-binding-text">Refunds are closed.</p>
+<button class="ui-button accordion-binding-toggle" type="button">
+  Toggle refunds
+</button>
+
+<script type="module">
+  const details = document.querySelector(".accordion-binding")
+  const text = document.querySelector(".accordion-binding-text")
+
+  details?.addEventListener("toggle", () => {
+    if (text) {
+      text.textContent = `Refunds are ${details.open ? "open" : "closed"}.`
+    }
+  })
+  document
+    .querySelector(".accordion-binding-toggle")
+    ?.addEventListener("click", () => {
+      if (details) details.open = !details.open
+    })
+</script>

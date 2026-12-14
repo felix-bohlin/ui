@@ -7,12 +7,12 @@ export default {
   keyboard: [
     {
       description:
-        "From the trigger, moves into the open menu, because the browser puts a popover opened with `commandfor` right after its trigger in the focus order. Then moves to the next item, skipping disabled ones, and after the last one, out of the menu. The menu stays open.",
+        "From the trigger, moves into the open menu, because the browser puts a popover opened with `commandfor` right after its trigger in the focus order. In Chromium, which has `focusgroup`, the menu is one tab stop: Tab moves to the item focused last, or the first one, and the next Tab moves out of the menu. In Firefox and Safari, it moves to the next item, skipping disabled ones, and after the last one, out of the menu. The menu stays open.",
       keys: ["Tab"],
     },
     {
       description:
-        "Moves to the previous item, and from the first item back to the trigger. The menu stays open.",
+        "Moves back to the trigger, in Chromium from any item and in Firefox and Safari through the previous items. The menu stays open.",
       keys: ["Shift + Tab"],
     },
     {
@@ -26,8 +26,14 @@ export default {
       keys: ["Space"],
     },
     {
-      description: "Don't move focus between the items.",
+      description:
+        "In Chromium, move to the previous or next item, skipping disabled ones, and from the last item to the first and back. In a horizontal menu, Left Arrow and Right Arrow do this instead. Firefox and Safari don't have `focusgroup` yet, so there the arrow keys don't move focus.",
       keys: ["Up Arrow", "Down Arrow", "Left Arrow", "Right Arrow"],
+    },
+    {
+      description:
+        "In Chromium, move to the first or the last item. Firefox and Safari don't move focus.",
+      keys: ["Home", "End"],
     },
     {
       description:
@@ -41,7 +47,7 @@ export default {
     ),
     nunjucks:
       "Attributes that aren't props go to the `<menu>`. Item keys that aren't listed go to the item's `<a>` or `<button>`, like `target` or `data-*`. The macro renders no script: load `opui-css/elements/close-on-navigate.js` on the page to close open menus when it navigates, also with a client router, and `opui-css/elements/menu.js` to close them on a click on a link item, or on an item that submits or resets a form.",
-    html: 'Items are built like `List` items: icons in `.ui-start`, the text in `.ui-text` and shortcuts in `.ui-end`. Open the menu with a button that has `commandfor` set to the menu id and `command="toggle-popover"`. Import `opui-css/elements/close-on-navigate.js` to close open menus when the page navigates, also with a client router, and `opui-css/elements/menu.js` to close them on a click on a link, or on a submit or reset button.',
+    html: 'Items are built like `List` items: icons in `.ui-start`, the text in `.ui-text` and shortcuts in `.ui-end`. Open the menu with a button that has `commandfor` set to the menu id and `command="toggle-popover"`. Give the `<menu>` `focusgroup="menu"`, or `"menu inline"` with `.ui-horizontal`, for the arrow keys in Chromium. Import `opui-css/elements/close-on-navigate.js` to close open menus when the page navigates, also with a client router, and `opui-css/elements/menu.js` to close them on a click on a link, or on a submit or reset button.',
     react:
       "Attributes that aren't props go to the `<menu>`. Item keys that aren't listed go to the item's `<a>` or `<button>`, like `onClick`, `target` or `data-*`. Open menus close when the page navigates, also with a client router, through `opui-css/elements/close-on-navigate.js`, which the component loads. A link item, and an item that submits or resets a form, closes the menu on click through `opui-css/elements/menu.js`, which the component loads too.",
     solid:

@@ -114,9 +114,11 @@ export const hydrationRows = (
     ...hydrationFor(api, framework),
     ...(model
       ? modelsFor(api, framework).map((entry) => ({
-          description:
-            "The bound value only updates on the client. The native control still changes and submits with its form.",
-          fallback: "Read the value from the form instead.",
+          ...(entry.hydration ?? {
+            description:
+              "The bound value only updates on the client. The native control still changes and submits with its form.",
+            fallback: "Read the value from the form instead.",
+          }),
           prop: model(entry.prop),
         }))
       : []),

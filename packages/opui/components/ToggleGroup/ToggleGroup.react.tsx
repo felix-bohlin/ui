@@ -1,7 +1,8 @@
 "use client"
 
-import { useCallback, useId, useMemo } from "react"
+import { useId, useMemo } from "react"
 import { cx } from "../cx"
+import { useHandler } from "../react"
 import { ToggleGroupContext } from "./context.react"
 import { checkedValues } from "./selection"
 import { DEV, warnUnnamedGroup } from "../dev"
@@ -23,13 +24,10 @@ export default function ToggleGroup({
   ...rest
 }: Props) {
   const uid = useId()
-  const change = useCallback(
-    (input: HTMLInputElement) => {
-      if (multiple) onValueChange?.(checkedValues(input, value))
-      else onValueChange?.(input.value)
-    },
-    [multiple, onValueChange, value],
-  )
+  const change = useHandler((input: HTMLInputElement) => {
+    if (multiple) onValueChange?.(checkedValues(input, value))
+    else onValueChange?.(input.value)
+  })
   const groupName = name || `toggle-group-${uid}`
   const inputType = multiple ? "checkbox" : "radio"
   if (DEV) warnUnnamedGroup("ToggleGroup", rest)

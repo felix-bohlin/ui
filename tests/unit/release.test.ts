@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import opui from "../../packages/opui/package.json"
 import released from "./released-api.json"
+import { recommendationOf } from "../../src/utils/checklist"
 import {
   isUnreleased,
   newer,
@@ -11,6 +12,7 @@ import {
   releaseVersion,
   unreleased,
 } from "../../src/utils/release"
+import { releaseLists } from "../../src/utils/release-lists"
 import { parseTodo, slugify } from "../../src/utils/todo"
 
 const changelog = [
@@ -125,3 +127,89 @@ test.each(readdirSync("docs/releases").filter((file) => file.endsWith(".md")))(
     ).toEqual([])
   },
 )
+
+const untriaged = (source: string, replies: string[]) => {
+  const lines = source.split("\n")
+  return parseTodo(source)
+    .sections.flatMap((section) => section.items)
+    .filter((item) => {
+      const at = lines.indexOf(item.line)
+      const { notes, recommended } = recommendationOf(item, replies)
+      return (
+        !lines[at + 1]?.startsWith("  - Summary: ") ||
+        Boolean(lines[at + 2]?.startsWith("  - Recommended: ")) !==
+          Boolean(recommended) ||
+        notes.some(
+          (note) =>
+            note.kind === "item" && /^(Recommended|Summary):/.test(note.text),
+        )
+      )
+    })
+    .map((item) => item.text)
+}
+
+const longSummaries = (source: string) =>
+  parseTodo(source)
+    .sections.flatMap((section) => section.items)
+    .flatMap(({ summary = "" }) => {
+      const prose = summary.replace(/`[^`]*`/g, "code")
+      return prose.endsWith(".") &&
+        !/[.?!] [A-Z]/.test(prose) &&
+        prose.length <= 140
+        ? []
+        : [summary]
+    })
+
+test.each([
+  [
+    "untriaged",
+    untriaged(
+      [
+        "## Launch",
+        "",
+        "- [ ] No summary",
+        "  - Write the post.",
+        "- [ ] A reply the page doesn't offer",
+        "  - Summary: A post.",
+        "  - Recommended: Ship it.",
+        "- [ ] Out of order",
+        "  - Recommended: Do it.",
+        "  - Summary: A post.",
+        "- [x] Done needs none",
+      ].join("\n"),
+      ["Do it"],
+    ),
+    ["No summary", "A reply the page doesn't offer", "Out of order"],
+  ],
+  [
+    "longSummaries",
+    longSummaries(
+      [
+        "## Launch",
+        "",
+        "- [ ] Two sentences",
+        "  - Summary: A post. It says what changed.",
+        "- [ ] No period",
+        "  - Summary: A post",
+      ].join("\n"),
+    ),
+    ["A post. It says what changed.", "A post"],
+  ],
+])("the %s rule flags its sample", (_, flagged, expected) => {
+  expect(flagged).toEqual(expected)
+})
+
+describe.each(Object.values(releaseLists))("$href", ({ file, replies }) => {
+  const source = readFileSync(file, "utf8")
+
+  test(`starts every open item in ${file} with a Summary, then a Recommended reply when one fits`, () => {
+    expect(
+      untriaged(source, replies),
+      `give each open item a "Summary:" note first, and when one of the page's replies (${replies.join(", ")}) fits, a "Recommended: <reply>. <reason>" note second`,
+    ).toEqual([])
+  })
+
+  test(`keeps each summary in ${file} to one sentence of 140 characters at most`, () => {
+    expect(longSummaries(source)).toEqual([])
+  })
+})

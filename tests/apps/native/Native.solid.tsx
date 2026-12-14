@@ -8,6 +8,7 @@ const views = ["day", "week", "month"]
 
 export default function Native() {
   const [round, setRound] = createSignal(0)
+  const [accordion, setAccordion] = createSignal(false)
   const [checkbox, setCheckbox] = createSignal(true)
   const [group, setGroup] = createSignal("week")
   const [radio, setRadio] = createSignal("coffee")
@@ -20,6 +21,16 @@ export default function Native() {
 
   return (
     <>
+      <form data-case="accordion-bound">
+        <details
+          onToggle={(event) => setAccordion(event.currentTarget.open)}
+          open={accordion()}
+        >
+          <summary>Shipping</summary>
+          <p>Ships in two days.</p>
+        </details>
+        <output>{String(accordion())}</output>
+      </form>
       <form data-case="checkbox-bound">
         <input
           aria-label="Agree"

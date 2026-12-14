@@ -41,13 +41,13 @@ export default function Reactions(props: Props) {
         multiple
         name={props.name}
       >
-        <For each={pills()} keyed={false}>
+        <For each={pills()} keyed={(item) => item.value}>
           {(item, index) => (
             <ToggleButton
               aria-label={item()["aria-label"]}
               checked={!!item().checked}
               class={cx([
-                { "ui-suggested": props.quick && !used() && index === 0 },
+                { "ui-suggested": props.quick && !used() && index() === 0 },
               ])}
               value={item().value}
             >

@@ -1,9 +1,7 @@
 {% macro AccordionSummary(props = {}) %}
   {%- set props = props | opuiProps("AccordionSummary") -%}
   {%- set rest = props | opuiRest("AccordionSummary") -%}
-  <summary
-    {%- if props.class %} class="{{ props.class }}"{% endif %}
-    {{- rest | opuiAttributes }}>{{ caller() if caller }}{{ " " }}
+  <summary{{ rest | opuiAttributes }}>{{ caller() if caller }}{{ " " }}
     {%- if props.slots.marker != none %}{{ props.slots.marker | safe }}{% else %}<svg
       aria-hidden="true"
       class="ui-marker"

@@ -1,9 +1,10 @@
 "use client"
 
+import { filled } from "../attrs"
 import { cx } from "../cx"
 import Button from "../Button/Button.react"
 import { useDialogContext } from "./context.react"
-import { DEV, warnMissingCloseTarget } from "../dev"
+import { DEV, warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
 import type { DialogHeaderProps as Props } from "./types.react"
 
 export default function DialogHeader({
@@ -19,6 +20,8 @@ export default function DialogHeader({
   const target = commandfor ?? dialog?.id
   if (DEV && closeButton)
     warnMissingCloseTarget("DialogHeader", target, "Dialog")
+  if (DEV && closeButton === undefined)
+    warnIgnoredCloseIcon("DialogHeader", filled(closeIcon))
 
   return (
     <div className={cx(["ui-header", className])} {...rest}>

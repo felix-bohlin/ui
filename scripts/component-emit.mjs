@@ -8,6 +8,7 @@ import {
   uses,
 } from "./component-fragment.ts"
 import {
+  at,
   byName,
   isIdentifierName,
   printer,
@@ -112,6 +113,7 @@ const transformer =
     sourceFile,
     {
       declared = NO_NAMES,
+      falseCalls = NO_NAMES,
       ids = NO_IDS,
       rename = new Map(),
       slotHas = (name) => name,
@@ -145,6 +147,7 @@ const transformer =
           declared: new Set(
             [...declared].filter((name) => !names.includes(name)),
           ),
+          falseCalls,
           ids,
           rename: inner,
           slotHas,
@@ -161,6 +164,17 @@ const transformer =
       if (shadowed.length > 0) {
         return ts.visitEachChild(child, scoped(shadowed), context)
       }
+      const isFalseCall = (node) =>
+        ts.isCallExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        falseCalls.has(node.expression.text)
+      if (
+        ts.isConditionalExpression(child) &&
+        isFalseCall(unwrap(child.condition))
+      ) {
+        return ts.visitNode(child.whenFalse, visit)
+      }
+      if (isFalseCall(child)) return ts.factory.createFalse()
       const [part] = ts.isCallExpression(child) ? child.arguments : []
       const named = part && ts.isStringLiteral(part) ? part.text : undefined
       if (ts.isCallExpression(child) && ts.isIdentifier(child.expression)) {
@@ -516,7 +530,10 @@ export const eventRoots = (component) => {
   ) {
     throw unsupported(
       "BC404",
-      component.file,
+      at(
+        component.file,
+        component.tree.find((node) => node.type !== "text")?.position,
+      ),
       `the event ${events[0]} on a component whose root isn't one element`,
       "render one root element, the one that fires the event, or drop the Events type from types.ts",
     )

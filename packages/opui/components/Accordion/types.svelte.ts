@@ -2,7 +2,8 @@ import type * as Base from "./types"
 import type { SvelteHTMLElements } from "svelte/elements"
 import type { Snippet } from "svelte"
 
-export type Props = Base.Props & SvelteHTMLElements["details"]
+export type Props = Base.Props &
+  Omit<SvelteHTMLElements["details"], "open"> & { open?: boolean }
 
 export type AccordionActionsProps = Base.AccordionActionsProps &
   SvelteHTMLElements["div"]

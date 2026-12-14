@@ -7,7 +7,15 @@ import type {
 
 export type Props = BaseProps
 
+export type PropsWithModel = Props & {
+  modelValue?: boolean | (string | number)[]
+}
+
 export type SwitchInputProps = BaseSwitchInputProps
+
+export type SwitchInputPropsWithModel = SwitchInputProps & {
+  modelValue?: boolean | (string | number)[]
+}
 
 export type Slots = {
   "end-text"?: Slot

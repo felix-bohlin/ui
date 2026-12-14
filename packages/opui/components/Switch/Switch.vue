@@ -51,13 +51,15 @@ if (DEV)
       v-if="$slots['icon-unchecked']"
       class="ui-icon-unchecked"
       aria-hidden="true"
-      ><slot name="icon-unchecked"></slot></span
+    >
+      <slot name="icon-unchecked"></slot> </span
     >{{ " "
     }}<span
       v-if="$slots['icon-checked']"
       class="ui-icon-checked"
       aria-hidden="true"
-      ><slot name="icon-checked"></slot></span
+    >
+      <slot name="icon-checked"></slot> </span
     >{{ " "
     }}<SwitchInput
       v-if="bound"
@@ -75,8 +77,8 @@ if (DEV)
       :class="hideLabel ? 'ui-sr-only' : 'ui-label'"
       >{{ label }}<TrimmedSlot :nodes="$slots.default?.()"
     /></span>
-    <span v-if="endText || $slots['end-text']" class="ui-end-text"
-      >{{ endText }}<slot name="end-text"></slot
-    ></span>
+    <span v-if="endText || $slots['end-text']" class="ui-end-text">
+      {{ endText }}{{ " " }}<slot name="end-text"></slot>
+    </span>
   </label>
 </template>

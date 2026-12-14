@@ -59,9 +59,12 @@
     }
 
     &.ui-x-small {
-      --_font-size: var(--ui-font-size-caption);
+      --_font-size: var(
+        --ui-avatar-font-size-x-small,
+        var(--ui-font-size-caption)
+      );
       --_icon-size: var(--ui-icon-size-small);
-      --_size: var(--ui-control-size-x-small);
+      --_size: var(--ui-avatar-size-x-small, var(--ui-control-size-x-small));
     }
 
     &.ui-small {

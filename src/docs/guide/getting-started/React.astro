@@ -101,7 +101,9 @@ import "./styles/main.css"`}
       element:
     </p>
     <Code
-      code={`import { useRef } from "react"
+      code={`"use client"
+
+import { useRef } from "react"
 import { Button, Dialog, DialogContent } from "opui-css/react"
 
 export function Confirm() {

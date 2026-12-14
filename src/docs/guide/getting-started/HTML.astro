@@ -131,9 +131,10 @@ tar -xzf opui-css-*.tgz
 mv package opui`}
       lang="sh"
     />
-    <p>Then import the files:</p>
+    <p>Then import the files in a CSS file next to <code>opui</code>:</p>
     <Code
-      code={`@import "./opui/css/layers.css";
+      code={`/* styles.css */
+@import "./opui/css/layers.css";
 
 @import "./opui/css/theme.palette.css";
 @import "./opui/css/theme.base.css";
@@ -143,6 +144,8 @@ mv package opui`}
 @import "./opui/css/utils.css";`}
       lang="css"
     />
+    <p>And link it in the <code>head</code>:</p>
+    <Code code={`<link rel="stylesheet" href="styles.css" />`} lang="html" />
     <p>
       If your own CSS reads <a href="#open-props">Open Props</a>, import
       <code>./opui/dist/op.css</code> right after <code>layers.css</code>.
@@ -228,6 +231,10 @@ mv package opui`}
 </script>`}
       lang="html"
     />
+    <p>
+      If you <a href="#manual-setup">copied the files</a>, map
+      <code>opui-css/</code> to your <code>opui</code> folder instead.
+    </p>
   </section>
 
   <section id="next-steps">

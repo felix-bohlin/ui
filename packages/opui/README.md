@@ -293,8 +293,8 @@ The `.d.ts` files work with TypeScript 6 and 7. The TypeScript version a project
 - Astro: `astro check` (`@astrojs/check` 0.9) runs on TypeScript 6, not on 7.
 - React: `tsc` on TypeScript 6 or 7.
 - Solid: `tsc` on TypeScript 6 or 7, with `jsxImportSource: "@solidjs/web"`.
-- Svelte: `svelte-check` 4.7 runs on TypeScript 6. For TypeScript 7, install it next to TypeScript 6 (`npm install -D typescript@6 @typescript/native@npm:typescript@7`) and run `svelte-check --tsgo`.
-- Vue: `vue-tsc` checks the `.vue` files, and vue-tsc 3.3 runs on TypeScript 6, not on 7. Vue needs the TypeScript version vue-tsc supports.
+- Svelte: `svelte-check` 4.8 runs on TypeScript 6. For TypeScript 7, install it next to TypeScript 6 (`npm install -D typescript@6 @typescript/native@npm:typescript@7`) and run `svelte-check --tsgo`.
+- Vue: `vue-tsc` checks the `.vue` files, and vue-tsc 3.4 runs on TypeScript 6, not on 7. Vue needs the TypeScript version vue-tsc supports.
 
 The Astro components import their `.ts` sources, which your `tsconfig.json` type-checks with your own `compilerOptions`. They are checked with `strict: true`, `verbatimModuleSyntax` and `isolatedModules`. `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess` aren't checked, so they can report errors in the package, and `skipLibCheck` doesn't skip its `.ts` files. They need `moduleResolution: "bundler"`, which Astro's `tsconfig.json` presets set: the sources import without file extensions, so with `"node16"` or `"nodenext"` the props aren't checked.
 

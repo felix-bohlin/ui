@@ -55,39 +55,20 @@ export const keywords = [
     </p>
     <h3 id="example-themes">Example themes</h3>
     <p>
-      Tokens only, no component CSS. They name their fonts but don't load them.
-      Each borrows the look of a design system or site it isn't affiliated with.
+      Ideas for your theme, made of tokens only, with no component CSS. Each
+      borrows the look of a design system or site it isn't affiliated with, and
+      names its fonts without loading them. The
+      <DocLink href="/theme-builder">Theme builder</DocLink> starts from any of
+      them and shows it on every component.
     </p>
     <ul>
-      {EXAMPLE_THEMES.map(({ name }) => {
-        const { description, original } = exampleThemeNotes(name)
-        return <li>
-          <code>{name}</code>: {original}.{" "}
-          <Fragment set:html={description} />
-        </li>
-      })}
+      {EXAMPLE_THEMES.map(({ name }) => <li>
+        <code>{name}</code>: {exampleThemeNotes(name).original}
+      </li>)}
     </ul>
     <Code
       code={`@import "opui-css/css/imports.css";
 @import "opui-css/themes/brutalist.css";`}
-      lang="css"
-    />
-    <p>
-      The bootstrap, brutalist, govuk, material and vice-city themes derive
-      their primary color and their tinted surfaces, text and borders from
-      <code>--ui-palette-source</code>, so setting it recolors them, on the page
-      or in a
-      <DocLink href="/guide/theming#scopes"><code>.ui-scope</code></DocLink>
-      scope. The shadcn theme stays black, white and gray. The gray ramp keeps
-      <code>--ui-gray-hue</code>, so set it too. <code>theme.palette.css</code>
-      derives the source again on <code>.ui-scope</code>, so set both on the
-      scopes as well as on <code>html</code>:
-    </p>
-    <Code
-      code={`:where(html, .ui-scope, .ui-contrast-more) {
-  --ui-palette-source: oklch(0.65 0.15 30);
-  --ui-gray-hue: 30;
-}`}
       lang="css"
     />
     <h3 id="where-to-set">Where to set a token</h3>
@@ -443,6 +424,22 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       such as the dialog's <code>60ch</code>, is a measure a theme may fix. The
       lengths that follow neither, such as the icon sizes, the drawer's panel
       and the safe-area insets, have no <code>scaledBy</code>.
+    </p>
+    <h3 id="check-scope-hue">scope-hue</h3>
+    <p>
+      Warning. <code>--ui-palette-source</code> is set on <code>.ui-scope</code>
+      to a color that doesn't read <code>--ui-palette-hue</code>, such as
+      <code>oklch(0.5 0.13 294)</code>. A <code>.ui-scope</code> that sets
+      <code>--ui-palette-hue</code>, as in
+      <DocLink href="/guide/theming#any-color">Any color</DocLink>, then keeps
+      your color, and its palette doesn't change. Write the hue as
+      <code>oklch(0.5 0.13 var(--ui-palette-hue))</code> and set
+      <code>--ui-palette-hue: 294</code> on <code>:where(html)</code>, as the
+      example themes and the Theme builder do: the page keeps your color, and a
+      scope changes its hue. The rule leaves alone a source set on
+      <code>html</code> alone, which
+      <a href="#check-every-scope">every-scope</a> flags, and a source on a
+      severity scope, such as <code>.ui-critical</code>.
     </p>
     <h3 id="check-switch-ancestor">switch-ancestor</h3>
     <p>

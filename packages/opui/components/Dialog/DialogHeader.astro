@@ -2,7 +2,7 @@
 import Button from "../Button/Button.astro"
 
 import type { DialogHeaderProps as Props } from "./types.astro"
-import { warnMissingCloseTarget } from "../dev"
+import { warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
 import { dialogContext } from "./context.astro"
 import { trimEdges } from "../whitespace"
 
@@ -17,6 +17,8 @@ const {
 const dialog = dialogContext.get()
 const target = commandfor ?? dialog?.id
 if (closeButton) warnMissingCloseTarget("DialogHeader", target, "Dialog")
+if (closeButton === undefined)
+  warnIgnoredCloseIcon("DialogHeader", Astro.slots.has("close-icon"))
 const content = Astro.slots.has("default")
   ? trimEdges(await Astro.slots.render("default"))
   : ""

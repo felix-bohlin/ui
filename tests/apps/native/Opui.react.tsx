@@ -2,6 +2,9 @@
 
 import { useState } from "react"
 import {
+  Accordion,
+  AccordionContent,
+  AccordionSummary,
   Checkbox,
   Field,
   Radio,
@@ -21,6 +24,7 @@ const tabs = ["one", "two", "three"]
 const views = ["day", "week", "month"]
 
 const START = {
+  accordion: false,
   checkbox: true,
   group: "week",
   radio: "coffee",
@@ -42,6 +46,16 @@ export default function Opui() {
 
   return (
     <>
+      <form data-case="accordion-bound">
+        <Accordion
+          onToggle={(event) => set("accordion", event.currentTarget.open)}
+          open={state.accordion}
+        >
+          <AccordionSummary>Shipping</AccordionSummary>
+          <AccordionContent>Ships in two days.</AccordionContent>
+        </Accordion>
+        <output>{String(state.accordion)}</output>
+      </form>
       <form data-case="checkbox-bound">
         <Checkbox
           checked={state.checkbox}

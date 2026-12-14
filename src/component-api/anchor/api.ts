@@ -16,6 +16,8 @@ export default {
   ],
   notes: {
     html: 'To show on hover, give `.ui-floating` `popover="hint"` and an id. Add `interestfor` with that id to the trigger.',
+    react:
+      "Unsetting `positionArea` after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.",
   },
   options: [
     {

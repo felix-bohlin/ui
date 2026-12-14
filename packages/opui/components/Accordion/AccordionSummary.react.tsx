@@ -1,14 +1,8 @@
-import { cx } from "../cx"
 import type { AccordionSummaryProps as Props } from "./types.react"
 
-export default function AccordionSummary({
-  className,
-  children,
-  marker,
-  ...rest
-}: Props) {
+export default function AccordionSummary({ children, marker, ...rest }: Props) {
   return (
-    <summary className={cx([className])} {...rest}>
+    <summary {...rest}>
       {children}{" "}
       {marker === undefined ? (
         <svg

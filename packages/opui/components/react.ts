@@ -16,6 +16,16 @@ const attach = <T extends HTMLElement>(ref: Ref<T> | undefined, element: T) => {
   }
 }
 
+export const useHandler = <A extends unknown[], R>(
+  handler: (...args: A) => R,
+) => {
+  const latest = useRef(handler)
+  useInsertionEffect(() => {
+    latest.current = handler
+  })
+  return useCallback((...args: A) => latest.current(...args), [])
+}
+
 export const useListener = <
   E extends Event,
   T extends HTMLElement = HTMLElement,
@@ -24,21 +34,17 @@ export const useListener = <
   type: string,
   listener: ((event: E) => void) | undefined,
 ) => {
-  const latest = useRef(listener)
-  useInsertionEffect(() => {
-    latest.current = listener
-  })
+  const handle = useHandler((event: Event) => listener?.(event as E))
   return useCallback(
     (element: T) => {
       const detach = attach(ref, element)
-      const handle = (event: Event) => latest.current?.(event as E)
       element.addEventListener(type, handle)
       return () => {
         element.removeEventListener(type, handle)
         detach()
       }
     },
-    [ref, type],
+    [handle, ref, type],
   )
 }
 

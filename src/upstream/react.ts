@@ -2,6 +2,35 @@ import type { UpstreamBug } from "./types"
 
 export const react = [
   {
+    id: "react-custom-element-hydration-events",
+    impact:
+      "A raw opui element written with an event prop, such as `<opui-file-upload onadd>` or `<opui-reactions onreaction>`, gets no events in a React app that renders on the server until a client render, which affects every React SSR framework. opui's React components listen with `useListener` (`packages/opui/components/react.ts`) and aren't affected.",
+    issues: [
+      {
+        href: "https://github.com/facebook/react/issues/35446",
+        note: "the open bug, from react-dom 19.2.3",
+      },
+      {
+        href: "https://github.com/facebook/react/pull/35474",
+        note: "the open fix: hydrateProperties() sets every prop of a custom element again",
+      },
+    ],
+    project: "React",
+    search: [],
+    seenIn: "react-dom 19.3.1, the latest release",
+    status: "filed",
+    summary:
+      "React 19 attaches a listener for an `on*` prop of a custom element on a client render (`onadd` listens for `add`), but `hydrateRoot()` attaches none, for any event name, so the handler stays silent over server markup. Checked on 2026-12-12 in Chromium with a custom element that dispatches `add`, `Add`, `select` and `Select`: a client render calls `onadd`, `onAdd` (for `Add`) and `onselect`, and the same tree hydrated calls none.",
+    title:
+      "Event listeners for custom element props are not attached during hydration",
+    tracker: { kind: "github", repo: "facebook/react" },
+    tracks: {
+      todo: "Package: in React, the raw custom elements type no event props",
+    },
+    workaround:
+      "The components listen with `useListener` in an effect, so they get the events after hydration. A raw element needs `addEventListener` in a ref callback or an effect.",
+  },
+  {
     actual: '`<span id="target" style="">Target</span>`.',
     expected:
       '`<span id="target">Target</span>`, the markup a first render with no `style` gives.',
@@ -36,9 +65,10 @@ export const react = [
       repo: "facebook/react",
     },
     tracks: {
-      todo: "Anchor, Carousel, Rating: in React, a component that sets style variables keeps an empty",
+      test: "React leaves an empty style attribute when the style prop goes from an object to undefined",
     },
-    workaround: "None: the components pass `undefined`, as they should.",
+    workaround:
+      "None: the components pass `undefined`, as they should, and the React notes of the four API tables say so.",
   },
   {
     actual:

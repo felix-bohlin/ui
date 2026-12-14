@@ -13,6 +13,7 @@ export type NativeCase = {
 }
 
 export const NATIVE_CASES: NativeCase[] = [
+  { after: { click: 0 }, before: { click: 0 }, name: "accordion-bound" },
   { after: { click: 0 }, before: { click: 0 }, name: "checkbox-bound" },
   { after: { click: 0 }, before: { click: 0 }, name: "checkbox-default" },
   { after: { click: 0 }, before: { click: 0 }, name: "checkbox-empty" },
@@ -57,7 +58,7 @@ export const NATIVE_CASES: NativeCase[] = [
   { after: { click: 0 }, before: { click: 0 }, name: "toggle-empty" },
 ]
 
-const CONTROLS = "input, select, textarea"
+const CONTROLS = "input, select, summary, textarea"
 
 const act = async (form: Locator, step: NativeStep) => {
   const controls = form.locator(CONTROLS)
@@ -76,6 +77,9 @@ const nativeStateOf = (form: Locator) =>
     return {
       bound: output?.textContent ?? null,
       controls: [...element.querySelectorAll(controls)].map((control) => {
+        if (control.parentElement instanceof HTMLDetailsElement) {
+          return { current: control.parentElement.open }
+        }
         if (control instanceof HTMLSelectElement) {
           return {
             current: control.value,

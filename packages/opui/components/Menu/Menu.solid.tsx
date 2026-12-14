@@ -1,5 +1,5 @@
 /** @jsxImportSource @solidjs/web */
-import { Dynamic } from "@solidjs/web"
+import { dynamic } from "@solidjs/web"
 import { children, For, omit, untrack } from "solid-js"
 import "../../elements/close-on-navigate.js"
 import "../../elements/menu.js"
@@ -55,9 +55,10 @@ export default function Menu(props: Props) {
           props.side && props.side !== "block-end" && `ui-${props.side}`,
           props.class,
         ]}
+        focusgroup={props.orientation === "horizontal" ? "menu inline" : "menu"}
         id={props.id}
         popover={popover() === "auto" ? "" : popover()}
-        {...rest}
+        {...defined(rest)}
       >
         <For each={props.items} keyed={false}>
           {(item) => {
@@ -77,6 +78,7 @@ export default function Menu(props: Props) {
               disabledLink(item().as, item().disabled)
                 ? "a"
                 : (item().as ?? (item().href ? "a" : "button"))
+            const Tag = dynamic(tag)
             const closes = () =>
               !item().href &&
               !item().keepOpen &&
@@ -94,8 +96,7 @@ export default function Menu(props: Props) {
                   item().color && `ui-${item().color}`,
                 ])}
               >
-                <Dynamic
-                  component={tag()}
+                <Tag
                   {...tagAttrs(tag(), item().disabled, item().href)}
                   command={command()}
                   commandfor={commandfor()}
@@ -109,13 +110,13 @@ export default function Menu(props: Props) {
                     <div class="ui-end">
                       <kbd>{item().shortcut}</kbd>
                     </div>
-                  )}
+                  )}{" "}
                   {filled(resolvedIconChecked()) && (
                     <span aria-hidden="true" class="ui-icon-checked">
                       {resolvedIconChecked()}
                     </span>
                   )}
-                </Dynamic>
+                </Tag>
               </li>
             )
           }}

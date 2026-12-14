@@ -86,28 +86,28 @@ export const keywords = ["attachment", "drop zone", "dropzone", "photos"]
     <h2>Upload as you pick</h2>
     <Conditional as="p">
       <Fragment slot="react">
-        The component uploads nothing. Start each upload in <code>onSelect</code
-        >, keep its state in <code>items</code>, and cancel it in
+        The component uploads nothing. Start each upload in <code>onAdd</code>,
+        keep its state in <code>items</code>, and cancel it in
         <code>onRemove</code>.
       </Fragment>
       <Fragment slot="solid">
-        The component uploads nothing. Start each upload in <code>onSelect</code
-        >, keep its state in <code>items</code>, and cancel it in
+        The component uploads nothing. Start each upload in <code>onAdd</code>,
+        keep its state in <code>items</code>, and cancel it in
         <code>onRemove</code>.
       </Fragment>
       <Fragment slot="svelte">
-        The component uploads nothing. Start each upload in <code>onselect</code
-        >, keep its state in <code>items</code>, and cancel it in
+        The component uploads nothing. Start each upload in <code>onadd</code>,
+        keep its state in <code>items</code>, and cancel it in
         <code>onremove</code>.
       </Fragment>
       <Fragment slot="vue">
-        The component uploads nothing. Start each upload in <code>@select</code
-        >, keep its state in <code>items</code>, and cancel it in
+        The component uploads nothing. Start each upload in <code>@add</code>,
+        keep its state in <code>items</code>, and cancel it in
         <code>@remove</code>.
       </Fragment>
       <Fragment slot="html">
         The element uploads nothing. Add a row and start its upload in the
-        <code>select</code> event, and take the row out and cancel the upload in
+        <code>add</code> event, and take the row out and cancel the upload in
         <code>remove</code>.
       </Fragment>
     </Conditional>
@@ -126,6 +126,42 @@ export const keywords = ["attachment", "drop zone", "dropzone", "photos"]
       <Fragment slot="html">
         Mark a failed file with <code>.ui-state-error</code>, and say it once in
         the <code>role="status"</code> region, which screen readers announce.
+      </Fragment>
+    </Conditional>
+    <Conditional as="p">
+      <Fragment slot="react">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onReject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="solid">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onReject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="svelte">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onreject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="vue">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>@reject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="html">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, fires
+        <code>reject</code> with each file and its reason. Say why in the status
+        region, as the <a href="#upload-as-you-pick">upload example</a> does.
       </Fragment>
     </Conditional>
     <AutoExample name="Errors" column />

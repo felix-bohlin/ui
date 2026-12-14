@@ -89,9 +89,16 @@
     )
   }
 
-  root?.addEventListener("select", (event) => {
+  root?.addEventListener("add", (event) => {
     if (!(event instanceof CustomEvent)) return
     event.detail.files.forEach(upload)
+  })
+
+  root?.addEventListener("reject", (event) => {
+    if (!(event instanceof CustomEvent) || !status) return
+    status.textContent = event.detail.rejected
+      .map(({ file }) => `${file.name} isn't a photo.`)
+      .join(" ")
   })
 
   root?.addEventListener("remove", (event) => {

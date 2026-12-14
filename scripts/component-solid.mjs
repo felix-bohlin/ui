@@ -21,6 +21,7 @@ import {
   importsOf,
   join,
   named,
+  needsOf,
   reads,
   slotReads,
   uses,
@@ -33,14 +34,16 @@ import {
 import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
 import { valuesIn } from "./component-analysis.mjs"
 import {
+  at,
   byName,
+  aliasedName,
   capitalize,
   classMayBeEmpty,
   elementsIn,
   filtersSpread,
   identifierCounts,
-  itemBinding,
   isIdentifierName,
+  itemBinding,
   onlyClass,
   sourceFileOf,
   unsupported,
@@ -134,6 +137,30 @@ export const toSolid = (component) => {
   return resolved.length
     ? solidFile(component, new Set(resolved)).text
     : first.text
+}
+
+const blank = (node) => node.type === "text" && node.value.trim() === ""
+
+const wholeRest = (component) => {
+  const roots = component.tree.filter((node) => !blank(node))
+  const [root] = roots
+  const content = root?.children?.filter((node) => !blank(node)) ?? []
+  return (
+    !!component.rest &&
+    component.props.length === 0 &&
+    component.derived.length === 0 &&
+    component.reads.length === 0 &&
+    roots.length === 1 &&
+    root.type === "element" &&
+    !root.variable &&
+    root.attributes.length === 1 &&
+    root.attributes[0].kind === "spread" &&
+    root.attributes[0].code === component.rest &&
+    content.length === 1 &&
+    content[0].type === "slot" &&
+    content[0].name === "default" &&
+    content[0].fallback.length === 0
+  )
 }
 
 const solidFile = (component, resolvedSlots) => {
@@ -297,8 +324,9 @@ const solidFile = (component, resolvedSlots) => {
     ...slotOrder(slots).map((slot) => slotProp(slot)),
   ]
   const accessorLines = new Map()
+  const whole = wholeRest(component)
   const body = [
-    ...(rest
+    ...(rest && !whole
       ? [
           declaration(
             rest,
@@ -364,7 +392,13 @@ const solidFile = (component, resolvedSlots) => {
         ]
       }
       if (accessors.has(name)) {
-        const line = accessorCode(value)
+        const alias = aliasedName(component, source)
+        const line = accessors.has(alias)
+          ? declaration(
+              name,
+              code`const ${name} = ${fragment(alias, needsOf([rewrite(source)]))}`,
+            )
+          : accessorCode(value)
         accessorLines.set(name, line)
         return [line]
       }
@@ -547,7 +581,7 @@ const solidFile = (component, resolvedSlots) => {
     if (!binding) {
       throw unsupported(
         "BC203",
-        component.file,
+        at(component.file, node.position),
         `the loop item \`${node.item}\`, which Solid reads through an accessor`,
         "take the item as one name, or as an object pattern of plain names",
       )
@@ -562,6 +596,7 @@ const solidFile = (component, resolvedSlots) => {
       inner.set(local, `${row}().${key}`),
     )
     if (binding.rest) inner.set(binding.rest, call(binding.rest))
+    if (node.keyField !== undefined) inner.set(node.index, call(node.index))
     const rowConsts = binding.rest
       ? [
           uses(
@@ -605,20 +640,24 @@ const solidFile = (component, resolvedSlots) => {
     }
     eachScope.slotHas = (name) =>
       uses(code`filled(${slotCode(slotProp(name), eachScope)})`, FILLED)
-    const consts = node.consts.map((entry) => {
+    const consts = node.consts.flatMap((entry) => {
       const { code: source, name } = entry
       const local = loopTags.has(name) ? loopTag(name) : name
       const value = rewrite(source, eachScope)
-      if (reactiveIn(entry, eachScope)) {
-        inner.set(name, call(local))
-        if (loopTags.has(name)) eachScope.loopTags.set(name, `${local}()`)
-        return code`const ${local} = () => ${arrowBody(value)}`
-      }
-      if (loopTags.has(name)) {
-        inner.set(name, local)
-        eachScope.loopTags.set(name, local)
-      }
-      return code`const ${local} = ${value}`
+      const reactive = reactiveIn(entry, eachScope)
+      inner.set(name, reactive ? call(local) : local)
+      const line = reactive
+        ? code`const ${local} = () => ${arrowBody(value)}`
+        : code`const ${local} = ${value}`
+      if (!loopTags.has(name)) return [line]
+      eachScope.loopTags.set(name, name)
+      return [
+        line,
+        uses(
+          `const ${name} = dynamic(${reactive ? local : `() => ${local}`})`,
+          named("@solidjs/web", "dynamic"),
+        ),
+      ]
     })
     return {
       get consts() {
@@ -628,6 +667,10 @@ const solidFile = (component, resolvedSlots) => {
           ...eachScope.hoisted.map(({ line }) => line),
         ]
       },
+      keyed:
+        node.keyField === undefined
+          ? "false"
+          : `(${row}) => ${row}.${node.keyField}`,
       list: rewrite(node.list, scope),
       parameters: `${row}${usesIndex ? `, ${node.index}` : ""}`,
       scope: eachScope,
@@ -642,7 +685,6 @@ const solidFile = (component, resolvedSlots) => {
         control: (read, initial) => controlOf(read, initial, scope),
         rewrite: (source) => rewrite(source, scope),
       })
-      const loopTag = node.variable && scope.loopTags?.get(node.tag)
       const guard = hydrating.has(node)
         ? [
             uses(
@@ -653,7 +695,6 @@ const solidFile = (component, resolvedSlots) => {
           ]
         : []
       return [
-        ...(loopTag ? [`component={${loopTag}}`] : []),
         ...node.attributes.flatMap((entry, index) => [
           ...(index === restAt ? [...modelAttributes.rest, ...guard] : []),
           ...(modelAttributes.checked && isCheckedAttribute(entry)
@@ -667,9 +708,7 @@ const solidFile = (component, resolvedSlots) => {
     each,
     tag: (node, scope) => {
       if (!node.variable) return node.tag
-      if (scope.loopTags?.has(node.tag)) {
-        return uses("Dynamic", named("@solidjs/web", "Dynamic"))
-      }
+      if (scope.loopTags?.has(node.tag)) return scope.loopTags.get(node.tag)
       return reads(node.tag, node.tag)
     },
     lists: "reactive",
@@ -679,7 +718,18 @@ const solidFile = (component, resolvedSlots) => {
     stringSlots,
   })
   const [rootNode] = tree
-  const rendered = render(tree, options)
+  const rendered = render(
+    whole
+      ? tree
+          .filter((node) => !blank(node))
+          .map((node) => ({
+            ...node,
+            attributes: [{ ...node.attributes[0], code: "props" }],
+            children: [],
+          }))
+      : tree,
+    options,
+  )
   body.push(...options.hoisted.map(({ line }) => line))
   const providedValue = model.context
   const inlined = new Map(
@@ -763,7 +813,7 @@ const solidFile = (component, resolvedSlots) => {
     if (read) {
       throw unsupported(
         "BC403",
-        component.file,
+        at(component.file, component.provide.position),
         `a context value that reads ${read}, which reads a slot the Solid port resolves under the provider`,
         "provide a value that reads no slot",
       )

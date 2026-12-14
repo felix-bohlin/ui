@@ -17,6 +17,9 @@ import ListItemVue from "../../packages/opui/components/ListItem/ListItem.vue"
 import MenuReact from "../../packages/opui/components/Menu/Menu.react"
 import MenuSolid from "../../packages/opui/components/Menu/Menu.solid"
 import MenuVue from "../../packages/opui/components/Menu/Menu.vue"
+import StepperReact from "../../packages/opui/components/Stepper/Stepper.react"
+import StepperSolid from "../../packages/opui/components/Stepper/Stepper.solid"
+import StepperVue from "../../packages/opui/components/Stepper/Stepper.vue"
 import { parseHtml } from "../../scripts/html-tokens.mjs"
 import { render } from "./renderers"
 
@@ -126,5 +129,25 @@ describe.each(FRAMEWORKS)("A link component in as in %s", (framework) => {
     expect(disabled).toMatchObject({ "aria-disabled": "true", role: "link" })
     expect(disabled).not.toHaveProperty("href")
     expect(disabled).not.toHaveProperty(ROUTER)
+  })
+
+  test("a Stepper item passes href to it, and renders no link for the current step", async () => {
+    const steppers = {
+      react: StepperReact,
+      solid: StepperSolid,
+      vue: StepperVue,
+    }
+    const [link, ...rest] = anchors(
+      parseHtml(
+        await render[framework](steppers[framework], {
+          items: [
+            { as: Link, href: "/cart/", label: "Cart", state: "complete" },
+            { as: Link, current: true, href: "/payment/", label: "Payment" },
+          ],
+        }),
+      ),
+    )
+    expect(link).toMatchObject({ [ROUTER]: "", href: "/cart/" })
+    expect(rest).toEqual([])
   })
 })

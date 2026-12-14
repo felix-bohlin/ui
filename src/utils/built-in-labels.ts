@@ -37,6 +37,13 @@ export const builtInLabels = [
     prop: "label",
   },
   {
+    component: "Combobox",
+    default: "Suggestions",
+    html: "aria-label",
+    page: "combobox",
+    prop: "label",
+  },
+  {
     component: "Copy",
     default: "Copied",
     html: "copied-label",

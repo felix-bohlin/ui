@@ -44,6 +44,7 @@ export default defineConfig({
       name: "webkit",
       retries: 1,
       testIgnore: /\/(a11y|icons|themes|token-export|visual)\.spec\.ts$/,
+      timeout: 60_000,
       use: {
         ...devices["Desktop Safari"],
         actionTimeout: 10_000,

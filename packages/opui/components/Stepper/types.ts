@@ -1,4 +1,5 @@
-export type StepperItemProps = {
+export type StepperItemProps<Link = never> = {
+  as?: Link
   completeLabel?: string
   current?: boolean
   description?: string

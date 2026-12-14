@@ -15,6 +15,16 @@ export default {
       keys: ["Enter", "Space"],
     },
   ],
+  model: {
+    description: "Whether the accordion is open.",
+    frameworks: { vue: [] },
+    hydration: {
+      description:
+        "The bound value only updates on the client. The accordion still opens and closes, and one opened before the page hydrates hands `true` to the binding.",
+    },
+    prop: "open",
+    type: "boolean",
+  },
   notes: {
     default:
       'Build it from `AccordionSummary`, `AccordionContent` and `AccordionActions`. To group accordions, wrap them in a `<Card role="group">` with an `aria-label`. Its `variant` styles every accordion in it.',

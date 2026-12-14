@@ -20,8 +20,10 @@
       {{- caller() if caller -}}
     </span>
     {% if hasEndText -%}
-      <span class="ui-end-text" id="{{ props.for ~ '-end-text' }}">{{ props.endText }}
-        {{- props.slots.endText | safe }}</span>
+      <span class="ui-end-text" id="{{ props.for ~ '-end-text' }}">
+        {{- props.endText }}
+        {{ props.slots.endText | safe -}}
+      </span>
     {%- endif -%}
   </div>
 {%- endmacro %}

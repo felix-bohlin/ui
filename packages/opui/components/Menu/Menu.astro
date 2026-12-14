@@ -41,6 +41,7 @@ const html = await menuContext.provide({ rootId }, () =>
     side && side !== "block-end" && `ui-${side}`,
     className,
   ]}
+  focusgroup={orientation === "horizontal" ? "menu inline" : "menu"}
   id={id}
   popover={popover === "auto" ? "" : popover}
   {...rest}

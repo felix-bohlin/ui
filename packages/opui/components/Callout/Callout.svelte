@@ -1,8 +1,10 @@
 <script lang="ts">
   import "../../elements/callout.js"
+  import { untrack } from "svelte"
   import { hydrated } from "../svelte"
   import Button from "../Button/Button.svelte"
   import { setCalloutContext } from "./context.svelte"
+  import { DEV, warnIgnoredCloseIcon } from "../dev"
   import type { Props } from "./types.svelte"
 
   let {
@@ -11,7 +13,6 @@
     closeLabel = "Close",
     color,
     id,
-    ondismiss,
     severity,
     variant,
 
@@ -25,6 +26,10 @@
   const base = $derived(id || `callout-${uid}`)
   const Root = $derived(closeButton ? "opui-callout" : "div")
   const rootId = $derived(closeButton ? base : id)
+  if (DEV)
+    untrack(() => {
+      if (closeButton === undefined) warnIgnoredCloseIcon("Callout", closeIcon)
+    })
   setCalloutContext({
     get severity() {
       return severity
@@ -42,7 +47,6 @@
     className,
   ]}
   id={rootId}
-  {ondismiss}
   data-hydrating={Root.includes("-") ? "" : undefined}
   {@attach hydrated}
   {...rest}

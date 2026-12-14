@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from "vue"
 import {
+  type AddDetail,
   FileUpload,
   type FileUploadItem,
+  type RejectDetail,
   type RemoveDetail,
-  type SelectDetail,
 } from "opui-css/vue"
 
 const items = ref<FileUploadItem[]>([])
@@ -37,8 +38,14 @@ const upload = (file: File) => {
   )
 }
 
-const select = (event: CustomEvent<SelectDetail>) =>
+const add = (event: CustomEvent<AddDetail>) =>
   event.detail.files.forEach(upload)
+
+const reject = (event: CustomEvent<RejectDetail>) => {
+  status.value = event.detail.rejected
+    .map(({ file }) => `${file.name} isn't a photo.`)
+    .join(" ")
+}
 
 const remove = (event: CustomEvent<RemoveDetail>) => {
   const { value } = event.detail
@@ -59,7 +66,8 @@ const remove = (event: CustomEvent<RemoveDetail>) => {
     label="Choose photos"
     multiple
     :status="status"
+    @add="add"
+    @reject="reject"
     @remove="remove"
-    @select="select"
   />
 </template>

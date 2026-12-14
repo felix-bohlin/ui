@@ -26,6 +26,8 @@ A summary that opens to show more content, on its own or in a group.
 
 - `default`: The accordion parts.
 
+Model: `open` (`boolean`), whether the accordion is open. Astro, Nunjucks, React and Solid `open`, Svelte `bind:open`.
+
 ### Notes
 
 - HTML: To group accordions, wrap them in a `.ui-card[role="group"]` with an `aria-label`. A variant on the group styles every accordion in it.
@@ -242,6 +244,7 @@ export default function Basics() {
 `import { Accordion, AccordionActions, AccordionContent, AccordionSummary } from "opui-css/svelte"`
 
 - `AccordionSummary` slot snippets: `children` and `marker`.
+- Hydration: `bind:open` on `Accordion`. The bound value only updates on the client. The accordion still opens and closes, and one opened before the page hydrates hands `true` to the binding.
 
 ### Example: Basics
 

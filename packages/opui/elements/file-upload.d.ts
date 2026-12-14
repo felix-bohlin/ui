@@ -1,9 +1,18 @@
-export type RemoveDetail = {
-  value: string
+export type AddDetail = {
+  files: File[]
 }
 
-export type SelectDetail = {
-  files: File[]
+export type RejectDetail = {
+  rejected: RejectedFile[]
+}
+
+export type RejectedFile = {
+  file: File
+  reason: "accept" | "multiple"
+}
+
+export type RemoveDetail = {
+  value: string
 }
 
 export declare class FileUploadElement extends HTMLElement {

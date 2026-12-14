@@ -5,7 +5,6 @@
   import ToggleGroup from "../ToggleGroup/ToggleGroup.svelte"
   import { pillsOf, usedItem } from "./pills"
   import { defined } from "../attrs"
-  import { classAttrs } from "../cx"
   import type { Props } from "./types.svelte"
 
   let {
@@ -14,7 +13,6 @@
     class: className,
     items = [],
     name,
-    onreaction,
     quick,
 
     // Snippets
@@ -31,7 +29,6 @@
   quick-label={quick?.["aria-label"]}
   quick-text={quick?.label}
   quick-value={quick?.value}
-  {onreaction}
   data-hydrating=""
   {@attach hydrated}
   {...defined(rest)}
@@ -42,11 +39,11 @@
     multiple
     {name}
   >
-    {#each pills as item, index (index)}
+    {#each pills as item, index (item.value)}
       <ToggleButton
         aria-label={item["aria-label"]}
         checked={!!item.checked}
-        {...classAttrs([{ "ui-suggested": quick && !used && index === 0 }])}
+        class={[{ "ui-suggested": quick && !used && index === 0 }]}
         value={item.value}
       >
         <span aria-hidden="true">{item.label}</span>

@@ -221,7 +221,7 @@ test.describe("a visitor", () => {
   }) => {
     await seed(page, {})
     await instantScrolling(page)
-    await page.goto("/")
+    await page.goto("/html/")
     if (!(await hasScrollTimelines(page))) return
 
     expect(await turnAtMiddle(page)).not.toBe(0)

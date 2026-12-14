@@ -52,6 +52,31 @@ export const relayChecked = (
   }
 }
 
+export const relayOpen = (
+  write: (details: HTMLDetailsElement) => void,
+  read: () => boolean | undefined,
+) => {
+  let started = false
+  let last: boolean | undefined
+  return (details: HTMLDetailsElement) => {
+    const value = read()
+    if (!started) {
+      if (value === undefined || (details.open && !value)) write(details)
+      else details.open = value
+    } else if (value !== undefined && value !== last) {
+      details.open = value
+    }
+    started = true
+    last = value
+    const toggle = () => write(details)
+    details.addEventListener("toggle", toggle)
+    return () => details.removeEventListener("toggle", toggle)
+  }
+}
+
+export const serverOnly = <T extends object>(attributes: T) =>
+  typeof document === "undefined" ? attributes : {}
+
 export const hydrated = (element: Element) => {
   element.removeAttribute("data-hydrating")
 }

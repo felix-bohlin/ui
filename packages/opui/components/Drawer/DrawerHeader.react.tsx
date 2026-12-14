@@ -1,9 +1,10 @@
 "use client"
 
+import { filled } from "../attrs"
 import { cx } from "../cx"
 import Button from "../Button/Button.react"
 import { useDrawerContext } from "./context.react"
-import { DEV, warnMissingCloseTarget } from "../dev"
+import { DEV, warnIgnoredCloseIcon, warnMissingCloseTarget } from "../dev"
 import type { DrawerHeaderProps as Props } from "./types.react"
 
 export default function DrawerHeader({
@@ -19,6 +20,8 @@ export default function DrawerHeader({
   const target = commandfor ?? drawer?.id
   if (DEV && closeButton)
     warnMissingCloseTarget("DrawerHeader", target, "Drawer")
+  if (DEV && closeButton === undefined)
+    warnIgnoredCloseIcon("DrawerHeader", filled(closeIcon))
 
   return (
     <div className={cx(["ui-header", className])} {...rest}>

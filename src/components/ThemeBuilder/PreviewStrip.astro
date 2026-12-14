@@ -59,8 +59,8 @@ const schemes = [
     border: var(--ui-border-width) solid var(--ui-border-color);
     border-radius: var(--ui-radius);
     color: var(--ui-text);
+    container-type: inline-size;
     display: flex;
-    flex-wrap: wrap;
     forced-color-adjust: none;
     gap: var(--size-1);
     min-inline-size: 0;
@@ -73,6 +73,23 @@ const schemes = [
     font-family: var(--ui-font-family-heading, var(--ui-font-family-body));
     font-size: var(--ui-font-size-small);
     font-weight: var(--ui-font-weight-heading);
-    inline-size: 100%;
+  }
+
+  @container (width < 11.75rem) {
+    .preview-strip-pane > .ui-chip {
+      display: none;
+    }
+  }
+
+  @container (width < 9rem) {
+    .preview-strip-heading {
+      display: none;
+    }
+  }
+
+  @container (width < 6.5rem) {
+    .preview-strip-pane > .ui-outlined {
+      display: none;
+    }
   }
 </style>

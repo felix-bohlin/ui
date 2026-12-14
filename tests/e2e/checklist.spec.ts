@@ -85,7 +85,7 @@ test.describe("checklist pages", () => {
     const items = page.locator(".checks-item")
     const total = await items.count()
 
-    await page.locator("input[data-stage-filter=done]").uncheck({ force: true })
+    await page.locator("label:has(> input[data-stage-filter=done])").click()
     await expect(page.locator(".checks-item:visible")).not.toHaveCount(total)
     expect(
       await page
@@ -282,8 +282,15 @@ test.describe("checklist pages", () => {
     page,
   }) => {
     test.setTimeout(60_000)
+    await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto("/dev/checks/")
-    const item = page.locator(".checks-item:has(.checks-preview-pages)").first()
+    const key = await page
+      .locator(
+        '.checks-item:has(.checks-preview-pages):has(iframe[data-src*="#"])',
+      )
+      .first()
+      .getAttribute("data-check-key")
+    const item = page.locator(`.checks-item[data-check-key="${key}"]`)
     const preview = item.locator(".checks-preview")
     const frame = preview.locator("iframe")
     const pages = await preview
@@ -291,18 +298,34 @@ test.describe("checklist pages", () => {
       .evaluateAll((inputs) =>
         inputs.map((input) => (input as HTMLInputElement).value),
       )
+    const path = (href: string) => href.split("#")[0]!
 
     await center(item)
     await item.locator(".checks-toggle").click()
     await expect(frame).not.toHaveAttribute("src")
     await preview.locator("summary").click()
-    await expect(frame).toHaveAttribute("src", pages[0]!)
+    const top = await page.evaluate(() => scrollY)
+    await expect(frame).toHaveAttribute("src", path(pages[0]!))
     await expect(frame.contentFrame().locator("h1")).toBeVisible({
       timeout: 20_000,
     })
+    await expect
+      .poll(
+        () =>
+          frame
+            .contentFrame()
+            .locator("html")
+            .evaluate(() => scrollY),
+        { timeout: 20_000 },
+      )
+      .toBeGreaterThan(0)
+    expect(
+      await page.evaluate(() => scrollY),
+      "the page stays put while the preview scrolls to its fragment",
+    ).toBe(top)
 
     await preview.locator(".checks-preview-pages label").nth(1).click()
-    await expect(frame).toHaveAttribute("src", pages[1]!)
+    await expect(frame).toHaveAttribute("src", path(pages[1]!))
     await expect(frame.contentFrame().locator("h1")).toBeVisible({
       timeout: 20_000,
     })

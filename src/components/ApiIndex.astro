@@ -9,6 +9,8 @@ import { componentName } from "../utils/components"
 
 const { link } = Astro.locals
 
+const RENDERED = 2
+
 const apiList = catalog.apis
   .map(({ api, folder, page }) => ({
     title: componentName(folder),
@@ -55,16 +57,26 @@ const apiList = catalog.apis
     <p aria-live="polite" class="api-filter-status" role="status"></p>
   </search>
 
-  {apiList.map(({ title, slug, apis, href }) => <section
+  {apiList.map(({ title, slug, apis, href }, index) => <section
     class="api-section"
     id={slug}
   >
     <h2>{href ? <a href={href}>{title}</a> : title}</h2>
-    <ComponentAPI
-      apis={apis}
-      cssVariablesId={`${slug}-css-variables`}
-      hideTitle
-    />
+    {index < RENDERED ? (
+      <ComponentAPI
+        apis={apis}
+        cssVariablesId={`${slug}-css-variables`}
+        hideTitle
+      />
+    ) : (
+      <template class="api-section-tables">
+        <ComponentAPI
+          apis={apis}
+          cssVariablesId={`${slug}-css-variables`}
+          hideTitle
+        />
+      </template>
+    )}
   </section>)}
 
   <p class="api-filter-empty" hidden>No component, prop or class matches.</p>
@@ -77,6 +89,48 @@ const apiList = catalog.apis
   const search = document.querySelector(".api-filter")
   const sections = [...document.querySelectorAll<HTMLElement>(".api-section")]
   const texts = new WeakMap<Element, string>()
+
+  const pending = (section: Element) =>
+    section.querySelector<HTMLTemplateElement>(
+      ":scope > template.api-section-tables",
+    )
+
+  const estimate = (section: HTMLElement) => {
+    const tables =
+      pending(section)?.content.querySelectorAll(".docs-table:not([hidden])") ??
+      []
+    let rows = 0
+    for (const table of tables) {
+      const collapsed = table.hasAttribute("data-collapsed")
+      rows += table.querySelectorAll(
+        `tbody tr:not(.docs-table-group, [hidden]${collapsed ? ", [data-beyond]" : ""})`,
+      ).length
+    }
+    section.style.setProperty(
+      "--api-section-estimate",
+      `${tables.length * 7 + rows * 3}rem`,
+    )
+  }
+
+  const stamper = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+          stamp(entry.target)
+        }
+      }
+    },
+    { rootMargin: "100% 0px" },
+  )
+
+  const stamp = (section: HTMLElement) => {
+    const template = pending(section)
+    if (!template) return
+    stamper.unobserve(section)
+    template.replaceWith(template.content)
+    section.style.removeProperty("--api-section-estimate")
+    section.dispatchEvent(new Event("docs-tables-added", { bubbles: true }))
+  }
 
   const textOf = (element: Element) => {
     let text = texts.get(element)
@@ -97,7 +151,9 @@ const apiList = catalog.apis
     for (const section of sections) {
       const whole = matches(section.querySelector("h2"))
       let visible = whole
-      for (const table of section.querySelectorAll("table")) {
+      for (const table of (
+        pending(section)?.content ?? section
+      ).querySelectorAll("table")) {
         const wrapper = table.closest<HTMLElement>(".docs-table") ?? table
         let rows = 0
         for (const row of table.querySelectorAll<HTMLElement>(
@@ -131,6 +187,7 @@ const apiList = catalog.apis
         }
       }
       section.hidden = !visible
+      if (pending(section)) estimate(section)
       if (visible) shown++
     }
     search?.toggleAttribute("data-filtering", filtering)
@@ -146,6 +203,12 @@ const apiList = catalog.apis
     history.replaceState(history.state, "", url)
   }
 
+  for (const section of sections) {
+    if (!pending(section)) continue
+    estimate(section)
+    stamper.observe(section)
+  }
+
   if (input) {
     input.value = new URLSearchParams(location.search).get("filter") ?? ""
     input.addEventListener("input", filter)
@@ -156,7 +219,12 @@ const apiList = catalog.apis
 
   const settle = () => {
     stopSettling()
-    const target = document.getElementById(location.hash.slice(1))
+    const id = location.hash.slice(1)
+    const holder = sections.find((section) =>
+      pending(section)?.content.getElementById(id),
+    )
+    if (holder) stamp(holder)
+    const target = document.getElementById(id)
     if (!target) return
     if (input && target.closest("[hidden]")) {
       input.value = ""
@@ -229,6 +297,10 @@ const apiList = catalog.apis
   }
 
   .api-section {
+    &:has(> .api-section-tables) {
+      min-block-size: var(--api-section-estimate, 40rem);
+    }
+
     & > :global(section) {
       contain-intrinsic-block-size: auto 40rem;
       content-visibility: auto;

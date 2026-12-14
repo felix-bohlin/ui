@@ -499,4 +499,36 @@ import { CONTRAST_MODES } from "../../utils/contrast"
       padding-inline: var(--size-1);
     }
   }
+
+  @container (width < 30rem) {
+    .preview-contrast-table {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow: clip;
+
+      & thead th[colspan] {
+        grid-column: span 2;
+      }
+
+      & thead th[rowspan] {
+        block-size: 1px;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+      }
+    }
+
+    .preview-contrast-table :global(:is(thead, tbody, tr):not([hidden])) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .preview-contrast-table :global(tbody th) {
+      border-inline-end: none;
+      grid-column: 1 / -1;
+    }
+  }
 </style>

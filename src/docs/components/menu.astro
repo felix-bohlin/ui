@@ -306,7 +306,9 @@ export const keywords = ["actions", "context menu", "dropdown", "popover"]
     <h3 id="role-attributes">Role & attributes</h3>
     <p>
       A <code>&lt;menu&gt;</code> of buttons and links, not an ARIA
-      <code>role="menu"</code>.
+      <code>role="menu"</code>. Its <code>focusgroup="menu"</code>
+      (<code>"menu inline"</code> in a horizontal menu) gives the items the
+      arrow keys in Chromium and keeps the list role.
     </p>
     <KeyboardSupport />
   </Fragment>

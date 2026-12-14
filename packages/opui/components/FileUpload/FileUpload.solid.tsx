@@ -31,7 +31,7 @@ export default function FileUpload(props: Props) {
   const removeLabel = () =>
     props.removeLabel === undefined ? "Remove {label}" : props.removeLabel
   const base = () => props.id || `file-upload-${uid}`
-  const inputId = () => base()
+  const inputId = base
   const descriptionId = () =>
     props.description ? `${base()}-description` : undefined
 
@@ -71,7 +71,7 @@ export default function FileUpload(props: Props) {
         </div>
         {props.items && props.items.length > 0 && (
           <ul class="ui-list">
-            <For each={props.items} keyed={false}>
+            <For each={props.items} keyed={(item) => item.value}>
               {(item, index) => {
                 const value = () =>
                   item().state === "uploading"
@@ -82,17 +82,17 @@ export default function FileUpload(props: Props) {
                     class={cx([{ "ui-state-error": item().state === "error" }])}
                   >
                     <div class="ui-start">
-                      {item().preview && <img alt="" src={item().preview} />}
+                      {item().preview && <img alt="" src={item().preview} />}{" "}
                       {item().state === "error" && item().description && (
                         <button
-                          aria-labelledby={`${inputId()}-label-${index} ${inputId()}-description-${index}`}
-                          popovertarget={`${inputId()}-description-${index}`}
+                          aria-labelledby={`${inputId()}-label-${index()} ${inputId()}-description-${index()}`}
+                          popovertarget={`${inputId()}-description-${index()}`}
                           type="button"
                         />
                       )}
                     </div>
                     <div class="ui-text">
-                      <p dir="auto" id={`${inputId()}-label-${index}`}>
+                      <p dir="auto" id={`${inputId()}-label-${index()}`}>
                         {item().label}
                       </p>
                       {(item().state === "queued" ||
@@ -108,7 +108,7 @@ export default function FileUpload(props: Props) {
                       {item().description && (
                         <p
                           class="ui-description"
-                          id={`${inputId()}-description-${index}`}
+                          id={`${inputId()}-description-${index()}`}
                           popover={
                             item().state === "error" ? "auto" : undefined
                           }

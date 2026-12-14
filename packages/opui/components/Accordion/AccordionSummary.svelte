@@ -1,10 +1,7 @@
 <script lang="ts">
-  import { classAttrs } from "../cx"
   import type { AccordionSummaryProps as Props } from "./types.svelte"
 
   let {
-    class: className,
-
     // Snippets
     children,
     marker,
@@ -12,7 +9,7 @@
   }: Props = $props()
 </script>
 
-<summary {...classAttrs(className)} {...rest}>
+<summary {...rest}>
   {@render children?.()}{" "}{#if marker}
     {@render marker()}
   {:else}

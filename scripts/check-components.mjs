@@ -736,9 +736,11 @@ export const checkSolidProps = (
     )
   }
   const [call] = callsTo(script, "omit")
-  if (!call && astroRest) {
+  const spreadsWhole =
+    /\{\.\.\.props\}/.test(source) && !/(?<![\w$])props\./.test(source)
+  if (!call && astroRest && !spreadsWhole) {
     problems.push(
-      "does not take the rest with omit(props, ...): the Astro component captures ...rest and spreads it onto the root element, or the input of a form control",
+      "does not take the rest with omit(props, ...): the Astro component captures ...rest and spreads it onto the root element, or the input of a form control, and only a part that reads no prop and renders the default slot as its root's whole content spreads props itself",
     )
   }
   if (call) {
@@ -913,7 +915,7 @@ export const checkLoopKeys = (file, source) => {
       .filter((row) => !hasKey(row))
       .map(
         (row) =>
-          `builds ${row.getText().split("\n")[0]} with .map() and no key: React matches the rows of a list by their key, so give each row key={...}, the item's own value where it has one and the index otherwise`,
+          `builds ${row.getText().split("\n")[0]} with .map() and no key: React matches the rows of a list by their key, so give each row key={...}, the field the api.ts option of the list names as its key, such as item.value, and the index otherwise`,
       )
   }
   if (file.endsWith(".svelte")) {
@@ -925,7 +927,7 @@ export const checkLoopKeys = (file, source) => {
       )
       .map(
         (header) =>
-          `has {#each ${header.trim()}} without a key: Svelte matches the rows of a list by their key, so end the block's opening with (key), the item's own value where it has one and the index otherwise`,
+          `has {#each ${header.trim()}} without a key: Svelte matches the rows of a list by their key, so end the block's opening with (key), the field the api.ts option of the list names as its key, such as item.value, and the index otherwise`,
       )
   }
   if (file.endsWith(".vue")) {
@@ -935,7 +937,7 @@ export const checkLoopKeys = (file, source) => {
       )
       .map(
         (tag) =>
-          `has ${/\sv-for="[^"]*"/.exec(tag)[0].trim()} on <${/^<([\w.:-]+)/.exec(tag)[1]}> without :key: Vue matches the rows of a list by their key, so bind :key on the element with v-for, the item's own value where it has one and the index otherwise`,
+          `has ${/\sv-for="[^"]*"/.exec(tag)[0].trim()} on <${/^<([\w.:-]+)/.exec(tag)[1]}> without :key: Vue matches the rows of a list by their key, so bind :key on the element with v-for, the field the api.ts option of the list names as its key, such as item.value, and the index otherwise`,
       )
   }
   return []

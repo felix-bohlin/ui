@@ -1,9 +1,14 @@
-import type { RemoveDetail, SelectDetail } from "../components/FileUpload/types"
+import type {
+  AddDetail,
+  RejectDetail,
+  RemoveDetail,
+} from "../components/FileUpload/types"
 import type { ReactionDetail } from "../components/Reactions/types"
 import type { SortDetail } from "../components/SortableTable/types"
 
 declare module "svelte/elements" {
   interface HTMLAttributes<T extends EventTarget> {
+    focusgroup?: string | undefined | null
     interestfor?: string | undefined | null
   }
 
@@ -14,17 +19,22 @@ declare module "svelte/elements" {
     "opui-character-count": HTMLAttributes<HTMLElement> & {
       label?: string | undefined | null
     }
+    "opui-combobox": HTMLAttributes<HTMLElement>
     "opui-copy": HTMLAttributes<HTMLElement> & {
       "copied-label"?: string | undefined | null
       "failed-label"?: string | undefined | null
     }
-    "opui-file-upload": Omit<HTMLAttributes<HTMLElement>, "onselect"> & {
-      onremove?:
-        | EventHandler<CustomEvent<RemoveDetail>, HTMLElement>
+    "opui-file-upload": HTMLAttributes<HTMLElement> & {
+      onadd?:
+        | EventHandler<CustomEvent<AddDetail>, HTMLElement>
         | undefined
         | null
-      onselect?:
-        | EventHandler<CustomEvent<SelectDetail>, HTMLElement>
+      onreject?:
+        | EventHandler<CustomEvent<RejectDetail>, HTMLElement>
+        | undefined
+        | null
+      onremove?:
+        | EventHandler<CustomEvent<RemoveDetail>, HTMLElement>
         | undefined
         | null
     }

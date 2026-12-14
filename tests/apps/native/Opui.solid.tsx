@@ -1,6 +1,9 @@
 /** @jsxImportSource @solidjs/web */
 import { createSignal, For } from "solid-js"
 import {
+  Accordion,
+  AccordionContent,
+  AccordionSummary,
   Checkbox,
   Field,
   Radio,
@@ -21,6 +24,7 @@ const views = ["day", "week", "month"]
 
 export default function Opui() {
   const [round, setRound] = createSignal(0)
+  const [accordion, setAccordion] = createSignal(false)
   const [checkbox, setCheckbox] = createSignal(true)
   const [group, setGroup] = createSignal("week")
   const [radio, setRadio] = createSignal("coffee")
@@ -33,6 +37,16 @@ export default function Opui() {
 
   return (
     <>
+      <form data-case="accordion-bound">
+        <Accordion
+          onToggle={(event) => setAccordion(event.currentTarget.open)}
+          open={accordion()}
+        >
+          <AccordionSummary>Shipping</AccordionSummary>
+          <AccordionContent>Ships in two days.</AccordionContent>
+        </Accordion>
+        <output>{String(accordion())}</output>
+      </form>
       <form data-case="checkbox-bound">
         <Checkbox
           checked={checkbox()}

@@ -4,6 +4,7 @@ import type { StepperItemProps as Props } from "./types.react"
 
 export default function StepperItem({
   "aria-current": ariaCurrent,
+  as,
   className,
   completeLabel = ", completed",
   current,
@@ -22,6 +23,7 @@ export default function StepperItem({
         ? completeLabel
         : undefined
   const link = href && !current && state
+  const Tag = as ?? "a"
 
   return (
     <li
@@ -35,10 +37,10 @@ export default function StepperItem({
         </span>
       )}{" "}
       {link ? (
-        <a href={href}>
+        <Tag href={href}>
           {label}
           {stateLabel && <span className="ui-sr-only">{stateLabel}</span>}
-        </a>
+        </Tag>
       ) : (
         <>
           {label}

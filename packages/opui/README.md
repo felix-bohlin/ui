@@ -211,7 +211,7 @@ Optional, for working with an AI agent. The package ships an agent skill in `ski
 npx opui-css skill
 ```
 
-It writes `.agents/skills/opui`, which most agents read (Codex, Cursor, GitHub Copilot and Gemini CLI among them), and prints the version it copied. Claude Code reads only `.claude/skills`, so in a project with a `.claude` folder or a `CLAUDE.md` it writes `.claude/skills/opui` too. Pass `--dir <path>` to copy it into another agent's skills folder (`<path>/opui`) instead, and `--force` to replace an older copy after an upgrade. Without the command: `mkdir -p .agents/skills && cp -r node_modules/opui-css/skills/opui .agents/skills/opui`.
+It writes `.agents/skills/opui`, which most agents read (Codex, Cursor, GitHub Copilot and Gemini CLI among them), and prints the version it copied. Claude Code reads only `.claude/skills`, so in a project with a `.claude` folder or a `CLAUDE.md` it writes `.claude/skills/opui` too. Pass `--dir <path>` to copy it into another agent's skills folder (`<path>/opui`) instead, and `--force` to replace an older copy after an upgrade. Without the command: `mkdir -p .agents/skills && cp -r node_modules/opui-css/skills/opui .agents/skills/opui`. With pnpm 12, skip the command and allow the package's skill in `permissions` in `pnpm-workspace.yaml` instead (`opui-css: { skills: true }`): pnpm links it itself, and a copy next to it loads as a second `opui` skill.
 
 The docs are also available as [llms.txt](https://opui.dev/llms.txt), and every docs page has a Markdown version, e.g. [/html/components/button.md](https://opui.dev/html/components/button.md).
 
@@ -260,7 +260,7 @@ After a build, check the fields in the HTML it wrote:
 npx opui-css check dist
 ```
 
-It reads the `.html` files you name, and those in the folders you name, where it also checks the `.css` files as [themes](#check-your-theme), and lists each field whose label, part ids, `aria-describedby` or step and password buttons don't follow its control's `id`, with the file and line, and fails when it finds one. It reads HTML with `parse5`, an optional peer dependency: `npm install --save-dev parse5`. A page that renders in the browser has no fields in its HTML file, and the fields that matter most, those showing an error, only render after a failed submit. Check them in an end-to-end test with `checkHtml` from `opui-css/check`, which takes HTML and returns the problems the command prints:
+It reads the `.html` files you name, and those in the folders you name, where it also checks the `.css` files as [themes](#check-your-theme), and lists each field whose label, part ids, `aria-describedby` or step and password buttons don't follow its control's `id`, and each button with bare text beside a lone `svg`, which takes the icon-only shape without padding, with the file and line, and fails when it finds one. It reads HTML with `parse5`, an optional peer dependency: `npm install --save-dev parse5`. A page that renders in the browser has no fields in its HTML file, and the fields that matter most, those showing an error, only render after a failed submit. Check them in an end-to-end test with `checkHtml` from `opui-css/check`, which takes HTML and returns the problems the command prints:
 
 ```ts
 import { checkHtml } from "opui-css/check"

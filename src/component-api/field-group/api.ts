@@ -4,7 +4,9 @@ export default {
   component: "FieldGroup",
   css: ["form"],
   notes: {
-    html: "To label the group, wrap it in a `.ui-fieldset` with a `<legend>`.",
+    default:
+      "In a horizontal group, a button lines up with the bottom of the fields, which is a field's end text when it has one.",
+    html: "To label the group, wrap it in a `.ui-fieldset` with a `<legend>`. In a horizontal group, a button lines up with the bottom of the fields, which is a field's end text when it has one.",
   },
   options: [
     {

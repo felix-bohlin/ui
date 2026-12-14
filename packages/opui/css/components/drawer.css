@@ -228,6 +228,10 @@
         translate: var(--_closed-translate);
       }
     }
+
+    &:not(:modal) {
+      z-index: calc(infinity);
+    }
   }
 
   /* Scroll-lock is provided by the shared `.ui-scroll-lock` utility in css/utils.css. */

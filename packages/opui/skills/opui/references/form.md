@@ -9,7 +9,7 @@ Classes that space and group form fields, with fieldsets and field groups.
 
 ### Parts
 
-- `.ui-form` (root): Container element. Spaces its fieldsets and fields.
+- `.ui-form` (root): Container element. Spaces its fieldsets and field groups.
 
 ### Props and modifiers
 
@@ -17,7 +17,12 @@ Classes that space and group form fields, with fieldsets and field groups.
 
 ### Slots
 
-- `default`: The fieldsets and fields.
+- `default`: The fieldsets and field groups.
+
+### Notes
+
+- HTML: Put the fields in a `.ui-field-group`, which stacks them `--ui-field-group-gap` apart, or a `.ui-fieldset`. The form spaces those groups `--ui-space-12` apart, and fields straight in it just as far.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: Put the fields in a `FieldGroup`, which stacks them `--ui-field-group-gap` apart, or a `Fieldset`. The form spaces those groups `--ui-space-12` apart, and fields straight in it just as far.
 
 ## Fieldset
 
@@ -79,7 +84,8 @@ Classes that space and group form fields, with fieldsets and field groups.
 
 ### Notes
 
-- HTML: To label the group, wrap it in a `.ui-fieldset` with a `<legend>`.
+- HTML: To label the group, wrap it in a `.ui-fieldset` with a `<legend>`. In a horizontal group, a button lines up with the bottom of the fields, which is a field's end text when it has one.
+- Astro, Nunjucks, React, Solid, Svelte and Vue: In a horizontal group, a button lines up with the bottom of the fields, which is a field's end text when it has one.
 
 ## Accessibility
 

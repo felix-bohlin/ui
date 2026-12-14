@@ -100,7 +100,8 @@ export default {
     kind: "output",
   },
   "--_items-per-view": {
-    description: "Number of items per view.",
+    description:
+      "Number of items per view. Set it in a media or container query to change it with the width.",
     kind: "input",
   },
   "--_marker-bg-color": {

@@ -520,6 +520,34 @@ interaction(
   },
 )
 
+for (const component of ["dialog", "drawer"]) {
+  test(`html non-modal ${component} stays over positioned content after it`, async ({
+    page,
+  }) => {
+    await openFixture(page, "html", component)
+    const hit = await page.evaluate(async (className) => {
+      const dialog = document.createElement("dialog")
+      dialog.className = className
+      dialog.textContent = "Uploads"
+      const cover = document.createElement("div")
+      cover.style.cssText = "inset: 0; position: fixed"
+      document.body.append(dialog, cover)
+      dialog.show()
+      await Promise.all(
+        dialog.getAnimations().map((animation) => animation.finished),
+      )
+      const box = dialog.getBoundingClientRect()
+      return dialog.contains(
+        document.elementFromPoint(
+          box.left + box.width / 2,
+          box.top + box.height / 2,
+        ),
+      )
+    }, `ui-${component}`)
+    expect(hit).toBe(true)
+  })
+}
+
 const clickBackdrop = async (page: Page, dialog: Locator) => {
   const box = (await dialog.boundingBox())!
   const { height, width } = page.viewportSize()!

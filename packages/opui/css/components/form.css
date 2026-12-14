@@ -132,6 +132,10 @@
         min-inline-size: 0;
       }
 
+      & > :where(.ui-field.ui-auto-fit) {
+        flex: 0 1 auto;
+      }
+
       &:has(> :where(.ui-checkbox, .ui-radio, .ui-switch)) {
         gap: var(--ui-space-5);
       }

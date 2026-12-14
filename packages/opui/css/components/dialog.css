@@ -91,5 +91,9 @@
         scale: 0.96;
       }
     }
+
+    &:not(:modal) {
+      z-index: calc(infinity);
+    }
   }
 }

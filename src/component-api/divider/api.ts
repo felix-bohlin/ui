@@ -2,6 +2,10 @@ import type { ComponentApi } from "../types"
 
 export default {
   component: "Divider",
+  notes: {
+    default:
+      "Set `--ui-divider-gap` on a wrapper to change the space around the dividers in it. Accordions, callouts, cards, dialogs and drawers set it to `--ui-space-4`, and a divider straight in an accordion, a card, a dialog or a form has no margin.",
+  },
   options: [
     {
       default: '"center"',

@@ -283,3 +283,56 @@ for (const [density, heights] of Object.entries(DENSITIES)) {
     expectAffixes(affixes)
   })
 }
+
+test("an autoFit field in a horizontal field group keeps its own width", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "stress/forms")
+  const widths = await page.evaluate(() => {
+    const field = (id: string) => `
+      <div class="ui-field ui-auto-fit">
+        <label class="ui-label" for="${id}">Skip</label>
+        <span class="ui-field-container">
+          <input id="${id}" type="number" value="0" />
+        </span>
+      </div>`
+    const alone = document.createElement("div")
+    alone.style.inlineSize = "40rem"
+    alone.innerHTML = field("auto-fit-alone")
+    const group = document.createElement("div")
+    group.className = "ui-field-group ui-horizontal"
+    group.style.inlineSize = "40rem"
+    group.innerHTML = `${field("auto-fit-row")}<button class="ui-button" type="submit">Preview</button>`
+    document.body.prepend(alone, group)
+    const width = (parent: HTMLElement) =>
+      parent.querySelector(".ui-field")!.getBoundingClientRect().width
+    return { alone: width(alone), row: width(group) }
+  })
+  expect(widths.row).toBeCloseTo(widths.alone, 0)
+})
+
+test("a meter or progress bar in a description list takes the rest of the row", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "stress/forms")
+  const widths = await page.evaluate(() => {
+    const list = document.createElement("dl")
+    list.className = "ui-description-list"
+    list.style.inlineSize = "40rem"
+    list.innerHTML = `
+      <div><dt>Fill</dt><dd><meter class="ui-meter" value="0.4">40%</meter></dd></div>
+      <div><dt>Packed</dt><dd><progress class="ui-progress" value="3" max="4">3 of 4</progress></dd></div>`
+    document.body.prepend(list)
+    const width = (selector: string) =>
+      list.querySelector(selector)!.getBoundingClientRect().width
+    return {
+      list: width("div"),
+      meter: width("meter"),
+      progress: width("progress"),
+      term: width("dt"),
+    }
+  })
+  expect(widths.meter).toBeGreaterThan(widths.list / 2)
+  expect(widths.progress).toBeCloseTo(widths.meter, 0)
+  expect(widths.meter + widths.term).toBeLessThanOrEqual(widths.list)
+})

@@ -11,7 +11,7 @@ A button for actions, like saving a form, with variants, colors, sizes and icons
 
 - `.ui-button` (root): Container element.
 - `<svg>`: An optional icon.
-- `<span class="ui-text">`: The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles.
+- `<span class="ui-text">`: The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it.
 - `<kbd>`: An optional keyboard hint.
 
 ### Props and modifiers

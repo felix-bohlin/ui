@@ -5,30 +5,27 @@ export default function LinkPreview() {
   return (
     <>
       <div>
-        Learn more about{" "}
+        Before the tour, read{" "}
         <Anchor positionArea="block-end span-inline-end">
           <a
             class="ui-link"
-            href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning"
+            href="https://bassbook.example/blog/restring-a-five-string"
             interestfor="anchor-link-preview-1"
           >
-            CSS anchor positioning
+            How to restring a five-string
           </a>
           <AnchorContent id="anchor-link-preview-1" popover="hint">
             <Card class="link-preview" variant="elevated">
               <img src="https://picsum.photos/id/1018/800/450" alt="" />
               <CardHeader>
-                <p class="ui-caption">developer.mozilla.org</p>
-                <h3>CSS anchor positioning</h3>
-                <p>
-                  Tether elements to other elements on the page, without
-                  JavaScript.
-                </p>
+                <p class="ui-caption">bassbook.example</p>
+                <h3>How to restring a five-string</h3>
+                <p>Fresh strings in ten minutes, without losing your setup.</p>
               </CardHeader>
             </Card>
           </AnchorContent>
         </Anchor>{" "}
-        on MDN.
+        on the Bassbook blog.
       </div>
       <style>{`
         .link-preview {

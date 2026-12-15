@@ -47,6 +47,7 @@ export default function Menu<Link extends Component<any> = Component<any>>(
         class={[
           "ui-menu",
           {
+            "ui-align-center": props.align === "center",
             "ui-align-end": props.align === "end",
             "ui-bordered": props.bordered,
             "ui-dense": props.dense,

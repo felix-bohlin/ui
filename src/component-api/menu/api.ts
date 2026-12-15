@@ -3,7 +3,7 @@ import type { ComponentApi } from "../types"
 
 export default {
   component: "Menu",
-  css: ["list", "menu"],
+  css: ["list", "popover", "menu"],
   keyboard: [
     {
       description:
@@ -58,10 +58,11 @@ export default {
   options: [
     {
       default: '"start"',
-      description: "Which edge of the trigger the menu lines up with.",
+      description:
+        "Which edge of the trigger the menu lines up with. `center` centers it on the trigger.",
       group: "Alignment",
       prop: "align",
-      values: { end: ".ui-align-end", start: null },
+      values: { center: ".ui-align-center", end: ".ui-align-end", start: null },
     },
     {
       cssVar: "--ui-anchor-position-area",

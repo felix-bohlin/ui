@@ -39,7 +39,7 @@ export default {
       description: {
         unset:
           "`--ui-surface-raised`, so overlays and elevated cards share one surface until a theme parts them",
-        what: "Background of what floats over the page: elevated dialogs, drawers, menus, the select picker and the popovers of `Copy` and `FileUpload`",
+        what: "Background of what floats over the page: elevated dialogs, drawers, menus, popovers, the select picker and the popovers of `Copy` and `FileUpload`",
       },
       fallback: "var(--ui-surface-raised)",
       kind: "optional",

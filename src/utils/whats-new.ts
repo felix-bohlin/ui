@@ -1066,6 +1066,10 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-list-bg-color</code></a>, <code>--ui-list-border-width</code> for a border around the list, <code>--ui-list-padding-block</code>, <code>--ui-list-divider-gap</code> for the space on each side of the lines between items, and <code>--ui-list-item-font-size</code> and <code>--ui-list-item-padding-block</code> for the items, as the bootstrap, material and shadcn themes do.`,
   ],
   menu: [
+    {
+      default: `Center a menu on its trigger with <a href="#placement"><code>align="center"</code></a>.`,
+      html: `Center a menu on its trigger with <a href="#placement"><code>.ui-align-center</code></a>.`,
+    },
     routed(
       (link, typed) =>
         `A link item in <a href="#api"><code>items</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} A disabled one renders a plain disabled link.`,

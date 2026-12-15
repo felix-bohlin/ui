@@ -1,0 +1,7 @@
+@layer components.compat {
+  @supports not (overflow-block: auto) {
+    :where(.ui-menu, .ui-popover) {
+      overflow-y: auto;
+    }
+  }
+}

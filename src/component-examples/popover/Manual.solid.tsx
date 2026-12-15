@@ -13,7 +13,7 @@ export default function Manual() {
       </Button>
       <Popover id="popover-manual-1" popover="manual">
         <div class="ui-layout-column ui-gap-small">
-          <p>Press Space to start and stop the metronome.</p>
+          <p>Drag a song to reorder your setlist.</p>
           <div class="ui-layout-row ui-align-end">
             <Button
               command="hide-popover"

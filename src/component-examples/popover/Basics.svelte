@@ -10,5 +10,5 @@
   Shipping
 </Button>
 <Popover id="popover-basics-1">
-  <p>Orders ship within two business days. Tracking arrives by email.</p>
+  <p>Basses ship within two business days, in a hard case.</p>
 </Popover>

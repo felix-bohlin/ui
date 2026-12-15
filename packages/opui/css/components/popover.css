@@ -1,5 +1,5 @@
 @layer components.root {
-  :where(.ui-popover) {
+  :where(.ui-menu, .ui-popover) {
     --_motion: var(--ui-motion);
     --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
     --_bg-image: var(--ui-surface-image-raised, none);
@@ -7,11 +7,15 @@
     --_border-width: var(--ui-border-width);
     --_duration: calc(var(--ui-duration-slow) * var(--_motion));
     --_ease: var(--ui-ease-exit);
+    --_fit-max-block-size: min(
+      var(--_max-block-size),
+      calc(100% - 2 * var(--_offset))
+    );
     --_margin-block: var(--_offset);
     --_margin-inline: 0;
-    --_max-inline-size: 24rem;
+    --_max-block-size: 60dvb;
+    --_min-block-size: min(12rem, 40dvb);
     --_offset: var(--ui-space-1);
-    --_padding: var(--ui-space-3);
     --_position-area: var(--_side) var(--_span);
     --_radius: var(--ui-radius);
     --_shadow: var(--ui-shadow-overlay);
@@ -23,15 +27,16 @@
     border: var(--_border-width) solid var(--_border-color);
     border-radius: var(--_radius);
     box-shadow: var(--_shadow);
-    color: var(--ui-text);
-    max-inline-size: min(
-      var(--_max-inline-size),
-      calc(100dvi - 2 * var(--_offset))
-    );
+    margin: 0;
+    max-block-size: var(--_max-block-size);
     overflow-block: auto;
     overscroll-behavior: contain;
-    padding: var(--_padding);
 
+    @container style(--ui-contrast: more) {
+      --_bg-image: none;
+    }
+
+    /* Popover - positioned against its invoker (implicit anchor) */
     &[popover] {
       --_ease-move: var(--_ease);
 
@@ -52,6 +57,15 @@
         opacity var(--_duration) var(--_ease),
         overlay var(--_duration) allow-discrete,
         scale var(--_duration) var(--_ease-move);
+
+      /* Where calc-size() works: cap to the side's space, flip below --_min-block-size */
+      @supports (min-block-size: calc-size(fit-content, size)) {
+        max-block-size: var(--_fit-max-block-size);
+        min-block-size: calc-size(
+          fit-content,
+          min(size, var(--_min-block-size))
+        );
+      }
 
       &:popover-open {
         --_ease: var(--ui-ease-enter);
@@ -97,11 +111,22 @@
         --_span: span-self-block-start;
       }
     }
+  }
 
-    /* Width */
+  :where(.ui-popover) {
+    --_max-inline-size: 24rem;
+    --_padding: var(--ui-space-3);
+
+    color: var(--ui-text);
+    max-inline-size: min(
+      var(--_max-inline-size),
+      calc(100dvi - 2 * var(--_offset))
+    );
+    padding: var(--_padding);
+
     &.ui-match-width {
       inline-size: anchor-size(inline);
-      max-inline-size: none;
+      max-inline-size: calc(100dvi - 2 * var(--_offset));
     }
   }
 }
@@ -109,11 +134,13 @@
 @position-try --ui-popover-block-end {
   margin-block: var(--_offset);
   margin-inline: 0;
+  max-block-size: var(--_fit-max-block-size);
   position-area: self-block-end span-all;
 }
 
 @position-try --ui-popover-block-start {
   margin-block: var(--_offset);
   margin-inline: 0;
+  max-block-size: var(--_fit-max-block-size);
   position-area: self-block-start span-all;
 }

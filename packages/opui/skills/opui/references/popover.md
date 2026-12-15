@@ -55,18 +55,20 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_bg-image`: The image over the background, such as a gradient. Default: `--ui-surface-image-raised`, then `none`.
 - `--_border-color`: The edge color. Default: `--ui-border-color-raised`, then `--ui-border-color`.
 - `--_border-width`: The border width. Default: `--ui-border-width`.
+- `--_max-block-size`: Maximum height. Default: `60dvb`.
 - `--_max-inline-size`: Maximum width, capped to the viewport minus `--_offset` at both ends. Default: `24rem`.
+- `--_min-block-size`: Height it keeps when space is tight, unless its content is shorter. Needs `calc-size()`. Default: `min(12rem, 40dvb)`.
 - `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
 - `--_offset`: Gap between the popover and its trigger. Default: `--ui-space-1`.
 - `--_padding`: Padding around the content. Default: `--ui-space-3`.
 - `--_radius`: The corner radius. Default: `--ui-radius`.
 - `--_shadow`: The shadow. Default: `--ui-shadow-overlay`.
 
-Outputs: `--_duration`, `--_ease`, `--_ease-move`, `--_margin-block`, `--_margin-inline`, `--_position-area`, `--_side` and `--_span`.
+Outputs: `--_duration`, `--_ease`, `--_ease-move`, `--_fit-max-block-size`, `--_margin-block`, `--_margin-inline`, `--_position-area`, `--_side` and `--_span`.
 
 ## Theme tokens
 
-The stylesheets read `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-duration-slow`, `--ui-ease-enter`, `--ui-ease-exit`, `--ui-ease-move`, `--ui-motion`, `--ui-radius`, `--ui-shadow-overlay`, `--ui-space-1`, `--ui-space-3`, `--ui-surface-image-raised`, `--ui-surface-overlay`, `--ui-surface-raised` and `--ui-text`. `theming.md` and `tokens.json` describe them.
+The stylesheets read `--ui-border-color`, `--ui-border-color-raised`, `--ui-border-width`, `--ui-contrast`, `--ui-duration-slow`, `--ui-ease-enter`, `--ui-ease-exit`, `--ui-ease-move`, `--ui-motion`, `--ui-radius`, `--ui-shadow-overlay`, `--ui-space-1`, `--ui-space-3`, `--ui-surface-image-raised`, `--ui-surface-overlay`, `--ui-surface-raised` and `--ui-text`. `theming.md` and `tokens.json` describe them.
 
 ## HTML
 
@@ -82,7 +84,7 @@ The stylesheets read `--ui-border-color`, `--ui-border-color-raised`, `--ui-bord
   Shipping
 </button>
 <div class="ui-popover" id="popover-basics-1" popover>
-  <p>Orders ship within two business days. Tracking arrives by email.</p>
+  <p>Basses ship within two business days, in a hard case.</p>
 </div>
 ```
 
@@ -105,7 +107,7 @@ import { Button, Popover } from "opui-css/astro"
   Shipping
 </Button>
 <Popover id="popover-basics-1">
-  <p>Orders ship within two business days. Tracking arrives by email.</p>
+  <p>Basses ship within two business days, in a hard case.</p>
 </Popover>
 ```
 
@@ -126,7 +128,7 @@ import { Button, Popover } from "opui-css/astro"
   Shipping
 {% endcall %}
 {% call Popover({ id: "popover-basics-1" }) %}
-  <p>Orders ship within two business days. Tracking arrives by email.</p>
+  <p>Basses ship within two business days, in a hard case.</p>
 {% endcall %}
 ```
 
@@ -150,7 +152,7 @@ export default function Basics() {
         Shipping
       </Button>
       <Popover id="popover-basics-1">
-        <p>Orders ship within two business days. Tracking arrives by email.</p>
+        <p>Basses ship within two business days, in a hard case.</p>
       </Popover>
     </>
   )
@@ -178,7 +180,7 @@ export default function Basics() {
         Shipping
       </Button>
       <Popover id="popover-basics-1">
-        <p>Orders ship within two business days. Tracking arrives by email.</p>
+        <p>Basses ship within two business days, in a hard case.</p>
       </Popover>
     </>
   )
@@ -204,7 +206,7 @@ export default function Basics() {
   Shipping
 </Button>
 <Popover id="popover-basics-1">
-  <p>Orders ship within two business days. Tracking arrives by email.</p>
+  <p>Basses ship within two business days, in a hard case.</p>
 </Popover>
 ```
 
@@ -228,7 +230,7 @@ import { Button, Popover } from "opui-css/vue"
     Shipping
   </Button>
   <Popover id="popover-basics-1">
-    <p>Orders ship within two business days. Tracking arrives by email.</p>
+    <p>Basses ship within two business days, in a hard case.</p>
   </Popover>
 </template>
 ```

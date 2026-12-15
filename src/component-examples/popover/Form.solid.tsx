@@ -18,13 +18,13 @@ export default function Form() {
       >
         <div class="ui-layout-column ui-gap-small">
           <p class="ui-h6" id="popover-form-1-title">
-            Rename playlist
+            Rename setlist
           </p>
           <Field for="popover-form-1-name" label="Name">
             <input
               id="popover-form-1-name"
               name="name"
-              defaultValue="Late set"
+              defaultValue="Friday at The Low End"
             />
           </Field>
           <div class="ui-layout-row ui-align-end ui-gap-small">

@@ -31,6 +31,11 @@ export default {
       "Easing of the scale. `--ui-ease-move` while opening when a theme sets it, otherwise `--_ease`.",
     kind: "output",
   },
+  "--_fit-max-block-size": {
+    description:
+      "Maximum height in the space on its side: `--_max-block-size`, capped to that space minus `--_offset` at both ends. Needs `calc-size()`, and the `--ui-popover-block-end` and `--ui-popover-block-start` fallbacks read it too.",
+    kind: "output",
+  },
   "--_margin-block": {
     description: "Block margin, `--_offset` or `0` depending on the side.",
     kind: "output",
@@ -40,9 +45,18 @@ export default {
       "Inline margin, `--_offset` for `.ui-inline-start` and `.ui-inline-end`.",
     kind: "output",
   },
+  "--_max-block-size": {
+    description: "Maximum height.",
+    kind: "input",
+  },
   "--_max-inline-size": {
     description:
       "Maximum width, capped to the viewport minus `--_offset` at both ends.",
+    kind: "input",
+  },
+  "--_min-block-size": {
+    description:
+      "Height it keeps when space is tight, unless its content is shorter. Needs `calc-size()`.",
     kind: "input",
   },
   "--_motion": {

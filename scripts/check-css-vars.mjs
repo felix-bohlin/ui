@@ -28,6 +28,7 @@ const BASES = {
   "combobox.css": ["field.css", "list.css"],
   "control-group.css": ["button.css"],
   "dialog.css": ["card.css"],
+  "menu.css": ["popover.css"],
   "meter.css": ["progress.css"],
   "one-time-code.css": ["field.css"],
   "radio.css": ["choice.css"],

@@ -226,6 +226,8 @@ export const pages = {
   popover: {
     examples: ["Basics"],
     fallbacks: {
+      "calc-size":
+        "Without `calc-size()`, a popover that doesn't fit on its side of the trigger flips to the other side, instead of shrinking to the space it has.",
       "display-animation":
         "Without display animation, the popover disappears at once instead of fading out.",
       overlay:

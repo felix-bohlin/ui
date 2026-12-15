@@ -1045,7 +1045,10 @@
     /* Surfaces */
     --ui-surface: light-dark(var(--ui-gray-1), var(--ui-gray-13));
     --ui-surface-raised: light-dark(var(--ui-gray-1), var(--ui-gray-12));
-    --ui-surface-filled: light-dark(var(--ui-gray-4), var(--ui-gray-15));
+    --ui-surface-filled: light-dark(
+      color-mix(in oklch, var(--ui-gray-3), var(--ui-gray-4)),
+      var(--ui-gray-15)
+    );
     --ui-surface-inverse: light-dark(var(--ui-gray-15), var(--ui-gray-2));
     --ui-surface-tonal: light-dark(var(--ui-gray-3), var(--ui-gray-12));
     --ui-surface-tonal-hover: light-dark(

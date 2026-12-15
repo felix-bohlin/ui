@@ -120,6 +120,7 @@
     const { files, values } = event.detail
     files.forEach((file, index) => {
       const value = values[index]
+      if (value === undefined) return
       const row = document.createElement("li")
       row.innerHTML = `
         <div class="ui-start"><img alt="" /></div>

@@ -70,18 +70,18 @@ A drop zone around a file input that lists the files your app is uploading, with
 
 - The trigger's text names the file input. The hint is its description, so it's read after the name.
 - Dragging is never the only way: the input opens the file picker from the keyboard.
-- Every file keeps its remove button in every state. After a removal, focus moves to the next file's remove button, or else the previous one, or else the input.
+- Every file keeps its remove button in every state. After a removal, focus moves to the next file's remove button, or else the previous one, or else the input. After a retry, it moves to the file's remove button.
 - HTML: Failures are announced once, in the status region, and each failed file carries its own message. Keep the region in the page and change its text.
 - Astro, Nunjucks, React, Solid, Svelte and Vue: Failures are announced once, in the status region, and each failed file carries its own message. Fill `status` when uploads fail or finish.
-- In the compact row the file names and the hint are visually hidden, and a failed preview is a button named by the file and its message.
+- In the compact row the file names and the hint are visually hidden, and a failed preview is a button named by the file and its message. Its retry button is centered across it, below the remove button in the corner, so the two don't touch.
 - Checked in Chromium's accessibility tree. Not yet checked with a screen reader on a phone.
 
 ### Keyboard support
 
 | Key | Function |
 | --- | --- |
-| `Tab` | Moves focus from the file input to each file in turn: a failed file's message button in the compact row, then its remove button. |
-| `Enter`, `Space` | On the file input, opens the file picker. On a remove button, removes the file. On a failed file in the compact row, opens its message. |
+| `Tab` | Moves focus from the file input to each file in turn: a failed file's message button in the compact row and its retry button, then its remove button. |
+| `Enter`, `Space` | On the file input, opens the file picker. On a remove button, removes the file, and on a retry button, tries it again. On a failed file in the compact row, opens its message. |
 | `Esc` | Closes an open message in the compact row. |
 
 ## Local tokens

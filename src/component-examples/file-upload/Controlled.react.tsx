@@ -65,18 +65,20 @@ export default function Controlled() {
       name="photos"
       onAdd={(event) => {
         const { files, values } = event.detail
-        setItems((items) => [
-          ...items,
-          ...files.map((file, index) => ({
-            label: file.name,
-            preview: URL.createObjectURL(file),
-            state: "queued" as const,
-            value: values[index],
-          })),
-        ])
         files.forEach((file, index) => {
-          if (++count.current === 2) failing.current.add(values[index])
-          upload(file, values[index])
+          const value = values[index]
+          if (value === undefined) return
+          setItems((items) => [
+            ...items,
+            {
+              label: file.name,
+              preview: URL.createObjectURL(file),
+              state: "queued",
+              value,
+            },
+          ])
+          if (++count.current === 2) failing.current.add(value)
+          upload(file, value)
         })
       }}
       onReject={(event) =>

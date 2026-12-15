@@ -51,6 +51,7 @@ const add = (event: CustomEvent<AddDetail>) => {
   const { files, values } = event.detail
   files.forEach((file, index) => {
     const value = values[index]
+    if (value === undefined) return
     items.value.push({
       label: file.name,
       preview: URL.createObjectURL(file),

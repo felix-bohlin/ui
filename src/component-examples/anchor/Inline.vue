@@ -11,7 +11,8 @@ import { Anchor, AnchorContent } from "opui-css/vue"
         href="https://developer.mozilla.org/en-US/docs/Glossary/Top_layer"
         interestfor="anchor-inline-1"
         >top layer</a
-      ><AnchorContent
+      >
+      <AnchorContent
         as="span"
         class="term-definition"
         id="anchor-inline-1"

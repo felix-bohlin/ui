@@ -219,7 +219,7 @@ export const EXPECTED: Expectation[] = [
   {
     check: "example-text",
     engine: "webkit",
-    example: ["checkbox", "message", "stepper", "tooltip"],
+    example: ["anchor", "checkbox", "message", "stepper", "tooltip"],
     reason: "WEBKIT_INNER_TEXT_HIDDEN_NODES",
   },
   {

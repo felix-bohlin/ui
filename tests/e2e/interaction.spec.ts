@@ -2593,6 +2593,7 @@ interaction(
 const openPopover = async (trigger: Locator, popover: Locator) => {
   await trigger.click()
   await expect(popover).toBeVisible()
+  await expect.poll(() => computed(popover, "scale")).toBe("1")
   await settle(popover)
   const [box, anchor] = await Promise.all([
     popover.boundingBox(),

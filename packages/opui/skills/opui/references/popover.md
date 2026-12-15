@@ -29,6 +29,22 @@ A panel that opens on a click and sits next to the button that opened it.
 
 - HTML: Open the popover with a button that has `commandfor` set to the popover id and `command="toggle-popover"`.
 
+## Accessibility
+
+### Role & attributes
+
+A popover has no role of its own: its content brings its roles. The browser gives the trigger `aria-expanded` and links it to the popover, and puts the popover right after the trigger in the focus order.
+
+### Keyboard support
+
+| Key | Function |
+| --- | --- |
+| `Tab` | From the trigger, moves into the open popover, because the browser puts a popover opened with `commandfor` right after its trigger in the focus order. After its last focusable element, moves on to the element after the trigger. The popover stays open. |
+| `Shift` + `Tab` | Moves back through the popover to the trigger. The popover stays open. |
+| `Enter` | On the trigger, opens or closes the popover, and focus stays on the trigger. |
+| `Space` | Works like Enter on the trigger. |
+| `Esc` | Closes the popover, and returns focus to the trigger when it was in the popover. A popover with `popover="manual"` stays open. |
+
 ## Local tokens
 
 Set inputs on the component, inline or in your CSS. Outputs follow the variant and state, so never override them.

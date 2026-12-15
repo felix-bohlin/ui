@@ -17,50 +17,17 @@
 
     & > .ui-list[popover] {
       --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
-      --_bg-image: var(--ui-surface-image-raised, none);
       --_max-block-size: 40dvb;
-      --_offset: var(--ui-space-1);
-
-      background-image: var(--_bg-image);
-      border: var(--ui-border-width) solid
-        var(--ui-border-color-raised, var(--ui-border-color));
-      border-radius: var(
+      --_radius: var(
         --ui-menu-radius,
         var(--ui-field-radius, var(--ui-control-radius, var(--ui-radius)))
       );
-      box-shadow: var(--ui-shadow-overlay);
+
+      border: var(--_border-width) solid var(--_border-color);
       inline-size: anchor-size(inline);
-      inset: auto;
-      margin-block: var(--_offset);
-      margin-inline: 0;
-      max-block-size: var(--_max-block-size);
-      opacity: 0;
       overflow: auto;
-      overscroll-behavior: contain;
       padding-block: var(--ui-menu-padding-block, var(--ui-space-2));
       position-anchor: --ui-combobox;
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block;
-      scale: 0.96;
-      transition:
-        display var(--_duration) allow-discrete,
-        opacity var(--_duration) var(--_ease),
-        overlay var(--_duration) allow-discrete,
-        scale var(--_duration) var(--_ease);
-
-      @container style(--ui-contrast: more) {
-        --_bg-image: none;
-      }
-
-      &:popover-open {
-        opacity: 1;
-        scale: 1;
-
-        @starting-style {
-          opacity: 0;
-          scale: 0.96;
-        }
-      }
 
       & > li[role="option"] {
         cursor: pointer;

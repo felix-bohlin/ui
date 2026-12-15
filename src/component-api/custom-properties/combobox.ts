@@ -6,16 +6,12 @@ export default {
       "Background of the listbox. On the field it is the field background.",
     kind: "input",
   },
-  "--_bg-image": {
-    description: "The image over the listbox background, such as a gradient.",
-    kind: "input",
-  },
   "--_max-block-size": {
     description: "Maximum height of the listbox, which scrolls beyond it.",
     kind: "input",
   },
-  "--_offset": {
-    description: "Gap between the listbox and the field.",
+  "--_radius": {
+    description: "The corner radius of the listbox.",
     kind: "input",
   },
 } satisfies CustomProperties

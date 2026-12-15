@@ -339,26 +339,16 @@
           }
 
           & > .ui-description:popover-open {
-            background-color: var(
-              --ui-surface-overlay,
-              var(--ui-surface-raised)
-            );
-            border: var(--ui-border-width) solid var(--ui-critical);
-            border-radius: var(--ui-radius);
-            box-shadow: var(--ui-shadow-overlay);
+            --_border-color: var(--ui-critical);
+            --_margin-inline: var(--ui-space-2);
+            --_span: span-all;
+
             font-size: var(--ui-font-size-small);
+            margin-block: var(--_margin-block);
+            margin-inline: var(--_margin-inline);
             max-inline-size: var(--_description-max-inline-size);
             padding-block: var(--ui-space-2);
             padding-inline: var(--ui-space-4);
-
-            @supports (position-area: block-end) {
-              inset: auto;
-              justify-self: anchor-center;
-              margin-block: var(--ui-space-1) 0;
-              margin-inline: var(--ui-space-2);
-              position-area: block-end span-all;
-              position-try-fallbacks: flip-block;
-            }
           }
         }
 

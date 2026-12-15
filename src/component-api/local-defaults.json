@@ -707,15 +707,14 @@
       "--ui-surface-overlay",
       "--ui-surface-raised"
     ],
-    "--_bg-image": [
-      "--ui-surface-image-raised",
-      "none"
-    ],
     "--_max-block-size": [
       "40dvb"
     ],
-    "--_offset": [
-      "--ui-space-1"
+    "--_radius": [
+      "--ui-menu-radius",
+      "--ui-field-radius",
+      "--ui-control-radius",
+      "--ui-radius"
     ]
   },
   "control-group": {
@@ -1072,6 +1071,9 @@
     "--_bg-color": [
       "--ui-surface"
     ],
+    "--_border-color": [
+      "--ui-critical"
+    ],
     "--_description-max-inline-size": [
       "16rem"
     ],
@@ -1090,6 +1092,9 @@
     "--_item-size": [
       "4.75rem"
     ],
+    "--_margin-inline": [
+      "--ui-space-2"
+    ],
     "--_motion": [
       "--ui-motion"
     ],
@@ -1101,6 +1106,9 @@
     ],
     "--_size": [
       "--ui-button-size-x-small"
+    ],
+    "--_span": [
+      "span-all"
     ]
   },
   "form": {

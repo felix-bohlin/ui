@@ -2,7 +2,7 @@ import type { ComponentApi } from "../types"
 
 export default {
   component: "Combobox",
-  css: ["combobox", "field", "list"],
+  css: ["combobox", "field", "list", "popover"],
   elements: [
     {
       members: [

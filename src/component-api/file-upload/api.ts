@@ -20,7 +20,7 @@ const element = elementNotes("file-upload.js", controlledNote)
 
 export default {
   component: "FileUpload",
-  css: ["button", "file-upload", "list", "progress"],
+  css: ["button", "file-upload", "list", "popover", "progress"],
   elements: [
     {
       members: [

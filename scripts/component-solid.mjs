@@ -24,6 +24,7 @@ import {
   needsOf,
   reads,
   slotReads,
+  typed,
   uses,
 } from "./component-fragment.ts"
 import {
@@ -837,7 +838,10 @@ const solidFile = (component, resolvedSlots) => {
     ...(scoped ? scoped.body : [...resolvedLines, ...lines]),
   ]
   const resolvedReturn = scoped ? scoped.returned : returned
-  const needed = importsOf([...resolvedBody, resolvedReturn])
+  const linkType = component.linked
+    ? uses("", typed("solid-js", "Component"))
+    : undefined
+  const needed = importsOf([...resolvedBody, resolvedReturn, linkType])
   const importLines = [
     ...needed.line("@solidjs/web"),
     ...needed.line("solid-js"),
@@ -856,9 +860,10 @@ const solidFile = (component, resolvedSlots) => {
     parts: [...body, returned],
     text: `${SOLID.pragma}${importLines.join("\n")}\n\n${componentFunction(
       component.name,
-      "props: Props",
+      `props: Props${component.linked ? "<Link>" : ""}`,
       resolvedBody.map((line) => line.code),
       resolvedReturn.code,
+      component.linked ? "<Link extends Component<any> = Component<any>>" : "",
     )}`,
   }
 }

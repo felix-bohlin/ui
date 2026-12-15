@@ -1,10 +1,12 @@
-import type { HTMLAttributes } from "react"
+import type { ComponentType, HTMLAttributes } from "react"
 import { defined } from "../attrs"
 import { cx } from "../cx"
 import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.react"
 
-export default function Button({
+export default function Button<
+  Link extends ComponentType<any> = ComponentType<any>,
+>({
   as,
   className,
   color,
@@ -15,7 +17,7 @@ export default function Button({
   variant,
   children,
   ...rest
-}: Props) {
+}: Props<Link>) {
   const Tag = disabledLink(as, disabled) ? "a" : as || (href ? "a" : "button")
 
   return (

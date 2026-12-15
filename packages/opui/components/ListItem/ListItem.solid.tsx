@@ -1,12 +1,14 @@
 /** @jsxImportSource @solidjs/web */
 import { dynamic } from "@solidjs/web"
-import { children, omit, Show } from "solid-js"
+import { children, type Component, omit, Show } from "solid-js"
 import { defined, filled } from "../attrs"
 import { disabledLink, tagAttrs } from "../tag"
 import { cx } from "../cx"
 import type { Props } from "./types.solid"
 
-export default function ListItem(props: Props) {
+export default function ListItem<Link extends Component<any> = Component<any>>(
+  props: Props<Link>,
+) {
   const rest = omit(
     props,
     "as",

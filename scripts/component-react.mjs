@@ -443,7 +443,10 @@ export const toReact = (component) => {
     : multiRoot
       ? code`<>${rendered}</>`
       : rendered
-  const needed = importsOf([...body, returned])
+  const linkType = component.linked
+    ? uses("", typed("react", "ComponentType"))
+    : undefined
+  const needed = importsOf([...body, returned, linkType])
   const importLines = [
     ...needed.line("react"),
     ...scriptImports(component),
@@ -467,8 +470,11 @@ export const toReact = (component) => {
     model.props.added.length > 0
   return `${client ? '"use client"\n\n' : ""}${importLines.join("\n")}\n\n${componentFunction(
     component.name,
-    `${destructured.length === 1 && rest ? rest : `{ ${destructured.join(", ")} }`}: Props`,
+    `${destructured.length === 1 && rest ? rest : `{ ${destructured.join(", ")} }`}: Props${component.linked ? "<Link>" : ""}`,
     body.map((line) => line.code),
     returned.code,
+    component.linked
+      ? "<Link extends ComponentType<any> = ComponentType<any>>"
+      : "",
   )}`
 }

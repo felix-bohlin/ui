@@ -2378,15 +2378,23 @@ describe("toTypes", () => {
     expect(react).toContain(
       'import type { ComponentProps, ComponentType } from "react"',
     )
+    expect(react).toContain('import type { LinkProps } from "../react"')
     expect(react).toContain(
-      '(Base.Props<ComponentType<any>> & { as?: "a" | ComponentType<any>; href: string } & ComponentProps<"a">)',
+      "export type Props<Link extends ComponentType<any> = ComponentType<any>> =",
     )
     expect(react).toContain(
-      '(Base.Props<ComponentType<any>> & { as?: "button" } & ComponentProps<"button">)',
+      '(Base.Props<Link> & { as?: "a" | Link; href: string } & ComponentProps<"a">)) & LinkProps<Link>',
+    )
+    expect(react).toContain(
+      '(Base.Props<Link> & { as?: "button" } & ComponentProps<"button">)',
     )
     expect(solid).toContain('import type { Component } from "solid-js"')
+    expect(solid).toContain('import type { LinkProps } from "../solid"')
     expect(solid).toContain(
-      '(Base.Props<Component<any>> & { as?: "a" | Component<any>; href: string } & ComponentProps<"a">)',
+      "export type Props<Link extends Component<any> = Component<any>> =",
+    )
+    expect(solid).toContain(
+      '(Base.Props<Link> & { as?: "a" | Link; href: string } & ComponentProps<"a">)) & LinkProps<Link>',
     )
     expect(svelte).toContain(
       '(Base.Props & { as?: "a"; href: string } & SvelteHTMLElements["a"])',

@@ -1,11 +1,13 @@
 /** @jsxImportSource @solidjs/web */
 import { dynamic } from "@solidjs/web"
-import { children, omit } from "solid-js"
+import { children, type Component, omit } from "solid-js"
 import { filled } from "../attrs"
 import { cx } from "../cx"
 import type { StepperItemProps as Props } from "./types.solid"
 
-export default function StepperItem(props: Props) {
+export default function StepperItem<
+  Link extends Component<any> = Component<any>,
+>(props: Props<Link>) {
   const rest = omit(
     props,
     "aria-current",

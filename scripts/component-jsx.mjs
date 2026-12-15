@@ -67,5 +67,11 @@ export const componentPrinter = (
   })
 }
 
-export const componentFunction = (name, parameters, body, returned) =>
-  `export default function ${name}(${parameters}) {\n${body.map((line) => `  ${line}\n`).join("")}${body.length ? "\n" : ""}  return (\n${indent(returned, 4)}\n  )\n}\n`
+export const componentFunction = (
+  name,
+  parameters,
+  body,
+  returned,
+  typeParameters = "",
+) =>
+  `export default function ${name}${typeParameters}(${parameters}) {\n${body.map((line) => `  ${line}\n`).join("")}${body.length ? "\n" : ""}  return (\n${indent(returned, 4)}\n  )\n}\n`

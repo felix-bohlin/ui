@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { type ComponentType, useMemo } from "react"
 import "../../elements/close-on-navigate.js"
 import "../../elements/menu.js"
 import { defined, filled } from "../attrs"
@@ -11,7 +11,9 @@ import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.react"
 import type { Context } from "./types"
 
-export default function Menu({
+export default function Menu<
+  Link extends ComponentType<any> = ComponentType<any>,
+>({
   align,
   bordered,
   className,
@@ -24,7 +26,7 @@ export default function Menu({
   children,
   iconChecked,
   ...rest
-}: Props) {
+}: Props<Link>) {
   const parent = useMenuContext()
   const rootId = parent?.rootId ?? id
   if (DEV) warnMissingId("Menu", id)

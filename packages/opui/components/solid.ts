@@ -1,5 +1,10 @@
-import { isServer, setProperty } from "@solidjs/web"
-import { createRenderEffect, isHydratable, untrack } from "solid-js"
+import { isServer, setProperty, type ComponentProps } from "@solidjs/web"
+import {
+  createRenderEffect,
+  isHydratable,
+  untrack,
+  type Component,
+} from "solid-js"
 
 const follow = (
   read: () => boolean | undefined,
@@ -56,3 +61,8 @@ export const callHandler = <E extends Event>(handler: unknown, event: E) => {
   else if (Array.isArray(handler) && typeof handler[0] === "function")
     handler[0](handler[1], event)
 }
+
+export type LinkProps<Link extends Component<any>> = 0 extends 1 &
+  ComponentProps<Link>
+  ? unknown
+  : Omit<ComponentProps<Link>, keyof ComponentProps<"a">>

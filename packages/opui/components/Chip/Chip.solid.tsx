@@ -1,11 +1,13 @@
 /** @jsxImportSource @solidjs/web */
 import { dynamic } from "@solidjs/web"
-import { children, omit } from "solid-js"
+import { children, type Component, omit } from "solid-js"
 import { defined, filled } from "../attrs"
 import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.solid"
 
-export default function Chip(props: Props) {
+export default function Chip<Link extends Component<any> = Component<any>>(
+  props: Props<Link>,
+) {
   const rest = omit(
     props,
     "as",

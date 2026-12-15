@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { dynamic } from "@solidjs/web"
-import { children, For, omit, untrack } from "solid-js"
+import { children, type Component, For, omit, untrack } from "solid-js"
 import "../../elements/close-on-navigate.js"
 import "../../elements/menu.js"
 import { defined, filled } from "../attrs"
@@ -10,7 +10,9 @@ import { disabledLink, tagAttrs } from "../tag"
 import { cx } from "../cx"
 import type { Props } from "./types.solid"
 
-export default function Menu(props: Props) {
+export default function Menu<Link extends Component<any> = Component<any>>(
+  props: Props<Link>,
+) {
   const rest = omit(
     props,
     "align",

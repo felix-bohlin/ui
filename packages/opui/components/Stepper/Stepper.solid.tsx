@@ -1,9 +1,11 @@
 /** @jsxImportSource @solidjs/web */
-import { For, omit } from "solid-js"
+import { type Component, For, omit } from "solid-js"
 import StepperItem from "./StepperItem.solid"
 import type { Props } from "./types.solid"
 
-export default function Stepper(props: Props) {
+export default function Stepper<Link extends Component<any> = Component<any>>(
+  props: Props<Link>,
+) {
   const rest = omit(
     props,
     "class",

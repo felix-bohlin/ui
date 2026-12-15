@@ -1,8 +1,11 @@
+import type { ComponentType } from "react"
 import { filled } from "../attrs"
 import { cx } from "../cx"
 import type { StepperItemProps as Props } from "./types.react"
 
-export default function StepperItem({
+export default function StepperItem<
+  Link extends ComponentType<any> = ComponentType<any>,
+>({
   "aria-current": ariaCurrent,
   as,
   className,
@@ -15,7 +18,7 @@ export default function StepperItem({
   iconComplete,
   label,
   ...rest
-}: Props) {
+}: Props<Link>) {
   const stateLabel =
     state === "error"
       ? errorLabel

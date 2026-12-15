@@ -1,11 +1,13 @@
-import type { HTMLAttributes } from "react"
+import type { ComponentType, HTMLAttributes } from "react"
 import { defined } from "../attrs"
 import { cx } from "../cx"
 import { DEV, warnUnnamedControl } from "../dev"
 import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.react"
 
-export default function Avatar({
+export default function Avatar<
+  Link extends ComponentType<any> = ComponentType<any>,
+>({
   as,
   className,
   disabled,
@@ -17,7 +19,7 @@ export default function Avatar({
   variant,
   children,
   ...rest
-}: Props) {
+}: Props<Link>) {
   const Tag = disabledLink(as, disabled) ? "a" : as || (href ? "a" : "div")
   if (DEV)
     warnUnnamedControl("Avatar", as === "button" || href, { ...rest, label })

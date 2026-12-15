@@ -34,7 +34,7 @@ const TYPE_DIALECTS = {
       reactAttributeName(JSON.parse(element), key),
     element: (element) => `ComponentProps<${element}>`,
     elementImport: ({ link, slotted }) =>
-      `import type { ${["ComponentProps", ...(link ? ["ComponentType"] : []), ...(slotted ? ["ReactNode"] : [])].join(", ")} } from "react"`,
+      `import type { ${["ComponentProps", ...(link ? ["ComponentType"] : []), ...(slotted ? ["ReactNode"] : [])].join(", ")} } from "react"${link ? '\nimport type { LinkProps } from "../react"' : ""}`,
     event: camelEvent,
     link: "ComponentType<any>",
     omitsDeclared: false,
@@ -45,7 +45,7 @@ const TYPE_DIALECTS = {
     attributeKey: sameKey,
     element: (element) => `ComponentProps<${element}>`,
     elementImport: ({ link, slotted }) =>
-      `import type { ${["ComponentProps", ...(slotted ? ["JSX"] : [])].join(", ")} } from "@solidjs/web"${link ? '\nimport type { Component } from "solid-js"' : ""}`,
+      `import type { ${["ComponentProps", ...(slotted ? ["JSX"] : [])].join(", ")} } from "@solidjs/web"${link ? '\nimport type { Component } from "solid-js"\nimport type { LinkProps } from "../solid"' : ""}`,
     event: camelEvent,
     link: "Component<any>",
     omitsDeclared: true,
@@ -496,6 +496,55 @@ const slotMembersOf = (types, propsName) => {
     : []
 }
 
+const linkedBaseNames = (baseAliases) =>
+  new Set(
+    baseAliases
+      .filter((alias) =>
+        alias.typeParameters?.some(
+          (parameter) => parameter.name.text === "Link",
+        ),
+      )
+      .map((alias) => alias.name.text),
+  )
+
+const referencesBase = (node, names) =>
+  containsKind(
+    node,
+    (child) =>
+      ts.isQualifiedName(child) &&
+      child.left.getText() === "Base" &&
+      names.has(child.right.text),
+  )
+
+const referencesAlias = (node, names) =>
+  containsKind(
+    node,
+    (child) =>
+      ts.isTypeReferenceNode(child) &&
+      ts.isIdentifier(child.typeName) &&
+      names.has(child.typeName.text),
+  )
+
+const genericAliasesOf = ({ aliases, baseAliases }) => {
+  const linked = linkedBaseNames(baseAliases)
+  const generic = new Set(
+    aliases
+      .filter(({ node }) => referencesBase(node.type, linked))
+      .map(({ name }) => name),
+  )
+  let grew = true
+  while (grew) {
+    grew = false
+    for (const { name, node } of aliases) {
+      if (!generic.has(name) && referencesAlias(node.type, generic)) {
+        generic.add(name)
+        grew = true
+      }
+    }
+  }
+  return generic
+}
+
 export const typeFactsOf = (types, name, { propsType, slots }) => {
   const propsName = propsTypeOf(types, name)
   const alias = types.aliases.find((entry) => entry.name === propsType)
@@ -505,6 +554,7 @@ export const typeFactsOf = (types, name, { propsType, slots }) => {
     element: elements.length === 1 ? elements[0] : undefined,
     events: eventsOf(types, propsName),
     folderSlots: !!baseAliasOf(types, "Slots"),
+    linked: genericAliasesOf(types).has(propsType),
     stringTypedSlots: slotMembersOf(types, propsName)
       .filter((member) => member.string)
       .map((member) => member.name)
@@ -543,15 +593,8 @@ export const toTypes = (types, components) => {
       .filter(({ name }) => name.text.endsWith("Slots"))
       .map((alias) => [alias.name.text, alias]),
   )
-  const linked = new Set(
-    baseAliases
-      .filter((alias) =>
-        alias.typeParameters?.some(
-          (parameter) => parameter.name.text === "Link",
-        ),
-      )
-      .map((alias) => alias.name.text),
-  )
+  const linked = linkedBaseNames(baseAliases)
+  const generic = genericAliasesOf(types)
   for (const alias of baseAliases) {
     const parameter = alias.typeParameters?.find(
       (entry) => entry.name.text === "Link",
@@ -565,14 +608,7 @@ export const toTypes = (types, components) => {
       )
     }
   }
-  const linksBase = (node) =>
-    containsKind(
-      node,
-      (child) =>
-        ts.isQualifiedName(child) &&
-        child.left.getText() === "Base" &&
-        linked.has(child.right.text),
-    )
+  const linksBase = (node) => referencesBase(node, linked)
   const takesLink = (node) =>
     ts.isPropertySignature(node) &&
     node.name.getText() === "as" &&
@@ -682,6 +718,8 @@ export const toTypes = (types, components) => {
     for (const alias of aliases) {
       const { name } = alias
       const type = alias.node.type
+      const isGeneric = !!link && generic.has(name)
+      const linkType = isGeneric ? "Link" : link
       const component = componentOf(name)
       const isProps = name.endsWith("Props")
       const model = isProps ? modelOf(component) : undefined
@@ -777,7 +815,9 @@ export const toTypes = (types, components) => {
                 `the type ${name}, whose as takes a link component next to a model`,
               )
             }
-            edits.push(replacing(node.type, `${node.type.getText()} | ${link}`))
+            edits.push(
+              replacing(node.type, `${node.type.getText()} | ${linkType}`),
+            )
             return
           }
           ts.forEachChild(node, visit)
@@ -826,7 +866,7 @@ export const toTypes = (types, components) => {
           ...strings.filter((key) => known.includes(key)),
           ...renamed,
         ].toSorted(byName)
-        const baseType = `Base.${name}${link && linked.has(name) ? `<${link}>` : ""}`
+        const baseType = `Base.${name}${link && linked.has(name) ? `<${linkType}>` : ""}`
         const wrapped = dropped.length
           ? `Without<${baseType}, ${[...omitted, ...dropped]
               .toSorted(byName)
@@ -853,6 +893,30 @@ export const toTypes = (types, components) => {
             ` & { ${extras.map(({ prop, type: bindable }) => `${prop}?: ${bindable}`).join("; ")} }`,
           ),
         )
+      }
+      if (isGeneric) {
+        const visit = (node) => {
+          if (
+            ts.isTypeReferenceNode(node) &&
+            ts.isIdentifier(node.typeName) &&
+            generic.has(node.typeName.text)
+          ) {
+            edits.push(appending(node.typeName, "<Link>"))
+          }
+          ts.forEachChild(node, visit)
+        }
+        visit(type)
+        edits.push(
+          appending(alias.node.name, `<Link extends ${link} = ${link}>`),
+        )
+        if (linksBase(type)) {
+          edits.push(appending(type, ") & LinkProps<Link>"))
+          edits.push({
+            end: type.getStart(),
+            start: type.getStart(),
+            text: "(",
+          })
+        }
       }
     }
     return spliced(source.text, edits)

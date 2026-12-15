@@ -18,10 +18,18 @@ const ROUTER_LINKS = {
   vue: "Nuxt's <code>NuxtLink</code>",
 }
 
-const routed = (note: (link: string) => string) => ({
-  react: note(ROUTER_LINKS.react),
-  solid: note(ROUTER_LINKS.solid),
-  vue: note(ROUTER_LINKS.vue),
+const ROUTER_PROPS = {
+  react:
+    " Its own props, like <code>prefetch</code> and <code>scroll</code>, are typed.",
+  solid:
+    " Its own props, like <code>activeClass</code> and <code>end</code>, are typed.",
+  vue: "",
+}
+
+const routed = (note: (link: string, typed: string) => string) => ({
+  react: note(ROUTER_LINKS.react, ROUTER_PROPS.react),
+  solid: note(ROUTER_LINKS.solid, ROUTER_PROPS.solid),
+  vue: note(ROUTER_LINKS.vue, ROUTER_PROPS.vue),
 })
 
 export const whatsNew = {
@@ -116,8 +124,8 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-avatar-size</code></a> for the default size, as the shadcn theme does.`,
     `Themes can set <a href="#api"><code>--ui-avatar-bg-color</code></a>, <code>--ui-avatar-text-color</code> and <code>--ui-avatar-border-color</code> for a ring, and the x-small, small and large sizes and the letter sizes, as the brutalist theme does.`,
     routed(
-      (link) =>
-        `A link avatar takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
+      (link, typed) =>
+        `A link avatar takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} With <code>disabled</code> it renders a plain disabled link.`,
     ),
     `<a href="#variants"><code>variant</code></a> takes <code>tonal</code> for the primary tint and <code>outlined</code> for the border color with no fill.`,
     components(
@@ -222,8 +230,8 @@ export const whatsNew = {
   ],
   button: [
     routed(
-      (link) =>
-        `A link button takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
+      (link, typed) =>
+        `A link button takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} With <code>disabled</code> it renders a plain disabled link.`,
     ),
     `Themes can set <a href="#api"><code>--ui-button-hover</code></a> to <code>layer</code> for state-layer hover and pressed states, to <code>shade-all</code> to shade tonal buttons like filled ones, or to <code>none</code> to keep the fill and let the movement show the hover, and <code>--ui-button-padding-inline</code> with its <code>-x-small</code>, <code>-small</code> and <code>-large</code> variants for the horizontal padding per size.`,
     `Themes can set <a href="#api"><code>--ui-button-active-translate</code></a> and <code>--ui-button-active-shadow</code> to keep a pressed button moved into its shadow, as the brutalist theme does.`,
@@ -526,8 +534,8 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-chip-bg-color</code></a>, <code>--ui-chip-outlined-bg-color</code> and <code>--ui-chip-shadow</code> for the fills and shadow, and <code>--ui-chip-padding-inline</code>, <code>--ui-chip-icon-padding-inline</code> and <code>--ui-chip-icon-size</code>, as the brutalist theme does.`,
     `<a href="#accent">Accent</a> paints a chip in the current palette, with no meaning and no dot shape, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives a tag any color.`,
     routed(
-      (link) =>
-        `A link chip takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
+      (link, typed) =>
+        `A link chip takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} With <code>disabled</code> it renders a plain disabled link.`,
     ),
     `Themes can set <a href="#api"><code>--ui-chip-radius</code></a> for a corner radius of its own.`,
     slots(
@@ -973,8 +981,8 @@ export const whatsNew = {
   ],
   list: [
     routed(
-      (link) =>
-        `A link <a href="#api"><code>ListItem</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>. With <code>disabled</code> it renders a plain disabled link.`,
+      (link, typed) =>
+        `A link <a href="#api"><code>ListItem</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} With <code>disabled</code> it renders a plain disabled link.`,
     ),
     `Rows with any <a href="#selected"><code>aria-current</code></a> but <code>false</code> look current, like <code>true</code> on a button, not only <code>page</code>.`,
     `<a href="#flush"><code>flush</code></a> also drops the block padding of the list, for a list in a card.`,
@@ -1056,8 +1064,8 @@ export const whatsNew = {
   ],
   menu: [
     routed(
-      (link) =>
-        `A link item in <a href="#api"><code>items</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>. A disabled one renders a plain disabled link.`,
+      (link, typed) =>
+        `A link item in <a href="#api"><code>items</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} A disabled one renders a plain disabled link.`,
     ),
     {
       default: `An open menu <a href="#basics">closes when the page navigates</a>, also with a client router.`,
@@ -1454,8 +1462,8 @@ export const whatsNew = {
     `The <a href="#custom-check">check</a> reads <code>--ui-icon-check</code>, shared with menus and selects.`,
     `New: a <a href="#basics">Stepper</a> shows where someone is in a flow of steps, like a checkout, with <a href="#complete">complete</a> steps, steps with an <a href="#errors">error</a> and a <a href="#narrow">vertical</a> layout in narrow containers.`,
     routed(
-      (link) =>
-        `The link of a passed step takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>.`,
+      (link, typed) =>
+        `The link of a passed step takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed}`,
     ),
   ],
   tabs: [

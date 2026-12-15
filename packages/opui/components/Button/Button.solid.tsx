@@ -1,11 +1,13 @@
 /** @jsxImportSource @solidjs/web */
 import { dynamic } from "@solidjs/web"
-import { omit } from "solid-js"
+import { type Component, omit } from "solid-js"
 import { defined } from "../attrs"
 import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.solid"
 
-export default function Button(props: Props) {
+export default function Button<Link extends Component<any> = Component<any>>(
+  props: Props<Link>,
+) {
   const rest = omit(
     props,
     "as",

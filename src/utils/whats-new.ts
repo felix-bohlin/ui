@@ -89,6 +89,9 @@ export const whatsNew = {
     },
   ],
   anchor: [
+    components(
+      `Breaking: <code>Anchor</code> and <code>AnchorContent</code> render a <code>div</code> instead of a <code>span</code>. Pass <a href="#in-a-paragraph"><code>as="span"</code></a> to both in a paragraph, a button or a label.`,
+    ),
     `Breaking: <code>--_anchor-tx</code> and <code>--_anchor-ty</code> are <code>--_shift-x</code> and <code>--_shift-y</code> (<a href="#under-the-hood">Under the hood</a>).`,
     {
       ...slots(

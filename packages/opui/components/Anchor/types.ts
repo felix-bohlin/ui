@@ -1,8 +1,11 @@
 export type Props = {
+  as?: "div" | "span"
   positionArea?: string
 }
 
-export type AnchorContentProps =
+export type AnchorContentProps = {
+  as?: "div" | "span"
+} & (
   | {
       popover?: never
     }
@@ -10,3 +13,4 @@ export type AnchorContentProps =
       id: string
       popover: "hint"
     }
+)

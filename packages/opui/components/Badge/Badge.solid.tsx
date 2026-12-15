@@ -22,6 +22,7 @@ export default function Badge(props: Props) {
 
   return (
     <Anchor
+      as="span"
       class={[
         "ui-badge",
         { "ui-dot": props.dot, "ui-invisible": props.invisible },
@@ -32,7 +33,7 @@ export default function Badge(props: Props) {
       {...rest}
     >
       {props.children}{" "}
-      <AnchorContent>
+      <AnchorContent as="span">
         <span class="ui-indicator">
           {hidden() && (
             <>

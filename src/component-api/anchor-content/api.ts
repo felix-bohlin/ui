@@ -4,6 +4,14 @@ export default {
   component: "AnchorContent",
   options: [
     {
+      default: '"div"',
+      description:
+        'The element to render. Use `"span"` in an `Anchor` that is a `"span"`, with inline content only: a block such as a `Card` ends the paragraph around it.',
+      htmlDescription:
+        "The class works on any element: use a `span` in an anchor that is a `span`, with inline content only: a block such as a card ends the paragraph around it.",
+      prop: "as",
+    },
+    {
       description:
         "The id the trigger's `interestfor` points to. Required with `popover`.",
       prop: "id",

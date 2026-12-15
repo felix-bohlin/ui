@@ -448,6 +448,20 @@ In Astro and Vue the floating content goes in `AnchorContent` instead of the `an
 + <Anchor positionArea="inline-end">
 ```
 
+`Anchor` and `AnchorContent` render a `div` instead of a `span`. In a paragraph, a button or a label, which only hold inline content, pass `as="span"` to both, and keep the floating content inline: a card there ends the paragraph.
+
+```diff
+  <p>
+    Menus open in the
+-   <Anchor>
++   <Anchor as="span">
+      <a href="/glossary/top-layer" interestfor="top-layer">top layer</a>
+-     <AnchorContent id="top-layer" popover="hint">…</AnchorContent>
++     <AnchorContent as="span" id="top-layer" popover="hint">…</AnchorContent>
+    </Anchor>
+  </p>
+```
+
 The floating content is `.ui-floating` instead of `.ui-anchor-floating`, also inside `Badge` and `Tooltip`. An `AnchorContent` without `popover` always shows, so leave `trigger` out instead of `trigger="always"`.
 
 ```diff

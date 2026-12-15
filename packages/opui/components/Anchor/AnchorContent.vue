@@ -2,7 +2,7 @@
 import { DEV, warnMissingId } from "../dev"
 import type { AnchorContentProps as Props, Slots } from "./types.vue-props"
 
-const { id, popover } = defineProps<Props>()
+const { as: Tag = "div", id, popover } = defineProps<Props>()
 defineSlots<Slots>()
 
 if (DEV && popover) {
@@ -11,7 +11,7 @@ if (DEV && popover) {
 </script>
 
 <template>
-  <span class="ui-floating" :id="id" :popover="popover">
+  <component :is="Tag" class="ui-floating" :id="id" :popover="popover">
     <slot></slot>
-  </span>
+  </component>
 </template>

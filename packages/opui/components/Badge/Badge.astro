@@ -25,6 +25,7 @@ const indicatorSlot = Astro.slots.has("indicator")
 ---
 
 <Anchor
+  as="span"
   class:list={[
     "ui-badge",
     {
@@ -38,7 +39,7 @@ const indicatorSlot = Astro.slots.has("indicator")
   {...rest}
 >
   <slot />
-  <AnchorContent>
+  <AnchorContent as="span">
     <span class="ui-indicator"
       >{hidden && (
         <>

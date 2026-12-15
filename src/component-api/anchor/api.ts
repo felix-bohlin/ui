@@ -20,6 +20,14 @@ export default {
   },
   options: [
     {
+      default: '"div"',
+      description:
+        'The element to render. Use `"span"` in a paragraph, a button or a label, which only hold inline content, with an `AnchorContent` that is a `"span"` too.',
+      htmlDescription:
+        "The anchor classes work on any element: use a `span` in a paragraph, a button or a label, which only hold inline content, with a `span` for the floating content too.",
+      prop: "as",
+    },
+    {
       cssVar: "--ui-anchor-position-area",
       default: '"self-start self-end"',
       description:

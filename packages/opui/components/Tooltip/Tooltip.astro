@@ -9,6 +9,7 @@ const { arrow, class: className, positionArea, ...rest } = Astro.props
 ---
 
 <Anchor
+  as="span"
   class:list={["ui-tooltip", { "ui-arrow": arrow }, className]}
   positionArea={positionArea}
   {...rest}

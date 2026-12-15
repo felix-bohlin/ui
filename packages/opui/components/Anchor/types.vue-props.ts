@@ -6,7 +6,7 @@ import type {
 } from "./types"
 
 export type AnchorContentProps = BaseAnchorContentProps & {
-  id?: IntrinsicElementAttributes["span"]["id"]
+  id?: IntrinsicElementAttributes["div"]["id"]
 }
 
 export type Props = BaseProps

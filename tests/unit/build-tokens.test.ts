@@ -132,6 +132,7 @@ test("every token has a design token type, unless the format has none for it", (
     "--ui-icon-next",
     "--ui-icon-rating",
     "--ui-icon-rating-empty",
+    "--ui-icon-retry",
     "--ui-icon-show",
     "--ui-icon-sort",
     "--ui-icon-success",

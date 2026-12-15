@@ -15,6 +15,7 @@ Floating content placed next to an element with CSS anchor positioning.
 
 ### Props and modifiers
 
+- `as`: `"div" | "span"`, default `"div"`. The element to render. Use `"span"` in a paragraph, a button or a label, which only hold inline content, with an `AnchorContent` that is a `"span"` too.
 - `positionArea`: `string`, `--ui-anchor-position-area`, default `"self-start self-end"`. Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.
 
 ### Slots
@@ -33,6 +34,7 @@ Floating content placed next to an element with CSS anchor positioning.
 
 ### Props and modifiers
 
+- `as`: `"div" | "span"`, default `"div"`. The element to render. Use `"span"` in an `Anchor` that is a `"span"`, with inline content only: a block such as a `Card` ends the paragraph around it.
 - `id`: `string`. The id the trigger's `interestfor` points to. Required with `popover`.
 - `popover`: `"hint"` (`[popover="hint"]`). Shows the content on hover and focus of a trigger with `interestfor`. Without it, the content always shows.
 
@@ -63,16 +65,16 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 ### Example: Always visible
 
 ```html
-<span class="ui-anchor" style="--ui-anchor-position-area: inline-end">
-  <button class="ui-button ui-outlined" type="button">Export</button>
-  <span class="ui-floating">
+<div class="ui-anchor" style="--ui-anchor-position-area: inline-end">
+  <button class="ui-button ui-outlined" type="button">Share setlist</button>
+  <div class="ui-floating">
     <div class="ui-card ui-tonal coach-mark">
       <div class="ui-content">
-        <strong>New</strong> Export to PDF and CSV from the same menu.
+        <strong>New</strong> Send a setlist to the whole band at once.
       </div>
     </div>
-  </span>
-</span>
+  </div>
+</div>
 
 <style>
   .coach-mark {
@@ -101,11 +103,11 @@ import {
 ---
 
 <Anchor positionArea="inline-end">
-  <Button variant="outlined">Export</Button>
+  <Button variant="outlined">Share setlist</Button>
   <AnchorContent>
     <Card class="coach-mark" variant="tonal">
       <CardContent>
-        <strong>New</strong> Export to PDF and CSV from the same menu.
+        <strong>New</strong> Send a setlist to the whole band at once.
       </CardContent>
     </Card>
   </AnchorContent>
@@ -136,11 +138,11 @@ import {
 %}
 
 {% call Anchor({ positionArea: "inline-end" }) %}
-  {% call Button({ variant: "outlined" }) %}Export{% endcall %}
+  {% call Button({ variant: "outlined" }) %}Share setlist{% endcall %}
   {% call AnchorContent() %}
     {% call Card({ class: "coach-mark", variant: "tonal" }) %}
       {% call CardContent() %}
-        <strong>New</strong> Export to PDF and CSV from the same menu.
+        <strong>New</strong> Send a setlist to the whole band at once.
       {% endcall %}
     {% endcall %}
   {% endcall %}
@@ -174,11 +176,11 @@ export default function AlwaysVisible() {
   return (
     <>
       <Anchor positionArea="inline-end">
-        <Button variant="outlined">Export</Button>
+        <Button variant="outlined">Share setlist</Button>
         <AnchorContent>
           <Card className="coach-mark" variant="tonal">
             <CardContent>
-              <strong>New</strong> Export to PDF and CSV from the same menu.
+              <strong>New</strong> Send a setlist to the whole band at once.
             </CardContent>
           </Card>
         </AnchorContent>
@@ -215,11 +217,11 @@ export default function AlwaysVisible() {
   return (
     <>
       <Anchor positionArea="inline-end">
-        <Button variant="outlined">Export</Button>
+        <Button variant="outlined">Share setlist</Button>
         <AnchorContent>
           <Card class="coach-mark" variant="tonal">
             <CardContent>
-              <strong>New</strong> Export to PDF and CSV from the same menu.
+              <strong>New</strong> Send a setlist to the whole band at once.
             </CardContent>
           </Card>
         </AnchorContent>
@@ -254,11 +256,11 @@ export default function AlwaysVisible() {
 </script>
 
 <Anchor positionArea="inline-end">
-  <Button variant="outlined">Export</Button>
+  <Button variant="outlined">Share setlist</Button>
   <AnchorContent>
     <Card class="coach-mark" variant="tonal">
       <CardContent>
-        <strong>New</strong> Export to PDF and CSV from the same menu.
+        <strong>New</strong> Send a setlist to the whole band at once.
       </CardContent>
     </Card>
   </AnchorContent>
@@ -288,11 +290,11 @@ import { Anchor, AnchorContent, Button, Card, CardContent } from "opui-css/vue"
 
 <template>
   <Anchor positionArea="inline-end">
-    <Button variant="outlined">Export</Button>
+    <Button variant="outlined">Share setlist</Button>
     <AnchorContent>
       <Card class="coach-mark" variant="tonal">
         <CardContent>
-          <strong>New</strong> Export to PDF and CSV from the same menu.
+          <strong>New</strong> Send a setlist to the whole band at once.
         </CardContent>
       </Card>
     </AnchorContent>

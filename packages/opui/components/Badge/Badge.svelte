@@ -22,6 +22,7 @@
 </script>
 
 <Anchor
+  as="span"
   class={[
     "ui-badge",
     { "ui-dot": dot, "ui-invisible": invisible },
@@ -32,7 +33,7 @@
   {...rest}
 >
   {@render children?.()}
-  <AnchorContent>
+  <AnchorContent as="span">
     <span class="ui-indicator">
       {#if hidden}
         {#if !dot && indicator}

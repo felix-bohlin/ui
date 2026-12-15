@@ -15,6 +15,7 @@ const attrs = useRestAttrs()
 
 <template>
   <Anchor
+    as="span"
     :class="['ui-tooltip', { 'ui-arrow': arrow }, $attrs.class]"
     :positionArea="positionArea"
     v-bind="attrs"

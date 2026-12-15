@@ -1,5 +1,6 @@
 export type AddDetail = {
   files: File[]
+  values: string[]
 }
 
 export type RejectDetail = {
@@ -12,6 +13,11 @@ export type RejectedFile = {
 }
 
 export type RemoveDetail = {
+  value: string
+}
+
+export type RetryDetail = {
+  file?: File
   value: string
 }
 

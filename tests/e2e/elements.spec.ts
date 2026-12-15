@@ -345,7 +345,7 @@ const ELEMENTS: Scenario[] = [
       <div class="ui-content">
         <div class="ui-field-container">
           <label class="ui-label">
-            <input accept=".png" class="ui-sr-only" id="photos" multiple type="file" />
+            <input accept=".png" class="ui-sr-only" id="photos" multiple name="photos" type="file" />
             <span class="ui-button">Choose photos</span>
           </label>
         </div>
@@ -363,7 +363,7 @@ const ELEMENTS: Scenario[] = [
     },
     selector: "opui-file-upload",
     title:
-      "fires select for the accepted files of a pick, reject for the others and remove for a row",
+      "fires add for the accepted files of a pick, reject for the others and remove for a row",
     works: async (page) => {
       const heard = (type: string) =>
         page.evaluate(
@@ -814,6 +814,115 @@ for (const order of ["before", "after"] as const) {
     }
   })
 }
+
+test("file-upload.js keeps the listed files in a named input, hands one back on retry and posts them with a form", async ({
+  page,
+}) => {
+  const { markup } = ELEMENTS.find(({ file }) => file === "file-upload.js")!
+  await open(page, "file-upload.js", `<form>${markup}</form>`, "after")
+  const input = page.getByLabel("Choose photos")
+  const names = () =>
+    input.evaluate((element: HTMLInputElement) =>
+      [...element.files!].map((file) => file.name),
+    )
+  const values = page.evaluate(() => {
+    const element = document.querySelector("opui-file-upload")!
+    element.setAttribute("data-adds", "0")
+    element.addEventListener("add", () => {
+      element.setAttribute(
+        "data-adds",
+        String(Number(element.getAttribute("data-adds")) + 1),
+      )
+    })
+    return new Promise<string[]>((resolve) => {
+      element.addEventListener(
+        "add",
+        (event) =>
+          resolve((event as CustomEvent<{ values: string[] }>).detail.values),
+        { once: true },
+      )
+    })
+  })
+  await input.setInputFiles([
+    { buffer: Buffer.from("png"), mimeType: "image/png", name: "g.png" },
+    { buffer: Buffer.from("png"), mimeType: "image/png", name: "h.png" },
+  ])
+  const [g, h] = await values
+  expect(g).not.toBe(h)
+  await expect.poll(names).toEqual([])
+
+  await page.evaluate(
+    (rows) => {
+      const list = document.querySelector("opui-file-upload .ui-list")!
+      for (const [value, name] of rows) {
+        const row = document.createElement("li")
+        row.innerHTML = `<div class="ui-start"><button class="ui-button" type="button" command="--retry" commandfor="photos">r</button></div><div class="ui-text"><p></p></div><div class="ui-end"><button class="ui-button" type="button" command="--remove" commandfor="photos">x</button></div>`
+        row.querySelector("p")!.textContent = name
+        for (const button of row.querySelectorAll("button")) {
+          button.value = value
+          button.ariaLabel = `${button.textContent === "r" ? "Retry" : "Remove"} ${name}`
+        }
+        list.append(row)
+      }
+    },
+    [
+      [h!, "h.png"],
+      [g!, "g.png"],
+    ],
+  )
+  await expect.poll(names).toEqual(["h.png", "g.png"])
+  expect(
+    await page.evaluate(() =>
+      new FormData(document.querySelector("form")!)
+        .getAll("photos")
+        .map((file) => (file as File).name),
+    ),
+  ).toEqual(["h.png", "g.png"])
+
+  const retried = page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        document.querySelector("opui-file-upload")!.addEventListener(
+          "retry",
+          (event) => {
+            const { file, value } = (
+              event as CustomEvent<{ file?: File; value: string }>
+            ).detail
+            resolve(`${file?.name} ${value}`)
+          },
+          { once: true },
+        )
+      }),
+  )
+  const retry = page.getByRole("button", { name: "Retry g.png" })
+  await retry.focus()
+  await page.keyboard.press("Enter")
+  expect(await retried).toBe(`g.png ${g}`)
+  await retry.evaluate((button) => button.remove())
+  await expect(page.getByRole("button", { name: "Remove g.png" })).toBeFocused()
+
+  await page.evaluate(() => {
+    const element = document.querySelector("opui-file-upload")!
+    element.parentElement!.append(element)
+  })
+  await expect.poll(names).toEqual(["h.png", "g.png"])
+  await expect(page.locator("opui-file-upload")).toHaveAttribute(
+    "data-adds",
+    "1",
+  )
+
+  await page.evaluate(
+    (value) =>
+      document
+        .querySelector(
+          `opui-file-upload [command="--remove"][value="${value}"]`,
+        )!
+        .closest("li")!
+        .remove(),
+    h!,
+  )
+  await expect.poll(names).toEqual(["g.png"])
+})
 
 const openWith = async (page: Page, markup: string) => {
   await page.route(`${ORIGIN}/**`, (route) => {

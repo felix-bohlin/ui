@@ -42,8 +42,8 @@ A list of steps that shows where someone is in a flow, like a checkout.
 
 ### Props and modifiers
 
-- `as` (React): `ComponentType<any>`. The link component of your router for the link of a step with `href`, such as Next's `Link`, which gets the `href`. Without it the link is an `<a>`.
-- `as` (Solid): `Component<any>`. The link component of your router for the link of a step with `href`, such as Solid Router's `A`, which gets the `href`. Without it the link is an `<a>`.
+- `as` (React): `ComponentType<any>`. The link component of your router for the link of a step with `href`, such as Next's `Link`, which gets the `href`. Its own props, like `prefetch` and `scroll` of Next's `Link`, are typed. Without it the link is an `<a>`.
+- `as` (Solid): `Component<any>`. The link component of your router for the link of a step with `href`, such as Solid Router's `A`, which gets the `href`. Its own props, like `activeClass` and `end` of Solid Router's `A`, are typed. Without it the link is an `<a>`.
 - `as` (Vue): `Component`. The link component of your router for the link of a step with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Without it the link is an `<a>`.
 - `completeLabel`: `string`, default `", completed"`. Screen reader text after the label of a complete step.
 - `current`: `boolean`, `[aria-current="step"]`. Marks the current step. The steps before it show as complete, with or without `.ui-state-complete`.

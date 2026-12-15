@@ -87,20 +87,74 @@
         </li>
         <li class="ui-state-error">
           <div class="ui-start">
-            <img alt="" src="/photos/scott-humbucker.png" />
+            <img alt="" src="/photos/kinga-headstock.png" />
             <button
               aria-labelledby="file-upload-compact-1-label-2 file-upload-compact-1-description-2"
               popovertarget="file-upload-compact-1-description-2"
               type="button"
             ></button>
+            <button
+              class="ui-button ui-round ui-small"
+              type="button"
+              aria-label="Retry kinga-neck.png"
+              command="--retry"
+              commandfor="file-upload-compact-1"
+              value="neck"
+            >
+              <svg
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                width="32"
+                height="32"
+                viewBox="0 0 32 32"
+              ></svg>
+            </button>
           </div>
           <div class="ui-text">
-            <p dir="auto" id="file-upload-compact-1-label-2">
+            <p dir="auto" id="file-upload-compact-1-label-2">kinga-neck.png</p>
+            <p
+              class="ui-description"
+              id="file-upload-compact-1-description-2"
+              popover="auto"
+            >
+              The connection dropped.
+            </p>
+          </div>
+          <div class="ui-end">
+            <button
+              class="ui-button ui-round ui-small"
+              type="button"
+              aria-label="Remove kinga-neck.png"
+              command="--remove"
+              commandfor="file-upload-compact-1"
+              value="neck"
+            >
+              <svg
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                width="32"
+                height="32"
+                viewBox="0 0 32 32"
+              ></svg>
+            </button>
+          </div>
+        </li>
+        <li class="ui-state-error">
+          <div class="ui-start">
+            <img alt="" src="/photos/scott-humbucker.png" />
+            <button
+              aria-labelledby="file-upload-compact-1-label-3 file-upload-compact-1-description-3"
+              popovertarget="file-upload-compact-1-description-3"
+              type="button"
+            ></button>
+          </div>
+          <div class="ui-text">
+            <p dir="auto" id="file-upload-compact-1-label-3">
               scott-humbucker.png
             </p>
             <p
               class="ui-description"
-              id="file-upload-compact-1-description-2"
+              id="file-upload-compact-1-description-3"
               popover="auto"
             >
               This photo is larger than 10 MB.
@@ -128,7 +182,7 @@
         <li>
           <div class="ui-start"></div>
           <div class="ui-text">
-            <p dir="auto" id="file-upload-compact-1-label-3">stage-left.png</p>
+            <p dir="auto" id="file-upload-compact-1-label-4">stage-left.png</p>
             <div class="ui-progress">
               <progress aria-label="Uploading stage-left.png"></progress>
             </div>
@@ -154,7 +208,7 @@
         </li>
       </ul>
     </div>
-    <span class="ui-sr-only" role="status">1 photo didn't upload.</span>
+    <span class="ui-sr-only" role="status">2 photos didn't upload.</span>
   </opui-file-upload>
 </div>
 

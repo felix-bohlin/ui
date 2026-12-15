@@ -1,17 +1,23 @@
 import type * as Base from "./types"
 import type { ComponentProps, ComponentType, ReactNode } from "react"
+import type { LinkProps } from "../react"
 
-export type MenuItem =
-  | (Base.MenuItem<ComponentType<any>> & { href?: undefined } & Omit<
+export type MenuItem<Link extends ComponentType<any> = ComponentType<any>> = (
+  | (Base.MenuItem<Link> & { href?: undefined } & Omit<
         ComponentProps<"button">,
         "children" | keyof Base.MenuItem
       >)
-  | (Base.MenuItem<ComponentType<any>> & { href: string } & Omit<
+  | (Base.MenuItem<Link> & { href: string } & Omit<
         ComponentProps<"a">,
         "children" | keyof Base.MenuItem
       >)
+) &
+  LinkProps<Link>
 
-export type Props = Omit<Base.Props, "items"> &
+export type Props<Link extends ComponentType<any> = ComponentType<any>> = Omit<
+  Base.Props,
+  "items"
+> &
   Base.Slots<ReactNode> & {
-    items?: MenuItem[]
+    items?: MenuItem<Link>[]
   } & Omit<ComponentProps<"menu">, "id" | "popover">

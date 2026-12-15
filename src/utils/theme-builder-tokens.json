@@ -2589,6 +2589,9 @@
   "--ui-icon-rating-empty": {
     "kind": "declared"
   },
+  "--ui-icon-retry": {
+    "kind": "declared"
+  },
   "--ui-icon-show": {
     "kind": "declared"
   },

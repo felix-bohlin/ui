@@ -1,10 +1,12 @@
-import type { HTMLAttributes } from "react"
+import type { ComponentType, HTMLAttributes } from "react"
 import { defined, filled } from "../attrs"
 import { cx } from "../cx"
 import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.react"
 
-export default function Chip({
+export default function Chip<
+  Link extends ComponentType<any> = ComponentType<any>,
+>({
   as,
   className,
   color,
@@ -19,7 +21,7 @@ export default function Chip({
   label,
   start,
   ...rest
-}: Props) {
+}: Props<Link>) {
   const Tag = disabledLink(as, disabled) ? "a" : as || (href ? "a" : "div")
 
   return (

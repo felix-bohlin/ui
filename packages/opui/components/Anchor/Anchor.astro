@@ -1,17 +1,24 @@
 ---
 import type { Props } from "./types.astro"
+import { cx } from "../cx"
 import { mergeStyle } from "../style"
 import { extendsAnchor } from "./root"
 
 export const title = "Anchor"
 
-const { class: className, positionArea, style, ...rest } = Astro.props
+const {
+  as: Tag = "div",
+  class: className,
+  positionArea,
+  style,
+  ...rest
+} = Astro.props
 ---
 
-<span
-  class:list={[!extendsAnchor(className) && "ui-anchor", className]}
+<Tag
+  class={cx([!extendsAnchor(className) && "ui-anchor", className])}
   style={mergeStyle({ "--ui-anchor-position-area": positionArea }, style)}
   {...rest}
 >
   <slot />
-</span>
+</Tag>

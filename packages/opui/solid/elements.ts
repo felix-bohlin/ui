@@ -3,6 +3,7 @@ import type {
   AddDetail,
   RejectDetail,
   RemoveDetail,
+  RetryDetail,
 } from "../components/FileUpload/types"
 import type { ReactionDetail } from "../components/Reactions/types"
 import type { SortDetail } from "../components/SortableTable/types"
@@ -30,6 +31,7 @@ declare module "@solidjs/web/jsx-runtime" {
         onAdd?: EventHandlerUnion<HTMLElement, CustomEvent<AddDetail>>
         onReject?: EventHandlerUnion<HTMLElement, CustomEvent<RejectDetail>>
         onRemove?: EventHandlerUnion<HTMLElement, CustomEvent<RemoveDetail>>
+        onRetry?: EventHandlerUnion<HTMLElement, CustomEvent<RetryDetail>>
       }
       "opui-password-toggle": HTMLAttributes<HTMLElement>
       "opui-reactions": HTMLAttributes<HTMLElement> & {

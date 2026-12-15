@@ -8,83 +8,147 @@ import { FileUpload } from "opui-css/astro"
   id="file-upload-controlled-1"
   label="Choose photos"
   multiple
+  name="photos"
 />
 
 <script>
-  const input = document.querySelector("#file-upload-controlled-1")
+  const id = "file-upload-controlled-1"
+  const input = document.querySelector(`#${id}`)
   const root = input?.closest("opui-file-upload")
   const status = root?.querySelector('[role="status"]')
   const list = document.createElement("ul")
   list.className = "ui-list"
+  const failing = new Set<string>()
   const uploads = new Map<string, ReturnType<typeof setInterval>>()
+  const icon = `<svg
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg"
+    width="32"
+    height="32"
+    viewBox="0 0 32 32"
+  ></svg>`
   let count = 0
 
-  const upload = (file: File) => {
-    const value = `photo-${++count}`
-    const row = document.createElement("li")
-    row.innerHTML = `
-      <div class="ui-start"><img alt="" /></div>
-      <div class="ui-text">
-        <p dir="auto"></p>
-        <div class="ui-progress"><progress value="0"></progress></div>
-      </div>
-      <div class="ui-end">
-        <button
-          class="ui-button ui-round ui-small"
-          command="--remove"
-          commandfor="file-upload-controlled-1"
-          type="button"
-        >
-          <svg
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            width="32"
-            height="32"
-            viewBox="0 0 32 32"
-          ></svg>
-        </button>
-      </div>`
-    const button = row.querySelector("button")
-    const image = row.querySelector("img")
-    const name = row.querySelector("p")
-    const progress = row.querySelector("progress")
-    if (!button || !image || !name || !progress) return
-    button.ariaLabel = `Remove ${file.name}`
-    button.value = value
-    image.src = URL.createObjectURL(file)
-    name.textContent = file.name
+  const say = (text: string) => {
+    if (status) status.textContent = text
+  }
+
+  const rowOf = (value: string) =>
+    list.querySelector(`[command="--remove"][value="${value}"]`)?.closest("li")
+
+  const fail = (row: HTMLLIElement, file: File, value: string) => {
+    const name = row.querySelector(".ui-text > p")
+    const message = document.createElement("p")
+    message.className = "ui-description"
+    message.id = `${id}-description-${value}`
+    message.popover = "auto"
+    message.textContent = "The connection dropped."
+    const opener = document.createElement("button")
+    opener.type = "button"
+    opener.setAttribute("aria-labelledby", `${name?.id} ${message.id}`)
+    opener.setAttribute("popovertarget", message.id)
+    const retry = document.createElement("button")
+    retry.className = "ui-button ui-round ui-small"
+    retry.type = "button"
+    retry.ariaLabel = `Retry ${file.name}`
+    retry.setAttribute("command", "--retry")
+    retry.setAttribute("commandfor", id)
+    retry.value = value
+    retry.innerHTML = icon
+    row.classList.add("ui-state-error")
+    row.querySelector(".ui-start")?.append(opener, retry)
+    row.querySelector(".ui-text")?.append(message)
+    say(`${file.name} didn't upload.`)
+  }
+
+  const upload = (file: File, value: string) => {
+    const row = rowOf(value)
+    const text = row?.querySelector(".ui-text")
+    if (!row || !text) return
+    row.classList.remove("ui-state-error")
+    row.querySelectorAll(".ui-start > button").forEach((node) => node.remove())
+    text.querySelector(".ui-description")?.remove()
+    const bar = document.createElement("div")
+    bar.className = "ui-progress"
+    const progress = document.createElement("progress")
     progress.ariaLabel = `Uploading ${file.name}`
-    list.append(row)
-    root?.querySelector(".ui-content")?.append(list)
+    progress.value = 0
+    bar.append(progress)
+    text.append(bar)
     uploads.set(
       value,
       setInterval(() => {
         progress.value += 0.1
+        if (progress.value >= 0.5 && failing.has(value)) {
+          failing.delete(value)
+          clearInterval(uploads.get(value))
+          bar.remove()
+          fail(row, file, value)
+          return
+        }
         if (progress.value < 1) return
         clearInterval(uploads.get(value))
-        progress.parentElement?.remove()
-        if (status) status.textContent = `${file.name} is uploaded.`
+        bar.remove()
+        say(`${file.name} is uploaded.`)
       }, 400),
     )
   }
 
   root?.addEventListener("add", (event) => {
     if (!(event instanceof CustomEvent)) return
-    event.detail.files.forEach(upload)
+    const { files, values } = event.detail
+    files.forEach((file: File, index: number) => {
+      const value = values[index]
+      if (value === undefined) return
+      const row = document.createElement("li")
+      row.innerHTML = `
+        <div class="ui-start"><img alt="" /></div>
+        <div class="ui-text"><p dir="auto"></p></div>
+        <div class="ui-end">
+          <button
+            class="ui-button ui-round ui-small"
+            command="--remove"
+            commandfor="${id}"
+            type="button"
+          >${icon}</button>
+        </div>`
+      const button = row.querySelector("button")
+      const image = row.querySelector("img")
+      const name = row.querySelector("p")
+      if (!button || !image || !name) return
+      button.ariaLabel = `Remove ${file.name}`
+      button.value = value
+      image.src = URL.createObjectURL(file)
+      name.id = `${id}-label-${value}`
+      name.textContent = file.name
+      list.append(row)
+      root.querySelector(".ui-content")?.append(list)
+      if (++count === 2) failing.add(value)
+      upload(file, value)
+    })
   })
 
   root?.addEventListener("reject", (event) => {
-    if (!(event instanceof CustomEvent) || !status) return
-    status.textContent = event.detail.rejected
-      .map(({ file }: { file: File }) => `${file.name} isn't a photo.`)
-      .join(" ")
+    if (!(event instanceof CustomEvent)) return
+    say(
+      event.detail.rejected
+        .map(({ file }: { file: File }) => `${file.name} isn't a photo.`)
+        .join(" "),
+    )
+  })
+
+  root?.addEventListener("retry", (event) => {
+    if (!(event instanceof CustomEvent)) return
+    const { file, value } = event.detail
+    if (file) upload(file, value)
   })
 
   root?.addEventListener("remove", (event) => {
     if (!(event instanceof CustomEvent)) return
     const { value } = event.detail
-    const row = list.querySelector(`button[value="${value}"]`)?.closest("li")
+    const row = rowOf(value)
     clearInterval(uploads.get(value))
+    failing.delete(value)
     URL.revokeObjectURL(row?.querySelector("img")?.src ?? "")
     row?.remove()
     if (list.children.length === 0) list.remove()

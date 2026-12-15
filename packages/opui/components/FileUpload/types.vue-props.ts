@@ -7,4 +7,5 @@ export type Emits = {
   add: [event: BaseEvents["add"]]
   reject: [event: BaseEvents["reject"]]
   remove: [event: BaseEvents["remove"]]
+  retry: [event: BaseEvents["retry"]]
 }

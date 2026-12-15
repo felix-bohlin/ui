@@ -57,17 +57,34 @@ const expectFocusWithin = (locator: Locator) =>
 
 interaction(
   "anchor",
-  "RepoCard",
+  "ProfileCard",
   "hover card shows on hover, through the compat layer without interest invokers",
   async ({ page, root }) => {
-    const trigger = root.getByRole("link", { name: "felix-bohlin/ui" })
-    const card = root.getByText("Public repository")
+    const trigger = root.getByRole("link", { name: "Kinga Headstock" })
+    const card = root.getByText("Five-string bass")
 
     await expect(card).toBeHidden()
     await trigger.hover()
     await expect(card).toBeVisible()
     await page.mouse.move(0, 0)
     await expect(card).toBeHidden()
+  },
+)
+
+interaction(
+  "anchor",
+  "Inline",
+  "inline hover content stays in its paragraph and shows on hover",
+  async ({ page, root }) => {
+    const trigger = root.getByRole("link", { name: "action" })
+    const definition = root.getByText("but can buzz")
+
+    await expect(root.locator("p .ui-floating")).toHaveCount(1)
+    await expect(definition).toBeHidden()
+    await trigger.hover()
+    await expect(definition).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(definition).toBeHidden()
   },
 )
 
@@ -4219,6 +4236,17 @@ const PNG = Buffer.from(
 )
 const photo = (name: string) => ({ buffer: PNG, mimeType: "image/png", name })
 
+const fileNames = (input: Locator) =>
+  input.evaluate((element: HTMLInputElement) =>
+    [...(element.files ?? [])].map((file) => file.name),
+  )
+
+const centerOf = async (locator: Locator) => {
+  const box = await locator.boundingBox()
+  if (!box) throw new Error("no box")
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
 const countEvents = (root: Locator, type: string) =>
   root.locator("opui-file-upload").evaluate((element, type) => {
     element.setAttribute(`data-${type}-count`, "0")
@@ -4273,11 +4301,15 @@ interaction(
     await expect(rows.nth(1)).toContainText("adam.png")
     await expect(element).toHaveAttribute("data-add-count", "1")
     await expect(root.getByRole("status")).toHaveText("a.txt isn't a photo.")
-    await expect(input).toHaveValue("")
+    await expect.poll(() => fileNames(input)).toEqual(["kinga.png", "adam.png"])
+    await expect(input).toHaveAttribute("name", "photos")
 
     await input.setInputFiles([photo("kinga.png")])
     await expect(rows).toHaveCount(3)
     await expect(element).toHaveAttribute("data-add-count", "2")
+    await expect
+      .poll(() => fileNames(input))
+      .toEqual(["kinga.png", "adam.png", "kinga.png"])
   },
 )
 
@@ -4360,11 +4392,15 @@ interaction(
   "file upload shows a failed file's message in its row and the status in a live region",
   async ({ root }) => {
     await expect(root.getByRole("status")).toHaveText("1 photo didn't upload.")
-    await expect(
-      root.getByText("The connection dropped. Remove it and choose it again."),
-    ).toBeVisible()
-    await expect(root.locator(".ui-start > button")).toBeHidden()
+    await expect(root.getByText("The connection dropped.")).toBeVisible()
+    await expect(root.locator(".ui-start > button[popovertarget]")).toBeHidden()
     await expect(root.locator(".ui-label > .ui-button")).toBeVisible()
+    const retry = root.getByRole("button", { name: "Retry adam-groove.png" })
+    const preview = root.locator("li.ui-state-error > .ui-start")
+    await expect(retry).toBeVisible()
+    const [button, start] = [await centerOf(retry), await centerOf(preview)]
+    expect(Math.abs(button.x - start.x)).toBeLessThan(1)
+    expect(Math.abs(button.y - start.y)).toBeLessThan(1)
   },
 )
 
@@ -4380,7 +4416,9 @@ interaction(
     const failed = root.getByRole("button", {
       name: "scott-humbucker.png This photo is larger than 10 MB.",
     })
-    const message = root.locator(".ui-description[popover]")
+    const message = root.locator(".ui-description[popover]", {
+      hasText: "This photo is larger than 10 MB.",
+    })
     const box = async (locator: Locator) => {
       const found = await locator.boundingBox()
       if (!found) throw new Error("no box")
@@ -4418,5 +4456,70 @@ interaction(
     )
     await page.keyboard.press("Escape")
     await expect.poll(open).toBe(false)
+
+    const neck = list.locator("li", { hasText: "kinga-neck.png" })
+    const retry = root.getByRole("button", { name: "Retry kinga-neck.png" })
+    const remove = root.getByRole("button", { name: "Remove kinga-neck.png" })
+    await retry.scrollIntoViewIfNeeded()
+    const [button, middle] = [await centerOf(retry), await centerOf(neck)]
+    expect(Math.abs(button.x - middle.x)).toBeLessThan(1)
+    const [retryBox, removeBox, tileBox] = [
+      await box(retry),
+      await box(remove),
+      await box(neck),
+    ]
+    expect(retryBox.y).toBeGreaterThanOrEqual(
+      removeBox.y + removeBox.height + 4,
+    )
+    expect(retryBox.y + retryBox.height).toBeLessThanOrEqual(
+      tileBox.y + tileBox.height - 4,
+    )
+    await expect(
+      root.getByRole("button", {
+        name: "kinga-neck.png The connection dropped.",
+      }),
+    ).toBeVisible()
+  },
+)
+
+interaction(
+  "file-upload",
+  "Controlled",
+  "file upload retries a failed file from the button on its preview and moves focus to its remove button",
+  async ({ page, root }) => {
+    const input = root.getByLabel("Choose photos", { exact: true })
+    const element = root.locator("opui-file-upload")
+    const rows = root.locator(".ui-list > li")
+    const retry = root.getByRole("button", { name: "Retry adam.png" })
+
+    await input.setInputFiles([photo("kinga.png"), photo("adam.png")])
+    await expect(rows).toHaveCount(2)
+    await expect(retry).toBeVisible({ timeout: 10_000 })
+    await expect(rows.nth(1)).toHaveClass(/ui-state-error/)
+    await expect(root.getByRole("status")).toHaveText("adam.png didn't upload.")
+    await expect(
+      root.getByRole("button", { name: "Retry kinga.png" }),
+    ).toHaveCount(0)
+    await expect.poll(() => fileNames(input)).toEqual(["kinga.png", "adam.png"])
+
+    await element.evaluate((node) => {
+      node.addEventListener("retry", (event) => {
+        node.setAttribute(
+          "data-retried",
+          (event as CustomEvent<{ file?: File }>).detail.file?.name ?? "",
+        )
+      })
+    })
+    await retry.focus()
+    await page.keyboard.press("Enter")
+    await expect(element).toHaveAttribute("data-retried", "adam.png")
+    await expect(retry).toHaveCount(0)
+    await expect(rows.nth(1)).not.toHaveClass(/ui-state-error/)
+    await expect(
+      root.getByRole("button", { name: "Remove adam.png" }),
+    ).toBeFocused()
+    await expect(root.getByRole("status")).toHaveText("adam.png is uploaded.", {
+      timeout: 10_000,
+    })
   },
 )

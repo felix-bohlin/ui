@@ -6,6 +6,7 @@
   {%- set rest = props | opuiRest("FileUpload") -%}
   {%- set progressLabel = props.progressLabel | default("Uploading {label}") -%}
   {%- set removeLabel = props.removeLabel | default("Remove {label}") -%}
+  {%- set retryLabel = props.retryLabel | default("Retry {label}") -%}
   {%- set ids = opui.ids("file-upload", props.id) -%}
   {%- set inputId = ids() -%}
   {%- set descriptionId = ids("description") if props.description else none -%}
@@ -23,6 +24,7 @@
             {%- if props.disabled %} disabled{% endif %}
             id="{{ inputId }}"
             {%- if multiple != none %} multiple="{{ multiple }}"{% endif %}
+            {%- if props.name != none %} name="{{ props.name }}"{% endif %}
             type="file">
           <span class="ui-button ui-outlined">{{ props.label }}</span>
           <svg
@@ -51,6 +53,23 @@
                     {{- index }}"
                     popovertarget="{{ inputId }}-description-{{ index }}"
                     type="button"></button>
+                {%- endif %}
+                {% if item.state == "error" and item.retry -%}
+                  {% call Button({
+                    "aria-label": retryLabel.replace("{label}", item.label),
+                    command: "--retry",
+                    commandfor: inputId,
+                    round: true,
+                    size: "small",
+                    value: item.value
+                  }) %}
+                    <svg
+                      aria-hidden="true"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="32"
+                      height="32"
+                      viewBox="0 0 32 32"></svg>
+                  {% endcall %}
                 {%- endif -%}
               </div>
               <div class="ui-text">

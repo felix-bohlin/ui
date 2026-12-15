@@ -17,12 +17,15 @@ export default function FileUpload({
   items,
   label,
   multiple,
+  name,
   onAdd,
   onReject,
   onRemove,
+  onRetry,
   progressLabel = "Uploading {label}",
   ref,
   removeLabel = "Remove {label}",
+  retryLabel = "Retry {label}",
   status,
   ...rest
 }: Props) {
@@ -32,9 +35,13 @@ export default function FileUpload({
   const descriptionId = description ? `${base}-description` : undefined
   const rootRef = useHydrated(
     useListener(
-      useListener(useListener(ref, "add", onAdd), "reject", onReject),
-      "remove",
-      onRemove,
+      useListener(
+        useListener(useListener(ref, "add", onAdd), "reject", onReject),
+        "remove",
+        onRemove,
+      ),
+      "retry",
+      onRetry,
     ),
   )
 
@@ -55,6 +62,7 @@ export default function FileUpload({
               disabled={disabled}
               id={inputId}
               multiple={multiple || undefined}
+              name={name}
               type="file"
             />
             <span className="ui-button ui-outlined">{label}</span>
@@ -87,6 +95,24 @@ export default function FileUpload({
                       popoverTarget={`${inputId}-description-${index}`}
                       type="button"
                     />
+                  )}{" "}
+                  {item.state === "error" && item.retry && (
+                    <Button
+                      aria-label={retryLabel.replace("{label}", item.label)}
+                      command="--retry"
+                      commandfor={inputId}
+                      round
+                      size="small"
+                      value={item.value}
+                    >
+                      <svg
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="32"
+                        height="32"
+                        viewBox="0 0 32 32"
+                      />
+                    </Button>
                   )}
                 </div>
                 <div className="ui-text">

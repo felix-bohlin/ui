@@ -21,13 +21,13 @@ export default {
     },
     {
       description:
-        'The element to render inside the `<li>`: `"a"`, `"button"` or the link component of your router with `href`, such as Next\'s `Link`, which gets the `href`. Defaults to `"a"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type="button"`, and a disabled link component renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
+        'The element to render inside the `<li>`: `"a"`, `"button"` or the link component of your router with `href`, such as Next\'s `Link`, which gets the `href`. Its own props, like `prefetch` and `scroll` of Next\'s `Link`, are typed. Defaults to `"a"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type="button"`, and a disabled link component renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
       frameworks: ["react"],
       prop: "as",
     },
     {
       description:
-        'The element to render inside the `<li>`: `"a"`, `"button"` or the link component of your router with `href`, such as Solid Router\'s `A`, which gets the `href`. Defaults to `"a"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type="button"`, and a disabled link component renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
+        'The element to render inside the `<li>`: `"a"`, `"button"` or the link component of your router with `href`, such as Solid Router\'s `A`, which gets the `href`. Its own props, like `activeClass` and `end` of Solid Router\'s `A`, are typed. Defaults to `"a"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type="button"`, and a disabled link component renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.',
       frameworks: ["solid"],
       prop: "as",
     },

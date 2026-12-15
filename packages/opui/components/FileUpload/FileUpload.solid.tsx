@@ -18,9 +18,11 @@ export default function FileUpload(props: Props) {
     "items",
     "label",
     "multiple",
+    "name",
     "progressLabel",
     "ref",
     "removeLabel",
+    "retryLabel",
     "status",
   )
   const uid = createUniqueId()
@@ -30,6 +32,8 @@ export default function FileUpload(props: Props) {
       : props.progressLabel
   const removeLabel = () =>
     props.removeLabel === undefined ? "Remove {label}" : props.removeLabel
+  const retryLabel = () =>
+    props.retryLabel === undefined ? "Retry {label}" : props.retryLabel
   const base = () => props.id || `file-upload-${uid}`
   const inputId = base
   const descriptionId = () =>
@@ -52,6 +56,7 @@ export default function FileUpload(props: Props) {
               disabled={props.disabled}
               id={inputId()}
               multiple={props.multiple || undefined}
+              name={props.name}
               type="file"
             />
             <span class="ui-button ui-outlined">{props.label}</span>
@@ -89,6 +94,27 @@ export default function FileUpload(props: Props) {
                           popovertarget={`${inputId()}-description-${index()}`}
                           type="button"
                         />
+                      )}{" "}
+                      {item().state === "error" && item().retry && (
+                        <Button
+                          aria-label={retryLabel().replace(
+                            "{label}",
+                            item().label,
+                          )}
+                          command="--retry"
+                          commandfor={inputId()}
+                          round
+                          size="small"
+                          value={item().value}
+                        >
+                          <svg
+                            aria-hidden="true"
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="32"
+                            height="32"
+                            viewBox="0 0 32 32"
+                          />
+                        </Button>
                       )}
                     </div>
                     <div class="ui-text">

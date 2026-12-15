@@ -1,4 +1,11 @@
-import { useCallback, useInsertionEffect, useRef, type Ref } from "react"
+import {
+  useCallback,
+  useInsertionEffect,
+  useRef,
+  type ComponentProps,
+  type ComponentType,
+  type Ref,
+} from "react"
 
 const assign = <T extends HTMLElement>(
   ref: Ref<T> | undefined,
@@ -59,3 +66,8 @@ export const useHydrated = <T extends HTMLElement = HTMLElement>(
     },
     [ref],
   )
+
+export type LinkProps<Link extends ComponentType<any>> = 0 extends 1 &
+  ComponentProps<Link>
+  ? unknown
+  : Omit<ComponentProps<Link>, keyof ComponentProps<"a">>

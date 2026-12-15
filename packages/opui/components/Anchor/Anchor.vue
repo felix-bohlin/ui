@@ -4,12 +4,13 @@ import { extendsAnchor } from "./root"
 import { classAttrs } from "../cx"
 import type { Props, Slots } from "./types.vue-props"
 
-const { positionArea } = defineProps<Props>()
+const { as: Tag = "div", positionArea } = defineProps<Props>()
 defineSlots<Slots>()
 </script>
 
 <template>
-  <span
+  <component
+    :is="Tag"
     v-bind="{
       ...classAttrs([!extendsAnchor($attrs.class) && 'ui-anchor']),
       ...styleAttrs(
@@ -18,5 +19,5 @@ defineSlots<Slots>()
     }"
   >
     <slot></slot>
-  </span>
+  </component>
 </template>

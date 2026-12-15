@@ -1,10 +1,12 @@
-import type { ComponentProps, HTMLAttributes } from "react"
+import type { ComponentProps, ComponentType, HTMLAttributes } from "react"
 import { defined, filled } from "../attrs"
 import { cx } from "../cx"
 import { disabledLink, tagAttrs } from "../tag"
 import type { Props } from "./types.react"
 
-export default function ListItem({
+export default function ListItem<
+  Link extends ComponentType<any> = ComponentType<any>,
+>({
   as,
   borderTop,
   choice,
@@ -22,7 +24,7 @@ export default function ListItem({
   start,
   submenu,
   ...rest
-}: Props) {
+}: Props<Link>) {
   const hasControl =
     choice === "checkbox" || choice === "radio" || choice === "switch"
   const Tag = hasControl

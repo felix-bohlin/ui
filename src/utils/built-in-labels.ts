@@ -86,6 +86,13 @@ export const builtInLabels = [
     prop: "removeLabel",
   },
   {
+    component: "FileUpload",
+    default: "Retry {label}",
+    html: "aria-label",
+    page: "file-upload",
+    prop: "retryLabel",
+  },
+  {
     component: "PasswordToggle",
     default: "Show password",
     html: "aria-label",

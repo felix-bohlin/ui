@@ -182,6 +182,7 @@ const ROLES = {
     "next",
     "rating",
     "rating-empty",
+    "retry",
     "show",
     "sort",
     "success",

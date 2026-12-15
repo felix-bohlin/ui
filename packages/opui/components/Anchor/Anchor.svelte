@@ -5,6 +5,7 @@
   import type { Props } from "./types.svelte"
 
   let {
+    as: Tag = "div",
     class: className,
     positionArea,
     style,
@@ -15,10 +16,11 @@
   }: Props = $props()
 </script>
 
-<span
+<svelte:element
+  this={Tag}
   {...classAttrs([!extendsAnchor(className) && "ui-anchor", className])}
   style={mergeStyle({ "--ui-anchor-position-area": positionArea }, style)}
   {...rest}
 >
   {@render children?.()}
-</span>
+</svelte:element>

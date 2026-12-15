@@ -1,13 +1,15 @@
 import type * as Base from "./types"
 import type { ComponentProps } from "@solidjs/web"
 import type { Component } from "solid-js"
+import type { LinkProps } from "../solid"
 
-export type Props = Base.Props<Component<any>> &
-  (
-    | ({ as?: "div"; href?: never } & ComponentProps<"div">)
-    | ({ as: "button" } & ComponentProps<"button"> & Base.Named)
-    | ({ as?: "a" | Component<any> } & Omit<ComponentProps<"a">, "shape"> &
-        Base.Named)
-  )
+export type Props<Link extends Component<any> = Component<any>> =
+  (Base.Props<Link> &
+    (
+      | ({ as?: "div"; href?: never } & ComponentProps<"div">)
+      | ({ as: "button" } & ComponentProps<"button"> & Base.Named)
+      | ({ as?: "a" | Link } & Omit<ComponentProps<"a">, "shape"> & Base.Named)
+    )) &
+    LinkProps<Link>
 
 export type AvatarGroupProps = Base.AvatarGroupProps & ComponentProps<"div">

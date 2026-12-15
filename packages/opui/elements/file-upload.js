@@ -3,14 +3,21 @@ import { removeOnNullish } from "./internal/nullish.js"
 const Base = globalThis.HTMLElement ?? class {}
 
 const REMOVE = "--remove"
+const RETRY = "--retry"
 const REMOVE_BUTTON = `[command="${REMOVE}"]`
 const ROWS = ":scope > .ui-content > .ui-list > li"
+
+let made = 0
+const valueOf = () =>
+  `file-${(++made).toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
 export class FileUploadElement extends Base {
   static observedAttributes = ["data-hydrating"]
 
   #controller
+  #files = new Map()
   #internals
+  #listed = new Set()
   #observer
   #pending
 
@@ -34,7 +41,10 @@ export class FileUploadElement extends Base {
       signal,
     })
     this.addEventListener("drop", (event) => this.#drop(event), { signal })
-    this.#observer = new MutationObserver(() => this.#restoreFocus())
+    this.#observer = new MutationObserver(() => {
+      this.#keep()
+      this.#restoreFocus()
+    })
     this.#observer.observe(this, { childList: true, subtree: true })
     queueMicrotask(() => this.#take())
   }
@@ -78,8 +88,10 @@ export class FileUploadElement extends Base {
       } else files.push(file)
     }
     if (files.length > 0) {
+      const values = files.map(valueOf)
+      values.forEach((value, index) => this.#files.set(value, files[index]))
       this.dispatchEvent(
-        new CustomEvent("add", { bubbles: true, detail: { files } }),
+        new CustomEvent("add", { bubbles: true, detail: { files, values } }),
       )
     }
     if (rejected.length > 0) {
@@ -92,9 +104,40 @@ export class FileUploadElement extends Base {
   #take() {
     const input = this.input
     if (!input?.files?.length || this.hasAttribute("data-hydrating")) return
+    const kept = new Set(this.#files.values())
     const files = [...input.files]
-    input.value = ""
+    if (files.every((file) => kept.has(file))) return
     this.#receive(files)
+    this.#keep()
+  }
+
+  #keep() {
+    const input = this.input
+    if (!input || this.hasAttribute("data-hydrating")) return
+    const values = [...this.querySelectorAll(`${ROWS} ${REMOVE_BUTTON}`)].map(
+      (button) => button.value,
+    )
+    for (const value of this.#listed) {
+      if (values.includes(value)) continue
+      this.#listed.delete(value)
+      this.#files.delete(value)
+    }
+    const files = values.flatMap((value) => {
+      const file = this.#files.get(value)
+      if (!file) return []
+      this.#listed.add(value)
+      return [file]
+    })
+    const current = [...(input.files ?? [])]
+    if (
+      current.length === files.length &&
+      current.every((file, index) => file === files[index])
+    ) {
+      return
+    }
+    const transfer = new DataTransfer()
+    for (const file of files) transfer.items.add(file)
+    input.files = transfer.files
   }
 
   #change(event) {
@@ -102,20 +145,30 @@ export class FileUploadElement extends Base {
   }
 
   #command(event) {
-    if (event.command !== REMOVE || this.hasAttribute("data-hydrating")) return
+    const { command } = event
+    if (
+      (command !== REMOVE && command !== RETRY) ||
+      this.hasAttribute("data-hydrating")
+    ) {
+      return
+    }
     const button = event.source
     if (!button || !this.contains(button)) return
     const rows = [...this.querySelectorAll(ROWS)]
+    const { value } = button
     this.#pending = {
       button,
       count: rows.length,
       index: rows.indexOf(button.closest("li")),
+      value,
     }
     this.dispatchEvent(
-      new CustomEvent("remove", {
-        bubbles: true,
-        detail: { value: button.value },
-      }),
+      command === REMOVE
+        ? new CustomEvent("remove", { bubbles: true, detail: { value } })
+        : new CustomEvent("retry", {
+            bubbles: true,
+            detail: { file: this.#files.get(value), value },
+          }),
     )
   }
 
@@ -128,7 +181,12 @@ export class FileUploadElement extends Base {
     if (pending.button.isConnected) return
     const active = this.ownerDocument.activeElement
     if (active && active !== this.ownerDocument.body) return
-    const row = rows[pending.index] ?? rows.at(-1)
+    const row =
+      rows.find(
+        (row) => row.querySelector(REMOVE_BUTTON)?.value === pending.value,
+      ) ??
+      rows[pending.index] ??
+      rows.at(-1)
     const target = row?.querySelector(REMOVE_BUTTON) ?? this.input
     target?.focus()
   }

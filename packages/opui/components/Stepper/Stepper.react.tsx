@@ -1,8 +1,11 @@
+import type { ComponentType } from "react"
 import { cx } from "../cx"
 import StepperItem from "./StepperItem.react"
 import type { Props } from "./types.react"
 
-export default function Stepper({
+export default function Stepper<
+  Link extends ComponentType<any> = ComponentType<any>,
+>({
   className,
   complete,
   completeLabel,
@@ -13,7 +16,7 @@ export default function Stepper({
   size,
   children,
   ...rest
-}: Props) {
+}: Props<Link>) {
   return (
     <ol
       className={cx([

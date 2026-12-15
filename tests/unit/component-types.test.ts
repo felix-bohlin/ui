@@ -357,6 +357,38 @@ test("as takes a link component with href in React, Solid and Vue, also one with
   >()
 })
 
+test("the link component in as brings its own props in React and Solid, and none without one", () => {
+  type RouterLink = (props: {
+    children?: ReactNode
+    href: string
+    scroll?: boolean
+  }) => ReactNode
+  type SolidRouterLink = SolidComponent<{ end?: boolean; href: string }>
+  expectTypeOf<ButtonReact.Props<RouterLink>["scroll"]>().toEqualTypeOf<
+    boolean | undefined
+  >()
+  expectTypeOf<AvatarReact.Props<RouterLink>>().toHaveProperty("scroll")
+  expectTypeOf<MenuReact.MenuItem<RouterLink>>().toHaveProperty("scroll")
+  expectTypeOf<ButtonSolid.Props<SolidRouterLink>["end"]>().toEqualTypeOf<
+    boolean | undefined
+  >()
+  expectTypeOf<MenuSolid.MenuItem<SolidRouterLink>>().toHaveProperty("end")
+  expectTypeOf<ButtonReact.Props>().not.toHaveProperty("scroll")
+  expectTypeOf<ButtonSolid.Props>().not.toHaveProperty("end")
+  expectTypeOf<{
+    as: RouterLink
+    children: string
+    href: string
+    scroll: boolean
+  }>().toExtend<ButtonReact.Props<RouterLink>>()
+  expectTypeOf<{
+    as: RouterLink
+    children: string
+    href: string
+    scroll: string
+  }>().not.toExtend<ButtonReact.Props<RouterLink>>()
+})
+
 test("a Menu item takes a link component in as in React, Solid and Vue, and nothing in Svelte", () => {
   expectTypeOf<MenuReact.MenuItem["as"]>().toEqualTypeOf<
     ComponentType<any> | undefined

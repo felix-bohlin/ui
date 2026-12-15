@@ -388,6 +388,17 @@ export const frameworkProps = (
   const alias = propsAlias(target, framework)
   if (!alias) return props
   const name = alias.name.text
+  const defaults = (alias.typeParameters ?? []).flatMap((parameter) =>
+    parameter.default
+      ? [[parameter.name.text, parameter.default.getText()] as const]
+      : [],
+  )
+  const withDefaults = (type: string) =>
+    defaults.reduce(
+      (text, [parameter, value]) =>
+        text.replace(new RegExp(`\\b${parameter}\\b`, "g"), value),
+      type,
+    )
 
   const checker = program().getTypeChecker()
   propertiesOf(alias)
@@ -408,7 +419,7 @@ export const frameworkProps = (
         undefined,
         ts.TypeFormatFlags.NoTruncation,
       )
-      props.set(symbol.name, cleanType(type))
+      props.set(symbol.name, cleanType(withDefaults(type)))
     })
   const emits =
     framework === "vue"

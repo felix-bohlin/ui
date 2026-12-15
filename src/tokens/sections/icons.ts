@@ -57,6 +57,10 @@ export default {
       description:
         "An empty star of a `Rating`. An SVG image used as a mask, so only its shape counts and it takes the text color.",
     },
+    "--ui-icon-retry": {
+      description:
+        "The retry button of a failed `FileUpload` file. An SVG image used as a mask, so only its shape counts and it takes the text color.",
+    },
     "--ui-icon-show": {
       description:
         "The `PasswordToggle` while the password is hidden. An SVG image used as a mask, so only its shape counts and it takes the text color.",

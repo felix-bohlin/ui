@@ -17,9 +17,11 @@ export const keywords = ["dropdown", "flyout", "overlay", "panel", "toggletip"]
 
 <Component description={description}>
   <Fragment slot="preamble">
-    A panel that opens on a click, anchored to its trigger. For a list of
-    actions, use a <DocLink href="/components/menu">Menu</DocLink>, and for
-    content on hover, an <DocLink href="/components/anchor">Anchor</DocLink>.
+    A panel that opens on a click, anchored to its trigger. It stays open until
+    a click outside or Esc, so it can hold a form. For a list of actions, use a
+    <DocLink href="/components/menu">Menu</DocLink>, and for content that shows
+    on hover or stays visible, an
+    <DocLink href="/components/anchor">Anchor</DocLink>.
   </Fragment>
 
   <Usage slot="usage">
@@ -30,7 +32,7 @@ export const keywords = ["dropdown", "flyout", "overlay", "panel", "toggletip"]
       A list of actions: use a <DocLink href="/components/menu">Menu</DocLink>.
     </li>
     <li slot="when-not">
-      A preview on hover: use an
+      A preview on hover or a coach mark: use an
       <DocLink href="/components/anchor">Anchor</DocLink>, or a
       <DocLink href="/components/tooltip">Tooltip</DocLink> for a short label.
     </li>

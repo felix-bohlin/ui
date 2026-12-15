@@ -29,9 +29,11 @@ export const keywords = [
 
 <Component description={description} heroAnatomy>
   <Fragment slot="preamble">
-    Floating content next to an element, like a hover card or a coach mark. For
-    a short hint on a control, use a
-    <DocLink href="/components/tooltip">Tooltip</DocLink>.
+    Floating content next to an element, like a hover card or a coach mark. It
+    shows on hover and focus or stays visible, and has no surface of its own.
+    For a short hint on a control, use a
+    <DocLink href="/components/tooltip">Tooltip</DocLink>, and for a panel that
+    opens on a click, a <DocLink href="/components/popover">Popover</DocLink>.
   </Fragment>
 
   <Usage slot="usage">
@@ -45,7 +47,9 @@ export const keywords = [
       A short hint: use a <DocLink href="/components/tooltip">Tooltip</DocLink>.
     </li>
     <li slot="when-not">
-      A list of actions: use a <DocLink href="/components/menu">Menu</DocLink>.
+      Content that opens on a click, like a short form: use a
+      <DocLink href="/components/popover">Popover</DocLink>, or a
+      <DocLink href="/components/menu">Menu</DocLink> for a list of actions.
     </li>
     <li slot="when-not">
       Content that needs an answer: use a

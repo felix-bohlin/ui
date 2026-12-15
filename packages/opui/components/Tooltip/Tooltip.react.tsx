@@ -11,6 +11,7 @@ export default function Tooltip({
 }: Props) {
   return (
     <Anchor
+      as="span"
       className={cx(["ui-tooltip", { "ui-arrow": arrow }, className])}
       positionArea={positionArea}
       {...rest}

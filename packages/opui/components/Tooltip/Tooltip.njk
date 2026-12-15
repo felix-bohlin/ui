@@ -5,6 +5,7 @@
   {%- set rest = props | opuiRest("Tooltip") -%}
   {% call Anchor(opui.merge(
     {
+      as: "span",
       class: ["ui-tooltip", { "ui-arrow": props.arrow }, props.class] | opuiClass,
       positionArea: props.positionArea
     },

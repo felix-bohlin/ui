@@ -4,6 +4,7 @@
   import type { AnchorContentProps as Props } from "./types.svelte"
 
   let {
+    as: Tag = "div",
     class: className,
     id,
     popover,
@@ -21,6 +22,12 @@
     })
 </script>
 
-<span class={["ui-floating", className]} {id} {popover} {...rest}>
+<svelte:element
+  this={Tag}
+  class={["ui-floating", className]}
+  {id}
+  {popover}
+  {...rest}
+>
   {@render children?.()}
-</span>
+</svelte:element>

@@ -72,6 +72,23 @@ interaction(
 )
 
 interaction(
+  "anchor",
+  "Inline",
+  "inline hover content stays in its paragraph and shows on hover",
+  async ({ page, root }) => {
+    const trigger = root.getByRole("link", { name: "top layer" })
+    const definition = root.getByText("whatever their z-index")
+
+    await expect(root.locator("p .ui-floating")).toHaveCount(1)
+    await expect(definition).toBeHidden()
+    await trigger.hover()
+    await expect(definition).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(definition).toBeHidden()
+  },
+)
+
+interaction(
   "accordion",
   "Basics",
   "accordion toggles with click and keyboard",

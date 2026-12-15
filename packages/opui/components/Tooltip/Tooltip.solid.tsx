@@ -8,6 +8,7 @@ export default function Tooltip(props: Props) {
 
   return (
     <Anchor
+      as="span"
       class={["ui-tooltip", { "ui-arrow": props.arrow }, props.class]}
       positionArea={props.positionArea}
       {...rest}

@@ -20,6 +20,7 @@ const hidden = computed(() => dot || hideLabel)
 
 <template>
   <Anchor
+    as="span"
     :class="[
       'ui-badge',
       { 'ui-dot': dot, 'ui-invisible': invisible },
@@ -30,7 +31,7 @@ const hidden = computed(() => dot || hideLabel)
     v-bind="attrs"
   >
     <slot></slot>{{ " "
-    }}<AnchorContent>
+    }}<AnchorContent as="span">
       <span class="ui-indicator">
         <template v-if="hidden">
           <span v-if="!dot && $slots.indicator" aria-hidden="true">

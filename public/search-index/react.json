@@ -100,6 +100,13 @@
     "url": "/react/components/anchor/#link-preview"
   },
   {
+    "id": "component-anchor-react-in-a-paragraph",
+    "title": "In a paragraph",
+    "page": "Anchor",
+    "category": "Component",
+    "url": "/react/components/anchor/#in-a-paragraph"
+  },
+  {
     "id": "component-anchor-react-keyboard-support",
     "title": "Keyboard support",
     "page": "Anchor",
@@ -4910,7 +4917,7 @@
     "id": "api-anchor-content-react",
     "title": "Anchor content API",
     "description": "Reference for Anchor content React component.",
-    "api": "AnchorContent The floating content. id The id the trigger's `interestfor` points to. Required with `popover`. popover Shows the content on hover and focus of a trigger with `interestfor`. Without it, the content always shows.",
+    "api": "AnchorContent The floating content. as The element to render. Use `\"span\"` in an `Anchor` that is a `\"span\"`, with inline content only: a block such as a `Card` ends the paragraph around it. id The id the trigger's `interestfor` points to. Required with `popover`. popover Shows the content on hover and focus of a trigger with `interestfor`. Without it, the content always shows.",
     "category": "API",
     "url": "/react/api/#anchor-content"
   },
@@ -4918,7 +4925,7 @@
     "id": "api-anchor-react",
     "title": "Anchor API",
     "description": "Reference for Anchor React component.",
-    "api": "Anchor Container element. Scopes the anchor to its content. The content the floating content is anchored to. The floating content. positionArea Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
+    "api": "Anchor Container element. Scopes the anchor to its content. The content the floating content is anchored to. The floating content. as The element to render. Use `\"span\"` in a paragraph, a button or a label, which only hold inline content, with an `AnchorContent` that is a `\"span\"` too. positionArea Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
     "category": "API",
     "url": "/react/api/#anchor"
   },

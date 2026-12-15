@@ -14,6 +14,7 @@
 </script>
 
 <Anchor
+  as="span"
   class={["ui-tooltip", { "ui-arrow": arrow }, className]}
   {positionArea}
   {...rest}

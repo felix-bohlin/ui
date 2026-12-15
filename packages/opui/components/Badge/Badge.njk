@@ -8,6 +8,7 @@
   {%- set hidden = props.dot or props.hideLabel -%}
   {% call Anchor(opui.merge(
     {
+      as: "span",
       class: [
         "ui-badge",
         { "ui-dot": props.dot, "ui-invisible": props.invisible },
@@ -19,7 +20,7 @@
     rest
   )) %}
     {{ caller() if caller }}
-    {% call AnchorContent({}) %}
+    {% call AnchorContent({ as: "span" }) %}
       <span class="ui-indicator">{% if hidden %}
           {% if not props.dot and indicatorSlot %}<span aria-hidden="true">
             {{- indicatorSlot }}</span>{% endif %}

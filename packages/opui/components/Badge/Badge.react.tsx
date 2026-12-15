@@ -19,6 +19,7 @@ export default function Badge({
 
   return (
     <Anchor
+      as="span"
       className={cx([
         "ui-badge",
         { "ui-dot": dot, "ui-invisible": invisible },
@@ -29,7 +30,7 @@ export default function Badge({
       {...rest}
     >
       {children}{" "}
-      <AnchorContent>
+      <AnchorContent as="span">
         <span className="ui-indicator">
           {hidden && (
             <>

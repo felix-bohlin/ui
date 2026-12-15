@@ -517,6 +517,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `theme.base.css` is in the `theme.base` layer instead of `theme`, so overrides in `@layer theme` or `@layer theme.custom` beat the defaults wherever they load.
 - `theme.base.css` control and chip sizes are in `rem` (`1.75rem`, `2rem`, `2.5rem` and `3rem`, and `1.5rem` for the x-small chip) instead of `px`, like the choice, switch and icon sizes, so the whole size scale follows the root font size. At the default 16px the sizes are the same, except `--ui-control-size-large`, which is 48px instead of 46px, so large buttons, fields, toggles and selects grow by 2px.
 - `theme.base.css` prints the light scheme: in print, `html`, `.ui-light` and `.ui-dark` set `--ui-color-scheme` and `color-scheme` to `light`, so a page shown in dark mode, by `.ui-dark` or by the OS preference, prints dark text on white paper instead of the dark scheme's pale text.
+- `theme.base.css` `--ui-surface-filled` is halfway between `--ui-gray-3` and `--ui-gray-4` in light mode instead of `--ui-gray-4`, so a `List`, table headers, footers and hovered rows and `.ui-filled` dividers, progress bars and range tracks stand as far from a light page as from a dark one.
 
 ### Fixed
 

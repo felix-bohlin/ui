@@ -14,8 +14,10 @@
     items,
     label,
     multiple,
+    name,
     progressLabel = "Uploading {label}",
     removeLabel = "Remove {label}",
+    retryLabel = "Retry {label}",
     status,
     ...rest
   }: Props = $props()
@@ -44,6 +46,7 @@
           {disabled}
           id={inputId}
           multiple={multiple || undefined}
+          {name}
           type="file"
         />
         <span class="ui-button ui-outlined">{label}</span>
@@ -75,6 +78,24 @@
                   popovertarget={`${inputId}-description-${index}`}
                   type="button"
                 ></button>
+              {/if}
+              {#if item.state === "error" && item.retry}
+                <Button
+                  aria-label={retryLabel.replace("{label}", item.label)}
+                  command="--retry"
+                  commandfor={inputId}
+                  round
+                  size="small"
+                  value={item.value}
+                >
+                  <svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="32"
+                    height="32"
+                    viewBox="0 0 32 32"
+                  ></svg>
+                </Button>
               {/if}
             </div>
             <div class="ui-text">

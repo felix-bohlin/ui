@@ -2,6 +2,7 @@ import type {
   AddDetail,
   RejectDetail,
   RemoveDetail,
+  RetryDetail,
 } from "../components/FileUpload/types"
 import type { ReactionDetail } from "../components/Reactions/types"
 import type { SortDetail } from "../components/SortableTable/types"
@@ -35,6 +36,10 @@ declare module "svelte/elements" {
         | null
       onremove?:
         | EventHandler<CustomEvent<RemoveDetail>, HTMLElement>
+        | undefined
+        | null
+      onretry?:
+        | EventHandler<CustomEvent<RetryDetail>, HTMLElement>
         | undefined
         | null
     }

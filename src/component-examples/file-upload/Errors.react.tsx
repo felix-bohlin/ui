@@ -13,9 +13,10 @@ export default function Errors() {
           value: "kinga",
         },
         {
-          description: "The connection dropped. Remove it and choose it again.",
+          description: "The connection dropped.",
           label: "adam-groove.png",
           preview: "/photos/adam-groove.png",
+          retry: true,
           state: "error",
           value: "adam",
         },

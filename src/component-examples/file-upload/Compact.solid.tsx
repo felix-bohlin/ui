@@ -22,6 +22,14 @@ export default function Compact() {
             value: "adam",
           },
           {
+            description: "The connection dropped.",
+            label: "kinga-neck.png",
+            preview: "/photos/kinga-headstock.png",
+            retry: true,
+            state: "error",
+            value: "neck",
+          },
+          {
             description: "This photo is larger than 10 MB.",
             label: "scott-humbucker.png",
             preview: "/photos/scott-humbucker.png",
@@ -36,7 +44,7 @@ export default function Compact() {
         ]}
         label="Choose photos"
         multiple
-        status="1 photo didn't upload."
+        status="2 photos didn't upload."
       />
     </div>
   )

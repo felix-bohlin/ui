@@ -14,11 +14,20 @@ import { FileUpload } from "opui-css/vue"
         state: 'uploading',
         value: 'kinga',
       },
+      {
+        description: 'Anslutningen bröts.',
+        label: 'adam-groove.png',
+        preview: '/photos/adam-groove.png',
+        retry: true,
+        state: 'error',
+        value: 'adam',
+      },
     ]"
     label="Välj foton"
     lang="sv"
     multiple
     progressLabel="Laddar upp {label}"
     removeLabel="Ta bort {label} från listan"
+    retryLabel="Försök igen med {label}"
   />
 </template>

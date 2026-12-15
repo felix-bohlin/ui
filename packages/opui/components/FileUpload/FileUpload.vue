@@ -15,8 +15,10 @@ const {
   items,
   label,
   multiple,
+  name,
   progressLabel = "Uploading {label}",
   removeLabel = "Remove {label}",
+  retryLabel = "Retry {label}",
   status,
 } = defineProps<Props>()
 const emit = defineEmits<Emits>()
@@ -39,6 +41,7 @@ const descriptionId = computed(() =>
     @add="emit('add', $event)"
     @reject="emit('reject', $event)"
     @remove="emit('remove', $event)"
+    @retry="emit('retry', $event)"
     data-hydrating=""
     v-hydrated
   >
@@ -52,6 +55,7 @@ const descriptionId = computed(() =>
             :disabled="disabled"
             :id="inputId"
             :multiple="multiple || undefined"
+            :name="name"
             type="file"
           />
           <span class="ui-button ui-outlined">{{ label }}</span>
@@ -80,7 +84,25 @@ const descriptionId = computed(() =>
               :aria-labelledby="`${inputId}-label-${index} ${inputId}-description-${index}`"
               :popovertarget="`${inputId}-description-${index}`"
               type="button"
-            ></button>
+            ></button
+            >{{ " "
+            }}<Button
+              v-if="item.state === 'error' && item.retry"
+              :aria-label="retryLabel.replace('{label}', item.label)"
+              command="--retry"
+              :commandfor="inputId"
+              round
+              size="small"
+              :value="item.value"
+            >
+              <svg
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                width="32"
+                height="32"
+                viewBox="0 0 32 32"
+              ></svg>
+            </Button>
           </div>
           <div class="ui-text">
             <p dir="auto" :id="`${inputId}-label-${index}`">{{ item.label }}</p>

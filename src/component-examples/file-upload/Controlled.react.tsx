@@ -7,6 +7,7 @@ export default function Controlled() {
   const [items, setItems] = useState<FileUploadItem[]>([])
   const [status, setStatus] = useState("")
   const count = useRef(0)
+  const failing = useRef(new Set<string>())
   const uploads = useRef(new Map<string, ReturnType<typeof setInterval>>())
 
   useEffect(() => {
@@ -14,26 +15,38 @@ export default function Controlled() {
     return () => timers.forEach((timer) => clearInterval(timer))
   }, [])
 
-  const upload = (file: File) => {
-    const value = `photo-${++count.current}`
-    const preview = URL.createObjectURL(file)
+  const update = (value: string, change: Partial<FileUploadItem>) =>
+    setItems((items) =>
+      items.map((item) =>
+        item.value === value ? { ...item, ...change } : item,
+      ),
+    )
+
+  const upload = (file: File, value: string) => {
     let progress = 0
-    setItems((items) => [
-      ...items,
-      { label: file.name, preview, progress, state: "uploading", value },
-    ])
+    update(value, {
+      description: undefined,
+      progress,
+      retry: false,
+      state: "uploading",
+    })
     uploads.current.set(
       value,
       setInterval(() => {
         progress += 0.1
+        if (progress >= 0.5 && failing.current.has(value)) {
+          failing.current.delete(value)
+          clearInterval(uploads.current.get(value))
+          update(value, {
+            description: "The connection dropped.",
+            retry: true,
+            state: "error",
+          })
+          setStatus(`${file.name} didn't upload.`)
+          return
+        }
         const done = progress >= 1
-        setItems((items) =>
-          items.map((item) =>
-            item.value === value
-              ? { ...item, progress, state: done ? "complete" : "uploading" }
-              : item,
-          ),
-        )
+        update(value, { progress, state: done ? "complete" : "uploading" })
         if (!done) return
         clearInterval(uploads.current.get(value))
         setStatus(`${file.name} is uploaded.`)
@@ -49,7 +62,23 @@ export default function Controlled() {
       items={items}
       label="Choose photos"
       multiple
-      onAdd={(event) => event.detail.files.forEach(upload)}
+      name="photos"
+      onAdd={(event) => {
+        const { files, values } = event.detail
+        setItems((items) => [
+          ...items,
+          ...files.map((file, index) => ({
+            label: file.name,
+            preview: URL.createObjectURL(file),
+            state: "queued" as const,
+            value: values[index],
+          })),
+        ])
+        files.forEach((file, index) => {
+          if (++count.current === 2) failing.current.add(values[index])
+          upload(file, values[index])
+        })
+      }}
       onReject={(event) =>
         setStatus(
           event.detail.rejected
@@ -60,10 +89,15 @@ export default function Controlled() {
       onRemove={(event) => {
         const { value } = event.detail
         clearInterval(uploads.current.get(value))
+        failing.current.delete(value)
         URL.revokeObjectURL(
           items.find((item) => item.value === value)?.preview ?? "",
         )
         setItems(items.filter((item) => item.value !== value))
+      }}
+      onRetry={(event) => {
+        const { file, value } = event.detail
+        if (file) upload(file, value)
       }}
       status={status}
     />

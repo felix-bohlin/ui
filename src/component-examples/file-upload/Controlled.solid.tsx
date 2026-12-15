@@ -5,31 +5,44 @@ import { FileUpload, type FileUploadItem } from "opui-css/solid"
 export default function Controlled() {
   const [items, setItems] = createSignal<FileUploadItem[]>([])
   const [status, setStatus] = createSignal("")
+  const failing = new Set<string>()
   const uploads = new Map<string, ReturnType<typeof setInterval>>()
   let count = 0
 
   onCleanup(() => uploads.forEach((timer) => clearInterval(timer)))
 
-  const upload = (file: File) => {
-    const value = `photo-${++count}`
-    const preview = URL.createObjectURL(file)
+  const update = (value: string, change: Partial<FileUploadItem>) =>
+    setItems((items) =>
+      items.map((item) =>
+        item.value === value ? { ...item, ...change } : item,
+      ),
+    )
+
+  const upload = (file: File, value: string) => {
     let progress = 0
-    setItems((items) => [
-      ...items,
-      { label: file.name, preview, progress, state: "uploading", value },
-    ])
+    update(value, {
+      description: undefined,
+      progress,
+      retry: false,
+      state: "uploading",
+    })
     uploads.set(
       value,
       setInterval(() => {
         progress += 0.1
+        if (progress >= 0.5 && failing.has(value)) {
+          failing.delete(value)
+          clearInterval(uploads.get(value))
+          update(value, {
+            description: "The connection dropped.",
+            retry: true,
+            state: "error",
+          })
+          setStatus(`${file.name} didn't upload.`)
+          return
+        }
         const done = progress >= 1
-        setItems((items) =>
-          items.map((item) =>
-            item.value === value
-              ? { ...item, progress, state: done ? "complete" : "uploading" }
-              : item,
-          ),
-        )
+        update(value, { progress, state: done ? "complete" : "uploading" })
         if (!done) return
         clearInterval(uploads.get(value))
         setStatus(`${file.name} is uploaded.`)
@@ -45,7 +58,23 @@ export default function Controlled() {
       items={items()}
       label="Choose photos"
       multiple
-      onAdd={(event) => event.detail.files.forEach(upload)}
+      name="photos"
+      onAdd={(event) => {
+        const { files, values } = event.detail
+        setItems((items) => [
+          ...items,
+          ...files.map((file, index) => ({
+            label: file.name,
+            preview: URL.createObjectURL(file),
+            state: "queued" as const,
+            value: values[index],
+          })),
+        ])
+        files.forEach((file, index) => {
+          if (++count === 2) failing.add(values[index])
+          upload(file, values[index])
+        })
+      }}
       onReject={(event) =>
         setStatus(
           event.detail.rejected
@@ -56,10 +85,15 @@ export default function Controlled() {
       onRemove={(event) => {
         const { value } = event.detail
         clearInterval(uploads.get(value))
+        failing.delete(value)
         URL.revokeObjectURL(
           items().find((item) => item.value === value)?.preview ?? "",
         )
         setItems((items) => items.filter((item) => item.value !== value))
+      }}
+      onRetry={(event) => {
+        const { file, value } = event.detail
+        if (file) upload(file, value)
       }}
       status={status()}
     />

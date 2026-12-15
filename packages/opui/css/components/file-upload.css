@@ -141,7 +141,7 @@
           object-fit: cover;
         }
 
-        & > button {
+        & > button[popovertarget] {
           background-color: oklch(from var(--ui-critical) l c h / 75%);
           border: 0;
           cursor: pointer;
@@ -172,6 +172,31 @@
 
           @media print {
             print-color-adjust: exact;
+          }
+        }
+
+        /* Retry, centered on the preview away from the remove button */
+        & > .ui-button {
+          --_bg-color: var(--ui-surface);
+
+          block-size: var(--_size);
+          inline-size: var(--_size);
+          inset: 0;
+          margin: auto;
+          outline-offset: var(--ui-focus-ring-inset);
+          position: absolute;
+
+          & > svg:empty {
+            background-color: currentColor;
+            mask: var(--ui-icon-retry) center / contain no-repeat;
+
+            @media (forced-colors: active) {
+              background-color: ButtonText;
+            }
+
+            @media print {
+              print-color-adjust: exact;
+            }
           }
         }
       }
@@ -271,8 +296,19 @@
           border-radius: var(--ui-radius);
           inline-size: 100%;
 
-          & > button {
+          & > button[popovertarget] {
             visibility: visible;
+          }
+
+          &:has(> .ui-button) > button[popovertarget]::before {
+            content: none;
+          }
+
+          /* Centered below the remove button, so the two don't touch */
+          & > .ui-button {
+            inset-block-start: calc(
+              var(--ui-space-1) + var(--ui-button-size-x-small)
+            );
           }
         }
 

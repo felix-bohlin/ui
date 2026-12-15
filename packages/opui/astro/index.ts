@@ -166,6 +166,7 @@ export type {
   RejectDetail,
   RejectedFile,
   RemoveDetail,
+  RetryDetail,
 } from "../components/FileUpload/types"
 export type { Props as FileUploadProps } from "../components/FileUpload/types.astro"
 export type { Props as FormProps } from "../components/Form/types.astro"

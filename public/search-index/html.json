@@ -100,6 +100,13 @@
     "url": "/html/components/anchor/#link-preview"
   },
   {
+    "id": "component-anchor-html-in-a-paragraph",
+    "title": "In a paragraph",
+    "page": "Anchor",
+    "category": "Component",
+    "url": "/html/components/anchor/#in-a-paragraph"
+  },
+  {
     "id": "component-anchor-html-keyboard-support",
     "title": "Keyboard support",
     "page": "Anchor",

@@ -2,7 +2,7 @@
 
 A popover list of actions or links.
 
-- CSS: `opui-css/css/components/menu.css` and `opui-css/css/components/list.css`.
+- CSS: `opui-css/css/components/menu.css`, `opui-css/css/components/list.css` and `opui-css/css/components/popover.css`.
 - Full docs with every example: [HTML](https://opui.dev/html/components/menu.md), [Astro](https://opui.dev/astro/components/menu.md), [Nunjucks](https://opui.dev/nunjucks/components/menu.md), [React](https://opui.dev/react/components/menu.md), [Solid](https://opui.dev/solid/components/menu.md), [Svelte](https://opui.dev/svelte/components/menu.md), [Vue](https://opui.dev/vue/components/menu.md).
 
 ## Menu
@@ -19,7 +19,7 @@ A popover list of actions or links.
 
 ### Props and modifiers
 
-- `align`: `"end"` (`.ui-align-end`), `"start"` (default). Which edge of the trigger the menu lines up with.
+- `align`: `"center"` (`.ui-align-center`), `"end"` (`.ui-align-end`), `"start"` (default). Which edge of the trigger the menu lines up with. `center` centers it on the trigger.
 - Anchor position area (HTML): `--ui-anchor-position-area`, default `"self-block-end span-self-inline-end"`. Any valid `position-area` value. Overrides the side and alignment classes. The `self-` keywords follow the menu's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.
 - `bordered`: `boolean`, `.ui-bordered`. Adds a border between the items.
 - `dense`: `boolean`, `.ui-dense`. Packs the items tighter.
@@ -71,25 +71,18 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 ### menu.css
 
 - `--_bg-color`: The background. Default: `--ui-surface-overlay`, then `--ui-surface-raised`.
-- `--_bg-image`: The image over the background, such as a gradient. Default: `--ui-surface-image-raised`, then `none`.
-- `--_border-color`: The edge color. Default: `--ui-border-color-raised`, then `--ui-border-color`.
-- `--_border-width`: The border width. Default: `--ui-border-width`.
 - `--_divider-border-color`: Color of the item separators. Default: `--ui-border-color`.
 - `--_divider-gap`: Room the lines between items take, with the line in its middle. Smaller in `.ui-dense`. Default: `calc(2 * var(--ui-menu-divider-gap, var(--ui-list-divider-gap, var(--ui-space-2))))`.
 - `--_item-min-block-size`: Least height of the items. Default: `--ui-menu-item-size`, then `--ui-list-item-size`, then `--ui-control-size`.
 - `--_item-padding-block`: Vertical padding of the items. Default: `--ui-menu-item-padding-block`, then `--ui-list-item-padding-block`, then `--ui-space-2`.
-- `--_max-block-size`: Maximum height. Default: `60dvb`.
-- `--_min-block-size`: Height a popover menu keeps when space is tight, unless its content is shorter. Needs `calc-size()`. Default: `min(12rem, 40dvb)`.
+- `--_min-block-size`: Height a popover menu keeps when space is tight, unless its content is shorter. Needs `calc-size()`.
 - `--_min-inline-size`: Minimum width. A popover menu is also at least as wide as its invoker. Default: `--ui-menu-min-inline-size`, then `12rem`.
-- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
-- `--_offset`: Gap between a popover menu and its invoker. Default: `--ui-space-1`.
 - `--_padding-block`: Vertical padding of the menu, which also places its scroll shadows. Default: `--ui-menu-padding-block`, then `--ui-space-1`.
 - `--_padding-inline`: Horizontal padding between the edge of the menu and its items. Default: `--ui-menu-padding-inline`, then `0px`.
 - `--_radius`: The corner radius. Default: `--ui-menu-radius`, then `--ui-radius`.
 - `--_scroll-shadow`: The shadow at an edge of a scrolling menu with more beyond it. Default: `--ui-shadow-scroll`.
-- `--_shadow`: The shadow. Default: `--ui-shadow-overlay`.
 
-Outputs: `--_duration`, `--_ease`, `--_ease-move`, `--_fit-max-block-size`, `--_hover-bg-color`, `--_hover-text-color`, `--_margin-block`, `--_margin-inline`, `--_position-area`, `--_selected-shadow`, `--_side` and `--_span`.
+Outputs: `--_hover-bg-color`, `--_hover-text-color` and `--_selected-shadow`.
 
 ### list.css
 
@@ -117,6 +110,23 @@ Outputs: `--_duration`, `--_ease`, `--_ease-move`, `--_fit-max-block-size`, `--_
 - `--_start-video-size`: Height of a video in `.ui-start`, which keeps a 16:9 ratio. Default: `4rem`.
 
 Outputs: `--_font-size`, `--_icon-size`, `--_item-duration`, `--_selected-indicator-offset`, `--_selected-shadow` and `--_size`.
+
+### popover.css
+
+- `--_bg-color`: The background. Default: `--ui-surface-overlay`, then `--ui-surface-raised`.
+- `--_bg-image`: The image over the background, such as a gradient. Default: `--ui-surface-image-raised`, then `none`.
+- `--_border-color`: The edge color. Default: `--ui-border-color-raised`, then `--ui-border-color`.
+- `--_border-width`: The border width. Default: `--ui-border-width`.
+- `--_max-block-size`: Maximum height. Default: `60dvb`.
+- `--_max-inline-size`: Maximum width, capped to the viewport minus `--_offset` at both ends. Default: `24rem`.
+- `--_min-block-size`: Height it keeps when space is tight, unless its content is shorter. Needs `calc-size()`. Default: `min(12rem, 40dvb)`.
+- `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
+- `--_offset`: Gap between the popover and its trigger. Default: `--ui-space-1`.
+- `--_padding`: Padding around the content. Default: `--ui-space-3`.
+- `--_radius`: The corner radius. Default: `--ui-radius`.
+- `--_shadow`: The shadow. Default: `--ui-shadow-overlay`.
+
+Outputs: `--_duration`, `--_ease`, `--_ease-move`, `--_fit-max-block-size`, `--_margin-block`, `--_margin-inline`, `--_position-area`, `--_side` and `--_span`.
 
 ## Theme tokens
 

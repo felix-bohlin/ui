@@ -34,6 +34,7 @@ Each component reference covers HTML, Astro, Nunjucks, React, Solid, Svelte and 
 | Meter | `meter.md` | A bar on the native meter element, for a value in a known range, like disk usage or a poll option's share. |
 | Number field | `number-field.md` | A number input in a Field with step buttons that step the value down and up, for amounts like a quantity. |
 | One-time code | `one-time-code.md` | A one-time password (OTP) field: one input drawn as a box per character, with paste and SMS autofill. |
+| Popover | `popover.md` | A panel that opens on a click and sits next to the button that opened it. |
 | Progress | `progress.md` | A progress bar on the native progress element, for a task that reports how far along it is, or one that doesn't. |
 | Radio | `radio.md` | Radio buttons for picking one option from a few, with sizes, cards and an invalid state. |
 | Range | `range.md` | A slider for picking a number by moving a thumb along a track. |

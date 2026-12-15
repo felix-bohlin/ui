@@ -707,15 +707,14 @@
       "--ui-surface-overlay",
       "--ui-surface-raised"
     ],
-    "--_bg-image": [
-      "--ui-surface-image-raised",
-      "none"
-    ],
     "--_max-block-size": [
       "40dvb"
     ],
-    "--_offset": [
-      "--ui-space-1"
+    "--_radius": [
+      "--ui-menu-radius",
+      "--ui-field-radius",
+      "--ui-control-radius",
+      "--ui-radius"
     ]
   },
   "control-group": {
@@ -1072,6 +1071,9 @@
     "--_bg-color": [
       "--ui-surface"
     ],
+    "--_border-color": [
+      "--ui-critical"
+    ],
     "--_description-max-inline-size": [
       "16rem"
     ],
@@ -1090,6 +1092,9 @@
     "--_item-size": [
       "4.75rem"
     ],
+    "--_margin-inline": [
+      "--ui-space-2"
+    ],
     "--_motion": [
       "--ui-motion"
     ],
@@ -1101,6 +1106,9 @@
     ],
     "--_size": [
       "--ui-button-size-x-small"
+    ],
+    "--_span": [
+      "span-all"
     ]
   },
   "form": {
@@ -1253,31 +1261,11 @@
       "--ui-surface-overlay",
       "--ui-surface-raised"
     ],
-    "--_bg-image": [
-      "--ui-surface-image-raised",
-      "none"
-    ],
-    "--_border-color": [
-      "--ui-border-color-raised",
-      "--ui-border-color"
-    ],
-    "--_border-width": [
-      "--ui-border-width"
-    ],
     "--_divider-border-color": [
       "--ui-border-color"
     ],
     "--_divider-gap": [
       "calc(2 * var(--ui-menu-divider-gap, var(--ui-list-divider-gap, var(--ui-space-2))))"
-    ],
-    "--_duration": [
-      "calc(var(--ui-duration-slow) * var(--_motion))"
-    ],
-    "--_ease": [
-      "--ui-ease-exit"
-    ],
-    "--_fit-max-block-size": [
-      "min(var(--_max-block-size), calc(100% - 2 * var(--_offset)))"
     ],
     "--_hover-bg-color": [
       "oklch(from var(--ui-palette-accent) l c h / var(--ui-state-hover-alpha-accent))"
@@ -1295,27 +1283,9 @@
       "--ui-list-item-padding-block",
       "--ui-space-2"
     ],
-    "--_margin-block": [
-      "--_offset"
-    ],
-    "--_margin-inline": [
-      "0"
-    ],
-    "--_max-block-size": [
-      "60dvb"
-    ],
-    "--_min-block-size": [
-      "min(12rem, 40dvb)"
-    ],
     "--_min-inline-size": [
       "--ui-menu-min-inline-size",
       "12rem"
-    ],
-    "--_motion": [
-      "--ui-motion"
-    ],
-    "--_offset": [
-      "--ui-space-1"
     ],
     "--_padding-block": [
       "--ui-menu-padding-block",
@@ -1324,9 +1294,6 @@
     "--_padding-inline": [
       "--ui-menu-padding-inline",
       "0px"
-    ],
-    "--_position-area": [
-      "var(--_side) var(--_span)"
     ],
     "--_radius": [
       "--ui-menu-radius",
@@ -1337,15 +1304,6 @@
     ],
     "--_selected-shadow": [
       "none"
-    ],
-    "--_shadow": [
-      "--ui-shadow-overlay"
-    ],
-    "--_side": [
-      "self-block-end"
-    ],
-    "--_span": [
-      "span-self-inline-end"
     ]
   },
   "message": {
@@ -1431,6 +1389,71 @@
     ],
     "--_max-cell-size": [
       "round(max(var(--_size) * 1.2, var(--_font-size) * 1.6), var(--ui-space-2))"
+    ]
+  },
+  "popover": {
+    "--_bg-color": [
+      "--ui-surface-overlay",
+      "--ui-surface-raised"
+    ],
+    "--_bg-image": [
+      "--ui-surface-image-raised",
+      "none"
+    ],
+    "--_border-color": [
+      "--ui-border-color-raised",
+      "--ui-border-color"
+    ],
+    "--_border-width": [
+      "--ui-border-width"
+    ],
+    "--_duration": [
+      "calc(var(--ui-duration-slow) * var(--_motion))"
+    ],
+    "--_ease": [
+      "--ui-ease-exit"
+    ],
+    "--_fit-max-block-size": [
+      "min(var(--_max-block-size), calc(100% - 2 * var(--_offset)))"
+    ],
+    "--_margin-block": [
+      "--_offset"
+    ],
+    "--_margin-inline": [
+      "0"
+    ],
+    "--_max-block-size": [
+      "60dvb"
+    ],
+    "--_max-inline-size": [
+      "24rem"
+    ],
+    "--_min-block-size": [
+      "min(12rem, 40dvb)"
+    ],
+    "--_motion": [
+      "--ui-motion"
+    ],
+    "--_offset": [
+      "--ui-space-1"
+    ],
+    "--_padding": [
+      "--ui-space-3"
+    ],
+    "--_position-area": [
+      "var(--_side) var(--_span)"
+    ],
+    "--_radius": [
+      "--ui-radius"
+    ],
+    "--_shadow": [
+      "--ui-shadow-overlay"
+    ],
+    "--_side": [
+      "self-block-end"
+    ],
+    "--_span": [
+      "span-self-inline-end"
     ]
   },
   "progress": {

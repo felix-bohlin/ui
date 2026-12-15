@@ -42,6 +42,15 @@
   commandfor: "menu-placement-5",
   variant: "outlined"
 }) %}
+  Align center
+{% endcall %}
+{{ Menu({ align: "center", id: "menu-placement-5", items: items }) }}
+
+{% call Button({
+  command: "toggle-popover",
+  commandfor: "menu-placement-6",
+  variant: "outlined"
+}) %}
   Align end
 {% endcall %}
-{{ Menu({ align: "end", id: "menu-placement-5", items: items }) }}
+{{ Menu({ align: "end", id: "menu-placement-6", items: items }) }}

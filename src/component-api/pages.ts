@@ -64,6 +64,8 @@ export const pages = {
   combobox: {
     base: "field",
     fallbacks: {
+      "calc-size":
+        "Without `calc-size()`, a list that doesn't fit under the field flips above it, instead of shrinking to the space it has.",
       "display-animation":
         "Without display animation, the list closes without fading.",
       overlay:
@@ -159,6 +161,12 @@ export const pages = {
   "file-upload": {
     fallbacks: {
       attr: "Without typed `attr()` nothing changes: only a round `Progress` reads it, and a file's progress is a bar.",
+      "calc-size":
+        "Without `calc-size()`, a failed file's message that doesn't fit under its preview flips above it, instead of shrinking to the space it has.",
+      "display-animation":
+        "Without display animation nothing changes: a failed file's message closes at once in every browser.",
+      overlay:
+        "Without `overlay` nothing changes: a failed file's message closes at once in every browser.",
     },
     title: "File upload",
   },
@@ -222,6 +230,18 @@ export const pages = {
         "Without `reading-flow` nothing changes: a one-time code has no parts before its input.",
     },
     title: "One-time code",
+  },
+  popover: {
+    examples: ["Basics"],
+    fallbacks: {
+      "calc-size":
+        "Without `calc-size()`, a popover that doesn't fit on its side of the trigger flips to the other side, instead of shrinking to the space it has.",
+      "display-animation":
+        "Without display animation, the popover disappears at once instead of fading out.",
+      overlay:
+        "Without `overlay`, the popover disappears at once instead of fading out, even in a browser that animates `display`.",
+    },
+    title: "Popover",
   },
   progress: {
     examples: ["Indeterminate"],

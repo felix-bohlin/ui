@@ -56,6 +56,7 @@ export { default as MessageList } from "../components/Message/MessageList.astro"
 export { default as Meter } from "../components/Meter/Meter.astro"
 export { default as OneTimeCode } from "../components/OneTimeCode/OneTimeCode.astro"
 export { default as PasswordToggle } from "../components/PasswordToggle/PasswordToggle.astro"
+export { default as Popover } from "../components/Popover/Popover.astro"
 export { default as Progress } from "../components/Progress/Progress.astro"
 export { default as Radio } from "../components/Radio/Radio.astro"
 export { default as RadioInput } from "../components/Radio/RadioInput.astro"
@@ -183,6 +184,7 @@ export type {
 export type { Props as MeterProps } from "../components/Meter/types.astro"
 export type { Props as OneTimeCodeProps } from "../components/OneTimeCode/types.astro"
 export type { Props as PasswordToggleProps } from "../components/PasswordToggle/types.astro"
+export type { Props as PopoverProps } from "../components/Popover/types.astro"
 export type { Props as ProgressProps } from "../components/Progress/types.astro"
 export type {
   RadioInputProps,

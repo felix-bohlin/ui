@@ -6,6 +6,11 @@ export default {
       "Background of a remove button in the compact row, which lies over the preview: the `Button` property.",
     kind: "output",
   },
+  "--_border-color": {
+    description:
+      "Border color of a failed file's message when the compact row opens it as a popover: the `Popover` property.",
+    kind: "output",
+  },
   "--_description-max-inline-size": {
     description:
       "The widest a failed file's message gets when the compact row opens it as a popover.",
@@ -34,6 +39,11 @@ export default {
       "Width and height of the add tile and of each preview in the compact row.",
     kind: "input",
   },
+  "--_margin-inline": {
+    description:
+      "Space between a failed file's message and the sides of the window when the compact row opens it as a popover: the `Popover` property.",
+    kind: "output",
+  },
   "--_motion": {
     description: "Motion multiplier for the drop zone's highlight.",
     kind: "input",
@@ -50,6 +60,11 @@ export default {
   "--_size": {
     description:
       "Size of a remove button in the compact row: the `Button` property.",
+    kind: "output",
+  },
+  "--_span": {
+    description:
+      "`span-all`, which centers a failed file's message on its preview when the compact row opens it as a popover: the `Popover` property.",
     kind: "output",
   },
 } satisfies CustomProperties

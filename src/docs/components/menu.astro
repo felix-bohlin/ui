@@ -12,14 +12,14 @@ import { ListItem as UIListItem, Menu as UIMenu } from "opui-css/astro"
 
 export const description = "A popover list of actions or links."
 
-export const keywords = ["actions", "context menu", "dropdown", "popover"]
+export const keywords = ["actions", "context menu", "dropdown"]
 ---
 
 <Component description={description} heroAnatomy>
   <Fragment slot="preamble">
-    A popover <DocLink href="/components/list">List</DocLink> of actions and
-    links. To pick a value, use a
-    <DocLink href="/components/select">Select</DocLink>.
+    A <DocLink href="/components/popover">Popover</DocLink> with a
+    <DocLink href="/components/list">List</DocLink> of actions and links. To
+    pick a value, use a <DocLink href="/components/select">Select</DocLink>.
   </Fragment>
 
   <Fragment slot="anatomy">
@@ -97,8 +97,10 @@ export const keywords = ["actions", "context menu", "dropdown", "popover"]
       <DocLink href="/components/button">Buttons</DocLink>.
     </li>
     <li slot="when-not">
-      Rich content: use an <DocLink href="/components/anchor">Anchor</DocLink>
-      or a <DocLink href="/components/dialog">Dialog</DocLink>.
+      Rich content or a short form: use a
+      <DocLink href="/components/popover">Popover</DocLink>, an
+      <DocLink href="/components/anchor">Anchor</DocLink> hover card or a
+      <DocLink href="/components/dialog">Dialog</DocLink>.
     </li>
   </Usage>
 
@@ -254,7 +256,8 @@ export const keywords = ["actions", "context menu", "dropdown", "popover"]
       >
       <Fragment slot="html"
         >Below by default. Use a side class, like <code>.ui-inline-end</code>,
-        and <code>.ui-align-end</code>.</Fragment
+        and <code>.ui-align-center</code> or <code>.ui-align-end</code
+        >.</Fragment
       >
     </Conditional>
     <AutoExample name="Placement" row centered />

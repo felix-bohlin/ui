@@ -1853,7 +1853,7 @@
     "id": "component-menu-html",
     "title": "Menu",
     "description": "A popover list of actions or links.",
-    "keywords": "actions context menu dropdown popover",
+    "keywords": "actions context menu dropdown",
     "category": "Component",
     "url": "/html/components/menu/"
   },
@@ -2238,6 +2238,63 @@
     "page": "One-time code",
     "category": "Component",
     "url": "/html/components/one-time-code/#paste-and-auto-submit"
+  },
+  {
+    "id": "component-popover-html",
+    "title": "Popover",
+    "description": "A panel that opens on a click and sits next to the button that opened it.",
+    "keywords": "dropdown flyout overlay panel toggletip",
+    "category": "Component",
+    "url": "/html/components/popover/"
+  },
+  {
+    "id": "component-popover-html-basics",
+    "title": "Basics",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#basics"
+  },
+  {
+    "id": "component-popover-html-placement",
+    "title": "Placement",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#placement"
+  },
+  {
+    "id": "component-popover-html-match-width",
+    "title": "Match width",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#match-width"
+  },
+  {
+    "id": "component-popover-html-form",
+    "title": "Form",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#form"
+  },
+  {
+    "id": "component-popover-html-manual",
+    "title": "Manual",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#manual"
+  },
+  {
+    "id": "component-popover-html-role-attributes",
+    "title": "Role & attributes",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#role-attributes"
+  },
+  {
+    "id": "component-popover-html-keyboard-support",
+    "title": "Keyboard support",
+    "page": "Popover",
+    "category": "Component",
+    "url": "/html/components/popover/#keyboard-support"
   },
   {
     "id": "component-progress-html",
@@ -5243,7 +5300,7 @@
     "id": "api-menu-html",
     "title": "Menu API",
     "description": "Reference for Menu HTML component.",
-    "api": "menu.ui-menu[popover] The menu surface, a popover anchored to its trigger. A group heading. HTML and CSS only. .ui-menu > li.ui-heading An item, holding a `<button>` or an `<a>` with `href`. Rendered from `items`, or a `ListItem` in the default slot. .ui-menu > li Optional content at the start, such as an icon. .ui-menu > li > :is(a, button) > .ui-start The label (`label` on an item). .ui-menu > li > :is(a, button) > .ui-text Optional content at the end, such as a shortcut in a `<kbd>` (`shortcut` on an item). .ui-menu > li > :is(a, button) > .ui-end Your own check on the current item, which replaces the default check. The `icon-checked` slot puts it on every item from `items`. .ui-menu > li > :is(a, button) > .ui-icon-checked .ui-align-end Alignment Which edge of the trigger the menu lines up with. --ui-anchor-position-area Anchor position area Any valid `position-area` value. Overrides the side and alignment classes. The `self-` keywords follow the menu's own direction, so the placement mirrors in a right-to-left part of a left-to-right page. .ui-bordered Borders Adds a border between the items. .ui-dense Dense Packs the items tighter. li.ui-border-top li > button[command=\"hide-popover\"] li.ui-critical li > [aria-current]:not([aria-current=\"false\"]) li > button[disabled], li > a[aria-disabled=\"true\"] li > [data-keep-open] Items The item states. `current` marks the current page or choice with a check, `aria-current=\"page\"` on a link and `\"true\"` on a button. `close` closes the whole menu on click, also from a submenu, and only plain button items take it. A link, and a submit or reset button, closes it through `opui-css/elements/menu.js` unless it has `keepOpen`. A disabled link has no `href`. .ui-horizontal Orientation The orientation of the element. `horizontal` lays the items out in a row, for short labels such as emoji. [popover=\"manual\"] Behavior The popover type. With `manual`, Esc and a click outside don't close the menu, and opening another menu doesn't either. .ui-block-start .ui-inline-end .ui-inline-start Position The side of the trigger the menu opens on. [commandfor][command=\"toggle-popover\"] Trigger Opens the menu. `commandfor` is the menu id.",
+    "api": "menu.ui-menu[popover] The menu surface, a popover anchored to its trigger. A group heading. HTML and CSS only. .ui-menu > li.ui-heading An item, holding a `<button>` or an `<a>` with `href`. Rendered from `items`, or a `ListItem` in the default slot. .ui-menu > li Optional content at the start, such as an icon. .ui-menu > li > :is(a, button) > .ui-start The label (`label` on an item). .ui-menu > li > :is(a, button) > .ui-text Optional content at the end, such as a shortcut in a `<kbd>` (`shortcut` on an item). .ui-menu > li > :is(a, button) > .ui-end Your own check on the current item, which replaces the default check. The `icon-checked` slot puts it on every item from `items`. .ui-menu > li > :is(a, button) > .ui-icon-checked .ui-align-center .ui-align-end Alignment Which edge of the trigger the menu lines up with. `center` centers it on the trigger. --ui-anchor-position-area Anchor position area Any valid `position-area` value. Overrides the side and alignment classes. The `self-` keywords follow the menu's own direction, so the placement mirrors in a right-to-left part of a left-to-right page. .ui-bordered Borders Adds a border between the items. .ui-dense Dense Packs the items tighter. li.ui-border-top li > button[command=\"hide-popover\"] li.ui-critical li > [aria-current]:not([aria-current=\"false\"]) li > button[disabled], li > a[aria-disabled=\"true\"] li > [data-keep-open] Items The item states. `current` marks the current page or choice with a check, `aria-current=\"page\"` on a link and `\"true\"` on a button. `close` closes the whole menu on click, also from a submenu, and only plain button items take it. A link, and a submit or reset button, closes it through `opui-css/elements/menu.js` unless it has `keepOpen`. A disabled link has no `href`. .ui-horizontal Orientation The orientation of the element. `horizontal` lays the items out in a row, for short labels such as emoji. [popover=\"manual\"] Behavior The popover type. With `manual`, Esc and a click outside don't close the menu, and opening another menu doesn't either. .ui-block-start .ui-inline-end .ui-inline-start Position The side of the trigger the menu opens on. [commandfor][command=\"toggle-popover\"] Trigger Opens the menu. `commandfor` is the menu id.",
     "category": "API",
     "url": "/html/api/#menu"
   },
@@ -5286,6 +5343,14 @@
     "api": "opui-password-toggle > .ui-button A `.ui-button.ui-round` with `aria-pressed` that shows and hides the password, with an eye in `.ui-icon-unchecked` and a crossed-out eye in `.ui-icon-checked`, or your icons. It follows the input's `disabled` and `aria-disabled`, and stays hidden until `<opui-password-toggle>` is defined. aria-label Label The accessible name of the toggle. Pass it translated. hidePassword() Hides the password, as on a form reset or submit. input The `<input>` its button's `commandfor` names, or `null`. Read-only. showPassword() Shows the password.",
     "category": "API",
     "url": "/html/api/#password-toggle"
+  },
+  {
+    "id": "api-popover-html",
+    "title": "Popover API",
+    "description": "Reference for Popover HTML component.",
+    "api": "div.ui-popover[popover] The popover surface, anchored to its trigger. .ui-align-center .ui-align-end Alignment Which edge of the trigger the popover lines up with. `center` centers it on the trigger. --ui-anchor-position-area Anchor position area Any valid `position-area` value. Overrides the side and alignment classes. The `self-` keywords follow the popover's own direction, so the placement mirrors in a right-to-left part of a left-to-right page. .ui-match-width Match width Makes the popover as wide as its trigger, for a popover above or below it. [popover=\"manual\"] Behavior The popover type. With `manual`, Esc and a click outside don't close the popover, and opening another popover doesn't either. .ui-block-start .ui-inline-end .ui-inline-start Position The side of the trigger the popover opens on. [commandfor][command=\"toggle-popover\"] Trigger Opens the popover. `commandfor` is the popover id.",
+    "category": "API",
+    "url": "/html/api/#popover"
   },
   {
     "id": "api-progress-html",

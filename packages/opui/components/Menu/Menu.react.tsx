@@ -39,6 +39,7 @@ export default function Menu<
         className={cx([
           "ui-menu",
           {
+            "ui-align-center": align === "center",
             "ui-align-end": align === "end",
             "ui-bordered": bordered,
             "ui-dense": dense,

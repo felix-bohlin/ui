@@ -307,7 +307,7 @@ If you [copied the files](#manual-setup), map `opui-css/` to your `opui` folder 
 
 #### [Components](https://opui.dev/html/components.md)
 
-46 components, each with HTML examples and its API.
+47 components, each with HTML examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -451,7 +451,7 @@ Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create t
 
 #### [Components](https://opui.dev/astro/components.md)
 
-46 components, each with Astro examples and its API.
+47 components, each with Astro examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -669,7 +669,7 @@ A macro called with anything but one dict, such as `Button("Save")`, throws ther
 
 #### [Components](https://opui.dev/nunjucks/components.md)
 
-46 components, each with Nunjucks examples and its API.
+47 components, each with Nunjucks examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -804,9 +804,9 @@ Every component renders full HTML on the server. Components with state or effect
 
 A choice the user makes before the page hydrates stays on screen. The form controls pass `value`, `checked`, their defaults and `onChange` to the native input, and `Rating`, `Tabs` and `ToggleGroup` render their inputs like native radios, so they work like plain React inputs: React doesn't call `onChange` or `onValueChange` for that choice, and a controlled value misses it. A form that reads its values on submit gets it.
 
-- **75** of 77 need no hydration
+- **76** of 78 need no hydration
 - **2** hydrate for `indeterminate`
-- **52** are Server Components
+- **53** are Server Components
 
 | Component | Client | Server | Server Component | Needs hydration |
 | --- | --- | --- | --- | --- |
@@ -857,6 +857,7 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 | [`Meter`](https://opui.dev/react/components/meter.md) | Yes | Yes | Yes | - |
 | [`OneTimeCode`](https://opui.dev/react/components/one-time-code.md) | Yes | Yes | Yes | - |
 | [`PasswordToggle`](https://opui.dev/react/components/text-field.md) | Yes | Yes | No | - |
+| [`Popover`](https://opui.dev/react/components/popover.md) | Yes | Yes | Yes | - |
 | [`Progress`](https://opui.dev/react/components/progress.md) | Yes | Yes | Yes | - |
 | [`Radio`](https://opui.dev/react/components/radio.md) | Yes | Yes | Yes | - |
 | [`RadioInput`](https://opui.dev/react/components/radio.md) | Yes | Yes | Yes | - |
@@ -892,7 +893,7 @@ A choice the user makes before the page hydrates stays on screen. The form contr
 
 #### [Components](https://opui.dev/react/components.md)
 
-46 components, each with React examples and its API.
+47 components, each with React examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -1020,7 +1021,7 @@ The props in the last column need hydration.
 
 A choice the user makes before the page hydrates stays on screen, as on a plain Solid input: Solid doesn't call `onChange` or `onValueChange` for it, and a controlled value misses it. A form that reads its values on submit gets it.
 
-- **75** of 77 need no hydration
+- **76** of 78 need no hydration
 - **2** hydrate for `indeterminate`
 
 | Component | Client | Server | Needs hydration |
@@ -1072,6 +1073,7 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 | [`Meter`](https://opui.dev/solid/components/meter.md) | Yes | Yes | - |
 | [`OneTimeCode`](https://opui.dev/solid/components/one-time-code.md) | Yes | Yes | - |
 | [`PasswordToggle`](https://opui.dev/solid/components/text-field.md) | Yes | Yes | - |
+| [`Popover`](https://opui.dev/solid/components/popover.md) | Yes | Yes | - |
 | [`Progress`](https://opui.dev/solid/components/progress.md) | Yes | Yes | - |
 | [`Radio`](https://opui.dev/solid/components/radio.md) | Yes | Yes | - |
 | [`RadioInput`](https://opui.dev/solid/components/radio.md) | Yes | Yes | - |
@@ -1107,7 +1109,7 @@ A choice the user makes before the page hydrates stays on screen, as on a plain 
 
 #### [Components](https://opui.dev/solid/components.md)
 
-46 components, each with Solid examples and its API.
+47 components, each with Solid examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -1247,7 +1249,7 @@ Every component spreads its other props on its root element, attachments too, so
 
 Every component renders full HTML on the server. The props in the last column need hydration.
 
-- **66** of 77 need no hydration
+- **67** of 78 need no hydration
 - **11** hydrate for `bind:checked`, `bind:group`, `bind:open`, `bind:value`, `indeterminate`
 
 | Component | Client | Server | Needs hydration |
@@ -1299,6 +1301,7 @@ Every component renders full HTML on the server. The props in the last column ne
 | [`Meter`](https://opui.dev/svelte/components/meter.md) | Yes | Yes | - |
 | [`OneTimeCode`](https://opui.dev/svelte/components/one-time-code.md) | Yes | Yes | - |
 | [`PasswordToggle`](https://opui.dev/svelte/components/text-field.md) | Yes | Yes | - |
+| [`Popover`](https://opui.dev/svelte/components/popover.md) | Yes | Yes | - |
 | [`Progress`](https://opui.dev/svelte/components/progress.md) | Yes | Yes | - |
 | [`Radio`](https://opui.dev/svelte/components/radio.md) | Yes | No | `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`RadioInput`](https://opui.dev/svelte/components/radio.md) | Yes | No | `bind:group` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
@@ -1334,7 +1337,7 @@ Every component renders full HTML on the server. The props in the last column ne
 
 #### [Components](https://opui.dev/svelte/components.md)
 
-46 components, each with Svelte examples and its API.
+47 components, each with Svelte examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 
@@ -1466,7 +1469,7 @@ const dialog = useTemplateRef("dialog")
 
 ### Server rendering
 
-- **67** of 77 need no hydration
+- **68** of 78 need no hydration
 - **10** hydrate for `indeterminate`, `v-model`
 
 | Component | Client | Server | Needs hydration |
@@ -1518,6 +1521,7 @@ const dialog = useTemplateRef("dialog")
 | [`Meter`](https://opui.dev/vue/components/meter.md) | Yes | Yes | - |
 | [`OneTimeCode`](https://opui.dev/vue/components/one-time-code.md) | Yes | Yes | - |
 | [`PasswordToggle`](https://opui.dev/vue/components/text-field.md) | Yes | Yes | - |
+| [`Popover`](https://opui.dev/vue/components/popover.md) | Yes | Yes | - |
 | [`Progress`](https://opui.dev/vue/components/progress.md) | Yes | Yes | - |
 | [`Radio`](https://opui.dev/vue/components/radio.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
 | [`RadioInput`](https://opui.dev/vue/components/radio.md) | Yes | No | `v-model` **Needs hydration** The bound value only updates on the client. The native control still changes and submits with its form. Read the value from the form instead. |
@@ -1553,7 +1557,7 @@ const dialog = useTemplateRef("dialog")
 
 #### [Components](https://opui.dev/vue/components.md)
 
-46 components, each with Vue examples and its API.
+47 components, each with Vue examples and its API.
 
 #### [Blocks](https://opui.dev/blocks.md)
 

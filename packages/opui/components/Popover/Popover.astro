@@ -1,0 +1,33 @@
+---
+import type { Props } from "./types.astro"
+import { warnMissingId } from "../dev"
+
+export const title = "Popover"
+
+const {
+  align,
+  class: className,
+  id,
+  matchWidth,
+  popover = "auto",
+  side,
+  ...rest
+} = Astro.props
+
+warnMissingId("Popover", id)
+---
+
+<div
+  class:list={[
+    "ui-popover",
+    { "ui-match-width": matchWidth },
+    align && align !== "start" && `ui-align-${align}`,
+    side && side !== "block-end" && `ui-${side}`,
+    className,
+  ]}
+  id={id}
+  popover={popover === "auto" ? "" : popover}
+  {...rest}
+>
+  <slot />
+</div>

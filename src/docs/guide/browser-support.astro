@@ -147,10 +147,9 @@ export const keywords = [
         <code>overflow-y</code>.
       </li>
       <li>
-        Menu (<code>css/compat/menu.css</code>): without
-        <code>overflow-block</code>, a long menu scrolls through
-        <code>overflow-y</code>. On iOS Safari, submenus anchor to their parent
-        menu, because iOS Safari doesn't place them at their trigger item.
+        Menu (<code>css/compat/menu.css</code>): on iOS Safari, submenus anchor
+        to their parent menu, because iOS Safari doesn't place them at their
+        trigger item.
       </li>
       <li>
         One-time code (<code>css/compat/one-time-code.css</code>): on iOS
@@ -162,6 +161,11 @@ export const keywords = [
         reach it. On iPhone and iPad, each size sets its digits in its own font
         size or 16px, whichever is larger, because iOS Safari zooms the page in
         on a focused field with text under 16px.
+      </li>
+      <li>
+        Popover (<code>css/compat/popover.css</code>): without
+        <code>overflow-block</code>, a long popover or menu scrolls through
+        <code>overflow-y</code>.
       </li>
       <li>
         Select (<code>css/compat/select.css</code>): without customizable

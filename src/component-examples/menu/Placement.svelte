@@ -45,6 +45,15 @@
   commandfor="menu-placement-5"
   variant="outlined"
 >
+  Align center
+</Button>
+<Menu align="center" id="menu-placement-5" {items} />
+
+<Button
+  command="toggle-popover"
+  commandfor="menu-placement-6"
+  variant="outlined"
+>
   Align end
 </Button>
-<Menu align="end" id="menu-placement-5" {items} />
+<Menu align="end" id="menu-placement-6" {items} />

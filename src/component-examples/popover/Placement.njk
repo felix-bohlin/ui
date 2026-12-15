@@ -1,0 +1,67 @@
+{% from "opui/index.njk" import Button, Popover %}
+
+{% call Button({
+  command: "toggle-popover",
+  commandfor: "popover-placement-1",
+  variant: "outlined"
+}) %}
+  Block end
+{% endcall %}
+{% call Popover({ id: "popover-placement-1" }) %}
+  <p>Below the trigger.</p>
+{% endcall %}
+
+{% call Button({
+  command: "toggle-popover",
+  commandfor: "popover-placement-2",
+  variant: "outlined"
+}) %}
+  Block start
+{% endcall %}
+{% call Popover({ id: "popover-placement-2", side: "block-start" }) %}
+  <p>Above the trigger.</p>
+{% endcall %}
+
+{% call Button({
+  command: "toggle-popover",
+  commandfor: "popover-placement-3",
+  variant: "outlined"
+}) %}
+  Inline end
+{% endcall %}
+{% call Popover({ id: "popover-placement-3", side: "inline-end" }) %}
+  <p>After the trigger.</p>
+{% endcall %}
+
+{% call Button({
+  command: "toggle-popover",
+  commandfor: "popover-placement-4",
+  variant: "outlined"
+}) %}
+  Inline start
+{% endcall %}
+{% call Popover({ id: "popover-placement-4", side: "inline-start" }) %}
+  <p>Before the trigger.</p>
+{% endcall %}
+
+{% call Button({
+  command: "toggle-popover",
+  commandfor: "popover-placement-5",
+  variant: "outlined"
+}) %}
+  Align center
+{% endcall %}
+{% call Popover({ align: "center", id: "popover-placement-5" }) %}
+  <p>Centered on the trigger.</p>
+{% endcall %}
+
+{% call Button({
+  command: "toggle-popover",
+  commandfor: "popover-placement-6",
+  variant: "outlined"
+}) %}
+  Align end
+{% endcall %}
+{% call Popover({ align: "end", id: "popover-placement-6" }) %}
+  <p>Lined up with the end of the trigger.</p>
+{% endcall %}

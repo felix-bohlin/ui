@@ -1066,6 +1066,10 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-list-bg-color</code></a>, <code>--ui-list-border-width</code> for a border around the list, <code>--ui-list-padding-block</code>, <code>--ui-list-divider-gap</code> for the space on each side of the lines between items, and <code>--ui-list-item-font-size</code> and <code>--ui-list-item-padding-block</code> for the items, as the bootstrap, material and shadcn themes do.`,
   ],
   menu: [
+    {
+      default: `Center a menu on its trigger with <a href="#placement"><code>align="center"</code></a>.`,
+      html: `Center a menu on its trigger with <a href="#placement"><code>.ui-align-center</code></a>.`,
+    },
     routed(
       (link, typed) =>
         `A link item in <a href="#api"><code>items</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} A disabled one renders a plain disabled link.`,
@@ -1149,6 +1153,12 @@ export const whatsNew = {
   ],
   "one-time-code": [
     `New: a <a href="#basics">One-time code</a> field draws one input as a box per character, with <a href="#grouped">grouped</a> halves, a <a href="#length">length</a> from 4 to 8, <a href="#alphanumeric">alphanumeric</a> codes, a <a href="#hidden-label">hidden label</a> and autofill you can turn off for a code read off <a href="#another-screen">another screen</a>.`,
+  ],
+  popover: [
+    {
+      default: `New component. A <a href="#basics"><code>Popover</code></a> is a panel that a button with <code>commandfor</code> opens, anchored to that button, with <a href="#placement"><code>side</code> and <code>align</code></a> and <a href="#match-width"><code>matchWidth</code></a>.`,
+      html: `New component. <a href="#basics"><code>.ui-popover</code></a> is a panel that a button with <code>commandfor</code> opens, anchored to that button, with <a href="#placement">side and alignment classes</a> and <a href="#match-width"><code>.ui-match-width</code></a>.`,
+    },
   ],
   progress: [
     `Themes can set <a href="#api"><code>--ui-progress-block-size</code></a> for the height of the track and <code>--ui-progress-value-border-color</code> for a line at the end of the fill, as the brutalist theme does.`,
@@ -1781,6 +1791,7 @@ export const highlighted = new Set<string>([
   "meter",
   "number-field",
   "one-time-code",
+  "popover",
   "rating",
   "stat",
   "stepper",
@@ -1803,6 +1814,7 @@ export const added = new Set<string>([
   "meter",
   "number-field",
   "one-time-code",
+  "popover",
   "rating",
   "stat",
   "stepper",

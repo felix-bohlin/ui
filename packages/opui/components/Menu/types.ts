@@ -10,7 +10,7 @@ export type MenuItem<Link = never> = {
 }
 
 export type Props = {
-  align?: "start" | "end"
+  align?: "start" | "center" | "end"
   bordered?: boolean
   dense?: boolean
   id: string

@@ -8,6 +8,7 @@
   {%- set focusgroup = 'menu inline' if props.orientation == 'horizontal' else 'menu' -%}
   <menu
     class="ui-menu
+      {%- if props.align == 'center' %} ui-align-center{% endif %}
       {%- if props.align == 'end' %} ui-align-end{% endif %}
       {%- if props.bordered %} ui-bordered{% endif %}
       {%- if props.dense %} ui-dense{% endif %}

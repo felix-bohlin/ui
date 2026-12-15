@@ -5,14 +5,14 @@ export default function Inline() {
   return (
     <>
       <p>
-        Menus open in the{" "}
+        Kinga lowered the{" "}
         <Anchor as="span" positionArea="block-end span-inline-end">
           <a
             class="ui-link"
-            href="https://developer.mozilla.org/en-US/docs/Glossary/Top_layer"
+            href="https://bassbook.example/glossary/action"
             interestfor="anchor-inline-1"
           >
-            top layer
+            action
           </a>
           <AnchorContent
             as="span"
@@ -20,11 +20,11 @@ export default function Inline() {
             id="anchor-inline-1"
             popover="hint"
           >
-            A layer above the page where the browser shows popovers and modal
-            dialogs, whatever their z-index.
+            How high the strings sit above the frets. Lower is easier to play,
+            but can buzz.
           </AnchorContent>
         </Anchor>{" "}
-        of the page, so no parent clips them.
+        on her five-string before the tour.
       </p>
       <style>{`
         .term-definition {

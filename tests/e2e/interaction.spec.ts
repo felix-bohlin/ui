@@ -57,11 +57,11 @@ const expectFocusWithin = (locator: Locator) =>
 
 interaction(
   "anchor",
-  "RepoCard",
+  "ProfileCard",
   "hover card shows on hover, through the compat layer without interest invokers",
   async ({ page, root }) => {
-    const trigger = root.getByRole("link", { name: "felix-bohlin/ui" })
-    const card = root.getByText("Public repository")
+    const trigger = root.getByRole("link", { name: "Kinga Headstock" })
+    const card = root.getByText("Five-string bass")
 
     await expect(card).toBeHidden()
     await trigger.hover()
@@ -76,8 +76,8 @@ interaction(
   "Inline",
   "inline hover content stays in its paragraph and shows on hover",
   async ({ page, root }) => {
-    const trigger = root.getByRole("link", { name: "top layer" })
-    const definition = root.getByText("whatever their z-index")
+    const trigger = root.getByRole("link", { name: "action" })
+    const definition = root.getByText("but can buzz")
 
     await expect(root.locator("p .ui-floating")).toHaveCount(1)
     await expect(definition).toBeHidden()

@@ -11,11 +11,11 @@ export default function AlwaysVisible() {
   return (
     <>
       <Anchor positionArea="inline-end">
-        <Button variant="outlined">Export</Button>
+        <Button variant="outlined">Share setlist</Button>
         <AnchorContent>
           <Card class="coach-mark" variant="tonal">
             <CardContent>
-              <strong>New</strong> Export to PDF and CSV from the same menu.
+              <strong>New</strong> Send a setlist to the whole band at once.
             </CardContent>
           </Card>
         </AnchorContent>

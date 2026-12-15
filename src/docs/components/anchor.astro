@@ -69,14 +69,14 @@ export const keywords = [
       Give the floating content <code>popover="hint"</code> and an
       <code>id</code>, and point <code>interestfor</code> on the trigger at it.
     </p>
-    <AutoExample name="RepoCard" />
+    <AutoExample name="ProfileCard" />
   </section>
 
   <section id="link-preview">
     <h2>Link preview</h2>
     <p>
-      A card is a block, so the sentence around it is a <code>div</code>: a
-      <code>p</code> only holds inline content.
+      Wrap a sentence that holds a card in a <code>div</code>, not a
+      <code>p</code>.
     </p>
     <AutoExample name="LinkPreview" />
   </section>
@@ -85,16 +85,13 @@ export const keywords = [
     <h2>In a paragraph</h2>
     <Conditional as="p">
       <Fragment slot="components"
-        >A paragraph only holds inline content, and a block inside it, such as a
-        card, ends the paragraph. There, give <code>Anchor</code> and
+        >In a <code>p</code>, give <code>Anchor</code> and
         <code>AnchorContent</code> <code>as="span"</code>, and keep the floating
         content inline.</Fragment
       >
       <Fragment slot="html"
-        >A paragraph only holds inline content, and a block inside it, such as a
-        card, ends the paragraph. There, use a <code>span</code> for the anchor
-        and the floating content, and keep the floating content
-        inline.</Fragment
+        >In a <code>p</code>, use a <code>span</code> for the anchor and the
+        floating content, and keep the floating content inline.</Fragment
       >
     </Conditional>
     <AutoExample name="Inline" />

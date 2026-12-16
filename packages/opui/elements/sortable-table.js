@@ -3,6 +3,7 @@ import { removeOnNullish } from "./internal/nullish.js"
 const Base = globalThis.HTMLElement ?? class {}
 
 const BUTTON = "th[data-sort] > button"
+const ANIMATED_ROWS = 100
 const LABELS = {
   ascending: "{column}, sorted ascending",
   descending: "{column}, sorted descending",
@@ -123,15 +124,38 @@ export class SortableTableElement extends Base {
       { numeric: true },
     )
     const sign = direction === "descending" ? -1 : 1
-    for (const body of table.tBodies) {
-      const rows = [...body.rows]
-      rows
-        .map((row, index) => ({ index, key: keyOf(cellAt(row, column)), row }))
-        .sort(
-          (a, b) => sign * collator.compare(a.key, b.key) || a.index - b.index,
-        )
-        .forEach(({ row }) => body.append(row))
+    const move = () => {
+      for (const body of table.tBodies) {
+        const rows = [...body.rows]
+        rows
+          .map((row, index) => ({
+            index,
+            key: keyOf(cellAt(row, column)),
+            row,
+          }))
+          .sort(
+            (a, b) =>
+              sign * collator.compare(a.key, b.key) || a.index - b.index,
+          )
+          .forEach(({ row }) => body.append(row))
+      }
     }
+    const count = [...table.tBodies].reduce(
+      (total, body) => total + body.rows.length,
+      0,
+    )
+    const motion = Number.parseFloat(
+      getComputedStyle(this).getPropertyValue("--_motion"),
+    )
+    if (
+      typeof this.startViewTransition !== "function" ||
+      count > ANIMATED_ROWS ||
+      motion === 0
+    ) {
+      move()
+      return
+    }
+    this.startViewTransition(move)
   }
 }
 

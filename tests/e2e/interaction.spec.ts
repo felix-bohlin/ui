@@ -3422,6 +3422,69 @@ interaction(
 interaction(
   "table",
   "Sortable",
+  "in a browser with element-scoped view transitions, a sort slides the rows, unless --ui-motion is 0 or the table has more than 100 rows",
+  async ({ page, root }) => {
+    await needs(
+      page,
+      "element-scoped view transitions",
+      () => "startViewTransition" in Element.prototype,
+    )
+    const table = root.locator("opui-sortable-table")
+    const first = root.locator("tbody tr").first().locator("td").first()
+    const slides = (name: string) =>
+      table.evaluate((element, name) => {
+        const started = new Promise<boolean>((resolve) =>
+          element.addEventListener(
+            "click",
+            () =>
+              resolve(
+                (element as Element & { activeViewTransition: unknown })
+                  .activeViewTransition != null,
+              ),
+            { once: true },
+          ),
+        )
+        ;[...element.querySelectorAll<HTMLElement>("th button")]
+          .find((button) => button.textContent?.trim() === name)
+          ?.click()
+        return started
+      }, name)
+    const settled = () =>
+      expect
+        .poll(() =>
+          table.evaluate(
+            (element) =>
+              (element as Element & { activeViewTransition: unknown })
+                .activeViewTransition == null,
+          ),
+        )
+        .toBe(true)
+
+    expect(await slides("Moons")).toBe(true)
+    await expect(first).toHaveText("Mercury")
+    await settled()
+
+    await table.evaluate((element) =>
+      (element as HTMLElement).style.setProperty("--ui-motion", "0"),
+    )
+    expect(await slides("Moons")).toBe(false)
+    await expect(first).toHaveText("Saturn")
+
+    await table.evaluate((element) => {
+      ;(element as HTMLElement).style.removeProperty("--ui-motion")
+      const body = element.querySelector("tbody")!
+      const [row] = body.rows
+      for (let index = body.rows.length; index <= 100; index++) {
+        body.append(row!.cloneNode(true))
+      }
+    })
+    expect(await slides("Diameter")).toBe(false)
+  },
+)
+
+interaction(
+  "table",
+  "Sortable",
   "a sort listener that calls preventDefault keeps the rows and still moves aria-sort",
   async ({ root }) => {
     const planets = root.locator("tbody tr td:first-child")

@@ -6,7 +6,17 @@
     --_duration: calc(var(--ui-duration) * var(--_motion));
     --_ease: var(--ui-ease);
 
-    display: contents;
+    display: block;
+    position: relative;
+
+    &:active-view-transition tbody > tr {
+      view-transition-name: match-element;
+    }
+
+    &::view-transition-group(*) {
+      animation-duration: var(--_duration);
+      animation-timing-function: var(--_ease);
+    }
 
     & th[data-sort] > button {
       align-items: center;

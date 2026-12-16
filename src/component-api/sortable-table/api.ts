@@ -23,7 +23,7 @@ export default {
         },
         {
           description:
-            'Sorts by the column of `header`, in `direction` (`"ascending"` or `"descending"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort` and announces the order.',
+            'Sorts by the column of `header`, in `direction` (`"ascending"` or `"descending"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort` and announces the order. Where the rows slide, in Chromium, they move in the next frame, once the view transition has captured them.',
           kind: "method",
           name: "sort(header, direction)",
         },
@@ -85,7 +85,7 @@ export default {
   ],
   root: {
     description:
-      'The `<opui-sortable-table>` custom element, `display: contents`, around the table. It moves the body rows and announces the new order in its `role="status"` child, or one it adds. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing.',
+      'The `<opui-sortable-table>` custom element, `display: block`, around the table. It moves the body rows and announces the new order in its `role="status"` child, or one it adds. In Chromium the rows slide to their new places, unless `--ui-motion` is 0 or the table has more than 100 rows. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing.',
     selector: "opui-sortable-table.ui-sortable-table",
   },
   slots: [

@@ -29,6 +29,34 @@ export const chromium = [
       "`src/fixtures/updates.ts` sorts the attributes of its markup copies in a document of their own, which has no console, and the repro in `tests/e2e/engines.spec.ts` is an expected failure in Chromium until it passes.",
   },
   {
+    actual:
+      "While the transition runs, the table with `overflow: clip` shows no border, and it comes back when the transition ends. The table without `overflow: clip` keeps its border.",
+    expected:
+      "Both tables keep their border while the rows move, as a `div` with `overflow: clip` keeps its own during a transition scoped to it.",
+    id: "chromium-scoped-transition-table-border",
+    impact:
+      "A table with rounded corners needs `overflow: clip` to clip its cells to the corners, so its border disappears while a view transition scoped to the table animates its rows. The opui SortableTable roots its transition on the `opui-sortable-table` element around the table instead.",
+    issues: [],
+    project: "Chromium",
+    search: [
+      "startViewTransition table border",
+      "element-scoped view transition overflow clip border",
+      "scoped view transition table",
+    ],
+    seenIn:
+      "Chromium 158.0.8127.88, which Playwright 1.63.0 runs with its Chrome for Testing refresh",
+    status: "to file",
+    steps: ["Open the test case.", "Click Sort."],
+    summary:
+      "`table.startViewTransition()` on a table with `overflow: clip` (or `hidden`) hides the table's own border until the transition ends. A table without `overflow: clip`, and a `div` with it, keep their border.",
+    title:
+      "A table with overflow: clip loses its border during a view transition scoped to it",
+    tracker: { component: "Blink>ViewTransitions", kind: "chromium" },
+    tracks: { engineBug: "CHROMIUM_SCOPED_TRANSITION_TABLE_BORDER" },
+    workaround:
+      "`packages/opui/elements/sortable-table.js` starts the transition on the `opui-sortable-table` element, which `sortable-table.css` makes `display: block`, instead of on the table, and the repro in `tests/e2e/engines.spec.ts` is an expected failure in Chromium until it passes.",
+  },
+  {
     id: "chromium-selectedcontent-reset",
     impact:
       "Chrome before 158 shows the option the user picked after a form reset, as WebKit does. Until Playwright runs Chromium 158, the reset repro in `tests/e2e/engines.spec.ts` is an expected failure in the light project.",

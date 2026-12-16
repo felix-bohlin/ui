@@ -11,6 +11,10 @@ const REASONS = {
     engine: "chromium",
     text: "Chromium logs the console error that focusgroup requires a recognized behavior token when the focusgroup attribute is removed, though an element without the attribute asks for no focusgroup",
   },
+  CHROMIUM_SCOPED_TRANSITION_TABLE_BORDER: {
+    engine: "chromium",
+    text: "Chromium doesn't paint the border of a table with overflow: clip while a view transition scoped to the table runs, though a div with overflow: clip and a table without it keep theirs",
+  },
   CHROMIUM_SELECTEDCONTENT_RESET: {
     engine: "chromium",
     fixedIn: 158,
@@ -228,7 +232,7 @@ export const EXPECTED: Expectation[] = [
     reason: "CONTROL_GROUP_BUTTON",
   },
   {
-    aspect: ":is(opui-copy, opui-sortable-table, opui-toaster) > .ui-sr-only",
+    aspect: ":is(opui-copy, opui-toaster) > .ui-sr-only",
     check: "hidden-text",
     reason: "CONTENTS_ROOT_STATUS",
   },

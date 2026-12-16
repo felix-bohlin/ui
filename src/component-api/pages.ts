@@ -317,7 +317,10 @@ export const pages = {
     fallbacks: {
       "container-scroll-state-queries":
         "Without scroll-state queries, a sticky header gets no shadow once it's stuck.",
+      "view-transitions-element-scoped":
+        "Without element-scoped view transitions, a sort moves the rows to their new places at once.",
     },
+    features: { core: ["view-transitions-element-scoped"] },
     title: "Table",
   },
   tabs: { title: "Tabs" },

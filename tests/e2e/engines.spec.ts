@@ -71,6 +71,51 @@ repro("CHROMIUM_FOCUSGROUP_REMOVE_ERROR", () => {
   })
 })
 
+repro("CHROMIUM_SCOPED_TRANSITION_TABLE_BORDER", () => {
+  test("a table with overflow: clip keeps its border during a view transition scoped to it", async ({
+    browserName,
+    page: tab,
+  }) => {
+    await tab.setContent(`<!doctype html>
+<style>
+  body { background: white; margin: 20px }
+  #table { border: 6px solid red; border-collapse: separate; inline-size: 200px; overflow: clip }
+  #table:active-view-transition tr { view-transition-name: match-element }
+</style>
+<table id="table"><tbody><tr><td>One</td></tr><tr><td>Two</td></tr></tbody></table>`)
+    test.skip(
+      !(await tab.evaluate(() => "startViewTransition" in Element.prototype)),
+      "needs element-scoped view transitions",
+    )
+    failsIn(browserName, "CHROMIUM_SCOPED_TRANSITION_TABLE_BORDER")
+    const point = await tab.evaluate(async () => {
+      const table = document.getElementById("table") as HTMLTableElement
+      const transition = table.startViewTransition(() =>
+        table.tBodies[0]!.append(table.tBodies[0]!.rows[0]!),
+      )
+      await transition.ready
+      for (const animation of document.getAnimations()) animation.pause()
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      )
+      const box = table.getBoundingClientRect()
+      return { x: box.x + 3, y: box.y + box.height / 2 }
+    })
+    const pixel = await tab.screenshot({
+      clip: { height: 1, width: 1, x: point.x, y: point.y },
+    })
+    const color = await tab.evaluate(async (png) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${png}`
+      await image.decode()
+      const context = new OffscreenCanvas(1, 1).getContext("2d")!
+      context.drawImage(image, 0, 0)
+      return [...context.getImageData(0, 0, 1, 1).data]
+    }, pixel.toString("base64"))
+    expect(color).toEqual([255, 0, 0, 255])
+  })
+})
+
 repro("WEBKIT_DIALOG_EXIT_TRANSITION", () => {
   const fade = `<!doctype html>
 <style>

@@ -14,7 +14,7 @@ import {
   TEXT,
   type Case,
 } from "../unit/case-table"
-import { expectation, expectStill } from "../expectations"
+import { expectation, expectations, expectStill } from "../expectations"
 import { instantScrolling, pageErrors } from "./fixtures"
 
 const UPDATED = ["react", "solid", "svelte", "vue"] as const
@@ -97,6 +97,7 @@ const stateOf = (
 for (const framework of UPDATED) {
   for (const [component, cases] of casesByComponent) {
     test(`${framework}/${component} renders the same after an update as on a fresh render`, async ({
+      browserName,
       page,
     }) => {
       const errors = pageErrors(page)
@@ -146,8 +147,32 @@ for (const framework of UPDATED) {
           freshEmpty,
         )
       }
+      const logged = errors.filter((error) => !NESTING_WARNING.test(error))
+      const where = {
+        check: "updates",
+        component,
+        engine: browserName,
+        framework,
+      } as const
+      const known = expectations(where).filter(({ aspect }) =>
+        [aspect].flat().some((text) => text?.startsWith("console: ")),
+      )
+      const expected = (error: string) =>
+        known.some(({ aspect }) =>
+          [aspect].flat().includes(`console: ${error}`),
+        )
+      for (const entry of known) {
+        expectStill(
+          expect,
+          logged.some((error) =>
+            [entry.aspect].flat().includes(`console: ${error}`),
+          ),
+          entry,
+          { ...where, aspect: String(entry.aspect) },
+        )
+      }
       expect(
-        errors.filter((error) => !NESTING_WARNING.test(error)),
+        logged.filter((error) => !expected(error)),
         "page errors",
       ).toEqual([])
     })

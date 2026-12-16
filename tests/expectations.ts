@@ -287,6 +287,14 @@ export const EXPECTED: Expectation[] = [
     framework: "vue",
     reason: "VUE_OPEN_HYDRATION",
   },
+  {
+    aspect:
+      "console: focusgroup requires a recognized behavior token (toolbar, tablist, radiogroup, listbox, menu, menubar).",
+    check: "updates",
+    component: "ToggleGroup",
+    engine: "chromium",
+    reason: "CHROMIUM_FOCUSGROUP_REMOVE_ERROR",
+  },
 ]
 
 const COMPONENTS_DIR = new URL("../packages/opui/components/", import.meta.url)

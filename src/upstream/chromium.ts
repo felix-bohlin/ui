@@ -26,7 +26,7 @@ export const chromium = [
     tracker: { component: "Blink>HTML>Focus", kind: "chromium" },
     tracks: { engineBug: "CHROMIUM_FOCUSGROUP_REMOVE_ERROR" },
     workaround:
-      "`src/fixtures/updates.ts` sorts the attributes of its markup copies in a document of their own, which has no console, and the repro in `tests/e2e/engines.spec.ts` is an expected failure in Chromium until it passes.",
+      "`src/fixtures/updates.ts` sorts the attributes of its markup copies in a document of their own, which has no console, `tests/e2e/updates.spec.ts` expects the error when an update turns off `multiple` on a ToggleGroup, which removes its `focusgroup`, and the repro in `tests/e2e/engines.spec.ts` is an expected failure in Chromium until it passes.",
   },
   {
     actual:

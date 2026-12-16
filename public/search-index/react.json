@@ -965,6 +965,13 @@
     "url": "/react/components/control-group/#pagination"
   },
   {
+    "id": "component-control-group-react-toolbar",
+    "title": "Toolbar",
+    "page": "Control group",
+    "category": "Component",
+    "url": "/react/components/control-group/#toolbar"
+  },
+  {
     "id": "component-control-group-react-keyboard-support",
     "title": "Keyboard support",
     "page": "Control group",
@@ -5125,7 +5132,7 @@
     "id": "api-control-group-react",
     "title": "Control group API",
     "description": "Reference for Control group React component.",
-    "api": "ControlGroup Container element. A `Field` with an input, a select or a textarea (a textarea only in a vertical group). Its `.ui-field-container` joins the controls next to it. A button or button link. color Optional colors for the buttons. orientation The orientation of the element. overflow What the controls do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row, shrinks the fields and truncates button labels with an ellipsis. Icon-only buttons keep their size. role The `role` of the root, such as `toolbar`. A passed role replaces `group`. size The size of the buttons and fields. variant The variant of the buttons.",
+    "api": "ControlGroup Container element. A `Field` with an input, a select or a textarea (a textarea only in a vertical group). Its `.ui-field-container` joins the controls next to it. A button or button link. color Optional colors for the buttons. orientation The orientation of the element. overflow What the controls do when they don't fit. `wrap` wraps them onto more rows, spread evenly over the rows in Chromium, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row, shrinks the fields and truncates button labels with an ellipsis. Icon-only buttons keep their size. role The `role` of the root, such as `toolbar`. A passed role replaces `group`, and `toolbar` also renders `focusgroup=\"toolbar inline\"` (`\"toolbar block\"` when vertical), so in Chromium the toolbar is one tab stop with arrow keys. size The size of the buttons and fields. variant The variant of the buttons.",
     "category": "API",
     "url": "/react/api/#control-group"
   },
@@ -5413,7 +5420,7 @@
     "id": "api-sortable-table-react",
     "title": "Sortable table API",
     "description": "Reference for Sortable table React component.",
-    "api": "SortableTable The `<opui-sortable-table>` custom element, `display: contents`, around the table. It moves the body rows and announces the new order in its `role=\"status\"` child, or one it adds. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing. The button around a sortable header's label. A press sorts by its column, ascending first, and sets `aria-sort` on the header. ascendingLabel What a sort in ascending order announces, with `{column}` where the header's label goes. descendingLabel What a sort in descending order announces, with `{column}` where the header's label goes. onSort Called before the rows are sorted, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are. sort Fires before the rows move, with the column index, the direction and the header in `event.detail`. It bubbles, and `preventDefault()` keeps the rows where they are. sort(header, direction) Sorts by the column of `header`, in `direction` (`\"ascending\"` or `\"descending\"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort` and announces the order. table The `<table>` inside, or `null`. Read-only.",
+    "api": "SortableTable The `<opui-sortable-table>` custom element, `display: block`, around the table. It moves the body rows and announces the new order in its `role=\"status\"` child, or one it adds. In Chromium the rows slide to their new places, unless `--ui-motion` is 0 or the table has more than 100 rows. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing. The button around a sortable header's label. A press sorts by its column, ascending first, and sets `aria-sort` on the header. ascendingLabel What a sort in ascending order announces, with `{column}` where the header's label goes. descendingLabel What a sort in descending order announces, with `{column}` where the header's label goes. onSort Called before the rows are sorted, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are. sort Fires before the rows move, with the column index, the direction and the header in `event.detail`. It bubbles, and `preventDefault()` keeps the rows where they are. sort(header, direction) Sorts by the column of `header`, in `direction` (`\"ascending\"` or `\"descending\"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort` and announces the order. Where the rows slide, in Chromium, they move in the next frame, once the view transition has captured them. table The `<table>` inside, or `null`. Read-only.",
     "category": "API",
     "url": "/react/api/#sortable-table"
   },
@@ -5429,7 +5436,7 @@
     "id": "api-stat-react",
     "title": "Stat API",
     "description": "Reference for Stat React component.",
-    "api": "Stat A `dl` with the label, the value and the description, so a screen reader reads them as one term with its details. The label. label label The value, in tabular numbers. default The description. description description description Text under the value, such as the change since last week. label What the value counts, such as Visitors. size The size of the value.",
+    "api": "Stat A `dl` with the label, the value and the description, so a screen reader reads them as one term with its details. The label. label label The value, in tabular numbers. In Chromium, a value that can't wrap shrinks to fit. default The description. description description description Text under the value, such as the change since last week. label What the value counts, such as Visitors. size The size of the value.",
     "category": "API",
     "url": "/react/api/#stat"
   },
@@ -5589,7 +5596,7 @@
     "id": "api-toggle-group-react",
     "title": "Toggle group API",
     "description": "Reference for Toggle group React component.",
-    "api": "ToggleGroup Container element. A toggle button. defaultValue The starting selection when `value` is omitted. multiple Lets several buttons be checked, with checkbox inputs. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. name The name shared by the inputs. Generated when omitted. onValueChange Called with the new selection when a button is toggled. orientation The orientation of the element. overflow What the items do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. role The `role` of the root, such as `toolbar`. Without it, `radiogroup`, or `group` with `multiple`. size The size of the buttons. value The value of the checked button, or the values of the checked buttons with `multiple`. The buttons whose `value` matches are checked, and their own `checked` is ignored.",
+    "api": "ToggleGroup Container element. A toggle button. defaultValue The starting selection when `value` is omitted. multiple Lets several buttons be checked, with checkbox inputs, and renders `focusgroup=\"toolbar inline\"` (`\"toolbar block\"` when vertical), so in Chromium the group is one tab stop with arrow keys. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. name The name shared by the inputs. Generated when omitted. onValueChange Called with the new selection when a button is toggled. orientation The orientation of the element. overflow What the items do when they don't fit. `wrap` wraps them onto more rows, spread evenly over the rows in Chromium, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. role The `role` of the root, such as `toolbar`. Without it, `radiogroup`, or `group` with `multiple`. size The size of the buttons. value The value of the checked button, or the values of the checked buttons with `multiple`. The buttons whose `value` matches are checked, and their own `checked` is ignored.",
     "category": "API",
     "url": "/react/api/#toggle-group"
   },

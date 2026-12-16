@@ -31,7 +31,7 @@ An image, initials or icon that stands for a person or an entity.
 
 ### Slots
 
-- `default`: Letters or an icon, when there's no image. They are hidden from assistive technology: `label` names the avatar.
+- `default`: Letters or an icon, when there's no image. They are hidden from assistive technology: `label` names the avatar. In Chromium, letters too wide for the avatar shrink to fit.
 
 ## AvatarGroup
 

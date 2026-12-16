@@ -18,8 +18,8 @@ Buttons and fields joined into one control, like a split button or a search fiel
 
 - `color`: `"critical"` (`.ui-critical`), `"primary"` (`.ui-primary`). Optional colors for the buttons.
 - `orientation`: `"horizontal"` (default), `"vertical"` (`.ui-vertical`). The orientation of the element.
-- `overflow`: `"scroll"` (`.ui-overflow-scroll`), `"shrink"` (`.ui-overflow-shrink`), `"wrap"` (default). What the controls do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row, shrinks the fields and truncates button labels with an ellipsis. Icon-only buttons keep their size.
-- `role`: `string`, default `"group"`. The `role` of the root, such as `toolbar`. A passed role replaces `group`.
+- `overflow`: `"scroll"` (`.ui-overflow-scroll`), `"shrink"` (`.ui-overflow-shrink`), `"wrap"` (default). What the controls do when they don't fit. `wrap` wraps them onto more rows, spread evenly over the rows in Chromium, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row, shrinks the fields and truncates button labels with an ellipsis. Icon-only buttons keep their size.
+- `role`: `string`, default `"group"`. The `role` of the root, such as `toolbar`. A passed role replaces `group`, and `toolbar` also renders `focusgroup="toolbar inline"` (`"toolbar block"` when vertical), so in Chromium the toolbar is one tab stop with arrow keys.
 - `size`: `"large"` (`.ui-large`), `"medium"` (default), `"small"` (`.ui-small`), `"x-small"` (`.ui-x-small`). The size of the buttons and fields.
 - `variant`: `"filled"` (`.ui-filled`), `"outlined"` (`.ui-outlined`), `"tonal"` (`.ui-tonal`), `"transparent"` (default). The variant of the buttons.
 
@@ -29,7 +29,7 @@ Buttons and fields joined into one control, like a split button or a search fiel
 
 ### Notes
 
-- HTML: The root needs `role="group"` and a name.
+- HTML: The root needs `role="group"` and a name. A toolbar takes `role="toolbar"` and `focusgroup="toolbar inline"`, or `"toolbar block"` with `.ui-vertical`, for the arrow keys in Chromium.
 
 ## Accessibility
 
@@ -41,10 +41,11 @@ Buttons and fields joined into one control, like a split button or a search fiel
 
 | Key | Function |
 | --- | --- |
-| `Tab` | Moves focus to each control in turn. The group isn't a single tab stop, unlike a single-select [toggle group](https://opui.dev/html/components/toggle.md#toggle-group). From a split button's trigger, Tab moves into its open menu. |
+| `Tab` | Moves focus to each control in turn. In Chromium, a [toolbar](https://opui.dev/html/components/control-group.md#toolbar), a group with `role="toolbar"`, is one tab stop, through the `focusgroup` it renders: Tab moves to the control focused last, or the first one, and the next Tab moves out of the group. From a split button's trigger, Tab moves into its open menu. |
 | `Enter` | Activates the focused button, or follows its link. |
 | `Space` | Activates the focused button. A link ignores it. |
-| `Left Arrow`, `Right Arrow` | Don't move focus between the controls. They move the caret in a field, change or open a select, and scroll a group with `overflow="scroll"` sideways. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | In a toolbar, Chromium moves focus to the previous or next control, skipping disabled ones and stopping at the ends, with Left Arrow and Right Arrow, or Up Arrow and Down Arrow in a vertical toolbar. Elsewhere they don't move focus between the controls: they move the caret in a field, change or open a select, and scroll a group with `overflow="scroll"` sideways. |
+| `Home`, `End` | In Chromium, move to the first or the last control of a toolbar. Firefox and Safari don't move focus. |
 | `Esc` | Closes a split button's menu and returns focus to its trigger. See [Menu](https://opui.dev/html/components/menu.md#keyboard-support). |
 
 ## Local tokens

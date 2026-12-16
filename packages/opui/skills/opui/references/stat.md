@@ -11,7 +11,7 @@ A number with its label and its change, like revenue on a dashboard.
 
 - `dl.ui-stat` (root): A `dl` with the label, the value and the description, so a screen reader reads them as one term with its details.
 - `<dt class="ui-label">` (prop `label`, slot `label`): The label.
-- `<dd class="ui-value">` (slot `default`): The value, in tabular numbers.
+- `<dd class="ui-value">` (slot `default`): The value, in tabular numbers. In Chromium, a value that can't wrap shrinks to fit.
 - `<dd class="ui-description">` (prop `description`, slot `description`): The description.
 
 ### Props and modifiers

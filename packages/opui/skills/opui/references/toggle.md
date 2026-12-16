@@ -15,11 +15,11 @@ Buttons that switch options on and off, alone or in a group, like bold in a tool
 ### Props and modifiers
 
 - `defaultValue` (React and Solid): `string | string[]`. The starting selection when `value` is omitted.
-- `multiple`: `boolean`, `[role="group"]`. Lets several buttons be checked, with checkbox inputs. Without it, one button is checked at a time, with radio inputs in a `[role="radiogroup"]`.
+- `multiple`: `boolean`, `[role="group"]`. Lets several buttons be checked, with checkbox inputs, and renders `focusgroup="toolbar inline"` (`"toolbar block"` when vertical), so in Chromium the group is one tab stop with arrow keys. Without it, one button is checked at a time, with radio inputs in a `[role="radiogroup"]`.
 - `name`: `string`. The name shared by the inputs. Generated when omitted.
 - `onValueChange` (React and Solid): `(value: string | string[]) => void`. Called with the new selection when a button is toggled.
 - `orientation`: `"horizontal"` (default), `"vertical"` (`.ui-vertical`). The orientation of the element.
-- `overflow`: `"scroll"` (`.ui-overflow-scroll`), `"shrink"` (`.ui-overflow-shrink`), `"wrap"` (default). What the items do when they don't fit. `wrap` wraps them onto more rows, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size.
+- `overflow`: `"scroll"` (`.ui-overflow-scroll`), `"shrink"` (`.ui-overflow-shrink`), `"wrap"` (default). What the items do when they don't fit. `wrap` wraps them onto more rows, spread evenly over the rows in Chromium, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size.
 - `role`: `string`. The `role` of the root, such as `toolbar`. Without it, `radiogroup`, or `group` with `multiple`.
 - `size`: `"large"` (`.ui-large`), `"medium"` (default), `"small"` (`.ui-small`), `"x-small"` (`.ui-x-small`). The size of the buttons.
 - `value` (Astro, Nunjucks, React and Solid): `string | string[]`. The value of the checked button, or the values of the checked buttons with `multiple`. The buttons whose `value` matches are checked, and their own `checked` is ignored.
@@ -32,6 +32,7 @@ Model: `value` (`string | string[]`), the value of the checked button, or the va
 
 ### Notes
 
+- HTML: Give a multi-select group `focusgroup="toolbar inline"`, or `"toolbar block"` with `.ui-vertical`, for the arrow keys in Chromium.
 - Astro and Nunjucks: `value` checks the buttons whose `value` matches on the server. After that the selection lives in the inputs: read it from the form, or listen for `change` in a script.
 - React and Solid: Use `value` with `onValueChange`, or `defaultValue`. Without them the buttons keep their own state, and `onValueChange` still reports changes.
 - Svelte: Bind `value` to control the selection, `""` or `[]` for none. Bound to `undefined`, it takes the buttons that start checked. A `value` passed without `bind:` is a starting value: the group keeps the selection itself until you pass another.
@@ -79,9 +80,10 @@ Model: `checked` (`boolean`), the checked state of a standalone button. Astro, N
 
 | Key | Function |
 | --- | --- |
-| `Tab` | Moves focus to a standalone toggle button, or into a group. A single-select group is one tab stop, at the checked button, and a multi-select group has a tab stop per button. Disabled buttons are skipped, but buttons with `aria-disabled="true"` aren't. |
+| `Tab` | Moves focus to a standalone toggle button, or into a group. A single-select group is one tab stop, at the checked button. In Chromium, a multi-select group is one tab stop too, through the `focusgroup` it renders: Tab moves to the button focused last, or the first one, and the next Tab moves out of the group. In Firefox and Safari it has a tab stop per button. Disabled buttons are skipped, but buttons with `aria-disabled="true"` aren't. |
 | `Space` | Turns a standalone or multi-select toggle button on or off, and checks the focused button of a single-select group. |
-| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | In a single-select group, moves focus to the previous or next button and checks it, wrapping around at the ends (Safari stops at the first and the last). Left and Right follow the reading direction in Chromium and Firefox; Safari always takes Left as the previous button. A multi-select group ignores them. |
+| `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | In a single-select group, moves focus to the previous or next button and checks it, wrapping around at the ends (Safari stops at the first and the last). Left and Right follow the reading direction in Chromium and Firefox; Safari always takes Left as the previous button. In a multi-select group, Chromium moves focus to the previous or next button without checking it, skipping disabled ones and stopping at the ends, with Left Arrow and Right Arrow, or Up Arrow and Down Arrow in a vertical group. Firefox and Safari don't move focus there. |
+| `Home`, `End` | In Chromium, move to the first or the last button of a multi-select group. Firefox and Safari don't move focus. |
 
 ## Local tokens
 

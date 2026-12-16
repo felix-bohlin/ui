@@ -86,7 +86,7 @@ A table for data people scan and compare, with sticky headers, sorting and expan
 
 ### Parts
 
-- `opui-sortable-table.ui-sortable-table` (root): The `<opui-sortable-table>` custom element, `display: contents`, around the table. It moves the body rows and announces the new order in its `role="status"` child, or one it adds. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing.
+- `opui-sortable-table.ui-sortable-table` (root): The `<opui-sortable-table>` custom element, `display: block`, around the table. It moves the body rows and announces the new order in its `role="status"` child, or one it adds. In Chromium the rows slide to their new places, unless `--ui-motion` is 0 or the table has more than 100 rows. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing.
 - `th[data-sort] > button` (`TableHeaderCell`): The button around a sortable header's label. A press sorts by its column, ascending first, and sets `aria-sort` on the header.
 
 ### Props and modifiers
@@ -105,7 +105,7 @@ A table for data people scan and compare, with sticky headers, sorting and expan
 
 - `<opui-sortable-table>`, defined by `opui-css/elements/sortable-table.js`:
   - `sort` event: Fires before the rows move, with the column index, the direction and the header in `event.detail`. It bubbles, and `preventDefault()` keeps the rows where they are.
-  - `sort(header, direction)`: Sorts by the column of `header`, in `direction` (`"ascending"` or `"descending"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort` and announces the order.
+  - `sort(header, direction)`: Sorts by the column of `header`, in `direction` (`"ascending"` or `"descending"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort` and announces the order. Where the rows slide, in Chromium, they move in the next frame, once the view transition has captured them.
   - `table`: The `<table>` inside, or `null`. Read-only.
 
 ### Notes

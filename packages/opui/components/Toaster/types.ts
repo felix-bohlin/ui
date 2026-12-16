@@ -5,4 +5,4 @@ export type Props = {
   id: string
   limit?: number
   side?: "block-end" | "block-start"
-}
+} & ({ "aria-label": string } | { "aria-labelledby": string })

@@ -9,5 +9,5 @@ import { Button, Toaster, toast } from "opui-css/vue"
     @click="toast.success('Changes saved')"
     >Save changes</Button
   >
-  <Toaster id="toast-script-1" />
+  <Toaster aria-label="Settings notifications" id="toast-script-1" />
 </template>

@@ -12,7 +12,7 @@ export default function Limit() {
       >
         Add to cart
       </Button>
-      <Toaster id="toast-limit-1" limit={1} />
+      <Toaster aria-label="Cart notifications" id="toast-limit-1" limit={1} />
     </>
   )
 }

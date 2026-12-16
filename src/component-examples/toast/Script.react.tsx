@@ -12,7 +12,7 @@ export default function Script() {
       >
         Save changes
       </Button>
-      <Toaster id="toast-script-1" />
+      <Toaster aria-label="Settings notifications" id="toast-script-1" />
     </>
   )
 }

@@ -69,7 +69,7 @@ export default {
     svelte:
       "Attributes that aren't props go to the root `<opui-toaster>`. Toasts show as soon as the component's code loads, which imports `opui-css/elements/toaster.js`. `opui-css/svelte` exports `toast()` next to `Toaster`.",
     vue: "Attributes that aren't props go to the root `<opui-toaster>`. Toasts show as soon as the component's code loads, which imports `opui-css/elements/toaster.js`. `opui-css/vue` exports `toast()` next to `Toaster`.",
-    html: 'Put an `<ol popover="manual">`, a `<div class="ui-sr-only" role="status">` and a `<div class="ui-sr-only" role="alert">` in `<opui-toaster class="ui-toaster">` with an id, and import `opui-css/elements/toaster.js`.',
+    html: 'Put an `<ol popover="manual">`, a `<div class="ui-sr-only" role="status">` and a `<div class="ui-sr-only" role="alert">` in `<opui-toaster class="ui-toaster" role="region">` with an id and an `aria-label`, and import `opui-css/elements/toaster.js`.',
   },
   options: [
     {
@@ -84,10 +84,33 @@ export default {
       },
     },
     {
+      attribute: "[aria-label]",
+      description:
+        "The accessible name of the toaster's region. Give it one, or `aria-labelledby`.",
+      frameworks: ["html", "nunjucks", "vue"],
+      group: "Label",
+      inherited: true,
+      prop: "aria-label",
+      type: "string",
+    },
+    {
+      description:
+        "The accessible name of the toaster's region. The types require it, or `aria-labelledby`.",
+      frameworks: ["astro", "react", "solid", "svelte"],
+      prop: "aria-label",
+    },
+    {
+      description:
+        "The id of the element that names the toaster's region, instead of `aria-label`.",
+      inherited: true,
+      prop: "aria-labelledby",
+      type: "string",
+    },
+    {
       attribute: "[close-label]",
       default: '"Close"',
       description: "The accessible name of the close button of each toast.",
-      group: "Label",
+      group: "Close label",
       prop: "closeLabel",
     },
     {
@@ -146,7 +169,7 @@ export default {
   ],
   root: {
     description:
-      'The `<opui-toaster>` custom element, with `display: contents`. A button with `commandfor` and `command="--toast"` shows a toast with its `data-toast` text and `data-toast-severity`, and `toast(message, { action, duration, severity })` or `toast.success(message)` does it from a script, where `action` takes a `label` and an `onClick`, and `toaster` takes the id or the element of the toaster to show it in.',
+      'The `<opui-toaster>` custom element, a `role="region"` landmark with `display: contents`. A button with `commandfor` and `command="--toast"` shows a toast with its `data-toast` text and `data-toast-severity`, and `toast(message, { action, duration, severity })` or `toast.success(message)` does it from a script, where `action` takes a `label` and an `onClick`, and `toaster` takes the id or the element of the toaster to show it in.',
     selector: "opui-toaster.ui-toaster",
   },
   source: "Toaster",

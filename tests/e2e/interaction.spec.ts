@@ -1,8 +1,10 @@
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 import type { CDPSession, Locator, Page } from "@playwright/test"
 import { PACKAGE_FRAMEWORK_IDS } from "../../src/utils/framework"
 import { failsIn } from "../expectations"
 import {
+  axeNodes,
   computed,
   FRAMEWORKS,
   hasExample,
@@ -3914,6 +3916,26 @@ interaction(
     await page.keyboard.press("Escape")
     await expect(toasts).toHaveCount(0)
     await expect(save).toBeFocused()
+  },
+)
+
+interaction(
+  "toast",
+  "Basics",
+  "a toast after main sits in the toaster's region, named by its aria-label",
+  async ({ page, root }) => {
+    await page.waitForFunction(() => customElements.get("opui-toaster"))
+    await root
+      .locator("opui-toaster")
+      .evaluate((toaster) => document.body.append(toaster))
+    await root.getByRole("button", { name: "Save changes" }).click()
+    await expect(
+      page.getByRole("region", { name: "Notifications" }).getByRole("listitem"),
+    ).toHaveText("Changes saved")
+    const { violations } = await new AxeBuilder({ page })
+      .withRules(["region"])
+      .analyze()
+    expect(axeNodes(violations)).toEqual([])
   },
 )
 

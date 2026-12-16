@@ -13,4 +13,4 @@
 <Button id="toast-action-1-button" onclick={archive} variant="filled"
   >Archive</Button
 >
-<Toaster id="toast-action-1" />
+<Toaster aria-label="Inbox notifications" id="toast-action-1" />

@@ -12,7 +12,11 @@ export default function Duration() {
       >
         Export report
       </Button>
-      <Toaster duration={10000} id="toast-duration-1" />
+      <Toaster
+        aria-label="Export notifications"
+        duration={10000}
+        id="toast-duration-1"
+      />
     </>
   )
 }

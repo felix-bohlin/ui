@@ -9,7 +9,7 @@ Short messages that confirm an action and dismiss themselves.
 
 ### Parts
 
-- `opui-toaster.ui-toaster` (root): The `<opui-toaster>` custom element, with `display: contents`. A button with `commandfor` and `command="--toast"` shows a toast with its `data-toast` text and `data-toast-severity`, and `toast(message, { action, duration, severity })` or `toast.success(message)` does it from a script, where `action` takes a `label` and an `onClick`, and `toaster` takes the id or the element of the toaster to show it in.
+- `opui-toaster.ui-toaster` (root): The `<opui-toaster>` custom element, a `role="region"` landmark with `display: contents`. A button with `commandfor` and `command="--toast"` shows a toast with its `data-toast` text and `data-toast-severity`, and `toast(message, { action, duration, severity })` or `toast.success(message)` does it from a script, where `action` takes a `label` and an `onClick`, and `toaster` takes the id or the element of the toaster to show it in.
 - `<ol popover="manual">`: The stack of toasts, a manual popover at the block end and the inline end of the viewport unless `side` and `align` move it. It opens with the first toast and closes after the last.
 - `<li>`: A toast, a `Callout` with the severity class, its icon (an empty `svg` that `--_icon-image` masks), the message in `.ui-content`, an action `Button` when it has an `action`, and a close `Button`. The element adds it, and on dismiss makes it `inert`, fades it out and closes its gap before it removes it.
 - `<div role="status">`: The polite live region that announces each toast but a critical one, visually hidden with `.ui-sr-only` and outside the popover, so it's always in the page.
@@ -18,6 +18,9 @@ Short messages that confirm an action and dismiss themselves.
 ### Props and modifiers
 
 - `align`: `"center"` (`.ui-align-center`), `"end"` (default), `"start"` (`.ui-align-start`). Where the toasts sit along their side of the viewport.
+- `aria-label` (HTML, Nunjucks and Vue): `string`, `[aria-label]`. The accessible name of the toaster's region. Give it one, or `aria-labelledby`.
+- `aria-label` (Astro, React, Solid and Svelte): `string`. The accessible name of the toaster's region. The types require it, or `aria-labelledby`.
+- `aria-labelledby`: `string`. The id of the element that names the toaster's region, instead of `aria-label`.
 - `closeLabel`: `string`, `[close-label]`, default `"Close"`. The accessible name of the close button of each toast.
 - `duration`: `number`, `[duration]`, default `5000`. How long a toast stays, in milliseconds, while the pointer and focus are elsewhere. A toast with an action stays twice as long, and `Infinity` keeps a toast until it's closed.
 - `id`: `string`. The id the buttons point at with `commandfor`. Required.
@@ -35,7 +38,7 @@ Short messages that confirm an action and dismiss themselves.
 
 ### Notes
 
-- HTML: Put an `<ol popover="manual">`, a `<div class="ui-sr-only" role="status">` and a `<div class="ui-sr-only" role="alert">` in `<opui-toaster class="ui-toaster">` with an id, and import `opui-css/elements/toaster.js`.
+- HTML: Put an `<ol popover="manual">`, a `<div class="ui-sr-only" role="status">` and a `<div class="ui-sr-only" role="alert">` in `<opui-toaster class="ui-toaster" role="region">` with an id and an `aria-label`, and import `opui-css/elements/toaster.js`.
 - Astro: Attributes that aren't props go to the root `<opui-toaster>`. The component loads `opui-css/elements/toaster.js`, which exports `toast()` for a client script.
 - Nunjucks: Attributes that aren't props go to the root `<opui-toaster>`. Load `opui-css/elements/toaster.js` on the page: it shows the toasts and exports `toast()` for a client script.
 - React: Attributes that aren't props go to the root `<opui-toaster>`. Toasts show once `opui-css/elements/toaster.js` runs, which the component loads once it mounts and `toast()` brings with your code. `opui-css/react` exports `toast()` next to `Toaster`.
@@ -137,7 +140,12 @@ The stylesheets read `--ui-border-color`, `--ui-border-color-raised`, `--ui-bord
 >
   Save changes
 </button>
-<opui-toaster id="toast-basics-1" class="ui-toaster">
+<opui-toaster
+  id="toast-basics-1"
+  role="region"
+  aria-label="Notifications"
+  class="ui-toaster"
+>
   <ol popover="manual"></ol>
   <div class="ui-sr-only" role="status"></div>
   <div class="ui-sr-only" role="alert"></div>
@@ -167,7 +175,7 @@ import { Button, Toaster } from "opui-css/astro"
   variant="filled"
   >Save changes</Button
 >
-<Toaster id="toast-basics-1" />
+<Toaster aria-label="Notifications" id="toast-basics-1" />
 ```
 
 ## Nunjucks
@@ -186,7 +194,7 @@ import { Button, Toaster } from "opui-css/astro"
   "data-toast-severity": "success",
   variant: "filled"
 }) %}Save changes{% endcall %}
-{{ Toaster({ id: "toast-basics-1" }) }}
+{{ Toaster({ "aria-label": "Notifications", id: "toast-basics-1" }) }}
 
 <script type="module">
   import "opui-css/elements/toaster.js"
@@ -216,7 +224,7 @@ export default function Basics() {
       >
         Save changes
       </Button>
-      <Toaster id="toast-basics-1" />
+      <Toaster aria-label="Notifications" id="toast-basics-1" />
     </>
   )
 }
@@ -244,7 +252,7 @@ export default function Basics() {
       >
         Save changes
       </Button>
-      <Toaster id="toast-basics-1" />
+      <Toaster aria-label="Notifications" id="toast-basics-1" />
     </>
   )
 }
@@ -268,7 +276,7 @@ export default function Basics() {
   data-toast-severity="success"
   variant="filled">Save changes</Button
 >
-<Toaster id="toast-basics-1" />
+<Toaster aria-label="Notifications" id="toast-basics-1" />
 ```
 
 ## Vue
@@ -291,6 +299,6 @@ import { Button, Toaster } from "opui-css/vue"
     variant="filled"
     >Save changes</Button
   >
-  <Toaster id="toast-basics-1" />
+  <Toaster aria-label="Notifications" id="toast-basics-1" />
 </template>
 ```

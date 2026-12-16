@@ -9,4 +9,4 @@
   data-toast-severity="success"
   variant="filled">Save changes</Button
 >
-<Toaster id="toast-basics-1" />
+<Toaster aria-label="Notifications" id="toast-basics-1" />

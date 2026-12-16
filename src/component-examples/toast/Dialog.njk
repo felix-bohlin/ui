@@ -34,7 +34,10 @@
       Save
     {% endcall %}
   {% endcall %}
-  {{ Toaster({ id: "toast-dialog-1-toaster" }) }}
+  {{ Toaster({
+    "aria-label": "Profile notifications",
+    id: "toast-dialog-1-toaster"
+  }) }}
 {% endcall %}
 
 <script type="module">

@@ -33,6 +33,7 @@ export default function Toaster(props: Props) {
       duration={props.duration}
       id={props.id}
       limit={props.limit}
+      role="region"
       {...defined(rest)}
     >
       <ol popover="manual" />

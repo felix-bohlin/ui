@@ -43,4 +43,4 @@
   data-toast-severity="warning"
   variant="outlined">Warning</Button
 >
-<Toaster id="toast-severities-1" />
+<Toaster aria-label="Editor notifications" id="toast-severities-1" />

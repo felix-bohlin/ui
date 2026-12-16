@@ -30,6 +30,7 @@
   {duration}
   {id}
   {limit}
+  role="region"
   {...defined(rest)}
 >
   <ol popover="manual"></ol>

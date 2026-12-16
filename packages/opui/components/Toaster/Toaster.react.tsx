@@ -30,6 +30,7 @@ export default function Toaster({
       duration={duration}
       id={id}
       limit={limit}
+      role="region"
       {...defined(rest)}
     >
       <ol

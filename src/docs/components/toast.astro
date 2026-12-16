@@ -16,7 +16,7 @@ const anatomyApi = {
     ...toastApi.root,
     code: toastApi.root.selector,
     description:
-      "The `<opui-toaster>` custom element, with `display: contents`. It adds each toast to the stack.",
+      'The `<opui-toaster>` custom element, a `role="region"` landmark with `display: contents`. It adds each toast to the stack.',
     selector: ".ui-toaster",
   },
 }
@@ -38,7 +38,12 @@ export const keywords = ["notification", "snackbar"]
 
   <Fragment slot="anatomy">
     <Anatomy api={anatomyApi}>
-      <div class="ui-toaster" style="display: block; inline-size: 22rem">
+      <div
+        aria-label="Notifications"
+        class="ui-toaster"
+        role="region"
+        style="display: block; inline-size: 22rem"
+      >
         <ol
           popover="manual"
           style="
@@ -123,12 +128,16 @@ export const keywords = ["notification", "snackbar"]
     <Conditional as="p">
       <Fragment slot="components">
         Point a button at the <code>Toaster</code> with
-        <code>command="--toast"</code> and <code>data-toast</code>.
+        <code>command="--toast"</code> and <code>data-toast</code>. The toaster
+        is a region, named by its required <code>aria-label</code> or
+        <code>aria-labelledby</code>.
       </Fragment>
       <Fragment slot="html">
         Point a button at <code>opui-toaster</code> with
         <code>command="--toast"</code>, and import
-        <code>opui-css/elements/toaster.js</code>.
+        <code>opui-css/elements/toaster.js</code>. Give the toaster
+        <code>role="region"</code> and an <code>aria-label</code> or
+        <code>aria-labelledby</code>.
       </Fragment>
     </Conditional>
     <AutoExample name="Basics" row />

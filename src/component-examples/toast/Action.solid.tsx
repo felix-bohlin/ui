@@ -18,7 +18,7 @@ export default function Action() {
       >
         Archive
       </Button>
-      <Toaster id="toast-action-1" />
+      <Toaster aria-label="Inbox notifications" id="toast-action-1" />
     </>
   )
 }

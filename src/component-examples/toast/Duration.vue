@@ -10,5 +10,9 @@ import { Button, Toaster } from "opui-css/vue"
     variant="filled"
     >Export report</Button
   >
-  <Toaster :duration="10000" id="toast-duration-1" />
+  <Toaster
+    aria-label="Export notifications"
+    :duration="10000"
+    id="toast-duration-1"
+  />
 </template>

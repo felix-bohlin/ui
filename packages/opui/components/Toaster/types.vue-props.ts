@@ -1,3 +1,3 @@
 import type { Props as BaseProps } from "./types"
 
-export type Props = BaseProps
+export type Props = Omit<BaseProps, "aria-label" | "aria-labelledby">

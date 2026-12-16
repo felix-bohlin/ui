@@ -38,7 +38,10 @@ export default function DialogExample() {
             Save
           </Button>
         </DialogFooter>
-        <Toaster id="toast-dialog-1-toaster" />
+        <Toaster
+          aria-label="Profile notifications"
+          id="toast-dialog-1-toaster"
+        />
       </Dialog>
     </>
   )

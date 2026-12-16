@@ -56,12 +56,34 @@ export default function Position() {
           Bottom end
         </Button>
       </div>
-      <Toaster align="start" id="toast-position-1" side="block-start" />
-      <Toaster align="center" id="toast-position-2" side="block-start" />
-      <Toaster id="toast-position-3" side="block-start" />
-      <Toaster align="start" id="toast-position-4" />
-      <Toaster align="center" id="toast-position-5" />
-      <Toaster id="toast-position-6" />
+      <Toaster
+        align="start"
+        aria-label="Top start notifications"
+        id="toast-position-1"
+        side="block-start"
+      />
+      <Toaster
+        align="center"
+        aria-label="Top center notifications"
+        id="toast-position-2"
+        side="block-start"
+      />
+      <Toaster
+        aria-label="Top end notifications"
+        id="toast-position-3"
+        side="block-start"
+      />
+      <Toaster
+        align="start"
+        aria-label="Bottom start notifications"
+        id="toast-position-4"
+      />
+      <Toaster
+        align="center"
+        aria-label="Bottom center notifications"
+        id="toast-position-5"
+      />
+      <Toaster aria-label="Bottom end notifications" id="toast-position-6" />
     </>
   )
 }

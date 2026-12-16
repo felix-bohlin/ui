@@ -14,5 +14,5 @@ const archive = () =>
   <Button id="toast-action-1-button" variant="filled" @click="archive"
     >Archive</Button
   >
-  <Toaster id="toast-action-1" />
+  <Toaster aria-label="Inbox notifications" id="toast-action-1" />
 </template>

@@ -2384,6 +2384,7 @@
   "--ui-tooltip-border-width": {
     "fallback": "0px",
     "kind": "optional",
+    "presence": true,
     "type": "dimension"
   },
   "--ui-tooltip-font-size": {

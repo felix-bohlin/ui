@@ -16,11 +16,12 @@ export default {
     },
     {
       description: {
-        note: "The arrow has none.",
+        note: "A `.ui-arrow` arrow carries it on its two outer sides, except in forced colors.",
         what: "Width of the `Tooltip` border, in `--ui-border-color`",
       },
       fallback: "0px",
       kind: "optional",
+      presence: true,
       property: "border-width",
     },
     {

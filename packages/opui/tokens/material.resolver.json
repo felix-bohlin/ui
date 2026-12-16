@@ -99,7 +99,8 @@
                 "--ui-dialog-divider-border-width",
                 "--ui-field-accent",
                 "--ui-message-radius",
-                "--ui-switch-thumb-border-color"
+                "--ui-switch-thumb-border-color",
+                "--ui-tooltip-border-width"
               ]
             },
             "relative": {
@@ -581,7 +582,6 @@
           "ui-toggle-group-inner-radius": { "$description": "Corner radius where two buttons of a `ToggleGroup` meet. When unset, `0px`. Read only with `--ui-toggle-group-gap`. The group's corners cap it.", "$type": "dimension", "$value": { "unit": "px", "value": 8 } },
           "ui-toggle-group-inner-selected-radius": { "$description": "Corner radius where a selected button of a `ToggleGroup` meets the next. When unset, `--ui-toggle-group-inner-radius`, then `0px`. Read only with `--ui-toggle-group-gap`. The group's corners cap it, so a large value rounds a selected button fully, as Material does.", "$type": "dimension", "$value": { "unit": "px", "value": 100000 } },
           "ui-tooltip-bg-color": { "$description": "Background of `Tooltip` and its arrow. When unset, `--ui-surface-inverse`. Pair it with `--ui-tooltip-text-color`.", "$type": "color", "$value": { "alpha": 1, "colorSpace": "oklch", "components": [0.31, 0.011, 308], "hex": "#322f35" } },
-          "ui-tooltip-border-width": { "$description": "Width of the `Tooltip` border, in `--ui-border-color`. When unset, `0px`. The arrow has none.", "$type": "dimension", "$value": { "unit": "px", "value": 0 } },
           "ui-tooltip-font-size": { "$description": "Font size of a `Tooltip`. When unset, `--ui-font-size-small`.", "$type": "dimension", "$value": { "unit": "px", "value": 12 } },
           "ui-tooltip-offset": { "$description": "Space between a `Tooltip` and its trigger. When unset, `--ui-space-2`. With `.ui-arrow`, half the arrow is added.", "$type": "dimension", "$value": { "unit": "px", "value": 4 } },
           "ui-tooltip-padding-block": { "$description": "Block padding of `Tooltip`. When unset, `--ui-space-1`.", "$type": "dimension", "$value": { "unit": "px", "value": 4 } },

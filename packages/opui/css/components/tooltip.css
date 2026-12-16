@@ -95,6 +95,64 @@
           forced-color-adjust: none;
         }
       }
+
+      @media not (forced-colors: active) {
+        @container style(--ui-tooltip-border-width) {
+          & > .ui-floating {
+            isolation: isolate;
+          }
+
+          & > .ui-floating::before {
+            block-size: calc(
+              var(--_arrow-size) + var(--ui-tooltip-border-width, 0px) * sqrt(2)
+            );
+            border: var(--ui-tooltip-border-width, 0px) solid
+              var(--ui-border-color);
+            inline-size: calc(
+              var(--_arrow-size) + var(--ui-tooltip-border-width, 0px) * sqrt(2)
+            );
+            inset-block-start: clamp(
+              anchor(--ui-tooltip self-start) +
+                var(--ui-tooltip-border-width, 0px),
+              anchor(--anchor center),
+              anchor(--ui-tooltip self-end) -
+                var(--ui-tooltip-border-width, 0px)
+            );
+            inset-inline-start: clamp(
+              anchor(--ui-tooltip self-start) +
+                var(--ui-tooltip-border-width, 0px),
+              anchor(--anchor center),
+              anchor(--ui-tooltip self-end) -
+                var(--ui-tooltip-border-width, 0px)
+            );
+            margin: calc(
+              (
+                  var(--_arrow-size) + var(--ui-tooltip-border-width, 0px) *
+                    sqrt(2)
+                ) /
+                -2
+            );
+            z-index: -2;
+          }
+
+          & > .ui-floating::after {
+            background-clip: padding-box;
+            background-color: var(--_bg-color);
+            border: var(--_offset) solid transparent;
+            border-radius: calc(
+              var(--_offset) +
+                max(
+                  0px,
+                  var(--ui-radius-small) - var(--ui-tooltip-border-width, 0px)
+                )
+            );
+            content: "";
+            inset: calc(-1 * var(--_offset));
+            position: absolute;
+            z-index: -1;
+          }
+        }
+      }
     }
 
     /* Fade */

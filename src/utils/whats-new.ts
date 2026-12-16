@@ -1692,7 +1692,7 @@ export const whatsNew = {
   ],
   tooltip: [
     `Themes can set <a href="#api"><code>--ui-tooltip-font-size</code></a>, as the material and shadcn themes do.`,
-    `Themes can set <a href="#api"><code>--ui-tooltip-bg-color</code></a>, <code>--ui-tooltip-text-color</code>, <code>--ui-tooltip-border-width</code>, <code>--ui-tooltip-padding-block</code>, <code>--ui-tooltip-padding-inline</code> and <code>--ui-tooltip-offset</code>, as the brutalist theme does.`,
+    `Themes can set <a href="#api"><code>--ui-tooltip-bg-color</code></a>, <code>--ui-tooltip-text-color</code>, <code>--ui-tooltip-border-width</code> (which also outlines the arrow), <code>--ui-tooltip-padding-block</code>, <code>--ui-tooltip-padding-inline</code> and <code>--ui-tooltip-offset</code>, as the brutalist theme does.`,
     {
       ...slots(
         `Breaking: <code>Tooltip</code> no longer renders <code>.ui-anchor</code>. Style <a href="#basics"><code>.ui-tooltip</code></a> instead.`,

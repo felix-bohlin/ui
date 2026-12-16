@@ -71,12 +71,15 @@ export const keywords = ["initials", "photo", "profile picture", "user"]
       <Fragment slot="components">
         <code>label</code> names the avatar: the letters are hidden from
         assistive technology, and the name follows them as visually hidden text.
-        Leave it out when the name is shown next to the avatar.
+        Leave it out when the name is shown next to the avatar. In Chromium,
+        letters too wide for the avatar shrink to fit.
       </Fragment>
       <Fragment slot="html">
-        Hide the letters with <code>aria-hidden="true"</code> and put the name
-        after them in a <code>.ui-sr-only</code> element. Leave the name out
-        when it is shown next to the avatar.
+        Put the letters in a <code>span</code> with
+        <code>aria-hidden="true"</code>, which hides them and, in Chromium,
+        shrinks letters too wide for the avatar to fit, and put the name after
+        them in a <code>.ui-sr-only</code> element. Leave the name out when it
+        is shown next to the avatar.
       </Fragment>
     </Conditional>
 

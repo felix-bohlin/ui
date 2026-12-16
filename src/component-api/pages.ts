@@ -26,6 +26,8 @@ export const pages = {
     fallbacks: {
       "corner-shape":
         "Without `corner-shape`, the compat layer draws a squircle avatar as a rounded square with corners at 27% of its size.",
+      "text-fit":
+        "Without `text-fit`, initials too wide for the avatar, such as three wide letters in a small one, are cut off at its edge.",
     },
     title: "Avatar",
   },
@@ -213,6 +215,8 @@ export const pages = {
         "Without `corner-shape`, the bubbles keep plain rounded corners.",
       focusgroup:
         "Without `focusgroup`, the arrow keys don't move between the reactions or the items of the quick reaction menu, and Tab moves through each one.",
+      "text-fit":
+        "Without `text-fit`, initials too wide for a message's avatar are cut off at its edge.",
     },
     title: "Message",
   },
@@ -291,7 +295,13 @@ export const pages = {
     },
     title: "Spinner",
   },
-  stat: { title: "Stat" },
+  stat: {
+    fallbacks: {
+      "text-fit":
+        "Without `text-fit`, a long value that can't wrap, such as a large amount, runs past the edge of a narrow stat instead of shrinking to fit.",
+    },
+    title: "Stat",
+  },
   stepper: { title: "Stepper" },
   switch: { apis: ["switch", "switch-input", "field-group"], title: "Switch" },
   table: {

@@ -124,6 +124,7 @@ export const whatsNew = {
     ),
   ],
   avatar: [
+    `In Chromium, <a href="#letter">initials</a> too wide for the avatar, such as three wide letters, shrink to fit inside it.`,
     `Themes can set <a href="#api"><code>--ui-avatar-size</code></a> for the default size, as the shadcn theme does.`,
     `Themes can set <a href="#api"><code>--ui-avatar-bg-color</code></a>, <code>--ui-avatar-text-color</code> and <code>--ui-avatar-border-color</code> for a ring, and the x-small, small and large sizes and the letter sizes, as the brutalist theme does.`,
     routed(
@@ -1472,6 +1473,7 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-table-radius</code></a>, <code>--ui-table-column-border-width</code>, the cell padding, the header and footer background, the footer weight, the row hover and the caption with the other <code>--ui-table-*</code> tokens, as the brutalist theme does.`,
   ],
   stat: [
+    `In Chromium, a <a href="#cards">value</a> that can't wrap, such as a large amount, shrinks to fit a narrow stat instead of running past it.`,
     `New: a <a href="#basics">Stat</a> shows one number with its label and the change behind it, in a row of <a href="#cards">cards</a> on a dashboard.`,
   ],
   stepper: [

@@ -178,6 +178,7 @@ export const patterns = [
   { id: "state", pattern: /:state\(/ },
   { id: "subgrid", pattern: /grid-template-(?:columns|rows):\s*subgrid\b/ },
   { id: "text-box", pattern: /\btext-box(?:-edge|-trim)?:/ },
+  { id: "text-fit", pattern: /\btext-fit:/ },
   { id: "text-wrap-pretty", pattern: /\btext-wrap(?:-style)?:\s*pretty\b/ },
   {
     id: "transition-behavior",

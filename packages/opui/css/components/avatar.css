@@ -46,6 +46,14 @@
       box-shadow: none;
     }
 
+    & > span[aria-hidden="true"] {
+      @supports (text-fit: shrink) {
+        min-inline-size: 0;
+        padding-inline: calc(var(--_size) / 16);
+        text-fit: shrink;
+      }
+    }
+
     svg {
       max-inline-size: var(--_icon-size);
     }

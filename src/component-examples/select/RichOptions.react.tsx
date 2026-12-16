@@ -8,8 +8,8 @@ export default function RichOptions() {
           <SelectButton />
           <option value="adam">
             <span className="ui-start">
-              <span aria-hidden="true" className="ui-avatar ui-x-small">
-                AG
+              <span className="ui-avatar ui-x-small">
+                <span aria-hidden="true">AG</span>
               </span>
             </span>{" "}
             <span className="ui-text">
@@ -18,8 +18,8 @@ export default function RichOptions() {
           </option>
           <option value="kinga">
             <span className="ui-start">
-              <span aria-hidden="true" className="ui-avatar ui-x-small">
-                KH
+              <span className="ui-avatar ui-x-small">
+                <span aria-hidden="true">KH</span>
               </span>
             </span>{" "}
             <span className="ui-text">
@@ -28,8 +28,8 @@ export default function RichOptions() {
           </option>
           <option value="mohini">
             <span className="ui-start">
-              <span aria-hidden="true" className="ui-avatar ui-x-small">
-                MH
+              <span className="ui-avatar ui-x-small">
+                <span aria-hidden="true">MH</span>
               </span>
             </span>{" "}
             <span className="ui-text">

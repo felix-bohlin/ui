@@ -22,6 +22,11 @@
       font-variant-numeric: tabular-nums;
       font-weight: var(--ui-font-weight-heading);
       line-height: var(--ui-line-height-tight);
+
+      @supports (text-fit: shrink) {
+        min-inline-size: 0;
+        text-fit: shrink;
+      }
     }
 
     &.ui-small {

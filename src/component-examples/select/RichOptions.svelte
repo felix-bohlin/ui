@@ -7,7 +7,9 @@
     <SelectButton />
     <option value="adam">
       <span class="ui-start"
-        ><span aria-hidden="true" class="ui-avatar ui-x-small">AG</span></span
+        ><span class="ui-avatar ui-x-small"
+          ><span aria-hidden="true">AG</span></span
+        ></span
       >
       <span class="ui-text"
         ><span>Adam Groove</span> <span>5-string wizard</span></span
@@ -15,7 +17,9 @@
     </option>
     <option value="kinga">
       <span class="ui-start"
-        ><span aria-hidden="true" class="ui-avatar ui-x-small">KH</span></span
+        ><span class="ui-avatar ui-x-small"
+          ><span aria-hidden="true">KH</span></span
+        ></span
       >
       <span class="ui-text"
         ><span>Kinga Headstock</span> <span>Slap enthusiast</span></span
@@ -23,7 +27,9 @@
     </option>
     <option value="mohini">
       <span class="ui-start"
-        ><span aria-hidden="true" class="ui-avatar ui-x-small">MH</span></span
+        ><span class="ui-avatar ui-x-small"
+          ><span aria-hidden="true">MH</span></span
+        ></span
       >
       <span class="ui-text"
         ><span>Mohini Hertz</span> <span>Fretless dreamer</span></span

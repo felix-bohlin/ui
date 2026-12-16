@@ -40,7 +40,9 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
   {slug === "anchor-hover-cards" && <div class="blog-preview-anchor">
     <a class="ui-link" href="#"> @opui </a>
     <span class="ui-card ui-elevated blog-preview-hover-card">
-      <span class="ui-avatar ui-small ui-tonal">OP</span>
+      <span class="ui-avatar ui-small ui-tonal"
+        ><span aria-hidden="true">OP</span></span
+      >
       <span>
         <strong>OPUI</strong>
         <br />
@@ -49,9 +51,15 @@ const id = (name: string) => `blog-preview-${slug}-${name}`
     </span>
   </div>}
   {slug === "avatar-squircles" && <div class="blog-preview-row">
-    <span class="ui-avatar ui-large ui-squircle">SH</span>
-    <span class="ui-avatar ui-large ui-squircle ui-tonal">AG</span>
-    <span class="ui-avatar ui-large ui-squircle ui-outlined">JR</span>
+    <span class="ui-avatar ui-large ui-squircle"
+      ><span aria-hidden="true">SH</span></span
+    >
+    <span class="ui-avatar ui-large ui-squircle ui-tonal"
+      ><span aria-hidden="true">AG</span></span
+    >
+    <span class="ui-avatar ui-large ui-squircle ui-outlined"
+      ><span aria-hidden="true">JR</span></span
+    >
   </div>}
   {slug === "button-icon-only-has" && <div class="blog-preview-row">
     <button aria-label="Edit" class="ui-button ui-outlined" type="button">

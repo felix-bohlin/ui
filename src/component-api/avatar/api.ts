@@ -126,7 +126,7 @@ export default {
   slots: [
     {
       description:
-        "Letters or an icon, when there's no image. They are hidden from assistive technology: `label` names the avatar.",
+        "Letters or an icon, when there's no image. They are hidden from assistive technology: `label` names the avatar. In Chromium, letters too wide for the avatar shrink to fit.",
       name: "default",
     },
   ],

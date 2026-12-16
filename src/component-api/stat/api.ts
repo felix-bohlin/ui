@@ -31,7 +31,8 @@ export default {
     },
     {
       code: '<dd class="ui-value">',
-      description: "The value, in tabular numbers.",
+      description:
+        "The value, in tabular numbers. In Chromium, a value that can't wrap shrinks to fit.",
       selector: ".ui-value",
       slots: ["default"],
     },

@@ -3436,11 +3436,7 @@ interaction(
         const started = new Promise<boolean>((resolve) =>
           element.addEventListener(
             "click",
-            () =>
-              resolve(
-                (element as Element & { activeViewTransition: unknown })
-                  .activeViewTransition != null,
-              ),
+            () => resolve(Reflect.get(element, "activeViewTransition") != null),
             { once: true },
           ),
         )
@@ -3453,9 +3449,7 @@ interaction(
       expect
         .poll(() =>
           table.evaluate(
-            (element) =>
-              (element as Element & { activeViewTransition: unknown })
-                .activeViewTransition == null,
+            (element) => Reflect.get(element, "activeViewTransition") == null,
           ),
         )
         .toBe(true)

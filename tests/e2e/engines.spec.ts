@@ -89,7 +89,9 @@ repro("CHROMIUM_SCOPED_TRANSITION_TABLE_BORDER", () => {
     )
     failsIn(browserName, "CHROMIUM_SCOPED_TRANSITION_TABLE_BORDER")
     const point = await tab.evaluate(async () => {
-      const table = document.getElementById("table") as HTMLTableElement
+      const table = document.getElementById("table") as HTMLTableElement & {
+        startViewTransition: Document["startViewTransition"]
+      }
       const transition = table.startViewTransition(() =>
         table.tBodies[0]!.append(table.tBodies[0]!.rows[0]!),
       )

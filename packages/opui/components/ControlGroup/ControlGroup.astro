@@ -27,6 +27,13 @@ const {
     variant && variant !== "transparent" && `ui-${variant}`,
     className,
   ]}
+  focusgroup={
+    role === "toolbar"
+      ? orientation === "vertical"
+        ? "toolbar block"
+        : "toolbar inline"
+      : undefined
+  }
   role={role ?? "group"}
   {...rest}
 >

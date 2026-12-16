@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useMemo } from "react"
+import { defined } from "../attrs"
 import { cx } from "../cx"
 import { useHandler } from "../react"
 import { ToggleGroupContext } from "./context.react"
@@ -31,6 +32,7 @@ export default function ToggleGroup({
   const groupName = name || `toggle-group-${uid}`
   const inputType = multiple ? "checkbox" : "radio"
   if (DEV) warnUnnamedGroup("ToggleGroup", rest)
+  const attrs = defined(rest)
   const context = useMemo<Context>(
     () => ({ change, defaultValue, groupName, inputType, value }),
     [change, defaultValue, groupName, inputType, value],
@@ -46,8 +48,15 @@ export default function ToggleGroup({
           size && size !== "medium" && `ui-${size}`,
           className,
         ])}
+        focusgroup={
+          multiple
+            ? orientation === "vertical"
+              ? "toolbar block"
+              : "toolbar inline"
+            : undefined
+        }
         role={role ?? (multiple ? "group" : "radiogroup")}
-        {...rest}
+        {...attrs}
       >
         {children}
       </div>

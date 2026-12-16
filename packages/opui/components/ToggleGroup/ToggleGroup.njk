@@ -4,6 +4,9 @@
   {%- set groupName = props.name or opui.id("toggle-group") -%}
   {%- set inputType = "checkbox" if props.multiple else "radio" -%}
   {{- opui.warnUnnamedGroup("ToggleGroup", rest) -}}
+  {%- set focusgroup = ('toolbar block' if props.orientation == 'vertical' else 'toolbar inline')
+    if props.multiple
+    else none -%}
   {%- set role = props.role | default('group' if props.multiple else 'radiogroup') -%}
   <div
     class="ui-toggle-group
@@ -12,6 +15,7 @@
       {%- endif %}
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
       {%- if props.class %} {{ props.class }}{% endif %}"
+    {%- if focusgroup != none %} focusgroup="{{ focusgroup }}"{% endif %}
     role="{{ role }}"
     {{- rest | opuiAttributes }}>
     {{- opui.provide(

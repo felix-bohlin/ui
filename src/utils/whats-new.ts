@@ -607,6 +607,10 @@ export const whatsNew = {
   ],
   "control-group": [
     {
+      default: `In Chromium, a <a href="#toolbar">toolbar</a>, a group with <code>role="toolbar"</code>, is one tab stop and the arrow keys move between its controls, through the <code>focusgroup</code> it renders.`,
+      html: `A <a href="#toolbar">toolbar</a> with <code>role="toolbar"</code> and <code>focusgroup="toolbar inline"</code> is one tab stop in Chromium, and the arrow keys move between its controls.`,
+    },
+    {
       ...slots(
         `Breaking: <code>ButtonGroup</code> is <a href="#fields"><code>ControlGroup</code></a>. It joins fields as well as buttons, and wraps onto more rows when it doesn't fit.`,
       ),
@@ -1610,6 +1614,10 @@ export const whatsNew = {
     },
   ],
   toggle: [
+    {
+      default: `In Chromium, a <a href="#multi-select">multi-select group</a> is one tab stop and the arrow keys move between its buttons, through the <code>focusgroup</code> it renders.`,
+      html: `Give a <a href="#multi-select">multi-select group</a> <code>focusgroup="toolbar inline"</code>, and in Chromium it is one tab stop and the arrow keys move between its buttons.`,
+    },
     `Themes can set <a href="#api"><code>--ui-font-size-control-large</code></a>, <code>--ui-font-size-control-small</code> and <code>--ui-font-size-control-x-small</code> for large, small and x-small toggle buttons, as the bootstrap theme does, and <code>--ui-control-bg-color</code> and <code>--ui-control-icon-size</code> for every control at once. With <code>--ui-button-hover: none</code>, toggle buttons keep their fill on hover.`,
     `Themes can set <a href="#disabled"><code>--ui-control-disabled: fade</code></a> to fade unchecked disabled toggle buttons like checked ones and keep their colors, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-toggle-button-hover-bg-color</code></a>, <code>--ui-toggle-button-font-weight</code>, <code>--ui-toggle-button-padding-inline</code> and <code>--ui-toggle-button-gap</code>, as the brutalist theme does.`,

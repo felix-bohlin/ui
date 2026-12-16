@@ -1,5 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { omit } from "solid-js"
+import { defined } from "../attrs"
 import type { Props } from "./types.solid"
 
 export default function ControlGroup(props: Props) {
@@ -30,8 +31,15 @@ export default function ControlGroup(props: Props) {
           `ui-${props.variant}`,
         props.class,
       ]}
+      focusgroup={
+        props.role === "toolbar"
+          ? props.orientation === "vertical"
+            ? "toolbar block"
+            : "toolbar inline"
+          : undefined
+      }
       role={props.role ?? "group"}
-      {...rest}
+      {...defined(rest)}
     >
       {props.children}
     </div>

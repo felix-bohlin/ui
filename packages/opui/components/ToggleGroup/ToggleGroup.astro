@@ -39,6 +39,13 @@ const html = await toggleGroupContext.provide(
     size && size !== "medium" && `ui-${size}`,
     className,
   ]}
+  focusgroup={
+    multiple
+      ? orientation === "vertical"
+        ? "toolbar block"
+        : "toolbar inline"
+      : undefined
+  }
   role={role ?? (multiple ? "group" : "radiogroup")}
   {...rest}
 >

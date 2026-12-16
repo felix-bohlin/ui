@@ -6,7 +6,7 @@ export default {
   keyboard: [
     {
       description:
-        "Moves focus to each control in turn. The group isn't a single tab stop, unlike a single-select [toggle group](/components/toggle#toggle-group). From a split button's trigger, Tab moves into its open menu.",
+        'Moves focus to each control in turn. In Chromium, a [toolbar](#toolbar), a group with `role="toolbar"`, is one tab stop, through the `focusgroup` it renders: Tab moves to the control focused last, or the first one, and the next Tab moves out of the group. From a split button\'s trigger, Tab moves into its open menu.',
       keys: ["Tab"],
     },
     {
@@ -19,8 +19,13 @@ export default {
     },
     {
       description:
-        'Don\'t move focus between the controls. They move the caret in a field, change or open a select, and scroll a group with `overflow="scroll"` sideways.',
-      keys: ["Left Arrow", "Right Arrow"],
+        'In a toolbar, Chromium moves focus to the previous or next control, skipping disabled ones and stopping at the ends, with Left Arrow and Right Arrow, or Up Arrow and Down Arrow in a vertical toolbar. Elsewhere they don\'t move focus between the controls: they move the caret in a field, change or open a select, and scroll a group with `overflow="scroll"` sideways.',
+      keys: ["Up Arrow", "Down Arrow", "Left Arrow", "Right Arrow"],
+    },
+    {
+      description:
+        "In Chromium, move to the first or the last control of a toolbar. Firefox and Safari don't move focus.",
+      keys: ["Home", "End"],
     },
     {
       description:
@@ -29,7 +34,7 @@ export default {
     },
   ],
   notes: {
-    html: 'The root needs `role="group"` and a name.',
+    html: 'The root needs `role="group"` and a name. A toolbar takes `role="toolbar"` and `focusgroup="toolbar inline"`, or `"toolbar block"` with `.ui-vertical`, for the arrow keys in Chromium.',
   },
   options: [
     {
@@ -60,7 +65,7 @@ export default {
     {
       default: '"group"',
       description:
-        "The `role` of the root, such as `toolbar`. A passed role replaces `group`.",
+        'The `role` of the root, such as `toolbar`. A passed role replaces `group`, and `toolbar` also renders `focusgroup="toolbar inline"` (`"toolbar block"` when vertical), so in Chromium the toolbar is one tab stop with arrow keys.',
       inherited: true,
       prop: "role",
       type: "string",

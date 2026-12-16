@@ -3,6 +3,7 @@
   import { selectionOf } from "./selection"
   import { setToggleGroupContext } from "./context.svelte"
   import { DEV, warnUnnamedGroup } from "../dev"
+  import { defined } from "../attrs"
   import type { Props } from "./types.svelte"
 
   let {
@@ -50,8 +51,13 @@
     size && size !== "medium" && `ui-${size}`,
     className,
   ]}
+  focusgroup={multiple
+    ? orientation === "vertical"
+      ? "toolbar block"
+      : "toolbar inline"
+    : undefined}
   role={role ?? (multiple ? "group" : "radiogroup")}
-  {...rest}
+  {...defined(rest)}
 >
   {@render children?.()}
 </div>

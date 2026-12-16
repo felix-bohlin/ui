@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { defined } from "../attrs"
   import type { Props } from "./types.svelte"
 
   let {
@@ -26,8 +27,13 @@
     variant && variant !== "transparent" && `ui-${variant}`,
     className,
   ]}
+  focusgroup={role === "toolbar"
+    ? orientation === "vertical"
+      ? "toolbar block"
+      : "toolbar inline"
+    : undefined}
   role={role ?? "group"}
-  {...rest}
+  {...defined(rest)}
 >
   {@render children?.()}
 </div>

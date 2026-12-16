@@ -6,7 +6,7 @@ export default {
   keyboard: [
     {
       description:
-        'Moves focus to a standalone toggle button, or into a group. A single-select group is one tab stop, at the checked button, and a multi-select group has a tab stop per button. Disabled buttons are skipped, but buttons with `aria-disabled="true"` aren\'t.',
+        'Moves focus to a standalone toggle button, or into a group. A single-select group is one tab stop, at the checked button. In Chromium, a multi-select group is one tab stop too, through the `focusgroup` it renders: Tab moves to the button focused last, or the first one, and the next Tab moves out of the group. In Firefox and Safari it has a tab stop per button. Disabled buttons are skipped, but buttons with `aria-disabled="true"` aren\'t.',
       keys: ["Tab"],
     },
     {
@@ -16,8 +16,13 @@ export default {
     },
     {
       description:
-        "In a single-select group, moves focus to the previous or next button and checks it, wrapping around at the ends (Safari stops at the first and the last). Left and Right follow the reading direction in Chromium and Firefox; Safari always takes Left as the previous button. A multi-select group ignores them.",
+        "In a single-select group, moves focus to the previous or next button and checks it, wrapping around at the ends (Safari stops at the first and the last). Left and Right follow the reading direction in Chromium and Firefox; Safari always takes Left as the previous button. In a multi-select group, Chromium moves focus to the previous or next button without checking it, skipping disabled ones and stopping at the ends, with Left Arrow and Right Arrow, or Up Arrow and Down Arrow in a vertical group. Firefox and Safari don't move focus there.",
       keys: ["Up Arrow", "Down Arrow", "Left Arrow", "Right Arrow"],
+    },
+    {
+      description:
+        "In Chromium, move to the first or the last button of a multi-select group. Firefox and Safari don't move focus.",
+      keys: ["Home", "End"],
     },
   ],
   model: {
@@ -27,6 +32,7 @@ export default {
     type: "string | string[]",
   },
   notes: {
+    html: 'Give a multi-select group `focusgroup="toolbar inline"`, or `"toolbar block"` with `.ui-vertical`, for the arrow keys in Chromium.',
     astro:
       "`value` checks the buttons whose `value` matches on the server. After that the selection lives in the inputs: read it from the form, or listen for `change` in a script.",
     nunjucks:
@@ -49,7 +55,7 @@ export default {
       attribute: '[role="group"]',
       default: "false",
       description:
-        'Lets several buttons be checked, with checkbox inputs. Without it, one button is checked at a time, with radio inputs in a `[role="radiogroup"]`.',
+        'Lets several buttons be checked, with checkbox inputs, and renders `focusgroup="toolbar inline"` (`"toolbar block"` when vertical), so in Chromium the group is one tab stop with arrow keys. Without it, one button is checked at a time, with radio inputs in a `[role="radiogroup"]`.',
       group: "Multiple",
       prop: "multiple",
     },

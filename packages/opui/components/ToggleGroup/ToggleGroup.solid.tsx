@@ -1,5 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { createUniqueId, omit, untrack } from "solid-js"
+import { defined } from "../attrs"
 import { ToggleGroupContext } from "./context.solid"
 import { checkedValues } from "./selection"
 import { DEV, warnUnnamedGroup } from "../dev"
@@ -58,8 +59,15 @@ export default function ToggleGroup(props: Props) {
           props.size && props.size !== "medium" && `ui-${props.size}`,
           props.class,
         ]}
+        focusgroup={
+          props.multiple
+            ? props.orientation === "vertical"
+              ? "toolbar block"
+              : "toolbar inline"
+            : undefined
+        }
         role={props.role ?? (props.multiple ? "group" : "radiogroup")}
-        {...rest}
+        {...defined(rest)}
       >
         {props.children}
       </div>

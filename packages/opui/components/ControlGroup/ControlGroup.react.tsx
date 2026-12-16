@@ -1,3 +1,4 @@
+import { defined } from "../attrs"
 import { cx } from "../cx"
 import type { Props } from "./types.react"
 
@@ -23,8 +24,15 @@ export default function ControlGroup({
         variant && variant !== "transparent" && `ui-${variant}`,
         className,
       ])}
+      focusgroup={
+        role === "toolbar"
+          ? orientation === "vertical"
+            ? "toolbar block"
+            : "toolbar inline"
+          : undefined
+      }
       role={role ?? "group"}
-      {...rest}
+      {...defined(rest)}
     >
       {children}
     </div>

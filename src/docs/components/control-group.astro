@@ -188,6 +188,23 @@ export const description =
     <AutoExample name="Pagination" row />
   </section>
 
+  <section id="toolbar">
+    <h2>Toolbar</h2>
+    <Conditional as="p">
+      <Fragment slot="components">
+        Use <code>role="toolbar"</code>, which also renders
+        <code>focusgroup</code>: in Chromium the toolbar is one tab stop, and
+        the arrow keys move between its controls.
+      </Fragment>
+      <Fragment slot="html">
+        Use <code>role="toolbar"</code> with
+        <code>focusgroup="toolbar inline"</code>: in Chromium the toolbar is one
+        tab stop, and the arrow keys move between its controls.
+      </Fragment>
+    </Conditional>
+    <AutoExample name="Toolbar" centered />
+  </section>
+
   <Fragment slot="accessibility">
     <ul>
       <li>

@@ -1,6 +1,9 @@
 {% macro ControlGroup(props = {}) %}
   {%- set props = props | opuiProps("ControlGroup") -%}
   {%- set rest = props | opuiRest("ControlGroup") -%}
+  {%- set focusgroup = ('toolbar block' if props.orientation == 'vertical' else 'toolbar inline')
+    if props.role == 'toolbar'
+    else none -%}
   {%- set role = props.role | default('group') -%}
   <div
     class="ui-control-group
@@ -11,6 +14,7 @@
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
       {%- if props.variant and props.variant != 'transparent' %} ui-{{ props.variant }}{% endif %}
       {%- if props.class %} {{ props.class }}{% endif %}"
+    {%- if focusgroup != none %} focusgroup="{{ focusgroup }}"{% endif %}
     role="{{ role }}"
     {{- rest | opuiAttributes }}>
     {{- caller() if caller -}}

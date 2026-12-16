@@ -1375,6 +1375,36 @@ interaction(
   },
 )
 
+interaction(
+  "toggle",
+  "MultiSelect",
+  "in a browser with focusgroup, a multi-select group is one tab stop, and the arrow keys, Home and End move between its buttons without checking them",
+  async ({ page, root }) => {
+    await needs(page, "focusgroup", () => "focusGroup" in HTMLElement.prototype)
+    const group = root.getByRole("group", { name: "Text style" })
+    const option = (name: string) => group.getByRole("checkbox", { name })
+
+    await option("Bold").focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(option("Italic")).toBeFocused()
+    await expect(option("Italic")).not.toBeChecked()
+    await page.keyboard.press("End")
+    await expect(option("Underline")).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await expect(option("Underline")).toBeFocused()
+    await page.keyboard.press("Home")
+    await expect(option("Bold")).toBeFocused()
+    await page.keyboard.press("Space")
+    await expect(option("Bold")).toBeChecked()
+    await page.keyboard.press("Tab")
+    await expect
+      .poll(() => group.evaluate((el) => el.contains(document.activeElement)))
+      .toBe(false)
+    await page.keyboard.press("Shift+Tab")
+    await expect(option("Bold")).toBeFocused()
+  },
+)
+
 const radiusDurations = async (locator: Locator) => [
   ...new Set(
     await locator.evaluate((element) =>
@@ -1772,6 +1802,33 @@ interaction(
     await input.press("Enter")
     await expect(input).toHaveValue("kinga@bassmail.example")
     await expect(input).toHaveAttribute("data-seen", "input change")
+  },
+)
+
+interaction(
+  "control-group",
+  "Toolbar",
+  "in a browser with focusgroup, a toolbar is one tab stop, and the arrow keys, Home and End move between its controls, skipping disabled ones",
+  async ({ page, root }) => {
+    await needs(page, "focusgroup", () => "focusGroup" in HTMLElement.prototype)
+    const toolbar = root.getByRole("toolbar", { name: "Clipboard" })
+    const button = (name: string) => toolbar.getByRole("button", { name })
+
+    await button("Cut").focus()
+    await page.keyboard.press("ArrowRight")
+    await expect(button("Copy")).toBeFocused()
+    await page.keyboard.press("ArrowRight")
+    await expect(button("Copy")).toBeFocused()
+    await page.keyboard.press("Home")
+    await expect(button("Cut")).toBeFocused()
+    await page.keyboard.press("End")
+    await expect(button("Copy")).toBeFocused()
+    await page.keyboard.press("Tab")
+    await expect
+      .poll(() => toolbar.evaluate((el) => el.contains(document.activeElement)))
+      .toBe(false)
+    await page.keyboard.press("Shift+Tab")
+    await expect(button("Copy")).toBeFocused()
   },
 )
 

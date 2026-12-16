@@ -84,7 +84,7 @@ export const pages = {
       "flexbox-flex-wrap-balance":
         "Without `flex-wrap: balance`, a group that wraps fills each row before it starts the next, so its last row can hold a single control.",
       focusgroup:
-        "Without `focusgroup`, the arrow keys don't move between the items of a split button's menu, and Tab moves through each one.",
+        "Without `focusgroup`, the arrow keys don't move between the controls of a toolbar or the items of a split button's menu, and Tab moves through each one.",
       "gap-decorations":
         "Without gap decorations, the compat layer overlaps the controls and draws each line with a control's start border, so a row that wraps starts with a line.",
       if: "Without `if()`, the compat layer draws the lines of a filled or tonal group with the controls' start borders.",
@@ -212,7 +212,7 @@ export const pages = {
       "corner-shape":
         "Without `corner-shape`, the bubbles keep plain rounded corners.",
       focusgroup:
-        "Without `focusgroup`, the arrow keys don't move between the reactions of the quick reaction menu, and Tab moves through each one.",
+        "Without `focusgroup`, the arrow keys don't move between the reactions or the items of the quick reaction menu, and Tab moves through each one.",
     },
     title: "Message",
   },
@@ -343,6 +343,8 @@ export const pages = {
     fallbacks: {
       "flexbox-flex-wrap-balance":
         "Without `flex-wrap: balance`, a group that wraps fills each row before it starts the next, so its last row can hold a single toggle.",
+      focusgroup:
+        "Without `focusgroup`, a multi-select group has a tab stop per button, and the arrow keys don't move between them.",
       "gap-decorations":
         "Without gap decorations, the compat layer draws the lines in a group with shadows on each button's start and top edges.",
     },

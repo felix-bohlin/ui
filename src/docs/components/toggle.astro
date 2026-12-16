@@ -129,11 +129,13 @@ export const keywords = ["pressed", "toggle button"]
     <h3 id="overflow">Overflow</h3>
     <Conditional as="p">
       <Fragment slot="components">
-        Wraps by default. Use <code>overflow</code> to scroll or shrink.
+        Wraps by default, and Chromium spreads the items evenly over the rows.
+        Use <code>overflow</code> to scroll or shrink.
       </Fragment>
       <Fragment slot="html">
-        Wraps by default. Use <code>.ui-overflow-scroll</code> or
-        <code>.ui-overflow-shrink</code>.
+        Wraps by default, and Chromium spreads the items evenly over the rows.
+        Use <code>.ui-overflow-scroll</code> or <code>.ui-overflow-shrink</code
+        >.
       </Fragment>
     </Conditional>
     <AutoExample name="Overflow" />

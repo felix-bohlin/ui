@@ -11,6 +11,7 @@
       --_gap: initial;
 
       background-color: transparent;
+      flex-wrap: wrap;
       gap: var(--ui-space-1);
       outline: 0;
       overflow: visible;

@@ -81,6 +81,8 @@ export const pages = {
     fallbacks: {
       "customizable-select":
         "Without customizable select, a select in the group opens the browser's own picker.",
+      "flexbox-flex-wrap-balance":
+        "Without `flex-wrap: balance`, a group that wraps fills each row before it starts the next, so its last row can hold a single control.",
       focusgroup:
         "Without `focusgroup`, the arrow keys don't move between the items of a split button's menu, and Tab moves through each one.",
       "gap-decorations":
@@ -339,6 +341,8 @@ export const pages = {
     apis: ["toggle-group", "toggle-button"],
     examples: ["Standalone"],
     fallbacks: {
+      "flexbox-flex-wrap-balance":
+        "Without `flex-wrap: balance`, a group that wraps fills each row before it starts the next, so its last row can hold a single toggle.",
       "gap-decorations":
         "Without gap decorations, the compat layer draws the lines in a group with shadows on each button's start and top edges.",
     },

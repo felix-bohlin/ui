@@ -49,6 +49,10 @@
     row-gap: calc(var(--_divider-gap) + var(--_gap, 0px));
     row-rule: var(--_divider-gap) solid var(--_border-color);
 
+    @supports (flex-wrap: balance) {
+      flex-wrap: balance;
+    }
+
     /* Toggle button */
     & > .ui-toggle-button {
       --_border-color: inherit;

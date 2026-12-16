@@ -47,6 +47,10 @@
     max-inline-size: 100%;
     min-inline-size: 0;
 
+    @supports (flex-wrap: balance) {
+      flex-wrap: balance;
+    }
+
     &:has(
       > .ui-field:not(.ui-auto-fit)
         > :where(.ui-field-container)

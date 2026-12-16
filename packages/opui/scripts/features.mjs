@@ -116,6 +116,10 @@ export const patterns = [
   { id: "exp-functions", pattern: /\b(?:exp|hypot|log|pow|sqrt)\(/ },
   { id: "field-sizing", pattern: /field-sizing:/ },
   {
+    id: "flexbox-flex-wrap-balance",
+    pattern: /\bflex-wrap:\s*balance\b/,
+  },
+  {
     id: "gap-decorations",
     pattern: /(?<![\w-])(?:column-|row-)?rule(?:-[a-z]+)*:/,
   },

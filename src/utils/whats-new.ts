@@ -1341,6 +1341,7 @@ export const whatsNew = {
     `<a href="#rich-options">Options</a> take avatars, icons, swatches and descriptions, and the field shows the selected one's icon and label.`,
     `Themes can set <a href="#api"><code>--ui-select-bg-color</code></a>, <code>--ui-select-text-color</code> and <code>--ui-select-arrow-inset</code> for the field, and the picker's padding, group labels, chosen option and check with the other <code>--ui-select-*</code> tokens, as the brutalist theme does.`,
     `Themes can set <a href="#api"><code>--ui-select-arrow-text-color</code></a> for the arrow, as the shadcn theme does.`,
+    `A <a href="#multiple"><code>&lt;select multiple&gt;</code></a> shows its options in the field like the picker's, and disabled options are dimmed.`,
   ],
   spinner: [
     `Themes can set <a href="#api"><code>--ui-spinner-border-width</code></a> and <code>--ui-spinner-opacity</code>, as the brutalist theme does.`,

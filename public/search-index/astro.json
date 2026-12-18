@@ -2617,6 +2617,13 @@
     "url": "/astro/components/select/#preselected"
   },
   {
+    "id": "component-select-astro-multiple",
+    "title": "Multiple",
+    "page": "Select",
+    "category": "Component",
+    "url": "/astro/components/select/#multiple"
+  },
+  {
     "id": "component-select-astro-required",
     "title": "Required",
     "page": "Select",

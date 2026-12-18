@@ -2617,6 +2617,13 @@
     "url": "/vue/components/select/#preselected"
   },
   {
+    "id": "component-select-vue-multiple",
+    "title": "Multiple",
+    "page": "Select",
+    "category": "Component",
+    "url": "/vue/components/select/#multiple"
+  },
+  {
     "id": "component-select-vue-required",
     "title": "Required",
     "page": "Select",

@@ -278,6 +278,7 @@ export const pages = {
   select: {
     base: "field",
     fallbacks: {
+      attr: "Without typed `attr()`, a select with `multiple` or a `size` keeps the browser's own height for its rows.",
       "customizable-select":
         "Without customizable select, the select gets the field's chevron and the browser's picker, with option text only.",
       "display-animation":

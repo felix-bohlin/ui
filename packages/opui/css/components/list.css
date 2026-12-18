@@ -91,8 +91,7 @@ Lists meant to be used stand-alone or as part of Select elements
     }
   }
 
-  :where(.ui-field > .ui-field-container > select)::picker(select) {
-    --_bg-color: var(--ui-list-bg-color, var(--ui-surface-filled));
+  :where(.ui-field > .ui-field-container > select) {
     --_check-image: var(--ui-icon-check);
     --_description-text-color: var(--ui-text-subtle);
     --_divider-border-color: var(--ui-border-color);
@@ -127,6 +126,10 @@ Lists meant to be used stand-alone or as part of Select elements
     --_start-image-size: 3.5rem;
     --_start-size: var(--ui-icon-size);
     --_start-video-size: 4rem;
+  }
+
+  :where(.ui-field > .ui-field-container > select)::picker(select) {
+    --_bg-color: var(--ui-list-bg-color, var(--ui-surface-filled));
 
     background-color: var(--_bg-color);
     color: var(--ui-text-strong);
@@ -281,16 +284,18 @@ Lists meant to be used stand-alone or as part of Select elements
         z-index: 0;
 
         @media (hover: hover) {
-          &:hover {
-            background-color: var(--_hover-bg-color);
-            transition-duration: 0s;
-          }
-
           &:hover:where(:not(:disabled)) {
+            background-color: var(--_hover-bg-color);
             box-shadow: inset 0 0 0 var(--ui-border-width)
               var(--ui-list-item-hover-border-color);
             color: var(--_hover-text-color);
+            transition-duration: 0s;
           }
+        }
+
+        &:disabled:where(:not(select:disabled *)) {
+          cursor: not-allowed;
+          opacity: var(--ui-state-disabled-opacity);
         }
 
         &:is([aria-selected="true"], :checked) {

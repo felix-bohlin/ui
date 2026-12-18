@@ -2617,6 +2617,13 @@
     "url": "/html/components/select/#preselected"
   },
   {
+    "id": "component-select-html-multiple",
+    "title": "Multiple",
+    "page": "Select",
+    "category": "Component",
+    "url": "/html/components/select/#multiple"
+  },
+  {
     "id": "component-select-html-required",
     "title": "Required",
     "page": "Select",

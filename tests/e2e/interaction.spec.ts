@@ -13,6 +13,7 @@ import {
   openFixture,
   resolveColor,
   settle,
+  supports,
 } from "./fixtures"
 import type { Framework } from "./fixtures"
 
@@ -1068,6 +1069,69 @@ interaction(
     await expect(band).toHaveValue("bassists-anonymous")
     await role.selectOption("tambourine")
     await expect(role).toHaveValue("tambourine")
+  },
+)
+
+interaction(
+  "select",
+  "Multiple",
+  "a multiple select fills its checked options and dims its disabled one",
+  async ({ page, root }) => {
+    const select = root.locator("select")
+    const option = (name: string) => select.locator("option", { hasText: name })
+    const transparent = "rgba(0, 0, 0, 0)"
+
+    await expect(select).toHaveJSProperty("multiple", true)
+    expect(
+      await select.evaluate((element: HTMLSelectElement) =>
+        [...element.selectedOptions].map((item) => item.value),
+      ),
+    ).toEqual(["dk", "no"])
+    for (const name of ["Denmark", "Norway"]) {
+      expect(await computed(option(name), "background-color")).not.toBe(
+        transparent,
+      )
+    }
+    expect(await computed(option("Finland"), "background-color")).toBe(
+      transparent,
+    )
+    expect(await computed(option("Finland"), "padding-inline-start")).not.toBe(
+      "0px",
+    )
+    expect(Number(await computed(option("Iceland"), "opacity"))).toBeLessThan(1)
+    const hover = async (name: string) => {
+      const box = await option(name).boundingBox()
+      if (!box) return null
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      return computed(option(name), "background-color")
+    }
+    const hovered = await hover("Finland")
+    if (hovered !== null) {
+      expect(hovered).not.toBe(transparent)
+      expect(await hover("Iceland")).toBe(transparent)
+    }
+    if (
+      await supports(
+        page,
+        "::checkmark",
+        () =>
+          CSS.supports("appearance", "base-select") &&
+          CSS.supports("selector(::checkmark)"),
+      )
+    ) {
+      expect(
+        parseFloat(
+          await computed(option("Denmark"), "inline-size", "::checkmark"),
+        ),
+      ).toBeGreaterThan(0)
+    }
+    await select.evaluate((element: HTMLSelectElement) => {
+      element.disabled = true
+    })
+    expect(await computed(option("Iceland"), "opacity")).toBe("1")
+    expect(
+      Number(await computed(root.locator(".ui-field"), "opacity")),
+    ).toBeLessThan(1)
   },
 )
 

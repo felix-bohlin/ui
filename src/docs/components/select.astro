@@ -32,6 +32,9 @@ export const keywords = ["combobox", "dropdown", "option", "picker"]
     <li slot="when">
       Long lists under headings: <a href="#option-groups">option groups</a>.
     </li>
+    <li slot="when">
+      Several values from a list: <a href="#multiple">multiple</a>.
+    </li>
     <li slot="when-not">
       Actions: use a <DocLink href="/components/menu">Menu</DocLink>.
     </li>
@@ -95,6 +98,23 @@ export const keywords = ["combobox", "dropdown", "option", "picker"]
       </Fragment>
     </Conditional>
     <AutoExample name="Preselected" row spacious />
+  </section>
+
+  <section id="multiple">
+    <h2>Multiple</h2>
+    <Conditional as="p">
+      <Fragment slot="components">
+        A <code>&lt;select multiple&gt;</code>, or one with a <code>size</code>
+        above 1, shows its options in the field as a list, without a button.
+        Leave out the <code>SelectButton</code>.
+      </Fragment>
+      <Fragment slot="html">
+        A <code>&lt;select multiple&gt;</code>, or one with a <code>size</code>
+        above 1, shows its options in the field as a list, without a button.
+        Leave out the <code>&lt;button&gt;</code>.
+      </Fragment>
+    </Conditional>
+    <AutoExample name="Multiple" centered />
   </section>
 
   <section id="required">

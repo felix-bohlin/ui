@@ -2,7 +2,33 @@
   /* Reads --_duration, --_ease and the other --_ properties field.css declares on .ui-field */
   :where(.ui-field > .ui-field-container > select) {
     appearance: base-select;
+    --_divider-gap: calc(
+      2 *
+        var(
+          --ui-menu-divider-gap,
+          var(--ui-list-divider-gap, var(--ui-space-2))
+        )
+    );
+    --_item-min-block-size: var(
+      --ui-menu-item-size,
+      var(--ui-list-item-size, var(--ui-control-size))
+    );
+    --_item-padding-block: var(
+      --ui-menu-item-padding-block,
+      var(--ui-list-item-padding-block, var(--ui-space-2))
+    );
+    --_padding-inline: var(--ui-menu-padding-inline, 0px);
     --_picker-bg-image: var(--ui-surface-image-raised, none);
+    --_selected-bg-color: var(
+      --ui-select-selected-bg-color,
+      var(
+        --ui-selected,
+        oklch(
+          from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent)
+        )
+      )
+    );
+    --_selected-shadow: none;
     --_selected-text-color: var(
       --ui-select-selected-text-color,
       var(--ui-on-selected)
@@ -47,37 +73,23 @@
       }
     }
 
+    &:is([multiple], [size]) {
+      padding-block: var(--ui-menu-padding-block, var(--ui-space-2));
+      padding-inline: var(--_padding-inline);
+
+      @supports (block-size: calc(attr(size type(<number>), 4) * 1px)) {
+        block-size: calc(
+          attr(size type(<number>), 4) * var(--_item-min-block-size) + 2 *
+            var(--ui-menu-padding-block, var(--ui-space-2))
+        );
+      }
+    }
+
     /* Select popover */
     &::picker(select) {
       appearance: base-select;
       --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
-      --_divider-gap: calc(
-        2 *
-          var(
-            --ui-menu-divider-gap,
-            var(--ui-list-divider-gap, var(--ui-space-2))
-          )
-      );
       --_ease-move: var(--ui-ease-move, var(--_ease));
-      --_item-min-block-size: var(
-        --ui-menu-item-size,
-        var(--ui-list-item-size, var(--ui-control-size))
-      );
-      --_item-padding-block: var(
-        --ui-menu-item-padding-block,
-        var(--ui-list-item-padding-block, var(--ui-space-2))
-      );
-      --_padding-inline: var(--ui-menu-padding-inline, 0px);
-      --_selected-bg-color: var(
-        --ui-select-selected-bg-color,
-        var(
-          --ui-selected,
-          oklch(
-            from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent)
-          )
-        )
-      );
-      --_selected-shadow: none;
       background-image: var(--_picker-bg-image);
 
       /* Animation on-stage styles */
@@ -105,9 +117,7 @@
         scale var(--_duration) var(--_ease-move);
     }
 
-    :where(.ui-field.ui-dense)
-      > :where(.ui-field-container)
-      > &::picker(select) {
+    :where(.ui-field.ui-dense) > :where(.ui-field-container) > & {
       --_divider-gap: var(--ui-space-2);
       --_item-gap: var(--ui-space-2);
       --_start-size: var(--ui-icon-size-small);

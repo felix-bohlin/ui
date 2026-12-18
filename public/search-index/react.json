@@ -2617,6 +2617,13 @@
     "url": "/react/components/select/#preselected"
   },
   {
+    "id": "component-select-react-multiple",
+    "title": "Multiple",
+    "page": "Select",
+    "category": "Component",
+    "url": "/react/components/select/#multiple"
+  },
+  {
     "id": "component-select-react-required",
     "title": "Required",
     "page": "Select",

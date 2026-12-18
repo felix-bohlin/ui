@@ -2617,6 +2617,13 @@
     "url": "/svelte/components/select/#preselected"
   },
   {
+    "id": "component-select-svelte-multiple",
+    "title": "Multiple",
+    "page": "Select",
+    "category": "Component",
+    "url": "/svelte/components/select/#multiple"
+  },
+  {
     "id": "component-select-svelte-required",
     "title": "Required",
     "page": "Select",

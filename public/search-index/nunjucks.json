@@ -2617,6 +2617,13 @@
     "url": "/nunjucks/components/select/#preselected"
   },
   {
+    "id": "component-select-nunjucks-multiple",
+    "title": "Multiple",
+    "page": "Select",
+    "category": "Component",
+    "url": "/nunjucks/components/select/#multiple"
+  },
+  {
     "id": "component-select-nunjucks-required",
     "title": "Required",
     "page": "Select",

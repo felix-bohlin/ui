@@ -936,10 +936,19 @@ describe("the package", () => {
 
   test("the Eleventy plugin configures the njk library", () => {
     const env = new nunjucks.Environment(null, { autoescape: true })
-    eleventy({ amendLibrary: (_, amend) => amend(env) })
+    eleventy({ amendLibrary: (_, amend) => amend(env), ignores: new Set() })
     expect(env.getGlobal("opui")).toBeDefined()
     expect(env.getFilter("opuiProps")).toBeTypeOf("function")
     expect(env.getFilter("opuiRest")).toBeTypeOf("function")
+  })
+
+  test("the Eleventy plugin ignores the skill folders npx opui-css skill writes", () => {
+    const ignores = new Set<string>()
+    eleventy({ amendLibrary: () => {}, ignores })
+    expect([...ignores]).toEqual([
+      ".agents/skills/opui/**",
+      ".claude/skills/opui/**",
+    ])
   })
 })
 

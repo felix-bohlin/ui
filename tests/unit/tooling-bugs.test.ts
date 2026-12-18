@@ -82,6 +82,29 @@ describe("tooling bugs the generator and the components work around", () => {
     ).not.toMatch(/\bselectedcontent\??:/)
   })
 
+  test("@vue/runtime-dom doesn't type the invoker command and popover attributes", () => {
+    const vue = createRequire(
+      createRequire(import.meta.url).resolve("vue/package.json"),
+    )
+    const types = readFileSync(
+      join(
+        dirname(vue.resolve("@vue/runtime-dom/package.json")),
+        "dist/runtime-dom.d.ts",
+      ),
+      "utf8",
+    )
+    expect(
+      [
+        "command",
+        "commandfor",
+        "popover",
+        "popovertarget",
+        "popovertargetaction",
+      ].filter((name) => new RegExp(`\\b${name}\\??:`).test(types)),
+      fixed("these entries in packages/opui/vue/elements.ts"),
+    ).toEqual([])
+  })
+
   test("React leaves an empty style attribute when the style prop goes from an object to undefined", () => {
     type Stub = Record<string, unknown> & { childNodes: Stub[] }
     const removed: string[] = []

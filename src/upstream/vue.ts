@@ -114,4 +114,40 @@ export const vue = [
     workaround:
       "`src/docs/components/partials/VueTrueValueCallout.astro`, on the Checkbox, Switch and Toggle pages, warns that a `true-value` model renders checked on the server.",
   },
+  {
+    actual:
+      "`error TS2353: Object literal may only specify known properties, and 'command' does not exist in type 'ButtonHTMLAttributes & ReservedProps'.`, and the same for `popovertarget` and `popover`.",
+    expected: "The file type-checks, as it does without the attributes.",
+    fix: "Add `popover` to `HTMLAttributes` and `command`, `commandfor`, `popovertarget` and `popovertargetaction` to `ButtonHTMLAttributes` in `packages/runtime-dom/src/jsx.ts`, and `popovertarget` and `popovertargetaction` to `InputHTMLAttributes`.",
+    id: "vue-types-command-popover",
+    impact:
+      "Every Vue app that checks the attributes of HTML elements, with `checkUnknownProps` or Vue Language Tools 4, which always checks them, has to declare these attributes itself to open a dialog or a popover without a script.",
+    issues: [],
+    project: "Vue",
+    search: [
+      "popover attribute type",
+      "popovertarget",
+      "commandfor",
+      "invoker commands",
+    ],
+    seenIn: "vue 3.5.46; still in 3.5.48, the latest release, and 3.6.0-rc.20",
+    status: "to file",
+    steps: [
+      "Create an app with `npm create vite@latest -- --template vue-ts`.",
+      'Replace `src/App.vue` with the test case, add `"vueCompilerOptions": { "checkUnknownProps": true }` to `tsconfig.app.json` and run `npx vue-tsc -b`.',
+    ],
+    summary:
+      "The element types in `@vue/runtime-dom` have no `popover`, `popovertarget` or `popovertargetaction`, the popover API, or `command` and `commandfor`, the invoker commands, which every engine ships. A template that uses them fails to type-check where the attributes of HTML elements are checked.",
+    title: "Element types lack the popover and invoker command attributes",
+    tracker: {
+      kind: "github",
+      newIssue: "https://new-issue.vuejs.org/?repo=vuejs/core",
+      repo: "vuejs/core",
+    },
+    tracks: {
+      test: "@vue/runtime-dom doesn't type the invoker command and popover attributes",
+    },
+    workaround:
+      "`packages/opui/vue/elements.ts` declares them, with `focusgroup` and `interestfor`, which no engine but Chromium ships.",
+  },
 ] satisfies UpstreamBug[]

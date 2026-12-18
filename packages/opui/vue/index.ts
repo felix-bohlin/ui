@@ -1,3 +1,4 @@
+import type {} from "./elements"
 export { default as Accordion } from "../components/Accordion/Accordion.vue"
 export { default as AccordionActions } from "../components/Accordion/AccordionActions.vue"
 export { default as AccordionContent } from "../components/Accordion/AccordionContent.vue"

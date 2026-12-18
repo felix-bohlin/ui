@@ -57,6 +57,7 @@ test("isAugmentation tells the element type files from the components", () => {
     readFileSync(path.join(packageDir, file), "utf8")
   expect(isAugmentation(read("react/elements.ts"))).toBe(true)
   expect(isAugmentation(read("svelte/elements.ts"))).toBe(true)
+  expect(isAugmentation(read("vue/elements.ts"))).toBe(true)
   expect(isAugmentation(read("components/Button/Button.react.tsx"))).toBe(false)
 })
 

@@ -416,6 +416,8 @@ Same code as in the HTML section.
 
 `astro check` needs `@astrojs/check` and runs on TypeScript 6, not on 7. Keep `moduleResolution` set to `"bundler"`, as Astro's `tsconfig.json` presets do: with `"nodenext"`, the component props aren't checked.
 
+On TypeScript 7.1, Astro's experimental [`@astrojs/ts-content-mapper`](https://www.npmjs.com/package/@astrojs/ts-content-mapper) lets `tsc --noEmit --runExternalCode` check the `.astro` files instead. `tsc` then checks the components' server code too, which needs Node's types: install `@types/node` and add `"node"` to `types`.
+
 ### How to use
 
 Named slots take rich content, like `end-text`.
@@ -1199,10 +1201,19 @@ Same code as in the HTML section.
 
 ### TypeScript
 
-The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`. `svelte-check` 4.8 runs on TypeScript 6. For TypeScript 7, install it next to TypeScript 6 and run `svelte-check --tsgo`:
+The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`. `svelte-check` 4.8 runs on TypeScript 6. For TypeScript 7.1, install it next to TypeScript 6 with Svelte's content mapper:
 
 ```sh
-npm install -D typescript@6 @typescript/native@npm:typescript@7
+npm install -D typescript@6 @typescript/native@npm:typescript@7 @sveltejs/ts-content-mapper
+```
+
+List the mapper next to `compilerOptions`, and run `svelte-check --tsgo`:
+
+```json
+// tsconfig.json
+{
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }]
+}
 ```
 
 The types need `skipLibCheck: true` in `tsconfig.json`, as the Svelte and SvelteKit templates set it. Without it, `svelte-check` reports a union type that is too complex to represent.

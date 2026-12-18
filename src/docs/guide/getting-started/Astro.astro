@@ -77,6 +77,17 @@ import "../styles/global.css"
       <code>"bundler"</code>, as Astro's <code>tsconfig.json</code> presets do:
       with <code>"nodenext"</code>, the component props aren't checked.
     </p>
+    <p>
+      On TypeScript 7.1, Astro's experimental
+      <a href="https://www.npmjs.com/package/@astrojs/ts-content-mapper"
+        ><code>@astrojs/ts-content-mapper</code></a
+      >
+      lets <code>tsc --noEmit --runExternalCode</code> check the
+      <code>.astro</code> files instead. <code>tsc</code> then checks the
+      components' server code too, which needs Node's types: install
+      <code>@types/node</code> and add <code>"node"</code> to <code>types</code
+      >.
+    </p>
   </section>
 
   <section id="usage">

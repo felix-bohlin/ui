@@ -424,6 +424,46 @@ interaction(
   },
 )
 
+const ringInsideContent = (ring: Locator) =>
+  ring.evaluate((element) => {
+    const style = getComputedStyle(element)
+    const reach = Math.max(
+      0,
+      parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth),
+    )
+    const box = element.getBoundingClientRect()
+    const content = element.closest(".ui-content")!.getBoundingClientRect()
+    return {
+      inside:
+        box.top - reach >= content.top - 0.5 &&
+        box.bottom + reach <= content.bottom + 0.5,
+      style: style.outlineStyle,
+    }
+  })
+
+interaction(
+  "dialog",
+  "Form",
+  "a checkbox at the bottom of the content draws its focus ring inside the scroll box",
+  async ({ page, root }) => {
+    await root.getByRole("button", { name: "New setlist" }).click()
+    const dialog = root.locator("dialog")
+    await expect(dialog).toBeVisible()
+    const shared = dialog.getByRole("checkbox", {
+      name: "Share with the band",
+    })
+
+    await dialog.getByRole("textbox", { name: "Name" }).focus()
+    await page.keyboard.press("Tab")
+    await expect(shared).toBeFocused()
+    await settle(dialog)
+    expect(await ringInsideContent(shared)).toEqual({
+      inside: true,
+      style: "solid",
+    })
+  },
+)
+
 interaction(
   "dialog",
   "CloseButton",
@@ -1086,6 +1126,27 @@ interaction(
     const small = await width()
     await label.evaluate((element) => element.classList.add("ui-large"))
     expect(await width()).toBeGreaterThan(small)
+  },
+  ["html"],
+)
+
+interaction(
+  "list",
+  "Bordered",
+  "a hidden first item leaves no divider above the first visible one",
+  async ({ root }) => {
+    const items = root.locator(".ui-list > li")
+    const divider = (index: number) =>
+      items.nth(index).evaluate((item) => ({
+        before: getComputedStyle(item, "::before").content,
+        gap: getComputedStyle(item).marginBlockStart,
+      }))
+    const shown = await divider(1)
+
+    expect(shown.before).not.toBe("none")
+    await items.first().evaluate((item) => item.setAttribute("hidden", ""))
+    expect(await divider(1)).toEqual({ before: "none", gap: "0px" })
+    expect(await divider(2)).toEqual(shown)
   },
   ["html"],
 )
@@ -2285,6 +2346,55 @@ interaction(
       )
       .toBe(true)
   },
+)
+
+interaction(
+  "carousel",
+  "Basics",
+  "the markers are tabs, and Tab stops once on them",
+  async ({ page, root }) => {
+    const carousel = root.locator(".ui-carousel")
+
+    await needs(page, "::scroll-marker", () =>
+      CSS.supports("selector(::scroll-marker)"),
+    )
+
+    const modes = await page.evaluate(() =>
+      CSS.supports("scroll-marker-group", "after tabs"),
+    )
+    expect(await computed(carousel, "scroll-marker-group")).toBe(
+      modes ? "after tabs" : "after",
+    )
+    const cdp = await page.context().newCDPSession(page)
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree")
+    const markers = nodes
+      .filter(({ name }) => /^Slide \d+$/.test(String(name?.value)))
+      .map(({ role }) => String(role?.value))
+    expect(markers).not.toEqual([])
+    expect(markers.filter((role) => role !== "tab")).toEqual([])
+
+    await carousel.evaluate((element) => {
+      for (const [place, text] of [
+        ["before", "Before"],
+        ["after", "After"],
+      ] as const) {
+        const button = document.createElement("button")
+        button.textContent = text
+        element[place](button)
+      }
+    })
+    const after = root.getByRole("button", { name: "After" })
+    await root.getByRole("button", { name: "Before" }).focus()
+    const stops = []
+    for (let press = 0; press < 10; press++) {
+      await page.keyboard.press("Tab")
+      if (await after.evaluate((button) => button === document.activeElement))
+        break
+      stops.push(press)
+    }
+    expect(stops).toHaveLength(3)
+  },
+  ["html"],
 )
 
 interaction(

@@ -107,6 +107,9 @@ export const todoExamples = {
     match:
       "Typography: rich text tables are `display: block` so they can scroll",
   },
+  "select-listbox": {
+    match: "Select: in Chromium 145 and later a `<select multiple>`",
+  },
   "spinner-position": {
     match:
       "Spinner: every busy element except a `dialog` or `[popover]` gets `position: relative`",

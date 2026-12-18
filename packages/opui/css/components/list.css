@@ -148,8 +148,11 @@ Lists meant to be used stand-alone or as part of Select elements
 
     /* Borders on all list items */
     /* Border between list items */
-    &.ui-bordered > :where(li + li, option + option),
-    &.ui-bordered > :where([role="group"], optgroup) > :where(option + option),
+    &.ui-bordered
+      > :where(li:not([hidden]) ~ li, option:not([hidden]) ~ option),
+    &.ui-bordered
+      > :where([role="group"], optgroup)
+      > :where(option:not([hidden]) ~ option),
     & > :where(li, option).ui-border-top,
     &
       > :where([role="group"], optgroup)

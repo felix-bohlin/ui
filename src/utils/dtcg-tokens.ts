@@ -412,7 +412,7 @@ const withDeprecated = (
   exported: Map<string, DtcgToken>,
   deprecated: Record<string, DeprecatedName>,
 ) =>
-  new Map(
+  new Map<string, DtcgToken>(
     [...exported].flatMap(([path, token]) => [
       [path, token] as const,
       ...Object.entries(deprecated)

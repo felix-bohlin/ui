@@ -18,7 +18,9 @@ defineSlots<Slots>()
 
 const attrs = useAttrs() as HTMLAttributes
 
-const model = defineModel<string>()
+const model = defineModel<string>({
+  default: undefined as never,
+})
 
 const bound = useBound()
 

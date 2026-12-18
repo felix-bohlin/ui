@@ -13,8 +13,8 @@ defineOptions({
 
 const attrs = useRestAttrs<IntrinsicElementAttributes["input"]>()
 
-const modelValue = defineModel<boolean | (string | number)[] | undefined>({
-  default: undefined,
+const modelValue = defineModel<boolean | (string | number)[]>({
+  default: undefined as never,
 })
 
 const bound = useBound()

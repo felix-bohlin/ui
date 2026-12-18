@@ -25,8 +25,8 @@ defineOptions({
 
 const attrs = useInputAttrs()
 
-const model = defineModel<string | number | boolean | undefined>({
-  default: undefined,
+const model = defineModel<string | number | boolean>({
+  default: undefined as never,
 })
 
 const bound = useBound()

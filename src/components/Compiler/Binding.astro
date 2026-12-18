@@ -1,0 +1,274 @@
+---
+import { diffLines } from "diff"
+import { formatInline } from "../../utils/format-inline"
+import { compiler } from "./compiler"
+import { read } from "./source"
+
+const owner = "Binding.astro"
+const folder = "packages/opui/components/Checkbox"
+const apiFile = "src/component-api/checkbox-input/api.ts"
+
+const api = read(apiFile)
+const modelStart = api.indexOf("  model: {")
+const modelEnd = api.indexOf("\n  },", modelStart)
+if (modelStart === -1 || modelEnd === -1) {
+  throw new Error(`${owner}: ${apiFile} no longer declares a model`)
+}
+const model = api
+  .slice(modelStart, modelEnd + "\n  },".length)
+  .split("\n")
+  .map((line) => line.slice(2))
+  .join("\n")
+
+const ports: {
+  file: string
+  id: string
+  label: string
+  note: string
+}[] = [
+  {
+    file: "CheckboxInput.react.tsx",
+    id: "react",
+    label: "React",
+    note: "Nothing. `checked`, `onChange` and `defaultChecked` pass through, as on a plain input.",
+  },
+  {
+    file: "CheckboxInput.solid.tsx",
+    id: "solid",
+    label: "Solid",
+    note: "`control()` sets the `checked` property when the prop changes, and the `checked` attribute in the server HTML.",
+  },
+  {
+    file: "CheckboxInput.svelte",
+    id: "svelte",
+    label: "Svelte",
+    note: "`$bindable()` and an attachment that keeps a box ticked before hydration and writes changes back to `checked` or `group`. `defaultChecked` keeps the starting state for a form reset.",
+  },
+  {
+    file: "CheckboxInput.vue",
+    id: "vue",
+    label: "Vue",
+    note: "`defineModel()` and `v-model`, on a second input that only renders when bound.",
+  },
+]
+
+const { compileComponent, loadApis } = await compiler()
+const declared = (await loadApis()).get("Checkbox/CheckboxInput")
+if (!declared?.model) {
+  throw new Error(`${owner}: ${apiFile} no longer declares a model`)
+}
+const sourceFile = `${folder}/CheckboxInput.astro`
+const { outputs: unbound } = await compileComponent(
+  read(sourceFile),
+  sourceFile,
+  {
+    api: Object.fromEntries(
+      Object.entries(declared).filter(([key]) => key !== "model"),
+    ),
+  },
+)
+
+const modelLines = (bound: string, plain: string) => {
+  const lines = new Set<number>()
+  let line = 0
+  for (const part of diffLines(plain, bound)) {
+    if (part.removed) continue
+    for (let index = 0; index < (part.count ?? 0); index += 1) {
+      line += 1
+      if (part.added) lines.add(line)
+    }
+  }
+  return lines
+}
+
+const panels = ports.map((port) => {
+  const source = read(`${folder}/${port.file}`)
+  const plain = unbound.get(`${folder}/${port.file}`)
+  if (plain === undefined) {
+    throw new Error(`${owner}: no ${port.file} without the model`)
+  }
+  const marked = modelLines(source, plain)
+  if ((marked.size === 0) !== (port.id === "react")) {
+    throw new Error(
+      `${owner}: the post says the model adds lines to every port but React, and ${port.file} ${marked.size === 0 ? "has none" : "has some"}`,
+    )
+  }
+  return {
+    ...port,
+    count:
+      marked.size === 0
+        ? "no lines added"
+        : `${marked.size} lines from the model`,
+    lines: source
+      .trimEnd()
+      .split("\n")
+      .map((text, index) => ({ marked: marked.has(index + 1), text })),
+  }
+})
+
+const headerBudget = 46
+const longest = panels
+  .map(({ count, file }) => `${file} ${count}`)
+  .toSorted((a, b) => a.length - b.length)
+  .at(-1)
+if (longest && longest.length > headerBudget) {
+  throw new Error(
+    `${owner}: the header ${JSON.stringify(longest)} takes ${longest.length} characters, more than the ${headerBudget} the 49ch container query in the style was measured for: measure the longest header in each theme, raise the query to the most it needs and the budget to the new header`,
+  )
+}
+
+const astro = read(`${folder}/CheckboxInput.astro`).trimEnd()
+---
+
+<figure class="binding ui-not-rich-text">
+  <figcaption class="binding-caption">
+    CheckboxInput's model in <code>api.ts</code>. The highlighted lines are what
+    it adds, found by compiling CheckboxInput again without it.
+  </figcaption>
+  <div class="binding-sources">
+    <div class="binding-panel">
+      <p class="binding-file"><code>checkbox-input/api.ts</code></p>
+      <pre class="binding-code"><code>{model}</code></pre>
+    </div>
+    <div class="binding-panel">
+      <p class="binding-file"><code>CheckboxInput.astro</code></p>
+      <pre class="binding-code"><code>{astro}</code></pre>
+    </div>
+  </div>
+  <div class="binding-ports">
+    {panels.map(({ count, file, label, lines, note }) => <div
+      class="binding-panel"
+    >
+      <p class="binding-file">
+        <code>{file}</code>
+        <span class="binding-count">{count}</span>
+      </p>
+      <p class="binding-note">
+        <strong>{label}:</strong>
+        <Fragment set:html={formatInline(note)} />
+      </p>
+      <pre class="binding-code"><code>{lines.map(({ marked, text }) => (
+          <span class="binding-line" data-marked={marked || undefined}>{text}</span>
+        ))}</code></pre>
+    </div>)}
+  </div>
+</figure>
+
+<style is:global>
+  .binding {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--ui-space-4);
+    justify-items: stretch;
+    margin: var(--ui-space-6) 0;
+  }
+
+  .binding-caption {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+
+    & code {
+      font-weight: normal;
+    }
+  }
+
+  .binding-sources,
+  .binding-ports {
+    align-items: start;
+    display: grid;
+    gap: var(--ui-space-3);
+
+    @container (inline-size >= 44rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .binding-panel {
+    background-color: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius-large);
+    container: binding-panel / inline-size;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  .binding-file {
+    align-items: baseline;
+    border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+    display: grid;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    gap: 0 var(--ui-space-2);
+    margin: 0;
+    padding: var(--ui-space-2) var(--ui-space-4);
+
+    @container binding-panel (inline-size >= 49ch) {
+      grid-template-columns: 1fr auto;
+    }
+
+    & code {
+      background: none;
+      color: var(--ui-text-strong);
+      font-family: var(--ui-font-family-code);
+      padding: 0;
+    }
+  }
+
+  .binding-count {
+    color: var(--ui-text-subtle);
+    font-size: var(--ui-font-size-caption);
+
+    @container binding-panel (inline-size >= 49ch) {
+      text-align: end;
+    }
+  }
+
+  .binding-note {
+    color: var(--ui-text);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-caption);
+    margin: 0;
+    padding: var(--ui-space-2) var(--ui-space-4) 0;
+
+    & strong {
+      color: var(--ui-text-strong);
+    }
+  }
+
+  .binding-code {
+    color: var(--ui-text-subtle);
+    font-family: var(--ui-font-family-code);
+    font-size: var(--ui-font-size-caption);
+    line-height: 1.6;
+    margin: 0;
+    overflow-x: auto;
+    padding: var(--ui-space-3) 0;
+
+    & > code {
+      background: none;
+      color: var(--ui-text);
+      display: grid;
+      font: inherit;
+      padding: 0 var(--ui-space-4);
+      white-space: pre;
+    }
+  }
+
+  .binding-line {
+    border-inline-start: 0.25rem solid transparent;
+    color: var(--ui-text-subtle);
+    margin-inline-start: calc(-1 * var(--ui-space-4));
+    min-block-size: 1lh;
+    padding-inline-start: calc(var(--ui-space-4) - 0.25rem);
+
+    &[data-marked] {
+      background-color: oklch(from var(--ui-primary) l c h / 14%);
+      border-inline-start-color: var(--ui-primary);
+      color: var(--ui-text-strong);
+    }
+  }
+</style>

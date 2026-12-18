@@ -1,0 +1,37 @@
+<!doctype html>
+<style>
+  body { margin: 0 }
+  #live { block-size: 1px; clip-path: inset(50%); inline-size: 1px; overflow: hidden; position: absolute }
+  #scroller { block-size: 400px; overflow: auto }
+  #first { block-size: 100px }
+  .item { block-size: 24px }
+</style>
+<div id="live"></div>
+<div id="scroller"><div id="first"></div></div>
+<script>
+  const frame = () => new Promise(requestAnimationFrame)
+  const scroller = document.getElementById("scroller")
+  for (let index = 1; index <= 80; index++) {
+    const item = document.createElement("div")
+    item.className = "item"
+    item.textContent = `Item ${index}`
+    scroller.append(item)
+  }
+  const run = async () => {
+    scroller.scrollTop = 443
+    await frame()
+    await frame()
+    document.getElementById("first").style.blockSize = "85.5px"
+    await frame()
+    await frame()
+    let scrolls = 0
+    scroller.addEventListener("scroll", () => scrolls++)
+    const live = document.getElementById("live")
+    for (let index = 1; index <= 30; index++) {
+      live.textContent = `Update ${index}`
+      await frame()
+    }
+    console.log(`scroll events while only the text outside the scroller changed: ${scrolls}, scrollTop: ${scroller.scrollTop} (expected 0 events)`)
+  }
+  run()
+</script>

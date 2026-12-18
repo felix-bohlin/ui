@@ -1,0 +1,125 @@
+---
+import { listOf } from "../../utils/count-words"
+import { FRAMEWORKS, PACKAGE_FRAMEWORK_IDS } from "../../utils/framework"
+
+const outputs = listOf(
+  PACKAGE_FRAMEWORK_IDS.filter((id) => id !== "astro").map(
+    (id) => FRAMEWORKS.find((framework) => framework.id === id)?.label ?? id,
+  ),
+)
+
+const steps = [
+  {
+    href: "#reading",
+    result: "The Astro file becomes a tree",
+    title: "Read the file",
+  },
+  {
+    href: "#analysis",
+    result: "and which line breaks show",
+    title: "Work out what each value reads",
+  },
+  {
+    href: "#emitting",
+    result: `${outputs}, plus types`,
+    title: "Write the files",
+  },
+]
+---
+
+<figure class="pipeline ui-not-rich-text">
+  <figcaption class="pipeline-caption">
+    The three steps of <code>pnpm build-components</code>.
+  </figcaption>
+  <ol class="pipeline-steps">
+    {steps.map(({ href, result, title }, index) => <li class="pipeline-step">
+      <span class="pipeline-label">Step {index + 1}</span>
+      <a class="pipeline-title" href={href}>{title}</a>
+      <span class="pipeline-result">{result}</span>
+    </li>)}
+  </ol>
+</figure>
+
+<style is:global>
+  .pipeline {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--ui-space-4);
+    justify-items: stretch;
+    margin: var(--ui-space-6) 0;
+  }
+
+  .pipeline-caption {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+
+    & code {
+      font-weight: normal;
+    }
+  }
+
+  .pipeline-steps {
+    display: grid;
+    gap: var(--ui-space-6);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    @container (inline-size >= 36rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .pipeline-step {
+    align-content: start;
+    background-color: var(--ui-surface-tonal);
+    border-radius: var(--ui-radius);
+    display: grid;
+    font-family: var(--ui-font-family-body);
+    font-size: var(--ui-font-size-small);
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-3) var(--ui-space-4);
+    position: relative;
+
+    & + &::before {
+      block-size: var(--ui-space-6);
+      color: var(--ui-text);
+      content: "\2193" / "";
+      inset-block-start: calc(-1 * var(--ui-space-6));
+      inset-inline-start: 50%;
+      line-height: var(--ui-space-6);
+      position: absolute;
+      translate: -50% 0;
+
+      @container (inline-size >= 36rem) {
+        block-size: auto;
+        content: "\2192" / "";
+        inline-size: var(--ui-space-6);
+        inset-block-start: 50%;
+        inset-inline-start: calc(-1 * var(--ui-space-6));
+        line-height: 1;
+        text-align: center;
+        translate: 0 -50%;
+      }
+    }
+  }
+
+  .pipeline-label {
+    color: var(--ui-text);
+    font-size: var(--ui-font-size-caption);
+    font-weight: var(--ui-font-weight-emphasis);
+    letter-spacing: var(--ui-letter-spacing-caps);
+    text-transform: uppercase;
+  }
+
+  .pipeline-title {
+    color: var(--ui-text-strong);
+    font-weight: var(--ui-font-weight-label);
+  }
+
+  .pipeline-result {
+    color: var(--ui-text);
+  }
+</style>

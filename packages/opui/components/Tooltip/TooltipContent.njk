@@ -1,0 +1,15 @@
+{% macro TooltipContent(props = {}) %}
+  {%- set props = props | opuiProps("TooltipContent") -%}
+  {%- set rest = props | opuiRest("TooltipContent") -%}
+  {{- opui.warnMissingId("TooltipContent", props.id, "interestfor") -}}
+  {%- set role = props.role | default('tooltip') -%}
+  <span
+    class="ui-floating
+      {%- if props.class %} {{ props.class }}{% endif %}"
+    {%- if props.id != none %} id="{{ props.id }}"{% endif %}
+    popover="hint"
+    role="{{ role }}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </span>
+{%- endmacro %}

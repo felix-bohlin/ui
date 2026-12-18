@@ -1,0 +1,15 @@
+---
+import type { AnchorContentProps as Props } from "./types.astro"
+import { cx } from "../cx"
+import { warnMissingId } from "../dev"
+
+const { as: Tag = "div", class: className, id, popover, ...rest } = Astro.props
+
+if (popover) {
+  warnMissingId("AnchorContent", id, "interestfor")
+}
+---
+
+<Tag class={cx(["ui-floating", className])} id={id} popover={popover} {...rest}>
+  <slot />
+</Tag>

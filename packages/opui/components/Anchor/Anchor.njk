@@ -1,0 +1,18 @@
+{% macro Anchor(props = {}) %}
+  {%- set props = props | opuiProps("Anchor") -%}
+  {%- set rest = props | opuiRest("Anchor") -%}
+  {%- set tag = props.as | default("div") -%}
+  {%- set classes = [
+    not opui.extendsAnchor(props.class) and "ui-anchor",
+    props.class
+  ] | opuiClass -%}
+  <{{ tag | opuiTag }}{{ opui.merge(
+    {
+      class: classes,
+      style: opui.mergeStyle({ "--ui-anchor-position-area": props.positionArea }, props.style)
+    },
+    rest
+  ) | opuiAttributes(tag) }}>
+    {{- caller() if caller -}}
+  </{{ tag | opuiTag }}>
+{%- endmacro %}

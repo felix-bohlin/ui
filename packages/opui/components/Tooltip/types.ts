@@ -1,11 +1,8 @@
 export type Props = {
-  [key: string]: any
-  alignment?: string
   arrow?: boolean
-  id?: string
-  label?: string
+  positionArea?: string
 }
 
-export type Slots<S> = {
-  content?: S
+export type TooltipContentProps = {
+  id: string
 }

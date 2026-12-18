@@ -1,0 +1,32 @@
+{% from "opui/index.njk" import Button, Tooltip, TooltipContent %}
+
+<div class="example-compass">
+  {% call Tooltip({ positionArea: "block-start" }) %}
+    {% call Button({
+      "aria-describedby": "tooltip-position-1",
+      interestfor: "tooltip-position-1"
+    }) %}Top{% endcall %}
+    {% call TooltipContent({ id: "tooltip-position-1" }) %}Above{% endcall %}
+  {% endcall %}
+  {% call Tooltip({ positionArea: "inline-start" }) %}
+    {% call Button({
+      "aria-describedby": "tooltip-position-2",
+      interestfor: "tooltip-position-2"
+    }) %}Start{% endcall %}
+    {% call TooltipContent({ id: "tooltip-position-2" }) %}Before{% endcall %}
+  {% endcall %}
+  {% call Tooltip({ positionArea: "inline-end" }) %}
+    {% call Button({
+      "aria-describedby": "tooltip-position-3",
+      interestfor: "tooltip-position-3"
+    }) %}End{% endcall %}
+    {% call TooltipContent({ id: "tooltip-position-3" }) %}After{% endcall %}
+  {% endcall %}
+  {% call Tooltip({ positionArea: "block-end" }) %}
+    {% call Button({
+      "aria-describedby": "tooltip-position-4",
+      interestfor: "tooltip-position-4"
+    }) %}Bottom{% endcall %}
+    {% call TooltipContent({ id: "tooltip-position-4" }) %}Below{% endcall %}
+  {% endcall %}
+</div>

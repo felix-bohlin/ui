@@ -1,0 +1,7 @@
+{% macro SelectButton(props = {}) %}
+  {%- set props = props | opuiProps("SelectButton") -%}
+  {%- set rest = props | opuiRest("SelectButton") -%}
+  <button{{ rest | opuiAttributes }}>
+    <selectedcontent></selectedcontent>
+  </button>
+{%- endmacro %}

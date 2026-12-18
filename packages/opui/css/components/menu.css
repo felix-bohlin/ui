@@ -1,0 +1,145 @@
+@layer components.extended {
+  :where(.ui-menu) {
+    --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
+    --_divider-border-color: var(--ui-border-color);
+    --_divider-gap: calc(
+      2 *
+        var(
+          --ui-menu-divider-gap,
+          var(--ui-list-divider-gap, var(--ui-space-2))
+        )
+    );
+    --_item-min-block-size: var(
+      --ui-menu-item-size,
+      var(--ui-list-item-size, var(--ui-control-size))
+    );
+    --_item-padding-block: var(
+      --ui-menu-item-padding-block,
+      var(--ui-list-item-padding-block, var(--ui-space-2))
+    );
+    --_min-inline-size: var(--ui-menu-min-inline-size, 12rem);
+    --_padding-block: var(--ui-menu-padding-block, var(--ui-space-1));
+    --_padding-inline: var(--ui-menu-padding-inline, 0px);
+    --_radius: var(--ui-menu-radius, var(--ui-radius));
+    --_scroll-shadow: var(--ui-shadow-scroll);
+    --_selected-shadow: none;
+
+    container-type: scroll-state;
+    min-inline-size: var(--_min-inline-size);
+    padding-block: var(--_padding-block);
+    padding-inline: var(--_padding-inline);
+
+    /* A menu that scrolls shows a shadow at each edge with more beyond it. */
+    &::before,
+    &::after {
+      block-size: var(--ui-space-2);
+      box-shadow: var(--_scroll-shadow);
+      content: "";
+      display: block;
+      margin-block: calc(-1 * var(--ui-space-2)) 0;
+      opacity: 0;
+      pointer-events: none;
+      position: sticky;
+      transition: opacity var(--_duration);
+      z-index: 1;
+    }
+
+    &::before {
+      inset-block-start: calc(-1 * var(--ui-space-2) - var(--_padding-block));
+    }
+
+    &::after {
+      inset-block-end: calc(-1 * var(--ui-space-2) - var(--_padding-block));
+      scale: 1 -1;
+    }
+
+    @container scroll-state(scrollable: block-start) {
+      &::before {
+        opacity: 1;
+      }
+    }
+
+    @container scroll-state(scrollable: block-end) {
+      &::after {
+        opacity: 1;
+      }
+    }
+
+    &[popover] {
+      min-inline-size: max(var(--_min-inline-size), anchor-size(inline));
+    }
+
+    /* Orientation */
+    &.ui-horizontal {
+      --_min-block-size: 0;
+      --_min-inline-size: 0;
+
+      gap: var(--ui-space-1);
+      overflow-inline: auto;
+      padding: var(--ui-space-1);
+
+      &:popover-open {
+        display: flex;
+      }
+
+      & > li {
+        flex: none;
+
+        & > :is(a, button) {
+          border-radius: var(--ui-radius-small);
+          justify-content: center;
+          min-inline-size: var(--ui-control-size);
+          padding-inline: var(--ui-space-2);
+        }
+      }
+    }
+
+    &:dir(rtl) li:has(> .ui-menu) > :is(a, button) > .ui-end > svg {
+      scale: -1 1;
+    }
+
+    &:not(.ui-menu .ui-menu) {
+      anchor-name: --ui-menu-root;
+      anchor-scope: --ui-menu-root;
+    }
+
+    /* Submenus of submenus keep a flipped parent's direction: once the parent
+       item sits on the root menu's start side, their end edge stops at the
+       root menu's start edge. * 1000 makes min() and max() pick either that
+       edge or 0. Replace with an anchored(fallback: flip-inline) container
+       query once lightningcss parses it. */
+    & .ui-menu .ui-menu[popover] {
+      inset-inline-end: max(
+        0px,
+        min(
+          anchor(--ui-menu-root start),
+          (anchor(end) - anchor(--ui-menu-root start)) * 1000
+        )
+      );
+      inset-inline-start: 0;
+    }
+
+    /* Items */
+    :where(li.ui-critical),
+    li > :is(a, button).ui-critical {
+      --_hover-bg-color: oklch(
+        from var(--ui-palette-accent) l c h / var(--ui-state-hover-alpha-accent)
+      );
+      --_hover-text-color: var(--ui-palette-text);
+      color: var(--ui-palette-text);
+    }
+
+    :where(li) > :where(a, button) > .ui-end {
+      margin-inline-start: auto;
+    }
+
+    /* Group label */
+    :where(li.ui-heading) {
+      color: var(--ui-text);
+      font-size: var(--ui-menu-heading-font-size, var(--ui-font-size-caption));
+      font-weight: var(--ui-font-weight-heading);
+      min-block-size: auto;
+      padding-block: var(--ui-space-2) var(--ui-space-1);
+    }
+  }
+}

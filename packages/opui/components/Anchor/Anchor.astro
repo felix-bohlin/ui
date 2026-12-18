@@ -1,41 +1,24 @@
 ---
 import type { Props } from "./types.astro"
+import { cx } from "../cx"
+import { mergeStyle } from "../style"
+import { extendsAnchor } from "./root"
 
 export const title = "Anchor"
 
 const {
-  alignment,
+  as: Tag = "div",
   class: className,
-  id: idProp,
-  trigger = "always",
+  positionArea,
+  style,
   ...rest
 } = Astro.props
-
-const isHover = trigger === "hover"
-const id = isHover ? (idProp ?? Astro.locals.$id("anchor")) : undefined
-
-const insetMap: Record<string, string> = {
-  "start start": "auto 100% 100% auto",
-  "start end": "auto auto 100% 100%",
-  "end start": "100% 100% auto auto",
-  "end end": "100% auto auto 100%",
-}
-
-const positionArea = alignment
-  ? {
-      "--anchor-position-area": alignment,
-      "--_anchor-inset": insetMap[alignment],
-    }
-  : undefined
 ---
 
-<span class:list={["ui-anchor", className]} style={positionArea} {...rest}>
+<Tag
+  class={cx([!extendsAnchor(className) && "ui-anchor", className])}
+  style={mergeStyle({ "--ui-anchor-position-area": positionArea }, style)}
+  {...rest}
+>
   <slot />
-  <span
-    class="ui-anchor-floating"
-    id={id}
-    popover={isHover ? "hint" : undefined}
-  >
-    <slot name="anchored" />
-  </span>
-</span>
+</Tag>

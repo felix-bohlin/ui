@@ -1,6 +1,14 @@
 import type * as Base from "./types"
-import type { JSX } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
 
 export type Props = Base.Props &
-  Partial<Base.Slots<JSX.Element>> &
-  JSX.HTMLAttributes<HTMLSpanElement>
+  (
+    | ({ as?: "div" } & ComponentProps<"div">)
+    | ({ as: "span" } & ComponentProps<"span">)
+  )
+
+export type AnchorContentProps = Base.AnchorContentProps &
+  (
+    | ({ as?: "div" } & ComponentProps<"div">)
+    | ({ as: "span" } & ComponentProps<"span">)
+  )

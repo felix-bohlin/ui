@@ -1,0 +1,14 @@
+{% macro AnchorContent(props = {}) %}
+  {%- set props = props | opuiProps("AnchorContent") -%}
+  {%- set rest = props | opuiRest("AnchorContent") -%}
+  {%- set tag = props.as | default("div") -%}
+  {{- opui.warnMissingId("AnchorContent", props.id, "interestfor") if props.popover -}}
+  {%- set classes = ["ui-floating", props.class] | opuiClass -%}
+  <{{ tag | opuiTag }}
+    {{- opui.merge(
+      { class: classes, id: props.id, popover: props.popover },
+      rest
+    ) | opuiAttributes(tag) }}>
+    {{- caller() if caller -}}
+  </{{ tag | opuiTag }}>
+{%- endmacro %}

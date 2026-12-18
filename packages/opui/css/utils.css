@@ -1,0 +1,67 @@
+@layer utils {
+  [hidden]:where(:not([hidden="until-found" i])) {
+    display: none;
+  }
+
+  .ui-motion-off {
+    --ui-motion: 0;
+  }
+
+  .ui-motion-on {
+    --ui-motion: 1;
+  }
+
+  .ui-motion-debug {
+    --ui-motion: 10;
+  }
+
+  .ui-contrast-normal {
+    --ui-contrast: normal;
+  }
+
+  /*
+Screen-reader only
+*/
+  .ui-sr-only {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+
+    &.ui-focusable:focus-visible {
+      background: var(--ui-surface-overlay, var(--ui-surface-raised));
+      block-size: auto;
+      border: var(--ui-border-width) solid
+        var(--ui-border-color-raised, var(--ui-border-color));
+      border-radius: var(--ui-radius);
+      box-shadow: var(--ui-shadow-overlay);
+      clip-path: none;
+      inline-size: auto;
+      inset-block-start: var(--ui-space-2);
+      inset-inline-start: var(--ui-space-2);
+      margin: 0;
+      padding-block: var(--ui-space-2);
+      padding-inline: var(--ui-space-3);
+      position: fixed;
+      white-space: normal;
+      z-index: calc(infinity);
+    }
+  }
+
+  /*
+Scroll-lock
+Add `.ui-scroll-lock` to any element that uses the [open] attribute (native <dialog>,
+<details>, or any custom element). When that element is open, the page is locked.
+*/
+  html:has(
+    .ui-dialog:modal,
+    :is(.ui-drawer:modal, .ui-scroll-lock[open]):not(.ui-backdrop-transparent)
+  ) {
+    overflow: clip;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}

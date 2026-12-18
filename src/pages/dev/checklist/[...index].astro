@@ -1,0 +1,38 @@
+---
+import Checklist from "../../../components/Checklist/Checklist.astro"
+import ProgressMap from "../../../components/Review/ProgressMap.astro"
+import Document from "../../../layouts/Document.astro"
+import { parseChecklist } from "../../../utils/checklist"
+import { releaseLists } from "../../../utils/release-lists"
+import { testPagesEnabled } from "../../../utils/test-pages"
+
+export function getStaticPaths() {
+  if (!testPagesEnabled()) return []
+  return [{ params: { index: undefined } }]
+}
+
+const list = releaseLists.checklist
+const { sections } = parseChecklist(list.source, list.replies)
+---
+
+<Document
+  description="What to polish before releasing 6.0: scope, library, components, docs, site, package and launch. Check items off, comment and add new ones."
+  showToc={false}
+  wide
+>
+  <Fragment slot="title">Checklist</Fragment>
+  <p slot="preamble">
+    The 6.0 polish and launch work in <code>{list.file}</code>. Check items off,
+    accept a recommendation, reply and add what's missing, then copy your
+    changes for an agent, which writes them into the file.
+  </p>
+  <ProgressMap
+    class="checks-map-sidebar"
+    complete={["done"]}
+    label="done"
+    sections={sections}
+    slot="sidebar"
+  />
+
+  <Checklist {...list} previews />
+</Document>

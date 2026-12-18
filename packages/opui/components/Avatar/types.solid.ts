@@ -1,11 +1,15 @@
 import type * as Base from "./types"
-import type { JSX } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import type { Component } from "solid-js"
+import type { LinkProps } from "../solid"
 
-export type Props = Base.Props &
-  Base.Slots<JSX.Element> &
-  Pick<JSX.ImgHTMLAttributes<HTMLImageElement>, Base.ImageProps> &
-  (
-    | ({ as?: "div" } & JSX.HTMLAttributes<HTMLDivElement>)
-    | ({ as?: "button" } & JSX.ButtonHTMLAttributes<HTMLButtonElement>)
-    | ({ as?: "a" } & JSX.AnchorHTMLAttributes<HTMLAnchorElement>)
-  )
+export type Props<Link extends Component<any> = Component<any>> =
+  (Base.Props<Link> &
+    (
+      | ({ as?: "div"; href?: never } & ComponentProps<"div">)
+      | ({ as: "button" } & ComponentProps<"button"> & Base.Named)
+      | ({ as?: "a" | Link } & Omit<ComponentProps<"a">, "shape"> & Base.Named)
+    )) &
+    LinkProps<Link>
+
+export type AvatarGroupProps = Base.AvatarGroupProps & ComponentProps<"div">

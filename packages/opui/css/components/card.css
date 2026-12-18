@@ -490,6 +490,10 @@
         outline-offset: var(--ui-focus-ring-inset);
       }
 
+      & :where(.ui-field, label.ui-checkbox, label.ui-radio, .ui-switch) {
+        --ui-focus-ring-offset: var(--ui-focus-ring-inset);
+      }
+
       &::before,
       &::after {
         block-size: var(--ui-space-2);

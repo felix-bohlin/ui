@@ -316,6 +316,10 @@
     &.ui-markers {
       scroll-marker-group: after;
 
+      @supports (scroll-marker-group: after tabs) {
+        scroll-marker-group: after tabs;
+      }
+
       &::scroll-marker-group {
         display: flex;
         flex-wrap: wrap;

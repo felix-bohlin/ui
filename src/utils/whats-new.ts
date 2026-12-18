@@ -458,6 +458,7 @@ export const whatsNew = {
     `<code>--_duration</code> and <code>--_ease</code> set the transition duration and easing (<a href="#under-the-hood">Under the hood</a>).`,
     `Markers are rings in <code>--ui-text</code>, which keep their contrast in every theme, and the current marker is a larger dot in <a href="#api"><code>--ui-selected-strong</code></a>.`,
     `<a href="#component-properties"><code>--_marker-selected-padding</code></a> and <code>--_marker-border-color</code> style the markers.`,
+    `In Chromium the <a href="#keyboard-support">markers</a> are tabs: Tab stops once, on the current marker, and the arrow keys move between them.`,
   ],
   checkbox: [
     `Themes can set <a href="#api"><code>--ui-choice-gap</code></a> for the space between a box and its label and <code>--ui-choice-card-radius</code> for the corners of cards, as the govuk and shadcn themes do.`,
@@ -774,6 +775,7 @@ export const whatsNew = {
       ),
       html: `<a href="#basics"><code>.ui-content</code></a> is a stack with <code>--ui-space-4</code> between its children and no block margins, like <code>Drawer</code> content, so paragraphs don't touch. Content with inline children keeps the normal flow.`,
     },
+    `Fields, checkboxes, radios and switches in the <a href="#form">content</a> draw their focus ring inside, so the edge of the scrolling content doesn't cut it.`,
   ],
   divider: [
     `<a href="#spacing">Spacing</a> comes from <code>--ui-divider-gap</code>, which cards, callouts, dialogs and drawers make tighter.`,
@@ -876,6 +878,7 @@ export const whatsNew = {
     components(
       `A <code>Drawer</code> without an <code>id</code> warns in development, since its trigger and <code>DrawerHeader</code> point at it (<a href="#basics">Basics</a>).`,
     ),
+    `Fields, checkboxes, radios and switches in the <a href="#form">content</a> draw their focus ring inside, so the edge of the scrolling content doesn't cut it.`,
   ],
   field: [
     {

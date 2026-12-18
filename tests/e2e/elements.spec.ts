@@ -1199,7 +1199,33 @@ test("an element removes a global attribute set to null or undefined, as React a
   expect(attributes).toEqual({ removed: [], set: ["class", "title"] })
 })
 
-const navigationDrawer = async (page: Page) => {
+const ROUTERS = {
+  intercept: `navigation.addEventListener("navigate", (event) => {
+    if (event.canIntercept && !event.hashChange && !event.downloadRequest) {
+      event.intercept()
+    }
+  })`,
+  pushState: `document.addEventListener("click", (event) => {
+    const link = event.target.closest("a")
+    if (
+      !link ||
+      link.getAttribute("target") ||
+      link.hasAttribute("download") ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return
+    }
+    event.preventDefault()
+    history.pushState(null, "", link.getAttribute("href"))
+  })`,
+}
+
+const navigationDrawer = async (
+  page: Page,
+  router: keyof typeof ROUTERS = "pushState",
+) => {
   await page.route(`${ORIGIN}/**`, (route) =>
     route.fulfill(
       route.request().url().endsWith(".js")
@@ -1210,30 +1236,16 @@ const navigationDrawer = async (page: Page) => {
         : {
             body: `<!doctype html><html lang="en"><head>
               <script type="module" src="/close-on-navigate.js"></script>
-              <script>
-                document.addEventListener("click", (event) => {
-                  const link = event.target.closest("a")
-                  if (
-                    !link ||
-                    link.target ||
-                    link.hasAttribute("download") ||
-                    event.ctrlKey ||
-                    event.metaKey ||
-                    event.shiftKey
-                  ) {
-                    return
-                  }
-                  event.preventDefault()
-                  history.pushState(null, "", link.href)
-                })
-              </script>
+              <script>${ROUTERS[router]}</script>
             </head><body>
               <dialog aria-label="Navigate" class="ui-drawer" data-close-on-navigate>
                 <a href="/chat">Chat</a>
                 <a data-keep-open href="/chat?pages=2">Load more</a>
                 <a href="/help" target="_blank">Help</a>
                 <a download="export.csv" href="data:text/csv,a%2Cb">Export</a>
+                <svg height="24" width="96"><a href="/chat?with=lou"><text y="16">Lou</text></a></svg>
               </dialog>
+              <svg height="24" width="96"><a href="/chat?with=mo"><text y="16">Mo</text></a></svg>
             </body></html>`,
             contentType: "text/html",
           },
@@ -1279,6 +1291,47 @@ test("close-on-navigate.js closes a drawer on a click on a link in it, unless th
 
   await show()
   await page.evaluate(() => history.pushState(null, "", "/photos"))
+  await expect(drawer).toBeHidden()
+})
+
+test("close-on-navigate.js closes a drawer on a click on an SVG link in it, and an SVG link outside it throws nothing", async ({
+  page,
+}) => {
+  const errors: Error[] = []
+  page.on("pageerror", (error) => errors.push(error))
+  const { drawer, show } = await navigationDrawer(page)
+
+  await page.getByRole("link", { name: "Mo" }).click()
+  await expect(page).toHaveURL(`${ORIGIN}/chat?with=mo`)
+  await show()
+  await drawer.getByRole("link", { name: "Lou" }).click()
+  await expect(page).toHaveURL(`${ORIGIN}/chat?with=lou`)
+  await expect(drawer).toBeHidden()
+  expect(errors.map(({ message }) => message)).toEqual([])
+})
+
+test("close-on-navigate.js under a router that intercepts navigations keeps a drawer open on data-keep-open and a same-path change from outside", async ({
+  page,
+}) => {
+  const { drawer, show } = await navigationDrawer(page, "intercept")
+
+  await show()
+  await drawer.getByRole("link", { name: "Load more" }).click()
+  await expect(page).toHaveURL(`${ORIGIN}/chat?pages=2`)
+  await expect(drawer).toBeVisible()
+  await page.evaluate(async () => {
+    await navigation.navigate("?sort=new").finished
+  })
+  await expect(page).toHaveURL(`${ORIGIN}/chat?sort=new`)
+  await expect(drawer).toBeVisible()
+  await drawer.getByRole("link", { name: "Chat" }).click()
+  await expect(page).toHaveURL(`${ORIGIN}/chat`)
+  await expect(drawer).toBeHidden()
+
+  await show()
+  await page.evaluate(async () => {
+    await navigation.navigate("/photos").finished
+  })
   await expect(drawer).toBeHidden()
 })
 

@@ -7,12 +7,16 @@ const keepsPage = ({
   downloadRequest,
   hashChange,
   navigationType,
-}) =>
-  downloadRequest != null ||
-  (destination.sameDocument &&
+}) => {
+  if (downloadRequest != null) return true
+  const url = new URL(destination.url)
+  return (
     !hashChange &&
     navigationType !== "traverse" &&
-    new URL(destination.url).pathname === location.pathname)
+    url.origin === location.origin &&
+    url.pathname === location.pathname
+  )
+}
 
 const close = (event) => {
   if (keepsPage(event)) return
@@ -33,7 +37,7 @@ const opensElsewhere = (event, link) =>
   event.metaKey ||
   event.shiftKey ||
   link.hasAttribute("download") ||
-  !TARGETS_HERE.includes(link.target.toLowerCase())
+  !TARGETS_HERE.includes((link.getAttribute("target") ?? "").toLowerCase())
 
 const closeDrawer = (event) => {
   const link = event.target.closest?.("a[href]:not([data-keep-open])")

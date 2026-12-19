@@ -36,9 +36,7 @@ const restAttrs = computed(() => {
   return rest
 })
 
-const modelValue = defineModel<number | string>({
-  default: undefined as never,
-})
+const modelValue = defineModel<number | string>()
 
 const bound = useBound()
 

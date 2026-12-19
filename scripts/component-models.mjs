@@ -40,10 +40,10 @@ const SVELTE_UNTRACK = named("svelte", "untrack")
 const USE_BOUND = named("../vue", "useBound")
 const WATCH_EFFECT = named("vue", "watchEffect")
 
-const optionalModel = (name, type) =>
+const optionalModel = (model, name) =>
   declaration(
     name,
-    `const ${name} = defineModel<${type}>({\n  default: undefined as never,\n})`,
+    `const ${name} = defineModel<${model.type} | undefined>({\n  default: undefined,\n})`,
   )
 
 const report = (component, callback, multiple, selected) =>
@@ -84,7 +84,7 @@ const solidControl = (model) => ({
 const vueModel = (model, attributes, name) => ({
   attributes: (node) =>
     node === model.element ? { bound: { attributes, condition: "bound" } } : {},
-  script: () => ({ before: [optionalModel(name, model.type), BOUND] }),
+  script: () => ({ before: [optionalModel(model, name), BOUND] }),
 })
 
 const svelteRelay = (model, { added, attributes, script }) => ({
@@ -274,7 +274,13 @@ const group = (component) => {
         initial: [[model.prop, "modelValue"]],
       },
       script: () => ({
-        before: [optionalModel("model", generic ? "Model" : model.type), BOUND],
+        before: [
+          declaration(
+            "model",
+            `const model = defineModel<${generic ? "Model" : model.type}>()`,
+          ),
+          BOUND,
+        ],
       }),
     },
   }
@@ -361,7 +367,10 @@ const radioGroup = ({ model }) => {
       rename: [[model.local, "model.value", "model"]],
       script: () => ({
         before: [
-          optionalModel("modelValue", model.type),
+          declaration(
+            "modelValue",
+            `const modelValue = defineModel<${model.type}>()`,
+          ),
           BOUND,
           declaration(
             "model",
@@ -533,7 +542,7 @@ const groupItem = (component, model) => {
           ),
           declaration("target", uses(target, COMPUTED)),
         ],
-        before: model ? [optionalModel("model", model.type), BOUND] : [],
+        before: model ? [optionalModel(model, "model"), BOUND] : [],
       }),
     },
   }

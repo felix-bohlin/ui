@@ -277,7 +277,7 @@ const group = (component) => {
         before: [
           declaration(
             "model",
-            `const model = defineModel<${generic ? "Model" : model.type}>()`,
+            `const model = defineModel<${generic ? "Model" : model.type} | undefined>()`,
           ),
           BOUND,
         ],
@@ -369,7 +369,7 @@ const radioGroup = ({ model }) => {
         before: [
           declaration(
             "modelValue",
-            `const modelValue = defineModel<${model.type}>()`,
+            `const modelValue = defineModel<${model.type} | undefined>()`,
           ),
           BOUND,
           declaration(

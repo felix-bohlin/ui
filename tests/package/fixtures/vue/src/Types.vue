@@ -1,7 +1,20 @@
 <script setup lang="ts">
 import DeepButton from "opui-css/components/Button/Button.vue"
-import { Button, Dialog } from "opui-css/vue"
-import { useTemplateRef } from "vue"
+import {
+  Button,
+  Checkbox,
+  CheckboxInput,
+  Dialog,
+  Radio,
+  RadioInput,
+  Rating,
+  Switch,
+  SwitchInput,
+  Tabs,
+  ToggleButton,
+  ToggleGroup,
+} from "opui-css/vue"
+import { ref, useTemplateRef } from "vue"
 
 const dialog = useTemplateRef("dialog")
 const open = () => {
@@ -9,6 +22,15 @@ const open = () => {
   dialog.value?.$el.showDialog()
   dialog.value?.$el.showModal()
 }
+
+const agreed = ref<boolean>()
+const muted = ref(false)
+const plan = ref<string>()
+const score = ref<number>()
+const tab = ref<string>()
+const topics = ref<string[]>()
+const view = ref<string>()
+const views = ref<string[]>()
 </script>
 
 <template>
@@ -20,4 +42,17 @@ const open = () => {
   <DeepButton variant="unknown">Save</DeepButton>
   <Button @click="open">Open</Button>
   <Dialog id="types-dialog" ref="dialog" aria-label="Types" />
+  <Checkbox v-model="agreed" label="Agree" />
+  <Checkbox v-model="muted" label="Mute" />
+  <Checkbox v-model="topics" label="News" value="news" />
+  <CheckboxInput v-model="agreed" aria-label="Agree" />
+  <Radio v-model="plan" label="Basic" name="plan" value="basic" />
+  <RadioInput v-model="plan" aria-label="Pro" name="plan" value="pro" />
+  <Rating v-model="score" label="Score" name="score" />
+  <Switch v-model="agreed" label="Agree" />
+  <SwitchInput v-model="muted" aria-label="Mute" />
+  <Tabs v-model="tab" />
+  <ToggleButton v-model="muted">Mute</ToggleButton>
+  <ToggleGroup v-model="view" name="view" />
+  <ToggleGroup v-model="views" multiple name="views" />
 </template>

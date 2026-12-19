@@ -1348,7 +1348,7 @@ describe("the ports of a sample", () => {
     expect(svelte).toContain("value = star")
     const vue = port(".vue")
     expect(vue).toContain(
-      "const modelValue = defineModel<number | string>()\n\nconst bound = useBound()\n\nconst model = computed(() => modelValue.value ?? value)",
+      "const modelValue = defineModel<number | string | undefined>()\n\nconst bound = useBound()\n\nconst model = computed(() => modelValue.value ?? value)",
     )
     expect(vue).not.toContain("@change")
     expect(vue.match(/v-if="bound"/g)).toHaveLength(2)
@@ -1672,7 +1672,7 @@ describe("the ports of a sample", () => {
     )
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
     expect(vue).toContain(
-      "const model = defineModel<string>()\n\nconst bound = useBound()\n\nprovide(\n  SampleKey,\n  reactive({ bound, name: computed(() => name), value: model }),\n)",
+      "const model = defineModel<string | undefined>()\n\nconst bound = useBound()\n\nprovide(\n  SampleKey,\n  reactive({ bound, name: computed(() => name), value: model }),\n)",
     )
     expect(vue).not.toContain("change")
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
@@ -1828,7 +1828,7 @@ describe("the ports of a sample", () => {
       "type Model = Multiple extends true ? string[] : string\n\nconst { multiple } = defineProps<Props & { multiple?: Multiple }>()",
     )
     expect(vue).toContain(
-      "const model = defineModel<Model>()\n\nconst bound = useBound()\n\nprovide(SampleKey, reactive({ bound, value: model }))",
+      "const model = defineModel<Model | undefined>()\n\nconst bound = useBound()\n\nprovide(SampleKey, reactive({ bound, value: model }))",
     )
     expect(outputs.get(sampleFile().replace(".astro", ".react.tsx"))).toContain(
       "    if (multiple) onValueChange?.(checkedValues(input, value))\n    else onValueChange?.(input.value)\n  })\n",

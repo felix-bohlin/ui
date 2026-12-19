@@ -19,7 +19,7 @@ defineOptions({
 
 const attrs = useRestAttrs()
 
-const model = defineModel<Model>()
+const model = defineModel<Model | undefined>()
 
 const bound = useBound()
 

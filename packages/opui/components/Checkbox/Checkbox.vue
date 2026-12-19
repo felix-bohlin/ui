@@ -1,10 +1,15 @@
-<script setup lang="ts">
-import { useBound, useInputAttrs } from "../vue"
+<script setup lang="ts" generic="Model extends CheckboxModel | undefined">
+import { useModel } from "vue"
+import { type ModelEmits, useBound, useInputAttrs } from "../vue"
 import { TrimmedSlot } from "../whitespace.vue"
 import CheckboxInput from "./CheckboxInput.vue"
 import { DEV, hasName, warnUnnamed } from "../dev"
 import { styleAttrs } from "../style"
-import type { Props, Slots } from "./types.vue-props"
+import type {
+  PropsWithModel as Props,
+  CheckboxModel,
+  Slots,
+} from "./types.vue-props"
 
 const {
   card,
@@ -17,8 +22,10 @@ const {
   size,
   spread,
   variant,
-} = defineProps<Props>()
+  ...props
+} = defineProps<Props<Model>>()
 const slots = defineSlots<Slots>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
@@ -26,9 +33,7 @@ defineOptions({
 
 const attrs = useInputAttrs()
 
-const model = defineModel<boolean | (string | number)[] | undefined>({
-  default: undefined,
-})
+const model = useModel(props, "modelValue")
 
 const bound = useBound()
 

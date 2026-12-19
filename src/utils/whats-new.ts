@@ -532,6 +532,9 @@ export const whatsNew = {
     {
       vue: `<a href="#checkbox-input"><code>CheckboxInput</code></a> takes <code>class</code>.`,
     },
+    {
+      vue: `Breaking: <code>Checkbox</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
+    },
   ],
   chip: [
     `Themes can set <a href="#api"><code>--ui-chip-font-size</code></a>, <code>--ui-chip-font-weight</code>, <code>--ui-chip-gap</code>, <code>--ui-chip-text-color</code> and <code>--ui-chip-border-width</code>, as the govuk, material and shadcn themes do.`,
@@ -1269,6 +1272,9 @@ export const whatsNew = {
     {
       vue: `<a href="#radio-input"><code>RadioInput</code></a> takes <code>class</code>.`,
     },
+    {
+      vue: `Breaking: <code>Radio</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
+    },
   ],
   range: [
     `Themes can set <a href="#api"><code>--ui-range-thumb-size</code></a>, <code>--ui-range-thumb-bg-color</code>, <code>--ui-range-thumb-border-color</code>, <code>--ui-range-thumb-border-width</code>, <code>--ui-range-thumb-shadow</code>, <code>--ui-range-track-block-size</code> and <code>--ui-range-track-bg-color</code>, as the bootstrap, material and shadcn themes do.`,
@@ -1420,6 +1426,9 @@ export const whatsNew = {
     {
       vue: `<a href="#switch-input"><code>SwitchInput</code></a> takes <code>class</code>.`,
     },
+    {
+      vue: `Breaking: <code>Switch</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
+    },
   ],
   table: [
     `The caption reads <a href="#api"><code>--ui-text-subtle</code></a>.`,
@@ -1551,6 +1560,9 @@ export const whatsNew = {
       svelte: `Bind the selected tab with <code>bind:value</code> on <code>Tabs</code> (<a href="#binding">Binding</a>).`,
       vue: `Bind the selected tab with <code>v-model</code> on <code>Tabs</code> (<a href="#binding">Binding</a>).`,
     },
+    {
+      vue: `Breaking: <code>Tabs</code> is generic over the ref <a href="#binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
+    },
     `Tabs draw the focus ring at <a href="#api"><code>--ui-focus-ring-inset</code></a>, like every other inset ring, except <a href="#vertical">vertical</a> tabs and tabs that wrap (<code>overflow="wrap"</code>, <code>.ui-overflow-wrap</code>) outside an Accordion, Card or Dialog.`,
     `Styles use logical properties only, so the <a href="#basics">layout</a> follows the writing mode. Horizontal left-to-right rendering is unchanged.`,
     `The selected pill, and the line of <a href="#line">line tabs</a>, slides to the tab you select, where anchor positioning works (<a href="#basics">Basics</a>).`,
@@ -1665,6 +1677,9 @@ export const whatsNew = {
     },
     {
       vue: `A standalone <code>ToggleButton</code> binds its checked state with <code>v-model</code> (<a href="#binding">Binding</a>).`,
+    },
+    {
+      vue: `Breaking: <code>ToggleButton</code> and <code>ToggleGroup</code> are generic over the ref <a href="#binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
     },
     slots(
       `Breaking: <code>style</code> on <code>ToggleButton</code> goes to the root, like <code>class</code>, instead of the <code>&lt;input&gt;</code> (<a href="#api">API</a>).`,

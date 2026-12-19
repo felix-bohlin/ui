@@ -16,17 +16,24 @@ import {
 } from "opui-css/vue"
 import { ref, useTemplateRef } from "vue"
 
+const agreement = useTemplateRef("agreement")
 const dialog = useTemplateRef("dialog")
 const open = () => {
   // @ts-expect-error $el is the <dialog>, not any
   dialog.value?.$el.showDialog()
   dialog.value?.$el.showModal()
 }
+const focus = () => {
+  // @ts-expect-error $el is the <label>, not any
+  agreement.value?.$el.showModal()
+  agreement.value?.$el.control?.focus()
+}
 
 const agreed = ref<boolean>()
 const muted = ref(false)
 const plan = ref<string>()
 const score = ref<number>()
+const size = ref<"large" | "small">("small")
 const tab = ref<string>()
 const topics = ref<string[]>([])
 const view = ref<string>()
@@ -42,8 +49,11 @@ const views = ref<string[]>([])
   <DeepButton variant="unknown">Save</DeepButton>
   <Button @click="open">Open</Button>
   <Dialog id="types-dialog" ref="dialog" aria-label="Types" />
-  <Checkbox v-model="agreed" label="Agree" />
+  <Button @click="focus">Focus</Button>
+  <Checkbox ref="agreement" v-model="agreed" label="Agree" />
   <Checkbox v-model="muted" label="Mute" />
+  <!-- @vue-expect-error -->
+  <Checkbox v-model="score" label="Score" />
   <Checkbox v-model="topics" label="News" value="news" />
   <CheckboxInput v-model="agreed" aria-label="Agree" />
   <Radio v-model="plan" label="Basic" name="plan" value="basic" />
@@ -51,8 +61,12 @@ const views = ref<string[]>([])
   <Rating v-model="score" label="Score" name="score" />
   <Switch v-model="agreed" label="Agree" />
   <SwitchInput v-model="muted" aria-label="Mute" />
+  <Tabs v-model="size" />
   <Tabs v-model="tab" />
   <ToggleButton v-model="muted">Mute</ToggleButton>
+  <ToggleGroup v-model="size" name="size" />
   <ToggleGroup v-model="view" name="view" />
   <ToggleGroup v-model="views" multiple name="views" />
+  <!-- @vue-expect-error -->
+  <ToggleGroup v-model="views" name="views" />
 </template>

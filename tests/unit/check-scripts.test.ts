@@ -1019,6 +1019,16 @@ describe("check-components", () => {
     ).toEqual([])
     expect(
       checkPropsType(
+        "CheckboxInput.vue",
+        vue("CheckboxInputProps as Props, Slots"),
+        "vue",
+        "CheckboxInputPropsWithModel",
+      ),
+    ).toEqual([
+      'does not import CheckboxInputPropsWithModel from "./types.vue-props": a component takes its props type from its framework\'s types file, Props for the root and <Root><Part>Props for a part, and PropsWithModel or <Root><Part>PropsWithModel for a Vue component with a model',
+    ])
+    expect(
+      checkPropsType(
         "TabsItem.vue",
         vue("TabsItemProps as Props, TabsItemProps as Slots"),
         "vue",
@@ -1406,7 +1416,7 @@ describe("check-components", () => {
     expect(
       checkModel(
         "Tabs.vue",
-        '<script setup lang="ts">\nconst model = defineModel<string>()\n</script>\n',
+        '<script setup lang="ts">\nconst model = useModel(props, "modelValue")\n</script>\n',
         "vue",
         api,
       ),
@@ -1419,7 +1429,7 @@ describe("check-components", () => {
         api,
       ),
     ).toEqual([
-      "calls defineModel 0 time(s), but the model in api.ts lists 1 for Vue: call it once per model entry",
+      "calls useModel 0 time(s), but the model in api.ts lists 1 for Vue: call it once per model entry",
     ])
   })
 

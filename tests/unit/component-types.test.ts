@@ -202,10 +202,13 @@ test("a group's array value is tied to multiple in React and Svelte", () => {
   expectTypeOf<ToggleGroupVue.Props>().not.toHaveProperty("value")
 })
 
-test("Vue's props type leaves modelValue to defineModel, and the type the barrel exports adds it, tied to multiple in a group", () => {
+test("Vue's props type leaves the model out, and the type the barrel exports adds it, generic over the bound type and tied to multiple in a group", () => {
   expectTypeOf<TabsVue.Props>().not.toHaveProperty("modelValue")
   expectTypeOf<TabsVue.PropsWithModel["modelValue"]>().toEqualTypeOf<
     string | undefined
+  >()
+  expectTypeOf<TabsVue.PropsWithModel<"a" | "b">["modelValue"]>().toEqualTypeOf<
+    "a" | "b" | undefined
   >()
   expectTypeOf<RatingVue.PropsWithModel["modelValue"]>().toEqualTypeOf<
     number | string | undefined
@@ -214,10 +217,13 @@ test("Vue's props type leaves modelValue to defineModel, and the type the barrel
     SwitchVue.SwitchInputPropsWithModel["modelValue"]
   >().toEqualTypeOf<boolean | (string | number)[] | undefined>()
   expectTypeOf<
-    Single<ToggleGroupVue.PropsWithModel>["modelValue"]
-  >().toEqualTypeOf<string | undefined>()
+    SwitchVue.SwitchInputPropsWithModel<boolean>["modelValue"]
+  >().toEqualTypeOf<boolean | undefined>()
+  expectTypeOf<ToggleGroupVue.PropsWithModel["modelValue"]>().toEqualTypeOf<
+    string | undefined
+  >()
   expectTypeOf<
-    Multiple<ToggleGroupVue.PropsWithModel>["modelValue"]
+    ToggleGroupVue.PropsWithModel<true>["modelValue"]
   >().toEqualTypeOf<string[] | undefined>()
 })
 

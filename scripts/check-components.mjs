@@ -598,7 +598,7 @@ export const checkPropsType = (file, source, framework, expected) => {
   )
   if (!specifier) {
     return [
-      `does not import ${expected} from "${from}": a component takes its props type from its framework's types file, Props for the root and <Root><Part>Props for a part`,
+      `does not import ${expected} from "${from}": a component takes its props type from its framework's types file, Props for the root and <Root><Part>Props for a part, and PropsWithModel or <Root><Part>PropsWithModel for a Vue component with a model`,
     ]
   }
   const problems = []
@@ -963,7 +963,7 @@ export const checkModel = (file, source, framework, { api, ...models }) => {
           )
           .map((element) => keyName(element.propertyName ?? element.name))
           .toSorted()
-      : callsTo(script, "defineModel").map(() => "v-model")
+      : callsTo(script, "useModel").map(() => "v-model")
   const expected =
     framework === "svelte"
       ? models[framework].toSorted()
@@ -972,7 +972,7 @@ export const checkModel = (file, source, framework, { api, ...models }) => {
   return [
     framework === "svelte"
       ? `binds ${actual.join(", ") || "nothing"} with $bindable(), but the model in ${api} lists ${expected.join(", ") || "none"} for Svelte: bind exactly those`
-      : `calls defineModel ${actual.length} time(s), but the model in ${api} lists ${expected.length} for Vue: call it once per model entry`,
+      : `calls useModel ${actual.length} time(s), but the model in ${api} lists ${expected.length} for Vue: call it once per model entry`,
   ]
 }
 
@@ -1290,6 +1290,7 @@ const main = async () => {
   )
 
   const models = await readModels()
+  const vueModelTypes = []
 
   for (const folder of folders) {
     const dir = join(componentsDir, folder)
@@ -1300,6 +1301,9 @@ const main = async () => {
         .map((file) => basename(file, ext))
 
     const astro = names(".astro")
+    if (astro.some((name) => models.get(name)?.vue.length)) {
+      vueModelTypes.push(`${folder}Model`)
+    }
     const ported = Object.entries(COMPONENT_FILES).filter(
       ([framework]) => framework !== "astro",
     )
@@ -1468,7 +1472,7 @@ const main = async () => {
             path,
             source,
             framework,
-            name === folder ? "Props" : `${name}Props`,
+            `${name === folder ? "" : name}Props${framework === "vue" && models.get(name)?.vue.length ? "WithModel" : ""}`,
           ),
         )
         if (!["solid", "vue"].includes(framework)) {
@@ -1625,12 +1629,14 @@ const main = async () => {
       )
     }
     const types = exportedTypes(source)
-    const missingTypes = astroTypes.filter((name) => !types.includes(name))
-    const extraTypes = types.filter((name) => !astroTypes.includes(name))
+    const expectedTypes =
+      framework === "vue" ? [...astroTypes, ...vueModelTypes] : astroTypes
+    const missingTypes = expectedTypes.filter((name) => !types.includes(name))
+    const extraTypes = types.filter((name) => !expectedTypes.includes(name))
     if (missingTypes.length || extraTypes.length) {
       report(
         barrel,
-        `type exports differ from astro (missing: ${missingTypes.join(", ") || "none"}, extra: ${extraTypes.join(", ") || "none"})`,
+        `type exports differ from astro${framework === "vue" ? " and the <Folder>Model of each folder with a Vue model" : ""} (missing: ${missingTypes.join(", ") || "none"}, extra: ${extraTypes.join(", ") || "none"})`,
       )
     }
     for (const { from, names } of typeExports(source)) {

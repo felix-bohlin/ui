@@ -1,5 +1,8 @@
 import type { IntrinsicElementAttributes } from "vue"
+import type { ModelProps } from "../vue"
 import type { Props as BaseProps } from "./types"
+
+export type RatingModel = number | string
 
 export type Props = BaseProps & {
   lang?:
@@ -7,4 +10,6 @@ export type Props = BaseProps & {
     | IntrinsicElementAttributes["meter"]["lang"]
 }
 
-export type PropsWithModel = Props & { modelValue?: number | string }
+export type PropsWithModel<
+  Model extends RatingModel | undefined = RatingModel | undefined,
+> = Props & ModelProps<Model>

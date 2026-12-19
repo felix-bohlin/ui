@@ -1115,24 +1115,38 @@ export const toTypes = (types, components) => {
   const extrasByAlias = new Map(
     propsAliases.map((alias) => [alias.name, extrasOf(alias)]),
   )
-  const publicModelType = (name) => {
+  const vueModelOf = (name) => {
     const component = componentOf(name)
-    const model = modelOf(component)
-    if (!model) return []
-    const { declares, generic } = bindingNamed(component).vue
-    if (declares.length === 0) return []
-    if (!generic) {
-      return [
-        `export type ${name}WithModel = ${name} & { modelValue?: ${model.type} }`,
-      ]
-    }
-    const members = unionMembers(model.type)
-    const single = members.filter((member) => !isArrayType(member))
-    const multiple = members.filter(isArrayType)
+    return modelOf(component) ? bindingNamed(component).vue.model : undefined
+  }
+  const publicModelType = (name) => {
+    const vueModel = vueModelOf(name)
+    if (!vueModel) return []
+    const { multiple, type } = vueModel
     return [
-      `export type ${name}WithModel =\n  | (${name} & { modelValue?: ${single.join(" | ")}; multiple?: false })\n  | (${name} & { modelValue?: ${multiple.join(" | ")}; multiple: true })`,
+      multiple
+        ? `export type ${name}WithModel<Multiple extends boolean = false, Model extends ${type}<Multiple> | undefined = ${type}<Multiple> | undefined> = ${name} & ModelProps<Model> & { multiple?: Multiple }`
+        : `export type ${name}WithModel<Model extends ${type} | undefined = ${type} | undefined> = ${name} & ModelProps<Model>`,
     ]
   }
+  const modelTypes = [
+    ...new Map(
+      propsAliases.flatMap(({ name }) => {
+        const vueModel = vueModelOf(name)
+        if (!vueModel) return []
+        const { type } = modelOf(componentOf(name))
+        const members = unionMembers(type)
+        return [
+          [
+            vueModel.type,
+            vueModel.multiple
+              ? `export type ${vueModel.type}<Multiple extends boolean = boolean> = Multiple extends true ? ${members.filter(isArrayType).join(" | ")} : ${members.filter((member) => !isArrayType(member)).join(" | ")}`
+              : `export type ${vueModel.type} = ${type}`,
+          ],
+        ]
+      }),
+    ).values(),
+  ]
   const vueAliases = aliases
     .toSorted((a, b) => byName(a.name, b.name))
     .map((alias) => {
@@ -1209,6 +1223,7 @@ export const toTypes = (types, components) => {
         .map(({ name }) => `export type ${slotsTypeOf(name)} = DefaultSlots`)
     : []
   const vueBody = [
+    ...modelTypes,
     ...vueAliases,
     ...vueEmits,
     ...(slotTypes.has("Slots") ||
@@ -1217,13 +1232,16 @@ export const toTypes = (types, components) => {
       : ["export type Slots = DefaultSlots"]),
     ...[...vueSlotTypes, ...defaultOnlySlotTypes].toSorted(byName),
   ]
+  const vueHelpers = ["DefaultSlots", "ModelProps"].filter((name) =>
+    vueBody.some((line) => line.includes(name)),
+  )
   const vue = [
     [
       ...(vueTypeImports.length
         ? [`import type { ${vueTypeImports.join(", ")} } from "vue"`]
         : []),
-      ...(vueBody.some((line) => line.includes("DefaultSlots"))
-        ? [`import type { DefaultSlots } from "../vue"`]
+      ...(vueHelpers.length
+        ? [`import type { ${vueHelpers.join(", ")} } from "../vue"`]
         : []),
       `import type {\n${imported.map((entry) => `  ${entry},`).join("\n")}\n} from "./types"`,
     ].join("\n"),

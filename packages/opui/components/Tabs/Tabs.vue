@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Model extends TabsModel | undefined">
 import {
   computed,
   type HTMLAttributes,
@@ -6,19 +6,25 @@ import {
   reactive,
   useAttrs,
   useId,
+  useModel,
 } from "vue"
-import { useBound } from "../vue"
+import { type ModelEmits, useBound } from "../vue"
 import { TabsKey } from "./context.vue"
 import { DEV, warnUnnamedGroup } from "../dev"
-import type { Props, Slots } from "./types.vue-props"
+import type {
+  PropsWithModel as Props,
+  Slots,
+  TabsModel,
+} from "./types.vue-props"
 
-const { name, orientation, overflow, role, stretch, variant } =
-  defineProps<Props>()
+const { name, orientation, overflow, role, stretch, variant, ...props } =
+  defineProps<Props<Model>>()
 defineSlots<Slots>()
+defineEmits<ModelEmits<Model>>()
 
 const attrs = useAttrs() as HTMLAttributes
 
-const model = defineModel<string | undefined>()
+const model = useModel(props, "modelValue")
 
 const bound = useBound()
 

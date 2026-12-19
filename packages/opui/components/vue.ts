@@ -13,6 +13,13 @@ export type DefaultSlots = {
   default?: Slot
 }
 
+export type ModelEmits<Model> = { "update:modelValue": [value: Model] }
+
+export type ModelProps<Model> = {
+  modelModifiers?: Partial<Record<string, true>>
+  modelValue?: Model
+}
+
 export const useInputAttrs = () => {
   const attrs = useAttrs()
   return computed(() => {

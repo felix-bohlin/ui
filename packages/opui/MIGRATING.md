@@ -86,6 +86,13 @@ The Vue type files are `types.vue-props.ts` instead of `types.d.vue.ts`, since T
 + import type { ButtonProps } from "opui-css/vue"
 ```
 
+In Vue, `Checkbox`, `Radio`, `Switch`, `Tabs`, `ToggleButton` and `ToggleGroup` are generic over the ref their `v-model` binds, so the update takes the ref's type and a ref of a union, such as `ref<"basic" | "pro">("basic")`, binds without a cast. `InstanceType` doesn't take a generic component: let `useTemplateRef()` infer a template ref, or type it with `ComponentExposed` from `vue-component-type-helpers`:
+
+```diff
+- const agreement = ref<InstanceType<typeof Checkbox>>()
++ const agreement = useTemplateRef("agreement")
+```
+
 `open-props` is an optional peer dependency. `theme.base.css` and the example themes no longer read Open Props: the values they took from it (`--size-*`, `--radius-*`, `--border-size-2`, `--ease-in-3`, `--ease-out-3`, `--font-sans`, `--font-mono`, `--font-weight-*`, `--hue-*` and the shadows) are written into `theme.base.css`, with the same results. `dist/opui.css`, `css/imports.css` and the other bundles no longer include Open Props. If your own CSS reads it, such as `var(--size-3)` or `var(--shadow-2)`, load `opui-css/dist/op.css` next to opui-css, from the package or the CDN. It needs no other package, and it holds Open Props in the `libraries` layer, the first one, so it can load before or after opui-css:
 
 ```diff
@@ -685,6 +692,8 @@ In Astro and Vue, `style` goes to the root `<label>` instead of the `<input>`, l
 
 Deep type imports from `opui-css/components/*` are renamed, see [Package and imports](#package-and-imports).
 
+In Vue, the component is generic over the ref its `v-model` binds, see [Package and imports](#package-and-imports).
+
 `stack` (`.ui-stack`) is `orientation="vertical"` (`.ui-vertical`).
 
 ```diff
@@ -1141,6 +1150,8 @@ In Astro and Vue, `style` goes to the root `<label>` instead of the `<input>`, l
 
 Deep type imports from `opui-css/components/*` are renamed, see [Package and imports](#package-and-imports).
 
+In Vue, the component is generic over the ref its `v-model` binds, see [Package and imports](#package-and-imports).
+
 `stack` (`.ui-stack`) is `orientation="vertical"` (`.ui-vertical`).
 
 ```diff
@@ -1292,6 +1303,8 @@ In Astro and Vue, `style` goes to the root `<label>` instead of the `<input>`, l
 
 Deep type imports from `opui-css/components/*` are renamed, see [Package and imports](#package-and-imports).
 
+In Vue, the component is generic over the ref its `v-model` binds, see [Package and imports](#package-and-imports).
+
 `stack` (`.ui-stack`) is `orientation="vertical"` (`.ui-vertical`).
 
 ```diff
@@ -1336,6 +1349,8 @@ The part files are renamed to `TableBody.*`, `TableCell.*`, `TableColumn.*`, `Ta
 Deep type imports from `opui-css/components/*` are renamed, see [Package and imports](#package-and-imports).
 
 ## Tabs
+
+In Vue, the component is generic over the ref its `v-model` binds, see [Package and imports](#package-and-imports).
 
 In Astro, import the parts by their flat names: `TabsItem`, `TabsLabel` and `TabsPanel` replace `Tabs.Item`, `Tabs.Tab` and `Tabs.Panel`.
 
@@ -1585,6 +1600,8 @@ Text shrinks with the size like `Button`: `--ui-font-size-small` when small and 
 In Astro and Vue, `style` on a `ToggleButton` goes to the root `<label>` instead of the `<input>`, like `class`. Set `--_` properties through `style`, and style the input itself with a class or CSS.
 
 `ToggleGroup` no longer exports the unused `ToggleContext` type.
+
+In Vue, `ToggleButton` and `ToggleGroup` are generic over the ref their `v-model` binds, see [Package and imports](#package-and-imports).
 
 `ToggleButton` no longer supports `.ui-disabled`, and Astro and Vue no longer add it. Set `disabled` on the input, the toggle is styled through `:has(input:disabled)`.
 

@@ -1,10 +1,10 @@
-<script setup lang="ts">
-import { computed, mergeProps } from "vue"
-import { useBound, useRestAttrs } from "../vue"
+<script setup lang="ts" generic="Model extends RatingModel | undefined">
+import { computed, mergeProps, useModel } from "vue"
+import { type ModelEmits, useBound, useRestAttrs } from "../vue"
 import { mergeStyle, pluralLabel, styleAttrs } from "../style"
 import { ratingOf } from "./rating"
 import { defined } from "../attrs"
-import type { Props } from "./types.vue-props"
+import type { PropsWithModel as Props, RatingModel } from "./types.vue-props"
 
 const {
   clearLabel = "No rating",
@@ -18,7 +18,9 @@ const {
   size,
   starLabel = { one: "{count} star", other: "{count} stars" },
   value,
-} = defineProps<Props>()
+  ...props
+} = defineProps<Props<Model>>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
@@ -36,7 +38,7 @@ const restAttrs = computed(() => {
   return rest
 })
 
-const modelValue = defineModel<number | string | undefined>()
+const modelValue = useModel(props, "modelValue")
 
 const bound = useBound()
 

@@ -1,17 +1,28 @@
-<script setup lang="ts" generic="Multiple extends boolean = false">
-import { computed, provide, reactive, useId } from "vue"
-import { useBound, useRestAttrs } from "../vue"
+<script
+  setup
+  lang="ts"
+  generic="
+    Multiple extends boolean = false,
+    Model extends ToggleGroupModel<Multiple> | undefined =
+      | ToggleGroupModel<Multiple>
+      | undefined
+  "
+>
+import { computed, provide, reactive, useId, useModel } from "vue"
+import { type ModelEmits, useBound, useRestAttrs } from "../vue"
 import { ToggleGroupKey } from "./context.vue"
 import { DEV, warnUnnamedGroup } from "../dev"
 import { defined } from "../attrs"
-import type { Props, Slots } from "./types.vue-props"
+import type {
+  PropsWithModel as Props,
+  Slots,
+  ToggleGroupModel,
+} from "./types.vue-props"
 
-type Model = Multiple extends true ? string[] : string
-
-const { multiple, name, orientation, overflow, role, size } = defineProps<
-  Props & { multiple?: Multiple }
->()
+const { multiple, name, orientation, overflow, role, size, ...props } =
+  defineProps<Props<Multiple, Model>>()
 defineSlots<Slots>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
@@ -19,7 +30,7 @@ defineOptions({
 
 const attrs = useRestAttrs()
 
-const model = defineModel<Model | undefined>()
+const model = useModel(props, "modelValue")
 
 const bound = useBound()
 

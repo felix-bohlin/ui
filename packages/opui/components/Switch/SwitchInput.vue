@@ -1,11 +1,15 @@
-<script setup lang="ts">
-import { type IntrinsicElementAttributes } from "vue"
-import { useBound, useRestAttrs } from "../vue"
+<script setup lang="ts" generic="Model extends SwitchModel | undefined">
+import { type IntrinsicElementAttributes, useModel } from "vue"
+import { type ModelEmits, useBound, useRestAttrs } from "../vue"
 import { defined } from "../attrs"
 import { classAttrs } from "../cx"
-import type { SwitchInputProps as Props } from "./types.vue-props"
+import type {
+  SwitchInputPropsWithModel as Props,
+  SwitchModel,
+} from "./types.vue-props"
 
-defineProps<Props>()
+const props = defineProps<Props<Model>>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
@@ -13,9 +17,7 @@ defineOptions({
 
 const attrs = useRestAttrs<IntrinsicElementAttributes["input"]>()
 
-const modelValue = defineModel<boolean | (string | number)[] | undefined>({
-  default: undefined,
-})
+const model = useModel(props, "modelValue")
 
 const bound = useBound()
 </script>
@@ -26,7 +28,7 @@ const bound = useBound()
     type="checkbox"
     role="switch"
     v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
-    v-model="modelValue"
+    v-model="model"
   />
   <input
     v-else

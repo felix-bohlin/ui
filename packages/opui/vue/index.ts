@@ -130,6 +130,7 @@ export type { Props as CarouselProps } from "../components/Carousel/types.vue-pr
 export type { Props as CharacterCountProps } from "../components/CharacterCount/types.vue-props"
 export type {
   CheckboxInputPropsWithModel as CheckboxInputProps,
+  CheckboxModel,
   PropsWithModel as CheckboxProps,
 } from "../components/Checkbox/types.vue-props"
 export type { Props as ChipProps } from "../components/Chip/types.vue-props"
@@ -190,9 +191,13 @@ export type { Props as PopoverProps } from "../components/Popover/types.vue-prop
 export type { Props as ProgressProps } from "../components/Progress/types.vue-props"
 export type {
   RadioInputPropsWithModel as RadioInputProps,
+  RadioModel,
   PropsWithModel as RadioProps,
 } from "../components/Radio/types.vue-props"
-export type { PropsWithModel as RatingProps } from "../components/Rating/types.vue-props"
+export type {
+  RatingModel,
+  PropsWithModel as RatingProps,
+} from "../components/Rating/types.vue-props"
 export type {
   ReactionDetail,
   ReactionsItem,
@@ -210,6 +215,7 @@ export type {
 } from "../components/Stepper/types.vue-props"
 export type {
   SwitchInputPropsWithModel as SwitchInputProps,
+  SwitchModel,
   PropsWithModel as SwitchProps,
 } from "../components/Switch/types.vue-props"
 export type {
@@ -227,6 +233,7 @@ export type {
 export type {
   TabsItemProps,
   TabsLabelProps,
+  TabsModel,
   TabsPanelProps,
   PropsWithModel as TabsProps,
 } from "../components/Tabs/types.vue-props"
@@ -235,8 +242,14 @@ export type {
   Props as TimelineProps,
 } from "../components/Timeline/types.vue-props"
 export type { Props as ToasterProps } from "../components/Toaster/types.vue-props"
-export type { PropsWithModel as ToggleButtonProps } from "../components/ToggleButton/types.vue-props"
-export type { PropsWithModel as ToggleGroupProps } from "../components/ToggleGroup/types.vue-props"
+export type {
+  ToggleButtonModel,
+  PropsWithModel as ToggleButtonProps,
+} from "../components/ToggleButton/types.vue-props"
+export type {
+  ToggleGroupModel,
+  PropsWithModel as ToggleGroupProps,
+} from "../components/ToggleGroup/types.vue-props"
 export type {
   TooltipContentProps,
   Props as TooltipProps,

@@ -1348,7 +1348,7 @@ describe("the ports of a sample", () => {
     expect(svelte).toContain("value = star")
     const vue = port(".vue")
     expect(vue).toContain(
-      "const modelValue = defineModel<number | string | undefined>()\n\nconst bound = useBound()\n\nconst model = computed(() => modelValue.value ?? value)",
+      'const modelValue = useModel(props, "modelValue")\n\nconst bound = useBound()\n\nconst model = computed(() => modelValue.value ?? value)',
     )
     expect(vue).not.toContain("@change")
     expect(vue.match(/v-if="bound"/g)).toHaveLength(2)
@@ -1590,10 +1590,16 @@ describe("the ports of a sample", () => {
       'const attrs = useRestAttrs<IntrinsicElementAttributes["input"]>()',
     )
     expect(vue).toContain(
-      "const modelValue = defineModel<boolean | (string | number)[] | undefined>({\n  default: undefined,\n})\n\nconst bound = useBound()",
+      '<script setup lang="ts" generic="Model extends SampleModel | undefined">',
     )
     expect(vue).toContain(
-      '<input\n    v-if="bound"\n    type="checkbox"\n    :name="name"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n    v-model="modelValue"\n  />\n  <input\n    v-else\n    type="checkbox"\n    :name="name"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n  />',
+      "const { name, ...props } = defineProps<Props<Model>>()\ndefineEmits<ModelEmits<Model>>()",
+    )
+    expect(vue).toContain(
+      'const model = useModel(props, "modelValue")\n\nconst bound = useBound()',
+    )
+    expect(vue).toContain(
+      '<input\n    v-if="bound"\n    type="checkbox"\n    :name="name"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n    v-model="model"\n  />\n  <input\n    v-else\n    type="checkbox"\n    :name="name"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n  />',
     )
     expect(outputs.get(sampleFile().replace(".astro", ".solid.tsx"))).toContain(
       '  const rest = omit(props, "checked", "name", "ref")\n  const checkedControl = control(() => props.checked)\n\n  return (\n    <input\n      type="checkbox"\n      name={props.name}\n      {...checkedControl.server}\n      ref={[props.ref, checkedControl.ref]}\n      {...defined(rest)}\n',
@@ -1616,7 +1622,7 @@ describe("the ports of a sample", () => {
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
     expect(vue).not.toContain("computed")
     expect(vue).toContain(
-      '<input\n    v-if="bound"\n    type="radio"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n    v-model="modelValue"\n  />\n  <input\n    v-else\n    type="radio"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n  />',
+      '<input\n    v-if="bound"\n    type="radio"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n    v-model="model"\n  />\n  <input\n    v-else\n    type="radio"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n  />',
     )
     expect(outputs.get(sampleFile().replace(".astro", ".solid.tsx"))).toContain(
       '  const checkedControl = control(() => props.checked)\n\n  return (\n    <input\n      type="radio"\n      {...checkedControl.server}\n      ref={[props.ref, checkedControl.ref]}\n      {...defined(rest)}\n',
@@ -1638,9 +1644,7 @@ describe("the ports of a sample", () => {
       "<RadioInput {...rest} bind:group />",
     )
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
-    expect(vue).toContain(
-      "const model = defineModel<string | number | boolean | undefined>({\n  default: undefined,\n})",
-    )
+    expect(vue).toContain('const model = useModel(props, "modelValue")')
     expect(vue).toContain(
       '<RadioInput v-if="bound" v-bind="attrs" v-model="model" />\n    <RadioInput v-else v-bind="attrs" />',
     )
@@ -1672,7 +1676,7 @@ describe("the ports of a sample", () => {
     )
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
     expect(vue).toContain(
-      "const model = defineModel<string | undefined>()\n\nconst bound = useBound()\n\nprovide(\n  SampleKey,\n  reactive({ bound, name: computed(() => name), value: model }),\n)",
+      'const model = useModel(props, "modelValue")\n\nconst bound = useBound()\n\nprovide(\n  SampleKey,\n  reactive({ bound, name: computed(() => name), value: model }),\n)',
     )
     expect(vue).not.toContain("change")
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
@@ -1822,13 +1826,13 @@ describe("the ports of a sample", () => {
     )
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
     expect(vue).toContain(
-      '<script setup lang="ts" generic="Multiple extends boolean = false">',
+      '<script\n  setup\n  lang="ts"\n  generic="\n    Multiple extends boolean = false,\n    Model extends SampleModel<Multiple> | undefined =\n      | SampleModel<Multiple>\n      | undefined\n  "\n>',
     )
     expect(vue).toContain(
-      "type Model = Multiple extends true ? string[] : string\n\nconst { multiple } = defineProps<Props & { multiple?: Multiple }>()",
+      "const { multiple, ...props } = defineProps<Props<Multiple, Model>>()",
     )
     expect(vue).toContain(
-      "const model = defineModel<Model | undefined>()\n\nconst bound = useBound()\n\nprovide(SampleKey, reactive({ bound, value: model }))",
+      'const model = useModel(props, "modelValue")\n\nconst bound = useBound()\n\nprovide(SampleKey, reactive({ bound, value: model }))',
     )
     expect(outputs.get(sampleFile().replace(".astro", ".react.tsx"))).toContain(
       "    if (multiple) onValueChange?.(checkedValues(input, value))\n    else onValueChange?.(input.value)\n  })\n",
@@ -1862,9 +1866,7 @@ describe("the ports of a sample", () => {
     expect(svelte).toContain("    {@attach relayChecked(change, isChecked)}\n")
     expect(svelte).not.toContain("onchange")
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
-    expect(vue).toContain(
-      "const model = defineModel<boolean | undefined>({\n  default: undefined,\n})",
-    )
+    expect(vue).toContain('const model = useModel(props, "modelValue")')
     expect(vue).toContain(
       'if (DEV)\n  watchEffect(() =>\n    warnGroupedChecked(\n      "Sample",\n      grouped.value,\n      checked ?? model.value,\n      "ToggleGroup",\n    ),\n  )',
     )
@@ -2836,7 +2838,7 @@ describe("model kinds", () => {
     "attributes",
     "context",
     "declares",
-    "generic",
+    "model",
     "props",
     "refusal",
     "rename",
@@ -2864,7 +2866,7 @@ describe("model kinds", () => {
     }
     context: { code?: string; key: string; text?: Part }[]
     declares: string[]
-    generic?: { parameter: string; props: string; type: string }
+    model?: { multiple: boolean; type: string }
     props: {
       added: string[]
       bound: { prop: string; type: string }[]
@@ -2945,7 +2947,7 @@ describe("model kinds", () => {
       ...Object.fromEntries(
         Object.entries(contract).filter(([, values]) => values.length > 0),
       ),
-      ...(shape.generic ? { generic: shape.generic.parameter } : {}),
+      ...(shape.model ? { model: shape.model } : {}),
       ...(props.length ? { props: Object.fromEntries(props) } : {}),
     }
   }
@@ -2979,8 +2981,9 @@ describe("model kinds", () => {
       },
       vue: {
         attributes: ["<input> bound if bound"],
-        declares: ["bound", "modelValue"],
-        imports: ["useBound from ../vue"],
+        declares: ["bound", "model", "props"],
+        imports: ["useBound from ../vue", "useModel from vue"],
+        model: { multiple: false, type: "CheckboxModel" },
         script: ["2 before"],
       },
     },
@@ -3019,14 +3022,16 @@ describe("model kinds", () => {
         attributes: [
           "<input> bound if group?.bound || bound, checked 0, rename checked",
         ],
-        declares: ["bound", "model", "target"],
+        declares: ["bound", "model", "props", "target"],
         imports: [
           "computed from vue",
           "DEV from ../dev",
           "useBound from ../vue",
+          "useModel from vue",
           "warnGroupedChecked from ../dev",
           "watchEffect from vue",
         ],
+        model: { multiple: false, type: "ToggleButtonModel" },
         props: { unset: ["checked"] },
         script: ["2 before", "2 after"],
       },
@@ -3041,8 +3046,9 @@ describe("model kinds", () => {
       },
       vue: {
         attributes: ["<CheckboxInput> bound if bound"],
-        declares: ["bound", "model"],
-        imports: ["useBound from ../vue"],
+        declares: ["bound", "model", "props"],
+        imports: ["useBound from ../vue", "useModel from vue"],
+        model: { multiple: false, type: "CheckboxModel" },
         script: ["2 before"],
       },
     },
@@ -3080,9 +3086,9 @@ describe("model kinds", () => {
           "inputType",
           "value as written",
         ],
-        declares: ["bound", "model"],
-        generic: "Multiple extends boolean = false",
-        imports: ["useBound from ../vue"],
+        declares: ["bound", "model", "props"],
+        imports: ["useBound from ../vue", "useModel from vue"],
+        model: { multiple: true, type: "ToggleGroupModel" },
         props: {
           added: ["multiple"],
           dropped: ["value"],
@@ -3179,8 +3185,9 @@ describe("model kinds", () => {
       },
       vue: {
         attributes: ["<input> bound if bound"],
-        declares: ["bound", "modelValue"],
-        imports: ["useBound from ../vue"],
+        declares: ["bound", "model", "props"],
+        imports: ["useBound from ../vue", "useModel from vue"],
+        model: { multiple: false, type: "RadioModel" },
         script: ["2 before"],
       },
     },
@@ -3212,8 +3219,13 @@ describe("model kinds", () => {
           "<input> bound if bound, checked 0",
           "<input> bound if bound, checked 0",
         ],
-        declares: ["bound", "model", "modelValue"],
-        imports: ["computed from vue", "useBound from ../vue"],
+        declares: ["bound", "model", "modelValue", "props"],
+        imports: [
+          "computed from vue",
+          "useBound from ../vue",
+          "useModel from vue",
+        ],
+        model: { multiple: false, type: "RatingModel" },
         rename: ["value"],
         script: ["3 before"],
       },

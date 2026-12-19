@@ -38,13 +38,19 @@ const SERVER_ONLY = named("../svelte", "serverOnly")
 const SOLID_UNTRACK = named("solid-js", "untrack")
 const SVELTE_UNTRACK = named("svelte", "untrack")
 const USE_BOUND = named("../vue", "useBound")
+const USE_MODEL = named("vue", "useModel")
 const WATCH_EFFECT = named("vue", "watchEffect")
 
-const optionalModel = (model, name) =>
+const modelRef = (name) =>
   declaration(
     name,
-    `const ${name} = defineModel<${model.type} | undefined>({\n  default: undefined,\n})`,
+    uses(`const ${name} = useModel(props, "modelValue")`, USE_MODEL),
   )
+
+const vueModelOf = (component, multiple = false) => ({
+  multiple,
+  type: `${component.file.split("/").at(-2)}Model`,
+})
 
 const report = (component, callback, multiple, selected) =>
   arrayValue(component.model)
@@ -81,10 +87,13 @@ const solidControl = (model) => ({
   }),
 })
 
-const vueModel = (model, attributes, name) => ({
+const vueControl = (component) => ({
   attributes: (node) =>
-    node === model.element ? { bound: { attributes, condition: "bound" } } : {},
-  script: () => ({ before: [optionalModel(model, name), BOUND] }),
+    node === component.model.element
+      ? { bound: { attributes: ['v-model="model"'], condition: "bound" } }
+      : {},
+  model: vueModelOf(component),
+  script: () => ({ before: [modelRef("model"), BOUND] }),
 })
 
 const svelteRelay = (model, { added, attributes, script }) => ({
@@ -93,68 +102,74 @@ const svelteRelay = (model, { added, attributes, script }) => ({
   script: () => ({ before: script }),
 })
 
-const checked = ({ model }) => ({
-  react: NOTHING,
-  solid: solidControl(model),
-  svelte: svelteRelay(model, {
-    added: ["defaultChecked", "value"],
-    attributes: [
-      uses(
-        "{@attach relayChecked(\n  relay,\n  () => checked,\n  () =>\n    group === undefined || value === undefined\n      ? undefined\n      : group.includes(value),\n)}",
-        RELAY_CHECKED,
-      ),
-      "defaultChecked={defaultChecked ?? initialChecked}",
-      "{value}",
-    ],
-    script: [
-      declaration(
-        "initialChecked",
+const checked = (component) => {
+  const { model } = component
+  return {
+    react: NOTHING,
+    solid: solidControl(model),
+    svelte: svelteRelay(model, {
+      added: ["defaultChecked", "value"],
+      attributes: [
         uses(
-          "const initialChecked = untrack(() =>\n  group !== undefined && value !== undefined\n    ? group.includes(value)\n    : checked,\n)",
-          SVELTE_UNTRACK,
+          "{@attach relayChecked(\n  relay,\n  () => checked,\n  () =>\n    group === undefined || value === undefined\n      ? undefined\n      : group.includes(value),\n)}",
+          RELAY_CHECKED,
         ),
-      ),
-      declaration(
-        "relay",
-        uses(
-          "const relay = (input: HTMLInputElement) => {\n  checked = input.checked\n  if (value !== undefined) {\n    group = toggleInGroup(group ?? [], value, input.checked)\n  }\n}",
-          named("../group", "toggleInGroup"),
+        "defaultChecked={defaultChecked ?? initialChecked}",
+        "{value}",
+      ],
+      script: [
+        declaration(
+          "initialChecked",
+          uses(
+            "const initialChecked = untrack(() =>\n  group !== undefined && value !== undefined\n    ? group.includes(value)\n    : checked,\n)",
+            SVELTE_UNTRACK,
+          ),
         ),
-      ),
-    ],
-  }),
-  vue: vueModel(model, ['v-model="modelValue"'], "modelValue"),
-})
+        declaration(
+          "relay",
+          uses(
+            "const relay = (input: HTMLInputElement) => {\n  checked = input.checked\n  if (value !== undefined) {\n    group = toggleInGroup(group ?? [], value, input.checked)\n  }\n}",
+            named("../group", "toggleInGroup"),
+          ),
+        ),
+      ],
+    }),
+    vue: vueControl(component),
+  }
+}
 
-const radio = ({ model }) => ({
-  react: NOTHING,
-  solid: solidControl(model),
-  svelte: svelteRelay(model, {
-    added: ["checked", "defaultChecked", "value"],
-    attributes: [
-      uses(
-        "{@attach relayChecked(\n  relay,\n  () => checked ?? undefined,\n  () => (group === undefined ? undefined : group === (value ?? true)),\n)}",
-        RELAY_CHECKED,
-      ),
-      "defaultChecked={defaultChecked ?? initialChecked}",
-      "{value}",
-    ],
-    script: [
-      declaration(
-        "initialChecked",
+const radio = (component) => {
+  const { model } = component
+  return {
+    react: NOTHING,
+    solid: solidControl(model),
+    svelte: svelteRelay(model, {
+      added: ["checked", "defaultChecked", "value"],
+      attributes: [
         uses(
-          "const initialChecked = untrack(() =>\n  group !== undefined ? group === (value ?? true) : checked,\n)",
-          SVELTE_UNTRACK,
+          "{@attach relayChecked(\n  relay,\n  () => checked ?? undefined,\n  () => (group === undefined ? undefined : group === (value ?? true)),\n)}",
+          RELAY_CHECKED,
         ),
-      ),
-      declaration(
-        "relay",
-        "const relay = (input: HTMLInputElement) => {\n  if (input.checked) group = value ?? true\n  else if (group === (value ?? true)) group = undefined\n}",
-      ),
-    ],
-  }),
-  vue: vueModel(model, ['v-model="modelValue"'], "modelValue"),
-})
+        "defaultChecked={defaultChecked ?? initialChecked}",
+        "{value}",
+      ],
+      script: [
+        declaration(
+          "initialChecked",
+          uses(
+            "const initialChecked = untrack(() =>\n  group !== undefined ? group === (value ?? true) : checked,\n)",
+            SVELTE_UNTRACK,
+          ),
+        ),
+        declaration(
+          "relay",
+          "const relay = (input: HTMLInputElement) => {\n  if (input.checked) group = value ?? true\n  else if (group === (value ?? true)) group = undefined\n}",
+        ),
+      ],
+    }),
+    vue: vueControl(component),
+  }
+}
 
 const open = ({ model }) => ({
   react: NOTHING,
@@ -178,18 +193,21 @@ const open = ({ model }) => ({
   vue: NOTHING,
 })
 
-const forward = ({ model }) => ({
-  react: NOTHING,
-  solid: NOTHING,
-  svelte: {
-    attributes: (node) =>
-      node === model.element
-        ? { end: model.bindables.map(({ prop }) => `bind:${prop}`) }
-        : {},
-    props: { bound: model.bindables },
-  },
-  vue: vueModel(model, ['v-model="model"'], "model"),
-})
+const forward = (component) => {
+  const { model } = component
+  return {
+    react: NOTHING,
+    solid: NOTHING,
+    svelte: {
+      attributes: (node) =>
+        node === model.element
+          ? { end: model.bindables.map(({ prop }) => `bind:${prop}`) }
+          : {},
+      props: { bound: model.bindables },
+    },
+    vue: vueControl(component),
+  }
+}
 
 const controlled = (model) => ({
   added: ["defaultValue", "onValueChange"],
@@ -200,7 +218,6 @@ const group = (component) => {
   const { model } = component
   const provided = component.provide?.value ?? []
   const generic = arrayValue(model)
-  const members = unionMembers(model.type)
   return {
     react: {
       context: [
@@ -261,32 +278,21 @@ const group = (component) => {
             : entry,
         ),
       ],
-      generic: generic
-        ? {
-            parameter: "Multiple extends boolean = false",
-            props: "{ multiple?: Multiple }",
-            type: `type Model = Multiple extends true ? ${members.filter(isArrayType).join(" | ")} : ${members.filter((member) => !isArrayType(member)).join(" | ")}`,
-          }
-        : undefined,
+      model: vueModelOf(component, generic),
       props: {
         added: generic ? ["multiple"] : [],
         dropped: [model.prop],
         initial: [[model.prop, "modelValue"]],
       },
       script: () => ({
-        before: [
-          declaration(
-            "model",
-            `const model = defineModel<${generic ? "Model" : model.type} | undefined>()`,
-          ),
-          BOUND,
-        ],
+        before: [modelRef("model"), BOUND],
       }),
     },
   }
 }
 
-const radioGroup = ({ model }) => {
+const radioGroup = (component) => {
+  const { model } = component
   const radioOf = (node, port) => {
     const value = model.radios.get(node)
     return value === undefined
@@ -364,13 +370,11 @@ const radioGroup = ({ model }) => {
               checked: [],
             }
           : {},
+      model: vueModelOf(component),
       rename: [[model.local, "model.value", "model"]],
       script: () => ({
         before: [
-          declaration(
-            "modelValue",
-            `const modelValue = defineModel<${model.type} | undefined>()`,
-          ),
+          modelRef("modelValue"),
           BOUND,
           declaration(
             "model",
@@ -525,6 +529,7 @@ const groupItem = (component, model) => {
                   : [],
             }
           : {},
+      model: model ? vueModelOf(component) : undefined,
       props: { unset: item.checked ? ["checked"] : [] },
       script: () => ({
         after: [
@@ -542,7 +547,7 @@ const groupItem = (component, model) => {
           ),
           declaration("target", uses(target, COMPUTED)),
         ],
-        before: model ? [optionalModel(model, "model"), BOUND] : [],
+        before: model ? [modelRef("model"), BOUND] : [],
       }),
     },
   }
@@ -584,8 +589,11 @@ const shapeOf = (parts, context, refusal) => {
       ...parts.attributes?.(node, port),
     }),
     context: parts.context ?? context,
-    declares: declaredIn([...before, ...after]).toSorted(byName),
-    generic: parts.generic,
+    declares: [
+      ...declaredIn([...before, ...after]),
+      ...(parts.model ? ["props"] : []),
+    ].toSorted(byName),
+    model: parts.model,
     props: {
       added: [],
       bound: [],

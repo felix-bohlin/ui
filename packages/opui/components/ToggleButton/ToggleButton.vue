@@ -1,12 +1,16 @@
-<script setup lang="ts">
-import { computed, inject, watchEffect } from "vue"
-import { useBound, useInputAttrs } from "../vue"
+<script setup lang="ts" generic="Model extends ToggleButtonModel | undefined">
+import { computed, inject, useModel, watchEffect } from "vue"
+import { type ModelEmits, useBound, useInputAttrs } from "../vue"
 import { ToggleGroupKey } from "../ToggleGroup/context.vue"
 import { isSelected } from "../ToggleGroup/selection"
 import { DEV, warnGroupedChecked } from "../dev"
 import { defined } from "../attrs"
 import { styleAttrs } from "../style"
-import type { Props, Slots } from "./types.vue-props"
+import type {
+  PropsWithModel as Props,
+  Slots,
+  ToggleButtonModel,
+} from "./types.vue-props"
 
 const {
   checked = undefined,
@@ -15,8 +19,10 @@ const {
   size,
   type,
   value,
-} = defineProps<Props>()
+  ...props
+} = defineProps<Props<Model>>()
 defineSlots<Slots>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
@@ -24,9 +30,7 @@ defineOptions({
 
 const attrs = useInputAttrs()
 
-const model = defineModel<boolean | undefined>({
-  default: undefined,
-})
+const model = useModel(props, "modelValue")
 
 const bound = useBound()
 

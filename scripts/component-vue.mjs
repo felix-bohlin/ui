@@ -302,7 +302,18 @@ export const toVue = (component) => {
         : name
       : value
   }
-  const { generic } = model
+  const modelType = model.model?.type
+  const generic = model.model
+    ? model.model.multiple
+      ? {
+          parameter: `Multiple extends boolean = false, Model extends ${modelType}<Multiple> | undefined = ${modelType}<Multiple> | undefined`,
+          props: "Props<Multiple, Model>",
+        }
+      : {
+          parameter: `Model extends ${modelType} | undefined`,
+          props: "Props<Model>",
+        }
+    : undefined
   const forwarded = (component.baseProps ?? [])
     .filter(
       (key) =>
@@ -769,12 +780,26 @@ export const toVue = (component) => {
               )),
       )
     : undefined
-  const vueProps = generic ? `Props & ${generic.props}` : "Props"
-  const propsLine = `${generic ? `${generic.type}\n\n` : ""}${
-    declaredProps.length
+  const vueProps = generic?.props ?? "Props"
+  const propsLine = generic
+    ? declaredProps.length
+      ? `const { ${[...declaredProps, "...props"].join(", ")} } = defineProps<${vueProps}>()`
+      : `const props = defineProps<${vueProps}>()`
+    : declaredProps.length
       ? `const { ${declaredProps.join(", ")} } = defineProps<${vueProps}>()`
       : `defineProps<${vueProps}>()`
-  }`
+  const emitted = [
+    ...(events.length ? [emitsType] : []),
+    ...(generic ? ["ModelEmits<Model>"] : []),
+  ].join(" & ")
+  const emitsLine = uses(
+    emitted
+      ? events.length
+        ? `const emit = defineEmits<${emitted}>()`
+        : `defineEmits<${emitted}>()`
+      : "",
+    ...(generic ? [typed("../vue", "ModelEmits")] : []),
+  )
   const slotsLine = slotsInScript
     ? `const slots = defineSlots<${slotsType}>()`
     : `defineSlots<${slotsType}>()`
@@ -864,7 +889,11 @@ export const toVue = (component) => {
             : uses("const attrs = useAttrs()", named("vue", "useAttrs"))
           : undefined
   const setupLines = [...(attrsLine ? [attrsLine] : []), ...keptStatements]
-  const imported = importsOf([markup, ...setupLines])
+  const imported = importsOf([markup, emitsLine, ...setupLines])
+  const typeImports = [
+    ...(events.length ? [emitsType] : []),
+    ...(slots.length ? [slotsType] : []),
+  ]
   const importLines = [
     ...scriptImports(component),
     ...imported.line("vue", { typeOnly: false }),
@@ -882,17 +911,18 @@ export const toVue = (component) => {
       .toSorted(byName),
     ...contextLines(component, "vue", imported),
     ...imported.merged(imports, ["../attrs", "../dev", "../cx", "../style"]),
-    propsImport(propsType, "types.vue-props", [
-      ...(events.length ? [emitsType] : []),
-      ...(slots.length ? [slotsType] : []),
-    ]),
+    propsImport(
+      generic ? `${propsType}WithModel` : propsType,
+      "types.vue-props",
+      generic ? [...typeImports, modelType].toSorted(byName) : typeImports,
+    ),
   ]
   const setup = [
     importLines.join("\n"),
     [
       propsLine,
       ...(slots.length ? [slotsLine] : []),
-      ...(events.length ? [`const emit = defineEmits<${emitsType}>()`] : []),
+      ...(emitted ? [emitsLine.code] : []),
     ].join("\n"),
     ...(inheritsAttrs ? [] : ["defineOptions({\n  inheritAttrs: false,\n})"]),
     ...setupLines.map((line) => line.code),

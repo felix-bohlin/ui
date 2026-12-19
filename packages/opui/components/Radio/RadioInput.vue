@@ -1,11 +1,15 @@
-<script setup lang="ts">
-import { type IntrinsicElementAttributes } from "vue"
-import { useBound, useRestAttrs } from "../vue"
+<script setup lang="ts" generic="Model extends RadioModel | undefined">
+import { type IntrinsicElementAttributes, useModel } from "vue"
+import { type ModelEmits, useBound, useRestAttrs } from "../vue"
 import { defined } from "../attrs"
 import { classAttrs } from "../cx"
-import type { RadioInputProps as Props } from "./types.vue-props"
+import type {
+  RadioInputPropsWithModel as Props,
+  RadioModel,
+} from "./types.vue-props"
 
-defineProps<Props>()
+const props = defineProps<Props<Model>>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
@@ -13,9 +17,7 @@ defineOptions({
 
 const attrs = useRestAttrs<IntrinsicElementAttributes["input"]>()
 
-const modelValue = defineModel<string | number | boolean | undefined>({
-  default: undefined,
-})
+const model = useModel(props, "modelValue")
 
 const bound = useBound()
 </script>
@@ -25,7 +27,7 @@ const bound = useBound()
     v-if="bound"
     type="radio"
     v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
-    v-model="modelValue"
+    v-model="model"
   />
   <input
     v-else

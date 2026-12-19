@@ -1,5 +1,5 @@
 import type { IntrinsicElementAttributes } from "vue"
-import type { DefaultSlots } from "../vue"
+import type { DefaultSlots, ModelProps } from "../vue"
 import type {
   Props as BaseProps,
   TabsItemProps as BaseTabsItemProps,
@@ -7,11 +7,15 @@ import type {
   TabsPanelProps as BaseTabsPanelProps,
 } from "./types"
 
+export type TabsModel = string
+
 export type Props = BaseProps & {
   role?: IntrinsicElementAttributes["div"]["role"]
 }
 
-export type PropsWithModel = Props & { modelValue?: string }
+export type PropsWithModel<
+  Model extends TabsModel | undefined = TabsModel | undefined,
+> = Props & ModelProps<Model>
 
 export type TabsItemProps = BaseTabsItemProps & {
   id?: IntrinsicElementAttributes["input"]["id"]

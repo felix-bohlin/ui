@@ -1,12 +1,16 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Model extends CheckboxModel | undefined">
 import "../../elements/checkbox.js"
-import { type IntrinsicElementAttributes } from "vue"
-import { useBound, useRestAttrs } from "../vue"
+import { type IntrinsicElementAttributes, useModel } from "vue"
+import { type ModelEmits, useBound, useRestAttrs } from "../vue"
 import { defined } from "../attrs"
 import { classAttrs } from "../cx"
-import type { CheckboxInputProps as Props } from "./types.vue-props"
+import type {
+  CheckboxInputPropsWithModel as Props,
+  CheckboxModel,
+} from "./types.vue-props"
 
-const { indeterminate } = defineProps<Props>()
+const { indeterminate, ...props } = defineProps<Props<Model>>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
@@ -14,9 +18,7 @@ defineOptions({
 
 const attrs = useRestAttrs<IntrinsicElementAttributes["input"]>()
 
-const modelValue = defineModel<boolean | (string | number)[] | undefined>({
-  default: undefined,
-})
+const model = useModel(props, "modelValue")
 
 const bound = useBound()
 </script>
@@ -27,7 +29,7 @@ const bound = useBound()
     type="checkbox"
     :data-indeterminate="indeterminate ? '' : undefined"
     v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
-    v-model="modelValue"
+    v-model="model"
   />
   <input
     v-else

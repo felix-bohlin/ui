@@ -1,0 +1,36 @@
+{
+  "src/component-examples/checkbox/FieldGroupBinding.vue": [
+    "TS2322: Type 'boolean | (string | number)[]' is not assignable to type 'string[]'.",
+    "TS2322: Type 'boolean | (string | number)[]' is not assignable to type 'string[]'.",
+    "TS2322: Type 'boolean | (string | number)[]' is not assignable to type 'string[]'."
+  ],
+  "src/component-examples/dialog/CloseBehaviors.vue": [
+    "TS2322: Type 'string | number | boolean' is not assignable to type '\"any\" | \"closerequest\" | \"none\"'.",
+    "TS2322: Type 'string | number | boolean' is not assignable to type '\"any\" | \"closerequest\" | \"none\"'.",
+    "TS2322: Type 'string | number | boolean' is not assignable to type '\"any\" | \"closerequest\" | \"none\"'."
+  ],
+  "src/component-examples/drawer/CloseBehaviors.vue": [
+    "TS2322: Type 'string | number | boolean' is not assignable to type '\"any\" | \"closerequest\" | \"none\"'.",
+    "TS2322: Type 'string | number | boolean' is not assignable to type '\"any\" | \"closerequest\" | \"none\"'.",
+    "TS2322: Type 'string | number | boolean' is not assignable to type '\"any\" | \"closerequest\" | \"none\"'."
+  ],
+  "src/component-examples/radio/FieldGroupBinding.vue": [
+    "TS2322: Type 'string | number | boolean' is not assignable to type 'string'.",
+    "TS2322: Type 'string | number | boolean' is not assignable to type 'string'.",
+    "TS2322: Type 'string | number | boolean' is not assignable to type 'string'."
+  ],
+  "src/component-examples/switch/FieldGroupBinding.vue": [
+    "TS2322: Type 'boolean | (string | number)[]' is not assignable to type 'string[]'.",
+    "TS2322: Type 'boolean | (string | number)[]' is not assignable to type 'string[]'.",
+    "TS2322: Type 'boolean | (string | number)[]' is not assignable to type 'string[]'."
+  ],
+  "src/fixtures/models.vue": [
+    "TS2322: Type 'boolean | (string | number)[]' is not assignable to type 'string[]'."
+  ],
+  "tests/apps/native/Opui.vue": [
+    "TS2322: Type 'boolean | (string | number)[]' is not assignable to type 'boolean'.",
+    "TS2322: Type 'string | number | boolean' is not assignable to type 'string'.",
+    "TS2322: Type 'string | number | boolean' is not assignable to type 'string'.",
+    "TS2322: Type 'string | number' is not assignable to type 'number'."
+  ]
+}

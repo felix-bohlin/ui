@@ -97,6 +97,7 @@ Sort lists, arrays, query results and data displays in ascending order (lowest t
 - Before a change to theme tokens, an example theme or component CSS lands, run `node scripts/computed-styles.mjs --ref <base>` with `--expect <theme>` for each theme the change restyles on purpose: it fails on a computed style that changes in any other theme. A change to a theme or to control sizes, fills, colors or text also runs `tests/e2e/themes.spec.ts`, `contrast.spec.ts`, `stress.spec.ts` and `stress-data-display.spec.ts` in Chromium with `--ignore-snapshots`. `docs/releases/theme-fidelity-plan.md` audits every step this way.
 - `pnpm test:apps` builds the packed package into Eleventy, Next.js, Nuxt, SvelteKit and the Vite starters (`tests/apps`, `OPUI_APPS=<app>` for one) and runs every example there. CI runs it when the package, the examples, the blocks or `tests/apps` change; run it to debug a red `apps` job.
 - `pnpm reference prepare` and `pnpm reference test` run one Playwright suite against a small app written by hand in Astro, Eleventy, SvelteKit, Next, Nuxt and Solid 2 (`tests/reference`, contract in `tests/reference/README.md`). A library bug it hits goes in `tests/reference/spec/known.ts`, never worked around in an app.
+- `pnpm test:ts7` type-checks the repo with TypeScript 7 and its Astro, Svelte and Vue content mappers, installed apart in `tests/ts7`, and fails on an error that `tests/ts7/known-errors.json` doesn't list or a listed one that's gone (`scripts/ts7.mjs`). CI runs it as an informational job that doesn't block a merge.
 
 ### Generated files
 

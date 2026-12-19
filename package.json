@@ -48,6 +48,7 @@
     "test:package": "vitest run --config vitest.package.config.ts",
     "test:record-drift": "PARITY_RECORD=1 vitest run -u -t 'matches (astro|html)$'",
     "test:record-released": "RELEASED_RECORD=1 vitest run tests/unit/released-tokens.test.ts",
+    "test:ts7": "astro sync && node scripts/ts7.mjs",
     "test:update": "vitest run --update",
     "typecheck": "astro sync && pnpm run --no-bail \"/^typecheck:/\"",
     "typecheck:astro": "astro check --noSync --minimumFailingSeverity warning",

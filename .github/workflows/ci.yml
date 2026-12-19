@@ -278,3 +278,24 @@ jobs:
         with:
           node-version: ${{ steps.engines.outputs.node }}
       - run: pnpm test:package
+
+  ts7:
+    name: TypeScript 7 (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            tests/ts7/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:ts7

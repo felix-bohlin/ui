@@ -8,7 +8,7 @@ import type {
   SwitchModel,
 } from "./types.vue-props"
 
-const props = defineProps<Props<Model>>()
+const { value, ...props } = defineProps<Props<Model>>()
 defineEmits<ModelEmits<Model>>()
 
 defineOptions({
@@ -27,13 +27,13 @@ const bound = useBound()
     v-if="bound"
     type="checkbox"
     role="switch"
-    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
+    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"
     v-model="model"
   />
   <input
     v-else
     type="checkbox"
     role="switch"
-    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
+    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"
   />
 </template>

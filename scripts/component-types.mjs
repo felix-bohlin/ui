@@ -1122,11 +1122,12 @@ export const toTypes = (types, components) => {
   const publicModelType = (name) => {
     const vueModel = vueModelOf(name)
     if (!vueModel) return []
-    const { multiple, type } = vueModel
+    const { multiple, type, value } = vueModel
+    const valueProp = value ? ` & { value?: NoInfer<${value}> }` : ""
     return [
       multiple
-        ? `export type ${name}WithModel<Multiple extends boolean = false, Model extends ${type}<Multiple> | undefined = ${type}<Multiple> | undefined> = ${name} & ModelProps<Model> & { multiple?: Multiple }`
-        : `export type ${name}WithModel<Model extends ${type} | undefined = ${type} | undefined> = ${name} & ModelProps<Model>`,
+        ? `export type ${name}WithModel<Multiple extends boolean = false, Model extends ${type}<Multiple> | undefined = ${type}<Multiple> | undefined> = ${name} & ModelProps<Model> & { multiple?: Multiple }${valueProp}`
+        : `export type ${name}WithModel<Model extends ${type} | undefined = ${type} | undefined> = ${name} & ModelProps<Model>${valueProp}`,
     ]
   }
   const modelTypes = [
@@ -1232,9 +1233,12 @@ export const toTypes = (types, components) => {
       : ["export type Slots = DefaultSlots"]),
     ...[...vueSlotTypes, ...defaultOnlySlotTypes].toSorted(byName),
   ]
-  const vueHelpers = ["DefaultSlots", "ModelProps"].filter((name) =>
-    vueBody.some((line) => line.includes(name)),
-  )
+  const vueHelpers = [
+    "CheckboxValue",
+    "DefaultSlots",
+    "ModelProps",
+    "RadioValue",
+  ].filter((name) => vueBody.some((line) => line.includes(name)))
   const vue = [
     [
       ...(vueTypeImports.length

@@ -30,6 +30,7 @@ const focus = () => {
 }
 
 const agreed = ref<boolean>()
+const channels = ref<("email" | "sms")[]>([])
 const muted = ref(false)
 const plan = ref<string>()
 const score = ref<number>()
@@ -55,12 +56,20 @@ const views = ref<string[]>([])
   <!-- @vue-expect-error -->
   <Checkbox v-model="score" label="Score" />
   <Checkbox v-model="topics" label="News" value="news" />
+  <Checkbox v-model="channels" label="SMS" value="sms" />
+  <!-- @vue-expect-error -->
+  <Checkbox v-model="channels" label="Push" value="push" />
   <CheckboxInput v-model="agreed" aria-label="Agree" />
   <Radio v-model="plan" label="Basic" name="plan" value="basic" />
   <RadioInput v-model="plan" aria-label="Pro" name="plan" value="pro" />
+  <Radio v-model="size" label="Large" name="size" value="large" />
+  <!-- @vue-expect-error -->
+  <RadioInput v-model="size" aria-label="Medium" name="size" value="medium" />
   <Rating v-model="score" label="Score" name="score" />
   <Switch v-model="agreed" label="Agree" />
   <SwitchInput v-model="muted" aria-label="Mute" />
+  <!-- @vue-expect-error -->
+  <SwitchInput v-model="channels" aria-label="Push" value="push" />
   <Tabs v-model="size" />
   <Tabs v-model="tab" />
   <ToggleButton v-model="muted">Mute</ToggleButton>

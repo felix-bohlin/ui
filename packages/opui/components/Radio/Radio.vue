@@ -20,6 +20,7 @@ const {
   orientation,
   size,
   spread,
+  value,
   variant,
   ...props
 } = defineProps<Props<Model>>()
@@ -54,12 +55,14 @@ if (DEV) warnUnnamed("Radio", hasName({ ...attrs.value, label }, slots.default))
     <RadioInput
       v-if="bound"
       v-bind="attrs"
+      :value="value"
       :aria-invalid="error ? 'true' : attrs['aria-invalid']"
       v-model="model"
     />
     <RadioInput
       v-else
       v-bind="attrs"
+      :value="value"
       :aria-invalid="error ? 'true' : attrs['aria-invalid']"
     />
     <span

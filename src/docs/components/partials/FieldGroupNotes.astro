@@ -77,14 +77,16 @@ const single = control === "radio"
     {single ? (
       <>
         The update takes the type of the ref, so a ref of a union, such as
-        <code>ref&lt;"basic" | "pro"&gt;("basic")</code>, binds without a cast.
+        <code>ref&lt;"basic" | "pro"&gt;("basic")</code>, binds without a cast,
+        and a <code>value</code> the ref can't hold is a type error.
       </>
     ) : (
       <>
         Bind one array ref, such as
         <code>ref&lt;("email" | "sms")[]&gt;([])</code>, which collects the
-        checked values with their type. Start it as an array: like a native
-        checkbox, any other ref takes <code>true</code> or <code>false</code>.
+        checked values with their type, so a <code>value</code> it can't hold is
+        a type error. Start it as an array: like a native checkbox, any other
+        ref takes <code>true</code> or <code>false</code>.
       </>
     )}
   </Fragment>

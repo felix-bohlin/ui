@@ -13,12 +13,22 @@ export type DefaultSlots = {
   default?: Slot
 }
 
+export type CheckboxValue<Model> =
+  NonNullable<Model> extends readonly (infer Value extends string | number)[]
+    ? Value
+    : string | number
+
 export type ModelEmits<Model> = { "update:modelValue": [value: Model] }
 
 export type ModelProps<Model> = {
   modelModifiers?: Partial<Record<string, true>>
   modelValue?: Model
 }
+
+export type RadioValue<Model> =
+  NonNullable<Model> extends infer Value extends string | number | boolean
+    ? Value
+    : never
 
 export const useInputAttrs = () => {
   const attrs = useAttrs()

@@ -21,6 +21,7 @@ const {
   orientation,
   size,
   spread,
+  value,
   variant,
   ...props
 } = defineProps<Props<Model>>()
@@ -57,6 +58,7 @@ if (DEV)
       v-if="bound"
       v-bind="attrs"
       :indeterminate="indeterminate"
+      :value="value"
       :aria-invalid="error ? 'true' : attrs['aria-invalid']"
       v-model="model"
     />
@@ -64,6 +66,7 @@ if (DEV)
       v-else
       v-bind="attrs"
       :indeterminate="indeterminate"
+      :value="value"
       :aria-invalid="error ? 'true' : attrs['aria-invalid']"
     />
     <span

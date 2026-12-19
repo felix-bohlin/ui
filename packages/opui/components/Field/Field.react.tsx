@@ -23,7 +23,7 @@ export default function Field({
   top,
   ...rest
 }: Props) {
-  const hasLabel = Boolean(label)
+  const hasLabel = Boolean(filled(label))
   const hasStartText = Boolean(filled(startText))
   const hasEndText = Boolean(filled(endText))
   const startId = filled(start) ? `${htmlFor}-start` : undefined

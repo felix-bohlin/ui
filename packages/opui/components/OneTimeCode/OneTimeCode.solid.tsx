@@ -18,7 +18,7 @@ export default function OneTimeCode(props: Props) {
   )
   const resolvedEndText = children(() => props.endText)
   const resolvedLabel = children(() => props.label)
-  const hasLabel = () => Boolean(resolvedLabel())
+  const hasLabel = () => Boolean(filled(resolvedLabel()))
   const hasEndText = () => Boolean(filled(resolvedEndText()))
   const endTextId = () => (hasEndText() ? `${props.for}-end-text` : undefined)
   if (DEV)

@@ -791,7 +791,7 @@ export const toTypes = (types, components) => {
                       .filter((entry) => entry !== member)
                       .map((entry) => entry.getText().replace(/[;,]$/, "")),
                     `defaultValue?: ${valueType}`,
-                    `onValueChange?: (value: ${valueType}) => void`,
+                    `onValueChange?: (value: ${model.reported ?? valueType}) => void`,
                     `${model.prop}?: ${valueType}`,
                   ]
                     .toSorted(byName)
@@ -856,7 +856,7 @@ export const toTypes = (types, components) => {
           : ""
         const untied =
           callbacks && tied.length === 0
-            ? ` & { defaultValue?: ${model.type}; onValueChange?: (value: ${model.type}) => void${declaresProperty(type, model.prop) || known.includes(model.prop) ? "" : `; ${model.prop}?: ${model.type}`} }`
+            ? ` & { defaultValue?: ${model.type}; onValueChange?: (value: ${model.reported ?? model.type}) => void${declaresProperty(type, model.prop) || known.includes(model.prop) ? "" : `; ${model.prop}?: ${model.type}`} }`
             : ""
         const renamed = dialect.renames ? reactRenamed(name) : []
         const omitted = omitsBase(part, name)

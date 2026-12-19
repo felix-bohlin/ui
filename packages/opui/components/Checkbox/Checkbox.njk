@@ -17,7 +17,7 @@
       {%- if props.orientation and props.orientation != 'horizontal' %} ui-{{ props.orientation }}
       {%- endif %}
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- { style: props.style } | opuiAttributes }}>
     {{- CheckboxInput(opui.merge(
       rest,
@@ -27,7 +27,7 @@
       <span class="{{ 'ui-sr-only' if props.hideLabel else 'ui-label' }}">{{ props.label }}
         {{- labelSlot }}</span>
     {%- endif %}
-    {% if props.endText or props.slots.endText != none -%}
+    {% if props.endText or props.slots.endText | opuiTrim -%}
       <span class="ui-end-text">
         {{- props.endText }}
         {{ props.slots.endText | safe -}}

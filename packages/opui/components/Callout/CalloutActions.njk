@@ -3,7 +3,7 @@
   {%- set rest = props | opuiRest("CalloutActions") -%}
   <div
     class="ui-actions
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     {{- caller() if caller -}}
   </div>

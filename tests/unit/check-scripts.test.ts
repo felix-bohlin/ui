@@ -28,6 +28,7 @@ import {
   checkExampleClient,
   checkExampleWrapper,
   checkIndexSignature,
+  checkTextSlotSpace,
   checkLoopKeys,
   checkModel,
   checkPropsType,
@@ -924,6 +925,19 @@ describe("check-components", () => {
     expect(withoutBoundBranches(sfc)).toBe(
       `<script setup lang="ts">\nconst bound = useBound()\n</script>\n\n<template>\n  \n<input v-else :class="['ui-input']" />\n</template>\n`,
     )
+  })
+
+  test('a text prop and its slot are joined by {" "} in the Astro source, not a line break', () => {
+    expect(
+      checkTextSlotSpace(
+        '<span>\n  {endText}{" "}\n  <slot name="end-text" />\n</span>\n',
+      ),
+    ).toEqual([])
+    expect(
+      checkTextSlotSpace(
+        '<span>\n  {endText}\n  <slot name="end-text" />\n</span>\n',
+      ),
+    ).toEqual([expect.stringContaining('end the line with {endText}{" "}')])
   })
 
   test('"use client" marks exactly the React components with state, handlers or an element script', () => {

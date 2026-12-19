@@ -8,7 +8,7 @@
       {%- if props.density and props.density != 'normal' %} ui-{{ props.density }}{% endif %}
       {%- if props.overflow and props.overflow != 'wrap' %} ui-overflow-{{ props.overflow }}
       {%- endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     {{- caller() if caller -}}
   </table>

@@ -36,7 +36,7 @@ export default function Checkbox({
       style={style}
     >
       <CheckboxInput {...rest} aria-invalid={error ? "true" : ariaInvalid} />
-      {(label || children) && (
+      {(label || filled(children)) && (
         <span className={hideLabel ? "ui-sr-only" : "ui-label"}>
           {label}
           {children}

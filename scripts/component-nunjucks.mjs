@@ -576,8 +576,12 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       }
       const shown = value(element.getText(sourceFile), inner)
       if (!isSimple(shown)) return undefined
+      const output = attributeOutput(element.getText(sourceFile), shown, inner)
       entries.push({
-        output: attributeOutput(element.getText(sourceFile), shown, inner),
+        output:
+          output === `{{ ${shown.text} }}`
+            ? `{{ ${at(shown, LEVEL.filter)} | opuiClass }}`
+            : output,
         test: shown,
       })
     }

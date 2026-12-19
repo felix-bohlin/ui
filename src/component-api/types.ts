@@ -53,6 +53,7 @@ type ApiModel = {
   description: string
   hydration?: Omit<ApiHydration, "prop">
   prop: string
+  reported?: string
   type: string
 }
 

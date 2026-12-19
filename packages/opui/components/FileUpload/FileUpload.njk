@@ -56,7 +56,7 @@
                 {%- endif %}
                 {% if item.state == "error" and item.retry -%}
                   {% call Button({
-                    "aria-label": retryLabel.replace("{label}", item.label),
+                    "aria-label": opui.fillLabel(retryLabel, item.label),
                     command: "--retry",
                     commandfor: inputId,
                     round: true,
@@ -76,7 +76,7 @@
                 <p dir="auto" id="{{ inputId }}-label-{{ index }}">{{ item.label }}</p>
                 {% if item.state == "queued" or item.state == "uploading" -%}
                   {{ Progress({
-                    "aria-label": progressLabel.replace("{label}", item.label),
+                    "aria-label": opui.fillLabel(progressLabel, item.label),
                     value: (item.progress if item.progress != none else 0)
                       if item.state == "uploading"
                       else undefined
@@ -92,7 +92,7 @@
               </div>
               <div class="ui-end">
                 {%- call Button({
-                  "aria-label": removeLabel.replace("{label}", item.label),
+                  "aria-label": opui.fillLabel(removeLabel, item.label),
                   command: "--remove",
                   commandfor: inputId,
                   round: true,

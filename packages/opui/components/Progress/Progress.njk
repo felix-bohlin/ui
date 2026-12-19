@@ -5,7 +5,7 @@
     class="ui-progress
       {%- if props.round %} ui-round{% endif %}
       {%- if props.variant and props.variant != 'tonal' %} ui-{{ props.variant }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- { style: props.style } | opuiAttributes }}>
     <progress
       {%- if props.max != none %} max="{{ props.max }}"{% endif %}

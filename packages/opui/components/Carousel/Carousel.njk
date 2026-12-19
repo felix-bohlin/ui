@@ -12,7 +12,7 @@
       {%- if props.align and props.align != 'start' %} ui-align-{{ props.align }}{% endif %}
       {%- if props.buttons and props.buttons != 'inside' %} ui-buttons-{{ props.buttons }}
       {%- endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- { style: opui.mergeStyle(
       {
         "--_button-next-label": props.nextLabel and opui.cssString(props.nextLabel),

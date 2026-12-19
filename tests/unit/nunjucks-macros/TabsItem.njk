@@ -10,7 +10,7 @@
   <input
     {%- if checked %} checked{% endif %}
     class="ui-input
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     id="{{ tabId }}"
     name="{{ groupName }}"
     type="radio"

@@ -10,6 +10,7 @@ import {
 import {
   counterLabel,
   cssString,
+  fillLabel,
   mergeStyle,
   pluralLabel,
   styleVars,
@@ -143,6 +144,17 @@ describe("pluralLabel", () => {
     )
     expect(pluralLabel(english, 1, "")).toBe("1 star")
     expect(pluralLabel(english, 1, "not a language")).toBe("1 star")
+  })
+})
+
+describe("fillLabel", () => {
+  test("puts the label in as written, $ patterns included", () => {
+    expect(fillLabel("Remove {label}", "a$&b $$ $'.png")).toBe(
+      "Remove a$&b $$ $'.png",
+    )
+    expect(fillLabel("{label}: retry {label}", "photo.png")).toBe(
+      "photo.png: retry photo.png",
+    )
   })
 })
 

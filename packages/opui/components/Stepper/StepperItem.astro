@@ -57,7 +57,7 @@ const labelSlot = Astro.slots.has("label")
   {(description || Astro.slots.has("description")) && <span
     class="ui-description"
   >
-    {description}
+    {description}{" "}
     <slot name="description" />
   </span>}
 </li>

@@ -700,15 +700,7 @@ const matchesSelector = (entry, compounds) => {
     : !!entry.parent && matchesCompound(entry.parent, ancestors[0])
 }
 
-export const recognizeModel = ({
-  api,
-  apis,
-  file,
-  folder,
-  frontmatter,
-  item,
-  tree,
-}) => {
+const recognize = ({ api, apis, file, folder, frontmatter, item, tree }) => {
   const declared = api?.model
   if (!declared) return undefined
   const describe = (what, position) => ({
@@ -864,6 +856,12 @@ export const recognizeModel = ({
     prop: declared.prop,
     type: declared.type,
   }
+}
+
+export const recognizeModel = (input) => {
+  const model = recognize(input)
+  const reported = input.api?.model?.reported
+  return model && !model.refusal && reported ? { ...model, reported } : model
 }
 
 const kindOf = ({ item, model }) =>

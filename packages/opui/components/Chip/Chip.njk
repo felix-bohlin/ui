@@ -19,7 +19,7 @@
     opui.tagAttrs(tag, props.disabled, props.href),
     opui.defined(rest)
   ) | opuiAttributes(tag) }}>
-    {{- props.slots.start | safe }}{% if props.label or props.slots.label != none -%}
+    {{- props.slots.start | safe }}{% if props.label or props.slots.label | opuiTrim -%}
       <span class="ui-text">
         {{- props.label }}
         {{ props.slots.label | safe -}}

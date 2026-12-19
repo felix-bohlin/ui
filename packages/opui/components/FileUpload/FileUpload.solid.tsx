@@ -3,6 +3,7 @@ import { createUniqueId, For, omit } from "solid-js"
 import "../../elements/file-upload.js"
 import Button from "../Button/Button.solid"
 import Progress from "../Progress/Progress.solid"
+import { fillLabel } from "../style"
 import { cx } from "../cx"
 import { hydrated, hydrating } from "../solid"
 import type { Props } from "./types.solid"
@@ -97,10 +98,7 @@ export default function FileUpload(props: Props) {
                       )}{" "}
                       {item().state === "error" && item().retry && (
                         <Button
-                          aria-label={retryLabel().replace(
-                            "{label}",
-                            item().label,
-                          )}
+                          aria-label={fillLabel(retryLabel(), item().label)}
                           command="--retry"
                           commandfor={inputId()}
                           round
@@ -124,10 +122,7 @@ export default function FileUpload(props: Props) {
                       {(item().state === "queued" ||
                         item().state === "uploading") && (
                         <Progress
-                          aria-label={progressLabel().replace(
-                            "{label}",
-                            item().label,
-                          )}
+                          aria-label={fillLabel(progressLabel(), item().label)}
                           value={value()}
                         />
                       )}
@@ -145,10 +140,7 @@ export default function FileUpload(props: Props) {
                     </div>
                     <div class="ui-end">
                       <Button
-                        aria-label={removeLabel().replace(
-                          "{label}",
-                          item().label,
-                        )}
+                        aria-label={fillLabel(removeLabel(), item().label)}
                         command="--remove"
                         commandfor={inputId()}
                         round

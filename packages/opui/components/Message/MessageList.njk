@@ -5,7 +5,7 @@
   <ol
     class="ui-message-list
       {%- if props.direct %} ui-direct{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     role="{{ role }}"
     {{- rest | opuiAttributes }}>
     {{- caller() if caller -}}

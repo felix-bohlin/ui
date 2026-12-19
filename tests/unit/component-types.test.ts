@@ -168,7 +168,10 @@ test("a radio group takes defaultValue and onValueChange in React like a group, 
     number | string | undefined
   >()
   expectTypeOf<RatingReact.Props["onValueChange"]>().toEqualTypeOf<
-    ((value: number | string) => void) | undefined
+    ((value: number) => void) | undefined
+  >()
+  expectTypeOf<(value: number) => void>().toExtend<
+    RatingReact.Props["onValueChange"]
   >()
   expectTypeOf<RatingSvelte.Props["value"]>().toEqualTypeOf<
     number | string | undefined
@@ -487,7 +490,7 @@ test("Solid types a slot as JSX.Element, and takes defaultValue and onValueChang
     number | string | undefined
   >()
   expectTypeOf<RatingSolid.Props["onValueChange"]>().toEqualTypeOf<
-    ((value: number | string) => void) | undefined
+    ((value: number) => void) | undefined
   >()
 })
 

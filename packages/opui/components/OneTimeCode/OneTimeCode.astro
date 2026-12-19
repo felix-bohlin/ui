@@ -45,7 +45,7 @@ const endTextId = hasEndText ? `${htmlFor}-end-text` : undefined
     <slot />
   </span>
   {hasEndText && <span class="ui-end-text" id={endTextId}>
-    {endText}
+    {endText}{" "}
     <slot name="end-text" />
   </span>}
 </div>

@@ -334,24 +334,52 @@ describe("tooling bugs the generator and the components work around", () => {
     ).toBe("<p>card</p>")
   })
 
-  test("Svelte writes an empty value to a <progress> whose value becomes undefined, which reads as 0, instead of removing the attribute", async () => {
+  test("Svelte writes an empty value to a <progress> whose value becomes undefined, with or without a spread, which reads as 0", async () => {
     const internals = "svelte/internal/client" as string
-    const { set_value: setValue } = (await import(internals)) as {
+    const svelte = (await import(internals)) as {
+      attribute_effect: (
+        element: HTMLProgressElement,
+        attributes: () => Record<string, unknown>,
+      ) => void
+      effect_root: (run: () => void) => () => void
+      flush: () => void
+      get: (source: unknown) => unknown
+      set: (source: unknown, value: unknown) => void
       set_value: (element: HTMLProgressElement, value?: number) => void
+      state: (value: unknown) => unknown
     }
-    const progress = {
-      namespaceURI: "http://www.w3.org/1999/xhtml",
-      nodeName: "PROGRESS",
-      value: 0,
-    } as unknown as HTMLProgressElement
-    setValue(progress, 0.5)
-    setValue(progress, undefined)
-    expect(
-      progress.value,
-      fixed(
-        "the {#key value == null} that scripts/print-template.ts puts around the <progress> in packages/opui/components/Progress/Progress.svelte, after tests/e2e/updates.spec.ts passes without it",
-      ),
-    ).toBe("")
+    vi.stubGlobal("Element", class {})
+    try {
+      const progress = () =>
+        Object.assign(Object.create(Element.prototype), {
+          getAttribute: () => null,
+          namespaceURI: "http://www.w3.org/1999/xhtml",
+          nodeName: "PROGRESS",
+          removeAttribute: () => {},
+          value: 0,
+        }) as HTMLProgressElement
+      const plain = progress()
+      svelte.set_value(plain, 0.5)
+      svelte.set_value(plain, undefined)
+      const spread = progress()
+      const value = svelte.state(0.5)
+      const destroy = svelte.effect_root(() => {
+        svelte.attribute_effect(spread, () => ({ value: svelte.get(value) }))
+      })
+      svelte.flush()
+      expect(spread.value).toBe(0.5)
+      svelte.set(value, undefined)
+      svelte.flush()
+      destroy()
+      expect(
+        [plain.value, spread.value],
+        fixed(
+          "the {#key value == null} that scripts/print-template.ts puts around the <progress> in packages/opui/components/Progress/Progress.svelte, after tests/e2e/updates.spec.ts passes without it",
+        ),
+      ).toEqual(["", ""])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   test("parse5 drops the button and div inside a select", () => {

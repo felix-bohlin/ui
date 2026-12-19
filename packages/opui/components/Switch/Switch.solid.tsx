@@ -62,7 +62,7 @@ export default function Switch(props: Props) {
         </span>
       )}{" "}
       <SwitchInput {...rest} aria-invalid={invalid()} />
-      {(props.label || resolvedChildren()) && (
+      {(props.label || filled(resolvedChildren())) && (
         <span class={props.hideLabel ? "ui-sr-only" : "ui-label"}>
           {props.label}
           {resolvedChildren()}

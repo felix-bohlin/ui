@@ -8,11 +8,11 @@
   {%- set content = (caller() if caller) | opuiTrim -%}
   {%- set target = props.commandfor | default(dialog.id) -%}
   {{- opui.warnMissingCloseTarget("DialogHeader", target, "Dialog") if props.closeButton -}}
-  {{- opui.warnIgnoredCloseIcon("DialogHeader", props.slots.closeIcon != none)
+  {{- opui.warnIgnoredCloseIcon("DialogHeader", props.slots.closeIcon | opuiTrim)
     if props.closeButton is undefined -}}
   <div
     class="ui-header
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     {{- content }}{% if props.closeButton -%}
       {% call Button({
@@ -22,7 +22,7 @@
         round: true,
         size: "small"
       }) %}
-        {% if props.slots.closeIcon != none %}{{ props.slots.closeIcon | safe }}{% else %}
+        {% if props.slots.closeIcon | opuiTrim %}{{ props.slots.closeIcon | safe }}{% else %}
         <svg
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"

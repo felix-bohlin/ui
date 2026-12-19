@@ -6,7 +6,7 @@
   <label
     {%- if for != none %} for="{{ for }}"{% endif %}
     class="ui-label
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     {{- caller() if caller -}}
   </label>

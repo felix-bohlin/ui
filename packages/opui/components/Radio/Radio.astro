@@ -49,7 +49,7 @@ const LabelTag = label || labelSlot ? "span" : Fragment
     >{label}<Fragment set:html={labelSlot}
   /></LabelTag>
   {(endText || Astro.slots.has("end-text")) && <span class="ui-end-text">
-    {endText}
+    {endText}{" "}
     <slot name="end-text" />
   </span>}
 </label>

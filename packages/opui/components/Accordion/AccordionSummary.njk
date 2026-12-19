@@ -2,7 +2,7 @@
   {%- set props = props | opuiProps("AccordionSummary") -%}
   {%- set rest = props | opuiRest("AccordionSummary") -%}
   <summary{{ rest | opuiAttributes }}>{{ caller() if caller }}{{ " " }}
-    {%- if props.slots.marker != none %}{{ props.slots.marker | safe }}{% else %}<svg
+    {%- if props.slots.marker | opuiTrim %}{{ props.slots.marker | safe }}{% else %}<svg
       aria-hidden="true"
       class="ui-marker"
       xmlns="http://www.w3.org/2000/svg"

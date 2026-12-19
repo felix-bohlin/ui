@@ -1,4 +1,5 @@
 import ts from "typescript"
+import { slotProp } from "../src/component-api/frameworks.ts"
 import {
   isBlank,
   PRESERVED_TAGS,
@@ -336,8 +337,47 @@ const containerChildren = (children, producesText) => {
   return significant.every(isBox) ? [LINE, ...shaped, LINE] : shaped
 }
 
+const SPACE = /^\s*(["'`]) \1\s*$/
+
+const spaceText = (nodes, props) => {
+  const joins = (a, b) =>
+    [
+      [a, b],
+      [b, a],
+    ].some(
+      ([expression, slot]) =>
+        expression?.type === "expression" &&
+        slot?.type === "slot" &&
+        props.some(
+          ({ local, prop }) =>
+            local === expression.code.trim() && slotProp(slot.name) === prop,
+        ),
+    )
+  for (let index = 0; index < nodes.length; index++) {
+    const node = nodes[index]
+    const blank = isBlank(nodes[index + 1] ?? {}) ? 1 : 0
+    if (
+      node.type === "expression" &&
+      SPACE.test(node.code) &&
+      joins(nodes[index - 1], nodes[index + 1 + blank])
+    ) {
+      nodes.splice(index, 1 + blank, { type: "text", value: "\n" })
+      continue
+    }
+    for (const children of [
+      node.children,
+      node.consequent,
+      node.alternate,
+      node.fallback,
+    ]) {
+      if (children) spaceText(children, props)
+    }
+  }
+}
+
 export const shapeWhitespace = (tree, component) => {
   const layout = layoutOf(component)
+  spaceText(tree, component.props)
   const shape = (nodes, ancestors) => {
     for (const node of nodes) {
       if (node.type === "element") {

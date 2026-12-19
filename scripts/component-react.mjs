@@ -156,6 +156,7 @@ export const toReact = (component) => {
     ids: component.ids,
     slotHas: (name) => uses(`filled(${slotProp(name)})`, FILLED),
     style: styleOption(component, "style ?? {}"),
+    trimmed: new Map(trimmedSlots.map(({ local, slot }) => [local, slot])),
   }
   const entries = props.map((entry) => {
     if (entry.prop === "class") return { key: "className", text: "className" }
@@ -175,7 +176,8 @@ export const toReact = (component) => {
   })
   const slotEntries = slotOrder(slots).map((slot) => slotProp(slot))
   const { multiRoot } = component
-  const rewrite = (source) => rewriteFragment(source, options)
+  const rewrite = (source, _scope, how) =>
+    rewriteFragment(source, how ? { ...options, ...how } : options)
   const script = model.script(rewrite)
   const extraEntries = [
     ...model.props.added,

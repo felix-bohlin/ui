@@ -59,7 +59,7 @@ const endTextId = hasEndText ? `${htmlFor}-end-text` : undefined
     >{label}<Fragment set:html={labelSlot}
   /></label>}
   {hasStartText && <span class="ui-start-text" id={startTextId}>
-    {startText}
+    {startText}{" "}
     <slot name="start-text" />
   </span>}
   <span class="ui-field-container">
@@ -78,7 +78,7 @@ const endTextId = hasEndText ? `${htmlFor}-end-text` : undefined
     </span>}
   </span>
   {hasEndText && <span class="ui-end-text" id={endTextId}>
-    {endText}
+    {endText}{" "}
     <slot name="end-text" />
   </span>}
 </div>

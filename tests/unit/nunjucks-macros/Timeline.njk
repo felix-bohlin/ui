@@ -7,7 +7,7 @@
     class="ui-timeline
       {%- if props.tracked %} ui-tracked{% endif %}
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     {%- for entry in props.items -%}
       {% call TimelineItem(entry | opuiOmit(["description"])) %}

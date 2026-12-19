@@ -39,16 +39,46 @@ describe("control on a client render", () => {
     expect(box).toEqual({ defaultChecked: true })
   })
 
-  test("writes nothing when there is neither, and only into the first node", () => {
+  test("writes nothing when there is neither", () => {
+    const box: Record<string, unknown> = {}
+    control(() => undefined).ref(box as unknown as Element)
+    expect(box).toEqual({})
+  })
+
+  test("writes the value it reads now into a node that replaces the first, and nothing again into the same node", () => {
     const first: Record<string, unknown> = {}
     const second: Record<string, unknown> = {}
-    const { ref } = control(() => undefined)
+    const [checked, setChecked] = createSignal(true)
+    let ref = (_node: Element) => {}
+    createRoot(() => {
+      ref = control(checked).ref
+    })
+    flush()
     ref(first as unknown as Element)
-    expect(first).toEqual({})
-    const checked = control(() => true)
-    checked.ref(first as unknown as Element)
-    checked.ref(second as unknown as Element)
-    expect(second).toEqual({})
+    setChecked(false)
+    flush()
+    expect(first).toEqual({ checked: false })
+    first.checked = true
+    ref(first as unknown as Element)
+    expect(first).toEqual({ checked: true })
+    ref(second as unknown as Element)
+    expect(second).toEqual({ checked: false })
+  })
+
+  test("writes the default it reads now into a node that replaces the first", () => {
+    const first: Record<string, unknown> = {}
+    const second: Record<string, unknown> = {}
+    const [fallback, setFallback] = createSignal(false)
+    let ref = (_node: Element) => {}
+    createRoot(() => {
+      ref = control(() => undefined, fallback).ref
+    })
+    flush()
+    ref(first as unknown as Element)
+    setFallback(true)
+    flush()
+    ref(second as unknown as Element)
+    expect(second).toEqual({ defaultChecked: true })
   })
 
   test("writes a default that changes to the default property, and leaves checked to the user", () => {

@@ -1,5 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { children, omit } from "solid-js"
+import { filled } from "../attrs"
 import Anchor from "../Anchor/Anchor.solid"
 import AnchorContent from "../Anchor/AnchorContent.solid"
 import type { Props } from "./types.solid"
@@ -37,7 +38,7 @@ export default function Badge(props: Props) {
         <span class="ui-indicator">
           {hidden() && (
             <>
-              {!props.dot && resolvedIndicator() && (
+              {!props.dot && filled(resolvedIndicator()) && (
                 <span aria-hidden="true">{resolvedIndicator()}</span>
               )}
               {props.label && <span class="ui-sr-only">{props.label}</span>}

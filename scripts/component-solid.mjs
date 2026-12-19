@@ -248,10 +248,12 @@ const solidFile = (component, resolvedSlots) => {
     ids: component.ids,
     rename: renames,
     slotHas: (name) => uses(code`filled(${access(slotProp(name))})`, FILLED),
+    trimmed: new Map(trimmedSlots.map(({ local, slot }) => [local, slot])),
   })
   const options = optionsWith(rename, slotAccess)
   const providerOptions = optionsWith(unresolved, slotRead)
-  const rewrite = (source, scope = options) => rewriteFragment(source, scope)
+  const rewrite = (source, scope = options, how) =>
+    rewriteFragment(source, how ? { ...scope, ...how } : scope)
   const taken = component.declared
   const script = model.script(rewrite)
   const narrowed = (name, source, names, base = options) => {

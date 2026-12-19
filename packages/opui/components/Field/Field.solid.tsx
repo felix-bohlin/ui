@@ -32,7 +32,7 @@ export default function Field(props: Props) {
   const resolvedStart = children(() => props.start)
   const resolvedStartText = children(() => props.startText)
   const resolvedTop = children(() => props.top)
-  const hasLabel = () => Boolean(resolvedLabel())
+  const hasLabel = () => Boolean(filled(resolvedLabel()))
   const hasStartText = () => Boolean(filled(resolvedStartText()))
   const hasEndText = () => Boolean(filled(resolvedEndText()))
   const startId = () =>

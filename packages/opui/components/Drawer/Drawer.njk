@@ -13,7 +13,7 @@
       {%- if backdrop == 'transparent' %} ui-backdrop-transparent{% endif %}
       {%- if props.scrollLock %} ui-scroll-lock{% endif %}
       {%- if side and side != 'inline-start' %} ui-{{ side }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if labelledBy != none %} aria-labelledby="{{ labelledBy }}"{% endif %}
     {%- if dataCloseOnNavigate != none %} data-close-on-navigate="{{ dataCloseOnNavigate }}"
     {%- endif %}

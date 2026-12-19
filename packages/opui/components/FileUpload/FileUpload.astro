@@ -6,6 +6,7 @@ import type { Props } from "./types.astro"
 // A dynamic <Tag> or a custom element lets an undefined spread value remove an attribute set before it: tests/unit/tooling-bugs.test.ts
 import { defined } from "../attrs"
 import { createIds } from "../id"
+import { fillLabel } from "../style"
 
 export const title = "File Upload"
 
@@ -72,7 +73,7 @@ const descriptionId = description ? ids("description") : undefined
             />
           )}
           {item.state === "error" && item.retry && <Button
-            aria-label={retryLabel.replace("{label}", item.label)}
+            aria-label={fillLabel(retryLabel, item.label)}
             command="--retry"
             commandfor={inputId}
             round
@@ -92,7 +93,7 @@ const descriptionId = description ? ids("description") : undefined
           <p dir="auto" id={`${inputId}-label-${index}`}>{item.label}</p>
           {(item.state === "queued" || item.state === "uploading") && (
             <Progress
-              aria-label={progressLabel.replace("{label}", item.label)}
+              aria-label={fillLabel(progressLabel, item.label)}
               value={
                 item.state === "uploading" ? (item.progress ?? 0) : undefined
               }
@@ -108,7 +109,7 @@ const descriptionId = description ? ids("description") : undefined
         </div>
         <div class="ui-end">
           <Button
-            aria-label={removeLabel.replace("{label}", item.label)}
+            aria-label={fillLabel(removeLabel, item.label)}
             command="--remove"
             commandfor={inputId}
             round

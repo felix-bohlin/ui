@@ -11,7 +11,7 @@
     {%- if props["aria-label"] != none %} aria-label="{{ props["aria-label"] }}"{% endif %}
     class="ui-rating
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if props.disabled %} disabled{% endif %}
     {%- if props.lang != none %} lang="{{ props.lang }}"{% endif %}
     {{- { style: props.style } | opuiAttributes }}
@@ -44,7 +44,7 @@
     {%- if ariaLabelValue != none %} aria-label="{{ ariaLabelValue }}"{% endif %}
     class="ui-rating
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if props.lang != none %} lang="{{ props.lang }}"{% endif %}
     {%- if rating.max != none %} max="{{ rating.max }}"{% endif %}
     {{- { style: opui.mergeStyle(

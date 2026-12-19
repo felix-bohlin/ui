@@ -451,6 +451,52 @@ describe("a default slot with whitespace around it", () => {
   })
 })
 
+describe("a class given as a list", () => {
+  test.each(["Card", "CardContent", "Checkbox"])(
+    "%s renders it as Astro does",
+    async (component) => {
+      const props = { class: ["a", { b: true, c: false }, ["d"]] }
+      const expected = await renderAstro(
+        `${component}.class-list`,
+        `---\nimport Component from "../../../${fileOf(component)}"\n\nconst { props } = Astro.props\n---\n\n<Component {...props}>Text</Component>\n`,
+        props,
+      )
+      expect(expected).toContain("a b d")
+      expect(
+        normalize(
+          renderNunjucks(
+            `{% from "opui/${component}.njk" import ${component} %}{% call ${component}(props) %}Text{% endcall %}`,
+            { props },
+          ),
+        ),
+      ).toBe(normalize(expected))
+    },
+  )
+})
+
+describe("a named slot captured empty", () => {
+  const field = (slot: string) =>
+    renderNunjucks(
+      `{% from "opui/Field.njk" import Field %}{% set end %}${slot}{% endset %}{% call Field({ for: "w", slots: { end: end } }) %}<input id="w">{% endcall %}`,
+    )
+  const bare = () =>
+    renderNunjucks(
+      `{% from "opui/Field.njk" import Field %}{% call Field({ for: "w" }) %}<input id="w">{% endcall %}`,
+    )
+
+  test.each([
+    ["empty", ""],
+    ["a false condition", "{% if false %}kg{% endif %}"],
+    ["whitespace", "\n  \n"],
+  ])("counts as no slot when %s", (_, slot) => {
+    expect(normalize(field(slot))).toBe(normalize(bare()))
+  })
+
+  test("renders its wrapper when it has content", () => {
+    expect(field("kg")).toContain('<span class="ui-end" id="w-end">kg</span>')
+  })
+})
+
 describe("compositions render what Astro renders", () => {
   test.each(COMPOSITIONS)("$name", async ({ astro, name, nunjucks }) => {
     const used = [

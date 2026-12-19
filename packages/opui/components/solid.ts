@@ -34,10 +34,12 @@ export const control = (
     })
   return {
     ref: (node: Element) => {
-      if (!element) {
-        if (initial !== undefined) setProperty(node, "checked", initial)
-        else if (fallback !== undefined) {
-          setProperty(node, "defaultChecked", fallback)
+      if (node !== element) {
+        const checked = untrack(read)
+        const defaultChecked = readDefault && untrack(readDefault)
+        if (checked !== undefined) setProperty(node, "checked", checked)
+        else if (defaultChecked !== undefined) {
+          setProperty(node, "defaultChecked", defaultChecked)
         }
       }
       element = node

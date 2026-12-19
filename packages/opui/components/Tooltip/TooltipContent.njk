@@ -5,7 +5,7 @@
   {%- set role = props.role | default('tooltip') -%}
   <span
     class="ui-floating
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if props.id != none %} id="{{ props.id }}"{% endif %}
     popover="hint"
     role="{{ role }}"

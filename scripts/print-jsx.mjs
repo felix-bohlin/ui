@@ -254,7 +254,7 @@ export const jsxPrinter = (
     return code`<>${emit(nodes, scope)}${extra}</>`
   }
   const ternary = (node, scope) => {
-    const test = rewrite(node.test, scope)
+    const test = rewrite(node.test, scope, { test: true })
     const consequent = branch(node.consequent, scope)
     if (!node.alternate) return code`(${test}) && (${consequent})`
     return code`${test} ? (${consequent}) : (${branch(node.alternate, scope)})`

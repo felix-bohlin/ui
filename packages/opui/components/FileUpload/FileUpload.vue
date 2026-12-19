@@ -4,6 +4,7 @@ import { computed, useId } from "vue"
 import { vHydrated } from "../vue"
 import Button from "../Button/Button.vue"
 import Progress from "../Progress/Progress.vue"
+import { fillLabel } from "../style"
 import { classAttrs } from "../cx"
 import type { Props, Emits } from "./types.vue-props"
 
@@ -88,7 +89,7 @@ const descriptionId = computed(() =>
             >{{ " "
             }}<Button
               v-if="item.state === 'error' && item.retry"
-              :aria-label="retryLabel.replace('{label}', item.label)"
+              :aria-label="fillLabel(retryLabel, item.label)"
               command="--retry"
               :commandfor="inputId"
               round
@@ -108,7 +109,7 @@ const descriptionId = computed(() =>
             <p dir="auto" :id="`${inputId}-label-${index}`">{{ item.label }}</p>
             <Progress
               v-if="item.state === 'queued' || item.state === 'uploading'"
-              :aria-label="progressLabel.replace('{label}', item.label)"
+              :aria-label="fillLabel(progressLabel, item.label)"
               :value="
                 item.state === 'uploading' ? (item.progress ?? 0) : undefined
               "
@@ -124,7 +125,7 @@ const descriptionId = computed(() =>
           </div>
           <div class="ui-end">
             <Button
-              :aria-label="removeLabel.replace('{label}', item.label)"
+              :aria-label="fillLabel(removeLabel, item.label)"
               command="--remove"
               :commandfor="inputId"
               round

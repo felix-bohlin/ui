@@ -28,7 +28,7 @@ const Heading = `h${headingLevel}` as "h2" | "h3" | "h4" | "h5" | "h6"
   /></span>}
   {time && <time datetime={datetime}>{time}</time>}
   {(label || Astro.slots.has("label")) && <Heading class="ui-h6">
-    {label}
+    {label}{" "}
     <slot name="label" />
   </Heading>}
   <slot />

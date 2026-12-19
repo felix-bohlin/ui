@@ -15,7 +15,7 @@ const { class: className, description, label, size, ...rest } = Astro.props
   {(description || Astro.slots.has("description")) && <dd
     class="ui-description"
   >
-    {description}
+    {description}{" "}
     <slot name="description" />
   </dd>}
 </dl>

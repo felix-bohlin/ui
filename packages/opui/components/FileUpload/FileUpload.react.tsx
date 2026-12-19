@@ -6,6 +6,7 @@ import { cx } from "../cx"
 import { useHydrated, useListener } from "../react"
 import Button from "../Button/Button.react"
 import Progress from "../Progress/Progress.react"
+import { fillLabel } from "../style"
 import type { Props } from "./types.react"
 
 export default function FileUpload({
@@ -98,7 +99,7 @@ export default function FileUpload({
                   )}{" "}
                   {item.state === "error" && item.retry && (
                     <Button
-                      aria-label={retryLabel.replace("{label}", item.label)}
+                      aria-label={fillLabel(retryLabel, item.label)}
                       command="--retry"
                       commandfor={inputId}
                       round
@@ -121,7 +122,7 @@ export default function FileUpload({
                   </p>
                   {(item.state === "queued" || item.state === "uploading") && (
                     <Progress
-                      aria-label={progressLabel.replace("{label}", item.label)}
+                      aria-label={fillLabel(progressLabel, item.label)}
                       value={
                         item.state === "uploading"
                           ? (item.progress ?? 0)
@@ -141,7 +142,7 @@ export default function FileUpload({
                 </div>
                 <div className="ui-end">
                   <Button
-                    aria-label={removeLabel.replace("{label}", item.label)}
+                    aria-label={fillLabel(removeLabel, item.label)}
                     command="--remove"
                     commandfor={inputId}
                     round

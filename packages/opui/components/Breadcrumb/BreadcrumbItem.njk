@@ -3,9 +3,9 @@
   {%- set rest = props | opuiRest("BreadcrumbItem") -%}
   {%- set tag = "a" if props.href else "span" -%}
   <li
-    {%- if props.class %} class="{{ props.class }}"{% endif %}
+    {%- if props.class %} class="{{ props.class | opuiClass }}"{% endif %}
     {{- rest | opuiAttributes }}>
-    {%- if props.slots.separator != none -%}
+    {%- if props.slots.separator | opuiTrim -%}
       <span aria-hidden="true" class="ui-separator">{{ props.slots.separator | safe }}</span>
     {%- endif %}
     <{{ tag | opuiTag }}

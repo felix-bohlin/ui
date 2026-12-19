@@ -14,7 +14,7 @@ export default function OneTimeCode({
   label,
   ...rest
 }: Props) {
-  const hasLabel = Boolean(label)
+  const hasLabel = Boolean(filled(label))
   const hasEndText = Boolean(filled(endText))
   const endTextId = hasEndText ? `${htmlFor}-end-text` : undefined
   if (DEV) warnControlAttributes("OneTimeCode", rest)

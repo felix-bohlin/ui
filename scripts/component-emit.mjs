@@ -101,6 +101,33 @@ const isWholeProps = (node, whole, rename) => {
 
 const NO_IDS = { bases: new Map(), prefixes: new Set() }
 
+const NO_SLOTS = new Map()
+
+const isTested = (node, test) => {
+  const { parent } = node
+  if (ts.isExpressionStatement(parent)) return test
+  if (ts.isParenthesizedExpression(parent)) return isTested(parent, test)
+  if (ts.isPrefixUnaryExpression(parent)) {
+    return parent.operator === ts.SyntaxKind.ExclamationToken
+  }
+  if (ts.isConditionalExpression(parent)) {
+    return parent.condition === node || isTested(parent, test)
+  }
+  if (ts.isBinaryExpression(parent)) {
+    const kind = parent.operatorToken.kind
+    if (kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+      return parent.left === node || isTested(parent, test)
+    }
+    return kind === ts.SyntaxKind.BarBarToken
+  }
+  if (ts.isIfStatement(parent)) return parent.expression === node
+  return (
+    ts.isCallExpression(parent) &&
+    ts.isIdentifier(parent.expression) &&
+    parent.expression.text === "Boolean"
+  )
+}
+
 const NO_NAMES = new Set()
 
 const grouped = (node) =>
@@ -118,6 +145,8 @@ const transformer =
       rename = new Map(),
       slotHas = (name) => name,
       style,
+      test = false,
+      trimmed = NO_SLOTS,
       wholeProps,
     } = {},
     tracked = new Map(),
@@ -152,6 +181,8 @@ const transformer =
           rename: inner,
           slotHas,
           style,
+          test,
+          trimmed,
           wholeProps,
         },
         tracked,
@@ -262,7 +293,12 @@ const transformer =
           child.parent.propertyName === child
         )
       if (read && rename.has(child.text)) {
-        return substituted(renamed(child.text, child))
+        const slot = trimmed.get(child.text)
+        return substituted(
+          slot !== undefined && isTested(child, test)
+            ? slotHas(slot)
+            : renamed(child.text, child),
+        )
       }
       if (read && declared.has(child.text)) {
         tracked.set(child, fragment(child.text, { declarations: [child.text] }))

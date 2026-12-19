@@ -10,7 +10,7 @@
       {%- endif %}
       {%- if props.stretch %} ui-stretch{% endif %}
       {%- if props.variant and props.variant != 'tonal' %} ui-{{ props.variant }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if props.role != none %} role="{{ props.role }}"{% endif %}
     {{- rest | opuiAttributes }}>
     {{- opui.provide("Tabs", { groupName: groupName, value: props.value }, caller) -}}

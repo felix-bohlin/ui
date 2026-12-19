@@ -13,7 +13,7 @@
       {%- endif %}
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
       {%- if props.variant and props.variant != 'transparent' %} ui-{{ props.variant }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if focusgroup != none %} focusgroup="{{ focusgroup }}"{% endif %}
     role="{{ role }}"
     {{- rest | opuiAttributes }}>

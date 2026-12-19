@@ -577,6 +577,22 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("a trimmed slot read as a condition compiles to filled() in React and Solid, so a 0 renders in its wrapper", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\nimport { trimEdges } from "../whitespace"\n\nconst { class: className, dot, label, ...rest } = Astro.props\nconst labelSlot = Astro.slots.has("default")\n  ? trimEdges(await Astro.slots.render("default"))\n  : ""\nconst iconSlot = Astro.slots.has("icon")\n  ? trimEdges(await Astro.slots.render("icon"))\n  : ""\nconst LabelTag = label || labelSlot ? "span" : Fragment\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <LabelTag class="ui-label">{label}<Fragment set:html={labelSlot} /></LabelTag>{!dot && iconSlot && <i set:html={iconSlot} />}\n</p>\n',
+    )
+    expect(ports["react.tsx"]).toContain("{(label || filled(children)) && (")
+    expect(ports["react.tsx"]).toContain(
+      "{!dot && filled(icon) && <i>{icon}</i>}",
+    )
+    expect(ports["solid.tsx"]).toContain(
+      "{(props.label || filled(resolvedChildren())) && (",
+    )
+    expect(ports["solid.tsx"]).toContain(
+      "{!props.dot && filled(resolvedIcon()) && <i>{resolvedIcon()}</i>}",
+    )
+  })
+
   test("a text prop and its slot on their own lines keep the line break as a space in Vue, and React, Solid and Svelte, which merge them, write none", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>\n    {label}\n    <slot name="label" />\n  </b>\n</p>\n',
@@ -587,6 +603,20 @@ describe("the ports of a sample", () => {
     expect(ports["react.tsx"]).toContain("<b>{label}</b>")
     expect(ports["solid.tsx"]).toContain("<b>{props.label}</b>")
     expect(ports.svelte).toContain("<b>\n    {@render content(label)}\n  </b>")
+  })
+
+  test('a text prop and its slot joined by {" "}, which keeps the space under compressHTML "jsx", compile as on their own lines', async () => {
+    const lines = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>\n    {label}\n    <slot name="label" />\n  </b>\n</p>\n',
+    )
+    const spaced = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>\n    {label}{" "}\n    <slot name="label" />\n  </b>\n</p>\n',
+    )
+    expect(spaced).toEqual(lines)
+    const kept = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>{label}{" "}<slot name="end" /></b>\n</p>\n',
+    )
+    expect(kept["react.tsx"]).toContain("{label} {end}")
   })
 
   test("Svelte leaves out disabledLink, since its as takes element names only, and keeps the rest of the ../tag import", async () => {
@@ -882,7 +912,7 @@ describe("the ports of a sample", () => {
       '---\nimport type { Props } from "./types.astro"\nimport { trimEdges } from "../whitespace"\n\nconst { class: className, label, ...rest } = Astro.props\n\nconst endSlot = Astro.slots.has("end")\n  ? trimEdges(await Astro.slots.render("end"))\n  : ""\n---\n\n<span class:list={["ui-sample", className]} {...rest}\n  >{label}<Fragment set:html={endSlot} />{\n    !label && endSlot && <i aria-hidden="true" set:html={endSlot} />\n  }</span\n>\n',
     )
     expect(ports["react.tsx"]).toBe(
-      'import { cx } from "../cx"\nimport type { Props } from "./types.react"\n\nexport default function Sample({ className, label, end, ...rest }: Props) {\n  return (\n    <span className={cx(["ui-sample", className])} {...rest}>\n      {label}\n      {end}\n      {!label && end && <i aria-hidden="true">{end}</i>}\n    </span>\n  )\n}\n',
+      'import { filled } from "../attrs"\nimport { cx } from "../cx"\nimport type { Props } from "./types.react"\n\nexport default function Sample({ className, label, end, ...rest }: Props) {\n  return (\n    <span className={cx(["ui-sample", className])} {...rest}>\n      {label}\n      {end}\n      {!label && filled(end) && <i aria-hidden="true">{end}</i>}\n    </span>\n  )\n}\n',
     )
     expect(ports.svelte).toBe(
       '<script lang="ts">\n  import type { Props } from "./types.svelte"\n\n  let {\n    class: className,\n    label,\n\n    // Snippets\n    end,\n    ...rest\n  }: Props = $props()\n</script>\n\n<span class={["ui-sample", className]} {...rest}>\n  {label}{@render end?.()}{#if !label && end}\n    <i aria-hidden="true">\n      {@render end()}\n    </i>\n  {/if}\n</span>\n',
@@ -961,7 +991,7 @@ describe("the ports of a sample", () => {
       "  const hint = (text: string) => text.toUpperCase()\n",
     )
     expect(ports["react.tsx"]).toContain(
-      '      {label && <span className="ui-label">{label}</span>}\n',
+      '      {filled(label) && <span className="ui-label">{label}</span>}\n',
     )
     expect(ports.svelte).toContain(
       "  const hint = (text: string) => text.toUpperCase()\n",

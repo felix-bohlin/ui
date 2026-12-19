@@ -17,14 +17,14 @@
       {%- if props.overflow and props.overflow != 'wrap' %} ui-overflow-{{ props.overflow }}
       {%- endif %}
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     <ol>
       {%- for item in head %}
         {%- set index = loop.index0 -%}
         {%- set itemTag = "a" if item.href else "span" -%}
         <li>
-          {%- if index > 0 and props.slots.separator != none -%}
+          {%- if index > 0 and props.slots.separator | opuiTrim -%}
             <span aria-hidden="true" class="ui-separator">
               {{- props.slots.separator | safe -}}
             </span>
@@ -39,7 +39,7 @@
       {%- endfor %}
       {% if collapsing -%}
         <li>
-          {%- if props.slots.separator != none -%}
+          {%- if props.slots.separator | opuiTrim -%}
             <span aria-hidden="true" class="ui-separator">
               {{- props.slots.separator | safe -}}
             </span>
@@ -58,7 +58,7 @@
         {%- set index = loop.index0 -%}
         {%- set tailTag = "a" if entry.href else "span" -%}
         <li>
-          {%- if props.slots.separator != none -%}
+          {%- if props.slots.separator | opuiTrim -%}
             <span aria-hidden="true" class="ui-separator">
               {{- props.slots.separator | safe -}}
             </span>

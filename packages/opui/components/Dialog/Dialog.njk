@@ -7,7 +7,7 @@
   <dialog
     {%- if labelledBy != none %} aria-labelledby="{{ labelledBy }}"{% endif %}
     class="ui-dialog ui-elevated
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if props.closedby != none %} closedby="{{ props.closedby }}"{% endif %}
     {{- rest | opuiAttributes }}>
     {{- opui.provide("Dialog", dialog, caller) -}}

@@ -44,7 +44,7 @@ const Tag = disabledLink(as, disabled) ? "a" : as || (href ? "a" : "div")
   ><slot name="start" />{(label || Astro.slots.has("label")) && <span
     class="ui-text"
   >
-    {label}
+    {label}{" "}
     <slot name="label" />
   </span>}<slot name="end"
 /></Tag>

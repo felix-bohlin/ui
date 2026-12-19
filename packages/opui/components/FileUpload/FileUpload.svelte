@@ -3,6 +3,7 @@
   import { hydrated } from "../svelte"
   import Button from "../Button/Button.svelte"
   import Progress from "../Progress/Progress.svelte"
+  import { fillLabel } from "../style"
   import type { Props } from "./types.svelte"
 
   let {
@@ -81,7 +82,7 @@
               {/if}
               {#if item.state === "error" && item.retry}
                 <Button
-                  aria-label={retryLabel.replace("{label}", item.label)}
+                  aria-label={fillLabel(retryLabel, item.label)}
                   command="--retry"
                   commandfor={inputId}
                   round
@@ -102,7 +103,7 @@
               <p dir="auto" id={`${inputId}-label-${index}`}>{item.label}</p>
               {#if item.state === "queued" || item.state === "uploading"}
                 <Progress
-                  aria-label={progressLabel.replace("{label}", item.label)}
+                  aria-label={fillLabel(progressLabel, item.label)}
                   value={item.state === "uploading"
                     ? (item.progress ?? 0)
                     : undefined}
@@ -120,7 +121,7 @@
             </div>
             <div class="ui-end">
               <Button
-                aria-label={removeLabel.replace("{label}", item.label)}
+                aria-label={fillLabel(removeLabel, item.label)}
                 command="--remove"
                 commandfor={inputId}
                 round

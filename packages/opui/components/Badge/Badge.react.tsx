@@ -1,3 +1,4 @@
+import { filled } from "../attrs"
 import { cx } from "../cx"
 import Anchor from "../Anchor/Anchor.react"
 import AnchorContent from "../Anchor/AnchorContent.react"
@@ -34,7 +35,9 @@ export default function Badge({
         <span className="ui-indicator">
           {hidden && (
             <>
-              {!dot && indicator && <span aria-hidden="true">{indicator}</span>}
+              {!dot && filled(indicator) && (
+                <span aria-hidden="true">{indicator}</span>
+              )}
               {label && <span className="ui-sr-only">{label}</span>}
             </>
           )}

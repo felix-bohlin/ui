@@ -4,7 +4,7 @@
   <div
     class="ui-footer
       {%- if props.align and props.align != 'end' %} ui-align-{{ props.align }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     {{- caller() if caller -}}
   </div>

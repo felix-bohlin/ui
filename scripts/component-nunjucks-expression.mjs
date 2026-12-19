@@ -151,7 +151,7 @@ export const slotRead = (name) =>
 export const slotPresent = (name) =>
   name === "default"
     ? { level: LEVEL.is, text: "caller is defined" }
-    : { level: LEVEL.compare, text: `${slotRead(name)} != none` }
+    : { level: LEVEL.filter, text: `${slotRead(name)} | opuiTrim` }
 
 const parse = (code, file) => {
   const sourceFile = sourceFileOf(`(${code})`, "expression.ts")

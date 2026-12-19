@@ -28,7 +28,7 @@ export const svelte = [
       "Click Unset the value and read the line below it.",
     ],
     summary:
-      'Setting a `<progress>` element\'s `value` to `undefined` writes `value="0"` instead of removing the attribute. Svelte treats `<progress>` like an `<input>`: `set_value` writes `""` and the spread path writes `null` to the `value` property, which reads as 0.',
+      'Setting a `<progress>` element\'s `value` to `undefined` writes `value="0"` instead of removing the attribute. Svelte treats `<progress>` like an `<input>`: `set_value` writes `""` to the `value` property, and the spread path removes the attribute and then writes `""` too, which reads as 0.',
     title:
       'progress value={undefined} writes value="0" instead of removing the attribute',
     tracker: {
@@ -37,7 +37,7 @@ export const svelte = [
       repo: "sveltejs/svelte",
     },
     tracks: {
-      test: "Svelte writes an empty value to a <progress> whose value becomes undefined, which reads as 0, instead of removing the attribute",
+      test: "Svelte writes an empty value to a <progress> whose value becomes undefined, with or without a spread, which reads as 0",
     },
     workaround:
       "`packages/opui/components/Progress/Progress.svelte` remounts its `<progress>` with `{#key}` when the value goes from set to unset.",

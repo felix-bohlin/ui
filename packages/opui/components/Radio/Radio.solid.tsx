@@ -48,7 +48,7 @@ export default function Radio(props: Props) {
       style={props.style}
     >
       <RadioInput {...rest} aria-invalid={invalid()} />
-      {(props.label || resolvedChildren()) && (
+      {(props.label || filled(resolvedChildren())) && (
         <span class={props.hideLabel ? "ui-sr-only" : "ui-label"}>
           {props.label}
           {resolvedChildren()}

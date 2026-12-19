@@ -5,7 +5,7 @@
     class="ui-field-group
       {%- if props.orientation and props.orientation != 'auto' %} ui-{{ props.orientation }}
       {%- endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     {{- caller() if caller -}}
   </div>

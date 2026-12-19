@@ -15,7 +15,7 @@
       {%- if props.orientation and props.orientation != 'vertical' %} ui-{{ props.orientation }}
       {%- endif %}
       {%- if props.side and props.side != 'block-end' %} ui-{{ props.side }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     focusgroup="{{ focusgroup }}"
     {%- if props.id != none %} id="{{ props.id }}"{% endif %}
     {{- { popover: '' if popover == 'auto' else popover } | opuiAttributes }}
@@ -61,7 +61,7 @@
               <kbd>{{ item.shortcut }}</kbd>
             </div>
           {%- endif %}
-          {% if props.slots.iconChecked != none -%}
+          {% if props.slots.iconChecked | opuiTrim -%}
             <span aria-hidden="true" class="ui-icon-checked">
               {{- props.slots.iconChecked | safe }}</span>
           {%- endif -%}

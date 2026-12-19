@@ -8,7 +8,7 @@
       {%- if props.matchWidth %} ui-match-width{% endif %}
       {%- if props.align and props.align != 'start' %} ui-align-{{ props.align }}{% endif %}
       {%- if props.side and props.side != 'block-end' %} ui-{{ props.side }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if props.id != none %} id="{{ props.id }}"{% endif %}
     {{- { popover: '' if popover == 'auto' else popover } | opuiAttributes }}
     {{- rest | opuiAttributes }}>

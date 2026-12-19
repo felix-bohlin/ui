@@ -14,7 +14,7 @@
     {%- if ariaCurrent != none %} aria-current="{{ ariaCurrent }}"{% endif %}
     {%- if classes %} class="{{ classes }}"{% endif %}
     {{- rest | opuiAttributes }}>
-    {%- if props.slots.iconComplete != none -%}
+    {%- if props.slots.iconComplete | opuiTrim -%}
       <span aria-hidden="true" class="ui-icon-complete">{{ props.slots.iconComplete | safe }}</span>
     {%- endif %}
     {% if props.href and not props.current and props.state %}<{{ tag | opuiTag }}
@@ -23,7 +23,7 @@
         {{- stateLabel }}</span>{% endif %}</{{ tag | opuiTag }}>{% else %}{{ props.label }}
     {{- labelSlot }}{% if stateLabel %}<span class="ui-sr-only">
       {{- stateLabel }}</span>{% endif %}{% endif %}
-    {% if props.description or props.slots.description != none -%}
+    {% if props.description or props.slots.description | opuiTrim -%}
       <span class="ui-description">
         {{- props.description }}
         {{ props.slots.description | safe -}}

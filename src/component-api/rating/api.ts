@@ -19,6 +19,7 @@ export default {
     description:
       "The score of the meter, fractions included, or the checked star of the input.",
     prop: "value",
+    reported: "number",
     type: "number | string",
   },
   notes: {
@@ -93,7 +94,7 @@ export default {
         "Called with the `value` of the star when one is picked, or `0` for the clear radio.",
       frameworks: ["react", "solid"],
       prop: "onValueChange",
-      type: "(value: number | string) => void",
+      type: "(value: number) => void",
     },
     {
       attribute: "[required]",

@@ -12,7 +12,7 @@
   <label
     class="ui-toggle-button
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
-      {%- if props.class %} {{ props.class }}{% endif %}"
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- { style: props.style } | opuiAttributes }}>
     <input
       {%- if checked %} checked{% endif %}

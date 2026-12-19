@@ -11,13 +11,13 @@
     {%- if ariaCurrent != none %} aria-current="{{ ariaCurrent }}"{% endif %}
     {%- if classes %} class="{{ classes }}"{% endif %}
     {{- rest | opuiAttributes }}>
-    {%- if props.slots.marker != none %}<span class="ui-marker">
+    {%- if props.slots.marker | opuiTrim %}<span class="ui-marker">
       {{- props.slots.marker | safe }}</span>{% endif %}
     {% if props.time -%}
       <time{% if props.datetime != none %} datetime="{{ props.datetime }}"{% endif %}>
         {{- props.time }}</time>
     {%- endif %}
-    {% if props.label or props.slots.label != none -%}
+    {% if props.label or props.slots.label | opuiTrim -%}
       <{{ heading | opuiTag }}{{ { class: "ui-h6" } | opuiAttributes(heading) }}>{{ props.label }}
         {{ props.slots.label | safe }}</{{ heading | opuiTag }}>
     {%- endif %}

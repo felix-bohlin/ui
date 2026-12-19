@@ -67,3 +67,6 @@ export const pluralLabel = (
     "{count}",
     String(count),
   )
+
+export const fillLabel = (template: string, label: string) =>
+  template.replaceAll("{label}", () => label)

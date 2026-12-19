@@ -92,7 +92,13 @@ const vueControl = (component) => ({
     node === component.model.element
       ? { bound: { attributes: ['v-model="model"'], condition: "bound" } }
       : {},
-  model: vueModelOf(component),
+  model: {
+    ...vueModelOf(component),
+    value: arrayValue(component.model)
+      ? "CheckboxValue<Model>"
+      : "RadioValue<Model>",
+  },
+  props: { added: ["value"] },
   script: () => ({ before: [modelRef("model"), BOUND] }),
 })
 

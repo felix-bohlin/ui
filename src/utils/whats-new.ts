@@ -533,7 +533,7 @@ export const whatsNew = {
       vue: `<a href="#checkbox-input"><code>CheckboxInput</code></a> takes <code>class</code>.`,
     },
     {
-      vue: `Breaking: <code>Checkbox</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
+      vue: `Breaking: <code>Checkbox</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast, and a <code>value</code> the ref can't hold is a type error. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
     },
   ],
   chip: [
@@ -1273,7 +1273,7 @@ export const whatsNew = {
       vue: `<a href="#radio-input"><code>RadioInput</code></a> takes <code>class</code>.`,
     },
     {
-      vue: `Breaking: <code>Radio</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
+      vue: `Breaking: <code>Radio</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast, and a <code>value</code> the ref can't hold is a type error. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
     },
   ],
   range: [
@@ -1427,7 +1427,7 @@ export const whatsNew = {
       vue: `<a href="#switch-input"><code>SwitchInput</code></a> takes <code>class</code>.`,
     },
     {
-      vue: `Breaking: <code>Switch</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
+      vue: `Breaking: <code>Switch</code> is generic over the ref <a href="#field-group-binding"><code>v-model</code></a> binds, so a ref of a union binds without a cast, and a <code>value</code> the ref can't hold is a type error. Type a template ref with <code>useTemplateRef()</code> instead of <code>InstanceType</code>.`,
     },
   ],
   table: [

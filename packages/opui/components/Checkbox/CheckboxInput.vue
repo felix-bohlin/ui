@@ -9,7 +9,7 @@ import type {
   CheckboxModel,
 } from "./types.vue-props"
 
-const { indeterminate, ...props } = defineProps<Props<Model>>()
+const { indeterminate, value, ...props } = defineProps<Props<Model>>()
 defineEmits<ModelEmits<Model>>()
 
 defineOptions({
@@ -28,13 +28,13 @@ const bound = useBound()
     v-if="bound"
     type="checkbox"
     :data-indeterminate="indeterminate ? '' : undefined"
-    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
+    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"
     v-model="model"
   />
   <input
     v-else
     type="checkbox"
     :data-indeterminate="indeterminate ? '' : undefined"
-    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
+    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"
   />
 </template>

@@ -1593,13 +1593,13 @@ describe("the ports of a sample", () => {
       '<script setup lang="ts" generic="Model extends SampleModel | undefined">',
     )
     expect(vue).toContain(
-      "const { name, ...props } = defineProps<Props<Model>>()\ndefineEmits<ModelEmits<Model>>()",
+      "const { name, value, ...props } = defineProps<Props<Model>>()\ndefineEmits<ModelEmits<Model>>()",
     )
     expect(vue).toContain(
       'const model = useModel(props, "modelValue")\n\nconst bound = useBound()',
     )
     expect(vue).toContain(
-      '<input\n    v-if="bound"\n    type="checkbox"\n    :name="name"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n    v-model="model"\n  />\n  <input\n    v-else\n    type="checkbox"\n    :name="name"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n  />',
+      '<input\n    v-if="bound"\n    type="checkbox"\n    :name="name"\n    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"\n    v-model="model"\n  />\n  <input\n    v-else\n    type="checkbox"\n    :name="name"\n    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"\n  />',
     )
     expect(outputs.get(sampleFile().replace(".astro", ".solid.tsx"))).toContain(
       '  const rest = omit(props, "checked", "name", "ref")\n  const checkedControl = control(() => props.checked)\n\n  return (\n    <input\n      type="checkbox"\n      name={props.name}\n      {...checkedControl.server}\n      ref={[props.ref, checkedControl.ref]}\n      {...defined(rest)}\n',
@@ -1622,7 +1622,10 @@ describe("the ports of a sample", () => {
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
     expect(vue).not.toContain("computed")
     expect(vue).toContain(
-      '<input\n    v-if="bound"\n    type="radio"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n    v-model="model"\n  />\n  <input\n    v-else\n    type="radio"\n    v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"\n  />',
+      "const { value, ...props } = defineProps<Props<Model>>()",
+    )
+    expect(vue).toContain(
+      '<input\n    v-if="bound"\n    type="radio"\n    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"\n    v-model="model"\n  />\n  <input\n    v-else\n    type="radio"\n    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"\n  />',
     )
     expect(outputs.get(sampleFile().replace(".astro", ".solid.tsx"))).toContain(
       '  const checkedControl = control(() => props.checked)\n\n  return (\n    <input\n      type="radio"\n      {...checkedControl.server}\n      ref={[props.ref, checkedControl.ref]}\n      {...defined(rest)}\n',
@@ -1646,7 +1649,7 @@ describe("the ports of a sample", () => {
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
     expect(vue).toContain('const model = useModel(props, "modelValue")')
     expect(vue).toContain(
-      '<RadioInput v-if="bound" v-bind="attrs" v-model="model" />\n    <RadioInput v-else v-bind="attrs" />',
+      '<RadioInput v-if="bound" v-bind="attrs" :value="value" v-model="model" />\n    <RadioInput v-else v-bind="attrs" :value="value" />',
     )
     expect(outputs.get(sampleFile().replace(".astro", ".solid.tsx"))).toContain(
       "<RadioInput {...rest} />",
@@ -2983,7 +2986,12 @@ describe("model kinds", () => {
         attributes: ["<input> bound if bound"],
         declares: ["bound", "model", "props"],
         imports: ["useBound from ../vue", "useModel from vue"],
-        model: { multiple: false, type: "CheckboxModel" },
+        model: {
+          multiple: false,
+          type: "CheckboxModel",
+          value: "CheckboxValue<Model>",
+        },
+        props: { added: ["value"] },
         script: ["2 before"],
       },
     },
@@ -3048,7 +3056,12 @@ describe("model kinds", () => {
         attributes: ["<CheckboxInput> bound if bound"],
         declares: ["bound", "model", "props"],
         imports: ["useBound from ../vue", "useModel from vue"],
-        model: { multiple: false, type: "CheckboxModel" },
+        model: {
+          multiple: false,
+          type: "CheckboxModel",
+          value: "CheckboxValue<Model>",
+        },
+        props: { added: ["value"] },
         script: ["2 before"],
       },
     },
@@ -3187,7 +3200,12 @@ describe("model kinds", () => {
         attributes: ["<input> bound if bound"],
         declares: ["bound", "model", "props"],
         imports: ["useBound from ../vue", "useModel from vue"],
-        model: { multiple: false, type: "RadioModel" },
+        model: {
+          multiple: false,
+          type: "RadioModel",
+          value: "RadioValue<Model>",
+        },
+        props: { added: ["value"] },
         script: ["2 before"],
       },
     },

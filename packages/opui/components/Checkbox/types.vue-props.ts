@@ -1,5 +1,5 @@
 import type { Slot } from "vue"
-import type { DefaultSlots, ModelProps } from "../vue"
+import type { CheckboxValue, DefaultSlots, ModelProps } from "../vue"
 import type {
   CheckboxInputProps as BaseCheckboxInputProps,
   Props as BaseProps,
@@ -11,12 +11,13 @@ export type CheckboxInputProps = BaseCheckboxInputProps
 
 export type CheckboxInputPropsWithModel<
   Model extends CheckboxModel | undefined = CheckboxModel | undefined,
-> = CheckboxInputProps & ModelProps<Model>
+> = CheckboxInputProps &
+  ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> }
 
 export type Props = BaseProps
 
 export type PropsWithModel<
   Model extends CheckboxModel | undefined = CheckboxModel | undefined,
-> = Props & ModelProps<Model>
+> = Props & ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> }
 
 export type Slots = { "end-text"?: Slot } & DefaultSlots

@@ -314,12 +314,18 @@ export const toVue = (component) => {
           props: "Props<Model>",
         }
     : undefined
-  const forwarded = (component.baseProps ?? [])
+  const forwarded = [
+    ...new Set([
+      ...(component.baseProps ?? []).filter(
+        (key) => key !== component.model?.prop,
+      ),
+      ...model.props.added,
+    ]),
+  ]
     .filter(
       (key) =>
         key !== "class" &&
         key !== "style" &&
-        key !== component.model?.prop &&
         !props.some((entry) => entry.prop === key),
     )
     .toSorted(byName)
@@ -428,11 +434,6 @@ export const toVue = (component) => {
         ]
       }
       if (item.code === rest) {
-        const forwardedProps = forwarded.map((key) => ({
-          kind: "bind",
-          name: `:${key}`,
-          value: key,
-        }))
         const object =
           rootElements.includes(node) && !explicitAttrs
             ? filteredAttrs
@@ -443,11 +444,26 @@ export const toVue = (component) => {
                   ? "attrs"
                   : undefined
             : "attrs"
+        if (object && !node.component && forwarded.length > 0) {
+          return [
+            {
+              kind: "object",
+              value: uses(
+                code`defined({ ...${object}, ${forwarded.join(", ")} })`,
+                DEFINED,
+              ),
+            },
+          ]
+        }
         return [
           ...(object
             ? [{ kind: "object", value: filteredSpread(node, item, object) }]
             : []),
-          ...forwardedProps,
+          ...forwarded.map((key) => ({
+            kind: "bind",
+            name: `:${key}`,
+            value: key,
+          })),
         ]
       }
       return [

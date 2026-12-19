@@ -86,7 +86,7 @@ The Vue type files are `types.vue-props.ts` instead of `types.d.vue.ts`, since T
 + import type { ButtonProps } from "opui-css/vue"
 ```
 
-In Vue, `Checkbox`, `Radio`, `Switch`, `Tabs`, `ToggleButton` and `ToggleGroup` are generic over the ref their `v-model` binds, so the update takes the ref's type and a ref of a union, such as `ref<"basic" | "pro">("basic")`, binds without a cast. `InstanceType` doesn't take a generic component: let `useTemplateRef()` infer a template ref, or type it with `ComponentExposed` from `vue-component-type-helpers`:
+In Vue, `Checkbox`, `Radio`, `Switch`, `Tabs`, `ToggleButton` and `ToggleGroup` are generic over the ref their `v-model` binds, so the update takes the ref's type and a ref of a union, such as `ref<"basic" | "pro">("basic")`, binds without a cast. The `value` of a `Checkbox`, `Radio` or `Switch` takes only what the ref holds: `value="gold"` on a `Radio` bound to that ref is a type error. `InstanceType` doesn't take a generic component: let `useTemplateRef()` infer a template ref, or type it with `ComponentExposed` from `vue-component-type-helpers`:
 
 ```diff
 - const agreement = ref<InstanceType<typeof Checkbox>>()

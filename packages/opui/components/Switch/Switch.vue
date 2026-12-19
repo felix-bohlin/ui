@@ -20,6 +20,7 @@ const {
   orientation,
   size,
   spread,
+  value,
   variant,
   ...props
 } = defineProps<Props<Model>>()
@@ -69,12 +70,14 @@ if (DEV)
     }}<SwitchInput
       v-if="bound"
       v-bind="attrs"
+      :value="value"
       :aria-invalid="error ? 'true' : attrs['aria-invalid']"
       v-model="model"
     />
     <SwitchInput
       v-else
       v-bind="attrs"
+      :value="value"
       :aria-invalid="error ? 'true' : attrs['aria-invalid']"
     />
     <span

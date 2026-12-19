@@ -63,6 +63,7 @@ import type * as OneTimeCodeReact from "../../packages/opui/components/OneTimeCo
 import type * as OneTimeCodeSolid from "../../packages/opui/components/OneTimeCode/types.solid"
 import type * as OneTimeCodeSvelte from "../../packages/opui/components/OneTimeCode/types.svelte"
 import type * as OneTimeCodeVue from "../../packages/opui/components/OneTimeCode/types.vue-props"
+import type * as RadioVue from "../../packages/opui/components/Radio/types.vue-props"
 import type * as RatingReact from "../../packages/opui/components/Rating/types.react"
 import type * as RatingSolid from "../../packages/opui/components/Rating/types.solid"
 import type * as RatingSvelte from "../../packages/opui/components/Rating/types.svelte"
@@ -225,6 +226,24 @@ test("Vue's props type leaves the model out, and the type the barrel exports add
   expectTypeOf<
     ToggleGroupVue.PropsWithModel<true>["modelValue"]
   >().toEqualTypeOf<string[] | undefined>()
+})
+
+test("Vue's value on a control is what its model holds: an item of an array model, or a radio's model itself", () => {
+  expectTypeOf<SwitchVue.PropsWithModel["value"]>().toEqualTypeOf<
+    Extract<SwitchVue.SwitchModel, readonly unknown[]>[number] | undefined
+  >()
+  expectTypeOf<
+    SwitchVue.PropsWithModel<("a" | "b")[]>["value"]
+  >().toEqualTypeOf<"a" | "b" | undefined>()
+  expectTypeOf<
+    SwitchVue.SwitchInputPropsWithModel<boolean>["value"]
+  >().toEqualTypeOf<string | number | undefined>()
+  expectTypeOf<RadioVue.PropsWithModel["value"]>().toEqualTypeOf<
+    RadioVue.RadioModel | undefined
+  >()
+  expectTypeOf<
+    RadioVue.RadioInputPropsWithModel<"a" | "b">["value"]
+  >().toEqualTypeOf<"a" | "b" | undefined>()
 })
 
 test("Solid keeps a base prop the element also declares, and leaves the element's out only where it can't hold the base values", () => {

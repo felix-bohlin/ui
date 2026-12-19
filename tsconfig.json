@@ -6,6 +6,7 @@
     "**/*.solid.tsx",
     "dist",
     "dist-test",
+    "packages/opui/dist",
     "playwright-report",
     "src/upstream/cases",
     "test-results",

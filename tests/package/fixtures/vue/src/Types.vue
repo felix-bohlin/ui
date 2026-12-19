@@ -28,9 +28,9 @@ const muted = ref(false)
 const plan = ref<string>()
 const score = ref<number>()
 const tab = ref<string>()
-const topics = ref<string[]>()
+const topics = ref<string[]>([])
 const view = ref<string>()
-const views = ref<string[]>()
+const views = ref<string[]>([])
 </script>
 
 <template>

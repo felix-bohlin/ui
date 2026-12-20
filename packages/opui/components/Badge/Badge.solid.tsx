@@ -36,16 +36,19 @@ export default function Badge(props: Props) {
       {props.children}{" "}
       <AnchorContent as="span">
         <span class="ui-indicator">
-          {hidden() && (
+          {hidden() ? (
             <>
               {!props.dot && filled(resolvedIndicator()) && (
                 <span aria-hidden="true">{resolvedIndicator()}</span>
               )}
               {props.label && <span class="ui-sr-only">{props.label}</span>}
             </>
+          ) : (
+            <>
+              {props.label}
+              {resolvedIndicator()}
+            </>
           )}
-          {hidden() ? undefined : props.label}
-          {!hidden() && resolvedIndicator()}
         </span>
       </AnchorContent>
     </Anchor>

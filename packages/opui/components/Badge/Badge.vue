@@ -37,9 +37,11 @@ const hidden = computed(() => dot || hideLabel)
           <span v-if="!dot && $slots.indicator" aria-hidden="true">
             <TrimmedSlot :nodes="$slots.indicator?.()" />
           </span>
-          <span v-if="label" class="ui-sr-only">{{ label }}</span> </template
-        >{{ hidden ? undefined : label
-        }}<TrimmedSlot v-if="!hidden" :nodes="$slots.indicator?.()" />
+          <span v-if="label" class="ui-sr-only">{{ label }}</span>
+        </template>
+        <template v-else
+          >{{ label }}<TrimmedSlot :nodes="$slots.indicator?.()"
+        /></template>
       </span>
     </AnchorContent>
   </Anchor>

@@ -238,7 +238,7 @@ describe("what a component declares and renders", () => {
       "packages/opui/components/Callout/Callout.astro",
     )
     expect([...callout.customRoots]).toEqual([
-      [callout.rootElements[0], "Root"],
+      [callout.rootElements[0], "closeButton"],
     ])
     expect(callout.customTag).toBe(undefined)
     const plain = await read(

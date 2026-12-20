@@ -577,6 +577,22 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("Boolean() around a slot check that compiles to filled() drops in React and Solid, and stays where the check doesn't", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\nconst hasLabel = Boolean(label || Astro.slots.has("label"))\nconst named = Boolean(label || rest.title)\n---\n\n<p class:list={["ui-sample", className]} data-named={named ? "" : undefined} {...rest}>\n  {hasLabel && <b>{label}<slot name="label" /></b>}\n</p>\n',
+    )
+    expect(ports["react.tsx"]).toContain("const hasLabel = filled(label)\n")
+    expect(ports["react.tsx"]).toContain(
+      "const named = Boolean(label || rest.title)\n",
+    )
+    expect(ports["solid.tsx"]).toContain(
+      "const hasLabel = () => filled(resolvedLabel())\n",
+    )
+    expect(ports.vue).toContain(
+      "const hasLabel = () => Boolean(label || slots.label)\n",
+    )
+  })
+
   test("a trimmed slot read as a condition compiles to filled() in React and Solid, so a 0 renders in its wrapper", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\nimport { trimEdges } from "../whitespace"\n\nconst { class: className, dot, label, ...rest } = Astro.props\nconst labelSlot = Astro.slots.has("default")\n  ? trimEdges(await Astro.slots.render("default"))\n  : ""\nconst iconSlot = Astro.slots.has("icon")\n  ? trimEdges(await Astro.slots.render("icon"))\n  : ""\nconst LabelTag = label || labelSlot ? "span" : Fragment\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <LabelTag class="ui-label">{label}<Fragment set:html={labelSlot} /></LabelTag>{!dot && iconSlot && <i set:html={iconSlot} />}\n</p>\n',
@@ -781,16 +797,28 @@ describe("the ports of a sample", () => {
       'const rootRef = useHydrated(useListener(ref, "close", onClose))',
     )
     expect(variable).toContain(
-      'data-hydrating={Root.includes("-") ? "" : undefined}\n      ref={rootRef}',
+      'data-hydrating={open ? "" : undefined}\n      ref={rootRef}',
     )
     expect(variablePort(".solid.tsx")).toContain(
-      '      {...hydrating(root().includes("-"))}\n      ref={[props.ref, hydrated]}\n',
+      "      {...hydrating(!!props.open)}\n      ref={[props.ref, hydrated]}\n",
     )
     expect(variablePort(".svelte")).toContain(
-      '  data-hydrating={Root.includes("-") ? "" : undefined}\n  {@attach hydrated}\n',
+      '  data-hydrating={open ? "" : undefined}\n  {@attach hydrated}\n',
     )
     expect(variablePort(".vue")).toContain(
-      "    :data-hydrating=\"Root.includes('-') ? '' : undefined\"\n    v-hydrated\n",
+      "    :data-hydrating=\"open ? '' : undefined\"\n    v-hydrated\n",
+    )
+    const negatedPort = await portsOf(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, open, ...rest } = Astro.props\n\nconst Root = open ? "section" : "opui-sample"\n---\n\n<Root class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</Root>\n',
+    )
+    expect(negatedPort(".react.tsx")).toContain(
+      'data-hydrating={!open ? "" : undefined}',
+    )
+    const listedPort = await portsOf(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, open, ...rest } = Astro.props\n\nconst Root = [open && "opui-sample", "section"].find(Boolean)\n---\n\n<Root class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</Root>\n',
+    )
+    expect(listedPort(".react.tsx")).toContain(
+      'data-hydrating={Root.includes("-") ? "" : undefined}',
     )
     const plainPort = await portsOf(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, open, ...rest } = Astro.props\n---\n\n<section class:list={["ui-sample", { "ui-open": open }, className]} {...rest}>\n  <slot />\n</section>\n',

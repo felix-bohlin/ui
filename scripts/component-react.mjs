@@ -112,11 +112,9 @@ export const toReact = (component) => {
   const events = component.events ?? []
   const listened = eventRoots(component)
   const hydrating = new Map(
-    [...hydratingRoots(component, listened)].map(([node, tag]) => [
+    [...hydratingRoots(component, listened)].map(([node, test]) => [
       node,
-      tag
-        ? `data-hydrating={${tag}.includes("-") ? "" : undefined}`
-        : 'data-hydrating=""',
+      test ? `data-hydrating={${test} ? "" : undefined}` : 'data-hydrating=""',
     ]),
   )
   const handlers = events.map((event) => eventProp("react", event))

@@ -33,16 +33,19 @@ export default function Badge({
       {children}{" "}
       <AnchorContent as="span">
         <span className="ui-indicator">
-          {hidden && (
+          {hidden ? (
             <>
               {!dot && filled(indicator) && (
                 <span aria-hidden="true">{indicator}</span>
               )}
               {label && <span className="ui-sr-only">{label}</span>}
             </>
+          ) : (
+            <>
+              {label}
+              {indicator}
+            </>
           )}
-          {hidden ? undefined : label}
-          {!hidden && indicator}
         </span>
       </AnchorContent>
     </Anchor>

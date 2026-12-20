@@ -691,7 +691,7 @@ const solidFile = (component, resolvedSlots) => {
       const guard = hydrating.has(node)
         ? [
             uses(
-              code`{...hydrating(${hydrating.get(node) ? code`${rewrite(hydrating.get(node), scope)}.includes("-")` : ""})}`,
+              code`{...hydrating(${hydrating.get(node) ? code`!!(${rewrite(hydrating.get(node), scope)})` : ""})}`,
               named("../solid", "hydrating"),
             ),
             uses("ref={[props.ref, hydrated]}", named("../solid", "hydrated")),

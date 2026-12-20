@@ -36,7 +36,7 @@ const render = () => {
           : item.created || loaded.has(item.id)
     item.li.hidden = !visible
     if (visible) shown += 1
-    const label = item.li.querySelector('[data-post-action="save"] .ui-text p')
+    const label = item.li.querySelector('[data-post-action="save"] .ui-text')
     if (label)
       label.textContent = saved.has(item.id) ? "Remove from saved" : "Save post"
   }

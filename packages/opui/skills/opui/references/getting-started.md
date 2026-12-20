@@ -424,6 +424,18 @@ Named slots take rich content, like `end-text`.
 
 A [Field](https://opui.dev/astro/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and name it like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
 
+#### Parts inside your own elements
+
+A part takes what its parent shares while the parent renders: a `TabsItem` takes the group's `name` from `Tabs`, a `DialogTitle` its `id` from `Dialog`. Astro renders the content of a custom element, of a tag held in a variable and of a framework island before the component around it, so a part inside one of them misses what its parent shares. HTML elements and Astro components in between are fine. Pass what the part would have taken:
+
+- `TabsItem`: the same `name` on each, and `checked` on the selected one.
+- `ToggleButton` in a `ToggleGroup`: the same `name` on each, `type="radio"` for a single choice, and `checked`.
+- `DialogTitle`, `DrawerTitle` and `FieldLegend`: an `id`, with the root's `aria-labelledby` set to it.
+- `DialogHeader` and `DrawerHeader` with `closeButton`: `commandfor` set to the dialog's `id`.
+- `CalloutIcon`: an empty `<svg aria-hidden="true"></svg>` first in the callout instead.
+
+In development, a `CalloutIcon`, `DialogTitle`, `DrawerTitle`, `TabsItem` or `TabsLabel` that misses it warns, and so does a header's close button with no dialog to close.
+
 ### Server runtime
 
 Runs on Node 22.12 or later, Deno and Bun. On Cloudflare, enable `nodejs_compat`.
@@ -1457,6 +1469,8 @@ Vue needs the TypeScript version `vue-tsc` supports, since it checks the `.vue` 
 ### How to use
 
 A [Field](https://opui.dev/vue/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and bind it with `v-model` like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
+
+A `Checkbox`, `Radio`, `Switch`, `Rating`, `Tabs`, `ToggleButton` or `ToggleGroup` binds its value with `v-model` or `:model-value`. Without either, the native element keeps its state, like an unbound input, and `@update:model-value` never fires: listen for the native `@change` instead.
 
 ### Reaching the element
 

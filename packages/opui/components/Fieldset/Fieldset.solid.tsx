@@ -30,7 +30,7 @@ export default function Fieldset(props: Props) {
         aria-labelledby={legendId()}
         class={["ui-fieldset", props.class]}
         role={role()}
-        {...defined(rest as object)}
+        {...defined(rest)}
       >
         {props.children}
       </Tag>

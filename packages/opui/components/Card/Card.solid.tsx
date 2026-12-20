@@ -29,7 +29,7 @@ export default function Card(props: Props) {
         props.variant && props.variant !== "plain" && `ui-${props.variant}`,
         props.class,
       ]}
-      {...(rest as object)}
+      {...rest}
     >
       {props.children}
     </Tag>

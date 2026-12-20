@@ -9,7 +9,7 @@ export default function CardHeader(props: Props) {
   const Tag = dynamic(tag)
 
   return (
-    <Tag class={["ui-header", props.class]} {...(rest as object)}>
+    <Tag class={["ui-header", props.class]} {...rest}>
       {props.children}
     </Tag>
   )

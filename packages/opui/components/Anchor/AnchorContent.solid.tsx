@@ -20,7 +20,7 @@ export default function AnchorContent(props: Props) {
       class={["ui-floating", props.class]}
       id={props.id}
       popover={props.popover}
-      {...(rest as object)}
+      {...rest}
     >
       {props.children}
     </Tag>

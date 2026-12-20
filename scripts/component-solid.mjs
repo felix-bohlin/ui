@@ -195,6 +195,17 @@ const solidFile = (component, resolvedSlots) => {
       accessors.add(name)
     }
   }
+  const omitted = [
+    ...[
+      ...props.map(({ prop }) => prop),
+      ...model.props.added,
+      ...(hydrating.size ? ["ref"] : []),
+    ]
+      .filter((key, index, keys) => keys.indexOf(key) === index)
+      .toSorted(byName),
+    ...slotOrder(slots).map((slot) => slotProp(slot)),
+  ]
+  const restIsProps = !!rest && omitted.length === 0
   const stringSlotProps = new Set(stringSlots.map(({ prop }) => prop))
   const slotAccess = (prop) =>
     resolvedSlots.has(prop) ? resolvedRead(prop) : slotRead(prop)
@@ -212,6 +223,7 @@ const solidFile = (component, resolvedSlots) => {
       ...tagConsts.map(({ name }) => [name, call(lowered(name))]),
       ...[...accessors].map((name) => [name, call(name)]),
       ...trimmedSlots.map(({ local, slot }) => [local, access(slotProp(slot))]),
+      ...(restIsProps ? [[rest, "props"]] : []),
       ...model.rename,
     ])
   const rename = renameWith(slotAccess)
@@ -297,20 +309,10 @@ const solidFile = (component, resolvedSlots) => {
       element.attributes.filter((entry) => entry.code !== undefined),
     ),
   ]
-  const omitted = [
-    ...[
-      ...props.map(({ prop }) => prop),
-      ...model.props.added,
-      ...(hydrating.size ? ["ref"] : []),
-    ]
-      .filter((key, index, keys) => keys.indexOf(key) === index)
-      .toSorted(byName),
-    ...slotOrder(slots).map((slot) => slotProp(slot)),
-  ]
   const accessorLines = new Map()
   const whole = wholeRest(component)
   const body = [
-    ...(rest && !whole
+    ...(rest && !whole && !restIsProps
       ? [
           declaration(
             rest,
@@ -464,11 +466,11 @@ const solidFile = (component, resolvedSlots) => {
     if (entry.kind === "spread") {
       const cast =
         entry.code === rest &&
-        (node.variable ||
-          entry.condition !== undefined ||
+        (entry.condition !== undefined ||
           (!!entry.cast && !node.component && !node.custom) ||
           (!node.component &&
             !node.custom &&
+            !node.variable &&
             !!element &&
             node.tag !== element))
       const spread = cast

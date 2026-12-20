@@ -200,6 +200,14 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("a rest that omits nothing spreads the props in Solid", async () => {
+    const ports = await compile(
+      `---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n---\n\n<button {...rest}>\n  <span>Pick</span>\n</button>\n`,
+    )
+    expect(ports["solid.tsx"]).not.toContain("omit")
+    expect(ports["solid.tsx"]).toContain("<button {...props}>")
+  })
+
   test("a variable tag with a default and a rest cast", async () => {
     const ports = await compile(
       `---\nimport type { Props } from "./types.astro"\nimport { cx } from "../cx"\n\nconst { as: Tag = "fieldset", class: className, ...rest } = Astro.props\n---\n\n<Tag class={cx(["ui-sample", className])} role={Tag === "fieldset" ? undefined : "group"} {...rest}>\n  <slot />\n</Tag>\n`,
@@ -226,9 +234,7 @@ describe("the ports of a sample", () => {
     expect(ports["solid.tsx"]).toContain(
       '  const rest = omit(props, "as", "class", "children")\n  const tag = () => props.as || "fieldset"\n  const Tag = dynamic(tag)\n  const role = () => (tag() === "fieldset" ? undefined : "group")\n',
     )
-    expect(ports["solid.tsx"]).toContain(
-      "role={role()}\n      {...defined(rest as object)}",
-    )
+    expect(ports["solid.tsx"]).toContain("role={role()} {...defined(rest)}>")
   })
 
   test("a const that reads a derived variable tag is an accessor in Solid", async () => {

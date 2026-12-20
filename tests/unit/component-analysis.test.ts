@@ -224,7 +224,7 @@ describe("what a component declares and renders", () => {
     ])
   })
 
-  test("a custom element root is custom for the ports and the types, and a tag that can be one only for the ports", async () => {
+  test("a custom element root is custom for the ports and the types, and a tag that can be one only for the ports and the element types", async () => {
     const custom = await read(
       "const { class: className, ...rest } = Astro.props",
       '<opui-sample class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</opui-sample>',
@@ -233,6 +233,7 @@ describe("what a component declares and renders", () => {
       [custom.rootElements[0], undefined],
     ])
     expect(custom.customTag).toBe("opui-sample")
+    expect(custom.elementTag).toBe("opui-sample")
     const callout = await readComponent(
       readFileSync("packages/opui/components/Callout/Callout.astro", "utf8"),
       "packages/opui/components/Callout/Callout.astro",
@@ -241,11 +242,18 @@ describe("what a component declares and renders", () => {
       [callout.rootElements[0], "closeButton"],
     ])
     expect(callout.customTag).toBe(undefined)
+    expect(callout.elementTag).toBe("opui-callout")
+    const sectioned = await read(
+      'const { class: className, open, ...rest } = Astro.props\nconst Root = open ? "opui-sample" : "section"',
+      '<Root class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</Root>',
+    )
+    expect(sectioned.elementTag).toBe(undefined)
     const plain = await read(
       "const { class: className, ...rest } = Astro.props",
       '<section class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</section>',
     )
     expect(plain.customRoots.size).toBe(0)
     expect(plain.customTag).toBe(undefined)
+    expect(plain.elementTag).toBe(undefined)
   })
 })

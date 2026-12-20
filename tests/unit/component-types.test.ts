@@ -489,6 +489,14 @@ test("a props type with one member per element takes a ref and a handler typed f
     as: "section"
     ref: (element: HTMLElement) => void
   }>().toExtend<CardSolid.Props>()
+  expectTypeOf<{
+    closeButton: true
+    ref: Ref<HTMLElement>
+  }>().toExtend<CalloutReact.Props>()
+  expectTypeOf<{
+    closeButton: true
+    ref: (element: HTMLElement) => void
+  }>().toExtend<CalloutSolid.Props>()
 })
 
 test("an event is on<Event> in React, on<event> in Svelte and an emit in Vue, with the element's event object", () => {

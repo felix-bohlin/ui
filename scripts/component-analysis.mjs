@@ -116,6 +116,26 @@ const customTagOf = ({ restOnRoot, rootElements }) => {
   return tags.length === 1 && tags[0].includes("-") ? tags[0] : undefined
 }
 
+const PLAIN_TAGS = new Set(["div", "span"])
+
+const elementTagOf = (component) => {
+  const custom = customTagOf(component)
+  const [root, ...others] = component.rootElements
+  if (custom || !component.restOnRoot || others.length || !root?.variable) {
+    return custom
+  }
+  const [tag, ...more] = customTagsOf(component, root)
+  const code = component.derived.find(({ name }) => name === root.tag)?.code
+  const literals = [...(code ?? "").matchAll(/(["'`])([a-z][\w-]*)\1/g)].map(
+    ([, , literal]) => literal,
+  )
+  return tag &&
+    !more.length &&
+    literals.every((literal) => literal === tag || PLAIN_TAGS.has(literal))
+    ? tag
+    : undefined
+}
+
 export const valuesIn = (nodes) =>
   nodes.flatMap((node) => {
     if (node.type === "expression") return [node]
@@ -307,6 +327,7 @@ export const analyse = (component) => {
     ...component,
     customRoots: customRootsOf(component),
     customTag: customTagOf(component),
+    elementTag: elementTagOf(component),
     declared: new Set([
       ...props.map(({ local }) => local),
       ...derived.map(({ name }) => name),

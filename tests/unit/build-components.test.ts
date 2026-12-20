@@ -40,7 +40,7 @@ const astro = (body: string, frontmatter = "", name = "Sample") =>
   `---\nimport type { ${name === "Sample" ? "Props" : `${name}Props as Props`} } from "./types.astro"\n${frontmatter}\nconst { class: className, ...rest } = Astro.props\n---\n\n${body}\n`
 
 type SampleFacts = {
-  customTag?: string
+  elementTag?: string
   model?: Record<string, unknown>
   props?: string[]
   slots?: string[]
@@ -2692,7 +2692,10 @@ describe("toTypes", () => {
       },
       {
         Sample: { slots: ["default"] },
-        SampleTag: { customTag: "opui-sample", slots: ["end", "label", "top"] },
+        SampleTag: {
+          elementTag: "opui-sample",
+          slots: ["end", "label", "top"],
+        },
       },
     )
     expect(types.react).toContain(
@@ -2885,7 +2888,7 @@ describe("toTypes", () => {
         astro: simple,
         base: `${base}\nexport type Events = {\n  close: Event\n}\n`,
       },
-      { Sample: { customTag: "opui-sample", slots: ["default"] } },
+      { Sample: { elementTag: "opui-sample", slots: ["default"] } },
     )
     expect(svelte).toContain(
       'export type Props = Base.Props & { onclose?: ((event: Base.Events["close"]) => void) | undefined } & Omit<SvelteHTMLElements["opui-sample"], "onclose">',

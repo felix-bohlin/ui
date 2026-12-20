@@ -573,6 +573,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `Callout` severity icons use a lighter palette step in dark mode, so they reach 3:1 against the callout.
 - `Callout` with `variant="tonal"` no longer renders `.ui-tonal`, a class without a rule.
 - `Callout` icon offset scales with the font size.
+- `Callout` types its root as `opui-callout` in React, Solid and Svelte, so a `ref` takes an `HTMLElement` and the props take the element's attributes, also with `closeButton`.
 - `Card` wraps long words.
 - `Card` actions line up a plain last button with the content, and no longer pull a filled or outlined last button to the edge.
 - `Card` actions keep the edge padding for a text button with extra classes.

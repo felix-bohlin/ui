@@ -5,7 +5,7 @@ import type { Snippet } from "svelte"
 export type Props = Base.Props &
   Base.Slots<Snippet> & {
     ondismiss?: ((event: Base.Events["dismiss"]) => void) | undefined
-  } & SvelteHTMLElements["div"]
+  } & Omit<SvelteHTMLElements["opui-callout"], "ondismiss">
 
 export type CalloutActionsProps = Base.CalloutActionsProps &
   SvelteHTMLElements["div"]

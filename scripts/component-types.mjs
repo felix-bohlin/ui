@@ -740,7 +740,7 @@ export const toTypes = (types, components) => {
       const model = isProps ? modelOf(component) : undefined
       const slots = isProps ? componentNamed(component)?.slots : undefined
       const strings = isProps ? stringSlotKeys(name) : []
-      const tag = isProps ? componentNamed(component)?.customTag : undefined
+      const tag = isProps ? componentNamed(component)?.elementTag : undefined
       const known = keysOf(types, name)
       const bound = isProps ? bindingNamed(component)[framework].props : {}
       const extras = (bound.bound ?? [])

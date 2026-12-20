@@ -45,7 +45,7 @@ import {
             <path
               fill="currentColor"
               d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">New task</span>
         </Button>
       </div>
@@ -56,7 +56,7 @@ import {
         class="ui-layout-column ui-gap-small kanban-column"
       >
         <div class="ui-layout-row ui-gap-small kanban-column-header">
-          <span class="ui-swatch ui-neutral"></span>
+          <span class="ui-swatch ui-neutral" />
           <h2 class="ui-h6" id="kanban-board-todo-heading">To do</h2>
           <span class="ui-caption ui-tabular-nums">3</span>
           <Button
@@ -73,10 +73,7 @@ import {
               height="24"
               viewBox="0 0 24 24"
             >
-              <path
-                fill="currentColor"
-                d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
-              ></path>
+              <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" />
             </svg>
           </Button>
         </div>
@@ -92,7 +89,7 @@ import {
                     variant="outlined"
                   >
                     <template #start>
-                      <span class="ui-swatch ui-info"></span>
+                      <span class="ui-swatch ui-info" />
                     </template>
                   </Chip>
                 </div>
@@ -115,7 +112,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14z"
-                      ></path>
+                      />
                     </svg>
                     <span class="ui-sr-only">Due</span>
                     <time datetime="2026-10-14">14 Oct</time>
@@ -136,7 +133,7 @@ import {
                     variant="outlined"
                   >
                     <template #start>
-                      <span class="ui-swatch ui-success"></span>
+                      <span class="ui-swatch ui-success" />
                     </template>
                   </Chip>
                   <Chip
@@ -146,7 +143,7 @@ import {
                     variant="outlined"
                   >
                     <template #start>
-                      <span class="ui-swatch ui-warning"></span>
+                      <span class="ui-swatch ui-warning" />
                     </template>
                   </Chip>
                 </div>
@@ -169,7 +166,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14z"
-                      ></path>
+                      />
                     </svg>
                     <span class="ui-sr-only">Due</span>
                     <time datetime="2026-10-16">16 Oct</time>
@@ -190,7 +187,7 @@ import {
                     variant="outlined"
                   >
                     <template #start>
-                      <span class="ui-swatch ui-critical"></span>
+                      <span class="ui-swatch ui-critical" />
                     </template>
                   </Chip>
                 </div>
@@ -213,7 +210,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14z"
-                      ></path>
+                      />
                     </svg>
                     <span class="ui-sr-only">Due</span>
                     <time datetime="2026-10-17">17 Oct</time>
@@ -235,7 +232,7 @@ import {
             <path
               fill="currentColor"
               d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Add a task</span>
         </Button>
       </section>
@@ -244,7 +241,7 @@ import {
         class="ui-layout-column ui-gap-small kanban-column"
       >
         <div class="ui-layout-row ui-gap-small kanban-column-header">
-          <span class="ui-swatch ui-info"></span>
+          <span class="ui-swatch ui-info" />
           <h2 class="ui-h6" id="kanban-board-progress-heading">In progress</h2>
           <span class="ui-caption ui-tabular-nums">2</span>
           <Button
@@ -261,10 +258,7 @@ import {
               height="24"
               viewBox="0 0 24 24"
             >
-              <path
-                fill="currentColor"
-                d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
-              ></path>
+              <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" />
             </svg>
           </Button>
         </div>
@@ -280,7 +274,7 @@ import {
                     variant="outlined"
                   >
                     <template #start>
-                      <span class="ui-swatch ui-success"></span>
+                      <span class="ui-swatch ui-success" />
                     </template>
                   </Chip>
                   <Chip
@@ -293,7 +287,7 @@ import {
                       <span
                         class="ui-swatch"
                         style="--_swatch-bg-color: var(--ui-primary)"
-                      ></span>
+                      />
                     </template>
                   </Chip>
                 </div>
@@ -316,7 +310,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14z"
-                      ></path>
+                      />
                     </svg>
                     <span class="ui-sr-only">Overdue, was due</span>
                     <time datetime="2026-10-07">7 Oct</time>
@@ -334,7 +328,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2"
-                      ></path>
+                      />
                     </svg>
                     5 <span class="ui-sr-only">comments</span>
                   </span>
@@ -357,7 +351,7 @@ import {
                     variant="outlined"
                   >
                     <template #start>
-                      <span class="ui-swatch ui-info"></span>
+                      <span class="ui-swatch ui-info" />
                     </template>
                   </Chip>
                 </div>
@@ -380,7 +374,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"
-                      ></path>
+                      />
                     </svg>
                     <span class="ui-sr-only">Subtasks done:</span>
                     18/42
@@ -397,7 +391,7 @@ import {
         class="ui-layout-column ui-gap-small kanban-column"
       >
         <div class="ui-layout-row ui-gap-small kanban-column-header">
-          <span class="ui-swatch ui-warning"></span>
+          <span class="ui-swatch ui-warning" />
           <h2 class="ui-h6" id="kanban-board-review-heading">In review</h2>
           <span class="ui-caption ui-tabular-nums">1</span>
           <Button
@@ -414,10 +408,7 @@ import {
               height="24"
               viewBox="0 0 24 24"
             >
-              <path
-                fill="currentColor"
-                d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
-              ></path>
+              <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" />
             </svg>
           </Button>
         </div>
@@ -433,7 +424,7 @@ import {
                     variant="outlined"
                   >
                     <template #start>
-                      <span class="ui-swatch ui-success"></span>
+                      <span class="ui-swatch ui-success" />
                     </template>
                   </Chip>
                 </div>
@@ -456,7 +447,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14z"
-                      ></path>
+                      />
                     </svg>
                     <span class="ui-sr-only">Due</span>
                     <time datetime="2026-10-09">9 Oct</time>
@@ -474,7 +465,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2"
-                      ></path>
+                      />
                     </svg>
                     12 <span class="ui-sr-only">comments</span>
                   </span>
@@ -490,7 +481,7 @@ import {
         class="ui-layout-column ui-gap-small kanban-column"
       >
         <div class="ui-layout-row ui-gap-small kanban-column-header">
-          <span class="ui-swatch ui-success"></span>
+          <span class="ui-swatch ui-success" />
           <h2 class="ui-h6" id="kanban-board-done-heading">Done</h2>
           <span class="ui-caption ui-tabular-nums">2</span>
         </div>
@@ -509,7 +500,7 @@ import {
                       <span
                         class="ui-swatch"
                         style="--_swatch-bg-color: var(--ui-primary)"
-                      ></span>
+                      />
                     </template>
                   </Chip>
                 </div>
@@ -538,7 +529,7 @@ import {
                     variant="outlined"
                   >
                     <template #start>
-                      <span class="ui-swatch ui-neutral"></span>
+                      <span class="ui-swatch ui-neutral" />
                     </template>
                   </Chip>
                 </div>

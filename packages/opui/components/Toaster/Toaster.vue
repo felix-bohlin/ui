@@ -32,8 +32,8 @@ if (DEV) warnMissingId("Toaster", id)
     role="region"
     v-bind="defined(attrs)"
   >
-    <ol popover="manual"></ol>
-    <div class="ui-sr-only" role="status"></div>
-    <div class="ui-sr-only" role="alert"></div>
+    <ol popover="manual" />
+    <div class="ui-sr-only" role="status" />
+    <div class="ui-sr-only" role="alert" />
   </component>
 </template>

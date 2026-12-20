@@ -16,6 +16,6 @@ if (DEV) warnOutsideParent("DialogTitle", !dialog && !id)
 
 <template>
   <h2 :id="dialog?.titleId ?? id">
-    <slot></slot>
+    <slot />
   </h2>
 </template>

@@ -21,7 +21,7 @@ import { Avatar, Card, CardContent, Message, MessageList } from "opui-css/vue"
             <path
               fill="currentColor"
               d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"
-            ></path>
+            />
           </svg>
           <div>
             <a class="ui-link" href="#attachments">Slap-break-of-doom.pdf</a>
@@ -44,7 +44,7 @@ import { Avatar, Card, CardContent, Message, MessageList } from "opui-css/vue"
             <path
               fill="currentColor"
               d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"
-            ></path>
+            />
           </svg>
           <div>
             <a class="ui-link" href="#attachments">Encore-setlist.pdf</a>

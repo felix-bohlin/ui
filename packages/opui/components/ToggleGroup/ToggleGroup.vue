@@ -64,6 +64,6 @@ provide(ToggleGroupKey, reactive({ bound, groupName, inputType, value: model }))
     :role="role ?? (multiple ? 'group' : 'radiogroup')"
     v-bind="defined(attrs)"
   >
-    <slot></slot>
+    <slot />
   </div>
 </template>

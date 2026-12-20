@@ -7,9 +7,8 @@
   {%- set grouped = opui.isSelected(parent.value, props.value) -%}
   {{- opui.warnOutsideParent("TabsItem", not parent and not props.name) -}}
   {{- opui.warnGroupedChecked("TabsItem", grouped, props.checked, "Tabs") -}}
-  {%- set checked = grouped if grouped != none else props.checked -%}
   <input
-    {%- if checked %} checked{% endif %}
+    {%- if (grouped if grouped != none else props.checked) %} checked{% endif %}
     class="ui-input
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     id="{{ tabId }}"

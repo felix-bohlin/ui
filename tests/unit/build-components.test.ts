@@ -97,7 +97,7 @@ describe("the ports of a sample", () => {
       '<script lang="ts">\n  import type { Props } from "./types.svelte"\n\n  let {\n    class: className,\n\n    // Snippets\n    children,\n    ...rest\n  }: Props = $props()\n</script>\n\n<div class={["ui-sample", className]} {...rest}>\n  {@render children?.()}\n</div>\n',
     )
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport type { Props, Slots } from "./types.vue-props"\n\ndefineProps<Props>()\ndefineSlots<Slots>()\n</script>\n\n<template>\n  <div class="ui-sample">\n    <slot></slot>\n  </div>\n</template>\n',
+      '<script setup lang="ts">\nimport type { Slots } from "./types.vue-props"\n\ndefineSlots<Slots>()\n</script>\n\n<template>\n  <div class="ui-sample">\n    <slot />\n  </div>\n</template>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { omit } from "solid-js"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "children")\n\n  return (\n    <div class={["ui-sample", props.class]} {...rest}>\n      {props.children}\n    </div>\n  )\n}\n',
@@ -200,12 +200,45 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("Vue writes a constant as a plain const, hyphenates the props it passes a component and self-closes an empty element", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\nimport Anchor from "../Anchor/Anchor.astro"\nimport Badge from "../Badge/Badge.astro"\nimport { createId } from "../id"\n\nconst { area, ...rest } = Astro.props\n\nconst idOf = createId(Astro.locals)\nconst menuId = idOf("sample-menu")\n---\n\n<div {...rest}>\n  <Anchor positionArea={area} id={menuId}><span class="ui-sample"></span></Anchor>\n  <Badge hideLabel label="New" />\n</div>\n',
+    )
+    expect(ports.vue).toContain("const menuId = `sample-menu-${uid}`\n")
+    expect(ports.vue).not.toContain("computed")
+    expect(ports.vue).toContain(':position-area="area"')
+    expect(ports.vue).toContain("<Badge hide-label")
+    expect(ports.vue).toContain('<span class="ui-sample" />')
+    expect(ports.svelte).toContain('<span class="ui-sample"></span>')
+  })
+
+  test("Svelte wraps only a const that reads something reactive in $derived and takes a lone class object as it is", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\nimport { createId } from "../id"\n\nconst { open, ...rest } = Astro.props\n\nconst idOf = createId(Astro.locals)\nconst menuId = idOf("sample-menu")\nconst state = open ? "open" : "closed"\n---\n\n<div data-state={state} {...rest}>\n  <span class:list={[{ "ui-open": open }]} id={menuId} />\n</div>\n',
+    )
+    expect(ports.svelte).toContain("  const menuId = `sample-menu-${uid}`\n")
+    expect(ports.svelte).toContain(
+      '  const state = $derived(open ? "open" : "closed")\n',
+    )
+    expect(ports.svelte).toContain(
+      '<span class={{ "ui-open": open }} id={menuId}></span>',
+    )
+  })
+
+  test("a rest that omits nothing spreads the props in Solid", async () => {
+    const ports = await compile(
+      `---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n---\n\n<button {...rest}>\n  <span>Pick</span>\n</button>\n`,
+    )
+    expect(ports["solid.tsx"]).not.toContain("omit")
+    expect(ports["solid.tsx"]).toContain("<button {...props}>")
+  })
+
   test("a variable tag with a default and a rest cast", async () => {
     const ports = await compile(
       `---\nimport type { Props } from "./types.astro"\nimport { cx } from "../cx"\n\nconst { as: Tag = "fieldset", class: className, ...rest } = Astro.props\n---\n\n<Tag class={cx(["ui-sample", className])} role={Tag === "fieldset" ? undefined : "group"} {...rest}>\n  <slot />\n</Tag>\n`,
     )
     expect(ports["react.tsx"]).toContain(
-      'export default function Sample({ as, className, children, ...rest }: Props) {\n  const Tag = as || "fieldset"',
+      'export default function Sample({\n  as: Tag = "fieldset",\n  className,\n  children,\n  ...rest\n}: Props) {\n  return (',
     )
     expect(ports["react.tsx"]).toContain(
       'import type { HTMLAttributes } from "react"\n',
@@ -226,9 +259,7 @@ describe("the ports of a sample", () => {
     expect(ports["solid.tsx"]).toContain(
       '  const rest = omit(props, "as", "class", "children")\n  const tag = () => props.as || "fieldset"\n  const Tag = dynamic(tag)\n  const role = () => (tag() === "fieldset" ? undefined : "group")\n',
     )
-    expect(ports["solid.tsx"]).toContain(
-      "role={role()}\n      {...defined(rest as object)}",
-    )
+    expect(ports["solid.tsx"]).toContain("role={role()} {...defined(rest)}>")
   })
 
   test("a const that reads a derived variable tag is an accessor in Solid", async () => {
@@ -282,7 +313,9 @@ describe("the ports of a sample", () => {
     expect(ports.vue).toContain("<tbody>")
     expect(ports.vue).not.toContain("classAttrs")
     expect(ports.vue).not.toContain("inheritAttrs")
-    expect(ports["react.tsx"]).toContain("<tbody {...rest}>")
+    expect(ports["react.tsx"]).toContain(
+      "export default function Sample(props: Props) {\n  return <tbody {...props} />\n}",
+    )
   })
 
   test("conditions, ternaries, a named slot and a text expression", async () => {
@@ -301,7 +334,7 @@ describe("the ports of a sample", () => {
       '<script lang="ts">\n  import { defined } from "../attrs"\n  import { classAttrs } from "../cx"\n  import type { Props } from "./types.svelte"\n\n  let {\n    class: className,\n    label,\n    numeric,\n    sortable,\n\n    // Snippets\n    children,\n    endText,\n    ...rest\n  }: Props = $props()\n</script>\n\n<th\n  {...classAttrs([{ "ui-numeric": numeric }, className])}\n  data-sort={sortable ? "" : undefined}\n  {...defined(rest)}\n>\n  {#if sortable}\n    <button type="button">\n      {@render children?.()}\n    </button>\n  {:else}\n    {@render children?.()}\n  {/if}\n  {#if label}\n    <span class="ui-label">\n      {label}{@render endText?.()}\n    </span>\n  {/if}\n</th>\n',
     )
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport { useRestAttrs } from "../vue"\nimport { defined } from "../attrs"\nimport { classAttrs } from "../cx"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { label, numeric, sortable } = defineProps<Props>()\ndefineSlots<Slots>()\n\ndefineOptions({\n  inheritAttrs: false,\n})\n\nconst attrs = useRestAttrs()\n</script>\n\n<template>\n  <th\n    :data-sort="sortable ? \'\' : undefined"\n    v-bind="{\n      ...defined(attrs),\n      ...classAttrs([{ \'ui-numeric\': numeric }, $attrs.class]),\n    }"\n  >\n    <button v-if="sortable" type="button"><slot></slot></button>\n    <slot v-else></slot>{{ " "\n    }}<span v-if="label" class="ui-label"\n      >{{ label }}<slot name="end-text"></slot\n    ></span>\n  </th>\n</template>\n',
+      '<script setup lang="ts">\nimport { useRestAttrs } from "../vue"\nimport { defined } from "../attrs"\nimport { classAttrs } from "../cx"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { label, numeric, sortable } = defineProps<Props>()\ndefineSlots<Slots>()\n\ndefineOptions({\n  inheritAttrs: false,\n})\n\nconst attrs = useRestAttrs()\n</script>\n\n<template>\n  <th\n    :data-sort="sortable ? \'\' : undefined"\n    v-bind="{\n      ...defined(attrs),\n      ...classAttrs([{ \'ui-numeric\': numeric }, $attrs.class]),\n    }"\n  >\n    <button v-if="sortable" type="button"><slot /></button>\n    <slot v-else />{{ " "\n    }}<span v-if="label" class="ui-label"\n      >{{ label }}<slot name="end-text"\n    /></span>\n  </th>\n</template>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { children, omit } from "solid-js"\nimport { defined } from "../attrs"\nimport { cx } from "../cx"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(\n    props,\n    "class",\n    "label",\n    "numeric",\n    "sortable",\n    "children",\n    "endText",\n  )\n  const resolvedChildren = children(() => props.children)\n\n  return (\n    <th\n      class={cx([{ "ui-numeric": props.numeric }, props.class])}\n      data-sort={props.sortable ? "" : undefined}\n      {...defined(rest)}\n    >\n      {props.sortable ? (\n        <button type="button">{resolvedChildren()}</button>\n      ) : (\n        resolvedChildren()\n      )}{" "}\n      {props.label && (\n        <span class="ui-label">\n          {props.label}\n          {props.endText}\n        </span>\n      )}\n    </th>\n  )\n}\n',
@@ -319,7 +352,7 @@ describe("the ports of a sample", () => {
       '<script lang="ts">\n  import Button from "../Button/Button.svelte"\n  import { markerPath } from "./icons"\n  import { classAttrs } from "../cx"\n  import type { Props } from "./types.svelte"\n\n  let {\n    class: className,\n\n    // Snippets\n    children,\n    marker,\n    ...rest\n  }: Props = $props()\n</script>\n\n<summary {...classAttrs(className)} {...rest}>\n  {@render children?.()}{" "}{#if marker}\n    {@render marker()}\n  {:else}\n    <svg aria-hidden="true">\n      <path d={markerPath} />\n    </svg>\n  {/if}\n  <Button round size="small">Close</Button>\n</summary>\n',
     )
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport Button from "../Button/Button.vue"\nimport { markerPath } from "./icons"\nimport type { Props, Slots } from "./types.vue-props"\n\ndefineProps<Props>()\ndefineSlots<Slots>()\n</script>\n\n<template>\n  <summary>\n    <slot></slot>{{ " " }}<slot v-if="$slots.marker" name="marker"></slot>\n    <svg v-else aria-hidden="true"><path :d="markerPath" /></svg>{{ " "\n    }}<Button round size="small">Close</Button>\n  </summary>\n</template>\n',
+      '<script setup lang="ts">\nimport Button from "../Button/Button.vue"\nimport { markerPath } from "./icons"\nimport type { Slots } from "./types.vue-props"\n\ndefineSlots<Slots>()\n</script>\n\n<template>\n  <summary>\n    <slot />{{ " " }}<slot v-if="$slots.marker" name="marker" />\n    <svg v-else aria-hidden="true"><path :d="markerPath" /></svg>{{ " "\n    }}<Button round size="small">Close</Button>\n  </summary>\n</template>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { children, omit } from "solid-js"\nimport Button from "../Button/Button.solid"\nimport { markerPath } from "./icons"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "children", "marker")\n  const resolvedMarker = children(() => props.marker)\n\n  return (\n    <summary class={props.class} {...rest}>\n      {props.children}{" "}\n      {resolvedMarker() === undefined ? (\n        <svg aria-hidden="true">\n          <path d={markerPath} />\n        </svg>\n      ) : (\n        resolvedMarker()\n      )}{" "}\n      <Button round size="small">\n        Close\n      </Button>\n    </summary>\n  )\n}\n',
@@ -336,9 +369,10 @@ describe("the ports of a sample", () => {
       "SampleSummary",
     )
     expect(ports.vue).toContain(
-      'import type {\n  SampleSummaryProps as Props,\n  SampleSummarySlots,\n} from "./types.vue-props"',
+      'import type { SampleSummarySlots } from "./types.vue-props"\n',
     )
     expect(ports.vue).toContain("defineSlots<SampleSummarySlots>()")
+    expect(ports.vue).not.toContain("defineProps")
   })
 
   test("a context read and a provide around the default slot", async () => {
@@ -352,7 +386,7 @@ describe("the ports of a sample", () => {
       '<script lang="ts">\n  import { setSampleContext } from "./context.svelte"\n  import { getFieldGroupContext } from "../FieldGroup/context.svelte"\n  import type { Props } from "./types.svelte"\n\n  let {\n    class: className,\n    name,\n\n    // Snippets\n    children,\n    ...rest\n  }: Props = $props()\n\n  const field = getFieldGroupContext()\n  setSampleContext({\n    get name() {\n      return name || field?.name\n    },\n    get open() {\n      return true\n    },\n  })\n</script>\n\n<div class={["ui-sample", className]} {...rest}>\n  {@render children?.()}\n</div>\n',
     )
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport { computed, inject, provide, reactive } from "vue"\nimport { SampleKey } from "./context.vue"\nimport { FieldGroupKey } from "../FieldGroup/context.vue"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { name } = defineProps<Props>()\ndefineSlots<Slots>()\n\nconst field = inject(FieldGroupKey, undefined)\n\nprovide(\n  SampleKey,\n  reactive({\n    name: computed(() => name || field?.name),\n    open: computed(() => true),\n  }),\n)\n</script>\n\n<template>\n  <div class="ui-sample">\n    <slot></slot>\n  </div>\n</template>\n',
+      '<script setup lang="ts">\nimport { computed, inject, provide, reactive } from "vue"\nimport { SampleKey } from "./context.vue"\nimport { FieldGroupKey } from "../FieldGroup/context.vue"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { name } = defineProps<Props>()\ndefineSlots<Slots>()\n\nconst field = inject(FieldGroupKey, undefined)\n\nprovide(\n  SampleKey,\n  reactive({\n    name: computed(() => name || field?.name),\n    open: computed(() => true),\n  }),\n)\n</script>\n\n<template>\n  <div class="ui-sample">\n    <slot />\n  </div>\n</template>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { omit } from "solid-js"\nimport { SampleContext } from "./context.solid"\nimport { useFieldGroupContext } from "../FieldGroup/context.solid"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "name", "children")\n  const field = useFieldGroupContext()\n\n  return (\n    <SampleContext\n      value={{\n        get name() {\n          return props.name || field?.name\n        },\n        get open() {\n          return true\n        },\n      }}\n    >\n      <div class={["ui-sample", props.class]} {...rest}>\n        {props.children}\n      </div>\n    </SampleContext>\n  )\n}\n',
@@ -465,7 +499,7 @@ describe("the ports of a sample", () => {
       '  const uid = $props.id()\n  const titleId = $derived(`${idProp || `sample-${uid}`}-title`)\n  const labelledBy = $derived(autoLabelledBy(rest, titleId))\n  if (DEV)\n    untrack(() => {\n      if (!labelledBy) {\n        warnMissingId("Sample", idProp)\n      }\n    })\n',
     )
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport { computed, useId } from "vue"\nimport { useRestAttrs } from "../vue"\nimport { autoLabelledBy } from "../id"\nimport { DEV, warnMissingId } from "../dev"\nimport { defined } from "../attrs"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { id: idProp } = defineProps<Props>()\ndefineSlots<Slots>()\n\ndefineOptions({\n  inheritAttrs: false,\n})\n\nconst attrs = useRestAttrs()\n\nconst uid = useId()\n\nconst titleId = computed(() => `${idProp || `sample-${uid}`}-title`)\n\nconst labelledBy = computed(() => autoLabelledBy(attrs.value, titleId.value))\n\nif (DEV && !labelledBy.value) {\n  warnMissingId("Sample", idProp)\n}\n</script>\n\n<template>\n  <section\n    :aria-labelledby="labelledBy"\n    :class="[\'ui-sample\', $attrs.class]"\n    :id="idProp"\n    v-bind="defined(attrs)"\n  >\n    <slot></slot>\n  </section>\n</template>\n',
+      '<script setup lang="ts">\nimport { computed, useId } from "vue"\nimport { useRestAttrs } from "../vue"\nimport { autoLabelledBy } from "../id"\nimport { DEV, warnMissingId } from "../dev"\nimport { defined } from "../attrs"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { id: idProp } = defineProps<Props>()\ndefineSlots<Slots>()\n\ndefineOptions({\n  inheritAttrs: false,\n})\n\nconst attrs = useRestAttrs()\n\nconst uid = useId()\n\nconst titleId = computed(() => `${idProp || `sample-${uid}`}-title`)\n\nconst labelledBy = computed(() => autoLabelledBy(attrs.value, titleId.value))\n\nif (DEV && !labelledBy.value) {\n  warnMissingId("Sample", idProp)\n}\n</script>\n\n<template>\n  <section\n    :aria-labelledby="labelledBy"\n    :class="[\'ui-sample\', $attrs.class]"\n    :id="idProp"\n    v-bind="defined(attrs)"\n  >\n    <slot />\n  </section>\n</template>\n',
     )
     expect(ports["solid.tsx"]).toContain(
       '  const uid = createUniqueId()\n  const titleId = () => `${props.id || `sample-${uid}`}-title`\n  const labelledBy = () => autoLabelledBy(rest, titleId())\n  if (DEV)\n    untrack(() => {\n      if (!labelledBy()) {\n        warnMissingId("Sample", props.id)\n      }\n    })\n',
@@ -543,7 +577,7 @@ describe("the ports of a sample", () => {
       '<span className="ui-label">{label}</span>\n      <input type="range" />\n      {children}\n',
     )
     expect(ports.vue).toContain(
-      '<span class="ui-label">{{ label }}</span>\n    <input type="range" />\n    <slot></slot>\n',
+      '<span class="ui-label">{{ label }}</span>\n    <input type="range" />\n    <slot />\n',
     )
   })
 
@@ -575,7 +609,7 @@ describe("the ports of a sample", () => {
       '  {#if end}\n    <span class="ui-end">\n      {@render end()}\n    </span>\n  {/if}\n  {#if label}\n    <b>\n      {@render start?.()}\n    </b>\n  {/if}\n',
     )
     expect(ports.vue).toContain(
-      '<span v-if="$slots.end" class="ui-end"><slot name="end"></slot></span\n    >{{ " " }}<b v-if="label"><slot name="start"></slot></b>',
+      '<span v-if="$slots.end" class="ui-end"><slot name="end" /></span>{{ " "\n    }}<b v-if="label"><slot name="start" /></b>',
     )
   })
 
@@ -626,9 +660,7 @@ describe("the ports of a sample", () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>\n    {label}\n    <slot name="label" />\n  </b>\n</p>\n',
     )
-    expect(ports.vue).toContain(
-      '{{ label }}{{ " " }}<slot name="label"></slot>',
-    )
+    expect(ports.vue).toContain('{{ label }}{{ " " }}<slot name="label" />')
     expect(ports["react.tsx"]).toContain("<b>{label}</b>")
     expect(ports["solid.tsx"]).toContain("<b>{props.label}</b>")
     expect(ports.svelte).toContain("<b>\n    {@render content(label)}\n  </b>")
@@ -670,7 +702,7 @@ describe("the ports of a sample", () => {
       '<pre class={["ui-sample", className]} {...rest}><b>{label}</b>{" "}<i\n    >{@render children?.()}</i\n  ></pre>',
     )
     expect(ports.vue).toContain(
-      '<pre class="ui-sample"><b>{{ label }}</b>{{ " " }}<i><slot></slot></i></pre>',
+      '<pre class="ui-sample"><b>{{ label }}</b>{{ " " }}<i><slot /></i></pre>',
     )
     expect(ports["solid.tsx"]).toContain(
       '<pre class={["ui-sample", props.class]} {...rest}>\n      <b>{props.label}</b> <i>{props.children}</i>\n    </pre>',
@@ -700,7 +732,7 @@ describe("the ports of a sample", () => {
       '<script lang="ts">\n  import "../../elements/sample.js"\n  import { defined } from "../attrs"\n  import type { Props } from "./types.svelte"\n\n  let {\n    class: className,\n    label,\n\n    // Snippets\n    children,\n    ...rest\n  }: Props = $props()\n</script>\n\n<opui-sample\n  class={["ui-sample", className]}\n  data-label={label}\n  {...defined(rest)}\n>\n  {@render children?.()}\n  <span class="ui-sr-only" role="status"></span>\n</opui-sample>\n',
     )
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport "../../elements/sample.js"\nimport { useRestAttrs } from "../vue"\nimport { defined } from "../attrs"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { label } = defineProps<Props>()\ndefineSlots<Slots>()\n\ndefineOptions({\n  inheritAttrs: false,\n})\n\nconst attrs = useRestAttrs()\n</script>\n\n<template>\n  <component\n    is="opui-sample"\n    :class="[\'ui-sample\', $attrs.class]"\n    :data-label="label"\n    v-bind="defined(attrs)"\n  >\n    <slot></slot>{{ " " }}<span class="ui-sr-only" role="status"></span>\n  </component>\n</template>\n',
+      '<script setup lang="ts">\nimport "../../elements/sample.js"\nimport { useRestAttrs } from "../vue"\nimport { defined } from "../attrs"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { label } = defineProps<Props>()\ndefineSlots<Slots>()\n\ndefineOptions({\n  inheritAttrs: false,\n})\n\nconst attrs = useRestAttrs()\n</script>\n\n<template>\n  <component\n    is="opui-sample"\n    :class="[\'ui-sample\', $attrs.class]"\n    :data-label="label"\n    v-bind="defined(attrs)"\n  >\n    <slot />{{ " " }}<span class="ui-sr-only" role="status" />\n  </component>\n</template>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { omit } from "solid-js"\nimport "../../elements/sample.js"\nimport { defined } from "../attrs"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "label", "children")\n\n  return (\n    <opui-sample\n      class={["ui-sample", props.class]}\n      data-label={props.label}\n      {...defined(rest)}\n    >\n      {props.children} <span class="ui-sr-only" role="status" />\n    </opui-sample>\n  )\n}\n',
@@ -715,9 +747,7 @@ describe("the ports of a sample", () => {
       '<div class={["ui-sample", className]}>\n  {#key value == null}\n    <progress {value} {...rest}></progress>\n  {/key}\n</div>\n',
     )
     expect(ports["react.tsx"]).toContain("<progress value={value} {...rest} />")
-    expect(ports.vue).toContain(
-      '<progress :value="value" v-bind="attrs"></progress>',
-    )
+    expect(ports.vue).toContain('<progress :value="value" v-bind="attrs" />')
   })
 
   test("two element scripts are two imports in React", async () => {
@@ -755,7 +785,7 @@ describe("the ports of a sample", () => {
       '<opui-sample\n  class={["ui-sample", className]}\n  data-hydrating=""\n  {@attach hydrated}\n  {...rest}\n>',
     )
     expect(port(".vue")).toContain(
-      'import type { Props, Emits, Slots } from "./types.vue-props"\n\ndefineProps<Props>()\ndefineSlots<Slots>()\nconst emit = defineEmits<Emits>()\n',
+      'import type { Emits, Slots } from "./types.vue-props"\n\ndefineSlots<Slots>()\nconst emit = defineEmits<Emits>()\n',
     )
     expect(port(".vue")).toContain('import { vHydrated } from "../vue"\n')
     expect(port(".vue")).toContain(
@@ -927,24 +957,26 @@ describe("the ports of a sample", () => {
     expect(ports.svelte).toContain(
       '<span class="ui-sr-only" role="status"></span>',
     )
-    expect(ports.vue).toContain(
-      '<span class="ui-sr-only" role="status"></span>',
-    )
+    expect(ports.vue).toContain('<span class="ui-sr-only" role="status" />')
     expect(ports["solid.tsx"]).toContain(
       '<span class="ui-sr-only" role="status" />',
     )
   })
 
-  test("mergeStyle merges into an object in React and binds through styleAttrs in Vue", async () => {
+  test("mergeStyle with the style prop merges through styleObject in React and binds through styleAttrs in Vue", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\nimport { mergeStyle } from "../style"\n\nconst { class: className, style, width, ...rest } = Astro.props\n---\n\n<col class:list={[className]} style={mergeStyle({ width }, style)} {...rest} />\n',
     )
     expect(ports["react.tsx"]).toContain(
-      "style={mergeStyle({ width }, style ?? {})}",
+      "style={styleObject({ width }, style)}",
     )
+    expect(ports["react.tsx"]).toContain(
+      'import { styleObject } from "../style"\n',
+    )
+    expect(ports["react.tsx"]).not.toContain("mergeStyle")
     expect(ports.svelte).toContain("style={mergeStyle({ width }, style)}")
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport { mergeStyle, styleAttrs } from "../style"\nimport type { Props } from "./types.vue-props"\n\nconst { width } = defineProps<Props>()\n</script>\n\n<template>\n  <col v-bind="styleAttrs(mergeStyle({ width }, {}))" />\n</template>\n',
+      '<script setup lang="ts">\nimport { styleAttrs, styleObject } from "../style"\nimport type { Props } from "./types.vue-props"\n\nconst { width } = defineProps<Props>()\n</script>\n\n<template>\n  <col v-bind="styleAttrs(styleObject({ width }))" />\n</template>\n',
     )
   })
 
@@ -999,7 +1031,7 @@ describe("the ports of a sample", () => {
       '{#each items as { href, label, ...itemRest }, index (index)}\n    {@const Tag = href ? "a" : "span"}\n    <li>\n      <svelte:element this={Tag} {href} {...itemRest}>{label}</svelte:element>\n    </li>\n  {/each}',
     )
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { items } = defineProps<Props>()\ndefineSlots<Slots>()\n</script>\n\n<template>\n  <ul class="ui-sample">\n    <li v-for="({ href, label, ...itemRest }, index) in items" :key="index">\n      <component :is="href ? \'a\' : \'span\'" :href="href" v-bind="itemRest">{{\n        label\n      }}</component>\n    </li>\n    <slot></slot>\n  </ul>\n</template>\n',
+      '<script setup lang="ts">\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { items } = defineProps<Props>()\ndefineSlots<Slots>()\n</script>\n\n<template>\n  <ul class="ui-sample">\n    <li v-for="({ href, label, ...itemRest }, index) in items" :key="index">\n      <component :is="href ? \'a\' : \'span\'" :href="href" v-bind="itemRest">{{\n        label\n      }}</component>\n    </li>\n    <slot />\n  </ul>\n</template>\n',
     )
     expect(ports["solid.tsx"]).toContain(
       '      <For each={props.items} keyed={false}>\n        {(item) => {\n          const itemRest = () => omit(item(), "href", "label")\n          const tag = () => (item().href ? "a" : "span")\n          const Tag = dynamic(tag)\n          return (\n            <li>\n              <Tag href={item().href} {...itemRest()}>\n                {item().label}\n              </Tag>\n',
@@ -1077,6 +1109,26 @@ describe("the ports of a sample", () => {
     )
     expect(ports["solid.tsx"]).toContain(
       "<For each={items} keyed={false}>\n        {(item, step) => <li value={step + 1}>{item()}</li>}\n      </For>",
+    )
+  })
+
+  test("a map callback without an index keys by a name that leaves the index of the loop around it readable", async () => {
+    const ports = await compile(
+      astro(
+        '<div class:list={["ui-sample", className]} {...rest}>\n  {items.map((row, index) => <ol>{row.map((cell) => <li data-row={index}>{cell}</li>)}</ol>)}\n</div>',
+      ),
+    )
+    expect(ports["react.tsx"]).toContain(
+      "{row.map((cell, cellIndex) => (\n            <li key={cellIndex} data-row={index}>",
+    )
+    expect(ports.svelte).toContain(
+      "{#each row as cell, cellIndex (cellIndex)}\n        <li data-row={index}>",
+    )
+    expect(ports.vue).toContain(
+      '<li v-for="(cell, cellIndex) in row" :key="cellIndex" :data-row="index">',
+    )
+    expect(ports["solid.tsx"]).toContain(
+      "{(cell) => <li data-row={index}>{cell()}</li>}",
     )
   })
 
@@ -1253,13 +1305,26 @@ describe("the ports of a sample", () => {
     expect(read["solid.tsx"]).toContain('omit(props, "label", "children")')
   })
 
-  test("Vue and Solid alias a derived value whose whole value is another, and Vue leaves out a style the attrs it spreads already carry", async () => {
+  test("the createIds base takes the name of the const that calls it bare, Vue and Solid alias a derived value whose whole value is another, and Vue leaves out a style the attrs it spreads already carry", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\nimport { createIds } from "../id"\n\nconst { "aria-label": ariaLabel, id, style, ...rest } = Astro.props\n\nconst ids = createIds(Astro.locals, "sample", id)\nconst inputId = ids()\n---\n\n<fieldset style={style} {...rest}>\n  <input aria-label={ariaLabel} id={inputId} />\n</fieldset>\n',
     )
-    expect(ports["solid.tsx"]).toContain("const inputId = base\n")
-    expect(ports["vue"]).toContain("const inputId = base\n")
-    expect(ports["svelte"]).toContain("const inputId = $derived(base)")
+    expect(ports["solid.tsx"]).toContain(
+      "const inputId = () => props.id || `sample-${uid}`\n",
+    )
+    expect(ports["vue"]).toContain(
+      "const inputId = computed(() => id || `sample-${uid}`)\n",
+    )
+    expect(ports["svelte"]).toContain(
+      "const inputId = $derived(id || `sample-${uid}`)",
+    )
+    expect(ports["svelte"]).not.toContain("base")
+    const aliased = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { name, ...rest } = Astro.props\n\nconst groupName = name || "sample"\nconst inputName = groupName\n---\n\n<fieldset {...rest}>\n  <input name={inputName} />\n  <output name={groupName} />\n</fieldset>\n',
+    )
+    expect(aliased["solid.tsx"]).toContain("const inputName = groupName\n")
+    expect(aliased["vue"]).toContain("const inputName = groupName\n")
+    expect(aliased["svelte"]).toContain("const inputName = $derived(groupName)")
     expect(ports["vue"]).toContain(
       '<fieldset v-bind="{ ...restAttrs, ...classAttrs($attrs.class) }">',
     )
@@ -1300,11 +1365,12 @@ describe("the ports of a sample", () => {
     expect(ports["react.tsx"]).toBe(
       'import { defined } from "../attrs"\nimport type { Props } from "./types.react"\n\nexport default function Sample(rest: Props) {\n  const Mark = "mark"\n\n  return (\n    <button data-tag={Mark} {...defined(rest)}>\n      <selectedcontent\n        dangerouslySetInnerHTML={{ __html: "" }}\n        suppressHydrationWarning\n      />{" "}\n      <mark>New</mark>\n    </button>\n  )\n}\n',
     )
+    expect(ports.svelte).toContain("  let props: Props = $props()\n")
     expect(ports.svelte).toContain(
-      "<button data-tag={Mark} {...defined(rest)}>\n  <selectedcontent></selectedcontent>\n  <mark>New</mark>\n</button>\n",
+      "<button data-tag={Mark} {...defined(props)}>\n  <selectedcontent></selectedcontent>\n  <mark>New</mark>\n</button>\n",
     )
     expect(ports.vue).toContain(
-      '<component is="selectedcontent"></component>{{ " " }}<mark>New</mark>',
+      '<component is="selectedcontent" />{{ " " }}<mark>New</mark>',
     )
   })
 
@@ -1466,10 +1532,10 @@ describe("the ports of a sample", () => {
       'import { computed, mergeProps } from "vue"\nimport { useRestAttrs } from "../vue"',
     )
     expect(ports.vue).toContain(
-      'import { mergeStyle, styleAttrs } from "../style"',
+      'import { styleAttrs, styleObject } from "../style"',
     )
     expect(ports.vue).toContain(
-      "mergeProps(styleAttrs(mergeStyle({ '--_max': max }, {})), restAttrs)",
+      "mergeProps(styleAttrs(styleObject({ '--_max': max })), restAttrs)",
     )
     expect(ports.vue).not.toContain(":style=")
   })
@@ -1750,7 +1816,7 @@ describe("the ports of a sample", () => {
     )
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
     expect(vue).toContain(
-      'const model = useModel(props, "modelValue")\n\nconst bound = useBound()\n\nprovide(\n  SampleKey,\n  reactive({ bound, name: computed(() => name), value: model }),\n)',
+      'const model = useModel(props, "modelValue")\n\nconst bound = useBound()\n\nprovide(SampleKey, reactive({ bound, name: toRef(() => name), value: model }))',
     )
     expect(vue).not.toContain("change")
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
@@ -1786,7 +1852,7 @@ describe("the ports of a sample", () => {
       '  if (DEV)\n    warnGroupedChecked("Sample", grouped, checked ?? defaultChecked, "Tabs")\n',
     )
     expect(react).toContain(
-      '    <>\n      <input\n        checked={grouped ?? checked}\n        defaultChecked={\n          grouped !== undefined\n            ? undefined\n            : checked === undefined\n              ? (isSelected(parent?.defaultValue, value) ?? defaultChecked)\n              : defaultChecked\n        }\n        className={cx(["ui-sample", className])}\n        type="radio"\n        value={value}\n        {...defined(rest)}\n        ref={ref}\n        onChange={(event) => {\n          parent?.change?.(event.currentTarget)\n          onChange?.(event)\n        }}\n      />\n      {children}\n    </>\n',
+      '    <>\n      <input\n        checked={grouped ?? checked}\n        defaultChecked={\n          grouped !== undefined\n            ? undefined\n            : checked === undefined\n              ? (isSelected(parent?.defaultValue, value) ?? defaultChecked)\n              : defaultChecked\n        }\n        className={cx(["ui-sample", className])}\n        type="radio"\n        value={value}\n        {...defined(rest)}\n        onChange={(event) => {\n          parent?.change?.(event.currentTarget)\n          onChange?.(event)\n        }}\n      />\n      {children}\n    </>\n',
     )
     expect(react).not.toContain('from "../react"')
     const svelte = outputs.get(sampleFile().replace(".astro", ".svelte"))
@@ -1810,7 +1876,7 @@ describe("the ports of a sample", () => {
     )
     expect(vue).not.toContain("@change")
     expect(vue).toContain(
-      '    v-if="parent?.bound"\n    :class="[\'ui-sample\', $attrs.class]"\n    type="radio"\n    :value="value"\n    v-bind="defined(attrs)"\n    v-model="target"\n  />\n  <input\n    v-else\n    :class="[\'ui-sample\', $attrs.class]"\n    type="radio"\n    :value="value"\n    v-bind="{ ...defined({ checked: grouped ?? checked }), ...defined(attrs) }"\n  /><slot></slot>',
+      '    v-if="parent?.bound"\n    :class="[\'ui-sample\', $attrs.class]"\n    type="radio"\n    :value="value"\n    v-bind="defined(attrs)"\n    v-model="target"\n  />\n  <input\n    v-else\n    :class="[\'ui-sample\', $attrs.class]"\n    type="radio"\n    :value="value"\n    v-bind="{ ...defined({ checked: grouped ?? checked }), ...defined(attrs) }"\n  /><slot />',
     )
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
     expect(solid).toContain(
@@ -1845,7 +1911,7 @@ describe("the ports of a sample", () => {
       '<input type="checkbox" {...defined(rest)} />\n  {@render children?.()}\n</label>',
     )
     expect(outputs.get(sampleFile().replace(".astro", ".vue"))).toContain(
-      '<input type="checkbox" v-bind="defined(attrs)" />{{ " " }}<slot></slot>',
+      '<input type="checkbox" v-bind="defined(attrs)" />{{ " " }}<slot />',
     )
   })
 
@@ -3069,9 +3135,9 @@ describe("model kinds", () => {
     checkedItem: {
       sample: "ToggleButton/ToggleButton",
       react: {
-        attributes: ["<input> checked 2, end 2"],
+        attributes: ["<input> checked 2, end 1"],
         imports: ["DEV from ../dev", "warnGroupedChecked from ../dev"],
-        props: { added: ["defaultChecked", "onChange", "ref"] },
+        props: { added: ["defaultChecked", "onChange"] },
         script: ["1 after"],
       },
       solid: {
@@ -3184,10 +3250,10 @@ describe("model kinds", () => {
     item: {
       sample: "Tabs/TabsItem",
       react: {
-        attributes: ["<input> checked 2, end 2"],
+        attributes: ["<input> checked 2, end 1"],
         context: ["groupName", "tabId"],
         imports: ["DEV from ../dev", "warnGroupedChecked from ../dev"],
-        props: { added: ["defaultChecked", "onChange", "ref"] },
+        props: { added: ["defaultChecked", "onChange"] },
         script: ["1 after"],
       },
       solid: {

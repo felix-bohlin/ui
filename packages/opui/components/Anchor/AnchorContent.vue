@@ -12,6 +12,6 @@ if (DEV && popover) {
 
 <template>
   <component :is="Tag" class="ui-floating" :id="id" :popover="popover">
-    <slot></slot>
+    <slot />
   </component>
 </template>

@@ -1,6 +1,7 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
+  blankText,
   chosenSpreadCode,
   componentImport,
   contextLines,
@@ -11,6 +12,7 @@ import {
   rewriteStatementFragment,
   scriptImports,
   slotOrder,
+  wholeRest,
 } from "./component-emit.mjs"
 import {
   arrowBody,
@@ -140,30 +142,6 @@ export const toSolid = (component) => {
     : first.text
 }
 
-const blank = (node) => node.type === "text" && node.value.trim() === ""
-
-const wholeRest = (component) => {
-  const roots = component.tree.filter((node) => !blank(node))
-  const [root] = roots
-  const content = root?.children?.filter((node) => !blank(node)) ?? []
-  return (
-    !!component.rest &&
-    component.props.length === 0 &&
-    component.derived.length === 0 &&
-    component.reads.length === 0 &&
-    roots.length === 1 &&
-    root.type === "element" &&
-    !root.variable &&
-    root.attributes.length === 1 &&
-    root.attributes[0].kind === "spread" &&
-    root.attributes[0].code === component.rest &&
-    content.length === 1 &&
-    content[0].type === "slot" &&
-    content[0].name === "default" &&
-    content[0].fallback.length === 0
-  )
-}
-
 const solidFile = (component, resolvedSlots) => {
   const {
     components,
@@ -217,6 +195,17 @@ const solidFile = (component, resolvedSlots) => {
       accessors.add(name)
     }
   }
+  const omitted = [
+    ...[
+      ...props.map(({ prop }) => prop),
+      ...model.props.added,
+      ...(hydrating.size ? ["ref"] : []),
+    ]
+      .filter((key, index, keys) => keys.indexOf(key) === index)
+      .toSorted(byName),
+    ...slotOrder(slots).map((slot) => slotProp(slot)),
+  ]
+  const restIsProps = !!rest && omitted.length === 0
   const stringSlotProps = new Set(stringSlots.map(({ prop }) => prop))
   const slotAccess = (prop) =>
     resolvedSlots.has(prop) ? resolvedRead(prop) : slotRead(prop)
@@ -234,6 +223,7 @@ const solidFile = (component, resolvedSlots) => {
       ...tagConsts.map(({ name }) => [name, call(lowered(name))]),
       ...[...accessors].map((name) => [name, call(name)]),
       ...trimmedSlots.map(({ local, slot }) => [local, access(slotProp(slot))]),
+      ...(restIsProps ? [[rest, "props"]] : []),
       ...model.rename,
     ])
   const rename = renameWith(slotAccess)
@@ -319,20 +309,10 @@ const solidFile = (component, resolvedSlots) => {
       element.attributes.filter((entry) => entry.code !== undefined),
     ),
   ]
-  const omitted = [
-    ...[
-      ...props.map(({ prop }) => prop),
-      ...model.props.added,
-      ...(hydrating.size ? ["ref"] : []),
-    ]
-      .filter((key, index, keys) => keys.indexOf(key) === index)
-      .toSorted(byName),
-    ...slotOrder(slots).map((slot) => slotProp(slot)),
-  ]
   const accessorLines = new Map()
   const whole = wholeRest(component)
   const body = [
-    ...(rest && !whole
+    ...(rest && !whole && !restIsProps
       ? [
           declaration(
             rest,
@@ -486,11 +466,11 @@ const solidFile = (component, resolvedSlots) => {
     if (entry.kind === "spread") {
       const cast =
         entry.code === rest &&
-        (node.variable ||
-          entry.condition !== undefined ||
+        (entry.condition !== undefined ||
           (!!entry.cast && !node.component && !node.custom) ||
           (!node.component &&
             !node.custom &&
+            !node.variable &&
             !!element &&
             node.tag !== element))
       const spread = cast
@@ -727,7 +707,7 @@ const solidFile = (component, resolvedSlots) => {
   const rendered = render(
     whole
       ? tree
-          .filter((node) => !blank(node))
+          .filter((node) => !blankText(node))
           .map((node) => ({
             ...node,
             attributes: [{ ...node.attributes[0], code: "props" }],

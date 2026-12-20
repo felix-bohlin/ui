@@ -6,7 +6,7 @@ import { Field } from "opui-css/vue"
   <Field
     for="field-start-text-1"
     label="Name"
-    startText="As it appears on your ID"
+    start-text="As it appears on your ID"
   >
     <input
       aria-describedby="field-start-text-1-start-text"

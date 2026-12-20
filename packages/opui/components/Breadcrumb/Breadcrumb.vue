@@ -18,7 +18,7 @@ const collapsed = computed(() =>
 
 const collapsing = computed(() => collapsed.value.length > 0)
 
-const menuId = computed(() => `breadcrumb-menu-${uid}`)
+const menuId = `breadcrumb-menu-${uid}`
 
 const head = computed(() => (collapsing.value ? items?.slice(0, 1) : items))
 
@@ -40,7 +40,7 @@ const tail = computed(() => (collapsing.value ? items?.slice(1) : undefined))
           aria-hidden="true"
           class="ui-separator"
         >
-          <slot name="separator"></slot> </span
+          <slot name="separator" /> </span
         >{{ " "
         }}<component
           :is="href ? 'a' : 'span'"
@@ -51,7 +51,7 @@ const tail = computed(() => (collapsing.value ? items?.slice(1) : undefined))
       </li>
       <li v-if="collapsing">
         <span v-if="$slots.separator" aria-hidden="true" class="ui-separator">
-          <slot name="separator"></slot> </span
+          <slot name="separator" /> </span
         >{{ " "
         }}<Button
           :aria-label="menuLabel"
@@ -64,7 +64,7 @@ const tail = computed(() => (collapsing.value ? items?.slice(1) : undefined))
       </li>
       <li v-for="({ current, href, label }, index) in tail" :key="index">
         <span v-if="$slots.separator" aria-hidden="true" class="ui-separator">
-          <slot name="separator"></slot> </span
+          <slot name="separator" /> </span
         >{{ " "
         }}<component
           :is="href ? 'a' : 'span'"
@@ -75,7 +75,7 @@ const tail = computed(() => (collapsing.value ? items?.slice(1) : undefined))
           >{{ label }}</component
         >
       </li>
-      <slot></slot>
+      <slot />
     </ol>
   </nav>
 </template>

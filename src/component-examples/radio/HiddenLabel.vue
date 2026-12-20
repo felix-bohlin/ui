@@ -22,7 +22,7 @@ import {
     <TableBody>
       <TableRow>
         <TableCell>
-          <Radio hideLabel name="radio-hidden-label" value="basic"
+          <Radio hide-label name="radio-hidden-label" value="basic"
             >Pick Basic</Radio
           >
         </TableCell>
@@ -31,7 +31,7 @@ import {
       </TableRow>
       <TableRow>
         <TableCell>
-          <Radio checked hideLabel name="radio-hidden-label" value="gold"
+          <Radio checked hide-label name="radio-hidden-label" value="gold"
             >Pick Gold</Radio
           >
         </TableCell>
@@ -40,7 +40,7 @@ import {
       </TableRow>
       <TableRow>
         <TableCell>
-          <Radio hideLabel name="radio-hidden-label" value="platinum"
+          <Radio hide-label name="radio-hidden-label" value="platinum"
             >Pick Platinum</Radio
           >
         </TableCell>
@@ -52,11 +52,11 @@ import {
 
   <p>
     Ship to
-    <Radio checked hideLabel name="radio-hidden-label-shipping" value="home"
+    <Radio checked hide-label name="radio-hidden-label-shipping" value="home"
       >Home</Radio
     >
     home or
-    <Radio hideLabel name="radio-hidden-label-shipping" value="rehearsal"
+    <Radio hide-label name="radio-hidden-label-shipping" value="rehearsal"
       >Rehearsal space</Radio
     >
     the rehearsal space.

@@ -30,7 +30,7 @@ const hidden = computed(() => dot || hideLabel)
     ]"
     v-bind="attrs"
   >
-    <slot></slot>{{ " "
+    <slot />{{ " "
     }}<AnchorContent as="span">
       <span class="ui-indicator">
         <template v-if="hidden">

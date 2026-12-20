@@ -16,6 +16,6 @@ import { Field, SelectButton } from "opui-css/vue"
     </select>
   </Field>
   <Field for="field-basics-3" label="Influences">
-    <textarea id="field-basics-3" name="influences"></textarea>
+    <textarea id="field-basics-3" name="influences" />
   </Field>
 </template>

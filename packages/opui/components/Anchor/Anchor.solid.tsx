@@ -18,7 +18,7 @@ export default function Anchor(props: Props) {
         { "--ui-anchor-position-area": props.positionArea },
         props.style,
       )}
-      {...(rest as object)}
+      {...rest}
     >
       {props.children}
     </Tag>

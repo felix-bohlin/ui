@@ -18,7 +18,7 @@ import {
   </Button>
 
   <Dialog id="dialog-form-1">
-    <DialogHeader closeButton closeLabel="Close">
+    <DialogHeader close-button close-label="Close">
       <DialogTitle>New setlist</DialogTitle>
     </DialogHeader>
     <DialogContent>

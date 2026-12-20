@@ -17,7 +17,7 @@ import { Button, Chip } from "opui-css/vue"
       class="teaser ui-layout-columns"
       style="--_columns: 1fr 1fr; --_gap: var(--ui-space-12)"
     >
-      <div aria-hidden="true" class="teaser-media" style="--_shift: 0"></div>
+      <div aria-hidden="true" class="teaser-media" style="--_shift: 0" />
       <div class="teaser-copy ui-layout-column">
         <Chip as="span" label="Tour diary" size="small" />
         <h2 class="ui-h3" id="teasers-fjord">A gig at the end of the fjord</h2>
@@ -39,7 +39,7 @@ import { Button, Chip } from "opui-css/vue"
             <path
               fill="currentColor"
               d="M13.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l4.29-4.3H4a1 1 0 1 1 0-2h13.59l-4.3-4.3a1 1 0 0 1 0-1.4"
-            ></path>
+            />
           </svg>
         </Button>
       </div>
@@ -49,7 +49,7 @@ import { Button, Chip } from "opui-css/vue"
       class="teaser teaser-reverse ui-layout-columns"
       style="--_columns: 1fr 1fr; --_gap: var(--ui-space-12)"
     >
-      <div aria-hidden="true" class="teaser-media" style="--_shift: 140"></div>
+      <div aria-hidden="true" class="teaser-media" style="--_shift: 140" />
       <div class="teaser-copy ui-layout-column">
         <Chip as="span" label="Rehearsal spaces" size="small" />
         <h2 class="ui-h3" id="teasers-lighthouse">
@@ -73,7 +73,7 @@ import { Button, Chip } from "opui-css/vue"
             <path
               fill="currentColor"
               d="M13.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l4.29-4.3H4a1 1 0 1 1 0-2h13.59l-4.3-4.3a1 1 0 0 1 0-1.4"
-            ></path>
+            />
           </svg>
         </Button>
       </div>
@@ -83,7 +83,7 @@ import { Button, Chip } from "opui-css/vue"
       class="teaser ui-layout-columns"
       style="--_columns: 1fr 1fr; --_gap: var(--ui-space-12)"
     >
-      <div aria-hidden="true" class="teaser-media" style="--_shift: 220"></div>
+      <div aria-hidden="true" class="teaser-media" style="--_shift: 220" />
       <div class="teaser-copy ui-layout-column">
         <Chip as="span" label="Gear test" size="small" />
         <h2 class="ui-h3" id="teasers-camp">What cold does to your strings</h2>
@@ -104,7 +104,7 @@ import { Button, Chip } from "opui-css/vue"
             <path
               fill="currentColor"
               d="M13.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l4.29-4.3H4a1 1 0 1 1 0-2h13.59l-4.3-4.3a1 1 0 0 1 0-1.4"
-            ></path>
+            />
           </svg>
         </Button>
       </div>

@@ -307,7 +307,7 @@ import { Field, StepButton } from "opui-css/vue"
 </script>
 
 <template>
-  <Field autoFit for="number-field-basics-1" label="Quantity">
+  <Field auto-fit for="number-field-basics-1" label="Quantity">
     <input
       id="number-field-basics-1"
       max="10"

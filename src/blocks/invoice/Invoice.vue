@@ -39,7 +39,7 @@ import {
           <path
             fill="currentColor"
             d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"
-          ></path></svg
+          /></svg
         ><span class="ui-text">All invoices</span></Button
       >
       <div class="ui-layout-row ui-gap-small">
@@ -55,7 +55,7 @@ import {
             <path
               fill="currentColor"
               d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3m-3 11H8v-5h8zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1m-1-9H6v4h12z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Print</span>
         </Button>
         <Button size="small" type="button" variant="outlined">
@@ -70,7 +70,7 @@ import {
             <path
               fill="currentColor"
               d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">PDF</span>
         </Button>
         <Button size="small" type="button" variant="filled">
@@ -85,7 +85,7 @@ import {
             <path
               fill="currentColor"
               d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Send invoice</span>
         </Button>
       </div>
@@ -110,7 +110,7 @@ import {
               <path
                 fill="currentColor"
                 d="m11.99 18.54-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27z"
-              ></path>
+              />
             </svg>
             Bassbook
           </div>

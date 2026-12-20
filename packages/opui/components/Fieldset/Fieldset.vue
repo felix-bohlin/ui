@@ -39,6 +39,6 @@ provide(FieldsetKey, reactive({ legendId }))
     :role="isFieldset ? undefined : 'group'"
     v-bind="defined(attrs)"
   >
-    <slot></slot>
+    <slot />
   </component>
 </template>

@@ -7,12 +7,12 @@ defineSlots<Slots>()
 
 <template>
   <dl :class="['ui-stat', size && size !== 'medium' && `ui-${size}`]">
-    <dt class="ui-label">{{ label }}<slot name="label"></slot></dt>
+    <dt class="ui-label">{{ label }}<slot name="label" /></dt>
     <dd class="ui-value">
-      <slot></slot>
+      <slot />
     </dd>
     <dd v-if="description || $slots.description" class="ui-description">
-      {{ description }}{{ " " }}<slot name="description"></slot>
+      {{ description }}{{ " " }}<slot name="description" />
     </dd>
   </dl>
 </template>

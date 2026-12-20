@@ -19,6 +19,6 @@ if (DEV) warnMissingId("Popover", id)
     :id="id"
     :popover="popover === 'auto' ? '' : popover"
   >
-    <slot></slot>
+    <slot />
   </div>
 </template>

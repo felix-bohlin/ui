@@ -16,7 +16,7 @@ import { Button, DialogContent, DialogHeader, DialogTitle } from "opui-css/vue"
     class="ui-dialog ui-elevated"
     id="dialog-close-button-1"
   >
-    <DialogHeader closeButton commandfor="dialog-close-button-1">
+    <DialogHeader close-button commandfor="dialog-close-button-1">
       <DialogTitle id="dialog-close-button-1-title">Release notes</DialogTitle>
     </DialogHeader>
     <DialogContent>

@@ -12,9 +12,9 @@ const items = [
 <template>
   <Stepper
     aria-label="Kassans steg"
-    completeLabel=", klar"
+    complete-label=", klar"
     :current="2"
-    errorLabel=", fel"
+    error-label=", fel"
     :items="items"
     lang="sv"
   />

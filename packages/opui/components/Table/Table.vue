@@ -14,6 +14,6 @@ defineSlots<Slots>()
       overflow && overflow !== 'wrap' && `ui-overflow-${overflow}`,
     ]"
   >
-    <slot></slot>
+    <slot />
   </table>
 </template>

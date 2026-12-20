@@ -3,7 +3,7 @@ import { Field, StepButton } from "opui-css/vue"
 </script>
 
 <template>
-  <Field autoFit endText="kg" for="number-field-unit-1" label="Weight">
+  <Field auto-fit end-text="kg" for="number-field-unit-1" label="Weight">
     <input
       aria-describedby="number-field-unit-1-end-text"
       id="number-field-unit-1"

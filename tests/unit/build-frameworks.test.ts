@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import { parse } from "vue/compiler-sfc"
 import {
   isAugmentation,
+  parsedVue,
   reachable,
   rewriteSpecifiers,
   serverVue,
@@ -106,6 +107,27 @@ test("the server build of a Vue component carries both render functions, so a se
       part.map?.sources.map((source: string) => path.basename(source)),
     ).toEqual(["Sample.vue"])
   }
+})
+
+test("a Vue component with only a template builds with an empty script setup", () => {
+  const file = path.join(packageDir, "components/Sample/Sample.vue")
+  const { descriptor, errors } = parsedVue(
+    '<template>\n  <button><component is="selectedcontent"></component></button>\n</template>\n',
+    file,
+  )
+  expect(errors).toEqual([])
+  const { server, ssr } = serverVue(descriptor, file, "Sample", {
+    fileExists: () => false,
+    readFile: () => undefined,
+  })
+  expect(server.code).toContain("export default _sfc_main")
+  expect(ssr.code).toContain("_push(`<button${_ssrRenderAttrs(_attrs)}>`)")
+  expect(
+    parsedVue(
+      '<script setup lang="ts">\nconst label = "Sample"\n</script>\n\n<template>\n  <b>{{ label }}</b>\n</template>\n',
+      file,
+    ).descriptor.scriptSetup?.content,
+  ).toBe('\nconst label = "Sample"\n')
 })
 
 describe("rewriteSpecifiers", () => {

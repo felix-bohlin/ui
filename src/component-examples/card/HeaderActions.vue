@@ -22,7 +22,7 @@ import { Avatar, Button, Card, CardContent, CardHeader } from "opui-css/vue"
           <path
             fill="currentColor"
             d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-          ></path>
+          />
         </svg>
       </Button>
     </CardHeader>

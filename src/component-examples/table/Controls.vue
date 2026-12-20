@@ -35,7 +35,7 @@ const roles = [
         <TableCell>
           <Field
             for="table-controls-3"
-            hideLabel
+            hide-label
             label="Specialty for Kinga Headstock"
           >
             <select id="table-controls-3">
@@ -53,7 +53,7 @@ const roles = [
         <TableCell>
           <Field
             for="table-controls-1"
-            hideLabel
+            hide-label
             label="Notes for Kinga Headstock"
           >
             <input
@@ -68,7 +68,7 @@ const roles = [
         <TableCell>
           <Field
             for="table-controls-4"
-            hideLabel
+            hide-label
             label="Specialty for Adam Groove"
           >
             <select id="table-controls-4">
@@ -84,7 +84,11 @@ const roles = [
           </Field>
         </TableCell>
         <TableCell>
-          <Field for="table-controls-2" hideLabel label="Notes for Adam Groove">
+          <Field
+            for="table-controls-2"
+            hide-label
+            label="Notes for Adam Groove"
+          >
             <input
               id="table-controls-2"
               placeholder="Add a note about their tone"

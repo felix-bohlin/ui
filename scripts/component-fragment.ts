@@ -144,6 +144,21 @@ const withImport = (lines: string[], module: string, name: string) => {
   return lines.with(index, `import { ${names.join(", ")} } from "${module}"`)
 }
 
+export const renamedImport = (
+  lines: readonly string[],
+  module: string,
+  from: string,
+  to: string,
+) =>
+  lines.map((line) => {
+    const entry = namedImport(line)
+    if (entry?.module !== module || !entry.names.includes(from)) return line
+    const names = [
+      ...new Set(entry.names.map((name) => (name === from ? to : name))),
+    ].toSorted(byName)
+    return `import { ${names.join(", ")} } from "${module}"`
+  })
+
 export const withoutImport = (
   lines: readonly string[],
   module: string,

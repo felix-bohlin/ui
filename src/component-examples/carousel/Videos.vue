@@ -16,7 +16,7 @@ const videos = [
         playsinline
         preload="metadata"
         :src="`https://interactive-examples.mdn.mozilla.net/media/cc0-videos/${name}.mp4`"
-      ></video>
+      />
     </li>
   </Carousel>
 </template>

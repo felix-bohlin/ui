@@ -18,22 +18,21 @@
     {{- rest | opuiAttributes }}>
     <legend>{{ props.label }}</legend>
     {% if not props.required -%}
-      {% set checked = rating.current == 0 %}<input
+      <input
         {%- if ariaDescribedBy != none %} aria-describedby="{{ ariaDescribedBy }}"{% endif %}
         {%- if invalid != none %} aria-invalid="{{ invalid }}"{% endif %}
         aria-label="{{ clearLabel }}"
-        {%- if checked %} checked{% endif %}
+        {%- if rating.current == 0 %} checked{% endif %}
         name="{{ props.name }}"
         type="radio"
         value="0">
     {%- endif %}
     {% for star in rating.stars -%}
-      {% set ariaLabel = opui.pluralLabel(starLabel, star, props.lang) %}
-      {%- set checkedValue = rating.current == star %}<input
+      {% set ariaLabel = opui.pluralLabel(starLabel, star, props.lang) %}<input
         {%- if ariaDescribedBy != none %} aria-describedby="{{ ariaDescribedBy }}"{% endif %}
         {%- if invalid != none %} aria-invalid="{{ invalid }}"{% endif %}
         {%- if ariaLabel != none %} aria-label="{{ ariaLabel }}"{% endif %}
-        {%- if checkedValue %} checked{% endif %}
+        {%- if rating.current == star %} checked{% endif %}
         name="{{ props.name }}"
         {%- if props.required %} required{% endif %}
         type="radio"

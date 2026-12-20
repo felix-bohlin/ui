@@ -25,7 +25,7 @@ import {
     class="bassist-profile ui-layout-container ui-layout-column"
     style="--_gap: var(--ui-space-7); --_max-inline-size: 64rem"
   >
-    <div aria-hidden="true" class="bp-cover"></div>
+    <div aria-hidden="true" class="bp-cover" />
     <div class="bp-header ui-layout-row ui-spread">
       <div class="bp-identity ui-layout-row" style="--_gap: var(--ui-space-5)">
         <Avatar
@@ -123,7 +123,7 @@ import {
                     take. Then I recorded it eleven more times, just to be sure.
                   </p>
                   <div class="bp-attachment ui-layout-media ui-gap-small">
-                    <span aria-hidden="true" class="bp-attachment-art"></span>
+                    <span aria-hidden="true" class="bp-attachment-art" />
                     <span class="ui-layout-column ui-gap-x-small">
                       <strong>Root Note Romance, bass only</strong>
                       <span class="ui-caption">2:58</span>

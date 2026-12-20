@@ -418,10 +418,10 @@ const groupItem = (component, model) => {
               ? code`defaultChecked={${item.grouped} !== undefined ? undefined : ${item.checked} === undefined ? (${defaultGrouped} ?? defaultChecked) : defaultChecked}`
               : code`defaultChecked={${item.grouped} !== undefined ? undefined : (${defaultGrouped} ?? defaultChecked)}`,
           ],
-          end: ["ref={ref}", change("onChange?.(event)")],
+          end: [change("onChange?.(event)")],
         }
       },
-      props: { added: ["defaultChecked", "onChange", "ref"] },
+      props: { added: ["defaultChecked", "onChange"] },
       script: () => ({
         after: [
           devOnly(

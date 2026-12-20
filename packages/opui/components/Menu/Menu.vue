@@ -123,10 +123,10 @@ provide(MenuKey, reactive({ rootId }))
           v-if="$slots['icon-checked']"
           aria-hidden="true"
           class="ui-icon-checked"
-          ><slot name="icon-checked"></slot
-        ></span>
+          ><slot name="icon-checked"
+        /></span>
       </component>
     </li>
-    <slot></slot>
+    <slot />
   </menu>
 </template>

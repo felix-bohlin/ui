@@ -8,11 +8,9 @@
     {%- if props.slots.separator | opuiTrim -%}
       <span aria-hidden="true" class="ui-separator">{{ props.slots.separator | safe }}</span>
     {%- endif %}
-    <{{ tag | opuiTag }}
-      {{- {
-        "aria-current": "page" if props.current else none,
-        href: props.href
-      } | opuiAttributes(tag) }}>
-      {{- props.label }}{{ caller() if caller }}</{{ tag | opuiTag }}>
+    <{{ tag }}
+      {%- if props.current %} aria-current="page"{% endif %}
+      {%- if props.href != none %} href="{{ props.href }}"{% endif %}>{{ props.label }}
+      {{- caller() if caller }}</{{ tag }}>
   </li>
 {%- endmacro %}

@@ -10,9 +10,9 @@ import { Field } from "opui-css/vue"
       placeholder="Search bassists"
     />
     <datalist id="text-field-autosuggest-1-list">
-      <option value="Adam Groove"></option>
-      <option value="Kinga Headstock"></option>
-      <option value="Mohini Hertz"></option>
+      <option value="Adam Groove" />
+      <option value="Kinga Headstock" />
+      <option value="Mohini Hertz" />
     </datalist>
   </Field>
 
@@ -24,9 +24,9 @@ import { Field } from "opui-css/vue"
       type="email"
     />
     <datalist id="text-field-autosuggest-2-list">
-      <option value="adam@bassmail.example"></option>
-      <option value="kinga@bassmail.example"></option>
-      <option value="mohini@bassmail.example"></option>
+      <option value="adam@bassmail.example" />
+      <option value="kinga@bassmail.example" />
+      <option value="mohini@bassmail.example" />
     </datalist>
   </Field>
 </template>

@@ -32,7 +32,7 @@ export default function List(props: Props) {
         props.class,
       ]}
       role={tagRole()}
-      {...(rest as object)}
+      {...rest}
     >
       {props.children}
     </Tag>

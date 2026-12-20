@@ -3,7 +3,7 @@ import { cx } from "../cx"
 import type { Props } from "./types.react"
 
 export default function List({
-  as,
+  as: Tag = "ul",
   bordered,
   className,
   dense,
@@ -13,8 +13,6 @@ export default function List({
   children,
   ...rest
 }: Props) {
-  const Tag = as || "ul"
-
   return (
     <Tag
       className={cx([

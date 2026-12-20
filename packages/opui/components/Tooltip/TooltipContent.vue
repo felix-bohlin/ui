@@ -24,6 +24,6 @@ if (DEV) warnMissingId("TooltipContent", id, "interestfor")
     :role="role ?? 'tooltip'"
     v-bind="defined(attrs)"
   >
-    <slot></slot>
+    <slot />
   </span>
 </template>

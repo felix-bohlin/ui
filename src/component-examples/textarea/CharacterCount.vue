@@ -8,7 +8,7 @@ import { CharacterCount, Field } from "opui-css/vue"
       aria-describedby="textarea-character-count-1-end-text"
       id="textarea-character-count-1"
       maxlength="160"
-    ></textarea>
+    />
     <template #end-text>
       Up to 160 characters, shown on your profile.
       <CharacterCount label="{count} characters to go" />

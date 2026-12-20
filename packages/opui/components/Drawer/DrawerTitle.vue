@@ -16,6 +16,6 @@ if (DEV) warnOutsideParent("DrawerTitle", !drawer && !id)
 
 <template>
   <h2 :id="drawer?.titleId ?? id">
-    <slot></slot>
+    <slot />
   </h2>
 </template>

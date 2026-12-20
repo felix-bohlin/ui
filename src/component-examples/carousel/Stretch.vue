@@ -6,7 +6,7 @@ import { Card, Carousel } from "opui-css/vue"
   <Carousel
     aria-label="Destinations"
     buttons="outside"
-    :itemsPerView="3"
+    :items-per-view="3"
     stretch
   >
     <li>

@@ -280,7 +280,7 @@ import { OneTimeCode } from "opui-css/vue"
 
 <template>
   <OneTimeCode
-    endText="The code expires in 10 minutes."
+    end-text="The code expires in 10 minutes."
     for="one-time-code-basics-1"
     label="Verification code"
   >

@@ -48,6 +48,6 @@ provide(TabsKey, reactive({ bound, groupName, value: model }))
     ]"
     :role="role"
   >
-    <slot></slot>
+    <slot />
   </div>
 </template>

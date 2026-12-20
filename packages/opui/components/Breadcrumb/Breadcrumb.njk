@@ -11,30 +11,30 @@
   {%- set collapsing = collapsed.length > 0 -%}
   {%- set menuId = opui.id("breadcrumb-menu") -%}
   {%- set head = props.items.slice(0, 1) if collapsing else props.items -%}
-  {%- set tail = props.items.slice(1) if collapsing else undefined -%}
+  {%- set tail = props.items.slice(1) if collapsing else none -%}
   <nav
     class="ui-breadcrumb
-      {%- if props.overflow and props.overflow != 'wrap' %} ui-overflow-{{ props.overflow }}
-      {%- endif %}
+      {%- if props.overflow
+        and props.overflow != 'wrap' %} ui-overflow-{{ props.overflow }}{% endif %}
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
     <ol>
       {%- for item in head %}
-        {%- set index = loop.index0 -%}
         {%- set itemTag = "a" if item.href else "span" -%}
         <li>
-          {%- if index > 0 and props.slots.separator | opuiTrim -%}
+          {%- if loop.index0 > 0 and props.slots.separator | opuiTrim -%}
             <span aria-hidden="true" class="ui-separator">
               {{- props.slots.separator | safe -}}
             </span>
           {%- endif %}
-          <{{ itemTag | opuiTag }}{{ {
-            "aria-current": "page"
-              if (item.current if item.current != none else index === lastIndex)
-              else none,
-            href: item.href
-          } | opuiAttributes(itemTag) }}>{{ item.label | opuiText }}</{{ itemTag | opuiTag }}>
+          <{{ itemTag }}
+            {%- if (
+              item.current if item.current != none else loop.index0 === lastIndex
+            ) %} aria-current="page"
+            {%- endif %}
+            {%- if item.href != none %} href="{{ item.href }}"{% endif %}>
+            {{- item.label | opuiText }}</{{ itemTag }}>
         </li>
       {%- endfor %}
       {% if collapsing -%}
@@ -55,7 +55,6 @@
         </li>
       {%- endif %}
       {% for entry in tail %}
-        {%- set index = loop.index0 -%}
         {%- set tailTag = "a" if entry.href else "span" -%}
         <li>
           {%- if props.slots.separator | opuiTrim -%}
@@ -63,12 +62,13 @@
               {{- props.slots.separator | safe -}}
             </span>
           {%- endif %}
-          <{{ tailTag | opuiTag }}{{ {
-            "aria-current": "page"
-              if (entry.current if entry.current != none else index === lastIndex - 1)
-              else none,
-            href: entry.href
-          } | opuiAttributes(tailTag) }}>{{ entry.label | opuiText }}</{{ tailTag | opuiTag }}>
+          <{{ tailTag }}
+            {%- if (
+              entry.current if entry.current != none else loop.index0 === lastIndex - 1
+            ) %} aria-current="page"
+            {%- endif %}
+            {%- if entry.href != none %} href="{{ entry.href }}"{% endif %}>
+            {{- entry.label | opuiText }}</{{ tailTag }}>
         </li>
       {%- endfor %}
       {{ caller() if caller -}}

@@ -49,7 +49,7 @@ export default function Callout(props: Props) {
         id={rootId()}
         {...hydrating(!!props.closeButton)}
         ref={[props.ref, hydrated]}
-        {...(rest as object)}
+        {...rest}
       >
         {props.children}
         {props.closeButton && (

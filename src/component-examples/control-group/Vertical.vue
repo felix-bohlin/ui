@@ -19,8 +19,8 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </Button>
       <Button aria-label="Decrease">
@@ -37,7 +37,7 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </Button>
     </ControlGroup>
@@ -60,8 +60,8 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </Button>
       <Button aria-label="Decrease">
@@ -78,7 +78,7 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </Button>
     </ControlGroup>
@@ -97,8 +97,8 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </Button>
       <Button aria-label="Decrease">
@@ -115,7 +115,7 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </Button>
     </ControlGroup>
@@ -138,8 +138,8 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </Button>
       <Button aria-label="Decrease">
@@ -156,7 +156,7 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </Button>
     </ControlGroup>
@@ -190,11 +190,11 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
     orientation="vertical"
     variant="filled"
   >
-    <Field for="control-group-vertical-1" hideLabel label="Delivery note">
+    <Field for="control-group-vertical-1" hide-label label="Delivery note">
       <textarea
         id="control-group-vertical-1"
         placeholder="Leave it at the back door"
-      ></textarea>
+      />
     </Field>
     <Button>Send note</Button>
   </ControlGroup>

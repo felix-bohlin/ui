@@ -35,6 +35,6 @@ const attrs = useRestAttrs()
     :role="role ?? 'group'"
     v-bind="defined(attrs)"
   >
-    <slot></slot>
+    <slot />
   </div>
 </template>

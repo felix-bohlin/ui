@@ -33,7 +33,7 @@ import {
             <path
               fill="currentColor"
               d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Compose</span></Button
         >
         <List dense variant="transparent">
@@ -54,7 +54,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m0 12h-4a3 3 0 0 1-6 0H5V5h14z"
-                ></path>
+                />
               </svg>
             </template>
 
@@ -73,7 +73,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -90,7 +90,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -107,7 +107,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"
-                ></path>
+                />
               </svg>
             </template>
 
@@ -126,7 +126,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M20.54 5.23 19.15 3.55A1.45 1.45 0 0 0 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23A2 2 0 0 0 3 6.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.5c0-.48-.17-.93-.46-1.27M12 17.5 6.5 12H10v-2h4v2h3.5zM5.12 5l.81-1h12l.94 1z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -143,7 +143,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -158,17 +158,17 @@ import {
         >
           <ListItem href="#inbox-label-gigs" label="Gigs">
             <template #start>
-              <span class="ui-swatch ui-info"></span>
+              <span class="ui-swatch ui-info" />
             </template>
           </ListItem>
           <ListItem href="#inbox-label-gear" label="Gear">
             <template #start>
-              <span class="ui-swatch ui-success"></span>
+              <span class="ui-swatch ui-success" />
             </template>
           </ListItem>
           <ListItem href="#inbox-label-band" label="Band">
             <template #start>
-              <span class="ui-swatch ui-warning"></span>
+              <span class="ui-swatch ui-warning" />
             </template>
           </ListItem>
         </List>
@@ -196,7 +196,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"
-                  ></path></svg
+                  /></svg
               ></Button>
               <h1 class="ui-h5" id="inbox-heading">Inbox</h1>
             </div>
@@ -321,7 +321,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M20.54 5.23 19.15 3.55A1.45 1.45 0 0 0 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23A2 2 0 0 0 3 6.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.5c0-.48-.17-.93-.46-1.27M12 17.5 6.5 12H10v-2h4v2h3.5zM5.12 5l.81-1h12l.94 1z"
-                  ></path></svg
+                  /></svg
               ></Button>
               <Button aria-label="Delete" round size="small" type="button"
                 ><svg
@@ -335,7 +335,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"
-                  ></path></svg
+                  /></svg
               ></Button>
               <Button
                 aria-label="Star"
@@ -354,7 +354,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28z"
-                  ></path></svg
+                  /></svg
               ></Button>
             </div>
             <div class="ui-layout-row ui-gap-x-small">
@@ -370,7 +370,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11"
-                  ></path></svg
+                  /></svg
                 ><span class="ui-text">Reply</span></Button
               >
               <Button size="small" type="button" variant="outlined"
@@ -386,7 +386,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11"
-                  ></path></svg
+                  /></svg
               ></Button>
             </div>
           </div>
@@ -455,7 +455,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6z"
-                  ></path>
+                  />
                 </svg>
               </template>
             </Chip>
@@ -476,7 +476,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6z"
-                  ></path>
+                  />
                 </svg>
               </template>
             </Chip>
@@ -487,15 +487,15 @@ import {
                 id="inbox-inbox-reply"
                 name="inbox-reply"
                 placeholder="Write something rad…"
-              ></textarea>
+              />
             </Field>
             <Button size="small" type="submit" variant="filled">Send</Button>
           </form>
         </article>
       </main>
     </div>
-    <Drawer id="inbox-drawer" scrollLock>
-      <DrawerHeader closeButton closeLabel="Close folders">
+    <Drawer id="inbox-drawer" scroll-lock>
+      <DrawerHeader close-button close-label="Close folders">
         <DrawerTitle>Folders</DrawerTitle>
       </DrawerHeader>
       <DrawerContent>

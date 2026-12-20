@@ -40,10 +40,10 @@ if (DEV) warnControlAttributes("OneTimeCode", attrs)
       >{{ label }}<TrimmedSlot :nodes="$slots.label?.()"
     /></label>
     <span class="ui-field-container">
-      <slot></slot>
+      <slot />
     </span>
     <span v-if="hasEndText()" class="ui-end-text" :id="endTextId()">
-      {{ endText }}{{ " " }}<slot name="end-text"></slot>
+      {{ endText }}{{ " " }}<slot name="end-text" />
     </span>
   </div>
 </template>

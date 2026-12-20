@@ -97,7 +97,7 @@ const constructs: {
       react: [{ all: true, start: "children" }],
       solid: ["{props.children}"],
       svelte: [{ all: true, start: "children" }],
-      vue: ["<slot></slot>"],
+      vue: ["<slot />"],
     },
     note: "The default slot is `children` in React and Solid, a snippet that Svelte renders with `{@render}`, `<slot>` in Vue and `caller()` in Nunjucks.",
   },

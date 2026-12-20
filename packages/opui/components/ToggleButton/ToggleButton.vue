@@ -86,7 +86,7 @@ const target = computed({
       :type="finalType"
       :value="value"
       v-bind="{ ...defined({ checked: grouped ?? checked }), ...attrs }"
-    />{{ " " }}<slot v-if="$slots.default"></slot>
+    />{{ " " }}<slot v-if="$slots.default" />
     <template v-else>{{ label }}</template>
   </label>
 </template>

@@ -63,25 +63,25 @@ if (DEV) warnControlAttributes("Field", attrs)
       >{{ label }}<TrimmedSlot :nodes="$slots.label?.()"
     /></label>
     <span v-if="hasStartText()" class="ui-start-text" :id="startTextId()">
-      {{ startText }}{{ " " }}<slot name="start-text"></slot>
+      {{ startText }}{{ " " }}<slot name="start-text" />
     </span>
     <span class="ui-field-container">
       <span v-if="$slots.top" class="ui-top" :id="topId()">
-        <slot name="top"></slot>
+        <slot name="top" />
       </span>
       <span v-if="$slots.start" class="ui-start" :id="startId()">
-        <slot name="start"></slot>
+        <slot name="start" />
       </span>
-      <slot></slot>
+      <slot />
       <span v-if="$slots.end" class="ui-end" :id="endId()">
-        <slot name="end"></slot>
+        <slot name="end" />
       </span>
       <span v-if="$slots.bottom" class="ui-bottom" :id="bottomId()">
-        <slot name="bottom"></slot>
+        <slot name="bottom" />
       </span>
     </span>
     <span v-if="hasEndText()" class="ui-end-text" :id="endTextId()">
-      {{ endText }}{{ " " }}<slot name="end-text"></slot>
+      {{ endText }}{{ " " }}<slot name="end-text" />
     </span>
   </div>
 </template>

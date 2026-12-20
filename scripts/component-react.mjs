@@ -14,8 +14,11 @@ import {
   rewriteStatementFragment,
   scriptImports,
   slotOrder,
+  styleImports,
   styleOption,
   chosenSpreadCode,
+  blankText,
+  wholeRest,
 } from "./component-emit.mjs"
 import {
   code,
@@ -153,12 +156,17 @@ export const toReact = (component) => {
     rename,
     ids: component.ids,
     slotHas: (name) => uses(`filled(${slotProp(name)})`, FILLED),
-    style: styleOption(component, "style ?? {}"),
+    style: styleOption(component, ["style"]),
     trimmed: new Map(trimmedSlots.map(({ local, slot }) => [local, slot])),
   }
   const entries = props.map((entry) => {
     if (entry.prop === "class") return { key: "className", text: "className" }
-    if (tagProps.includes(entry)) return { key: entry.prop, text: entry.prop }
+    if (tagProps.includes(entry)) {
+      return {
+        key: entry.prop,
+        text: `${entry.prop}: ${entry.local}${entry.default ? ` = ${entry.default}` : ""}`,
+      }
+    }
     const reactProp = reactPropOf(entry)
     const local = renamed.get(entry.local) ?? entry.local
     if (reactProp === local) {
@@ -218,12 +226,6 @@ export const toReact = (component) => {
         ]
       : []),
     ...script.before,
-    ...tagProps.map(({ local, prop, default: fallback }) =>
-      declaration(
-        local,
-        `const ${local} = ${fallback ? `${prop} || ${fallback}` : prop}`,
-      ),
-    ),
     ...derived.map(({ code: source, name }) =>
       declaration(name, code`const ${name} = ${rewrite(source)}`),
     ),
@@ -374,8 +376,19 @@ export const toReact = (component) => {
     slotCode: (name) => name,
     stringSlots,
   })
+  const whole = wholeRest(component)
   const [rootNode] = tree
-  const rendered = render(tree)
+  const rendered = render(
+    whole
+      ? tree
+          .filter((node) => !blankText(node))
+          .map((node) => ({
+            ...node,
+            attributes: [{ ...node.attributes[0], code: "props" }],
+            children: [],
+          }))
+      : tree,
+  )
   const contextCode = provide ? rewrite(objectCode(model.context)) : undefined
   const locals = provide
     ? new Set([...destructuredNames, ...declaredIn(body)])
@@ -457,8 +470,11 @@ export const toReact = (component) => {
       .map((entry) => componentImport(entry, ".react"))
       .toSorted(byName),
     ...contextLines(component, "react", needed),
-    ...needed.rest(["../dev", contextTypes]),
-    ...needed.merged(imports, ["../dev"]),
+    ...needed.rest(["../dev", "../style", contextTypes]),
+    ...needed.merged(styleImports(imports, [...body, returned]), [
+      "../dev",
+      "../style",
+    ]),
     propsImport(propsType, "types.react"),
     ...needed.line(contextTypes),
   ]
@@ -470,7 +486,7 @@ export const toReact = (component) => {
     model.props.added.length > 0
   return `${client ? '"use client"\n\n' : ""}${importLines.join("\n")}\n\n${componentFunction(
     component.name,
-    `${destructured.length === 1 && rest ? rest : `{ ${destructured.join(", ")} }`}: Props${component.linked ? "<Link>" : ""}`,
+    `${whole ? "props" : destructured.length === 1 && rest ? rest : `{ ${destructured.join(", ")} }`}: Props${component.linked ? "<Link>" : ""}`,
     body.map((line) => line.code),
     returned.code,
     component.linked

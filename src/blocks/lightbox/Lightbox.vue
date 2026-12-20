@@ -34,7 +34,7 @@ import {
         commandfor="lightbox-viewer"
         type="button"
       >
-        <span aria-hidden="true" class="lightbox-scene"></span>
+        <span aria-hidden="true" class="lightbox-scene" />
         <span><span class="ui-sr-only">View all </span>4 photos</span>
       </button>
     </Card>
@@ -45,8 +45,8 @@ import {
       side="block-end"
       style="--lightbox-photos: 4"
     >
-      <DrawerHeader closeButton closeLabel="Close photos">
-        <span aria-hidden="true" class="lightbox-count"></span>
+      <DrawerHeader close-button close-label="Close photos">
+        <span aria-hidden="true" class="lightbox-count" />
       </DrawerHeader>
       <DrawerContent>
         <Carousel
@@ -60,7 +60,7 @@ import {
               class="lightbox-scene"
               role="img"
               style="--_ratio: 1.7778; --_shift: 0"
-            ></div>
+            />
           </li>
           <li>
             <div
@@ -68,7 +68,7 @@ import {
               class="lightbox-scene"
               role="img"
               style="--_ratio: 0.75; --_shift: 140"
-            ></div>
+            />
           </li>
           <li>
             <div
@@ -76,7 +76,7 @@ import {
               class="lightbox-scene"
               role="img"
               style="--_ratio: 1.7778; --_shift: 220"
-            ></div>
+            />
           </li>
           <li>
             <div
@@ -84,7 +84,7 @@ import {
               class="lightbox-scene"
               role="img"
               style="--_ratio: 0.75; --_shift: 300"
-            ></div>
+            />
           </li>
         </Carousel>
       </DrawerContent>

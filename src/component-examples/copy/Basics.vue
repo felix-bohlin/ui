@@ -4,7 +4,7 @@ import { Button, Copy, Field } from "opui-css/vue"
 
 <template>
   <Copy id="copy-basics-1">
-    <Field for="copy-basics-2" hideLabel label="Invite link">
+    <Field for="copy-basics-2" hide-label label="Invite link">
       <input
         id="copy-basics-2"
         readonly

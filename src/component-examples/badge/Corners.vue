@@ -3,7 +3,7 @@ import { Badge } from "opui-css/vue"
 </script>
 
 <template>
-  <Badge corner="start-start" hideLabel label="35 unread messages">
+  <Badge corner="start-start" hide-label label="35 unread messages">
     <svg
       data-icon="mail"
       aria-hidden="true"
@@ -15,11 +15,11 @@ import { Badge } from "opui-css/vue"
       <path
         fill="currentColor"
         d="M2.004 9.303A4.5 4.5 0 0 1 6.5 5h19a4.5 4.5 0 0 1 4.496 4.303l-1.476.82L16 16.864L3.48 10.123zM2 11.588V22.5A4.5 4.5 0 0 0 6.5 27h19a4.5 4.5 0 0 0 4.5-4.5V11.588l-.526.293l-13 7a1 1 0 0 1-.948 0L2.514 11.874z"
-      ></path>
+      />
     </svg>
     <template #indicator>35</template>
   </Badge>
-  <Badge hideLabel label="More than 99 unread messages">
+  <Badge hide-label label="More than 99 unread messages">
     <svg
       data-icon="mail"
       aria-hidden="true"
@@ -31,11 +31,11 @@ import { Badge } from "opui-css/vue"
       <path
         fill="currentColor"
         d="M2.004 9.303A4.5 4.5 0 0 1 6.5 5h19a4.5 4.5 0 0 1 4.496 4.303l-1.476.82L16 16.864L3.48 10.123zM2 11.588V22.5A4.5 4.5 0 0 0 6.5 27h19a4.5 4.5 0 0 0 4.5-4.5V11.588l-.526.293l-13 7a1 1 0 0 1-.948 0L2.514 11.874z"
-      ></path>
+      />
     </svg>
     <template #indicator>99+</template>
   </Badge>
-  <Badge corner="end-start" hideLabel label="New messages">
+  <Badge corner="end-start" hide-label label="New messages">
     <svg
       data-icon="mail"
       aria-hidden="true"
@@ -47,11 +47,11 @@ import { Badge } from "opui-css/vue"
       <path
         fill="currentColor"
         d="M2.004 9.303A4.5 4.5 0 0 1 6.5 5h19a4.5 4.5 0 0 1 4.496 4.303l-1.476.82L16 16.864L3.48 10.123zM2 11.588V22.5A4.5 4.5 0 0 0 6.5 27h19a4.5 4.5 0 0 0 4.5-4.5V11.588l-.526.293l-13 7a1 1 0 0 1-.948 0L2.514 11.874z"
-      ></path>
+      />
     </svg>
     <template #indicator>New</template>
   </Badge>
-  <Badge corner="end-end" hideLabel label="About 3,000 unread messages">
+  <Badge corner="end-end" hide-label label="About 3,000 unread messages">
     <svg
       data-icon="mail"
       aria-hidden="true"
@@ -63,7 +63,7 @@ import { Badge } from "opui-css/vue"
       <path
         fill="currentColor"
         d="M2.004 9.303A4.5 4.5 0 0 1 6.5 5h19a4.5 4.5 0 0 1 4.496 4.303l-1.476.82L16 16.864L3.48 10.123zM2 11.588V22.5A4.5 4.5 0 0 0 6.5 27h19a4.5 4.5 0 0 0 4.5-4.5V11.588l-.526.293l-13 7a1 1 0 0 1-.948 0L2.514 11.874z"
-      ></path>
+      />
     </svg>
     <template #indicator>3K</template>
   </Badge>

@@ -3,27 +3,27 @@ import { Badge } from "opui-css/vue"
 </script>
 
 <template>
-  <Badge color="accent" hideLabel label="12 unread messages">
+  <Badge color="accent" hide-label label="12 unread messages">
     <svg aria-hidden="true"><!-- --></svg>
     <template #indicator>12</template>
   </Badge>
-  <Badge color="critical" hideLabel label="12 unread messages">
+  <Badge color="critical" hide-label label="12 unread messages">
     <svg aria-hidden="true"><!-- --></svg>
     <template #indicator>12</template>
   </Badge>
-  <Badge color="info" hideLabel label="12 unread messages">
+  <Badge color="info" hide-label label="12 unread messages">
     <svg aria-hidden="true"><!-- --></svg>
     <template #indicator>12</template>
   </Badge>
-  <Badge color="neutral" hideLabel label="12 unread messages">
+  <Badge color="neutral" hide-label label="12 unread messages">
     <svg aria-hidden="true"><!-- --></svg>
     <template #indicator>12</template>
   </Badge>
-  <Badge color="success" hideLabel label="12 unread messages">
+  <Badge color="success" hide-label label="12 unread messages">
     <svg aria-hidden="true"><!-- --></svg>
     <template #indicator>12</template>
   </Badge>
-  <Badge color="warning" hideLabel label="12 unread messages">
+  <Badge color="warning" hide-label label="12 unread messages">
     <svg aria-hidden="true"><!-- --></svg>
     <template #indicator>12</template>
   </Badge>

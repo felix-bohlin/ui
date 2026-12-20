@@ -24,7 +24,7 @@ import { Button, Meter } from "opui-css/vue"
           <path
             fill="currentColor"
             d="M14 3a1 1 0 1 1 0 2H7.5A2.5 2.5 0 0 0 5 7.5v17A2.5 2.5 0 0 0 7.5 27h17a2.5 2.5 0 0 0 2.5-2.5V19a1 1 0 1 1 2 0v5.5a4.5 4.5 0 0 1-4.5 4.5h-17A4.5 4.5 0 0 1 3 24.5v-17A4.5 4.5 0 0 1 7.5 3zm5.58-.907a1 1 0 0 1 1.067.146l10 8.5a1 1 0 0 1 0 1.523l-10 8.5A1 1 0 0 1 18.999 20v-3.96c-3.193.258-5.636 1.722-7.34 3.213a15.6 15.6 0 0 0-2.115 2.26c-.234.307-.407.56-.52.733c-.085.13-.136.215-.152.243l-.006.006l.001.001A1 1 0 0 1 7 22.036c0-.222-.003-.444.003-.666c.011-.406.042-.982.12-1.67c.155-1.37.5-3.218 1.265-5.08s1.967-3.776 3.855-5.225C13.948 8.086 16.161 7.2 19 7.032V3a1 1 0 0 1 .58-.907M20.998 8a1 1 0 0 1-1 1c-2.925 0-5.018.814-6.539 1.98c-1.533 1.177-2.551 2.763-3.224 4.4a16.5 16.5 0 0 0-.957 3.38c.318-.33.672-.672 1.062-1.013C12.462 15.891 15.687 14 19.999 14a1 1 0 0 1 1 1v2.838l7.456-6.338L21 5.161z"
-          ></path>
+          />
         </svg>
         <span class="ui-text">Share my year</span>
       </Button>
@@ -85,35 +85,19 @@ import { Button, Meter } from "opui-css/vue"
         <ul aria-labelledby="year-in-review-strings" class="yr-strings">
           <li>
             <span>G</span>
-            <span
-              aria-hidden="true"
-              class="yr-string"
-              style="--_gauge: 2px"
-            ></span>
+            <span aria-hidden="true" class="yr-string" style="--_gauge: 2px" />
           </li>
           <li>
             <span>D</span>
-            <span
-              aria-hidden="true"
-              class="yr-string"
-              style="--_gauge: 3px"
-            ></span>
+            <span aria-hidden="true" class="yr-string" style="--_gauge: 3px" />
           </li>
           <li>
             <span>A</span>
-            <span
-              aria-hidden="true"
-              class="yr-string"
-              style="--_gauge: 4px"
-            ></span>
+            <span aria-hidden="true" class="yr-string" style="--_gauge: 4px" />
           </li>
           <li class="yr-favourite">
             <span>E<span class="ui-sr-only">, your favourite</span></span>
-            <span
-              aria-hidden="true"
-              class="yr-string"
-              style="--_gauge: 6px"
-            ></span>
+            <span aria-hidden="true" class="yr-string" style="--_gauge: 6px" />
           </li>
         </ul>
         <p>The low E, 61% of your notes. A classic.</p>
@@ -125,7 +109,7 @@ import { Button, Meter } from "opui-css/vue"
           aria-label="36 of the last 42 days had practice"
           class="yr-streak"
           role="img"
-        ></div>
+        />
       </li>
     </ul>
   </div>

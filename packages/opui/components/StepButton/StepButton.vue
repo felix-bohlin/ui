@@ -21,7 +21,7 @@ const name = computed(
       :command="command"
       :commandfor="htmlFor"
     >
-      <slot v-if="$slots.default"></slot>
+      <slot v-if="$slots.default" />
       <svg
         v-else
         aria-hidden="true"
@@ -29,7 +29,7 @@ const name = computed(
         width="24"
         height="24"
         viewBox="0 0 24 24"
-      ></svg>
+      />
     </button>
   </component>
 </template>

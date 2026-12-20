@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import type {
-  AccordionSummaryProps as Props,
-  AccordionSummarySlots,
-} from "./types.vue-props"
+import type { AccordionSummarySlots } from "./types.vue-props"
 
-defineProps<Props>()
 defineSlots<AccordionSummarySlots>()
 </script>
 
 <template>
   <summary>
-    <slot></slot>{{ " " }}<slot v-if="$slots.marker" name="marker"></slot>
+    <slot />{{ " " }}<slot v-if="$slots.marker" name="marker" />
     <svg
       v-else
       aria-hidden="true"
@@ -19,6 +15,6 @@ defineSlots<AccordionSummarySlots>()
       width="24"
       height="24"
       viewBox="0 0 24 24"
-    ></svg>
+    />
   </summary>
 </template>

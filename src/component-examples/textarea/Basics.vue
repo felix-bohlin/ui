@@ -4,6 +4,6 @@ import { Field } from "opui-css/vue"
 
 <template>
   <Field for="textarea-basics-1" label="Message">
-    <textarea id="textarea-basics-1" name="message"></textarea>
+    <textarea id="textarea-basics-1" name="message" />
   </Field>
 </template>

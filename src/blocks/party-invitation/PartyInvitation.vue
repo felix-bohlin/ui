@@ -32,7 +32,7 @@ import {
       class="pi-invite"
       variant="outlined"
     >
-      <div aria-hidden="true" class="pi-confetti"></div>
+      <div aria-hidden="true" class="pi-confetti" />
       <CardContent>
         <hgroup class="ui-hgroup">
           <p class="ui-overline">You're invited</p>
@@ -122,7 +122,7 @@ import {
               </FieldGroup>
             </Fieldset>
             <Field
-              autoFit
+              auto-fit
               for="party-invitation-guests"
               label="Guests, you included"
             >
@@ -155,7 +155,7 @@ import {
             <Field
               for="party-invitation-song"
               label="Karaoke song"
-              startText="Adam vetoes anything without a bass line"
+              start-text="Adam vetoes anything without a bass line"
             >
               <input
                 aria-describedby="party-invitation-song-start-text"
@@ -171,7 +171,7 @@ import {
                 name="message"
                 placeholder="Happy birthday, you groove legend"
                 rows="3"
-              ></textarea>
+              />
             </Field>
             <Checkbox checked name="reminder">
               Remind me the day before

@@ -5,7 +5,7 @@ import { Anchor, AnchorContent, Card, CardHeader } from "opui-css/vue"
 <template>
   <div>
     Before the tour, read
-    <Anchor positionArea="block-end span-inline-end">
+    <Anchor position-area="block-end span-inline-end">
       <a
         class="ui-link"
         href="https://bassbook.example/blog/restring-a-five-string"

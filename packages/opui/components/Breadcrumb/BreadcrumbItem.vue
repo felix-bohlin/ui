@@ -14,13 +14,13 @@ const Tag = computed(() => (href ? "a" : "span"))
 <template>
   <li>
     <span v-if="$slots.separator" aria-hidden="true" class="ui-separator"
-      ><slot name="separator"></slot></span
+      ><slot name="separator" /></span
     >{{ " "
     }}<component
       :is="Tag"
       :aria-current="current ? 'page' : undefined"
       :href="href"
-      >{{ label }}<slot></slot
-    ></component>
+      >{{ label }}<slot
+    /></component>
   </li>
 </template>

@@ -5,7 +5,7 @@ import { OneTimeCode } from "opui-css/vue"
 <template>
   <OneTimeCode
     for="one-time-code-hidden-label-1"
-    hideLabel
+    hide-label
     label="Verification code"
   >
     <input

@@ -6,7 +6,6 @@
   {%- set side = props.side | default("inline-start") -%}
   {%- set labelledBy = opui.autoLabelledBy(rest, props.id ~ "-title") -%}
   {{- opui.warnMissingId("Drawer", props.id) -}}
-  {%- set dataCloseOnNavigate = '' if props.closeOnNavigate else none -%}
   <dialog
     closedby="{{ closedby }}"
     class="ui-drawer
@@ -15,8 +14,7 @@
       {%- if side and side != 'inline-start' %} ui-{{ side }}{% endif %}
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {%- if labelledBy != none %} aria-labelledby="{{ labelledBy }}"{% endif %}
-    {%- if dataCloseOnNavigate != none %} data-close-on-navigate="{{ dataCloseOnNavigate }}"
-    {%- endif %}
+    {%- if props.closeOnNavigate %} data-close-on-navigate{% endif %}
     {%- if props.id != none %} id="{{ props.id }}"{% endif %}
     {{- rest | opuiAttributes }}>
     {{- opui.provide("Drawer", { id: props.id, titleId: labelledBy }, caller) -}}

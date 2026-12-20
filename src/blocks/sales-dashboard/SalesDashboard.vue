@@ -56,7 +56,7 @@ import {
             <path
               fill="currentColor"
               d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1M5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Export</span>
         </Button>
       </div>
@@ -128,78 +128,78 @@ import {
         <CardContent>
           <ul aria-hidden="true" class="ui-layout-row ui-caption">
             <li class="ui-layout-row ui-gap-x-small">
-              <span class="ui-swatch sales-revenue"></span>Revenue
+              <span class="ui-swatch sales-revenue" />Revenue
             </li>
             <li class="ui-layout-row ui-gap-x-small">
-              <span class="sales-target-line"></span>Target
+              <span class="sales-target-line" />Target
             </li>
           </ul>
           <ol class="sales-chart" style="--target: 77%">
             <li>
-              <span class="sales-bar" style="--value: 58%"></span>
+              <span class="sales-bar" style="--value: 58%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Jan</span
                 ><span class="ui-sr-only">January: 75 200 kr</span></span
               >
             </li>
             <li>
-              <span class="sales-bar" style="--value: 55%"></span>
+              <span class="sales-bar" style="--value: 55%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Feb</span
                 ><span class="ui-sr-only">February: 71 540 kr</span></span
               >
             </li>
             <li>
-              <span class="sales-bar" style="--value: 66%"></span>
+              <span class="sales-bar" style="--value: 66%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Mar</span
                 ><span class="ui-sr-only">March: 86 190 kr</span></span
               >
             </li>
             <li>
-              <span class="sales-bar" style="--value: 71%"></span>
+              <span class="sales-bar" style="--value: 71%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Apr</span
                 ><span class="ui-sr-only">April: 92 430 kr</span></span
               >
             </li>
             <li>
-              <span class="sales-bar" style="--value: 80%"></span>
+              <span class="sales-bar" style="--value: 80%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">May</span
                 ><span class="ui-sr-only">May: 104 180 kr</span></span
               >
             </li>
             <li>
-              <span class="sales-bar" style="--value: 74%"></span>
+              <span class="sales-bar" style="--value: 74%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Jun</span
                 ><span class="ui-sr-only">June: 96 320 kr</span></span
               >
             </li>
             <li>
-              <span class="sales-bar" style="--value: 62%"></span>
+              <span class="sales-bar" style="--value: 62%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Jul</span
                 ><span class="ui-sr-only">July: 80 650 kr</span></span
               >
             </li>
             <li>
-              <span class="sales-bar" style="--value: 84%"></span>
+              <span class="sales-bar" style="--value: 84%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Aug</span
                 ><span class="ui-sr-only">August: 109 270 kr</span></span
               >
             </li>
             <li>
-              <span class="sales-bar" style="--value: 93%"></span>
+              <span class="sales-bar" style="--value: 93%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Sep</span
                 ><span class="ui-sr-only">September: 120 840 kr</span></span
               >
             </li>
             <li class="sales-current">
-              <span class="sales-bar" style="--value: 34%"></span>
+              <span class="sales-bar" style="--value: 34%" />
               <span class="sales-month ui-caption"
                 ><span aria-hidden="true">Oct</span
                 ><span class="ui-sr-only">October so far: 44 210 kr</span></span

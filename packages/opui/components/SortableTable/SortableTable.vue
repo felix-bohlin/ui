@@ -18,6 +18,6 @@ const emit = defineEmits<Emits>()
     data-hydrating=""
     v-hydrated
   >
-    <slot></slot>{{ " " }}<span class="ui-sr-only" role="status"></span>
+    <slot />{{ " " }}<span class="ui-sr-only" role="status" />
   </component>
 </template>

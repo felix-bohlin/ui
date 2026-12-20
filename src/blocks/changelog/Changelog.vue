@@ -34,7 +34,7 @@ import {
             <path
               fill="currentColor"
               d="M5 3a1 1 0 0 0 0 2 14 14 0 0 1 14 14 1 1 0 1 0 2 0A16 16 0 0 0 5 3m0 5a1 1 0 0 0 0 2 9 9 0 0 1 9 9 1 1 0 1 0 2 0A11 11 0 0 0 5 8m1 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-            ></path></svg
+            /></svg
           ><span class="ui-text">RSS feed</span></Button
         >
         <Button href="#changelog-subscribe" size="small" variant="filled">
@@ -55,14 +55,14 @@ import {
             class="changelog-cover"
             role="img"
             aria-label="The Megaphone shoutbox, full of bass shoutouts"
-          ></div>
+          />
           <p>
             Bassbook 6.0 brings the Megaphone, so you can finally be heard over
             the drummer, and profiles now load 3× faster. Woohoo!
           </p>
           <div class="ui-layout-column ui-gap-small changelog-group">
             <h3 class="ui-h6 ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-success"></span>Added
+              <span class="ui-swatch ui-success" />Added
             </h3>
             <ul>
               <li>A Megaphone shoutbox on every profile and group page.</li>
@@ -78,7 +78,7 @@ import {
           </div>
           <div class="ui-layout-column ui-gap-small changelog-group">
             <h3 class="ui-h6 ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-info"></span>Improved
+              <span class="ui-swatch ui-info" />Improved
             </h3>
             <ul>
               <li>Walls with 5&nbsp;000+ shoutouts load in under a second.</li>
@@ -111,7 +111,7 @@ import {
           </p>
           <div class="ui-layout-column ui-gap-small changelog-group">
             <h3 class="ui-h6 ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-success"></span>Added
+              <span class="ui-swatch ui-success" />Added
             </h3>
             <ul>
               <li>
@@ -123,7 +123,7 @@ import {
           </div>
           <div class="ui-layout-column ui-gap-small changelog-group">
             <h3 class="ui-h6 ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-warning"></span>Fixed
+              <span class="ui-swatch ui-warning" />Fixed
             </h3>
             <ul>
               <li>Gig dates showed in UTC instead of your local time zone.</li>
@@ -140,7 +140,7 @@ import {
           </div>
           <div class="ui-layout-column ui-gap-small changelog-group">
             <h3 class="ui-h6 ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-warning"></span>Fixed
+              <span class="ui-swatch ui-warning" />Fixed
             </h3>
             <ul>
               <li>Band photos skipped the pics tagged with the bassist.</li>

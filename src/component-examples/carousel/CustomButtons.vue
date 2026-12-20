@@ -9,7 +9,7 @@ const slides = [1, 2, 3, 4, 5]
     aria-label="Destinations"
     buttons="outside"
     class="carousel-custom-buttons"
-    :itemsPerView="2"
+    :items-per-view="2"
   >
     <li v-for="slide in slides" :key="slide">
       <Card style="block-size: 8rem" variant="tonal" />

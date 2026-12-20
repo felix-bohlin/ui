@@ -4,14 +4,13 @@ import { DEV, warnMissingId } from "../dev"
 import type { AnchorContentProps as Props } from "./types.react"
 
 export default function AnchorContent({
-  as,
+  as: Tag = "div",
   className,
   id,
   popover,
   children,
   ...rest
 }: Props) {
-  const Tag = as || "div"
   if (DEV && popover) {
     warnMissingId("AnchorContent", id, "interestfor")
   }

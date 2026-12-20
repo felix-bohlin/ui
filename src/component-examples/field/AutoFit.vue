@@ -3,7 +3,7 @@ import { Field } from "opui-css/vue"
 </script>
 
 <template>
-  <Field autoFit for="field-auto-fit-1" label="Project name">
+  <Field auto-fit for="field-auto-fit-1" label="Project name">
     <input id="field-auto-fit-1" placeholder="my-project" />
   </Field>
 </template>

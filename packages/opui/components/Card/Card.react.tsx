@@ -3,7 +3,7 @@ import { cx } from "../cx"
 import type { Props } from "./types.react"
 
 export default function Card({
-  as,
+  as: Tag = "div",
   className,
   color,
   density,
@@ -12,8 +12,6 @@ export default function Card({
   children,
   ...rest
 }: Props) {
-  const Tag = as || "div"
-
   return (
     <Tag
       className={cx([

@@ -1,26 +1,21 @@
 import type { HTMLAttributes } from "react"
 import { cx } from "../cx"
-import { mergeStyle } from "../style"
+import { styleObject } from "../style"
 import { extendsAnchor } from "./root"
 import type { Props } from "./types.react"
 
 export default function Anchor({
-  as,
+  as: Tag = "div",
   className,
   positionArea,
   style,
   children,
   ...rest
 }: Props) {
-  const Tag = as || "div"
-
   return (
     <Tag
       className={cx([!extendsAnchor(className) && "ui-anchor", className])}
-      style={mergeStyle(
-        { "--ui-anchor-position-area": positionArea },
-        style ?? {},
-      )}
+      style={styleObject({ "--ui-anchor-position-area": positionArea }, style)}
       {...(rest as HTMLAttributes<HTMLElement>)}
     >
       {children}

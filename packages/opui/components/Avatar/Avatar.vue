@@ -40,7 +40,7 @@ if (DEV)
     v-bind="{ ...tagAttrs(Tag, disabled, href), ...defined(attrs) }"
   >
     <img v-if="src" :src="src" :alt="label ?? ''" />
-    <span v-else aria-hidden="true"><slot></slot></span
+    <span v-else aria-hidden="true"><slot /></span
     ><span v-if="!src && label" class="ui-sr-only">{{ label }}</span>
   </component>
 </template>

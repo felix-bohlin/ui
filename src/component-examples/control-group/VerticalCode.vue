@@ -68,11 +68,11 @@ import { Button, ControlGroup, Field } from "opui-css/vue"
     orientation="vertical"
     variant="filled"
   >
-    <Field for="control-group-vertical-1" hideLabel label="Delivery note">
+    <Field for="control-group-vertical-1" hide-label label="Delivery note">
       <textarea
         id="control-group-vertical-1"
         placeholder="Leave it at the back door"
-      ></textarea>
+      />
     </Field>
     <Button>Send note</Button>
   </ControlGroup>

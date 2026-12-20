@@ -30,7 +30,7 @@ import {
               class="cart-thumb"
               style="--hue: 0"
               role="img"
-            ></div>
+            />
             <div class="ui-layout-column ui-gap-x-small cart-info">
               <h2 class="ui-h6">
                 <a class="ui-link" href="#shopping-cart-gig-bag"
@@ -56,9 +56,9 @@ import {
             </div>
             <div class="cart-buy">
               <Field
-                autoFit
+                auto-fit
                 for="shopping-cart-qty-gig-bag"
-                hideLabel
+                hide-label
                 label="Quantity of Comfy Cloud Gig Bag"
                 size="small"
               >
@@ -96,7 +96,7 @@ import {
               class="cart-thumb"
               style="--hue: 140"
               role="img"
-            ></div>
+            />
             <div class="ui-layout-column ui-gap-x-small cart-info">
               <h2 class="ui-h6">
                 <a class="ui-link" href="#shopping-cart-strings"
@@ -122,9 +122,9 @@ import {
             </div>
             <div class="cart-buy">
               <Field
-                autoFit
+                auto-fit
                 for="shopping-cart-qty-strings"
-                hideLabel
+                hide-label
                 label="Quantity of Flatwound string set"
                 size="small"
               >
@@ -157,7 +157,7 @@ import {
               class="cart-thumb"
               style="--hue: -80"
               role="img"
-            ></div>
+            />
             <div class="ui-layout-column ui-gap-x-small cart-info">
               <h2 class="ui-h6">
                 <a class="ui-link" href="#shopping-cart-tee"
@@ -183,9 +183,9 @@ import {
             </div>
             <div class="cart-buy">
               <Field
-                autoFit
+                auto-fit
                 for="shopping-cart-qty-tee"
-                hideLabel
+                hide-label
                 label="Quantity of I'm with the bassist tee"
                 size="small"
               >
@@ -264,7 +264,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
-                  ></path>
+                  />
                 </svg>
               </template>
             </Chip>

@@ -6,6 +6,6 @@ import { List, ListItem } from "opui-css/vue"
   <List>
     <ListItem label="Account" />
     <ListItem label="Settings" />
-    <ListItem borderTop label="Sign out" />
+    <ListItem border-top label="Sign out" />
   </List>
 </template>

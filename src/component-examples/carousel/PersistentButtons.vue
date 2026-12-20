@@ -8,8 +8,8 @@ const slides = [1, 2, 3, 4]
   <Carousel
     aria-label="Destinations"
     buttons="outside"
-    :itemsPerView="2"
-    persistentButtons
+    :items-per-view="2"
+    persistent-buttons
   >
     <li v-for="slide in slides" :key="slide">
       <Card style="block-size: 8rem" variant="tonal" />

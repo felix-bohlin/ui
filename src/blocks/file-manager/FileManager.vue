@@ -45,7 +45,7 @@ import {
             <path
               fill="currentColor"
               d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2m-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">New album</span>
         </Button>
         <Button size="small" type="button" variant="filled">
@@ -60,7 +60,7 @@ import {
             <path
               fill="currentColor"
               d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Upload</span>
         </Button>
       </div>
@@ -89,19 +89,19 @@ import {
             class="ui-layout-column ui-gap-small ui-tabular-nums files-breakdown"
           >
             <li class="ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-info"></span>
+              <span class="ui-swatch ui-info" />
               <span>Tabs</span><span>0.3 GB</span>
             </li>
             <li class="ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-success"></span>
+              <span class="ui-swatch ui-success" />
               <span>Photos</span><span>9.6 GB</span>
             </li>
             <li class="ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-warning"></span>
+              <span class="ui-swatch ui-warning" />
               <span>Videos</span><span>7.2 GB</span>
             </li>
             <li class="ui-layout-row ui-gap-small">
-              <span class="ui-swatch ui-neutral"></span>
+              <span class="ui-swatch ui-neutral" />
               <span>Other</span><span>1.3 GB</span>
             </li>
           </ul>
@@ -133,7 +133,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"
-                  ></path>
+                  />
                 </svg>
                 <h3 class="ui-h6">
                   <a class="ui-card-link" href="#file-manager-selfies"
@@ -159,7 +159,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"
-                  ></path>
+                  />
                 </svg>
                 <h3 class="ui-h6">
                   <a class="ui-card-link" href="#file-manager-gig-videos"
@@ -185,7 +185,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"
-                  ></path>
+                  />
                 </svg>
                 <h3 class="ui-h6">
                   <a class="ui-card-link" href="#file-manager-tabs">Tabs</a>
@@ -209,7 +209,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"
-                  ></path>
+                  />
                 </svg>
                 <h3 class="ui-h6">
                   <a class="ui-card-link" href="#file-manager-pedalboards"
@@ -244,7 +244,7 @@ import {
             <TableRow>
               <TableHeaderCell scope="col">
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select all files"
                   name="file-manager-select-all"
                 />
@@ -263,7 +263,7 @@ import {
                     <path
                       fill="currentColor"
                       d="m4 12 1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8z"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableHeaderCell>
@@ -285,7 +285,7 @@ import {
             <TableRow>
               <TableCell>
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select Drop-D-cheat-sheet.pdf"
                   name="file-manager-select"
                 />
@@ -306,7 +306,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"
-                    ></path>
+                    />
                   </svg>
                   <span>Drop-D-cheat-sheet.pdf</span>
                 </div>
@@ -334,7 +334,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4m12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>
@@ -342,7 +342,7 @@ import {
             <TableRow>
               <TableCell>
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select Gear-wishlist.xlsx"
                   name="file-manager-select"
                 />
@@ -363,7 +363,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M9 17H7v-5h2zm4 0h-2V7h2zm4 0h-2v-3h2z"
-                    ></path>
+                    />
                   </svg>
                   <span>Gear-wishlist.xlsx</span>
                 </div>
@@ -391,7 +391,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4m12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>
@@ -399,7 +399,7 @@ import {
             <TableRow>
               <TableCell>
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select Low-B-glamour-shot.png"
                   name="file-manager-select"
                 />
@@ -420,7 +420,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3.01L14.5 12l4.5 6H5z"
-                    ></path>
+                    />
                   </svg>
                   <span>Low-B-glamour-shot.png</span>
                 </div>
@@ -448,7 +448,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4m12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>
@@ -456,7 +456,7 @@ import {
             <TableRow>
               <TableCell>
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select Slap-solo-take-7.mp4"
                   name="file-manager-select"
                 />
@@ -477,7 +477,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4z"
-                    ></path>
+                    />
                   </svg>
                   <span>Slap-solo-take-7.mp4</span>
                 </div>
@@ -505,7 +505,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4m12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>
@@ -513,7 +513,7 @@ import {
             <TableRow>
               <TableCell>
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select Why-bass-matters.docx"
                   name="file-manager-select"
                 />
@@ -534,7 +534,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"
-                    ></path>
+                    />
                   </svg>
                   <span>Why-bass-matters.docx</span>
                 </div>
@@ -562,7 +562,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4m12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>

@@ -43,7 +43,7 @@ import {
               <path
                 fill="currentColor"
                 d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"
-              ></path></svg
+              /></svg
           ></Avatar>
           <hgroup>
             <h2 class="ui-h5" id="empty-states-first-run">
@@ -64,7 +64,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
-                ></path></svg
+                /></svg
               ><span class="ui-text">New track</span>
             </Button>
             <Button type="button" variant="outlined">
@@ -79,7 +79,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96M14 13v4h-4v-4H7l5-5 5 5z"
-                ></path></svg
+                /></svg
               ><span class="ui-text">Upload MP3</span>
             </Button>
           </div>
@@ -100,7 +100,7 @@ import {
           <Field
             class="empty-states-search"
             for="empty-states-q"
-            hideLabel
+            hide-label
             label="Search Bassbook"
           >
             <input
@@ -121,7 +121,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
-                ></path>
+                />
               </svg>
             </template>
           </Field>
@@ -169,7 +169,7 @@ import {
               <path
                 fill="currentColor"
                 d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12zM.41 13.41 6 19l1.41-1.41L1.83 12z"
-              ></path></svg
+              /></svg
           ></Avatar>
           <hgroup>
             <h2 class="ui-h5" id="empty-states-inbox">You're all caught up!</h2>
@@ -203,7 +203,7 @@ import {
               <path
                 fill="currentColor"
                 d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2m-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2m3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1z"
-              ></path></svg
+              /></svg
           ></Avatar>
           <hgroup>
             <h2 class="ui-h5" id="empty-states-permission">

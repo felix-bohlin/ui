@@ -4,7 +4,7 @@ import { OneTimeCode } from "opui-css/vue"
 
 <template>
   <OneTimeCode
-    endText="The code is on your TV, under Settings and Link a device."
+    end-text="The code is on your TV, under Settings and Link a device."
     for="one-time-code-another-screen-1"
     label="Code from your TV"
   >

@@ -83,7 +83,7 @@ import {
         <Field
           for="form-kitchen-sink-11"
           label="Years of playing"
-          startText="Drag the slider, and yes, the years on guitar count less."
+          start-text="Drag the slider, and yes, the years on guitar count less."
         >
           <input
             aria-describedby="form-kitchen-sink-11-start-text"
@@ -111,7 +111,7 @@ import {
             name="biography"
             placeholder="I play a fretless 5-string and nobody watches me..."
             rows="4"
-          ></textarea>
+          />
         </Field>
       </FieldGroup>
     </Fieldset>

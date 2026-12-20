@@ -42,7 +42,7 @@ import {
               class="pd-image"
               style="--hue: 0"
               role="img"
-            ></div>
+            />
           </li>
           <li>
             <div
@@ -50,7 +50,7 @@ import {
               class="pd-image"
               style="--hue: 30"
               role="img"
-            ></div>
+            />
           </li>
           <li>
             <div
@@ -58,7 +58,7 @@ import {
               class="pd-image"
               style="--hue: 60"
               role="img"
-            ></div>
+            />
           </li>
           <li>
             <div
@@ -66,7 +66,7 @@ import {
               class="pd-image"
               style="--hue: 90"
               role="img"
-            ></div>
+            />
           </li>
         </Carousel>
       </div>
@@ -95,15 +95,11 @@ import {
             <FieldLegend>Color: Midnight</FieldLegend>
             <ToggleGroup aria-label="Color" name="product-detail-color">
               <ToggleButton checked value="midnight">
-                <span aria-hidden="true" class="pd-swatch"></span>
+                <span aria-hidden="true" class="pd-swatch" />
                 Midnight
               </ToggleButton>
               <ToggleButton value="bubblegum">
-                <span
-                  aria-hidden="true"
-                  class="pd-swatch"
-                  style="--hue: 60"
-                ></span>
+                <span aria-hidden="true" class="pd-swatch" style="--hue: 60" />
                 Bubblegum
               </ToggleButton>
               <ToggleButton value="glitter">
@@ -111,7 +107,7 @@ import {
                   aria-hidden="true"
                   class="pd-swatch"
                   style="--hue: -80; --lightness: 0.2"
-                ></span>
+                />
                 Glitter
               </ToggleButton>
             </ToggleGroup>
@@ -133,7 +129,7 @@ import {
             </FieldDescription>
           </Fieldset>
           <div class="ui-layout-row ui-gap-small pd-buy">
-            <Field autoFit for="product-detail-quantity" label="Quantity">
+            <Field auto-fit for="product-detail-quantity" label="Quantity">
               <input
                 id="product-detail-quantity"
                 max="10"
@@ -164,7 +160,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2m-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2m6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2z"
-                ></path></svg
+                /></svg
               ><span class="ui-text">Add to cart</span>
             </Button>
             <Tooltip>
@@ -185,7 +181,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3m-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05"
-                  ></path>
+                  />
                 </svg>
               </Button>
               <TooltipContent id="product-detail-wishlist-tip"
@@ -208,7 +204,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5m13.5-9 1.96 2.5H17V9.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -225,7 +221,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -242,7 +238,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>

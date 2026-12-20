@@ -11,7 +11,6 @@
   {%- set inputId = ids() -%}
   {%- set descriptionId = ids("description") if props.description else none -%}
   {%- set classes = ["ui-file-upload", props.class] | opuiClass -%}
-  {%- set multiple = props.multiple or none -%}
   <opui-file-upload
     {{- opui.merge({ class: classes }, opui.defined(rest)) | opuiAttributes("opui-file-upload") }}>
     <div class="ui-content">
@@ -23,7 +22,7 @@
             class="ui-sr-only"
             {%- if props.disabled %} disabled{% endif %}
             id="{{ inputId }}"
-            {%- if multiple != none %} multiple="{{ multiple }}"{% endif %}
+            {%- if props.multiple %} multiple{% endif %}
             {%- if props.name != none %} name="{{ props.name }}"{% endif %}
             type="file">
           <span class="ui-button ui-outlined">{{ props.label }}</span>
@@ -42,16 +41,15 @@
       </div>
       {% if props.items and props.items.length > 0 -%}
         <ul class="ui-list">
-          {%- for item in props.items %}
-            {%- set index = loop.index0 -%}
+          {%- for item in props.items -%}
             <li{% if item.state == 'error' %} class="ui-state-error"{% endif %}>
               <div class="ui-start">
                 {%- if item.preview %}<img alt="" src="{{ item.preview }}">{% endif %}
                 {% if item.state == "error" and item.description -%}
                   <button
-                    aria-labelledby="{{ inputId }}-label-{{ index }} {{ inputId }}-description-
-                    {{- index }}"
-                    popovertarget="{{ inputId }}-description-{{ index }}"
+                    aria-labelledby="{{ inputId }}-label-{{ loop.index0 }} {{ inputId -}}
+                    -description-{{ loop.index0 }}"
+                    popovertarget="{{ inputId }}-description-{{ loop.index0 }}"
                     type="button"></button>
                 {%- endif %}
                 {% if item.state == "error" and item.retry -%}
@@ -73,7 +71,7 @@
                 {%- endif -%}
               </div>
               <div class="ui-text">
-                <p dir="auto" id="{{ inputId }}-label-{{ index }}">{{ item.label }}</p>
+                <p dir="auto" id="{{ inputId }}-label-{{ loop.index0 }}">{{ item.label }}</p>
                 {% if item.state == "queued" or item.state == "uploading" -%}
                   {{ Progress({
                     "aria-label": opui.fillLabel(progressLabel, item.label),
@@ -85,8 +83,8 @@
                 {% if item.description -%}
                   <p
                     class="ui-description"
-                    id="{{ inputId }}-description-{{ index }}"
-                    {{- { popover: 'auto' if item.state == 'error' else none } | opuiAttributes }}>
+                    id="{{ inputId }}-description-{{ loop.index0 }}"
+                    {%- if item.state == 'error' %} popover="auto"{% endif %}>
                     {{- item.description }}</p>
                 {%- endif -%}
               </div>

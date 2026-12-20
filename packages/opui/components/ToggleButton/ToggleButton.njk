@@ -8,14 +8,13 @@
     else props.type | default("checkbox") -%}
   {%- set grouped = opui.isSelected(group.value, props.value) -%}
   {{- opui.warnGroupedChecked("ToggleButton", grouped, props.checked, "ToggleGroup") -}}
-  {%- set checked = grouped if grouped != none else props.checked -%}
   <label
     class="ui-toggle-button
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- { style: props.style } | opuiAttributes }}>
     <input
-      {%- if checked %} checked{% endif %}
+      {%- if (grouped if grouped != none else props.checked) %} checked{% endif %}
       {%- if finalName != none %} name="{{ finalName }}"{% endif %}
       type="{{ finalType }}"
       {%- if props.value != none %} value="{{ props.value }}"{% endif %}

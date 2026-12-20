@@ -22,7 +22,7 @@ import {
     <TableBody>
       <TableRow>
         <TableCell>
-          <Switch checked hideLabel name="switch-hidden-label" value="email"
+          <Switch checked hide-label name="switch-hidden-label" value="email"
             >Email</Switch
           >
         </TableCell>
@@ -31,7 +31,7 @@ import {
       </TableRow>
       <TableRow>
         <TableCell>
-          <Switch hideLabel name="switch-hidden-label" value="push"
+          <Switch hide-label name="switch-hidden-label" value="push"
             >Push</Switch
           >
         </TableCell>
@@ -40,7 +40,7 @@ import {
       </TableRow>
       <TableRow>
         <TableCell>
-          <Switch hideLabel name="switch-hidden-label" value="sms">SMS</Switch>
+          <Switch hide-label name="switch-hidden-label" value="sms">SMS</Switch>
         </TableCell>
         <TableCell>SMS</TableCell>
         <TableCell>Weekly</TableCell>
@@ -50,11 +50,11 @@ import {
 
   <p>
     Play
-    <Switch checked hideLabel name="switch-hidden-label-sound" value="sounds"
+    <Switch checked hide-label name="switch-hidden-label-sound" value="sounds"
       >Sounds</Switch
     >
     sounds and
-    <Switch hideLabel name="switch-hidden-label-sound" value="haptics"
+    <Switch hide-label name="switch-hidden-label-sound" value="haptics"
       >Haptics</Switch
     >
     haptics.

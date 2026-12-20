@@ -56,7 +56,7 @@ const Tag = computed(() => as ?? "a")
       v-if="$slots['icon-complete']"
       aria-hidden="true"
       class="ui-icon-complete"
-      ><slot name="icon-complete"></slot></span
+      ><slot name="icon-complete" /></span
     >{{ " "
     }}<component :is="Tag" v-if="link" :href="href"
       >{{ label }}<TrimmedSlot :nodes="$slots.label?.()" /><span
@@ -73,7 +73,7 @@ const Tag = computed(() => as ?? "a")
       ></template
     >{{ " "
     }}<span v-if="description || $slots.description" class="ui-description">
-      {{ description }}{{ " " }}<slot name="description"></slot>
+      {{ description }}{{ " " }}<slot name="description" />
     </span>
   </li>
 </template>

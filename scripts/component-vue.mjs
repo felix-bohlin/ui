@@ -18,6 +18,7 @@ import {
   rewriteFragment,
   rewriteStatementFragment,
   scriptImports,
+  styleImports,
   styleOption,
 } from "./component-emit.mjs"
 import {
@@ -58,6 +59,7 @@ import {
   templatePrinter,
   vueAttribute,
   vueBinding,
+  vueName,
   vueSlot,
 } from "./print-template.ts"
 
@@ -65,6 +67,7 @@ const declaredProp = (name) =>
   name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())
 
 const COMPUTED = named("vue", "computed")
+const TO_REF = named("vue", "toRef")
 
 const DEFINED = named("../attrs", "defined")
 
@@ -158,8 +161,20 @@ export const toVue = (component) => {
       "Vue doesn't track slots, so a provided value can't follow one: provide a prop instead",
     )
   }
+  const reactiveDerived = new Set()
+  for (const { name, reads: valueReads } of derived) {
+    if (
+      valueReads.contexts.length > 0 ||
+      valueReads.props.length > 0 ||
+      valueReads.rest ||
+      valueReads.slots.length > 0 ||
+      valueReads.derived.some((read) => reactiveDerived.has(read))
+    ) {
+      reactiveDerived.add(name)
+    }
+  }
   const computedConsts = derived.filter(
-    ({ fn, name }) => !fn && !getters.has(name),
+    ({ fn, name }) => !fn && !getters.has(name) && reactiveDerived.has(name),
   )
   const derivedNames = new Set(computedConsts.map(({ name }) => name))
   const events = component.events ?? []
@@ -285,14 +300,14 @@ export const toVue = (component) => {
     rename,
     ids: component.ids,
     slotHas: (name) => `$slots${vueSlot(name)}`,
-    style: styleOption(component, "{}"),
+    style: styleOption(component, []),
   }
   const script = {
     declared,
     rename: scriptRename,
     ids: component.ids,
     slotHas: (name) => `slots${vueSlot(name)}`,
-    style: styleOption(component, "{}"),
+    style: styleOption(component, []),
   }
   const nameIn = (scope, name) => {
     const value = scope.rename.get(name)
@@ -485,7 +500,11 @@ export const toVue = (component) => {
       )
     }
     return [
-      { kind: "bind", name: `:${item.name}`, value: rewrite(item.code, scope) },
+      {
+        kind: "bind",
+        name: `:${vueName(item.name, !!node.component)}`,
+        value: rewrite(item.code, scope),
+      },
     ]
   }
   const print = templatePrinter("vue", {
@@ -790,10 +809,15 @@ export const toVue = (component) => {
           text ??
           (derivedNames.has(source)
             ? reads(source === key ? key : `${key}: ${source}`, source)
-            : uses(
-                code`${key}: computed(() => ${arrowBody(rewrite(source, script))})`,
-                COMPUTED,
-              )),
+            : component.props.some(({ local }) => local === source)
+              ? uses(
+                  code`${key}: toRef(() => ${rewrite(source, script)})`,
+                  TO_REF,
+                )
+              : uses(
+                  code`${key}: computed(() => ${arrowBody(rewrite(source, script))})`,
+                  COMPUTED,
+                )),
       )
     : undefined
   const vueProps = generic?.props ?? "Props"
@@ -803,7 +827,7 @@ export const toVue = (component) => {
       : `const props = defineProps<${vueProps}>()`
     : declaredProps.length
       ? `const { ${declaredProps.join(", ")} } = defineProps<${vueProps}>()`
-      : `defineProps<${vueProps}>()`
+      : undefined
   const emitted = [
     ...(events.length ? [emitsType] : []),
     ...(generic ? ["ModelEmits<Model>"] : []),
@@ -822,7 +846,7 @@ export const toVue = (component) => {
   const declarations = derived.map(({ code: source, fn, name }) =>
     declaration(
       name,
-      fn
+      fn || !reactiveDerived.has(name)
         ? code`const ${name} = ${rewrite(source, script)}`
         : getters.has(name)
           ? code`const ${name} = () => ${arrowBody(rewrite(source, script))}`
@@ -912,7 +936,7 @@ export const toVue = (component) => {
   ]
   const importLines = [
     ...scriptImports(component),
-    ...imported.line("vue", { typeOnly: false }),
+    ...imported.line("vue"),
     ...imported.line("../vue"),
     ...imported.line("../whitespace.vue"),
     ...imported.rest([
@@ -926,22 +950,38 @@ export const toVue = (component) => {
       .map((entry) => componentImport(entry, ".vue"))
       .toSorted(byName),
     ...contextLines(component, "vue", imported),
-    ...imported.merged(imports, ["../attrs", "../dev", "../cx", "../style"]),
-    propsImport(
-      generic ? `${propsType}WithModel` : propsType,
-      "types.vue-props",
-      generic ? [...typeImports, modelType].toSorted(byName) : typeImports,
-    ),
+    ...imported.merged(styleImports(imports, [markup, ...setupLines]), [
+      "../attrs",
+      "../dev",
+      "../cx",
+      "../style",
+    ]),
+    ...(propsLine
+      ? [
+          propsImport(
+            generic ? `${propsType}WithModel` : propsType,
+            "types.vue-props",
+            generic
+              ? [...typeImports, modelType].toSorted(byName)
+              : typeImports,
+          ),
+        ]
+      : typeImports.length
+        ? [`import type { ${typeImports.join(", ")} } from "./types.vue-props"`]
+        : []),
   ]
   const setup = [
     importLines.join("\n"),
     [
-      propsLine,
+      ...(propsLine ? [propsLine] : []),
       ...(slots.length ? [slotsLine] : []),
       ...(emitted ? [emitsLine.code] : []),
     ].join("\n"),
     ...(inheritsAttrs ? [] : ["defineOptions({\n  inheritAttrs: false,\n})"]),
     ...setupLines.map((line) => line.code),
-  ]
-  return `<script setup lang="ts"${generic ? ` generic="${generic.parameter}"` : ""}>\n${setup.join("\n\n")}\n</script>\n\n<template>\n${indent(markup.code, 2)}\n</template>\n`
+  ].filter(Boolean)
+  const templateBlock = `<template>\n${indent(markup.code, 2)}\n</template>\n`
+  return setup.length
+    ? `<script setup lang="ts"${generic ? ` generic="${generic.parameter}"` : ""}>\n${setup.join("\n\n")}\n</script>\n\n${templateBlock}`
+    : templateBlock
 }

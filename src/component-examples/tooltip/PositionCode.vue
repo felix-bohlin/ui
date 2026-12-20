@@ -3,7 +3,7 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
 </script>
 
 <template>
-  <Tooltip positionArea="block-start">
+  <Tooltip position-area="block-start">
     <Button
       aria-describedby="tooltip-position-1"
       interestfor="tooltip-position-1"
@@ -11,7 +11,7 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
     >
     <TooltipContent id="tooltip-position-1">Above</TooltipContent>
   </Tooltip>
-  <Tooltip positionArea="inline-start">
+  <Tooltip position-area="inline-start">
     <Button
       aria-describedby="tooltip-position-2"
       interestfor="tooltip-position-2"
@@ -19,7 +19,7 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
     >
     <TooltipContent id="tooltip-position-2">Before</TooltipContent>
   </Tooltip>
-  <Tooltip positionArea="inline-end">
+  <Tooltip position-area="inline-end">
     <Button
       aria-describedby="tooltip-position-3"
       interestfor="tooltip-position-3"
@@ -27,7 +27,7 @@ import { Button, Tooltip, TooltipContent } from "opui-css/vue"
     >
     <TooltipContent id="tooltip-position-3">After</TooltipContent>
   </Tooltip>
-  <Tooltip positionArea="block-end">
+  <Tooltip position-area="block-end">
     <Button
       aria-describedby="tooltip-position-4"
       interestfor="tooltip-position-4"

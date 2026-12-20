@@ -13,6 +13,6 @@ defineSlots<MessageListSlots>()
     :class="['ui-message-list', { 'ui-direct': direct }]"
     :role="role ?? 'list'"
   >
-    <slot></slot>
+    <slot />
   </ol>
 </template>

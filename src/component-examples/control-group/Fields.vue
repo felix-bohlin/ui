@@ -15,7 +15,7 @@ import {
   <ControlGroup aria-label="Find a bassist" color="primary" variant="filled">
     <Field
       for="control-group-fields-2"
-      hideLabel
+      hide-label
       label="Bassist name or handle"
     >
       <input
@@ -31,7 +31,7 @@ import {
     <FieldLegend>Price</FieldLegend>
     <FieldGroup>
       <ControlGroup>
-        <Field for="control-group-fields-4" hideLabel label="Currency">
+        <Field for="control-group-fields-4" hide-label label="Currency">
           <select id="control-group-fields-4" name="currency">
             <SelectButton />
             <option value="eur">EUR</option>
@@ -39,7 +39,7 @@ import {
             <option value="usd">USD</option>
           </select>
         </Field>
-        <Field for="control-group-fields-3" hideLabel label="Amount">
+        <Field for="control-group-fields-3" hide-label label="Amount">
           <input
             id="control-group-fields-3"
             inputmode="decimal"
@@ -52,7 +52,7 @@ import {
   </Fieldset>
 
   <ControlGroup aria-label="Add to cart" color="primary" variant="filled">
-    <Field autoFit for="control-group-fields-1" hideLabel label="Quantity">
+    <Field auto-fit for="control-group-fields-1" hide-label label="Quantity">
       <input
         id="control-group-fields-1"
         max="10"

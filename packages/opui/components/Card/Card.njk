@@ -1,7 +1,7 @@
 {% macro Card(props = {}) %}
   {%- set props = props | opuiProps("Card") -%}
   {%- set rest = props | opuiRest("Card") -%}
-  {%- set tag = props.as | default("div") -%}
+  {%- set tag = props.as | default("div") | opuiTag -%}
   {%- set classes = [
     "ui-card",
     props.color and "ui-" ~ props.color,
@@ -10,7 +10,7 @@
     props.variant and props.variant != "plain" and "ui-" ~ props.variant,
     props.class
   ] | opuiClass -%}
-  <{{ tag | opuiTag }}{{ opui.merge({ class: classes }, rest) | opuiAttributes(tag) }}>
+  <{{ tag }}{{ opui.merge({ class: classes }, rest) | opuiAttributes(tag) }}>
     {{- caller() if caller -}}
-  </{{ tag | opuiTag }}>
+  </{{ tag }}>
 {%- endmacro %}

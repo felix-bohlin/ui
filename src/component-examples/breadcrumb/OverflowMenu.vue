@@ -20,13 +20,13 @@ const groupEvent = [
   <Breadcrumb
     aria-label="Fog Five breadcrumb"
     :items="fogFive"
-    menuLabel="More levels"
+    menu-label="More levels"
     overflow="menu"
   />
   <Breadcrumb
     aria-label="Jam night breadcrumb"
     :items="groupEvent"
-    menuLabel="More levels"
+    menu-label="More levels"
     overflow="menu"
   />
 </template>

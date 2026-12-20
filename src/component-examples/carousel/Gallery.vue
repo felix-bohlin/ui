@@ -11,7 +11,7 @@ const photos = [
 </script>
 
 <template>
-  <Carousel aria-label="Gallery" aspectRatio="1" :itemsPerView="3">
+  <Carousel aria-label="Gallery" aspect-ratio="1" :items-per-view="3">
     <li v-for="{ alt, id } in photos" :key="id">
       <img
         :alt="alt"

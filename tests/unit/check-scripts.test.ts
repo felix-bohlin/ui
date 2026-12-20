@@ -43,6 +43,7 @@ import {
   checkTypesImport,
   checkVariableTagClassList,
   checkVueAttrs,
+  emptyPropsType,
   vueClassOrder,
   withoutBoundBranches,
 } from "../../scripts/check-components.mjs"
@@ -1037,6 +1038,17 @@ describe("check-components", () => {
     ])
   })
 
+  test("emptyPropsType resolves a Vue props type to {} directly or through its base in types.ts", () => {
+    const vueTypes =
+      'import type {\n  CardContentProps as BaseCardContentProps,\n  Props as BaseProps,\n} from "./types"\n\nexport type CardContentProps = BaseCardContentProps\n\nexport type CardFooterProps = {}\n\nexport type Props = BaseProps\n'
+    const types =
+      'export type CardContentProps = {}\n\nexport type Props = {\n  as?: "div" | undefined\n}\n'
+    expect(emptyPropsType(vueTypes, types, "CardContentProps")).toBe(true)
+    expect(emptyPropsType(vueTypes, types, "CardFooterProps")).toBe(true)
+    expect(emptyPropsType(vueTypes, types, "Props")).toBe(false)
+    expect(emptyPropsType(vueTypes, types, "CardHeaderProps")).toBe(false)
+  })
+
   test("props and slots are typed with the framework's types file", () => {
     const vue = (imports: string) =>
       `<script setup lang="ts">\nimport type { ${imports} } from "./types.vue-props"\n\ndefineProps<Props>()\ndefineSlots<Slots>()\n</script>\n`
@@ -1064,7 +1076,7 @@ describe("check-components", () => {
         "CheckboxInputPropsWithModel",
       ),
     ).toEqual([
-      'does not import CheckboxInputPropsWithModel from "./types.vue-props": a component takes its props type from its framework\'s types file, Props for the root and <Root><Part>Props for a part, and PropsWithModel or <Root><Part>PropsWithModel for a Vue component with a model',
+      'does not import CheckboxInputPropsWithModel from "./types.vue-props": a component takes its props type from its framework\'s types file, Props for the root and <Root><Part>Props for a part, and PropsWithModel or <Root><Part>PropsWithModel for a Vue component with a model, unless a Vue component whose props type is {} leaves out defineProps',
     ])
     expect(
       checkPropsType(
@@ -1076,6 +1088,21 @@ describe("check-components", () => {
     ).toEqual([
       'types defineSlots with Slots, not with Slots or TabsItemSlots from "./types.vue-props"',
     ])
+    const empty = (imports: string) =>
+      `<script setup lang="ts">\nimport type { ${imports} } from "./types.vue-props"\n\ndefineSlots<Slots>()\n</script>\n`
+    expect(
+      checkPropsType("TableRow.vue", empty("Slots"), "vue", "TableRowProps", {
+        empty: true,
+      }),
+    ).toEqual([])
+    expect(
+      checkPropsType("TableRow.vue", empty("Slots"), "vue", "TableRowProps"),
+    ).toEqual([expect.stringContaining("does not import TableRowProps")])
+    expect(
+      checkPropsType("TableRow.vue", vue("Slots"), "vue", "TableRowProps", {
+        empty: true,
+      }),
+    ).toEqual([expect.stringContaining("does not import TableRowProps")])
     expect(
       checkPropsType(
         "Tabs.astro",
@@ -1206,6 +1233,14 @@ describe("check-components", () => {
       checkSolidProps(
         "Badge.solid.tsx",
         solid("  return <span {...props} />"),
+        [],
+        true,
+      ),
+    ).toEqual([])
+    expect(
+      checkSolidProps(
+        "Badge.solid.tsx",
+        solid("  return <span {...defined(props)} />"),
         [],
         true,
       ),

@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { Props, Slots } from "./types.vue-props"
+import type { Slots } from "./types.vue-props"
 
-defineProps<Props>()
 defineSlots<Slots>()
 </script>
 
 <template>
   <p class="ui-description">
-    <slot></slot>
+    <slot />
   </p>
 </template>

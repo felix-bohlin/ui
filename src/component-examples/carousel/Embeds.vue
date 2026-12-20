@@ -20,7 +20,7 @@ const tutorials = [
         referrerpolicy="strict-origin-when-cross-origin"
         :src="`https://www.youtube-nocookie.com/embed/${id}`"
         :title="title"
-      ></iframe>
+      />
     </li>
   </Carousel>
 </template>

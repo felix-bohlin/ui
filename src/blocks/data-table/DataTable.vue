@@ -45,7 +45,7 @@ import {
             <path
               fill="currentColor"
               d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Export</span>
         </Button>
         <Button type="button" variant="filled">
@@ -60,14 +60,14 @@ import {
             <path
               fill="currentColor"
               d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Add member</span>
         </Button>
       </div>
     </div>
     <component is="search">
       <FieldGroup orientation="horizontal">
-        <Field for="data-table-q" hideLabel label="Search members">
+        <Field for="data-table-q" hide-label label="Search members">
           <input
             id="data-table-q"
             name="q"
@@ -86,11 +86,11 @@ import {
               <path
                 fill="currentColor"
                 d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
-              ></path>
+              />
             </svg>
           </template>
         </Field>
-        <Field for="data-table-status" hideLabel label="Status">
+        <Field for="data-table-status" hide-label label="Status">
           <select id="data-table-status" name="status">
             <SelectButton />
             <option value="">All statuses</option>
@@ -100,7 +100,7 @@ import {
             <option value="trial">Trial</option>
           </select>
         </Field>
-        <Field for="data-table-plan" hideLabel label="Plan">
+        <Field for="data-table-plan" hide-label label="Plan">
           <select id="data-table-plan" name="plan">
             <SelectButton />
             <option value="">All plans</option>
@@ -128,7 +128,7 @@ import {
               <TableHeaderCell scope="col">
                 <Checkbox
                   data-select-all=""
-                  hideLabel
+                  hide-label
                   label="Select all members"
                   name="data-table-all"
                 />
@@ -151,7 +151,7 @@ import {
             <TableRow>
               <TableCell>
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select Adam Groove"
                   name="data-table-row"
                   value="adam"
@@ -198,7 +198,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                    ></path>
+                    />
                   </svg>
                 </Button>
                 <Menu
@@ -215,7 +215,7 @@ import {
             <TableRow>
               <TableCell>
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select Josh Rootnote"
                   name="data-table-row"
                   value="josh"
@@ -262,7 +262,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                    ></path>
+                    />
                   </svg>
                 </Button>
                 <Menu
@@ -280,7 +280,7 @@ import {
               <TableCell>
                 <Checkbox
                   checked
-                  hideLabel
+                  hide-label
                   label="Select Kinga Headstock"
                   name="data-table-row"
                   value="kinga"
@@ -327,7 +327,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                    ></path>
+                    />
                   </svg>
                 </Button>
                 <Menu
@@ -344,7 +344,7 @@ import {
             <TableRow>
               <TableCell>
                 <Checkbox
-                  hideLabel
+                  hide-label
                   label="Select Mohini Hertz"
                   name="data-table-row"
                   value="mohini"
@@ -391,7 +391,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                    ></path>
+                    />
                   </svg>
                 </Button>
                 <Menu
@@ -409,7 +409,7 @@ import {
               <TableCell>
                 <Checkbox
                   checked
-                  hideLabel
+                  hide-label
                   label="Select Scott Humbucker"
                   name="data-table-row"
                   value="scott"
@@ -456,7 +456,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                    ></path>
+                    />
                   </svg>
                 </Button>
                 <Menu
@@ -490,7 +490,7 @@ import {
               <path
                 fill="currentColor"
                 d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"
-              ></path></svg
+              /></svg
           ></Button>
           <Button aria-current="page" href="#data-table-page-1">1</Button>
           <Button href="#data-table-page-2">2</Button>
@@ -508,7 +508,7 @@ import {
               <path
                 fill="currentColor"
                 d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"
-              ></path></svg
+              /></svg
           ></Button>
         </ControlGroup>
       </nav>

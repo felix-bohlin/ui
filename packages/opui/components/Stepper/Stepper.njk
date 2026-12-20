@@ -5,23 +5,22 @@
   {%- set rest = props | opuiRest("Stepper") -%}
   <ol
     class="ui-stepper
-      {%- if props.orientation and props.orientation != 'auto' %} ui-{{ props.orientation }}
-      {%- endif %}
+      {%- if props.orientation
+        and props.orientation != 'auto' %} ui-{{ props.orientation }}{% endif %}
       {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>
-    {%- for item in props.items %}
-      {%- set index = loop.index0 -%}
+    {%- for item in props.items -%}
       {{ StepperItem(opui.merge(
         { completeLabel: props.completeLabel, errorLabel: props.errorLabel },
         item,
         {
-          current: item.current or index == props.current,
+          current: item.current or loop.index0 == props.current,
           state: item.state
             if item.state != none
             else (
               "complete"
-                if props.complete or props.current is defined and index < props.current
+                if props.complete or props.current is defined and loop.index0 < props.current
                 else undefined
             )
         }

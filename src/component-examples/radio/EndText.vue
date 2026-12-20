@@ -5,14 +5,14 @@ import { Radio } from "opui-css/vue"
 <template>
   <Radio
     checked
-    endText="Arrives in 3 to 5 days."
+    end-text="Arrives in 3 to 5 days."
     name="radio-end-text"
     value="standard"
   >
     Standard delivery
   </Radio>
   <Radio
-    endText="Arrives tomorrow."
+    end-text="Arrives tomorrow."
     name="radio-end-text"
     orientation="vertical"
     value="express"

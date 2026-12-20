@@ -8,9 +8,13 @@ import { autoLabelledBy } from "../id"
 import type { Props } from "./types.react"
 import type { Context } from "./types"
 
-export default function Fieldset({ as, className, children, ...rest }: Props) {
+export default function Fieldset({
+  as: Tag = "fieldset",
+  className,
+  children,
+  ...rest
+}: Props) {
   const uid = useId()
-  const Tag = as || "fieldset"
   const isFieldset = Tag === "fieldset"
   const legendId = isFieldset
     ? undefined

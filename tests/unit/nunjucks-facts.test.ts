@@ -137,6 +137,17 @@ describe("the facts", () => {
     expect(facts.nullAgnostic("c")).toBe(false)
   })
 
+  test("a list a loop reads reads null and not given alike, and a list passed on does not", async () => {
+    const facts = analyze(
+      await readComponent(
+        `---\nimport type { Props } from "./types.astro"\nimport Inner from "./Inner.astro"\nconst { a, b, ...rest } = Astro.props\nconst looped = a ? b : undefined\nconst passed = a ? b : undefined\n---\n\n<div {...rest}>{looped?.map((item) => <i>{item}</i>)}<Inner items={passed} /></div>\n`,
+        FILE,
+      ),
+    )
+    expect(facts.nullAgnostic("looped")).toBe(true)
+    expect(facts.nullAgnostic("passed")).toBe(false)
+  })
+
   test("a value its default or its block makes non-null renders without a none guard", async () => {
     const macro = await compileNunjucks(
       `---\nimport type { Props } from "./types.astro"\nconst { id = "tabs", orientation = "horizontal", role, ...rest } = Astro.props\n---\n\n<div {...rest} aria-orientation={orientation} id={id}>{role && <span role={role} />}</div>\n`,
@@ -175,6 +186,50 @@ describe("the facts", () => {
     )
     expect(macro).toContain("{{ item.label }}")
     expect(macro).toContain("{{ item.checked | opuiText }}")
+  })
+
+  test("a loop reads loop.index0 for its index unless a loop inside it reads the index", async () => {
+    const macro = await compileNunjucks(
+      `---\nimport type { Props } from "./types.astro"\nconst { items, rows, ...rest } = Astro.props\n---\n\n<div {...rest}><ul>{items.map((item, index) => <li data-index={index}>{item}</li>)}</ul>{rows.map((row, index) => <ol>{row.map((cell) => <li data-row={index}>{cell}</li>)}</ol>)}</div>\n`,
+      FILE,
+    )
+    expect(macro).toContain('data-index="{{ loop.index0 }}"')
+    expect(macro).toContain("{%- set index = loop.index0 -%}")
+    expect(macro).toContain('data-row="{{ index }}"')
+  })
+
+  test("an attribute that is there or not tests its value where it is written", async () => {
+    const macro = await compileNunjucks(
+      `---\nimport type { Props } from "./types.astro"\nconst { disabled, label, multiple, ...rest } = Astro.props\nconst Link = disabled ? "span" : "a"\n---\n\n<div {...rest}><input multiple={multiple || undefined} data-off={disabled ? "" : undefined} data-on={disabled ? undefined : "yes"} /><Link aria-label={label} href="/">x</Link></div>\n`,
+      "packages/opui/components/FileUpload/Sample.astro",
+    )
+    expect(macro).toContain("{%- if props.multiple %} multiple{% endif %}")
+    expect(macro).toContain("{%- if props.disabled %} data-off{% endif %}")
+    expect(macro).toContain(
+      '{%- if not props.disabled %} data-on="yes"{% endif %}',
+    )
+    expect(macro).toContain(
+      '{%- set link = "span" if props.disabled else "a" -%}',
+    )
+    expect(macro).toContain(
+      '<{{ link }}\n      {%- if props.label != none %} aria-label="{{ props.label }}"{% endif %}',
+    )
+    expect(macro).not.toContain("{%- set multiple")
+  })
+
+  test("a tag is checked once where it is set, and a tag a custom element can take keeps its attributes in a dict", async () => {
+    const macro = await compileNunjucks(
+      `---\nimport type { Props } from "./types.astro"\nconst { as: Tag = "div", ...rest } = Astro.props\nconst Custom = rest.id ? "x-card" : "div"\n---\n\n<Tag {...rest}><Custom title="t" /></Tag>\n`,
+      "packages/opui/components/Card/Sample.astro",
+    )
+    expect(macro).toContain(
+      '{%- set tag = props.as | default("div") | opuiTag -%}',
+    )
+    expect(macro).toContain("<{{ tag }}{{ rest | opuiAttributes(tag) }}>")
+    expect(macro).toContain(
+      '<{{ custom }}{{ { title: "t" } | opuiAttributes(custom) }}></{{ custom }}>',
+    )
+    expect(macro).not.toContain("custom | opuiTag")
   })
 
   test("the emitter inlines a value read once and drops the guard its block makes redundant", async () => {
@@ -244,6 +299,15 @@ describe("the layout", () => {
     expect(template.length).toBeGreaterThan(LIMIT)
     expect(laid).toContain('title="{{ a }}"')
     expect(laid.split("\n")[1].trimStart()).toMatch(/^\{%- if c %\}/)
+    expect(render(laid)).toBe(render(template))
+  })
+
+  test("a test in an attribute wraps at its operators before an end tag goes on a line of its own", () => {
+    const template = `<div class="x\n  {%- if a and b and c != 'something long enough to wrap the line of this attribute' %} y-{{ a }}{% endif %}">`
+    const laid = String(layout(template))
+    expect(template.split("\n")[1].length).toBeGreaterThan(LIMIT)
+    expect(laid).toContain(" y-{{ a }}{% endif %}")
+    expect(laid).not.toMatch(/\n\s*\{%- endif %\}/)
     expect(render(laid)).toBe(render(template))
   })
 

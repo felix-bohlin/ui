@@ -7,6 +7,6 @@ defineSlots<Slots>()
 
 <template>
   <div :class="['ui-actions', align && align !== 'end' && `ui-align-${align}`]">
-    <slot></slot>
+    <slot />
   </div>
 </template>

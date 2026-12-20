@@ -121,9 +121,16 @@ export const toSvelte = (component) => {
         : `${prop === local ? prop : `${propKey(prop)}: ${local}`}${fallback ? ` = ${fallback}` : ""}`,
     )
   const slotEntries = slotOrder(slots).map((slot) => slotProp(slot))
+  const restIsProps =
+    !!rest &&
+    entries.length === 0 &&
+    slotEntries.length === 0 &&
+    !component.declared.has("props")
+  if (restIsProps) options.rename.set(rest, "props")
+  const restName = restIsProps ? "props" : rest
   const attribute = (node, item, plain) => {
     if (item.kind === "class") {
-      const value = rewrite(onlyClass(item.code) ?? item.code)
+      const value = rewrite(onlyClass(item.code, { object: true }) ?? item.code)
       if (
         !classMayBeEmpty(item.code) ||
         !node.attributes.some((entry) => entry.kind === "spread")
@@ -142,10 +149,10 @@ export const toSvelte = (component) => {
       const filtered = filtersSpread(node, item, component)
       const value = filtered
         ? uses(
-            code`defined(${item.code === rest ? rest : rewrite(item.code)})`,
+            code`defined(${item.code === rest ? restName : rewrite(item.code)})`,
             DEFINED,
           )
-        : rest
+        : restName
       const spread = cast
         ? uses(
             code`${value} as SvelteHTMLElements[${JSON.stringify(node.tag)}]`,
@@ -160,10 +167,10 @@ export const toSvelte = (component) => {
           item,
           plain
             ? uses(
-                `(${rest} as SvelteHTMLElements[${JSON.stringify(node.tag)}])`,
+                `(${restName} as SvelteHTMLElements[${JSON.stringify(node.tag)}])`,
                 ELEMENTS,
               )
-            : `(${rest} as object)`,
+            : `(${restName} as object)`,
           rewrite(item.condition),
         )
         return filtered
@@ -239,6 +246,18 @@ export const toSvelte = (component) => {
     ...(rest ? [`    ...${rest}`] : []),
   ]
   const modelScript = model.script(rewrite)
+  const reactiveDerived = new Set()
+  for (const { name, reads: valueReads } of derived) {
+    if (
+      valueReads.contexts.length > 0 ||
+      valueReads.props.length > 0 ||
+      valueReads.rest ||
+      valueReads.slots.length > 0 ||
+      valueReads.derived.some((read) => reactiveDerived.has(read))
+    ) {
+      reactiveDerived.add(name)
+    }
+  }
   const script = [
     ...reads.map(({ context, name }) =>
       uses(
@@ -249,7 +268,7 @@ export const toSvelte = (component) => {
     ...(uid ? ["const uid = $props.id()"] : []),
     ...modelScript.before,
     ...derived.map(({ code: source, fn, name }) =>
-      fn
+      fn || !reactiveDerived.has(name)
         ? code`const ${name} = ${rewrite(source)}`
         : code`const ${name} = $derived(${rewrite(source)})`,
     ),
@@ -307,5 +326,5 @@ export const toSvelte = (component) => {
     propsImport(propsType, "types.svelte"),
     ...needed.line("svelte/elements"),
   ]
-  return `<script lang="ts">\n${importLines.map((line) => `  ${line}`).join("\n")}\n\n  let {\n${lines.join("\n")}\n  }: Props = $props()\n${script.length ? `\n${script.map((line) => `  ${line.code}`).join("\n")}\n` : ""}</script>\n\n${markup.code}\n`
+  return `<script lang="ts">\n${importLines.map((line) => `  ${line}`).join("\n")}\n\n  ${restIsProps ? "let props: Props = $props()" : `let {\n${lines.join("\n")}\n  }: Props = $props()`}\n${script.length ? `\n${script.map((line) => `  ${line.code}`).join("\n")}\n` : ""}</script>\n\n${markup.code}\n`
 }

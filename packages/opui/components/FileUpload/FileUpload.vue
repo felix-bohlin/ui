@@ -26,12 +26,10 @@ const emit = defineEmits<Emits>()
 
 const uid = useId()
 
-const base = computed(() => id || `file-upload-${uid}`)
-
-const inputId = base
+const inputId = computed(() => id || `file-upload-${uid}`)
 
 const descriptionId = computed(() =>
-  description ? `${base.value}-description` : undefined,
+  description ? `${inputId.value}-description` : undefined,
 )
 </script>
 
@@ -66,7 +64,7 @@ const descriptionId = computed(() =>
             width="24"
             height="24"
             viewBox="0 0 24 24"
-          ></svg>
+          />
         </label>
         <span v-if="description" class="ui-description" :id="descriptionId">
           {{ description }}
@@ -85,8 +83,7 @@ const descriptionId = computed(() =>
               :aria-labelledby="`${inputId}-label-${index} ${inputId}-description-${index}`"
               :popovertarget="`${inputId}-description-${index}`"
               type="button"
-            ></button
-            >{{ " "
+            />{{ " "
             }}<Button
               v-if="item.state === 'error' && item.retry"
               :aria-label="fillLabel(retryLabel, item.label)"
@@ -102,7 +99,7 @@ const descriptionId = computed(() =>
                 width="32"
                 height="32"
                 viewBox="0 0 32 32"
-              ></svg>
+              />
             </Button>
           </div>
           <div class="ui-text">
@@ -138,7 +135,7 @@ const descriptionId = computed(() =>
                 width="32"
                 height="32"
                 viewBox="0 0 32 32"
-              ></svg>
+              />
             </Button>
           </div>
         </li>

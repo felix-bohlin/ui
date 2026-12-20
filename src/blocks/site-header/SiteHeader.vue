@@ -27,7 +27,7 @@ import {
           <path
             fill="currentColor"
             d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v6.6l-6-3.4zm8 10v-6.6l6-3.4v6.6z"
-          ></path>
+          />
         </svg>
         Bassbook
       </a>
@@ -69,7 +69,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"
-                ></path>
+                />
               </svg>
             </Button>
             <Menu
@@ -117,13 +117,13 @@ import {
             <path
               fill="currentColor"
               d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"
-            ></path>
+            />
           </svg>
         </Button>
       </div>
     </header>
-    <Drawer id="site-header-drawer" scrollLock side="inline-end">
-      <DrawerHeader closeButton closeLabel="Close navigation">
+    <Drawer id="site-header-drawer" scroll-lock side="inline-end">
+      <DrawerHeader close-button close-label="Close navigation">
         <DrawerTitle>Bassbook</DrawerTitle>
       </DrawerHeader>
       <DrawerContent>

@@ -61,7 +61,6 @@ const pills = computed(() => pillsOf(items, quick, used.value))
       >
         <span aria-hidden="true">{{ item.label }}</span>
       </ToggleButton> </ToggleGroup
-    >{{ " " }}<slot></slot>{{ " "
-    }}<span class="ui-sr-only" role="status"></span>
+    >{{ " " }}<slot />{{ " " }}<span class="ui-sr-only" role="status" />
   </component>
 </template>

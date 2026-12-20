@@ -115,7 +115,7 @@ import {
                 <Field
                   for="account-settings-bio"
                   label="Bio"
-                  startText="Shown on your profile for the whole world to admire"
+                  start-text="Shown on your profile for the whole world to admire"
                 >
                   <textarea
                     aria-describedby="account-settings-bio-start-text account-settings-bio-bottom"
@@ -158,7 +158,7 @@ Fretless bassist in a garage band. Into flatwounds, drop D and very long root no
                   />
                 </Field>
                 <Field
-                  endText='At least 12 characters. "slap-that-low-B" works great.'
+                  end-text='At least 12 characters. "slap-that-low-B" works great.'
                   for="account-settings-new-password"
                   label="New password"
                 >
@@ -191,14 +191,14 @@ Fretless bassist in a garage band. Into flatwounds, drop D and very long root no
               <FieldGroup>
                 <Switch
                   checked
-                  endText="Ask for a code so nobody sneaks onto your wall."
+                  end-text="Ask for a code so nobody sneaks onto your wall."
                   label="Two-factor authentication"
                   name="two-factor"
                   spread
                 />
                 <Switch
                   checked
-                  endText="Email me when a new computer signs in."
+                  end-text="Email me when a new computer signs in."
                   label="Sign-in alerts"
                   name="sign-in-alerts"
                   spread

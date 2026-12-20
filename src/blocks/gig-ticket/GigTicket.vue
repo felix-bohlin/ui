@@ -49,7 +49,7 @@ import {
             <path
               fill="currentColor"
               d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14z"
-            ></path>
+            />
           </svg>
           <span class="ui-text">Add to calendar</span>
         </Button>
@@ -65,7 +65,7 @@ import {
             <path
               fill="currentColor"
               d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1M5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2z"
-            ></path>
+            />
           </svg>
           <span class="ui-text">Download PDF</span>
         </Button>
@@ -129,7 +129,7 @@ import {
           aria-label="Ticket barcode for BB-20417-01"
           class="gt-code"
           role="img"
-        ></div>
+        />
         <span class="ui-caption ui-tabular-nums">BB-20417-01</span>
       </div>
     </Card>

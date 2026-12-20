@@ -11,6 +11,6 @@ defineSlots<Slots>()
 
 <template>
   <div v-bind="classAttrs([total && 'ui-total'])">
-    <slot></slot>
+    <slot />
   </div>
 </template>

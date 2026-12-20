@@ -2,9 +2,11 @@
   {%- set props = props | opuiProps("Chip") -%}
   {%- set rest = props | opuiRest("Chip") -%}
   {%- set variant = props.variant | default("tonal") -%}
-  {%- set tag = "a"
-    if opui.disabledLink(props.as, props.disabled)
-    else props.as or ("a" if props.href else "div") -%}
+  {%- set tag = (
+    "a"
+      if opui.disabledLink(props.as, props.disabled)
+      else props.as or ("a" if props.href else "div")
+  ) | opuiTag -%}
   {%- set classes = [
     "ui-chip",
     { "ui-dot": props.dot, "ui-multiline": props.multiline },
@@ -14,7 +16,7 @@
     variant != "tonal" and "ui-" ~ variant,
     props.class
   ] | opuiClass -%}
-  <{{ tag | opuiTag }}{{ opui.merge(
+  <{{ tag }}{{ opui.merge(
     { class: classes },
     opui.tagAttrs(tag, props.disabled, props.href),
     opui.defined(rest)
@@ -25,5 +27,5 @@
         {{ props.slots.label | safe -}}
       </span>
     {%- endif %}{{ props.slots.end | safe -}}
-  </{{ tag | opuiTag }}>
+  </{{ tag }}>
 {%- endmacro %}

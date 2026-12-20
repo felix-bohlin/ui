@@ -233,7 +233,7 @@ export const usesOf = (component) => {
   ]
 }
 
-const SINKS = new Set(["attribute", "test", "text"])
+const SINKS = new Set(["attribute", "list", "test", "text"])
 
 const PASSING = new Set([
   ts.SyntaxKind.AmpersandAmpersandToken,

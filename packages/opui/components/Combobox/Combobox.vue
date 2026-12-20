@@ -17,7 +17,7 @@ const options = computed(() => comboboxOptions(items))
         :key="index"
         :label="option.label === option.value ? undefined : option.label"
         :value="option.value"
-      ></option>
+      />
     </datalist>
     <ul
       :aria-label="label"

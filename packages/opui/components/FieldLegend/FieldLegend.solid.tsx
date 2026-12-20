@@ -21,7 +21,7 @@ export default function FieldLegend(props: Props) {
   return (
     <Tag
       class={cx([{ "ui-legend": !isLegend() }, props.class])}
-      {...(rest as object)}
+      {...rest}
       id={tagId()}
     >
       {props.children}

@@ -1,9 +1,11 @@
 {% macro Avatar(props = {}) %}
   {%- set props = props | opuiProps("Avatar") -%}
   {%- set rest = props | opuiRest("Avatar") -%}
-  {%- set tag = "a"
-    if opui.disabledLink(props.as, props.disabled)
-    else props.as or ("a" if props.href else "div") -%}
+  {%- set tag = (
+    "a"
+      if opui.disabledLink(props.as, props.disabled)
+      else props.as or ("a" if props.href else "div")
+  ) | opuiTag -%}
   {{- opui.warnUnnamedControl(
     "Avatar",
     props.as == "button" or props.href,
@@ -16,7 +18,7 @@
     props.variant and props.variant != "filled" and "ui-" ~ props.variant,
     props.class
   ] | opuiClass -%}
-  <{{ tag | opuiTag }}{{ opui.merge(
+  <{{ tag }}{{ opui.merge(
     { class: classes },
     opui.tagAttrs(tag, props.disabled, props.href),
     opui.defined(rest)
@@ -26,5 +28,5 @@
       {{- caller() if caller }}</span>{% endif %}
     {%- if not props.src and props.label %}<span class="ui-sr-only">
       {{- props.label }}</span>{% endif -%}
-  </{{ tag | opuiTag }}>
+  </{{ tag }}>
 {%- endmacro %}

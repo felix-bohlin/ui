@@ -1,5 +1,5 @@
 import { cx } from "../cx"
-import { counterLabel, cssString, mergeStyle } from "../style"
+import { counterLabel, cssString, styleObject } from "../style"
 import type { Props } from "./types.react"
 
 export default function Carousel({
@@ -36,7 +36,7 @@ export default function Carousel({
         buttons && buttons !== "inside" && `ui-buttons-${buttons}`,
         className,
       ])}
-      style={mergeStyle(
+      style={styleObject(
         {
           "--_button-next-label": nextLabel && cssString(nextLabel),
           "--_button-previous-label": previousLabel && cssString(previousLabel),
@@ -45,7 +45,7 @@ export default function Carousel({
             markerLabel && counterLabel(markerLabel, "ui-carousel-item"),
           "--_media-aspect-ratio": aspectRatio,
         },
-        style ?? {},
+        style,
       )}
       role={role ?? "list"}
       {...rest}

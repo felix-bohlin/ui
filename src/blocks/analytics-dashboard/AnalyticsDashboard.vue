@@ -49,7 +49,7 @@ import {
             <path
               fill="currentColor"
               d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1M5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2z"
-            ></path></svg
+            /></svg
           ><span class="ui-text">Export</span>
         </Button>
       </div>
@@ -120,49 +120,49 @@ import {
         <CardContent>
           <ol class="analytics-chart">
             <li>
-              <span class="analytics-bar" style="--value: 52%"></span>
+              <span class="analytics-bar" style="--value: 52%" />
               <span class="analytics-day ui-caption"
                 ><span aria-hidden="true">Mon</span
                 ><span class="ui-sr-only">Monday: 156 visits</span></span
               >
             </li>
             <li>
-              <span class="analytics-bar" style="--value: 64%"></span>
+              <span class="analytics-bar" style="--value: 64%" />
               <span class="analytics-day ui-caption"
                 ><span aria-hidden="true">Tue</span
                 ><span class="ui-sr-only">Tuesday: 192 visits</span></span
               >
             </li>
             <li>
-              <span class="analytics-bar" style="--value: 58%"></span>
+              <span class="analytics-bar" style="--value: 58%" />
               <span class="analytics-day ui-caption"
                 ><span aria-hidden="true">Wed</span
                 ><span class="ui-sr-only">Wednesday: 174 visits</span></span
               >
             </li>
             <li>
-              <span class="analytics-bar" style="--value: 80%"></span>
+              <span class="analytics-bar" style="--value: 80%" />
               <span class="analytics-day ui-caption"
                 ><span aria-hidden="true">Thu</span
                 ><span class="ui-sr-only">Thursday: 240 visits</span></span
               >
             </li>
             <li>
-              <span class="analytics-bar" style="--value: 72%"></span>
+              <span class="analytics-bar" style="--value: 72%" />
               <span class="analytics-day ui-caption"
                 ><span aria-hidden="true">Fri</span
                 ><span class="ui-sr-only">Friday: 216 visits</span></span
               >
             </li>
             <li>
-              <span class="analytics-bar" style="--value: 34%"></span>
+              <span class="analytics-bar" style="--value: 34%" />
               <span class="analytics-day ui-caption"
                 ><span aria-hidden="true">Sat</span
                 ><span class="ui-sr-only">Saturday: 102 visits</span></span
               >
             </li>
             <li>
-              <span class="analytics-bar" style="--value: 90%"></span>
+              <span class="analytics-bar" style="--value: 90%" />
               <span class="analytics-day ui-caption"
                 ><span aria-hidden="true">Sun</span
                 ><span class="ui-sr-only">Sunday: 270 visits</span></span

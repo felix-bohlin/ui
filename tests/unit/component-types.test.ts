@@ -33,6 +33,8 @@ import type * as CalloutReact from "../../packages/opui/components/Callout/types
 import type * as CalloutSolid from "../../packages/opui/components/Callout/types.solid"
 import type * as CalloutSvelte from "../../packages/opui/components/Callout/types.svelte"
 import type * as CalloutVue from "../../packages/opui/components/Callout/types.vue-props"
+import type * as CardReact from "../../packages/opui/components/Card/types.react"
+import type * as CardSolid from "../../packages/opui/components/Card/types.solid"
 import type * as CarouselAstro from "../../packages/opui/components/Carousel/types.astro"
 import type * as CarouselReact from "../../packages/opui/components/Carousel/types.react"
 import type * as CarouselSolid from "../../packages/opui/components/Carousel/types.solid"
@@ -473,6 +475,20 @@ test("a props type with one member per element takes a ref and a handler typed f
     label: string
     ref: (element: HTMLAnchorElement) => void
   }>().toExtend<MenuSolid.MenuItem>()
+  expectTypeOf<{
+    as: "article"
+    ref: Ref<HTMLElement>
+  }>().toExtend<CardReact.Props>()
+  expectTypeOf<{ ref: Ref<HTMLDivElement> }>().toExtend<CardReact.Props>()
+  expectTypeOf<{ ref: Ref<HTMLElement> }>().not.toExtend<CardReact.Props>()
+  expectTypeOf<{
+    as: "header"
+    ref: Ref<HTMLElement>
+  }>().toExtend<CardReact.CardHeaderProps>()
+  expectTypeOf<{
+    as: "section"
+    ref: (element: HTMLElement) => void
+  }>().toExtend<CardSolid.Props>()
 })
 
 test("an event is on<Event> in React, on<event> in Svelte and an emit in Vue, with the element's event object", () => {

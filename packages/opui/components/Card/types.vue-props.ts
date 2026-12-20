@@ -10,8 +10,12 @@ export type CardActionsProps = BaseCardActionsProps
 
 export type CardContentProps = BaseCardContentProps
 
-export type CardHeaderProps = BaseCardHeaderProps
+export type CardHeaderProps = BaseCardHeaderProps & {
+  as?: "div" | "header" | "hgroup" | undefined
+}
 
-export type Props = BaseProps
+export type Props = BaseProps & {
+  as?: "article" | "div" | "section" | undefined
+}
 
 export type Slots = DefaultSlots

@@ -6,6 +6,7 @@ import { lightningcss } from "./lightningcss"
 import { nunjucks } from "./nunjucks"
 import { parse5 } from "./parse5"
 import { react } from "./react"
+import { commitOf, diffOf } from "./render"
 import { svelte } from "./svelte"
 import type { Tracker, UpstreamBug } from "./types"
 import { vue } from "./vue"
@@ -98,6 +99,8 @@ export const pullRequestOf = ({ id, pullRequest, tracker }: UpstreamBug) => {
       pullRequest.test,
       `git push -u origin ${id}`,
     ].join("\n"),
+    commit: commitOf(patch),
+    files: diffOf(patch),
     fork: `https://github.com/${tracker.repo}/fork`,
     name: `${id}.patch`,
     patch,

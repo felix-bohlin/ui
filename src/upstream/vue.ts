@@ -40,7 +40,7 @@ export const vue = [
       "No warning. `Child` compiles to `size: { type: null, required: false }`, so Vue checks no type.",
     expected:
       '`[Vue warn]: Invalid prop: type check failed for prop "size". Expected String with value "1", got Number with value 1.`, as without `| undefined`, where `Child` compiles to `size: { type: String, required: false }`.',
-    fix: "In `inferRuntimeType` (`packages/compiler-sfc/src/script/resolveType.ts`), give `TSUndefinedKeyword` no runtime type, so a union keeps the types of its other members: an optional prop already passes the check when it's `undefined`. Today it falls through to `Unknown`, which turns a union into `type: null`, or adds `skipCheck: true` next to `Boolean` or `Function`.",
+    fix: "In `inferRuntimeType` (`packages/compiler-sfc/src/script/resolveType.ts`), leave `undefined` out of the union of an optional `TSPropertySignature`, so the prop keeps the types of its other members: an optional prop already passes the check when it's `undefined`. A required prop that takes `undefined` keeps `type: null`, since a parent can pass it `undefined`. Today `TSUndefinedKeyword` falls through to `Unknown`, which turns a union into `type: null`, or adds `skipCheck: true` next to `Boolean` or `Function`.",
     id: "vue-optional-prop-runtime-type",
     impact:
       "A component library that types its optional props `T | undefined`, as the element types of `@vue/runtime-dom` do, so that a wrapper can pass on a prop that may be `undefined` with `exactOptionalPropertyTypes`, loses the development warning for a value of the wrong type on every one of them.",

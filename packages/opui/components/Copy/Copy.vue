@@ -10,8 +10,7 @@ if (DEV) warnMissingId("Copy", id)
 </script>
 
 <template>
-  <component
-    is="opui-copy"
+  <opui-copy
     class="ui-copy"
     :copied-label="copiedLabel"
     :failed-label="failedLabel"
@@ -19,5 +18,5 @@ if (DEV) warnMissingId("Copy", id)
   >
     <slot />{{ " " }}<span class="ui-sr-only" role="status" />{{ " "
     }}<span aria-hidden="true" class="ui-floating" popover />
-  </component>
+  </opui-copy>
 </template>

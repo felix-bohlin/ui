@@ -17,8 +17,7 @@ if (DEV) warnMissingId("Toaster", id)
 </script>
 
 <template>
-  <component
-    is="opui-toaster"
+  <opui-toaster
     :class="[
       'ui-toaster',
       side && side !== 'block-end' && `ui-${side}`,
@@ -35,5 +34,5 @@ if (DEV) warnMissingId("Toaster", id)
     <ol popover="manual" />
     <div class="ui-sr-only" role="status" />
     <div class="ui-sr-only" role="alert" />
-  </component>
+  </opui-toaster>
 </template>

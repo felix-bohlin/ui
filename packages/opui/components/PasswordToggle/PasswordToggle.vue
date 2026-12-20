@@ -7,7 +7,7 @@ defineSlots<Slots>()
 </script>
 
 <template>
-  <component is="opui-password-toggle">
+  <opui-password-toggle>
     <button
       class="ui-button ui-round"
       type="button"
@@ -47,5 +47,5 @@ defineSlots<Slots>()
         viewBox="0 0 24 24"
       />
     </button>
-  </component>
+  </opui-password-toggle>
 </template>

@@ -1,5 +1,5 @@
 <template>
   <button>
-    <component is="selectedcontent" />
+    <selectedcontent />
   </button>
 </template>

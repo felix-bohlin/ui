@@ -12,7 +12,7 @@ const name = computed(
 </script>
 
 <template>
-  <component is="opui-step-button">
+  <opui-step-button>
     <button
       class="ui-button ui-round"
       type="button"
@@ -31,5 +31,5 @@ const name = computed(
         viewBox="0 0 24 24"
       />
     </button>
-  </component>
+  </opui-step-button>
 </template>

@@ -21,7 +21,10 @@ import {
   registerTS,
   rewriteDefault,
 } from "vue/compiler-sfc"
-import { HYDRATED_FRAMEWORK_IDS } from "../../../src/utils/framework.js"
+import {
+  HYDRATED_FRAMEWORK_IDS,
+  isVueElementTag,
+} from "../../../src/utils/framework.js"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
@@ -255,7 +258,11 @@ export const serverVue = (descriptor, file, id, fs) => {
   })
   const template = (ssr) => {
     const { code, errors, map } = compileTemplate({
-      compilerOptions: { bindingMetadata: script.bindings, isTS: true },
+      compilerOptions: {
+        bindingMetadata: script.bindings,
+        isCustomElement: isVueElementTag,
+        isTS: true,
+      },
       filename: file,
       id,
       inMap: descriptor.template.map,

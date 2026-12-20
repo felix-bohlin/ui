@@ -14,8 +14,7 @@ const attrs = useRestAttrs()
 </script>
 
 <template>
-  <component
-    is="opui-character-count"
+  <opui-character-count
     aria-hidden="true"
     :class="['ui-value', $attrs.class]"
     :label="label"

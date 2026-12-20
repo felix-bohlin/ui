@@ -53,6 +53,16 @@ export function isHydratedFramework(framework) {
 export const HYDRATED_FRAMEWORK_IDS =
   PACKAGE_FRAMEWORK_IDS.filter(isHydratedFramework)
 
+/**
+ * @param {string} tag
+ * @returns {boolean}
+ */
+export function isVueElementTag(tag) {
+  return (
+    tag.startsWith("opui-") || tag === "search" || tag === "selectedcontent"
+  )
+}
+
 /** @type {Record<FrameworkId, string>} */
 export const EXAMPLE_EXTENSIONS = {
   astro: "astro",

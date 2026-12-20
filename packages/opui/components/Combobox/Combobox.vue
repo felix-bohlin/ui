@@ -10,7 +10,7 @@ const options = computed(() => comboboxOptions(items))
 </script>
 
 <template>
-  <component is="opui-combobox">
+  <opui-combobox>
     <datalist :id="`${htmlFor}-list`">
       <option
         v-for="(option, index) in options"
@@ -37,5 +37,5 @@ const options = computed(() => comboboxOptions(items))
         {{ option.label }}
       </li>
     </ul>
-  </component>
+  </opui-combobox>
 </template>

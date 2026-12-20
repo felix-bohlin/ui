@@ -6,7 +6,7 @@ defineSlots<Slots>()
 </script>
 
 <template>
-  <component is="opui-select-all" class="ui-select-all">
+  <opui-select-all class="ui-select-all">
     <slot />
-  </component>
+  </opui-select-all>
 </template>

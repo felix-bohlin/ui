@@ -17,6 +17,7 @@ import {
   DEFAULT_FRAMEWORK,
   FRAMEWORK_IDS,
   HYDRATED_FRAMEWORK_IDS,
+  isVueElementTag,
 } from "./src/utils/framework.js"
 
 /** @param {string} relDir */
@@ -95,7 +96,9 @@ export default defineConfig({
         },
       },
     },
-    vue(),
+    vue({
+      template: { compilerOptions: { isCustomElement: isVueElementTag } },
+    }),
     sitemap({ filter: indexable }),
     svelte(),
     react({ include: [/\.react\.tsx$/] }),

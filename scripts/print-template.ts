@@ -201,9 +201,15 @@ const vueElement = (
     attributes,
     content = "",
     is = node.tag,
-  }: { attributes: Part; content?: Part; is?: Part },
+    plainTag,
+  }: {
+    attributes: Part
+    content?: Part
+    is?: Part
+    plainTag: (tag: string) => boolean
+  },
 ) => {
-  const named = !node.component && !isNativeTag(node.tag)
+  const named = !node.component && !isNativeTag(node.tag) && !plainTag(node.tag)
   const tag = node.variable || named ? "component" : node.tag
   const listed = asFragment(attributes)
   const open = code`<${tag}${node.variable ? code` ${vueBinding(":is", is)}` : named ? ` is="${node.tag}"` : ""}${listed.code ? code` ${listed}` : ""}`
@@ -233,6 +239,7 @@ type Hooks<Scope> = {
     },
   ) => Part | undefined
   loop?: (node: EachNode, scope: Scope) => { head: LoopHead; scope: Scope }
+  plainTag?: (tag: string) => boolean
   rendered?: (node: TextNode) => readonly TextPart[]
   rewrite?: (source: string, scope: Scope) => Part
   tag?: (node: ElementNode, scope: Scope) => Part
@@ -314,6 +321,7 @@ export const templatePrinter = <Scope>(
         .map(plain),
     claim = () => undefined,
     loop = (node, scope) => ({ head: node, scope }),
+    plainTag = () => false,
     rendered,
     rewrite = (source) => source,
     tag = (node) => node.tag,
@@ -424,6 +432,7 @@ export const templatePrinter = <Scope>(
             attributes: join(list, " "),
             content,
             is: node.variable ? tag(node, scope) : undefined,
+            plainTag,
           })
         : svelteElement(node, {
             attributes: join(list, " "),

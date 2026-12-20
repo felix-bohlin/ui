@@ -34,8 +34,7 @@ const pills = computed(() => pillsOf(items, quick, used.value))
 </script>
 
 <template>
-  <component
-    is="opui-reactions"
+  <opui-reactions
     :class="['ui-reactions', $attrs.class]"
     :quick-label="quick?.['aria-label']"
     :quick-text="quick?.label"
@@ -62,5 +61,5 @@ const pills = computed(() => pillsOf(items, quick, used.value))
         <span aria-hidden="true">{{ item.label }}</span>
       </ToggleButton> </ToggleGroup
     >{{ " " }}<slot />{{ " " }}<span class="ui-sr-only" role="status" />
-  </component>
+  </opui-reactions>
 </template>

@@ -714,7 +714,7 @@ describe("the ports of a sample", () => {
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, closeLabel, ...rest } = Astro.props\n---\n\n<opui-sample class:list={["ui-sample", className]} close-label={closeLabel} {...rest}>\n  <slot />\n</opui-sample>\n',
     )
     expect(ports.vue).toContain(
-      '<component is="opui-sample" class="ui-sample" :close-label="closeLabel">',
+      '<opui-sample class="ui-sample" :close-label="closeLabel">',
     )
     expect(ports.vue).not.toContain("inheritAttrs")
     expect(ports["react.tsx"]).toContain("{...defined(rest)}")
@@ -732,7 +732,7 @@ describe("the ports of a sample", () => {
       '<script lang="ts">\n  import "../../elements/sample.js"\n  import { defined } from "../attrs"\n  import type { Props } from "./types.svelte"\n\n  let {\n    class: className,\n    label,\n\n    // Snippets\n    children,\n    ...rest\n  }: Props = $props()\n</script>\n\n<opui-sample\n  class={["ui-sample", className]}\n  data-label={label}\n  {...defined(rest)}\n>\n  {@render children?.()}\n  <span class="ui-sr-only" role="status"></span>\n</opui-sample>\n',
     )
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport "../../elements/sample.js"\nimport { useRestAttrs } from "../vue"\nimport { defined } from "../attrs"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { label } = defineProps<Props>()\ndefineSlots<Slots>()\n\ndefineOptions({\n  inheritAttrs: false,\n})\n\nconst attrs = useRestAttrs()\n</script>\n\n<template>\n  <component\n    is="opui-sample"\n    :class="[\'ui-sample\', $attrs.class]"\n    :data-label="label"\n    v-bind="defined(attrs)"\n  >\n    <slot />{{ " " }}<span class="ui-sr-only" role="status" />\n  </component>\n</template>\n',
+      '<script setup lang="ts">\nimport "../../elements/sample.js"\nimport { useRestAttrs } from "../vue"\nimport { defined } from "../attrs"\nimport type { Props, Slots } from "./types.vue-props"\n\nconst { label } = defineProps<Props>()\ndefineSlots<Slots>()\n\ndefineOptions({\n  inheritAttrs: false,\n})\n\nconst attrs = useRestAttrs()\n</script>\n\n<template>\n  <opui-sample\n    :class="[\'ui-sample\', $attrs.class]"\n    :data-label="label"\n    v-bind="defined(attrs)"\n  >\n    <slot />{{ " " }}<span class="ui-sr-only" role="status" />\n  </opui-sample>\n</template>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { omit } from "solid-js"\nimport "../../elements/sample.js"\nimport { defined } from "../attrs"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "label", "children")\n\n  return (\n    <opui-sample\n      class={["ui-sample", props.class]}\n      data-label={props.label}\n      {...defined(rest)}\n    >\n      {props.children} <span class="ui-sr-only" role="status" />\n    </opui-sample>\n  )\n}\n',
@@ -1358,7 +1358,7 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("every port writes a tag that is one string as the element, keeps its const where another expression reads it, guards a <selectedcontent> in React and writes it as a dynamic component in Vue, which doesn't know the tag", async () => {
+  test("every port writes a tag that is one string as the element, keeps its const where another expression reads it, guards a <selectedcontent> in React and writes it as a plain tag in Vue, which compiles it with isCustomElement", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n\nconst Content = "selectedcontent"\nconst Mark = "mark"\n---\n\n<button data-tag={Mark} {...rest}>\n  <Content set:html="" />\n  <Mark>New</Mark>\n</button>\n',
     )
@@ -1369,9 +1369,15 @@ describe("the ports of a sample", () => {
     expect(ports.svelte).toContain(
       "<button data-tag={Mark} {...defined(props)}>\n  <selectedcontent></selectedcontent>\n  <mark>New</mark>\n</button>\n",
     )
-    expect(ports.vue).toContain(
-      '<component is="selectedcontent" />{{ " " }}<mark>New</mark>',
+    expect(ports.vue).toContain('<selectedcontent />{{ " " }}<mark>New</mark>')
+  })
+
+  test("Vue writes a tag it doesn't know as a dynamic component, unless isVueElementTag names it", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n---\n\n<div {...rest}>\n  <geolocation></geolocation>\n  <opui-sample></opui-sample>\n</div>\n',
     )
+    expect(ports.vue).toContain('<component is="geolocation" />')
+    expect(ports.vue).toContain("<opui-sample />")
   })
 
   test("a map callback that names an item like a tag const renders the item as its tag", async () => {

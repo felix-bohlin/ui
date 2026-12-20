@@ -9,8 +9,7 @@ const emit = defineEmits<Emits>()
 </script>
 
 <template>
-  <component
-    is="opui-sortable-table"
+  <opui-sortable-table
     :ascending-label="ascendingLabel"
     class="ui-sortable-table"
     :descending-label="descendingLabel"
@@ -19,5 +18,5 @@ const emit = defineEmits<Emits>()
     v-hydrated
   >
     <slot />{{ " " }}<span class="ui-sr-only" role="status" />
-  </component>
+  </opui-sortable-table>
 </template>

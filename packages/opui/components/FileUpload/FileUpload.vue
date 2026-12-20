@@ -34,8 +34,7 @@ const descriptionId = computed(() =>
 </script>
 
 <template>
-  <component
-    is="opui-file-upload"
+  <opui-file-upload
     class="ui-file-upload"
     @add="emit('add', $event)"
     @reject="emit('reject', $event)"
@@ -142,5 +141,5 @@ const descriptionId = computed(() =>
       </ul>
     </div>
     <span class="ui-sr-only" role="status">{{ status }}</span>
-  </component>
+  </opui-file-upload>
 </template>

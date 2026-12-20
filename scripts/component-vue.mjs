@@ -1,4 +1,5 @@
 import ts from "typescript"
+import { isVueElementTag } from "../src/utils/framework.js"
 import {
   reactKinds,
   reactPropsOf,
@@ -685,6 +686,7 @@ export const toVue = (component) => {
             },
       }
     },
+    plainTag: isVueElementTag,
     rewrite,
     tag: (node, scope) => nameIn(scope, node.tag),
   })

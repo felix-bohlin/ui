@@ -197,29 +197,28 @@ export const keywords = ["data table", "grid", "rows", "sort"]
         <code>event.detail.direction</code>.
       </Fragment>
       <Fragment slot="react">
-        To sort rows you render from data, pass <code>onSort</code> and call
-        <code>event.preventDefault()</code>, which leaves the rows where they
-        are, then sort the state by <code>event.detail.column</code> and
-        <code>event.detail.direction</code>.
+        Rows that React renders need <code>onSort</code> to call
+        <code>event.preventDefault()</code>, which leaves them where they are.
+        Sort the state by <code>event.detail.column</code> and
+        <code>event.detail.direction</code> instead.
       </Fragment>
       <Fragment slot="solid">
-        When the rows come from your data, pass <code>onSort</code>, call
-        <code>event.preventDefault()</code> and sort the data with
-        <code>event.detail.column</code> and <code>event.detail.direction</code
-        >. The element then leaves the rows to Solid and still sets
-        <code>aria-sort</code>.
+        Rows that Solid renders need <code>onSort</code> to call
+        <code>event.preventDefault()</code>, which leaves them where they are.
+        Sort the data by <code>event.detail.column</code> and
+        <code>event.detail.direction</code> instead.
       </Fragment>
       <Fragment slot="svelte">
-        To sort rows you render from data, pass <code>onsort</code> and call
-        <code>event.preventDefault()</code>, which leaves the rows where they
-        are, then sort the state by <code>event.detail.column</code> and
-        <code>event.detail.direction</code>.
+        Rows that Svelte renders need <code>onsort</code> to call
+        <code>event.preventDefault()</code>, which leaves them where they are.
+        Sort the state by <code>event.detail.column</code> and
+        <code>event.detail.direction</code> instead.
       </Fragment>
       <Fragment slot="vue">
-        To sort rows you render from data, listen with <code>@sort</code> and
-        call <code>event.preventDefault()</code>, which leaves the rows where
-        they are, then sort the ref by <code>event.detail.column</code> and
-        <code>event.detail.direction</code>.
+        Rows that Vue renders need a <code>@sort</code> listener that calls
+        <code>event.preventDefault()</code>, which leaves them where they are.
+        Sort the ref by <code>event.detail.column</code> and
+        <code>event.detail.direction</code> instead.
       </Fragment>
     </Conditional>
     <p>

@@ -3,7 +3,9 @@ import type { ComponentProps, JSX } from "@solidjs/web"
 
 export type Props = Base.Props &
   Base.Slots<JSX.Element> & {
-    onDismiss?: ((event: Base.Events["dismiss"]) => void) | undefined
+    onDismiss?:
+      | JSX.EventHandlerUnion<HTMLElement, Base.Events["dismiss"]>
+      | undefined
   } & Omit<ComponentProps<"opui-callout">, "onDismiss">
 
 export type CalloutActionsProps = Base.CalloutActionsProps &

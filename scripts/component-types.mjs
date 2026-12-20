@@ -36,6 +36,7 @@ const TYPE_DIALECTS = {
     elementImport: ({ link, slotted }) =>
       `import type { ${["ComponentProps", ...(link ? ["ComponentType"] : []), ...(slotted ? ["ReactNode"] : [])].join(", ")} } from "react"${link ? '\nimport type { LinkProps } from "../react"' : ""}`,
     event: camelEvent,
+    eventHandler: (_target, event) => handler(`event: ${event}`),
     link: "ComponentType<any>",
     omitsDeclared: false,
     renames: true,
@@ -44,9 +45,11 @@ const TYPE_DIALECTS = {
   solid: {
     attributeKey: sameKey,
     element: (element) => `ComponentProps<${element}>`,
-    elementImport: ({ link, slotted }) =>
-      `import type { ${["ComponentProps", ...(slotted ? ["JSX"] : [])].join(", ")} } from "@solidjs/web"${link ? '\nimport type { Component } from "solid-js"\nimport type { LinkProps } from "../solid"' : ""}`,
+    elementImport: ({ evented, link, slotted }) =>
+      `import type { ${["ComponentProps", ...(evented || slotted ? ["JSX"] : [])].join(", ")} } from "@solidjs/web"${link ? '\nimport type { Component } from "solid-js"\nimport type { LinkProps } from "../solid"' : ""}`,
     event: camelEvent,
+    eventHandler: (target, event) =>
+      `JSX.EventHandlerUnion<${target}, ${event}> | undefined`,
     link: "Component<any>",
     omitsDeclared: true,
     renames: false,
@@ -58,6 +61,7 @@ const TYPE_DIALECTS = {
     elementImport: ({ slotted }) =>
       `import type { SvelteHTMLElements } from "svelte/elements"${slotted ? '\nimport type { Snippet } from "svelte"' : ""}`,
     event: lowerEvent,
+    eventHandler: (_target, event) => handler(`event: ${event}`),
     link: undefined,
     omitsDeclared: false,
     renames: false,
@@ -727,7 +731,7 @@ export const toTypes = (types, components) => {
     const edits = [
       replacing(
         elementImport,
-        `${dialect.elementImport({ link, slotted: slotted.length > 0 })}${withoutHelper(framework)}`,
+        `${dialect.elementImport({ evented: propsAliases.some(({ name }) => eventsOf(types, name).length > 0), link, slotted: slotted.length > 0 })}${withoutHelper(framework)}`,
       ),
     ]
     for (const alias of aliases) {
@@ -871,8 +875,17 @@ export const toTypes = (types, components) => {
         const withSlots = slotTypes.has(slotsTypeOf(name))
           ? ` & Base.${slotsTypeOf(name)}<${dialect.slot}>`
           : ""
+        const target = tag
+          ? "HTMLElement"
+          : [
+              ...new Set(
+                elementRefs(type).map(
+                  (ref) => `HTMLElementTagNameMap[${ref.element}]`,
+                ),
+              ),
+            ].join(" | ") || "HTMLElement"
         const handlers = events.length
-          ? ` & { ${events.map((event) => `${eventProp(framework, event)}?: ${handler(`event: Base.${eventsTypeOf(name)}[${JSON.stringify(event)}]`)}`).join("; ")} }`
+          ? ` & { ${events.map((event) => `${eventProp(framework, event)}?: ${dialect.eventHandler(target, `Base.${eventsTypeOf(name)}[${JSON.stringify(event)}]`)}`).join("; ")} }`
           : ""
         const untied =
           callbacks && tied.length === 0

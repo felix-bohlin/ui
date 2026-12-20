@@ -543,7 +543,7 @@ test("Solid types a slot as JSX.Element, and takes defaultValue and onValueChang
   >()
 })
 
-test("Solid gives an item the input's props, and an event on<Event> with the element's event object", () => {
+test("Solid gives an item the input's props, and an event on<Event> with the element's event object and handler forms", () => {
   expectTypeOf<TabsSolid.TabsItemProps["defaultChecked"]>().toEqualTypeOf<
     SolidComponentProps<"input">["defaultChecked"]
   >()
@@ -552,11 +552,17 @@ test("Solid gives an item the input's props, and an event on<Event> with the ele
   >()
   expectTypeOf<TabsSolid.TabsItemProps>().not.toHaveProperty("type")
   expectTypeOf<CalloutSolid.Props["onDismiss"]>().toEqualTypeOf<
-    ((event: Event) => void) | undefined
+    SolidJSX.EventHandlerUnion<HTMLElement, Event> | undefined
   >()
   expectTypeOf<SortableTableSolid.Props["onSort"]>().toEqualTypeOf<
-    ((event: CustomEvent<SortDetail>) => void) | undefined
+    SolidJSX.EventHandlerUnion<HTMLElement, CustomEvent<SortDetail>> | undefined
   >()
+  expectTypeOf<{
+    onDismiss: (event: Event & { currentTarget: HTMLElement }) => void
+  }>().toExtend<CalloutSolid.Props>()
+  expectTypeOf<{
+    onSort: [(id: string, event: CustomEvent<SortDetail>) => void, string]
+  }>().toExtend<SortableTableSolid.Props>()
 })
 
 type CloseButton<Header> = Header extends { closeButton: boolean }

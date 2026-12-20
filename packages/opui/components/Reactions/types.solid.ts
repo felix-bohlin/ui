@@ -1,6 +1,8 @@
 import type * as Base from "./types"
-import type { ComponentProps } from "@solidjs/web"
+import type { ComponentProps, JSX } from "@solidjs/web"
 
 export type Props = Base.Props & {
-  onReaction?: ((event: Base.Events["reaction"]) => void) | undefined
+  onReaction?:
+    | JSX.EventHandlerUnion<HTMLElement, Base.Events["reaction"]>
+    | undefined
 } & Omit<ComponentProps<"opui-reactions">, "onReaction">

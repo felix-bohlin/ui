@@ -1,6 +1,6 @@
 import type * as Base from "./types"
-import type { ComponentProps } from "@solidjs/web"
+import type { ComponentProps, JSX } from "@solidjs/web"
 
 export type Props = Base.Props & {
-  onSort?: ((event: Base.Events["sort"]) => void) | undefined
+  onSort?: JSX.EventHandlerUnion<HTMLElement, Base.Events["sort"]> | undefined
 } & Omit<ComponentProps<"opui-sortable-table">, "onSort">

@@ -2869,7 +2869,10 @@ describe("toTypes", () => {
       'export type Props = Base.Props & { onClose?: ((event: Base.Events["close"]) => void) | undefined } & ComponentProps<"div">',
     )
     expect(types.solid).toContain(
-      'export type Props = Base.Props & { onClose?: ((event: Base.Events["close"]) => void) | undefined } & ComponentProps<"div">',
+      'export type Props = Base.Props & { onClose?: JSX.EventHandlerUnion<HTMLElementTagNameMap["div"], Base.Events["close"]> | undefined } & ComponentProps<"div">',
+    )
+    expect(types.solid).toContain(
+      'import type { ComponentProps, JSX } from "@solidjs/web"',
     )
     expect(types.svelte).toContain(
       'export type Props = Base.Props & { onclose?: ((event: Base.Events["close"]) => void) | undefined } & SvelteHTMLElements["div"]',
@@ -2894,7 +2897,7 @@ describe("toTypes", () => {
       'export type Props = Base.Props & { onclose?: ((event: Base.Events["close"]) => void) | undefined } & Omit<SvelteHTMLElements["opui-sample"], "onclose">',
     )
     expect(solid).toContain(
-      'export type Props = Base.Props & { onClose?: ((event: Base.Events["close"]) => void) | undefined } & Omit<ComponentProps<"opui-sample">, "onClose">',
+      'export type Props = Base.Props & { onClose?: JSX.EventHandlerUnion<HTMLElement, Base.Events["close"]> | undefined } & Omit<ComponentProps<"opui-sample">, "onClose">',
     )
   })
 

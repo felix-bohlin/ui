@@ -59,7 +59,10 @@ import {
   LINE,
   trimmedTag,
 } from "./component-nunjucks-layout.mjs"
-import { VOID_ELEMENTS } from "./html-tokens.mjs"
+import {
+  BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES,
+  VOID_ELEMENTS,
+} from "./html-tokens.mjs"
 
 const componentsDir = join(root, "packages/opui/components")
 
@@ -359,6 +362,53 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       chain(node)
     )
   }
+  const variableTags = new Set(component.variableTags)
+  const renderedTags = (nodes) =>
+    nodes.flatMap((node) =>
+      node.type === "element" && !node.component
+        ? [...(node.variable ? [node.tag] : []), ...renderedTags(node.children)]
+        : [],
+    )
+  const literalTags = (code) => {
+    const visit = (node) => {
+      const item = unwrap(node, { casts: true })
+      if (ts.isConditionalExpression(item)) {
+        const [whenTrue, whenFalse] = [
+          visit(item.whenTrue),
+          visit(item.whenFalse),
+        ]
+        return whenTrue && whenFalse ? [...whenTrue, ...whenFalse] : undefined
+      }
+      return ts.isStringLiteral(item) && /^[a-z][a-z0-9-]*$/.test(item.text)
+        ? [item.text]
+        : undefined
+    }
+    return visit(sourceFileOf(`(${code})`, "tag.ts").statements[0].expression)
+  }
+  const literalTagNames = new Map()
+  const tagChecked = (name, code, inner, rendered, given = false) => {
+    if (!variableTags.has(name)) return false
+    const literals = !given && literalTags(code)
+    if (literals) {
+      literalTagNames.set(name, literals)
+      return true
+    }
+    return rendered.includes(name) && isNonNull(expanded(code, inner), inner)
+  }
+  const alwaysRendered = renderedTags(component.tree)
+  const checkedTags = new Set(
+    defaulted
+      .filter(
+        ({ default: initial, local }) =>
+          !scope.keepsNone.has(local) &&
+          tagChecked(local, initial, scope, alwaysRendered, true),
+      )
+      .map(({ local }) => local),
+  )
+  const checkedTag = (name, shown) =>
+    checkedTags.has(name) && !literalTagNames.has(name)
+      ? `${at(shown, LEVEL.filter)} | opuiTag`
+      : shown.text
   const derivedLines = new Map()
   for (const entry of component.derived) {
     if (isIdBase(entry)) continue
@@ -381,9 +431,12 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       continue
     }
     const declared = { ...scope, file: declarationAt(component, entry.name) }
+    if (tagChecked(entry.name, code, scope, alwaysRendered)) {
+      checkedTags.add(entry.name)
+    }
     derivedLines.set(
       entry.name,
-      `{% set ${localName(entry.name)} = ${expression(code, agnostic ? sink(declared) : declared)} %}`,
+      `{% set ${localName(entry.name)} = ${checkedTag(entry.name, value(code, agnostic ? sink(declared) : declared))} %}`,
     )
     if (isNonNull(code, scope)) scope.nonNull.add(entry.name)
     const node = unwrap(
@@ -429,7 +482,7 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
     ),
     ...defaulted.map(
       ({ default: initial, local, prop }) =>
-        `{% set ${localName(local)} = props${nunjucksName(prop)} | default(${value(initial).text}) %}`,
+        `{% set ${localName(local)} = props${nunjucksName(prop)} | default(${value(initial).text})${checkedTags.has(local) && !literalTagNames.has(local) ? " | opuiTag" : ""} %}`,
     ),
     ...component.reads.map(
       ({ context, name }) =>
@@ -461,6 +514,35 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
     translated.level === LEVEL.primary && !translated.text.includes("(")
   const isLiteral = (code) =>
     /^(?:"[^"\\]*"|'[^'\\]*'|\d+(?:\.\d+)?)$/.test(code.trim())
+  const optionalLiteral = (code) => {
+    const source = sourceFileOf(`(${code})`, "optional.ts")
+    const item = unwrap(source.statements[0].expression)
+    if (!ts.isConditionalExpression(item)) return undefined
+    const empty = (node) => {
+      const branch = unwrap(node)
+      return (
+        (ts.isIdentifier(branch) && branch.text === "undefined") ||
+        branch.kind === ts.SyntaxKind.NullKeyword
+      )
+    }
+    const literal = (node) => {
+      const branch = unwrap(node)
+      return ts.isStringLiteral(branch) ||
+        ts.isNoSubstitutionTemplateLiteral(branch)
+        ? branch.text
+        : ts.isNumericLiteral(branch)
+          ? String(Number(branch.text))
+          : undefined
+    }
+    const test = item.condition.getText(source)
+    if (empty(item.whenFalse) && literal(item.whenTrue) !== undefined) {
+      return { literal: literal(item.whenTrue), negated: false, test }
+    }
+    if (empty(item.whenTrue) && literal(item.whenFalse) !== undefined) {
+      return { literal: literal(item.whenFalse), negated: true, test }
+    }
+    return undefined
+  }
   const quoted = (inner) => ({ ...inner, quote: "'" })
   const attributeOutput = (code, shown, inner) =>
     [...identifiersIn(code)].some((name) => inner.markup?.has(name))
@@ -654,13 +736,30 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
         tokens.push(` ${item.name}="${attributeValue(literal)}"`)
         continue
       }
+      const optional =
+        !BOOLEAN_ATTRIBUTES.has(item.name) && optionalLiteral(code)
+      if (optional) {
+        const test = value(optional.test, inner)
+        tokens.push(
+          `{% if ${optional.negated ? `not ${at(test, LEVEL.not)}` : at(test, LEVEL.or)} %} ${item.name}${optional.literal ? `="${attributeValue(optional.literal)}"` : ""}{% endif %}`,
+        )
+        continue
+      }
       let shown = value(code, inner)
       if (SERIALIZED_ATTRIBUTES.has(item.name)) {
         tokens.push(`{{ ${dict([[item.name, shown.text]])} | opuiAttributes }}`)
         continue
       }
-      const certain =
-        !BOOLEAN_ATTRIBUTES.has(item.name) && isNonNull(code, inner)
+      const bare =
+        BOOLEAN_ATTRIBUTES.has(item.name) ||
+        (HTML_BOOLEAN_ATTRIBUTES.has(item.name) && booleanOnly(code, inner))
+      if (bare) {
+        tokens.push(
+          `{% if ${at(value(truthOf(code), inner), LEVEL.or)} %} ${item.name}{% endif %}`,
+        )
+        continue
+      }
+      const certain = isNonNull(code, inner)
       const source = sourceFileOf(`(${code})`, "attribute.ts")
       const written = unwrap(source.statements[0].expression)
       if (certain && ts.isTemplateExpression(written)) {
@@ -676,11 +775,9 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       }
       const output = attributeOutput(code, shown, inner)
       tokens.push(
-        BOOLEAN_ATTRIBUTES.has(item.name)
-          ? `{% if ${shown.text} %} ${item.name}{% endif %}`
-          : certain
-            ? ` ${item.name}="${output}"`
-            : `{% if ${shown.text} != none %} ${item.name}="${output}"{% endif %}`,
+        certain
+          ? ` ${item.name}="${output}"`
+          : `{% if ${shown.text} != none %} ${item.name}="${output}"{% endif %}`,
       )
     }
     return tokens
@@ -817,6 +914,16 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       ? `{% if ${slotPresent(node.name).text} %}{{ ${read} | safe }}{% else %}${emit(node.fallback, { ...ctx, hoist: false })}{% endif %}`
       : `{{ ${read} | safe }}`
   }
+  const loopsIn = (nodes) =>
+    nodes.flatMap((node) =>
+      node.type === "each"
+        ? [node, ...loopsIn(node.children)]
+        : node.type === "if"
+          ? [...loopsIn(node.consequent), ...loopsIn(node.alternate ?? [])]
+          : node.type === "slot"
+            ? loopsIn(node.fallback)
+            : loopsIn(node.children ?? []),
+    )
   const loopPlans = new Map()
   const loopPlan = (node, ctx, item, setNames) => {
     if (!loopPlans.has(node)) {
@@ -880,14 +987,22 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       .map(({ key }) => nunjucksString(key))
       .join(", ")}])`
     const indexUsed = !!node.index && references(node.index) > 0
+    const indexInline =
+      indexUsed &&
+      !loopsIn(node.children).some((loop) =>
+        valuesIn([loop]).some(({ reads }) => reads.names.has(node.index)),
+      )
     const { renamed } = loopPlan(node, ctx, item, [
       ...(binding.rest && !restOnce ? [binding.rest] : []),
-      ...(indexUsed ? [node.index] : []),
+      ...(indexUsed && !indexInline ? [node.index] : []),
       ...node.consts.map(({ name }) => name),
     ])
     const loopRenames = new Map(ctx.scope.renames)
     for (const [name, text] of renamed) {
       loopRenames.set(name, { level: LEVEL.primary, text })
+    }
+    if (indexInline) {
+      loopRenames.set(node.index, { level: LEVEL.primary, text: "loop.index0" })
     }
     if (!binding.name) {
       for (const { key, local } of binding.fields) {
@@ -978,11 +1093,15 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       ...(binding.rest && !restOnce
         ? [`{% set ${setName(binding.rest)} = ${omitted} %}`]
         : []),
-      ...(indexUsed ? [`{% set ${setName(node.index)} = loop.index0 %}`] : []),
-      ...node.consts.map(
-        ({ code, name }) =>
-          `{% set ${setName(name)} = ${expression(code, inner)} %}`,
-      ),
+      ...(indexUsed && !indexInline
+        ? [`{% set ${setName(node.index)} = loop.index0 %}`]
+        : []),
+      ...node.consts.map(({ code, name }) => {
+        if (tagChecked(name, code, inner, renderedTags(node.children))) {
+          checkedTags.add(name)
+        }
+        return `{% set ${setName(name)} = ${checkedTag(name, value(code, inner))} %}`
+      }),
     ]
     return block(
       `{% for ${item} in ${expression(node.list, ctx.scope)} %}`,
@@ -1029,9 +1148,17 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
   const elementNode = (node, ctx) => {
     if (node.component) return componentNode(node, ctx)
     const inner = child(ctx)
-    const variable = node.variable || node.custom
+    const variable =
+      (node.variable &&
+        !(
+          literalTagNames.get(node.tag)?.every((tag) => !tag.includes("-")) &&
+          node.attributes.every((item) => item.kind !== "spread")
+        )) ||
+      node.custom
     const tag = node.variable
-      ? `{{ ${at(value(node.tag, ctx.scope), LEVEL.filter)} | opuiTag }}`
+      ? checkedTags.has(node.tag)
+        ? `{{ ${expression(node.tag, ctx.scope)} }}`
+        : `{{ ${at(value(node.tag, ctx.scope), LEVEL.filter)} | opuiTag }}`
       : node.tag
     const sets = []
     const layout = (multiline) => {
@@ -1092,6 +1219,56 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
     return text
   }
   const BOOLEAN_KINDS = new Set(["any", "boolean", "other"])
+  const truthOf = (code) => {
+    const source = sourceFileOf(`(${code})`, "test.ts")
+    const item = unwrap(source.statements[0].expression)
+    const right = ts.isBinaryExpression(item) && unwrap(item.right)
+    return right &&
+      [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(
+        item.operatorToken.kind,
+      ) &&
+      ((ts.isIdentifier(right) && right.text === "undefined") ||
+        right.kind === ts.SyntaxKind.FalseKeyword ||
+        right.kind === ts.SyntaxKind.NullKeyword)
+      ? truthOf(item.left.getText(source))
+      : code
+  }
+  const booleanOnly = (code, inner) => {
+    const visit = (node) => {
+      const item = unwrap(node)
+      if (ts.isIdentifier(item)) {
+        const kinds = inner.kinds?.get(item.text)
+        return (
+          item.text === "undefined" ||
+          (!!kinds?.size && [...kinds].every((kind) => kind === "boolean"))
+        )
+      }
+      if (ts.isBinaryExpression(item)) {
+        return (
+          [
+            ts.SyntaxKind.AmpersandAmpersandToken,
+            ts.SyntaxKind.BarBarToken,
+            ts.SyntaxKind.QuestionQuestionToken,
+          ].includes(item.operatorToken.kind) &&
+          visit(item.left) &&
+          visit(item.right)
+        )
+      }
+      if (ts.isConditionalExpression(item)) {
+        return visit(item.whenTrue) && visit(item.whenFalse)
+      }
+      return (
+        item.kind === ts.SyntaxKind.FalseKeyword ||
+        item.kind === ts.SyntaxKind.NullKeyword ||
+        item.kind === ts.SyntaxKind.TrueKeyword ||
+        (ts.isPrefixUnaryExpression(item) &&
+          item.operator === ts.SyntaxKind.ExclamationToken)
+      )
+    }
+    return visit(
+      sourceFileOf(`(${code})`, "boolean.ts").statements[0].expression,
+    )
+  }
   const mayPrintOddly = (code, inner) => {
     const visit = (node) => {
       const item = unwrap(node)

@@ -10,8 +10,8 @@
       {%- if props.stretch %} ui-stretch{% endif %}
       {%- if props.orientation == 'vertical' %} ui-vertical{% endif %}
       {%- if props.align and props.align != 'start' %} ui-align-{{ props.align }}{% endif %}
-      {%- if props.buttons and props.buttons != 'inside' %} ui-buttons-{{ props.buttons }}
-      {%- endif %}
+      {%- if props.buttons
+        and props.buttons != 'inside' %} ui-buttons-{{ props.buttons }}{% endif %}
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- { style: opui.mergeStyle(
       {

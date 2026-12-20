@@ -23,12 +23,11 @@
       multiple: true,
       name: props.name
     }) %}
-      {% for item in pills %}
-        {%- set index = loop.index0 -%}
+      {% for item in pills -%}
         {% call ToggleButton({
           "aria-label": item["aria-label"],
           checked: true if item.checked else false,
-          class: [{ "ui-suggested": props.quick and not used and index == 0 }] | opuiClass,
+          class: [{ "ui-suggested": props.quick and not used and loop.index0 == 0 }] | opuiClass,
           value: item.value
         }) %}<span aria-hidden="true">{{ item.label }}</span>{% endcall %}
       {%- endfor %}

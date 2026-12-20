@@ -16,7 +16,7 @@
     props.variant and props.variant != "tonal" and "ui-" ~ props.variant,
     props.class
   ] | opuiClass -%}
-  <{{ root | opuiTag }}
+  <{{ root }}
     {{- opui.merge({ class: classes, id: rootId }, opui.defined(rest)) | opuiAttributes(root) }}>
     {{- opui.provide("Callout", { severity: props.severity }, caller) }}{% if props.closeButton -%}
       {% call Button({
@@ -36,5 +36,5 @@
         {% endif %}
       {% endcall %}
     {%- endif -%}
-  </{{ root | opuiTag }}>
+  </{{ root }}>
 {%- endmacro %}

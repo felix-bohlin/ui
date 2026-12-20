@@ -2,10 +2,9 @@
   {%- set props = props | opuiProps("TableHeaderCell") -%}
   {%- set rest = props | opuiRest("TableHeaderCell") -%}
   {%- set classes = [{ "ui-numeric": props.numeric }, props.class] | opuiClass -%}
-  {%- set dataSort = '' if props.sortable else none -%}
   <th
     {%- if classes %} class="{{ classes }}"{% endif %}
-    {%- if dataSort != none %} data-sort="{{ dataSort }}"{% endif %}
+    {%- if props.sortable %} data-sort{% endif %}
     {{- rest | opuiAttributes }}>
     {%- if props.sortable %}<button type="button">
       {{- caller() if caller -}}

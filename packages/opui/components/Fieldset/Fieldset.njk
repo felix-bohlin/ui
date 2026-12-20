@@ -1,13 +1,13 @@
 {% macro Fieldset(props = {}) %}
   {%- set props = props | opuiProps("Fieldset") -%}
   {%- set rest = props | opuiRest("Fieldset") -%}
-  {%- set tag = props.as | default("fieldset") -%}
+  {%- set tag = props.as | default("fieldset") | opuiTag -%}
   {%- set isFieldset = tag == "fieldset" -%}
   {%- set legendId = undefined
     if isFieldset
     else opui.autoLabelledBy(rest, (rest.id or opui.id("fieldset")) ~ "-legend") -%}
   {%- set classes = ["ui-fieldset", props.class] | opuiClass -%}
-  <{{ tag | opuiTag }}{{ opui.merge(
+  <{{ tag }}{{ opui.merge(
     {
       "aria-labelledby": legendId,
       class: classes,
@@ -16,5 +16,5 @@
     opui.defined(rest)
   ) | opuiAttributes(tag) }}>
     {{- opui.provide("Fieldset", { legendId: legendId }, caller) -}}
-  </{{ tag | opuiTag }}>
+  </{{ tag }}>
 {%- endmacro %}

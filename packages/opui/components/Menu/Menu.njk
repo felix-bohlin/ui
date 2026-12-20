@@ -12,8 +12,8 @@
       {%- if props.align == 'end' %} ui-align-end{% endif %}
       {%- if props.bordered %} ui-bordered{% endif %}
       {%- if props.dense %} ui-dense{% endif %}
-      {%- if props.orientation and props.orientation != 'vertical' %} ui-{{ props.orientation }}
-      {%- endif %}
+      {%- if props.orientation
+        and props.orientation != 'vertical' %} ui-{{ props.orientation }}{% endif %}
       {%- if props.side and props.side != 'block-end' %} ui-{{ props.side }}{% endif %}
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     focusgroup="{{ focusgroup }}"
@@ -31,9 +31,11 @@
         "label",
         "shortcut"
       ]) -%}
-      {%- set tag = "a"
-        if opui.disabledLink(item.as, item.disabled)
-        else (item.as if item.as != none else ("a" if item.href else "button")) -%}
+      {%- set tag = (
+        "a"
+          if opui.disabledLink(item.as, item.disabled)
+          else (item.as if item.as != none else ("a" if item.href else "button"))
+      ) | opuiTag -%}
       {%- set closes = not item.href
         and not item.keepOpen
         and not item.disabled
@@ -44,7 +46,7 @@
         item.color and 'ui-' ~ item.color
       ] | opuiClass -%}
       <li{% if classes %} class="{{ classes }}"{% endif %}>
-        <{{ tag | opuiTag }}{{ opui.merge(
+        <{{ tag }}{{ opui.merge(
           opui.tagAttrs(tag, item.disabled, item.href),
           {
             command: "hide-popover" if closes else none,
@@ -60,7 +62,7 @@
             <span aria-hidden="true" class="ui-icon-checked">
               {{- props.slots.iconChecked | safe }}</span>
           {%- endif -%}
-        </{{ tag | opuiTag }}>
+        </{{ tag }}>
       </li>
     {%- endfor %}
     {{ opui.provide("Menu", { rootId: rootId }, caller) -}}

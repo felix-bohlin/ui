@@ -18,12 +18,11 @@
       id="{{ props.for ~ '-listbox' }}"
       popover="manual"
       role="listbox">
-      {%- for option in options %}
-        {%- set index = loop.index0 -%}
+      {%- for option in options -%}
         <li
           aria-selected="false"
           {%- if option.value != none %} data-value="{{ option.value }}"{% endif %}
-          id="{{ props.for ~ '-option-' ~ index }}"
+          id="{{ props.for ~ '-option-' ~ loop.index0 }}"
           role="option">{{ option.label }}</li>
       {%- endfor -%}
     </ul>

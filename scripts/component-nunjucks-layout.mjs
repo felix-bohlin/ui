@@ -273,14 +273,19 @@ const splitLine = (line, state) => {
     splits(items).findLast((pieces) => pieces && pieces[0].length <= LIMIT)
   const safe = boundaries.filter((item) => !item.splits)
   const inValue = boundaries.filter((item) => item.splits)
+  const regionSplits = regions
+    .toSorted((a, b) => b.end - b.start - (a.end - a.start))
+    .map((region) => shorter(splitRegion(line, region, lead)))
+  const inAttribute = fitting(safe.filter((item) => item.value))
   return (
     fitting(safe.filter((item) => !item.value)) ??
-    fitting(safe.filter((item) => item.value)) ??
+    (inAttribute &&
+      regionSplits.find((pieces) =>
+        pieces?.every((piece) => piece.length <= LIMIT),
+      )) ??
+    inAttribute ??
     splits(safe).find(Boolean) ??
-    regions
-      .toSorted((a, b) => b.end - b.start - (a.end - a.start))
-      .map((region) => shorter(splitRegion(line, region, lead)))
-      .find(Boolean) ??
+    regionSplits.find(Boolean) ??
     fitting(inValue) ??
     splits(inValue).find(Boolean)
   )

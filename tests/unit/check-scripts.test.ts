@@ -41,7 +41,7 @@ import {
   checkSortedKeys,
   checkTypeNames,
   checkTypesImport,
-  checkVariableTagClassList,
+  checkAstroClassLists,
   checkVueAttrs,
   emptyPropsType,
   vueClassOrder,
@@ -797,20 +797,20 @@ describe("check-ratchets", () => {
   }, 15_000)
 })
 
-describe("checkVariableTagClassList", () => {
+describe("checkAstroClassLists", () => {
   const source = (body: string, imports = "") =>
     `---\n${imports}\nconst Tag = "div"\n---\n${body}\n`
 
   test("flags class:list on a variable tag, also inside another element", async () => {
     expect(
-      await checkVariableTagClassList(
+      await checkAstroClassLists(
         source('<Tag class:list={["ui-a", className]}><slot /></Tag>'),
       ),
     ).toEqual([
       '<Tag> is a variable tag with class:list, which Astro renders after the other attributes; use class={cx([...])} and import cx from "../cx"',
     ])
     expect(
-      await checkVariableTagClassList(
+      await checkAstroClassLists(
         source('<section><Tag class:list={["a"]} /></section>'),
       ),
     ).toHaveLength(1)
@@ -818,7 +818,7 @@ describe("checkVariableTagClassList", () => {
 
   test("flags every variable tag", async () => {
     expect(
-      await checkVariableTagClassList(
+      await checkAstroClassLists(
         source('<Root class:list={["a"]}><Label class:list={["b"]} /></Root>'),
       ),
     ).toHaveLength(2)
@@ -826,7 +826,7 @@ describe("checkVariableTagClassList", () => {
 
   test("allows class:list on an element and on an imported component", async () => {
     expect(
-      await checkVariableTagClassList(
+      await checkAstroClassLists(
         source(
           '<div class:list={["a"]} /><Anchor class:list={["b"]} /><Ns.Part class:list={["c"]} />',
           'import Anchor from "../Anchor/Anchor.astro"\nimport * as Ns from "./ns"',
@@ -834,15 +834,28 @@ describe("checkVariableTagClassList", () => {
       ),
     ).toEqual([])
     expect(
-      await checkVariableTagClassList(
+      await checkAstroClassLists(
         source('<Part class:list={["c"]} />', 'import { Part } from "./part"'),
       ),
     ).toEqual([])
   })
 
+  test("flags cx on an element", async () => {
+    expect(
+      await checkAstroClassLists(
+        source(
+          '<label class={cx([hidden ? "ui-sr-only" : "ui-label"])} />',
+          'import { cx } from "../cx"',
+        ),
+      ),
+    ).toEqual([
+      "<label> is an element with class={cx([...])}; use class:list, which Astro keeps in place on an element",
+    ])
+  })
+
   test("allows cx on a variable tag", async () => {
     expect(
-      await checkVariableTagClassList(
+      await checkAstroClassLists(
         source(
           '<Tag class={cx(["ui-a", className])} />',
           'import { cx } from "../cx"',

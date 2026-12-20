@@ -204,7 +204,7 @@ const classLists = (source, pattern) =>
     return splitTopLevel(source.slice(match.index + match[0].length, end - 1))
   })
 
-export const checkVariableTagClassList = async (source) => {
+export const checkAstroClassLists = async (source) => {
   const { ast } = await parseAstro(source, { position: false })
   const frontmatter = ast.children.find((node) => node.type === "frontmatter")
   const imported = new Set()
@@ -235,6 +235,19 @@ export const checkVariableTagClassList = async (source) => {
     ) {
       problems.push(
         `<${node.name}> is a variable tag with class:list, which Astro renders after the other attributes; use class={cx([...])} and import cx from "../cx"`,
+      )
+    }
+    if (
+      node.type === "element" &&
+      node.attributes.some(
+        (attribute) =>
+          attribute.name === "class" &&
+          attribute.kind === "expression" &&
+          /^\s*cx\(/.test(attribute.value),
+      )
+    ) {
+      problems.push(
+        `<${node.name}> is an element with class={cx([...])}; use class:list, which Astro keeps in place on an element`,
       )
     }
     node.children?.forEach(visit)
@@ -1487,7 +1500,7 @@ const main = async () => {
       }
       if (extname(file) === ".ts") reportAll(path, checkIndexSignature(source))
       if (file.endsWith(".astro")) {
-        reportAll(path, await checkVariableTagClassList(source))
+        reportAll(path, await checkAstroClassLists(source))
         reportAll(path, checkTextSlotSpace(source))
       }
       for (const [extension, pattern, label] of CLASS_LISTS) {
@@ -1509,12 +1522,6 @@ const main = async () => {
       }
       if (file.endsWith(".react.tsx") || file === "context.react.ts") {
         reportAll(path, checkClient(source))
-      }
-      if (
-        file === `${folder}.astro` &&
-        !/export const title = "/.test(source)
-      ) {
-        report(path, 'is missing `export const title = "..."`')
       }
     }
     for (const name of astro) {

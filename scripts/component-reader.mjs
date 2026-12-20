@@ -242,15 +242,6 @@ const readFrontmatter = (code, file) => {
       }
       throw unsupported("BC101", here, `the import of ${specifier}`)
     }
-    if (
-      ts.isVariableStatement(statement) &&
-      statement.modifiers?.some(
-        (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-      ) &&
-      statement.declarationList.declarations[0]?.name.text === "title"
-    ) {
-      continue
-    }
     const text = statement.getText(sourceFile).split("\n")[0]
     if (
       ts.canHaveModifiers(statement) &&

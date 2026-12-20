@@ -9,7 +9,6 @@ A component builds on the other components and their CSS in `packages/opui/css/c
 When implementing or updating a component, ensure:
 
 - [ ] **Files**: The six type files of section 1 and a `.react.tsx`, `.solid.tsx`, `.svelte` and `.vue` file for every `.astro` file (`pnpm check-components` fails on a missing one).
-- [ ] **Title Export**: `export const title = "Component Name"` in `<Name>.astro`, which the docs read.
 - [ ] **Props Type**: `Props` for the root and `<Root><Part>Props` for a part (`CardActionsProps`), from the framework's own types file. `types.ts` names its named slots `Slots<S>` (`Badge`, `Field`) and declares no type for the default slot alone, and an event type `Events` (`<Root><Part>Events` for a part). `pnpm check-components` checks the names and the imports.
 - [ ] **Sorting**: Props and destructuring are sorted alphabetically, slots last with `children` first, and classes follow section 3. `pnpm check-components` checks the type keys, the destructuring, the class lists against Astro and the list keys.
 - [ ] **Rest Props**: `...rest` goes onto the root element, or the input of a form control.
@@ -45,8 +44,6 @@ Every Astro component follows this frontmatter layout:
 ```astro
 ---
 import type { Props } from "./types.astro"
-
-export const title = "My Component"
 
 const {
   class: className,
@@ -186,7 +183,7 @@ Components often share another component's styles (`Accordion` and `Dialog` look
 
 ## 3. Class Management
 
-Use `class:list` in Astro, or `class={cx([...])}` with `cx` from `../cx` on a variable tag such as `Tag`. Every library-owned class is prefixed with `ui-`; the public prop API stays unprefixed (`<Button size="small" variant="outlined">`) and the component interpolates the prefix when rendering. `pnpm check-components` checks the prefix and that every framework keeps Astro's order.
+Use `class:list` on an element in Astro, and `class={cx([...])}` with `cx` from `../cx` on a variable tag such as `Tag` (`pnpm check-components`). Every library-owned class is prefixed with `ui-`; the public prop API stays unprefixed (`<Button size="small" variant="outlined">`) and the component interpolates the prefix when rendering. `pnpm check-components` checks the prefix and that every framework keeps Astro's order.
 
 Follow this order:
 

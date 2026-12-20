@@ -4,7 +4,7 @@
   {%- set items = props.items | default([]) -%}
   {%- set label = props.label | default("Suggestions") -%}
   {%- set options = opui.comboboxOptions(items) -%}
-  <opui-combobox{{ opui.defined(rest) | opuiAttributes("opui-combobox") }}>
+  <opui-combobox{{ rest | opuiAttributes("opui-combobox") }}>
     <datalist id="{{ props.for ~ '-list' }}">
       {%- for option in options -%}
         {% set labelValue = none if option.label === option.value else option.label %}<option

@@ -1,10 +1,7 @@
 ---
 import type { Props } from "./types.astro"
 import { trimEdges } from "../whitespace"
-import { cx } from "../cx"
 import { warnControlAttributes } from "../dev"
-
-export const title = "One-Time Code"
 
 const {
   class: className,
@@ -37,7 +34,7 @@ const endTextId = hasEndText ? `${htmlFor}-end-text` : undefined
   {...rest}
 >
   {hasLabel && <label
-    class={cx([hideLabel ? "ui-sr-only" : "ui-label"])}
+    class:list={[hideLabel ? "ui-sr-only" : "ui-label"]}
     for={htmlFor}
     >{label}<Fragment set:html={labelSlot}
   /></label>}

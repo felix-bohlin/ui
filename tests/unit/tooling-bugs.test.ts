@@ -37,7 +37,7 @@ describe("tooling bugs the generator and the components work around", () => {
     expect(
       [roleOf("dynamic"), roleOf("custom")],
       fixed(
-        "the defined(rest) spreads in the Avatar, Button, Chip, Copy, Fieldset, ListItem, SortableTable and Toaster Astro files",
+        "the defined(...) spreads in packages/opui/components/*/*.astro, on a dynamic tag or a custom element after an attribute it sets",
       ),
     ).toEqual([false, false])
   })

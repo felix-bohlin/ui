@@ -1,16 +1,13 @@
 ---
 import type { Props } from "./types.astro"
-import { defined } from "../attrs"
 import { comboboxOptions } from "./options"
-
-export const title = "Combobox"
 
 const { for: htmlFor, items = [], label = "Suggestions", ...rest } = Astro.props
 
 const options = comboboxOptions(items)
 ---
 
-<opui-combobox {...defined(rest)}>
+<opui-combobox {...rest}>
   <datalist id={`${htmlFor}-list`}>
     {options.map((option) => (
       <option

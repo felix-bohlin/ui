@@ -1,10 +1,7 @@
 ---
 import type { Props } from "./types.astro"
 import { trimEdges } from "../whitespace"
-import { cx } from "../cx"
 import { warnControlAttributes } from "../dev"
-
-export const title = "Field"
 
 const {
   autoFit,
@@ -39,7 +36,7 @@ const endTextId = hasEndText ? `${htmlFor}-end-text` : undefined
 ---
 
 <div
-  class={cx([
+  class:list={[
     "ui-field",
     {
       "ui-auto-fit": autoFit,
@@ -50,11 +47,11 @@ const endTextId = hasEndText ? `${htmlFor}-end-text` : undefined
     },
     size && size !== "medium" && `ui-${size}`,
     className,
-  ])}
+  ]}
   {...rest}
 >
   {hasLabel && <label
-    class={cx([hideLabel ? "ui-sr-only" : "ui-label"])}
+    class:list={[hideLabel ? "ui-sr-only" : "ui-label"]}
     for={htmlFor}
     >{label}<Fragment set:html={labelSlot}
   /></label>}

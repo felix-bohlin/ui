@@ -3,8 +3,6 @@ import type { Props } from "./types.astro"
 import { autoLabelledBy, createIds } from "../id"
 import { dialogContext } from "./context.astro"
 
-export const title = "Dialog"
-
 const { class: className, closedby, ...rest } = Astro.props
 
 const titleId = createIds(Astro.locals, "dialog", rest.id)("title")

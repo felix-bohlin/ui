@@ -4,8 +4,6 @@ import type { Props } from "./types.astro"
 import { defined } from "../attrs"
 import { warnMissingId } from "../dev"
 
-export const title = "Copy"
-
 const { class: className, copiedLabel, failedLabel, id, ...rest } = Astro.props
 
 warnMissingId("Copy", id)

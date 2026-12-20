@@ -3,8 +3,6 @@ import type { Props } from "./types.astro"
 // A dynamic <Tag> or a custom element lets an undefined spread value remove an attribute set before it: tests/unit/tooling-bugs.test.ts
 import { defined } from "../attrs"
 
-export const title = "Character Count"
-
 const { class: className, label, ...rest } = Astro.props
 ---
 

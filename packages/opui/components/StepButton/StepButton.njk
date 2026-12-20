@@ -4,7 +4,7 @@
   {%- set name = props.label | default(
     "Decrease" if props.command == "--step-down" else "Increase"
   ) -%}
-  <opui-step-button{{ opui.defined(rest) | opuiAttributes("opui-step-button") }}>
+  <opui-step-button{{ rest | opuiAttributes("opui-step-button") }}>
     <button
       class="ui-button ui-round"
       type="button"

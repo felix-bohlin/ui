@@ -142,7 +142,7 @@ import {
                 </select>
               </Field>
               <Field
-                endText="Only for delivery updates, promise!"
+                end-text="Only for delivery updates, promise!"
                 for="checkout-phone"
                 label="Phone"
               >
@@ -243,7 +243,7 @@ import {
                         <path
                           fill="currentColor"
                           d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2m0 14H4v-6h16zm0-10H4V6h16z"
-                        ></path>
+                        />
                       </svg>
                     </template>
                   </Field>
@@ -317,7 +317,7 @@ import {
               <path
                 fill="currentColor"
                 d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2m-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2m3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1z"
-              ></path>
+              />
             </svg>
             Payments are encrypted and processed securely
           </p>
@@ -345,7 +345,7 @@ import {
                   class="checkout-thumb"
                   role="img"
                   style="--hue: 0"
-                ></div>
+                />
               </template>
               <template #end>
                 <span class="ui-tabular-nums checkout-price">€89.00</span>
@@ -361,7 +361,7 @@ import {
                   class="checkout-thumb"
                   role="img"
                   style="--hue: -80"
-                ></div>
+                />
               </template>
               <template #end>
                 <span class="ui-tabular-nums checkout-price">€29.00</span>
@@ -377,7 +377,7 @@ import {
                   class="checkout-thumb"
                   role="img"
                   style="--hue: 140"
-                ></div>
+                />
               </template>
               <template #end>
                 <span class="ui-tabular-nums checkout-price">€48.00</span>
@@ -430,7 +430,7 @@ import {
               <path
                 fill="currentColor"
                 d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5m13.5-9 1.96 2.5H17V9.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5"
-              ></path>
+              />
             </svg>
             <CalloutContent>
               <p>

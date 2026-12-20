@@ -10,7 +10,7 @@ import { Button, Popover } from "opui-css/vue"
   >
     Friday at The Low End, 21:00
   </Button>
-  <Popover id="popover-match-width-1" matchWidth>
+  <Popover id="popover-match-width-1" match-width>
     <p>Doors at 20:00. The venue has a bass cab, so bring your head.</p>
   </Popover>
 </template>

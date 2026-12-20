@@ -13,6 +13,6 @@ defineSlots<Slots>()
       orientation && orientation !== 'auto' && `ui-${orientation}`,
     ]"
   >
-    <slot></slot>
+    <slot />
   </dl>
 </template>

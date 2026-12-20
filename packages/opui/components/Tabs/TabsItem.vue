@@ -62,5 +62,5 @@ provide(TabsKey, reactive({ groupName, tabId }))
     type="radio"
     :value="value"
     v-bind="{ ...defined({ checked: grouped ?? checked }), ...defined(attrs) }"
-  /><slot></slot>
+  /><slot />
 </template>

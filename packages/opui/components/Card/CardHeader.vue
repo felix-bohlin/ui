@@ -7,6 +7,6 @@ defineSlots<Slots>()
 
 <template>
   <component :is="Tag" class="ui-header">
-    <slot></slot>
+    <slot />
   </component>
 </template>

@@ -4,12 +4,12 @@ import { Switch } from "opui-css/vue"
 
 <template>
   <div class="example-row">
-    <Switch checked hideLabel name="switch-sizes" size="x-small"
+    <Switch checked hide-label name="switch-sizes" size="x-small"
       >X-small</Switch
     >
-    <Switch checked hideLabel name="switch-sizes" size="small">Small</Switch>
-    <Switch checked hideLabel name="switch-sizes">Medium</Switch>
-    <Switch checked hideLabel name="switch-sizes" size="large">Large</Switch>
+    <Switch checked hide-label name="switch-sizes" size="small">Small</Switch>
+    <Switch checked hide-label name="switch-sizes">Medium</Switch>
+    <Switch checked hide-label name="switch-sizes" size="large">Large</Switch>
   </div>
   <div class="example-row">
     <Switch checked name="switch-sizes" size="x-small">X-small</Switch>

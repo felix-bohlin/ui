@@ -14,6 +14,6 @@ if (DEV) warnOutsideParent("TabsLabel", !tabs && !htmlFor)
 
 <template>
   <label :for="htmlFor || tabs?.tabId" class="ui-label">
-    <slot></slot>
+    <slot />
   </label>
 </template>

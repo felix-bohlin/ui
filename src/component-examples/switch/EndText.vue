@@ -3,11 +3,11 @@ import { Switch } from "opui-css/vue"
 </script>
 
 <template>
-  <Switch endText="A summary every morning." name="switch-end-text">
+  <Switch end-text="A summary every morning." name="switch-end-text">
     Daily digest
   </Switch>
   <Switch
-    endText="Only when someone mentions you."
+    end-text="Only when someone mentions you."
     name="switch-end-text"
     orientation="vertical"
   >

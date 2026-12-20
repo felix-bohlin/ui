@@ -3,7 +3,7 @@ import { Field, StepButton } from "opui-css/vue"
 </script>
 
 <template>
-  <Field autoFit for="number-field-step-1" label="Opacity">
+  <Field auto-fit for="number-field-step-1" label="Opacity">
     <input
       id="number-field-step-1"
       max="1"

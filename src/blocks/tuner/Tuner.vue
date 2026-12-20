@@ -27,7 +27,7 @@ import {
     >
       <CardContent>
         <h1 class="ui-overline" id="tuner-heading">Tuner</h1>
-        <div aria-hidden="true" class="tn-gauge"></div>
+        <div aria-hidden="true" class="tn-gauge" />
         <p class="tn-note" role="status">
           <span aria-hidden="true">E</span
           ><span class="ui-sr-only">E string, 6 cents flat</span>
@@ -67,10 +67,10 @@ import {
           />
         </Field>
         <ol aria-label="Beat 1 of 4" class="tn-beats">
-          <li class="tn-beat-now"></li>
-          <li></li>
-          <li></li>
-          <li></li>
+          <li class="tn-beat-now" />
+          <li />
+          <li />
+          <li />
         </ol>
         <ToggleGroup
           aria-label="Time signature"
@@ -94,7 +94,7 @@ import {
               <path
                 fill="currentColor"
                 d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16m-2 4.27a1 1 0 0 1 1.5-.86l5 3a1 1 0 0 1 0 1.72l-5 3A1 1 0 0 1 10 14.27z"
-              ></path>
+              />
             </svg>
             <span class="ui-text">Start</span>
           </Button>

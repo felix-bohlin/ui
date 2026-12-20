@@ -197,18 +197,10 @@ import {
               ><span class="ui-sr-only">Not included</span>
             </TableCell>
             <TableCell>
-              <span
-                class="pricing-check"
-                role="img"
-                aria-label="Included"
-              ></span>
+              <span class="pricing-check" role="img" aria-label="Included" />
             </TableCell>
             <TableCell>
-              <span
-                class="pricing-check"
-                role="img"
-                aria-label="Included"
-              ></span>
+              <span class="pricing-check" role="img" aria-label="Included" />
             </TableCell>
           </TableRow>
           <TableRow>
@@ -218,18 +210,10 @@ import {
               ><span class="ui-sr-only">Not included</span>
             </TableCell>
             <TableCell>
-              <span
-                class="pricing-check"
-                role="img"
-                aria-label="Included"
-              ></span>
+              <span class="pricing-check" role="img" aria-label="Included" />
             </TableCell>
             <TableCell>
-              <span
-                class="pricing-check"
-                role="img"
-                aria-label="Included"
-              ></span>
+              <span class="pricing-check" role="img" aria-label="Included" />
             </TableCell>
           </TableRow>
           <TableRow>
@@ -243,11 +227,7 @@ import {
               ><span class="ui-sr-only">Not included</span>
             </TableCell>
             <TableCell>
-              <span
-                class="pricing-check"
-                role="img"
-                aria-label="Included"
-              ></span>
+              <span class="pricing-check" role="img" aria-label="Included" />
             </TableCell>
           </TableRow>
           <TableRow>

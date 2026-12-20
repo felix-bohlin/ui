@@ -4,7 +4,7 @@ import { Field } from "opui-css/vue"
 
 <template>
   <Field
-    endText="Set it to 20 or more to hear alarms."
+    end-text="Set it to 20 or more to hear alarms."
     for="range-validation-1"
     label="Alarm volume"
   >

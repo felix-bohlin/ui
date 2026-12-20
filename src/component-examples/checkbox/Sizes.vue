@@ -4,14 +4,14 @@ import { Checkbox } from "opui-css/vue"
 
 <template>
   <div class="example-row">
-    <Checkbox checked hideLabel name="checkbox-sizes" size="x-small"
+    <Checkbox checked hide-label name="checkbox-sizes" size="x-small"
       >X-small</Checkbox
     >
-    <Checkbox checked hideLabel name="checkbox-sizes" size="small"
+    <Checkbox checked hide-label name="checkbox-sizes" size="small"
       >Small</Checkbox
     >
-    <Checkbox checked hideLabel name="checkbox-sizes">Medium</Checkbox>
-    <Checkbox checked hideLabel name="checkbox-sizes" size="large"
+    <Checkbox checked hide-label name="checkbox-sizes">Medium</Checkbox>
+    <Checkbox checked hide-label name="checkbox-sizes" size="large"
       >Large</Checkbox
     >
   </div>

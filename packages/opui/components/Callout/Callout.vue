@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import "../../elements/callout.js"
-import { computed, provide, reactive, useId } from "vue"
+import { computed, provide, reactive, toRef, useId } from "vue"
 import { vHydrated } from "../vue"
 import Button from "../Button/Button.vue"
 import { CalloutKey } from "./context.vue"
@@ -29,7 +29,7 @@ const rootId = computed(() => (closeButton ? base.value : id))
 if (DEV && closeButton === undefined)
   warnIgnoredCloseIcon("Callout", slots["close-icon"])
 
-provide(CalloutKey, reactive({ severity: computed(() => severity) }))
+provide(CalloutKey, reactive({ severity: toRef(() => severity) }))
 </script>
 
 <template>
@@ -46,8 +46,7 @@ provide(CalloutKey, reactive({ severity: computed(() => severity) }))
     :data-hydrating="closeButton ? '' : undefined"
     v-hydrated
   >
-    <slot></slot
-    ><Button
+    <slot /><Button
       v-if="closeButton"
       :aria-label="closeLabel"
       command="--dismiss"
@@ -55,7 +54,7 @@ provide(CalloutKey, reactive({ severity: computed(() => severity) }))
       round
       size="small"
     >
-      <slot v-if="$slots['close-icon']" name="close-icon"></slot>
+      <slot v-if="$slots['close-icon']" name="close-icon" />
       <svg
         v-else
         aria-hidden="true"
@@ -63,7 +62,7 @@ provide(CalloutKey, reactive({ severity: computed(() => severity) }))
         width="32"
         height="32"
         viewBox="0 0 32 32"
-      ></svg>
+      />
     </Button>
   </component>
 </template>

@@ -34,7 +34,7 @@ import {
     </Callout>
     <FieldGroup>
       <Field
-        endText="Enter your work email."
+        end-text="Enter your work email."
         for="form-error-summary-2"
         label="Email"
       >
@@ -47,7 +47,7 @@ import {
         />
       </Field>
       <Field
-        endText="Choose a password with at least 12 characters."
+        end-text="Choose a password with at least 12 characters."
         for="form-error-summary-3"
         label="Password"
       >

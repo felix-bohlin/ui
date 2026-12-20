@@ -72,17 +72,17 @@ import {
           aria-hidden="true"
           class="collage-scene collage-a"
           style="--_shift: 0"
-        ></div>
+        />
         <div
           aria-hidden="true"
           class="collage-scene collage-b"
           style="--_shift: 120"
-        ></div>
+        />
         <div
           aria-hidden="true"
           class="collage-scene collage-c"
           style="--_shift: 220"
-        ></div>
+        />
         <Card class="collage-stat" density="dense" variant="elevated">
           <CardContent>
             <Stat label="Next free weekend" size="small">14 to 16 May</Stat>

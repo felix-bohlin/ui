@@ -44,12 +44,11 @@ const Heading = computed(
       ...classAttrs([color && `ui-${color}`, $attrs.class]),
     }"
   >
-    <span v-if="$slots.marker" class="ui-marker"
-      ><slot name="marker"></slot></span
+    <span v-if="$slots.marker" class="ui-marker"><slot name="marker" /></span
     >{{ " " }}<time v-if="time" :datetime="datetime">{{ time }}</time>
     <component :is="Heading" v-if="label || $slots.label" class="ui-h6"
-      >{{ label }}{{ " " }}<slot name="label"></slot
-    ></component>
-    <slot></slot>
+      >{{ label }}{{ " " }}<slot name="label"
+    /></component>
+    <slot />
   </li>
 </template>

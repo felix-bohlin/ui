@@ -5,7 +5,7 @@ import { Anchor, AnchorContent } from "opui-css/vue"
 <template>
   <p>
     Kinga lowered the
-    <Anchor as="span" positionArea="block-end span-inline-end">
+    <Anchor as="span" position-area="block-end span-inline-end">
       <a
         class="ui-link"
         href="https://bassbook.example/glossary/action"

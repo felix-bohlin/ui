@@ -22,6 +22,6 @@ defineSlots<Slots>()
       variant && variant !== 'plain' && `ui-${variant}`,
     ]"
   >
-    <slot></slot>
+    <slot />
   </component>
 </template>

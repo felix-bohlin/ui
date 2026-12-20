@@ -9,6 +9,6 @@ defineSlots<Slots>()
   <meter
     :class="['ui-meter', variant && variant !== 'tonal' && `ui-${variant}`]"
   >
-    <slot></slot>
+    <slot />
   </meter>
 </template>

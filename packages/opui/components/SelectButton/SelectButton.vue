@@ -1,11 +1,5 @@
-<script setup lang="ts">
-import type { Props } from "./types.vue-props"
-
-defineProps<Props>()
-</script>
-
 <template>
   <button>
-    <component is="selectedcontent"></component>
+    <component is="selectedcontent" />
   </button>
 </template>

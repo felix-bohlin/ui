@@ -3,7 +3,7 @@ import { Anchor, AnchorContent, Button, Card, CardContent } from "opui-css/vue"
 </script>
 
 <template>
-  <Anchor positionArea="inline-end">
+  <Anchor position-area="inline-end">
     <Button variant="outlined">Share setlist</Button>
     <AnchorContent>
       <Card class="coach-mark" variant="tonal">

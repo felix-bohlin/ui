@@ -51,7 +51,7 @@ import {
             <path
               fill="currentColor"
               d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5m-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
-            ></path>
+            />
           </svg>
         </template>
       </Field>
@@ -123,7 +123,7 @@ import {
                     class="orders-thumb"
                     style="--hue: 0"
                     role="img"
-                  ></div>
+                  />
                 </template>
                 <template #end>
                   <span class="ui-tabular-nums">€89.00</span>
@@ -139,7 +139,7 @@ import {
                     class="orders-thumb"
                     style="--hue: 140"
                     role="img"
-                  ></div>
+                  />
                 </template>
                 <template #end>
                   <span class="ui-tabular-nums">€48.00</span>
@@ -174,7 +174,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                ></path>
+                />
               </svg>
             </Button>
             <Menu
@@ -233,7 +233,7 @@ import {
                     class="orders-thumb"
                     style="--hue: -80"
                     role="img"
-                  ></div>
+                  />
                 </template>
                 <template #end>
                   <span class="ui-tabular-nums">€159.00</span>
@@ -249,7 +249,7 @@ import {
                     class="orders-thumb"
                     style="--hue: 200"
                     role="img"
-                  ></div>
+                  />
                 </template>
                 <template #end>
                   <span class="ui-tabular-nums">€80.00</span>
@@ -270,7 +270,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"
-                ></path></svg
+                /></svg
               ><span class="ui-text">Buy again</span></Button
             >
             <Button href="#order-history-review" size="small" variant="outlined"
@@ -296,7 +296,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                ></path>
+                />
               </svg>
             </Button>
             <Menu
@@ -355,7 +355,7 @@ import {
                     class="orders-thumb"
                     style="--hue: -80"
                     role="img"
-                  ></div>
+                  />
                 </template>
                 <template #end>
                   <span class="ui-tabular-nums">€29.00</span>
@@ -386,7 +386,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"
-                ></path></svg
+                /></svg
               ><span class="ui-text">Buy again</span></Button
             >
             <Button href="#order-history-return" size="small" variant="outlined"

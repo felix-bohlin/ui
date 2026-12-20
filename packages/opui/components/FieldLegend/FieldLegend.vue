@@ -21,6 +21,6 @@ if (DEV) warnReplacedId("FieldLegend", "Fieldset", id, fieldset?.legendId)
     v-bind="classAttrs([{ 'ui-legend': !isLegend }])"
     :id="fieldset?.legendId ?? id"
   >
-    <slot></slot>
+    <slot />
   </component>
 </template>

@@ -4,8 +4,8 @@ import { Button } from "opui-css/vue"
 
 <template>
   <div class="cover-hero">
-    <div aria-hidden="true" class="cover-image"></div>
-    <div class="cover-scrim"></div>
+    <div aria-hidden="true" class="cover-image" />
+    <div class="cover-scrim" />
     <div
       class="cover-content ui-dark ui-layout-column"
       style="--_gap: var(--ui-space-6)"

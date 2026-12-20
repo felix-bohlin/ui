@@ -5,9 +5,6 @@ import { CalloutKey } from "./context.vue"
 import { DEV, warnOutsideParent } from "../dev"
 import { defined } from "../attrs"
 import { classAttrs } from "../cx"
-import type { CalloutIconProps as Props } from "./types.vue-props"
-
-defineProps<Props>()
 
 defineOptions({
   inheritAttrs: false,
@@ -31,5 +28,5 @@ if (DEV) warnOutsideParent("CalloutIcon", !callout)
     height="32"
     viewBox="0 0 32 32"
     v-bind="{ ...defined(attrs), ...classAttrs($attrs.class) }"
-  ></svg>
+  />
 </template>

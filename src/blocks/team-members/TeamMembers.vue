@@ -75,7 +75,7 @@ import {
               <path
                 fill="currentColor"
                 d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"
-              ></path></svg
+              /></svg
             ><span class="ui-text">Send invites</span></Button
           >
         </form>
@@ -133,7 +133,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                      ></path>
+                      />
                     </svg>
                   </Button>
                   <Menu
@@ -188,7 +188,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                      ></path>
+                      />
                     </svg>
                   </Button>
                   <Menu
@@ -248,7 +248,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                      ></path>
+                      />
                     </svg>
                   </Button>
                   <Menu
@@ -308,7 +308,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                      ></path>
+                      />
                     </svg>
                   </Button>
                   <Menu
@@ -368,7 +368,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                      ></path>
+                      />
                     </svg>
                   </Button>
                   <Menu
@@ -428,7 +428,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2"
-                      ></path>
+                      />
                     </svg>
                   </Button>
                   <Menu
@@ -472,7 +472,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"
-                    ></path>
+                    />
                   </svg>
                 </template>
                 <template #end>
@@ -499,7 +499,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"
-                    ></path>
+                    />
                   </svg>
                 </template>
                 <template #end>

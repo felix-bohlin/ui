@@ -7,7 +7,7 @@ const slides = [1, 2, 3, 4, 5]
 <template>
   <Carousel
     aria-label="Destinations"
-    :itemsPerView="2"
+    :items-per-view="2"
     markers
     orientation="vertical"
     stretch

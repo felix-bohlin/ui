@@ -66,7 +66,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"
-                  ></path>
+                  />
                 </svg>
                 Email
               </TableHeaderCell>
@@ -83,7 +83,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99M17 19H7V5h10z"
-                  ></path>
+                  />
                 </svg>
                 Push
               </TableHeaderCell>
@@ -100,7 +100,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2M9 11H7V9h2zm4 0h-2V9h2zm4 0h-2V9h2z"
-                  ></path>
+                  />
                 </svg>
                 SMS
               </TableHeaderCell>
@@ -127,7 +127,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Mentions by email"
                   name="notification-settings-mentions-email"
                   size="small"
@@ -136,7 +136,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Mentions by push"
                   name="notification-settings-mentions-push"
                   size="small"
@@ -144,7 +144,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Mentions by SMS"
                   name="notification-settings-mentions-sms"
                   size="small"
@@ -161,7 +161,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Replies by email"
                   name="notification-settings-replies-email"
                   size="small"
@@ -170,7 +170,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Replies by push"
                   name="notification-settings-replies-push"
                   size="small"
@@ -178,7 +178,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Replies by SMS"
                   name="notification-settings-replies-sms"
                   size="small"
@@ -195,7 +195,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Wall scribbles by email"
                   name="notification-settings-wall-email"
                   size="small"
@@ -204,7 +204,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Wall scribbles by push"
                   name="notification-settings-wall-push"
                   size="small"
@@ -213,7 +213,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Wall scribbles by SMS"
                   name="notification-settings-wall-sms"
                   size="small"
@@ -242,7 +242,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Friend requests by email"
                   name="notification-settings-requests-email"
                   size="small"
@@ -250,7 +250,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Friend requests by push"
                   name="notification-settings-requests-push"
                   size="small"
@@ -258,7 +258,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Friend requests by SMS"
                   name="notification-settings-requests-sms"
                   size="small"
@@ -274,7 +274,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Gig reminders by email"
                   name="notification-settings-gig-email"
                   size="small"
@@ -283,7 +283,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Gig reminders by push"
                   name="notification-settings-gig-push"
                   size="small"
@@ -291,7 +291,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Gig reminders by SMS"
                   name="notification-settings-gig-sms"
                   size="small"
@@ -308,7 +308,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Weekly summary by email"
                   name="notification-settings-digest-email"
                   size="small"
@@ -316,7 +316,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Weekly summary by push"
                   name="notification-settings-digest-push"
                   size="small"
@@ -324,7 +324,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Weekly summary by SMS"
                   name="notification-settings-digest-sms"
                   size="small"
@@ -354,7 +354,7 @@ import {
                 <Switch
                   checked
                   disabled
-                  hideLabel
+                  hide-label
                   label="Security alerts by email"
                   name="notification-settings-security-email"
                   size="small"
@@ -363,7 +363,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Security alerts by push"
                   name="notification-settings-security-push"
                   size="small"
@@ -372,7 +372,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Security alerts by SMS"
                   name="notification-settings-security-sms"
                   size="small"
@@ -389,7 +389,7 @@ import {
               <TableCell class="notif-cell">
                 <Switch
                   checked
-                  hideLabel
+                  hide-label
                   label="Bassbook Gold by email"
                   name="notification-settings-gold-email"
                   size="small"
@@ -397,7 +397,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Bassbook Gold by push"
                   name="notification-settings-gold-push"
                   size="small"
@@ -405,7 +405,7 @@ import {
               </TableCell>
               <TableCell class="notif-cell">
                 <Switch
-                  hideLabel
+                  hide-label
                   label="Bassbook Gold by SMS"
                   name="notification-settings-gold-sms"
                   size="small"

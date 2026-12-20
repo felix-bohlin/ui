@@ -17,7 +17,7 @@ if (DEV) warnMissingId("Copy", id)
     :failed-label="failedLabel"
     :id="id"
   >
-    <slot></slot>{{ " " }}<span class="ui-sr-only" role="status"></span>{{ " "
-    }}<span aria-hidden="true" class="ui-floating" popover></span>
+    <slot />{{ " " }}<span class="ui-sr-only" role="status" />{{ " "
+    }}<span aria-hidden="true" class="ui-floating" popover />
   </component>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import "../../elements/close-on-navigate.js"
 import "../../elements/drawer-swipe.js"
-import { computed, provide, reactive } from "vue"
+import { computed, provide, reactive, toRef } from "vue"
 import { useRestAttrs } from "../vue"
 import { DrawerKey } from "./context.vue"
 import { autoLabelledBy } from "../id"
@@ -29,7 +29,7 @@ const labelledBy = computed(() => autoLabelledBy(attrs.value, `${id}-title`))
 
 if (DEV) warnMissingId("Drawer", id)
 
-provide(DrawerKey, reactive({ id: computed(() => id), titleId: labelledBy }))
+provide(DrawerKey, reactive({ id: toRef(() => id), titleId: labelledBy }))
 </script>
 
 <template>
@@ -49,6 +49,6 @@ provide(DrawerKey, reactive({ id: computed(() => id), titleId: labelledBy }))
     :id="id"
     v-bind="defined(attrs)"
   >
-    <slot></slot>
+    <slot />
   </dialog>
 </template>

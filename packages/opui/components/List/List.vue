@@ -22,6 +22,6 @@ defineSlots<Slots>()
     ]"
     :role="role ?? 'list'"
   >
-    <slot></slot>
+    <slot />
   </component>
 </template>

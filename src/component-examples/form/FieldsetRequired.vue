@@ -19,11 +19,7 @@ import {
         <input id="form-fieldset-required-2" name="recipient" />
       </Field>
       <Field for="form-fieldset-required-3" label="Address">
-        <textarea
-          id="form-fieldset-required-3"
-          name="address"
-          required
-        ></textarea>
+        <textarea id="form-fieldset-required-3" name="address" required />
       </Field>
     </FieldGroup>
   </Fieldset>

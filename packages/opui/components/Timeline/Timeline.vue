@@ -21,6 +21,6 @@ defineSlots<Slots>()
     >
       <p v-if="description">{{ description }}</p> </TimelineItem
     >{{ " "
-    }}<slot></slot>
+    }}<slot />
   </ol>
 </template>

@@ -56,7 +56,7 @@ import {
               <path
                 fill="currentColor"
                 d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z"
-              ></path>
+              />
             </svg>
           </template>
         </ListItem>
@@ -77,7 +77,7 @@ import {
               <path
                 fill="currentColor"
                 d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1A17 17 0 0 1 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02z"
-              ></path>
+              />
             </svg>
           </template>
         </ListItem>
@@ -97,7 +97,7 @@ import {
               <path
                 fill="currentColor"
                 d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"
-              ></path>
+              />
             </svg>
           </template>
         </ListItem>
@@ -172,12 +172,7 @@ import {
               </select>
             </Field>
             <Field for="contact-message" label="Message">
-              <textarea
-                id="contact-message"
-                name="message"
-                required
-                rows="5"
-              ></textarea>
+              <textarea id="contact-message" name="message" required rows="5" />
             </Field>
             <Checkbox name="privacy" required>
               I agree that Bassbook stores my message to answer it

@@ -3,7 +3,7 @@ import { Field, StepButton } from "opui-css/vue"
 </script>
 
 <template>
-  <Field autoFit for="number-field-validation-1" label="Bandmates">
+  <Field auto-fit for="number-field-validation-1" label="Bandmates">
     <input id="number-field-validation-1" min="1" required type="number" />
     <template #start>
       <StepButton command="--step-down" for="number-field-validation-1" />
@@ -13,8 +13,8 @@ import { Field, StepButton } from "opui-css/vue"
     </template>
   </Field>
   <Field
-    autoFit
-    endText="Only 4 left in stock."
+    auto-fit
+    end-text="Only 4 left in stock."
     for="number-field-validation-2"
     label="Quantity"
   >

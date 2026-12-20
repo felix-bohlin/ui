@@ -44,9 +44,8 @@ const Tag = computed(() =>
     ]"
     v-bind="{ ...tagAttrs(Tag, disabled, href), ...defined(attrs) }"
   >
-    <slot name="start"></slot
-    ><span v-if="label || $slots.label" class="ui-text">
-      {{ label }}{{ " " }}<slot name="label"></slot> </span
-    ><slot name="end"></slot>
+    <slot name="start" /><span v-if="label || $slots.label" class="ui-text">
+      {{ label }}{{ " " }}<slot name="label" /> </span
+    ><slot name="end" />
   </component>
 </template>

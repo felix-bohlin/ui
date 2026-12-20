@@ -4,7 +4,7 @@ import { OneTimeCode } from "opui-css/vue"
 
 <template>
   <OneTimeCode
-    endText="That code has expired. Request a new one."
+    end-text="That code has expired. Request a new one."
     for="one-time-code-validation-1"
     label="Verification code"
   >

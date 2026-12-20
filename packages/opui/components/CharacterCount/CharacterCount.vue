@@ -20,5 +20,5 @@ const attrs = useRestAttrs()
     :class="['ui-value', $attrs.class]"
     :label="label"
     v-bind="defined(attrs)"
-  ></component>
+  />
 </template>

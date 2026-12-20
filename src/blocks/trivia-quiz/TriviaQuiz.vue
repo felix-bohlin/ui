@@ -43,7 +43,7 @@ import {
               <path
                 fill="currentColor"
                 d="M13.6 2.2a1 1 0 0 1 .4 1.1L12.3 10H19a1 1 0 0 1 .78 1.63l-8 10a1 1 0 0 1-1.75-.88L11.7 14H5a1 1 0 0 1-.78-1.63l8-10a1 1 0 0 1 1.38-.17"
-              ></path>
+              />
             </svg>
           </template>
         </Chip>
@@ -110,7 +110,7 @@ import {
             <path
               fill="currentColor"
               d="M13.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l4.29-4.3H4a1 1 0 1 1 0-2h13.59l-4.3-4.3a1 1 0 0 1 0-1.4"
-            ></path>
+            />
           </svg>
         </Button>
       </CardActions>

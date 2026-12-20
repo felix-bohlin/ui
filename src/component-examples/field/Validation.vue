@@ -19,7 +19,7 @@ import { Field } from "opui-css/vue"
 
   <div class="example-row">
     <Field
-      endText="Whoops, this username is taken. Try another one."
+      end-text="Whoops, this username is taken. Try another one."
       for="field-validation-3"
       label="Username"
     >
@@ -31,7 +31,7 @@ import { Field } from "opui-css/vue"
       />
     </Field>
     <Field
-      endText="Bummer, this code has expired."
+      end-text="Bummer, this code has expired."
       for="field-validation-4"
       label="Gear discount code"
       variant="filled"

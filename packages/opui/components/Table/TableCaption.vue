@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { TableCaptionProps as Props, Slots } from "./types.vue-props"
+import type { Slots } from "./types.vue-props"
 
-defineProps<Props>()
 defineSlots<Slots>()
 </script>
 
 <template>
   <caption>
-    <slot></slot>
+    <slot />
   </caption>
 </template>

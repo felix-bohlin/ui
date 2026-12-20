@@ -4,7 +4,7 @@ import { Field } from "opui-css/vue"
 
 <template>
   <Field
-    endText="We never share your email."
+    end-text="We never share your email."
     for="field-end-text-1"
     label="Email"
   >

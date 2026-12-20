@@ -233,7 +233,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1M5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2z"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>
@@ -272,7 +272,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1M5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2z"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>
@@ -311,7 +311,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1M5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2z"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>
@@ -350,7 +350,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1M5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2z"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </TableCell>

@@ -633,15 +633,39 @@ const references = (type, name) =>
     (node) => ts.isTypeReferenceNode(node) && node.typeName.getText() === name,
   ).length > 0
 
-export const checkPropsType = (file, source, framework, expected) => {
+export const emptyPropsType = (vueTypes = "", types = "", name) => {
+  const value = new RegExp(`^export type ${name} = (.+)$`, "m")
+    .exec(vueTypes)?.[1]
+    .trim()
+  if (value === "{}") return true
+  const base =
+    value && new RegExp(`\\b(\\w+) as ${value}\\b`).exec(vueTypes)?.[1]
+  return !!base && new RegExp(`^export type ${base} = \\{\\}$`, "m").test(types)
+}
+
+export const checkPropsType = (
+  file,
+  source,
+  framework,
+  expected,
+  { empty = false } = {},
+) => {
   const script = parseScript(file, source)
   const from = `./${BARREL_TYPES[framework]}`
   const specifier = importsFrom(script, from).find(
     (element) => importedName(element) === expected,
   )
+  if (
+    !specifier &&
+    framework === "vue" &&
+    empty &&
+    callsTo(script, "defineProps").length === 0
+  ) {
+    return []
+  }
   if (!specifier) {
     return [
-      `does not import ${expected} from "${from}": a component takes its props type from its framework's types file, Props for the root and <Root><Part>Props for a part, and PropsWithModel or <Root><Part>PropsWithModel for a Vue component with a model`,
+      `does not import ${expected} from "${from}": a component takes its props type from its framework's types file, Props for the root and <Root><Part>Props for a part, and PropsWithModel or <Root><Part>PropsWithModel for a Vue component with a model, unless a Vue component whose props type is {} leaves out defineProps`,
     ]
   }
   const problems = []
@@ -1519,6 +1543,13 @@ const main = async () => {
             source,
             framework,
             `${name === folder ? "" : name}Props${framework === "vue" && models.get(name)?.vue.length ? "WithModel" : ""}`,
+            {
+              empty: emptyPropsType(
+                sources.get("types.vue-props.ts"),
+                sources.get("types.ts"),
+                `${name === folder ? "" : name}Props`,
+              ),
+            },
           ),
         )
         if (!["solid", "vue"].includes(framework)) {

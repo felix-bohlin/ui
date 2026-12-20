@@ -20,8 +20,8 @@ defineSlots<Slots>()
         v-if="$slots['icon-unchecked']"
         aria-hidden="true"
         class="ui-icon-unchecked"
-        ><slot name="icon-unchecked"></slot
-      ></span>
+        ><slot name="icon-unchecked"
+      /></span>
       <svg
         v-else
         aria-hidden="true"
@@ -30,14 +30,13 @@ defineSlots<Slots>()
         width="24"
         height="24"
         viewBox="0 0 24 24"
-      ></svg
-      >{{ " "
+      />{{ " "
       }}<span
         v-if="$slots['icon-checked']"
         aria-hidden="true"
         class="ui-icon-checked"
-        ><slot name="icon-checked"></slot
-      ></span>
+        ><slot name="icon-checked"
+      /></span>
       <svg
         v-else
         aria-hidden="true"
@@ -46,7 +45,7 @@ defineSlots<Slots>()
         width="24"
         height="24"
         viewBox="0 0 24 24"
-      ></svg>
+      />
     </button>
   </component>
 </template>

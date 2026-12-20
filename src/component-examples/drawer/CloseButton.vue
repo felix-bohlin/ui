@@ -17,7 +17,7 @@ import { Button, DrawerContent, DrawerHeader, DrawerTitle } from "opui-css/vue"
     closedby="any"
     id="drawer-close-button-1"
   >
-    <DrawerHeader closeButton commandfor="drawer-close-button-1">
+    <DrawerHeader close-button commandfor="drawer-close-button-1">
       <DrawerTitle id="drawer-close-button-1-title">Filters</DrawerTitle>
     </DrawerHeader>
     <DrawerContent>

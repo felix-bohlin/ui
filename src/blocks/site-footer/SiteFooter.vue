@@ -36,7 +36,7 @@ import {
               <path
                 fill="currentColor"
                 d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v6.6l-6-3.4zm8 10v-6.6l6-3.4v6.6z"
-              ></path>
+              />
             </svg>
             Bassbook
           </a>

@@ -21,7 +21,7 @@ import {
         --_max-inline-size: 64rem;
       "
     >
-      <div aria-hidden="true" class="al-art"></div>
+      <div aria-hidden="true" class="al-art" />
       <div class="ui-layout-column" style="--_gap: var(--ui-space-6)">
         <hgroup class="ui-hgroup">
           <p class="ui-overline">The Flatwounds, new album</p>
@@ -81,7 +81,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16m-2 4.27a1 1 0 0 1 1.5-.86l5 3a1 1 0 0 1 0 1.72l-5 3A1 1 0 0 1 10 14.27z"
-                    ></path>
+                    />
                   </svg>
                 </Button>
               </template>
@@ -104,7 +104,7 @@ import {
                       <path
                         fill="currentColor"
                         d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2m-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2m3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1z"
-                      ></path>
+                      />
                     </svg>
                   </template>
                 </Chip>

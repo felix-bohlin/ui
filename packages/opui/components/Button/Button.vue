@@ -32,6 +32,6 @@ const Tag = computed(() =>
     ]"
     v-bind="{ ...tagAttrs(Tag, disabled, href), ...defined(attrs) }"
   >
-    <slot></slot>
+    <slot />
   </component>
 </template>

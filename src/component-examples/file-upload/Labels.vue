@@ -26,8 +26,8 @@ import { FileUpload } from "opui-css/vue"
     label="Välj foton"
     lang="sv"
     multiple
-    progressLabel="Laddar upp {label}"
-    removeLabel="Ta bort {label} från listan"
-    retryLabel="Försök igen med {label}"
+    progress-label="Laddar upp {label}"
+    remove-label="Ta bort {label} från listan"
+    retry-label="Försök igen med {label}"
   />
 </template>

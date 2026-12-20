@@ -58,7 +58,7 @@ import { Avatar, Button, Card, CardContent, Chip } from "opui-css/vue"
         style="--hue: 0"
         role="img"
         aria-label="Cover image for Bassbook 6.0: a diary that hears every low note"
-      ></div>
+      />
       <div class="ui-layout-column blog-featured-body">
         <hgroup class="ui-hgroup">
           <p>Featured</p>
@@ -100,7 +100,7 @@ import { Avatar, Button, Card, CardContent, Chip } from "opui-css/vue"
               style="--hue: 40"
               role="img"
               aria-label="Cover image for Inside my new pedalboard"
-            ></div>
+            />
             <hgroup>
               <h3 class="ui-h5">
                 <a class="ui-card-link" href="#blog-list-pedalboard"
@@ -139,7 +139,7 @@ import { Avatar, Button, Card, CardContent, Chip } from "opui-css/vue"
               style="--hue: 200"
               role="img"
               aria-label="Cover image for Jamming with guitarists on Bassbook"
-            ></div>
+            />
             <hgroup>
               <h3 class="ui-h5">
                 <a class="ui-card-link" href="#blog-list-jamming"
@@ -178,7 +178,7 @@ import { Avatar, Button, Card, CardContent, Chip } from "opui-css/vue"
               style="--hue: 320"
               role="img"
               aria-label="Cover image for How Slap Like Now gig weekly with 4 bassists"
-            ></div>
+            />
             <hgroup>
               <h3 class="ui-h5">
                 <a class="ui-card-link" href="#blog-list-slap-like-now"
@@ -216,7 +216,7 @@ import { Avatar, Button, Card, CardContent, Chip } from "opui-css/vue"
               style="--hue: 100"
               role="img"
               aria-label="Cover image for Root notes are a conversation, not a rule"
-            ></div>
+            />
             <hgroup>
               <h3 class="ui-h5">
                 <a class="ui-card-link" href="#blog-list-root-notes"
@@ -253,7 +253,7 @@ import { Avatar, Button, Card, CardContent, Chip } from "opui-css/vue"
               style="--hue: 260"
               role="img"
               aria-label="Cover image for Slapping in drop D after bedtime"
-            ></div>
+            />
             <hgroup>
               <h3 class="ui-h5">
                 <a class="ui-card-link" href="#blog-list-drop-d"
@@ -292,7 +292,7 @@ import { Avatar, Button, Card, CardContent, Chip } from "opui-css/vue"
               style="--hue: 160"
               role="img"
               aria-label="Cover image for My new-drummer onboarding checklist"
-            ></div>
+            />
             <hgroup>
               <h3 class="ui-h5">
                 <a class="ui-card-link" href="#blog-list-onboarding"

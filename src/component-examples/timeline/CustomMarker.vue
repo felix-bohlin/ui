@@ -24,7 +24,7 @@ import { Timeline, TimelineItem } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <path d="M20 6 9 17l-5-5"></path>
+          <path d="M20 6 9 17l-5-5" />
         </svg>
       </template>
     </TimelineItem>
@@ -48,7 +48,7 @@ import { Timeline, TimelineItem } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <path d="M20 6 9 17l-5-5"></path>
+          <path d="M20 6 9 17l-5-5" />
         </svg>
       </template>
     </TimelineItem>
@@ -72,7 +72,7 @@ import { Timeline, TimelineItem } from "opui-css/vue"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <path d="M20 6 9 17l-5-5"></path>
+          <path d="M20 6 9 17l-5-5" />
         </svg>
       </template>
       <p>On its way from Gothenburg.</p>

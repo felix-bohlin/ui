@@ -8,6 +8,6 @@ defineSlots<Slots>()
 
 <template>
   <td v-bind="classAttrs([{ 'ui-numeric': numeric }])">
-    <slot></slot>
+    <slot />
   </td>
 </template>

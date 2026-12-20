@@ -17,7 +17,7 @@ import {
       <TableHead>
         <TableRow>
           <TableHeaderCell>
-            <Checkbox data-select-all="" hideLabel>Select all tabs</Checkbox>
+            <Checkbox data-select-all="" hide-label>Select all tabs</Checkbox>
           </TableHeaderCell>
           <TableHeaderCell>File</TableHeaderCell>
           <TableHeaderCell>Size</TableHeaderCell>
@@ -28,7 +28,7 @@ import {
           <TableCell>
             <Checkbox
               checked
-              hideLabel
+              hide-label
               name="checkbox-hidden-label"
               value="invoice"
               >Select Setlist.pdf</Checkbox
@@ -39,7 +39,7 @@ import {
         </TableRow>
         <TableRow>
           <TableCell>
-            <Checkbox hideLabel name="checkbox-hidden-label" value="logo"
+            <Checkbox hide-label name="checkbox-hidden-label" value="logo"
               >Select Band-logo.svg</Checkbox
             >
           </TableCell>
@@ -48,7 +48,7 @@ import {
         </TableRow>
         <TableRow>
           <TableCell>
-            <Checkbox hideLabel name="checkbox-hidden-label" value="notes"
+            <Checkbox hide-label name="checkbox-hidden-label" value="notes"
               >Select Slap-tabs.md</Checkbox
             >
           </TableCell>

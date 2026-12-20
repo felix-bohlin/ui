@@ -14,7 +14,7 @@ import { Field, PasswordToggle } from "opui-css/vue"
     </template>
   </Field>
   <Field
-    endText="At least 12 characters."
+    end-text="At least 12 characters."
     for="text-field-password-toggle-2"
     label="New password"
   >

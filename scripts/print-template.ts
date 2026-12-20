@@ -147,21 +147,27 @@ const escaped = (value: Part) => {
 export const vueBinding = (attribute: string, value: Part) =>
   code`${attribute}="${escaped(value)}"`
 
+export const vueName = (name: string, component: boolean) =>
+  component
+    ? name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+    : name
+
 export const vueAttribute = (
   item: Attribute,
   value?: Part,
-  { slotted = false } = {},
+  { component = false, slotted = false } = {},
 ) => {
-  if (item.kind === "boolean") return item.name
+  const name = vueName(item.name, component)
+  if (item.kind === "boolean") return name
   if (item.kind === "static") {
     return slotted && item.name === "value"
       ? vueBinding(
           ":value.attr",
           `'${item.value.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}'`,
         )
-      : markupAttribute(item.name, item.value, false)
+      : markupAttribute(name, item.value, false)
   }
-  return vueBinding(`:${item.name}`, value ?? item.code)
+  return vueBinding(`:${name}`, value ?? item.code)
 }
 
 const vueFor = ({ index, item, key, list }: LoopHead) =>
@@ -201,7 +207,7 @@ const vueElement = (
   const tag = node.variable || named ? "component" : node.tag
   const listed = asFragment(attributes)
   const open = code`<${tag}${node.variable ? code` ${vueBinding(":is", is)}` : named ? ` is="${node.tag}"` : ""}${listed.code ? code` ${listed}` : ""}`
-  return selfCloses(node, asFragment(content).code, "foreign")
+  return selfCloses(node, asFragment(content).code, "every")
     ? code`${open} />`
     : code`${open}>${content}</${tag}>`
 }
@@ -387,9 +393,9 @@ export const templatePrinter = <Scope>(
     }
     const name = node.name === "default" ? "" : ` name="${node.name}"`
     if (node.fallback.length === 0) {
-      return code`<slot${slotClause}${name}></slot>`
+      return code`<slot${slotClause}${name} />`
     }
-    const pair = code`<slot ${vueBinding("v-if", `$slots${vueSlot(node.name)}`)}${name}></slot>\n${directive(node.fallback, "v-else", context)}`
+    const pair = code`<slot ${vueBinding("v-if", `$slots${vueSlot(node.name)}`)}${name} />\n${directive(node.fallback, "v-else", context)}`
     return clause ? vueTemplate(clause, pair) : pair
   }
   const element = (
@@ -403,7 +409,7 @@ export const templatePrinter = <Scope>(
       const value =
         item.kind === "expression" ? rewrite(item.code, scope) : undefined
       return vue
-        ? vueAttribute(item, value, { slotted })
+        ? vueAttribute(item, value, { component: !!node.component, slotted })
         : svelteAttribute(node, item, value)
     }
     const listed = attributes(node, scope, plain)

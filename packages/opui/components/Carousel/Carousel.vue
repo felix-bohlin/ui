@@ -48,6 +48,6 @@ defineSlots<Slots>()
     "
     :role="role ?? 'list'"
   >
-    <slot></slot>
+    <slot />
   </ul>
 </template>

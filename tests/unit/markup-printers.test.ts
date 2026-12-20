@@ -425,14 +425,14 @@ describe("the Vue printer", () => {
     )
   })
 
-  test("a loop is a v-for with its key, with the index in parentheses", () => {
+  test("a loop is a v-for with its key, with the index in parentheses, and an empty element closes itself", () => {
     const row = element("li")
     expect(print([each(row, "rows", "{ id }", "id")])).toBe(
-      '<li v-for="{ id } in rows" :key="id"></li>',
+      '<li v-for="{ id } in rows" :key="id" />',
     )
     expect(
       print([{ ...each(row, "rows", "item", "index"), index: "index" }]),
-    ).toBe('<li v-for="(item, index) in rows" :key="index"></li>')
+    ).toBe('<li v-for="(item, index) in rows" :key="index" />')
   })
 
   test("a variable tag, a custom element and a tag Vue can't resolve render through component", () => {
@@ -458,10 +458,10 @@ describe("the Vue printer", () => {
         : [{ role: "space", run: node.value }]
     const space = text("\n  ")
     expect(print([element("b"), space, element("i")], { rendered })).toBe(
-      '<b></b>{{ " " }}<i></i>',
+      '<b />{{ " " }}<i />',
     )
     expect(print([text("a"), space, element("i")], { rendered })).toBe(
-      "a <i></i>",
+      "a <i />",
     )
   })
 })

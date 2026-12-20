@@ -75,7 +75,7 @@ if (DEV)
       >{{ label }}<TrimmedSlot :nodes="$slots.default?.()"
     /></span>
     <span v-if="endText || $slots['end-text']" class="ui-end-text">
-      {{ endText }}{{ " " }}<slot name="end-text"></slot>
+      {{ endText }}{{ " " }}<slot name="end-text" />
     </span>
   </label>
 </template>

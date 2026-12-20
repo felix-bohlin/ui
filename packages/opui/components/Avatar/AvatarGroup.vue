@@ -7,6 +7,6 @@ defineSlots<Slots>()
 
 <template>
   <div class="ui-avatar-group" :role="role ?? 'group'">
-    <slot></slot>
+    <slot />
   </div>
 </template>

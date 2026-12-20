@@ -23,8 +23,8 @@ const attrs = useRestAttrs()
     }"
   >
     <button v-if="sortable" type="button">
-      <slot></slot>
+      <slot />
     </button>
-    <slot v-else></slot>
+    <slot v-else />
   </th>
 </template>

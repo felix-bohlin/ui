@@ -64,7 +64,7 @@ import {
             <path
               fill="currentColor"
               d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"
-            ></path>
+            />
           </svg>
         </Button>
         <Menu
@@ -165,7 +165,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"
-                    ></path>
+                    />
                   </svg>
                 </template>
                 <p class="ui-caption">Completed, 12 venues visited</p>
@@ -188,7 +188,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"
-                    ></path>
+                    />
                   </svg>
                 </template>
                 <p class="ui-caption">Completed, bassist approved</p>
@@ -211,7 +211,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"
-                    ></path>
+                    />
                   </svg>
                 </template>
                 <p class="ui-caption">Completed, two days late</p>
@@ -229,7 +229,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m0-14v12a6 6 0 0 0 0-12"
-                    ></path>
+                    />
                   </svg>
                 </template>
 
@@ -260,7 +260,7 @@ import {
                     <path
                       fill="currentColor"
                       d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16"
-                    ></path>
+                    />
                   </svg>
                 </template>
                 <p class="ui-caption">Upcoming</p>

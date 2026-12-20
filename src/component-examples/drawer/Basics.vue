@@ -29,8 +29,8 @@ import {
     <Button command="show-modal" commandfor="drawer-basics-4">Block end</Button>
   </div>
 
-  <Drawer closeOnNavigate id="drawer-basics-1" side="inline-start">
-    <DrawerHeader closeButton>
+  <Drawer close-on-navigate id="drawer-basics-1" side="inline-start">
+    <DrawerHeader close-button>
       <DrawerTitle>Menu</DrawerTitle>
     </DrawerHeader>
     <DrawerContent>
@@ -49,7 +49,7 @@ import {
   </Drawer>
 
   <Drawer backdrop="transparent" id="drawer-basics-2" side="inline-end">
-    <DrawerHeader closeButton>
+    <DrawerHeader close-button>
       <DrawerTitle>Friday gig prep</DrawerTitle>
       <Button aria-label="Edit" round size="small">
         <svg
@@ -63,7 +63,7 @@ import {
           <path
             fill="currentColor"
             d="M21.65 3.434a4.889 4.889 0 1 1 6.915 6.914l-.902.901l-6.914-6.914zM19.335 5.75L4.357 20.73a3.7 3.7 0 0 0-1.002 1.84l-1.333 6.22a1 1 0 0 0 1.188 1.188l6.22-1.333a3.7 3.7 0 0 0 1.84-1.002l14.98-14.98z"
-          ></path>
+          />
         </svg>
       </Button>
     </DrawerHeader>
@@ -126,7 +126,7 @@ import {
   </Drawer>
 
   <Drawer id="drawer-basics-3" side="block-start">
-    <DrawerHeader closeButton>
+    <DrawerHeader close-button>
       <DrawerTitle>Notifications</DrawerTitle>
     </DrawerHeader>
     <DrawerContent>
@@ -142,7 +142,7 @@ import {
   </Drawer>
 
   <Drawer id="drawer-basics-4" side="block-end">
-    <DrawerHeader closeButton>
+    <DrawerHeader close-button>
       <DrawerTitle>Filters</DrawerTitle>
     </DrawerHeader>
     <DrawerContent>

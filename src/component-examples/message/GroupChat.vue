@@ -17,7 +17,7 @@ import { Avatar, Message, MessageList } from "opui-css/vue"
       </template>
       <p>Can we jam with it today?</p>
     </Message>
-    <Message author="Scott" datetime="2026-10-08T09:15" newAuthor time="09:15">
+    <Message author="Scott" datetime="2026-10-08T09:15" new-author time="09:15">
       <template #start>
         <Avatar>SH</Avatar>
       </template>

@@ -25,8 +25,8 @@ defineSlots<Slots>()
     <StepperItem
       v-for="(item, index) in items"
       :key="index"
-      :completeLabel="completeLabel"
-      :errorLabel="errorLabel"
+      :complete-label="completeLabel"
+      :error-label="errorLabel"
       v-bind="item"
       :current="item.current || index === current"
       :state="
@@ -36,6 +36,6 @@ defineSlots<Slots>()
           : undefined)
       "
     />{{ " "
-    }}<slot></slot>
+    }}<slot />
   </ol>
 </template>

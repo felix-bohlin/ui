@@ -16,6 +16,6 @@ defineSlots<Slots>()
       ...styleAttrs(styleObject({ '--ui-anchor-position-area': positionArea })),
     }"
   >
-    <slot></slot>
+    <slot />
   </component>
 </template>

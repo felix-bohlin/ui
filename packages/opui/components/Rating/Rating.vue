@@ -128,5 +128,5 @@ const invalid = computed(() => (error ? "true" : attrs.value["aria-invalid"]))
         restAttrs,
       )
     "
-  ></meter>
+  />
 </template>

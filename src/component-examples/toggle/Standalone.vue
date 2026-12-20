@@ -18,9 +18,9 @@ import { ToggleButton } from "opui-css/vue"
       stroke-linecap="round"
       stroke-linejoin="round"
     >
-      <path d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9Z"></path>
-      <path d="M12 8v4"></path>
-      <path d="M12 16h.01"></path>
+      <path d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9Z" />
+      <path d="M12 8v4" />
+      <path d="M12 16h.01" />
     </svg>
     Show warnings
   </ToggleButton>

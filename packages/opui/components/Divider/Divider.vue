@@ -15,7 +15,7 @@ defineSlots<Slots>()
       variant && variant !== 'outlined' && `ui-${variant}`,
     ]"
   >
-    <slot></slot>
+    <slot />
   </div>
   <hr
     v-else

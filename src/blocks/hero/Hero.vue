@@ -37,7 +37,7 @@ import {
               <path
                 fill="currentColor"
                 d="M8.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l5.29-5.3L8.3 6.7a1 1 0 0 1 0-1.4"
-              ></path>
+              />
             </svg>
           </template>
         </Chip>
@@ -65,7 +65,7 @@ import {
               <path
                 fill="currentColor"
                 d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16m-2 4.27a1 1 0 0 1 1.5-.86l5 3a1 1 0 0 1 0 1.72l-5 3A1 1 0 0 1 10 14.27z"
-              ></path></svg
+              /></svg
             ><span class="ui-text">Watch the demo</span>
           </Button>
         </div>
@@ -87,9 +87,9 @@ import {
           variant="elevated"
         >
           <div class="ui-layout-row ui-gap-small hero-toolbar">
-            <span class="ui-swatch"></span>
-            <span class="ui-swatch"></span>
-            <span class="ui-swatch"></span>
+            <span class="ui-swatch" />
+            <span class="ui-swatch" />
+            <span class="ui-swatch" />
             <span class="hero-url ui-caption">bassbook.example/gigs/42</span>
           </div>
           <div class="ui-layout-column hero-screen">

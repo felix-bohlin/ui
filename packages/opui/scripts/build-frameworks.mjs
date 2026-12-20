@@ -292,6 +292,17 @@ const serverSpecifiers = (code, file) =>
       : match,
   )
 
+export const parsedVue = (source, file) => {
+  const parsed = parse(source, { filename: file })
+  const { script, scriptSetup } = parsed.descriptor
+  return script || scriptSetup || parsed.errors.length > 0
+    ? parsed
+    : parse(`<script setup lang="ts"></script>${source}`, {
+        filename: file,
+        ignoreEmpty: false,
+      })
+}
+
 const buildVue = (root, dist, files) => {
   registerTS(() => ts)
   const fs = {
@@ -302,7 +313,7 @@ const buildVue = (root, dist, files) => {
   for (const file of files) {
     const source = readFileSync(file, "utf8")
     if (file.endsWith(".vue")) {
-      const { descriptor, errors } = parse(source, { filename: file })
+      const { descriptor, errors } = parsedVue(source, file)
       if (errors.length > 0) throw errors[0]
       const { content, map } = withWarnings(file, () =>
         compileScript(descriptor, {

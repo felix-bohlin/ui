@@ -6,7 +6,7 @@ import { Radio } from "opui-css/vue"
   <div class="example-row">
     <Radio
       checked
-      hideLabel
+      hide-label
       name="radio-sizes-x-small"
       size="x-small"
       value="selected"
@@ -14,18 +14,18 @@ import { Radio } from "opui-css/vue"
     >
     <Radio
       checked
-      hideLabel
+      hide-label
       name="radio-sizes-small"
       size="small"
       value="selected"
       >Selected</Radio
     >
-    <Radio checked hideLabel name="radio-sizes-medium" value="selected"
+    <Radio checked hide-label name="radio-sizes-medium" value="selected"
       >Selected</Radio
     >
     <Radio
       checked
-      hideLabel
+      hide-label
       name="radio-sizes-large"
       size="large"
       value="selected"

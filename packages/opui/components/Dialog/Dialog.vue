@@ -37,6 +37,6 @@ provide(
     :closedby="closedby"
     v-bind="defined(attrs)"
   >
-    <slot></slot>
+    <slot />
   </dialog>
 </template>

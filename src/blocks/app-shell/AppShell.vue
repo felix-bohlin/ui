@@ -41,10 +41,7 @@ import {
           height="24"
           viewBox="0 0 24 24"
         >
-          <path
-            fill="currentColor"
-            d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"
-          ></path>
+          <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
         </svg>
       </Button>
       <a class="shell-brand ui-layout-row ui-gap-small" href="#app-shell-home">
@@ -60,7 +57,7 @@ import {
           <path
             fill="currentColor"
             d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v6.6l-6-3.4zm8 10v-6.6l6-3.4v6.6z"
-          ></path>
+          />
         </svg>
         Bassbook
       </a>
@@ -84,7 +81,7 @@ import {
             <path
               fill="currentColor"
               d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
-            ></path>
+            />
           </svg>
         </template>
       </Field>
@@ -106,7 +103,7 @@ import {
             <path
               fill="currentColor"
               d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2m6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"
-            ></path></svg
+            /></svg
         ></Badge>
       </Button>
       <Avatar
@@ -124,7 +121,7 @@ import {
         <ListItem href="#app-shell-settings" label="Settings" />
         <ListItem
           as="button"
-          borderTop
+          border-top
           command="hide-popover"
           commandfor="app-shell-account"
           label="Sign out"
@@ -148,7 +145,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -165,7 +162,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m0 12h-4a3 3 0 0 1-6 0H5V5h14z"
-                ></path>
+                />
               </svg>
             </template>
 
@@ -184,7 +181,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -201,7 +198,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -218,7 +215,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm2 12a1 1 0 1 1 2 0v2a1 1 0 1 1-2 0zm4-4a1 1 0 1 1 2 0v6a1 1 0 1 1-2 0zm4-4a1 1 0 1 1 2 0v10a1 1 0 1 1-2 0z"
-                ></path>
+                />
               </svg>
             </template>
           </ListItem>
@@ -236,17 +233,17 @@ import {
             label="Bassists Anonymous"
           >
             <template #start>
-              <span class="ui-swatch ui-info"></span>
+              <span class="ui-swatch ui-info" />
             </template>
           </ListItem>
           <ListItem href="#app-shell-mixed-too-low" label="Mixed Too Low">
             <template #start>
-              <span class="ui-swatch ui-warning"></span>
+              <span class="ui-swatch ui-warning" />
             </template>
           </ListItem>
           <ListItem href="#app-shell-gear-talk" label="Gear Talk">
             <template #start>
-              <span class="ui-swatch ui-success"></span>
+              <span class="ui-swatch ui-success" />
             </template>
           </ListItem>
         </List>
@@ -273,7 +270,7 @@ import {
               <path
                 fill="currentColor"
                 d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"
-              ></path></svg
+              /></svg
             ><span class="ui-text">New post</span>
           </Button>
         </div>
@@ -407,8 +404,8 @@ import {
         </div>
       </main>
     </div>
-    <Drawer id="app-shell-drawer" scrollLock>
-      <DrawerHeader closeButton closeLabel="Close navigation">
+    <Drawer id="app-shell-drawer" scroll-lock>
+      <DrawerHeader close-button close-label="Close navigation">
         <DrawerTitle>Bassbook</DrawerTitle>
       </DrawerHeader>
       <DrawerContent>

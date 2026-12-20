@@ -13,7 +13,7 @@ import {
 <template>
   <div>
     Booked for Friday's gig:
-    <Anchor positionArea="block-end span-inline-end">
+    <Anchor position-area="block-end span-inline-end">
       <a
         class="ui-link"
         href="https://bassbook.example/kinga-headstock"

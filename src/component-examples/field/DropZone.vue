@@ -4,8 +4,8 @@ import { Field } from "opui-css/vue"
 
 <template>
   <Field
-    dropZone
-    endText="PDF, PNG or JPG, up to 10 MB."
+    drop-zone
+    end-text="PDF, PNG or JPG, up to 10 MB."
     for="field-drop-zone-1"
     label="Receipt"
   >

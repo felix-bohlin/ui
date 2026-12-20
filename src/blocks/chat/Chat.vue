@@ -37,7 +37,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"
-                ></path></svg
+                /></svg
             ></Button>
           </div>
           <Field for="chat-search" size="small">
@@ -60,7 +60,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
-                ></path>
+                />
               </svg>
             </template>
           </Field>
@@ -146,7 +146,7 @@ import {
               <path
                 fill="currentColor"
                 d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"
-              ></path></svg
+              /></svg
           ></Button>
           <Avatar aria-label="Ellen Nut" role="img">EN</Avatar>
           <hgroup>
@@ -174,7 +174,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1A17 17 0 0 1 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02z"
-                ></path></svg
+                /></svg
             ></Button>
             <Button
               aria-label="Conversation options"
@@ -194,7 +194,7 @@ import {
                 <path
                   fill="currentColor"
                   d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
-                ></path></svg
+                /></svg
             ></Button>
             <Menu
               align="end"
@@ -264,7 +264,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"
-                  ></path>
+                  />
                 </svg>
                 <div>
                   <a class="ui-link" href="#chat-file-tab"
@@ -303,7 +303,7 @@ import {
                   <path
                     fill="currentColor"
                     d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6z"
-                  ></path></svg
+                  /></svg
               ></Button>
               <Field for="chat-chat-message">
                 <textarea
@@ -311,7 +311,7 @@ import {
                   id="chat-chat-message"
                   name="chat-message"
                   placeholder="Write something rad…"
-                ></textarea>
+                />
               </Field>
               <Button
                 aria-label="Send"
@@ -330,15 +330,15 @@ import {
                   <path
                     fill="currentColor"
                     d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"
-                  ></path></svg
+                  /></svg
               ></Button>
             </FieldGroup>
           </form>
         </div>
       </main>
     </div>
-    <Drawer id="chat-drawer" scrollLock>
-      <DrawerHeader closeButton>
+    <Drawer id="chat-drawer" scroll-lock>
+      <DrawerHeader close-button>
         <DrawerTitle>Messages</DrawerTitle>
       </DrawerHeader>
       <List variant="transparent">

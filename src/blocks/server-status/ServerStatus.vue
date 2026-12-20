@@ -144,77 +144,77 @@ import {
         <CardContent>
           <ol class="status-response">
             <li>
-              <span class="status-bar" style="--value: 22%"></span>
+              <span class="status-bar" style="--value: 22%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">04</span
                 ><span class="ui-sr-only">04:00: 132 ms</span></span
               >
             </li>
             <li>
-              <span class="status-bar" style="--value: 20%"></span>
+              <span class="status-bar" style="--value: 20%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">05</span
                 ><span class="ui-sr-only">05:00: 121 ms</span></span
               >
             </li>
             <li>
-              <span class="status-bar" style="--value: 24%"></span>
+              <span class="status-bar" style="--value: 24%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">06</span
                 ><span class="ui-sr-only">06:00: 140 ms</span></span
               >
             </li>
             <li>
-              <span class="status-bar" style="--value: 30%"></span>
+              <span class="status-bar" style="--value: 30%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">07</span
                 ><span class="ui-sr-only">07:00: 176 ms</span></span
               >
             </li>
             <li>
-              <span class="status-bar" style="--value: 34%"></span>
+              <span class="status-bar" style="--value: 34%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">08</span
                 ><span class="ui-sr-only">08:00: 198 ms</span></span
               >
             </li>
             <li>
-              <span class="status-bar" style="--value: 32%"></span>
+              <span class="status-bar" style="--value: 32%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">09</span
                 ><span class="ui-sr-only">09:00: 187 ms</span></span
               >
             </li>
             <li>
-              <span class="status-bar" style="--value: 35%"></span>
+              <span class="status-bar" style="--value: 35%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">10</span
                 ><span class="ui-sr-only">10:00: 204 ms</span></span
               >
             </li>
             <li>
-              <span class="status-bar" style="--value: 33%"></span>
+              <span class="status-bar" style="--value: 33%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">11</span
                 ><span class="ui-sr-only">11:00: 192 ms</span></span
               >
             </li>
             <li class="status-slow">
-              <span class="status-bar" style="--value: 78%"></span>
+              <span class="status-bar" style="--value: 78%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">12</span
                 ><span class="ui-sr-only">12:00: 468 ms, slow</span></span
               >
             </li>
             <li class="status-slow">
-              <span class="status-bar" style="--value: 94%"></span>
+              <span class="status-bar" style="--value: 94%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">13</span
                 ><span class="ui-sr-only">13:00: 562 ms, slow</span></span
               >
             </li>
             <li class="status-slow">
-              <span class="status-bar" style="--value: 70%"></span>
+              <span class="status-bar" style="--value: 70%" />
               <span class="status-hour ui-caption"
                 ><span aria-hidden="true">14</span
                 ><span class="ui-sr-only">14:00: 421 ms, slow</span></span
@@ -251,36 +251,36 @@ import {
           class="status-history"
           role="img"
         >
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span style="--day: var(--ui-warning)"></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span style="--day: var(--ui-warning)"></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span style="--day: var(--ui-warning)"></span>
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span style="--day: var(--ui-warning)" />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span style="--day: var(--ui-warning)" />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span style="--day: var(--ui-warning)" />
         </div>
         <p aria-hidden="true" class="ui-layout-row ui-spread ui-caption">
           <span>9 Sep</span><span>Today</span>

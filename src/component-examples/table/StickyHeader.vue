@@ -21,7 +21,7 @@ import {
       scroll-padding-block-start: 2.5rem;
     "
   >
-    <Table stickyHeader>
+    <Table sticky-header>
       <TableCaption>Gear orders</TableCaption>
       <TableHead>
         <TableRow>

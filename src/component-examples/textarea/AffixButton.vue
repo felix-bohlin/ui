@@ -4,10 +4,7 @@ import { Button, Field } from "opui-css/vue"
 
 <template>
   <Field for="textarea-affix-button-1" label="Message">
-    <textarea
-      id="textarea-affix-button-1"
-      placeholder="Write a message..."
-    ></textarea>
+    <textarea id="textarea-affix-button-1" placeholder="Write a message..." />
     <template #end>
       <Button
         aria-label="Send"
@@ -24,7 +21,7 @@ import { Button, Field } from "opui-css/vue"
           viewBox="0 0 24 24"
           fill="currentColor"
         >
-          <path d="M3 20v-6l8-2-8-2V4l19 8z"></path>
+          <path d="M3 20v-6l8-2-8-2V4l19 8z" />
         </svg>
       </Button>
     </template>

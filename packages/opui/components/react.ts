@@ -5,6 +5,7 @@ import {
   type ComponentProps,
   type ComponentType,
   type Ref,
+  type RefCallback,
 } from "react"
 
 const assign = <T extends HTMLElement>(
@@ -40,7 +41,7 @@ export const useListener = <
   ref: Ref<T> | undefined,
   type: string,
   listener: ((event: E) => void) | undefined,
-) => {
+): RefCallback<T> => {
   const handle = useHandler((event: Event) => listener?.(event as E))
   return useCallback(
     (element: T) => {
@@ -56,8 +57,8 @@ export const useListener = <
 }
 
 export const useHydrated = <T extends HTMLElement = HTMLElement>(
-  ref: (element: T) => () => void,
-) =>
+  ref: RefCallback<T>,
+): RefCallback<T> =>
   useCallback(
     (element: T) => {
       const cleanup = ref(element)

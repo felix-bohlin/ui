@@ -1112,6 +1112,26 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("a map callback without an index keys by a name that leaves the index of the loop around it readable", async () => {
+    const ports = await compile(
+      astro(
+        '<div class:list={["ui-sample", className]} {...rest}>\n  {items.map((row, index) => <ol>{row.map((cell) => <li data-row={index}>{cell}</li>)}</ol>)}\n</div>',
+      ),
+    )
+    expect(ports["react.tsx"]).toContain(
+      "{row.map((cell, cellIndex) => (\n            <li key={cellIndex} data-row={index}>",
+    )
+    expect(ports.svelte).toContain(
+      "{#each row as cell, cellIndex (cellIndex)}\n        <li data-row={index}>",
+    )
+    expect(ports.vue).toContain(
+      '<li v-for="(cell, cellIndex) in row" :key="cellIndex" :data-row="index">',
+    )
+    expect(ports["solid.tsx"]).toContain(
+      "{(cell) => <li data-row={index}>{cell()}</li>}",
+    )
+  })
+
   test("Solid reads a default only for undefined and tests an accessor with && where the content only prints it", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, size = "medium", ...rest } = Astro.props\n\nconst caption = label?.trim()\n---\n\n<div class:list={["ui-sample", size !== "medium" && `ui-${size}`, className]} {...rest}>\n  {caption && <span class="ui-caption">{caption}</span>}\n  <slot />\n</div>\n',

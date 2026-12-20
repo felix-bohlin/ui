@@ -773,7 +773,6 @@ const expressionNode = (node, context) => {
       throw describe("map callback takes more than the item and its index")
     }
     const [parameter, indexParameter] = callback.parameters
-    const index = indexParameter?.name.text ?? "index"
     const statements = ts.isBlock(callback.body) ? callback.body.statements : []
     const consts = []
     let returned = ts.isBlock(callback.body) ? undefined : callback.body
@@ -807,6 +806,23 @@ const expressionNode = (node, context) => {
       )
     }
     if (!returned) throw describe("map callback returns nothing")
+    const unavailable = new Set([
+      ...context.locals,
+      ...bindingNames(parameter.name),
+      ...consts.map(({ name }) => name),
+    ])
+    const index =
+      indexParameter?.name.text ??
+      [
+        "index",
+        ...(ts.isIdentifier(parameter.name)
+          ? [`${parameter.name.text}Index`]
+          : []),
+        ...Array.from(
+          { length: unavailable.size + 1 },
+          (_, n) => `index${n + 2}`,
+        ),
+      ].find((name) => !unavailable.has(name))
     const declared = new Set([
       ...bindingNames(parameter.name),
       ...(indexParameter ? [index] : []),

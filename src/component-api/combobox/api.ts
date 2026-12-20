@@ -101,7 +101,7 @@ export default {
     },
     {
       description:
-        'The `role="listbox"` popover under the field, with an `li` of `role="option"` for each suggestion. Typing hides the ones that don\'t match, and the current one has `aria-selected="true"`.',
+        'The `role="listbox"` popover under the field, with an `li` of `role="option"` for each suggestion. Typing hides the ones that don\'t match, and the current one has `aria-selected="true"`. When the suggestions change, the current one stays on its value, or there is none once the value is gone.',
       props: ["items", "label"],
       selector: "opui-combobox > .ui-list",
     },

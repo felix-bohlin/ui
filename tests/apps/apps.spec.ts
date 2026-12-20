@@ -644,6 +644,52 @@ test("a callout dismissed before the app hydrates it waits for the dismiss handl
   expect(unexpected(problems, app.name, "callout")).toEqual([])
 })
 
+test("a combobox whose items change keeps the highlight on its item, or drops it when the item is gone", async ({
+  page,
+}, testInfo) => {
+  const app = appOf(testInfo.project.name)
+  test.skip(
+    !examples.get(app.framework)?.has("scenarios"),
+    `${app.framework} has no scenarios`,
+  )
+  const problems = await watch(page)
+  await open(page, app, "/scenarios")
+  const example = page.locator('[data-example="scenarios/ComboboxItems"]')
+  const input = example.locator("#scenario-combobox")
+  const highlighted = example.locator('[role="option"][aria-selected="true"]')
+  const replace = (items: string[]) =>
+    page.evaluate(
+      (detail) =>
+        dispatchEvent(new CustomEvent("opui-scenario-items", { detail })),
+      items,
+    )
+  const described = async () =>
+    (await input.getAttribute("aria-activedescendant")) ===
+    (await highlighted.first().getAttribute("id"))
+
+  await input.focus()
+  await input.press("ArrowDown")
+  await input.press("ArrowDown")
+  await expect(highlighted).toHaveText(["Kinga Headstock"])
+
+  await replace(["Mohini Hertz", "Adam Groove", "Kinga Headstock"])
+  await expect(
+    highlighted,
+    `${app.name} keeps the highlight on the item when it moves`,
+  ).toHaveText(["Kinga Headstock"])
+  await expect.poll(described).toBe(true)
+
+  await replace(["Adam Groove", "Mohini Hertz"])
+  await expect(
+    highlighted,
+    `${app.name} drops the highlight when the item is gone`,
+  ).toHaveCount(0)
+  await expect(input).not.toHaveAttribute("aria-activedescendant")
+  await input.press("Enter")
+  await expect(input).toHaveValue("")
+  expect(unexpected(problems, app.name, "scenarios")).toEqual([])
+})
+
 for (const nativeCase of NATIVE_CASES) {
   test(`native/${nativeCase.name} holds the same state as the native control before hydration, after a change and after a form reset`, async ({
     page,

@@ -202,7 +202,10 @@ export const APPS = selected
 export const appDir = (app: App) => path.join(appsDir, app.dir ?? app.name)
 
 const examplesDir = path.join(root, "src/component-examples")
-const nativeDir = path.join(appsDir, "native")
+const TEST_PAGES = {
+  native: path.join(appsDir, "native"),
+  scenarios: path.join(appsDir, "scenarios"),
+}
 
 const filesOf = (dir: string, framework: Framework) =>
   withoutCodeVariants(
@@ -223,7 +226,9 @@ export const examplesOf = (framework: Framework) =>
           (slug) =>
             [slug, filesOf(path.join(examplesDir, slug), framework)] as const,
         ),
-      ["native", filesOf(nativeDir, framework)] as const,
+      ...Object.entries(TEST_PAGES).map(
+        ([slug, dir]) => [slug, filesOf(dir, framework)] as const,
+      ),
     ].filter(([, examples]) => examples.length > 0),
   )
 
@@ -242,4 +247,7 @@ export const blocksOf = (framework: Framework) =>
   )
 
 export const exampleSource = (slug: string, file: string) =>
-  path.join(slug === "native" ? nativeDir : path.join(examplesDir, slug), file)
+  path.join(
+    TEST_PAGES[slug as keyof typeof TEST_PAGES] ?? path.join(examplesDir, slug),
+    file,
+  )

@@ -11,7 +11,7 @@ A text input in a Field with a list of suggestions that narrows as you type, for
 
 - `<opui-combobox>` (root): Once defined, gives the field's input `role="combobox"`, `aria-autocomplete="list"`, `aria-controls` and `aria-expanded` when it takes focus, and `aria-activedescendant` for the current suggestion. Picking a suggestion writes it into the input and fires `input` and `change` there.
 - `<datalist>` (prop `items`): The suggestions the input's `list` names, which the browser offers while `<opui-combobox>` isn't defined.
-- `opui-combobox > .ui-list` (prop `items`, prop `label`): The `role="listbox"` popover under the field, with an `li` of `role="option"` for each suggestion. Typing hides the ones that don't match, and the current one has `aria-selected="true"`.
+- `opui-combobox > .ui-list` (prop `items`, prop `label`): The `role="listbox"` popover under the field, with an `li` of `role="option"` for each suggestion. Typing hides the ones that don't match, and the current one has `aria-selected="true"`. When the suggestions change, the current one stays on its value, or there is none once the value is gone.
 
 ### Props and modifiers
 

@@ -6,6 +6,8 @@ const Base = globalThis.HTMLElement ?? class {}
 const OPTION = '[role="option"]'
 const WIRED = ["aria-autocomplete", "aria-controls", "aria-expanded", "role"]
 
+const valueOf = (option) => option.dataset.value ?? option.textContent.trim()
+
 function setValue(input, value) {
   const { HTMLInputElement } = input.ownerDocument.defaultView
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(
@@ -16,6 +18,7 @@ function setValue(input, value) {
 
 export class ComboboxElement extends Base {
   #active = null
+  #activeValue
   #controller
   #input
   #listId
@@ -52,6 +55,7 @@ export class ComboboxElement extends Base {
     const listbox = this.listbox
     if (listbox) {
       this.#observer.observe(listbox, {
+        attributeFilter: ["data-value"],
         characterData: true,
         childList: true,
         subtree: true,
@@ -152,6 +156,7 @@ export class ComboboxElement extends Base {
     if (this.#active === option) return
     this.#active?.setAttribute("aria-selected", "false")
     this.#active = option
+    this.#activeValue = option ? valueOf(option) : undefined
     if (!option) {
       this.#input?.removeAttribute("aria-activedescendant")
       return
@@ -177,14 +182,26 @@ export class ComboboxElement extends Base {
   #pick(option) {
     const input = this.#input
     if (!input || input.readOnly || ariaDisabled(input)) return
-    const value = option.dataset.value ?? option.textContent.trim()
+    const value = valueOf(option)
     this.#hide()
     setValue(input, value)
     input.dispatchEvent(new Event("input", { bubbles: true }))
     input.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
+  #follow() {
+    if (!this.#active) return
+    const options = this.#options()
+    const same = (option) => valueOf(option) === this.#activeValue
+    this.#activate(
+      options.includes(this.#active) && same(this.#active)
+        ? this.#active
+        : (options.find(same) ?? null),
+    )
+  }
+
   #refresh() {
+    this.#follow()
     if (this.#suggesting || this.#isOpen()) this.#show()
   }
 

@@ -1933,6 +1933,50 @@ interaction(
 )
 
 interaction(
+  "combobox",
+  "Values",
+  "combobox keeps the highlight on its value when the options are rewritten, and drops it when the value is gone",
+  async ({ root }) => {
+    const input = root.locator("input")
+    const listbox = root.getByRole("listbox", { name: "Suggestions" })
+    const highlighted = listbox.locator('[aria-selected="true"]')
+    const rewrite = (items: [string, string][]) =>
+      listbox.evaluate((element, items) => {
+        const options = element.querySelectorAll<HTMLElement>('[role="option"]')
+        items.forEach(([label, value], index) => {
+          options[index]!.textContent = label
+          options[index]!.dataset.value = value
+        })
+      }, items)
+
+    await input.click()
+    await input.press("ArrowDown")
+    await input.press("ArrowDown")
+    await expect(highlighted).toHaveText(["Kinga Headstock"])
+
+    await rewrite([
+      ["Mohini Hertz", "mohini@bassmail.example"],
+      ["Adam Groove", "adam@bassmail.example"],
+      ["Kinga Headstock", "kinga@bassmail.example"],
+    ])
+    await expect(highlighted).toHaveText(["Kinga Headstock"])
+    await expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      "combobox-values-1-option-2",
+    )
+
+    await rewrite([
+      ["Mohini Hertz", "mohini@bassmail.example"],
+      ["Adam Groove", "adam@bassmail.example"],
+      ["Kinga Headstock", "kinga@stringmail.example"],
+    ])
+    await expect(highlighted).toHaveCount(0)
+    await expect(input).not.toHaveAttribute("aria-activedescendant")
+    await expect(listbox).toBeVisible()
+  },
+)
+
+interaction(
   "control-group",
   "Toolbar",
   "in a browser with focusgroup, a toolbar is one tab stop, and the arrow keys, Home and End move between its controls, skipping disabled ones",

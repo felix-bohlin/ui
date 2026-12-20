@@ -805,11 +805,18 @@ const ELEMENTS: Scenario[] = [
       expect(await toasts.count()).toBe(0)
       await toaster.evaluate((element) => {
         element.removeAttribute("data-hydrating")
-        Object.assign(window, { dismissed: [] })
-        element.addEventListener("dismiss", (event) => {
-          const { dismissed } = window as unknown as { dismissed: string[] }
-          dismissed.push(`${(event.target as Element).localName}`)
-        })
+        const state = window as unknown as {
+          dismissed: string[]
+          onDismiss?: (event: Event) => void
+        }
+        if (state.onDismiss) {
+          element.removeEventListener("dismiss", state.onDismiss)
+        }
+        state.dismissed = []
+        state.onDismiss = (event) => {
+          state.dismissed.push(`${(event.target as Element).localName}`)
+        }
+        element.addEventListener("dismiss", state.onDismiss)
       })
       await page.getByRole("button", { name: "Save" }).click()
       await expect(toasts).toHaveText("Changes saved")

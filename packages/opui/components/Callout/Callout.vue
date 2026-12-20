@@ -43,7 +43,7 @@ provide(CalloutKey, reactive({ severity: computed(() => severity) }))
     ]"
     :id="rootId"
     @dismiss="emit('dismiss', $event)"
-    :data-hydrating="Root.includes('-') ? '' : undefined"
+    :data-hydrating="closeButton ? '' : undefined"
     v-hydrated
   >
     <slot></slot

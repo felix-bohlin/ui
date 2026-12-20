@@ -592,7 +592,7 @@ export const toVue = (component) => {
                     part: hydrating.get(node)
                       ? vueBinding(
                           ":data-hydrating",
-                          code`${nameIn(scope, hydrating.get(node))}.includes('-') ? '' : undefined`,
+                          code`${rewrite(hydrating.get(node), scope)} ? '' : undefined`,
                         )
                       : 'data-hydrating=""',
                   },

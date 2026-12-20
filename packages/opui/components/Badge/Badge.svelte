@@ -44,8 +44,8 @@
         {#if label}
           <span class="ui-sr-only">{label}</span>
         {/if}
-      {/if}{hidden ? undefined : label}{#if !hidden}
-        {@render indicator?.()}
+      {:else}
+        {label}{@render indicator?.()}
       {/if}
     </span>
   </AnchorContent>

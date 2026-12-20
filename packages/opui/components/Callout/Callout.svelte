@@ -47,7 +47,7 @@
     className,
   ]}
   id={rootId}
-  data-hydrating={Root.includes("-") ? "" : undefined}
+  data-hydrating={closeButton ? "" : undefined}
   {@attach hydrated}
   {...rest}
 >

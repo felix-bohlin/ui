@@ -5,7 +5,6 @@
   {%- set props = props | opuiProps("Badge") -%}
   {%- set rest = props | opuiRest("Badge") -%}
   {%- set indicatorSlot = props.slots.indicator | opuiTrim -%}
-  {%- set hidden = props.dot or props.hideLabel -%}
   {% call Anchor(opui.merge(
     {
       as: "span",
@@ -21,12 +20,11 @@
   )) %}
     {{ caller() if caller }}
     {% call AnchorContent({ as: "span" }) %}
-      <span class="ui-indicator">{% if hidden %}
-          {% if not props.dot and indicatorSlot %}<span aria-hidden="true">
-            {{- indicatorSlot }}</span>{% endif %}
-          {% if props.label %}<span class="ui-sr-only">{{ props.label }}</span>{% endif %}
-        {% endif %}{{ none if hidden else props.label }}
-        {%- if not hidden %}{{ indicatorSlot }}{% endif %}</span>
+      <span class="ui-indicator">{% if props.dot or props.hideLabel %}
+        {% if not props.dot and indicatorSlot %}<span aria-hidden="true">
+          {{- indicatorSlot }}</span>{% endif %}
+        {% if props.label %}<span class="ui-sr-only">{{ props.label }}</span>{% endif %}
+        {% else %}{{ props.label }}{{ indicatorSlot }}{% endif %}</span>
     {% endcall %}
   {% endcall %}
 {%- endmacro %}

@@ -45,7 +45,7 @@ export default function Callout({
           className,
         ])}
         id={rootId}
-        data-hydrating={Root.includes("-") ? "" : undefined}
+        data-hydrating={closeButton ? "" : undefined}
         ref={rootRef}
         {...(rest as HTMLAttributes<HTMLElement>)}
       >

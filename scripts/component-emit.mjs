@@ -103,6 +103,14 @@ const NO_IDS = { bases: new Map(), prefixes: new Set() }
 
 const NO_SLOTS = new Map()
 
+const filledOf = (node) =>
+  ts.isCallExpression(node) &&
+  ts.isIdentifier(node.expression) &&
+  node.expression.text === "filled" &&
+  node.arguments.length === 1
+    ? node.arguments[0]
+    : undefined
+
 const isTested = (node, test) => {
   const { parent } = node
   if (ts.isExpressionStatement(parent)) return test
@@ -305,6 +313,22 @@ const transformer =
         return child
       }
       if (
+        ts.isCallExpression(child) &&
+        ts.isIdentifier(child.expression) &&
+        child.expression.text === "Boolean" &&
+        child.arguments.length === 1
+      ) {
+        const argument = ts.visitNode(child.arguments[0], visit)
+        return filledOf(argument)
+          ? argument
+          : ts.factory.updateCallExpression(
+              child,
+              child.expression,
+              child.typeArguments,
+              [argument],
+            )
+      }
+      if (
         ts.isBinaryExpression(child) &&
         child.operatorToken.kind === ts.SyntaxKind.BarBarToken
       ) {
@@ -318,13 +342,6 @@ const transformer =
             ? node.operand
             : undefined
         const coerced = negated(left) && negated(negated(left))
-        const filledOf = (node) =>
-          ts.isCallExpression(node) &&
-          ts.isIdentifier(node.expression) &&
-          node.expression.text === "filled" &&
-          node.arguments.length === 1
-            ? node.arguments[0]
-            : undefined
         if (
           filledOf(right) &&
           [left, coerced].some(

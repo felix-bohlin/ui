@@ -1,7 +1,7 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import { importedNames } from "./component-emit.mjs"
-import { scanCode, unwrap } from "./component-shared.mjs"
+import { scanCode, sourceFileOf, unwrap } from "./component-shared.mjs"
 
 const CUSTOM_TAG_LITERAL = /(["'`])[a-z][\w.]*-[\w.-]*\1/
 
@@ -68,12 +68,40 @@ export const customTagsOf = ({ derived, props }, node) => {
   )
 }
 
+const customTestOf = ({ derived }, tag) => {
+  const code = derived.find(({ name }) => name === tag)?.code
+  const sourceFile = code && sourceFileOf(`(${code})`, "expression.ts")
+  const [statement] = sourceFile ? sourceFile.statements : []
+  const expression =
+    statement && ts.isExpressionStatement(statement)
+      ? unwrap(statement.expression)
+      : undefined
+  if (expression && ts.isConditionalExpression(expression)) {
+    const [whenTrue, whenFalse] = [
+      expression.whenTrue,
+      expression.whenFalse,
+    ].map((branch) => {
+      const node = unwrap(branch)
+      return ts.isStringLiteralLike(node) ? node.text.includes("-") : undefined
+    })
+    const test = unwrap(expression.condition)
+    const condition = test.getText(sourceFile)
+    if (whenTrue === true && whenFalse === false) return condition
+    if (whenTrue === false && whenFalse === true) {
+      return ts.isIdentifier(test) || ts.isPropertyAccessExpression(test)
+        ? `!${condition}`
+        : `!(${condition})`
+    }
+  }
+  return `${tag}.includes("-")`
+}
+
 const customRootsOf = (component) =>
   new Map(
     component.rootElements.flatMap((node) =>
       customTagsOf(component, node).length === 0
         ? []
-        : [[node, node.custom ? undefined : node.tag]],
+        : [[node, node.custom ? undefined : customTestOf(component, node.tag)]],
     ),
   )
 

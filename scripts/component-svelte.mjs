@@ -187,7 +187,7 @@ export const toSvelte = (component) => {
             ...(hydrating.has(node)
               ? [
                   hydrating.get(node)
-                    ? code`data-hydrating={${rewrite(hydrating.get(node))}.includes("-") ? "" : undefined}`
+                    ? code`data-hydrating={${rewrite(hydrating.get(node))} ? "" : undefined}`
                     : 'data-hydrating=""',
                   uses("{@attach hydrated}", named("../svelte", "hydrated")),
                 ]

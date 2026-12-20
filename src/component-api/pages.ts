@@ -278,9 +278,9 @@ export const pages = {
   select: {
     base: "field",
     fallbacks: {
-      attr: "Without typed `attr()`, a select with `multiple` or a `size` keeps the browser's own height for its rows.",
+      attr: "Without typed `attr()`, a select that lists its options in the field keeps the browser's own height for its rows.",
       "customizable-select":
-        "Without customizable select, the select gets the field's chevron and the browser's picker, with option text only.",
+        "Without customizable select, the select gets the field's chevron and the browser's picker, with option text only. A `<select multiple size=\"1\">` lists four rows of its options in the field instead, except on iOS Safari, which shows a button with the number of picked options in the phone's language.",
       "display-animation":
         "Without display animation, the picker closes without fading.",
       overlay:

@@ -104,14 +104,22 @@ export const keywords = ["combobox", "dropdown", "option", "picker"]
     <h2>Multiple</h2>
     <Conditional as="p">
       <Fragment slot="components">
-        A <code>&lt;select multiple&gt;</code>, or one with a <code>size</code>
-        above 1, shows its options in the field as a list, without a button.
-        Leave out the <code>SelectButton</code>.
+        A <code>&lt;select multiple size="1"&gt;</code> opens the picker like
+        any select, starts with a <code>SelectButton</code>, and the button
+        lists the picked options. Chromium doesn't show the button of a multiple
+        select yet and shows the number of picked options instead. Without
+        <code>size="1"</code>, or with a <code>size</code> above 1, the select
+        shows its options in the field as a list: leave out the
+        <code>SelectButton</code>.
       </Fragment>
       <Fragment slot="html">
-        A <code>&lt;select multiple&gt;</code>, or one with a <code>size</code>
-        above 1, shows its options in the field as a list, without a button.
-        Leave out the <code>&lt;button&gt;</code>.
+        A <code>&lt;select multiple size="1"&gt;</code> opens the picker like
+        any select, starts with a <code>&lt;button&gt;</code>, and the button
+        lists the picked options. Chromium doesn't show the button of a multiple
+        select yet and shows the number of picked options instead. Without
+        <code>size="1"</code>, or with a <code>size</code> above 1, the select
+        shows its options in the field as a list: leave out the
+        <code>&lt;button&gt;</code>.
       </Fragment>
     </Conditional>
     <AutoExample name="Multiple" centered />

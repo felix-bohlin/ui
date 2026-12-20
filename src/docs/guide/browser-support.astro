@@ -173,7 +173,10 @@ export const keywords = [
         draws the field's chevron on <code>.ui-field</code>, hides the
         <code>&lt;button&gt;</code> of a <code>SelectButton</code>, which only a
         customizable select shows, and its options open in the browser's own
-        picker.
+        picker. A <code>&lt;select multiple size="1"&gt;</code> shows four rows
+        of its options in the field, like a list. On iOS Safari, which shows
+        every select as a button, a select with <code>multiple</code> or a
+        <code>size</code> gets the field's chevron and padding too.
       </li>
       <li>
         Spinner (<code>css/compat/spinner.css</code>): without <code>if()</code

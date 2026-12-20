@@ -1,8 +1,6 @@
 @layer components.compat {
   @supports not (appearance: base-select) {
-    :where(
-      .ui-field:has(> .ui-field-container > select:not([multiple], [size]))
-    ) {
+    :where(.ui-field:has(> .ui-field-container > select)) {
       /*
       * Non-experimental Select
       *
@@ -17,7 +15,26 @@
         visibility: hidden;
       }
 
-      :where(option, optgroup) {
+      select[multiple][size="1"] {
+        align-self: auto;
+        block-size: calc(
+          4 * var(--_item-min-block-size) + 2 *
+            var(--ui-menu-padding-block, var(--ui-space-2))
+        );
+        padding-block: var(--ui-menu-padding-block, var(--ui-space-2));
+        padding-inline: var(--_padding-inline);
+      }
+
+      select:is([multiple], [size]:not([size="1"])) {
+        @supports (-webkit-touch-callout: none) {
+          align-self: center;
+          block-size: calc(1lh + var(--_field-padding-block-fit) * 2);
+          padding-block: var(--_field-padding-block-fit);
+          padding-inline: var(--_field-padding-inline) var(--_arrow-padding);
+        }
+      }
+
+      select:not([multiple], [size]:not([size="1"])) :where(option, optgroup) {
         background-color: var(--ui-surface-raised);
         color: var(--ui-text-strong);
       }
@@ -45,6 +62,16 @@
 
         @media print {
           print-color-adjust: exact;
+        }
+      }
+
+      &:has(
+          > .ui-field-container > select:is([multiple], [size]:not([size="1"]))
+        )::after {
+        display: none;
+
+        @supports (-webkit-touch-callout: none) {
+          display: inline-block;
         }
       }
 

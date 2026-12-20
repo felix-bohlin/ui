@@ -138,7 +138,8 @@
       }
     }
 
-    :where(.ui-field-container) :where(input, select:not([multiple], [size])) {
+    :where(.ui-field-container)
+      :where(input, select:is(:not([multiple], [size]), [size="1"])) {
       align-self: center;
       block-size: calc(1lh + var(--_field-padding-block-fit) * 2);
     }
@@ -412,7 +413,7 @@
 
     /* Customizable Select */
     @supports (appearance: base-select) {
-      &:has(select button) {
+      &:has(select:not([multiple]) button) {
         select {
           align-self: auto;
           block-size: auto;
@@ -440,7 +441,7 @@
 
     &:where(
       :not(.ui-filled):has(
-        > .ui-field-container > select:not([multiple], [size])
+        > .ui-field-container > select:is(:not([multiple], [size]), [size="1"])
       )
     ) {
       --_bg-color: var(

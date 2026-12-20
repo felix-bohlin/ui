@@ -73,7 +73,7 @@
       }
     }
 
-    &:is([multiple], [size]) {
+    &:is([multiple], [size]):not([size="1"]) {
       padding-block: var(--ui-menu-padding-block, var(--ui-space-2));
       padding-inline: var(--_padding-inline);
 
@@ -187,6 +187,18 @@
       }
     }
 
+    &[multiple] button {
+      white-space: normal;
+    }
+
+    &[multiple] selectedcontent > option:checked {
+      display: inline;
+
+      & ~ option:checked::before {
+        content: ", ";
+      }
+    }
+
     /* Groups */
     :is([role="group"], optgroup) {
       :is(label, legend) {
@@ -251,6 +263,10 @@
 
       &:has(> .ui-icon-checked)::checkmark {
         display: none;
+      }
+
+      &:not(:checked)::checkmark {
+        visibility: hidden;
       }
 
       &:focus-visible {

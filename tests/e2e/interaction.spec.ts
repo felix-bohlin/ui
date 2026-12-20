@@ -1075,18 +1075,20 @@ interaction(
 interaction(
   "select",
   "Multiple",
-  "a multiple select fills its checked options and dims its disabled one",
+  "a multiple select picks several options in its picker and dims its disabled one",
   async ({ page, root }) => {
     const select = root.locator("select")
-    const option = (name: string) => select.locator("option", { hasText: name })
+    const option = (name: string) =>
+      select.locator(":scope > option", { hasText: name })
     const transparent = "rgba(0, 0, 0, 0)"
+    const values = () =>
+      select.evaluate((element: HTMLSelectElement) =>
+        [...element.selectedOptions].map((item) => item.value),
+      )
+    const isOpen = () => select.evaluate((element) => element.matches(":open"))
 
     await expect(select).toHaveJSProperty("multiple", true)
-    expect(
-      await select.evaluate((element: HTMLSelectElement) =>
-        [...element.selectedOptions].map((item) => item.value),
-      ),
-    ).toEqual(["dk", "no"])
+    expect(await values()).toEqual(["dk", "no"])
     for (const name of ["Denmark", "Norway"]) {
       expect(await computed(option(name), "background-color")).not.toBe(
         transparent,
@@ -1099,9 +1101,19 @@ interaction(
       "0px",
     )
     expect(Number(await computed(option("Iceland"), "opacity"))).toBeLessThan(1)
+
+    await select.click()
+    const open = await isOpen()
+    if (page.context().browser()?.browserType().name() === "chromium") {
+      expect(open, "Chromium opens the picker of a multiple select").toBe(true)
+    }
     const hover = async (name: string) => {
       const box = await option(name).boundingBox()
-      if (!box) return null
+      const field = await select.boundingBox()
+      if (!box || !field) return null
+      const inField =
+        box.y >= field.y && box.y + box.height <= field.y + field.height
+      if (!open && !inField) return null
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
       return computed(option(name), "background-color")
     }
@@ -1124,6 +1136,15 @@ interaction(
           await computed(option("Denmark"), "inline-size", "::checkmark"),
         ),
       ).toBeGreaterThan(0)
+      expect(
+        await computed(option("Finland"), "visibility", "::checkmark"),
+      ).toBe("hidden")
+    }
+    if (open) {
+      await option("Finland").click()
+      await expect.poll(values).toEqual(["dk", "fi", "no"])
+      await page.keyboard.press("Escape")
+      await expect.poll(isOpen).toBe(false)
     }
     await select.evaluate((element: HTMLSelectElement) => {
       element.disabled = true

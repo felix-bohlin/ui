@@ -1,4 +1,4 @@
-import { Field } from "opui-css/react"
+import { Field, SelectButton } from "opui-css/react"
 
 export default function Multiple() {
   return (
@@ -7,8 +7,10 @@ export default function Multiple() {
         id="select-multiple-1"
         multiple
         name="countries"
+        size={1}
         defaultValue={["dk", "no"]}
       >
+        <SelectButton />
         <option value="dk">Denmark</option>
         <option value="fi">Finland</option>
         <option disabled value="is">

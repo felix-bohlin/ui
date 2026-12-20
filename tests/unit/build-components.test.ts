@@ -200,6 +200,19 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("Svelte wraps only a const that reads something reactive in $derived and takes a lone class object as it is", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\nimport { createId } from "../id"\n\nconst { open, ...rest } = Astro.props\n\nconst idOf = createId(Astro.locals)\nconst menuId = idOf("sample-menu")\nconst state = open ? "open" : "closed"\n---\n\n<div data-state={state} {...rest}>\n  <span class:list={[{ "ui-open": open }]} id={menuId} />\n</div>\n',
+    )
+    expect(ports.svelte).toContain("  const menuId = `sample-menu-${uid}`\n")
+    expect(ports.svelte).toContain(
+      '  const state = $derived(open ? "open" : "closed")\n',
+    )
+    expect(ports.svelte).toContain(
+      '<span class={{ "ui-open": open }} id={menuId}></span>',
+    )
+  })
+
   test("a rest that omits nothing spreads the props in Solid", async () => {
     const ports = await compile(
       `---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n---\n\n<button {...rest}>\n  <span>Pick</span>\n</button>\n`,
@@ -1265,13 +1278,26 @@ describe("the ports of a sample", () => {
     expect(read["solid.tsx"]).toContain('omit(props, "label", "children")')
   })
 
-  test("Vue and Solid alias a derived value whose whole value is another, and Vue leaves out a style the attrs it spreads already carry", async () => {
+  test("the createIds base takes the name of the const that calls it bare, Vue and Solid alias a derived value whose whole value is another, and Vue leaves out a style the attrs it spreads already carry", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\nimport { createIds } from "../id"\n\nconst { "aria-label": ariaLabel, id, style, ...rest } = Astro.props\n\nconst ids = createIds(Astro.locals, "sample", id)\nconst inputId = ids()\n---\n\n<fieldset style={style} {...rest}>\n  <input aria-label={ariaLabel} id={inputId} />\n</fieldset>\n',
     )
-    expect(ports["solid.tsx"]).toContain("const inputId = base\n")
-    expect(ports["vue"]).toContain("const inputId = base\n")
-    expect(ports["svelte"]).toContain("const inputId = $derived(base)")
+    expect(ports["solid.tsx"]).toContain(
+      "const inputId = () => props.id || `sample-${uid}`\n",
+    )
+    expect(ports["vue"]).toContain(
+      "const inputId = computed(() => id || `sample-${uid}`)\n",
+    )
+    expect(ports["svelte"]).toContain(
+      "const inputId = $derived(id || `sample-${uid}`)",
+    )
+    expect(ports["svelte"]).not.toContain("base")
+    const aliased = await compile(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { name, ...rest } = Astro.props\n\nconst groupName = name || "sample"\nconst inputName = groupName\n---\n\n<fieldset {...rest}>\n  <input name={inputName} />\n  <output name={groupName} />\n</fieldset>\n',
+    )
+    expect(aliased["solid.tsx"]).toContain("const inputName = groupName\n")
+    expect(aliased["vue"]).toContain("const inputName = groupName\n")
+    expect(aliased["svelte"]).toContain("const inputName = $derived(groupName)")
     expect(ports["vue"]).toContain(
       '<fieldset v-bind="{ ...restAttrs, ...classAttrs($attrs.class) }">',
     )
@@ -1312,8 +1338,9 @@ describe("the ports of a sample", () => {
     expect(ports["react.tsx"]).toBe(
       'import { defined } from "../attrs"\nimport type { Props } from "./types.react"\n\nexport default function Sample(rest: Props) {\n  const Mark = "mark"\n\n  return (\n    <button data-tag={Mark} {...defined(rest)}>\n      <selectedcontent\n        dangerouslySetInnerHTML={{ __html: "" }}\n        suppressHydrationWarning\n      />{" "}\n      <mark>New</mark>\n    </button>\n  )\n}\n',
     )
+    expect(ports.svelte).toContain("  let props: Props = $props()\n")
     expect(ports.svelte).toContain(
-      "<button data-tag={Mark} {...defined(rest)}>\n  <selectedcontent></selectedcontent>\n  <mark>New</mark>\n</button>\n",
+      "<button data-tag={Mark} {...defined(props)}>\n  <selectedcontent></selectedcontent>\n  <mark>New</mark>\n</button>\n",
     )
     expect(ports.vue).toContain(
       '<component is="selectedcontent"></component>{{ " " }}<mark>New</mark>',

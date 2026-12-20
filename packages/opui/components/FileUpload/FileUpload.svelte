@@ -24,10 +24,9 @@
   }: Props = $props()
 
   const uid = $props.id()
-  const base = $derived(id || `file-upload-${uid}`)
-  const inputId = $derived(base)
+  const inputId = $derived(id || `file-upload-${uid}`)
   const descriptionId = $derived(
-    description ? `${base}-description` : undefined,
+    description ? `${inputId}-description` : undefined,
   )
 </script>
 
@@ -68,7 +67,7 @@
     {#if items && items.length > 0}
       <ul class="ui-list">
         {#each items as item, index (item.value)}
-          <li class={[{ "ui-state-error": item.state === "error" }]}>
+          <li class={{ "ui-state-error": item.state === "error" }}>
             <div class="ui-start">
               {#if item.preview}
                 <img alt="" src={item.preview} />

@@ -31,9 +31,8 @@ export default function FileUpload({
   ...rest
 }: Props) {
   const uid = useId()
-  const base = id || `file-upload-${uid}`
-  const inputId = base
-  const descriptionId = description ? `${base}-description` : undefined
+  const inputId = id || `file-upload-${uid}`
+  const descriptionId = description ? `${inputId}-description` : undefined
   const rootRef = useHydrated(
     useListener(
       useListener(

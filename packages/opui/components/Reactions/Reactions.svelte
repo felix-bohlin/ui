@@ -43,7 +43,7 @@
       <ToggleButton
         aria-label={item["aria-label"]}
         checked={!!item.checked}
-        class={[{ "ui-suggested": quick && !used && index === 0 }]}
+        class={{ "ui-suggested": quick && !used && index === 0 }}
         value={item.value}
       >
         <span aria-hidden="true">{item.label}</span>

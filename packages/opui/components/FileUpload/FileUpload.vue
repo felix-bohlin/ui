@@ -26,12 +26,10 @@ const emit = defineEmits<Emits>()
 
 const uid = useId()
 
-const base = computed(() => id || `file-upload-${uid}`)
-
-const inputId = base
+const inputId = computed(() => id || `file-upload-${uid}`)
 
 const descriptionId = computed(() =>
-  description ? `${base.value}-description` : undefined,
+  description ? `${inputId.value}-description` : undefined,
 )
 </script>
 

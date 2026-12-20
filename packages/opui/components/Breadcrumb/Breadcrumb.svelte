@@ -23,7 +23,7 @@
     overflow === "menu" && items ? collapsedLevels(items) : [],
   )
   const collapsing = $derived(collapsed.length > 0)
-  const menuId = $derived(`breadcrumb-menu-${uid}`)
+  const menuId = `breadcrumb-menu-${uid}`
   const head = $derived(collapsing ? items?.slice(0, 1) : items)
   const tail = $derived(collapsing ? items?.slice(1) : undefined)
 </script>

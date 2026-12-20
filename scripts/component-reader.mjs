@@ -487,6 +487,22 @@ const readFrontmatter = (code, file) => {
   if (result.props.length === 0 && !result.rest) {
     throw unsupported("BC105", file, "no Astro.props destructuring")
   }
+  const [idBase] = result.idBases
+  const baseAlias =
+    idBase &&
+    result.derived.find(
+      ({ code, fn }) => !fn && code.replace(/\s/g, "") === `${idBase[0]}()`,
+    )
+  if (baseAlias) {
+    result.idBases = [[idBase[0], baseAlias.name]]
+    result.derived = result.derived.flatMap((entry) =>
+      entry === baseAlias
+        ? []
+        : entry.name === ID_BASE
+          ? [{ ...entry, name: baseAlias.name }]
+          : [entry],
+    )
+  }
   if (
     result.idBases.length > 0 &&
     [

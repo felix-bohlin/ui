@@ -1275,8 +1275,31 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
   )
 }
 
+const withIdsCall = (component) => {
+  const [base] = component.idBases
+  if (!base || base[1] === "base") return component
+  const [ids, name] = base
+  return {
+    ...component,
+    derived: component.derived.flatMap((entry) =>
+      entry.name === name
+        ? [
+            { ...entry, name: "base" },
+            {
+              ...entry,
+              code: `${ids}()`,
+              reads: { ...entry.reads, names: new Map(), props: [] },
+            },
+          ]
+        : [entry],
+    ),
+    idBases: [[ids, "base"]],
+    ids: { ...component.ids, bases: new Map([[ids, "base"]]) },
+  }
+}
+
 export const compileNunjucksComponent = async (source, file, options) => {
-  const component = await meaningOf(source, file, options)
+  const component = withIdsCall(await meaningOf(source, file, options))
   const { folder, name } = component
   const types = astroPropsOf(folder, component.propsType)
   if (!types) {

@@ -5,7 +5,7 @@
   import { defined } from "../attrs"
   import type { CalloutIconProps as Props } from "./types.svelte"
 
-  let { ...rest }: Props = $props()
+  let props: Props = $props()
 
   const callout = getCalloutContext()
   const severity = $derived(callout?.severity)
@@ -19,6 +19,6 @@
     width="32"
     height="32"
     viewBox="0 0 32 32"
-    {...defined(rest)}
+    {...defined(props)}
   ></svg>
 {/if}

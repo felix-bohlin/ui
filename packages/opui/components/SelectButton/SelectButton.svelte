@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { Props } from "./types.svelte"
 
-  let { ...rest }: Props = $props()
+  let props: Props = $props()
 </script>
 
-<button {...rest}>
+<button {...props}>
   <selectedcontent></selectedcontent>
 </button>

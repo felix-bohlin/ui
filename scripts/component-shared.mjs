@@ -305,7 +305,7 @@ export const staticClass = (code) => {
     : undefined
 }
 
-export const onlyClass = (code) => {
+export const onlyClass = (code, { object = false } = {}) => {
   const [statement] = sourceFileOf(`(${code})`, "class.ts").statements
   const list =
     statement && ts.isExpressionStatement(statement)
@@ -315,7 +315,7 @@ export const onlyClass = (code) => {
   const [entry] = list.elements
   if (list.elements.length !== 1) return undefined
   const value = unwrap(entry)
-  return ts.isObjectLiteralExpression(value) ||
+  return (!object && ts.isObjectLiteralExpression(value)) ||
     ts.isArrayLiteralExpression(value) ||
     ts.isSpreadElement(value) ||
     (ts.isBinaryExpression(value) &&

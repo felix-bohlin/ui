@@ -35,10 +35,9 @@ export default function FileUpload(props: Props) {
     props.removeLabel === undefined ? "Remove {label}" : props.removeLabel
   const retryLabel = () =>
     props.retryLabel === undefined ? "Retry {label}" : props.retryLabel
-  const base = () => props.id || `file-upload-${uid}`
-  const inputId = base
+  const inputId = () => props.id || `file-upload-${uid}`
   const descriptionId = () =>
-    props.description ? `${base()}-description` : undefined
+    props.description ? `${inputId()}-description` : undefined
 
   return (
     <opui-file-upload

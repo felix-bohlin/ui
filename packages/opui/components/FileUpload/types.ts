@@ -7,27 +7,27 @@ import type {
 } from "../../elements/file-upload.js"
 
 export type FileUploadItem = {
-  description?: string
+  description?: string | undefined
   label: string
-  preview?: string
-  progress?: number
-  retry?: boolean
+  preview?: string | undefined
+  progress?: number | undefined
+  retry?: boolean | undefined
   state: "complete" | "error" | "queued" | "uploading"
   value: string
 }
 
 export type Props = {
-  accept?: string
-  description?: string
-  disabled?: boolean
-  items?: FileUploadItem[]
+  accept?: string | undefined
+  description?: string | undefined
+  disabled?: boolean | undefined
+  items?: FileUploadItem[] | undefined
   label: string
-  multiple?: boolean
-  name?: string
-  progressLabel?: string
-  removeLabel?: string
-  retryLabel?: string
-  status?: string
+  multiple?: boolean | undefined
+  name?: string | undefined
+  progressLabel?: string | undefined
+  removeLabel?: string | undefined
+  retryLabel?: string | undefined
+  status?: string | undefined
 }
 
 export type Events = {

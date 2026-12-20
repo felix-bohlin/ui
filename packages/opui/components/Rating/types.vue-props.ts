@@ -8,6 +8,7 @@ export type Props = BaseProps & {
   lang?:
     | IntrinsicElementAttributes["fieldset"]["lang"]
     | IntrinsicElementAttributes["meter"]["lang"]
+    | undefined
 }
 
 export type PropsWithModel<

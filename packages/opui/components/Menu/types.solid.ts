@@ -20,5 +20,5 @@ export type Props<Link extends Component<any> = Component<any>> = Omit<
   "items"
 > &
   Base.Slots<JSX.Element> & {
-    items?: MenuItem<Link>[]
+    items?: MenuItem<Link>[] | undefined
   } & Omit<ComponentProps<"menu">, "id" | "popover">

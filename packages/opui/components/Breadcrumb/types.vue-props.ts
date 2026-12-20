@@ -9,6 +9,8 @@ export type BreadcrumbItemProps = BaseBreadcrumbItemProps
 
 export type Props = Omit<BaseProps, "aria-label" | "aria-labelledby">
 
-export type BreadcrumbItemSlots = { separator?: Slot } & DefaultSlots
+export type BreadcrumbItemSlots = {
+  separator?: Slot | undefined
+} & DefaultSlots
 
-export type Slots = { separator?: Slot } & DefaultSlots
+export type Slots = { separator?: Slot | undefined } & DefaultSlots

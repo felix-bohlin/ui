@@ -1,7 +1,7 @@
 export type Props = {
-  color?: "critical" | "primary"
-  orientation?: "horizontal" | "vertical"
-  overflow?: "scroll" | "shrink" | "wrap"
-  size?: "x-small" | "small" | "medium" | "large"
-  variant?: "filled" | "outlined" | "tonal" | "transparent"
+  color?: "critical" | "primary" | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  overflow?: "scroll" | "shrink" | "wrap" | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
+  variant?: "filled" | "outlined" | "tonal" | "transparent" | undefined
 }

@@ -19,5 +19,5 @@ export type Props<Link extends ComponentType<any> = ComponentType<any>> = Omit<
   "items"
 > &
   Base.Slots<ReactNode> & {
-    items?: MenuItem<Link>[]
+    items?: MenuItem<Link>[] | undefined
   } & Omit<ComponentProps<"menu">, "id" | "popover">

@@ -1,17 +1,17 @@
 export type Props = {
-  card?: boolean
-  endText?: string
-  error?: boolean
-  hideLabel?: boolean
-  label?: string
-  orientation?: "horizontal" | "vertical"
-  size?: "x-small" | "small" | "medium" | "large"
-  spread?: boolean
-  variant?: "elevated" | "outlined" | "tonal"
+  card?: boolean | undefined
+  endText?: string | undefined
+  error?: boolean | undefined
+  hideLabel?: boolean | undefined
+  label?: string | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
+  spread?: boolean | undefined
+  variant?: "elevated" | "outlined" | "tonal" | undefined
 }
 
 export type RadioInputProps = {}
 
 export type Slots<S> = {
-  endText?: string | S
+  endText?: string | S | undefined
 }

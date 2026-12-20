@@ -5,13 +5,13 @@ import type { Props as BaseProps } from "./types"
 export type Props = Omit<BaseProps, "aria-label" | "aria-labelledby"> &
   (
     | {
-        markerLabel?: string
+        markerLabel?: string | undefined
         markers: boolean
       }
     | {
-        markerLabel?: never
-        markers?: never
+        markerLabel?: undefined
+        markers?: undefined
       }
-  ) & { role?: IntrinsicElementAttributes["ul"]["role"] }
+  ) & { role?: IntrinsicElementAttributes["ul"]["role"] | undefined }
 
 export type Slots = DefaultSlots

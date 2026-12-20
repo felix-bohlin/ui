@@ -1,31 +1,31 @@
 export type Props<Link = never> = {
-  color?: "accent"
-  dot?: boolean
-  label?: string
-  multiline?: boolean
-  severity?: "critical" | "info" | "neutral" | "success" | "warning"
-  size?: "x-small" | "small" | "medium" | "large"
-  variant?: "outlined" | "tonal"
+  color?: "accent" | undefined
+  dot?: boolean | undefined
+  label?: string | undefined
+  multiline?: boolean | undefined
+  severity?: "critical" | "info" | "neutral" | "success" | "warning" | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
+  variant?: "outlined" | "tonal" | undefined
 } & (
   | {
-      as?: "div" | "span"
-      disabled?: never
-      href?: never
+      as?: "div" | "span" | undefined
+      disabled?: undefined
+      href?: undefined
     }
   | {
-      as?: "a" | Link
-      disabled?: boolean
+      as?: "a" | Link | undefined
+      disabled?: boolean | undefined
       href: string
     }
   | {
       as: "button"
-      disabled?: boolean
-      href?: never
+      disabled?: boolean | undefined
+      href?: undefined
     }
 )
 
 export type Slots<S> = {
-  end?: S
-  label?: string | S
-  start?: S
+  end?: S | undefined
+  label?: string | S | undefined
+  start?: S | undefined
 }

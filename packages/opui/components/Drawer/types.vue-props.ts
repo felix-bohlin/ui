@@ -15,11 +15,13 @@ export type DrawerFooterProps = BaseDrawerFooterProps
 export type DrawerHeaderProps = BaseDrawerHeaderProps
 
 export type DrawerTitleProps = BaseDrawerTitleProps & {
-  id?: IntrinsicElementAttributes["h2"]["id"]
+  id?: IntrinsicElementAttributes["h2"]["id"] | undefined
 }
 
 export type Props = BaseProps
 
 export type Slots = DefaultSlots
 
-export type DrawerHeaderSlots = { "close-icon"?: Slot } & DefaultSlots
+export type DrawerHeaderSlots = {
+  "close-icon"?: Slot | undefined
+} & DefaultSlots

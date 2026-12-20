@@ -2368,7 +2368,7 @@ describe("toTypes", () => {
       },
     )
     expect(vue).toContain(
-      "export type SamplePartSlots = DefaultSlots\n\nexport type Slots = { end?: Slot } & DefaultSlots\n",
+      "export type SamplePartSlots = DefaultSlots\n\nexport type Slots = { end?: Slot | undefined } & DefaultSlots\n",
     )
     const { outputs } = await compileComponent(
       astro("<dd {...rest}>\n  <slot />\n</dd>", "", "SamplePart"),
@@ -2418,7 +2418,7 @@ describe("toTypes", () => {
       "export type Props<Link extends ComponentType<any> = ComponentType<any>> =",
     )
     expect(react).toContain(
-      '(Base.Props<Link> & { as?: "a" | Link; href: string } & ComponentProps<"a">)) & LinkProps<Link>',
+      '(Base.Props<Link> & { as?: "a" | Link | undefined; href: string } & ComponentProps<"a">)) & LinkProps<Link>',
     )
     expect(react).toContain(
       '(Base.Props<Link> & { as?: "button" } & ComponentProps<"button">)',
@@ -2429,7 +2429,7 @@ describe("toTypes", () => {
       "export type Props<Link extends Component<any> = Component<any>> =",
     )
     expect(solid).toContain(
-      '(Base.Props<Link> & { as?: "a" | Link; href: string } & ComponentProps<"a">)) & LinkProps<Link>',
+      '(Base.Props<Link> & { as?: "a" | Link | undefined; href: string } & ComponentProps<"a">)) & LinkProps<Link>',
     )
     expect(svelte).toContain(
       '(Base.Props & { as?: "a"; href: string } & SvelteHTMLElements["a"])',
@@ -2498,13 +2498,13 @@ describe("toTypes", () => {
     )
     expect(react).toContain('import type { ComponentProps } from "react"')
     expect(react).toContain(
-      'Base.Props & { defaultValue?: number | string; onValueChange?: (value: number | string) => void } & Omit<ComponentProps<"fieldset">, "children" | "defaultValue">',
+      'Base.Props & { defaultValue?: number | string | undefined; onValueChange?: ((value: number | string) => void) | undefined } & Omit<ComponentProps<"fieldset">, "children" | "defaultValue">',
     )
     expect(solid).toContain(
       'import type { ComponentProps } from "@solidjs/web"',
     )
     expect(solid).toContain(
-      'Base.Props & { defaultValue?: number | string; onValueChange?: (value: number | string) => void } & Omit<ComponentProps<"fieldset">, "children" | "defaultValue">',
+      'Base.Props & { defaultValue?: number | string | undefined; onValueChange?: ((value: number | string) => void) | undefined } & Omit<ComponentProps<"fieldset">, "children" | "defaultValue">',
     )
   })
 
@@ -2523,7 +2523,7 @@ describe("toTypes", () => {
       },
     )
     expect(vue).toContain(
-      'export type Props = BaseProps & { for?: IntrinsicElementAttributes["label"]["for"]; id?: IntrinsicElementAttributes["label"]["id"] }',
+      'export type Props = BaseProps & { for?: IntrinsicElementAttributes["label"]["for"] | undefined; id?: IntrinsicElementAttributes["label"]["id"] | undefined }',
     )
     expect(vue).toContain(
       'import type { IntrinsicElementAttributes } from "vue"',
@@ -2557,7 +2557,7 @@ describe("toTypes", () => {
       'type?: ComponentProps<"input">["type"] | "numeric"',
     )
     expect(vue).toContain(
-      'export type Props = BaseProps & {\n  type?: IntrinsicElementAttributes["input"]["type"] | "numeric"\n} & { id?: IntrinsicElementAttributes["input"]["id"] }',
+      'export type Props = BaseProps & {\n  type?: IntrinsicElementAttributes["input"]["type"] | "numeric"\n} & { id?: IntrinsicElementAttributes["input"]["id"] | undefined }',
     )
   })
 
@@ -2571,7 +2571,7 @@ describe("toTypes", () => {
       { Sample: { slots: ["default"] } },
     )
     expect(react).toContain(
-      'Without<Base.Props, "for"> & { htmlFor?: Base.Props["for"] }',
+      'Without<Base.Props, "for"> & { htmlFor?: Base.Props["for"] | undefined }',
     )
     expect(svelte).toContain("Base.Props & SvelteHTMLElements")
   })
@@ -2605,7 +2605,7 @@ describe("toTypes", () => {
     )
     expect(types.vue).toContain("export type Slots = DefaultSlots")
     expect(types.vue).toContain(
-      "export type SampleTagSlots = { end?: Slot; label?: Slot; top?: Slot }",
+      "export type SampleTagSlots = { end?: Slot | undefined; label?: Slot | undefined; top?: Slot | undefined }",
     )
   })
 
@@ -2629,10 +2629,10 @@ describe("toTypes", () => {
       },
     )
     expect(react).toContain(
-      'export type Props = Base.Props & { defaultValue?: string; onValueChange?: (value: string) => void; value?: string } & Omit<ComponentProps<"div">, "defaultValue">',
+      'export type Props = Base.Props & { defaultValue?: string | undefined; onValueChange?: ((value: string) => void) | undefined; value?: string | undefined } & Omit<ComponentProps<"div">, "defaultValue">',
     )
     expect(solid).toContain(
-      'export type Props = Base.Props & { defaultValue?: string; onValueChange?: (value: string) => void; value?: string } & Omit<ComponentProps<"div">, "defaultValue">',
+      'export type Props = Base.Props & { defaultValue?: string | undefined; onValueChange?: ((value: string) => void) | undefined; value?: string | undefined } & Omit<ComponentProps<"div">, "defaultValue">',
     )
     expect(svelte).toContain(
       'export type Props = Base.Props & { value?: string } & SvelteHTMLElements["div"]\n',
@@ -2661,10 +2661,10 @@ describe("toTypes", () => {
       },
     )
     expect(react).toContain(
-      'export type Props = Base.Props &\n  Base.Selection<{ defaultValue?: string; onValueChange?: (value: string) => void; value?: string }, { defaultValue?: string[]; onValueChange?: (value: string[]) => void; value?: string[] }> &\n  Omit<ComponentProps<"div">, "defaultValue" | "size">',
+      'export type Props = Base.Props &\n  Base.Selection<{ defaultValue?: string | undefined; onValueChange?: ((value: string) => void) | undefined; value?: string | undefined }, { defaultValue?: string[] | undefined; onValueChange?: ((value: string[]) => void) | undefined; value?: string[] | undefined }> &\n  Omit<ComponentProps<"div">, "defaultValue" | "size">',
     )
     expect(solid).toContain(
-      'export type Props = Base.Props &\n  Base.Selection<{ defaultValue?: string; onValueChange?: (value: string) => void; value?: string }, { defaultValue?: string[]; onValueChange?: (value: string[]) => void; value?: string[] }> &\n  Omit<ComponentProps<"div">, "defaultValue" | "size">',
+      'export type Props = Base.Props &\n  Base.Selection<{ defaultValue?: string | undefined; onValueChange?: ((value: string) => void) | undefined; value?: string | undefined }, { defaultValue?: string[] | undefined; onValueChange?: ((value: string[]) => void) | undefined; value?: string[] | undefined }> &\n  Omit<ComponentProps<"div">, "defaultValue" | "size">',
     )
     expect(vue).toContain("export type Props = BaseProps\n")
   })
@@ -2688,7 +2688,7 @@ describe("toTypes", () => {
       },
     )
     expect(svelte).toContain(
-      'export type Props = Base.Props & Omit<SvelteHTMLElements["div"], "checked" | "group"> & { checked?: boolean; group?: (string | number)[] }',
+      'export type Props = Base.Props & Omit<SvelteHTMLElements["div"], "checked" | "group"> & { checked?: boolean | undefined; group?: (string | number)[] | undefined }',
     )
     expect(react).toContain(
       'export type Props = Base.Props & ComponentProps<"div">\n',
@@ -2719,7 +2719,7 @@ describe("toTypes", () => {
       { Sample: { slots: ["default"] } },
     )
     expect(vue).toContain(
-      'export type Props = BaseProps & { as?: "div" | "fieldset" }',
+      'export type Props = BaseProps & { as?: "div" | "fieldset" | undefined }',
     )
   })
 
@@ -2743,7 +2743,7 @@ describe("toTypes", () => {
     )
     expect(types.vue).toContain('import type { Slot } from "vue"')
     expect(types.vue).toContain(
-      "export type Slots = { end?: Slot } & DefaultSlots",
+      "export type Slots = { end?: Slot | undefined } & DefaultSlots",
     )
   })
 
@@ -2756,13 +2756,13 @@ describe("toTypes", () => {
       { Sample: { slots: ["default"] } },
     )
     expect(types.react).toContain(
-      'export type Props = Base.Props & { onClose?: (event: Base.Events["close"]) => void } & ComponentProps<"div">',
+      'export type Props = Base.Props & { onClose?: ((event: Base.Events["close"]) => void) | undefined } & ComponentProps<"div">',
     )
     expect(types.solid).toContain(
-      'export type Props = Base.Props & { onClose?: (event: Base.Events["close"]) => void } & ComponentProps<"div">',
+      'export type Props = Base.Props & { onClose?: ((event: Base.Events["close"]) => void) | undefined } & ComponentProps<"div">',
     )
     expect(types.svelte).toContain(
-      'export type Props = Base.Props & { onclose?: (event: Base.Events["close"]) => void } & SvelteHTMLElements["div"]',
+      'export type Props = Base.Props & { onclose?: ((event: Base.Events["close"]) => void) | undefined } & SvelteHTMLElements["div"]',
     )
     expect(types.vue).toContain(
       'import type {\n  Events as BaseEvents,\n  Props as BaseProps,\n} from "./types"',
@@ -2781,10 +2781,10 @@ describe("toTypes", () => {
       { Sample: { customTag: "opui-sample", slots: ["default"] } },
     )
     expect(svelte).toContain(
-      'export type Props = Base.Props & { onclose?: (event: Base.Events["close"]) => void } & Omit<SvelteHTMLElements["opui-sample"], "onclose">',
+      'export type Props = Base.Props & { onclose?: ((event: Base.Events["close"]) => void) | undefined } & Omit<SvelteHTMLElements["opui-sample"], "onclose">',
     )
     expect(solid).toContain(
-      'export type Props = Base.Props & { onClose?: (event: Base.Events["close"]) => void } & Omit<ComponentProps<"opui-sample">, "onClose">',
+      'export type Props = Base.Props & { onClose?: ((event: Base.Events["close"]) => void) | undefined } & Omit<ComponentProps<"opui-sample">, "onClose">',
     )
   })
 

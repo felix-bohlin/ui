@@ -17,4 +17,4 @@ export type Props = BaseProps
 
 export type Slots = DefaultSlots
 
-export type AccordionSummarySlots = { marker?: Slot } & DefaultSlots
+export type AccordionSummarySlots = { marker?: Slot | undefined } & DefaultSlots

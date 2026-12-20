@@ -3,7 +3,13 @@ import type { HTMLAttributes } from "astro/types"
 
 export type Props = Base.Props &
   (
-    | ({ as?: never; href?: never } & HTMLAttributes<"li">)
-    | ({ as?: "a"; href: string } & Omit<HTMLAttributes<"a">, "type">)
+    | ({
+        as?: undefined
+        href?: undefined
+      } & HTMLAttributes<"li">)
+    | ({ as?: "a" | undefined; href: string } & Omit<
+        HTMLAttributes<"a">,
+        "type"
+      >)
     | ({ as: "button" } & HTMLAttributes<"button">)
   )

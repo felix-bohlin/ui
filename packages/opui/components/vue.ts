@@ -10,7 +10,7 @@ import {
 } from "vue"
 
 export type DefaultSlots = {
-  default?: Slot
+  default?: Slot | undefined
 }
 
 export type CheckboxValue<Model> =
@@ -21,8 +21,8 @@ export type CheckboxValue<Model> =
 export type ModelEmits<Model> = { "update:modelValue": [value: Model] }
 
 export type ModelProps<Model> = {
-  modelModifiers?: Partial<Record<string, true>>
-  modelValue?: Model
+  modelModifiers?: Partial<Record<string, true>> | undefined
+  modelValue?: Model | undefined
 }
 
 export type RadioValue<Model> =

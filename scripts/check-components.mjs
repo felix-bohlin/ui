@@ -418,6 +418,43 @@ export const checkSortedKeys = (file, source) => {
   return problems
 }
 
+const UNDEFINED_TYPES = new Set([
+  ts.SyntaxKind.AnyKeyword,
+  ts.SyntaxKind.UndefinedKeyword,
+  ts.SyntaxKind.UnknownKeyword,
+])
+
+const takesUndefined = (type) =>
+  !type ||
+  UNDEFINED_TYPES.has(type.kind) ||
+  (ts.isParenthesizedTypeNode(type) && takesUndefined(type.type)) ||
+  (ts.isUnionTypeNode(type) && type.types.some(takesUndefined)) ||
+  (ts.isTypeReferenceNode(type) &&
+    type.typeName.getText() === "RemoveAttribute")
+
+export const checkOptionalUndefined = (file, source) => {
+  const problems = []
+  const visit = (node) => {
+    if (
+      ts.isPropertySignature(node) &&
+      node.questionToken &&
+      !takesUndefined(node.type)
+    ) {
+      const owner = ts.isInterfaceDeclaration(node.parent)
+        ? node.parent.name.text
+        : typeLabel(node.parent)
+      const name = keyName(node.name)
+      const type = node.type.getText()
+      problems.push(
+        `${owner} has an optional ${name} that doesn't take undefined: write \`${name}?: ${ts.isFunctionTypeNode(node.type) || ts.isConditionalTypeNode(node.type) ? `(${type})` : type} | undefined\`, so a caller can pass a value that may be undefined, such as the props a wrapper passes on, under exactOptionalPropertyTypes`,
+      )
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(parse(file, source))
+  return problems
+}
+
 const isPropsSource = (node) =>
   (ts.isAsExpression(node) ? node.expression : node).getText() ===
     "Astro.props" ||
@@ -1369,6 +1406,7 @@ const main = async () => {
       sources.set(file, source)
 
       if (/^types.*\.ts$/.test(file)) {
+        reportAll(path, checkOptionalUndefined(path, source))
         reportAll(path, checkSortedKeys(path, source))
         reportAll(path, checkTypeNames(path, source, parts))
       }
@@ -1598,6 +1636,16 @@ const main = async () => {
       (item, index) =>
         index > 0 && list[index - 1].localeCompare(item, "en") > 0,
     )
+
+  for (const framework of SOURCE_FRAMEWORK_IDS) {
+    for (const path of [
+      join(componentsDir, `${framework}.ts`),
+      join(root, "packages/opui", framework, "elements.ts"),
+    ]) {
+      const source = await readFile(path, "utf-8").catch(() => undefined)
+      if (source) reportAll(path, checkOptionalUndefined(path, source))
+    }
+  }
 
   for (const [framework, source] of Object.entries(barrels)) {
     const barrel = join(root, "packages/opui", framework, "index.ts")

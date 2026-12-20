@@ -9,7 +9,7 @@ import { act, createElement } from "react"
 import { createRoot } from "react-dom/client"
 import { describe, expect, test, vi } from "vitest"
 import { createRenderer, defineComponent, h, nextTick, ref } from "vue"
-import { compileTemplate } from "vue/compiler-sfc"
+import { compileScript, compileTemplate, parse } from "vue/compiler-sfc"
 import BooleanSpread from "./fixtures/BooleanSpread.astro"
 import EmptyUnknown from "./fixtures/EmptyUnknown.astro"
 import UndefinedSpread from "./fixtures/UndefinedSpread.astro"
@@ -255,6 +255,22 @@ describe("tooling bugs the generator and the components work around", () => {
         "the Vue callout in src/docs/components/partials/VueTrueValueCallout.astro and its uses on the Checkbox, Switch and Toggle pages, which warn that a true-value model renders checked on the server (vuejs/core#15973)",
       ),
     ).toContain(" checked")
+  })
+
+  test("Vue's compiler gives an optional prop whose type takes undefined no runtime type", () => {
+    const { content } = compileScript(
+      parse(
+        '<script setup lang="ts">\ndefineProps<{ round?: boolean | undefined; size?: "small" | "large" | undefined }>()\n</script>\n',
+        { filename: "Child.vue" },
+      ).descriptor,
+      { id: "child" },
+    )
+    expect(
+      content,
+      "fixed upstream: Vue checks the type of an optional prop that takes undefined, so remove this entry and vue-optional-prop-runtime-type in src/upstream/vue.ts",
+    ).toMatch(
+      /round: \{ type: Boolean, required: false, skipCheck: true \},\s*size: \{ type: null, required: false \}/,
+    )
   })
 
   test("Astro's dev CSS collector compiles the files behind ?raw imports", () => {

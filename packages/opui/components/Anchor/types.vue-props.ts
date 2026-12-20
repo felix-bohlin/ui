@@ -6,12 +6,13 @@ import type {
 } from "./types"
 
 export type AnchorContentProps = BaseAnchorContentProps & {
-  as?: "div" | "span"
+  as?: "div" | "span" | undefined
   id?:
     | IntrinsicElementAttributes["div"]["id"]
     | IntrinsicElementAttributes["span"]["id"]
+    | undefined
 }
 
-export type Props = BaseProps & { as?: "div" | "span" }
+export type Props = BaseProps & { as?: "div" | "span" | undefined }
 
 export type Slots = DefaultSlots

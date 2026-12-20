@@ -8,7 +8,7 @@ import type {
 export type AvatarGroupProps = Omit<
   BaseAvatarGroupProps,
   "aria-label" | "aria-labelledby"
-> & { role?: IntrinsicElementAttributes["div"]["role"] }
+> & { role?: IntrinsicElementAttributes["div"]["role"] | undefined }
 
 export type Props = BaseProps<Component>
 

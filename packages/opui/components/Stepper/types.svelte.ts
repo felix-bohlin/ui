@@ -5,7 +5,7 @@ import type { Snippet } from "svelte"
 type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
 export type Props = Omit<Base.Props, "items"> & {
-  items?: StepperItemProps[]
+  items?: StepperItemProps[] | undefined
 } & SvelteHTMLElements["ol"]
 
 export type StepperItemProps = Without<

@@ -1,17 +1,17 @@
 export type BreadcrumbItemProps = {
-  current?: boolean
-  href?: string
-  label?: string
+  current?: boolean | undefined
+  href?: string | undefined
+  label?: string | undefined
 }
 
 export type BreadcrumbItemData = {
-  current?: boolean
-  href?: string
+  current?: boolean | undefined
+  href?: string | undefined
   label: string
 }
 
 export type Props = {
-  size?: "small" | "medium"
+  size?: "small" | "medium" | undefined
 } & ({ "aria-label": string } | { "aria-labelledby": string }) &
   (
     | {
@@ -20,21 +20,21 @@ export type Props = {
         overflow: "menu"
       }
     | {
-        items?: never
-        menuLabel?: never
+        items?: undefined
+        menuLabel?: undefined
         overflow: "menu"
       }
     | {
-        items?: BreadcrumbItemData[]
-        menuLabel?: never
-        overflow?: "scroll" | "shrink" | "wrap"
+        items?: BreadcrumbItemData[] | undefined
+        menuLabel?: undefined
+        overflow?: "scroll" | "shrink" | "wrap" | undefined
       }
   )
 
 export type Slots<S> = {
-  separator?: S
+  separator?: S | undefined
 }
 
 export type BreadcrumbItemSlots<S> = {
-  separator?: S
+  separator?: S | undefined
 }

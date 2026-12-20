@@ -1,23 +1,23 @@
 export type TimelineItemProps = {
-  color?: "critical" | "info" | "neutral" | "success" | "warning"
-  current?: boolean | "date" | "step" | "time"
-  datetime?: string
-  headingLevel?: 2 | 3 | 4 | 5 | 6
-  label?: string
-  time?: string
+  color?: "critical" | "info" | "neutral" | "success" | "warning" | undefined
+  current?: boolean | "date" | "step" | "time" | undefined
+  datetime?: string | undefined
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
+  label?: string | undefined
+  time?: string | undefined
 }
 
 export type TimelineItemData = TimelineItemProps & {
-  description?: string
+  description?: string | undefined
 }
 
 export type Props = {
-  items?: TimelineItemData[]
-  size?: "small" | "medium"
-  tracked?: boolean
+  items?: TimelineItemData[] | undefined
+  size?: "small" | "medium" | undefined
+  tracked?: boolean | undefined
 }
 
 export type TimelineItemSlots<S> = {
-  label?: string | S
-  marker?: S
+  label?: string | S | undefined
+  marker?: S | undefined
 }

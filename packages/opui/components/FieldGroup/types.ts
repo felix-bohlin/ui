@@ -1,3 +1,3 @@
 export type Props = {
-  orientation?: "auto" | "horizontal" | "vertical"
+  orientation?: "auto" | "horizontal" | "vertical" | undefined
 }

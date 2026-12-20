@@ -5,11 +5,11 @@ import type { Props as BaseProps } from "./types"
 export type Props = BaseProps
 
 export type Slots = {
-  bottom?: Slot
-  end?: Slot
-  "end-text"?: Slot
-  label?: Slot
-  start?: Slot
-  "start-text"?: Slot
-  top?: Slot
+  bottom?: Slot | undefined
+  end?: Slot | undefined
+  "end-text"?: Slot | undefined
+  label?: Slot | undefined
+  start?: Slot | undefined
+  "start-text"?: Slot | undefined
+  top?: Slot | undefined
 } & DefaultSlots

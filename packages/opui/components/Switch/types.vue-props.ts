@@ -11,17 +11,18 @@ export type Props = BaseProps
 
 export type PropsWithModel<
   Model extends SwitchModel | undefined = SwitchModel | undefined,
-> = Props & ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> }
+> = Props &
+  ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> | undefined }
 
 export type SwitchInputProps = BaseSwitchInputProps
 
 export type SwitchInputPropsWithModel<
   Model extends SwitchModel | undefined = SwitchModel | undefined,
 > = SwitchInputProps &
-  ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> }
+  ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> | undefined }
 
 export type Slots = {
-  "end-text"?: Slot
-  "icon-checked"?: Slot
-  "icon-unchecked"?: Slot
+  "end-text"?: Slot | undefined
+  "icon-checked"?: Slot | undefined
+  "icon-unchecked"?: Slot | undefined
 } & DefaultSlots

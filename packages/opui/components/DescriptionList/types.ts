@@ -1,8 +1,8 @@
 export type Props = {
-  leader?: "dotted" | "solid"
-  orientation?: "auto" | "horizontal" | "vertical"
+  leader?: "dotted" | "solid" | undefined
+  orientation?: "auto" | "horizontal" | "vertical" | undefined
 }
 
 export type DescriptionListItemProps = {
-  total?: boolean
+  total?: boolean | undefined
 }

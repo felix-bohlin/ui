@@ -37,6 +37,44 @@ export const vue = [
   },
   {
     actual:
+      "No warning. `Child` compiles to `size: { type: null, required: false }`, so Vue checks no type.",
+    expected:
+      '`[Vue warn]: Invalid prop: type check failed for prop "size". Expected String with value "1", got Number with value 1.`, as without `| undefined`, where `Child` compiles to `size: { type: String, required: false }`.',
+    fix: "In `inferRuntimeType` (`packages/compiler-sfc/src/script/resolveType.ts`), give `TSUndefinedKeyword` no runtime type, so a union keeps the types of its other members: an optional prop already passes the check when it's `undefined`. Today it falls through to `Unknown`, which turns a union into `type: null`, or adds `skipCheck: true` next to `Boolean` or `Function`.",
+    id: "vue-optional-prop-runtime-type",
+    impact:
+      "A component library that types its optional props `T | undefined`, as the element types of `@vue/runtime-dom` do, so that a wrapper can pass on a prop that may be `undefined` with `exactOptionalPropertyTypes`, loses the development warning for a value of the wrong type on every one of them.",
+    issues: [],
+    project: "Vue",
+    search: [
+      "defineProps undefined union type null",
+      "exactOptionalPropertyTypes runtime prop type",
+      "skipCheck undefined",
+      "TSUndefinedKeyword",
+    ],
+    seenIn:
+      "vue 3.5.46; still on the main and minor branches, which have no case for `TSUndefinedKeyword`",
+    status: "to file",
+    steps: [
+      "Open the [Vue SFC Playground](https://play.vuejs.org/) and add the test case's two files.",
+      'Open the console, and compare with `size?: "small" | "large"` in `Child.vue`.',
+    ],
+    summary:
+      '`defineProps<{ size?: "small" | "large" | undefined }>()` compiles to `size: { type: null, required: false }`, where `size?: "small" | "large"` compiles to `type: String`. The compiler infers no runtime type for `undefined` and gives up on the whole union, so a number passed to `size` gets no warning in development. With `boolean | undefined` it keeps `Boolean` and adds `skipCheck: true`.',
+    title: "An optional prop typed T | undefined gets no runtime type check",
+    tracker: {
+      kind: "github",
+      newIssue: "https://new-issue.vuejs.org/?repo=vuejs/core",
+      repo: "vuejs/core",
+    },
+    tracks: {
+      test: "Vue's compiler gives an optional prop whose type takes undefined no runtime type",
+    },
+    workaround:
+      "None: the Vue components keep `| undefined` on their optional props, which a wrapper needs with `exactOptionalPropertyTypes`, and go without the warning for those props until a release has the fix. `tests/unit/framework-diagnostics.test.ts` checks the warning with `Field`'s required `for`.",
+  },
+  {
+    actual:
       "Two warnings: `<button> cannot be child of <select>` and `<div> cannot be child of <select>`.",
     comment:
       "Still seeing this in 3.5.47. A component that writes the customizable select markup (`appearance: base-select`) gets two warnings whenever the dev server compiles it, also when no page renders it, because the compiler checks the template when it compiles it:\n\n```\n[Vue warn]: <button> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n[Vue warn]: <div> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n```\n\nWe ship such a Select in a component library. The package ships its Vue components compiled, so apps that install it don't see the warnings, but the library's own docs site, which compiles the `.vue` sources in its Vite dev server, prints both on every start, and so does any app that writes this markup in its own SFC.\n\nThe HTML spec now allows this content model (https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element: an optional leading `button`, then `option`, `optgroup`, `hr` and `div`, plus script-supporting elements), and the HTML parser that ships with the customizable select keeps the `button` and the `div` inside the `select`, so there is no hydration mismatch in the browsers that render it. Production builds don't warn.\n\n#13720 updates `onlyValidChildren.select` to that content model; it would remove both warnings here. Is anything blocking it?",

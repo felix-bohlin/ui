@@ -1,18 +1,18 @@
 export type Props = {
-  density?: "dense" | "normal" | "spacious"
-  flush?: boolean
-  overflow?: "scroll" | "wrap"
-  stickyHeader?: boolean
+  density?: "dense" | "normal" | "spacious" | undefined
+  flush?: boolean | undefined
+  overflow?: "scroll" | "wrap" | undefined
+  stickyHeader?: boolean | undefined
 }
 
 export type TableCellProps = {
-  numeric?: boolean
+  numeric?: boolean | undefined
 }
 
 export type TableColumnProps = {
-  width?: string
+  width?: string | undefined
 }
 
 export type TableHeaderCellProps = TableCellProps & {
-  sortable?: boolean
+  sortable?: boolean | undefined
 }

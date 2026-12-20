@@ -11,8 +11,14 @@ export type Props<Link extends Component<any> = Component<any>> = (Without<
 > &
   Base.Slots<JSX.Element> &
   (
-    | ({ as?: never; href?: never } & ComponentProps<"li">)
-    | ({ as?: "a" | Link; href: string } & Omit<ComponentProps<"a">, "type">)
+    | ({
+        as?: undefined
+        href?: undefined
+      } & ComponentProps<"li">)
+    | ({ as?: "a" | Link | undefined; href: string } & Omit<
+        ComponentProps<"a">,
+        "type"
+      >)
     | ({ as: "button" } & ComponentProps<"button">)
   )) &
   LinkProps<Link>

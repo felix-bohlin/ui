@@ -4,5 +4,5 @@ import type { ComponentProps } from "react"
 export type Props = Base.Props &
   (
     | ({ as: "ol" } & ComponentProps<"ol">)
-    | ({ as?: "ul" } & ComponentProps<"ul">)
+    | ({ as?: "ul" | undefined } & ComponentProps<"ul">)
   )

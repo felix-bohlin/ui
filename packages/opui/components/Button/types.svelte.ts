@@ -5,11 +5,11 @@ import type { Snippet } from "svelte"
 export type Props =
   | (Base.Props &
       Base.Slots<Snippet> & {
-        as?: "button"
-        href?: never
+        as?: "button" | undefined
+        href?: undefined
       } & SvelteHTMLElements["button"])
   | (Base.Props &
       Base.Slots<Snippet> & {
-        as?: "a"
+        as?: "a" | undefined
         href: string
       } & SvelteHTMLElements["a"])

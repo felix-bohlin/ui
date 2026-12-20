@@ -37,6 +37,7 @@ import {
   checkReactProps,
   checkRest,
   checkSolidProps,
+  checkOptionalUndefined,
   checkSortedKeys,
   checkTypeNames,
   checkTypesImport,
@@ -971,6 +972,30 @@ describe("check-components", () => {
     expect(checkIndexSignature("type Props = {\n  label: string\n}")).toEqual(
       [],
     )
+  })
+
+  test("an optional prop takes undefined", () => {
+    expect(
+      checkOptionalUndefined(
+        "types.ts",
+        "export type Props = { label?: string; onChange?: (value: string) => void }",
+      ),
+    ).toEqual([
+      "Props has an optional label that doesn't take undefined: write `label?: string | undefined`, so a caller can pass a value that may be undefined, such as the props a wrapper passes on, under exactOptionalPropertyTypes",
+      "Props has an optional onChange that doesn't take undefined: write `onChange?: ((value: string) => void) | undefined`, so a caller can pass a value that may be undefined, such as the props a wrapper passes on, under exactOptionalPropertyTypes",
+    ])
+    expect(
+      checkOptionalUndefined(
+        "elements.ts",
+        "interface Attributes { label?: string | undefined; onSort?: Handler }",
+      ),
+    ).toEqual([expect.stringMatching(/^Attributes has an optional onSort/)])
+    expect(
+      checkOptionalUndefined(
+        "types.ts",
+        "export type Props = { href?: undefined; label?: string | undefined; onChange?: ((value: string) => void) | undefined; size: string; title?: string | RemoveAttribute; value?: unknown }",
+      ),
+    ).toEqual([])
   })
 
   test("type keys are sorted", () => {

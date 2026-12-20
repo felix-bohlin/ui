@@ -1,22 +1,22 @@
 export type Props = {
-  align?: "start" | "center"
-  aspectRatio?: number | string
-  buttons?: "inside" | "none" | "outside"
-  itemsPerView?: number
-  nextLabel?: string
-  orientation?: "horizontal" | "vertical"
-  peek?: boolean
-  persistentButtons?: boolean
-  previousLabel?: string
-  stretch?: boolean
+  align?: "start" | "center" | undefined
+  aspectRatio?: number | string | undefined
+  buttons?: "inside" | "none" | "outside" | undefined
+  itemsPerView?: number | undefined
+  nextLabel?: string | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  peek?: boolean | undefined
+  persistentButtons?: boolean | undefined
+  previousLabel?: string | undefined
+  stretch?: boolean | undefined
 } & ({ "aria-label": string } | { "aria-labelledby": string }) &
   (
     | {
-        markerLabel?: string
+        markerLabel?: string | undefined
         markers: boolean
       }
     | {
-        markerLabel?: never
-        markers?: never
+        markerLabel?: undefined
+        markers?: undefined
       }
   )

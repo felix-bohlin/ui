@@ -5,9 +5,12 @@ import type { LinkProps } from "../react"
 export type Props<Link extends ComponentType<any> = ComponentType<any>> =
   (Base.Props<Link> &
     (
-      | ({ as?: "div"; href?: never } & ComponentProps<"div">)
+      | ({
+          as?: "div" | undefined
+          href?: undefined
+        } & ComponentProps<"div">)
       | ({ as: "button" } & ComponentProps<"button"> & Base.Named)
-      | ({ as?: "a" | Link } & ComponentProps<"a"> & Base.Named)
+      | ({ as?: "a" | Link | undefined } & ComponentProps<"a"> & Base.Named)
     )) &
     LinkProps<Link>
 

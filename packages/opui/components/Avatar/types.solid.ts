@@ -6,9 +6,13 @@ import type { LinkProps } from "../solid"
 export type Props<Link extends Component<any> = Component<any>> =
   (Base.Props<Link> &
     (
-      | ({ as?: "div"; href?: never } & ComponentProps<"div">)
+      | ({
+          as?: "div" | undefined
+          href?: undefined
+        } & ComponentProps<"div">)
       | ({ as: "button" } & ComponentProps<"button"> & Base.Named)
-      | ({ as?: "a" | Link } & Omit<ComponentProps<"a">, "shape"> & Base.Named)
+      | ({ as?: "a" | Link | undefined } & Omit<ComponentProps<"a">, "shape"> &
+          Base.Named)
     )) &
     LinkProps<Link>
 

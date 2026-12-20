@@ -13,7 +13,7 @@ export type MenuItem =
       >)
 
 export type Props = Omit<BaseProps, "items"> & {
-  items?: MenuItem[]
+  items?: MenuItem[] | undefined
 }
 
-export type Slots = { "icon-checked"?: Slot } & DefaultSlots
+export type Slots = { "icon-checked"?: Slot | undefined } & DefaultSlots

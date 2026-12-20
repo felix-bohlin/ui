@@ -1,24 +1,24 @@
 export type Props<Link = never> = {
-  label?: string
-  shape?: "circle" | "rounded" | "squared" | "squircle"
-  size?: "x-small" | "small" | "medium" | "large"
-  src?: string
-  variant?: "filled" | "outlined" | "tonal"
+  label?: string | undefined
+  shape?: "circle" | "rounded" | "squared" | "squircle" | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
+  src?: string | undefined
+  variant?: "filled" | "outlined" | "tonal" | undefined
 } & (
   | {
-      as?: "div"
-      disabled?: never
-      href?: never
+      as?: "div" | undefined
+      disabled?: undefined
+      href?: undefined
     }
   | {
-      as?: "a" | Link
-      disabled?: boolean
+      as?: "a" | Link | undefined
+      disabled?: boolean | undefined
       href: string
     }
   | {
       as: "button"
-      disabled?: boolean
-      href?: never
+      disabled?: boolean | undefined
+      href?: undefined
     }
 )
 

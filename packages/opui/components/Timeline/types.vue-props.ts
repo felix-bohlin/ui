@@ -11,4 +11,7 @@ export type TimelineItemProps = BaseTimelineItemProps
 
 export type Slots = DefaultSlots
 
-export type TimelineItemSlots = { label?: Slot; marker?: Slot } & DefaultSlots
+export type TimelineItemSlots = {
+  label?: Slot | undefined
+  marker?: Slot | undefined
+} & DefaultSlots

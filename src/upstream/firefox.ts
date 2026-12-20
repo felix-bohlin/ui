@@ -5,11 +5,12 @@ const seenIn = "Playwright's Firefox 155.0 (Playwright 1.63.0)"
 export const firefox = [
   {
     actual:
-      "A second line follows, `navigate: downloadRequest null`, though the page stays where it is.",
-    expected: 'One line: `navigate: downloadRequest "export.csv"`.',
+      "A second line follows: `navigate: downloadRequest null`. The page stays where it is.",
+    context:
+      "Its Drawer component closes when the page navigates, but stays open when a link starts a download. It tells the two apart with the `downloadRequest` of the `navigate` event. In Firefox, the second event closes the drawer on a download too.",
+    expected:
+      'The console shows one line: `navigate: downloadRequest "export.csv"`.',
     id: "firefox-download-navigate",
-    impact:
-      "opui's Drawer closes on a navigation and stays open on a download, which it tells apart by `downloadRequest`. In Firefox the second event closes it on a download too.",
     issues: [],
     project: "Firefox",
     search: [
@@ -21,13 +22,14 @@ export const firefox = [
     status: "to file",
     steps: [
       "Open the test case.",
-      "Click Export, and cancel the download if Firefox asks.",
+      "Click **Export**.",
+      "If Firefox asks about the download, cancel it.",
       "Read the console.",
     ],
     summary:
-      'Clicking `<a download="export.csv" href="data:text/csv,a%2Cb">` fires a `navigate` event whose `downloadRequest` is `"export.csv"`, as the HTML spec says, then a second `navigate` event whose `downloadRequest` is `null`, though the page doesn\'t navigate. Chromium and WebKit fire only the first. A script that reads a `navigate` event without `downloadRequest` as a navigation, to close a menu or a drawer, acts on a download.',
+      'Clicking `<a download="export.csv" href="data:text/csv,a%2Cb">` fires a `navigate` event with `downloadRequest` set to `"export.csv"`, as the HTML spec says. Then Firefox fires a second `navigate` event with `downloadRequest` set to `null`. The page doesn\'t navigate. Chromium and WebKit fire only the first event. A script that closes a menu or a drawer on a `navigate` event without `downloadRequest` then closes it on a download.',
     title:
-      "A link with download fires a second navigate event, without downloadRequest, though the page doesn't navigate",
+      "A download link fires a second navigate event with downloadRequest null",
     tracker: { component: "DOM: Navigation", kind: "bugzilla" },
     tracks: { engineBug: "FIREFOX_DOWNLOAD_NAVIGATE" },
     workaround:
@@ -35,12 +37,12 @@ export const firefox = [
   },
   {
     actual:
-      "The popover lands to the side of the button: the console's right edge reads hundreds of pixels (-449px).",
+      "The popover opens far to the side of the button. The console shows a right edge of hundreds of pixels, such as `right edge: -449px`.",
+    context:
+      "Its Menu, Tooltip and Anchor components place popovers with the `self-` keywords of `position-area`. In Firefox, a right-to-left menu in a left-to-right page opens far from its button, and its submenu goes off screen.",
     expected:
-      "The popover opens right below the button, with its right edge at the button's right edge: the console reads 0px and 0px.",
+      "The popover opens right below the button. Its right edge lines up with the button's right edge. The console reads `below: 0px, right edge: 0px`.",
     id: "firefox-self-rtl",
-    impact:
-      "opui's Menu, Tooltip and Anchor use these keywords, so in Firefox a right-to-left menu in a left-to-right page opens far from its button and its submenu leaves the viewport.",
     issues: [
       {
         href: "https://bugzilla.mozilla.org/show_bug.cgi?id=2050613",
@@ -59,11 +61,15 @@ export const firefox = [
     ],
     seenIn,
     status: "to file",
-    steps: ["Open the test case.", "Click Open.", "Read the console line."],
+    steps: [
+      "Open the test case.",
+      "Click **Open**.",
+      "Read the line in the console.",
+    ],
     summary:
-      "A popover with `position-area: self-block-end span-self-inline-end` sits in a `dir=\"rtl\"` block of a left-to-right page and is anchored to its invoker button. The `self-` keywords follow the positioned element's own direction, so the right-to-left popover should open right below the button with its right edge at the button's right edge. Chromium and WebKit place it there. Firefox puts it far to the side. WPT's `position-area-ambiguous-self.html` covers the `self-` keywords under `direction: rtl`.",
+      "A popover sits in a `dir=\"rtl\"` block of a left-to-right page. Its invoker button anchors it, and it has `position-area: self-block-end span-self-inline-end`. The `self-` keywords follow the popover's own direction, which is right-to-left. So the popover should open right below the button, with its right edge at the button's right edge. Chromium and WebKit place it there. Firefox puts it far to the side. WPT's `position-area-ambiguous-self.html` covers the `self-` keywords under `direction: rtl`.",
     title:
-      "position-area self- keywords resolve toward the wrong inline side in a dir=rtl element inside a dir=ltr page",
+      "position-area self- keywords put a dir=rtl popover on the wrong side in a dir=ltr page",
     tracker: { component: "Layout: Positioned", kind: "bugzilla" },
     tracks: { engineBug: "FIREFOX_SELF_RTL" },
     workaround:
@@ -71,12 +77,12 @@ export const firefox = [
   },
   {
     actual:
-      '`below: 0px` and no animations, but the computed opacity is a value between 0 and 1 from partway through the fade (0.218 in one run), and it stays there. With `padding-block-start: 200px` on `.center`, so no fallback applies, it reads `"1"`.',
+      "The console reads `below: 0px` and 0 animations. But the computed opacity is a value from the middle of the fade, such as `computed opacity: 0.218`, and it stays there. With `padding-block-start: 200px` on `.center`, no fallback applies, and the opacity reads `1`.",
+    context:
+      "Its Tooltip fades in when the pointer is over its button, and moves below the button when there is no room above. In Firefox, a script that reads the tooltip's opacity after that gets a value from the middle of the fade (between 0.09 and 0.99). Contrast checks and tests that wait for the tooltip to show then fail in Firefox only.",
     expected:
-      'The console reads `below: 0px` (the fallback moved the popover under the button), a computed opacity of `"1"`, the opacity it paints, and 0 animations.',
+      "The console reads `below: 0px, computed opacity: 1, animations: 0`. The fallback moved the popover under the button, and the computed opacity matches the opacity it paints.",
     id: "firefox-stale-fallback-opacity",
-    impact:
-      "Scripts that read the opacity get it wrong: the axe contrast checks and the opacity waits on five tooltips of opui's overlays stress page fail in Firefox only, with readings between 0.09 and 0.99.",
     issues: [],
     project: "Firefox",
     search: [
@@ -88,13 +94,14 @@ export const firefox = [
     status: "to file",
     steps: [
       "Open the test case.",
-      "Move the pointer onto Open and keep it there for a second. The script opens the popover 50 ms after the pointer enters the button, so the hover rule starts the fade first.",
-      "Read the console line.",
+      "Move the pointer onto **Open**.",
+      "Keep it there for a second. The script opens the popover 50 ms after the pointer enters the button, so the hover rule starts the fade first.",
+      "Read the line in the console.",
     ],
     summary:
-      'A `popover="hint"` with an opacity transition starts fading in from a `:hover` rule on its wrapper (`display: block; opacity: 1`, with `@starting-style`), then opens with `showPopover()`, and `position-try-fallbacks: flip-block` moves it below its anchor because it doesn\'t fit above. After the transition ends, `getComputedStyle()` keeps returning an opacity from partway through the fade, while the popover paints fully opaque and `getAnimations()` is empty. Each part alone reads `1`: the hover fade, the opening and the fallback. Chromium and WebKit read `1`.',
+      'A `popover="hint"` has an opacity transition. A `:hover` rule on its wrapper starts the fade-in (`display: block; opacity: 1`, with `@starting-style`). Then `showPopover()` opens it. It doesn\'t fit above its anchor, so `position-try-fallbacks: flip-block` moves it below. After the transition ends, `getComputedStyle()` still returns an opacity from the middle of the fade. The popover paints fully opaque, and `getAnimations()` is empty. Each part alone reads `1`: the hover fade, the opening and the fallback. Chromium and WebKit read `1`.',
     title:
-      "getComputedStyle keeps a mid-transition opacity on a popover that a position-try fallback moved after a :hover rule started the transition",
+      "getComputedStyle returns a stale opacity after a position-try fallback moves a fading popover",
     tracker: {
       component: "CSS Transitions and Animations",
       kind: "bugzilla",
@@ -104,12 +111,13 @@ export const firefox = [
       "None. The tooltip scenarios it breaks carry `failingIn` in `tests/e2e/stress-overlays.ts`, and the example at `/dev/todo/example/firefox-tooltip-fade/` shows it.",
   },
   {
-    actual: "The overlay sits below the header by the page scroll: 1000px.",
+    actual:
+      "The console reads `overlay top minus header top: 1000px`. The overlay sits below the header by the page scroll.",
+    context:
+      "The library's docs site uses `anchor()` to place the backdrop and panel of its sticky header. In Firefox, on a scrolled page, they slide away from the header.",
     expected:
-      "0px: the overlay stays on the stuck header, as it does with the `scrollTo` line removed.",
+      "The console reads `overlay top minus header top: 0px`. The overlay stays on the stuck header, as it does without the `scrollTo` line.",
     id: "firefox-sticky-anchor-scroll",
-    impact:
-      "The opui docs site places the backdrop and panel of its sticky header this way (`src/components/Header.astro`), so in Firefox they slide away from the header on a scrolled page.",
     issues: [],
     project: "Firefox",
     search: [
@@ -120,13 +128,13 @@ export const firefox = [
     seenIn,
     status: "to file",
     steps: [
-      "Open the test case. The script scrolls the page down 1000px, waits a frame and changes the overlay's `inset-inline`, which lays it out again.",
-      "Read the console line.",
+      "Open the test case. Its script scrolls the page down 1000px, waits a frame, then changes the overlay's `inset-inline` so it is laid out again.",
+      "Read the line in the console.",
     ],
     summary:
-      "A `position: fixed` element's `top` and `bottom` use `anchor()` on an element inside a `position: sticky` header at the top of the page. On a scrolled page, once Firefox lays the fixed element out again (here after a change to its `inset-inline`), it places it lower than the anchor by the page's scroll offset, instead of on the header that is stuck at the top of the viewport. Before that layout it stays on the header. At the top of the page the same steps keep it on the header, and Chromium and WebKit keep it there on the scrolled page too.",
+      "A `position: fixed` element uses `anchor()` for its `top` and `bottom`. The anchor is inside a `position: sticky` header at the top of the page. Scroll the page, then make Firefox lay out the fixed element again (here by changing its `inset-inline`). Firefox now places it lower than the anchor, by the page's scroll offset. It should stay on the header, which is stuck at the top of the viewport. Before the new layout, it stays on the header. At the top of the page, the same steps keep it on the header. Chromium and WebKit keep it there on the scrolled page too.",
     title:
-      "A position: fixed element positioned with anchor() moves down by the page scroll when its anchor is inside a sticky header and it is laid out again",
+      "A position: fixed element anchored inside a sticky header moves down by the scroll offset when laid out again",
     tracker: { component: "Layout: Positioned", kind: "bugzilla" },
     tracks: { engineBug: "FIREFOX_STICKY_ANCHOR_SCROLL" },
     workaround:

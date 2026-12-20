@@ -108,8 +108,14 @@ const testCaseOf = (files: ReturnType<typeof caseFiles>) =>
 const stepsOf = (bug: UpstreamBug) =>
   bug.steps?.map((step, index) => `${index + 1}. ${step}`).join("\n")
 
+const INTRO =
+  "I maintain opui-css (https://github.com/felix-bohlin/ui), a UI component library."
+
+const contextOf = (bug: UpstreamBug) => `${INTRO} ${bug.context}`
+
 const reportOf = (bug: UpstreamBug) =>
   [
+    contextOf(bug),
     bug.comment ?? bug.summary,
     testCaseOf(caseFiles(bug.id)),
     bug.steps && `**Steps to reproduce**\n\n${stepsOf(bug)}`,
@@ -132,10 +138,10 @@ const partsOf = (bug: UpstreamBug, form: Form): Parts => {
   const files = caseFiles(bug.id)
   return {
     actual: bug.actual,
+    context: contextOf(bug),
     description: bug.comment ?? bug.summary,
     expected: bug.expected,
     fix: bug.comment ? undefined : bug.fix,
-    impact: bug.impact,
     link: !files.length
       ? undefined
       : bug.playground && form.playground

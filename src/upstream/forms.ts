@@ -3,10 +3,10 @@ import type { Tracker } from "./types"
 
 export type Parts = {
   actual?: string
+  context: string
   description: string
   expected?: string
   fix?: string
-  impact: string
   link?: string
   report: string
   seenIn: string
@@ -85,6 +85,7 @@ const astroCompiler = (repo: string, name: string): Form => ({
       required: true,
       value: (parts) =>
         join(
+          parts.context,
           parts.description,
           parts.testCase,
           section("Steps to reproduce", parts.steps),
@@ -128,6 +129,7 @@ const FORMS: Record<string, Form> = {
         required: true,
         value: (parts) =>
           join(
+            parts.context,
             parts.description,
             `React version: ${parts.seenIn}`,
             `## Steps To Reproduce\n\n${parts.steps}`,
@@ -155,6 +157,7 @@ const FORMS: Record<string, Form> = {
         required: true,
         value: (parts) =>
           join(
+            parts.context,
             parts.description,
             line("Expected result", parts.expected),
             line("Actual result", parts.actual),
@@ -234,7 +237,11 @@ const FORMS: Record<string, Form> = {
         id: "additional-comments",
         label: "Any additional comments?",
         value: (parts) =>
-          join(parts.description, line("Suggested fix", parts.fix)),
+          join(
+            parts.context,
+            parts.description,
+            line("Suggested fix", parts.fix),
+          ),
       },
     ],
     name: "Bug report form",
@@ -280,11 +287,7 @@ const FORMS: Record<string, Form> = {
         id: "real-world-context",
         label: "How did you encounter this?",
         required: true,
-        value: (parts) =>
-          join(
-            "Building opui-css (https://github.com/felix-bohlin/ui), a UI library with Astro components.",
-            parts.impact,
-          ),
+        value: (parts) => parts.context,
       },
       {
         id: "bug-reproduction",

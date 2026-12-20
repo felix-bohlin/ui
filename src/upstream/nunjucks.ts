@@ -2,12 +2,12 @@ import type { UpstreamBug } from "./types"
 
 export const nunjucks = [
   {
-    actual: "`<p>card</p>`: the body reads `label` from `card`.",
+    actual: "It prints `<p>card</p>`. The body reads `label` from `card`.",
+    context:
+      "Its components also ship as Nunjucks macros, and one macro can call another with a `{% call %}` body. When both macros sit in one template, the body sees the variables of the wrong macro. For now each macro ships in a template of its own.",
     expected:
-      "`<p>page</p>`: a `{% call %}` body runs in the scope of the template that calls, as in Jinja2.",
+      "It prints `<p>page</p>`. A `{% call %}` body runs in the scope of the template that calls, as in Jinja2.",
     id: "nunjucks-call-scope",
-    impact:
-      "A macro library can't keep two macros in one template when one calls the other with a body.",
     issues: [],
     project: "Nunjucks",
     search: ["call caller scope", "call block variables macro", "caller set"],
@@ -15,12 +15,13 @@ export const nunjucks = [
     status: "to file",
     steps: [
       "Run `npm install nunjucks@3.2.4`.",
-      "Save the test case as `repro.mjs` and run `node repro.mjs`.",
+      "Save the test case as `repro.mjs`.",
+      "Run `node repro.mjs`.",
     ],
     summary:
-      "`page` sets `label` and calls `card` with a body that prints `label`. When both macros sit in one template, the body runs with the variables `card` set (and its `caller`) instead of those of `page`. With each macro in a template of its own, the body prints `page`.",
+      "In the test case, `page` sets `label` and calls `card` with a body that prints `label`. When both macros are in one template, the body runs with the variables that `card` set, and with the `caller` of `card`. It should use the variables of `page`. When each macro is in a template of its own, the body prints `page`.",
     title:
-      "A {% call %} body runs with the set variables of the macro it calls when both macros sit in one template",
+      "A {% call %} body sees the called macro's variables when both macros are in one template",
     tracker: { kind: "github", repo: "mozilla/nunjucks" },
     tracks: {
       test: "Nunjucks runs a {% call %} body with the set variables and caller of the macro it calls when both sit in one template",

@@ -1,21 +1,22 @@
 import type { UpstreamBug } from "./types"
 
 const minimalSteps = [
-  "Start a project from [astro.new/minimal](https://astro.new/minimal), or with `npm create astro@latest -- --template minimal`.",
+  "Create a project from [astro.new/minimal](https://astro.new/minimal), or run `npm create astro@latest -- --template minimal`.",
   "Replace `src/pages/index.astro` with the test case.",
-  "Run `npm run build` and open `dist/index.html`.",
+  "Run `npm run build`.",
+  "Open `dist/index.html` in a text editor.",
 ]
 
 export const astro = [
   {
     actual:
-      '`<input type="file" multiple="true"><select multiple="true">`. Browsers read it as on, but the markup differs from `<input multiple>`, which tools that compare or check HTML see.',
+      'The markup reads `<input type="file" multiple="true"><select multiple="true">`. Browsers still treat the attribute as on. But the markup differs from `<input multiple>`, and tools that compare or check HTML see the difference.',
+    context:
+      'It ships the same components for Astro, React, Solid, Svelte, Vue and Nunjucks. Its tests check that all of them render the same markup. A file input or select that spreads `multiple: true` renders `multiple="true"` in Astro and a bare `multiple` in every other framework. For now its HTML example generator and its tests read `multiple="true"` as a bare `multiple`.',
     expected:
-      '`<input type="file" multiple><select multiple>`, as for `disabled` or `required`.',
-    fix: "Add `multiple` to `htmlBooleanAttributes` in `@astrojs/runtime` (`dist/internal/server/render/util.js` in 0.1.2), with the other boolean attributes it leaves out: `ismap`, `shadowrootclonable`, `shadowrootdelegatesfocus` and `shadowrootserializable`.",
+      'The markup reads `<input type="file" multiple><select multiple>`, with bare attributes, as for `disabled` or `required`.',
+    fix: "Add `multiple` to `htmlBooleanAttributes` in `@astrojs/runtime` (`dist/internal/server/render/util.js` in 0.1.2). Add the other boolean attributes the list leaves out too: `ismap`, `shadowrootclonable`, `shadowrootdelegatesfocus` and `shadowrootserializable`.",
     id: "astro-boolean-true-attribute",
-    impact:
-      "Markup that spreads a `multiple: true` prop renders differently in Astro than in every other framework.",
     issues: [],
     project: "Astro",
     search: [
@@ -28,9 +29,9 @@ export const astro = [
     status: "to file",
     steps: minimalSteps,
     summary:
-      'Spread on an element, `{ multiple: true }` renders as `multiple="true"`. Astro writes a bare attribute for a true value only for the boolean attributes in its `htmlBooleanAttributes` list, and `multiple`, a boolean attribute of `input` and `select`, isn\'t in it.',
+      'When you spread `{ multiple: true }` on an element, Astro renders `multiple="true"`. It should render a bare `multiple`. Astro writes a bare attribute for a true value only for the names in its `htmlBooleanAttributes` list. `multiple` is a boolean attribute of `input` and `select`, but it isn\'t in that list.',
     title:
-      'A true multiple attribute renders as multiple="true" instead of a bare attribute',
+      'Spreading multiple: true renders multiple="true" instead of a bare multiple',
     tracker: { kind: "github", repo: "withastro/astro" },
     tracks: {
       test: 'Astro writes multiple="true" for a true boolean attribute it doesn\'t list',
@@ -40,36 +41,35 @@ export const astro = [
   },
   {
     actual:
-      "The expression starts at offset 2, at `>`, one character before its `{`.",
-    expected: "The expression starts at offset 3, at `{`.",
+      'It prints `the expression starts at offset 2, at ">" (expected offset 3, at "{")`. The expression starts one character before its `{`.',
+    context:
+      "Its build reads each component's `.astro` file with `parse()` and writes the same component for other frameworks. The build points at expressions in the source by their positions, and lands one character too early. For now it searches for the `{` after each expression's offset.",
+    expected: "The expression starts at offset 3, at its `{`.",
     id: "astro-compiler-expression-position",
-    impact:
-      "Tools that slice the source by these positions read one character too many: opui's component compiler reads `.astro` sources with this parser.",
     issues: [],
     project: "Astro compiler",
     search: ["position offset expression", "position start expression"],
-    seenIn:
-      "@astrojs/compiler 4.0.0, the latest release. `@astrojs/compiler-rs`, which Astro 7 compiles with, starts the expression at its `{`",
+    seenIn: "@astrojs/compiler 4.0.0, the latest release",
     status: "to file",
     steps: [
       "Run `npm install @astrojs/compiler@4.0.0`.",
-      "Save the test case as `repro.mjs` and run `node repro.mjs`.",
+      "Save the test case as `repro.mjs`.",
+      "Run `node repro.mjs`.",
     ],
     summary:
-      "With `position: true`, the expression node of `<p>{label}</p>` starts at offset 2, the `>` of `<p>`, instead of offset 3, its `{`. Before filing, check that withastro/compiler still takes fixes now that Astro 7 compiles with `@astrojs/compiler-rs`, whose `parse()` gets this right: moving `scripts/component-reader.mjs` to it would remove the workaround without a report.",
-    title:
-      "parse() starts the position of an expression one character before its {",
+      "With `position: true`, `parse()` gives an expression the wrong start. In `<p>{label}</p>`, the expression node starts at offset 2, the `>` of `<p>`. It should start at offset 3, its `{`. Tools that cut the source by these positions get one character too many. `@astrojs/compiler-rs`, which Astro 7 uses, gets this right: its `parse()` starts the expression at its `{`. If this package no longer takes fixes now that Astro 7 uses `@astrojs/compiler-rs`, feel free to close this.",
+    title: "parse() starts an expression's position one character before its {",
     tracker: { kind: "github", repo: "withastro/compiler" },
     tracks: {
       test: "the Astro compiler starts the position of an expression one character before its {",
     },
     workaround:
-      "`startOf` in `scripts/component-reader.mjs` finds the `{` of an expression from the offset before it.",
+      "`startOf` in `scripts/component-reader.mjs` finds the `{` of an expression from the offset before it. Before filing, check that withastro/compiler still takes fixes now that Astro 7 compiles with `@astrojs/compiler-rs`, whose `parse()` gets this right: moving `scripts/component-reader.mjs` to it would remove the workaround without a report.",
   },
   {
+    context:
+      'Its docs site puts most of its text inside components. With `compact: "jsx"`, 240 of its 339 pages render different text (measured with 0.5.1 and 0.5.2). For now the site builds with `compressHTML: true` instead.',
     id: "astro-compiler-rs-jsx-line-breaks",
-    impact:
-      'The docs prose sits in component children: measured with 0.5.1 and 0.5.2, 240 of 339 pages rendered different text with `"jsx"` whitespace.',
     issues: [
       {
         href: "https://github.com/withastro/compiler-rs/issues/216",
@@ -92,13 +92,13 @@ export const astro = [
   },
   {
     actual:
-      "`DEBUG=vite:transform` shows A, B and C transformed as modules, with the CSS they import, though the page only uses their text.",
+      "The `vite:transform` log shows `A.astro`, `B.astro` and `C.astro` compiled as modules, with the CSS they import. The page only uses their text.",
+    context:
+      "Its docs site shows the source of every component example, loaded as text with a `?raw` `import.meta.glob`. In `astro dev`, the first component page compiled about 3,000 modules and took 9 seconds (measured on Astro 7.3.6). For now the site loads `?raw` files with a small Vite plugin of its own.",
     expected:
-      "Nothing behind a `?raw` import is compiled: a page with 300 `?raw` examples goes from 2.0s to 0.6s on its first request with the fix below.",
-    fix: 'Skip `?raw` modules in the loop of `ensureModulesLoaded`, in `@astrojs/vite-plugin-astro`\'s `dist/internal/vite-plugin-css/collect.js`, where `rawRE` is already defined: `if (rawRE.test(imp.id)) continue;` (or `imp.id.endsWith("?raw")`, matching `collectCSSWithOrder`).',
+      "Astro compiles nothing behind a `?raw` import. With the fix below, the first request for a page with 300 `?raw` examples drops from 2.0s to 0.6s.",
+    fix: 'Skip `?raw` modules in the loop of `ensureModulesLoaded`. It is in `dist/internal/vite-plugin-css/collect.js` of `@astrojs/vite-plugin-astro`, where `rawRE` is already defined. Add `if (rawRE.test(imp.id)) continue;`, or `imp.id.endsWith("?raw")` to match `collectCSSWithOrder`.',
     id: "astro-raw-css-collector",
-    impact:
-      "A page that globs source files as text, as a docs site showing component source does, compiles all of them as modules on its first request: about 3,000 modules and 9 seconds for the first component page of the opui docs, measured on Astro 7.3.6.",
     issues: [],
     project: "Astro",
     search: [
@@ -111,13 +111,16 @@ export const astro = [
       "astro 7.4.13 with @astrojs/vite-plugin-astro 0.1.3; the loop is unchanged in 0.1.4, the latest release",
     status: "to file",
     steps: [
-      "Start a project from [astro.new/minimal](https://astro.new/minimal) and add the test case's files.",
-      "Run `DEBUG=vite:transform npm run dev`, open `/` and watch the server log.",
+      "Create a project from [astro.new/minimal](https://astro.new/minimal).",
+      "Add the test case's files to it.",
+      "Run `DEBUG=vite:transform npm run dev`.",
+      "Open `/` in the browser.",
+      "Read the server log.",
     ],
     summary:
-      "On the first request after `astro dev` starts, the CSS collector calls `ensureModulesLoaded(env, mod)` on the page module. It walks `mod.importedModules` recursively and `fetchModule()`s every module it reaches that has no `transformResult` yet. Vite adds a module graph edge from `file.ext?raw` to `file.ext`, so `ensureModulesLoaded` follows a `?raw` import into the file itself, compiles it as a module, and then everything that file imports. `collectCSSWithOrder`, in the same file, already stops at `?raw`.",
+      "On the first request after `astro dev` starts, Astro compiles every file a page imports with `?raw`, and everything those files import. A `?raw` import only needs the file's text. The cause is in the CSS collector. It calls `ensureModulesLoaded(env, mod)` on the page module. That function walks `mod.importedModules` recursively. It calls `fetchModule()` on every module it reaches that has no `transformResult` yet. Vite adds a module graph edge from `file.ext?raw` to `file.ext`. So `ensureModulesLoaded` follows a `?raw` import into the file itself and compiles it as a module. `collectCSSWithOrder`, in the same file, already stops at `?raw`.",
     title:
-      "Dev: first request compiles every module behind `?raw` imports (`ensureModulesLoaded` follows the edge `collectCSSWithOrder` skips)",
+      "Dev: the first request compiles every file behind ?raw imports as a module",
     tracker: { kind: "github", repo: "withastro/astro" },
     tracks: {
       test: "Astro's dev CSS collector compiles the files behind ?raw imports",
@@ -127,11 +130,12 @@ export const astro = [
   },
   {
     actual:
-      "`<button><selectedcontent></button>`. The HTML parser closes the element at `</button>`, so browsers recover, but the markup isn't valid HTML.",
-    expected: "`<button><selectedcontent></selectedcontent></button>`.",
+      "The markup reads `<button><selectedcontent></button>`. Browsers recover, because the HTML parser closes the element at `</button>`. But the markup isn't valid HTML.",
+    context:
+      "Its SelectButton component renders the `<button>` of a customizable select, with a `<selectedcontent>` inside. Written in an `.astro` file, the `<selectedcontent>` has no end tag, so the page isn't valid HTML. For now the component renders it through a variable tag, which keeps the end tag.",
+    expected:
+      "The markup reads `<button><selectedcontent></selectedcontent></button>`.",
     id: "astro-selectedcontent-end-tag",
-    impact:
-      "Every customizable select written in an `.astro` file gets an unclosed `<selectedcontent>`, which opui's SelectButton renders.",
     issues: [],
     project: "Astro compiler",
     search: ["selectedcontent", "end tag dropped", "void element"],
@@ -140,7 +144,7 @@ export const astro = [
     status: "to file",
     steps: minimalSteps,
     summary:
-      "The compiler writes `<selectedcontent>` without its end tag, also when the element has content: `<selectedcontent>x</selectedcontent>` compiles to `<selectedcontent>x`. Other unknown elements, like `<blah></blah>`, keep their end tag. `selectedcontent` isn't a void element, so its end tag can't be left out.",
+      "The compiler writes `<selectedcontent>` without its end tag. This also happens when the element has content: `<selectedcontent>x</selectedcontent>` compiles to `<selectedcontent>x`. Other unknown elements, like `<blah></blah>`, keep their end tag. `selectedcontent` isn't a void element, so its end tag can't be left out.",
     title: "The compiler drops the end tag of <selectedcontent>",
     tracker: { kind: "github", repo: "withastro/compiler-rs" },
     tracks: { test: "Astro drops the end tag of <selectedcontent>" },
@@ -149,12 +153,12 @@ export const astro = [
   },
   {
     actual:
-      '`<div id="static" data-state="set"></div><div id="dynamic"></div><x-element id="custom"></x-element>`.',
+      'The markup reads `<div id="static" data-state="set"></div><div id="dynamic"></div><x-element id="custom"></x-element>`. Only the static tag keeps `data-state`.',
+    context:
+      "Several of its components, like Button and Chip, set an attribute and then spread the caller's props after it. When the caller passes `undefined` for that attribute, the attribute disappears, but only on a dynamic tag or a custom element. For now these components drop `undefined` values before they spread.",
     expected:
-      "The three elements carry the same attributes, whichever rule wins.",
+      "The three elements have the same attributes, whichever rule wins.",
     id: "astro-undefined-spread",
-    impact:
-      "A component that sets an attribute and spreads the caller's props after it loses the attribute whenever the caller passes `undefined`, but only when its root is a dynamic tag or a custom element.",
     issues: [],
     project: "Astro compiler",
     search: [
@@ -166,9 +170,9 @@ export const astro = [
     status: "to file",
     steps: minimalSteps,
     summary:
-      '`data-state="set"` followed by a spread of `{ "data-state": undefined }` renders `data-state="set"` on a static tag, and no `data-state` on a dynamic tag (`<Tag>` with `const Tag = "div"`) or a custom element. For those the compiler merges the attributes into one props object, where the later `undefined` wins; for a static tag it writes the attributes in order, where an `undefined` spread value adds nothing.',
+      'Each element sets `data-state="set"`, then spreads `{ "data-state": undefined }`. On a static tag, `data-state="set"` stays. On a dynamic tag (`<Tag>` with `const Tag = "div"`) or a custom element, `data-state` is gone. For those, the compiler merges the attributes into one props object, and the later `undefined` wins. For a static tag, it writes the attributes in order, and an `undefined` spread value adds nothing.',
     title:
-      "An undefined spread value removes an attribute set before it on a dynamic tag or a custom element, but not on a static tag",
+      "An undefined value in a spread removes an earlier attribute, but only on dynamic tags and custom elements",
     tracker: { kind: "github", repo: "withastro/compiler-rs" },
     tracks: {
       test: "Astro lets an undefined spread value remove an attribute set before it on a dynamic tag or a custom element, but not on a static tag",

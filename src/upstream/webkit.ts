@@ -3,17 +3,17 @@ import type { UpstreamBug } from "./types"
 const seenIn = "Playwright's WebKit 26.6 (Playwright 1.63.0)"
 
 const safariFocus =
-  "In Safari on macOS a click doesn't focus a radio button: press Option+Tab to reach the group instead (or plain Tab with Safari Settings, Advanced, Press Tab to highlight each item on a webpage)."
+  "In Safari on macOS, a click doesn't focus a radio button. Press Option+Tab to reach the group instead, or plain Tab if Safari Settings, Advanced, **Press Tab to highlight each item on a webpage** is on."
 
 export const webkit = [
   {
     actual:
-      "From Option 4 on, `input at` reads 246px of 256px, the strip's end edge, and the last line reads `radio-8: ... label fully in view: false`. `focus()` on Option 6 reads 123px of 256px.",
+      "From Option 4 on, `input at` reads 246px of 256px, the end edge of the strip. The last line reads `radio-8: ... label fully in view: false`. With `focus()`, Option 6 reads 123px of 256px.",
+    context:
+      "Its Tabs component is built on native radio buttons. When the tabs don't fit, the tab list scrolls sideways. In Safari, the tab that the arrow keys move to stays mostly hidden at the edge of the list.",
     expected:
-      "The arrow keys scroll each radio into view the way `focus()` and Tab do: from Option 4 on, `input at` reads about the middle of the strip, and the last line reads `radio-8: ... label fully in view: true`.",
+      "The arrow keys scroll each radio into view like `focus()` and Tab do. From Option 4 on, `input at` reads about the middle of the strip. The last line reads `radio-8: ... label fully in view: true`.",
     id: "webkit-arrow-focus-scroll",
-    impact:
-      "In opui's Tabs with overflow, the tab the arrow keys focus stays mostly hidden in Safari.",
     issues: [],
     project: "WebKit",
     search: [
@@ -26,13 +26,16 @@ export const webkit = [
     steps: [
       "Open the test case.",
       `Click Option 1. ${safariFocus}`,
-      "Press Right Arrow seven times, to Option 8, and read the console lines.",
-      'Reload, run `document.getElementById("radio-6").focus()` in the console and read the line it logs.',
+      "Press Right Arrow seven times, to Option 8.",
+      "Read the console lines.",
+      "Reload the page.",
+      'Run `document.getElementById("radio-6").focus()` in the console.',
+      "Read the line it logs.",
     ],
     summary:
-      "A row of radio buttons sits in a horizontally scrolling grid. Each input is visually hidden (`position: absolute`, `clip-path: inset(50%)`, 1ch wide) in the middle of its label, the usual markup for tabs and segmented controls built on native radios. When `focus()` or Tab moves focus to a radio out of view, WebKit scrolls the strip to center it, as Chromium and Firefox do. When the arrow keys move focus, WebKit scrolls only until the input touches the strip's end edge, so most of its label stays out of view. Chromium and Firefox center it for the arrow keys too.",
+      "A row of radio buttons sits in a grid that scrolls sideways. Each input is visually hidden in the middle of its label (`position: absolute`, `clip-path: inset(50%)`, 1ch wide). This is the usual markup for tabs and segmented controls built on native radios. When `focus()` or Tab moves focus to a radio out of view, WebKit scrolls the strip to center it. When the arrow keys move focus, WebKit scrolls only until the input touches the end edge of the strip. Most of its label stays out of view. Chromium and Firefox center the radio in both cases.",
     title:
-      "Moving focus between radio buttons with the arrow keys scrolls the new radio only to the edge of its scroll container, where focus() and Tab center it",
+      "Arrow keys scroll a radio button only to the edge of its scroll container, but focus() and Tab center it",
     tracker: { component: "Scrolling", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_ARROW_FOCUS_SCROLL" },
     workaround:
@@ -40,12 +43,12 @@ export const webkit = [
   },
   {
     actual:
-      "The console counts scroll events (8 in one run) while `scrollTop` goes back and forth by a pixel.",
+      "The line counts scroll events, 8 in one run. `scrollTop` goes back and forth by a pixel.",
+    context:
+      "Its docs site has a Theme builder. Applying a theme there moves the controls by 14.5px. In WebKit, the controls then shift by a pixel on every layout, so a click that waits for a control to stop moving times out. For now the builder's tests press Enter on those controls instead of clicking them.",
     expected:
-      "0 scroll events: nothing inside the scroller changes after the first adjustment.",
+      "The line reads `scroll events while only the text outside the scroller changed: 0`. Nothing inside the scroller changes after the first adjustment.",
     id: "webkit-half-pixel-anchor",
-    impact:
-      "In opui's Theme builder, applying a theme moves the controls by 14.5px, and in WebKit they then shift by a pixel on every layout, so a pointer click that waits for a control to stop moving times out.",
     issues: [],
     project: "WebKit",
     search: [
@@ -56,13 +59,13 @@ export const webkit = [
     seenIn,
     status: "to file",
     steps: [
-      "Open the test case. The script scrolls the scroller, shrinks the first item by 14.5px so scroll anchoring adjusts `scrollTop` by a fractional amount, then changes the text of a visually hidden element outside the scroller 30 times, one change a frame.",
+      "Open the test case. The script scrolls the scroller and shrinks the first item by 14.5px. Scroll anchoring then adjusts `scrollTop` by a fractional amount. Next, the script changes the text of a visually hidden element outside the scroller 30 times, once per frame.",
       "Read the console line.",
     ],
     summary:
-      "After scroll anchoring adjusts a scroll container by a fractional amount (an item above the anchor shrinks from 100px to 85.5px), every later layout moves the container back and forth by a pixel and fires a `scroll` event, even when the only change is the text of an element outside it. Chromium and Firefox fire no scroll events.",
+      "Scroll anchoring can adjust a scroll container by a fractional amount. Here an item above the anchor shrinks from 100px to 85.5px. After that, every layout moves the container back and forth by a pixel and fires a `scroll` event. This happens even when the only change is the text of an element outside the container. Chromium and Firefox fire no scroll events.",
     title:
-      "A scroll container moves back and forth by a pixel on every layout after scroll anchoring adjusts it by half a pixel",
+      "A scroll container jumps back and forth by a pixel on every layout after scroll anchoring moves it by half a pixel",
     tracker: { component: "Scrolling", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_HALF_PIXEL_ANCHOR" },
     workaround:
@@ -70,11 +73,11 @@ export const webkit = [
   },
   {
     actual:
-      "The word is black, without the highlight. Replace the `StaticRange` line with `const range = new Range(); range.selectNodeContents(text)` and the word is red.",
-    expected: "The word is red, the highlight's color.",
+      "The word is black, without the highlight. If you replace the `StaticRange` line with `const range = new Range(); range.selectNodeContents(text)`, the word is red.",
+    context:
+      "Its docs site colors code with custom highlights over `StaticRange` objects. Code that starts hidden, for example in a closed tab panel, has no colors in Safari when it appears. For now the docs register the ranges again when hidden code is shown.",
+    expected: "The word is red, the color of the highlight.",
     id: "webkit-highlight-hidden-text",
-    impact:
-      "Syntax highlighters that use `StaticRange` lose their colors in code that starts hidden, in a closed tab panel for example, until they register the ranges again. The opui docs highlighter renews its ranges when hidden code is revealed.",
     issues: [],
     project: "WebKit",
     search: [
@@ -85,13 +88,13 @@ export const webkit = [
     seenIn,
     status: "to file",
     steps: [
-      "Open the test case. The script highlights the hidden text with a `StaticRange`, waits two animation frames and shows the `pre`.",
+      "Open the test case. The script highlights the hidden text with a `StaticRange`, waits two animation frames and then shows the `pre`.",
       'Look at the word "highlighted".',
     ],
     summary:
-      "A custom highlight (`CSS.highlights`) is registered with a `StaticRange` over the text of a `display: none` element. A frame renders, then the element is shown. WebKit paints the text without the highlight. With a live `Range` over the same text, WebKit paints the highlight. Chromium and Firefox paint it with either range.",
+      "A page registers a custom highlight (`CSS.highlights`) with a `StaticRange` over the text of a `display: none` element. A frame renders, then the page shows the element. WebKit paints the text without the highlight. With a live `Range` over the same text, WebKit paints the highlight. Chromium and Firefox paint it with either kind of range.",
     title:
-      "A custom highlight with a StaticRange isn't painted on text that was display: none when a frame rendered after the range was added",
+      "A custom highlight with a StaticRange stays unpainted after its hidden text is shown",
     tracker: { component: "CSS", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_HIGHLIGHT_HIDDEN_TEXT" },
     workaround:
@@ -99,12 +102,12 @@ export const webkit = [
   },
   {
     actual:
-      "The lines for the modal dialog, the dialog and the popover read `display none, opacity 0`. The line for the div reads `display block` and an opacity of about 0.7.",
+      "The lines for the modal dialog, the dialog and the popover read `display none, opacity 0`. Only the line for the div reads `display block` and an opacity of about 0.7.",
+    context:
+      "Its Dialog, Drawer and Menu components fade or slide out when they close. In Safari, they and their backdrops disappear at once instead.",
     expected:
-      "Every line reads `display block` and an opacity of about 0.7, as in Chromium: each element keeps showing while it fades out.",
+      "Every line reads `display block` and an opacity of about 0.7, as in Chromium. Each element stays visible while it fades out.",
     id: "webkit-dialog-exit-transition",
-    impact:
-      "opui's Dialog, Drawer and Menu, and their backdrops, disappear at once when they close in Safari instead of fading or sliding out.",
     issues: [],
     project: "WebKit",
     search: [
@@ -115,13 +118,13 @@ export const webkit = [
     seenIn,
     status: "to file",
     steps: [
-      "Open the test case. The script opens and closes a modal dialog, a dialog, a popover and a div with an `open` attribute in turn, each with the same transition.",
-      "Read the console: one line per element, 300ms after it closes.",
+      "Open the test case. The script opens and closes four elements in turn, each with the same transition: a modal dialog, a dialog, a popover and a div with an `open` attribute.",
+      "Read the console. It logs one line per element, 300ms after the element closes.",
     ],
     summary:
-      "Each element fades in over 1s from `@starting-style` and should fade out over 1s when it closes, with `display` and `overlay` transitioned with `allow-discrete` so it stays shown until the fade ends. WebKit runs the exit transition on a `div` that loses its `open` attribute, but a `<dialog>` closed with `close()`, after `showModal()` or `show()`, and a popover closed with `hidePopover()` take `display: none` and opacity 0 in the same frame.",
+      "Each element fades in over 1s from `@starting-style`. It should fade out over 1s when it closes. `display` and `overlay` transition with `allow-discrete`, so the element should stay visible until the fade ends. WebKit runs this exit transition on a `div` that loses its `open` attribute. But a `<dialog>` closed with `close()` (after `showModal()` or `show()`) and a popover closed with `hidePopover()` get `display: none` and opacity 0 in the same frame.",
     title:
-      "A dialog or popover doesn't run its display exit transition when it closes",
+      "A dialog or popover disappears at once when it closes instead of running its exit transition",
     tracker: { component: "CSS", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_DIALOG_EXIT_TRANSITION" },
     workaround:
@@ -129,11 +132,11 @@ export const webkit = [
   },
   {
     actual:
-      "Every line says `different`. If a case reads `same`, check it alone, with only its two `div`s in the body.",
+      "Every line says `different`. If a case says `same`, test it alone, with only its two `div`s in the body.",
+    context:
+      "Its tests check that each framework renders the same text, before and after hydration. In WebKit only, `innerText` differs for its Avatar, Message, Stepper and Tooltip examples, so these checks fail.",
     expected: "Every line says `same`, as in Chromium and Firefox.",
     id: "webkit-inner-text-hidden-nodes",
-    impact:
-      "Text checks that compare server-rendered and hydrated markup fail in WebKit only: opui's Avatar, Message, Stepper and Tooltip cases in `tests/e2e/example-text.spec.ts`.",
     issues: [],
     project: "WebKit",
     search: [
@@ -145,13 +148,13 @@ export const webkit = [
     seenIn,
     status: "to file",
     steps: [
-      "Open the test case. The script opens the two popovers, then reads `innerText` of both versions of each case.",
-      "Read the console: one line per case, with both strings.",
+      "Open the test case. The script opens the two popovers. Then it reads the `innerText` of both copies of each case.",
+      "Read the console. It logs one line per case, with both strings.",
     ],
     summary:
-      "Whitespace-only text and comments between elements don't render, so they shouldn't change `innerText`. Each case renders the same elements twice: once with the whitespace a server template writes and once tight, with the comment markers a framework writes for hydration. Chromium and Firefox return the same string for each pair. WebKit returns different strings for all six. The cases involve an open popover, visually hidden spans (`position: absolute`, `clip-path: inset(50%)`), grid items and a table.",
+      "Whitespace-only text and comments between elements don't render. So they shouldn't change `innerText`. Each case renders the same elements twice. The first copy has the whitespace a server template writes. The second copy is tight, with the comment markers a framework writes for hydration. Chromium and Firefox return the same string for each pair. WebKit returns different strings for all six pairs. The cases use an open popover, visually hidden spans (`position: absolute`, `clip-path: inset(50%)`), grid items and a table.",
     title:
-      "innerText of the same rendered elements differs depending on the whitespace and comments between them",
+      "innerText changes with the whitespace and comments between elements, though they don't render",
     tracker: { component: "DOM", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_INNER_TEXT_HIDDEN_NODES" },
     workaround:
@@ -159,10 +162,10 @@ export const webkit = [
   },
   {
     actual: "Option 3 stays checked.",
+    context:
+      "Its Tabs component is built on native radio buttons. In Safari, the arrow keys can't move from the last tab back to the first one.",
     expected: "Option 1 is checked.",
     id: "webkit-radio-no-wrap",
-    impact:
-      "Tab components built on native radio buttons, like opui's Tabs, can't wrap from the last tab to the first in Safari.",
     issues: [],
     project: "WebKit",
     search: [
@@ -174,13 +177,12 @@ export const webkit = [
     status: "to file",
     steps: [
       "Open the test case.",
-      `Click Option 3. ${safariFocus} Then press Right Arrow twice, to Option 3.`,
+      `Click Option 3. ${safariFocus} Then press Right Arrow twice to reach Option 3.`,
       "Press Right Arrow.",
     ],
     summary:
-      "In a group of three radio buttons, Right Arrow on the last one should check the first one, as Chromium and Firefox do. WebKit stops at the last radio.",
-    title:
-      "Right Arrow on the last radio button of a group doesn't move to the first one",
+      "In a group of three radio buttons, Right Arrow on the last one should check the first one. Chromium and Firefox do this. WebKit stays on the last radio.",
+    title: "Right Arrow on the last radio button doesn't wrap to the first one",
     tracker: { component: "Forms", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_RADIO_NO_WRAP" },
     workaround:
@@ -188,11 +190,11 @@ export const webkit = [
   },
   {
     actual:
-      "Option 2 isn't checked: WebKit takes Left Arrow as the previous radio.",
+      "Option 2 isn't checked. WebKit treats Left Arrow as a move to the previous radio.",
+    context:
+      "Its Tabs and ToggleGroup components are built on native radio buttons. On right-to-left pages in Safari, the arrow keys move against the reading direction. Its docs mention this.",
     expected: "Option 2, to the left of Option 1, is checked.",
     id: "webkit-radio-rtl-arrows",
-    impact:
-      "In Safari the arrow keys move against the reading direction in right-to-left Tabs and ToggleGroups, which opui's docs note.",
     issues: [],
     project: "WebKit",
     search: [
@@ -204,22 +206,22 @@ export const webkit = [
     status: "to file",
     steps: [
       "Open the test case.",
-      `Click Option 1, at the right. ${safariFocus}`,
+      `Click Option 1, on the right. ${safariFocus}`,
       "Press Left Arrow.",
     ],
     summary:
-      'In a `dir="rtl"` group of radio buttons, the radios run from right to left, so Left Arrow should move to the next radio and Right Arrow to the previous one, as Chromium and Firefox do. WebKit takes Left Arrow as the previous radio in right-to-left text too.',
+      'In a `dir="rtl"` group, the radio buttons run from right to left. So Left Arrow should move to the next radio, and Right Arrow to the previous one. Chromium and Firefox do this. WebKit moves to the previous radio on Left Arrow, even in right-to-left text.',
     title:
-      "Left Arrow moves to the previous radio button in a right-to-left radio group instead of the next one",
+      "Left Arrow moves to the previous radio button in a right-to-left group instead of the next one",
     tracker: { component: "Forms", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_RADIO_RTL_ARROWS" },
     workaround:
       "None. The right-to-left Tabs and ToggleGroup tests in `tests/e2e/interaction.spec.ts` are marked as expected failures in WebKit.",
   },
   {
+    context:
+      "Its Range component fills its track with a scroll-driven animation. On the Theme builder page of its docs site, two Range inputs keep WebKit rendering frames while nothing changes. Every action on that page is slow in WebKit, and the page's tests have timed out there.",
     id: "webkit-range-idle-redraw",
-    impact:
-      "Every Theme builder action is slow in WebKit, and its e2e tests have timed out in the WebKit engine job.",
     issues: [],
     project: "WebKit",
     search: [
@@ -230,21 +232,21 @@ export const webkit = [
     seenIn: "Playwright's WebKit 26.6 (WebKitGTK 2.52)",
     status: "needs a repro",
     summary:
-      "With nothing changing, `/theme-builder/` renders a new frame about every 45 ms in WebKit, and the main thread is busy for 3.5 s of every 4 s. It comes from the fill animation of two Range inputs 1,900px below the viewport (`ui-range-fill` on the `--ui-range-thumb` view timeline): with their animation off it is 0.4 s. Chromium shows no idle cost. A plain page with the same Range markup and `dist/opui.css` costs only 0.1 to 0.2 s per 3 s, so the repro still needs the part of the builder that makes it expensive. Next: record `/theme-builder/` at idle in Safari's Web Inspector Timelines; if Safari renders frames too, add the builder's pieces to a plain Range page one at a time (its containers, `content-visibility: auto`, the `.ui-palette` panes, the page's custom properties) until the cost appears.",
+      "With nothing changing, the `/theme-builder/` page renders a new frame about every 45 ms in WebKit. The main thread is busy for 3.5 s of every 4 s. The cause is the fill animation of two Range inputs, 1,900px below the viewport (`ui-range-fill` on the `--ui-range-thumb` view timeline). With their animation off, the busy time drops to 0.4 s. Chromium shows no cost at idle. A plain page with the same Range markup and `dist/opui.css` costs only 0.1 to 0.2 s per 3 s. So the repro still needs the part of the builder that makes it expensive. Next step: record `/theme-builder/` at idle in the Timelines tab of Safari's Web Inspector. If Safari renders frames too, add the builder's pieces to a plain Range page one at a time until the cost appears: its containers, `content-visibility: auto`, the `.ui-palette` panes, the page's custom properties.",
     title:
-      "A scroll-driven animation on a view timeline keeps the page rendering frames while nothing changes",
+      "A scroll-driven animation on a view timeline keeps rendering frames while nothing changes",
     tracker: { component: "Animations", kind: "webkit" },
     workaround:
       "None yet. The fill animation is in `packages/opui/css/components/range.css`, and the Theme builder's two Range inputs in `src/components/ThemeBuilder/PreviewSpecimen.astro`. Once there is a repro, add its reason to `tests/expectations.ts` with the repro in `tests/e2e/engines.spec.ts`.",
   },
   {
     actual:
-      "`after reset: value banana, selected option Banana, selectedcontent Apple`: the button still shows the picked option.",
+      "The line reads `after reset: value banana, selected option Banana, selectedcontent Apple`. The button still shows the option the user picked.",
+    context:
+      "Its SelectButton component renders a customizable select in every framework. In Safari, after a form reset, the button still shows the old option. So the button disagrees with the value the form submits.",
     expected:
-      "`after reset: value banana, selected option Banana, selectedcontent Banana`.",
+      "The line reads `after reset: value banana, selected option Banana, selectedcontent Banana`.",
     id: "webkit-selectedcontent-reset",
-    impact:
-      "Every customizable select in a form shows a stale option after a reset, so the button disagrees with the value the form submits. opui's SelectButton renders this markup in every framework.",
     issues: [
       {
         href: "https://bugzilla.mozilla.org/show_bug.cgi?id=1974276",
@@ -262,12 +264,12 @@ export const webkit = [
     steps: [
       "Open the test case.",
       "Pick Apple in the select.",
-      "Click Reset and read the console line.",
+      "Click **Reset**.",
+      "Read the console line.",
     ],
     summary:
-      "A customizable select (`appearance: base-select`) in a form starts with Banana selected. After the user picks Apple and the form resets, `select.value` is back at `banana` and the selected option is Banana, but `<selectedcontent>` keeps showing Apple. Picking another option or setting `option.selected` refreshes it. It happens whether or not the starting option has the `selected` attribute. Chromium 158 refreshes it on a reset; Chromium 153 has the bug only when the starting option has the attribute, and Chromium 157 had it too.",
-    title:
-      "<selectedcontent> keeps showing the picked option after a form reset returns the select to its default",
+      "A customizable select (`appearance: base-select`) sits in a form and starts with Banana selected. The user picks Apple, then the form resets. `select.value` is back at `banana` and the selected option is Banana. But `<selectedcontent>` still shows Apple. Picking another option or setting `option.selected` updates it. The bug happens whether or not the starting option has the `selected` attribute. Chromium 158 updates it on a reset. Chromium 153 has the bug only when the starting option has the attribute, and Chromium 157 had it too.",
+    title: "<selectedcontent> still shows the picked option after a form reset",
     tracker: { component: "Forms", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_SELECTEDCONTENT_RESET" },
     workaround:
@@ -275,14 +277,14 @@ export const webkit = [
   },
   {
     actual:
-      'The popover sits above the button by the page scroll: -2000px. Remove the `scrollTo` line and it opens right below the button. For the popover case, write `<div id="container" popover="manual">` and `</div>` in place of the `dialog` tags and call `showPopover()` instead of `showModal()`.',
+      'The popover sits 2000px above the button, the amount of the page scroll. The console reads `popover top minus trigger bottom: -2000px`. Without the `scrollTo` line, it opens right below the button. To test the popover case, replace the `dialog` tags with `<div id="container" popover="manual">` and `</div>`, and call `showPopover()` instead of `showModal()`.',
     comment:
-      'Another case, on a scrolled page: a popover anchored to a button inside a modal `<dialog>` (through its invoker, placed with `position-area: block-end span-inline-end`) opens right below the button at the top of the page, but on a page scrolled down 2000px WebKit moves it up by 2000px, out of view. The same happens with a `popover="manual"` container in place of the dialog. A popover anchored in the normal page flow is placed right on the scrolled page, and Chromium and Firefox place it right in every case.',
+      'Here is another case, on a scrolled page. A popover is anchored to a button inside a modal `<dialog>`, through its invoker. It is placed with `position-area: block-end span-inline-end`. At the top of the page, it opens right below the button. On a page scrolled down 2000px, WebKit moves it up by 2000px, out of view. The same happens with a `popover="manual"` container instead of the dialog. A popover anchored in the normal page flow is placed correctly on the scrolled page. Chromium and Firefox place it correctly in every case.',
+    context:
+      "Its menus and tooltips can open inside a dialog, a drawer or another menu. Far down a page in Safari, they open far above the button that opened them.",
     expected:
-      "The popover opens right below the button: the console reads 0px.",
+      "The popover opens right below the button. The console reads `popover top minus trigger bottom: 0px`.",
     id: "webkit-top-layer-anchor",
-    impact:
-      "In opui, menus and tooltips in a dialog, drawer or menu far down a page open far above their trigger in Safari.",
     issues: [
       {
         href: "https://bugs.webkit.org/show_bug.cgi?id=301023",
@@ -303,22 +305,26 @@ export const webkit = [
     status: "to comment on",
     steps: [
       "Open the test case. The script scrolls the page down 2000px and opens the modal dialog.",
-      "Click Open in the dialog.",
+      "Click **Open** in the dialog.",
       "Read the console line.",
     ],
     summary:
-      'A popover opened from a button inside a modal `<dialog>` is anchored to that button through its invoker and placed with `position-area: block-end span-inline-end`. At the top of the page it opens right below the button. On a scrolled page, WebKit moves it up by the page\'s scroll offset, out of view. The same happens when the button is inside a `popover="manual"` instead of a dialog. A popover anchored in the normal page flow is placed right on a scrolled page, and Chromium and Firefox place it right in every case.',
+      'A popover is anchored to a button inside a modal `<dialog>`, through its invoker. It is placed with `position-area: block-end span-inline-end`. At the top of the page, it opens right below the button. On a scrolled page, WebKit moves it up by the page scroll, out of view. The same happens when the button is inside a `popover="manual"` instead of a dialog. A popover anchored in the normal page flow is placed correctly on a scrolled page. Chromium and Firefox place it correctly in every case.',
     title:
-      "A popover anchored to a button inside a modal dialog or another popover is offset by the page scroll",
+      "A popover anchored inside a modal dialog or another popover moves up by the page scroll",
     tracker: { component: "CSS", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_TOP_LAYER_ANCHOR" },
     workaround:
       "None. The overlay scenarios it breaks carry `failingIn` in `tests/e2e/stress-overlays.ts`, and the dialog tests in `tests/e2e/interaction.spec.ts` are marked as expected failures in WebKit.",
   },
   {
+    actual:
+      "The last typed digit doesn't show in its box while the second field has focus.",
+    context:
+      "Its OneTimeCode component shows each character of a code in its own box. On iOS, the last typed character hides behind the slot of the next box. For now the component gives the input a fixed width on iOS.",
+    expected:
+      "Every digit shows in its box in the second field, the sixth one too, as in desktop browsers.",
     id: "ios-one-time-code-width",
-    impact:
-      "In opui's OneTimeCode, the last typed character hides behind the next box's slot on iOS.",
     issues: [],
     project: "iOS Safari",
     search: [
@@ -326,30 +332,32 @@ export const webkit = [
       "field-sizing iOS caret",
       "input field-sizing last character",
     ],
-    actual:
-      "The last typed digit doesn't show in its box while the second field has focus.",
-    expected:
-      "Every digit, the sixth too, shows in its box in the second field, as in desktop browsers.",
     seenIn: "iOS Safari, by hand (the e2e projects run desktop WebKit)",
     status: "needs a repro",
     steps: [
-      "Run `pnpm dev --host` and open `/dev/todo/example/ios-one-time-code/` on an iPhone or iPad on the same network.",
-      "Tap each field and type six digits, one at a time. The first field has the iOS block from `css/compat/one-time-code.css`, which gives the input a fixed width. The second undoes it, so the input sizes itself to its text with `field-sizing: content`.",
+      "Run `pnpm dev --host`.",
+      "On an iPhone or iPad on the same network, open `/dev/todo/example/ios-one-time-code/`.",
+      "Tap the first field and type six digits, one at a time. This field has the iOS workaround from `css/compat/one-time-code.css`, which gives the input a fixed width.",
+      "Tap the second field and type six digits, one at a time. This field undoes the workaround, so the input sizes itself to its text with `field-sizing: content`.",
       "Watch the last box while the second field has focus.",
     ],
     summary:
-      "On iOS, an input sized with `field-sizing: content` and wide `letter-spacing` doesn't show the last typed character while it has focus. Desktop WebKit shows it, so it has to be checked on a device with the steps below, then reduced to a plain input for a report.",
+      "On iOS, an input sized with `field-sizing: content` and wide `letter-spacing` hides the last typed character while it has focus. Desktop WebKit shows it. So it needs a check on a device with the steps below. Then it needs a reduced test case with a plain input before it can be filed.",
     title:
-      "An input sized with field-sizing: content and wide letter-spacing hides the last typed character while it has focus",
+      "An input with field-sizing: content and wide letter-spacing hides the last typed character while focused",
     tracker: { component: "Forms", kind: "webkit" },
     tracks: { engineGate: "packages/opui/css/compat/one-time-code.css" },
     workaround:
       "`packages/opui/css/compat/one-time-code.css` gives the input a fixed width on iOS, behind `@supports (-webkit-touch-callout: none)`.",
   },
   {
+    actual:
+      "The second submenu isn't placed at Export, the item that opened it.",
+    context:
+      "Its Menu component should open a submenu level with the item that opened it. On iPhone and iPad, Safari doesn't place it there. For now the component anchors each submenu to the whole menu on iOS, so it sits next to the menu instead of next to the item.",
+    expected:
+      "The second submenu opens level with Export, as in desktop browsers.",
     id: "ios-submenu-anchor",
-    impact:
-      "In opui's Menu on iPhone and iPad, a submenu sits next to the whole menu instead of level with the item that opened it.",
     issues: [],
     project: "iOS Safari",
     search: [
@@ -357,19 +365,17 @@ export const webkit = [
       "popover implicit anchor nested",
       "position-area submenu iOS",
     ],
-    actual:
-      "The second submenu isn't placed at Export, the item that opened it.",
-    expected:
-      "The second submenu opens level with Export, as in desktop browsers.",
     seenIn: "iOS Safari, by hand (the e2e projects run desktop WebKit)",
     status: "needs a repro",
     steps: [
-      "Run `pnpm dev --host` and open `/dev/todo/example/ios-submenu-anchor/` on an iPhone or iPad on the same network.",
-      "Open File, then Export, in both menus. The first menu has the iOS block from `css/compat/menu.css`, which anchors the submenu to the whole menu, so its top lines up with New. The second undoes the block, so the submenu uses Export as its anchor.",
-      "Compare where the second submenu opens with Export.",
+      "Run `pnpm dev --host`.",
+      "On an iPhone or iPad on the same network, open `/dev/todo/example/ios-submenu-anchor/`.",
+      "In the first menu, open File, then Export. This menu has the iOS workaround from `css/compat/menu.css`. It anchors the submenu to the whole menu, so the top of the submenu lines up with New.",
+      "In the second menu, open File, then Export. This menu undoes the workaround, so the submenu uses Export as its anchor.",
+      "Compare where the second submenu opens with where Export is.",
     ],
     summary:
-      "On iOS, Safari doesn't place a submenu popover at the menu item that opened it, the implicit anchor its `commandfor` button gives it. Desktop WebKit places it there, so it has to be checked on a device with the steps below, then reduced to a plain popover inside a popover for a report.",
+      "On iOS, Safari doesn't place a submenu popover at the menu item that opened it. That item's `commandfor` button gives the popover its implicit anchor. Desktop WebKit places the popover there. So it needs a check on a device with the steps below. Then it needs a reduced test case, a plain popover inside a popover, before it can be filed.",
     title:
       "A popover opened from a button inside another popover isn't placed at its implicit anchor on iOS",
     tracker: { component: "CSS", kind: "webkit" },

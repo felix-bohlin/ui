@@ -45,7 +45,3 @@ Before and after, for a checkbox in a component library:
 - `defineProps.spec.ts`: `w/ optional type that includes undefined` checks the generated `props`.
 
 Both tests fail without the change. All 572 `compiler-sfc` tests pass, and `tsc`, ESLint and Prettier are clean.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-https://claude.ai/code/session_01VBY2R1EL7KCxMrBwoCbxS5

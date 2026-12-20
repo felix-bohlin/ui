@@ -1,13 +1,18 @@
 /** @jsxImportSource @solidjs/web */
-import { omit } from "solid-js"
+import { omit, untrack } from "solid-js"
 import { defined } from "../attrs"
 import { useCalloutContext } from "./context.solid"
+import { DEV, warnOutsideParent } from "../dev"
 import type { CalloutIconProps as Props } from "./types.solid"
 
 export default function CalloutIcon(props: Props) {
   const rest = omit(props)
   const callout = useCalloutContext()
   const severity = () => callout?.severity
+  if (DEV)
+    untrack(() => {
+      warnOutsideParent("CalloutIcon", !callout)
+    })
 
   return (
     <>

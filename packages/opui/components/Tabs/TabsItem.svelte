@@ -3,7 +3,7 @@
   import { relayChecked } from "../svelte"
   import { getTabsContext, setTabsContext } from "./context.svelte"
   import { isSelected } from "../ToggleGroup/selection"
-  import { DEV, warnGroupedChecked } from "../dev"
+  import { DEV, warnGroupedChecked, warnOutsideParent } from "../dev"
   import { defined } from "../attrs"
   import type { TabsItemProps as Props } from "./types.svelte"
 
@@ -25,6 +25,7 @@
   const groupName = $derived(name || parent?.groupName || `tabs-${uid}`)
   const tabId = $derived(id || `tab-${uid}`)
   const grouped = $derived(isSelected(parent?.value, value))
+  if (DEV) untrack(() => warnOutsideParent("TabsItem", !parent && !name))
   if (DEV)
     untrack(() =>
       warnGroupedChecked(

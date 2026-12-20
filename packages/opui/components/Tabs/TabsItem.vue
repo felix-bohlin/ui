@@ -3,7 +3,7 @@ import { computed, inject, provide, reactive, useId, watchEffect } from "vue"
 import { useRestAttrs } from "../vue"
 import { TabsKey } from "./context.vue"
 import { isSelected } from "../ToggleGroup/selection"
-import { DEV, warnGroupedChecked } from "../dev"
+import { DEV, warnGroupedChecked, warnOutsideParent } from "../dev"
 import { defined } from "../attrs"
 import type { TabsItemProps as Props, Slots } from "./types.vue-props"
 
@@ -25,6 +25,8 @@ const groupName = computed(() => name || parent?.groupName || `tabs-${uid}`)
 const tabId = computed(() => id || `tab-${uid}`)
 
 const grouped = computed(() => isSelected(parent?.value, value))
+
+if (DEV) warnOutsideParent("TabsItem", !parent && !name)
 
 if (DEV)
   watchEffect(() =>

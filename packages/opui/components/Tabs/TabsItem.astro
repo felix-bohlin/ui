@@ -2,7 +2,7 @@
 import type { TabsItemProps as Props } from "./types.astro"
 import { createId } from "../id"
 import { isSelected } from "../ToggleGroup/selection"
-import { warnGroupedChecked } from "../dev"
+import { warnGroupedChecked, warnOutsideParent } from "../dev"
 import { tabsContext } from "./context.astro"
 
 const idOf = createId(Astro.locals)
@@ -13,6 +13,7 @@ const groupName = name || parent?.groupName || idOf("tabs")
 const tabId = id || idOf("tab")
 const grouped = isSelected(parent?.value, value)
 warnGroupedChecked("TabsItem", grouped, checked, "Tabs")
+warnOutsideParent("TabsItem", !parent && !name)
 const html = await tabsContext.provide({ groupName, tabId }, () =>
   Astro.slots.render("default"),
 )

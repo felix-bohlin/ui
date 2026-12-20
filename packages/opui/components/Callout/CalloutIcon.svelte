@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from "svelte"
   import { getCalloutContext } from "./context.svelte"
+  import { DEV, warnOutsideParent } from "../dev"
   import { defined } from "../attrs"
   import type { CalloutIconProps as Props } from "./types.svelte"
 
@@ -7,6 +9,7 @@
 
   const callout = getCalloutContext()
   const severity = $derived(callout?.severity)
+  if (DEV) untrack(() => warnOutsideParent("CalloutIcon", !callout))
 </script>
 
 {#if severity && severity !== "neutral"}

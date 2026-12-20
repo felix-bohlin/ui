@@ -99,6 +99,50 @@ import "../styles/global.css"
       field to it, and name it like any input. For a hint, set the control's
       <code>aria-describedby</code> to <code>&lt;id&gt;-end-text</code>.
     </p>
+
+    <h3 id="parts">Parts inside your own elements</h3>
+    <p>
+      A part takes what its parent shares while the parent renders: a
+      <code>TabsItem</code> takes the group's <code>name</code> from
+      <code>Tabs</code>, a <code>DialogTitle</code> its <code>id</code> from
+      <code>Dialog</code>. Astro renders the content of a custom element, of a
+      tag held in a variable and of a framework island before the component
+      around it, so a part inside one of them misses what its parent shares.
+      HTML elements and Astro components in between are fine. Pass what the part
+      would have taken:
+    </p>
+    <ul>
+      <li>
+        <code>TabsItem</code>: the same <code>name</code> on each, and
+        <code>checked</code> on the selected one.
+      </li>
+      <li>
+        <code>ToggleButton</code> in a <code>ToggleGroup</code>: the same
+        <code>name</code> on each, <code>type="radio"</code> for a single
+        choice, and <code>checked</code>.
+      </li>
+      <li>
+        <code>DialogTitle</code>, <code>DrawerTitle</code> and
+        <code>FieldLegend</code>: an <code>id</code>, with the root's
+        <code>aria-labelledby</code> set to it.
+      </li>
+      <li>
+        <code>DialogHeader</code> and <code>DrawerHeader</code> with
+        <code>closeButton</code>: <code>commandfor</code> set to the dialog's
+        <code>id</code>.
+      </li>
+      <li>
+        <code>CalloutIcon</code>: an empty
+        <code>&lt;svg aria-hidden="true"&gt;&lt;/svg&gt;</code> first in the
+        callout instead.
+      </li>
+    </ul>
+    <p>
+      In development, a <code>CalloutIcon</code>, <code>DialogTitle</code>,
+      <code>DrawerTitle</code>, <code>TabsItem</code> or <code>TabsLabel</code>
+      that misses it warns, and so does a header's close button with no dialog
+      to close.
+    </p>
   </section>
 
   <section id="server-runtime">

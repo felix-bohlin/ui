@@ -3,6 +3,7 @@
   {%- set rest = props | opuiRest("CalloutIcon") -%}
   {%- set callout = opui.context("Callout") -%}
   {%- set severity = callout.severity -%}
+  {{- opui.warnOutsideParent("CalloutIcon", not callout) -}}
   {% if severity and severity !== "neutral" -%}
     <svg
       aria-hidden="true"

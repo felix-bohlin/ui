@@ -2,6 +2,7 @@
 import { computed, inject } from "vue"
 import { useRestAttrs } from "../vue"
 import { CalloutKey } from "./context.vue"
+import { DEV, warnOutsideParent } from "../dev"
 import { defined } from "../attrs"
 import { classAttrs } from "../cx"
 import type { CalloutIconProps as Props } from "./types.vue-props"
@@ -17,6 +18,8 @@ const attrs = useRestAttrs()
 const callout = inject(CalloutKey, undefined)
 
 const severity = computed(() => callout?.severity)
+
+if (DEV) warnOutsideParent("CalloutIcon", !callout)
 </script>
 
 <template>

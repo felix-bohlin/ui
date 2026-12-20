@@ -1,7 +1,8 @@
-import { beforeAll, expect, test } from "vitest"
+import { beforeAll, expect, test, vi } from "vitest"
 import * as Vue from "vue"
 import { compileComponent } from "../../scripts/build-components.mjs"
 import { loadApis } from "../../scripts/component-reader.mjs"
+import { resetWarnings } from "../../packages/opui/components/dev"
 import { useBound, useInputAttrs } from "../../packages/opui/components/vue"
 import { clientComponent, createApp, html, node } from "./vue-client"
 
@@ -56,6 +57,41 @@ test("useBound follows a parent that starts or stops passing a v-model to the sa
   attrs.value = {}
   await Vue.nextTick()
   expect(html(root)).toBe("<main><span>unbound</span></main>")
+})
+
+test("useBound counts a passed value, not a listener alone, and warns that the listener never fires", async () => {
+  const Control = Vue.defineComponent({
+    __name: "Control",
+    emits: ["update:modelValue"],
+    props: { modelValue: { default: undefined, type: Boolean } },
+    setup: () => {
+      const bound = useBound()
+      return () => Vue.h("span", bound.value ? "bound" : "unbound")
+    },
+  })
+  const attrs = Vue.ref<Record<string, unknown>>({
+    "onUpdate:modelValue": () => {},
+  })
+  const root = node("main")
+  resetWarnings()
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+  try {
+    createApp({
+      setup: () => () => Vue.h(Control, attrs.value),
+    }).mount(root)
+    expect(html(root)).toBe("<main><span>unbound</span></main>")
+    expect(warn).toHaveBeenCalledOnce()
+    expect(warn.mock.calls[0]?.[0]).toContain(
+      "[OPUI Control] `@update:model-value` without `v-model`",
+    )
+    attrs.value = { modelValue: undefined, "onUpdate:modelValue": () => {} }
+    await Vue.nextTick()
+    expect(html(root)).toBe("<main><span>bound</span></main>")
+    expect(warn).toHaveBeenCalledOnce()
+  } finally {
+    warn.mockRestore()
+    resetWarnings()
+  }
 })
 
 test("a compiled Vue component passes on an attribute that arrives after a mount with none", async () => {

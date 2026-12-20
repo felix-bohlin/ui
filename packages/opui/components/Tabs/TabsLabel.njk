@@ -2,6 +2,7 @@
   {%- set props = props | opuiProps("TabsLabel") -%}
   {%- set rest = props | opuiRest("TabsLabel") -%}
   {%- set tabs = opui.context("Tabs") -%}
+  {{- opui.warnOutsideParent("TabsLabel", not tabs and not props.for) -}}
   {%- set for = props.for or tabs.tabId -%}
   <label
     {%- if for != none %} for="{{ for }}"{% endif %}

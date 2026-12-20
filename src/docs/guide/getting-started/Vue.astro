@@ -106,6 +106,14 @@ import "./styles/main.css"`}
       hint, set the control's <code>aria-describedby</code> to
       <code>&lt;id&gt;-end-text</code>.
     </p>
+    <p>
+      A <code>Checkbox</code>, <code>Radio</code>, <code>Switch</code>,
+      <code>Rating</code>, <code>Tabs</code>, <code>ToggleButton</code> or
+      <code>ToggleGroup</code> binds its value with <code>v-model</code> or
+      <code>:model-value</code>. Without either, the native element keeps its
+      state, like an unbound input, and <code>@update:model-value</code> never
+      fires: listen for the native <code>@change</code> instead.
+    </p>
   </section>
 
   <section id="element">

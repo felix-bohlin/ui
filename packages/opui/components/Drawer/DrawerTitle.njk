@@ -3,6 +3,7 @@
   {%- set rest = props | opuiRest("DrawerTitle") -%}
   {%- set drawer = opui.context("Drawer") -%}
   {{- opui.warnReplacedId("DrawerTitle", "Drawer", props.id, drawer.titleId) -}}
+  {{- opui.warnOutsideParent("DrawerTitle", not drawer and not props.id) -}}
   {%- set id = drawer.titleId if drawer.titleId != none else props.id -%}
   <h2{% if id != none %} id="{{ id }}"{% endif %}{{ rest | opuiAttributes }}>
     {{- caller() if caller -}}

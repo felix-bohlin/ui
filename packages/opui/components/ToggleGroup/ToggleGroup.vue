@@ -10,6 +10,7 @@
 >
 import { computed, provide, reactive, useId, useModel } from "vue"
 import { type ModelEmits, useBound, useRestAttrs } from "../vue"
+import { selectionOf } from "./selection"
 import { ToggleGroupKey } from "./context.vue"
 import { DEV, warnUnnamedGroup } from "../dev"
 import { defined } from "../attrs"
@@ -42,6 +43,17 @@ const inputType = computed(() => (multiple ? "checkbox" : "radio"))
 
 if (DEV) warnUnnamedGroup("ToggleGroup", attrs.value)
 
+const change = (event: Event) => {
+  const input = event.target
+  if (
+    !bound.value ||
+    !(input instanceof HTMLInputElement) ||
+    input.name !== groupName.value
+  )
+    return
+  model.value = selectionOf(input, multiple, model.value) as typeof model.value
+}
+
 provide(ToggleGroupKey, reactive({ bound, groupName, inputType, value: model }))
 </script>
 
@@ -63,6 +75,7 @@ provide(ToggleGroupKey, reactive({ bound, groupName, inputType, value: model }))
     "
     :role="role ?? (multiple ? 'group' : 'radiogroup')"
     v-bind="defined(attrs)"
+    @change="change"
   >
     <slot />
   </div>

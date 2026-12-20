@@ -38,6 +38,7 @@ const SERVER_ONLY = named("../svelte", "serverOnly")
 const SOLID_UNTRACK = named("solid-js", "untrack")
 const SVELTE_UNTRACK = named("svelte", "untrack")
 const USE_BOUND = named("../vue", "useBound")
+const V_CHECKED = named("../vue", "vChecked")
 const USE_MODEL = named("vue", "useModel")
 const WATCH_EFFECT = named("vue", "watchEffect")
 
@@ -276,6 +277,8 @@ const group = (component) => {
       props: { bound: model.bindables },
     },
     vue: {
+      attributes: (node) =>
+        node === component.rootElements[0] ? { end: ['@change="change"'] } : {},
       context: [
         { key: "bound", text: "bound" },
         ...provided.map((entry) =>
@@ -290,7 +293,20 @@ const group = (component) => {
         dropped: [model.prop],
         initial: [[model.prop, "modelValue"]],
       },
-      script: () => ({
+      script: (rewrite) => ({
+        after: [
+          declaration(
+            "change",
+            code`const change = (event: Event) => {\n  const input = event.target\n  if (!bound.value || !(input instanceof HTMLInputElement) || input.name !== ${rewrite(model.name)}) return\n  model.value = ${
+              generic
+                ? uses(
+                    "selectionOf(input, multiple, model.value)",
+                    named(selectionImport(component), "selectionOf"),
+                  )
+                : "input.value"
+            } as typeof model.value\n}`,
+          ),
+        ],
         before: [modelRef("model"), BOUND],
       }),
     },
@@ -403,9 +419,6 @@ const groupItem = (component, model) => {
   const { item } = component
   const change = (call) =>
     code`onChange={(event) => {\n  ${item.parent}?.change?.(event.currentTarget)\n  ${call}\n}}`
-  const target = model
-    ? `const target = computed({\n  get: () => (${item.parent}?.bound ? ${item.parent}.value : model.value),\n  set: (next) => {\n    if (${item.parent}?.bound) ${item.parent}.value = next as typeof ${item.parent}.value\n    else model.value = next as typeof model.value\n  },\n})`
-    : `const target = computed({\n  get: () => ${item.parent}?.value,\n  set: (next) => {\n    if (${item.parent}) ${item.parent}.value = next\n  },\n})`
   return {
     react: {
       attributes: (node, port) => {
@@ -522,12 +535,15 @@ const groupItem = (component, model) => {
       attributes: (node) =>
         node === item.input
           ? {
-              bound: {
-                attributes: ['v-model="target"'],
-                condition: model
-                  ? `${item.parent}?.bound || bound`
-                  : `${item.parent}?.bound`,
-              },
+              bound: [
+                {
+                  attributes: [uses(`v-checked="${item.grouped}"`, V_CHECKED)],
+                  condition: `${item.parent}?.bound`,
+                },
+                ...(model
+                  ? [{ attributes: ['v-model="model"'], condition: "bound" }]
+                  : []),
+              ],
               checked: [],
               rename:
                 model && item.checked
@@ -551,7 +567,6 @@ const groupItem = (component, model) => {
             DEV,
             WATCH_EFFECT,
           ),
-          declaration("target", uses(target, COMPUTED)),
         ],
         before: model ? [modelRef("model"), BOUND] : [],
       }),
@@ -739,10 +754,17 @@ const recognize = ({ api, apis, file, folder, frontmatter, item, tree }) => {
     ) {
       return describe("whose array value needs a multiple prop")
     }
+    const groupName = frontmatter.provide.value.find(
+      ({ key }) => key === "groupName",
+    )
+    if (!groupName) {
+      return describe("whose context doesn't share groupName, its inputs' name")
+    }
     return {
       bindables,
       kind: "group",
       local: prop.local,
+      name: groupName.code,
       prop: declared.prop,
       read: multiple
         ? `selectionOf(input, multiple, ${prop.local})`

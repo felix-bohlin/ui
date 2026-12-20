@@ -3,7 +3,11 @@ import * as Vue from "vue"
 import { compileComponent } from "../../scripts/build-components.mjs"
 import { loadApis } from "../../scripts/component-reader.mjs"
 import { resetWarnings } from "../../packages/opui/components/dev"
-import { useBound, useInputAttrs } from "../../packages/opui/components/vue"
+import {
+  useBound,
+  useInputAttrs,
+  vChecked,
+} from "../../packages/opui/components/vue"
 import { clientComponent, createApp, html, node } from "./vue-client"
 
 beforeAll(async () => {
@@ -34,6 +38,42 @@ test("useInputAttrs passes on an attribute that arrives after a mount with none"
   expect(html(root)).toBe(
     '<main><label><input placeholder="Search"></input></label></main>',
   )
+})
+
+test("vChecked sets checked like Vue's radio v-model, when it's created and when its value changes, and renders it on the server", async () => {
+  const value = Vue.ref<boolean | undefined>(true)
+  const round = Vue.ref(0)
+  const root = node("main")
+  createApp({
+    setup: () => () =>
+      Vue.withDirectives(Vue.h("input", { "data-round": round.value }), [
+        [vChecked, value.value],
+      ]),
+  }).mount(root)
+  const input = root.children[0] as unknown as { checked: boolean }
+  expect(input.checked).toBe(true)
+  input.checked = false
+  round.value++
+  await Vue.nextTick()
+  expect(input.checked).toBe(false)
+  value.value = undefined
+  await Vue.nextTick()
+  expect(input.checked).toBe(false)
+  value.value = true
+  await Vue.nextTick()
+  expect(input.checked).toBe(true)
+  const { renderToString } = await import("vue/server-renderer")
+  const server = (checked: boolean | undefined) =>
+    renderToString(
+      Vue.createSSRApp({
+        render: () =>
+          Vue.withDirectives(Vue.h("input", { type: "radio" }), [
+            [vChecked, checked],
+          ]),
+      }),
+    )
+  expect(await server(true)).toBe('<input type="radio" checked>')
+  expect(await server(undefined)).toBe('<input type="radio">')
 })
 
 test("useBound follows a parent that starts or stops passing a v-model to the same instance", async () => {

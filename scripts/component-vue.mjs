@@ -653,13 +653,16 @@ export const toVue = (component) => {
           ],
           at(component.file, node.position),
         )
-      const pair = modelAttributes.bound
-      if (!pair) return listedFor([])
-      return {
-        alternate: listedFor([], own, scope),
-        consequent: listedFor(pair.attributes),
-        test: pair.condition,
-      }
+      const pairs = [modelAttributes.bound ?? []].flat()
+      if (!pairs.length) return listedFor(modelAttributes.end, own)
+      return pairs.reduceRight(
+        (alternate, pair) => ({
+          alternate,
+          consequent: listedFor([...pair.attributes, ...modelAttributes.end]),
+          test: pair.condition,
+        }),
+        listedFor(modelAttributes.end, own, scope),
+      )
     },
     loop: (node, scope) => {
       const rows = rowsOf(node, scope)

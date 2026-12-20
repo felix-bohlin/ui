@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="Model extends ToggleButtonModel | undefined">
 import { computed, inject, useModel, watchEffect } from "vue"
-import { type ModelEmits, useBound, useInputAttrs } from "../vue"
+import { type ModelEmits, useBound, useInputAttrs, vChecked } from "../vue"
 import { ToggleGroupKey } from "../ToggleGroup/context.vue"
 import { isSelected } from "../ToggleGroup/selection"
 import { DEV, warnGroupedChecked } from "../dev"
@@ -53,14 +53,6 @@ if (DEV)
       "ToggleGroup",
     ),
   )
-
-const target = computed({
-  get: () => (group?.bound ? group.value : model.value),
-  set: (next) => {
-    if (group?.bound) group.value = next as typeof group.value
-    else model.value = next as typeof model.value
-  },
-})
 </script>
 
 <template>
@@ -73,12 +65,20 @@ const target = computed({
     v-bind="styleAttrs($attrs.style)"
   >
     <input
-      v-if="group?.bound || bound"
+      v-if="group?.bound"
       :name="finalName"
       :type="finalType"
       :value="value"
       v-bind="attrs"
-      v-model="target"
+      v-checked="grouped"
+    />
+    <input
+      v-else-if="bound"
+      :name="finalName"
+      :type="finalType"
+      :value="value"
+      v-bind="attrs"
+      v-model="model"
     />
     <input
       v-else

@@ -219,7 +219,7 @@ const vueElement = (
 }
 
 type Paired = {
-  alternate: readonly Part[]
+  alternate: readonly Part[] | Paired
   consequent: readonly Part[]
   test: Part
 }
@@ -442,7 +442,16 @@ export const templatePrinter = <Scope>(
     if (!("test" in listed)) {
       return render(clause ? [clause, ...listed] : listed)
     }
-    const both = code`${render([vueBinding("v-if", listed.test), ...listed.consequent])}\n${render(["v-else", ...listed.alternate])}`
+    const branches = (paired: Paired, keyword: string): Part => {
+      const first = render([
+        vueBinding(keyword, paired.test),
+        ...paired.consequent,
+      ])
+      return "test" in paired.alternate
+        ? code`${first}\n${branches(paired.alternate, "v-else-if")}`
+        : code`${first}\n${render(["v-else", ...paired.alternate])}`
+    }
+    const both = branches(listed, "v-if")
     return clause ? vueTemplate(clause, both) : both
   }
   const each = (node: EachNode, context: Context<Scope>) => {

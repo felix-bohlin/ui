@@ -34,6 +34,17 @@ const groupName = computed(() => name || `tabs-${uid}`)
 
 if (DEV && role === "radiogroup") warnUnnamedGroup("Tabs", attrs)
 
+const change = (event: Event) => {
+  const input = event.target
+  if (
+    !bound.value ||
+    !(input instanceof HTMLInputElement) ||
+    input.name !== groupName.value
+  )
+    return
+  model.value = input.value as typeof model.value
+}
+
 provide(TabsKey, reactive({ bound, groupName, value: model }))
 </script>
 
@@ -47,6 +58,7 @@ provide(TabsKey, reactive({ bound, groupName, value: model }))
       variant && variant !== 'tonal' && `ui-${variant}`,
     ]"
     :role="role"
+    @change="change"
   >
     <slot />
   </div>

@@ -68,6 +68,18 @@ export const useBound = () => {
   return bound
 }
 
+export const vChecked: ObjectDirective<HTMLInputElement, boolean | undefined> =
+  {
+    beforeUpdate: (input, { oldValue, value }) => {
+      if (value !== oldValue || input.type === "checkbox")
+        input.checked = !!value
+    },
+    created: (input, { value }) => {
+      input.checked = !!value
+    },
+    getSSRProps: ({ value }) => (value ? { checked: true } : {}),
+  }
+
 export const vHydrated: ObjectDirective<Element> = {
   mounted: (element) => element.removeAttribute("data-hydrating"),
 }

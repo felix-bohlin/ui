@@ -1799,9 +1799,9 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("a model the context shares compiles to a group with a change callback, and in Vue to a group that shares its model", async () => {
+  test("a model the context shares compiles to a group with a change callback, and in Vue to a group that shares its model and reports its inputs' change to it", async () => {
     const { outputs } = await compileComponent(
-      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ name, value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ groupName: name, value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
       sampleFile(),
       {
         api: {
@@ -1818,13 +1818,13 @@ describe("the ports of a sample", () => {
     )
     expect(react).toContain("<SampleContext value={context}>")
     expect(outputs.get(sampleFile().replace(".astro", ".svelte"))).toContain(
-      "  setSampleContext({\n    change(input) {\n      if (input.checked) value = input.value\n      else if (value === input.value) value = undefined\n    },\n    get name() {\n      return name\n    },\n    get value() {\n      return value\n    },\n  })\n",
+      "  setSampleContext({\n    change(input) {\n      if (input.checked) value = input.value\n      else if (value === input.value) value = undefined\n    },\n    get groupName() {\n      return name\n    },\n    get value() {\n      return value\n    },\n  })\n",
     )
     const vue = outputs.get(sampleFile().replace(".astro", ".vue"))
     expect(vue).toContain(
-      'const model = useModel(props, "modelValue")\n\nconst bound = useBound()\n\nprovide(SampleKey, reactive({ bound, name: toRef(() => name), value: model }))',
+      'const model = useModel(props, "modelValue")\n\nconst bound = useBound()\n\nconst change = (event: Event) => {\n  const input = event.target\n  if (\n    !bound.value ||\n    !(input instanceof HTMLInputElement) ||\n    input.name !== name\n  )\n    return\n  model.value = input.value as typeof model.value\n}\n\nprovide(\n  SampleKey,\n  reactive({ bound, groupName: toRef(() => name), value: model }),\n)',
     )
-    expect(vue).not.toContain("change")
+    expect(vue).toContain('<div class="ui-sample" @change="change">')
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
     expect(solid).toContain(
       "  const change = (input: HTMLInputElement) => {\n    props.onValueChange?.(input.value)\n  }\n",
@@ -1832,6 +1832,28 @@ describe("the ports of a sample", () => {
     expect(solid).toContain(
       "        get value() {\n          return props.value\n        },\n",
     )
+  })
+
+  test("refuses a group whose context doesn't share groupName, which Vue reads to tell its inputs' change from others", async () => {
+    await expect(
+      compileComponent(
+        '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
+        sampleFile(),
+        {
+          api: {
+            component: "Sample",
+            model: { description: "", prop: "value", type: "string" },
+            options: [],
+            parts: [],
+          },
+        },
+      ),
+    ).rejects.toMatchObject({
+      code: "BC401",
+      message: expect.stringContaining(
+        "the value model of Sample, whose context doesn't share groupName, its inputs' name",
+      ),
+    })
   })
 
   test.each(["parent!.value", 'parent?.["value"]', "parent"])(
@@ -1847,7 +1869,7 @@ describe("the ports of a sample", () => {
     },
   )
 
-  test("an item of a group wires its input's change to the group", async () => {
+  test("an item of a group wires its input's change to the group, and in Vue reads a bound group's model without writing it", async () => {
     await loadApis()
     const { outputs } = await compileComponent(
       '---\nimport type { Props } from "./types.astro"\nimport { isSelected } from "../ToggleGroup/selection"\nimport { tabsContext } from "../Tabs/context.astro"\n\nconst { checked, class: className, value, ...rest } = Astro.props\n\nconst parent = tabsContext.get()\nconst grouped = isSelected(parent?.value, value)\n---\n\n<input checked={grouped ?? checked} class:list={["ui-sample", className]} type="radio" value={value} {...rest} />\n<slot />\n',
@@ -1877,12 +1899,10 @@ describe("the ports of a sample", () => {
     expect(vue).toContain(
       "const { checked = undefined, value } = defineProps<Props>()",
     )
-    expect(vue).toContain(
-      "const target = computed({\n  get: () => parent?.value,\n  set: (next) => {\n    if (parent) parent.value = next\n  },\n})",
-    )
+    expect(vue).not.toContain("parent.value =")
     expect(vue).not.toContain("@change")
     expect(vue).toContain(
-      '    v-if="parent?.bound"\n    :class="[\'ui-sample\', $attrs.class]"\n    type="radio"\n    :value="value"\n    v-bind="defined(attrs)"\n    v-model="target"\n  />\n  <input\n    v-else\n    :class="[\'ui-sample\', $attrs.class]"\n    type="radio"\n    :value="value"\n    v-bind="{ ...defined({ checked: grouped ?? checked }), ...defined(attrs) }"\n  /><slot />',
+      '    v-if="parent?.bound"\n    :class="[\'ui-sample\', $attrs.class]"\n    type="radio"\n    :value="value"\n    v-bind="defined(attrs)"\n    v-checked="grouped"\n  />\n  <input\n    v-else\n    :class="[\'ui-sample\', $attrs.class]"\n    type="radio"\n    :value="value"\n    v-bind="{ ...defined({ checked: grouped ?? checked }), ...defined(attrs) }"\n  /><slot />',
     )
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
     expect(solid).toContain(
@@ -1959,7 +1979,7 @@ describe("the ports of a sample", () => {
 
   test("a group with an array value ties it to multiple in the Vue generic", async () => {
     const { outputs } = await compileComponent(
-      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, multiple, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, multiple, name, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ groupName: name, value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
       sampleFile(),
       {
         api: {
@@ -1975,10 +1995,10 @@ describe("the ports of a sample", () => {
       '<script\n  setup\n  lang="ts"\n  generic="\n    Multiple extends boolean = false,\n    Model extends SampleModel<Multiple> | undefined =\n      | SampleModel<Multiple>\n      | undefined\n  "\n>',
     )
     expect(vue).toContain(
-      "const { multiple, ...props } = defineProps<Props<Multiple, Model>>()",
+      "const { multiple, name, ...props } = defineProps<Props<Multiple, Model>>()",
     )
     expect(vue).toContain(
-      'const model = useModel(props, "modelValue")\n\nconst bound = useBound()\n\nprovide(SampleKey, reactive({ bound, value: model }))',
+      "  model.value = selectionOf(input, multiple, model.value) as typeof model.value\n",
     )
     expect(outputs.get(sampleFile().replace(".astro", ".react.tsx"))).toContain(
       "    if (multiple) onValueChange?.(checkedValues(input, value))\n    else onValueChange?.(input.value)\n  })\n",
@@ -1988,7 +2008,7 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("an item with a checked model binds it when the group has no value, and in Vue binds the group's model when the group is bound", async () => {
+  test("an item with a checked model binds it when the group has no value, and in Vue reads a bound group's model and binds its own otherwise", async () => {
     await loadApis()
     const { outputs } = await compileComponent(
       '---\nimport type { Props } from "./types.astro"\nimport { isSelected } from "../ToggleGroup/selection"\nimport { toggleGroupContext } from "../ToggleGroup/context.astro"\n\nconst { checked, class: className, type, value, ...rest } = Astro.props\n\nconst group = toggleGroupContext.get()\nconst finalType = group?.inputType === "radio" ? "radio" : (type ?? "checkbox")\nconst grouped = isSelected(group?.value, value)\n---\n\n<label class:list={["ui-sample", className]}>\n  <input checked={grouped ?? checked} data-off={!checked} type={finalType} value={value} {...rest} />\n  <slot />\n</label>\n',
@@ -2016,16 +2036,15 @@ describe("the ports of a sample", () => {
     expect(vue).toContain(
       'if (DEV)\n  watchEffect(() =>\n    warnGroupedChecked(\n      "Sample",\n      grouped.value,\n      checked ?? model.value,\n      "ToggleGroup",\n    ),\n  )',
     )
+    expect(vue).not.toContain("group.value =")
     expect(vue).toContain(
-      "const target = computed({\n  get: () => (group?.bound ? group.value : model.value),\n  set: (next) => {\n    if (group?.bound) group.value = next as typeof group.value\n    else model.value = next as typeof model.value\n  },\n})",
+      '      v-if="group?.bound"\n      :data-off="!(model ?? checked)"\n      :type="finalType"\n      :value="value"\n      v-bind="defined(attrs)"\n      v-checked="grouped"\n    />\n    <input\n      v-else-if="bound"\n      :data-off="!(model ?? checked)"\n      :type="finalType"\n      :value="value"\n      v-bind="defined(attrs)"\n      v-model="model"\n    />\n    <input\n      v-else\n',
     )
-    expect(vue).toContain('v-if="group?.bound || bound"')
-    expect(vue).toContain('v-model="target"')
     expect(vue).toContain(
       "...defined({ checked: grouped ?? checked }),\n        ...defined(attrs),",
     )
     expect(vue).not.toContain("grouped ?? model")
-    expect(vue.match(/:data-off="!\(model \?\? checked\)"/g)).toHaveLength(1)
+    expect(vue.match(/:data-off="!\(model \?\? checked\)"/g)).toHaveLength(2)
     expect(vue.match(/:data-off="!checked"/g)).toHaveLength(1)
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
     expect(solid).toContain(
@@ -2064,7 +2083,7 @@ describe("the ports of a sample", () => {
     ],
     [
       "a group",
-      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, value, ...rest } = Astro.props\nconst change = "change"\n\nconst html = await sampleContext.provide({ value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} data-on={change} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, value, ...rest } = Astro.props\nconst change = "change"\n\nconst html = await sampleContext.provide({ groupName: name, value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} data-on={change} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
       {
         component: "Sample",
         model: { description: "", prop: "value", type: "string" },
@@ -2076,6 +2095,7 @@ describe("the ports of a sample", () => {
           "6:7 uses the name `change`, which the React port also declares for its value model",
         solid:
           "6:7 uses the name `change`, which the Solid port also declares for its value model",
+        vue: "6:7 uses the name `change`, which the Vue port also declares for its value model",
       },
     ],
   ])(
@@ -3010,7 +3030,9 @@ describe("model kinds", () => {
       node: Node,
       writer: typeof port,
     ) => {
-      bound?: { attributes: Part[]; condition: string }
+      bound?:
+        | { attributes: Part[]; condition: string }
+        | { attributes: Part[]; condition: string }[]
       checked?: Part[]
       end: Part[]
       rename: [string, string][]
@@ -3044,7 +3066,7 @@ describe("model kinds", () => {
     const parts = elementsIn(tree).flatMap((node: Node) => {
       const added = shape.attributes(node, port)
       return [
-        ...(added.bound?.attributes ?? []),
+        ...[added.bound ?? []].flat().flatMap(({ attributes }) => attributes),
         ...(added.checked ?? []),
         ...added.end,
         ...added.rest,
@@ -3053,7 +3075,9 @@ describe("model kinds", () => {
     const attributes = elementsIn(tree).flatMap((node: Node) => {
       const added = shape.attributes(node, port)
       const parts = [
-        ...(added.bound ? [`bound if ${added.bound.condition}`] : []),
+        ...[added.bound ?? []]
+          .flat()
+          .map(({ condition }) => `bound if ${condition}`),
         ...(added.checked ? [`checked ${added.checked.length}`] : []),
         ...(added.end.length ? [`end ${added.end.length}`] : []),
         ...(added.rename.length
@@ -3177,20 +3201,20 @@ describe("model kinds", () => {
       },
       vue: {
         attributes: [
-          "<input> bound if group?.bound || bound, checked 0, rename checked",
+          "<input> bound if group?.bound, bound if bound, checked 0, rename checked",
         ],
-        declares: ["bound", "model", "props", "target"],
+        declares: ["bound", "model", "props"],
         imports: [
-          "computed from vue",
           "DEV from ../dev",
           "useBound from ../vue",
           "useModel from vue",
+          "vChecked from ../vue",
           "warnGroupedChecked from ../dev",
           "watchEffect from vue",
         ],
         model: { multiple: false, type: "ToggleButtonModel" },
         props: { unset: ["checked"] },
-        script: ["2 before", "2 after"],
+        script: ["2 before", "1 after"],
       },
     },
     forward: {
@@ -3242,21 +3266,26 @@ describe("model kinds", () => {
         props: { bound: ["value"] },
       },
       vue: {
+        attributes: ["<div> end 1"],
         context: [
           "bound as written",
           "groupName",
           "inputType",
           "value as written",
         ],
-        declares: ["bound", "model", "props"],
-        imports: ["useBound from ../vue", "useModel from vue"],
+        declares: ["bound", "change", "model", "props"],
+        imports: [
+          "selectionOf from ./selection",
+          "useBound from ../vue",
+          "useModel from vue",
+        ],
         model: { multiple: true, type: "ToggleGroupModel" },
         props: {
           added: ["multiple"],
           dropped: ["value"],
           initial: ["value as modelValue"],
         },
-        script: ["2 before"],
+        script: ["2 before", "1 after"],
       },
     },
     item: {
@@ -3296,15 +3325,14 @@ describe("model kinds", () => {
       vue: {
         attributes: ["<input> bound if parent?.bound, checked 0"],
         context: ["groupName", "tabId"],
-        declares: ["target"],
         imports: [
-          "computed from vue",
           "DEV from ../dev",
+          "vChecked from ../vue",
           "warnGroupedChecked from ../dev",
           "watchEffect from vue",
         ],
         props: { unset: ["checked"] },
-        script: ["2 after"],
+        script: ["1 after"],
       },
     },
     none: { sample: "Card/Card", ...NOTHING },

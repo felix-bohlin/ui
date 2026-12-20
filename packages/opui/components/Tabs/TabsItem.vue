@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, provide, reactive, useId, watchEffect } from "vue"
-import { useRestAttrs } from "../vue"
+import { useRestAttrs, vChecked } from "../vue"
 import { TabsKey } from "./context.vue"
 import { isSelected } from "../ToggleGroup/selection"
 import { DEV, warnGroupedChecked, warnOutsideParent } from "../dev"
@@ -33,13 +33,6 @@ if (DEV)
     warnGroupedChecked("TabsItem", grouped.value, checked, "Tabs"),
   )
 
-const target = computed({
-  get: () => parent?.value,
-  set: (next) => {
-    if (parent) parent.value = next
-  },
-})
-
 provide(TabsKey, reactive({ groupName, tabId }))
 </script>
 
@@ -52,7 +45,7 @@ provide(TabsKey, reactive({ groupName, tabId }))
     type="radio"
     :value="value"
     v-bind="defined(attrs)"
-    v-model="target"
+    v-checked="grouped"
   />
   <input
     v-else

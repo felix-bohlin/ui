@@ -1,4 +1,4 @@
-import type { Slot } from "vue"
+import type { VNode } from "vue"
 import type { DefaultSlots, ModelProps, RadioValue } from "../vue"
 import type {
   Props as BaseProps,
@@ -21,4 +21,4 @@ export type RadioInputPropsWithModel<
 > = RadioInputProps &
   ModelProps<Model> & { value?: NoInfer<RadioValue<Model>> | undefined }
 
-export type Slots = { "end-text"?: Slot | undefined } & DefaultSlots
+export type Slots = { "end-text"?: (() => VNode[]) | undefined } & DefaultSlots

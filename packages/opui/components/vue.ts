@@ -5,13 +5,13 @@ import {
   type ObjectDirective,
   onBeforeUpdate,
   shallowRef,
-  type Slot,
   useAttrs,
+  type VNode,
 } from "vue"
 import { warnUnboundListener } from "./dev"
 
 export type DefaultSlots = {
-  default?: Slot | undefined
+  default?: (() => VNode[]) | undefined
 }
 
 export type CheckboxValue<Model> =

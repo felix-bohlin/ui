@@ -1,4 +1,4 @@
-import type { Slot } from "vue"
+import type { VNode } from "vue"
 import type { CheckboxValue, DefaultSlots, ModelProps } from "../vue"
 import type {
   CheckboxInputProps as BaseCheckboxInputProps,
@@ -21,4 +21,4 @@ export type PropsWithModel<
 > = Props &
   ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> | undefined }
 
-export type Slots = { "end-text"?: Slot | undefined } & DefaultSlots
+export type Slots = { "end-text"?: (() => VNode[]) | undefined } & DefaultSlots

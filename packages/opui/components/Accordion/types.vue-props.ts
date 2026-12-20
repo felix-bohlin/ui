@@ -1,4 +1,4 @@
-import type { Slot } from "vue"
+import type { VNode } from "vue"
 import type { DefaultSlots } from "../vue"
 import type {
   AccordionActionsProps as BaseAccordionActionsProps,
@@ -17,4 +17,6 @@ export type Props = BaseProps
 
 export type Slots = DefaultSlots
 
-export type AccordionSummarySlots = { marker?: Slot | undefined } & DefaultSlots
+export type AccordionSummarySlots = {
+  marker?: (() => VNode[]) | undefined
+} & DefaultSlots

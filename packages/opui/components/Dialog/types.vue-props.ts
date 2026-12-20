@@ -1,4 +1,4 @@
-import type { IntrinsicElementAttributes, Slot } from "vue"
+import type { IntrinsicElementAttributes, VNode } from "vue"
 import type { DefaultSlots } from "../vue"
 import type {
   DialogContentProps as BaseDialogContentProps,
@@ -23,5 +23,5 @@ export type Props = BaseProps
 export type Slots = DefaultSlots
 
 export type DialogHeaderSlots = {
-  "close-icon"?: Slot | undefined
+  "close-icon"?: (() => VNode[]) | undefined
 } & DefaultSlots

@@ -2475,7 +2475,7 @@ describe("toTypes", () => {
       },
     )
     expect(vue).toContain(
-      "export type SamplePartSlots = DefaultSlots\n\nexport type Slots = { end?: Slot | undefined } & DefaultSlots\n",
+      "export type SamplePartSlots = DefaultSlots\n\nexport type Slots = { end?: (() => VNode[]) | undefined } & DefaultSlots\n",
     )
     const { outputs } = await compileComponent(
       astro("<dd {...rest}>\n  <slot />\n</dd>", "", "SamplePart"),
@@ -2715,7 +2715,7 @@ describe("toTypes", () => {
     )
     expect(types.vue).toContain("export type Slots = DefaultSlots")
     expect(types.vue).toContain(
-      "export type SampleTagSlots = { end?: Slot | undefined; label?: Slot | undefined; top?: Slot | undefined }",
+      "export type SampleTagSlots = { end?: (() => VNode[]) | undefined; label?: (() => VNode[]) | undefined; top?: (() => VNode[]) | undefined }",
     )
   })
 
@@ -2851,9 +2851,9 @@ describe("toTypes", () => {
     expect(types.svelte).toContain(
       'export type Props = Base.Props & Base.Slots<Snippet> & SvelteHTMLElements["div"]',
     )
-    expect(types.vue).toContain('import type { Slot } from "vue"')
+    expect(types.vue).toContain('import type { VNode } from "vue"')
     expect(types.vue).toContain(
-      "export type Slots = { end?: Slot | undefined } & DefaultSlots",
+      "export type Slots = { end?: (() => VNode[]) | undefined } & DefaultSlots",
     )
   })
 

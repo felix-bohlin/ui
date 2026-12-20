@@ -1,4 +1,4 @@
-import type { Component, IntrinsicElementAttributes, Slot } from "vue"
+import type { Component, IntrinsicElementAttributes, VNode } from "vue"
 import type { DefaultSlots } from "../vue"
 import type { MenuItem as BaseMenuItem, Props as BaseProps } from "./types"
 
@@ -16,4 +16,6 @@ export type Props = Omit<BaseProps, "items"> & {
   items?: MenuItem[] | undefined
 }
 
-export type Slots = { "icon-checked"?: Slot | undefined } & DefaultSlots
+export type Slots = {
+  "icon-checked"?: (() => VNode[]) | undefined
+} & DefaultSlots

@@ -1,4 +1,4 @@
-import type { IntrinsicElementAttributes, Slot } from "vue"
+import type { IntrinsicElementAttributes, VNode } from "vue"
 import type { DefaultSlots } from "../vue"
 import type {
   CalloutActionsProps as BaseCalloutActionsProps,
@@ -24,4 +24,6 @@ export type CalloutActionsSlots = DefaultSlots
 
 export type CalloutContentSlots = DefaultSlots
 
-export type Slots = { "close-icon"?: Slot | undefined } & DefaultSlots
+export type Slots = {
+  "close-icon"?: (() => VNode[]) | undefined
+} & DefaultSlots

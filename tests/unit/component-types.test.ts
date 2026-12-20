@@ -14,7 +14,7 @@ import type { Snippet } from "svelte"
 import type {
   Component as VueComponent,
   IntrinsicElementAttributes,
-  Slot,
+  VNode,
 } from "vue"
 import { expectTypeOf, test } from "vitest"
 import type * as AvatarReact from "../../packages/opui/components/Avatar/types.react"
@@ -97,8 +97,12 @@ test("a string-or-slot prop takes the framework's slot type, and Vue keeps the s
     string | Snippet | undefined
   >()
   expectTypeOf<FieldVue.Props["label"]>().toEqualTypeOf<string | undefined>()
-  expectTypeOf<FieldVue.Slots["end-text"]>().toEqualTypeOf<Slot | undefined>()
-  expectTypeOf<FieldVue.Slots["default"]>().toEqualTypeOf<Slot | undefined>()
+  expectTypeOf<FieldVue.Slots["end-text"]>().toEqualTypeOf<
+    (() => VNode[]) | undefined
+  >()
+  expectTypeOf<FieldVue.Slots["default"]>().toEqualTypeOf<
+    (() => VNode[]) | undefined
+  >()
 })
 
 test("a slot without a string form is only the slot type", () => {
@@ -107,7 +111,9 @@ test("a slot without a string form is only the slot type", () => {
     Snippet | undefined
   >()
   expectTypeOf<BadgeVue.Props>().not.toHaveProperty("indicator")
-  expectTypeOf<BadgeVue.Slots["indicator"]>().toEqualTypeOf<Slot | undefined>()
+  expectTypeOf<BadgeVue.Slots["indicator"]>().toEqualTypeOf<
+    (() => VNode[]) | undefined
+  >()
 })
 
 test("a value model is a prop in Svelte and declared in Vue", () => {
@@ -145,7 +151,7 @@ test("a checked model declares the Svelte bindables, also on the wrapper that fo
     IntrinsicElementAttributes["input"]["name"]
   >()
   expectTypeOf<SwitchVue.Slots["icon-checked"]>().toEqualTypeOf<
-    Slot | undefined
+    (() => VNode[]) | undefined
   >()
 })
 
@@ -277,7 +283,7 @@ test("props built from an Omit of Base.Props still take the slots", () => {
     Snippet | undefined
   >()
   expectTypeOf<MenuVue.Slots["icon-checked"]>().toEqualTypeOf<
-    Slot | undefined
+    (() => VNode[]) | undefined
   >()
 })
 
@@ -724,7 +730,7 @@ test("a close icon needs closeButton where the icon is a prop, and stays a slot 
   }>().toExtend<CalloutSvelte.Props>()
   expectTypeOf<DrawerVue.DrawerHeaderProps>().not.toHaveProperty("closeIcon")
   expectTypeOf<DrawerVue.DrawerHeaderSlots["close-icon"]>().toEqualTypeOf<
-    Slot | undefined
+    (() => VNode[]) | undefined
   >()
 })
 

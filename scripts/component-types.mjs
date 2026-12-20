@@ -992,7 +992,7 @@ export const toTypes = (types, components) => {
       .toSorted(byName)
     if (named.length > 0) usesSlot = true
     const literal = named.length
-      ? `{ ${named.map((key) => `${propKey(key)}?: Slot | undefined`).join("; ")} }`
+      ? `{ ${named.map((key) => `${propKey(key)}?: (() => VNode[]) | undefined`).join("; ")} }`
       : ""
     return `export type ${slotsName} = ${[literal, ...(hasDefault ? ["DefaultSlots"] : [])].filter(Boolean).join(" & ")}`
   })
@@ -1242,7 +1242,7 @@ export const toTypes = (types, components) => {
     vueAliases.some((alias) => alias.includes("IntrinsicElementAttributes["))
       ? ["IntrinsicElementAttributes"]
       : []),
-    ...(usesSlot ? ["Slot"] : []),
+    ...(usesSlot ? ["VNode"] : []),
   ]
   const defaultOnlySlotTypes = slotTypes.has("Slots")
     ? propsAliases

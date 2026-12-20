@@ -1,10 +1,10 @@
-import type { Slot } from "vue"
+import type { VNode } from "vue"
 import type { DefaultSlots } from "../vue"
 import type { Props as BaseProps } from "./types"
 
 export type Props = BaseProps
 
 export type Slots = {
-  "end-text"?: Slot | undefined
-  label?: Slot | undefined
+  "end-text"?: (() => VNode[]) | undefined
+  label?: (() => VNode[]) | undefined
 } & DefaultSlots

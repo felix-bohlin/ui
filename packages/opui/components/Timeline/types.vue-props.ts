@@ -1,4 +1,4 @@
-import type { Slot } from "vue"
+import type { VNode } from "vue"
 import type { DefaultSlots } from "../vue"
 import type {
   Props as BaseProps,
@@ -12,6 +12,6 @@ export type TimelineItemProps = BaseTimelineItemProps
 export type Slots = DefaultSlots
 
 export type TimelineItemSlots = {
-  label?: Slot | undefined
-  marker?: Slot | undefined
+  label?: (() => VNode[]) | undefined
+  marker?: (() => VNode[]) | undefined
 } & DefaultSlots

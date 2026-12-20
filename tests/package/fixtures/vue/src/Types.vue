@@ -54,6 +54,15 @@ const views = ref<string[]>([])
   <Checkbox ref="agreement" v-model="agreed" label="Agree" />
   <Checkbox v-model="muted" label="Mute" />
   <!-- @vue-expect-error -->
+  <Checkbox v-slot="{ checked }" label="Checked">{{ checked }}</Checkbox>
+  <Checkbox label="Terms">
+    <template #end-text>Read them first</template>
+  </Checkbox>
+  <Checkbox label="Terms">
+    <!-- @vue-expect-error -->
+    <template #end-text="{ link }">Read them first</template>
+  </Checkbox>
+  <!-- @vue-expect-error -->
   <Checkbox v-model="score" label="Score" />
   <Checkbox v-model="topics" label="News" value="news" />
   <Checkbox v-model="channels" label="SMS" value="sms" />

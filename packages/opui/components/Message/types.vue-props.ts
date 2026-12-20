@@ -1,4 +1,4 @@
-import type { IntrinsicElementAttributes, Slot } from "vue"
+import type { IntrinsicElementAttributes, VNode } from "vue"
 import type { DefaultSlots } from "../vue"
 import type {
   MessageListProps as BaseMessageListProps,
@@ -14,8 +14,8 @@ export type Props = BaseProps
 export type MessageListSlots = DefaultSlots
 
 export type Slots = {
-  actions?: Slot | undefined
-  bottom?: Slot | undefined
-  end?: Slot | undefined
-  start?: Slot | undefined
+  actions?: (() => VNode[]) | undefined
+  bottom?: (() => VNode[]) | undefined
+  end?: (() => VNode[]) | undefined
+  start?: (() => VNode[]) | undefined
 } & DefaultSlots

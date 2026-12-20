@@ -1,4 +1,4 @@
-import type { Component, Slot } from "vue"
+import type { Component, VNode } from "vue"
 import type { DefaultSlots } from "../vue"
 import type {
   Props as BaseProps,
@@ -14,7 +14,7 @@ export type StepperItemProps = BaseStepperItemProps<Component>
 export type Slots = DefaultSlots
 
 export type StepperItemSlots = {
-  description?: Slot | undefined
-  "icon-complete"?: Slot | undefined
-  label?: Slot | undefined
+  description?: (() => VNode[]) | undefined
+  "icon-complete"?: (() => VNode[]) | undefined
+  label?: (() => VNode[]) | undefined
 }

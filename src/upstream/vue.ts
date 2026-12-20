@@ -2,11 +2,11 @@ import type { UpstreamBug } from "./types"
 
 export const vue = [
   {
-    actual: 'The span keeps `title="Hint"`.',
-    expected: "The span loses its `title`.",
+    actual: 'The `<span>` still has `title="Hint"`.',
+    context:
+      "Its Vue Badge and Tooltip components have another component as their root. When an app removes the last attribute it passed to them, such as a tooltip text, a label or a state attribute, the old attribute stays on the page. For now these components set `inheritAttrs: false` and bind `$attrs` to their root themselves.",
+    expected: "The `<span>` has no `title` attribute.",
     id: "vue-fallthrough-attrs-removed",
-    impact:
-      "A component whose root is another component keeps a tooltip, a label or a state attribute after the parent has removed it.",
     issues: [],
     playground: true,
     project: "Vue",
@@ -17,11 +17,14 @@ export const vue = [
     ],
     seenIn: "vue 3.5.46; still in 3.5.47, the latest release",
     status: "to file",
-    steps: ['Click "Remove the title" and inspect the span.'],
+    steps: [
+      "Click **Remove the title**.",
+      "Inspect the `<span>` with the text Hover me.",
+    ],
     summary:
-      '`Outer`\'s root is the component `Inner`, so the attributes passed to `Outer` fall through to `Inner`\'s root `<span>`. When the parent\'s attributes go from `{ title: "Hint" }` to `{}`, the span keeps `title="Hint"`. Going from two attributes to one removes the other as it should: only removing the last one leaves the old ones in place.',
+      'The root of `Outer` is the component `Inner`. So the attributes passed to `Outer` fall through to the root `<span>` of `Inner`. When the parent\'s attributes change from `{ title: "Hint" }` to `{}`, the span keeps `title="Hint"`. Going from two attributes to one works: the removed one goes away. Only removing the last one fails: then the old attributes stay.',
     title:
-      "Fallthrough attributes stay on a nested component's root once the parent removes the last of them",
+      "Removing the last fallthrough attribute leaves it on a nested component's root",
     tracker: { kind: "github", repo: "vuejs/core" },
     tracks: {
       test: "Vue keeps the attributes a component passed through to a component root once they are all removed",
@@ -31,13 +34,13 @@ export const vue = [
   },
   {
     actual:
-      "No warning. `Child` compiles to `size: { type: null, required: false }`, so Vue checks no type.",
+      "In step 1 the console shows no warning. `Child` compiles to `size: { type: null, required: false }`, so Vue checks no type. The warning only shows after step 2.",
+    context:
+      "Its Vue components type their optional props as `T | undefined`, like the element types of `@vue/runtime-dom`. That lets a wrapper component pass on a prop that may be `undefined` under `exactOptionalPropertyTypes`. Because of this bug, none of these props warn in development when they get a value of the wrong type.",
     expected:
-      '`[Vue warn]: Invalid prop: type check failed for prop "size". Expected String with value "1", got Number with value 1.`, as without `| undefined`, where `Child` compiles to `size: { type: String, required: false }`.',
-    fix: "In `inferRuntimeType` (`packages/compiler-sfc/src/script/resolveType.ts`), leave `undefined` out of the union of an optional `TSPropertySignature`, so the prop keeps the types of its other members: an optional prop already passes the check when it's `undefined`. A required prop that takes `undefined` keeps `type: null`, since a parent can pass it `undefined`. Today `TSUndefinedKeyword` falls through to `Unknown`, which turns a union into `type: null`, or adds `skipCheck: true` next to `Boolean` or `Function`.",
+      'In step 1 the console already shows this warning: `[Vue warn]: Invalid prop: type check failed for prop "size". Expected String with value "1", got Number with value 1.` It should work as it does without `| undefined`, where `Child` compiles to `size: { type: String, required: false }`.',
+    fix: "In `inferRuntimeType` (`packages/compiler-sfc/src/script/resolveType.ts`), leave `undefined` out of the union of an optional `TSPropertySignature`. Then the prop keeps the types of its other members. This is safe: an optional prop already passes the check when its value is `undefined`. Only optional props change. A required prop that takes `undefined` keeps `type: null`, because a parent can pass it `undefined`. Today `TSUndefinedKeyword` falls through to `Unknown`. That turns a union into `type: null`, or adds `skipCheck: true` next to `Boolean` or `Function`.",
     id: "vue-optional-prop-runtime-type",
-    impact:
-      "A component library that types its optional props `T | undefined`, as the element types of `@vue/runtime-dom` do, so that a wrapper can pass on a prop that may be `undefined` with `exactOptionalPropertyTypes`, loses the development warning for a value of the wrong type on every one of them.",
     issues: [],
     playground: true,
     project: "Vue",
@@ -55,10 +58,12 @@ export const vue = [
       "vue 3.5.46; still on the main and minor branches, which have no case for `TSUndefinedKeyword`",
     status: "to file",
     steps: [
-      'Open the console, and compare with `size?: "small" | "large"` in `Child.vue`.',
+      "Open the console.",
+      "In `Child.vue`, remove `| undefined` from the type of `size`.",
+      "Look at the console again.",
     ],
     summary:
-      '`defineProps<{ size?: "small" | "large" | undefined }>()` compiles to `size: { type: null, required: false }`, where `size?: "small" | "large"` compiles to `type: String`. The compiler infers no runtime type for `undefined` and gives up on the whole union, so a number passed to `size` gets no warning in development. With `boolean | undefined` it keeps `Boolean` and adds `skipCheck: true`.',
+      '`defineProps<{ size?: "small" | "large" | undefined }>()` compiles to `size: { type: null, required: false }`. Without `| undefined`, `size?: "small" | "large"` compiles to `type: String`. The compiler finds no runtime type for `undefined`, so it gives up on the whole union. As a result, a number passed to `size` gives no warning in development. With `boolean | undefined`, the prop keeps `Boolean` but gets `skipCheck: true`.',
     title: "An optional prop typed T | undefined gets no runtime type check",
     tracker: { kind: "github", repo: "vuejs/core" },
     tracks: {
@@ -69,15 +74,15 @@ export const vue = [
   },
   {
     actual:
-      "Two warnings: `<button> cannot be child of <select>` and `<div> cannot be child of <select>`.",
+      "The terminal shows two warnings: `<button> cannot be child of <select>` and `<div> cannot be child of <select>`.",
     comment:
-      "Still seeing this in 3.5.47. A component that writes the customizable select markup (`appearance: base-select`) gets two warnings whenever the dev server compiles it, also when no page renders it, because the compiler checks the template when it compiles it:\n\n```\n[Vue warn]: <button> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n[Vue warn]: <div> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n```\n\nWe ship such a Select in a component library. The package ships its Vue components compiled, so apps that install it don't see the warnings, but the library's own docs site, which compiles the `.vue` sources in its Vite dev server, prints both on every start, and so does any app that writes this markup in its own SFC.\n\nThe HTML spec now allows this content model (https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element: an optional leading `button`, then `option`, `optgroup`, `hr` and `div`, plus script-supporting elements), and the HTML parser that ships with the customizable select keeps the `button` and the `div` inside the `select`, so there is no hydration mismatch in the browsers that render it. Production builds don't warn.\n\n#13720 updates `onlyValidChildren.select` to that content model; it would remove both warnings here. Is anything blocking it?",
+      "I still see this in 3.5.47. A component that uses the customizable select markup (`appearance: base-select`) gets two warnings. They show whenever the dev server compiles the component, even when no page renders it, because the compiler checks the template:\n\n```\n[Vue warn]: <button> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n[Vue warn]: <div> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n```\n\nAny app that writes this markup in its own SFC gets them too. Production builds don't warn.\n\nThe HTML spec now allows this content in a `select` (https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element): an optional `button` first, then `option`, `optgroup`, `hr` and `div`, plus script-supporting elements. In browsers that support the customizable select, the HTML parser keeps the `button` and the `div` inside the `select`. So there is no hydration mismatch in the browsers that render it.\n\n#13720 updates `onlyValidChildren.select` to match the spec, and it would remove both warnings. Is anything blocking it?",
+    context:
+      "Its Select docs give Vue examples of the customizable select, with a `button` and a `div` inside the `select`. The docs site compiles them in its Vite dev server and prints two warnings on every start. Apps that copy the examples into their own SFCs get the same warnings.",
     expected:
-      "No warning: the HTML spec allows a `button` and a `div` in a `select`.",
-    fix: "[vuejs/core#13720](https://github.com/vuejs/core/pull/13720) widens `onlyValidChildren.select` in `@vue/compiler-dom` to the new content model.",
+      "No warning. The HTML spec allows a `button` and a `div` in a `select`.",
+    fix: "[vuejs/core#13720](https://github.com/vuejs/core/pull/13720) updates `onlyValidChildren.select` in `@vue/compiler-dom` to allow what the spec now allows.",
     id: "vue-select-children-warning",
-    impact:
-      "The docs site's dev server prints both warnings on every start, and so does any app that compiles this markup in its own SFC.",
     issues: [
       {
         href: "https://github.com/vuejs/core/issues/13608",
@@ -106,13 +111,13 @@ export const vue = [
     status: "to comment on",
     steps: [
       "Create an app with `npm create vite@latest -- --template vue`.",
-      "Replace `src/App.vue` with the test case, run `npm run dev` and open the page.",
+      "Replace `src/App.vue` with the test case.",
+      "Run `npm run dev` and open the page.",
       "Read the terminal.",
     ],
     summary:
-      "The Vue compiler's development build warns that `<button>` and `<div>` cannot be children of `<select>`, which the HTML spec allows since the customizable select. Its `@vue/compiler-dom` still allows only `optgroup`, `option` and `hr` in `select`.",
-    title:
-      "Customizable select markup warns that button and div can't be children of select",
+      "In development, the Vue compiler warns that `<button>` and `<div>` cannot be children of `<select>`. The HTML spec allows them since the customizable select. But `@vue/compiler-dom` still allows only `optgroup`, `option` and `hr` in a `select`.",
+    title: "Compiler warns about button and div inside a customizable select",
     tracker: { kind: "github", repo: "vuejs/core" },
     tracks: {
       diagnostic:
@@ -122,9 +127,9 @@ export const vue = [
       "None needed in the package, whose Vue components ship compiled. The warnings are allowed in `tests/unit/framework-diagnostics-allowlist.json`, with the same rule's warnings for a `legend` in an `optgroup` and a `span` in an `option`.",
   },
   {
+    context:
+      "Its Vue Checkbox, Switch and Toggle components work with `v-model`, `true-value` and `false-value`. When the model holds the `false-value`, the server HTML shows the control as checked until the client takes over. For now their docs pages warn about this.",
     id: "vue-ssr-checkbox-false-value",
-    impact:
-      "A Checkbox, Switch or Toggle whose model holds its `false-value` renders checked in the server HTML, until the client takes over.",
     issues: [
       {
         href: "https://github.com/vuejs/core/issues/15973",
@@ -148,12 +153,13 @@ export const vue = [
   },
   {
     actual:
-      "`error TS2353: Object literal may only specify known properties, and 'command' does not exist in type 'ButtonHTMLAttributes & ReservedProps'.`, and the same for `popovertarget` and `popover`.",
-    expected: "The file type-checks, as it does without the attributes.",
-    fix: "Add `popover` to `HTMLAttributes` and `command`, `commandfor`, `popovertarget` and `popovertargetaction` to `ButtonHTMLAttributes` in `packages/runtime-dom/src/jsx.ts`, and `popovertarget` and `popovertargetaction` to `InputHTMLAttributes`.",
+      "`vue-tsc` reports `error TS2353: Object literal may only specify known properties, and 'command' does not exist in type 'ButtonHTMLAttributes & ReservedProps'.` It reports the same error for `popovertarget` and `popover`.",
+    context:
+      "Its components open dialogs and popovers with these attributes, without a script. A Vue app that type-checks HTML attributes, with `checkUnknownProps` or with Vue Language Tools 4, which always checks them, has to declare the attributes itself. For now the library's Vue package declares them.",
+    expected:
+      "The file type-checks with no errors, as it does without these attributes.",
+    fix: "In `packages/runtime-dom/src/jsx.ts`, add `popover` to `HTMLAttributes`. Add `command`, `commandfor`, `popovertarget` and `popovertargetaction` to `ButtonHTMLAttributes`. Add `popovertarget` and `popovertargetaction` to `InputHTMLAttributes`.",
     id: "vue-types-command-popover",
-    impact:
-      "Every Vue app that checks the attributes of HTML elements, with `checkUnknownProps` or Vue Language Tools 4, which always checks them, has to declare these attributes itself to open a dialog or a popover without a script.",
     issues: [],
     project: "Vue",
     search: [
@@ -166,11 +172,14 @@ export const vue = [
     status: "to file",
     steps: [
       "Create an app with `npm create vite@latest -- --template vue-ts`.",
-      'Replace `src/App.vue` with the test case, add `"vueCompilerOptions": { "checkUnknownProps": true }` to `tsconfig.app.json` and run `npx vue-tsc -b`.',
+      "Replace `src/App.vue` with the test case.",
+      'Add `"vueCompilerOptions": { "checkUnknownProps": true }` to `tsconfig.app.json`.',
+      "Run `npx vue-tsc -b`.",
     ],
     summary:
-      "The element types in `@vue/runtime-dom` have no `popover`, `popovertarget` or `popovertargetaction`, the popover API, or `command` and `commandfor`, the invoker commands, which every engine ships. A template that uses them fails to type-check where the attributes of HTML elements are checked.",
-    title: "Element types lack the popover and invoker command attributes",
+      "The element types in `@vue/runtime-dom` miss two sets of attributes that every browser engine ships. One is the popover API: `popover`, `popovertarget` and `popovertargetaction`. The other is invoker commands: `command` and `commandfor`. When the attributes of HTML elements are type-checked, a template that uses them fails.",
+    title:
+      "Element types are missing the popover and invoker command attributes",
     tracker: { kind: "github", repo: "vuejs/core" },
     tracks: {
       test: "@vue/runtime-dom doesn't type the invoker command and popover attributes",

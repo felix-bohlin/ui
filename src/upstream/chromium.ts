@@ -3,12 +3,12 @@ import type { UpstreamBug } from "./types"
 export const chromium = [
   {
     actual:
-      "The console shows the error `focusgroup requires a recognized behavior token (toolbar, tablist, radiogroup, listbox, menu, menubar).` before the line the script logs.",
+      "Before the script's line, the console shows this error: `focusgroup requires a recognized behavior token (toolbar, tablist, radiogroup, listbox, menu, menubar).`",
+    context:
+      "Its Menu and ToggleGroup components set the `focusgroup` attribute. When a ToggleGroup turns off `multiple`, it removes the attribute, and Chrome logs an error in the console. Any page that removes the attribute from a menu gets the same error.",
     expected:
-      "Only the line the script logs: an element without `focusgroup` asks for no focusgroup, so there is no value to check.",
+      "The console shows only the script's line: `Removed the attribute. Any error above this line came from the removal.` An element without `focusgroup` has no value to check.",
     id: "chromium-focusgroup-remove-error",
-    impact:
-      "A page that removes the attribute, or a test that copies markup and sorts its attributes by removing and adding them, as the update fixtures do, logs an error for every element that had one, such as each opui Menu.",
     issues: [],
     project: "Chromium",
     search: [
@@ -16,13 +16,17 @@ export const chromium = [
       "focusgroup removeAttribute",
     ],
     seenIn:
-      "Chromium 158.0.8127.88, which Playwright 1.63.0 runs with its Chrome for Testing refresh",
+      "Chromium 158.0.8127.88 (Chrome for Testing), run by Playwright 1.63.0",
     status: "to file",
-    steps: ["Open the test case and its console.", "Click Remove focusgroup."],
+    steps: [
+      "Open the test case.",
+      "Open the console.",
+      "Click **Remove focusgroup**.",
+    ],
     summary:
-      'A `<menu focusgroup="menu">` parses its value without a message. Removing the attribute with `removeAttribute("focusgroup")` logs the error for an unrecognized value, as if the attribute had been set to an empty string. Setting, changing and cloning the attribute log nothing.',
+      '`removeAttribute("focusgroup")` logs an error in the console. It is the error for an unrecognized value, as if the attribute were set to an empty string. Setting, changing or cloning the attribute logs nothing, and `<menu focusgroup="menu">` parses without a message.',
     title:
-      "Removing the focusgroup attribute logs that it needs a recognized behavior token",
+      "Removing the focusgroup attribute logs an error about a behavior token",
     tracker: { component: "Blink>HTML>Focus", kind: "chromium" },
     tracks: { engineBug: "CHROMIUM_FOCUSGROUP_REMOVE_ERROR" },
     workaround:
@@ -30,12 +34,12 @@ export const chromium = [
   },
   {
     actual:
-      "While the transition runs, the table with `overflow: clip` shows no border, and it comes back when the transition ends. The table without `overflow: clip` keeps its border.",
+      "The table with `overflow: clip` has no border while the rows move. The border comes back when the transition ends. The table without `overflow: clip` keeps its border.",
+    context:
+      "Its SortableTable component animates its rows with a view transition when the table is sorted. A table with rounded corners needs `overflow: clip`, so in Chrome its border would disappear while the rows move. For now the component starts the transition on the element around the table.",
     expected:
-      "Both tables keep their border while the rows move, as a `div` with `overflow: clip` keeps its own during a transition scoped to it.",
+      "Both tables keep their red border while the rows move. A `div` with `overflow: clip` also keeps its border in its own view transition.",
     id: "chromium-scoped-transition-table-border",
-    impact:
-      "A table with rounded corners needs `overflow: clip` to clip its cells to the corners, so its border disappears while a view transition scoped to the table animates its rows. The opui SortableTable roots its transition on the `opui-sortable-table` element around the table instead.",
     issues: [],
     project: "Chromium",
     search: [
@@ -44,22 +48,26 @@ export const chromium = [
       "scoped view transition table",
     ],
     seenIn:
-      "Chromium 158.0.8127.88, which Playwright 1.63.0 runs with its Chrome for Testing refresh",
+      "Chromium 158.0.8127.88 (Chrome for Testing), run by Playwright 1.63.0",
     status: "to file",
-    steps: ["Open the test case.", "Click Sort."],
+    steps: [
+      "Open the test case.",
+      "Click **Sort**.",
+      "Watch the red borders of both tables while the rows move.",
+    ],
     summary:
-      "`table.startViewTransition()` on a table with `overflow: clip` (or `hidden`) hides the table's own border until the transition ends. A table without `overflow: clip`, and a `div` with it, keep their border.",
+      "Call `table.startViewTransition()` on a table with `overflow: clip` (or `hidden`). The table's own border disappears until the transition ends. A table without `overflow: clip` keeps its border. A `div` with `overflow: clip` keeps its border too.",
     title:
-      "A table with overflow: clip loses its border during a view transition scoped to it",
+      "A table with overflow: clip loses its border while table.startViewTransition() runs",
     tracker: { component: "Blink>ViewTransitions", kind: "chromium" },
     tracks: { engineBug: "CHROMIUM_SCOPED_TRANSITION_TABLE_BORDER" },
     workaround:
       "`packages/opui/elements/sortable-table.js` starts the transition on the `opui-sortable-table` element, which `sortable-table.css` makes `display: block`, instead of on the table, and the repro in `tests/e2e/engines.spec.ts` is an expected failure in Chromium until it passes.",
   },
   {
+    context:
+      "Its SelectButton component shows the chosen option with `<selectedcontent>`. In Chrome before 158, after a form reset, it still shows the option the user picked instead of the default one. Chrome 158 fixed this.",
     id: "chromium-selectedcontent-reset",
-    impact:
-      "Chrome before 158 shows the option the user picked after a form reset, as WebKit does. Until Playwright runs Chromium 158, the reset repro in `tests/e2e/engines.spec.ts` is an expected failure in the light project.",
     issues: [],
     project: "Chromium",
     search: ["selectedcontent reset", "selectedcontent form reset"],

@@ -14,10 +14,10 @@ type Tracks =
 export type UpstreamBug = {
   actual?: string
   comment?: string
+  context: string
   expected?: string
   fix?: string
   id: string
-  impact: string
   issues: { href: string; note: string }[]
   playground?: boolean
   project: string

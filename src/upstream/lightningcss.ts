@@ -2,19 +2,20 @@ import type { UpstreamBug } from "./types"
 
 const steps = [
   "Run `npm install lightningcss@1.33.0`.",
-  "Save the test case as `repro.mjs` and run `node repro.mjs`.",
+  "Save the test case as `repro.mjs`.",
+  "Run `node repro.mjs`.",
 ]
 
 export const lightningcss = [
   {
     actual:
-      '`.a{animation:linear both fill scroll(root)}`. Chromium 158, Firefox 155 and WebKit 26.6 all reject that declaration (`CSS.supports("animation", "linear both fill scroll(root)")` is false), so the animation is lost.',
+      'The output is `.a{animation:linear both fill scroll(root)}`. Chromium 158, Firefox 155 and WebKit 26.6 all reject this declaration: `CSS.supports("animation", "linear both fill scroll(root)")` is false. So the animation is lost.',
+    context:
+      "Its Range component fills its track with a scroll-driven animation. Astro builds its docs site and minifies the CSS with Lightning CSS. A scroll-driven animation written with the `animation` shorthand and an `animation-timeline` longhand then stops working. For now the components write only `animation-*` longhands.",
     expected:
-      "The timeline stays a longhand after the shorthand, as in `.a{animation:linear both fill;animation-timeline:scroll(root)}`.",
-    fix: "Leave `animation-timeline` out of the shorthand when minifying: it is a reset-only sub-property of `animation`, which takes no timeline value.",
+      "The output keeps the timeline as a longhand after the shorthand: `.a{animation:linear both fill;animation-timeline:scroll(root)}`.",
+    fix: "When minifying, keep `animation-timeline` out of the `animation` shorthand. It is a reset-only sub-property of `animation`: the shorthand takes no timeline value.",
     id: "lightningcss-animation-timeline",
-    impact:
-      "Astro minifies CSS with Lightning CSS, so every scroll-driven animation written with the `animation` shorthand and an `animation-timeline` longhand stops working in the built site.",
     issues: [],
     project: "Lightning CSS",
     search: [
@@ -26,9 +27,9 @@ export const lightningcss = [
     status: "to file",
     steps,
     summary:
-      "Minifying `.a { animation: fill linear both; animation-timeline: scroll(root) }` folds the timeline into the `animation` shorthand. The shorthand takes no timeline, so the result is an invalid declaration that browsers drop.",
+      "When minifying, Lightning CSS folds `animation-timeline` into the `animation` shorthand. The input is `.a { animation: fill linear both; animation-timeline: scroll(root) }`. The shorthand takes no timeline, so the result is an invalid declaration, and browsers drop it.",
     title:
-      "Minifying folds animation-timeline into the animation shorthand, which makes the declaration invalid",
+      "Minifying moves animation-timeline into the animation shorthand, and browsers drop the result",
     tracker: { kind: "github", repo: "parcel-bundler/lightningcss" },
     tracks: {
       test: "Lightning CSS folds animation-timeline into the animation shorthand when Astro minifies",
@@ -37,13 +38,14 @@ export const lightningcss = [
       "The components write `animation-*` longhands, and `scripts/check-dist.mjs` fails on a built `animation` shorthand with a timeline.",
   },
   {
-    actual: '`rejected: Unexpected token Function("anchored")`.',
+    actual:
+      'The script prints `rejected: Unexpected token Function("anchored")`.',
+    context:
+      "Its Menu component flips a submenu to the other side when there is no room, and the submenus of that submenu should follow. An anchored container query does this, and every engine parses one, but Lightning CSS rejects it. For now the menu places those submenus with a formula instead.",
     expected:
-      "The rule is parsed and kept, as Chromium 158, Firefox 155 and WebKit 26.6 parse it.",
-    fix: "Parse `anchored()` in a `@container` condition, from CSS Anchor Positioning Level 2, or keep an unknown container condition as it is.",
+      "Lightning CSS parses the rule and keeps it. Chromium 158, Firefox 155 and WebKit 26.6 all parse it.",
+    fix: "Parse `anchored()` in a `@container` condition, from CSS Anchor Positioning Level 2. Or keep an unknown container condition as it is.",
     id: "lightningcss-anchored-container-query",
-    impact:
-      "A stylesheet that uses an anchored container query, which every engine parses, can't go through Lightning CSS.",
     issues: [],
     project: "Lightning CSS",
     search: [
@@ -55,9 +57,9 @@ export const lightningcss = [
     status: "to file",
     steps,
     summary:
-      "`@container anchored(fallback: flip-inline) { ... }` throws a parse error. Anchored container queries let a positioned element style itself by the `position-try` fallback in use.",
+      "Lightning CSS throws a parse error on `@container anchored(fallback: flip-inline) { ... }`. An anchored container query lets a positioned element style itself by the `position-try` fallback it uses.",
     title:
-      "@container anchored(fallback: ...) is rejected as an unexpected token",
+      "@container anchored(fallback: ...) fails with an unexpected token error",
     tracker: { kind: "github", repo: "parcel-bundler/lightningcss" },
     tracks: { test: "Lightning CSS rejects an anchored() container query" },
     workaround:

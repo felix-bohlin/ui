@@ -161,9 +161,9 @@ test("a playground link opens the test case's files", () => {
 test("the upstream check flags a registry out of step with the repo", () => {
   const bug = (fields: Partial<UpstreamBug>): UpstreamBug => ({
     actual: "Broken.",
+    context: "It hurts.",
     expected: "Works.",
     id: "webkit-a",
-    impact: "Hurts.",
     issues: [],
     project: "WebKit",
     search: [],

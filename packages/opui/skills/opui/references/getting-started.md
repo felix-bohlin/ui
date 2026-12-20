@@ -630,7 +630,27 @@ Each macro takes one dict with the component's props. The default slot is the bo
 
 Props are text, as in the other frameworks: a value marked `| safe` prints escaped, in attributes too, so markup goes in a slot. A prop set to `none` renders as a prop not given, so its default applies.
 
-Keys the macro doesn't take go to its element as attributes. Import a macro on its own with `{% from "opui/Button.njk" import Button %}`, or all of them as `{% import "opui/index.njk" as ui %}`.
+A slot prints as markup, a string too, so escape data you pass as one: `slots: { end: row.unit | escape }`.
+
+Nunjucks runs no async filter or shortcode in a `{% call %}` body or a `{% set %}` capture. Run it first in a `{% set %}` expression, and print the result in the slot:
+
+```js
+// eleventy.config.mjs
+import Image, { generateHTML } from "@11ty/eleventy-img"
+
+eleventyConfig.addFilter("image", async (src, alt) =>
+  generateHTML(await Image(src, { outputDir: "_site/img/" }), { alt }),
+)
+```
+
+```html
+{% from "opui/Card.njk" import Card %}
+
+{% set photo = "sunburst.jpg" | image("A sunburst bass") %}
+{% call Card() %}{{ photo | safe }}{% endcall %}
+```
+
+Keys the macro doesn't take go to its element as attributes. Import a macro on its own with `{% from "opui/Button.njk" import Button %}`, or all of them as `{% import "opui/index.njk" as ui %}`. Each import of `opui/index.njk` loads every macro, so a partial that renders many times imports from `opui/<Name>.njk`.
 
 A [Field](https://opui.dev/nunjucks/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and name it like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
 

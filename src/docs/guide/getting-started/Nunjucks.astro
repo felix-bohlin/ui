@@ -128,10 +128,38 @@ const env = configure(nunjucks.configure("views"))`}
       default applies.
     </p>
     <p>
+      A slot prints as markup, a string too, so escape data you pass as one:
+      <code>{"slots: { end: row.unit | escape }"}</code>.
+    </p>
+    <p>
+      Nunjucks runs no async filter or shortcode in a
+      <code>{"{% call %}"}</code> body or a <code>{"{% set %}"}</code> capture.
+      Run it first in a <code>{"{% set %}"}</code> expression, and print the
+      result in the slot:
+    </p>
+    <Code
+      code={`// eleventy.config.mjs
+import Image, { generateHTML } from "@11ty/eleventy-img"
+
+eleventyConfig.addFilter("image", async (src, alt) =>
+  generateHTML(await Image(src, { outputDir: "_site/img/" }), { alt }),
+)`}
+      lang="js"
+    />
+    <Code
+      code={`{% from "opui/Card.njk" import Card %}
+
+{% set photo = "sunburst.jpg" | image("A sunburst bass") %}
+{% call Card() %}{{ photo | safe }}{% endcall %}`}
+      lang="html"
+    />
+    <p>
       Keys the macro doesn't take go to its element as attributes. Import a
       macro on its own with
       <code>{'{% from "opui/Button.njk" import Button %}'}</code>, or all of
-      them as <code>{'{% import "opui/index.njk" as ui %}'}</code>.
+      them as <code>{'{% import "opui/index.njk" as ui %}'}</code>. Each import
+      of <code>opui/index.njk</code> loads every macro, so a partial that
+      renders many times imports from <code>{"opui/<Name>.njk"}</code>.
     </p>
     <p>
       A <DocLink href="/components/field">Field</DocLink> wraps your own

@@ -195,8 +195,9 @@ eleventyConfig.addPassthroughCopy({
     <p>
       Components a trigger points at need an <code>id</code>. Generated ids come
       from one counter per environment, so they never repeat, but their numbers
-      follow the render order. Pass <code>id</code> where it has to stay the
-      same, or your own generator as <code>configure(env, {"{ id }"})</code>.
+      follow the render order. The Eleventy plugin starts the counter again in
+      every build. Pass <code>id</code> where it has to stay the same, or your
+      own generator as <code>configure(env, {"{ id }"})</code>.
     </p>
   </section>
 

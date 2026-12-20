@@ -302,26 +302,9 @@ In a script, import the CSS by a path that ends in `.css`, such as `opui-css/css
 
 ### Ids in Astro
 
-Callout, FileUpload, Tabs, ToggleGroup, the Dialog title and the Fieldset legend read `Astro.locals.$id` when it exists and otherwise generate a random id per render. Form fields don't generate ids: `Field` takes your control's `id` through `for`. Components a trigger points at (Anchor, Copy, Dialog, Drawer, Menu, Toaster and Tooltip) need an `id` prop. For stable, per-request ids (useful for snapshot tests), define it in a middleware:
+Callout, FileUpload, Tabs, ToggleGroup, the Dialog title and the Fieldset legend generate the ids they need, numbered per request (`tabs-1`, `tabs-2`), so a page renders the same ids on every build. Form fields don't generate ids: `Field` takes your control's `id` through `for`. Components a trigger points at (Anchor, Copy, Dialog, Drawer, Menu, Toaster and Tooltip) need an `id` prop. A server island renders in a request of its own and counts from 1 again, so give the components inside one an `id`.
 
-```ts
-// src/middleware.ts
-import { defineMiddleware } from "astro:middleware"
-
-export const onRequest = defineMiddleware((context, next) => {
-  const counts = new Map<string, number>()
-  context.locals.$id = (prefix) => {
-    const count = (counts.get(prefix) ?? 0) + 1
-    counts.set(prefix, count)
-    return `${prefix}-${count}`
-  }
-  return next()
-})
-```
-
-Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts` to type `$id` and the `interestfor` attribute on `<a>` and `<button>`. New Astro projects don't have that file, so create it; the `tsconfig.json` of a new project already includes it.
-
-`$id` is optional in those types, since it only exists where your middleware sets it. For ids in your own components, call `createId` from `opui-css/astro`, which uses your `$id` and falls back to a random id like the components:
+For ids in your own components, call `createId` from `opui-css/astro`, which uses the same counter:
 
 ```astro
 ---
@@ -330,6 +313,21 @@ import { createId } from "opui-css/astro"
 const menuId = createId(Astro.locals)("menu")
 ---
 ```
+
+For another scheme, like random ids that stay unique across requests, set `Astro.locals.$id` in a middleware:
+
+```ts
+// src/middleware.ts
+import { defineMiddleware } from "astro:middleware"
+
+export const onRequest = defineMiddleware((context, next) => {
+  context.locals.$id = (prefix) =>
+    `${prefix}-${crypto.randomUUID().slice(0, 8)}`
+  return next()
+})
+```
+
+Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts` to type `$id` and the `interestfor` attribute on `<a>` and `<button>`. New Astro projects don't have that file, so create it; the `tsconfig.json` of a new project already includes it. `$id` is optional in those types, since it only exists once your middleware or `createId` sets it.
 
 ### Astro runtime
 

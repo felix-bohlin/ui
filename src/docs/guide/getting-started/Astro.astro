@@ -155,31 +155,11 @@ import "../styles/global.css"
     <h3 id="ids">Ids</h3>
     <p>
       Components a trigger points at need an <code>id</code>. A field takes your
-      control's <code>id</code> through <code>for</code> and generates none. For
-      stable generated ids, define <code>Astro.locals.$id</code>:
-    </p>
-    <Code
-      code={`// src/middleware.ts
-import { defineMiddleware } from "astro:middleware"
-
-export const onRequest = defineMiddleware((context, next) => {
-  const counts = new Map<string, number>()
-  context.locals.$id = (prefix) => {
-    const count = (counts.get(prefix) ?? 0) + 1
-    counts.set(prefix, count)
-    return \`\${prefix}-\${count}\`
-  }
-  return next()
-})`}
-      lang="ts"
-    />
-    <p>
-      Add <code>/// &lt;reference types="opui-css/env.d.ts" /&gt;</code> to
-      <code>src/env.d.ts</code>, or create that file with the line, for the
-      types. They make <code>$id</code> optional, since it only exists where
-      your middleware sets it. For ids in your own components, call
-      <code>createId</code> from <code>opui-css/astro</code>, which uses your
-      <code>$id</code> and falls back to a random id like the components:
+      control's <code>id</code> through <code>for</code> and generates none. The
+      other components number the ids they generate per request
+      (<code>tabs-1</code>, <code>tabs-2</code>), so a page renders the same ids
+      on every build. For ids in your own components, call <code>createId</code>
+      from <code>opui-css/astro</code>, which uses the same counter:
     </p>
     <Code
       code={`---
@@ -189,6 +169,28 @@ const menuId = createId(Astro.locals)("menu")
 ---`}
       lang="astro"
     />
+    <p>
+      A server island renders in a request of its own and counts from 1 again,
+      so give the components inside one an <code>id</code>. For another scheme,
+      like random ids that stay unique across requests, set
+      <code>Astro.locals.$id</code> in a middleware:
+    </p>
+    <Code
+      code={`// src/middleware.ts
+import { defineMiddleware } from "astro:middleware"
+
+export const onRequest = defineMiddleware((context, next) => {
+  context.locals.$id = (prefix) =>
+    \`\${prefix}-\${crypto.randomUUID().slice(0, 8)}\`
+  return next()
+})`}
+      lang="ts"
+    />
+    <p>
+      Add <code>/// &lt;reference types="opui-css/env.d.ts" /&gt;</code> to
+      <code>src/env.d.ts</code>, or create that file with the line, for its
+      type.
+    </p>
   </section>
 
   <section id="next-steps">

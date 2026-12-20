@@ -268,13 +268,15 @@ describe("ids", () => {
     expect(createIds(locals, "select", "")("label")).toBe("select-2-label")
   })
 
-  test("createId uses the page's generator or a random suffix", () => {
+  test("createId uses the page's generator, or starts a counter per prefix that every later call on the same locals shares", () => {
     expect(createId({ $id: (prefix) => `${prefix}-1` })("field")).toBe(
       "field-1",
     )
-    const id = createId({})
-    expect(id("field")).toMatch(/^field-[0-9a-f]{8}$/)
-    expect(id("field")).not.toBe(id("field"))
+    const locals = {}
+    expect(createId(locals)("tabs")).toBe("tabs-1")
+    expect(createId(locals)("tabs")).toBe("tabs-2")
+    expect(createId(locals)("dialog")).toBe("dialog-1")
+    expect(createId({})("tabs")).toBe("tabs-1")
   })
 })
 

@@ -982,15 +982,45 @@ describe("the package", () => {
 
   test("the Eleventy plugin configures the njk library", () => {
     const env = new nunjucks.Environment(null, { autoescape: true })
-    eleventy({ amendLibrary: (_, amend) => amend(env), ignores: new Set() })
+    eleventy({
+      amendLibrary: (_, amend) => amend(env),
+      ignores: new Set(),
+      on: () => {},
+    })
     expect(env.getGlobal("opui")).toBeDefined()
     expect(env.getFilter("opuiProps")).toBeTypeOf("function")
     expect(env.getFilter("opuiRest")).toBeTypeOf("function")
   })
 
+  test("the Eleventy plugin numbers ids from 1 again in every build, unless you pass an id", () => {
+    const env = new nunjucks.Environment(null, { autoescape: true })
+    const builds: (() => void)[] = []
+    eleventy({
+      amendLibrary: (_, amend) => amend(env),
+      ignores: new Set(),
+      on: (_, listener) => builds.push(listener),
+    })
+    const render = () =>
+      env.renderString('{{ opui.id("tabs") }} {{ opui.id("tabs") }}', {})
+    builds.forEach((build) => build())
+    expect(render()).toBe("tabs-1 tabs-2")
+    builds.forEach((build) => build())
+    expect(render()).toBe("tabs-1 tabs-2")
+    const own = new nunjucks.Environment(null, { autoescape: true })
+    eleventy(
+      {
+        amendLibrary: (_, amend) => amend(own),
+        ignores: new Set(),
+        on: () => {},
+      },
+      { id: (prefix) => `own-${prefix}` },
+    )
+    expect(own.renderString('{{ opui.id("tabs") }}', {})).toBe("own-tabs")
+  })
+
   test("the Eleventy plugin ignores the skill folders npx opui-css skill writes", () => {
     const ignores = new Set<string>()
-    eleventy({ amendLibrary: () => {}, ignores })
+    eleventy({ amendLibrary: () => {}, ignores, on: () => {} })
     expect([...ignores]).toEqual([
       ".agents/skills/opui/**",
       ".claude/skills/opui/**",

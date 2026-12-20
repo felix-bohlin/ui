@@ -1,5 +1,6 @@
 import nunjucks from "nunjucks"
 import { cx } from "../components/cx"
+import { counter } from "../components/id"
 import { trimEdges } from "../components/whitespace"
 import { BOOLEAN_ATTRIBUTES, BOOLEAN_WHEN_BOOLEAN } from "./attributes"
 import { attributes, components, helpers, templates } from "./macros"
@@ -189,15 +190,6 @@ const FILTERS = {
     const trimmed = trimEdges(String(value ?? ""))
     return trimmed ? markSafe(trimmed) : ""
   },
-}
-
-const counter = () => {
-  const counts = new Map<string, number>()
-  return (prefix: string) => {
-    const count = (counts.get(prefix) ?? 0) + 1
-    counts.set(prefix, count)
-    return `${prefix}-${count}`
-  }
 }
 
 const runtime = ({ id = counter() }: Options) => {

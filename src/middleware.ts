@@ -5,11 +5,8 @@ import {
   isFrameworkId,
   type FrameworkId,
 } from "./utils/framework"
-import { createIdGenerator } from "./utils/id"
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  context.locals.$id = createIdGenerator()
-
   // Pre-bind a framework-aware link resolver for this request. Authoring
   // shared docs content can then write `link("/components/button")` and get
   // `/html/components/button` or `/astro/components/button` automatically.

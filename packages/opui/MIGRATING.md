@@ -134,7 +134,7 @@ The `types.solid.ts` files type the Solid 2 components in `opui-css/solid` inste
 + import type { ButtonProps } from "opui-css/solid"
 ```
 
-`env.d.ts` types `Astro.locals.$id` as optional, since it only exists where your middleware sets it, and the Astro components fall back to random ids without it. Where you call it yourself, call `createId` from `opui-css/astro`, which uses your `$id` and falls back the same way:
+`env.d.ts` types `Astro.locals.$id` as optional, since it only exists where your middleware sets it, and without it the Astro components number their ids per request. Where you call it yourself, call `createId` from `opui-css/astro`, which uses your `$id` or the same counter:
 
 ```diff
 + import { createId } from "opui-css/astro"

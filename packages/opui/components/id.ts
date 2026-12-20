@@ -1,8 +1,15 @@
 type Locals = { $id?: ((prefix: string) => string) | undefined }
 
-export const createId = (locals: Locals) =>
-  locals.$id ??
-  ((prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`)
+export const counter = () => {
+  const counts = new Map<string, number>()
+  return (prefix: string) => {
+    const count = (counts.get(prefix) ?? 0) + 1
+    counts.set(prefix, count)
+    return `${prefix}-${count}`
+  }
+}
+
+export const createId = (locals: Locals) => (locals.$id ??= counter())
 
 export const createIds = (
   locals: Locals,

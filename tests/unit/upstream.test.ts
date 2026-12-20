@@ -5,6 +5,7 @@ import { expect, test } from "vitest"
 import { ENGINE_GATES } from "../../packages/opui/scripts/features.mjs"
 import { patchSubject, upstreamProblems } from "../../src/upstream/check"
 import { cases, patches, upstreamBugs } from "../../src/upstream/index"
+import { commitOf, diffOf, markdownOf } from "../../src/upstream/render"
 import type { UpstreamBug } from "../../src/upstream/types"
 import { parseTodo } from "../../src/utils/todo"
 import { ENGINE_BUGS } from "../expectations"
@@ -79,6 +80,102 @@ test("a patch's subject is the pull request's title", () => {
       `${head}Subject: [PATCH] fix: one\n\n${head}Subject: [PATCH] fix: two\n`,
     ),
   ).toBe(undefined)
+})
+
+test("a patch reads as the commit and the changed lines git wrote", () => {
+  const sample = [
+    `From ${"a".repeat(40)} Mon Sep 17 00:00:00 2001`,
+    "From: A Person <a@example.com>",
+    "Date: Sun, 20 Dec 2026 08:26:34 +0000",
+    "Subject: [PATCH] fix: one",
+    " line",
+    "",
+    "Body text.",
+    "",
+    "Trailer: yes",
+    "---",
+    " a.ts | 3 ++-",
+    " 1 file changed, 2 insertions(+), 1 deletion(-)",
+    "",
+    "diff --git a/a.ts b/a.ts",
+    "index 1..2 100644",
+    "--- a/a.ts",
+    "+++ b/a.ts",
+    "@@ -10,3 +10,4 @@",
+    " keep",
+    "-old",
+    "+new",
+    "+more",
+    " end",
+    "\\ No newline at end of file",
+    "-- ",
+    "2.43.0",
+    "",
+  ].join("\n")
+  expect(commitOf(sample)).toEqual({
+    author: "A Person",
+    body: "Body text.\n\nTrailer: yes",
+    date: "Sun, 20 Dec 2026 08:26:34 +0000",
+    subject: "fix: one line",
+  })
+  expect(diffOf(sample)).toEqual([
+    {
+      additions: 2,
+      deletions: 1,
+      hunks: [
+        {
+          header: "@@ -10,3 +10,4 @@",
+          lines: [
+            { kind: "context", new: 10, old: 10, text: "keep" },
+            { kind: "del", old: 11, text: "old" },
+            { kind: "add", new: 11, text: "new" },
+            { kind: "add", new: 12, text: "more" },
+            { kind: "context", new: 13, old: 12, text: "end" },
+          ],
+        },
+      ],
+      path: "a.ts",
+    },
+  ])
+  const stored = Object.entries(patches).filter(([name]) =>
+    name.endsWith(".patch"),
+  )
+  expect(stored.length).toBeGreaterThan(0)
+  for (const [name, patch] of stored) {
+    const files = diffOf(patch)
+    const [, changed, added, removed] =
+      patch.match(
+        / (\d+) files? changed(?:, (\d+) insertions?\(\+\))?(?:, (\d+) deletions?\(-\))?/,
+      ) ?? []
+    expect([
+      name,
+      files.length,
+      files.reduce((sum, file) => sum + file.additions, 0),
+      files.reduce((sum, file) => sum + file.deletions, 0),
+    ]).toEqual([
+      name,
+      Number(changed),
+      Number(added ?? 0),
+      Number(removed ?? 0),
+    ])
+  }
+})
+
+test("a report renders as Markdown without raw HTML", () => {
+  const html = markdownOf(
+    [
+      "Use `<select>`.",
+      "<script>alert(1)</script>",
+      "```vue\n<p>{{ a }}</p>\n```",
+      "| a |\n| - |\n| b |",
+      "See https://example.com.",
+    ].join("\n\n"),
+  )
+  expect(html).not.toContain("<script")
+  expect(html).not.toContain("<select")
+  expect(html).toContain('<code class="language-vue">')
+  expect(html).toContain("<table>")
+  expect(html).toContain('<a href="https://example.com">')
 })
 
 test("the upstream check flags a registry out of step with the repo", () => {

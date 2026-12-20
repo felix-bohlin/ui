@@ -1,5 +1,13 @@
 ---
-import { Button, Chip, Copy } from "opui-css/astro"
+import {
+  Button,
+  Chip,
+  Copy,
+  Tabs,
+  TabsItem,
+  TabsLabel,
+  TabsPanel,
+} from "opui-css/astro"
 import Code from "../../../components/Code.astro"
 import InlineText from "../../../components/Todo/InlineText.astro"
 import Document from "../../../layouts/Document.astro"
@@ -14,6 +22,7 @@ import {
   trackerLabel,
   upstreamBugs,
 } from "../../../upstream/index"
+import { markdownOf } from "../../../upstream/render"
 import type { UpstreamBug } from "../../../upstream/types"
 import { testPagesEnabled } from "../../../utils/test-pages"
 
@@ -29,6 +38,34 @@ const SEVERITY = {
   "to comment on": "info",
   "to file": "critical",
 } as const
+
+const BOX = {
+  filed: "Report",
+  "fixed upstream": "Report",
+  "needs a repro": "Draft",
+  "to comment on": "New comment",
+  "to file": "New issue",
+} satisfies Record<UpstreamBug["status"], string>
+
+const ICONS = {
+  comment: '<path d="M4 5h16v11H10l-4 4v-4H4z" />',
+  draft:
+    '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.4 3.3" /><circle cx="12" cy="12" r="1.5" fill="currentColor" />',
+  fixed:
+    '<circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.5 2.5 2.5 4.5-5" />',
+  open: '<circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="1.5" fill="currentColor" />',
+  pull: '<circle cx="7" cy="6" r="2" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><path d="M7 8v8M17 16V9a3 3 0 0 0-3-3h-3m2-2-2 2 2 2" />',
+}
+
+const ICON = {
+  filed: ICONS.open,
+  "fixed upstream": ICONS.fixed,
+  "needs a repro": ICONS.draft,
+  "to comment on": ICONS.comment,
+  "to file": ICONS.draft,
+} satisfies Record<UpstreamBug["status"], string>
+
+const SIGN = { add: "+", context: " ", del: "-" }
 
 const fixedWhen = ({ status, tracks }: UpstreamBug) =>
   !tracks
@@ -57,53 +94,65 @@ const actionOf = (bug: UpstreamBug) =>
 const download = (code: string) =>
   `data:text/plain;charset=utf-8,${encodeURIComponent(code)}`
 
-const bugs = upstreamBugs.map((bug) => ({
-  ...bug,
-  action: actionOf(bug),
-  files: caseFiles(bug.id),
-  fixed: fixedWhen(bug),
-  page: pageCase(bug.id) && `/dev/upstream/cases/${bug.id}.html`,
-  pull: pullRequestOf(bug),
-  report:
-    bug.status === "to comment on" || bug.status === "to file"
-      ? reportOf(bug)
-      : undefined,
-}))
+const shortDate = (date: string | undefined) =>
+  date &&
+  new Date(date).toLocaleDateString("en", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  })
+
+const bugs = upstreamBugs.map((bug) => {
+  const report = reportOf(bug)
+  return {
+    ...bug,
+    action: actionOf(bug),
+    copies: bug.status === "to comment on" || bug.status === "to file",
+    files: caseFiles(bug.id),
+    fixed: fixedWhen(bug),
+    html: bug.tracker.kind === "webkit" ? undefined : markdownOf(report),
+    page: pageCase(bug.id) && `/dev/upstream/cases/${bug.id}.html`,
+    pull: pullRequestOf(bug),
+    report,
+  }
+})
 
 const statuses = Object.entries(STATUSES)
   .map(([status, description]) => ({
     bugs: bugs.filter((bug) => bug.status === status),
     description,
     severity: SEVERITY[status as UpstreamBug["status"]],
-    status,
+    status: status as UpstreamBug["status"],
   }))
   .filter((group) => group.bugs.length > 0)
 ---
 
 <Document
-  description="Every bug in a browser engine or a dependency that the library works around, with a minimal test case and a report for each one ready to file upstream."
+  description="Every bug in a browser engine or a dependency that the library works around, as the issue or pull request it becomes on its tracker."
   showToc={false}
   wide
 >
   <Fragment slot="title">Upstream</Fragment>
   <p slot="preamble">
     The bugs in browser engines and dependencies that the library works around
-    or marks as expected failures, from <code>src/upstream/</code>. Each one to
-    file or comment on has a minimal test case and a report ready to paste:
-    search the tracker first, then file it with the copied report, and add the
-    new link to the entry's <code>issues</code> with the status
-    <code>filed</code>. An entry with a fix also has a pull request ready to
-    send, from <code>src/upstream/patches/</code>.
-    <code>tests/unit/upstream.test.ts</code> keeps the list in step with
-    <code>tests/expectations.ts</code>,
+    or marks as expected failures, from <code>src/upstream/</code>. Each one
+    reads like the issue it becomes on its tracker: search the tracker first,
+    then file it with the copied title and report, and add the new link to the
+    entry's <code>issues</code> with the status <code>filed</code>. A fix in
+    <code>src/upstream/patches/</code> reads like the pull request it becomes,
+    with its commit and changed files. <code>tests/unit/upstream.test.ts</code>
+    keeps the list in step with <code>tests/expectations.ts</code>,
     <code>tests/unit/tooling-bugs.test.ts</code>, the engine gates of the compat
     layer and <code>TODO.md</code>.
   </p>
 
   <div class="upstream ui-not-rich-text">
-    <div class="upstream-statuses">
-      {statuses.map((group) => <section>
-        <h2 class="upstream-status">
+    <nav aria-label="Upstream bugs by status" class="upstream-index">
+      {statuses.map((group) => <section
+        aria-labelledby={`status-${group.severity}`}
+        class="gh-box"
+      >
+        <h2 class="gh-box-header" id={`status-${group.severity}`}>
           <Chip
             as="span"
             label={`${group.bugs.length} ${group.status}`}
@@ -111,25 +160,45 @@ const statuses = Object.entries(STATUSES)
             size="small"
             variant="tonal"
           />
-          <span>{group.description}</span>
+          <span class="gh-subtle">{group.description}</span>
         </h2>
-        <ul>
-          {group.bugs.map((bug) => <li>
-            <a class="ui-link" href={`#${bug.id}`}>{bug.title}</a>
-            {` (${bug.project}${bug.pull ? ", with a pull request" : ""})`}
+        <ul class="gh-rows">
+          {group.bugs.map((bug) => <li class="gh-row">
+            <svg
+              aria-hidden="true"
+              class={`gh-icon gh-${group.severity}`}
+              set:html={ICON[bug.status]}
+              viewBox="0 0 24 24"
+            />
+            <div class="gh-row-text">
+              <a class="gh-row-title" href={`#${bug.id}`}>{bug.title}</a>
+              <span class="gh-subtle"
+                >{`${bug.project}, ${trackerLabel(bug.tracker)}`}</span
+              >
+            </div>
+            {bug.pull && <span class="gh-row-pull">
+              <svg
+                aria-hidden="true"
+                class="gh-icon"
+                set:html={ICONS.pull}
+                viewBox="0 0 24 24"
+              />
+              <span>Pull request</span>
+            </span>}
           </li>)}
         </ul>
       </section>)}
-    </div>
+    </nav>
 
     {bugs.map((bug) => <article
       aria-labelledby={`${bug.id}-title`}
       class="upstream-bug"
       id={bug.id}
     >
-      <header>
+      <header class="upstream-head">
+        <p class="gh-subtle">{trackerLabel(bug.tracker)}</p>
         <h2 id={`${bug.id}-title`}>{bug.title}</h2>
-        <p class="upstream-meta">
+        <p class="upstream-state">
           <Chip
             as="span"
             label={bug.status}
@@ -137,274 +206,786 @@ const statuses = Object.entries(STATUSES)
             size="small"
             variant="tonal"
           />
-          <span>{`${bug.project}, ${trackerLabel(bug.tracker)}`}</span>
+          <span class="gh-subtle">{STATUSES[bug.status]}</span>
         </p>
       </header>
 
-      <p><InlineText links text={bug.summary} /></p>
-
-      <div class="upstream-actions">
-        {bug.report && <Button
-          command="--copy"
-          commandfor={`${bug.id}-report`}
-          size="small"
-          variant="filled"
-          >{bug.status === "to comment on"
-            ? "Copy the comment"
-            : "Copy the report"}</Button
-        >}
-        {bug.status === "to file" && <Button
-          command="--copy"
-          commandfor={`${bug.id}-title-text`}
-          size="small"
-          variant="tonal"
-          >Copy the title</Button
-        >}
-        {bug.action && <Button
-          href={bug.action.href}
-          rel="noopener"
-          size="small"
-          target="_blank"
-          variant="outlined"
-          >{bug.action.label}</Button
-        >}
-        {bug.page && <Button
-          href={bug.page}
-          rel="noopener"
-          size="small"
-          target="_blank"
-          variant="outlined"
-          >Open the test case</Button
-        >}
-      </div>
-      {bug.report && <Copy id={`${bug.id}-report`}>
-        <textarea hidden readonly>{bug.report}</textarea>
-      </Copy>}
-      {bug.status === "to file" && <Copy id={`${bug.id}-title-text`}>
-        <textarea hidden readonly>{bug.title}</textarea>
-      </Copy>}
-
-      <dl class="upstream-facts">
-        <div>
-          <dt>Seen in</dt>
-          <dd><InlineText text={bug.seenIn} /></dd>
-        </div>
-        <div>
-          <dt>Impact</dt>
-          <dd><InlineText links text={bug.impact} /></dd>
-        </div>
-        {bug.fix && <div>
-          <dt>Suggested fix</dt>
-          <dd><InlineText links text={bug.fix} /></dd>
-        </div>}
-        {bug.search.length > 0 && <div>
-          <dt>Search first</dt>
-          <dd>
-            <ul class="upstream-inline">
-              {bug.search.map((term) => <li>
-                <a
-                  class="ui-link"
-                  href={searchUrlOf(bug.tracker, term)}
-                  rel="noopener"
-                  target="_blank"
-                  ><code>{term}</code></a
-                >
-              </li>)}
-            </ul>
-          </dd>
-        </div>}
-        {bug.issues.length > 0 && <div>
-          <dt>Reports</dt>
-          <dd>
-            <ul>
-              {bug.issues.map((issue) => <li>
-                <a
-                  class="ui-link"
-                  href={issue.href}
-                  rel="noopener"
-                  target="_blank"
-                  >{issue.href.replace(/^https:\/\//, "")}</a
-                >: <InlineText text={issue.note} />
-              </li>)}
-            </ul>
-          </dd>
-        </div>}
-        <div>
-          <dt>Workaround</dt>
-          <dd><InlineText links text={bug.workaround} /></dd>
-        </div>
-        <div>
-          <dt>Once fixed</dt>
-          <dd><InlineText text={bug.fixed} /></dd>
-        </div>
-      </dl>
-
-      {bug.files.length > 0 && <section class="upstream-case">
-        <h3>Test case</h3>
-        {bug.files.map((file) => <div class="upstream-file">
-          <p class="upstream-file-head">
-            <code>{file.name}</code>
-            <a
-              class="ui-link"
-              download={file.name.split("/").at(-1)}
-              href={download(file.code)}
-              >Download</a
+      <div class="upstream-layout">
+        <div class="upstream-main">
+          <section aria-labelledby={`${bug.id}-issue`} class="gh-box">
+            <h3 class="gh-box-header" id={`${bug.id}-issue`}>
+              <svg
+                aria-hidden="true"
+                class={`gh-icon gh-${SEVERITY[bug.status]}`}
+                set:html={ICON[bug.status]}
+                viewBox="0 0 24 24"
+              />
+              <span>{BOX[bug.status]}</span>
+              <span class="gh-subtle"
+                >{bug.status === "to comment on"
+                  ? `on ${bug.issues[0].href.replace(/^https:\/\//, "")}`
+                  : `on ${trackerLabel(bug.tracker)}`}</span
+              >
+            </h3>
+            <div class="gh-box-body">
+              {bug.status === "to file" && <div class="gh-field">
+                <span class="gh-label">Title</span>
+                <div class="gh-title-row">
+                  <p class="gh-input">{bug.title}</p>
+                  <Button
+                    command="--copy"
+                    commandfor={`${bug.id}-title-text`}
+                    size="small"
+                    variant="tonal"
+                    >Copy</Button
+                  >
+                </div>
+                <Copy id={`${bug.id}-title-text`}>
+                  <textarea hidden readonly>{bug.title}</textarea>
+                </Copy>
+              </div>}
+              {bug.html ? (
+                <Tabs class="gh-tabs" name={`${bug.id}-view`} variant="line">
+                  <TabsItem checked>
+                    <TabsLabel>Preview</TabsLabel>
+                    <TabsPanel>
+                      <div
+                        class="ui-rich-text gh-markdown"
+                        set:html={bug.html}
+                      />
+                    </TabsPanel>
+                  </TabsItem>
+                  <TabsItem>
+                    <TabsLabel>Markdown</TabsLabel>
+                    <TabsPanel>
+                      <pre class="gh-source">{bug.report}</pre>
+                    </TabsPanel>
+                  </TabsItem>
+                </Tabs>
+              ) : (
+                <div class="gh-field">
+                  <span class="gh-label"
+                    >Plain text, as {trackerLabel(bug.tracker)} shows it</span
+                  >
+                  <pre class="gh-source">{bug.report}</pre>
+                </div>
+              )}
+            </div>
+            {(bug.copies || bug.action || bug.page) && <div
+              class="gh-box-footer"
             >
-          </p>
-          <Code code={file.code} lang={file.language} />
-        </div>)}
-      </section>}
+              {bug.page && <Button
+                href={bug.page}
+                rel="noopener"
+                size="small"
+                target="_blank"
+                variant="outlined"
+                >Open the test case</Button
+              >}
+              {bug.copies && <Button
+                command="--copy"
+                commandfor={`${bug.id}-report`}
+                size="small"
+                variant="tonal"
+                >{bug.status === "to comment on"
+                  ? "Copy the comment"
+                  : "Copy the report"}</Button
+              >}
+              {bug.action && <Button
+                href={bug.action.href}
+                rel="noopener"
+                size="small"
+                target="_blank"
+                variant={bug.copies ? "filled" : "outlined"}
+                >{bug.action.label}</Button
+              >}
+            </div>}
+            {bug.copies && <Copy id={`${bug.id}-report`}>
+              <textarea hidden readonly>{bug.report}</textarea>
+            </Copy>}
+          </section>
 
-      {bug.steps && <section>
-        <h3>Steps to reproduce</h3>
-        <ol>
-          {bug.steps.map((step) => <li><InlineText links text={step} /></li>)}
-        </ol>
-      </section>}
-      {bug.expected && <section>
-        <h3>Expected result</h3>
-        <p><InlineText text={bug.expected} /></p>
-      </section>}
-      {bug.actual && <section>
-        <h3>Actual result</h3>
-        <p><InlineText text={bug.actual} /></p>
-      </section>}
-
-      {bug.report && <details class="upstream-preview">
-        <summary>
-          {bug.status === "to comment on" ? "The comment" : "The report"} as it
-          will be copied
-        </summary>
-        <pre>{bug.report}</pre>
-      </details>}
-
-      {bug.pull && <section class="upstream-pull">
-        <h3>Pull request</h3>
-        <p>
-          A fix with tests for the <code>{bug.pull.base}</code> branch of
-          <code>{bug.pull.repo}</code>, in
-          <code>{`src/upstream/patches/${bug.pull.name}`}</code>.
-        </p>
-        <div class="upstream-actions">
-          <Button
-            command="--copy"
-            commandfor={`${bug.id}-pull-title`}
-            size="small"
-            variant="filled"
-            >Copy the title</Button
-          >
-          <Button
-            command="--copy"
-            commandfor={`${bug.id}-pull-body`}
-            size="small"
-            variant="tonal"
-            >Copy the description</Button
-          >
-          <Button
-            download={bug.pull.name}
-            href={download(bug.pull.patch)}
-            size="small"
-            variant="outlined"
-            >Download the patch</Button
-          >
-          <Button
-            href={bug.pull.fork}
-            rel="noopener"
-            size="small"
-            target="_blank"
-            variant="outlined"
-            >Fork the repo</Button
-          >
+          {bug.files.length > 0 && <details class="upstream-files">
+            <summary class="gh-heading">
+              Test case files <span class="gh-count">{bug.files.length}</span>
+            </summary>
+            {bug.files.map((file) => <div class="gh-box gh-file">
+              <p class="gh-box-header">
+                <code>{file.name}</code>
+                <a
+                  class="ui-link"
+                  download={file.name.split("/").at(-1)}
+                  href={download(file.code)}
+                  >Download</a
+                >
+              </p>
+              <Code code={file.code} lang={file.language} />
+            </div>)}
+          </details>}
         </div>
-        <Copy id={`${bug.id}-pull-title`}>
-          <textarea hidden readonly>{bug.pull.title}</textarea>
-        </Copy>
-        <Copy id={`${bug.id}-pull-body`}>
-          <textarea hidden readonly>{bug.pull.body}</textarea>
-        </Copy>
-        <ol>
-          <li>Fork the repo and clone the fork.</li>
-          <li>
-            Put the downloaded patch in the clone, then start a branch from
-            <code>{bug.pull.base}</code>, apply the patch, run the tests and
-            push. <code>git am</code> keeps the patch's author: to make the
-            commit yours, run
-            <code>git commit --amend --reset-author --no-edit</code> after it.
-            <Code code={bug.pull.commands} lang="bash" />
-          </li>
-          <li>
-            Open the pull request against <code>{bug.pull.base}</code> with the
-            copied title and description, and allow edits from maintainers.
-          </li>
-          <li>
-            Put its link first in the entry's <code>issues</code> and set the
-            status to <code>filed</code>.
-          </li>
-        </ol>
-        <details class="upstream-preview">
-          <summary>The description as it will be copied</summary>
-          <pre>{bug.pull.body}</pre>
-        </details>
-        <details class="upstream-preview">
-          <summary>The patch</summary>
-          <pre>{bug.pull.patch}</pre>
-        </details>
-      </section>}
+
+        <aside aria-label={`About ${bug.title}`} class="upstream-sidebar">
+          <dl>
+            {bug.search.length > 0 && <div>
+              <dt>Search first</dt>
+              <dd>
+                <ul>
+                  {bug.search.map((term) => <li>
+                    <a
+                      class="ui-link"
+                      href={searchUrlOf(bug.tracker, term)}
+                      rel="noopener"
+                      target="_blank"
+                      ><code>{term}</code></a
+                    >
+                  </li>)}
+                </ul>
+              </dd>
+            </div>}
+            {bug.issues.length > 0 && <div>
+              <dt>Reports</dt>
+              <dd>
+                <ul>
+                  {bug.issues.map((issue) => <li>
+                    <a
+                      class="ui-link"
+                      href={issue.href}
+                      rel="noopener"
+                      target="_blank"
+                      >{issue.href.replace(/^https:\/\//, "")}</a
+                    >: <InlineText text={issue.note} />
+                  </li>)}
+                </ul>
+              </dd>
+            </div>}
+            <div>
+              <dt>Impact</dt>
+              <dd><InlineText links text={bug.impact} /></dd>
+            </div>
+            {bug.comment && bug.fix && <div>
+              <dt>Suggested fix</dt>
+              <dd><InlineText links text={bug.fix} /></dd>
+            </div>}
+            <div>
+              <dt>Workaround</dt>
+              <dd><InlineText links text={bug.workaround} /></dd>
+            </div>
+            <div>
+              <dt>Once fixed</dt>
+              <dd><InlineText text={bug.fixed} /></dd>
+            </div>
+          </dl>
+        </aside>
+
+        {bug.pull && <section
+          aria-labelledby={`${bug.id}-pull`}
+          class="upstream-pull"
+        >
+          <div class="gh-box">
+            <h3 class="gh-box-header" id={`${bug.id}-pull`}>
+              <svg
+                aria-hidden="true"
+                class="gh-icon gh-success"
+                set:html={ICONS.pull}
+                viewBox="0 0 24 24"
+              />
+              <span>Pull request</span>
+              <span class="gh-branches">
+                <code>{`base: ${bug.pull.base}`}</code>
+                <span aria-hidden="true">&larr;</span>
+                <span class="ui-sr-only">from</span>
+                <code>{`compare: ${bug.id}`}</code>
+              </span>
+            </h3>
+            <div class="gh-box-body">
+              <div class="gh-field">
+                <span class="gh-label">Title</span>
+                <div class="gh-title-row">
+                  <p class="gh-input">{bug.pull.title}</p>
+                  <Button
+                    command="--copy"
+                    commandfor={`${bug.id}-pull-title`}
+                    size="small"
+                    variant="tonal"
+                    >Copy</Button
+                  >
+                </div>
+              </div>
+              <Tabs class="gh-tabs" name={`${bug.id}-pull-view`} variant="line">
+                <TabsItem checked>
+                  <TabsLabel>Preview</TabsLabel>
+                  <TabsPanel>
+                    <div
+                      class="ui-rich-text gh-markdown"
+                      set:html={markdownOf(bug.pull.body)}
+                    />
+                  </TabsPanel>
+                </TabsItem>
+                <TabsItem>
+                  <TabsLabel>Markdown</TabsLabel>
+                  <TabsPanel>
+                    <pre class="gh-source">{bug.pull.body}</pre>
+                  </TabsPanel>
+                </TabsItem>
+              </Tabs>
+            </div>
+            <div class="gh-box-footer">
+              <Button
+                download={bug.pull.name}
+                href={download(bug.pull.patch)}
+                size="small"
+                variant="outlined"
+                >Download the patch</Button
+              >
+              <Button
+                command="--copy"
+                commandfor={`${bug.id}-pull-body`}
+                size="small"
+                variant="tonal"
+                >Copy the description</Button
+              >
+              <Button
+                href={bug.pull.fork}
+                rel="noopener"
+                size="small"
+                target="_blank"
+                variant="filled"
+                >Fork the repo</Button
+              >
+            </div>
+            <Copy id={`${bug.id}-pull-title`}>
+              <textarea hidden readonly>{bug.pull.title}</textarea>
+            </Copy>
+            <Copy id={`${bug.id}-pull-body`}>
+              <textarea hidden readonly>{bug.pull.body}</textarea>
+            </Copy>
+          </div>
+
+          <Tabs class="gh-tabs" name={`${bug.id}-pull-contents`} variant="line">
+            <TabsItem checked>
+              <TabsLabel
+                >Files changed
+                <span class="gh-count">{bug.pull.files.length}</span></TabsLabel
+              >
+              <TabsPanel>
+                <div class="gh-files">
+                  {bug.pull.files.map((file) => <details
+                    class="gh-box gh-file"
+                    open
+                  >
+                    <summary class="gh-box-header">
+                      <code>{file.path}</code>
+                      <span class="gh-diffstat">
+                        <span class="gh-added">{`+${file.additions}`}</span>
+                        <span class="gh-removed">{`-${file.deletions}`}</span>
+                      </span>
+                    </summary>
+                    <div class="gh-diff-scroll">
+                      <table
+                        aria-label={`Changes to ${file.path}`}
+                        class="gh-diff"
+                      >
+                        <thead class="ui-sr-only">
+                          <tr>
+                            <th scope="col">Old line</th>
+                            <th scope="col">New line</th>
+                            <th scope="col">Change</th>
+                          </tr>
+                        </thead>
+                        {file.hunks.map((hunk) => <tbody>
+                          <tr class="gh-hunk">
+                            <td colspan="3">{hunk.header}</td>
+                          </tr>
+                          {hunk.lines.map((line) => <tr
+                            class={`gh-line-${line.kind}`}
+                          >
+                            <td class="gh-number">
+                              {"old" in line ? line.old : ""}
+                            </td>
+                            <td class="gh-number">
+                              {"new" in line ? line.new : ""}
+                            </td>
+                            <td class="gh-code">
+                              {`${SIGN[line.kind]} ${line.text}`}
+                            </td>
+                          </tr>)}
+                        </tbody>)}
+                      </table>
+                    </div>
+                  </details>)}
+                </div>
+              </TabsPanel>
+            </TabsItem>
+            <TabsItem>
+              <TabsLabel>Commits <span class="gh-count">1</span></TabsLabel>
+              <TabsPanel>
+                <div class="gh-box">
+                  <p class="gh-box-header gh-subtle">
+                    {`Commit on ${shortDate(bug.pull.commit.date)}`}
+                  </p>
+                  <div class="gh-box-body gh-commit">
+                    <p class="gh-commit-subject">{bug.pull.commit.subject}</p>
+                    <p class="gh-subtle">
+                      {`${bug.pull.commit.author} committed`}
+                    </p>
+                    <pre class="gh-source">{bug.pull.commit.body}</pre>
+                  </div>
+                </div>
+              </TabsPanel>
+            </TabsItem>
+            <TabsItem>
+              <TabsLabel>How to open it</TabsLabel>
+              <TabsPanel>
+                <ol class="gh-steps">
+                  <li>Fork the repo and clone the fork.</li>
+                  <li>
+                    Put the downloaded patch in the clone, then start a branch
+                    from <code>{bug.pull.base}</code>, apply the patch, run the
+                    tests and push. <code>git am</code> keeps the patch's
+                    author: to make the commit yours, run
+                    <code>git commit --amend --reset-author --no-edit</code>
+                    after it.
+                    <Code code={bug.pull.commands} lang="bash" />
+                  </li>
+                  <li>
+                    Open the pull request against <code>{bug.pull.base}</code>
+                    with the copied title and description, and allow edits from
+                    maintainers.
+                  </li>
+                  <li>
+                    Put its link first in the entry's <code>issues</code> and
+                    set the status to <code>filed</code>.
+                  </li>
+                </ol>
+              </TabsPanel>
+            </TabsItem>
+          </Tabs>
+        </section>}
+      </div>
     </article>)}
   </div>
 </Document>
 
 <style>
   .upstream {
+    container-type: inline-size;
     display: grid;
-    gap: var(--size-6);
+    gap: var(--size-8);
 
-    h2 {
-      font-size: var(--ui-font-size-large);
+    :is(h2, h3, p):not(.gh-markdown *) {
       margin: 0;
     }
 
-    h3 {
-      font-size: var(--font-size-2);
-      margin: 0 0 var(--size-2);
-    }
-
-    p {
-      margin: 0;
+    code {
+      overflow-wrap: anywhere;
     }
   }
 
-  .upstream-statuses {
+  .upstream-index {
     display: grid;
     gap: var(--size-4);
-
-    ul {
-      margin: var(--size-2) 0 0;
-    }
   }
 
-  .upstream .upstream-status {
+  .gh-box {
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    min-inline-size: 0;
+    overflow: clip;
+  }
+
+  .upstream .gh-box-header {
     align-items: center;
+    background: var(--ui-surface-tonal);
+    border-block-end: var(--ui-border-width) solid var(--ui-border-color);
     display: flex;
     flex-wrap: wrap;
     font-size: var(--font-size-1);
-    font-weight: var(--font-weight-5);
+    font-weight: var(--font-weight-6);
+    gap: var(--size-2);
+    padding: var(--size-2) var(--size-3);
+  }
+
+  .gh-box-body {
+    display: grid;
+    gap: var(--size-3);
+    padding: var(--size-3);
+  }
+
+  .gh-box-footer {
+    border-block-start: var(--ui-border-width) solid var(--ui-border-color);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    justify-content: flex-end;
+    padding: var(--size-2) var(--size-3);
+  }
+
+  .gh-subtle {
+    color: var(--ui-text-subtle);
+    font-weight: var(--font-weight-4);
+  }
+
+  .gh-icon {
+    block-size: 1.125em;
+    fill: none;
+    flex: none;
+    inline-size: 1.125em;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
+  .gh-critical {
+    color: var(--ui-critical-text);
+  }
+
+  .gh-info {
+    color: var(--ui-info-text);
+  }
+
+  .gh-neutral {
+    color: var(--ui-neutral-text);
+  }
+
+  .gh-success {
+    color: var(--ui-success-text);
+  }
+
+  .gh-warning {
+    color: var(--ui-warning-text);
+  }
+
+  .gh-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gh-row {
+    align-items: start;
+    display: flex;
+    gap: var(--size-3);
+    padding: var(--size-2) var(--size-3);
+
+    & + & {
+      border-block-start: var(--ui-border-width) solid var(--ui-border-color);
+    }
+
+    &:hover {
+      background: var(--ui-surface-tonal);
+    }
+
+    > .gh-icon {
+      margin-block-start: 0.2em;
+    }
+  }
+
+  .gh-row-text {
+    display: grid;
+    flex: 1;
+    gap: var(--size-1);
+    min-inline-size: 0;
+  }
+
+  .gh-row-title {
+    color: var(--ui-text-strong);
+    font-weight: var(--font-weight-6);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .gh-row-pull {
+    align-items: center;
+    color: var(--ui-text-subtle);
+    display: flex;
+    font-size: var(--font-size-0);
+    gap: var(--size-1);
+    white-space: nowrap;
+  }
+
+  .upstream-bug {
+    display: grid;
+    gap: var(--size-4);
+    min-inline-size: 0;
+    scroll-margin-block-start: var(--size-8);
+  }
+
+  .upstream-head {
+    border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+    display: grid;
+    gap: var(--size-2);
+    padding-block-end: var(--size-3);
+  }
+
+  .upstream-state {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--size-2);
   }
 
-  .upstream-facts {
+  .upstream-layout {
+    align-items: start;
     display: grid;
-    gap: var(--size-2) var(--size-4);
-    grid-template-columns: max-content minmax(0, 1fr);
-    margin: 0;
+    gap: var(--size-6);
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
 
-    > div {
+    @container (inline-size < 52rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .upstream-main {
+    display: grid;
+    gap: var(--size-5);
+    min-inline-size: 0;
+  }
+
+  .gh-field {
+    display: grid;
+    gap: var(--size-1);
+  }
+
+  .gh-label {
+    font-size: var(--font-size-0);
+    font-weight: var(--font-weight-6);
+  }
+
+  .gh-title-row {
+    align-items: center;
+    display: flex;
+    gap: var(--size-2);
+  }
+
+  .gh-input {
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--size-1) var(--size-2);
+  }
+
+  .gh-tabs {
+    min-inline-size: 0;
+  }
+
+  .gh-markdown {
+    font-size: var(--font-size-1);
+    min-inline-size: 0;
+    padding-block: var(--size-3);
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    > :last-child {
+      margin-block-end: 0;
+    }
+
+    :global(pre) {
+      background: var(--ui-surface-tonal);
+      border-radius: var(--ui-radius);
+      color: var(--ui-text);
+      overflow-x: auto;
+      padding: var(--size-3);
+    }
+  }
+
+  .gh-source {
+    background: var(--ui-surface-tonal);
+    border-radius: var(--ui-radius);
+    font-size: var(--font-size-0);
+    margin: 0;
+    max-block-size: 32rem;
+    overflow: auto;
+    padding: var(--size-3);
+    white-space: pre-wrap;
+  }
+
+  .gh-heading {
+    align-items: center;
+    display: flex;
+    gap: var(--size-2);
+  }
+
+  .gh-count {
+    background: var(--ui-surface-tonal);
+    border-radius: var(--radius-round);
+    font-size: var(--font-size-0);
+    font-weight: var(--font-weight-5);
+    padding-inline: var(--size-2);
+  }
+
+  .upstream-files,
+  .upstream-pull,
+  .gh-files {
+    display: grid;
+    gap: var(--size-3);
+    min-inline-size: 0;
+  }
+
+  .upstream-pull {
+    gap: var(--size-5);
+    grid-column: 1 / -1;
+  }
+
+  .upstream-files > summary,
+  .gh-file > summary {
+    cursor: pointer;
+
+    &::before {
+      content: "\25B8" / "";
+      transition: rotate 0.15s ease-in-out;
+    }
+  }
+
+  :is(.upstream-files, .gh-file)[open] > summary::before {
+    rotate: 90deg;
+  }
+
+  .upstream-files > summary {
+    font-weight: var(--font-weight-6);
+  }
+
+  .gh-file {
+    > .gh-box-header {
+      flex-wrap: nowrap;
+      font-weight: var(--font-weight-5);
+
+      > code {
+        flex: 1;
+        font-size: var(--font-size-0);
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    &:not([open]) > summary {
+      border-block-end: 0;
+    }
+
+    :global(.code-block) {
+      border-radius: 0;
+    }
+  }
+
+  .gh-branches {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-weight: var(--font-weight-4);
+    gap: var(--size-1);
+    margin-inline-start: auto;
+  }
+
+  .gh-diffstat {
+    display: flex;
+    font-family: var(--ui-font-family-code);
+    font-size: var(--font-size-0);
+    gap: var(--size-2);
+  }
+
+  .gh-added {
+    color: var(--ui-success-text);
+  }
+
+  .gh-removed {
+    color: var(--ui-critical-text);
+  }
+
+  .gh-diff-scroll {
+    overflow-x: auto;
+  }
+
+  .gh-diff {
+    border-collapse: collapse;
+    font-family: var(--ui-font-family-code);
+    font-size: var(--font-size-0);
+    inline-size: 100%;
+
+    td {
+      padding: 0 var(--size-2);
+      vertical-align: top;
+    }
+  }
+
+  .gh-hunk td {
+    background: oklch(from var(--ui-info) l c h / 12%);
+    color: var(--ui-text-subtle);
+    padding-block: var(--size-1);
+  }
+
+  .gh-number {
+    color: var(--ui-text-subtle);
+    inline-size: 1%;
+    text-align: end;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .gh-code {
+    white-space: pre;
+  }
+
+  .gh-line-add td {
+    background: oklch(from var(--ui-success) l c h / 14%);
+  }
+
+  .gh-line-del td {
+    background: oklch(from var(--ui-critical) l c h / 14%);
+  }
+
+  .gh-commit {
+    gap: var(--size-2);
+  }
+
+  .gh-commit-subject {
+    font-weight: var(--font-weight-6);
+  }
+
+  .gh-steps {
+    display: grid;
+    gap: var(--size-2);
+    margin: 0;
+    padding-block: var(--size-3);
+
+    :global(.code-block) {
+      margin-block: var(--size-2);
+    }
+  }
+
+  .upstream-sidebar {
+    font-size: var(--font-size-1);
+    min-inline-size: 0;
+
+    dl {
       display: grid;
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
+      margin: 0;
+    }
+
+    dl > div {
+      display: grid;
+      gap: var(--size-1);
+      padding-block: var(--size-3);
+
+      & + div {
+        border-block-start: var(--ui-border-width) solid var(--ui-border-color);
+      }
+
+      &:first-child {
+        padding-block-start: 0;
+      }
     }
 
     dt {
+      color: var(--ui-text-subtle);
+      font-size: var(--font-size-0);
       font-weight: var(--font-weight-6);
     }
 
@@ -413,106 +994,11 @@ const statuses = Object.entries(STATUSES)
     }
 
     ul {
-      margin: 0;
-      padding-inline-start: var(--size-4);
-    }
-
-    @container (inline-size < 36rem) {
-      grid-template-columns: minmax(0, 1fr);
-
-      > div {
-        gap: var(--size-1);
-      }
-    }
-  }
-
-  .upstream-bug {
-    border-block-start: var(--ui-border-width) solid var(--ui-border-color);
-    display: grid;
-    gap: var(--size-4);
-    min-inline-size: 0;
-    padding-block-start: var(--size-5);
-    scroll-margin-block-start: var(--size-8);
-
-    header {
       display: grid;
-      gap: var(--size-2);
-    }
-  }
-
-  .upstream-meta {
-    align-items: center;
-    color: var(--ui-text);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-2);
-  }
-
-  .upstream-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-2);
-  }
-
-  .upstream-inline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-1) var(--size-3);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .upstream-case {
-    display: grid;
-    gap: var(--size-3);
-    min-inline-size: 0;
-  }
-
-  .upstream-pull {
-    display: grid;
-    gap: var(--size-3);
-    min-inline-size: 0;
-
-    ol {
-      display: grid;
-      gap: var(--size-2);
+      gap: var(--size-1);
+      list-style: none;
       margin: 0;
-    }
-
-    li {
-      min-inline-size: 0;
-    }
-
-    :global(.code-block) {
-      margin-block: var(--size-2);
-    }
-  }
-
-  .upstream-file {
-    display: grid;
-    gap: var(--size-1);
-    min-inline-size: 0;
-  }
-
-  .upstream-file-head {
-    align-items: baseline;
-    display: flex;
-    gap: var(--size-3);
-    justify-content: space-between;
-  }
-
-  .upstream-preview {
-    min-inline-size: 0;
-
-    pre {
-      background: var(--ui-surface-tonal);
-      border-radius: var(--ui-radius);
-      font-size: var(--font-size-0);
-      margin: var(--size-2) 0 0;
-      overflow: auto;
-      padding: var(--size-3);
-      white-space: pre-wrap;
+      padding: 0;
     }
   }
 </style>

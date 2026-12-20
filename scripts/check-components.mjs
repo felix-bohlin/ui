@@ -780,10 +780,11 @@ export const checkSolidProps = (
   }
   const [call] = callsTo(script, "omit")
   const spreadsWhole =
-    /\{\.\.\.props\}/.test(source) && !/(?<![\w$])props\./.test(source)
+    /\{\.\.\.(props|defined\(props\))\}/.test(source) &&
+    !/(?<![\w$])props\./.test(source)
   if (!call && astroRest && !spreadsWhole) {
     problems.push(
-      "does not take the rest with omit(props, ...): the Astro component captures ...rest and spreads it onto the root element, or the input of a form control, and only a part that reads no prop and renders the default slot as its root's whole content spreads props itself",
+      "does not take the rest with omit(props, ...): the Astro component captures ...rest and spreads it onto the root element, or the input of a form control, and only a component that reads no prop spreads props itself",
     )
   }
   if (call) {

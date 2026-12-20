@@ -1213,6 +1213,14 @@ describe("check-components", () => {
     expect(
       checkSolidProps(
         "Badge.solid.tsx",
+        solid("  return <span {...defined(props)} />"),
+        [],
+        true,
+      ),
+    ).toEqual([])
+    expect(
+      checkSolidProps(
+        "Badge.solid.tsx",
         solid("  return <span {...props} title={props.label} />"),
         [],
         true,

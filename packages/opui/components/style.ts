@@ -10,6 +10,13 @@ export const styleVars = (vars: Vars) =>
     .map(([name, value]) => `${name}: ${value};`)
     .join(" ")
 
+export const styleObject = <S extends object>(vars: Vars, style?: S | null) => {
+  const entries = definedVars(vars)
+  return entries.length || (style && Object.keys(style).length)
+    ? { ...Object.fromEntries(entries), ...style }
+    : undefined
+}
+
 export function mergeStyle(
   vars: Vars,
   style?: string | null,
@@ -24,10 +31,7 @@ export function mergeStyle<S extends object>(
 ): S | string | undefined
 export function mergeStyle(vars: Vars, style?: object | string | false | null) {
   if (typeof style === "object" && style !== null) {
-    const entries = definedVars(vars)
-    return entries.length || Object.keys(style).length
-      ? { ...Object.fromEntries(entries), ...style }
-      : undefined
+    return styleObject(vars, style)
   }
   return [styleVars(vars), style].filter(Boolean).join(" ") || undefined
 }

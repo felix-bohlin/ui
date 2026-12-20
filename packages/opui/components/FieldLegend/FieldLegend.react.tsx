@@ -7,14 +7,13 @@ import { DEV, warnReplacedId } from "../dev"
 import type { Props } from "./types.react"
 
 export default function FieldLegend({
-  as,
+  as: Tag = "legend",
   className,
   id,
   children,
   ...rest
 }: Props) {
   const fieldset = useFieldsetContext()
-  const Tag = as || "legend"
   const isLegend = Tag === "legend"
   if (DEV) warnReplacedId("FieldLegend", "Fieldset", id, fieldset?.legendId)
 

@@ -3,13 +3,11 @@ import { cx } from "../cx"
 import type { CardHeaderProps as Props } from "./types.react"
 
 export default function CardHeader({
-  as,
+  as: Tag = "hgroup",
   className,
   children,
   ...rest
 }: Props) {
-  const Tag = as || "hgroup"
-
   return (
     <Tag
       className={cx(["ui-header", className])}

@@ -16,7 +16,6 @@ export default function TabsItem({
   id,
   name,
   onChange,
-  ref,
   value,
   children,
   ...rest
@@ -52,7 +51,6 @@ export default function TabsItem({
         type="radio"
         value={value}
         {...attrs}
-        ref={ref}
         onChange={(event) => {
           parent?.change?.(event.currentTarget)
           onChange?.(event)

@@ -13,7 +13,6 @@ export default function ToggleButton({
   label,
   name,
   onChange,
-  ref,
   size,
   style,
   type,
@@ -56,7 +55,6 @@ export default function ToggleButton({
         type={finalType}
         value={value}
         {...rest}
-        ref={ref}
         onChange={(event) => {
           group?.change?.(event.currentTarget)
           onChange?.(event)

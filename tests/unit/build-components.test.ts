@@ -205,7 +205,7 @@ describe("the ports of a sample", () => {
       `---\nimport type { Props } from "./types.astro"\nimport { cx } from "../cx"\n\nconst { as: Tag = "fieldset", class: className, ...rest } = Astro.props\n---\n\n<Tag class={cx(["ui-sample", className])} role={Tag === "fieldset" ? undefined : "group"} {...rest}>\n  <slot />\n</Tag>\n`,
     )
     expect(ports["react.tsx"]).toContain(
-      'export default function Sample({ as, className, children, ...rest }: Props) {\n  const Tag = as || "fieldset"',
+      'export default function Sample({\n  as: Tag = "fieldset",\n  className,\n  children,\n  ...rest\n}: Props) {\n  return (',
     )
     expect(ports["react.tsx"]).toContain(
       'import type { HTMLAttributes } from "react"\n',
@@ -282,7 +282,9 @@ describe("the ports of a sample", () => {
     expect(ports.vue).toContain("<tbody>")
     expect(ports.vue).not.toContain("classAttrs")
     expect(ports.vue).not.toContain("inheritAttrs")
-    expect(ports["react.tsx"]).toContain("<tbody {...rest}>")
+    expect(ports["react.tsx"]).toContain(
+      "export default function Sample(props: Props) {\n  return <tbody {...props} />\n}",
+    )
   })
 
   test("conditions, ternaries, a named slot and a text expression", async () => {
@@ -935,16 +937,20 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("mergeStyle merges into an object in React and binds through styleAttrs in Vue", async () => {
+  test("mergeStyle with the style prop merges through styleObject in React and binds through styleAttrs in Vue", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\nimport { mergeStyle } from "../style"\n\nconst { class: className, style, width, ...rest } = Astro.props\n---\n\n<col class:list={[className]} style={mergeStyle({ width }, style)} {...rest} />\n',
     )
     expect(ports["react.tsx"]).toContain(
-      "style={mergeStyle({ width }, style ?? {})}",
+      "style={styleObject({ width }, style)}",
     )
+    expect(ports["react.tsx"]).toContain(
+      'import { styleObject } from "../style"\n',
+    )
+    expect(ports["react.tsx"]).not.toContain("mergeStyle")
     expect(ports.svelte).toContain("style={mergeStyle({ width }, style)}")
     expect(ports.vue).toBe(
-      '<script setup lang="ts">\nimport { mergeStyle, styleAttrs } from "../style"\nimport type { Props } from "./types.vue-props"\n\nconst { width } = defineProps<Props>()\n</script>\n\n<template>\n  <col v-bind="styleAttrs(mergeStyle({ width }, {}))" />\n</template>\n',
+      '<script setup lang="ts">\nimport { styleAttrs, styleObject } from "../style"\nimport type { Props } from "./types.vue-props"\n\nconst { width } = defineProps<Props>()\n</script>\n\n<template>\n  <col v-bind="styleAttrs(styleObject({ width }))" />\n</template>\n',
     )
   })
 
@@ -1466,10 +1472,10 @@ describe("the ports of a sample", () => {
       'import { computed, mergeProps } from "vue"\nimport { useRestAttrs } from "../vue"',
     )
     expect(ports.vue).toContain(
-      'import { mergeStyle, styleAttrs } from "../style"',
+      'import { styleAttrs, styleObject } from "../style"',
     )
     expect(ports.vue).toContain(
-      "mergeProps(styleAttrs(mergeStyle({ '--_max': max }, {})), restAttrs)",
+      "mergeProps(styleAttrs(styleObject({ '--_max': max })), restAttrs)",
     )
     expect(ports.vue).not.toContain(":style=")
   })
@@ -1786,7 +1792,7 @@ describe("the ports of a sample", () => {
       '  if (DEV)\n    warnGroupedChecked("Sample", grouped, checked ?? defaultChecked, "Tabs")\n',
     )
     expect(react).toContain(
-      '    <>\n      <input\n        checked={grouped ?? checked}\n        defaultChecked={\n          grouped !== undefined\n            ? undefined\n            : checked === undefined\n              ? (isSelected(parent?.defaultValue, value) ?? defaultChecked)\n              : defaultChecked\n        }\n        className={cx(["ui-sample", className])}\n        type="radio"\n        value={value}\n        {...defined(rest)}\n        ref={ref}\n        onChange={(event) => {\n          parent?.change?.(event.currentTarget)\n          onChange?.(event)\n        }}\n      />\n      {children}\n    </>\n',
+      '    <>\n      <input\n        checked={grouped ?? checked}\n        defaultChecked={\n          grouped !== undefined\n            ? undefined\n            : checked === undefined\n              ? (isSelected(parent?.defaultValue, value) ?? defaultChecked)\n              : defaultChecked\n        }\n        className={cx(["ui-sample", className])}\n        type="radio"\n        value={value}\n        {...defined(rest)}\n        onChange={(event) => {\n          parent?.change?.(event.currentTarget)\n          onChange?.(event)\n        }}\n      />\n      {children}\n    </>\n',
     )
     expect(react).not.toContain('from "../react"')
     const svelte = outputs.get(sampleFile().replace(".astro", ".svelte"))
@@ -3069,9 +3075,9 @@ describe("model kinds", () => {
     checkedItem: {
       sample: "ToggleButton/ToggleButton",
       react: {
-        attributes: ["<input> checked 2, end 2"],
+        attributes: ["<input> checked 2, end 1"],
         imports: ["DEV from ../dev", "warnGroupedChecked from ../dev"],
-        props: { added: ["defaultChecked", "onChange", "ref"] },
+        props: { added: ["defaultChecked", "onChange"] },
         script: ["1 after"],
       },
       solid: {
@@ -3184,10 +3190,10 @@ describe("model kinds", () => {
     item: {
       sample: "Tabs/TabsItem",
       react: {
-        attributes: ["<input> checked 2, end 2"],
+        attributes: ["<input> checked 2, end 1"],
         context: ["groupName", "tabId"],
         imports: ["DEV from ../dev", "warnGroupedChecked from ../dev"],
-        props: { added: ["defaultChecked", "onChange", "ref"] },
+        props: { added: ["defaultChecked", "onChange"] },
         script: ["1 after"],
       },
       solid: {

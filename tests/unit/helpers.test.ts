@@ -13,6 +13,7 @@ import {
   fillLabel,
   mergeStyle,
   pluralLabel,
+  styleObject,
   styleVars,
 } from "../../packages/opui/components/style"
 import { tagAttrs } from "../../packages/opui/components/tag"
@@ -56,7 +57,7 @@ describe("cx", () => {
   })
 })
 
-describe("styleVars and mergeStyle", () => {
+describe("styleVars, mergeStyle and styleObject", () => {
   test("styleVars drops undefined and empty values, keeps 0", () => {
     expect(
       styleVars({ "--_a": undefined, "--_b": "", "--_c": 0, "--_d": "1rem" }),
@@ -78,6 +79,16 @@ describe("styleVars and mergeStyle", () => {
   test("mergeStyle returns undefined when there is nothing to set", () => {
     expect(mergeStyle({ "--_a": undefined })).toBe(undefined)
     expect(mergeStyle({}, null)).toBe(undefined)
+  })
+
+  test("styleObject merges the vars into an object without a style", () => {
+    expect(styleObject({ "--_a": 1, "--_b": "" })).toEqual({ "--_a": 1 })
+    expect(styleObject({ "--_a": 1 }, { color: "red" })).toEqual({
+      "--_a": 1,
+      color: "red",
+    })
+    expect(styleObject({ "--_a": undefined })).toBe(undefined)
+    expect(styleObject({}, {})).toBe(undefined)
   })
 })
 

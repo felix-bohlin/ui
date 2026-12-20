@@ -1,6 +1,7 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
+  blankText,
   chosenSpreadCode,
   componentImport,
   contextLines,
@@ -11,6 +12,7 @@ import {
   rewriteStatementFragment,
   scriptImports,
   slotOrder,
+  wholeRest,
 } from "./component-emit.mjs"
 import {
   arrowBody,
@@ -138,30 +140,6 @@ export const toSolid = (component) => {
   return resolved.length
     ? solidFile(component, new Set(resolved)).text
     : first.text
-}
-
-const blank = (node) => node.type === "text" && node.value.trim() === ""
-
-const wholeRest = (component) => {
-  const roots = component.tree.filter((node) => !blank(node))
-  const [root] = roots
-  const content = root?.children?.filter((node) => !blank(node)) ?? []
-  return (
-    !!component.rest &&
-    component.props.length === 0 &&
-    component.derived.length === 0 &&
-    component.reads.length === 0 &&
-    roots.length === 1 &&
-    root.type === "element" &&
-    !root.variable &&
-    root.attributes.length === 1 &&
-    root.attributes[0].kind === "spread" &&
-    root.attributes[0].code === component.rest &&
-    content.length === 1 &&
-    content[0].type === "slot" &&
-    content[0].name === "default" &&
-    content[0].fallback.length === 0
-  )
 }
 
 const solidFile = (component, resolvedSlots) => {
@@ -727,7 +705,7 @@ const solidFile = (component, resolvedSlots) => {
   const rendered = render(
     whole
       ? tree
-          .filter((node) => !blank(node))
+          .filter((node) => !blankText(node))
           .map((node) => ({
             ...node,
             attributes: [{ ...node.attributes[0], code: "props" }],

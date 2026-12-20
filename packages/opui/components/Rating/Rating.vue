@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="Model extends RatingModel | undefined">
 import { computed, mergeProps, useModel } from "vue"
 import { type ModelEmits, useBound, useRestAttrs } from "../vue"
-import { mergeStyle, pluralLabel, styleAttrs } from "../style"
+import { pluralLabel, styleAttrs, styleObject } from "../style"
 import { ratingOf } from "./rating"
 import { defined } from "../attrs"
 import type { PropsWithModel as Props, RatingModel } from "./types.vue-props"
@@ -121,10 +121,9 @@ const invalid = computed(() => (error ? "true" : attrs.value["aria-invalid"]))
     v-bind="
       mergeProps(
         styleAttrs(
-          mergeStyle(
-            { '--_max': rating.count === 5 ? undefined : rating.count },
-            {},
-          ),
+          styleObject({
+            '--_max': rating.count === 5 ? undefined : rating.count,
+          }),
         ),
         restAttrs,
       )

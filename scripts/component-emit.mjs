@@ -5,6 +5,7 @@ import {
   fragment,
   named,
   needsOf,
+  renamedImport,
   uses,
 } from "./component-fragment.ts"
 import {
@@ -282,10 +283,14 @@ const transformer =
         ts.isIdentifier(child.arguments[1]) &&
         child.arguments[1].text === style.local
       ) {
-        return ts.factory.createCallExpression(child.expression, undefined, [
-          ts.visitNode(child.arguments[0], visit),
-          expressionOf(style.code),
-        ])
+        return ts.factory.createCallExpression(
+          substituted(uses("styleObject", STYLE_OBJECT)),
+          undefined,
+          [
+            ts.visitNode(child.arguments[0], visit),
+            ...style.args.map(expressionOf),
+          ],
+        )
       }
       const read =
         ts.isIdentifier(child) &&
@@ -453,14 +458,48 @@ export const devOnly = (part) => {
   return uses(fragment(text, needsOf([warning])), DEV_IMPORT)
 }
 
+export const blankText = (node) =>
+  node.type === "text" && node.value.trim() === ""
+
+export const wholeRest = (component) => {
+  const roots = component.tree.filter((node) => !blankText(node))
+  const [root] = roots
+  const content = root?.children?.filter((node) => !blankText(node)) ?? []
+  return (
+    !!component.rest &&
+    component.props.length === 0 &&
+    component.derived.length === 0 &&
+    component.reads.length === 0 &&
+    roots.length === 1 &&
+    root.type === "element" &&
+    !root.variable &&
+    root.attributes.length === 1 &&
+    root.attributes[0].kind === "spread" &&
+    root.attributes[0].code === component.rest &&
+    content.length === 1 &&
+    content[0].type === "slot" &&
+    content[0].name === "default" &&
+    content[0].fallback.length === 0
+  )
+}
+
 export const chosenSpreadCode = (item, spread, condition) =>
   item.negated
     ? code`${condition} ? {} : ${spread}`
     : code`${condition} ? ${spread} : {}`
 
-export const styleOption = (component, text) => {
+const STYLE_OBJECT = named("../style", "styleObject")
+
+export const styleOption = (component, args) => {
   const style = component.props.find(({ prop }) => prop === "style")
-  return style ? { code: text, local: style.local } : undefined
+  return style ? { args, local: style.local } : undefined
+}
+
+export const styleImports = (imports, parts) => {
+  const text = parts.map((part) => asFragment(part).code).join("\n")
+  return /\bmergeStyle\(/.test(text) || !/\bstyleObject\(/.test(text)
+    ? imports
+    : renamedImport(imports, "../style", "mergeStyle", "styleObject")
 }
 
 const PRINTED = sourceFileOf("", "printed.ts")

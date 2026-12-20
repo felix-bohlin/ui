@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from "react"
 import { cx } from "../cx"
-import { mergeStyle, pluralLabel } from "../style"
+import { pluralLabel, styleObject } from "../style"
 import { ratingOf } from "./rating"
 import type { Props } from "./types.react"
 
@@ -88,9 +88,9 @@ export default function Rating({
       ])}
       lang={lang}
       max={rating.max}
-      style={mergeStyle(
+      style={styleObject(
         { "--_max": rating.count === 5 ? undefined : rating.count },
-        style ?? {},
+        style,
       )}
       value={rating.value}
       {...(rest as ComponentProps<"meter">)}

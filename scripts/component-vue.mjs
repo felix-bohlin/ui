@@ -18,6 +18,7 @@ import {
   rewriteFragment,
   rewriteStatementFragment,
   scriptImports,
+  styleImports,
   styleOption,
 } from "./component-emit.mjs"
 import {
@@ -285,14 +286,14 @@ export const toVue = (component) => {
     rename,
     ids: component.ids,
     slotHas: (name) => `$slots${vueSlot(name)}`,
-    style: styleOption(component, "{}"),
+    style: styleOption(component, []),
   }
   const script = {
     declared,
     rename: scriptRename,
     ids: component.ids,
     slotHas: (name) => `slots${vueSlot(name)}`,
-    style: styleOption(component, "{}"),
+    style: styleOption(component, []),
   }
   const nameIn = (scope, name) => {
     const value = scope.rename.get(name)
@@ -926,7 +927,12 @@ export const toVue = (component) => {
       .map((entry) => componentImport(entry, ".vue"))
       .toSorted(byName),
     ...contextLines(component, "vue", imported),
-    ...imported.merged(imports, ["../attrs", "../dev", "../cx", "../style"]),
+    ...imported.merged(styleImports(imports, [markup, ...setupLines]), [
+      "../attrs",
+      "../dev",
+      "../cx",
+      "../style",
+    ]),
     propsImport(
       generic ? `${propsType}WithModel` : propsType,
       "types.vue-props",

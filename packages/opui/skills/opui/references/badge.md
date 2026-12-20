@@ -220,7 +220,7 @@ import { Badge } from "opui-css/vue"
 </script>
 
 <template>
-  <Badge hideLabel label="5 unread messages">
+  <Badge hide-label label="5 unread messages">
     <svg data-icon="mail" aria-hidden="true" viewBox="0 0 32 32"></svg>
     <template #indicator>5</template>
   </Badge>

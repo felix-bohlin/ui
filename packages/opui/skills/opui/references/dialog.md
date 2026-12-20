@@ -459,7 +459,7 @@ import {
   </Button>
 
   <Dialog id="dialog-basics-1">
-    <DialogHeader closeButton closeLabel="Close">
+    <DialogHeader close-button close-label="Close">
       <DialogTitle>Newsletter</DialogTitle>
       <p>Sent by the product team.</p>
     </DialogHeader>

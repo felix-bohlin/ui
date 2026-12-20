@@ -1,6 +1,6 @@
 export type Props = {
-  arrow?: boolean
-  positionArea?: string
+  arrow?: boolean | undefined
+  positionArea?: string | undefined
 }
 
 export type TooltipContentProps = {

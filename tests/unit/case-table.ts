@@ -63,11 +63,13 @@ export type Case = {
   types: Record<Framework, Map<string, string>>
 }
 
-export const casesOf = (api: ComponentApi): Case[] => {
-  const types = Object.fromEntries(
+const typesOf = (api: ComponentApi) =>
+  Object.fromEntries(
     FRAMEWORKS.map((framework) => [framework, frameworkProps(api, framework)]),
   ) as Record<Framework, Map<string, string>>
-  const shared = [...types.astro]
+
+const sharedOf = (types: Record<Framework, Map<string, string>>) =>
+  [...types.astro]
     .filter(
       ([name, type]) =>
         !SLOT_TYPE.test(type) &&
@@ -77,6 +79,28 @@ export const casesOf = (api: ComponentApi): Case[] => {
         }),
     )
     .toSorted(([a], [b]) => a.localeCompare(b, "en"))
+
+export const UNDEFINED_PROPS_CASE = "every prop as undefined"
+
+export const undefinedPropsCaseOf = (api: ComponentApi): Case[] => {
+  const types = typesOf(api)
+  const shared = sharedOf(types)
+  const nothing = { component: api.component, types, slots: [] }
+  return shared.length
+    ? [
+        {
+          ...nothing,
+          name: UNDEFINED_PROPS_CASE,
+          plain: { ...nothing, name: "nothing", props: {} },
+          props: Object.fromEntries(shared.map(([name]) => [name, undefined])),
+        },
+      ]
+    : []
+}
+
+export const casesOf = (api: ComponentApi): Case[] => {
+  const types = typesOf(api)
+  const shared = sharedOf(types)
   const slots = slotsOf(api)
   const base = { component: api.component, types }
   return [

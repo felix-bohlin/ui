@@ -1,15 +1,15 @@
 export type Props = {
-  color?: "accent"
-  severity?: "critical" | "info" | "neutral" | "success" | "warning"
-  variant?: "filled" | "outlined" | "tonal"
+  color?: "accent" | undefined
+  severity?: "critical" | "info" | "neutral" | "success" | "warning" | undefined
+  variant?: "filled" | "outlined" | "tonal" | undefined
 } & (
   | {
       closeButton: boolean
-      closeLabel?: string
+      closeLabel?: string | undefined
     }
   | {
-      closeButton?: never
-      closeLabel?: never
+      closeButton?: undefined
+      closeLabel?: undefined
     }
 )
 
@@ -28,9 +28,9 @@ export type Events = {
 export type Slots<S> =
   | {
       closeButton: boolean
-      closeIcon?: S
+      closeIcon?: S | undefined
     }
   | {
-      closeButton?: never
-      closeIcon?: never
+      closeButton?: undefined
+      closeIcon?: undefined
     }

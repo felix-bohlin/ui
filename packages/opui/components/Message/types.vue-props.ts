@@ -6,7 +6,7 @@ import type {
 } from "./types"
 
 export type MessageListProps = BaseMessageListProps & {
-  role?: IntrinsicElementAttributes["ol"]["role"]
+  role?: IntrinsicElementAttributes["ol"]["role"] | undefined
 }
 
 export type Props = BaseProps
@@ -14,8 +14,8 @@ export type Props = BaseProps
 export type MessageListSlots = DefaultSlots
 
 export type Slots = {
-  actions?: Slot
-  bottom?: Slot
-  end?: Slot
-  start?: Slot
+  actions?: Slot | undefined
+  bottom?: Slot | undefined
+  end?: Slot | undefined
+  start?: Slot | undefined
 } & DefaultSlots

@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react"
 
 export type Props = Base.Props &
   Base.Slots<ReactNode> & {
-    onDismiss?: (event: Base.Events["dismiss"]) => void
+    onDismiss?: ((event: Base.Events["dismiss"]) => void) | undefined
   } & ComponentProps<"div">
 
 export type CalloutActionsProps = Base.CalloutActionsProps &

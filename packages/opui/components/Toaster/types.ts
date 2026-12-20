@@ -1,8 +1,8 @@
 export type Props = {
-  align?: "start" | "center" | "end"
-  closeLabel?: string
-  duration?: number
+  align?: "start" | "center" | "end" | undefined
+  closeLabel?: string | undefined
+  duration?: number | undefined
   id: string
-  limit?: number
-  side?: "block-end" | "block-start"
+  limit?: number | undefined
+  side?: "block-end" | "block-start" | undefined
 } & ({ "aria-label": string } | { "aria-labelledby": string })

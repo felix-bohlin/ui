@@ -2,7 +2,7 @@ import type * as Base from "./types"
 import type { HTMLAttributes } from "astro/types"
 
 export type Props = Base.Props & {
-  value?: string
+  value?: string | undefined
 } & HTMLAttributes<"div">
 
 export type TabsItemProps = Base.TabsItemProps &

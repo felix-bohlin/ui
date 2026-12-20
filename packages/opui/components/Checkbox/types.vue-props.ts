@@ -12,12 +12,13 @@ export type CheckboxInputProps = BaseCheckboxInputProps
 export type CheckboxInputPropsWithModel<
   Model extends CheckboxModel | undefined = CheckboxModel | undefined,
 > = CheckboxInputProps &
-  ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> }
+  ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> | undefined }
 
 export type Props = BaseProps
 
 export type PropsWithModel<
   Model extends CheckboxModel | undefined = CheckboxModel | undefined,
-> = Props & ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> }
+> = Props &
+  ModelProps<Model> & { value?: NoInfer<CheckboxValue<Model>> | undefined }
 
-export type Slots = { "end-text"?: Slot } & DefaultSlots
+export type Slots = { "end-text"?: Slot | undefined } & DefaultSlots

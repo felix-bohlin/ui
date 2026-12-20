@@ -1,3 +1,3 @@
 export type Props = {
-  variant?: "filled" | "tonal"
+  variant?: "filled" | "tonal" | undefined
 }

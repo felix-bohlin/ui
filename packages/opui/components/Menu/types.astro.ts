@@ -12,5 +12,5 @@ export type MenuItem =
       >)
 
 export type Props = Omit<Base.Props, "items"> & {
-  items?: MenuItem[]
+  items?: MenuItem[] | undefined
 } & Omit<HTMLAttributes<"menu">, "id" | "popover">

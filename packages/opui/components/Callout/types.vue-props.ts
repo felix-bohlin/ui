@@ -14,7 +14,9 @@ export type CalloutContentProps = BaseCalloutContentProps
 
 export type CalloutIconProps = BaseCalloutIconProps
 
-export type Props = BaseProps & { id?: IntrinsicElementAttributes["div"]["id"] }
+export type Props = BaseProps & {
+  id?: IntrinsicElementAttributes["div"]["id"] | undefined
+}
 
 export type Emits = { dismiss: [event: BaseEvents["dismiss"]] }
 
@@ -22,4 +24,4 @@ export type CalloutActionsSlots = DefaultSlots
 
 export type CalloutContentSlots = DefaultSlots
 
-export type Slots = { "close-icon"?: Slot } & DefaultSlots
+export type Slots = { "close-icon"?: Slot | undefined } & DefaultSlots

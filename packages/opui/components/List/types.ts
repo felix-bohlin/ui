@@ -1,7 +1,7 @@
 export type Props = {
-  as?: "ol" | "ul"
-  bordered?: boolean
-  dense?: boolean
-  flush?: boolean
-  variant?: "filled" | "tonal" | "transparent"
+  as?: "ol" | "ul" | undefined
+  bordered?: boolean | undefined
+  dense?: boolean | undefined
+  flush?: boolean | undefined
+  variant?: "filled" | "tonal" | "transparent" | undefined
 }

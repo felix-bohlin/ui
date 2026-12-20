@@ -30,6 +30,8 @@ import {
   type Framework,
   partCasesOf,
   reactProps,
+  UNDEFINED_PROPS_CASE,
+  undefinedPropsCaseOf,
 } from "./component-cases"
 import { normalize } from "./normalize"
 import {
@@ -301,7 +303,10 @@ const withAttributeCases = (cases: Case[]) =>
 
 const CASES = Object.values(apis)
   .toSorted((a, b) => a.component.localeCompare(b.component, "en"))
-  .flatMap((api) => withAttributeCases([...casesOf(api), ...partCasesOf(api)]))
+  .flatMap((api) => [
+    ...withAttributeCases([...casesOf(api), ...partCasesOf(api)]),
+    ...undefinedPropsCaseOf(api),
+  ])
 
 let renderer: Awaited<ReturnType<typeof createRenderer>>
 
@@ -488,6 +493,9 @@ const callerClassPlaces = (markup: string, callerClass: string) =>
 const CALLER_CLASS_RULE =
   "the caller's class comes last in every framework, as in Astro: in Vue it is an attribute, which falls through after the root's own classes, or which a root that doesn't inherit attributes reads as $attrs.class at the end of its class list"
 
+const UNDEFINED_PROPS_RULE =
+  "an optional prop the caller passes as undefined renders as if it were left out, in every framework, since its type takes undefined: apply a default to undefined (a default in the destructuring, or ?? where the prop is read), and compare with undefined where a missing prop matters, never with false"
+
 const BEFORE_SPREAD_RULE =
   "Astro prints an attribute an element writes before {...rest} and then the caller's, and the browser keeps the first, while React, Svelte and Vue render the caller's: where the caller may replace the value, destructure the attribute and fall back with ?? (role={role ?? \"list\"}); where the component's value must stay, leave the attribute out of the types, so no caller passes it, as CheckboxInput does for type"
 
@@ -530,7 +538,9 @@ describe("every component renders the same in Astro, Nunjucks, React, Solid, Sve
       expect
         .soft(
           reference,
-          `${entry.component} with ${entry.name}: astro drops an attribute the component sets. An attribute a caller passes as undefined or null never removes an attribute the component sets, in any framework: filter the spread with defined() from attrs.ts`,
+          entry.name === UNDEFINED_PROPS_CASE
+            ? `${entry.component} with ${entry.name}: astro differs from a render without them: ${UNDEFINED_PROPS_RULE}`
+            : `${entry.component} with ${entry.name}: astro drops an attribute the component sets. An attribute a caller passes as undefined or null never removes an attribute the component sets, in any framework: filter the spread with defined() from attrs.ts`,
         )
         .toBe(normalize(plain!))
     }
@@ -602,11 +612,13 @@ describe("every component renders the same in Astro, Nunjucks, React, Solid, Sve
       expect
         .soft(
           normalize(actual),
-          entry.plain
-            ? `${entry.component} with ${entry.name}: ${framework} differs from Astro. An attribute a caller passes as undefined or null never removes an attribute the component sets, in any framework: the compiler filters a rest spread that follows an attribute with defined() from attrs.ts`
-            : entry.beforeSpread
-              ? `${entry.component} with ${entry.name}: ${framework} differs from Astro. ${BEFORE_SPREAD_RULE}`
-              : `${entry.component} with ${entry.name}: ${framework} differs from Astro`,
+          entry.name === UNDEFINED_PROPS_CASE
+            ? `${entry.component} with ${entry.name}: ${framework} differs from Astro: ${UNDEFINED_PROPS_RULE}`
+            : entry.plain
+              ? `${entry.component} with ${entry.name}: ${framework} differs from Astro. An attribute a caller passes as undefined or null never removes an attribute the component sets, in any framework: the compiler filters a rest spread that follows an attribute with defined() from attrs.ts`
+              : entry.beforeSpread
+                ? `${entry.component} with ${entry.name}: ${framework} differs from Astro. ${BEFORE_SPREAD_RULE}`
+                : `${entry.component} with ${entry.name}: ${framework} differs from Astro`,
         )
         .toBe(reference)
     }

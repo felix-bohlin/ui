@@ -1,29 +1,29 @@
 export type MenuItem<Link = never> = {
-  as?: Link
-  borderTop?: boolean
-  color?: "critical"
-  disabled?: boolean
-  href?: string
-  keepOpen?: boolean
+  as?: Link | undefined
+  borderTop?: boolean | undefined
+  color?: "critical" | undefined
+  disabled?: boolean | undefined
+  href?: string | undefined
+  keepOpen?: boolean | undefined
   label: string
-  shortcut?: string
+  shortcut?: string | undefined
 }
 
 export type Props = {
-  align?: "start" | "center" | "end"
-  bordered?: boolean
-  dense?: boolean
+  align?: "start" | "center" | "end" | undefined
+  bordered?: boolean | undefined
+  dense?: boolean | undefined
   id: string
-  items?: MenuItem[]
-  orientation?: "horizontal" | "vertical"
-  popover?: "auto" | "manual"
-  side?: "block-end" | "block-start" | "inline-end" | "inline-start"
+  items?: MenuItem[] | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  popover?: "auto" | "manual" | undefined
+  side?: "block-end" | "block-start" | "inline-end" | "inline-start" | undefined
 }
 
 export type Slots<S> = {
-  iconChecked?: S
+  iconChecked?: S | undefined
 }
 
 export type Context = {
-  rootId?: string
+  rootId?: string | undefined
 }

@@ -4,4 +4,7 @@ import type { Props as BaseProps } from "./types"
 
 export type Props = BaseProps
 
-export type Slots = { "end-text"?: Slot; label?: Slot } & DefaultSlots
+export type Slots = {
+  "end-text"?: Slot | undefined
+  label?: Slot | undefined
+} & DefaultSlots

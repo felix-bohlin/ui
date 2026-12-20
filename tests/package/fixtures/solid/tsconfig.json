@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "exactOptionalPropertyTypes": true,
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
     "lib": ["DOM", "DOM.Iterable", "ES2023"],

@@ -6,11 +6,17 @@ type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
 export type Props<Link extends ComponentType<any> = ComponentType<any>> =
   (Without<Base.Props<Link>, "description" | "for" | "label"> & {
-    htmlFor?: Base.Props["for"]
+    htmlFor?: Base.Props["for"] | undefined
   } & Base.Slots<ReactNode> &
     (
-      | ({ as?: never; href?: never } & ComponentProps<"li">)
-      | ({ as?: "a" | Link; href: string } & Omit<ComponentProps<"a">, "type">)
+      | ({
+          as?: undefined
+          href?: undefined
+        } & ComponentProps<"li">)
+      | ({ as?: "a" | Link | undefined; href: string } & Omit<
+          ComponentProps<"a">,
+          "type"
+        >)
       | ({ as: "button" } & ComponentProps<"button">)
     )) &
     LinkProps<Link>

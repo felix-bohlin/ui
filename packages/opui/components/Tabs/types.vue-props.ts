@@ -10,7 +10,7 @@ import type {
 export type TabsModel = string
 
 export type Props = BaseProps & {
-  role?: IntrinsicElementAttributes["div"]["role"]
+  role?: IntrinsicElementAttributes["div"]["role"] | undefined
 }
 
 export type PropsWithModel<
@@ -18,12 +18,12 @@ export type PropsWithModel<
 > = Props & ModelProps<Model>
 
 export type TabsItemProps = BaseTabsItemProps & {
-  id?: IntrinsicElementAttributes["input"]["id"]
-  value?: IntrinsicElementAttributes["input"]["value"]
+  id?: IntrinsicElementAttributes["input"]["id"] | undefined
+  value?: IntrinsicElementAttributes["input"]["value"] | undefined
 }
 
 export type TabsLabelProps = BaseTabsLabelProps & {
-  for?: IntrinsicElementAttributes["label"]["for"]
+  for?: IntrinsicElementAttributes["label"]["for"] | undefined
 }
 
 export type TabsPanelProps = BaseTabsPanelProps

@@ -4,5 +4,5 @@ import type { HTMLAttributes } from "astro/types"
 export type Props = Base.Props &
   (
     | ({ as: "ol" } & HTMLAttributes<"ol">)
-    | ({ as?: "ul" } & HTMLAttributes<"ul">)
+    | ({ as?: "ul" | undefined } & HTMLAttributes<"ul">)
   )

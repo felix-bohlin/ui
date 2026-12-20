@@ -9,7 +9,7 @@ export type Props<Link extends Component<any> = Component<any>> = Omit<
   Base.Props,
   "items"
 > & {
-  items?: StepperItemProps<Link>[]
+  items?: StepperItemProps<Link>[] | undefined
 } & ComponentProps<"ol">
 
 export type StepperItemProps<Link extends Component<any> = Component<any>> =

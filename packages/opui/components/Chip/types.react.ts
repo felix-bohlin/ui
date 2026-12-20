@@ -8,9 +8,12 @@ export type Props<Link extends ComponentType<any> = ComponentType<any>> =
   (Without<Base.Props<Link>, "label"> &
     Base.Slots<ReactNode> &
     (
-      | ({ as?: "a" | Link } & Omit<ComponentProps<"a">, "children">)
+      | ({ as?: "a" | Link | undefined } & Omit<
+          ComponentProps<"a">,
+          "children"
+        >)
       | ({ as: "button" } & Omit<ComponentProps<"button">, "children">)
-      | ({ as?: "div" } & Omit<ComponentProps<"div">, "children">)
+      | ({ as?: "div" | undefined } & Omit<ComponentProps<"div">, "children">)
       | ({ as: "span" } & Omit<ComponentProps<"span">, "children">)
     )) &
     LinkProps<Link>

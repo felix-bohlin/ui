@@ -6,7 +6,7 @@ export type ToggleGroupModel<Multiple extends boolean = boolean> =
   Multiple extends true ? string[] : string
 
 export type Props = BaseProps & {
-  role?: IntrinsicElementAttributes["div"]["role"]
+  role?: IntrinsicElementAttributes["div"]["role"] | undefined
 }
 
 export type PropsWithModel<
@@ -14,6 +14,6 @@ export type PropsWithModel<
   Model extends ToggleGroupModel<Multiple> | undefined =
     | ToggleGroupModel<Multiple>
     | undefined,
-> = Props & ModelProps<Model> & { multiple?: Multiple }
+> = Props & ModelProps<Model> & { multiple?: Multiple | undefined }
 
 export type Slots = DefaultSlots

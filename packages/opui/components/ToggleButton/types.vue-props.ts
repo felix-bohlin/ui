@@ -5,8 +5,8 @@ import type { Props as BaseProps } from "./types"
 export type ToggleButtonModel = boolean
 
 export type Props = BaseProps & {
-  name?: IntrinsicElementAttributes["input"]["name"]
-  value?: IntrinsicElementAttributes["input"]["value"]
+  name?: IntrinsicElementAttributes["input"]["name"] | undefined
+  value?: IntrinsicElementAttributes["input"]["value"] | undefined
 }
 
 export type PropsWithModel<

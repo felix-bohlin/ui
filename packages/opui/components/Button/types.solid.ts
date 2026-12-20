@@ -6,12 +6,12 @@ import type { LinkProps } from "../solid"
 export type Props<Link extends Component<any> = Component<any>> = (
   | (Base.Props<Link> &
       Base.Slots<JSX.Element> & {
-        as?: "button"
-        href?: never
+        as?: "button" | undefined
+        href?: undefined
       } & ComponentProps<"button">)
   | (Base.Props<Link> &
       Base.Slots<JSX.Element> & {
-        as?: "a" | Link
+        as?: "a" | Link | undefined
         href: string
       } & ComponentProps<"a">)
 ) &

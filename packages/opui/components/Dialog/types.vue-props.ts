@@ -15,11 +15,13 @@ export type DialogFooterProps = BaseDialogFooterProps
 export type DialogHeaderProps = BaseDialogHeaderProps
 
 export type DialogTitleProps = BaseDialogTitleProps & {
-  id?: IntrinsicElementAttributes["h2"]["id"]
+  id?: IntrinsicElementAttributes["h2"]["id"] | undefined
 }
 
 export type Props = BaseProps
 
 export type Slots = DefaultSlots
 
-export type DialogHeaderSlots = { "close-icon"?: Slot } & DefaultSlots
+export type DialogHeaderSlots = {
+  "close-icon"?: Slot | undefined
+} & DefaultSlots

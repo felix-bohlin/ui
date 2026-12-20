@@ -1,13 +1,13 @@
 export type Props = {
-  endText?: string
+  endText?: string | undefined
   for: string
-  grouped?: boolean
-  hideLabel?: boolean
-  label?: string
-  size?: "x-small" | "small" | "medium" | "large"
+  grouped?: boolean | undefined
+  hideLabel?: boolean | undefined
+  label?: string | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
 }
 
 export type Slots<S> = {
-  endText?: string | S
-  label?: string | S
+  endText?: string | S | undefined
+  label?: string | S | undefined
 }

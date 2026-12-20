@@ -1,5 +1,5 @@
 export type Props = {
-  copiedLabel?: string
-  failedLabel?: string
+  copiedLabel?: string | undefined
+  failedLabel?: string | undefined
   id: string
 }

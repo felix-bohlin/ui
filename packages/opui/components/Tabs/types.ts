@@ -1,14 +1,14 @@
 export type Props = {
-  name?: string
-  orientation?: "horizontal" | "vertical"
-  overflow?: "scroll" | "wrap"
-  stretch?: boolean
-  variant?: "filled" | "line" | "outlined" | "tonal"
+  name?: string | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  overflow?: "scroll" | "wrap" | undefined
+  stretch?: boolean | undefined
+  variant?: "filled" | "line" | "outlined" | "tonal" | undefined
 }
 
 export type TabsItemProps = {
-  checked?: boolean
-  name?: string
+  checked?: boolean | undefined
+  name?: string | undefined
 }
 
 export type TabsPanelProps = {}
@@ -16,10 +16,10 @@ export type TabsPanelProps = {}
 export type TabsLabelProps = {}
 
 export type Context = {
-  bound?: boolean
-  change?: (input: HTMLInputElement) => void
-  defaultValue?: string
-  groupName?: string
-  tabId?: string
-  value?: string
+  bound?: boolean | undefined
+  change?: ((input: HTMLInputElement) => void) | undefined
+  defaultValue?: string | undefined
+  groupName?: string | undefined
+  tabId?: string | undefined
+  value?: string | undefined
 }

@@ -14,5 +14,5 @@ export type MenuItem =
 
 export type Props = Omit<Base.Props, "items"> &
   Base.Slots<Snippet> & {
-    items?: MenuItem[]
+    items?: MenuItem[] | undefined
   } & Omit<SvelteHTMLElements["menu"], "id" | "popover">

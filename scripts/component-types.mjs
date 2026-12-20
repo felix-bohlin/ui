@@ -197,6 +197,16 @@ const replacing = (node, text) => ({
 
 const appending = (node, text) => ({ end: node.end, start: node.end, text })
 
+const definedMembers = (type) =>
+  (ts.isUnionTypeNode(type) ? type.types : [type])
+    .filter((member) => member.kind !== ts.SyntaxKind.UndefinedKeyword)
+    .map((member) => member.getText())
+
+const orUndefined = (type) =>
+  /(?:^|\|)\s*undefined$/.test(type) ? type : `${type} | undefined`
+
+const handler = (parameter) => `((${parameter}) => void) | undefined`
+
 const keyTypes = (node, key, aliases) => {
   const types = []
   const visit = (child) => {
@@ -228,7 +238,12 @@ const holds = (values, node) => {
   if (ts.isUnionTypeNode(node)) {
     return node.types.every((type) => holds(values, type))
   }
-  if (node.kind === ts.SyntaxKind.NeverKeyword) return true
+  if (
+    node.kind === ts.SyntaxKind.NeverKeyword ||
+    node.kind === ts.SyntaxKind.UndefinedKeyword
+  ) {
+    return true
+  }
   if (node.kind === ts.SyntaxKind.BooleanKeyword) {
     return values.wide.has("boolean")
   }
@@ -782,7 +797,7 @@ export const toTypes = (types, components) => {
             )
             if (member) {
               tied.push(node)
-              const valueType = member.type.getText()
+              const valueType = definedMembers(member.type).join(" | ")
               edits.push(
                 replacing(
                   node,
@@ -790,9 +805,9 @@ export const toTypes = (types, components) => {
                     ...node.members
                       .filter((entry) => entry !== member)
                       .map((entry) => entry.getText().replace(/[;,]$/, "")),
-                    `defaultValue?: ${valueType}`,
-                    `onValueChange?: (value: ${model.reported ?? valueType}) => void`,
-                    `${model.prop}?: ${valueType}`,
+                    `defaultValue?: ${valueType} | undefined`,
+                    `onValueChange?: ${handler(`value: ${model.reported ?? valueType}`)}`,
+                    `${model.prop}?: ${valueType} | undefined`,
                   ]
                     .toSorted(byName)
                     .join("; ")} }`,
@@ -816,7 +831,12 @@ export const toTypes = (types, components) => {
               )
             }
             edits.push(
-              replacing(node.type, `${node.type.getText()} | ${linkType}`),
+              replacing(
+                node.type,
+                [...definedMembers(node.type), linkType, "undefined"].join(
+                  " | ",
+                ),
+              ),
             )
             return
           }
@@ -852,11 +872,11 @@ export const toTypes = (types, components) => {
           ? ` & Base.${slotsTypeOf(name)}<${dialect.slot}>`
           : ""
         const handlers = events.length
-          ? ` & { ${events.map((event) => `${eventProp(framework, event)}?: (event: Base.${eventsTypeOf(name)}[${JSON.stringify(event)}]) => void`).join("; ")} }`
+          ? ` & { ${events.map((event) => `${eventProp(framework, event)}?: ${handler(`event: Base.${eventsTypeOf(name)}[${JSON.stringify(event)}]`)}`).join("; ")} }`
           : ""
         const untied =
           callbacks && tied.length === 0
-            ? ` & { defaultValue?: ${model.type}; onValueChange?: (value: ${model.reported ?? model.type}) => void${declaresProperty(type, model.prop) || known.includes(model.prop) ? "" : `; ${model.prop}?: ${model.type}`} }`
+            ? ` & { defaultValue?: ${orUndefined(model.type)}; onValueChange?: ${handler(`value: ${model.reported ?? model.type}`)}${declaresProperty(type, model.prop) || known.includes(model.prop) ? "" : `; ${model.prop}?: ${orUndefined(model.type)}`} }`
             : ""
         const renamed = dialect.renames ? reactRenamed(name) : []
         const omitted = omitsBase(part, name)
@@ -877,7 +897,15 @@ export const toTypes = (types, components) => {
             : baseType
         const baseAlias = baseAliasOf(types, name)
         const reactNames = renamed.length
-          ? ` & { ${renamed.map((key) => `${REACT_ATTRIBUTE_NAMES[key]}${baseAlias && requiredKey(baseAlias.type, key, baseAliases) ? "" : "?"}: Base.${name}[${JSON.stringify(key)}]`).join("; ")} }`
+          ? ` & { ${renamed
+              .map((key) => {
+                const type = `Base.${name}[${JSON.stringify(key)}]`
+                return baseAlias &&
+                  requiredKey(baseAlias.type, key, baseAliases)
+                  ? `${REACT_ATTRIBUTE_NAMES[key]}: ${type}`
+                  : `${REACT_ATTRIBUTE_NAMES[key]}?: ${type} | undefined`
+              })
+              .join("; ")} }`
           : ""
         edits.push(
           replacing(
@@ -890,7 +918,7 @@ export const toTypes = (types, components) => {
         edits.push(
           appending(
             type,
-            ` & { ${extras.map(({ prop, type: bindable }) => `${prop}?: ${bindable}`).join("; ")} }`,
+            ` & { ${extras.map(({ prop, type: bindable }) => `${prop}?: ${orUndefined(bindable)}`).join("; ")} }`,
           ),
         )
       }
@@ -964,7 +992,7 @@ export const toTypes = (types, components) => {
       .toSorted(byName)
     if (named.length > 0) usesSlot = true
     const literal = named.length
-      ? `{ ${named.map((key) => `${propKey(key)}?: Slot`).join("; ")} }`
+      ? `{ ${named.map((key) => `${propKey(key)}?: Slot | undefined`).join("; ")} }`
       : ""
     return `export type ${slotsName} = ${[literal, ...(hasDefault ? ["DefaultSlots"] : [])].filter(Boolean).join(" & ")}`
   })
@@ -1104,12 +1132,13 @@ export const toTypes = (types, components) => {
     const elements = elementsOf(node.type)
     return extras.map(
       (prop) =>
-        `${propKey(prop)}?: ${elements
-          .map(
+        `${propKey(prop)}?: ${[
+          ...elements.map(
             (element) =>
               `IntrinsicElementAttributes[${JSON.stringify(element)}][${JSON.stringify(prop)}]`,
-          )
-          .join(" | ")}`,
+          ),
+          "undefined",
+        ].join(" | ")}`,
     )
   }
   const extrasByAlias = new Map(
@@ -1123,10 +1152,12 @@ export const toTypes = (types, components) => {
     const vueModel = vueModelOf(name)
     if (!vueModel) return []
     const { multiple, type, value } = vueModel
-    const valueProp = value ? ` & { value?: NoInfer<${value}> }` : ""
+    const valueProp = value
+      ? ` & { value?: NoInfer<${value}> | undefined }`
+      : ""
     return [
       multiple
-        ? `export type ${name}WithModel<Multiple extends boolean = false, Model extends ${type}<Multiple> | undefined = ${type}<Multiple> | undefined> = ${name} & ModelProps<Model> & { multiple?: Multiple }${valueProp}`
+        ? `export type ${name}WithModel<Multiple extends boolean = false, Model extends ${type}<Multiple> | undefined = ${type}<Multiple> | undefined> = ${name} & ModelProps<Model> & { multiple?: Multiple | undefined }${valueProp}`
         : `export type ${name}WithModel<Model extends ${type} | undefined = ${type} | undefined> = ${name} & ModelProps<Model>${valueProp}`,
     ]
   }
@@ -1157,7 +1188,9 @@ export const toTypes = (types, components) => {
       }
       const values = linksBase(node.type) ? [] : asValues(node.type)
       const extras = [
-        ...(values.length ? [`as?: ${values.join(" | ")}`] : []),
+        ...(values.length
+          ? [`as?: ${[...values, "undefined"].join(" | ")}`]
+          : []),
         ...extrasByAlias.get(name),
       ]
       const { kept } = isUnion(node.type)

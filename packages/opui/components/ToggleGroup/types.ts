@@ -1,20 +1,20 @@
 export type Props = {
-  multiple?: boolean
-  name?: string
-  orientation?: "horizontal" | "vertical"
-  overflow?: "scroll" | "shrink" | "wrap"
-  size?: "x-small" | "small" | "medium" | "large"
+  multiple?: boolean | undefined
+  name?: string | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  overflow?: "scroll" | "shrink" | "wrap" | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
 }
 
 export type Context = {
-  bound?: boolean
-  change?: (input: HTMLInputElement) => void
-  defaultValue?: string | string[]
+  bound?: boolean | undefined
+  change?: ((input: HTMLInputElement) => void) | undefined
+  defaultValue?: string | string[] | undefined
   groupName: string
   inputType: "checkbox" | "radio"
-  value?: string | string[]
+  value?: string | string[] | undefined
 }
 
 export type Selection<Single, Multiple> =
-  | ({ multiple?: false } & Single)
+  | ({ multiple?: false | undefined } & Single)
   | ({ multiple: true } & Multiple)

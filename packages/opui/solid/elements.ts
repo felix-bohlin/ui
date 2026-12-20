@@ -17,7 +17,7 @@ declare module "@solidjs/web/jsx-runtime" {
 
     interface IntrinsicElements {
       "opui-callout": HTMLAttributes<HTMLElement> & {
-        onDismiss?: EventHandlerUnion<HTMLElement, Event>
+        onDismiss?: EventHandlerUnion<HTMLElement, Event> | undefined
       }
       "opui-character-count": HTMLAttributes<HTMLElement> & {
         label?: string | RemoveAttribute
@@ -28,14 +28,24 @@ declare module "@solidjs/web/jsx-runtime" {
         "failed-label"?: string | RemoveAttribute
       }
       "opui-file-upload": HTMLAttributes<HTMLElement> & {
-        onAdd?: EventHandlerUnion<HTMLElement, CustomEvent<AddDetail>>
-        onReject?: EventHandlerUnion<HTMLElement, CustomEvent<RejectDetail>>
-        onRemove?: EventHandlerUnion<HTMLElement, CustomEvent<RemoveDetail>>
-        onRetry?: EventHandlerUnion<HTMLElement, CustomEvent<RetryDetail>>
+        onAdd?:
+          | EventHandlerUnion<HTMLElement, CustomEvent<AddDetail>>
+          | undefined
+        onReject?:
+          | EventHandlerUnion<HTMLElement, CustomEvent<RejectDetail>>
+          | undefined
+        onRemove?:
+          | EventHandlerUnion<HTMLElement, CustomEvent<RemoveDetail>>
+          | undefined
+        onRetry?:
+          | EventHandlerUnion<HTMLElement, CustomEvent<RetryDetail>>
+          | undefined
       }
       "opui-password-toggle": HTMLAttributes<HTMLElement>
       "opui-reactions": HTMLAttributes<HTMLElement> & {
-        onReaction?: EventHandlerUnion<HTMLElement, CustomEvent<ReactionDetail>>
+        onReaction?:
+          | EventHandlerUnion<HTMLElement, CustomEvent<ReactionDetail>>
+          | undefined
         "quick-label"?: string | RemoveAttribute
         "quick-text"?: string | RemoveAttribute
         "quick-value"?: string | RemoveAttribute
@@ -44,7 +54,9 @@ declare module "@solidjs/web/jsx-runtime" {
       "opui-sortable-table": HTMLAttributes<HTMLElement> & {
         "ascending-label"?: string | RemoveAttribute
         "descending-label"?: string | RemoveAttribute
-        onSort?: EventHandlerUnion<HTMLElement, CustomEvent<SortDetail>>
+        onSort?:
+          | EventHandlerUnion<HTMLElement, CustomEvent<SortDetail>>
+          | undefined
       }
       "opui-step-button": HTMLAttributes<HTMLElement>
       "opui-toaster": HTMLAttributes<HTMLElement> & {

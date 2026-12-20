@@ -9,10 +9,10 @@ export type Props = Without<Base.Props, "endText"> &
   Omit<
     SvelteHTMLElements["input"],
     "checked" | "group" | "role" | "size" | "type"
-  > & { checked?: boolean; group?: (string | number)[] }
+  > & { checked?: boolean | undefined; group?: (string | number)[] | undefined }
 
 export type SwitchInputProps = Base.SwitchInputProps &
   Omit<
     SvelteHTMLElements["input"],
     "checked" | "children" | "group" | "role" | "type"
-  > & { checked?: boolean; group?: (string | number)[] }
+  > & { checked?: boolean | undefined; group?: (string | number)[] | undefined }

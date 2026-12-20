@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import Button from "../../../packages/opui/components/Button/Button.vue"
+import Field from "../../../packages/opui/components/Field/Field.vue"
 
-const size = 1 as unknown as "small"
+const control = 1 as unknown as string
 </script>
 
 <template>
-  <Button :size="size">Text</Button>
+  <Field :for="control" label="Name">
+    <input id="name" />
+  </Field>
 </template>

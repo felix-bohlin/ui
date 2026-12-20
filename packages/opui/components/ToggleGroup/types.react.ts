@@ -4,14 +4,14 @@ import type { ComponentProps } from "react"
 export type Props = Base.Props &
   Base.Selection<
     {
-      defaultValue?: string
-      onValueChange?: (value: string) => void
-      value?: string
+      defaultValue?: string | undefined
+      onValueChange?: ((value: string) => void) | undefined
+      value?: string | undefined
     },
     {
-      defaultValue?: string[]
-      onValueChange?: (value: string[]) => void
-      value?: string[]
+      defaultValue?: string[] | undefined
+      onValueChange?: ((value: string[]) => void) | undefined
+      value?: string[] | undefined
     }
   > &
   Omit<ComponentProps<"div">, "defaultValue" | "size">

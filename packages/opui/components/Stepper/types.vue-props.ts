@@ -6,7 +6,7 @@ import type {
 } from "./types"
 
 export type Props = Omit<BaseProps, "items"> & {
-  items?: StepperItemProps[]
+  items?: StepperItemProps[] | undefined
 }
 
 export type StepperItemProps = BaseStepperItemProps<Component>
@@ -14,7 +14,7 @@ export type StepperItemProps = BaseStepperItemProps<Component>
 export type Slots = DefaultSlots
 
 export type StepperItemSlots = {
-  description?: Slot
-  "icon-complete"?: Slot
-  label?: Slot
+  description?: Slot | undefined
+  "icon-complete"?: Slot | undefined
+  label?: Slot | undefined
 }

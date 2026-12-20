@@ -1,38 +1,38 @@
 export type Props = {
-  closedby?: "any" | "closerequest" | "none"
+  closedby?: "any" | "closerequest" | "none" | undefined
 }
 
 export type DialogContentProps = {}
 
 export type DialogFooterProps = {
-  align?: "start" | "end"
+  align?: "start" | "end" | undefined
 }
 
 export type DialogHeaderProps =
   | {
       closeButton: boolean
-      closeLabel?: string
-      commandfor?: string
+      closeLabel?: string | undefined
+      commandfor?: string | undefined
     }
   | {
-      closeButton?: never
-      closeLabel?: never
-      commandfor?: never
+      closeButton?: undefined
+      closeLabel?: undefined
+      commandfor?: undefined
     }
 
 export type DialogHeaderSlots<S> =
   | {
       closeButton: boolean
-      closeIcon?: S
+      closeIcon?: S | undefined
     }
   | {
-      closeButton?: never
-      closeIcon?: never
+      closeButton?: undefined
+      closeIcon?: undefined
     }
 
 export type DialogTitleProps = {}
 
 export type Context = {
-  id?: string
-  titleId?: string
+  id?: string | undefined
+  titleId?: string | undefined
 }

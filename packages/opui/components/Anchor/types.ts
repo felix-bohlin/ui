@@ -1,13 +1,13 @@
 export type Props = {
-  as?: "div" | "span"
-  positionArea?: string
+  as?: "div" | "span" | undefined
+  positionArea?: string | undefined
 }
 
 export type AnchorContentProps = {
-  as?: "div" | "span"
+  as?: "div" | "span" | undefined
 } & (
   | {
-      popover?: never
+      popover?: undefined
     }
   | {
       id: string

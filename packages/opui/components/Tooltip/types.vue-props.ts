@@ -8,7 +8,7 @@ import type {
 export type Props = BaseProps
 
 export type TooltipContentProps = BaseTooltipContentProps & {
-  role?: IntrinsicElementAttributes["span"]["role"]
+  role?: IntrinsicElementAttributes["span"]["role"] | undefined
 }
 
 export type Slots = DefaultSlots

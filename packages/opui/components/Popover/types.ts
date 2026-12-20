@@ -1,7 +1,7 @@
 export type Props = {
-  align?: "start" | "center" | "end"
+  align?: "start" | "center" | "end" | undefined
   id: string
-  matchWidth?: boolean
-  popover?: "auto" | "manual"
-  side?: "block-end" | "block-start" | "inline-end" | "inline-start"
+  matchWidth?: boolean | undefined
+  popover?: "auto" | "manual" | undefined
+  side?: "block-end" | "block-start" | "inline-end" | "inline-start" | undefined
 }

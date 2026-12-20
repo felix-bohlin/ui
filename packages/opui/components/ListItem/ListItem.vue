@@ -39,6 +39,8 @@ const Tag = computed(() =>
       : (as ?? (href ? "a" : undefined)),
 )
 
+const phrasing = computed(() => Tag.value === "label" || Tag.value === "button")
+
 const restOnItem = computed(() => hasControl.value || !Tag.value)
 
 const hasLabel = () => !!label || slots.label
@@ -59,7 +61,7 @@ const hasDescription = () => !!description || slots.description
   >
     <component
       :is="Tag"
-      v-if="Tag"
+      v-if="phrasing"
       :for="hasControl ? htmlFor : undefined"
       v-bind="{
         ...(hasControl ? {} : tagAttrs(Tag, disabled, href)),
@@ -67,22 +69,19 @@ const hasDescription = () => !!description || slots.description
         ...classAttrs([hasControl && `ui-${choice}`]),
       }"
     >
-      <div v-if="$slots.start" class="ui-start">
-        <slot name="start"></slot>
-      </div>
-      {{ " " }}
-      <div v-if="hasLabel() || hasDescription()" class="ui-text">
-        <p v-if="hasLabel()">{{ label }}{{ " " }}<slot name="label"></slot></p>
-        <p v-if="hasDescription()">
-          {{ description }}{{ " " }}<slot name="description"></slot>
-        </p>
-        <slot></slot>
-      </div>
-      <slot v-else></slot>{{ " " }}
-      <div v-if="$slots.end" class="ui-end">
-        <slot name="end"></slot>
-      </div>
-      {{ " "
+      <span v-if="$slots.start" class="ui-start"
+        ><slot name="start"></slot></span
+      >{{ " " }}{{ " "
+      }}<span v-if="hasLabel() || hasDescription()" class="ui-text"
+        ><span v-if="hasLabel()">{{ label }}<slot name="label"></slot></span
+        >{{ " "
+        }}<span v-if="hasDescription()"
+          >{{ description }}<slot name="description"></slot></span
+        >{{ " " }}<slot></slot
+      ></span>
+      <slot v-else></slot>{{ " " }}{{ " "
+      }}<span v-if="$slots.end" class="ui-end"><slot name="end"></slot></span
+      >{{ " " }}{{ " "
       }}<span
         v-if="$slots['icon-checked']"
         aria-hidden="true"
@@ -90,27 +89,65 @@ const hasDescription = () => !!description || slots.description
         ><slot name="icon-checked"></slot
       ></span>
     </component>
-    <template v-else>
-      <div v-if="$slots.start" class="ui-start">
-        <slot name="start"></slot>
-      </div>
-      <div v-if="hasLabel() || hasDescription()" class="ui-text">
-        <p v-if="hasLabel()">{{ label }}{{ " " }}<slot name="label"></slot></p>
-        <p v-if="hasDescription()">
-          {{ description }}{{ " " }}<slot name="description"></slot>
-        </p>
-        <slot></slot>
-      </div>
-      <slot v-else></slot>
-      <div v-if="$slots.end" class="ui-end">
-        <slot name="end"></slot>
-      </div>
-      <span
-        v-if="$slots['icon-checked']"
-        aria-hidden="true"
-        class="ui-icon-checked"
+    <template v-else
+      ><component
+        :is="Tag"
+        v-if="Tag"
+        v-bind="{
+          ...(hasControl ? {} : tagAttrs(Tag, disabled, href)),
+          ...defined(restOnItem ? {} : attrs),
+          ...classAttrs([hasControl && `ui-${choice}`]),
+        }"
       >
-        <slot name="icon-checked"></slot> </span></template
+        <div v-if="$slots.start" class="ui-start">
+          <slot name="start"></slot>
+        </div>
+        {{ " " }}
+        <div v-if="hasLabel() || hasDescription()" class="ui-text">
+          <p v-if="hasLabel()">
+            {{ label }}{{ " " }}<slot name="label"></slot>
+          </p>
+          <p v-if="hasDescription()">
+            {{ description }}{{ " " }}<slot name="description"></slot>
+          </p>
+          <slot></slot>
+        </div>
+        <slot v-else></slot>{{ " " }}
+        <div v-if="$slots.end" class="ui-end">
+          <slot name="end"></slot>
+        </div>
+        {{ " "
+        }}<span
+          v-if="$slots['icon-checked']"
+          aria-hidden="true"
+          class="ui-icon-checked"
+          ><slot name="icon-checked"></slot
+        ></span>
+      </component>
+      <template v-else>
+        <div v-if="$slots.start" class="ui-start">
+          <slot name="start"></slot>
+        </div>
+        <div v-if="hasLabel() || hasDescription()" class="ui-text">
+          <p v-if="hasLabel()">
+            {{ label }}{{ " " }}<slot name="label"></slot>
+          </p>
+          <p v-if="hasDescription()">
+            {{ description }}{{ " " }}<slot name="description"></slot>
+          </p>
+          <slot></slot>
+        </div>
+        <slot v-else></slot>
+        <div v-if="$slots.end" class="ui-end">
+          <slot name="end"></slot>
+        </div>
+        <span
+          v-if="$slots['icon-checked']"
+          aria-hidden="true"
+          class="ui-icon-checked"
+        >
+          <slot name="icon-checked"></slot>
+        </span> </template></template
     ><TrimmedSlot :nodes="$slots.submenu?.()" />
   </li>
 </template>

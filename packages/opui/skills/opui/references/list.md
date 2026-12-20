@@ -33,8 +33,8 @@ Rows of similar items, like contacts, files or settings, with icons, controls an
 - `<a>, <button>, <label>` (prop `as`, prop `choice`, prop `href`): The clickable row, rendered by `as`, `href` or `choice`.
 - `.ui-start` (slot `start`): Optional content at the start, such as an icon or avatar.
 - `.ui-text`: The text content.
-- `<p>` (prop `label`, slot `label`): The label, the first paragraph.
-- `<p>` (prop `description`, slot `description`): Supporting text, the second paragraph.
+- `<p> or <span>` (prop `label`, slot `label`): The label, the first line: a `<span>` in a `<button>` or `<label>` row, a `<p>` elsewhere.
+- `<p> or <span>` (prop `description`, slot `description`): Supporting text, the second line.
 - `.ui-end` (slot `end`): Optional content at the end, such as a value or an action.
 - `.ui-icon-checked` (slot `icon-checked`): Your own check, shown at the end while the row is selected or current. In a `Menu` or a listbox it replaces the default check.
 

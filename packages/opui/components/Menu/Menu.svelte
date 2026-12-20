@@ -70,14 +70,12 @@
         data-keep-open={keepOpen ? "" : undefined}
         {...defined(itemRest)}
       >
-        <div class="ui-text">
-          <p>{label}</p>
-        </div>
+        <span class="ui-text">{label}</span>
         {#if shortcut}
-          <div class="ui-end">
+          <span class="ui-end">
             <kbd>{shortcut}</kbd>
-          </div>
-        {/if}
+          </span>
+        {/if}{" "}
         {#if iconChecked}
           <span aria-hidden="true" class="ui-icon-checked">
             {@render iconChecked()}

@@ -92,13 +92,11 @@ export default function Menu<
                   data-keep-open={keepOpen ? "" : undefined}
                   {...defined(itemRest)}
                 >
-                  <div className="ui-text">
-                    <p>{label}</p>
-                  </div>
+                  <span className="ui-text">{label}</span>{" "}
                   {shortcut && (
-                    <div className="ui-end">
+                    <span className="ui-end">
                       <kbd>{shortcut}</kbd>
-                    </div>
+                    </span>
                   )}{" "}
                   {filled(iconChecked) && (
                     <span aria-hidden="true" className="ui-icon-checked">

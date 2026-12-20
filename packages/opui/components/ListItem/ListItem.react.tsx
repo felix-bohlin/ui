@@ -32,6 +32,7 @@ export default function ListItem<
     : disabledLink(as, disabled)
       ? "a"
       : (as ?? (href ? "a" : undefined))
+  const phrasing = Tag === "label" || Tag === "button"
   const restOnItem = hasControl || !Tag
   const hasLabel = filled(label)
   const hasDescription = filled(description)
@@ -45,10 +46,32 @@ export default function ListItem<
       ])}
       {...(restOnItem ? (rest as ComponentProps<"li">) : {})}
     >
-      {Tag ? (
+      {phrasing ? (
         <Tag
           className={cx([hasControl && `ui-${choice}`])}
           htmlFor={hasControl ? htmlFor : undefined}
+          {...(hasControl ? {} : tagAttrs(Tag, disabled, href))}
+          {...defined(restOnItem ? {} : (rest as HTMLAttributes<HTMLElement>))}
+        >
+          {filled(start) && <span className="ui-start">{start}</span>}{" "}
+          {hasLabel || hasDescription ? (
+            <span className="ui-text">
+              {hasLabel && <span>{label}</span>}{" "}
+              {hasDescription && <span>{description}</span>} {children}
+            </span>
+          ) : (
+            children
+          )}{" "}
+          {filled(end) && <span className="ui-end">{end}</span>}{" "}
+          {filled(iconChecked) && (
+            <span aria-hidden="true" className="ui-icon-checked">
+              {iconChecked}
+            </span>
+          )}
+        </Tag>
+      ) : Tag ? (
+        <Tag
+          className={cx([hasControl && `ui-${choice}`])}
           {...(hasControl ? {} : tagAttrs(Tag, disabled, href))}
           {...defined(restOnItem ? {} : (rest as HTMLAttributes<HTMLElement>))}
         >

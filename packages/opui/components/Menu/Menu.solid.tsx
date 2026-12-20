@@ -106,13 +106,11 @@ export default function Menu<Link extends Component<any> = Component<any>>(
                   data-keep-open={tagKeepOpen()}
                   {...defined(itemRest())}
                 >
-                  <div class="ui-text">
-                    <p>{item().label}</p>
-                  </div>
+                  <span class="ui-text">{item().label}</span>{" "}
                   {item().shortcut && (
-                    <div class="ui-end">
+                    <span class="ui-end">
                       <kbd>{item().shortcut}</kbd>
-                    </div>
+                    </span>
                   )}{" "}
                   {filled(resolvedIconChecked()) && (
                     <span aria-hidden="true" class="ui-icon-checked">

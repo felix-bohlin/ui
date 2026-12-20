@@ -79,12 +79,8 @@ const html = await menuContext.provide({ rootId }, () =>
           data-keep-open={keepOpen ? "" : undefined}
           {...defined(itemRest as HTMLAttributes<"button">)}
         >
-          <div class="ui-text">
-            <p>{label}</p>
-          </div>
-          {shortcut && <div class="ui-end">
-            <kbd>{shortcut}</kbd>
-          </div>}
+          <span class="ui-text">{label}</span>
+          {shortcut && <span class="ui-end"><kbd>{shortcut}</kbd></span>}{" "}
           {Astro.slots.has("icon-checked") && <span
             aria-hidden="true"
             class="ui-icon-checked"

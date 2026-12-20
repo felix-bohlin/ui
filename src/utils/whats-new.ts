@@ -1003,6 +1003,12 @@ export const whatsNew = {
     `<a href="#bordered"><code>.ui-bordered</code></a> draws a line in each gap between two children of a column, row, grid or columns, like a bordered list, so a wrapped row gets no stray line.`,
   ],
   list: [
+    {
+      ...components(
+        `A button or label <code>ListItem</code> renders its <a href="#text"><code>label</code> and <code>description</code></a> as two <code>span</code>s, since a button or a label takes only phrasing content.`,
+      ),
+      html: `A button or label row styles two <code>span</code>s in <a href="#text"><code>.ui-text</code></a> as its label and description, since a button or a label takes only phrasing content.`,
+    },
     routed(
       (link, typed) =>
         `A link <a href="#api"><code>ListItem</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} With <code>disabled</code> it renders a plain disabled link.`,

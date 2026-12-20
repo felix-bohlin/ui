@@ -31,6 +31,7 @@ const Tag = hasControl
   : disabledLink(as, disabled)
     ? "a"
     : (as ?? (href ? "a" : undefined))
+const phrasing = Tag === "label" || Tag === "button"
 const restOnItem = hasControl || !Tag
 const hasLabel = !!label || Astro.slots.has("label")
 const submenu = Astro.slots.has("submenu")
@@ -53,10 +54,39 @@ const hasDescription = !!description || Astro.slots.has("description")
   {
     // Label + checkbox/radio/switch
     // With custom tag
-    Tag ? (
+    phrasing ? (
       <Tag
         class={cx([hasControl && `ui-${choice}`])}
         for={hasControl ? htmlFor : undefined}
+        {...(hasControl ? {} : tagAttrs(Tag, disabled, href))}
+        {...defined(restOnItem ? {} : rest)}
+      >
+        {Astro.slots.has("start") && <span class="ui-start"
+          ><slot name="start"
+        /></span>}{" "}
+        {hasLabel || hasDescription ? (
+          <span class="ui-text"
+            >{hasLabel && <span>{label}<slot name="label" /></span>}
+            {hasDescription && <span
+              >{description}<slot name="description"
+            /></span>}
+            <slot
+          /></span>
+        ) : (
+          <slot />
+        )}{" "}
+        {Astro.slots.has("end") && <span class="ui-end"
+          ><slot name="end"
+        /></span>}{" "}
+        {Astro.slots.has("icon-checked") && <span
+          aria-hidden="true"
+          class="ui-icon-checked"
+          ><slot name="icon-checked"
+        /></span>}
+      </Tag>
+    ) : Tag ? (
+      <Tag
+        class={cx([hasControl && `ui-${choice}`])}
         {...(hasControl ? {} : tagAttrs(Tag, disabled, href))}
         {...defined(restOnItem ? {} : rest)}
       >

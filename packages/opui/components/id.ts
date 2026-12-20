@@ -1,4 +1,4 @@
-type Locals = { $id?: (prefix: string) => string }
+type Locals = { $id?: ((prefix: string) => string) | undefined }
 
 export const createId = (locals: Locals) =>
   locals.$id ??

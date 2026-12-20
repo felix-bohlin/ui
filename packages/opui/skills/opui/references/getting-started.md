@@ -459,7 +459,15 @@ export const onRequest = defineMiddleware((context, next) => {
 })
 ```
 
-Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create that file with the line, for the types.
+Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create that file with the line, for the types. They make `$id` optional, since it only exists where your middleware sets it. For ids in your own components, call `createId` from `opui-css/astro`, which uses your `$id` and falls back to a random id like the components:
+
+```astro
+---
+import { createId } from "opui-css/astro"
+
+const menuId = createId(Astro.locals)("menu")
+---
+```
 
 ### Next steps
 

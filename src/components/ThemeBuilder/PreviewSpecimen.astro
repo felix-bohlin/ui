@@ -13,6 +13,7 @@ import {
   CardHeader,
   Checkbox,
   Chip,
+  createId,
   Field,
   FieldGroup,
   FieldLegend,
@@ -42,7 +43,8 @@ type Props = {
 }
 
 const { scheme } = Astro.props
-const specimenId = Astro.locals.$id("preview-specimen")
+const $id = createId(Astro.locals)
+const specimenId = $id("preview-specimen")
 
 const name = (part: string) => `preview-${scheme}-${part}`
 

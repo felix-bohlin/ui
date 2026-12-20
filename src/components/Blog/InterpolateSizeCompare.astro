@@ -4,6 +4,7 @@ import {
   AccordionContent,
   AccordionSummary,
   Button,
+  createId,
   Field,
 } from "opui-css/astro"
 
@@ -11,7 +12,8 @@ const columns = [
   { mode: "keywords", value: "allow-keywords" },
   { mode: "numeric", value: "numeric-only" },
 ]
-const durationId = Astro.locals.$id("interpolate-compare-duration")
+const $id = createId(Astro.locals)
+const durationId = $id("interpolate-compare-duration")
 ---
 
 <div class="interpolate-compare" style="--ui-duration: 0.4s">

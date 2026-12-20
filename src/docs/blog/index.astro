@@ -6,6 +6,7 @@ import {
   Button,
   Carousel,
   Chip,
+  createId,
   Field,
   FieldLegend,
   Fieldset,
@@ -164,7 +165,8 @@ const filterCss = [
       ),
   ),
 ].join("\n")
-const topicId = Astro.locals.$id("blog-topic")
+const $id = createId(Astro.locals)
+const topicId = $id("blog-topic")
 ---
 
 <Blog

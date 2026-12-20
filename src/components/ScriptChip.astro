@@ -1,5 +1,5 @@
 ---
-import { Chip, Tooltip, TooltipContent } from "opui-css/astro"
+import { Chip, createId, Tooltip, TooltipContent } from "opui-css/astro"
 import type { pageScripts } from "../utils/element-scripts"
 import type { FrameworkId } from "../utils/framework"
 import { formatInline } from "../utils/format-inline"
@@ -11,7 +11,8 @@ type Props = {
 }
 
 const { framework, scripts } = Astro.props
-const tooltipId = Astro.locals.$id("scripts")
+const $id = createId(Astro.locals)
+const tooltipId = $id("scripts")
 const code = (text: string) => "`" + text + "`"
 const names = scripts.map(({ file }) => code(file.replace(/^elements\//, "")))
 const label = formatInline(

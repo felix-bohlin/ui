@@ -1,5 +1,5 @@
 ---
-import { Field } from "opui-css/astro"
+import { createId, Field } from "opui-css/astro"
 import DragHandle from "./DragHandle.astro"
 
 const domain = { max: 960, min: 240 }
@@ -33,6 +33,7 @@ const growth = (step: (typeof steps)[number], px: number) => {
 
 const ticks = [320, 480, 640, 800, 960]
 
+const $id = createId(Astro.locals)
 const knobs = [
   {
     code: "100vi",
@@ -61,7 +62,7 @@ const knobs = [
     step: 16,
     value: fluidWindow.end,
   },
-].map((knob) => ({ ...knob, id: Astro.locals.$id("fluid-compare-knob") }))
+].map((knob) => ({ ...knob, id: $id("fluid-compare-knob") }))
 
 const charts = [
   {

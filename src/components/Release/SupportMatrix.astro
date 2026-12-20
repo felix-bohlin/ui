@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 import {
   Chip,
+  createId,
   Field,
   SelectButton,
   Table,
@@ -171,8 +172,9 @@ const PATHS = { full: check, none: cross, partial: warn } satisfies Record<
   SupportLevel,
   string
 >
-const viewId = Astro.locals.$id("support-matrix-view")
-const baselineId = Astro.locals.$id("support-matrix-baseline")
+const $id = createId(Astro.locals)
+const viewId = $id("support-matrix-view")
+const baselineId = $id("support-matrix-baseline")
 ---
 
 <div class="support-matrix ui-not-rich-text" id={id}>

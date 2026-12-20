@@ -1,6 +1,12 @@
 ---
 import "opui-css/css/imports.css"
-import { Button, Checkbox, Field } from "opui-css/astro"
+import { Button, Checkbox, createId, Field } from "opui-css/astro"
+
+const hintId = createId(Astro.locals)("hint")
+void (() => {
+  // @ts-expect-error $id is only there where a middleware sets it
+  Astro.locals.$id("hint")
+})
 ---
 
 <!doctype html>
@@ -18,7 +24,7 @@ import { Button, Checkbox, Field } from "opui-css/astro"
       <Checkbox name="subscribe">Subscribe</Checkbox>
       <Button type="submit" variant="filled" color="primary">Save</Button>
     </form>
-    <button type="button" class="ui-button" interestfor="hint">Help</button>
-    <p id="hint" popover="hint">Fill in your name.</p>
+    <button type="button" class="ui-button" interestfor={hintId}>Help</button>
+    <p id={hintId} popover="hint">Fill in your name.</p>
   </body>
 </html>

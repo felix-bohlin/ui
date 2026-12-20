@@ -1,5 +1,5 @@
 ---
-import { Field } from "opui-css/astro"
+import { createId, Field } from "opui-css/astro"
 import DragHandle from "./DragHandle.astro"
 
 type Props = {
@@ -9,7 +9,8 @@ type Props = {
 const { label } = Astro.props
 const min = 160
 const max = 960
-const widthId = Astro.locals.$id("resizable-range")
+const $id = createId(Astro.locals)
+const widthId = $id("resizable-range")
 ---
 
 <div class="resizable" style={`--_min: ${min}px`}>

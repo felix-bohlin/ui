@@ -1,5 +1,5 @@
 ---
-import { Button, Copy } from "opui-css/astro"
+import { Button, Copy, createId } from "opui-css/astro"
 
 type Props = {
   fields: {
@@ -11,7 +11,8 @@ type Props = {
 }
 
 const { fields } = Astro.props
-const ids = fields.map(() => Astro.locals.$id("field"))
+const $id = createId(Astro.locals)
+const ids = fields.map(() => $id("field"))
 ---
 
 <dl class="form-fields">

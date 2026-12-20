@@ -1,4 +1,5 @@
 ---
+import { createId } from "opui-css/astro"
 type Props = {
   size?: number
   class?: string
@@ -6,7 +7,8 @@ type Props = {
 
 const { size = 20, class: className } = Astro.props
 
-const id = Astro.locals.$id("solid-logo")
+const $id = createId(Astro.locals)
+const id = $id("solid-logo")
 ---
 
 <svg

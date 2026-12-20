@@ -11,6 +11,7 @@ import { withoutCodeVariants } from "../../../utils/example-variants"
 import { FRAMEWORK_IDS, type FrameworkId } from "../../../utils/framework"
 import { importMap } from "../../../utils/import-map"
 import { generateHydrationScript } from "@solidjs/web"
+import { createId } from "opui-css/astro"
 import { idPrefixOf } from "../../../components/Example/mount-examples"
 import { renderHydratableReact } from "../../../components/Example/render-react"
 import { renderHydratableSolid } from "../../../components/Example/render-solid"
@@ -50,7 +51,8 @@ const { component, framework } = Astro.params as {
   component: string
   framework: FrameworkId
 }
-const renderNunjucks = nunjucksRenderer(Astro.locals.$id)
+const $id = createId(Astro.locals)
+const renderNunjucks = nunjucksRenderer($id)
 const examples = await Promise.all(
   examplesFor(framework, component).map(async (example) => {
     const Example = example.Component as never
@@ -63,7 +65,7 @@ const examples = await Promise.all(
       }
     }
     if (example.framework === "solid") {
-      const renderId = `${Astro.locals.$id("solid")}-`
+      const renderId = `${$id("solid")}-`
       return {
         ...example,
         html: renderHydratableSolid(Example, renderId),

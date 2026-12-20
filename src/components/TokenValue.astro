@@ -1,5 +1,5 @@
 ---
-import { Button, Copy } from "opui-css/astro"
+import { Button, Copy, createId } from "opui-css/astro"
 import { separator, valueLines } from "../utils/value-lines"
 
 type Props = {
@@ -8,7 +8,8 @@ type Props = {
 
 const { value } = Astro.props
 const lines = valueLines(value)
-const id = Astro.locals.$id("token-value")
+const $id = createId(Astro.locals)
+const id = $id("token-value")
 ---
 
 {lines.length > 1 ? (

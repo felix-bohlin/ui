@@ -1,8 +1,9 @@
 ---
-import { Field, Switch } from "opui-css/astro"
+import { createId, Field, Switch } from "opui-css/astro"
 
 const seconds = 0.6
-const durationId = Astro.locals.$id("starting-style-compare-duration")
+const $id = createId(Astro.locals)
+const durationId = $id("starting-style-compare-duration")
 
 const columns = [
   { code: "@starting-style", mode: "with" },

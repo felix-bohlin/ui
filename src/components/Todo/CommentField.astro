@@ -1,5 +1,5 @@
 ---
-import { Field } from "opui-css/astro"
+import { createId, Field } from "opui-css/astro"
 import { plainText } from "../../utils/todo"
 
 type Props = {
@@ -7,7 +7,8 @@ type Props = {
 }
 
 const { text } = Astro.props
-const commentId = Astro.locals.$id("comment-field")
+const $id = createId(Astro.locals)
+const commentId = $id("comment-field")
 ---
 
 <Field class="comment-field" for={commentId} size="small">

@@ -17,6 +17,7 @@ import {
   Card as UICard,
   CardHeader as UICardHeader,
   Carousel as UICarousel,
+  createId,
   Field as UIField,
   SelectButton as UISelectButton,
   Switch as UISwitch,
@@ -56,10 +57,11 @@ const translation = `.ui-carousel:lang(sv) {
   --_button-previous-label: "Föregående";
   --_marker-label: "Bild " counter(ui-carousel-item);
 }`
-const contentId = Astro.locals.$id("carousel-content")
-const buttonsId = Astro.locals.$id("carousel-buttons")
-const itemsPerViewId = Astro.locals.$id("carousel-items-per-view")
-const aspectRatioId = Astro.locals.$id("carousel-aspect-ratio")
+const $id = createId(Astro.locals)
+const contentId = $id("carousel-content")
+const buttonsId = $id("carousel-buttons")
+const itemsPerViewId = $id("carousel-items-per-view")
+const aspectRatioId = $id("carousel-aspect-ratio")
 ---
 
 <Component description={description} heroAnatomy>

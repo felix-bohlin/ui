@@ -1,5 +1,5 @@
 ---
-import { Field, SelectButton } from "opui-css/astro"
+import { createId, Field, SelectButton } from "opui-css/astro"
 
 const columns = [
   { appearance: "base-select", caption: "styled with CSS" },
@@ -7,7 +7,8 @@ const columns = [
 ]
 
 const options = ["Citroën", "Peugeot", "Renault", "Saab", "Volvo"]
-const carId = Astro.locals.$id("base-select-car")
+const $id = createId(Astro.locals)
+const carId = $id("base-select-car")
 ---
 
 <div class="base-select-compare">

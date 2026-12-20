@@ -1,9 +1,10 @@
 ---
-import { Field } from "opui-css/astro"
+import { createId, Field } from "opui-css/astro"
 
 const position = { x: 50, y: 50 }
-const xId = Astro.locals.$id("anchor-playground-x")
-const yId = Astro.locals.$id("anchor-playground-y")
+const $id = createId(Astro.locals)
+const xId = $id("anchor-playground-x")
+const yId = $id("anchor-playground-y")
 ---
 
 <div class="anchor-playground">

@@ -1,5 +1,5 @@
 ---
-import { Tooltip, TooltipContent } from "opui-css/astro"
+import { createId, Tooltip, TooltipContent } from "opui-css/astro"
 import type { ApiHydration } from "../component-api/types"
 import { formatInline } from "../utils/format-inline"
 import Server from "./icons/Server.astro"
@@ -9,7 +9,8 @@ type Props = {
 }
 
 const { hydration } = Astro.props
-const tooltipId = Astro.locals.$id("hydration-prop")
+const $id = createId(Astro.locals)
+const tooltipId = $id("hydration-prop")
 ---
 
 <Tooltip class="hydration-marker-tooltip">

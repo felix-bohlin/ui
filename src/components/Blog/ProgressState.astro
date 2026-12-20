@@ -1,8 +1,9 @@
 ---
-import { Field, Progress, Switch } from "opui-css/astro"
+import { createId, Field, Progress, Switch } from "opui-css/astro"
 
 const value = 40
-const valueId = Astro.locals.$id("progress-state-value")
+const $id = createId(Astro.locals)
+const valueId = $id("progress-state-value")
 ---
 
 <div class="progress-state">

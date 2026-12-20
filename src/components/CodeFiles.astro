@@ -1,7 +1,7 @@
 ---
 import Code from "./Code.astro"
 import type { Tab } from "./Installation.astro"
-import { Field, SelectButton } from "opui-css/astro"
+import { createId, Field, SelectButton } from "opui-css/astro"
 
 type Props = {
   files: Tab[]
@@ -9,7 +9,8 @@ type Props = {
 }
 
 const { files, title } = Astro.props
-const fileId = Astro.locals.$id("code-file")
+const $id = createId(Astro.locals)
+const fileId = $id("code-file")
 ---
 
 <div class="code-files">

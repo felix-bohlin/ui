@@ -1,5 +1,5 @@
 ---
-import { Chip, Tooltip, TooltipContent } from "opui-css/astro"
+import { Chip, createId, Tooltip, TooltipContent } from "opui-css/astro"
 import {
   computeEngineBrowserSupport,
   type BrowserId,
@@ -12,7 +12,7 @@ type Props = {
 }
 
 const { ids } = Astro.props
-const { $id } = Astro.locals
+const $id = createId(Astro.locals)
 const entries = ids.length > 0 ? computeEngineBrowserSupport(ids) : []
 
 const BROWSERS = {

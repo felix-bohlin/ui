@@ -3,6 +3,7 @@ import {
   Button,
   Checkbox,
   Chip,
+  createId,
   Field,
   Radio,
   SelectButton,
@@ -16,7 +17,8 @@ type Props = {
 }
 
 const { scheme } = Astro.props
-const statesId = Astro.locals.$id("preview-states")
+const $id = createId(Astro.locals)
+const statesId = $id("preview-states")
 
 const name = (part: string) => `states-${scheme}-${part}`
 ---

@@ -1,5 +1,5 @@
 ---
-import { Button, Copy } from "opui-css/astro"
+import { Button, Copy, createId } from "opui-css/astro"
 import "../styles/syntax.css"
 
 type Props = {
@@ -54,7 +54,8 @@ const html = isDiff
   : escape(source)
 const codeClass = language && `language-${language}`
 const preClass = isDiff ? "is-diff" : undefined
-const id = Astro.locals.$id("code")
+const $id = createId(Astro.locals)
+const id = $id("code")
 ---
 
 <div

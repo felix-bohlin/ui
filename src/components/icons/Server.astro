@@ -1,12 +1,14 @@
 ---
 import type { HTMLAttributes } from "astro/types"
+import { createId } from "opui-css/astro"
 
 type Props = HTMLAttributes<"svg"> & {
   crossed?: boolean
 }
 
 const { crossed = false, ...rest } = Astro.props
-const maskId = Astro.locals.$id("server-mask")
+const $id = createId(Astro.locals)
+const maskId = $id("server-mask")
 ---
 
 <svg

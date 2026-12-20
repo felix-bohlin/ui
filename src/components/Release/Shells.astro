@@ -1,5 +1,5 @@
 ---
-import { Field, SelectButton } from "opui-css/astro"
+import { createId, Field, SelectButton } from "opui-css/astro"
 import {
   examplePath,
   exampleModules,
@@ -152,7 +152,8 @@ const source = (framework: FrameworkId) => {
 const displayLabel = (framework: FrameworkId, label: string) =>
   framework === "html" ? "No framework" : label
 
-const renderNunjucks = nunjucksRenderer(Astro.locals.$id)
+const $id = createId(Astro.locals)
+const renderNunjucks = nunjucksRenderer($id)
 
 const renders = FRAMEWORKS.map(({ id: framework, label }) => ({
   Component:
@@ -181,7 +182,7 @@ const activeSourceCss = FRAMEWORKS.map(
     `#${id}:is([data-framework="${framework}"], :not([data-framework]):has([name="${groupName}"] [value="${framework}"]:checked)) .shells-source[data-framework="${framework}"] { display: block; view-transition-name: ${id}-code; }
 #${id}:is([data-framework="${framework}"], :not([data-framework]):has([name="${groupName}"] [value="${framework}"]:checked)) .shells-source[data-framework="${framework}"] .shells-part { view-transition-name: var(--shells-part); }`,
 ).join("\n")
-const frameworkId = Astro.locals.$id("shells-framework")
+const frameworkId = $id("shells-framework")
 ---
 
 <div class="shells ui-not-rich-text" id={id}>

@@ -8,14 +8,21 @@ import {
 import { clean } from "../../utils/clean-html"
 import "../../styles/example-layout.css"
 import Code from "../Code.astro"
-import { Chip, Tabs, TabsItem, TabsLabel, TabsPanel } from "opui-css/astro"
+import {
+  Chip,
+  createId,
+  Tabs,
+  TabsItem,
+  TabsLabel,
+  TabsPanel,
+} from "opui-css/astro"
 import { formatCode } from "../../../scripts/format.mjs"
 import MountReactExamples from "./MountReactExamples.astro"
 import MountSolidExamples from "./MountSolidExamples.astro"
 import MountSvelteExamples from "./MountSvelteExamples.astro"
 import MountVueExamples from "./MountVueExamples.astro"
 
-const { $id } = Astro.locals
+const $id = createId(Astro.locals)
 
 const prettify = async (html: string) => {
   const cleanHtml = clean(html)

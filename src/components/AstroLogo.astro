@@ -1,11 +1,13 @@
 ---
+import { createId } from "opui-css/astro"
 type Props = {
   size?: number
   class?: string
 }
 
 const { size = 20, class: className } = Astro.props
-const gradientId = Astro.locals.$id("astro-logo-gradient")
+const $id = createId(Astro.locals)
+const gradientId = $id("astro-logo-gradient")
 ---
 
 <svg

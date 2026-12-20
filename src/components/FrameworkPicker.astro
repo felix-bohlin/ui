@@ -1,5 +1,5 @@
 ---
-import { Field, SelectButton } from "opui-css/astro"
+import { createId, Field, SelectButton } from "opui-css/astro"
 import { FRAMEWORKS } from "../utils/framework"
 import AstroLogo from "./AstroLogo.astro"
 import Html5Logo from "./Html5Logo.astro"
@@ -16,7 +16,8 @@ type Props = {
 const { size } = Astro.props
 
 const currentFramework = Astro.locals.framework
-const frameworkId = Astro.locals.$id("framework-picker")
+const $id = createId(Astro.locals)
+const frameworkId = $id("framework-picker")
 
 const LOGOS = {
   astro: AstroLogo,

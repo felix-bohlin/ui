@@ -1,5 +1,5 @@
 ---
-import { List, ListItem } from "opui-css/astro"
+import { createId, List, ListItem } from "opui-css/astro"
 import { partDescription, partLabel } from "../component-api/rows"
 import type { ComponentApi } from "../component-api/types"
 import { formatInline } from "../utils/format-inline"
@@ -18,7 +18,7 @@ const {
   api = apis[`../component-api/${Astro.locals.componentSlug}/api.ts`],
   zoom = 1,
 } = Astro.props
-const { $id } = Astro.locals
+const $id = createId(Astro.locals)
 
 const id = $id("anatomy")
 const framework = Astro.locals.framework

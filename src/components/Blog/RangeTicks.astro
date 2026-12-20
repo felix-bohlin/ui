@@ -1,7 +1,7 @@
 ---
-import { Field, ToggleButton, ToggleGroup } from "opui-css/astro"
+import { createId, Field, ToggleButton, ToggleGroup } from "opui-css/astro"
 
-const { $id } = Astro.locals
+const $id = createId(Astro.locals)
 const labelId = $id("range-ticks-step")
 const volumeId = $id("range-ticks-volume")
 const steps = [10, 20, 25, 50]

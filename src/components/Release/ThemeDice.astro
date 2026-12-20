@@ -8,6 +8,7 @@ import {
   CardHeader,
   Checkbox,
   Chip,
+  createId,
   Field,
   SelectButton,
 } from "opui-css/astro"
@@ -15,7 +16,8 @@ import {
 const id = "theme-dice"
 
 const { link } = Astro.locals
-const roleId = Astro.locals.$id("theme-dice-role")
+const $id = createId(Astro.locals)
+const roleId = $id("theme-dice-role")
 ---
 
 <div class="theme-dice ui-not-rich-text" id={id}>

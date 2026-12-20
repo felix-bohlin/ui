@@ -1,5 +1,5 @@
 ---
-import { Checkbox, Field, Switch } from "opui-css/astro"
+import { Checkbox, createId, Field, Switch } from "opui-css/astro"
 
 type Props = {
   kind: "checkbox" | "switch"
@@ -24,7 +24,8 @@ const states =
 
 const token =
   kind === "checkbox" ? "--ui-choice-size" : "--ui-switch-track-block-size"
-const sizeId = Astro.locals.$id("appearance-compare-size")
+const $id = createId(Astro.locals)
+const sizeId = $id("appearance-compare-size")
 ---
 
 <div class="appearance-compare" data-kind={kind} style={`--_size: ${size}px`}>

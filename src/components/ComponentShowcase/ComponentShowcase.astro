@@ -22,6 +22,7 @@ import {
   Chip,
   Combobox,
   ControlGroup,
+  createId,
   DescriptionList,
   DescriptionListDescription,
   DescriptionListItem,
@@ -73,7 +74,8 @@ type Props = {
 
 const { label = "Components", slugs, wrap } = Astro.props
 const Wrapper = wrap ? "ul" : Carousel
-const emailId = Astro.locals.$id("component-showcase-email")
+const $id = createId(Astro.locals)
+const emailId = $id("component-showcase-email")
 ---
 
 <Wrapper

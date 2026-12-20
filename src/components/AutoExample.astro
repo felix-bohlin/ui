@@ -2,6 +2,7 @@
 import Example from "./Example/index"
 import { examplePath, exampleModules, exampleSources } from "../utils/examples"
 import type { Component } from "solid-js"
+import { createId } from "opui-css/astro"
 import { renderSolid } from "./Example/render-solid"
 import { SOLID_PRAGMA } from "../../scripts/component-shared.mjs"
 import {
@@ -112,6 +113,7 @@ if (
       `${astroPath}, ${htmlPath}, ${nunjucksPath}, ${reactPath}, ${solidPath}, ${sveltePath} or ${vuePath}.`,
   )
 }
+const $id = createId(Astro.locals)
 ---
 
 <Example
@@ -133,7 +135,7 @@ if (
   {solidComponent && Astro.locals.framework === "solid" && (
     <Example.Preview
       slot="preview-solid"
-      code={renderSolid(solidComponent, `${Astro.locals.$id("solid")}-`)}
+      code={renderSolid(solidComponent, `${$id("solid")}-`)}
     />
   )}
   {svelteComponent && (

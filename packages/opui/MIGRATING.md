@@ -134,6 +134,14 @@ The `types.solid.ts` files type the Solid 2 components in `opui-css/solid` inste
 + import type { ButtonProps } from "opui-css/solid"
 ```
 
+`env.d.ts` types `Astro.locals.$id` as optional, since it only exists where your middleware sets it, and the Astro components fall back to random ids without it. Where you call it yourself, call `createId` from `opui-css/astro`, which uses your `$id` and falls back the same way:
+
+```diff
++ import { createId } from "opui-css/astro"
+- const menuId = Astro.locals.$id("menu")
++ const menuId = createId(Astro.locals)("menu")
+```
+
 ## Theme and tokens
 
 Every theme token has a `--ui-` prefix, like the classes: `--primary` is `--ui-primary`, `--border-color` is `--ui-border-color`, `--color-1` is `--ui-color-1` and `--gray-1` is `--ui-gray-1`. Open Props tokens keep their names: `--size-*`, `--font-size-0` to `--font-size-8`, `--shadow-1` to `--shadow-6`, `--hue-*`, `--shadow-color` and `--shadow-strength`, but no theme token reads them any more (see [Package and imports](#package-and-imports)). Add `ui-` to every token you set or read. `tokens.json` lists them all with their new names.

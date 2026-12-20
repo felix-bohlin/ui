@@ -321,6 +321,16 @@ export const onRequest = defineMiddleware((context, next) => {
 
 Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts` to type `$id` and the `interestfor` attribute on `<a>` and `<button>`. New Astro projects don't have that file, so create it; the `tsconfig.json` of a new project already includes it.
 
+`$id` is optional in those types, since it only exists where your middleware sets it. For ids in your own components, call `createId` from `opui-css/astro`, which uses your `$id` and falls back to a random id like the components:
+
+```astro
+---
+import { createId } from "opui-css/astro"
+
+const menuId = createId(Astro.locals)("menu")
+---
+```
+
 ### Astro runtime
 
 The Astro components pass settings to their parts with `AsyncLocalStorage` (`node:async_hooks`), so they run on Node, Deno and Bun. On Cloudflare, enable the `nodejs_compat` compatibility flag.

@@ -92,6 +92,7 @@ export { default as ToggleButton } from "../components/ToggleButton/ToggleButton
 export { default as ToggleGroup } from "../components/ToggleGroup/ToggleGroup.astro"
 export { default as Tooltip } from "../components/Tooltip/Tooltip.astro"
 export { default as TooltipContent } from "../components/Tooltip/TooltipContent.astro"
+export { createId } from "../components/id"
 export type {
   AccordionActionsProps,
   AccordionContentProps,

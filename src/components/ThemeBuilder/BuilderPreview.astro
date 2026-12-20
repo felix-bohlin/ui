@@ -1,5 +1,6 @@
 ---
 import {
+  createId,
   Field,
   SelectButton,
   Tabs,
@@ -43,7 +44,8 @@ const schemes = [
 
 const { link } = Astro.locals
 const siteHref = link("/")
-const blockSelectId = Astro.locals.$id("preview-block")
+const $id = createId(Astro.locals)
+const blockSelectId = $id("preview-block")
 ---
 
 <section aria-label="Preview" class="builder-preview" data-defaults={defaults}>

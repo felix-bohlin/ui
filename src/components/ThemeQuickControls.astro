@@ -1,6 +1,7 @@
 ---
 import {
   Button,
+  createId,
   Field,
   FieldLegend,
   Fieldset,
@@ -13,8 +14,9 @@ import { EXAMPLE_THEMES } from "../utils/example-themes"
 import { CORNERS } from "../utils/theme"
 import { canonical, libraryDefaults } from "../utils/theme-builder-controls"
 import BrandPicker from "./BrandPicker.astro"
-const startFromId = Astro.locals.$id("theme-start-from")
-const cornersLabelId = Astro.locals.$id("theme-corners-label")
+const $id = createId(Astro.locals)
+const startFromId = $id("theme-start-from")
+const cornersLabelId = $id("theme-corners-label")
 const defaults = libraryDefaults(themeCss)
 const radiusOf = (value?: string) => canonical(value, "--ui-radius", defaults)
 const startCorner = (radius?: string) =>

@@ -1,10 +1,11 @@
 ---
-import { Avatar, Field } from "opui-css/astro"
+import { Avatar, createId, Field } from "opui-css/astro"
 
 const exponent = 2
 const radius = 50
-const radiusId = Astro.locals.$id("corner-shape-radius")
-const exponentId = Astro.locals.$id("corner-shape-exponent")
+const $id = createId(Astro.locals)
+const radiusId = $id("corner-shape-radius")
+const exponentId = $id("corner-shape-exponent")
 ---
 
 <div class="corner-shape" style={`--_k: ${exponent}; --_radius: ${radius}%`}>

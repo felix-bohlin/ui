@@ -1,3 +1,4 @@
+import { formOf } from "./forms"
 import type { UpstreamBug } from "./types"
 
 type Repo = {
@@ -119,6 +120,17 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
           `${bug.id}: tracks the TODO item starting "${tracks.todo}", which matches ${items.length} open items in TODO.md: quote the start of exactly one, or remove the entry once the item is done`,
         )
       }
+    }
+    const form = formOf(bug.tracker)
+    if (!form && bug.tracker.kind === "github") {
+      problems.push(
+        `${bug.id}: files on github.com/${bug.tracker.repo}, which has no form in src/upstream/forms.ts: copy the fields of its issue form or template from its .github/ISSUE_TEMPLATE, or a blank issue if it has none, with the part of the entry that goes in each`,
+      )
+    }
+    if (bug.playground && form && !form.playground) {
+      problems.push(
+        `${bug.id}: has playground, but its tracker's form in src/upstream/forms.ts has no playground link: link the test case instead, or add the playground's link format to the form`,
+      )
     }
     if (bug.seenIn.endsWith(".")) {
       problems.push(

@@ -2,7 +2,7 @@ export type Tracker =
   | { component: string; kind: "bugzilla" }
   | { component: string; kind: "chromium" }
   | { component: string; kind: "webkit" }
-  | { kind: "github"; newIssue?: string; repo: string }
+  | { kind: "github"; repo: string }
 
 type Tracks =
   | { diagnostic: string }
@@ -19,6 +19,7 @@ export type UpstreamBug = {
   id: string
   impact: string
   issues: { href: string; note: string }[]
+  playground?: boolean
   project: string
   pullRequest?: { base: string; test: string }
   search: string[]

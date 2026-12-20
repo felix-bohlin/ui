@@ -1,11 +1,18 @@
 import { readdirSync, readFileSync } from "node:fs"
+import { gunzipSync, inflateSync } from "node:zlib"
 import postcss from "postcss"
 import ts from "typescript"
 import { expect, test } from "vitest"
 import { ENGINE_GATES } from "../../packages/opui/scripts/features.mjs"
 import { patchSubject, upstreamProblems } from "../../src/upstream/check"
-import { cases, patches, upstreamBugs } from "../../src/upstream/index"
-import { commitOf, diffOf, markdownOf } from "../../src/upstream/render"
+import {
+  caseFiles,
+  cases,
+  issueFormOf,
+  patches,
+  pullRequestOf,
+  upstreamBugs,
+} from "../../src/upstream/index"
 import type { UpstreamBug } from "../../src/upstream/types"
 import { parseTodo } from "../../src/utils/todo"
 import { ENGINE_BUGS } from "../expectations"
@@ -82,100 +89,73 @@ test("a patch's subject is the pull request's title", () => {
   ).toBe(undefined)
 })
 
-test("a patch reads as the commit and the changed lines git wrote", () => {
-  const sample = [
-    `From ${"a".repeat(40)} Mon Sep 17 00:00:00 2001`,
-    "From: A Person <a@example.com>",
-    "Date: Sun, 20 Dec 2026 08:26:34 +0000",
-    "Subject: [PATCH] fix: one",
-    " line",
-    "",
-    "Body text.",
-    "",
-    "Trailer: yes",
-    "---",
-    " a.ts | 3 ++-",
-    " 1 file changed, 2 insertions(+), 1 deletion(-)",
-    "",
-    "diff --git a/a.ts b/a.ts",
-    "index 1..2 100644",
-    "--- a/a.ts",
-    "+++ b/a.ts",
-    "@@ -10,3 +10,4 @@",
-    " keep",
-    "-old",
-    "+new",
-    "+more",
-    " end",
-    "\\ No newline at end of file",
-    "-- ",
-    "2.43.0",
-    "",
-  ].join("\n")
-  expect(commitOf(sample)).toEqual({
-    author: "A Person",
-    body: "Body text.\n\nTrailer: yes",
-    date: "Sun, 20 Dec 2026 08:26:34 +0000",
-    subject: "fix: one line",
-  })
-  expect(diffOf(sample)).toEqual([
-    {
-      additions: 2,
-      deletions: 1,
-      hunks: [
-        {
-          header: "@@ -10,3 +10,4 @@",
-          lines: [
-            { kind: "context", new: 10, old: 10, text: "keep" },
-            { kind: "del", old: 11, text: "old" },
-            { kind: "add", new: 11, text: "new" },
-            { kind: "add", new: 12, text: "more" },
-            { kind: "context", new: 13, old: 12, text: "end" },
-          ],
-        },
-      ],
-      path: "a.ts",
-    },
-  ])
-  const stored = Object.entries(patches).filter(([name]) =>
-    name.endsWith(".patch"),
+const missingFields = (bug: UpstreamBug) =>
+  issueFormOf(bug)
+    ?.fields.filter((field) => field.required && !field.value)
+    .map((field) => field.label)
+
+test("every entry to file fills each required field of its tracker's form", () => {
+  const toFile = upstreamBugs.filter((bug) => bug.status === "to file")
+  expect(toFile.length).toBeGreaterThan(0)
+  expect(
+    Object.fromEntries(toFile.map((bug) => [bug.id, missingFields(bug)])),
+  ).toEqual(Object.fromEntries(toFile.map((bug) => [bug.id, []])))
+  expect(
+    missingFields({
+      ...upstreamBugs.find(
+        (bug) => bug.id === "vue-optional-prop-runtime-type",
+      )!,
+      expected: undefined,
+      id: "vue-without-a-case",
+    }),
+  ).toEqual(["Link to minimal reproduction", "What is expected?"])
+})
+
+test("a form's link fills in the fields it says it does, within GitHub's URL limit", () => {
+  const forms = upstreamBugs.flatMap((bug) =>
+    [issueFormOf(bug), pullRequestOf(bug)].filter((form) => form !== undefined),
   )
-  expect(stored.length).toBeGreaterThan(0)
-  for (const [name, patch] of stored) {
-    const files = diffOf(patch)
-    const [, changed, added, removed] =
-      patch.match(
-        / (\d+) files? changed(?:, (\d+) insertions?\(\+\))?(?:, (\d+) deletions?\(-\))?/,
-      ) ?? []
-    expect([
-      name,
-      files.length,
-      files.reduce((sum, file) => sum + file.additions, 0),
-      files.reduce((sum, file) => sum + file.deletions, 0),
-    ]).toEqual([
-      name,
-      Number(changed),
-      Number(added ?? 0),
-      Number(removed ?? 0),
-    ])
+  expect(
+    forms.some((form) => form.fields.some((field) => !field.prefilled)),
+  ).toBe(true)
+  for (const form of forms) {
+    const values = [...new URL(form.url).searchParams.values()]
+    expect(form.url.length).toBeLessThanOrEqual(8000)
+    for (const field of form.fields) {
+      expect(
+        values.includes(field.value ?? ""),
+        `${form.url}: ${field.label}`,
+      ).toBe(field.prefilled)
+    }
   }
 })
 
-test("a report renders as Markdown without raw HTML", () => {
-  const html = markdownOf(
-    [
-      "Use `<select>`.",
-      "<script>alert(1)</script>",
-      "```vue\n<p>{{ a }}</p>\n```",
-      "| a |\n| - |\n| b |",
-      "See https://example.com.",
-    ].join("\n\n"),
-  )
-  expect(html).not.toContain("<script")
-  expect(html).not.toContain("<select")
-  expect(html).toContain('<code class="language-vue">')
-  expect(html).toContain("<table>")
-  expect(html).toContain('<a href="https://example.com">')
+test("a playground link opens the test case's files", () => {
+  const linked = upstreamBugs.filter((bug) => bug.playground)
+  expect(linked.length).toBeGreaterThan(0)
+  for (const bug of linked) {
+    const link = issueFormOf(bug)
+      ?.fields.map((field) => field.value?.match(/https:\/\/\S+#\S+/)?.[0])
+      .find(Boolean)
+    const hash = new URL(link ?? "https://example.com/").hash.slice(1)
+    const files = Object.fromEntries(
+      caseFiles(bug.id).map(({ code, name }) => [name, code]),
+    )
+    const opened =
+      bug.tracker.kind === "github" && bug.tracker.repo === "vuejs/core"
+        ? JSON.parse(inflateSync(Buffer.from(hash, "base64")).toString())
+        : Object.fromEntries(
+            JSON.parse(
+              gunzipSync(Buffer.from(hash, "base64url")).toString(),
+            ).files.map(
+              ({ contents, name }: { contents: string; name: string }) => [
+                name,
+                contents,
+              ],
+            ),
+          )
+    expect(opened, bug.id).toEqual(files)
+  }
 })
 
 test("the upstream check flags a registry out of step with the repo", () => {
@@ -269,6 +249,18 @@ test("the upstream check flags a registry out of step with the repo", () => {
           tracker: { kind: "github", repo: "vuejs/core" },
           tracks: undefined,
         }),
+        bug({
+          id: "example-r",
+          status: "needs a repro",
+          tracker: { kind: "github", repo: "example/none" },
+          tracks: undefined,
+        }),
+        bug({
+          id: "webkit-s",
+          playground: true,
+          status: "needs a repro",
+          tracks: undefined,
+        }),
       ],
       {
         cases: {
@@ -322,6 +314,8 @@ test("the upstream check flags a registry out of step with the repo", () => {
     "webkit-o: has a pullRequest without its fix: add it as src/upstream/patches/webkit-o.patch, written by git format-patch",
     "webkit-o: has a pullRequest without its description: write it in src/upstream/patches/webkit-o.md",
     "vue-p: src/upstream/patches/vue-p.patch isn't one commit written by git format-patch, whose subject the page takes as the pull request's title: write it with git format-patch -1",
+    "example-r: files on github.com/example/none, which has no form in src/upstream/forms.ts: copy the fields of its issue form or template from its .github/ISSUE_TEMPLATE, or a blank issue if it has none, with the part of the entry that goes in each",
+    "webkit-s: has playground, but its tracker's form in src/upstream/forms.ts has no playground link: link the test case instead, or add the playground's link format to the form",
     "src/upstream/patches/notes.txt: a pull request has a <id>.patch and a <id>.md: rename it, or delete it",
     'src/upstream/patches/orphan-q.patch: no entry in src/upstream/ with the id "orphan-q" has a pullRequest: add one, or delete the file',
     'src/upstream/cases/orphan-e/: no entry in src/upstream/ has the id "orphan-e": add one, or delete the folder',

@@ -1,0 +1,93 @@
+---
+import { Button, Copy } from "opui-css/astro"
+
+type Props = {
+  fields: {
+    label: string
+    prefilled: boolean
+    required: boolean
+    value: string | undefined
+  }[]
+}
+
+const { fields } = Astro.props
+const ids = fields.map(() => Astro.locals.$id("field"))
+---
+
+<dl class="form-fields">
+  {fields.map((field, index) => <div class="form-field">
+    <dt>
+      <span class="form-field-label">{field.label}</span>
+      <span class="form-field-note"
+        >{!field.value
+          ? "Nothing for it yet"
+          : field.prefilled
+            ? "Filled in by the link"
+            : "Paste it"}</span
+      >
+    </dt>
+    <dd>
+      {field.value && <Copy id={ids[index]}>
+        <pre>{field.value}</pre>
+        <Button
+          command="--copy"
+          commandfor={ids[index]}
+          size="small"
+          variant="tonal"
+          >Copy</Button
+        >
+      </Copy>}
+    </dd>
+  </div>)}
+</dl>
+
+<style>
+  .form-fields {
+    display: grid;
+    gap: var(--size-4);
+    margin: 0;
+  }
+
+  .form-field {
+    display: grid;
+    gap: var(--size-2);
+
+    dt {
+      align-items: baseline;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--size-2);
+    }
+
+    dd {
+      margin: 0;
+    }
+
+    :global(.ui-copy) {
+      align-items: start;
+      display: grid;
+      gap: var(--size-2);
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    pre {
+      background: var(--ui-surface-tonal);
+      border-radius: var(--ui-radius);
+      font-size: var(--font-size-0);
+      margin: 0;
+      max-block-size: 20rem;
+      overflow: auto;
+      padding: var(--size-2) var(--size-3);
+      white-space: pre-wrap;
+    }
+  }
+
+  .form-field-label {
+    font-weight: var(--font-weight-6);
+  }
+
+  .form-field-note {
+    color: var(--ui-text-subtle);
+    font-size: var(--font-size-0);
+  }
+</style>

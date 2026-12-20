@@ -31,11 +31,7 @@ export const astro = [
       'Spread on an element, `{ multiple: true }` renders as `multiple="true"`. Astro writes a bare attribute for a true value only for the boolean attributes in its `htmlBooleanAttributes` list, and `multiple`, a boolean attribute of `input` and `select`, isn\'t in it.',
     title:
       'A true multiple attribute renders as multiple="true" instead of a bare attribute',
-    tracker: {
-      kind: "github",
-      newIssue: "https://github.com/withastro/astro/issues/new/choose",
-      repo: "withastro/astro",
-    },
+    tracker: { kind: "github", repo: "withastro/astro" },
     tracks: {
       test: 'Astro writes multiple="true" for a true boolean attribute it doesn\'t list',
     },
@@ -122,11 +118,7 @@ export const astro = [
       "On the first request after `astro dev` starts, the CSS collector calls `ensureModulesLoaded(env, mod)` on the page module. It walks `mod.importedModules` recursively and `fetchModule()`s every module it reaches that has no `transformResult` yet. Vite adds a module graph edge from `file.ext?raw` to `file.ext`, so `ensureModulesLoaded` follows a `?raw` import into the file itself, compiles it as a module, and then everything that file imports. `collectCSSWithOrder`, in the same file, already stops at `?raw`.",
     title:
       "Dev: first request compiles every module behind `?raw` imports (`ensureModulesLoaded` follows the edge `collectCSSWithOrder` skips)",
-    tracker: {
-      kind: "github",
-      newIssue: "https://github.com/withastro/astro/issues/new/choose",
-      repo: "withastro/astro",
-    },
+    tracker: { kind: "github", repo: "withastro/astro" },
     tracks: {
       test: "Astro's dev CSS collector compiles the files behind ?raw imports",
     },

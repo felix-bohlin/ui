@@ -8,6 +8,7 @@ export const vue = [
     impact:
       "A component whose root is another component keeps a tooltip, a label or a state attribute after the parent has removed it.",
     issues: [],
+    playground: true,
     project: "Vue",
     search: [
       "fallthrough attrs not removed",
@@ -16,19 +17,12 @@ export const vue = [
     ],
     seenIn: "vue 3.5.46; still in 3.5.47, the latest release",
     status: "to file",
-    steps: [
-      "Open the [Vue SFC Playground](https://play.vuejs.org/) and add the test case's three files.",
-      'Click "Remove the title" and inspect the span.',
-    ],
+    steps: ['Click "Remove the title" and inspect the span.'],
     summary:
       '`Outer`\'s root is the component `Inner`, so the attributes passed to `Outer` fall through to `Inner`\'s root `<span>`. When the parent\'s attributes go from `{ title: "Hint" }` to `{}`, the span keeps `title="Hint"`. Going from two attributes to one removes the other as it should: only removing the last one leaves the old ones in place.',
     title:
       "Fallthrough attributes stay on a nested component's root once the parent removes the last of them",
-    tracker: {
-      kind: "github",
-      newIssue: "https://new-issue.vuejs.org/?repo=vuejs/core",
-      repo: "vuejs/core",
-    },
+    tracker: { kind: "github", repo: "vuejs/core" },
     tracks: {
       test: "Vue keeps the attributes a component passed through to a component root once they are all removed",
     },
@@ -45,6 +39,7 @@ export const vue = [
     impact:
       "A component library that types its optional props `T | undefined`, as the element types of `@vue/runtime-dom` do, so that a wrapper can pass on a prop that may be `undefined` with `exactOptionalPropertyTypes`, loses the development warning for a value of the wrong type on every one of them.",
     issues: [],
+    playground: true,
     project: "Vue",
     pullRequest: {
       base: "main",
@@ -60,17 +55,12 @@ export const vue = [
       "vue 3.5.46; still on the main and minor branches, which have no case for `TSUndefinedKeyword`",
     status: "to file",
     steps: [
-      "Open the [Vue SFC Playground](https://play.vuejs.org/) and add the test case's two files.",
       'Open the console, and compare with `size?: "small" | "large"` in `Child.vue`.',
     ],
     summary:
       '`defineProps<{ size?: "small" | "large" | undefined }>()` compiles to `size: { type: null, required: false }`, where `size?: "small" | "large"` compiles to `type: String`. The compiler infers no runtime type for `undefined` and gives up on the whole union, so a number passed to `size` gets no warning in development. With `boolean | undefined` it keeps `Boolean` and adds `skipCheck: true`.',
     title: "An optional prop typed T | undefined gets no runtime type check",
-    tracker: {
-      kind: "github",
-      newIssue: "https://new-issue.vuejs.org/?repo=vuejs/core",
-      repo: "vuejs/core",
-    },
+    tracker: { kind: "github", repo: "vuejs/core" },
     tracks: {
       test: "Vue's compiler gives an optional prop whose type takes undefined no runtime type",
     },
@@ -181,11 +171,7 @@ export const vue = [
     summary:
       "The element types in `@vue/runtime-dom` have no `popover`, `popovertarget` or `popovertargetaction`, the popover API, or `command` and `commandfor`, the invoker commands, which every engine ships. A template that uses them fails to type-check where the attributes of HTML elements are checked.",
     title: "Element types lack the popover and invoker command attributes",
-    tracker: {
-      kind: "github",
-      newIssue: "https://new-issue.vuejs.org/?repo=vuejs/core",
-      repo: "vuejs/core",
-    },
+    tracker: { kind: "github", repo: "vuejs/core" },
     tracks: {
       test: "@vue/runtime-dom doesn't type the invoker command and popover attributes",
     },

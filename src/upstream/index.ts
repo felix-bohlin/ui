@@ -2,11 +2,12 @@ import { astro } from "./astro"
 import { patchSubject } from "./check"
 import { chromium } from "./chromium"
 import { firefox } from "./firefox"
+import { commentForm, formOf } from "./forms"
+import type { Form, Parts } from "./forms"
 import { lightningcss } from "./lightningcss"
 import { nunjucks } from "./nunjucks"
 import { parse5 } from "./parse5"
 import { react } from "./react"
-import { commitOf, diffOf } from "./render"
 import { svelte } from "./svelte"
 import type { Tracker, UpstreamBug } from "./types"
 import { vue } from "./vue"
@@ -85,30 +86,6 @@ export const patches = Object.fromEntries(
   ]),
 )
 
-export const pullRequestOf = ({ id, pullRequest, tracker }: UpstreamBug) => {
-  const patch = patches[`${id}.patch`]
-  const body = patches[`${id}.md`]
-  if (!pullRequest || tracker.kind !== "github" || !patch || !body) return
-  return {
-    ...pullRequest,
-    body,
-    commands: [
-      `git fetch https://github.com/${tracker.repo} ${pullRequest.base}`,
-      `git switch -c ${id} FETCH_HEAD`,
-      `git am ${id}.patch`,
-      pullRequest.test,
-      `git push -u origin ${id}`,
-    ].join("\n"),
-    commit: commitOf(patch),
-    files: diffOf(patch),
-    fork: `https://github.com/${tracker.repo}/fork`,
-    name: `${id}.patch`,
-    patch,
-    repo: tracker.repo,
-    title: patchSubject(patch),
-  }
-}
-
 export const pageCase = (id: string) =>
   caseFiles(id).find((file) => file.name === "index.html")
 
@@ -119,18 +96,23 @@ const fence = (code: string, language: string) => {
   return `${ticks}${language}\n${code.trimEnd()}\n${ticks}`
 }
 
-export const reportOf = (bug: UpstreamBug) => {
-  const files = caseFiles(bug.id)
-  return [
+const testCaseOf = (files: ReturnType<typeof caseFiles>) =>
+  (files.length === 1
+    ? [`**Test case**\n\n${fence(files[0].code, files[0].language)}`]
+    : files.map(
+        (file) =>
+          `**Test case: \`${file.name}\`**\n\n${fence(file.code, file.language)}`,
+      )
+  ).join("\n\n") || undefined
+
+const stepsOf = (bug: UpstreamBug) =>
+  bug.steps?.map((step, index) => `${index + 1}. ${step}`).join("\n")
+
+const reportOf = (bug: UpstreamBug) =>
+  [
     bug.comment ?? bug.summary,
-    ...(files.length === 1
-      ? [`**Test case**\n\n${fence(files[0].code, files[0].language)}`]
-      : files.map(
-          (file) =>
-            `**Test case: \`${file.name}\`**\n\n${fence(file.code, file.language)}`,
-        )),
-    bug.steps &&
-      `**Steps to reproduce**\n\n${bug.steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}`,
+    testCaseOf(caseFiles(bug.id)),
+    bug.steps && `**Steps to reproduce**\n\n${stepsOf(bug)}`,
     bug.expected && `**Expected result:** ${bug.expected}`,
     bug.actual && `**Actual result:** ${bug.actual}`,
     `**Seen in:** ${bug.seenIn}.`,
@@ -138,38 +120,121 @@ export const reportOf = (bug: UpstreamBug) => {
   ]
     .filter(Boolean)
     .join("\n\n")
-}
 
 const MAX_URL = 8000
 
 const withQuery = (base: string, query: Record<string, string>) =>
   `${base}?${new URLSearchParams(query)}`
 
-export const fileUrlOf = (bug: UpstreamBug) => {
-  const { tracker } = bug
-  if (tracker.kind === "github" && tracker.newIssue) return tracker.newIssue
-  if (tracker.kind === "chromium")
-    return "https://issues.chromium.org/issues/new"
-  const [base, query, body] =
-    tracker.kind === "github"
-      ? ([
-          `https://github.com/${tracker.repo}/issues/new`,
-          { title: bug.title },
-          "body",
-        ] as const)
-      : ([
-          tracker.kind === "bugzilla"
-            ? "https://bugzilla.mozilla.org/enter_bug.cgi"
-            : "https://bugs.webkit.org/enter_bug.cgi",
-          {
-            component: tracker.component,
-            product: tracker.kind === "bugzilla" ? "Core" : "WebKit",
-            short_desc: bug.title,
-          },
-          "comment",
-        ] as const)
-  const full = withQuery(base, { ...query, [body]: reportOf(bug) })
-  return full.length <= MAX_URL ? full : withQuery(base, query)
+const REPO = "felix-bohlin/ui"
+
+const partsOf = (bug: UpstreamBug, form: Form): Parts => {
+  const files = caseFiles(bug.id)
+  return {
+    actual: bug.actual,
+    description: bug.comment ?? bug.summary,
+    expected: bug.expected,
+    fix: bug.comment ? undefined : bug.fix,
+    impact: bug.impact,
+    link: !files.length
+      ? undefined
+      : bug.playground && form.playground
+        ? form.playground(files, bug.title)
+        : `https://github.com/${REPO}/tree/main/src/upstream/cases/${bug.id}`,
+    report: reportOf(bug),
+    seenIn: bug.seenIn,
+    steps: stepsOf(bug),
+    testCase: testCaseOf(files),
+    title: bug.title,
+  }
+}
+
+type Filled = {
+  id?: string
+  label: string
+  required?: boolean
+  value: string | undefined
+}
+
+const filled = ({ name, query, url }: Omit<Form, "fields">, all: Filled[]) => {
+  const fields = all.filter((field) => field.value || field.required)
+  const sent = fields.filter((field) => field.id && field.value)
+  const urlOf = () =>
+    sent.length || query
+      ? withQuery(url, {
+          ...query,
+          ...Object.fromEntries(sent.map((field) => [field.id, field.value])),
+        })
+      : url
+  while (urlOf().length > MAX_URL) {
+    const longest = sent
+      .filter((field) => field.id !== "title")
+      .toSorted((a, b) => (b.value?.length ?? 0) - (a.value?.length ?? 0))[0]
+    if (!longest) break
+    sent.splice(sent.indexOf(longest), 1)
+  }
+  return {
+    fields: fields.map((field) => ({
+      label: field.label,
+      prefilled: sent.includes(field),
+      required: Boolean(field.required),
+      value: field.value,
+    })),
+    name,
+    url: urlOf(),
+  }
+}
+
+export const issueFormOf = (bug: UpstreamBug) => {
+  if (bug.status === "filed" || bug.status === "fixed upstream") return
+  const form =
+    bug.status === "to comment on"
+      ? commentForm(bug.issues[0].href)
+      : formOf(bug.tracker)
+  if (!form) return
+  const parts = partsOf(bug, form)
+  return filled(
+    form,
+    form.fields.map((field) => ({ ...field, value: field.value(parts) })),
+  )
+}
+
+export const pullRequestOf = ({ id, pullRequest, tracker }: UpstreamBug) => {
+  const patch = patches[`${id}.patch`]
+  const body = patches[`${id}.md`]
+  if (!pullRequest || tracker.kind !== "github" || !patch || !body) return
+  const [owner] = REPO.split("/")
+  const [, name] = tracker.repo.split("/")
+  return {
+    ...filled(
+      {
+        name: "Pull request",
+        query: { expand: "1" },
+        url: `https://github.com/${tracker.repo}/compare/${pullRequest.base}...${owner}:${name}:${id}`,
+      },
+      [
+        {
+          id: "title",
+          label: "Title",
+          required: true,
+          value: patchSubject(patch),
+        },
+        { id: "body", label: "Description", required: true, value: body },
+      ],
+    ),
+    base: pullRequest.base,
+    commands: [
+      `git fetch https://github.com/${tracker.repo} ${pullRequest.base}`,
+      `git switch -c ${id} FETCH_HEAD`,
+      `git am ${id}.patch`,
+      "git commit --amend --reset-author --no-edit",
+      pullRequest.test,
+      `git push -u origin ${id}`,
+    ].join("\n"),
+    file: `${id}.patch`,
+    fork: `https://github.com/${tracker.repo}/fork`,
+    patch,
+  }
 }
 
 export const searchUrlOf = (tracker: Tracker, term: string) =>

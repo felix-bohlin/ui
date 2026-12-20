@@ -59,11 +59,7 @@ export const react = [
       "When an element's `style` prop goes from an object to `undefined`, React clears each property and leaves an empty `style` attribute. Solid, Svelte and Vue remove the attribute. `setValueForStyles` in react-dom has no `removeAttribute` path.",
     title:
       "Setting the style prop to undefined leaves an empty style attribute",
-    tracker: {
-      kind: "github",
-      newIssue: "https://github.com/facebook/react/issues/new/choose",
-      repo: "facebook/react",
-    },
+    tracker: { kind: "github", repo: "facebook/react" },
     tracks: {
       test: "React leaves an empty style attribute when the style prop goes from an object to undefined",
     },
@@ -90,12 +86,7 @@ export const react = [
     summary:
       "`@types/react` has no `selectedcontent` in `JSX.IntrinsicElements`, so `<selectedcontent />`, the element a customizable select shows the chosen option in, doesn't type-check. DefinitelyTyped takes a pull request more readily than an issue.",
     title: "@types/react: add <selectedcontent> to JSX.IntrinsicElements",
-    tracker: {
-      kind: "github",
-      newIssue:
-        "https://github.com/DefinitelyTyped/DefinitelyTyped/issues/new/choose",
-      repo: "DefinitelyTyped/DefinitelyTyped",
-    },
+    tracker: { kind: "github", repo: "DefinitelyTyped/DefinitelyTyped" },
     tracks: { test: "@types/react doesn't type <selectedcontent>" },
     workaround:
       "The `selectedcontent` entry in `packages/opui/react/elements.ts` declares it.",

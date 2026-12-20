@@ -15,6 +15,7 @@ export const svelte = [
         note: "related, about `value={0}`",
       },
     ],
+    playground: true,
     project: "Svelte",
     search: [
       "progress value undefined",
@@ -23,19 +24,12 @@ export const svelte = [
     ],
     seenIn: "svelte 5.59.1; still in 5.60.2, the latest release",
     status: "to file",
-    steps: [
-      "Open the [Svelte Playground](https://svelte.dev/playground) and replace `App.svelte` with the test case.",
-      "Click Unset the value and read the line below it.",
-    ],
+    steps: ["Click Unset the value and read the line below it."],
     summary:
       'Setting a `<progress>` element\'s `value` to `undefined` writes `value="0"` instead of removing the attribute. Svelte treats `<progress>` like an `<input>`: `set_value` writes `""` to the `value` property, and the spread path removes the attribute and then writes `""` too, which reads as 0.',
     title:
       'progress value={undefined} writes value="0" instead of removing the attribute',
-    tracker: {
-      kind: "github",
-      newIssue: "https://github.com/sveltejs/svelte/issues/new/choose",
-      repo: "sveltejs/svelte",
-    },
+    tracker: { kind: "github", repo: "sveltejs/svelte" },
     tracks: {
       test: "Svelte writes an empty value to a <progress> whose value becomes undefined, with or without a spread, which reads as 0",
     },

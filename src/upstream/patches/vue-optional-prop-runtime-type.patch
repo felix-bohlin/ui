@@ -1,6 +1,6 @@
-From c0d45cd519ebeed0c63ea7c674f52a282555926b Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 08:26:34 +0000
+From ce999b4718c5bb7de644862dfe11abac57635544 Mon Sep 17 00:00:00 2001
+From: opui-css <noreply@example.com>
+Date: Sun, 20 Dec 2026 11:35:32 +0000
 Subject: [PATCH] fix(compiler-sfc): ignore undefined in runtime type of
  optional props
 
@@ -11,9 +11,6 @@ type. Vue never validates an optional prop whose value is undefined,
 so `undefined` is now left out of an optional prop's union and the
 prop keeps its runtime type. A required prop that takes undefined
 still skips the check.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01VBY2R1EL7KCxMrBwoCbxS5
 ---
  .../compileScript/defineProps.spec.ts         | 17 ++++++++++++++
  .../compileScript/resolveType.spec.ts         | 23 +++++++++++++++++++

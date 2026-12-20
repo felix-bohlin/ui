@@ -114,6 +114,12 @@ import "./styles/main.css"`}
       state, like an unbound input, and <code>@update:model-value</code> never
       fires: listen for the native <code>@change</code> instead.
     </p>
+    <p>
+      A prop or attribute you pass as <code>null</code> or
+      <code>undefined</code> counts as not passed, so it never removes an
+      attribute the component sets: <code>{'<List :role="null">'}</code> keeps
+      <code>role="list"</code>. Pass another value to change it.
+    </p>
   </section>
 
   <section id="element">

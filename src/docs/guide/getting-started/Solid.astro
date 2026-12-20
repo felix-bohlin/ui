@@ -92,6 +92,12 @@ import "./styles/main.css"`}
       field to it, and bind it like any input. For a hint, set the control's
       <code>aria-describedby</code> to <code>&lt;id&gt;-end-text</code>.
     </p>
+    <p>
+      A prop you pass as <code>undefined</code> or <code>null</code> counts as
+      not passed, so it never removes an attribute the component sets:
+      <code>{"<List role={undefined}>"}</code> keeps <code>role="list"</code>.
+      Pass another value to change it.
+    </p>
   </section>
 
   <section id="element">

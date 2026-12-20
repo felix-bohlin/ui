@@ -3,6 +3,7 @@
 import "../../elements/toaster.js"
 import { defined } from "../attrs"
 import { cx } from "../cx"
+import { useHydrated, useListener } from "../react"
 import { DEV, warnMissingId } from "../dev"
 import type { Props } from "./types.react"
 
@@ -13,10 +14,13 @@ export default function Toaster({
   duration,
   id,
   limit,
+  onDismiss,
+  ref,
   side,
   ...rest
 }: Props) {
   if (DEV) warnMissingId("Toaster", id)
+  const rootRef = useHydrated(useListener(ref, "dismiss", onDismiss))
 
   return (
     <opui-toaster
@@ -31,6 +35,8 @@ export default function Toaster({
       id={id}
       limit={limit}
       role="region"
+      data-hydrating=""
+      ref={rootRef}
       {...defined(rest)}
     >
       <ol

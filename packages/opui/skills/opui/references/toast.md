@@ -9,7 +9,7 @@ Short messages that confirm an action and dismiss themselves.
 
 ### Parts
 
-- `opui-toaster.ui-toaster` (root): The `<opui-toaster>` custom element, a `role="region"` landmark with `display: contents`. A button with `commandfor` and `command="--toast"` shows a toast with its `data-toast` text and `data-toast-severity`, and `toast(message, { action, duration, severity })` or `toast.success(message)` does it from a script, where `action` takes a `label` and an `onClick`, and `toaster` takes the id or the element of the toaster to show it in.
+- `opui-toaster.ui-toaster` (root): The `<opui-toaster>` custom element, a `role="region"` landmark with `display: contents`. A button with `commandfor` and `command="--toast"` shows a toast with its `data-toast` text and `data-toast-severity`, and `toast(message, { action, duration, severity })` or `toast.success(message)` does it from a script, where `action` takes a `label` and an `onClick`, and `toaster` takes the id or the element of the toaster to show it in. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, `--toast` buttons, Close and Esc do nothing.
 - `<ol popover="manual">`: The stack of toasts, a manual popover at the block end and the inline end of the viewport unless `side` and `align` move it. It opens with the first toast and closes after the last.
 - `<li>`: A toast, a `Callout` with the severity class, its icon (an empty `svg` that `--_icon-image` masks), the message in `.ui-content`, an action `Button` when it has an `action`, and a close `Button`. The element adds it, and on dismiss makes it `inert`, fades it out and closes its gap before it removes it.
 - `<div role="status">`: The polite live region that announces each toast but a critical one, visually hidden with `.ui-sr-only` and outside the popover, so it's always in the page.
@@ -17,6 +17,7 @@ Short messages that confirm an action and dismiss themselves.
 
 ### Props and modifiers
 
+- `@dismiss` (Vue): `(event: Event) => void`. Called as each toast goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. `event.target` is the toast's `<li>`.
 - `align`: `"center"` (`.ui-align-center`), `"end"` (default), `"start"` (`.ui-align-start`). Where the toasts sit along their side of the viewport.
 - `aria-label` (HTML, Nunjucks and Vue): `string`, `[aria-label]`. The accessible name of the toaster's region. Give it one, or `aria-labelledby`.
 - `aria-label` (Astro, React, Solid and Svelte): `string`. The accessible name of the toaster's region. The types require it, or `aria-labelledby`.
@@ -25,13 +26,16 @@ Short messages that confirm an action and dismiss themselves.
 - `duration`: `number`, `[duration]`, default `5000`. How long a toast stays, in milliseconds, while the pointer and focus are elsewhere. A toast with an action stays twice as long, and `Infinity` keeps a toast until it's closed.
 - `id`: `string`. The id the buttons point at with `commandfor`. Required.
 - `limit`: `number`, `[limit]`, default `3`. The most toasts shown at once. Past it, the oldest is dismissed, unless it holds focus.
+- `ondismiss` (Svelte): `(event: Event) => void`. Called as each toast goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. `event.target` is the toast's `<li>`.
+- `onDismiss` (React and Solid): `(event: Event) => void`. Called as each toast goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. `event.target` is the toast's `<li>`.
 - `side`: `"block-end"` (default), `"block-start"` (`.ui-block-start`). The side of the viewport the toasts sit on.
 
 ### Element
 
 - `<opui-toaster>`, defined by `opui-css/elements/toaster.js`:
   - `alert`: The `<div role="alert">` that announces critical toasts, or `null`. Read-only.
-  - `dismiss(toast)`: Dismisses a toast: makes it `inert`, moves focus that was in it to the next toast, fades it out and removes it. Returns a promise that resolves once it's gone.
+  - `dismiss` event: Fires on a toast's `<li>` as it goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. It bubbles to the toaster.
+  - `dismiss(toast)`: Dismisses a toast: makes it `inert`, moves focus that was in it to the next toast, fires `dismiss` on it, fades it out and removes it. Returns a promise that resolves once it's gone.
   - `list`: The `<ol>` that holds the toasts, or `null`. Read-only.
   - `show(message, options)`: Shows a toast and announces it, with the `action`, `duration` and `severity` options of `toast()`. Returns the toast's `<li>`, or `null` without a list.
   - `status`: The `<div role="status">` that announces the other toasts, or `null`. Read-only.
@@ -39,8 +43,8 @@ Short messages that confirm an action and dismiss themselves.
 ### Notes
 
 - HTML: Put an `<ol popover="manual">`, a `<div class="ui-sr-only" role="status">` and a `<div class="ui-sr-only" role="alert">` in `<opui-toaster class="ui-toaster" role="region">` with an id and an `aria-label`, and import `opui-css/elements/toaster.js`.
-- Astro: Attributes that aren't props go to the root `<opui-toaster>`. The component loads `opui-css/elements/toaster.js`, which exports `toast()` for a client script.
-- Nunjucks: Attributes that aren't props go to the root `<opui-toaster>`. Load `opui-css/elements/toaster.js` on the page: it shows the toasts and exports `toast()` for a client script.
+- Astro: Attributes that aren't props go to the root `<opui-toaster>`. The component loads `opui-css/elements/toaster.js`, which exports `toast()` for a client script. Listen for `dismiss` in a client script.
+- Nunjucks: Attributes that aren't props go to the root `<opui-toaster>`. Load `opui-css/elements/toaster.js` on the page: it shows the toasts and exports `toast()` for a client script. Listen for `dismiss` in a client script.
 - React: Attributes that aren't props go to the root `<opui-toaster>`. Toasts show once `opui-css/elements/toaster.js` runs, which the component loads once it mounts and `toast()` brings with your code. `opui-css/react` exports `toast()` next to `Toaster`.
 - Solid: Attributes that aren't props go to the root `<opui-toaster>`. Toasts show as soon as the component's code loads, which imports `opui-css/elements/toaster.js`. `opui-css/solid` exports `toast()` next to `Toaster`.
 - Svelte: Attributes that aren't props go to the root `<opui-toaster>`. Toasts show as soon as the component's code loads, which imports `opui-css/elements/toaster.js`. `opui-css/svelte` exports `toast()` next to `Toaster`.

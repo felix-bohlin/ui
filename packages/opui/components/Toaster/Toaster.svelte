@@ -1,6 +1,7 @@
 <script lang="ts">
   import "../../elements/toaster.js"
   import { untrack } from "svelte"
+  import { hydrated } from "../svelte"
   import { DEV, warnMissingId } from "../dev"
   import { defined } from "../attrs"
   import type { Props } from "./types.svelte"
@@ -31,6 +32,8 @@
   {id}
   {limit}
   role="region"
+  data-hydrating=""
+  {@attach hydrated}
   {...defined(rest)}
 >
   <ol popover="manual"></ol>

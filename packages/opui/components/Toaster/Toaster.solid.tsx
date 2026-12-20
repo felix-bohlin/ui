@@ -3,6 +3,7 @@ import { omit, untrack } from "solid-js"
 import "../../elements/toaster.js"
 import { defined } from "../attrs"
 import { DEV, warnMissingId } from "../dev"
+import { hydrated, hydrating } from "../solid"
 import type { Props } from "./types.solid"
 
 export default function Toaster(props: Props) {
@@ -14,6 +15,7 @@ export default function Toaster(props: Props) {
     "duration",
     "id",
     "limit",
+    "ref",
     "side",
   )
   if (DEV)
@@ -34,6 +36,8 @@ export default function Toaster(props: Props) {
       id={props.id}
       limit={props.limit}
       role="region"
+      {...hydrating()}
+      ref={[props.ref, hydrated]}
       {...defined(rest)}
     >
       <ol popover="manual" />

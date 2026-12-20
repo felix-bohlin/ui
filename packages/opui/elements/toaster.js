@@ -41,7 +41,12 @@ export class ToasterElement extends Base {
     this.addEventListener(
       "command",
       (event) => {
-        if (event.command !== "--toast") return
+        if (
+          event.command !== "--toast" ||
+          this.hasAttribute("data-hydrating")
+        ) {
+          return
+        }
         const { toast, toastSeverity } = event.source?.dataset ?? {}
         if (toast) this.show(toast, { severity: toastSeverity })
       },
@@ -50,6 +55,7 @@ export class ToasterElement extends Base {
     this.addEventListener(
       "click",
       (event) => {
+        if (this.hasAttribute("data-hydrating")) return
         const item = event.target.closest?.("li")
         if (item && event.target.closest("button") && !event.defaultPrevented) {
           this.dismiss(item)
@@ -60,6 +66,7 @@ export class ToasterElement extends Base {
     this.addEventListener(
       "keydown",
       (event) => {
+        if (this.hasAttribute("data-hydrating")) return
         const item = event.target.closest?.("li")
         if (event.key === "Escape" && item && this.list?.contains(item)) {
           this.dismiss(item)
@@ -201,6 +208,8 @@ export class ToasterElement extends Base {
       }
     })
     this.#leaving.set(item, left)
+    const event = new Event("dismiss", { bubbles: true })
+    item.dispatchEvent(event)
     return left
   }
 

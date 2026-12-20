@@ -64,6 +64,7 @@ declare module "@solidjs/web/jsx-runtime" {
         "close-label"?: string | RemoveAttribute
         duration?: number | RemoveAttribute
         limit?: number | RemoveAttribute
+        onDismiss?: EventHandlerUnion<HTMLElement, Event> | undefined
       }
     }
   }

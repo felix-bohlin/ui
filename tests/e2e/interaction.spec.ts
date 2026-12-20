@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 import type { CDPSession, Locator, Page } from "@playwright/test"
+import type { ToasterElement } from "../../packages/opui/elements/toaster.js"
 import { PACKAGE_FRAMEWORK_IDS } from "../../src/utils/framework"
 import { failsIn } from "../expectations"
 import {
@@ -4178,6 +4179,68 @@ interaction(
     await page.keyboard.press("Escape")
     await expect(toasts).toHaveCount(0)
     await expect(save).toBeFocused()
+  },
+)
+
+interaction(
+  "toast",
+  "Basics",
+  "a toast fires dismiss once as it goes, from Close, Esc, a timeout, dismiss() and the limit, and it bubbles to the toaster",
+  async ({ page, root }) => {
+    const toaster = root.locator("opui-toaster")
+    const toasts = toaster.locator("li")
+    const show = (message: string, duration?: number) =>
+      toaster.evaluate(
+        (element: ToasterElement, [message, duration]) =>
+          element.show(message, duration === undefined ? {} : { duration }),
+        [message, duration] as const,
+      )
+    const dismissed = () =>
+      toaster.evaluate((element) =>
+        (element.getAttribute("data-dismissed") ?? "").split(",").slice(1),
+      )
+
+    await page.waitForFunction(() => customElements.get("opui-toaster"))
+    await toaster.evaluate((element) => {
+      element.setAttribute("data-dismissed", "")
+      element.addEventListener("dismiss", (event) => {
+        const item = event.target as HTMLElement
+        element.setAttribute(
+          "data-dismissed",
+          `${element.getAttribute("data-dismissed")},${item.localName} ${item.textContent}`,
+        )
+      })
+    })
+
+    await show("Closed")
+    await toasts.getByRole("button", { name: "Close" }).click()
+    await expect(toasts).toHaveCount(0)
+    await show("Escaped")
+    await toasts.getByRole("button", { name: "Close" }).focus()
+    await page.keyboard.press("Escape")
+    await expect(toasts).toHaveCount(0)
+    await page.mouse.move(0, 0)
+    await show("Timed out", 200)
+    await expect(toasts).toHaveCount(0, { timeout: 2000 })
+    await show("Called")
+    await toaster.evaluate((element: ToasterElement) => {
+      const item = element.list!.lastElementChild as HTMLLIElement
+      void element.dismiss(item)
+      void element.dismiss(item)
+    })
+    await expect(toasts).toHaveCount(0)
+    for (const message of ["Oldest", "Second", "Third", "Fourth"]) {
+      await show(message)
+    }
+    await expect(toasts).toHaveCount(3)
+
+    expect(await dismissed()).toEqual([
+      "li Closed",
+      "li Escaped",
+      "li Timed out",
+      "li Called",
+      "li Oldest",
+    ])
   },
 )
 

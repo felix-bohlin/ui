@@ -68,6 +68,7 @@ declare module "svelte/elements" {
       "close-label"?: string | undefined | null
       duration?: number | undefined | null
       limit?: number | undefined | null
+      ondismiss?: EventHandler<Event, HTMLElement> | undefined | null
     }
   }
 }

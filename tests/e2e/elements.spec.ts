@@ -704,7 +704,7 @@ const ELEMENTS: Scenario[] = [
   },
   {
     file: "sortable-table.js",
-    markup: `<opui-sortable-table class="ui-sortable-table" ascending-label="{column} A to Z">
+    markup: `<opui-sortable-table class="ui-sortable-table" ascending-label="{column} A to Z" reorder>
       <table>
         <thead><tr>
           <th data-sort><button type="button">Planet</button></th>
@@ -723,7 +723,7 @@ const ELEMENTS: Scenario[] = [
       await expect(page.locator("th[aria-sort]")).toHaveCount(0)
     },
     selector: "opui-sortable-table",
-    title: "sorts the rows by a header and announces it",
+    title: "sorts by a header, moves the rows with reorder and announces it",
     works: async (page) => {
       const planets = page.locator("tbody td:first-child")
       await page.evaluate(() => {
@@ -754,6 +754,21 @@ const ELEMENTS: Scenario[] = [
         element.sort(element.table!.tHead!.rows[0]!.cells[1]!, "descending")
       })
       await expect(planets).toHaveText(["Jupiter", "Mars", "Earth"])
+      await page.evaluate(() =>
+        document
+          .querySelector("opui-sortable-table")!
+          .removeAttribute("reorder"),
+      )
+      await page.getByRole("button", { name: "Planet" }).click()
+      await expect(
+        page.getByRole("columnheader", { name: "Planet" }),
+      ).toHaveAttribute("aria-sort", "ascending")
+      await expect(planets).toHaveText(["Jupiter", "Mars", "Earth"])
+      await page.evaluate(() =>
+        document
+          .querySelector("opui-sortable-table")!
+          .setAttribute("reorder", ""),
+      )
     },
   },
   {

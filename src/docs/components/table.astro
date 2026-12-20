@@ -164,66 +164,73 @@ export const keywords = ["data table", "grid", "rows", "sort"]
     <Conditional as="p">
       <Fragment slot="components">
         Wrap the table in <code>SortableTable</code> and set
-        <code>sortable</code> on the headers.
+        <code>sortable</code> on the headers. A press on a header sets
+        <code>aria-sort</code>, announces the order and fires a
+        <code>sort</code> event. Set <code>reorder</code> to move the rows as
+        well.
       </Fragment>
       <Fragment slot="html">
         Wrap the table in <code>opui-sortable-table</code> and import
-        <code>opui-css/elements/sortable-table.js</code>.
+        <code>opui-css/elements/sortable-table.js</code>. A press on a header
+        sets <code>aria-sort</code>, announces the order and fires a
+        <code>sort</code> event. Add <code>reorder</code> to move the rows as
+        well.
       </Fragment>
       <Fragment slot="nunjucks">
         Wrap the table in <code>SortableTable</code>, set <code>sortable</code>
         on the headers, and load
-        <code>opui-css/elements/sortable-table.js</code> on the page.
+        <code>opui-css/elements/sortable-table.js</code> on the page. A press on
+        a header sets <code>aria-sort</code>, announces the order and fires a
+        <code>sort</code> event. Set <code>reorder</code> to move the rows as
+        well.
       </Fragment>
     </Conditional>
     <p>
-      Give formatted numbers and dates a <code>data-sort-value</code>. In
-      Chromium the rows slide to their new places, unless motion is reduced or
-      the table has more than 100 rows.
+      With <code>reorder</code>, give formatted numbers and dates a
+      <code>data-sort-value</code>. In Chromium the rows slide to their new
+      places, unless motion is reduced or the table has more than 100 rows.
     </p>
     <AutoExample name="Sortable" />
     <Conditional as="p">
       <Fragment slot="astro">
-        To sort rows you render from data, listen for the <code>sort</code>
-        event in a client script and call <code>preventDefault()</code>, which
-        leaves the rows where they are, then sort the data by
+        To sort rows you render from data, leave <code>reorder</code> off,
+        listen for the <code>sort</code> event in a client script and sort the
+        data by <code>event.detail.column</code> and
+        <code>event.detail.direction</code>.
+      </Fragment>
+      <Fragment slot="html">
+        To sort rows you keep as data, leave <code>reorder</code> off, listen
+        for the <code>sort</code> event and sort the data by
         <code>event.detail.column</code> and <code>event.detail.direction</code
         >.
       </Fragment>
-      <Fragment slot="html">
-        To sort rows you keep as data, listen for the <code>sort</code> event
-        and call <code>preventDefault()</code>, which leaves the rows where they
-        are, then sort the data by <code>event.detail.column</code> and
-        <code>event.detail.direction</code>.
+      <Fragment slot="nunjucks">
+        To sort rows you keep as data, leave <code>reorder</code> off, listen
+        for the <code>sort</code> event in a client script and sort the data by
+        <code>event.detail.column</code> and <code>event.detail.direction</code
+        >.
       </Fragment>
       <Fragment slot="react">
-        Rows that React renders need <code>onSort</code> to call
-        <code>event.preventDefault()</code>, which leaves them where they are.
-        Sort the state by <code>event.detail.column</code> and
-        <code>event.detail.direction</code> instead.
+        Leave <code>reorder</code> off for rows that React renders, and sort the
+        state by <code>event.detail.column</code> and
+        <code>event.detail.direction</code> in <code>onSort</code>.
       </Fragment>
       <Fragment slot="solid">
-        Rows that Solid renders need <code>onSort</code> to call
-        <code>event.preventDefault()</code>, which leaves them where they are.
-        Sort the data by <code>event.detail.column</code> and
-        <code>event.detail.direction</code> instead.
+        Leave <code>reorder</code> off for rows that Solid renders, and sort the
+        data by <code>event.detail.column</code> and
+        <code>event.detail.direction</code> in <code>onSort</code>.
       </Fragment>
       <Fragment slot="svelte">
-        Rows that Svelte renders need <code>onsort</code> to call
-        <code>event.preventDefault()</code>, which leaves them where they are.
-        Sort the state by <code>event.detail.column</code> and
-        <code>event.detail.direction</code> instead.
+        Leave <code>reorder</code> off for rows that Svelte renders, and sort
+        the state by <code>event.detail.column</code> and
+        <code>event.detail.direction</code> in <code>onsort</code>.
       </Fragment>
       <Fragment slot="vue">
-        Rows that Vue renders need a <code>@sort</code> listener that calls
-        <code>event.preventDefault()</code>, which leaves them where they are.
-        Sort the ref by <code>event.detail.column</code> and
-        <code>event.detail.direction</code> instead.
+        Leave <code>reorder</code> off for rows that Vue renders, and sort the
+        ref by <code>event.detail.column</code> and
+        <code>event.detail.direction</code> in a <code>@sort</code> listener.
       </Fragment>
     </Conditional>
-    <p>
-      The header still gets <code>aria-sort</code>, and the order is announced.
-    </p>
     <AutoExample name="SortableData" />
   </section>
 

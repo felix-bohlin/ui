@@ -11,7 +11,7 @@
   } from "opui-css/svelte"
 </script>
 
-<SortableTable>
+<SortableTable reorder>
   <Table>
     <TableCaption>Planets</TableCaption>
     <TableHead>

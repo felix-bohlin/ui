@@ -11,7 +11,7 @@ export default {
     },
     {
       description:
-        "On a sortable header's button, sorts the rows by that column, ascending first, then the other way.",
+        "On a sortable header's button, sorts by that column, ascending first, then the other way, and with `reorder` moves the rows.",
       keys: ["Enter", "Space"],
     },
     {

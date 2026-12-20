@@ -39,10 +39,10 @@ describe("cleanRender", () => {
   test("writes attribute values canonically and keeps boolean ones bare", () => {
     expect(
       clean(
-        '<img alt src="/a.png?w=1&amp;h=2"><input disabled data-select-all title="a &quot;b&quot; > c&#10;d">',
+        '<img alt src="/a.png?w=1&amp;h=2"><input disabled data-select-all title="a &quot;b&quot; > c&#10;d"><opui-sortable-table reorder="" label=""></opui-sortable-table>',
       ),
     ).toBe(
-      '<img alt="" src="/a.png?w=1&h=2">\n<input disabled data-select-all title="a &quot;b&quot; > c\nd">',
+      '<img alt="" src="/a.png?w=1&h=2">\n<input disabled data-select-all title="a &quot;b&quot; > c\nd">\n<opui-sortable-table reorder label></opui-sortable-table>',
     )
   })
 

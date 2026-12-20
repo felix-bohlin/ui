@@ -59,6 +59,7 @@ declare module "react" {
       > & {
         "ascending-label"?: string | undefined
         "descending-label"?: string | undefined
+        reorder?: "" | boolean | undefined
       }
       "opui-step-button": DetailedHTMLProps<
         HTMLAttributes<HTMLElement>,

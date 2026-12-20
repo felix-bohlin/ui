@@ -3,7 +3,7 @@ import "../../elements/sortable-table.js"
 import { vHydrated } from "../vue"
 import type { Props, Emits, Slots } from "./types.vue-props"
 
-const { ascendingLabel, descendingLabel } = defineProps<Props>()
+const { ascendingLabel, descendingLabel, reorder } = defineProps<Props>()
 defineSlots<Slots>()
 const emit = defineEmits<Emits>()
 </script>
@@ -13,6 +13,7 @@ const emit = defineEmits<Emits>()
     :ascending-label="ascendingLabel"
     class="ui-sortable-table"
     :descending-label="descendingLabel"
+    :reorder="reorder ? '' : undefined"
     @sort="emit('sort', $event)"
     data-hydrating=""
     v-hydrated

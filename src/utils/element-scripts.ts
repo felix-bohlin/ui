@@ -80,11 +80,11 @@ export const scripts = [
     tip: "Checks or clears a group from one checkbox.",
   },
   {
-    does: "Sorts the rows by a column",
+    does: "Sorts a table by a column",
     file: "elements/sortable-table.js",
     href: "/components/table#sorting",
     label: "Sortable table",
-    tip: "Sorts the rows by a column.",
+    tip: "Sorts a table by a column.",
   },
   {
     does: "Steps a number input's value with its button",

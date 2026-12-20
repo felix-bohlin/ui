@@ -1624,11 +1624,11 @@ export const components = {
     slots: [],
   },
   SortableTable: {
-    added: ["ascendingLabel", "descendingLabel"],
+    added: ["ascendingLabel", "descendingLabel", "reorder"],
     depths: {},
     folder: "SortableTable",
     keepsNone: ["class"],
-    props: ["ascendingLabel", "class", "descendingLabel"],
+    props: ["ascendingLabel", "class", "descendingLabel", "reorder"],
     removed: [],
     slots: [],
   },
@@ -2315,7 +2315,7 @@ export const templates = {
   "opui/SelectButton.njk":
     '{% macro SelectButton(props = {}) %}\n  {%- set props = props | opuiProps("SelectButton") -%}\n  {%- set rest = props | opuiRest("SelectButton") -%}\n  <button{{ rest | opuiAttributes }}>\n    <selectedcontent></selectedcontent>\n  </button>\n{%- endmacro %}\n{% set SelectButton = opui.macro("SelectButton", SelectButton) %}\n',
   "opui/SortableTable.njk":
-    '{% macro SortableTable(props = {}) %}\n  {%- set props = props | opuiProps("SortableTable") -%}\n  {%- set rest = props | opuiRest("SortableTable") -%}\n  {%- set classes = ["ui-sortable-table", props.class] | opuiClass -%}\n  <opui-sortable-table{{ opui.merge(\n    {\n      "ascending-label": props.ascendingLabel,\n      class: classes,\n      "descending-label": props.descendingLabel\n    },\n    opui.defined(rest)\n  ) | opuiAttributes("opui-sortable-table") }}>\n    {{- caller() if caller }}\n    <span class="ui-sr-only" role="status"></span>\n  </opui-sortable-table>\n{%- endmacro %}\n{% set SortableTable = opui.macro("SortableTable", SortableTable) %}\n',
+    '{% macro SortableTable(props = {}) %}\n  {%- set props = props | opuiProps("SortableTable") -%}\n  {%- set rest = props | opuiRest("SortableTable") -%}\n  {%- set classes = ["ui-sortable-table", props.class] | opuiClass -%}\n  <opui-sortable-table{{ opui.merge(\n    {\n      "ascending-label": props.ascendingLabel,\n      class: classes,\n      "descending-label": props.descendingLabel,\n      reorder: "" if props.reorder else none\n    },\n    opui.defined(rest)\n  ) | opuiAttributes("opui-sortable-table") }}>\n    {{- caller() if caller }}\n    <span class="ui-sr-only" role="status"></span>\n  </opui-sortable-table>\n{%- endmacro %}\n{% set SortableTable = opui.macro("SortableTable", SortableTable) %}\n',
   "opui/Stat.njk":
     '{% macro Stat(props = {}) %}\n  {%- set props = props | opuiProps("Stat") -%}\n  {%- set rest = props | opuiRest("Stat") -%}\n  <dl\n    class="ui-stat\n      {%- if props.size and props.size != \'medium\' %} ui-{{ props.size }}{% endif %}\n      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"\n    {{- rest | opuiAttributes }}>\n    <dt class="ui-label">{{ props.label }}{{ props.slots.label | safe }}</dt>\n    <dd class="ui-value">\n      {{- caller() if caller -}}\n    </dd>\n    {% if props.description or props.slots.description | opuiTrim -%}\n      <dd class="ui-description">{{ props.description }}\n        {{ props.slots.description | safe }}</dd>\n    {%- endif -%}\n  </dl>\n{%- endmacro %}\n{% set Stat = opui.macro("Stat", Stat) %}\n',
   "opui/StepButton.njk":

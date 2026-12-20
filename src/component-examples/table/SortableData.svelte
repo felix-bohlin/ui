@@ -25,7 +25,6 @@
 <SortableTable
   id="table-sortable-data-1"
   onsort={(event) => {
-    event.preventDefault()
     const key = keys[event.detail.column]
     if (!key) return
     const sign = event.detail.direction === "descending" ? -1 : 1

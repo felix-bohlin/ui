@@ -12,6 +12,7 @@ export default function SortableTable(props: Props) {
     "class",
     "descendingLabel",
     "ref",
+    "reorder",
     "children",
   )
 
@@ -20,6 +21,7 @@ export default function SortableTable(props: Props) {
       ascending-label={props.ascendingLabel}
       class={["ui-sortable-table", props.class]}
       descending-label={props.descendingLabel}
+      reorder={props.reorder ? "" : undefined}
       {...hydrating()}
       ref={[props.ref, hydrated]}
       {...defined(rest)}

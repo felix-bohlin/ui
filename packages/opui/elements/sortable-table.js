@@ -86,7 +86,7 @@ export class SortableTableElement extends Base {
       if (cell !== header) cell.removeAttribute("aria-sort")
     }
     header.setAttribute("aria-sort", next)
-    if (rows) this.#reorder(table, column, next)
+    if (rows && this.hasAttribute("reorder")) this.#reorder(table, column, next)
     this.#announce(header, next)
   }
 

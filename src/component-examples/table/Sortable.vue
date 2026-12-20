@@ -12,7 +12,7 @@ import {
 </script>
 
 <template>
-  <SortableTable>
+  <SortableTable reorder>
     <Table>
       <TableCaption>Planets</TableCaption>
       <TableHead>

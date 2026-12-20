@@ -86,16 +86,17 @@ A table for data people scan and compare, with sticky headers, sorting and expan
 
 ### Parts
 
-- `opui-sortable-table.ui-sortable-table` (root): The `<opui-sortable-table>` custom element, `display: block`, around the table. It moves the body rows and announces the new order in its `role="status"` child, or one it adds. In Chromium the rows slide to their new places, unless `--ui-motion` is 0 or the table has more than 100 rows. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing.
+- `opui-sortable-table.ui-sortable-table` (root): The `<opui-sortable-table>` custom element, `display: block`, around the table. It announces the new order in its `role="status"` child, or one it adds, and with `reorder` moves the body rows. In Chromium the rows slide to their new places, unless `--ui-motion` is 0 or the table has more than 100 rows. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing.
 - `th[data-sort] > button` (`TableHeaderCell`): The button around a sortable header's label. A press sorts by its column, ascending first, and sets `aria-sort` on the header.
 
 ### Props and modifiers
 
-- `@sort` (Vue): `(event: CustomEvent<SortDetail>) => void`. Called before the rows are sorted, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are.
+- `@sort` (Vue): `(event: CustomEvent<SortDetail>) => void`. Called when a header sorts, before `aria-sort` changes and, with `reorder`, the rows move, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are.
 - `ascendingLabel`: `string`, `[ascending-label]`, default `"{column}, sorted ascending"`. What a sort in ascending order announces, with `{column}` where the header's label goes.
 - `descendingLabel`: `string`, `[descending-label]`, default `"{column}, sorted descending"`. What a sort in descending order announces, with `{column}` where the header's label goes.
-- `onsort` (Svelte): `(event: CustomEvent<SortDetail>) => void`. Called before the rows are sorted, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are.
-- `onSort` (React and Solid): `(event: CustomEvent<SortDetail>) => void`. Called before the rows are sorted, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are.
+- `onsort` (Svelte): `(event: CustomEvent<SortDetail>) => void`. Called when a header sorts, before `aria-sort` changes and, with `reorder`, the rows move, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are.
+- `onSort` (React and Solid): `(event: CustomEvent<SortDetail>) => void`. Called when a header sorts, before `aria-sort` changes and, with `reorder`, the rows move, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are.
+- `reorder`: `boolean`, `[reorder]`. Moves the body rows into the sorted order, by a cell's `data-sort-value`, or else its text. Without it the rows stay where they are, and the `sort` event sorts the data they render from.
 
 ### Slots
 
@@ -104,17 +105,17 @@ A table for data people scan and compare, with sticky headers, sorting and expan
 ### Element
 
 - `<opui-sortable-table>`, defined by `opui-css/elements/sortable-table.js`:
-  - `sort` event: Fires before the rows move, with the column index, the direction and the header in `event.detail`. It bubbles, and `preventDefault()` keeps the rows where they are.
-  - `sort(header, direction)`: Sorts by the column of `header`, in `direction` (`"ascending"` or `"descending"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort` and announces the order. Where the rows slide, in Chromium, they move in the next frame, once the view transition has captured them.
+  - `sort` event: Fires when a header sorts, before `aria-sort` changes and, with `reorder`, the rows move, with the column index, the direction and the header in `event.detail`. It bubbles, and `preventDefault()` keeps the rows where they are.
+  - `sort(header, direction)`: Sorts by the column of `header`, in `direction` (`"ascending"` or `"descending"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort`, moves the rows if the element has `reorder`, and announces the order. Where the rows slide, in Chromium, they move in the next frame, once the view transition has captured them.
   - `table`: The `<table>` inside, or `null`. Read-only.
 
 ### Notes
 
-- HTML: Wrap the table in `<opui-sortable-table class="ui-sortable-table">`, add `data-sort` to each sortable header with a `<button type="button">` around its label, and import `opui-css/elements/sortable-table.js`. A cell sorts by its `data-sort-value`, or else its text.
-- Astro: The component loads `opui-css/elements/sortable-table.js`. The element moves the rows it sorts, so when the framework renders the rows from data, call `preventDefault()` on the `sort` event and sort the data instead.
-- Nunjucks: The macro renders the element without its script, so load `opui-css/elements/sortable-table.js` on the page. The element moves the rows it sorts, so when the framework renders the rows from data, call `preventDefault()` on the `sort` event and sort the data instead.
-- React: The component loads `opui-css/elements/sortable-table.js` once it mounts, unless the page imports it first. The element moves the rows it sorts, so when the framework renders the rows from data, call `preventDefault()` on the `sort` event and sort the data instead.
-- Solid, Svelte and Vue: The component imports `opui-css/elements/sortable-table.js`, so the element runs as soon as the component's code loads. The element moves the rows it sorts, so when the framework renders the rows from data, call `preventDefault()` on the `sort` event and sort the data instead.
+- HTML: Wrap the table in `<opui-sortable-table class="ui-sortable-table">`, add `data-sort` to each sortable header with a `<button type="button">` around its label, and import `opui-css/elements/sortable-table.js`. Add `reorder` to move the rows, by the `data-sort-value` of each cell, or else its text. Without it, sort the rows in the `sort` event.
+- Astro: The component loads `opui-css/elements/sortable-table.js`. The element moves the rows only with `reorder`, so leave it off for rows the framework renders from data, and sort the data in the `sort` event instead.
+- Nunjucks: The macro renders the element without its script, so load `opui-css/elements/sortable-table.js` on the page. The element moves the rows only with `reorder`, so leave it off for rows the framework renders from data, and sort the data in the `sort` event instead.
+- React: The component loads `opui-css/elements/sortable-table.js` once it mounts, unless the page imports it first. The element moves the rows only with `reorder`, so leave it off for rows the framework renders from data, and sort the data in the `sort` event instead.
+- Solid, Svelte and Vue: The component imports `opui-css/elements/sortable-table.js`, so the element runs as soon as the component's code loads. The element moves the rows only with `reorder`, so leave it off for rows the framework renders from data, and sort the data in the `sort` event instead.
 
 ## Accessibility
 
@@ -126,7 +127,7 @@ A table for data people scan and compare, with sticky headers, sorting and expan
 | Key | Function |
 | --- | --- |
 | `Tab` | Moves focus to a scrolling table, or to its scroll box. Safari only stops on it when it has `tabindex="0"`. |
-| `Enter`, `Space` | On a sortable header's button, sorts the rows by that column, ascending first, then the other way. |
+| `Enter`, `Space` | On a sortable header's button, sorts by that column, ascending first, then the other way, and with `reorder` moves the rows. |
 | `Up Arrow`, `Down Arrow`, `Left Arrow`, `Right Arrow` | Scrolls the focused table or scroll box a little at a time. |
 | `Home`, `End`, `Page Up`, `Page Down` | Scrolls a focused box that scrolls up and down, like the one around a sticky header, to the top or bottom, or by a page. |
 

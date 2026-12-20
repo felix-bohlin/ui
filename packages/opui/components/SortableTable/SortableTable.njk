@@ -6,7 +6,8 @@
     {
       "ascending-label": props.ascendingLabel,
       class: classes,
-      "descending-label": props.descendingLabel
+      "descending-label": props.descendingLabel,
+      reorder: "" if props.reorder else none
     },
     opui.defined(rest)
   ) | opuiAttributes("opui-sortable-table") }}>

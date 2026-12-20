@@ -8,6 +8,7 @@
     ascendingLabel,
     class: className,
     descendingLabel,
+    reorder,
 
     // Snippets
     children,
@@ -19,6 +20,7 @@
   ascending-label={ascendingLabel}
   class={["ui-sortable-table", className]}
   descending-label={descendingLabel}
+  reorder={reorder ? "" : undefined}
   data-hydrating=""
   {@attach hydrated}
   {...defined(rest)}

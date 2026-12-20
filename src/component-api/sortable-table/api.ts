@@ -2,10 +2,10 @@ import { elementNotes } from "../frameworks.ts"
 import type { ComponentApi } from "../types"
 
 const sortNote =
-  "The element moves the rows it sorts, so when the framework renders the rows from data, call `preventDefault()` on the `sort` event and sort the data instead."
+  "The element moves the rows only with `reorder`, so leave it off for rows the framework renders from data, and sort the data in the `sort` event instead."
 
 const sortEvent =
-  "Called before the rows are sorted, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are."
+  "Called when a header sorts, before `aria-sort` changes and, with `reorder`, the rows move, with the column index, the direction and the header in `event.detail`. `preventDefault()` keeps the rows where they are."
 
 const element = elementNotes("sortable-table.js", sortNote)
 
@@ -17,13 +17,13 @@ export default {
       members: [
         {
           description:
-            "Fires before the rows move, with the column index, the direction and the header in `event.detail`. It bubbles, and `preventDefault()` keeps the rows where they are.",
+            "Fires when a header sorts, before `aria-sort` changes and, with `reorder`, the rows move, with the column index, the direction and the header in `event.detail`. It bubbles, and `preventDefault()` keeps the rows where they are.",
           kind: "event",
           name: "sort",
         },
         {
           description:
-            'Sorts by the column of `header`, in `direction` (`"ascending"` or `"descending"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort` and announces the order. Where the rows slide, in Chromium, they move in the next frame, once the view transition has captured them.',
+            'Sorts by the column of `header`, in `direction` (`"ascending"` or `"descending"`), or else the other way from its `aria-sort`, ascending first. It fires `sort`, sets `aria-sort`, moves the rows if the element has `reorder`, and announces the order. Where the rows slide, in Chromium, they move in the next frame, once the view transition has captured them.',
           kind: "method",
           name: "sort(header, direction)",
         },
@@ -38,7 +38,7 @@ export default {
   ],
   notes: {
     ...element,
-    html: 'Wrap the table in `<opui-sortable-table class="ui-sortable-table">`, add `data-sort` to each sortable header with a `<button type="button">` around its label, and import `opui-css/elements/sortable-table.js`. A cell sorts by its `data-sort-value`, or else its text.',
+    html: 'Wrap the table in `<opui-sortable-table class="ui-sortable-table">`, add `data-sort` to each sortable header with a `<button type="button">` around its label, and import `opui-css/elements/sortable-table.js`. Add `reorder` to move the rows, by the `data-sort-value` of each cell, or else its text. Without it, sort the rows in the `sort` event.',
   },
   options: [
     {
@@ -72,6 +72,14 @@ export default {
       frameworks: ["react", "solid"],
       prop: "onSort",
     },
+    {
+      attribute: "[reorder]",
+      default: "false",
+      description:
+        "Moves the body rows into the sorted order, by a cell's `data-sort-value`, or else its text. Without it the rows stay where they are, and the `sort` event sorts the data they render from.",
+      group: "Reorder",
+      prop: "reorder",
+    },
   ],
   page: "table",
   parts: [
@@ -85,7 +93,7 @@ export default {
   ],
   root: {
     description:
-      'The `<opui-sortable-table>` custom element, `display: block`, around the table. It moves the body rows and announces the new order in its `role="status"` child, or one it adds. In Chromium the rows slide to their new places, unless `--ui-motion` is 0 or the table has more than 100 rows. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing.',
+      'The `<opui-sortable-table>` custom element, `display: block`, around the table. It announces the new order in its `role="status"` child, or one it adds, and with `reorder` moves the body rows. In Chromium the rows slide to their new places, unless `--ui-motion` is 0 or the table has more than 100 rows. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, header clicks do nothing.',
     selector: "opui-sortable-table.ui-sortable-table",
   },
   slots: [

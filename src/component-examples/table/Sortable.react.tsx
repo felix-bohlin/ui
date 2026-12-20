@@ -11,7 +11,7 @@ import {
 
 export default function Sortable() {
   return (
-    <SortableTable>
+    <SortableTable reorder>
       <Table>
         <TableCaption>Planets</TableCaption>
         <TableHead>

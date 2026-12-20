@@ -120,7 +120,7 @@ import {
       </div>
     </div>
     <SelectAll>
-      <SortableTable>
+      <SortableTable reorder>
         <Table flush overflow="scroll" :tabindex="0">
           <TableCaption class="ui-sr-only">Members</TableCaption>
           <TableHead>

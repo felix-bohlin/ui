@@ -57,6 +57,7 @@ declare module "@solidjs/web/jsx-runtime" {
         onSort?:
           | EventHandlerUnion<HTMLElement, CustomEvent<SortDetail>>
           | undefined
+        reorder?: BooleanAttribute | RemoveAttribute
       }
       "opui-step-button": HTMLAttributes<HTMLElement>
       "opui-toaster": HTMLAttributes<HTMLElement> & {

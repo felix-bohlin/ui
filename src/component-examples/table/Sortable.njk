@@ -9,7 +9,7 @@
   TableRow
 %}
 
-{% call SortableTable() %}
+{% call SortableTable({ reorder: true }) %}
   {% call Table() %}
     {% call TableCaption() %}Planets{% endcall %}
     {% call TableHead() %}

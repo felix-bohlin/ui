@@ -61,6 +61,7 @@ declare module "svelte/elements" {
         | EventHandler<CustomEvent<SortDetail>, HTMLElement>
         | undefined
         | null
+      reorder?: "" | boolean | undefined | null
     }
     "opui-step-button": HTMLAttributes<HTMLElement>
     "opui-toaster": HTMLAttributes<HTMLElement> & {

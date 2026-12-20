@@ -132,7 +132,7 @@ export default function DataTable() {
           </div>
         </div>
         <SelectAll>
-          <SortableTable>
+          <SortableTable reorder>
             <Table flush overflow="scroll" tabIndex={0}>
               <TableCaption className="ui-sr-only">Members</TableCaption>
               <TableHead>

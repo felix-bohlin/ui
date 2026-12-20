@@ -28,7 +28,6 @@ export default function SortableData() {
     <SortableTable
       id="table-sortable-data-1"
       onSort={(event) => {
-        event.preventDefault()
         const key = keys[event.detail.column]
         if (!key) return
         const sign = event.detail.direction === "descending" ? -1 : 1

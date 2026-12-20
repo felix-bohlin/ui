@@ -3724,6 +3724,29 @@ interaction(
 interaction(
   "table",
   "Sortable",
+  "without reorder, a sort keeps the rows where they are and still moves aria-sort and announces it",
+  async ({ root }) => {
+    const planets = root.locator("tbody tr td:first-child")
+    const order = await planets.allTextContents()
+    await root
+      .locator("opui-sortable-table")
+      .evaluate((table) => table.removeAttribute("reorder"))
+
+    await root.getByRole("button", { name: "Moons" }).click()
+    await expect(
+      root.getByRole("columnheader", { name: "Moons", exact: true }),
+    ).toHaveAttribute("aria-sort", "ascending")
+    await expect(
+      root.getByRole("columnheader", { name: "Planet", exact: true }),
+    ).not.toHaveAttribute("aria-sort")
+    await expect(root.getByRole("status")).toHaveText("Moons, sorted ascending")
+    await expect(planets).toHaveText(order)
+  },
+)
+
+interaction(
+  "table",
+  "Sortable",
   "a sortable table announces ascending-label and descending-label with the column in place of {column}",
   async ({ root }) => {
     await root.locator("opui-sortable-table").evaluate((table) => {

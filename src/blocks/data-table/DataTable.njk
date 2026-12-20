@@ -121,7 +121,7 @@
   </div>
 
   {% call SelectAll() %}
-    {% call SortableTable() %}
+    {% call SortableTable({ reorder: true }) %}
       {% call Table({ flush: true, overflow: "scroll", tabindex: 0 }) %}
         {% call TableCaption({ class: "ui-sr-only" }) %}Members{% endcall %}
         {% call TableHead() %}

@@ -69,14 +69,17 @@ const withoutAstroParts = (nodes, file) =>
     }),
   )
 
-const attributeOf = ({ name, raw, value }) => {
-  const written = /^[^\s=]+/.exec(raw)[0]
-  if (BOOLEAN_ATTRIBUTES.has(name) && value === "true") return written
-  if (raw.includes("=")) return `${written}="${attributeText(value)}"`
-  return BOOLEAN_ATTRIBUTES.has(name) || /^(aria|data)-/.test(name)
-    ? written
-    : `${written}=""`
-}
+const attributeOf =
+  (tag) =>
+  ({ name, raw, value }) => {
+    const written = /^[^\s=]+/.exec(raw)[0]
+    if (BOOLEAN_ATTRIBUTES.has(name) && value === "true") return written
+    if (tag.includes("-") && value === "") return written
+    if (raw.includes("=")) return `${written}="${attributeText(value)}"`
+    return BOOLEAN_ATTRIBUTES.has(name) || /^(aria|data)-/.test(name)
+      ? written
+      : `${written}=""`
+  }
 
 const textOf = (node, entry, { first, lone, nearElement }) => {
   if (entry.verbatim) {
@@ -163,7 +166,7 @@ export const cleanRender = (
         breakHere()
       }
       pending = context === "flow" && isBlock(node)
-      const open = `<${[node.tag, ...node.attrs.map(attributeOf)].join(" ")}>`
+      const open = `<${[node.tag, ...node.attrs.map(attributeOf(node.tag))].join(" ")}>`
       if (isHtml(node) && VOID_ELEMENTS.has(node.tag)) {
         out += open
       } else if (!isHtml(node) && node.close === "") {

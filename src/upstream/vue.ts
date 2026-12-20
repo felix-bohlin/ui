@@ -15,7 +15,7 @@ export const vue = [
       "attrs nested component root not removed",
       "inheritAttrs root component stale attribute",
     ],
-    seenIn: "vue 3.5.46; still in 3.5.47, the latest release",
+    seenIn: "vue 3.5.46; still in 3.5.48, the latest release, and 3.6.0-rc.20",
     status: "to file",
     steps: [
       "Click **Remove the title**.",
@@ -54,8 +54,7 @@ export const vue = [
       "skipCheck undefined",
       "TSUndefinedKeyword",
     ],
-    seenIn:
-      "vue 3.5.46; still on the main and minor branches, which have no case for `TSUndefinedKeyword`",
+    seenIn: "vue 3.5.46; still in 3.5.48, the latest release, and 3.6.0-rc.20",
     status: "to file",
     steps: [
       "Open the console.",
@@ -76,7 +75,7 @@ export const vue = [
     actual:
       "The terminal shows two warnings: `<button> cannot be child of <select>` and `<div> cannot be child of <select>`.",
     comment:
-      "I still see this in 3.5.47. A component that uses the customizable select markup (`appearance: base-select`) gets two warnings. They show whenever the dev server compiles the component, even when no page renders it, because the compiler checks the template:\n\n```\n[Vue warn]: <button> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n[Vue warn]: <div> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n```\n\nAny app that writes this markup in its own SFC gets them too. Production builds don't warn.\n\nThe HTML spec now allows this content in a `select` (https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element): an optional `button` first, then `option`, `optgroup`, `hr` and `div`, plus script-supporting elements. In browsers that support the customizable select, the HTML parser keeps the `button` and the `div` inside the `select`. So there is no hydration mismatch in the browsers that render it.\n\n#13720 updates `onlyValidChildren.select` to match the spec, and it would remove both warnings. Is anything blocking it?",
+      "I still see this in 3.5.48 and 3.6.0-rc.20. A component that uses the customizable select markup (`appearance: base-select`) gets two warnings. They show whenever the dev server compiles the component, even when no page renders it, because the compiler checks the template:\n\n```\n[Vue warn]: <button> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n[Vue warn]: <div> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n```\n\nAny app that writes this markup in its own SFC gets them too. Production builds don't warn.\n\nThe HTML spec now allows this content in a `select` (https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element): an optional `button` first, then `option`, `optgroup`, `hr` and `div`, plus script-supporting elements. In browsers that support the customizable select, the HTML parser keeps the `button` and the `div` inside the `select`. So there is no hydration mismatch in the browsers that render it.\n\n#13720 updates `onlyValidChildren.select` to match the spec, and it would remove both warnings. Is anything blocking it?",
     context:
       "Its Select docs give Vue examples of the customizable select, with a `button` and a `div` inside the `select`. The docs site compiles them in its Vite dev server and prints two warnings on every start. Apps that copy the examples into their own SFCs get the same warnings.",
     expected:
@@ -107,7 +106,7 @@ export const vue = [
     ],
     project: "Vue",
     search: ["cannot be child of <select>", "base-select", "selectedcontent"],
-    seenIn: "vue 3.5.46; still in 3.5.47, the latest release",
+    seenIn: "vue 3.5.46; still in 3.5.48, the latest release, and 3.6.0-rc.20",
     status: "to comment on",
     steps: [
       "Create an app with `npm create vite@latest -- --template vue`.",
@@ -153,7 +152,7 @@ export const vue = [
   },
   {
     actual:
-      "`vue-tsc` reports `error TS2353: Object literal may only specify known properties, and 'command' does not exist in type 'ButtonHTMLAttributes & ReservedProps'.` It reports the same error for `popovertarget` and `popover`.",
+      "The editor marks `command`, `popovertarget` and `popover` with error TS2353, such as `Object literal may only specify known properties, and 'command' does not exist in type 'ButtonHTMLAttributes & ReservedProps'.` `vue-tsc --noEmit` with the same `tsconfig.json` reports the same three errors.",
     context:
       "Its components open dialogs and popovers with these attributes, without a script. A Vue app that type-checks HTML attributes, with `checkUnknownProps` or with Vue Language Tools 4, which always checks them, has to declare the attributes itself. For now the library's Vue package declares them.",
     expected:
@@ -161,6 +160,7 @@ export const vue = [
     fix: "In `packages/runtime-dom/src/jsx.ts`, add `popover` to `HTMLAttributes`. Add `command`, `commandfor`, `popovertarget` and `popovertargetaction` to `ButtonHTMLAttributes`. Add `popovertarget` and `popovertargetaction` to `InputHTMLAttributes`.",
     id: "vue-types-command-popover",
     issues: [],
+    playground: true,
     project: "Vue",
     search: [
       "popover attribute type",
@@ -171,10 +171,8 @@ export const vue = [
     seenIn: "vue 3.5.46; still in 3.5.48, the latest release, and 3.6.0-rc.20",
     status: "to file",
     steps: [
-      "Create an app with `npm create vite@latest -- --template vue-ts`.",
-      "Replace `src/App.vue` with the test case.",
-      'Add `"vueCompilerOptions": { "checkUnknownProps": true }` to `tsconfig.app.json`.',
-      "Run `npx vue-tsc -b`.",
+      "Open `App.vue` in the playground. Its `tsconfig.json` is the playground's default, with `vueCompilerOptions.checkUnknownProps` turned on.",
+      "Hover the underlined attributes in the template.",
     ],
     summary:
       "The element types in `@vue/runtime-dom` miss two sets of attributes that every browser engine ships. One is the popover API: `popover`, `popovertarget` and `popovertargetaction`. The other is invoker commands: `command` and `commandfor`. When the attributes of HTML elements are type-checked, a template that uses them fails.",

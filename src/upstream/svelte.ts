@@ -3,11 +3,11 @@ import type { UpstreamBug } from "./types"
 export const svelte = [
   {
     actual:
-      'The line reads `value attribute: "0", :indeterminate: false`. The bar shows 0%.',
+      'The line under the button reads `value attribute: "0", :indeterminate: false`. The bar shows 0%.',
     context:
       "Its Progress component shows a loading animation when it has no value. In Svelte, a bar that had a value and then loses it shows 0% instead of the animation. For now the component rebuilds the `<progress>` element every time its value is cleared.",
     expected:
-      "The line reads `value attribute: null, :indeterminate: true`. A progress bar without a value shows the loading animation.",
+      "The line under the button reads `value attribute: null, :indeterminate: true`. A progress bar without a value shows the loading animation.",
     id: "svelte-progress-value",
     issues: [
       {
@@ -22,7 +22,7 @@ export const svelte = [
       "progress indeterminate",
       "progress value 0",
     ],
-    seenIn: "svelte 5.59.1; still in 5.60.2, the latest release",
+    seenIn: "svelte 5.59.1; still in 5.62.0, the latest release",
     status: "to file",
     steps: ["Click **Unset the value**.", "Read the line under the button."],
     summary:

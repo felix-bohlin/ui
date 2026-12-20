@@ -156,6 +156,17 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
       }
     }
     if (
+      bug.status === "to file" &&
+      files &&
+      form?.asksForReproduction &&
+      !(bug.playground && form.playground) &&
+      !files.includes("package.json")
+    ) {
+      problems.push(
+        `${bug.id}: its tracker's form asks for a link to a reproduction that runs, which a folder of files on GitHub isn't: add a package.json to src/upstream/cases/${bug.id}/ whose stackblitz.startCommand shows the bug, so the link opens it on StackBlitz, or set playground if the form has a playground link`,
+      )
+    }
+    if (
       tracks &&
       "engineBug" in tracks &&
       files &&

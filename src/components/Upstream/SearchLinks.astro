@@ -1,0 +1,19 @@
+---
+import { searchUrlOf } from "../../upstream/index"
+import type { UpstreamBug } from "../../upstream/types"
+
+type Props = {
+  bug: UpstreamBug
+}
+
+const { bug } = Astro.props
+---
+
+{bug.search.map((term, index) => (
+  <>{index > 0 && ", "}<a
+      href={searchUrlOf(bug.tracker, term)}
+      rel="noopener"
+      target="_blank"
+      ><code>{term}</code></a
+    ></>
+))}

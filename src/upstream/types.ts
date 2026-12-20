@@ -13,6 +13,7 @@ type Tracks =
 
 export type UpstreamBug = {
   actual?: string
+  beforeFiling?: string
   comment?: string
   context: string
   expected?: string

@@ -7,7 +7,7 @@ export const firefox = [
     actual:
       "A second line follows: `navigate: downloadRequest null`. The page stays where it is.",
     context:
-      "Its Drawer component closes when the page navigates, but stays open when a link starts a download. It tells the two apart with the `downloadRequest` of the `navigate` event. In Firefox, the second event closes the drawer on a download too.",
+      "Its Drawer component closes when the page navigates, but stays open when a link starts a download. It tells the two apart with the `downloadRequest` of the `navigate` event. In Firefox, a download link also fires a second `navigate` event without `downloadRequest`, so the drawer closes on a download too.",
     expected:
       'The console shows one line: `navigate: downloadRequest "export.csv"`.',
     id: "firefox-download-navigate",

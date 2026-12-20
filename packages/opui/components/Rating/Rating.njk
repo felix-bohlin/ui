@@ -53,3 +53,4 @@
     {%- if rating.value != none %} value="{{ rating.value }}"{% endif %}
     {{- rest | opuiAttributes }}></meter>{% endif %}
 {%- endmacro %}
+{% set Rating = opui.macro("Rating", Rating) %}

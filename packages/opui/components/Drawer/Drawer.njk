@@ -20,3 +20,4 @@
     {{- opui.provide("Drawer", { id: props.id, titleId: labelledBy }, caller) -}}
   </dialog>
 {%- endmacro %}
+{% set Drawer = opui.macro("Drawer", Drawer) %}

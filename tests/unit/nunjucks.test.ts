@@ -969,14 +969,34 @@ describe("the package", () => {
     ).toBe("forked")
   })
 
+  test("a macro called with keyword arguments throws and shows the dict to pass instead", () => {
+    expect(() =>
+      renderNunjucks(
+        '{% from "opui/Button.njk" import Button %}{{ Button(variant="filled", disabled=true, href=link) }}',
+        { link: { url: "/" } },
+      ),
+    ).toThrow(
+      'Button takes its props as one dict: write Button({ variant: "filled", disabled: true, href: ... }), not Button(variant="filled", disabled=true, href=...)',
+    )
+  })
+
+  test("a macro takes its props as one dict, by position or as props=, in an expression or a call block", () => {
+    const html = renderNunjucks(
+      '{% from "opui/index.njk" import Button %}{{ Button({ variant: "filled" }) }}|{{ Button(props={ variant: "filled" }) }}|{% call Button({ variant: "filled" }) %}Save{% endcall %}',
+    )
+    expect(html.split("|")).toEqual([
+      '<button class="ui-button ui-filled" type="button"></button>',
+      '<button class="ui-button ui-filled" type="button"></button>',
+      '<button class="ui-button ui-filled" type="button">Save</button>',
+    ])
+  })
+
   test.each([
     { autoescape: false },
-    { lstripBlocks: true },
-    { throwOnUndefined: true },
-    { trimBlocks: true },
+    { autoescape: true, throwOnUndefined: true },
   ])("refuses an environment with %o", (settings) => {
     expect(() => configure(new nunjucks.Environment(null, settings))).toThrow(
-      "The opui Nunjucks macros need autoescape on and lstripBlocks, throwOnUndefined and trimBlocks off",
+      "The opui Nunjucks macros need autoescape on and throwOnUndefined off",
     )
   })
 

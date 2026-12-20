@@ -44,14 +44,14 @@
           {%- for item in props.items -%}
             <li{% if item.state == 'error' %} class="ui-state-error"{% endif %}>
               <div class="ui-start">
-                {%- if item.preview %}<img alt="" src="{{ item.preview }}">{% endif %}
+                {%- if item.preview %}<img alt="" src="{{ item.preview }}">{% endif %}{{ " " }}
                 {% if item.state == "error" and item.description -%}
                   <button
                     aria-labelledby="{{ inputId }}-label-{{ loop.index0 }} {{ inputId -}}
                     -description-{{ loop.index0 }}"
                     popovertarget="{{ inputId }}-description-{{ loop.index0 }}"
                     type="button"></button>
-                {%- endif %}
+                {%- endif %}{{ " " }}
                 {% if item.state == "error" and item.retry -%}
                   {% call Button({
                     "aria-label": opui.fillLabel(retryLabel, item.label),
@@ -113,3 +113,4 @@
     <span class="ui-sr-only" role="status">{{ props.status }}</span>
   </opui-file-upload>
 {%- endmacro %}
+{% set FileUpload = opui.macro("FileUpload", FileUpload) %}

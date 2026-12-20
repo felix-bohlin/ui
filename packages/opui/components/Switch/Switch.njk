@@ -24,7 +24,7 @@
       <span class="ui-icon-unchecked" aria-hidden="true">
         {{- props.slots.iconUnchecked | safe -}}
       </span>
-    {%- endif %}
+    {%- endif %}{{ " " }}
     {% if props.slots.iconChecked | opuiTrim -%}
       <span class="ui-icon-checked" aria-hidden="true">
         {{- props.slots.iconChecked | safe -}}
@@ -46,3 +46,4 @@
     {%- endif -%}
   </label>
 {%- endmacro %}
+{% set Switch = opui.macro("Switch", Switch) %}

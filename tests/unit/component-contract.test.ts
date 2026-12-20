@@ -346,6 +346,34 @@ const slotValue = (
   return type?.includes("=>") ? nodes : nodes()
 }
 
+const renderNunjucksCase = async (
+  { component, props, slots }: Case,
+  trim = false,
+) => {
+  if (!fixtureOf(component, slots)) return undefined
+  const content = contentOf(component)
+  const named = slots.filter((slot) => slot !== "default")
+  const call = slots.includes("default")
+    ? `{% call ${component}(props) %}{{ content | safe }}{% endcall %}`
+    : `{{ ${component}(props) }}`
+  return renderNunjucks(
+    `{% from "opui/${component}.njk" import ${component} %}${call}`,
+    {
+      content,
+      props: named.length
+        ? {
+            ...props,
+            slots: Object.fromEntries(
+              named.map((slot) => [slotProp(slot), content]),
+            ),
+          }
+        : props,
+    },
+    undefined,
+    { trim },
+  )
+}
+
 const render: Record<Framework, (entry: Case) => Promise<string | undefined>> =
   {
     astro: async ({ component, props, slots }) => {
@@ -360,28 +388,7 @@ const render: Record<Framework, (entry: Case) => Promise<string | undefined>> =
         props: { props },
       })
     },
-    nunjucks: async ({ component, props, slots }) => {
-      if (!fixtureOf(component, slots)) return undefined
-      const content = contentOf(component)
-      const named = slots.filter((slot) => slot !== "default")
-      const call = slots.includes("default")
-        ? `{% call ${component}(props) %}{{ content | safe }}{% endcall %}`
-        : `{{ ${component}(props) }}`
-      return renderNunjucks(
-        `{% from "opui/${component}.njk" import ${component} %}${call}`,
-        {
-          content,
-          props: named.length
-            ? {
-                ...props,
-                slots: Object.fromEntries(
-                  named.map((slot) => [slotProp(slot), content]),
-                ),
-              }
-            : props,
-        },
-      )
-    },
+    nunjucks: (entry) => renderNunjucksCase(entry),
     react: async (entry) => {
       const load = loaderOf(reactComponents, entry.component, "react")
       if (!load) return undefined
@@ -622,6 +629,26 @@ describe("every component renders the same in Astro, Nunjucks, React, Solid, Sve
         )
         .toBe(reference)
     }
+  })
+
+  test.each(CASES)(
+    "$component with $name renders the same in Nunjucks with trimBlocks and lstripBlocks on",
+    async (entry) => {
+      const rendered = await renderNunjucksCase(entry)
+      if (rendered === undefined) return
+      expect(
+        normalize((await renderNunjucksCase(entry, true))!),
+        `${entry.component} with ${entry.name}: the Nunjucks macro renders differently with trimBlocks and lstripBlocks on`,
+      ).toBe(normalize(rendered))
+    },
+  )
+
+  test("a sample the check must flag: a space between two block tags, which trimBlocks and lstripBlocks remove", () => {
+    const source =
+      "{% macro Sample() %}<p>{% if true %}<b>a</b>{% endif %}\n  {% if true %}<b>b</b>{% endif %}</p>{% endmacro %}{{ Sample() }}"
+    expect(
+      normalize(renderNunjucks(source, {}, undefined, { trim: true })),
+    ).not.toBe(normalize(renderNunjucks(source)))
   })
 
   test("a sample the check must flag: the caller's class before the component's", () => {

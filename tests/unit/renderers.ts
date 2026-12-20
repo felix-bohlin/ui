@@ -118,13 +118,22 @@ let container: AstroContainer | undefined
 
 let environment: nunjucks.Environment | undefined
 
+let trimming: nunjucks.Environment | undefined
+
 export const renderNunjucks = (
   source: string,
   context: object = {},
   id: (prefix: string) => string = createIdGenerator(),
+  { trim = false } = {},
 ) => {
-  environment ??= new nunjucks.Environment(null, { autoescape: true })
-  return configure(environment, { id }).renderString(source, context)
+  const env = trim
+    ? (trimming ??= new nunjucks.Environment(null, {
+        autoescape: true,
+        lstripBlocks: true,
+        trimBlocks: true,
+      }))
+    : (environment ??= new nunjucks.Environment(null, { autoescape: true }))
+  return configure(env, { id }).renderString(source, context)
 }
 
 export const renderSolid = <P extends Props>(

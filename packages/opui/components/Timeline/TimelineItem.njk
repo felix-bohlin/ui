@@ -12,7 +12,7 @@
     {%- if classes %} class="{{ classes }}"{% endif %}
     {{- rest | opuiAttributes }}>
     {%- if props.slots.marker | opuiTrim %}<span class="ui-marker">
-      {{- props.slots.marker | safe }}</span>{% endif %}
+      {{- props.slots.marker | safe }}</span>{% endif %}{{ " " }}
     {% if props.time -%}
       <time{% if props.datetime != none %} datetime="{{ props.datetime }}"{% endif %}>
         {{- props.time }}</time>
@@ -24,3 +24,4 @@
     {{ caller() if caller -}}
   </li>
 {%- endmacro %}
+{% set TimelineItem = opui.macro("TimelineItem", TimelineItem) %}

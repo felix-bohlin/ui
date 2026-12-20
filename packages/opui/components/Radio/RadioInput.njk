@@ -3,3 +3,4 @@
   {%- set rest = props | opuiRest("RadioInput") -%}
   <input type="radio"{{ rest | opuiAttributes }}>
 {%- endmacro %}
+{% set RadioInput = opui.macro("RadioInput", RadioInput) %}

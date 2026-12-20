@@ -18,3 +18,4 @@
     {{- rest | opuiAttributes }}>
   {{- opui.provide("Tabs", { groupName: groupName, tabId: tabId }, caller) }}
 {%- endmacro %}
+{% set TabsItem = opui.macro("TabsItem", TabsItem) %}

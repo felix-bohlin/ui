@@ -16,3 +16,4 @@
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>{% endif %}
 {%- endmacro %}
+{% set Divider = opui.macro("Divider", Divider) %}

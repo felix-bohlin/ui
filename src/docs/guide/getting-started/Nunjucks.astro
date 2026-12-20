@@ -94,23 +94,25 @@ const env = configure(nunjucks.configure("views"))`}
     <p>
       It adds the macros under <code>opui/</code>, their filters and the
       <code>opui</code> global. It needs <code>autoescape</code> on and
-      <code>trimBlocks</code>, <code>lstripBlocks</code> and
-      <code>throwOnUndefined</code> off, the Nunjucks defaults. Your own
-      templates come first, so <code>views/opui/Button.njk</code> replaces the
-      Button macro. A replacement defines that one macro and imports any other
-      from <code>opui/</code>: when two macros sit in one template, Nunjucks
-      runs a <code>{"{% call %}"}</code> body with the variables of the macro it
-      calls.
+      <code>throwOnUndefined</code> off, the Nunjucks defaults, and the macros
+      render the same with <code>trimBlocks</code> and <code>lstripBlocks</code>
+      on or off. Your own templates come first, so
+      <code>views/opui/Button.njk</code> replaces the Button macro. A
+      replacement defines that one macro and imports any other from
+      <code>opui/</code>: when two macros sit in one template, Nunjucks runs a
+      <code>{"{% call %}"}</code> body with the variables of the macro it calls.
     </p>
   </section>
 
   <section id="usage">
     <h2>How to use</h2>
     <p>
-      Each macro takes one dict with the component's props. The default slot is
-      the body of <code>{"{% call %}"}</code>, and named slots go in
-      <code>slots</code> under their camelCase name, as a string or captured
-      with <code>{"{% set %}"}</code>:
+      Each macro takes one dict with the component's props, such as
+      <code>{'Button({ variant: "filled" })'}</code>. Keyword arguments, such as
+      <code>{'Button(variant="filled")'}</code>, throw and show the dict to pass
+      instead. The default slot is the body of <code>{"{% call %}"}</code>, and
+      named slots go in <code>slots</code> under their camelCase name, as a
+      string or captured with <code>{"{% set %}"}</code>:
     </p>
     <Code
       code={`{% from "opui/index.njk" import Field %}

@@ -5,3 +5,4 @@
     {{- { style: opui.mergeStyle({ width: props.width }, props.style) } | opuiAttributes }}
     {{- rest | opuiAttributes }}>
 {%- endmacro %}
+{% set TableColumn = opui.macro("TableColumn", TableColumn) %}

@@ -10,9 +10,7 @@ type Environment = nunjucks.Environment
 
 type Settings = {
   autoescape?: boolean
-  lstripBlocks?: boolean
   throwOnUndefined?: boolean
-  trimBlocks?: boolean
 }
 
 type Loader = {
@@ -192,6 +190,31 @@ const FILTERS = {
   },
 }
 
+const MACRO_KEYWORDS = new Set(["__keywords", "caller", "props"])
+
+const keywordsOf = (args: unknown[]) => {
+  const last = args.at(-1)
+  return typeof last === "object" && last !== null && "__keywords" in last
+    ? Object.entries(last).filter(([key]) => !MACRO_KEYWORDS.has(key))
+    : []
+}
+
+const shown = (value: unknown) =>
+  value === null || ["boolean", "number", "string"].includes(typeof value)
+    ? JSON.stringify(value)
+    : "..."
+
+const macro = (name: string, render: (...args: unknown[]) => unknown) =>
+  function (this: unknown, ...args: unknown[]) {
+    const keywords = keywordsOf(args)
+    if (keywords.length) {
+      throw new Error(
+        `${name} takes its props as one dict: write ${name}({ ${keywords.map(([key, value]) => `${key}: ${shown(value)}`).join(", ")} }), not ${name}(${keywords.map(([key, value]) => `${key}=${shown(value)}`).join(", ")})`,
+      )
+    }
+    return render.apply(this, args)
+  }
+
 const runtime = ({ id = counter() }: Options) => {
   let store = new Map<unknown, unknown>()
   return {
@@ -205,6 +228,7 @@ const runtime = ({ id = counter() }: Options) => {
         return part ? `${base}-${part}` : base
       }
     },
+    macro,
     merge: (...parts: object[]) => Object.assign({}, ...parts),
     provide: (key: unknown, value: unknown, render: unknown) => {
       if (typeof render !== "function") return ""
@@ -241,11 +265,10 @@ export const configure = <Env extends Environment>(
     )
   }
   const internals = env as Env & Internals
-  const { autoescape, lstripBlocks, throwOnUndefined, trimBlocks } =
-    internals.opts
-  if (!autoescape || lstripBlocks || throwOnUndefined || trimBlocks) {
+  const { autoescape, throwOnUndefined } = internals.opts
+  if (!autoescape || throwOnUndefined) {
     throw new Error(
-      "The opui Nunjucks macros need autoescape on and lstripBlocks, throwOnUndefined and trimBlocks off",
+      "The opui Nunjucks macros need autoescape on and throwOnUndefined off",
     )
   }
   if (!internals.loaders.some((item) => item.getSource === loader.getSource)) {

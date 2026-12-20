@@ -11,3 +11,4 @@
     </button>{% else %}{{ caller() if caller }}{% endif -%}
   </th>
 {%- endmacro %}
+{% set TableHeaderCell = opui.macro("TableHeaderCell", TableHeaderCell) %}

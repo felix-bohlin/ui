@@ -43,7 +43,7 @@
             <span aria-hidden="true" class="ui-separator">
               {{- props.slots.separator | safe -}}
             </span>
-          {%- endif %}
+          {%- endif %}{{ " " }}
           {% call Button({
             "aria-label": props.menuLabel,
             command: "toggle-popover",
@@ -75,3 +75,4 @@
     </ol>
   </nav>
 {%- endmacro %}
+{% set Breadcrumb = opui.macro("Breadcrumb", Breadcrumb) %}

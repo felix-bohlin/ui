@@ -22,3 +22,4 @@
     {% if caller is defined %}{{ caller() }}{% else %}{{ props.label }}{% endif -%}
   </label>
 {%- endmacro %}
+{% set ToggleButton = opui.macro("ToggleButton", ToggleButton) %}

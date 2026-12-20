@@ -16,13 +16,13 @@
     {{- rest | opuiAttributes }}>
     {%- if props.slots.iconComplete | opuiTrim -%}
       <span aria-hidden="true" class="ui-icon-complete">{{ props.slots.iconComplete | safe }}</span>
-    {%- endif %}
+    {%- endif %}{{ " " }}
     {% if props.href and not props.current and props.state %}<{{ tag | opuiTag }}
       {{- { href: props.href } | opuiAttributes(tag) }}>
       {{- props.label }}{{ labelSlot }}{% if stateLabel %}<span class="ui-sr-only">
         {{- stateLabel }}</span>{% endif %}</{{ tag | opuiTag }}>{% else %}{{ props.label }}
     {{- labelSlot }}{% if stateLabel %}<span class="ui-sr-only">
-      {{- stateLabel }}</span>{% endif %}{% endif %}
+      {{- stateLabel }}</span>{% endif %}{% endif %}{{ " " }}
     {% if props.description or props.slots.description | opuiTrim -%}
       <span class="ui-description">
         {{- props.description }}
@@ -31,3 +31,4 @@
     {%- endif -%}
   </li>
 {%- endmacro %}
+{% set StepperItem = opui.macro("StepperItem", StepperItem) %}

@@ -6,3 +6,4 @@
     {%- if props.indeterminate %} data-indeterminate{% endif %}
     {{- rest | opuiAttributes }}>
 {%- endmacro %}
+{% set CheckboxInput = opui.macro("CheckboxInput", CheckboxInput) %}

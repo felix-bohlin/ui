@@ -1400,9 +1400,17 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
       if (node.type === "each") return loopNode(node, ctx)
       return elementNode(node, ctx)
     })
+  const betweenBlocks = (texts, index) =>
+    /(?<!-)%\}$/.test(texts[index - 1] ?? "") &&
+    /^\{%(?!-)/.test(texts[index + 1] ?? "")
   const joined = (nodes, ctx, write) =>
     nodes
       .map((node, index) => write(node, index))
+      .map((text, index, texts) =>
+        !ctx.preserved && nodes[index].inline && betweenBlocks(texts, index)
+          ? `{{ " " }}${text}`
+          : text,
+      )
       .reduce(
         (written, text, index) =>
           ctx.preserved
@@ -1448,7 +1456,7 @@ export const toNunjucks = (component, { types = new Map() } = {}) => {
   const separator = startsBlank ? "" : `\n${indent(1)}`
   const closing = endsBlank ? "{% endmacro %}" : "\n{%- endmacro %}"
   return layout(
-    `${imports}${imports ? "\n" : ""}${opening}${separator}${body}${closing}\n`,
+    `${imports}${imports ? "\n" : ""}${opening}${separator}${body}${closing}\n{% set ${component.name} = opui.macro(${nunjucksString(component.name)}, ${component.name}) %}\n`,
   )
 }
 

@@ -442,24 +442,7 @@ Runs on Node 22.12 or later, Deno and Bun. On Cloudflare, enable `nodejs_compat`
 
 #### Ids
 
-Components a trigger points at need an `id`. A field takes your control's `id` through `for` and generates none. For stable generated ids, define `Astro.locals.$id`:
-
-```ts
-// src/middleware.ts
-import { defineMiddleware } from "astro:middleware"
-
-export const onRequest = defineMiddleware((context, next) => {
-  const counts = new Map<string, number>()
-  context.locals.$id = (prefix) => {
-    const count = (counts.get(prefix) ?? 0) + 1
-    counts.set(prefix, count)
-    return `${prefix}-${count}`
-  }
-  return next()
-})
-```
-
-Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create that file with the line, for the types. They make `$id` optional, since it only exists where your middleware sets it. For ids in your own components, call `createId` from `opui-css/astro`, which uses your `$id` and falls back to a random id like the components:
+Components a trigger points at need an `id`. A field takes your control's `id` through `for` and generates none. The other components number the ids they generate per request (`tabs-1`, `tabs-2`), so a page renders the same ids on every build. For ids in your own components, call `createId` from `opui-css/astro`, which uses the same counter:
 
 ```astro
 ---
@@ -468,6 +451,21 @@ import { createId } from "opui-css/astro"
 const menuId = createId(Astro.locals)("menu")
 ---
 ```
+
+A server island renders in a request of its own and counts from 1 again, so give the components inside one an `id`. For another scheme, like random ids that stay unique across requests, set `Astro.locals.$id` in a middleware:
+
+```ts
+// src/middleware.ts
+import { defineMiddleware } from "astro:middleware"
+
+export const onRequest = defineMiddleware((context, next) => {
+  context.locals.$id = (prefix) =>
+    `${prefix}-${crypto.randomUUID().slice(0, 8)}`
+  return next()
+})
+```
+
+Add `/// <reference types="opui-css/env.d.ts" />` to `src/env.d.ts`, or create that file with the line, for its type.
 
 ### Next steps
 
@@ -613,11 +611,11 @@ import { configure } from "opui-css/nunjucks"
 const env = configure(nunjucks.configure("views"))
 ```
 
-It adds the macros under `opui/`, their filters and the `opui` global. It needs `autoescape` on and `trimBlocks`, `lstripBlocks` and `throwOnUndefined` off, the Nunjucks defaults. Your own templates come first, so `views/opui/Button.njk` replaces the Button macro. A replacement defines that one macro and imports any other from `opui/`: when two macros sit in one template, Nunjucks runs a `{% call %}` body with the variables of the macro it calls.
+It adds the macros under `opui/`, their filters and the `opui` global. It needs `autoescape` on and `throwOnUndefined` off, the Nunjucks defaults, and the macros render the same with `trimBlocks` and `lstripBlocks` on or off. Your own templates come first, so `views/opui/Button.njk` replaces the Button macro. A replacement defines that one macro and imports any other from `opui/`: when two macros sit in one template, Nunjucks runs a `{% call %}` body with the variables of the macro it calls.
 
 ### How to use
 
-Each macro takes one dict with the component's props. The default slot is the body of `{% call %}`, and named slots go in `slots` under their camelCase name, as a string or captured with `{% set %}`:
+Each macro takes one dict with the component's props, such as `Button({ variant: "filled" })`. Keyword arguments, such as `Button(variant="filled")`, throw and show the dict to pass instead. The default slot is the body of `{% call %}`, and named slots go in `slots` under their camelCase name, as a string or captured with `{% set %}`:
 
 ```html
 {% from "opui/index.njk" import Field %}
@@ -695,7 +693,7 @@ And map the package in the `head`:
 
 ### Ids
 
-Components a trigger points at need an `id`. Generated ids come from one counter per environment, so they never repeat, but their numbers follow the render order. Pass `id` where it has to stay the same, or your own generator as `configure(env, { id })`.
+Components a trigger points at need an `id`. Generated ids come from one counter per environment, so they never repeat, but their numbers follow the render order. The Eleventy plugin starts the counter again in every build. Pass `id` where it has to stay the same, or your own generator as `configure(env, { id })`.
 
 ### Warnings
 
@@ -1012,6 +1010,8 @@ The types work with TypeScript 6 and 7, with `moduleResolution` set to `"bundler
 ### How to use
 
 A [Field](https://opui.dev/solid/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and bind it like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
+
+A prop you pass as `undefined` or `null` counts as not passed, so it never removes an attribute the component sets: `<List role={undefined}>` keeps `role="list"`. Pass another value to change it.
 
 ### Reaching the element
 
@@ -1499,6 +1499,8 @@ Vue needs the TypeScript version `vue-tsc` supports, since it checks the `.vue` 
 A [Field](https://opui.dev/vue/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and bind it with `v-model` like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
 
 A `Checkbox`, `Radio`, `Switch`, `Rating`, `Tabs`, `ToggleButton` or `ToggleGroup` binds its value with `v-model` or `:model-value`. Without either, the native element keeps its state, like an unbound input, and `@update:model-value` never fires: listen for the native `@change` instead.
+
+A prop or attribute you pass as `null` or `undefined` counts as not passed, so it never removes an attribute the component sets: `<List :role="null">` keeps `role="list"`. Pass another value to change it.
 
 ### Reaching the element
 

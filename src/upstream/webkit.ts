@@ -2,17 +2,17 @@ import type { UpstreamBug } from "./types"
 
 const seenIn = "Playwright's WebKit 26.6 (Playwright 1.63.0)"
 
-const safariFocus =
-  "In Safari on macOS, a click doesn't focus a radio button. Press Option+Tab to reach the group instead, or plain Tab if Safari Settings, Advanced, **Press Tab to highlight each item on a webpage** is on."
+const focusOption1 =
+  "Give Option 1 focus. In Safari on macOS, a click doesn't focus a radio button: press Option+Tab until Option 1 has focus, or plain Tab if Safari Settings, Advanced, **Press Tab to highlight each item on a webpage** is on."
 
 export const webkit = [
   {
     actual:
-      "From Option 4 on, `input at` reads 246px of 256px, the end edge of the strip. The last line reads `radio-8: ... label fully in view: false`. With `focus()`, Option 6 reads 123px of 256px.",
+      "From Option 4 on, every line reads `input at 246px of 256px`, the end edge of the strip, and `label fully in view: false`. With `focus()`, Option 6 reads `input at 123px of 256px`.",
     context:
       "Its Tabs component is built on native radio buttons. When the tabs don't fit, the tab list scrolls sideways. In Safari, the tab that the arrow keys move to stays mostly hidden at the edge of the list.",
     expected:
-      "The arrow keys scroll each radio into view like `focus()` and Tab do. From Option 4 on, `input at` reads about the middle of the strip. The last line reads `radio-8: ... label fully in view: true`.",
+      "When the arrow keys move focus to a radio out of view, the strip scrolls it to about the middle, as `focus()` and Tab do. The last line of step 4 reads `radio-8: ... label fully in view: true`, as in Chromium and Firefox.",
     id: "webkit-arrow-focus-scroll",
     issues: [],
     project: "WebKit",
@@ -25,7 +25,7 @@ export const webkit = [
     status: "to file",
     steps: [
       "Open the test case.",
-      `Click Option 1. ${safariFocus}`,
+      focusOption1,
       "Press Right Arrow seven times, to Option 8.",
       "Read the console lines.",
       "Reload the page.",
@@ -33,7 +33,7 @@ export const webkit = [
       "Read the line it logs.",
     ],
     summary:
-      "A row of radio buttons sits in a grid that scrolls sideways. Each input is visually hidden in the middle of its label (`position: absolute`, `clip-path: inset(50%)`, 1ch wide). This is the usual markup for tabs and segmented controls built on native radios. When `focus()` or Tab moves focus to a radio out of view, WebKit scrolls the strip to center it. When the arrow keys move focus, WebKit scrolls only until the input touches the end edge of the strip. Most of its label stays out of view. Chromium and Firefox center the radio in both cases.",
+      "A row of radio buttons sits in a grid that scrolls sideways. Each input is visually hidden in the middle of its label (`position: absolute`, `clip-path: inset(50%)`, 1ch wide). This is the usual markup for tabs and segmented controls built on native radios. When `focus()` or Tab moves focus to a radio out of view, WebKit scrolls the strip to center it. When the arrow keys move focus, WebKit scrolls only until the input touches the end edge of the strip. Most of its label stays out of view. Chromium and Firefox center a radio out of view in both cases.",
     title:
       "Arrow keys scroll a radio button only to the edge of its scroll container, but focus() and Tab center it",
     tracker: { component: "Scrolling", kind: "webkit" },
@@ -131,8 +131,7 @@ export const webkit = [
       "None: the components close at once in Safari, and the repro in `tests/e2e/engines.spec.ts` is an expected failure until it passes.",
   },
   {
-    actual:
-      "Every line says `different`. If a case says `same`, test it alone, with only its two `div`s in the body.",
+    actual: "Every line says `different`.",
     context:
       "Its tests check that each framework renders the same text, before and after hydration. In WebKit only, `innerText` differs for its Avatar, Message, Stepper and Tooltip examples, so these checks fail.",
     expected: "Every line says `same`, as in Chromium and Firefox.",
@@ -177,8 +176,9 @@ export const webkit = [
     status: "to file",
     steps: [
       "Open the test case.",
-      `Click Option 3. ${safariFocus} Then press Right Arrow twice to reach Option 3.`,
-      "Press Right Arrow.",
+      focusOption1,
+      "Press Right Arrow twice, to Option 3.",
+      "Press Right Arrow once more.",
     ],
     summary:
       "In a group of three radio buttons, Right Arrow on the last one should check the first one. Chromium and Firefox do this. WebKit stays on the last radio.",
@@ -190,7 +190,7 @@ export const webkit = [
   },
   {
     actual:
-      "Option 2 isn't checked. WebKit treats Left Arrow as a move to the previous radio.",
+      "Option 1 stays checked. WebKit treats Left Arrow as a move to the previous radio, and there is none before Option 1.",
     context:
       "Its Tabs and ToggleGroup components are built on native radio buttons. On right-to-left pages in Safari, the arrow keys move against the reading direction. Its docs mention this.",
     expected: "Option 2, to the left of Option 1, is checked.",
@@ -206,7 +206,7 @@ export const webkit = [
     status: "to file",
     steps: [
       "Open the test case.",
-      `Click Option 1, on the right. ${safariFocus}`,
+      `${focusOption1} It is the one on the right.`,
       "Press Left Arrow.",
     ],
     summary:
@@ -268,7 +268,7 @@ export const webkit = [
       "Read the console line.",
     ],
     summary:
-      "A customizable select (`appearance: base-select`) sits in a form and starts with Banana selected. The user picks Apple, then the form resets. `select.value` is back at `banana` and the selected option is Banana. But `<selectedcontent>` still shows Apple. Picking another option or setting `option.selected` updates it. The bug happens whether or not the starting option has the `selected` attribute. Chromium 158 updates it on a reset. Chromium 153 has the bug only when the starting option has the attribute, and Chromium 157 had it too.",
+      "A customizable select (`appearance: base-select`) sits in a form and starts with Banana selected. The user picks Apple, then the form resets. `select.value` is back at `banana` and the selected option is Banana. But `<selectedcontent>` still shows Apple. Picking another option or setting `option.selected` updates it. The bug happens whether or not the starting option has the `selected` attribute. The HTML spec's reset algorithm for `select` ends by updating its descendant `selectedcontent` elements (https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element). Chromium updates it on a reset since version 158.",
     title: "<selectedcontent> still shows the picked option after a form reset",
     tracker: { component: "Forms", kind: "webkit" },
     tracks: { engineBug: "WEBKIT_SELECTEDCONTENT_RESET" },

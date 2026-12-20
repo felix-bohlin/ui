@@ -3,13 +3,15 @@ import { Button, Chip } from "opui-css/astro"
 import Code from "../../../components/Code.astro"
 import InlineText from "../../../components/Todo/InlineText.astro"
 import FormFields from "../../../components/Upstream/FormFields.astro"
+import SearchLinks from "../../../components/Upstream/SearchLinks.astro"
 import Document from "../../../layouts/Document.astro"
+import { formOf } from "../../../upstream/forms"
 import {
   STATUSES,
   issueFormOf,
   pageCase,
   pullRequestOf,
-  searchUrlOf,
+  reproductionOf,
   trackerLabel,
   upstreamBugs,
 } from "../../../upstream/index"
@@ -32,12 +34,28 @@ const SEVERITY = {
 const download = (code: string) =>
   `data:text/plain;charset=utf-8,${encodeURIComponent(code)}`
 
-const bugs = upstreamBugs.map((bug) => ({
-  ...bug,
-  form: issueFormOf(bug),
-  page: pageCase(bug.id) && `/dev/upstream/cases/${bug.id}.html`,
-  pull: pullRequestOf(bug),
-}))
+const BROWSERS = { bugzilla: "Firefox", chromium: "Chrome", webkit: "Safari" }
+
+const bugs = upstreamBugs.map((bug) => {
+  const page = pageCase(bug.id)
+  const pull = pullRequestOf(bug)
+  const reproduction = reproductionOf(bug, formOf(bug.tracker))
+  return {
+    ...bug,
+    browser:
+      bug.tracker.kind === "github" ? undefined : BROWSERS[bug.tracker.kind],
+    form: pull ? undefined : issueFormOf(bug),
+    page: page && {
+      download: download(page.code),
+      href: `/dev/upstream/cases/${bug.id}.html`,
+    },
+    pull,
+    reproduction: reproduction && {
+      label: `the reproduction ${reproduction.kind === "StackBlitz" ? "on StackBlitz" : "in the playground"}`,
+      url: reproduction.url,
+    },
+  }
+})
 
 const statuses = Object.entries(STATUSES)
   .map(([status, description]) => ({
@@ -57,12 +75,13 @@ const statuses = Object.entries(STATUSES)
   <p slot="preamble">
     The bugs in browser engines and dependencies that the library works around
     or waits on, from <code>src/upstream/</code>, each as the fields of the form
-    its tracker files it with. Search the tracker first, then open the form: the
-    link fills in what it can, and the rest is pasted into the field of the same
-    name. Put the new link first in the entry's <code>issues</code> and set its
-    status to <code>filed</code>. <code>src/upstream/forms.ts</code> holds each
-    tracker's form, and <code>tests/unit/upstream.test.ts</code> keeps the list
-    in step with <code>tests/expectations.ts</code>,
+    its tracker files it with. Each entry lists the steps to file it: search the
+    tracker, check that the reproduction still shows the bug, then open the
+    form, which fills in what it can, and paste the rest into the field of the
+    same name. The new link goes first in the entry's <code>issues</code>, with
+    its status set to <code>filed</code>. <code>src/upstream/forms.ts</code>
+    holds each tracker's form, and <code>tests/unit/upstream.test.ts</code>
+    keeps the list in step with <code>tests/expectations.ts</code>,
     <code>tests/unit/tooling-bugs.test.ts</code>, the engine gates of the compat
     layer and <code>TODO.md</code>.
   </p>
@@ -118,7 +137,30 @@ const statuses = Object.entries(STATUSES)
         </li>)}
       </ul>}
 
-      {bug.form && <section
+      {bug.status === "needs a repro" && <section
+        aria-labelledby={`${bug.id}-repro`}
+        class="upstream-form"
+      >
+        <h3 id={`${bug.id}-repro`}>Not ready to file: find a minimal repro</h3>
+        <p><InlineText text={bug.summary} /></p>
+        {bug.steps && <ol class="upstream-steps">
+          {bug.steps.map((step) => <li><InlineText text={step} /></li>)}
+        </ol>}
+        {bug.expected && <p>
+          <strong>Without the bug:</strong>
+          <InlineText text={bug.expected} />
+        </p>}
+        {bug.actual && <p>
+          <strong>With the bug:</strong>
+          <InlineText text={bug.actual} />
+        </p>}
+        {bug.search.length > 0 && <p>
+          Search {trackerLabel(bug.tracker)} for it too:
+          <SearchLinks bug={bug} />
+        </p>}
+      </section>}
+
+      {bug.form && bug.status !== "needs a repro" && <section
         aria-labelledby={`${bug.id}-form`}
         class="upstream-form"
       >
@@ -127,23 +169,37 @@ const statuses = Object.entries(STATUSES)
             ? `Comment on ${bug.issues[0].href.replace(/^https:\/\//, "")}`
             : `${bug.form.name}, ${trackerLabel(bug.tracker)}`}
         </h3>
-        {bug.search.length > 0 && <p>
-          Search first:
-          {bug.search.map((term, index) => (
-            <>
-              <a
-                href={searchUrlOf(bug.tracker, term)}
-                rel="noopener"
-                target="_blank"
-                ><code>{term}</code></a
-              >{index < bug.search.length - 1 ? ", " : ""}
-            </>
-          ))}
+        {bug.beforeFiling && <p>
+          <strong>Before you file:</strong>
+          <InlineText text={bug.beforeFiling} />
         </p>}
-        {bug.status === "needs a repro" ? (
-          <p>Not ready to file: it needs a minimal repro first.</p>
-        ) : (
-          <p class="upstream-actions">
+        <ol class="upstream-steps">
+          {bug.search.length > 0 && <li>
+            Search first: <SearchLinks bug={bug} />.
+            {bug.status === "to comment on"
+              ? "If the bug has a newer report or a fix, tell Claude instead."
+              : "If a report for this bug exists already, comment there with the report instead."}
+          </li>}
+          {bug.browser && bug.page && <li>
+            Check it in your own {bug.browser}:
+            <a href={bug.page.href} rel="noopener" target="_blank"
+              >open the test case</a
+            >
+            and follow the steps in the report. The tests saw the bug in
+            Playwright's build of the engine. If it doesn't show, don't file it:
+            tell Claude. If it does, add your {bug.browser} version to the
+            <strong>Seen in</strong> line of the description once the form is
+            open.
+          </li>}
+          {bug.reproduction && <li>
+            Open
+            <a href={bug.reproduction.url} rel="noopener" target="_blank"
+              >{bug.reproduction.label}</a
+            >
+            and check that it shows the bug the way the steps say. If it
+            doesn't, tell Claude before you file.
+          </li>}
+          <li>
             <Button
               href={bug.form.url}
               rel="noopener"
@@ -154,16 +210,24 @@ const statuses = Object.entries(STATUSES)
                 ? "Open the report"
                 : "Open the form"}</Button
             >
-            {bug.page && <Button
-              href={bug.page}
-              rel="noopener"
-              size="small"
-              target="_blank"
-              variant="outlined"
-              >Open the test case</Button
-            >}
-          </p>
-        )}
+            {bug.status === "to comment on"
+              ? "Paste the comment below into a new comment at the end of it."
+              : bug.form.fields.some((field) => !field.prefilled)
+                ? "Copy each field below that the link doesn't fill into the field of the same name."
+                : "The link fills in every field below."}
+          </li>
+          {bug.browser && bug.page && <li>
+            Attach the test case,
+            <a download={`${bug.id}.html`} href={bug.page.download}
+              >{`${bug.id}.html`}</a
+            >, to the report too, so it opens in the browser from there.
+          </li>}
+          <li>
+            Send Claude the link to the new
+            {bug.status === "to comment on" ? "comment" : "report"}, so the
+            entry can be marked as filed.
+          </li>
+        </ol>
         <FormFields fields={bug.form.fields} />
       </section>}
 
@@ -174,7 +238,20 @@ const statuses = Object.entries(STATUSES)
         <h3 id={`${bug.id}-pull`}>
           {`Pull request, ${trackerLabel(bug.tracker)}`}
         </h3>
+        <p>
+          The pull request's description explains the bug, so it needs no issue.
+        </p>
         <ol class="upstream-steps">
+          {bug.search.length > 0 && <li>
+            Search first: <SearchLinks bug={bug} />. If someone has opened a fix
+            already, tell Claude instead.
+          </li>}
+          {bug.reproduction && <li>
+            Open
+            <a href={bug.reproduction.url} rel="noopener" target="_blank"
+              >{bug.reproduction.label}</a
+            >, which the description links to, and check that it shows the bug.
+          </li>}
           <li>
             <a href={bug.pull.fork} rel="noopener" target="_blank"
               >Fork the repo</a
@@ -202,6 +279,7 @@ const statuses = Object.entries(STATUSES)
             >
             and allow edits from maintainers.
           </li>
+          <li>Send Claude the link to the pull request.</li>
         </ol>
         <FormFields fields={bug.pull.fields} />
       </section>}
@@ -282,12 +360,6 @@ const statuses = Object.entries(STATUSES)
     h3 {
       font-size: var(--font-size-2);
     }
-  }
-
-  .upstream-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-2);
   }
 
   .upstream-steps {

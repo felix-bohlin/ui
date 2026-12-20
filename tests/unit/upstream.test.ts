@@ -158,6 +158,43 @@ test("a playground link opens the test case's files", () => {
   }
 })
 
+const startScript = (json: string) => {
+  const { scripts = {}, stackblitz } = JSON.parse(json)
+  const script = stackblitz?.startCommand?.match(/^npm run (\S+)$/)?.[1]
+  return script && script in scripts ? script : undefined
+}
+
+test("a test case with a package.json starts on StackBlitz with one of its scripts", () => {
+  const runnable = Object.keys(cases).filter((id) =>
+    cases[id]?.includes("package.json"),
+  )
+  expect(runnable.length).toBeGreaterThan(0)
+  expect(
+    runnable.filter(
+      (id) =>
+        !startScript(
+          caseFiles(id).find(({ name }) => name === "package.json")?.code ??
+            "{}",
+        ),
+    ),
+  ).toEqual([])
+  const scripts = { dev: "vite" }
+  expect(
+    startScript(
+      JSON.stringify({ scripts, stackblitz: { startCommand: "npm run dev" } }),
+    ),
+  ).toBe("dev")
+  expect(startScript(JSON.stringify({ scripts }))).toBe(undefined)
+  expect(
+    startScript(
+      JSON.stringify({
+        scripts,
+        stackblitz: { startCommand: "npm run build" },
+      }),
+    ),
+  ).toBe(undefined)
+})
+
 test("the upstream check flags a registry out of step with the repo", () => {
   const bug = (fields: Partial<UpstreamBug>): UpstreamBug => ({
     actual: "Broken.",
@@ -261,12 +298,31 @@ test("the upstream check flags a registry out of step with the repo", () => {
           status: "needs a repro",
           tracks: undefined,
         }),
+        bug({
+          id: "vue-t",
+          tracker: { kind: "github", repo: "vuejs/core" },
+          tracks: { diagnostic: "^here" },
+        }),
+        bug({
+          id: "vue-u",
+          tracker: { kind: "github", repo: "vuejs/core" },
+          tracks: { diagnostic: "^here" },
+        }),
+        bug({
+          id: "vue-v",
+          playground: true,
+          tracker: { kind: "github", repo: "vuejs/core" },
+          tracks: { diagnostic: "^here" },
+        }),
       ],
       {
         cases: {
           "firefox-b": ["repro.mjs"],
           "chromium-l": ["index.html"],
           "orphan-e": ["index.html"],
+          "vue-t": ["App.vue"],
+          "vue-u": ["package.json", "src/App.vue"],
+          "vue-v": ["App.vue"],
           "webkit-a": ["index.html"],
           "webkit-g": ["index.html"],
         },
@@ -316,6 +372,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
     "vue-p: src/upstream/patches/vue-p.patch isn't one commit written by git format-patch, whose subject the page takes as the pull request's title: write it with git format-patch -1",
     "example-r: files on github.com/example/none, which has no form in src/upstream/forms.ts: copy the fields of its issue form or template from its .github/ISSUE_TEMPLATE, or a blank issue if it has none, with the part of the entry that goes in each",
     "webkit-s: has playground, but its tracker's form in src/upstream/forms.ts has no playground link: link the test case instead, or add the playground's link format to the form",
+    "vue-t: its tracker's form asks for a link to a reproduction that runs, which a folder of files on GitHub isn't: add a package.json to src/upstream/cases/vue-t/ whose stackblitz.startCommand shows the bug, so the link opens it on StackBlitz, or set playground if the form has a playground link",
     "src/upstream/patches/notes.txt: a pull request has a <id>.patch and a <id>.md: rename it, or delete it",
     'src/upstream/patches/orphan-q.patch: no entry in src/upstream/ with the id "orphan-q" has a pullRequest: add one, or delete the file',
     'src/upstream/cases/orphan-e/: no entry in src/upstream/ has the id "orphan-e": add one, or delete the folder',

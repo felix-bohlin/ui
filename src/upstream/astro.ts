@@ -1,10 +1,8 @@
 import type { UpstreamBug } from "./types"
 
-const minimalSteps = [
-  "Create a project from [astro.new/minimal](https://astro.new/minimal), or run `npm create astro@latest -- --template minimal`.",
-  "Replace `src/pages/index.astro` with the test case.",
-  "Run `npm run build`.",
-  "Open `dist/index.html` in a text editor.",
+const buildSteps = [
+  "Open the reproduction link. StackBlitz installs the project and runs `npm run repro`, which builds the page with `astro build` and prints `dist/index.html`. To run it locally, run `npm install`, then `npm run repro`.",
+  "Read the markup at the end of the output.",
 ]
 
 export const astro = [
@@ -15,7 +13,7 @@ export const astro = [
       'It ships the same components for Astro, React, Solid, Svelte, Vue and Nunjucks. Its tests check that all of them render the same markup. A file input or select that spreads `multiple: true` renders `multiple="true"` in Astro and a bare `multiple` in every other framework. For now its HTML example generator and its tests read `multiple="true"` as a bare `multiple`.',
     expected:
       'The markup reads `<input type="file" multiple><select multiple>`, with bare attributes, as for `disabled` or `required`.',
-    fix: "Add `multiple` to `htmlBooleanAttributes` in `@astrojs/runtime` (`dist/internal/server/render/util.js` in 0.1.2). Add the other boolean attributes the list leaves out too: `ismap`, `shadowrootclonable`, `shadowrootdelegatesfocus` and `shadowrootserializable`.",
+    fix: "Add `multiple` to `htmlBooleanAttributes` in `@astrojs/runtime` (`dist/internal/server/render/util.js` in 0.1.4). Add the other boolean attributes the list leaves out too: `ismap`, `shadowrootclonable`, `shadowrootdelegatesfocus` and `shadowrootserializable`.",
     id: "astro-boolean-true-attribute",
     issues: [],
     project: "Astro",
@@ -25,9 +23,9 @@ export const astro = [
       "htmlBooleanAttributes",
     ],
     seenIn:
-      "astro 7.4.13 with @astrojs/runtime 0.1.2; astro 7.4.14 is the latest release",
+      "astro 7.4.13 with @astrojs/runtime 0.1.2; still in astro 7.5.2 with @astrojs/runtime 0.1.4, the latest release",
     status: "to file",
-    steps: minimalSteps,
+    steps: buildSteps,
     summary:
       'When you spread `{ multiple: true }` on an element, Astro renders `multiple="true"`. It should render a bare `multiple`. Astro writes a bare attribute for a true value only for the names in its `htmlBooleanAttributes` list. `multiple` is a boolean attribute of `input` and `select`, but it isn\'t in that list.',
     title:
@@ -42,6 +40,8 @@ export const astro = [
   {
     actual:
       'It prints `the expression starts at offset 2, at ">" (expected offset 3, at "{")`. The expression starts one character before its `{`.',
+    beforeFiling:
+      "`withastro/compiler` may no longer take fixes, since Astro 7 compiles with `@astrojs/compiler-rs`, whose `parse()` gets this right. The report says so. Moving `scripts/component-reader.mjs` to `@astrojs/compiler-rs` would remove the workaround without a report: if you'd rather do that, ask Claude instead of filing.",
     context:
       "Its build reads each component's `.astro` file with `parse()` and writes the same component for other frameworks. The build points at expressions in the source by their positions, and lands one character too early. For now it searches for the `{` after each expression's offset.",
     expected: "The expression starts at offset 3, at its `{`.",
@@ -52,9 +52,8 @@ export const astro = [
     seenIn: "@astrojs/compiler 4.0.0, the latest release",
     status: "to file",
     steps: [
-      "Run `npm install @astrojs/compiler@4.0.0`.",
-      "Save the test case as `repro.mjs`.",
-      "Run `node repro.mjs`.",
+      "Open the reproduction link. StackBlitz installs `@astrojs/compiler` and runs `npm run repro`, which runs `node repro.mjs`. To run it locally, run `npm install`, then `npm run repro`.",
+      "Read the line it prints.",
     ],
     summary:
       "With `position: true`, `parse()` gives an expression the wrong start. In `<p>{label}</p>`, the expression node starts at offset 2, the `>` of `<p>`. It should start at offset 3, its `{`. Tools that cut the source by these positions get one character too many. `@astrojs/compiler-rs`, which Astro 7 uses, gets this right: its `parse()` starts the expression at its `{`. If this package no longer takes fixes now that Astro 7 uses `@astrojs/compiler-rs`, feel free to close this.",
@@ -64,7 +63,7 @@ export const astro = [
       test: "the Astro compiler starts the position of an expression one character before its {",
     },
     workaround:
-      "`startOf` in `scripts/component-reader.mjs` finds the `{` of an expression from the offset before it. Before filing, check that withastro/compiler still takes fixes now that Astro 7 compiles with `@astrojs/compiler-rs`, whose `parse()` gets this right: moving `scripts/component-reader.mjs` to it would remove the workaround without a report.",
+      "`startOf` in `scripts/component-reader.mjs` finds the `{` of an expression from the offset before it.",
   },
   {
     context:
@@ -92,12 +91,12 @@ export const astro = [
   },
   {
     actual:
-      "The `vite:transform` log shows `A.astro`, `B.astro` and `C.astro` compiled as modules, with the CSS they import. The page only uses their text.",
+      "The terminal shows `compiled as a module:` for `components/A.astro`, `components/B.astro`, `components/C.astro` and `styles/heavy.css`. The page only uses the text of the three components.",
     context:
       "Its docs site shows the source of every component example, loaded as text with a `?raw` `import.meta.glob`. In `astro dev`, the first component page compiled about 3,000 modules and took 9 seconds (measured on Astro 7.3.6). For now the site loads `?raw` files with a small Vite plugin of its own.",
     expected:
-      "Astro compiles nothing behind a `?raw` import. With the fix below, the first request for a page with 300 `?raw` examples drops from 2.0s to 0.6s.",
-    fix: 'Skip `?raw` modules in the loop of `ensureModulesLoaded`. It is in `dist/internal/vite-plugin-css/collect.js` of `@astrojs/vite-plugin-astro`, where `rawRE` is already defined. Add `if (rawRE.test(imp.id)) continue;`, or `imp.id.endsWith("?raw")` to match `collectCSSWithOrder`.',
+      "The terminal shows no `compiled as a module:` line: Astro compiles nothing behind a `?raw` import. With the suggested fix, it shows none, and on the library's docs site the first request for a page with 300 `?raw` examples drops from 2.0s to 0.6s.",
+    fix: 'Skip `?raw` modules in the loop of `ensureModulesLoaded()`, in `dist/internal/vite-plugin-css/collect.js` of `@astrojs/vite-plugin-astro`, where `rawRE` is already defined: add `if (rawRE.test(imp.id)) continue;`. Or check `imp.id.endsWith("?raw")`, as `collectCSSWithOrder()` does.',
     id: "astro-raw-css-collector",
     issues: [],
     project: "Astro",
@@ -108,17 +107,14 @@ export const astro = [
       "vite-plugin-css raw",
     ],
     seenIn:
-      "astro 7.4.13 with @astrojs/vite-plugin-astro 0.1.3; the loop is unchanged in 0.1.4, the latest release",
+      "astro 7.4.13 with @astrojs/vite-plugin-astro 0.1.3; still in astro 7.5.2 with @astrojs/vite-plugin-astro 0.1.6, the latest release",
     status: "to file",
     steps: [
-      "Create a project from [astro.new/minimal](https://astro.new/minimal).",
-      "Add the test case's files to it.",
-      "Run `DEBUG=vite:transform npm run dev`.",
-      "Open `/` in the browser.",
-      "Read the server log.",
+      "Open the reproduction link. StackBlitz installs the project, starts `astro dev` and opens `/` in its preview. To run it locally, run `npm install`, then `npm run dev`, and open `/`.",
+      "Read the terminal. The `log-compiled-files` plugin in `astro.config.mjs` prints a line for each file under `src/components` and `src/styles` that Vite compiles as a module.",
     ],
     summary:
-      "On the first request after `astro dev` starts, Astro compiles every file a page imports with `?raw`, and everything those files import. A `?raw` import only needs the file's text. The cause is in the CSS collector. It calls `ensureModulesLoaded(env, mod)` on the page module. That function walks `mod.importedModules` recursively. It calls `fetchModule()` on every module it reaches that has no `transformResult` yet. Vite adds a module graph edge from `file.ext?raw` to `file.ext`. So `ensureModulesLoaded` follows a `?raw` import into the file itself and compiles it as a module. `collectCSSWithOrder`, in the same file, already stops at `?raw`.",
+      "On the first request after `astro dev` starts, Astro compiles every file a page imports with `?raw`, and everything those files import. A `?raw` import only needs the file's text. The cause is `ensureModulesLoaded()`, which Astro calls on the page module to collect its CSS. It walks `importedModules` recursively, and calls `fetchModule()` on every module it reaches that has no `transformResult` yet. Vite adds a module graph edge from `file.ext?raw` to `file.ext`. So `ensureModulesLoaded()` follows a `?raw` import into the file itself and compiles it as a module. `collectCSSWithOrder()`, in the same file, already stops at `?raw`.",
     title:
       "Dev: the first request compiles every file behind ?raw imports as a module",
     tracker: { kind: "github", repo: "withastro/astro" },
@@ -140,9 +136,9 @@ export const astro = [
     project: "Astro compiler",
     search: ["selectedcontent", "end tag dropped", "void element"],
     seenIn:
-      "astro 7.4.13 with @astrojs/compiler-rs 0.5.3; still in @astrojs/compiler-rs 0.6.0, the latest release",
+      "astro 7.4.13 with @astrojs/compiler-rs 0.5.3; still in astro 7.5.2 with @astrojs/compiler-rs 0.6.0, the latest release",
     status: "to file",
-    steps: minimalSteps,
+    steps: buildSteps,
     summary:
       "The compiler writes `<selectedcontent>` without its end tag. This also happens when the element has content: `<selectedcontent>x</selectedcontent>` compiles to `<selectedcontent>x`. Other unknown elements, like `<blah></blah>`, keep their end tag. `selectedcontent` isn't a void element, so its end tag can't be left out.",
     title: "The compiler drops the end tag of <selectedcontent>",
@@ -157,7 +153,7 @@ export const astro = [
     context:
       "Several of its components, like Button and Chip, set an attribute and then spread the caller's props after it. When the caller passes `undefined` for that attribute, the attribute disappears, but only on a dynamic tag or a custom element. For now these components drop `undefined` values before they spread.",
     expected:
-      "The three elements have the same attributes, whichever rule wins.",
+      'All three elements render the same attributes: either all of them keep `data-state="set"`, or none do.',
     id: "astro-undefined-spread",
     issues: [],
     project: "Astro compiler",
@@ -166,9 +162,9 @@ export const astro = [
       "spread override attribute dynamic tag",
     ],
     seenIn:
-      "astro 7.4.13 with @astrojs/compiler-rs 0.5.3; still in @astrojs/compiler-rs 0.6.0, the latest release",
+      "astro 7.4.13 with @astrojs/compiler-rs 0.5.3; still in astro 7.5.2 with @astrojs/compiler-rs 0.6.0, the latest release",
     status: "to file",
-    steps: minimalSteps,
+    steps: buildSteps,
     summary:
       'Each element sets `data-state="set"`, then spreads `{ "data-state": undefined }`. On a static tag, `data-state="set"` stays. On a dynamic tag (`<Tag>` with `const Tag = "div"`) or a custom element, `data-state` is gone. For those, the compiler merges the attributes into one props object, and the later `undefined` wins. For a static tag, it writes the attributes in order, and an `undefined` spread value adds nothing.',
     title:

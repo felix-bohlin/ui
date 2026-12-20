@@ -19,7 +19,7 @@ export const nunjucks = [
       "Run `node repro.mjs`.",
     ],
     summary:
-      "In the test case, `page` sets `label` and calls `card` with a body that prints `label`. When both macros are in one template, the body runs with the variables that `card` set, and with the `caller` of `card`. It should use the variables of `page`. When each macro is in a template of its own, the body prints `page`.",
+      "In the test case, `page` sets `label` and calls `card` with a body that prints `label`. When both macros are in one template, the body runs in the scope of `card` instead: it reads the variables that `card` set. It should read the variables of `page`. When each macro is in a template of its own, the body prints `page`.",
     title:
       "A {% call %} body sees the called macro's variables when both macros are in one template",
     tracker: { kind: "github", repo: "mozilla/nunjucks" },

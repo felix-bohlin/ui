@@ -52,8 +52,7 @@ export const react = [
     seenIn: "react-dom 19.3.1, the latest release",
     status: "to file",
     steps: [
-      "Open a React sandbox (for example [react.new](https://react.new)).",
-      "Replace `App.jsx` with the test case.",
+      "Open the reproduction link. StackBlitz installs the project, starts Vite and opens the page in its preview. To run it locally, run `npm install`, then `npm run dev`.",
       "Click **Unset the style**.",
       "Read the console.",
     ],
@@ -71,6 +70,8 @@ export const react = [
   {
     actual:
       "`tsc` reports `error TS2339: Property 'selectedcontent' does not exist on type 'JSX.IntrinsicElements'.`",
+    beforeFiling:
+      "DefinitelyTyped fixes a types package sooner through a pull request than through a discussion. If you'd rather send a pull request, ask Claude to prepare one, as for the Vue fix.",
     context:
       "Its SelectButton component renders `<selectedcontent>`, the element that shows the chosen option in a customizable select. Every React app that renders a customizable select has to declare the element itself. For now the library's React package declares it.",
     expected:
@@ -80,7 +81,7 @@ export const react = [
     issues: [],
     project: "DefinitelyTyped",
     search: ["selectedcontent", "customizable select react types"],
-    seenIn: "@types/react 19.3.2; still in 19.3.3, the latest release",
+    seenIn: "@types/react 19.3.2; still in 19.3.4, the latest release",
     status: "to file",
     steps: [
       "Run `npm install react @types/react typescript`.",
@@ -94,6 +95,6 @@ export const react = [
     tracker: { kind: "github", repo: "DefinitelyTyped/DefinitelyTyped" },
     tracks: { test: "@types/react doesn't type <selectedcontent>" },
     workaround:
-      "The `selectedcontent` entry in `packages/opui/react/elements.ts` declares it. DefinitelyTyped takes a pull request more readily than an issue.",
+      "The `selectedcontent` entry in `packages/opui/react/elements.ts` declares it.",
   },
 ] satisfies UpstreamBug[]

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { astro } from "./astro"
 import { patchSubject } from "./check"
 import { chromium } from "./chromium"
@@ -37,17 +38,21 @@ export const STATUSES = {
     "Fixed upstream, nothing to file: the expected failure goes once the version the repo tests ships the fix.",
 } satisfies Record<UpstreamBug["status"], string>
 
-const sources = import.meta.glob<string>("./cases/**/*", {
-  eager: true,
-  import: "default",
-  query: "?raw",
-})
+const sources = import.meta.glob<string>(
+  ["./cases/**/*", "!./cases/**/dist/**", "!./cases/**/node_modules/**"],
+  {
+    eager: true,
+    import: "default",
+    query: "?raw",
+  },
+)
 
 const LANGUAGES: Record<string, string> = {
   astro: "astro",
   css: "css",
   html: "html",
   jsx: "jsx",
+  json: "json",
   mjs: "js",
   svelte: "svelte",
   tsx: "tsx",
@@ -86,9 +91,6 @@ export const patches = Object.fromEntries(
   ]),
 )
 
-export const pageCase = (id: string) =>
-  caseFiles(id).find((file) => file.name === "index.html")
-
 const fence = (code: string, language: string) => {
   const ticks = "`".repeat(
     Math.max(3, ...[...code.matchAll(/`{3,}/g)].map(([run]) => run.length + 1)),
@@ -96,14 +98,35 @@ const fence = (code: string, language: string) => {
   return `${ticks}${language}\n${code.trimEnd()}\n${ticks}`
 }
 
-const testCaseOf = (files: ReturnType<typeof caseFiles>) =>
-  (files.length === 1
-    ? [`**Test case**\n\n${fence(files[0].code, files[0].language)}`]
-    : files.map(
-        (file) =>
-          `**Test case: \`${file.name}\`**\n\n${fence(file.code, file.language)}`,
-      )
-  ).join("\n\n") || undefined
+const SCAFFOLD = ["index.html", "package.json", "src/main.jsx"]
+
+const runnable = (files: ReturnType<typeof caseFiles>) =>
+  files.some((file) => file.name === "package.json")
+
+const shownOf = (files: ReturnType<typeof caseFiles>) =>
+  runnable(files)
+    ? files.filter((file) => !SCAFFOLD.includes(file.name))
+    : files
+
+export const pageCase = (id: string) => {
+  const files = caseFiles(id)
+  return runnable(files)
+    ? undefined
+    : files.find((file) => file.name === "index.html")
+}
+
+const testCaseOf = (all: ReturnType<typeof caseFiles>) => {
+  const files = shownOf(all)
+  return (
+    (files.length === 1
+      ? [`**Test case**\n\n${fence(files[0].code, files[0].language)}`]
+      : files.map(
+          (file) =>
+            `**Test case: \`${file.name}\`**\n\n${fence(file.code, file.language)}`,
+        )
+    ).join("\n\n") || undefined
+  )
+}
 
 const stepsOf = (bug: UpstreamBug) =>
   bug.steps?.map((step, index) => `${index + 1}. ${step}`).join("\n")
@@ -134,6 +157,38 @@ const withQuery = (base: string, query: Record<string, string>) =>
 
 const REPO = "felix-bohlin/ui"
 
+const refs = new Map<string, string>()
+
+const refOf = (id: string) => {
+  if (!refs.has(id)) {
+    let ref = ""
+    try {
+      ref = execFileSync(
+        "git",
+        ["log", "-1", "--format=%H", "--", `src/upstream/cases/${id}`],
+        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+      ).trim()
+    } catch {}
+    refs.set(id, ref || "main")
+  }
+  return refs.get(id)
+}
+
+const caseUrlOf = (id: string) =>
+  `https://github.com/${REPO}/tree/${refOf(id)}/src/upstream/cases/${id}`
+
+export const reproductionOf = (bug: UpstreamBug, form?: Form) => {
+  const files = caseFiles(bug.id)
+  if (!files.length) return
+  if (bug.playground && form?.playground)
+    return { kind: "playground", url: form.playground(files, bug.title) }
+  if (runnable(files))
+    return {
+      kind: "StackBlitz",
+      url: `https://stackblitz.com/github/${REPO}/tree/${refOf(bug.id)}/src/upstream/cases/${bug.id}`,
+    }
+}
+
 const partsOf = (bug: UpstreamBug, form: Form): Parts => {
   const files = caseFiles(bug.id)
   return {
@@ -142,11 +197,9 @@ const partsOf = (bug: UpstreamBug, form: Form): Parts => {
     description: bug.comment ?? bug.summary,
     expected: bug.expected,
     fix: bug.comment ? undefined : bug.fix,
-    link: !files.length
-      ? undefined
-      : bug.playground && form.playground
-        ? form.playground(files, bug.title)
-        : `https://github.com/${REPO}/tree/main/src/upstream/cases/${bug.id}`,
+    link: files.length
+      ? (reproductionOf(bug, form)?.url ?? caseUrlOf(bug.id))
+      : undefined,
     report: reportOf(bug),
     seenIn: bug.seenIn,
     steps: stepsOf(bug),

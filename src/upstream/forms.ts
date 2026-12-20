@@ -25,6 +25,7 @@ type Field = {
 type CaseFile = { code: string; name: string }
 
 export type Form = {
+  asksForReproduction?: boolean
   fields: Field[]
   name: string
   playground?: (files: CaseFile[], title: string) => string
@@ -63,6 +64,7 @@ const blank = (repo: string): Form => ({
 })
 
 const astroCompiler = (repo: string, name: string): Form => ({
+  asksForReproduction: true,
   fields: [
     title,
     {
@@ -73,7 +75,7 @@ const astroCompiler = (repo: string, name: string): Form => ({
     {
       label: "What package manager are you using?",
       required: true,
-      value: () => "pnpm",
+      value: () => "npm",
     },
     {
       label: "What operating system are you using?",
@@ -121,6 +123,7 @@ const FORMS: Record<string, Form> = {
     url: "https://github.com/DefinitelyTyped/DefinitelyTyped/discussions/new",
   },
   "facebook/react": {
+    asksForReproduction: true,
     fields: [
       { ...title, value: (parts) => `Bug: ${parts.title}` },
       {
@@ -149,6 +152,7 @@ const FORMS: Record<string, Form> = {
   "mozilla/nunjucks": blank("mozilla/nunjucks"),
   "parcel-bundler/lightningcss": blank("parcel-bundler/lightningcss"),
   "sveltejs/svelte": {
+    asksForReproduction: true,
     fields: [
       title,
       {
@@ -201,6 +205,7 @@ const FORMS: Record<string, Form> = {
     url: "https://github.com/sveltejs/svelte/issues/new",
   },
   "vuejs/core": {
+    asksForReproduction: true,
     fields: [
       title,
       {
@@ -256,6 +261,7 @@ const FORMS: Record<string, Form> = {
     url: "https://github.com/vuejs/core/issues/new",
   },
   "withastro/astro": {
+    asksForReproduction: true,
     fields: [
       title,
       {
@@ -349,10 +355,14 @@ export const formOf = (tracker: Tracker): Form | undefined =>
       : {
           fields: bugzilla,
           name: "New bug",
-          query: {
-            component: tracker.component,
-            product: tracker.kind === "bugzilla" ? "Core" : "WebKit",
-          },
+          query:
+            tracker.kind === "bugzilla"
+              ? {
+                  bug_type: "defect",
+                  component: tracker.component,
+                  product: "Core",
+                }
+              : { component: tracker.component, product: "WebKit" },
           url:
             tracker.kind === "bugzilla"
               ? "https://bugzilla.mozilla.org/enter_bug.cgi"

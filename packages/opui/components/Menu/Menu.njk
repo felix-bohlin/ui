@@ -53,14 +53,9 @@
           },
           opui.defined(itemRest)
         ) | opuiAttributes(tag) }}>
-          <div class="ui-text">
-            <p>{{ item.label }}</p>
-          </div>
-          {% if item.shortcut -%}
-            <div class="ui-end">
-              <kbd>{{ item.shortcut }}</kbd>
-            </div>
-          {%- endif %}
+          <span class="ui-text">{{ item.label }}</span>
+          {% if item.shortcut %}<span class="ui-end"><kbd>
+              {{- item.shortcut }}</kbd></span>{% endif %}{{ " " }}
           {% if props.slots.iconChecked | opuiTrim -%}
             <span aria-hidden="true" class="ui-icon-checked">
               {{- props.slots.iconChecked | safe }}</span>

@@ -90,6 +90,45 @@ export const warnMissingId = (
   }
 }
 
+const PARENTS = {
+  CalloutIcon: [
+    "Callout",
+    "it renders no icon",
+    'Write an empty `<svg aria-hidden="true"></svg>` first in the Callout instead, which the callout draws as its severity icon.',
+  ],
+  DialogTitle: [
+    "Dialog",
+    "no dialog's `aria-labelledby` reaches it",
+    "Give the title an `id` and set the Dialog's `aria-labelledby` to it.",
+  ],
+  DrawerTitle: [
+    "Drawer",
+    "no drawer's `aria-labelledby` reaches it",
+    "Give the title an `id` and set the Drawer's `aria-labelledby` to it.",
+  ],
+  TabsItem: [
+    "Tabs",
+    "its radio is a group of its own",
+    "Pass the same `name` to each TabsItem.",
+  ],
+  TabsLabel: [
+    "TabsItem",
+    "it labels no tab",
+    "Set `for` to the TabsItem's `id`.",
+  ],
+} as const
+
+export const warnOutsideParent = (
+  component: keyof typeof PARENTS,
+  outside: unknown,
+) => {
+  if (!DEV || !outside) return
+  const [parent, result, fix] = PARENTS[component]
+  warnOnce(
+    `[OPUI ${component}] renders outside a ${parent}, so ${result}. In Astro, a custom element, a tag held in a variable or a framework island between the ${parent} and the ${component} renders it before the ${parent} provides its context. ${fix}`,
+  )
+}
+
 export const warnReplacedId = (
   component: string,
   root: string,
@@ -99,6 +138,14 @@ export const warnReplacedId = (
   if (DEV && id && generatedId) {
     warnOnce(
       `[OPUI ${component}] \`id\` is replaced by the ${root.toLowerCase()}'s generated id; pass \`aria-labelledby\` on the ${root} to keep it.`,
+    )
+  }
+}
+
+export const warnUnboundListener = (component: string, listens: boolean) => {
+  if (DEV && listens) {
+    warnOnce(
+      `[OPUI ${component}] \`@update:model-value\` without \`v-model\` or \`:model-value\` never fires, since nothing is bound. Bind the value with \`v-model\`, or listen for the native \`@change\`.`,
     )
   }
 }

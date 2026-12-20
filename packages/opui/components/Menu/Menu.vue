@@ -116,13 +116,9 @@ provide(MenuKey, reactive({ rootId }))
           ...defined(itemRest),
         }"
       >
-        <div class="ui-text">
-          <p>{{ label }}</p>
-        </div>
-        <div v-if="shortcut" class="ui-end">
-          <kbd>{{ shortcut }}</kbd>
-        </div>
-        {{ " "
+        <span class="ui-text">{{ label }}</span>{{ " "
+        }}<span v-if="shortcut" class="ui-end"><kbd>{{ shortcut }}</kbd></span
+        >{{ " " }}{{ " "
         }}<span
           v-if="$slots['icon-checked']"
           aria-hidden="true"

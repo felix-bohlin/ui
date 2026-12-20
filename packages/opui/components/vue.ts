@@ -8,6 +8,7 @@ import {
   type Slot,
   useAttrs,
 } from "vue"
+import { warnUnboundListener } from "./dev"
 
 export type DefaultSlots = {
   default?: Slot | undefined
@@ -50,12 +51,15 @@ export const useBound = () => {
   const instance = getCurrentInstance()
   const read = () => {
     const props = instance?.vnode.props
-    return (
-      !!props &&
-      ["model-value", "modelValue", "onUpdate:modelValue"].some(
-        (key) => key in props,
+    if (!props) return false
+    const bound = "model-value" in props || "modelValue" in props
+    if (!bound) {
+      warnUnboundListener(
+        instance.type.__name ?? "component",
+        "onUpdate:modelValue" in props || "onUpdate:model-value" in props,
       )
-    )
+    }
+    return bound
   }
   const bound = shallowRef(read())
   onBeforeUpdate(() => {

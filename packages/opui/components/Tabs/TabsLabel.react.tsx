@@ -2,6 +2,7 @@
 
 import { cx } from "../cx"
 import { useTabsContext } from "./context.react"
+import { DEV, warnOutsideParent } from "../dev"
 import type { TabsLabelProps as Props } from "./types.react"
 
 export default function TabsLabel({
@@ -11,6 +12,7 @@ export default function TabsLabel({
   ...rest
 }: Props) {
   const tabs = useTabsContext()
+  if (DEV) warnOutsideParent("TabsLabel", !tabs && !htmlFor)
 
   return (
     <label

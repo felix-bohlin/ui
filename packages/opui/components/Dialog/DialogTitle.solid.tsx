@@ -1,7 +1,7 @@
 /** @jsxImportSource @solidjs/web */
 import { omit, untrack } from "solid-js"
 import { useDialogContext } from "./context.solid"
-import { DEV, warnReplacedId } from "../dev"
+import { DEV, warnOutsideParent, warnReplacedId } from "../dev"
 import type { DialogTitleProps as Props } from "./types.solid"
 
 export default function DialogTitle(props: Props) {
@@ -10,6 +10,10 @@ export default function DialogTitle(props: Props) {
   if (DEV)
     untrack(() => {
       warnReplacedId("DialogTitle", "Dialog", props.id, dialog?.titleId)
+    })
+  if (DEV)
+    untrack(() => {
+      warnOutsideParent("DialogTitle", !dialog && !props.id)
     })
 
   return (

@@ -303,6 +303,9 @@ export const whatsNew = {
     `Buttons only show <a href="#variants">hover styles</a> on devices that can hover, so they no longer stick after a tap.`,
   ],
   callout: [
+    components(
+      `A <a href="#icon"><code>CalloutIcon</code></a> outside a callout renders no icon and warns in development.`,
+    ),
     `<a href="#accent">Accent</a> paints a callout in the current palette, with no meaning and no icon, so a <code>.ui-scope</code> with <code>--ui-palette-hue</code> gives it any color.`,
     slots(
       `Breaking: the root is a <a href="#accessibility"><code>&lt;div&gt;</code></a> instead of an <code>&lt;article&gt;</code>, with no <code>role="note"</code>, so screen readers read the callout as part of the content around it. Add <code>role="note"</code> to keep the old announcement, and select <code>.ui-callout</code> where a selector matched the <code>article</code>.`,
@@ -714,6 +717,9 @@ export const whatsNew = {
   ],
   dialog: [
     components(
+      `A <code>DialogTitle</code> outside a dialog and without an <code>id</code> warns in development, since no dialog's <a href="#role-attributes"><code>aria-labelledby</code></a> reaches it.`,
+    ),
+    components(
       `The generated title id starts with the dialog's <a href="#api"><code>id</code></a>: <code>x-title</code> for <code>id="x"</code>.`,
     ),
     `Themes can set <a href="#api"><code>--ui-card-padding</code></a> for the header, content and footer padding.`,
@@ -801,6 +807,9 @@ export const whatsNew = {
     `Borders read <a href="#api"><code>--ui-border-width</code></a> instead of <code>--border-size-1</code>.`,
   ],
   drawer: [
+    components(
+      `A <code>DrawerTitle</code> outside a drawer and without an <code>id</code> warns in development, since no drawer's <a href="#role-attributes"><code>aria-labelledby</code></a> reaches it.`,
+    ),
     {
       default: `<a href="#navigation"><code>closeOnNavigate</code></a> closes a navigation drawer when the page navigates, also with a client router.`,
       html: `<a href="#navigation"><code>data-close-on-navigate</code></a> with <code>opui-css/elements/close-on-navigate.js</code> closes a navigation drawer when the page navigates, also with a client router.`,
@@ -994,6 +1003,12 @@ export const whatsNew = {
     `<a href="#bordered"><code>.ui-bordered</code></a> draws a line in each gap between two children of a column, row, grid or columns, like a bordered list, so a wrapped row gets no stray line.`,
   ],
   list: [
+    {
+      ...components(
+        `A button or label <code>ListItem</code> renders its <a href="#text"><code>label</code> and <code>description</code></a> as two <code>span</code>s, since a button or a label takes only phrasing content.`,
+      ),
+      html: `A button or label row styles two <code>span</code>s in <a href="#text"><code>.ui-text</code></a> as its label and description, since a button or a label takes only phrasing content.`,
+    },
     routed(
       (link, typed) =>
         `A link <a href="#api"><code>ListItem</code></a> takes <code>as</code>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} With <code>disabled</code> it renders a plain disabled link.`,
@@ -1499,6 +1514,9 @@ export const whatsNew = {
     ),
   ],
   tabs: [
+    components(
+      `A <code>TabsItem</code> outside its tabs without a <code>name</code>, or a <code>TabsLabel</code> outside its item without <code>for</code>, warns in development (<a href="#basics">Basics</a>).`,
+    ),
     `Themes can set <a href="#api"><code>--ui-tabs-text-color</code></a>, <code>--ui-tabs-radius</code>, <code>--ui-tabs-selected-border-color</code>, <code>--ui-tabs-gap</code> to set tabs apart, <code>--ui-tabs-line-size</code>, and <code>--ui-tabs-divider-border-width</code> for a line under <code>.ui-line</code> tabs, as the bootstrap, govuk, material and shadcn themes do.`,
     `<a href="#without-panels">Tabs without panels</a> are a radio group: give them <code>role="radiogroup"</code> and an <code>aria-label</code> that <a href="#accessibility">names the group</a>. Tabs with panels take no role.`,
     `<a href="#without-panels">Tabs without panels</a> size to their labels, also in a row next to a heading.`,

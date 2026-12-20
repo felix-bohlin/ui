@@ -3,6 +3,7 @@
   {%- set rest = props | opuiRest("DialogTitle") -%}
   {%- set dialog = opui.context("Dialog") -%}
   {{- opui.warnReplacedId("DialogTitle", "Dialog", props.id, dialog.titleId) -}}
+  {{- opui.warnOutsideParent("DialogTitle", not dialog and not props.id) -}}
   {%- set id = dialog.titleId if dialog.titleId != none else props.id -%}
   <h2{% if id != none %} id="{{ id }}"{% endif %}{{ rest | opuiAttributes }}>
     {{- caller() if caller -}}

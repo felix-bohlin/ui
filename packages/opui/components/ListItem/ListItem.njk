@@ -24,11 +24,28 @@
   <li
     {%- if classes %} class="{{ classes }}"{% endif %}
     {%- if restOnItem %}{{ rest | opuiAttributes }}{% endif %}>
-    {%- if tag %}<{{ tag | opuiTag }}{{ opui.merge(
+    {%- if tag === "label" or tag === "button" %}<{{ tag | opuiTag }}{{ opui.merge(
       {
         class: [hasControl and "ui-" ~ props.choice] | opuiClass,
         for: props.for if hasControl else none
       },
+      {} if hasControl else opui.tagAttrs(tag, props.disabled, props.href),
+      opui.defined({} if restOnItem else rest)
+    ) | opuiAttributes(tag) }}>
+      {%- if props.slots.start | opuiTrim %}<span class="ui-start">
+        {{- props.slots.start | safe }}</span>{% endif %}{{ " " }}
+      {% if hasLabel or hasDescription %}<span class="ui-text">{% if hasLabel %}<span>
+          {{- props.label }}{{ props.slots.label | safe }}</span>{% endif %}
+        {% if hasDescription %}<span>{{ props.description }}
+          {{- props.slots.description | safe }}</span>{% endif %}
+        {{ caller() if caller }}</span>{% else %}{{ caller() if caller }}{% endif %}{{ " " }}
+      {% if props.slots.end | opuiTrim %}<span class="ui-end">
+        {{- props.slots.end | safe }}</span>{% endif %}{{ " " }}
+      {% if props.slots.iconChecked | opuiTrim -%}
+        <span aria-hidden="true" class="ui-icon-checked">{{ props.slots.iconChecked | safe }}</span>
+      {%- endif -%}
+    </{{ tag | opuiTag }}>{% else %}{% if tag %}<{{ tag | opuiTag }}{{ opui.merge(
+      { class: [hasControl and "ui-" ~ props.choice] | opuiClass },
       {} if hasControl else opui.tagAttrs(tag, props.disabled, props.href),
       opui.defined({} if restOnItem else rest)
     ) | opuiAttributes(tag) }}>
@@ -64,6 +81,6 @@
     </div>{% endif %}
     {% if props.slots.iconChecked | opuiTrim -%}
       <span aria-hidden="true" class="ui-icon-checked">{{ props.slots.iconChecked | safe }}</span>
-    {%- endif %}{% endif %}{{ submenu -}}
+    {%- endif %}{% endif %}{% endif %}{{ submenu -}}
   </li>
 {%- endmacro %}

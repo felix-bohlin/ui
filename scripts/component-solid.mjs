@@ -201,15 +201,18 @@ const solidFile = (component, resolvedSlots) => {
     ...(rest ? [rest] : []),
   ])
   const accessors = new Set()
+  const tracked = new Set()
   for (const { fn, name, reads: valueReads } of derived) {
-    if (fn || variableTags.includes(name)) continue
+    if (fn) continue
     if (
       valueReads.contexts.length > 0 ||
       valueReads.props.length > 0 ||
       valueReads.rest ||
       valueReads.slots.length > 0 ||
-      valueReads.derived.some((read) => accessors.has(read))
+      valueReads.derived.some((read) => tracked.has(read))
     ) {
+      tracked.add(name)
+      if (variableTags.includes(name)) continue
       reactive.add(name)
       accessors.add(name)
     }

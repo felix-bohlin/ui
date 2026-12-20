@@ -2,11 +2,13 @@
 
 import { defined } from "../attrs"
 import { useCalloutContext } from "./context.react"
+import { DEV, warnOutsideParent } from "../dev"
 import type { CalloutIconProps as Props } from "./types.react"
 
 export default function CalloutIcon(rest: Props) {
   const callout = useCalloutContext()
   const severity = callout?.severity
+  if (DEV) warnOutsideParent("CalloutIcon", !callout)
 
   return (
     severity &&

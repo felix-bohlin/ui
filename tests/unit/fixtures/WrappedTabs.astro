@@ -1,0 +1,13 @@
+---
+import Tabs from "../../../packages/opui/components/Tabs/Tabs.astro"
+import TabsItem from "../../../packages/opui/components/Tabs/TabsItem.astro"
+import TabsLabel from "../../../packages/opui/components/Tabs/TabsLabel.astro"
+
+const { name } = Astro.props
+---
+
+<Tabs>
+  <sample-row>
+    <TabsItem name={name}><TabsLabel>Feed</TabsLabel></TabsItem>
+  </sample-row>
+</Tabs>

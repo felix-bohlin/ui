@@ -231,6 +231,19 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("a const that reads a derived variable tag is an accessor in Solid", async () => {
+    const ports = await compile(
+      `---\nimport type { Props } from "./types.astro"\n\nconst { class: className, href, ...rest } = Astro.props\nconst Tag = href ? "a" : "button"\nconst link = Tag === "a"\n---\n\n<Tag class:list={["ui-sample", className]} data-link={link ? "" : undefined} {...rest}><slot /></Tag>\n`,
+    )
+    expect(ports["solid.tsx"]).toContain(
+      '  const tag = () => (props.href ? "a" : "button")\n  const Tag = dynamic(tag)\n  const link = () => tag() === "a"\n',
+    )
+    expect(ports.svelte).toContain('const link = $derived(Tag === "a")')
+    expect(ports.vue).toContain(
+      'const link = computed(() => Tag.value === "a")',
+    )
+  })
+
   test("a variable tag keeps its name and infers its type in React", async () => {
     const ports = await compile(
       `---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, wide, ...rest } = Astro.props\nconst Label = wide ? "div" : "span"\n---\n\n<Label class:list={["ui-sample", className]} {...rest}>{label}</Label>\n`,

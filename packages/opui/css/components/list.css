@@ -428,7 +428,8 @@ Lists meant to be used stand-alone or as part of Select elements
       }
 
       /* Option description */
-      &:where(option) > .ui-text > span {
+      &:where(option) > .ui-text > span,
+      & > :where(button, label) > .ui-text > span {
         display: block;
 
         & + span {

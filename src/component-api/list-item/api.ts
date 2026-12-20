@@ -122,17 +122,18 @@ export default {
       selector: ".ui-text",
     },
     {
-      code: "<p>",
-      description: "The label, the first paragraph.",
+      code: "<p> or <span>",
+      description:
+        "The label, the first line: a `<span>` in a `<button>` or `<label>` row, a `<p>` elsewhere.",
       props: ["label"],
-      selector: ".ui-text > p:first-child",
+      selector: ".ui-text > :is(p, span):first-child",
       slots: ["label"],
     },
     {
-      code: "<p>",
-      description: "Supporting text, the second paragraph.",
+      code: "<p> or <span>",
+      description: "Supporting text, the second line.",
       props: ["description"],
-      selector: ".ui-text > p + p",
+      selector: ".ui-text > :is(p + p, span + span)",
       slots: ["description"],
     },
     {

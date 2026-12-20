@@ -1,11 +1,13 @@
 ---
 import type { CalloutIconProps as Props } from "./types.astro"
 import { calloutContext } from "./context.astro"
+import { warnOutsideParent } from "../dev"
 
 const { ...rest } = Astro.props
 
 const callout = calloutContext.get()
 const severity = callout?.severity
+warnOutsideParent("CalloutIcon", !callout)
 ---
 
 {severity && severity !== "neutral" && (

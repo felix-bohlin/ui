@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { inject } from "vue"
 import { DrawerKey } from "./context.vue"
-import { DEV, warnReplacedId } from "../dev"
+import { DEV, warnOutsideParent, warnReplacedId } from "../dev"
 import type { DrawerTitleProps as Props, Slots } from "./types.vue-props"
 
 const { id } = defineProps<Props>()
@@ -10,6 +10,8 @@ defineSlots<Slots>()
 const drawer = inject(DrawerKey, undefined)
 
 if (DEV) warnReplacedId("DrawerTitle", "Drawer", id, drawer?.titleId)
+
+if (DEV) warnOutsideParent("DrawerTitle", !drawer && !id)
 </script>
 
 <template>

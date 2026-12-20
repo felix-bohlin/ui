@@ -71,6 +71,11 @@ import TabsReact from "../../packages/opui/components/Tabs/Tabs.react"
 import TabsSolid from "../../packages/opui/components/Tabs/Tabs.solid"
 import TabsSvelte from "../../packages/opui/components/Tabs/Tabs.svelte"
 import TabsVue from "../../packages/opui/components/Tabs/Tabs.vue"
+import TabsLabelAstro from "../../packages/opui/components/Tabs/TabsLabel.astro"
+import TabsLabelReact from "../../packages/opui/components/Tabs/TabsLabel.react"
+import TabsLabelSolid from "../../packages/opui/components/Tabs/TabsLabel.solid"
+import TabsLabelSvelte from "../../packages/opui/components/Tabs/TabsLabel.svelte"
+import TabsLabelVue from "../../packages/opui/components/Tabs/TabsLabel.vue"
 import ToggleGroupAstro from "../../packages/opui/components/ToggleGroup/ToggleGroup.astro"
 import ToggleGroupReact from "../../packages/opui/components/ToggleGroup/ToggleGroup.react"
 import ToggleGroupSolid from "../../packages/opui/components/ToggleGroup/ToggleGroup.solid"
@@ -79,6 +84,7 @@ import ToggleGroupVue from "../../packages/opui/components/ToggleGroup/ToggleGro
 import { resetWarnings, WARNED_ONCE } from "../../packages/opui/components/dev"
 import ReplacedIdsAstro from "./fixtures/ReplacedIds.astro"
 import ReplacedIdsSvelte from "./fixtures/ReplacedIds.svelte"
+import WrappedTabsAstro from "./fixtures/WrappedTabs.astro"
 import { render, renderNunjucks } from "./renderers"
 
 const CONTROLS: Record<string, Record<ComponentFramework, unknown>> = {
@@ -342,6 +348,52 @@ describe.each(Object.entries(FIELDS))("%s", (name, components) => {
       ...forProp(framework),
       endText: "Wrong code.",
     })
+    expect(warnings()).toEqual([])
+  })
+})
+
+const TABS_LABEL: Record<ComponentFramework, unknown> = {
+  astro: TabsLabelAstro,
+  nunjucks: "TabsLabel",
+  react: TabsLabelReact,
+  solid: TabsLabelSolid,
+  svelte: TabsLabelSvelte,
+  vue: TabsLabelVue,
+}
+
+describe("Parts outside their parent", () => {
+  test.each(FRAMEWORKS)(
+    "%s warns about a TabsLabel outside a TabsItem without for",
+    async (framework) => {
+      await render[framework](TABS_LABEL[framework], {})
+      expect(warnings()).toEqual([
+        "[OPUI TabsLabel] renders outside a TabsItem, so it labels no tab. In Astro, a custom element, a tag held in a variable or a framework island between the TabsItem and the TabsLabel renders it before the TabsItem provides its context. Set `for` to the TabsItem's `id`.",
+      ])
+    },
+  )
+
+  test.each(FRAMEWORKS)(
+    "%s doesn't warn about a TabsLabel with for",
+    async (framework) => {
+      await render[framework](
+        TABS_LABEL[framework],
+        framework === "react" ? { htmlFor: "feed" } : { for: "feed" },
+      )
+      expect(warnings()).toEqual([])
+    },
+  )
+
+  test("Astro warns about a TabsItem that a custom element renders before its Tabs, and not when it has a name", async () => {
+    const html = await render.astro(WrappedTabsAstro, {})
+    expect(html).toMatch(/name="tabs-[^"]+"/)
+    expect(warnings()).toEqual([
+      "[OPUI TabsItem] renders outside a Tabs, so its radio is a group of its own. In Astro, a custom element, a tag held in a variable or a framework island between the Tabs and the TabsItem renders it before the Tabs provides its context. Pass the same `name` to each TabsItem.",
+    ])
+    warn.mockClear()
+    resetWarnings()
+    expect(await render.astro(WrappedTabsAstro, { name: "view" })).toContain(
+      'name="view"',
+    )
     expect(warnings()).toEqual([])
   })
 })

@@ -5,6 +5,7 @@
   {%- set groupName = props.name or parent.groupName or opui.id("tabs") -%}
   {%- set tabId = props.id or opui.id("tab") -%}
   {%- set grouped = opui.isSelected(parent.value, props.value) -%}
+  {{- opui.warnOutsideParent("TabsItem", not parent and not props.name) -}}
   {{- opui.warnGroupedChecked("TabsItem", grouped, props.checked, "Tabs") -}}
   {%- set checked = grouped if grouped != none else props.checked -%}
   <input

@@ -8,6 +8,7 @@ import {
   caseFiles,
   fileUrlOf,
   pageCase,
+  pullRequestOf,
   reportOf,
   searchUrlOf,
   trackerLabel,
@@ -53,12 +54,16 @@ const actionOf = (bug: UpstreamBug) =>
         ? { href: fileUrlOf(bug), label: "File it" }
         : undefined
 
+const download = (code: string) =>
+  `data:text/plain;charset=utf-8,${encodeURIComponent(code)}`
+
 const bugs = upstreamBugs.map((bug) => ({
   ...bug,
   action: actionOf(bug),
   files: caseFiles(bug.id),
   fixed: fixedWhen(bug),
   page: pageCase(bug.id) && `/dev/upstream/cases/${bug.id}.html`,
+  pull: pullRequestOf(bug),
   report:
     bug.status === "to comment on" || bug.status === "to file"
       ? reportOf(bug)
@@ -87,8 +92,10 @@ const statuses = Object.entries(STATUSES)
     file or comment on has a minimal test case and a report ready to paste:
     search the tracker first, then file it with the copied report, and add the
     new link to the entry's <code>issues</code> with the status
-    <code>filed</code>. <code>tests/unit/upstream.test.ts</code> keeps the list
-    in step with <code>tests/expectations.ts</code>,
+    <code>filed</code>. An entry with a fix also has a pull request ready to
+    send, from <code>src/upstream/patches/</code>.
+    <code>tests/unit/upstream.test.ts</code> keeps the list in step with
+    <code>tests/expectations.ts</code>,
     <code>tests/unit/tooling-bugs.test.ts</code>, the engine gates of the compat
     layer and <code>TODO.md</code>.
   </p>
@@ -109,7 +116,7 @@ const statuses = Object.entries(STATUSES)
         <ul>
           {group.bugs.map((bug) => <li>
             <a class="ui-link" href={`#${bug.id}`}>{bug.title}</a>
-            {` (${bug.project})`}
+            {` (${bug.project}${bug.pull ? ", with a pull request" : ""})`}
           </li>)}
         </ul>
       </section>)}
@@ -240,7 +247,7 @@ const statuses = Object.entries(STATUSES)
             <a
               class="ui-link"
               download={file.name.split("/").at(-1)}
-              href={`data:text/plain;charset=utf-8,${encodeURIComponent(file.code)}`}
+              href={download(file.code)}
               >Download</a
             >
           </p>
@@ -270,6 +277,79 @@ const statuses = Object.entries(STATUSES)
         </summary>
         <pre>{bug.report}</pre>
       </details>}
+
+      {bug.pull && <section class="upstream-pull">
+        <h3>Pull request</h3>
+        <p>
+          A fix with tests for the <code>{bug.pull.base}</code> branch of
+          <code>{bug.pull.repo}</code>, in
+          <code>{`src/upstream/patches/${bug.pull.name}`}</code>.
+        </p>
+        <div class="upstream-actions">
+          <Button
+            command="--copy"
+            commandfor={`${bug.id}-pull-title`}
+            size="small"
+            variant="filled"
+            >Copy the title</Button
+          >
+          <Button
+            command="--copy"
+            commandfor={`${bug.id}-pull-body`}
+            size="small"
+            variant="tonal"
+            >Copy the description</Button
+          >
+          <Button
+            download={bug.pull.name}
+            href={download(bug.pull.patch)}
+            size="small"
+            variant="outlined"
+            >Download the patch</Button
+          >
+          <Button
+            href={bug.pull.fork}
+            rel="noopener"
+            size="small"
+            target="_blank"
+            variant="outlined"
+            >Fork the repo</Button
+          >
+        </div>
+        <Copy id={`${bug.id}-pull-title`}>
+          <textarea hidden readonly>{bug.pull.title}</textarea>
+        </Copy>
+        <Copy id={`${bug.id}-pull-body`}>
+          <textarea hidden readonly>{bug.pull.body}</textarea>
+        </Copy>
+        <ol>
+          <li>Fork the repo and clone the fork.</li>
+          <li>
+            Put the downloaded patch in the clone, then start a branch from
+            <code>{bug.pull.base}</code>, apply the patch, run the tests and
+            push. <code>git am</code> keeps the patch's author: to make the
+            commit yours, run
+            <code>git commit --amend --reset-author --no-edit</code> after it.
+            <Code code={bug.pull.commands} lang="bash" />
+          </li>
+          <li>
+            Open the pull request against <code>{bug.pull.base}</code> with the
+            copied title and description, and allow edits from maintainers.
+          </li>
+          <li>
+            Put its link first in the entry's <code>issues</code> and set the
+            status to <code>filed</code>.
+          </li>
+        </ol>
+        <details class="upstream-preview">
+          <summary>The description as it will be copied</summary>
+          <pre>{bug.pull.body}</pre>
+        </details>
+        <details class="upstream-preview">
+          <summary>The patch</summary>
+          <pre>{bug.pull.patch}</pre>
+        </details>
+      </section>}
     </article>)}
   </div>
 </Document>
@@ -387,6 +467,26 @@ const statuses = Object.entries(STATUSES)
     display: grid;
     gap: var(--size-3);
     min-inline-size: 0;
+  }
+
+  .upstream-pull {
+    display: grid;
+    gap: var(--size-3);
+    min-inline-size: 0;
+
+    ol {
+      display: grid;
+      gap: var(--size-2);
+      margin: 0;
+    }
+
+    li {
+      min-inline-size: 0;
+    }
+
+    :global(.code-block) {
+      margin-block: var(--size-2);
+    }
   }
 
   .upstream-file {

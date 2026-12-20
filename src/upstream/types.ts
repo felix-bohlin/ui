@@ -20,6 +20,7 @@ export type UpstreamBug = {
   impact: string
   issues: { href: string; note: string }[]
   project: string
+  pullRequest?: { base: string; test: string }
   search: string[]
   seenIn: string
   status:

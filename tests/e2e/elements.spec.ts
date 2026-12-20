@@ -793,9 +793,24 @@ const ELEMENTS: Scenario[] = [
       await expect(page.locator("ol")).toBeHidden()
     },
     selector: "opui-toaster",
-    title: "shows a toast that stays while hovered and then goes",
+    title:
+      "shows a toast that stays while hovered and then goes with a dismiss event, and ignores its button while hydrating",
     works: async (page) => {
       const toasts = page.getByRole("listitem")
+      const toaster = page.locator("opui-toaster")
+      await toaster.evaluate((element) =>
+        element.setAttribute("data-hydrating", ""),
+      )
+      await page.getByRole("button", { name: "Save" }).click()
+      expect(await toasts.count()).toBe(0)
+      await toaster.evaluate((element) => {
+        element.removeAttribute("data-hydrating")
+        Object.assign(window, { dismissed: [] })
+        element.addEventListener("dismiss", (event) => {
+          const { dismissed } = window as unknown as { dismissed: string[] }
+          dismissed.push(`${(event.target as Element).localName}`)
+        })
+      })
       await page.getByRole("button", { name: "Save" }).click()
       await expect(toasts).toHaveText("Changes saved")
       await expect(page.getByRole("status")).toHaveText("Changes saved")
@@ -805,6 +820,11 @@ const ELEMENTS: Scenario[] = [
       await page.mouse.move(0, 0)
       await expect(toasts).toHaveCount(0)
       await expect(page.locator("ol")).toBeHidden()
+      expect(
+        await page.evaluate(
+          () => (window as unknown as { dismissed: string[] }).dismissed,
+        ),
+      ).toEqual(["li"])
     },
   },
 ]

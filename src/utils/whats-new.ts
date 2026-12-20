@@ -1639,6 +1639,13 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-toast-bg-color</code></a> and <code>--ui-toast-text-color</code> for every toast, as the material theme does for its snackbars, and <code>--ui-toast-padding-block</code>, <code>--ui-toast-padding-inline</code>, <code>--ui-toast-radius</code>, <code>--ui-toast-font-size</code>, <code>--ui-toast-shadow</code> and <code>--ui-toast-max-inline-size</code>, as the bootstrap theme does.`,
     `With <code>viewport-fit=cover</code>, toasts stay clear of a phone's notch and home indicator (<a href="#position">Position</a>).`,
     `A modal dialog <a href="#in-a-dialog">gets a toaster of its own</a>, and a toaster outside the open dialog warns in the console.`,
+    {
+      default: `Each toast fires a <a href="#dismissed"><code>dismiss</code></a> event as it goes, from a timeout, Close, Esc or the limit.`,
+      react: `<a href="#dismissed"><code>onDismiss</code></a> runs as each toast goes, from a timeout, Close, Esc or the limit.`,
+      solid: `<a href="#dismissed"><code>onDismiss</code></a> runs as each toast goes, from a timeout, Close, Esc or the limit.`,
+      svelte: `<a href="#dismissed"><code>ondismiss</code></a> runs as each toast goes, from a timeout, Close, Esc or the limit.`,
+      vue: `<a href="#dismissed"><code>@dismiss</code></a> runs as each toast goes, from a timeout, Close, Esc or the limit.`,
+    },
     `At most three toasts show at once, and <a href="#limit"><code>limit</code></a> changes it. Past it, the oldest is dismissed.`,
     `The severity and close <a href="#icons">icons</a> are the Callout's masks, so the <code>--ui-icon-*</code> tokens swap them for your own, on one toaster or in the theme.`,
     `A critical toast is announced through an <a href="#accessibility">assertive region</a>, so it interrupts other speech.`,

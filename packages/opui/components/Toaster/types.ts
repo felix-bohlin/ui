@@ -6,3 +6,7 @@ export type Props = {
   limit?: number | undefined
   side?: "block-end" | "block-start" | undefined
 } & ({ "aria-label": string } | { "aria-labelledby": string })
+
+export type Events = {
+  dismiss: Event
+}

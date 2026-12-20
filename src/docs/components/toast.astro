@@ -178,6 +178,51 @@ export const keywords = ["notification", "snackbar"]
     <AutoExample name="Action" row />
   </section>
 
+  <section id="dismissed">
+    <h2>Dismissed toasts</h2>
+    <Conditional as="p">
+      <Fragment slot="astro">
+        Each toast fires <code>dismiss</code> as it goes, from a timeout, Close,
+        Esc or the limit, and the event bubbles to the toaster.
+        <code>toast()</code> returns the toast, so you can listen on one.
+      </Fragment>
+      <Fragment slot="html">
+        Each toast fires <code>dismiss</code> as it goes, from a timeout, Close,
+        Esc or the limit, and the event bubbles to the toaster.
+        <code>toast()</code> returns the toast, so you can listen on one.
+      </Fragment>
+      <Fragment slot="nunjucks">
+        Each toast fires <code>dismiss</code> as it goes, from a timeout, Close,
+        Esc or the limit, and the event bubbles to the toaster.
+        <code>toast()</code> returns the toast, so you can listen on one.
+      </Fragment>
+      <Fragment slot="react">
+        <code>onDismiss</code> runs as each toast goes, from a timeout, Close,
+        Esc or the limit, with the toast as <code>event.target</code>.
+        <code>toast()</code> returns the toast, so you can listen for
+        <code>dismiss</code> on one.
+      </Fragment>
+      <Fragment slot="solid">
+        <code>onDismiss</code> runs as each toast goes, from a timeout, Close,
+        Esc or the limit, with the toast as <code>event.target</code>.
+        <code>toast()</code> returns the toast, so you can listen for
+        <code>dismiss</code> on one.
+      </Fragment>
+      <Fragment slot="svelte">
+        <code>ondismiss</code> runs as each toast goes, from a timeout, Close,
+        Esc or the limit, with the toast as <code>event.target</code>.
+        <code>toast()</code> returns the toast, so you can listen for
+        <code>dismiss</code> on one.
+      </Fragment>
+      <Fragment slot="vue">
+        <code>@dismiss</code> runs as each toast goes, from a timeout, Close,
+        Esc or the limit, with the toast as <code>event.target</code>.
+        <code>toast()</code> returns the toast, so you can listen for
+        <code>dismiss</code> on one.
+      </Fragment>
+    </Conditional>
+  </section>
+
   <section id="position">
     <h2>Position</h2>
     <Conditional as="p">

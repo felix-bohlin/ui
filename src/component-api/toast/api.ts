@@ -1,5 +1,8 @@
 import type { ComponentApi } from "../types"
 
+const dismissEvent =
+  "Called as each toast goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. `event.target` is the toast's `<li>`."
+
 export default {
   component: "Toaster",
   css: ["button", "callout", "toaster"],
@@ -14,7 +17,13 @@ export default {
         },
         {
           description:
-            "Dismisses a toast: makes it `inert`, moves focus that was in it to the next toast, fades it out and removes it. Returns a promise that resolves once it's gone.",
+            "Fires on a toast's `<li>` as it goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. It bubbles to the toaster.",
+          kind: "event",
+          name: "dismiss",
+        },
+        {
+          description:
+            "Dismisses a toast: makes it `inert`, moves focus that was in it to the next toast, fires `dismiss` on it, fades it out and removes it. Returns a promise that resolves once it's gone.",
           kind: "method",
           name: "dismiss(toast)",
         },
@@ -59,9 +68,9 @@ export default {
   ],
   notes: {
     astro:
-      "Attributes that aren't props go to the root `<opui-toaster>`. The component loads `opui-css/elements/toaster.js`, which exports `toast()` for a client script.",
+      "Attributes that aren't props go to the root `<opui-toaster>`. The component loads `opui-css/elements/toaster.js`, which exports `toast()` for a client script. Listen for `dismiss` in a client script.",
     nunjucks:
-      "Attributes that aren't props go to the root `<opui-toaster>`. Load `opui-css/elements/toaster.js` on the page: it shows the toasts and exports `toast()` for a client script.",
+      "Attributes that aren't props go to the root `<opui-toaster>`. Load `opui-css/elements/toaster.js` on the page: it shows the toasts and exports `toast()` for a client script. Listen for `dismiss` in a client script.",
     react:
       "Attributes that aren't props go to the root `<opui-toaster>`. Toasts show once `opui-css/elements/toaster.js` runs, which the component loads once it mounts and `toast()` brings with your code. `opui-css/react` exports `toast()` next to `Toaster`.",
     solid:
@@ -72,6 +81,11 @@ export default {
     html: 'Put an `<ol popover="manual">`, a `<div class="ui-sr-only" role="status">` and a `<div class="ui-sr-only" role="alert">` in `<opui-toaster class="ui-toaster" role="region">` with an id and an `aria-label`, and import `opui-css/elements/toaster.js`.',
   },
   options: [
+    {
+      description: dismissEvent,
+      frameworks: ["vue"],
+      prop: "@dismiss",
+    },
     {
       default: '"end"',
       description: "Where the toasts sit along their side of the viewport.",
@@ -134,6 +148,16 @@ export default {
       prop: "limit",
     },
     {
+      description: dismissEvent,
+      frameworks: ["svelte"],
+      prop: "ondismiss",
+    },
+    {
+      description: dismissEvent,
+      frameworks: ["react", "solid"],
+      prop: "onDismiss",
+    },
+    {
       default: '"block-end"',
       description: "The side of the viewport the toasts sit on.",
       group: "Position",
@@ -169,7 +193,7 @@ export default {
   ],
   root: {
     description:
-      'The `<opui-toaster>` custom element, a `role="region"` landmark with `display: contents`. A button with `commandfor` and `command="--toast"` shows a toast with its `data-toast` text and `data-toast-severity`, and `toast(message, { action, duration, severity })` or `toast.success(message)` does it from a script, where `action` takes a `label` and an `onClick`, and `toaster` takes the id or the element of the toaster to show it in.',
+      'The `<opui-toaster>` custom element, a `role="region"` landmark with `display: contents`. A button with `commandfor` and `command="--toast"` shows a toast with its `data-toast` text and `data-toast-severity`, and `toast(message, { action, duration, severity })` or `toast.success(message)` does it from a script, where `action` takes a `label` and an `onClick`, and `toaster` takes the id or the element of the toaster to show it in. While it has `data-hydrating`, which the React, Solid, Svelte and Vue components render until they hydrate, `--toast` buttons, Close and Esc do nothing.',
     selector: "opui-toaster.ui-toaster",
   },
   source: "Toaster",

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import "../../elements/toaster.js"
-import { useRestAttrs } from "../vue"
+import { useRestAttrs, vHydrated } from "../vue"
 import { DEV, warnMissingId } from "../dev"
 import { defined } from "../attrs"
-import type { Props } from "./types.vue-props"
+import type { Props, Emits } from "./types.vue-props"
 
 const { align, closeLabel, duration, id, limit, side } = defineProps<Props>()
+const emit = defineEmits<Emits>()
 
 defineOptions({
   inheritAttrs: false,
@@ -30,6 +31,9 @@ if (DEV) warnMissingId("Toaster", id)
     :limit="limit"
     role="region"
     v-bind="defined(attrs)"
+    @dismiss="emit('dismiss', $event)"
+    data-hydrating=""
+    v-hydrated
   >
     <ol popover="manual" />
     <div class="ui-sr-only" role="status" />

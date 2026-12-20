@@ -46,6 +46,10 @@ export const vue = [
       "A component library that types its optional props `T | undefined`, as the element types of `@vue/runtime-dom` do, so that a wrapper can pass on a prop that may be `undefined` with `exactOptionalPropertyTypes`, loses the development warning for a value of the wrong type on every one of them.",
     issues: [],
     project: "Vue",
+    pullRequest: {
+      base: "main",
+      test: "pnpm install && pnpm vitest run --project unit packages/compiler-sfc",
+    },
     search: [
       "defineProps undefined union type null",
       "exactOptionalPropertyTypes runtime prop type",

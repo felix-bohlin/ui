@@ -3,8 +3,8 @@ import postcss from "postcss"
 import ts from "typescript"
 import { expect, test } from "vitest"
 import { ENGINE_GATES } from "../../packages/opui/scripts/features.mjs"
-import { upstreamProblems } from "../../src/upstream/check"
-import { cases, upstreamBugs } from "../../src/upstream/index"
+import { patchSubject, upstreamProblems } from "../../src/upstream/check"
+import { cases, patches, upstreamBugs } from "../../src/upstream/index"
 import type { UpstreamBug } from "../../src/upstream/types"
 import { parseTodo } from "../../src/utils/todo"
 import { ENGINE_BUGS } from "../expectations"
@@ -62,9 +62,23 @@ test("every upstream bug the repo works around has one complete entry in src/ups
       engineBugs: ENGINE_BUGS,
       engineGates: engineGates(),
       openTodos,
+      patches,
       toolingTests: toolingTests(),
     }),
   ).toEqual([])
+})
+
+test("a patch's subject is the pull request's title", () => {
+  const head = `From ${"a".repeat(40)} Mon Sep 17 00:00:00 2001\nFrom: A <a@example.com>\n`
+  expect(
+    patchSubject(`${head}Subject: [PATCH] fix: a long\n subject\n\nBody.\n`),
+  ).toBe("fix: a long subject")
+  expect(patchSubject(`${head}Subject: [PATCH 1/2] fix: one\n`)).toBe(undefined)
+  expect(
+    patchSubject(
+      `${head}Subject: [PATCH] fix: one\n\n${head}Subject: [PATCH] fix: two\n`,
+    ),
+  ).toBe(undefined)
 })
 
 test("the upstream check flags a registry out of step with the repo", () => {
@@ -138,6 +152,26 @@ test("the upstream check flags a registry out of step with the repo", () => {
           status: "needs a repro",
           tracks: undefined,
         }),
+        bug({
+          id: "vue-n",
+          pullRequest: { base: "main", test: "pnpm test" },
+          status: "needs a repro",
+          tracker: { kind: "github", repo: "vuejs/core" },
+          tracks: undefined,
+        }),
+        bug({
+          id: "webkit-o",
+          pullRequest: { base: "main", test: "make test" },
+          status: "needs a repro",
+          tracks: undefined,
+        }),
+        bug({
+          id: "vue-p",
+          pullRequest: { base: "main", test: "pnpm test" },
+          status: "needs a repro",
+          tracker: { kind: "github", repo: "vuejs/core" },
+          tracks: undefined,
+        }),
       ],
       {
         cases: {
@@ -156,6 +190,13 @@ test("the upstream check flags a registry out of step with the repo", () => {
         ],
         engineGates: ["packages/opui/css/compat/menu.css"],
         openTodos: ["Range: somewhere"],
+        patches: {
+          "notes.txt": "Notes.",
+          "orphan-q.patch": `From ${"a".repeat(40)} Mon Sep 17 00:00:00 2001\nSubject: [PATCH] fix: q\n`,
+          "vue-n.patch": `From ${"a".repeat(40)} Mon Sep 17 00:00:00 2001\nSubject: [PATCH] fix: n\n`,
+          "vue-p.md": "Fixes it.",
+          "vue-p.patch": "--- a/file\n+++ b/file\n",
+        },
         toolingTests: ["Vue breaks"],
       },
     ),
@@ -179,6 +220,13 @@ test("the upstream check flags a registry out of step with the repo", () => {
     'webkit-g: is "to file" and tracks nothing in the repo: record it as an expected failure in tests/expectations.ts or a test in tests/unit/tooling-bugs.test.ts, and track that',
     "ios-i: tracks the engine gate in packages/opui/css/compat/gone.css, which has no @supports block with a condition from ENGINE_GATES in packages/opui/scripts/features.mjs: track the compat file that has it, or remove the entry once the engine has fixed it",
     "webkit-m: seenIn ends with a period, which the copied report adds: drop it",
+    "vue-n: has a pullRequest without its description: write it in src/upstream/patches/vue-n.md",
+    'webkit-o: has a pullRequest, which goes to a GitHub repo: set tracker.kind to "github", or remove pullRequest',
+    "webkit-o: has a pullRequest without its fix: add it as src/upstream/patches/webkit-o.patch, written by git format-patch",
+    "webkit-o: has a pullRequest without its description: write it in src/upstream/patches/webkit-o.md",
+    "vue-p: src/upstream/patches/vue-p.patch isn't one commit written by git format-patch, whose subject the page takes as the pull request's title: write it with git format-patch -1",
+    "src/upstream/patches/notes.txt: a pull request has a <id>.patch and a <id>.md: rename it, or delete it",
+    'src/upstream/patches/orphan-q.patch: no entry in src/upstream/ with the id "orphan-q" has a pullRequest: add one, or delete the file',
     'src/upstream/cases/orphan-e/: no entry in src/upstream/ has the id "orphan-e": add one, or delete the folder',
   ])
 })

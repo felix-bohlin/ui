@@ -10,8 +10,16 @@ type Repo = {
   }[]
   engineGates: string[]
   openTodos: string[]
+  patches: Record<string, string>
   toolingTests: string[]
 }
+
+export const patchSubject = (patch: string) =>
+  patch.match(/^From [\da-f]{40} /gm)?.length === 1
+    ? patch
+        .match(/^Subject: \[PATCH\] (.+(?:\n .+)*)/m)?.[1]
+        .replaceAll("\n ", " ")
+    : undefined
 
 const TRACKERS = {
   chromium: { kind: "chromium", name: "issues.chromium.org" },
@@ -143,6 +151,40 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
     ) {
       problems.push(
         `${bug.id}: an engine bug's test case is one page: name it src/upstream/cases/${bug.id}/index.html`,
+      )
+    }
+    if (bug.pullRequest) {
+      const patch = repo.patches[`${bug.id}.patch`]
+      if (bug.tracker.kind !== "github") {
+        problems.push(
+          `${bug.id}: has a pullRequest, which goes to a GitHub repo: set tracker.kind to "github", or remove pullRequest`,
+        )
+      }
+      if (patch === undefined) {
+        problems.push(
+          `${bug.id}: has a pullRequest without its fix: add it as src/upstream/patches/${bug.id}.patch, written by git format-patch`,
+        )
+      } else if (!patchSubject(patch)) {
+        problems.push(
+          `${bug.id}: src/upstream/patches/${bug.id}.patch isn't one commit written by git format-patch, whose subject the page takes as the pull request's title: write it with git format-patch -1`,
+        )
+      }
+      if (repo.patches[`${bug.id}.md`] === undefined) {
+        problems.push(
+          `${bug.id}: has a pullRequest without its description: write it in src/upstream/patches/${bug.id}.md`,
+        )
+      }
+    }
+  }
+  for (const name of Object.keys(repo.patches)) {
+    const id = name.replace(/\.(?:md|patch)$/, "")
+    if (id === name) {
+      problems.push(
+        `src/upstream/patches/${name}: a pull request has a <id>.patch and a <id>.md: rename it, or delete it`,
+      )
+    } else if (!bugs.some((bug) => bug.id === id && bug.pullRequest)) {
+      problems.push(
+        `src/upstream/patches/${name}: no entry in src/upstream/ with the id "${id}" has a pullRequest: add one, or delete the file`,
       )
     }
   }

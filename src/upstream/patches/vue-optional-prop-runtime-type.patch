@@ -1,0 +1,113 @@
+From c0d45cd519ebeed0c63ea7c674f52a282555926b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:26:34 +0000
+Subject: [PATCH] fix(compiler-sfc): ignore undefined in runtime type of
+ optional props
+
+An optional prop typed `foo?: string | undefined`, as written under
+`exactOptionalPropertyTypes`, got `type: null`, or `skipCheck: true`
+with Boolean or Function, because `undefined` infers as an unknown
+type. Vue never validates an optional prop whose value is undefined,
+so `undefined` is now left out of an optional prop's union and the
+prop keeps its runtime type. A required prop that takes undefined
+still skips the check.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VBY2R1EL7KCxMrBwoCbxS5
+---
+ .../compileScript/defineProps.spec.ts         | 17 ++++++++++++++
+ .../compileScript/resolveType.spec.ts         | 23 +++++++++++++++++++
+ .../compiler-sfc/src/script/resolveType.ts    | 15 ++++++++----
+ 3 files changed, 50 insertions(+), 5 deletions(-)
+
+diff --git a/packages/compiler-sfc/__tests__/compileScript/defineProps.spec.ts b/packages/compiler-sfc/__tests__/compileScript/defineProps.spec.ts
+index 52a106c..50764cd 100644
+--- a/packages/compiler-sfc/__tests__/compileScript/defineProps.spec.ts
++++ b/packages/compiler-sfc/__tests__/compileScript/defineProps.spec.ts
+@@ -238,6 +238,23 @@ const props = defineProps({ foo: String })
+     })
+   })
+ 
++  test('w/ optional type that includes undefined', () => {
++    const { content } = compile(`
++    <script setup lang="ts">
++    defineProps<{
++      string?: string | undefined
++      boolean?: boolean | undefined
++      literalUnion?: 'foo' | 'bar' | undefined
++      required: string | undefined
++    }>()
++    </script>`)
++    expect(content).toMatch(`string: { type: String, required: false }`)
++    expect(content).toMatch(`boolean: { type: Boolean, required: false }`)
++    expect(content).toMatch(`literalUnion: { type: String, required: false }`)
++    // a required prop can still be passed undefined: skip check
++    expect(content).toMatch(`required: { type: null, required: true }`)
++  })
++
+   test('w/ interface', () => {
+     const { content, bindings } = compile(`
+     <script setup lang="ts">
+diff --git a/packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts b/packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts
+index 847bfdd..86f521c 100644
+--- a/packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts
++++ b/packages/compiler-sfc/__tests__/compileScript/resolveType.spec.ts
+@@ -217,6 +217,29 @@ describe('resolveType', () => {
+     })
+   })
+ 
++  test('optional prop with undefined in union type', () => {
++    expect(
++      resolve(`
++    type Size = 's' | 'm'
++    defineProps<{
++      foo?: string | undefined
++      bar?: boolean | undefined
++      baz?: Size | null | undefined
++      qux?: /* @vue-ignore */ string | undefined
++      quux?: undefined
++      required: string | undefined
++    }>()
++    `).props,
++    ).toStrictEqual({
++      foo: ['String'],
++      bar: ['Boolean'],
++      baz: ['String', 'null'],
++      qux: ['Unknown'],
++      quux: ['Unknown'],
++      required: ['String', 'Unknown'],
++    })
++  })
++
+   test('template string type', () => {
+     expect(
+       resolve(`
+diff --git a/packages/compiler-sfc/src/script/resolveType.ts b/packages/compiler-sfc/src/script/resolveType.ts
+index 2b0ab4b..0d4ef01 100644
+--- a/packages/compiler-sfc/src/script/resolveType.ts
++++ b/packages/compiler-sfc/src/script/resolveType.ts
+@@ -1753,11 +1753,16 @@ export function inferRuntimeType(
+       }
+       case 'TSPropertySignature':
+         if (node.typeAnnotation) {
+-          return inferRuntimeType(
+-            ctx,
+-            node.typeAnnotation.typeAnnotation,
+-            scope,
+-          )
++          let type = node.typeAnnotation.typeAnnotation
++          // an optional prop is not validated when undefined, so `undefined`
++          // in its type needs no runtime type, e.g. `foo?: string | undefined`
++          if (node.optional && type.type === 'TSUnionType') {
++            const types = type.types.filter(
++              t => t.type !== 'TSUndefinedKeyword',
++            )
++            if (types.length) type = { ...type, types }
++          }
++          return inferRuntimeType(ctx, type, scope)
+         }
+         break
+       case 'TSMethodSignature':
+-- 
+2.43.0
+

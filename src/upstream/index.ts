@@ -1,4 +1,5 @@
 import { astro } from "./astro"
+import { patchSubject } from "./check"
 import { chromium } from "./chromium"
 import { firefox } from "./firefox"
 import { lightningcss } from "./lightningcss"
@@ -69,6 +70,41 @@ export const cases = Object.fromEntries(
     (id) => [id, caseFiles(id).map((file) => file.name)],
   ),
 )
+
+const patchSources = import.meta.glob<string>("./patches/*", {
+  eager: true,
+  import: "default",
+  query: "?raw",
+})
+
+export const patches = Object.fromEntries(
+  Object.entries(patchSources).map(([path, code]) => [
+    path.slice("./patches/".length),
+    code,
+  ]),
+)
+
+export const pullRequestOf = ({ id, pullRequest, tracker }: UpstreamBug) => {
+  const patch = patches[`${id}.patch`]
+  const body = patches[`${id}.md`]
+  if (!pullRequest || tracker.kind !== "github" || !patch || !body) return
+  return {
+    ...pullRequest,
+    body,
+    commands: [
+      `git fetch https://github.com/${tracker.repo} ${pullRequest.base}`,
+      `git switch -c ${id} FETCH_HEAD`,
+      `git am ${id}.patch`,
+      pullRequest.test,
+      `git push -u origin ${id}`,
+    ].join("\n"),
+    fork: `https://github.com/${tracker.repo}/fork`,
+    name: `${id}.patch`,
+    patch,
+    repo: tracker.repo,
+    title: patchSubject(patch),
+  }
+}
 
 export const pageCase = (id: string) =>
   caseFiles(id).find((file) => file.name === "index.html")

@@ -34,6 +34,34 @@
         }
       }
 
+      select:is([multiple], [size]:not([size="1"])) option {
+        &::after {
+          background-color: currentColor;
+          block-size: var(--ui-select-check-size, var(--_start-size));
+          content: "";
+          flex-shrink: 0;
+          inline-size: var(--ui-select-check-size, var(--_start-size));
+          margin-inline-start: auto;
+          mask: var(--_check-image) center / contain no-repeat;
+
+          @media (forced-colors: active) {
+            background-color: SelectedItemText;
+          }
+
+          @media print {
+            print-color-adjust: exact;
+          }
+        }
+
+        &:has(> .ui-icon-checked)::after {
+          display: none;
+        }
+
+        &:not(:checked)::after {
+          visibility: hidden;
+        }
+      }
+
       select:not([multiple], [size]:not([size="1"])) :where(option, optgroup) {
         background-color: var(--ui-surface-raised);
         color: var(--ui-text-strong);

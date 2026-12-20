@@ -1140,6 +1140,15 @@ interaction(
       expect(
         await computed(option("Finland"), "visibility", "::checkmark"),
       ).toBe("hidden")
+    } else if (
+      !(await page.evaluate(() => CSS.supports("appearance", "base-select")))
+    ) {
+      expect(
+        parseFloat(await computed(option("Denmark"), "inline-size", "::after")),
+      ).toBeGreaterThan(0)
+      expect(await computed(option("Finland"), "visibility", "::after")).toBe(
+        "hidden",
+      )
     }
     if (open) {
       await option("Finland").click()

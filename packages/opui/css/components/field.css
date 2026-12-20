@@ -427,6 +427,23 @@
           }
         }
       }
+
+      &:where(
+        :not(.ui-filled):has(> .ui-field-container > select[multiple][size="1"])
+      ) {
+        --_bg-color: var(
+          --ui-select-bg-color,
+          var(--ui-field-bg-color, var(--ui-surface))
+        );
+        --_select-text-color: var(
+          --ui-select-text-color,
+          var(--ui-text-strong)
+        );
+
+        & > .ui-field-container > select {
+          color: var(--_select-text-color);
+        }
+      }
     }
 
     /* Non-customizable Select */
@@ -441,7 +458,8 @@
 
     &:where(
       :not(.ui-filled):has(
-        > .ui-field-container > select:is(:not([multiple], [size]), [size="1"])
+        > .ui-field-container
+          > select:is(:not([multiple], [size]), :not([multiple])[size="1"])
       )
     ) {
       --_bg-color: var(

@@ -11,8 +11,14 @@ import {
   issueFormOf,
   patches,
   pullRequestOf,
+  sourceOf,
   upstreamBugs,
 } from "../../src/upstream/index"
+import {
+  linkProblem,
+  reportsText,
+  trackerHosts,
+} from "../../src/upstream/reports"
 import type { UpstreamBug } from "../../src/upstream/types"
 import { parseTodo } from "../../src/utils/todo"
 import { ENGINE_BUGS } from "../expectations"
@@ -377,4 +383,139 @@ test("the upstream check flags a registry out of step with the repo", () => {
     'src/upstream/patches/orphan-q.patch: no entry in src/upstream/ with the id "orphan-q" has a pullRequest: add one, or delete the file',
     'src/upstream/cases/orphan-e/: no entry in src/upstream/ has the id "orphan-e": add one, or delete the folder',
   ])
+})
+
+test("every entry names the registry file it's in", () => {
+  for (const bug of upstreamBugs) {
+    expect(
+      readFileSync(
+        new URL(`../../${sourceOf(bug.id)}`, import.meta.url),
+        "utf8",
+      ),
+    ).toContain(`id: "${bug.id}"`)
+  }
+})
+
+test("a pasted report link is checked against its tracker", () => {
+  const hosts = trackerHosts({ component: "DOM", kind: "bugzilla" })
+  const form = "That's a search or a form: paste the link of the report itself."
+  expect(
+    linkProblem(hosts, "https://bugzilla.mozilla.org/show_bug.cgi?id=1"),
+  ).toBeUndefined()
+  expect(linkProblem(hosts, "show_bug.cgi?id=1")).toBe(
+    "Paste the whole link, starting with https://.",
+  )
+  expect(
+    linkProblem(
+      hosts,
+      "https://bugzilla.mozilla.org/buglist.cgi?quicksearch=a",
+    ),
+  ).toBe(form)
+  expect(
+    linkProblem(
+      hosts,
+      "https://bugzilla.mozilla.org/enter_bug.cgi?product=Core",
+    ),
+  ).toBe(form)
+  const github = trackerHosts({ kind: "github", repo: "vuejs/core" })
+  expect(
+    linkProblem(github, "https://github.com/vuejs/core/issues?q=is%3Aissue"),
+  ).toBe(form)
+  expect(linkProblem(github, "https://github.com/vuejs/core/issues/new")).toBe(
+    form,
+  )
+  expect(
+    linkProblem(github, "https://github.com/vuejs/core/compare/main...a:b"),
+  ).toBe(form)
+  expect(
+    linkProblem(github, "https://github.com/vuejs/core/pull/1"),
+  ).toBeUndefined()
+  expect(linkProblem(hosts, "https://bugs.webkit.org/show_bug.cgi?id=1")).toBe(
+    "That link isn't on bugzilla.mozilla.org: check that it's the report you filed or found.",
+  )
+  expect(
+    linkProblem(
+      trackerHosts({ component: "Blink>CSS", kind: "chromium" }),
+      "https://crbug.com/1",
+    ),
+  ).toBeUndefined()
+})
+
+test("the copied reports say what to change in each entry", () => {
+  const entry = (status: UpstreamBug["status"], id: string, pull = false) => ({
+    firstIssue: "https://bugs.webkit.org/show_bug.cgi?id=9",
+    id,
+    pull,
+    source: "src/upstream/webkit.ts",
+    status,
+  })
+  const { count, text } = reportsText([
+    {
+      entry: entry("to file", "webkit-a"),
+      saved: {
+        href: "https://bugs.webkit.org/show_bug.cgi?id=1",
+        note: "Asked for a WPT\n\nWrite one",
+        status: "to file",
+      },
+    },
+    {
+      entry: entry("to file", "webkit-b"),
+      saved: {
+        existing: true,
+        href: " https://bugs.webkit.org/show_bug.cgi?id=2 ",
+        status: "to file",
+      },
+    },
+    {
+      entry: entry("to comment on", "webkit-c"),
+      saved: {
+        existing: true,
+        href: "https://bugs.webkit.org/show_bug.cgi?id=9#c3",
+        status: "to comment on",
+      },
+    },
+    {
+      entry: entry("to file", "vue-d", true),
+      saved: {
+        existing: true,
+        href: "https://github.com/vuejs/core/pull/4",
+        status: "to file",
+      },
+    },
+    {
+      entry: entry("filed", "webkit-e"),
+      saved: {
+        href: "https://bugs.webkit.org/show_bug.cgi?id=5",
+        note: "Fixed in 26.7",
+        status: "filed",
+      },
+    },
+    {
+      entry: entry("filed", "webkit-f"),
+      saved: { href: "https://bugs.webkit.org/", status: "to file" },
+    },
+    {
+      entry: entry("to file", "webkit-g"),
+      saved: { href: "not a link", status: "to file" },
+    },
+    { entry: entry("to file", "webkit-h"), saved: undefined },
+  ])
+  expect(count).toBe(5)
+  expect(text).toBe(
+    [
+      "src/upstream/ with my reports",
+      "",
+      "Make each change in its entry and do what each `> ` note asks, then run `pnpm vitest run tests/unit/upstream.test.ts`.",
+      "",
+      '- `webkit-a` in `src/upstream/webkit.ts`: I filed it as https://bugs.webkit.org/show_bug.cgi?id=1. Put the link first in its `issues` with the note "filed: subscribe and wait for a release with the fix", and set its `status` to "filed".',
+      "  > Asked for a WPT",
+      "  >",
+      "  > Write one",
+      '- `webkit-b` in `src/upstream/webkit.ts`: it was already reported as https://bugs.webkit.org/show_bug.cgi?id=2, and I commented there with the report. Put the link first in its `issues` with a note that says how it relates, and set its `status` to "filed".',
+      '- `webkit-c` in `src/upstream/webkit.ts`: I commented on https://bugs.webkit.org/show_bug.cgi?id=9, the first of its `issues`, at https://bugs.webkit.org/show_bug.cgi?id=9#c3. Set its `status` to "filed" and mention the comment in that report\'s note.',
+      '- `vue-d` in `src/upstream/webkit.ts`: I opened the pull request https://github.com/vuejs/core/pull/4. Put the link first in its `issues` with a note that says it\'s the fix, and set its `status` to "filed".',
+      '- `webkit-e` in `src/upstream/webkit.ts`: a note on this "filed" entry:',
+      "  > Fixed in 26.7",
+    ].join("\n"),
+  )
 })

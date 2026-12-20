@@ -1,0 +1,33 @@
+---
+import { Field } from "opui-css/astro"
+
+type Props = {
+  id: string
+}
+
+const { id } = Astro.props
+---
+
+<Field
+  class="upstream-note"
+  for={`${id}-note`}
+  label="Note for the agent"
+  size="small"
+>
+  <textarea
+    data-record-note
+    id={`${id}-note`}
+    placeholder="Anything to change in the entry, like a new version that fixes it"
+    rows={1}
+  ></textarea>
+</Field>
+
+<style>
+  :global(.upstream-note) {
+    max-inline-size: 40rem;
+  }
+
+  :global(.upstream-note textarea) {
+    field-sizing: content;
+  }
+</style>

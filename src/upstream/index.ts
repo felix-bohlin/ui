@@ -14,20 +14,25 @@ import type { Tracker, UpstreamBug } from "./types"
 import { vue } from "./vue"
 import { webkit } from "./webkit"
 
-const bugs: UpstreamBug[] = [
-  ...astro,
-  ...chromium,
-  ...firefox,
-  ...lightningcss,
-  ...nunjucks,
-  ...parse5,
-  ...react,
-  ...svelte,
-  ...vue,
-  ...webkit,
-]
+const registries: Record<string, UpstreamBug[]> = {
+  astro,
+  chromium,
+  firefox,
+  lightningcss,
+  nunjucks,
+  parse5,
+  react,
+  svelte,
+  vue,
+  webkit,
+}
 
-export const upstreamBugs = bugs.toSorted((a, b) => a.id.localeCompare(b.id))
+export const upstreamBugs = Object.values(registries)
+  .flat()
+  .toSorted((a, b) => a.id.localeCompare(b.id))
+
+export const sourceOf = (id: string) =>
+  `src/upstream/${Object.keys(registries).find((name) => registries[name].some((bug) => bug.id === id))}.ts`
 
 export const STATUSES = {
   "to file": "Ready: search first, then file it with the copied report.",

@@ -1,11 +1,10 @@
 /** @jsxImportSource @solidjs/web */
-import { Field, SelectButton } from "opui-css/solid"
+import { Field } from "opui-css/solid"
 
 export default function Multiple() {
   return (
     <Field for="select-multiple-1" label="Countries">
       <select id="select-multiple-1" multiple name="countries" size="1">
-        <SelectButton />
         <option selected value="dk">
           Denmark
         </option>

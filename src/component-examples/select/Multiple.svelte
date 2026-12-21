@@ -1,10 +1,9 @@
 <script lang="ts">
-  import { Field, SelectButton } from "opui-css/svelte"
+  import { Field } from "opui-css/svelte"
 </script>
 
 <Field for="select-multiple-1" label="Countries">
   <select id="select-multiple-1" multiple name="countries" size="1">
-    <SelectButton />
     <option selected value="dk">Denmark</option>
     <option value="fi">Finland</option>
     <option disabled value="is">Iceland</option>

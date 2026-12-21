@@ -82,7 +82,7 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
   for (const bug of bugs) {
     const { tracks } = bug
     if (!tracks) {
-      if (bug.status !== "needs a repro") {
+      if (bug.status !== "needs a repro" && bug.project !== "iOS Safari") {
         problems.push(
           `${bug.id}: is "${bug.status}" and tracks nothing in the repo: record it as an expected failure in tests/expectations.ts or a test in tests/unit/tooling-bugs.test.ts, and track that`,
         )

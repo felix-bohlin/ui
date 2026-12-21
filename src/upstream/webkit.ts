@@ -352,6 +352,39 @@ export const webkit = [
   },
   {
     actual:
+      'The line reads `picked: 3 (Denmark, Finland, Norway), events: input, change`, but the select still shows "2 items". It keeps the count it had when the page loaded, whatever the user picks.',
+    beforeFiling:
+      "It was seen in Brave, which renders with the same system WebKit as every iOS browser: check it in Safari on the iPhone too. WebKit's main branch marks the label for an update after a pick from the picker (`updateListBoxSelection()` calls `invalidateButtonText()` in `HTMLSelectElement.cpp`), so search for a report that may have fixed it already.",
+    context:
+      'Its Select docs show a `<select multiple size="1">`, which shows the number of picked options. On iPhone, that number stays at its first value after the user picks other options, so the field disagrees with what the form submits.',
+    expected:
+      'The select shows "3 items", the number of picked options, as the line under it says.',
+    id: "ios-select-multiple-count",
+    issues: [],
+    project: "iOS Safari",
+    search: [
+      "select multiple items count iOS",
+      "select multiple label not updated",
+      "multiple select picker count",
+    ],
+    seenIn:
+      "iOS 27.2.1 on an iPhone, in Brave, which renders with the system WebKit",
+    status: "to file",
+    steps: [
+      'Open the test case on an iPhone. The select shows "2 items", and the line under it reads `picked: 2 (Denmark, Norway), events: none`.',
+      "Tap the select, pick Finland and close the picker.",
+      "Read the select and the line under it.",
+    ],
+    summary:
+      'On iPhone, a `<select multiple>` shows as one line with the number of picked options: "2 items" with two picked. When the user picks or unpicks an option in the picker, the selection changes: `selectedOptions` has the new options, and `input` and `change` fire. But the select still shows "2 items". The same happens with `size="1"` and with `appearance: base-select`, on the select alone or on the select and its `::picker(select)`.',
+    title:
+      "The number of picked options in a <select multiple> doesn't update after a pick on iOS",
+    tracker: { component: "Forms", kind: "webkit" },
+    workaround:
+      "None: the Multiple example on the Select page shows the number of picked options, which stays at its first value on iOS.",
+  },
+  {
+    actual:
       "The second submenu isn't placed at Export, the item that opened it.",
     context:
       "Its Menu component should open a submenu level with the item that opened it. On iPhone and iPad, Safari doesn't place it there. For now the component anchors each submenu to the whole menu on iOS, so it sits next to the menu instead of next to the item.",

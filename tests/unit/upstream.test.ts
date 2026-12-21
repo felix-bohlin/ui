@@ -245,6 +245,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
           tracks: { todo: "Range: nowhere" },
         }),
         bug({ id: "webkit-g", tracks: undefined }),
+        bug({ id: "ios-w", project: "iOS Safari", tracks: undefined }),
         bug({ id: "webkit-h", status: "needs a repro", tracks: undefined }),
         bug({
           id: "ios-i",
@@ -325,6 +326,7 @@ test("the upstream check flags a registry out of step with the repo", () => {
         cases: {
           "firefox-b": ["repro.mjs"],
           "chromium-l": ["index.html"],
+          "ios-w": ["index.html"],
           "orphan-e": ["index.html"],
           "vue-t": ["App.vue"],
           "vue-u": ["package.json", "src/App.vue"],

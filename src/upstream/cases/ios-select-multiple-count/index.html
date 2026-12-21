@@ -1,0 +1,24 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width">
+<select id="countries" multiple>
+  <option selected>Denmark</option>
+  <option>Finland</option>
+  <option>Iceland</option>
+  <option selected>Norway</option>
+  <option>Sweden</option>
+</select>
+<p id="picked"></p>
+<script>
+  const select = document.getElementById("countries")
+  const events = []
+  const show = (event) => {
+    if (event) events.push(event.type)
+    const picked = [...select.selectedOptions].map((option) => option.text)
+    const line = `picked: ${picked.length} (${picked.join(", ")}), events: ${events.join(", ") || "none"}`
+    document.getElementById("picked").textContent = line
+    console.log(line)
+  }
+  select.addEventListener("input", show)
+  select.addEventListener("change", show)
+  show()
+</script>

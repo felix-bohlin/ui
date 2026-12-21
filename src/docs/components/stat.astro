@@ -4,6 +4,7 @@ import DocLink from "../../components/DocLink.astro"
 import Usage from "./partials/Usage.astro"
 import BlockLink from "../../components/BlockLink.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 
 import Anatomy from "../../components/Anatomy.astro"
 import { Stat as UIStat } from "opui-css/astro"
@@ -67,6 +68,7 @@ export const keywords = ["kpi", "metric", "number"]
 
   <section id="cards">
     <h2>Cards</h2>
+    <SectionSupport section="cards" />
     <p>
       Put each in a <DocLink href="/components/card">Card</DocLink>, in a
       <DocLink href="/components/layout#stretch">stretched grid</DocLink>. In

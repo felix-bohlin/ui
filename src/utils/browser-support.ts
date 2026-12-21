@@ -104,7 +104,7 @@ function parseVersion(version: string): [number, number] | undefined {
   return match ? [Number(match[1]), Number(match[2] ?? 0)] : undefined
 }
 
-function compareVersions(a: string, b: string): number {
+export function compareVersions(a: string, b: string): number {
   const aVersion = parseVersion(a)
   const bVersion = parseVersion(b)
   if (!aVersion || !bVersion) return 0

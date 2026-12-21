@@ -5,6 +5,7 @@ import Usage from "./partials/Usage.astro"
 import Anatomy from "../../components/Anatomy.astro"
 import DocLink from "../../components/DocLink.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 import MenuBuild from "../../components/UnderTheHood/MenuBuild.astro"
@@ -106,6 +107,7 @@ export const keywords = ["actions", "context menu", "dropdown"]
 
   <section id="basics">
     <h2>Basics</h2>
+    <SectionSupport section="basics" />
     <Conditional as="p">
       <Fragment slot="components">Pass <code>items</code>.</Fragment>
       <Fragment slot="html"
@@ -249,6 +251,7 @@ export const keywords = ["actions", "context menu", "dropdown"]
 
   <section id="placement">
     <h2>Placement</h2>
+    <SectionSupport section="placement" />
     <Conditional as="p">
       <Fragment slot="components"
         >Below by default. Use <code>side</code> and <code>align</code> to
@@ -265,6 +268,7 @@ export const keywords = ["actions", "context menu", "dropdown"]
 
   <section id="submenu">
     <h2>Submenu</h2>
+    <SectionSupport section="submenu" />
     <Conditional as="p">
       <Fragment slot="components">
         Pass a <code>Menu</code> to a <code>ListItem</code>'s

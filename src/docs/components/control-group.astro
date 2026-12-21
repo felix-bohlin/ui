@@ -4,6 +4,7 @@ import KeyboardSupport from "./partials/KeyboardSupport.astro"
 import Usage from "./partials/Usage.astro"
 import DocLink from "../../components/DocLink.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import Anatomy from "../../components/Anatomy.astro"
 import {
   Button as UIButton,
@@ -156,6 +157,7 @@ export const description =
 
   <section id="overflow">
     <h2>Overflow</h2>
+    <SectionSupport section="overflow" />
     <Conditional as="p">
       <Fragment slot="components">
         Wraps by default, and Chromium spreads the items evenly over the rows.
@@ -190,6 +192,7 @@ export const description =
 
   <section id="toolbar">
     <h2>Toolbar</h2>
+    <SectionSupport section="toolbar" />
     <Conditional as="p">
       <Fragment slot="components">
         Use <code>role="toolbar"</code>, which also renders

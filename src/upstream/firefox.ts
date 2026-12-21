@@ -8,6 +8,12 @@ export const firefox = [
       "A second line follows: `navigate: downloadRequest null`. The page stays where it is.",
     context:
       "Its Drawer component closes when the page navigates, but stays open when a link starts a download. It tells the two apart with the `downloadRequest` of the `navigate` event. In Firefox, a download link also fires a second `navigate` event without `downloadRequest`, so the drawer closes on a download too.",
+    docs: [
+      {
+        note: "A link that starts a download closes the drawer too.",
+        section: "drawer#navigation",
+      },
+    ],
     expected:
       'The console shows one line: `navigate: downloadRequest "export.csv"`.',
     id: "firefox-download-navigate",
@@ -40,6 +46,16 @@ export const firefox = [
       "The popover opens far to the side of the button. The console shows a right edge of hundreds of pixels, such as `right edge: -449px`.",
     context:
       "Its Menu, Tooltip and Anchor components place popovers with the `self-` keywords of `position-area`. In Firefox, a right-to-left menu in a left-to-right page opens far from its button, and its submenu goes off screen.",
+    docs: [
+      {
+        note: "In a right-to-left part of a left-to-right page, the menu opens toward the wrong side, far from its button.",
+        section: "menu#placement",
+      },
+      {
+        note: "In a right-to-left part of a left-to-right page, the tooltip sits toward the wrong side.",
+        section: "tooltip#position",
+      },
+    ],
     expected:
       "The popover opens right below the button. Its right edge lines up with the button's right edge. The console reads `below: 0px, right edge: 0px`.",
     id: "firefox-self-rtl",

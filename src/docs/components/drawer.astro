@@ -20,6 +20,7 @@ import DrawerBuild from "../../components/UnderTheHood/DrawerBuild.astro"
 
 import BlockLink from "../../components/BlockLink.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import ClosedbyTable from "../../components/ClosedbyTable.astro"
 import Conditional from "../../components/Conditional.astro"
 import DocsTable from "../../components/DocsTable.astro"
@@ -61,6 +62,7 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
 
   <section id="basics">
     <h2>Basics</h2>
+    <SectionSupport section="basics" />
     <Conditional as="div">
       <Fragment slot="components">
         <p>
@@ -138,6 +140,7 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
 
   <section id="navigation">
     <h2>Navigation</h2>
+    <SectionSupport section="navigation" />
     <Conditional as="p">
       <Fragment slot="components">
         A drawer used as navigation, like the menu in

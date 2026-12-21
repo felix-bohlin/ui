@@ -7,6 +7,7 @@ import Usage from "./partials/Usage.astro"
 import Anatomy from "../../components/Anatomy.astro"
 import BlockLink from "../../components/BlockLink.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import Conditional from "../../components/Conditional.astro"
 import {
   Table as UITable,
@@ -161,6 +162,7 @@ export const keywords = ["data table", "grid", "rows", "sort"]
 
   <section id="sorting">
     <h2>Sorting</h2>
+    <SectionSupport section="sorting" />
     <Conditional as="p">
       <Fragment slot="components">
         Wrap the table in <code>SortableTable</code> and set

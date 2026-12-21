@@ -5,6 +5,7 @@ import Usage from "./partials/Usage.astro"
 import Anatomy from "../../components/Anatomy.astro"
 import DocLink from "../../components/DocLink.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 import {
@@ -97,6 +98,7 @@ export const keywords = ["hint", "hover", "title", "toggletip"]
 
   <section id="position">
     <h2>Position</h2>
+    <SectionSupport section="position" />
     <p>
       Use <PropOrClass prop="positionArea" class="--ui-anchor-position-area" />.
     </p>

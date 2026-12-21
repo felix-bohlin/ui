@@ -181,6 +181,10 @@ Every component page fills the `usage` slot with `<Usage slot="usage">` ([partia
 - The `accessibility` slot holds what's specific to the component: how it gets its name, the roles it renders and what a screen reader gets from it. Leave the slot out when there's nothing specific to say. Check claims in the accessibility tree (Chromium DevTools, or `Accessibility.getFullAXTree` over CDP in Playwright), and say "Chromium" when that's the only browser you checked.
 - Render the keys of an interactive component (`keyboard` in its `api.ts`, see [src/component-api/AGENTS.md](../../component-api/AGENTS.md#keyboard-support-keyboard)) with `<KeyboardSupport />` ([partials/KeyboardSupport.astro](partials/KeyboardSupport.astro)), last in the `accessibility` slot. Pass `api={...}` when the keys sit on another `api.ts`, like `toggleGroupApi` on the Toggle page. Its children go between the heading and the table, for a note such as "These are Chromium's keys". `tests/unit/docs-sections.test.ts` checks it.
 
+### 5.9 Browser badges
+
+A section that works differently in a browser gets badges under its heading: `<SectionSupport section="<id>" />` ([src/components/SectionSupport.astro](../../components/SectionSupport.astro)). A missing feature goes in `SECTION_FEATURES` of [src/utils/section-support.ts](../../utils/section-support.ts), with a note on what the browser does instead, and a browser bug in the `docs` notes of its entry in `src/upstream/`. The Known issues table of the Browser support guide lists them all, and `tests/unit/section-support.test.ts` checks that each badge shows under its section and goes once it's stale.
+
 ## 6. Content
 
 - **Section length**: at most two short sentences: the default and the class or prop that changes it ("The select is outlined by default. Use `.ui-filled` for a filled background."), or a required JS import or accessibility attribute. Leave the text out when the heading and the example say it all (Avatar's Image). Never list values the example shows, explain how the CSS works or say why. The same goes for Usage items, Accessibility bullets and the preamble.

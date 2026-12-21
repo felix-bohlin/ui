@@ -67,7 +67,7 @@ export const keywords = ["pressed", "toggle button"]
     <h2>Toggle group</h2>
 
     <h3 id="multi-select">Multi-select</h3>
-    <SectionSupport features={["focusgroup"]} section="multi-select" />
+    <SectionSupport section="multi-select" />
     <Conditional as="p">
       <Fragment slot="components">
         Use <code>multiple</code>. In Chromium the group is one tab stop, and
@@ -83,6 +83,7 @@ export const keywords = ["pressed", "toggle button"]
     <AutoExample name="MultiSelect" centered />
 
     <h3 id="single-select">Single-select</h3>
+    <SectionSupport section="single-select" />
     <Conditional as="p">
       <Fragment slot="components">
         The default without <code>multiple</code>.
@@ -146,6 +147,7 @@ export const keywords = ["pressed", "toggle button"]
     <AutoExample name="Vertical" centered />
 
     <h3 id="overflow">Overflow</h3>
+    <SectionSupport section="overflow" />
     <Conditional as="p">
       <Fragment slot="components">
         Wraps by default, and Chromium spreads the items evenly over the rows.

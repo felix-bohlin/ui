@@ -11,6 +11,12 @@ export const webkit = [
       "From Option 4 on, every line reads `input at 246px of 256px`, the end edge of the strip, and `label fully in view: false`. With `focus()`, Option 6 reads `input at 123px of 256px`.",
     context:
       "Its Tabs component is built on native radio buttons. When the tabs don't fit, the tab list scrolls sideways. In Safari, the tab that the arrow keys move to stays mostly hidden at the edge of the list.",
+    docs: [
+      {
+        note: "The tab that the arrow keys move to stays mostly hidden at the edge of the list.",
+        section: "tabs#overflow",
+      },
+    ],
     expected:
       "When the arrow keys move focus to a radio out of view, the strip scrolls it to about the middle, as `focus()` and Tab do. The last line of step 4 reads `radio-8: ... label fully in view: true`, as in Chromium and Firefox.",
     id: "webkit-arrow-focus-scroll",
@@ -110,6 +116,14 @@ export const webkit = [
         note: "The dialog and its backdrop disappear at once when it closes, without fading out.",
         section: "dialog#basics",
       },
+      {
+        note: "The drawer and its backdrop disappear at once when it closes, without sliding out.",
+        section: "drawer#basics",
+      },
+      {
+        note: "The menu disappears at once when it closes, without fading out.",
+        section: "menu#basics",
+      },
     ],
     expected:
       "Every line reads `display block` and an opacity of about 0.7, as in Chromium. Each element stays visible while it fades out.",
@@ -169,6 +183,12 @@ export const webkit = [
     actual: "Option 3 stays checked.",
     context:
       "Its Tabs component is built on native radio buttons. In Safari, the arrow keys can't move from the last tab back to the first one.",
+    docs: [
+      {
+        note: "The arrow keys stop at the last tab instead of moving on to the first.",
+        section: "tabs#basics",
+      },
+    ],
     expected: "Option 1 is checked.",
     id: "webkit-radio-no-wrap",
     issues: [],
@@ -199,6 +219,16 @@ export const webkit = [
       "Option 1 stays checked. WebKit treats Left Arrow as a move to the previous radio, and there is none before Option 1.",
     context:
       "Its Tabs and ToggleGroup components are built on native radio buttons. On right-to-left pages in Safari, the arrow keys move against the reading direction. Its docs mention this.",
+    docs: [
+      {
+        note: "On a right-to-left page, the arrow keys move against the reading direction.",
+        section: "tabs#basics",
+      },
+      {
+        note: "On a right-to-left page, the arrow keys move against the reading direction.",
+        section: "toggle#single-select",
+      },
+    ],
     expected: "Option 2, to the left of Option 1, is checked.",
     id: "webkit-radio-rtl-arrows",
     issues: [],
@@ -250,6 +280,12 @@ export const webkit = [
       "The line reads `after reset: value banana, selected option Banana, selectedcontent Apple`. The button still shows the option the user picked.",
     context:
       "Its SelectButton component renders a customizable select in every framework. In Safari, after a form reset, the button still shows the old option. So the button disagrees with the value the form submits.",
+    docs: [
+      {
+        note: "After a form reset, the button still shows the option the user picked.",
+        section: "select#select",
+      },
+    ],
     expected:
       "The line reads `after reset: value banana, selected option Banana, selectedcontent Banana`.",
     id: "webkit-selectedcontent-reset",
@@ -288,6 +324,12 @@ export const webkit = [
       'Here is another case, on a scrolled page. A popover is anchored to a button inside a modal `<dialog>`, through its invoker. It is placed with `position-area: block-end span-inline-end`. At the top of the page, it opens right below the button. On a page scrolled down 2000px, WebKit moves it up by 2000px, out of view. The same happens with a `popover="manual"` container instead of the dialog. A popover anchored in the normal page flow is placed correctly on the scrolled page. Chromium and Firefox place it correctly in every case.',
     context:
       "Its menus and tooltips can open inside a dialog, a drawer or another menu. Far down a page in Safari, they open far above the button that opened them.",
+    docs: [
+      {
+        note: "Far down a page, a submenu opens far above the item that opened it.",
+        section: "menu#submenu",
+      },
+    ],
     expected:
       "The popover opens right below the button. The console reads `popover top minus trigger bottom: 0px`.",
     id: "webkit-top-layer-anchor",
@@ -361,6 +403,7 @@ export const webkit = [
       'The line reads `picked: 3 (Denmark, Finland, Norway), events: input, change`, but the select still shows "2 items". It keeps the count it had when the page loaded, whatever the user picks.',
     beforeFiling:
       "It was seen in Brave, which renders with the same system WebKit as every iOS browser: check it in Safari on the iPhone too. WebKit's main branch marks the label for an update after a pick from the picker (`updateListBoxSelection()` calls `invalidateButtonText()` in `HTMLSelectElement.cpp`), so search for a report that may have fixed it already.",
+    checkedIn: "27.2.1",
     context:
       'Its Select docs show a `<select multiple size="1">`, which shows the number of picked options. On iPhone, that number stays at its first value after the user picks other options, so the field disagrees with what the form submits.',
     docs: [

@@ -11,7 +11,10 @@ import { SHARED_FEATURES } from "../../utils/browser-support"
 import { componentHrefFor } from "../../utils/components"
 import { baselineYears } from "../../../packages/opui/scripts/features.mjs"
 import DocLink from "../../components/DocLink.astro"
-import { Chip } from "opui-css/astro"
+import { Chip, TableCell, TableRow } from "opui-css/astro"
+import DocsTable from "../../components/DocsTable.astro"
+import { componentName } from "../../utils/components"
+import { allSectionBadges, sectionTitle } from "../../utils/section-support"
 
 const categorized = await getCategorizedBaselineIds()
 const { featureToComponents, componentToFeatures } = await getBaselineMappings()
@@ -21,6 +24,35 @@ const allComponents = Object.keys(componentToFeatures).sort()
 const currentFramework = Astro.locals.framework
 
 const levels = baselineYears()
+
+const pageSources = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>("../components/*.astro", {
+      eager: true,
+      import: "default",
+      query: "?raw",
+    }),
+  ).map(([path, source]) => [path.replace(/^.*\/(.+)\.astro$/, "$1"), source]),
+)
+
+const knownIssues = Object.entries(
+  Object.groupBy(
+    allSectionBadges().map((badge) => {
+      const [page, id] = badge.target.split("#")
+      return {
+        ...badge,
+        href: `${componentHrefFor(currentFramework, page)}#${id}`,
+        section: `${componentName(page)}: ${sectionTitle(pageSources[page], id)}`,
+      }
+    }),
+    (issue) => issue.engine,
+  ),
+)
+  .map(([engine, issues = []]) => ({
+    engine,
+    issues: issues.toSorted((a, b) => a.section.localeCompare(b.section)),
+  }))
+  .toSorted((a, b) => a.engine.localeCompare(b.engine))
 
 const years = Object.keys(categorized)
   .filter((k) => k !== "all" && k !== "limited")
@@ -58,11 +90,55 @@ export const keywords = [
         says what changes, under Browser support.
       </li>
       <li>
+        A section that works differently in a browser shows a badge under its
+        heading, for a feature the browser doesn't have yet or a bug in the
+        browser. <a href="#known-issues">Known issues</a> lists them all.
+      </li>
+      <li>
         Chromium, Firefox and WebKit run the tests. Known failures are recorded
         as expected, so each one fails the day the browser catches up and the
         entry is removed.
       </li>
     </ul>
+  </section>
+
+  <section id="known-issues">
+    <h2>Known issues</h2>
+    <p>
+      Every section badge, by browser engine. A badge goes away on its own: a
+      missing feature once the browser ships it, a browser bug once its test
+      passes in the browser the tests run. A bug only seen on iOS, where the
+      tests don't run, is checked again by hand on each new iOS version.
+    </p>
+    {knownIssues.map(({ engine, issues }) => (
+      <>
+        <h3 id={`known-issues-${engine.toLowerCase()}`}>{engine}</h3>
+        <DocsTable
+          columns={[
+            { label: "Section", width: "28%" },
+            { label: "What differs" },
+            { label: "Cause", width: "24%" },
+          ]}
+        >
+          {issues.map((issue) => <TableRow>
+            <TableCell>
+              <a href={issue.href}>{issue.section}</a
+              >{issue.label !== engine && " (iOS)"}
+            </TableCell>
+            <TableCell>{issue.note}</TableCell>
+            <TableCell>
+              {issue.feature ? (
+                <>Needs <code>{issue.feature}</code></>
+              ) : issue.report ? (
+                <a href={issue.report}>{engine} bug report</a>
+              ) : (
+                `${engine} bug`
+              )}
+            </TableCell>
+          </TableRow>)}
+        </DocsTable>
+      </>
+    ))}
   </section>
 
   <section id="shared-features">

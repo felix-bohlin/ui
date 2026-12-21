@@ -14,6 +14,7 @@ type Tracks =
 export type UpstreamBug = {
   actual?: string
   beforeFiling?: string
+  checkedIn?: string
   comment?: string
   context: string
   docs?: { note: string; section: string }[]

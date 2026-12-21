@@ -183,7 +183,7 @@ Every component page fills the `usage` slot with `<Usage slot="usage">` ([partia
 
 ### 5.9 Browser badges
 
-A section that works differently in a browser gets badges under its heading: `<SectionSupport section="<id>" />` ([src/components/SectionSupport.astro](../../components/SectionSupport.astro)). A missing feature goes in `SECTION_FEATURES` of [src/utils/section-support.ts](../../utils/section-support.ts), with a note on what the browser does instead, and a browser bug in the `docs` notes of its entry in `src/upstream/`. The Known issues table of the Browser support guide lists them all, and `tests/unit/section-support.test.ts` checks that each badge shows under its section and goes once it's stale, and that a section whose examples use a feature some engine lacks has one.
+A section that works differently in a browser gets badges under its heading: `<SectionSupport section="<id>" />` ([src/components/SectionSupport.astro](../../components/SectionSupport.astro)). A missing feature goes in `SECTION_FEATURES` of [src/utils/section-support.ts](../../utils/section-support.ts), and its badge shows the page's fallback for it from `src/component-api/pages.ts`, so write that sentence to cover each section that lists it. A browser bug goes in the `docs` notes of its entry in `src/upstream/`. The Known issues table of the Browser support guide lists them all, and `tests/unit/section-support.test.ts` checks that each badge shows under its section and goes once it's stale, and that a section whose examples use a feature some engine lacks has one.
 
 ## 6. Content
 

@@ -14,7 +14,13 @@ import DocLink from "../../components/DocLink.astro"
 import { Chip, TableCell, TableRow } from "opui-css/astro"
 import DocsTable from "../../components/DocsTable.astro"
 import { componentName } from "../../utils/components"
-import { allSectionBadges, sectionTitle } from "../../utils/section-support"
+import { parse } from "@astrojs/compiler"
+import { formatInline } from "../../utils/format-inline"
+import {
+  allSectionBadges,
+  pageOutline,
+  sectionTitle,
+} from "../../utils/section-support"
 
 const categorized = await getCategorizedBaselineIds()
 const { featureToComponents, componentToFeatures } = await getBaselineMappings()
@@ -35,14 +41,27 @@ const pageSources = Object.fromEntries(
   ).map(([path, source]) => [path.replace(/^.*\/(.+)\.astro$/, "$1"), source]),
 )
 
+const badges = allSectionBadges()
+
+const outlines = Object.fromEntries(
+  await Promise.all(
+    [...new Set(badges.map(({ target }) => target.split("#")[0]))].map(
+      async (page) => [
+        page,
+        pageOutline((await parse(pageSources[page] ?? "")).ast),
+      ],
+    ),
+  ),
+)
+
 const knownIssues = Object.entries(
   Object.groupBy(
-    allSectionBadges().map((badge) => {
+    badges.map((badge) => {
       const [page, id] = badge.target.split("#")
       return {
         ...badge,
         href: `${componentHrefFor(currentFramework, page)}#${id}`,
-        section: `${componentName(page)}: ${sectionTitle(pageSources[page], id)}`,
+        section: `${componentName(page)}: ${sectionTitle(outlines[page], id)}`,
       }
     }),
     (issue) => issue.engine,
@@ -125,7 +144,11 @@ export const keywords = [
               <a href={issue.href}>{issue.section}</a
               >{issue.label !== engine && " (iOS)"}
             </TableCell>
-            <TableCell>{issue.note}</TableCell>
+            <TableCell>
+              <Fragment
+                set:html={formatInline(issue.note, Astro.locals.link)}
+              />
+            </TableCell>
             <TableCell>
               {issue.feature ? (
                 <>Needs <code>{issue.feature}</code></>

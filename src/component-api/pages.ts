@@ -100,7 +100,7 @@ export const pages = {
       "display-animation":
         "Without display animation, the Copied label disappears at once instead of sliding back.",
       "interest-invokers":
-        "Without interest invokers, a tooltip on the copy button shows while the button is hovered or has keyboard focus, and the compat layer hides it while the Copied label shows.",
+        "Without interest invokers, a tooltip on the copy button shows while the button is hovered or has keyboard focus, and Esc doesn't hide it. The compat layer hides it while the Copied label shows.",
       overlay:
         "Without `overlay`, the Copied label disappears at once instead of sliding back, even in a browser that animates `display`.",
       "popover-hint":
@@ -115,7 +115,7 @@ export const pages = {
       "container-scroll-state-queries":
         "Without scroll-state queries, long content scrolls without the shadows that mark more content above or below.",
       "dialog-closedby":
-        "Without `closedby`, a modal dialog closes with Esc whatever the value, and a click outside doesn't close it. The [polyfill](/guide/browser-support#polyfills) adds it.",
+        "Without `closedby`, a modal dialog closes with Esc whatever the value, a non-modal one doesn't, and a click outside closes neither. The [polyfill](/guide/browser-support#polyfills) adds it.",
       "display-animation":
         "Without display animation, the dialog disappears at once instead of fading out.",
       overlay:
@@ -137,7 +137,7 @@ export const pages = {
       "container-scroll-state-queries":
         "Without scroll-state queries, long content scrolls without the shadows that mark more content above or below.",
       "dialog-closedby":
-        "Without `closedby`, a modal drawer closes with Esc whatever the value, and a click outside doesn't close it. The [polyfill](/guide/browser-support#polyfills) adds it.",
+        "Without `closedby`, a modal drawer closes with Esc whatever the value, a non-modal one doesn't, and a click outside closes neither. The [polyfill](/guide/browser-support#polyfills) adds it.",
       "display-animation":
         "Without display animation, the drawer disappears at once instead of sliding out.",
       overlay:

@@ -1,5 +1,6 @@
 ---
 import { Chip, createId, Tooltip, TooltipContent } from "opui-css/astro"
+import { formatInline } from "../utils/format-inline"
 import { sectionBadges } from "../utils/section-support"
 import BrowserLogo from "./BrowserLogo.astro"
 
@@ -8,6 +9,7 @@ type Props = {
 }
 
 const { section } = Astro.props
+const { link } = Astro.locals
 const $id = createId(Astro.locals)
 const badges = sectionBadges(`${Astro.locals.componentSlug}#${section}`)
 const chips = Object.values(
@@ -64,13 +66,16 @@ const HEADINGS = {
       <TooltipContent id={tooltipId}>
         <strong class="tooltip-heading">{HEADINGS[chip.kind]}</strong>
         {group.map((badge) => <span class="tooltip-note">
-          {badge.note}{" "}
-          {badge.feature ? (
-            <>Needs <code>{badge.feature}</code>.</>
-          ) : badge.report ? (
-            <a href={badge.report}>{badge.engine} bug report</a>
-          ) : (
-            `A ${badge.engine} bug.`
+          <Fragment set:html={formatInline(badge.note, link)} />
+          {!badge.feature && (
+            <>
+              {" "}
+              {badge.report ? (
+                <a href={badge.report}>{badge.engine} bug report</a>
+              ) : (
+                `A ${badge.engine} bug.`
+              )}
+            </>
           )}
         </span>)}
       </TooltipContent>
@@ -120,6 +125,10 @@ const HEADINGS = {
 
   .tooltip-note {
     display: block;
+
+    & :global(a) {
+      color: inherit;
+    }
 
     & + & {
       margin-block-start: var(--size-1);

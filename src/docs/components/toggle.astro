@@ -12,6 +12,7 @@ import {
 import AutoExample from "../../components/AutoExample.astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 
 import toggleGroupApi from "../../component-api/toggle-group/api"
 import ToggleBuild from "../../components/UnderTheHood/ToggleBuild.astro"
@@ -66,6 +67,7 @@ export const keywords = ["pressed", "toggle button"]
     <h2>Toggle group</h2>
 
     <h3 id="multi-select">Multi-select</h3>
+    <SectionSupport features={["focusgroup"]} section="multi-select" />
     <Conditional as="p">
       <Fragment slot="components">
         Use <code>multiple</code>. In Chromium the group is one tab stop, and

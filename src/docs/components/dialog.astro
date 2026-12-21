@@ -21,6 +21,7 @@ import ClosedbyTable from "../../components/ClosedbyTable.astro"
 import Conditional from "../../components/Conditional.astro"
 import DocsTable from "../../components/DocsTable.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 
 import DialogBuild from "../../components/UnderTheHood/DialogBuild.astro"
 
@@ -56,6 +57,7 @@ export const keywords = ["lightbox", "modal", "overlay", "popup"]
 
   <section id="basics">
     <h2>Basics</h2>
+    <SectionSupport section="basics" />
 
     <h3 id="modal">Modal</h3>
     <Conditional as="p">

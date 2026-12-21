@@ -16,6 +16,7 @@ export type UpstreamBug = {
   beforeFiling?: string
   comment?: string
   context: string
+  docs?: { note: string; section: string }[]
   expected?: string
   fix?: string
   id: string

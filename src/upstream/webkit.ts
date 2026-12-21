@@ -105,6 +105,12 @@ export const webkit = [
       "The lines for the modal dialog, the dialog and the popover read `display none, opacity 0`. Only the line for the div reads `display block` and an opacity of about 0.7.",
     context:
       "Its Dialog, Drawer and Menu components fade or slide out when they close. In Safari, they and their backdrops disappear at once instead.",
+    docs: [
+      {
+        note: "The dialog and its backdrop disappear at once when it closes, without fading out.",
+        section: "dialog#basics",
+      },
+    ],
     expected:
       "Every line reads `display block` and an opacity of about 0.7, as in Chromium. Each element stays visible while it fades out.",
     id: "webkit-dialog-exit-transition",
@@ -357,6 +363,12 @@ export const webkit = [
       "It was seen in Brave, which renders with the same system WebKit as every iOS browser: check it in Safari on the iPhone too. WebKit's main branch marks the label for an update after a pick from the picker (`updateListBoxSelection()` calls `invalidateButtonText()` in `HTMLSelectElement.cpp`), so search for a report that may have fixed it already.",
     context:
       'Its Select docs show a `<select multiple size="1">`, which shows the number of picked options. On iPhone, that number stays at its first value after the user picks other options, so the field disagrees with what the form submits.',
+    docs: [
+      {
+        note: "The number of picked options stays at its first value after a pick.",
+        section: "select#multiple",
+      },
+    ],
     expected:
       'The select shows "3 items", the number of picked options, as the line under it says.',
     id: "ios-select-multiple-count",

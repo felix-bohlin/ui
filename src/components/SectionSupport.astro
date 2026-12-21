@@ -1,0 +1,169 @@
+---
+import { Chip, createId, Tooltip, TooltipContent } from "opui-css/astro"
+import { chromium } from "../upstream/chromium"
+import { firefox } from "../upstream/firefox"
+import type { Tracker, UpstreamBug } from "../upstream/types"
+import { webkit } from "../upstream/webkit"
+import {
+  computeEngineBrowserSupport,
+  type BrowserId,
+} from "../utils/browser-support"
+import BrowserLogo from "./BrowserLogo.astro"
+
+type Props = {
+  features?: string[]
+  section: string
+}
+
+const { features = [], section } = Astro.props
+const $id = createId(Astro.locals)
+const page = Astro.url.pathname
+  .replace(/\/$/, "")
+  .split("/")
+  .filter(Boolean)
+  .pop()
+const target = `${page}#${section}`
+
+const ENGINES: Partial<
+  Record<Tracker["kind"], { browsers: BrowserId[]; label: string }>
+> = {
+  bugzilla: { browsers: ["firefox"], label: "Gecko" },
+  chromium: { browsers: ["chrome", "edge"], label: "Chromium" },
+  webkit: { browsers: ["safari"], label: "WebKit" },
+}
+
+const ICONS = {
+  bug: "M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20zm-6 8h-4v-2h4zm0-4h-4v-2h4z",
+  none: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  partial: "M12 2 1 21h22zm0 4.53L19.53 19H4.47zM11 10v5h2v-5zm0 7v2h2v-2z",
+}
+
+const featureChips = computeEngineBrowserSupport(features)
+  .filter((entry) => entry.level !== "full")
+  .map((entry) => ({
+    browsers: entry.browsers.map(({ browser }) => browser),
+    features: entry.unsupportedFeatures,
+    heading: entry.level === "none" ? "Unsupported" : "Partial support",
+    kind: entry.level === "none" ? ("none" as const) : ("partial" as const),
+    label: entry.label,
+  }))
+
+const bugs: UpstreamBug[] = [...chromium, ...firefox, ...webkit]
+
+const bugChips = bugs.flatMap((bug) => {
+  const engine = ENGINES[bug.tracker.kind]
+  if (!engine) return []
+  return (bug.docs ?? [])
+    .filter((doc) => doc.section === target)
+    .map((doc) => ({
+      browsers: engine.browsers,
+      engine: engine.label,
+      heading: "Browser bug",
+      kind: "bug" as const,
+      label:
+        bug.project === "iOS Safari" ? `${engine.label} on iOS` : engine.label,
+      note: doc.note,
+      report: bug.status === "filed" ? bug.issues[0]?.href : undefined,
+    }))
+})
+
+const chips = [...featureChips, ...bugChips].toSorted((a, b) =>
+  a.label.localeCompare(b.label),
+)
+---
+
+{chips.length > 0 && <div
+  class="section-support ui-not-rich-text"
+  aria-label="Browser differences in this section"
+>
+  {chips.map((chip, index) => {
+    const tooltipId = $id(`section-support-${section}-${index}`)
+    return <Tooltip>
+      <Chip
+        as="button"
+        type="button"
+        size="small"
+        variant="outlined"
+        class:list={["section-support-chip", chip.kind]}
+        interestfor={tooltipId}
+        commandfor={tooltipId}
+        command="toggle-popover"
+      >
+        <span slot="start" class="engine-icons">
+          {chip.browsers.map((browser) => (
+            <BrowserLogo browser={browser} />
+          ))}
+        </span>
+        <Fragment slot="label">{chip.label}</Fragment>
+        <svg
+          slot="end"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          class="status-icon"
+        >
+          <path fill="currentColor" d={ICONS[chip.kind]} />
+        </svg>
+      </Chip>
+      <TooltipContent id={tooltipId}>
+        <strong class="tooltip-heading">{chip.heading}</strong>
+        {chip.kind === "bug" ? (
+          <span>
+            {chip.note}{" "}
+            {chip.report ? (
+              <a href={chip.report}>{chip.engine} bug report</a>
+            ) : (
+              `A ${chip.engine} bug.`
+            )}
+          </span>
+        ) : (
+          <span>
+            {chip.kind === "none" ? "Does not support: " : "Missing: "}
+            <code>{chip.features.join(", ")}</code>.
+          </span>
+        )}
+      </TooltipContent>
+    </Tooltip>
+  })}
+</div>}
+
+<style>
+  .section-support {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    margin-block: var(--size-2) var(--size-3);
+  }
+
+  .engine-icons {
+    align-items: center;
+    display: flex;
+
+    & img {
+      block-size: var(--ui-icon-size-small);
+      flex-shrink: 0;
+      inline-size: var(--ui-icon-size-small);
+    }
+
+    > :global(*:not(:first-child)) {
+      margin-inline-start: -0.25em;
+    }
+  }
+
+  .section-support-chip {
+    cursor: help;
+
+    .status-icon {
+      color: var(--ui-warning);
+    }
+
+    &.none .status-icon {
+      color: var(--ui-critical);
+    }
+  }
+
+  .tooltip-heading {
+    display: block;
+    margin-block-end: var(--size-1);
+  }
+</style>

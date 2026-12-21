@@ -212,6 +212,21 @@ export const catalogOf = ({
     ]).filter((name) => exported.has(name))
   }
 
+  const stylesheetSources = (names: string[]) =>
+    names.flatMap((name) => {
+      const source = sources.stylesheet(name)
+      return source === undefined ? [] : [{ file: `${name}.css`, source }]
+    })
+
+  const exampleFeaturesOf = (page: string, examples: string[]) =>
+    detectedFeatureIds({
+      classes: [],
+      examples,
+      stylesheets: stylesheetSources(
+        pageStylesheets(page).filter((name) => ownerOf(name) === page),
+      ),
+    })
+
   const detected = new Map<string, string[]>()
 
   const detectedFeaturesOf = (page: string) => {
@@ -229,10 +244,7 @@ export const catalogOf = ({
             ),
           ],
           examples: sources.examples(page),
-          stylesheets: pageStylesheets(page).flatMap((name) => {
-            const source = sources.stylesheet(name)
-            return source === undefined ? [] : [{ file: `${name}.css`, source }]
-          }),
+          stylesheets: stylesheetSources(pageStylesheets(page)),
         }),
       )
     }
@@ -286,6 +298,7 @@ export const catalogOf = ({
     dependenciesOf,
     dependentsOf,
     detectedFeaturesOf,
+    exampleFeaturesOf,
     examplesOf: (slug: string) => pages[slug]?.examples ?? ["Basics"],
     exceptionsOf: (slug: string) => pages[slug]?.features ?? {},
     fallbacksOf: (slug: string) => pages[slug]?.fallbacks ?? {},

@@ -5,6 +5,7 @@ import Usage from "./partials/Usage.astro"
 import KeyboardSupport from "./partials/KeyboardSupport.astro"
 import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 import { Breadcrumb as UIBreadcrumb } from "opui-css/astro"
@@ -138,6 +139,7 @@ export const keywords = ["crumbs", "navigation path", "trail"]
     <AutoExample name="Overflow" />
 
     <h3 id="overflow-menu">Collapsed levels in a menu</h3>
+    <SectionSupport section="overflow-menu" />
     <Conditional as="p">
       <Fragment slot="components"
         >Use <code>overflow="menu"</code> with <code>items</code>, and name the

@@ -5,6 +5,7 @@ import Component from "../../layouts/Component.astro"
 import DocLink from "../../components/DocLink.astro"
 import Usage from "./partials/Usage.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import FluidTypeBuild from "../../components/UnderTheHood/FluidTypeBuild.astro"
 import RhythmBuild from "../../components/UnderTheHood/RhythmBuild.astro"
 import {
@@ -232,6 +233,7 @@ export const keywords = ["font", "heading", "prose", "text"]
     />
 
     <h3 id="rich-text-showcase">Classless showcase</h3>
+    <SectionSupport section="rich-text-showcase" />
     <AutoExample name="Default" />
   </section>
 

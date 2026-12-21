@@ -11,10 +11,28 @@ import {
 type SectionFeature = { feature: string; note: string }
 
 export const SECTION_FEATURES: Record<string, SectionFeature[]> = {
+  "avatar#shapes": [
+    {
+      feature: "corner-shape",
+      note: "The squircle avatar is a rounded square.",
+    },
+  ],
+  "breadcrumb#overflow-menu": [
+    {
+      feature: "focusgroup",
+      note: "The arrow keys don't move between the items of the menu: Tab and Shift+Tab do.",
+    },
+  ],
   "control-group#overflow": [
     {
       feature: "flexbox-flex-wrap-balance",
       note: "A group that wraps fills each row before it starts the next, instead of spreading its items evenly over the rows.",
+    },
+  ],
+  "control-group#split-button": [
+    {
+      feature: "focusgroup",
+      note: "The arrow keys don't move between the items of the menu: Tab and Shift+Tab do.",
     },
   ],
   "control-group#toolbar": [
@@ -23,10 +41,52 @@ export const SECTION_FEATURES: Record<string, SectionFeature[]> = {
       note: "Each control is a tab stop, and the arrow keys don't move between them.",
     },
   ],
+  "copy#snippet": [
+    {
+      feature: "interest-invokers",
+      note: "Esc doesn't hide the tooltip of the copy button, and content later on the page can cover it.",
+    },
+  ],
+  "dialog#how-to-close": [
+    {
+      feature: "dialog-closedby",
+      note: "A click outside doesn't close the dialog, and Esc closes it whichever option is picked.",
+    },
+  ],
+  "dialog#non-modal": [
+    {
+      feature: "dialog-closedby",
+      note: "A click outside the dialog and Esc don't close it.",
+    },
+  ],
+  "layout#bordered": [
+    {
+      feature: "gap-decorations",
+      note: "The layout keeps its gaps but draws no lines in them.",
+    },
+  ],
   "menu#basics": [
     {
       feature: "focusgroup",
       note: "The arrow keys don't move between the items: Tab and Shift+Tab do.",
+    },
+  ],
+  "message#quick-reaction": [
+    {
+      feature: "focusgroup",
+      note: "The arrow keys don't move between the reactions or the items of the menu: Tab and Shift+Tab do.",
+    },
+  ],
+  "message#reactions": [
+    {
+      feature: "focusgroup",
+      note: "The arrow keys don't move between the reactions or the items of the menu: Tab and Shift+Tab do.",
+    },
+  ],
+  "progress#round": [
+    {
+      feature: "attr",
+      note: "The round progress shows as a bar.",
     },
   ],
   "stat#cards": [
@@ -41,6 +101,18 @@ export const SECTION_FEATURES: Record<string, SectionFeature[]> = {
       note: "The rows jump to their new places instead of sliding.",
     },
   ],
+  "table#sticky-header": [
+    {
+      feature: "container-scroll-state-queries",
+      note: "The header gets no shadow when it sticks to the top.",
+    },
+  ],
+  "toggle#binding": [
+    {
+      feature: "focusgroup",
+      note: "Each button is a tab stop, and the arrow keys don't move between them.",
+    },
+  ],
   "toggle#multi-select": [
     {
       feature: "focusgroup",
@@ -51,6 +123,42 @@ export const SECTION_FEATURES: Record<string, SectionFeature[]> = {
     {
       feature: "flexbox-flex-wrap-balance",
       note: "A group that wraps fills each row before it starts the next, instead of spreading its items evenly over the rows.",
+    },
+  ],
+  "typography#rich-text-showcase": [
+    {
+      feature: "attr",
+      note: "The list that starts at 98 indents for four-digit numbers.",
+    },
+    {
+      feature: "box-decoration-break",
+      note: "A highlight that wraps keeps its padding and rounded corners only at its start and end.",
+    },
+  ],
+}
+
+type Unbadged = { feature: string; reason: string }
+
+export const UNBADGED: Record<string, Unbadged[]> = {
+  "copy#snippet": [
+    {
+      feature: "popover-hint",
+      reason:
+        "WebKit lacks interest invokers too, so the compat layer shows the tooltip on hover and focus whatever its popover type.",
+    },
+  ],
+  "typography#heading-group": [
+    {
+      feature: "if",
+      reason:
+        "The compat layer dims the subtitle the same way, and keeps it at full strength with more contrast.",
+    },
+  ],
+  "typography#rich-text-showcase": [
+    {
+      feature: "if",
+      reason:
+        "The compat layer dims the subtitle the same way, and keeps it at full strength with more contrast.",
     },
   ],
 }
@@ -149,21 +257,90 @@ export const sectionTitle = (source: string, id: string) => {
 
 const USES = /<SectionSupport\s+section="([^"]+)"/g
 
+const EXAMPLE = /<AutoExample\s+name="([^"]+)"/g
+
+export const lackingEngines = (feature: string) =>
+  computeEngineBrowserSupport([feature])
+    .filter((entry) => entry.level !== "full")
+    .map((entry) => entry.label)
+
+const sectionExamples = (source: string) => {
+  const starts = [...source.matchAll(SECTION_START)]
+  return [...source.matchAll(EXAMPLE)].map((match) => ({
+    name: match[1],
+    section: starts.findLast((start) => start.index < match.index)?.[1],
+  }))
+}
+
 type Repo = {
   bugs: UpstreamBug[]
+  exampleFeatures: (page: string, example: string) => string[]
   features: typeof SECTION_FEATURES
   featuresOf: (page: string) => string[]
   ios: string
+  lacking: (feature: string) => string[]
   pages: Record<string, string>
+  unbadged: typeof UNBADGED
 }
 
-export const sectionSupportProblems = ({
-  bugs,
-  features,
-  featuresOf,
-  ios,
-  pages,
-}: Repo) => {
+const wantedBadges = ({ exampleFeatures, featuresOf, lacking, pages }: Repo) =>
+  Object.entries(pages).flatMap(([page, source]) => {
+    const examples = sectionExamples(source).map((example) => ({
+      ...example,
+      uses: exampleFeatures(page, example.name).filter((feature) =>
+        featuresOf(page).includes(feature),
+      ),
+    }))
+    const pageWide = (feature: string) =>
+      examples[0]?.uses.includes(feature) ||
+      examples.filter(({ uses }) => uses.includes(feature)).length * 2 >
+        examples.length
+    return examples.flatMap(({ section, uses }) =>
+      uses.flatMap((feature) => {
+        const engines = lacking(feature)
+        return section && engines.length > 0 && !pageWide(feature)
+          ? [{ engines, feature, target: `${page}#${section}` }]
+          : []
+      }),
+    )
+  })
+
+const unbadgedProblems = (repo: Repo) => {
+  const wanted = wantedBadges(repo)
+  const listed = (
+    entries: Record<string, { feature: string }[]>,
+    target: string,
+    feature: string,
+  ) => entries[target]?.some((entry) => entry.feature === feature)
+  return [
+    ...new Set(
+      wanted
+        .filter(
+          ({ feature, target }) =>
+            !listed(repo.features, target, feature) &&
+            !listed(repo.unbadged, target, feature),
+        )
+        .map(
+          ({ engines, feature, target }) =>
+            `${target}: its examples use ${feature}, which ${engines.join(" and ")} ${engines.length === 1 ? "doesn't" : "don't"} fully support, and the chips at the top of the page only cover a feature that the first example or most examples use: give the section a badge in SECTION_FEATURES of src/utils/section-support.ts with a note on what differs, or, when nothing does, list it in UNBADGED with the reason`,
+        ),
+    ),
+    ...Object.entries(repo.unbadged).flatMap(([target, entries]) =>
+      entries.flatMap(({ feature }) =>
+        listed(repo.features, target, feature)
+          ? `${target}: ${feature} has a badge in SECTION_FEATURES, so it needs no entry in UNBADGED of src/utils/section-support.ts: remove it`
+          : wanted.some(
+                (entry) => entry.target === target && entry.feature === feature,
+              )
+            ? []
+            : `${target}: the check doesn't ask for a badge for ${feature} anymore, so it needs no entry in UNBADGED of src/utils/section-support.ts: remove it`,
+      ),
+    ),
+  ]
+}
+
+export const sectionSupportProblems = (repo: Repo) => {
+  const { bugs, features, featuresOf, ios, lacking, pages } = repo
   const problems: string[] = []
   const targets = targetsOf(bugs, features)
   for (const target of targets) {
@@ -203,11 +380,7 @@ export const sectionSupportProblems = ({
         problems.push(
           `${target}: the ${page} page doesn't use ${feature}, so its badge doesn't apply: check the web-features id`,
         )
-      } else if (
-        computeEngineBrowserSupport([feature]).every(
-          (entry) => entry.level === "full",
-        )
-      ) {
+      } else if (lacking(feature).length === 0) {
         problems.push(
           `${target}: every engine supports ${feature} now: remove it from SECTION_FEATURES in src/utils/section-support.ts`,
         )
@@ -236,5 +409,5 @@ export const sectionSupportProblems = ({
       )
     }
   }
-  return problems
+  return [...problems, ...unbadgedProblems(repo)]
 }

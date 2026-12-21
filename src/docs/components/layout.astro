@@ -2,6 +2,7 @@
 import Component from "../../layouts/Component.astro"
 import Usage from "./partials/Usage.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import Code from "../../components/Code.astro"
 import DocLink from "../../components/DocLink.astro"
 
@@ -110,6 +111,7 @@ export const keywords = ["columns", "container", "grid", "stack"]
 
   <section id="bordered">
     <h2>Bordered</h2>
+    <SectionSupport section="bordered" />
     <p>
       Use <code>.ui-bordered</code> to draw a line in each gap. A line only runs
       between two children, so a wrapped row or a short last row gets no stray

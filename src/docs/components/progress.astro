@@ -5,6 +5,7 @@ import Anatomy from "../../components/Anatomy.astro"
 import DocLink from "../../components/DocLink.astro"
 import BlockLink from "../../components/BlockLink.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 import { Progress as UIProgress } from "opui-css/astro"
 
@@ -83,6 +84,7 @@ export const description =
 
   <section id="round">
     <h2>Round</h2>
+    <SectionSupport section="round" />
     <p>
       Use <PropOrClass prop="round" class=".ui-round" />. Resize with
       <code>--_ring-size</code>.

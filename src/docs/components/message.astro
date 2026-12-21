@@ -2,6 +2,7 @@
 import Component from "../../layouts/Component.astro"
 import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import Code from "../../components/Code.astro"
 import Conditional from "../../components/Conditional.astro"
 import DocLink from "../../components/DocLink.astro"
@@ -279,6 +280,7 @@ export const keywords = ["chat", "chat bubble", "conversation"]
 
   <section id="reactions">
     <h2>Reactions</h2>
+    <SectionSupport section="reactions" />
     <Conditional as="p">
       <Fragment slot="html"
         >An <code>opui-reactions.ui-reactions</code> in <code>.ui-bottom</code>,
@@ -325,6 +327,7 @@ export const keywords = ["chat", "chat bubble", "conversation"]
 
   <section id="quick-reaction">
     <h2>Quick reaction</h2>
+    <SectionSupport section="quick-reaction" />
     <p>
       Outside a message, such as under a post in a
       <DocLink href="/components/card">Card</DocLink>, the add reaction button

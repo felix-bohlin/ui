@@ -5,6 +5,7 @@ import KeyboardSupport from "./partials/KeyboardSupport.astro"
 import Usage from "./partials/Usage.astro"
 import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
+import SectionSupport from "../../components/SectionSupport.astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 import { Button as UIButton, Field as UIField } from "opui-css/astro"
@@ -120,6 +121,7 @@ export const keywords = ["clipboard", "copy to clipboard"]
 
   <section id="snippet">
     <h2>Snippet</h2>
+    <SectionSupport section="snippet" />
     <p>
       Add <code>data-copy-ignore</code> to leave an element out of the copied
       text.

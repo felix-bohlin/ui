@@ -3676,6 +3676,13 @@
     "url": "/astro/guide/browser-support/#policy"
   },
   {
+    "id": "guide-browser-support-astro-known-issues",
+    "title": "Known issues",
+    "page": "Browser support",
+    "category": "Guide",
+    "url": "/astro/guide/browser-support/#known-issues"
+  },
+  {
     "id": "guide-browser-support-astro-shared-features",
     "title": "Shared features",
     "page": "Browser support",

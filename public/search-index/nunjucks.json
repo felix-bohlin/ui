@@ -3676,6 +3676,13 @@
     "url": "/nunjucks/guide/browser-support/#policy"
   },
   {
+    "id": "guide-browser-support-nunjucks-known-issues",
+    "title": "Known issues",
+    "page": "Browser support",
+    "category": "Guide",
+    "url": "/nunjucks/guide/browser-support/#known-issues"
+  },
+  {
     "id": "guide-browser-support-nunjucks-shared-features",
     "title": "Shared features",
     "page": "Browser support",

@@ -3676,6 +3676,13 @@
     "url": "/react/guide/browser-support/#policy"
   },
   {
+    "id": "guide-browser-support-react-known-issues",
+    "title": "Known issues",
+    "page": "Browser support",
+    "category": "Guide",
+    "url": "/react/guide/browser-support/#known-issues"
+  },
+  {
     "id": "guide-browser-support-react-shared-features",
     "title": "Shared features",
     "page": "Browser support",

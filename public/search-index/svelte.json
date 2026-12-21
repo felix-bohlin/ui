@@ -3676,6 +3676,13 @@
     "url": "/svelte/guide/browser-support/#policy"
   },
   {
+    "id": "guide-browser-support-svelte-known-issues",
+    "title": "Known issues",
+    "page": "Browser support",
+    "category": "Guide",
+    "url": "/svelte/guide/browser-support/#known-issues"
+  },
+  {
     "id": "guide-browser-support-svelte-shared-features",
     "title": "Shared features",
     "page": "Browser support",

@@ -3676,6 +3676,13 @@
     "url": "/solid/guide/browser-support/#policy"
   },
   {
+    "id": "guide-browser-support-solid-known-issues",
+    "title": "Known issues",
+    "page": "Browser support",
+    "category": "Guide",
+    "url": "/solid/guide/browser-support/#known-issues"
+  },
+  {
     "id": "guide-browser-support-solid-shared-features",
     "title": "Shared features",
     "page": "Browser support",

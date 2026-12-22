@@ -52,6 +52,13 @@ export const LEDGERS = {
     label: "Raised e2e time limits",
     unit: "test",
   },
+  "tests/ts7/known-errors.json": {
+    entries: "paths",
+    grows: "intended",
+    holds: "Type errors TypeScript 7 reports and TypeScript 6 doesn't",
+    label: "TypeScript 7 errors",
+    unit: "error",
+  },
   "tests/unit/__snapshots__": {
     entries: "drift",
     grows: "intended",

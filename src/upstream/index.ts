@@ -3,13 +3,14 @@ import { astro } from "./astro"
 import { patchSubject } from "./check"
 import { chromium } from "./chromium"
 import { firefox } from "./firefox"
-import { commentForm, formOf } from "./forms"
+import { commentForm } from "./forms"
 import type { Form, Parts } from "./forms"
 import { lightningcss } from "./lightningcss"
 import { nunjucks } from "./nunjucks"
 import { parse5 } from "./parse5"
 import { react } from "./react"
 import { svelte } from "./svelte"
+import { siteOf } from "./trackers"
 import type { Tracker, UpstreamBug } from "./types"
 import { vue } from "./vue"
 import { webkit } from "./webkit"
@@ -254,7 +255,7 @@ export const issueFormOf = (bug: UpstreamBug) => {
   const form =
     bug.status === "to comment on"
       ? commentForm(bug.issues[0].href)
-      : formOf(bug.tracker)
+      : siteOf(bug.tracker).form
   if (!form) return
   const parts = partsOf(bug, form)
   return filled(
@@ -301,25 +302,7 @@ export const pullRequestOf = ({ id, pullRequest, tracker }: UpstreamBug) => {
   }
 }
 
-export const searchUrlOf = (tracker: Tracker, term: string) =>
-  tracker.kind === "github"
-    ? withQuery(`https://github.com/${tracker.repo}/issues`, {
-        q: `is:issue ${term}`,
-      })
-    : tracker.kind === "chromium"
-      ? withQuery("https://issues.chromium.org/issues", { q: term })
-      : withQuery(
-          tracker.kind === "bugzilla"
-            ? "https://bugzilla.mozilla.org/buglist.cgi"
-            : "https://bugs.webkit.org/buglist.cgi",
-          { quicksearch: term },
-        )
-
-export const trackerLabel = (tracker: Tracker) =>
-  tracker.kind === "github"
-    ? `github.com/${tracker.repo}`
-    : tracker.kind === "chromium"
-      ? `issues.chromium.org, ${tracker.component}`
-      : tracker.kind === "bugzilla"
-        ? `Bugzilla, Core :: ${tracker.component}`
-        : `bugs.webkit.org, WebKit :: ${tracker.component}`
+export const searchUrlOf = (tracker: Tracker, term: string) => {
+  const { query, url } = siteOf(tracker).search(term)
+  return withQuery(url, query)
+}

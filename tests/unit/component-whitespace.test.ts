@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest"
 import { parseHtml } from "../../scripts/html-tokens.mjs"
 import { slotProp } from "../../src/component-api/frameworks"
 import type { ComponentApi } from "../../src/component-api/types"
-import { createIdGenerator } from "../../src/utils/id"
+import { counter } from "../../packages/opui/components/id"
 import { normalize } from "./normalize"
 import { render } from "./renderers"
 
@@ -61,7 +61,7 @@ const astro = async (name: string, slot: string, content: string) => {
     props,
     { [slot]: content },
     {
-      $id: createIdGenerator(),
+      $id: counter(),
       framework: "astro",
       link: (path: string) => path,
     },

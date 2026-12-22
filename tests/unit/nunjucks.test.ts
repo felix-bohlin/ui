@@ -29,7 +29,7 @@ import {
 } from "../../packages/opui/nunjucks/macros"
 import { normalizeProps, restProps } from "../../packages/opui/nunjucks/props"
 import { slotProp } from "../../src/component-api/frameworks"
-import { createIdGenerator } from "../../src/utils/id"
+import { counter } from "../../packages/opui/components/id"
 import { apis, casesOf, partCasesOf, type Case } from "./component-cases"
 import { normalize } from "./normalize"
 import { contentOf } from "./renderers"
@@ -83,15 +83,12 @@ const createEnvironment = (
   )
 
 const renderNunjucks = (source: string, context = {}) =>
-  createEnvironment(templates, { id: createIdGenerator() }).renderString(
-    source,
-    context,
-  )
+  createEnvironment(templates, { id: counter() }).renderString(source, context)
 
 const renderAstro = (name: string, source: string, props = {}) =>
   renderer.renderSource(`tests/unit/.nunjucks/${name}.astro`, source, {
     locals: {
-      $id: createIdGenerator(),
+      $id: counter(),
       framework: "astro",
       link: (path: string) => path,
     },
@@ -134,7 +131,7 @@ const nunjucksCase = ({ component, props, slots }: Case, template = "") => {
   if (template) {
     return createEnvironment(
       { ...templates, [`opui/${component}.njk`]: template },
-      { id: createIdGenerator() },
+      { id: counter() },
     ).renderString(
       `{% from "opui/${component}.njk" import ${component} %}${source}`,
       context,
@@ -794,7 +791,7 @@ describe("samples render what Astro renders", () => {
     )
     const env = createEnvironment(
       { ...templates, "opui/Sample.njk": template },
-      { id: createIdGenerator() },
+      { id: counter() },
     )
     const boundary = { ...meta, props: meta.omit }
     const shippedProps = env.getFilter("opuiProps")
@@ -824,7 +821,7 @@ describe("samples render what Astro renders", () => {
         'from "../../../packages/opui/components/',
       ),
       {
-        locals: { $id: createIdGenerator(), framework: "astro" },
+        locals: { $id: counter(), framework: "astro" },
         props,
         ...(body !== undefined && { slots: { default: body } }),
       },

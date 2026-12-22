@@ -1,4 +1,4 @@
-import type { Tracker, UpstreamBug } from "./types"
+import type { UpstreamBug } from "./types"
 
 export type Entry = {
   firstIssue?: string
@@ -14,15 +14,6 @@ export type Saved = {
   note?: string
   status: UpstreamBug["status"]
 }
-
-export const trackerHosts = (tracker: Tracker) =>
-  tracker.kind === "github"
-    ? ["github.com"]
-    : tracker.kind === "chromium"
-      ? ["issues.chromium.org", "crbug.com"]
-      : tracker.kind === "bugzilla"
-        ? ["bugzilla.mozilla.org"]
-        : ["bugs.webkit.org"]
 
 const FORMS =
   /enter_bug\.cgi|buglist\.cgi|\/issues\/new|\/issues\/?$|\/compare\/|\/fork$/

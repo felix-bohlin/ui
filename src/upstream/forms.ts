@@ -1,5 +1,4 @@
 import { deflateSync, gzipSync } from "node:zlib"
-import type { Tracker } from "./types"
 
 export type Parts = {
   actual?: string
@@ -107,7 +106,7 @@ const astroCompiler = (repo: string, name: string): Form => ({
   url: `https://github.com/${repo}/issues/new`,
 })
 
-const FORMS: Record<string, Form> = {
+export const GITHUB_FORMS: Record<string, Form> = {
   "DefinitelyTyped/DefinitelyTyped": {
     fields: [
       title,
@@ -316,58 +315,46 @@ const FORMS: Record<string, Form> = {
   ),
 }
 
-const bugzilla: Field[] = [
-  {
-    id: "short_desc",
-    label: "Summary",
-    required: true,
-    value: (parts) => parts.title,
-  },
-  {
-    id: "comment",
-    label: "Description",
-    required: true,
-    value: (parts) => parts.report,
-  },
-]
+export const bugzillaForm = (
+  url: string,
+  query: Record<string, string>,
+): Form => ({
+  fields: [
+    {
+      id: "short_desc",
+      label: "Summary",
+      required: true,
+      value: (parts) => parts.title,
+    },
+    {
+      id: "comment",
+      label: "Description",
+      required: true,
+      value: (parts) => parts.report,
+    },
+  ],
+  name: "New bug",
+  query,
+  url,
+})
 
-export const formOf = (tracker: Tracker): Form | undefined =>
-  tracker.kind === "github"
-    ? FORMS[tracker.repo]
-    : tracker.kind === "chromium"
-      ? {
-          fields: [
-            {
-              label: "Component",
-              required: true,
-              value: () => tracker.component,
-            },
-            { ...title, id: undefined },
-            {
-              label: "Description",
-              required: true,
-              value: (parts) => parts.report,
-            },
-          ],
-          name: "New issue",
-          url: "https://issues.chromium.org/issues/new",
-        }
-      : {
-          fields: bugzilla,
-          name: "New bug",
-          query:
-            tracker.kind === "bugzilla"
-              ? {
-                  bug_type: "defect",
-                  component: tracker.component,
-                  product: "Core",
-                }
-              : { component: tracker.component, product: "WebKit" },
-          url:
-            tracker.kind === "bugzilla"
-              ? "https://bugzilla.mozilla.org/enter_bug.cgi"
-              : "https://bugs.webkit.org/enter_bug.cgi",
-        }
+export const chromiumForm = (component: string): Form => ({
+  fields: [
+    {
+      label: "Component",
+      required: true,
+      value: () => component,
+    },
+    { ...title, id: undefined },
+    {
+      label: "Description",
+      required: true,
+      value: (parts) => parts.report,
+    },
+  ],
+  name: "New issue",
+  url: "https://issues.chromium.org/issues/new",
+})
 
 export const commentForm = (url: string): Form => ({
   fields: [

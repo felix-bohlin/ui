@@ -14,11 +14,8 @@ import {
   sourceOf,
   upstreamBugs,
 } from "../../src/upstream/index"
-import {
-  linkProblem,
-  reportsText,
-  trackerHosts,
-} from "../../src/upstream/reports"
+import { linkProblem, reportsText } from "../../src/upstream/reports"
+import { siteOf } from "../../src/upstream/trackers"
 import type { UpstreamBug } from "../../src/upstream/types"
 import { parseTodo } from "../../src/utils/todo"
 import { ENGINE_BUGS } from "../expectations"
@@ -399,7 +396,7 @@ test("every entry names the registry file it's in", () => {
 })
 
 test("a pasted report link is checked against its tracker", () => {
-  const hosts = trackerHosts({ component: "DOM", kind: "bugzilla" })
+  const hosts = siteOf({ component: "DOM", kind: "bugzilla" }).hosts
   const form = "That's a search or a form: paste the link of the report itself."
   expect(
     linkProblem(hosts, "https://bugzilla.mozilla.org/show_bug.cgi?id=1"),
@@ -419,7 +416,7 @@ test("a pasted report link is checked against its tracker", () => {
       "https://bugzilla.mozilla.org/enter_bug.cgi?product=Core",
     ),
   ).toBe(form)
-  const github = trackerHosts({ kind: "github", repo: "vuejs/core" })
+  const github = siteOf({ kind: "github", repo: "vuejs/core" }).hosts
   expect(
     linkProblem(github, "https://github.com/vuejs/core/issues?q=is%3Aissue"),
   ).toBe(form)
@@ -437,7 +434,7 @@ test("a pasted report link is checked against its tracker", () => {
   )
   expect(
     linkProblem(
-      trackerHosts({ component: "Blink>CSS", kind: "chromium" }),
+      siteOf({ component: "Blink>CSS", kind: "chromium" }).hosts,
       "https://crbug.com/1",
     ),
   ).toBeUndefined()

@@ -13,7 +13,8 @@ import {
   FRAMEWORK_IDS as FRAMEWORKS,
   type FrameworkId as Framework,
 } from "../../src/utils/framework"
-import { createIdGenerator, exampleIdBase } from "../../src/utils/id"
+import { counter } from "../../packages/opui/components/id"
+import { exampleIdBase } from "../../src/utils/id"
 import { derivedExpectations, expectation, expectStill } from "../expectations"
 import { idsOf, normalize, type Without } from "./normalize"
 import { render, renderNunjucks, type SolidComponent } from "./renderers"
@@ -138,7 +139,7 @@ const renderers: {
       {},
       {},
       {
-        $id: createIdGenerator(),
+        $id: counter(),
         componentSlug: key.split("/")[0],
         framework: DEFAULT_FRAMEWORK,
         link: (path: string) => path,

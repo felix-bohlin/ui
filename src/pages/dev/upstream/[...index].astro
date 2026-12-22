@@ -23,7 +23,6 @@ import NoteField from "../../../components/Upstream/NoteField.astro"
 import RecordStep from "../../../components/Upstream/RecordStep.astro"
 import SearchLinks from "../../../components/Upstream/SearchLinks.astro"
 import Document from "../../../layouts/Document.astro"
-import { formOf } from "../../../upstream/forms"
 import {
   STATUSES,
   issueFormOf,
@@ -31,10 +30,9 @@ import {
   pullRequestOf,
   reproductionOf,
   sourceOf,
-  trackerLabel,
   upstreamBugs,
 } from "../../../upstream/index"
-import { trackerHosts } from "../../../upstream/reports"
+import { siteOf } from "../../../upstream/trackers"
 import type { UpstreamBug } from "../../../upstream/types"
 import { testPagesEnabled } from "../../../utils/test-pages"
 import { slugify } from "../../../utils/todo"
@@ -67,18 +65,16 @@ const order = Object.keys(STATUSES)
 const download = (code: string) =>
   `data:text/plain;charset=utf-8,${encodeURIComponent(code)}`
 
-const BROWSERS = { bugzilla: "Firefox", chromium: "Chrome", webkit: "Safari" }
-
 const bugs = upstreamBugs.map((bug) => {
   const page = pageCase(bug.id)
   const pull = pullRequestOf(bug)
-  const reproduction = reproductionOf(bug, formOf(bug.tracker))
+  const { browser, form, hosts, label } = siteOf(bug.tracker)
+  const reproduction = reproductionOf(bug, form)
   return {
     ...bug,
-    browser:
-      bug.tracker.kind === "github" ? undefined : BROWSERS[bug.tracker.kind],
+    browser,
     form: pull ? undefined : issueFormOf(bug),
-    hosts: trackerHosts(bug.tracker),
+    hosts,
     page: page && {
       download: download(page.code),
       href: `/dev/upstream/cases/${bug.id}.html`,
@@ -90,6 +86,7 @@ const bugs = upstreamBugs.map((bug) => {
     },
     source: sourceOf(bug.id),
     stage: STAGES[bug.status],
+    trackerLabel: label,
   }
 })
 
@@ -282,7 +279,7 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
                 <InlineText text={bug.title} />
               </button>
               <p class="review-preview">
-                {`${trackerLabel(bug.tracker)}${bug.pull ? ", with a pull request" : ""}`}
+                {`${bug.trackerLabel}${bug.pull ? ", with a pull request" : ""}`}
               </p>
               <p class="review-preview review-preview-answer">
                 <span class="review-preview-label" data-tone="you">You</span>
@@ -321,7 +318,7 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
           <div class="review-body" hidden="until-found" id={`${bug.id}-body`}>
             <div class="review-body-content">
               <p class="upstream-state">
-                {`${bug.project}, ${trackerLabel(bug.tracker)}. ${STATUSES[bug.status]}`}
+                {`${bug.project}, ${bug.trackerLabel}. ${STATUSES[bug.status]}`}
               </p>
 
               {bug.issues.length > 0 && <ul class="upstream-list">
@@ -356,7 +353,7 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
                   <InlineText text={bug.actual} />
                 </p>}
                 {bug.search.length > 0 && <p>
-                  Search {trackerLabel(bug.tracker)} for it too:
+                  Search {bug.trackerLabel} for it too:
                   <SearchLinks bug={bug} />
                 </p>}
               </section>}
@@ -368,7 +365,7 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
                 <h3 id={`${bug.id}-form`}>
                   {bug.status === "to comment on"
                     ? `Comment on ${bug.issues[0].href.replace(/^https:\/\//, "")}`
-                    : `${bug.form.name}, ${trackerLabel(bug.tracker)}`}
+                    : `${bug.form.name}, ${bug.trackerLabel}`}
                 </h3>
                 {bug.beforeFiling && <p>
                   <strong>Before you file:</strong>
@@ -447,7 +444,7 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
                 class="upstream-form"
               >
                 <h3 id={`${bug.id}-pull`}>
-                  {`Pull request, ${trackerLabel(bug.tracker)}`}
+                  {`Pull request, ${bug.trackerLabel}`}
                 </h3>
                 <p>
                   The pull request's description explains the bug, so it needs

@@ -15,7 +15,7 @@ import { tagAttrs } from "../../packages/opui/components/tag"
 import { slotProp } from "../../src/component-api/frameworks"
 import { typedAttributes } from "../../src/utils/component-source"
 import { exampleExtension } from "../../src/utils/framework"
-import { createIdGenerator } from "../../src/utils/id"
+import { counter } from "../../packages/opui/components/id"
 import {
   derivedExpectations,
   expectation,
@@ -381,7 +381,7 @@ const render: Record<Framework, (entry: Case) => Promise<string | undefined>> =
       if (!fixture) return undefined
       return renderer.renderSource(fixture.file, fixture.source, {
         locals: {
-          $id: createIdGenerator(),
+          $id: counter(),
           framework: "astro",
           link: (path: string) => path,
         },

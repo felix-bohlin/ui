@@ -12,7 +12,7 @@ import { parseHtml } from "../../scripts/html-tokens.mjs"
 import { slotProp } from "../../src/component-api/frameworks"
 import { configure } from "../../packages/opui/nunjucks/index"
 import { renderSolid as renderSolidRoot } from "../../src/components/Example/render-solid"
-import { createIdGenerator } from "../../src/utils/id"
+import { counter } from "../../packages/opui/components/id"
 import { TEXT } from "./case-table"
 
 type Node = ReturnType<typeof parseHtml>[number]
@@ -123,7 +123,7 @@ let trimming: nunjucks.Environment | undefined
 export const renderNunjucks = (
   source: string,
   context: object = {},
-  id: (prefix: string) => string = createIdGenerator(),
+  id: (prefix: string) => string = counter(),
   { trim = false } = {},
 ) => {
   const env = trim

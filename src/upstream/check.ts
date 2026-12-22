@@ -1,4 +1,4 @@
-import { formOf } from "./forms"
+import { siteOf } from "./trackers"
 import type { UpstreamBug } from "./types"
 
 type Repo = {
@@ -121,7 +121,7 @@ export const upstreamProblems = (bugs: UpstreamBug[], repo: Repo) => {
         )
       }
     }
-    const form = formOf(bug.tracker)
+    const { form } = siteOf(bug.tracker)
     if (!form && bug.tracker.kind === "github") {
       problems.push(
         `${bug.id}: files on github.com/${bug.tracker.repo}, which has no form in src/upstream/forms.ts: copy the fields of its issue form or template from its .github/ISSUE_TEMPLATE, or a blank issue if it has none, with the part of the entry that goes in each`,

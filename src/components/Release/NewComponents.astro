@@ -17,14 +17,15 @@ import {
   Toaster,
 } from "opui-css/astro"
 import DocLink from "../DocLink.astro"
-import { addedComponents, releaseDate } from "../../utils/changelog-file"
-import { releaseVersion } from "../../utils/release"
+import { releaseDate } from "../../utils/changelog-file"
+
+type Props = { count: number }
+
+const { count } = Astro.props
 
 const id = "new-components-demo"
 
 const changelog = readFileSync("packages/opui/CHANGELOG.md", "utf8")
-
-const count = addedComponents(changelog, releaseVersion).length
 
 const dateOf = (version: string) => {
   const date = releaseDate(changelog, version)
@@ -59,9 +60,7 @@ const steps = [
 ]
 
 if (count < 1) {
-  throw new Error(
-    "NewComponents.astro: expected `Name` component entries in the Added section",
-  )
+  throw new Error("NewComponents.astro: expected a count of at least 1")
 }
 ---
 

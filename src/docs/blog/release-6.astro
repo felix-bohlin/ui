@@ -23,15 +23,16 @@ import {
   FRAMEWORKS,
   PACKAGE_FRAMEWORK_IDS,
 } from "../../utils/framework"
-import { releaseVersion } from "../../utils/release"
 import { parseRenames } from "../../utils/renames"
 import { MAX_SNAPSHOTS } from "../../utils/theme-snapshots"
 import { parseTodo } from "../../utils/todo"
 
+const VERSION = "6.0.0"
+
 const changelog = readFileSync("packages/opui/CHANGELOG.md", "utf8")
-const newComponents = addedComponents(changelog, releaseVersion)
+const newComponents = addedComponents(changelog, VERSION)
 const breaking =
-  changelogSections(changelog, releaseVersion).find(
+  changelogSections(changelog, VERSION).find(
     (section) => section.title === "Breaking",
   )?.entries.length ?? 0
 const { renames } = parseRenames(
@@ -343,6 +344,10 @@ const openTodos = itemCount(todo.sections)
         input, drawn as a box per character.
       </li>
       <li>
+        <DocLink href="/components/popover">Popover</DocLink>: a panel anchored
+        to the button that opens it.
+      </li>
+      <li>
         <DocLink href="/components/rating">Rating</DocLink>: stars from one
         mask, as a score or as input.
       </li>
@@ -388,7 +393,7 @@ const openTodos = itemCount(todo.sections)
       <DocLink href="/components/divider#content">content in a Divider</DocLink
       >, and x-small and large sizes for every field. Try a few:
     </p>
-    <NewComponents />
+    <NewComponents count={newComponents.length} />
   </section>
 
   <section id="docs">

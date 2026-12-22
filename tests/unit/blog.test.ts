@@ -1,8 +1,11 @@
 import { readFileSync, readdirSync } from "node:fs"
+import { parse } from "@astrojs/compiler"
+import type { Node } from "@astrojs/compiler/types"
 import ts from "typescript"
 import { features } from "web-features"
 import { expect, test } from "vitest"
 import { posts } from "../../src/utils/blog-posts"
+import { addedComponents } from "../../src/utils/changelog-file"
 
 const REGISTRY = "src/utils/blog-posts.ts"
 const BUILDS = "src/components/UnderTheHood"
@@ -88,6 +91,88 @@ const stepFeatures = readdirSync(BUILDS)
       [...ids.matchAll(/"([^"]+)"/g)].map(([, id]) => `${file}: ${id}`),
     ),
   )
+
+const childrenOf = (node?: Node) =>
+  node && "children" in node ? node.children : []
+
+const named = (node: Node, name: string) => "name" in node && node.name === name
+
+const textOf = (node?: Node): string =>
+  node?.type === "text" ? node.value : childrenOf(node).map(textOf).join("")
+
+const newComponentsSection = (node: Node): Node | undefined =>
+  named(node, "section") &&
+  "attributes" in node &&
+  node.attributes.some(
+    ({ name, value }) => name === "id" && value === "new-components",
+  )
+    ? node
+    : childrenOf(node).map(newComponentsSection).find(Boolean)
+
+const listProblems = async (post: string, changelog: string) => {
+  const { ast } = await parse(post)
+  const list = childrenOf(newComponentsSection(ast)).find((node) =>
+    named(node, "ul"),
+  )
+  const listed = childrenOf(list)
+    .filter((node) => named(node, "li"))
+    .map((item) =>
+      textOf(childrenOf(item).find((node) => named(node, "DocLink"))).trim(),
+    )
+  const expected = [...addedComponents(changelog, "6.0.0"), "Layout"].toSorted()
+  return listed.join() === expected.join()
+    ? []
+    : [
+        `The new components list names ${listed.join(", ")}: list ${expected.join(", ")}, the components 6.0.0 adds in packages/opui/CHANGELOG.md and the Layout classes.`,
+      ]
+}
+
+test("the 6.0 release post lists every new component in order", async () => {
+  expect(
+    await listProblems(
+      readFileSync("src/docs/blog/release-6.astro", "utf8"),
+      readFileSync("packages/opui/CHANGELOG.md", "utf8"),
+    ),
+  ).toEqual([])
+})
+
+test("the release post check catches a missing component and a wrong order", async () => {
+  const changelog = [
+    "# Changelog",
+    "",
+    "## 6.0.1 - Unreleased",
+    "",
+    "### Added",
+    "",
+    "- `Tree` component: a tree.",
+    "",
+    "## 6.0.0 - 2027-01-01",
+    "",
+    "### Added",
+    "",
+    "- `Menu` component: a menu.",
+    "- `Popover` component: a panel.",
+    "- `Tabs` take a `variant` prop.",
+    "",
+  ].join("\n")
+  const post = (...names: string[]) =>
+    `<section id="docs"><ul><li><DocLink>Other</DocLink></li></ul></section>
+    <section id="new-components"><ul>${names
+      .map((name) => `<li><DocLink href="/x">${name}</DocLink>: a line.</li>`)
+      .join("")}</ul></section>`
+  const problem = (listed: string) => [
+    `The new components list names ${listed}: list Layout, Menu, Popover, the components 6.0.0 adds in packages/opui/CHANGELOG.md and the Layout classes.`,
+  ]
+  expect(
+    await listProblems(post("Layout", "Menu", "Popover"), changelog),
+  ).toEqual([])
+  expect(await listProblems(post("Layout", "Menu"), changelog)).toEqual(
+    problem("Layout, Menu"),
+  )
+  expect(
+    await listProblems(post("Menu", "Layout", "Popover"), changelog),
+  ).toEqual(problem("Menu, Layout, Popover"))
+})
 
 test("the Blog registry is in order", () => {
   expect(posts.length).toBeGreaterThan(10)

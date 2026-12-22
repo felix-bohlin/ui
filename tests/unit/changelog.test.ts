@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import { catalog } from "../../src/component-api/catalog.glob"
 import {
+  addedComponents,
   changelogSections,
   changesSince,
   releaseHeadings,
@@ -267,6 +268,26 @@ test("the summary counts and names the example themes in packages/opui/themes/",
   expect(themeSummary(changelog, exampleThemes)).toEqual([])
 })
 
+const componentSummary = (text: string) => {
+  const [version] = releaseHeadings(text)[0].split(" ")
+  const unreleased = text.split(/^## /m)[1] ?? ""
+  const summary = unreleased.match(
+    /^- \*\*New components\*\*: (`\w+`(?:(?:, | and )`\w+`)*)/m,
+  )
+  const expected = listOf(
+    addedComponents(text, version).map((component) => `\`${component}\``),
+  )
+  return !summary || summary[1] === expected
+    ? []
+    : [
+        `The summary of the unreleased version names the new components ${summary[1]}: write ${expected}, from its Added entries.`,
+      ]
+}
+
+test("the summary names the components the version adds", () => {
+  expect(componentSummary(changelog)).toEqual([])
+})
+
 describe("the changelog rules flag their samples", () => {
   const log = (...lines: string[]) =>
     [
@@ -291,6 +312,26 @@ describe("the changelog rules flag their samples", () => {
     expect(themeSummary(summary, ["brutalist", "material"])).toEqual([])
     expect(themeSummary(summary, ["brutalist", "govuk", "material"])).toEqual([
       'The summary of the unreleased version says "two example themes in `themes/` (`brutalist` and `material`)": write "three example themes in `themes/` (`brutalist`, `govuk` and `material`)", from the files in packages/opui/themes/.',
+    ])
+  })
+
+  test("a summary that misses a new component", () => {
+    const summary = (names: string) =>
+      log(
+        `- **New components**: ${names}, which replaces \`Toast\`, and the \`Layout\` classes.`,
+        "",
+        "### Added",
+        "",
+        "- `Menu` component: a menu.",
+        "- `Popover` component: a panel.",
+        "- `Tabs` take a `variant` prop.",
+        "- `Toaster` component: toasts.",
+      )
+    expect(
+      componentSummary(summary("`Menu`, `Popover` and `Toaster`")),
+    ).toEqual([])
+    expect(componentSummary(summary("`Menu` and `Toaster`"))).toEqual([
+      "The summary of the unreleased version names the new components `Menu` and `Toaster`: write `Menu`, `Popover` and `Toaster`, from its Added entries.",
     ])
   })
 

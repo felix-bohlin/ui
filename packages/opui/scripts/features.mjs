@@ -24,7 +24,10 @@ export const coreFallbacks = (root, callback) =>
     })
   })
 
-export const ENGINE_GATES = ["(-webkit-touch-callout: none)"]
+export const ENGINE_GATES = [
+  "(-webkit-nbsp-mode: space) and (not (-webkit-touch-callout: none))",
+  "(-webkit-touch-callout: none)",
+]
 
 export const baselineYear = (year) => ({
   postcssPlugin: "opui-baseline-year",

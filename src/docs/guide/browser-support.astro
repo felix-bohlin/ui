@@ -276,7 +276,10 @@ export const keywords = [
         of its options in the field, like a list, and a select that lists its
         options puts a check on the picked ones. On iOS Safari, which shows
         every select as a button, a select with <code>multiple</code> or a
-        <code>size</code> gets the field's chevron and padding too.
+        <code>size</code> gets the field's chevron and padding too. Safari on
+        macOS shows a <code>&lt;select multiple size="1"&gt;</code> as a list
+        one row high, also with customizable selects, so there it gets the
+        height of its options, up to four rows of the picker.
       </li>
       <li>
         Spinner (<code>css/compat/spinner.css</code>): without <code>if()</code

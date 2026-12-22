@@ -732,3 +732,30 @@ repro(
     })
   },
 )
+
+repro("WEBKIT_SELECT_MULTIPLE_DROPDOWN", () => {
+  test("a customizable multiple select with size 1 opens a picker", async ({
+    browser,
+    browserName,
+    page: tab,
+  }) => {
+    failsIn(browserName, ["WEBKIT_SELECT_MULTIPLE_DROPDOWN"], browser.version())
+    await tab.setContent(`<!doctype html>
+<style>
+  select, ::picker(select) { appearance: base-select }
+</style>
+<select id="fruit" multiple size="1">
+  <option selected>Apple</option>
+  <option>Banana</option>
+  <option selected>Cherry</option>
+</select>`)
+    test.skip(
+      !(await tab.evaluate(() => CSS.supports("appearance", "base-select"))),
+      "no customizable select in this engine",
+    )
+    await tab.locator("#fruit").click()
+    expect(
+      await tab.locator("#fruit").evaluate((select) => select.matches(":open")),
+    ).toBe(true)
+  })
+})

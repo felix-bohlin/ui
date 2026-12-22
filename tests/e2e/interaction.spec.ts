@@ -1185,6 +1185,18 @@ interaction(
     if (page.context().browser()?.browserType().name() === "chromium") {
       expect(open, "Chromium opens the picker of a multiple select").toBe(true)
     }
+    if (!open) {
+      expect(
+        await select.evaluate((element: HTMLSelectElement) => {
+          const field = element.getBoundingClientRect()
+          return [...element.options].filter((item) => {
+            const box = item.getBoundingClientRect()
+            return box.top >= field.top && box.bottom <= field.bottom
+          }).length
+        }),
+        "a select that lists its options in the field shows several at once",
+      ).toBeGreaterThanOrEqual(4)
+    }
     const hover = async (name: string) => {
       const box = await option(name).boundingBox()
       const field = await select.boundingBox()

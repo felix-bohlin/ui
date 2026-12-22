@@ -319,6 +319,52 @@ export const webkit = [
   },
   {
     actual:
+      "On macOS, the select is a list one row high that shows only Denmark. A click opens nothing. It picks the row under the pointer and drops the other option: the line reads `picked: 1 (Denmark), open: false`.",
+    context:
+      'Its Select docs show a `<select multiple size="1">` as a drop-down. In Safari on a Mac, the user sees one option, and a click drops the others without a word. For now the component gives the list the height of several rows there.',
+    docs: [
+      {
+        note: "On a Mac, the select lists its options in the field instead of opening the picker.",
+        section: "select#multiple",
+      },
+    ],
+    expected:
+      "The select is a drop-down that shows the number of picked options. A click opens its picker, and the line reads `picked: 2 (Denmark, Norway), open: true`.",
+    id: "webkit-select-multiple-dropdown",
+    issues: [
+      {
+        href: "https://bugs.webkit.org/show_bug.cgi?id=309606",
+        note: "filed: the picker of a multiple select with size 1 on desktop",
+      },
+      {
+        href: "https://github.com/WebKit/WebKit/pull/75555",
+        note: "renders it as a drop-down on macOS behind a preference",
+      },
+      {
+        href: "https://github.com/WebKit/WebKit/pull/79770",
+        note: "turns the preference on, in WebKit's main branch since 5 November 2026 (325870@main): wait for a Safari release with it",
+      },
+    ],
+    project: "WebKit",
+    search: [],
+    seenIn,
+    status: "filed",
+    steps: [
+      "Open the test case in Safari on a Mac.",
+      "Click the select.",
+      "Read the select and the line under it.",
+    ],
+    summary:
+      'A `<select multiple size="1">` starts with two options picked. WebKit on desktop shows it as a list one row high, also with `appearance: base-select` on the select and its `::picker(select)`. Chromium shows a drop-down with the number of picked options and opens a picker, as WebKit does on iOS.',
+    title:
+      '<select multiple size="1"> is a list one row high instead of a drop-down on macOS',
+    tracker: { component: "Forms", kind: "webkit" },
+    tracks: { engineBug: "WEBKIT_SELECT_MULTIPLE_DROPDOWN" },
+    workaround:
+      "`packages/opui/css/compat/select.css` gives the select the height of its options, up to four rows, behind the desktop WebKit gate. It sizes the select with `field-sizing: content`, which leaves a drop-down one line high, so it does no harm in a Safari with the fix.",
+  },
+  {
+    actual:
       'The popover sits 2000px above the button, the amount of the page scroll. The console reads `popover top minus trigger bottom: -2000px`. Without the `scrollTo` line, it opens right below the button. To test the popover case, replace the `dialog` tags with `<div id="container" popover="manual">` and `</div>`, and call `showPopover()` instead of `showModal()`.',
     comment:
       'Here is another case, on a scrolled page. A popover is anchored to a button inside a modal `<dialog>`, through its invoker. It is placed with `position-area: block-end span-inline-end`. At the top of the page, it opens right below the button. On a page scrolled down 2000px, WebKit moves it up by 2000px, out of view. The same happens with a `popover="manual"` container instead of the dialog. A popover anchored in the normal page flow is placed correctly on the scrolled page. Chromium and Firefox place it correctly in every case.',

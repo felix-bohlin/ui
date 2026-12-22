@@ -101,6 +101,10 @@ const REASONS = {
     engine: "webkit",
     text: "WebKit keeps showing the option the user picked in the <selectedcontent> of a customizable select after a form reset returns the select to its default option",
   },
+  WEBKIT_SELECT_MULTIPLE_DROPDOWN: {
+    engine: "webkit",
+    text: 'WebKit on desktop shows a <select multiple size="1"> as a list one row high instead of a drop-down, also with appearance: base-select',
+  },
   WEBKIT_TOP_LAYER_ANCHOR: {
     engine: "webkit",
     text: "WebKit moves a popover up by the page scroll when its anchor is in the top layer too, inside a modal dialog or another popover",

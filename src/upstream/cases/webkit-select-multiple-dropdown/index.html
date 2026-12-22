@@ -1,0 +1,23 @@
+<!doctype html>
+<style>
+  select, ::picker(select) { appearance: base-select }
+</style>
+<select id="countries" multiple size="1">
+  <option selected>Denmark</option>
+  <option>Finland</option>
+  <option>Iceland</option>
+  <option selected>Norway</option>
+  <option>Sweden</option>
+</select>
+<p id="picked"></p>
+<script>
+  const select = document.getElementById("countries")
+  const show = () => {
+    const picked = [...select.selectedOptions].map((option) => option.text)
+    const line = `picked: ${picked.length} (${picked.join(", ")}), open: ${select.matches(":open")}`
+    document.getElementById("picked").textContent = line
+    console.log(line)
+  }
+  select.addEventListener("click", () => setTimeout(show))
+  show()
+</script>

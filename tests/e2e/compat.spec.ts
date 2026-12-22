@@ -11,7 +11,11 @@ const APPLIES: Record<string, string[]> = {
     "not (row-rule: none)",
     "not selector(: interest-source)",
   ],
-  webkit: ["not (row-rule: none)", "not selector(: interest-source)"],
+  webkit: [
+    "(-webkit-nbsp-mode: space) and (not (-webkit-touch-callout: none))",
+    "not (row-rule: none)",
+    "not selector(: interest-source)",
+  ],
 }
 
 test.beforeEach(async ({ page }) => {

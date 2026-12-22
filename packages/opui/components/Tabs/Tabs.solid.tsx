@@ -46,11 +46,13 @@ export default function Tabs(props: Props) {
       <div
         class={[
           "ui-tabs",
-          props.orientation === "vertical" && "ui-vertical",
+          {
+            "ui-stretch": props.stretch,
+            "ui-vertical": props.orientation === "vertical",
+          },
           props.overflow &&
             props.overflow !== "scroll" &&
             `ui-overflow-${props.overflow}`,
-          props.stretch && "ui-stretch",
           props.variant && props.variant !== "tonal" && `ui-${props.variant}`,
           props.class,
         ]}

@@ -71,8 +71,7 @@ export default function ListItem<
         </Tag>
       ) : Tag ? (
         <Tag
-          className={cx([hasControl && `ui-${choice}`])}
-          {...(hasControl ? {} : tagAttrs(Tag, disabled, href))}
+          {...tagAttrs(Tag, disabled, href)}
           {...defined(restOnItem ? {} : (rest as HTMLAttributes<HTMLElement>))}
         >
           {filled(start) && <div className="ui-start">{start}</div>}{" "}

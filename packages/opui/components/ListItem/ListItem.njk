@@ -45,8 +45,7 @@
         <span aria-hidden="true" class="ui-icon-checked">{{ props.slots.iconChecked | safe }}</span>
       {%- endif -%}
     </{{ tag | opuiTag }}>{% else %}{% if tag %}<{{ tag | opuiTag }}{{ opui.merge(
-      { class: [hasControl and "ui-" ~ props.choice] | opuiClass },
-      {} if hasControl else opui.tagAttrs(tag, props.disabled, props.href),
+      opui.tagAttrs(tag, props.disabled, props.href),
       opui.defined({} if restOnItem else rest)
     ) | opuiAttributes(tag) }}>
       {%- if props.slots.start | opuiTrim %}<div class="ui-start">

@@ -92,9 +92,8 @@ const hasDescription = () => !!description || slots.description
         :is="Tag"
         v-if="Tag"
         v-bind="{
-          ...(hasControl ? {} : tagAttrs(Tag, disabled, href)),
+          ...tagAttrs(Tag, disabled, href),
           ...defined(restOnItem ? {} : attrs),
-          ...classAttrs([hasControl && `ui-${choice}`]),
         }"
       >
         <div v-if="$slots.start" class="ui-start">

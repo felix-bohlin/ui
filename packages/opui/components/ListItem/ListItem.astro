@@ -84,8 +84,7 @@ const hasDescription = !!description || Astro.slots.has("description")
       </Tag>
     ) : Tag ? (
       <Tag
-        class={cx([hasControl && `ui-${choice}`])}
-        {...(hasControl ? {} : tagAttrs(Tag, disabled, href))}
+        {...tagAttrs(Tag, disabled, href)}
         {...defined(restOnItem ? {} : rest)}
       >
         {Astro.slots.has("start") && <div class="ui-start">

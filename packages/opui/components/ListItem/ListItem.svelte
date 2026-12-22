@@ -91,8 +91,7 @@
     {#if Tag}
       <svelte:element
         this={Tag}
-        {...classAttrs([hasControl && `ui-${choice}`])}
-        {...hasControl ? {} : tagAttrs(Tag, disabled, href)}
+        {...tagAttrs(Tag, disabled, href)}
         {...defined(restOnItem ? {} : (rest as object))}
       >
         {#if start}

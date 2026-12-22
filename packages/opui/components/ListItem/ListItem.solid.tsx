@@ -119,10 +119,7 @@ export default function ListItem<Link extends Component<any> = Component<any>>(
         >
           {(shownTag) => (
             <Tag
-              class={cx([hasControl() && `ui-${props.choice}`])}
-              {...(hasControl()
-                ? {}
-                : tagAttrs(shownTag(), props.disabled, props.href))}
+              {...tagAttrs(shownTag(), props.disabled, props.href)}
               {...defined(restOnItem() ? {} : (rest as object))}
             >
               {filled(resolvedStart()) && (

@@ -52,9 +52,8 @@ provide(TabsKey, reactive({ bound, groupName, value: model }))
   <div
     :class="[
       'ui-tabs',
-      orientation === 'vertical' && 'ui-vertical',
+      { 'ui-stretch': stretch, 'ui-vertical': orientation === 'vertical' },
       overflow && overflow !== 'scroll' && `ui-overflow-${overflow}`,
-      stretch && 'ui-stretch',
       variant && variant !== 'tonal' && `ui-${variant}`,
     ]"
     :role="role"

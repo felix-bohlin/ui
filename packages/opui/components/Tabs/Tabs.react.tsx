@@ -38,9 +38,8 @@ export default function Tabs({
       <div
         className={cx([
           "ui-tabs",
-          orientation === "vertical" && "ui-vertical",
+          { "ui-stretch": stretch, "ui-vertical": orientation === "vertical" },
           overflow && overflow !== "scroll" && `ui-overflow-${overflow}`,
-          stretch && "ui-stretch",
           variant && variant !== "tonal" && `ui-${variant}`,
           className,
         ])}

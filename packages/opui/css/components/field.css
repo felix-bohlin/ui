@@ -36,6 +36,7 @@
       --ui-field-focus-border-color,
       var(--ui-focus-border-color, var(--_border-color))
     );
+    --_focus-ring-offset: var(--ui-focus-ring-offset);
     --_font-size: var(--ui-field-font-size, var(--ui-font-size-control));
     --_helper-text-color: var(--ui-field-helper-text-color);
     --_radius: var(
@@ -51,6 +52,10 @@
     align-content: start;
     display: grid;
     position: relative;
+
+    &:where(:is(.ui-dialog, .ui-drawer) > .ui-content *) {
+      --_focus-ring-offset: var(--ui-focus-ring-inset);
+    }
 
     &:where(
       :not(
@@ -536,7 +541,7 @@
       animation: ui-focus-ring var(--_duration) var(--_ease);
       outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
         var(--ui-focus-ring-color);
-      outline-offset: var(--ui-focus-ring-offset);
+      outline-offset: var(--_focus-ring-offset);
 
       @media (forced-colors: none) {
         border-color: var(--_focus-border-color);

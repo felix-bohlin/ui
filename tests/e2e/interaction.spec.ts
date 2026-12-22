@@ -443,6 +443,83 @@ const ringInsideContent = (ring: Locator) =>
     }
   })
 
+for (const component of ["dialog", "drawer"]) {
+  test(`html ${component} content keeps every focus ring visible and whole`, async ({
+    page,
+  }) => {
+    await openFixture(page, "html", component)
+    await page.evaluate((className) => {
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `<dialog aria-label="Rings" class="${className}" id="rings">
+          <div class="ui-header"><h2>Rings</h2></div>
+          <div class="ui-content">
+            <label class="ui-radio">
+              <input checked type="radio" /><span class="ui-label">Radio</span>
+            </label>
+            <label class="ui-checkbox ui-card">
+              <input checked type="checkbox" /><span class="ui-label">Card</span>
+            </label>
+            <div class="ui-field">
+              <label class="ui-label" for="rings-field">Field</label>
+              <span class="ui-field-container">
+                <input id="rings-field" type="text" />
+              </span>
+              <div class="ui-bottom">
+                <button class="ui-button ui-filled" type="button">Check</button>
+              </div>
+            </div>
+            <label class="ui-checkbox">
+              <input checked type="checkbox" /><span class="ui-label">Checkbox</span>
+            </label>
+            <label class="ui-switch">
+              <input checked role="switch" type="checkbox" /><span class="ui-label">Switch</span>
+            </label>
+          </div>
+          <div class="ui-footer"><button class="ui-button">Close</button></div>
+        </dialog>`,
+      )
+      document.querySelector<HTMLDialogElement>("#rings")!.showModal()
+    }, `ui-${component}`)
+    const dialog = page.locator("#rings")
+    const content = dialog.locator(".ui-content")
+    await settle(dialog)
+
+    const offset = async (control: Locator, ring = control) => {
+      await control.evaluate((element) =>
+        (element as HTMLElement).focus({ focusVisible: true } as FocusOptions),
+      )
+      await settle(dialog)
+      expect(await ringInsideContent(ring)).toEqual({
+        inside: true,
+        style: "solid",
+      })
+      return parseFloat(await computed(ring, "outline-offset"))
+    }
+
+    for (const control of [
+      content.getByRole("radio"),
+      content.getByRole("button", { name: "Check" }),
+      content.getByRole("checkbox", { name: "Checkbox" }),
+      content.getByRole("switch"),
+    ]) {
+      expect(await offset(control), `${control}`).toBeGreaterThanOrEqual(0)
+    }
+    expect(
+      await offset(
+        content.getByRole("textbox"),
+        content.locator(".ui-field-container"),
+      ),
+    ).toBeLessThan(0)
+    expect(
+      await offset(
+        content.getByRole("checkbox", { name: "Card" }),
+        content.locator(".ui-card"),
+      ),
+    ).toBeLessThan(0)
+  })
+}
+
 interaction(
   "dialog",
   "Form",

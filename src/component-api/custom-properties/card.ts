@@ -94,6 +94,11 @@ export default {
       "Padding of the header, content and actions. In an accordion it sets `--_padding-inline`, `--_summary-padding-block` and the block end of `--_content-padding-block`.",
     kind: "input",
   },
+  "--_ring-reach": {
+    description:
+      "How far a focus ring reaches past a control, from `--ui-focus-ring-width` and `--ui-focus-ring-offset`. The content of a `Dialog` or `Drawer` keeps that much room above and below a focused control it scrolls to, and `Dialog` content with a checkbox, radio or switch extends into the gaps around it by as much, so the rings aren't clipped.",
+    kind: "output",
+  },
   "--_scroll-shadow": {
     description:
       "Shadow at the edges of a dialog's or drawer's `.ui-content` when it scrolls.",

@@ -383,6 +383,9 @@
     --_backdrop-blur: blur(var(--ui-backdrop-blur));
     --_content-anchor: --ui-dialog-content;
     --_footer-gap: var(--ui-dialog-footer-gap, var(--ui-space-2));
+    --_ring-reach: calc(
+      var(--ui-focus-ring-width) + max(0px, var(--ui-focus-ring-offset))
+    );
     --_scroll-shadow: var(--ui-shadow-scroll);
     --_title-font-size: var(
       --ui-dialog-title-font-size,
@@ -485,13 +488,10 @@
       container-type: scroll-state;
       overflow-block: auto;
       overscroll-behavior: contain;
+      scroll-padding-block: var(--_ring-reach);
 
       &:focus-visible {
         outline-offset: var(--ui-focus-ring-inset);
-      }
-
-      & :where(.ui-field, label.ui-checkbox, label.ui-radio, .ui-switch) {
-        --ui-focus-ring-offset: var(--ui-focus-ring-inset);
       }
 
       &::before,

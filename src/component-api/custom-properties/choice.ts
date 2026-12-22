@@ -29,6 +29,11 @@ export default {
     description: "Easing of the transitions.",
     kind: "input",
   },
+  "--_focus-ring-offset": {
+    description:
+      "Offset of the focus ring of a `.ui-card`. Inside the card in `Dialog` and `Drawer` content, so the edge of the scrolling content doesn't cut it.",
+    kind: "input",
+  },
   "--_hover-bg-color": {
     description:
       "Background of a hovered `.ui-card`. Defaults to `--ui-surface-tonal-hover`.",

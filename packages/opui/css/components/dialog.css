@@ -57,6 +57,18 @@
       }
     }
 
+    & > .ui-content:has(label.ui-checkbox, label.ui-radio, .ui-switch) {
+      &:not(:first-child) {
+        margin-block-start: calc(-1 * var(--_ring-reach));
+        padding-block-start: var(--_ring-reach);
+      }
+
+      &:not(:last-child) {
+        margin-block-end: calc(-1 * var(--_ring-reach));
+        padding-block-end: var(--_ring-reach);
+      }
+    }
+
     & > .ui-header {
       border-block-end: var(--ui-dialog-divider-border-width, 0px) solid
         var(--ui-border-color);

@@ -107,6 +107,11 @@ export default {
       "Border of the field container with the focus ring. An invalid field skips `--ui-field-focus-border-color`.",
     kind: "output",
   },
+  "--_focus-ring-offset": {
+    description:
+      "Offset of the field's focus ring. Inside the field in `Dialog` and `Drawer` content, so the edge of the scrolling content doesn't cut it.",
+    kind: "input",
+  },
   "--_font-size": {
     description:
       "Font size of the control, `.ui-start` and `.ui-end`. Set by `.ui-x-small`, `.ui-small` and `.ui-large` (`--ui-font-size-control-large` first), at least 16px on iPhone and iPad.",

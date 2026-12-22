@@ -494,6 +494,9 @@
       "--ui-card-padding",
       "--ui-space-4"
     ],
+    "--_ring-reach": [
+      "calc(var(--ui-focus-ring-width) + max(0px, var(--ui-focus-ring-offset)))"
+    ],
     "--_scroll-shadow": [
       "--ui-shadow-scroll"
     ],
@@ -1031,6 +1034,9 @@
       "--ui-field-focus-border-color",
       "--ui-focus-border-color",
       "--_border-color"
+    ],
+    "--_focus-ring-offset": [
+      "--ui-focus-ring-offset"
     ],
     "--_font-size": [
       "--ui-field-font-size",

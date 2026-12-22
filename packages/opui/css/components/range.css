@@ -165,7 +165,7 @@
       margin: calc(var(--_padding) * -1);
       outline-offset: calc(
         max(0px, (var(--_thumb-size) - var(--ui-space-5)) / 2) +
-          var(--ui-focus-ring-offset) - var(--_padding)
+          var(--_focus-ring-offset) - var(--_padding)
       );
       overflow: hidden;
       padding: var(--_padding);

@@ -784,7 +784,7 @@ export const whatsNew = {
       ),
       html: `<a href="#basics"><code>.ui-content</code></a> is a stack with <code>--ui-space-4</code> between its children and no block margins, like <code>Drawer</code> content, so paragraphs don't touch. Content with inline children keeps the normal flow.`,
     },
-    `Fields, checkboxes, radios and switches in the <a href="#form">content</a> draw their focus ring inside, so the edge of the scrolling content doesn't cut it.`,
+    `Fields and choice cards in the <a href="#form">content</a> draw their focus ring inside, and checkboxes, radios and switches keep room for theirs, so the edge of the scrolling content doesn't cut it.`,
   ],
   divider: [
     `<a href="#spacing">Spacing</a> comes from <code>--ui-divider-gap</code>, which cards, callouts, dialogs and drawers make tighter.`,
@@ -890,7 +890,7 @@ export const whatsNew = {
     components(
       `A <code>Drawer</code> without an <code>id</code> warns in development, since its trigger and <code>DrawerHeader</code> point at it (<a href="#basics">Basics</a>).`,
     ),
-    `Fields, checkboxes, radios and switches in the <a href="#form">content</a> draw their focus ring inside, so the edge of the scrolling content doesn't cut it.`,
+    `Fields and choice cards in the <a href="#form">content</a> draw their focus ring inside, and checkboxes, radios and switches keep room for theirs, so the edge of the scrolling content doesn't cut it.`,
   ],
   field: [
     {

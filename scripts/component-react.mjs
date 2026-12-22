@@ -10,6 +10,7 @@ import {
   hydratingRoots,
   objectCode,
   propsImport,
+  propsOnRoot,
   rewriteFragment,
   rewriteStatementFragment,
   scriptImports,
@@ -17,7 +18,6 @@ import {
   styleImports,
   styleOption,
   chosenSpreadCode,
-  blankText,
   wholeRest,
 } from "./component-emit.mjs"
 import {
@@ -378,17 +378,7 @@ export const toReact = (component) => {
   })
   const whole = wholeRest(component)
   const [rootNode] = tree
-  const rendered = render(
-    whole
-      ? tree
-          .filter((node) => !blankText(node))
-          .map((node) => ({
-            ...node,
-            attributes: [{ ...node.attributes[0], code: "props" }],
-            children: [],
-          }))
-      : tree,
-  )
+  const rendered = render(whole ? propsOnRoot(tree) : tree)
   const contextCode = provide ? rewrite(objectCode(model.context)) : undefined
   const locals = provide
     ? new Set([...destructuredNames, ...declaredIn(body)])

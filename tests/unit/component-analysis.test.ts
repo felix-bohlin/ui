@@ -29,6 +29,7 @@ type Value = {
     passes: Set<string>
   }
   staticTag?: string
+  tracked?: boolean
 }
 
 type TemplateNode = {
@@ -71,6 +72,26 @@ beforeAll(async () => {
 })
 
 describe("what a value reads", () => {
+  test("a const is tracked when it reads a prop, context, rest or slot, itself or through another const", async () => {
+    const component = await read(
+      'import { fieldGroupContext } from "../FieldGroup/context.astro"\n\nconst { label, ...rest } = Astro.props\n\nconst field = fieldGroupContext.get()\nconst fixed = "a"\nconst copied = fixed + "b"\nconst fromContext = field?.name\nconst fromProp = label || "None"\nconst fromRest = rest.title\nconst fromSlot = Astro.slots.has("icon")\nconst reader = (text: string) => label + text\nconst throughConst = fromProp + "!"\nconst throughFunction = reader("!")',
+      '<div data-copied={copied} data-context={fromContext} data-rest={fromRest} data-slot={fromSlot} data-through={throughConst} title={throughFunction} {...rest}><slot name="icon" /></div>',
+    )
+    expect(
+      component.derived
+        .filter(({ tracked }: Value) => tracked)
+        .map(({ name }: Value) => name),
+    ).toEqual([
+      "fromContext",
+      "fromProp",
+      "fromRest",
+      "fromSlot",
+      "reader",
+      "throughConst",
+      "throughFunction",
+    ])
+  })
+
   test("a derived value reads props, context reads, rest, slots and other consts, and an id base reads base", async () => {
     const component = await read(
       'import { fieldGroupContext } from "../FieldGroup/context.astro"\nimport { createIds } from "../id"\nimport { trimEdges } from "../whitespace"\n\nconst { class: className, id, label, ...rest } = Astro.props\n\nconst ids = createIds(Astro.locals, "sample", id)\nconst field = fieldGroupContext.get()\nconst labelSlot = Astro.slots.has("label")\n  ? trimEdges(await Astro.slots.render("label"))\n  : ""\nconst hasIcon = Astro.slots.has("icon")\nconst named = label || field?.name || rest.title\nconst labelled = named && (hasIcon || labelSlot)\nconst titleId = ids("title")',

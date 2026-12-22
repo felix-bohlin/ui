@@ -264,8 +264,21 @@ export const analyse = (component) => {
     derived.map(({ name }, index) => [name, scans[index].expression]),
   )
   const slotReaders = new Set()
+  const trackedNames = new Set()
   const readsSlot = ({ derived: consts, slots: checked }) =>
     checked.length > 0 || consts.some((name) => slotReaders.has(name))
+  const isTracked = ({
+    contexts,
+    derived: consts,
+    props: read,
+    rest: readsRest,
+    slots: checked,
+  }) =>
+    contexts.length > 0 ||
+    read.length > 0 ||
+    readsRest ||
+    checked.length > 0 ||
+    consts.some((name) => trackedNames.has(name))
   const analysedDerived = derived.map((value, index) => {
     const { expression, reads: valueReads, shape } = scans[index]
     const facts = {
@@ -274,8 +287,10 @@ export const analyse = (component) => {
       reads: valueReads,
       readsSlot: readsSlot(valueReads),
       shape,
+      tracked: isTracked(valueReads),
     }
     if (facts.readsSlot) slotReaders.add(value.name)
+    if (facts.tracked) trackedNames.add(value.name)
     return facts
   })
   const valueOf = (value, loop) => {

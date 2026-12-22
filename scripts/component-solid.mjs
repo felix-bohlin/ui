@@ -1,13 +1,13 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
-  blankText,
   chosenSpreadCode,
   componentImport,
   contextLines,
   contextModule,
   hydratingRoots,
   propsImport,
+  propsOnRoot,
   rewriteFragment,
   rewriteStatementFragment,
   scriptImports,
@@ -179,21 +179,10 @@ const solidFile = (component, resolvedSlots) => {
     ...(rest ? [rest] : []),
   ])
   const accessors = new Set()
-  const tracked = new Set()
-  for (const { fn, name, reads: valueReads } of derived) {
-    if (fn) continue
-    if (
-      valueReads.contexts.length > 0 ||
-      valueReads.props.length > 0 ||
-      valueReads.rest ||
-      valueReads.slots.length > 0 ||
-      valueReads.derived.some((read) => tracked.has(read))
-    ) {
-      tracked.add(name)
-      if (variableTags.includes(name)) continue
-      reactive.add(name)
-      accessors.add(name)
-    }
+  for (const { fn, name, tracked } of derived) {
+    if (fn || !tracked || variableTags.includes(name)) continue
+    reactive.add(name)
+    accessors.add(name)
   }
   const omitted = [
     ...[
@@ -704,18 +693,7 @@ const solidFile = (component, resolvedSlots) => {
     stringSlots,
   })
   const [rootNode] = tree
-  const rendered = render(
-    whole
-      ? tree
-          .filter((node) => !blankText(node))
-          .map((node) => ({
-            ...node,
-            attributes: [{ ...node.attributes[0], code: "props" }],
-            children: [],
-          }))
-      : tree,
-    options,
-  )
+  const rendered = render(whole ? propsOnRoot(tree) : tree, options)
   body.push(...options.hoisted.map(({ line }) => line))
   const providedValue = model.context
   const inlined = new Map(

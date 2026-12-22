@@ -246,18 +246,6 @@ export const toSvelte = (component) => {
     ...(rest ? [`    ...${rest}`] : []),
   ]
   const modelScript = model.script(rewrite)
-  const reactiveDerived = new Set()
-  for (const { name, reads: valueReads } of derived) {
-    if (
-      valueReads.contexts.length > 0 ||
-      valueReads.props.length > 0 ||
-      valueReads.rest ||
-      valueReads.slots.length > 0 ||
-      valueReads.derived.some((read) => reactiveDerived.has(read))
-    ) {
-      reactiveDerived.add(name)
-    }
-  }
   const script = [
     ...reads.map(({ context, name }) =>
       uses(
@@ -267,8 +255,8 @@ export const toSvelte = (component) => {
     ),
     ...(uid ? ["const uid = $props.id()"] : []),
     ...modelScript.before,
-    ...derived.map(({ code: source, fn, name }) =>
-      fn || !reactiveDerived.has(name)
+    ...derived.map(({ code: source, fn, name, tracked }) =>
+      fn || !tracked
         ? code`const ${name} = ${rewrite(source)}`
         : code`const ${name} = $derived(${rewrite(source)})`,
     ),

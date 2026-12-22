@@ -458,8 +458,7 @@ export const devOnly = (part) => {
   return uses(fragment(text, needsOf([warning])), DEV_IMPORT)
 }
 
-export const blankText = (node) =>
-  node.type === "text" && node.value.trim() === ""
+const blankText = (node) => node.type === "text" && node.value.trim() === ""
 
 export const wholeRest = (component) => {
   const roots = component.tree.filter((node) => !blankText(node))
@@ -482,6 +481,15 @@ export const wholeRest = (component) => {
     content[0].fallback.length === 0
   )
 }
+
+export const propsOnRoot = (tree) =>
+  tree
+    .filter((node) => !blankText(node))
+    .map((node) => ({
+      ...node,
+      attributes: [{ ...node.attributes[0], code: "props" }],
+      children: [],
+    }))
 
 export const chosenSpreadCode = (item, spread, condition) =>
   item.negated

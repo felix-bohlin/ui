@@ -162,20 +162,8 @@ export const toVue = (component) => {
       "Vue doesn't track slots, so a provided value can't follow one: provide a prop instead",
     )
   }
-  const reactiveDerived = new Set()
-  for (const { name, reads: valueReads } of derived) {
-    if (
-      valueReads.contexts.length > 0 ||
-      valueReads.props.length > 0 ||
-      valueReads.rest ||
-      valueReads.slots.length > 0 ||
-      valueReads.derived.some((read) => reactiveDerived.has(read))
-    ) {
-      reactiveDerived.add(name)
-    }
-  }
   const computedConsts = derived.filter(
-    ({ fn, name }) => !fn && !getters.has(name) && reactiveDerived.has(name),
+    ({ fn, name, tracked }) => !fn && !getters.has(name) && tracked,
   )
   const derivedNames = new Set(computedConsts.map(({ name }) => name))
   const events = component.events ?? []
@@ -848,10 +836,10 @@ export const toVue = (component) => {
   const slotsLine = slotsInScript
     ? `const slots = defineSlots<${slotsType}>()`
     : `defineSlots<${slotsType}>()`
-  const declarations = derived.map(({ code: source, fn, name }) =>
+  const declarations = derived.map(({ code: source, fn, name, tracked }) =>
     declaration(
       name,
-      fn || !reactiveDerived.has(name)
+      fn || !tracked
         ? code`const ${name} = ${rewrite(source, script)}`
         : getters.has(name)
           ? code`const ${name} = () => ${arrowBody(rewrite(source, script))}`

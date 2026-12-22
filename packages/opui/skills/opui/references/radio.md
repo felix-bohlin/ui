@@ -81,6 +81,7 @@ Outputs: `--_border-color`, `--_dot-bg-color`, `--_dot-radius`, `--_dot-size` an
 
 - `--_accent`: Fill and border of the checked input, and `--ui-invalid`, with its lightness capped in dark mode, when invalid. Default: `--ui-choice-accent`, then `--ui-control-accent`, then `--ui-choice-checked-accent`.
 - `--_ease`: Easing of the transitions. Default: `--ui-ease`.
+- `--_focus-ring-offset`: Offset of the focus ring of a `.ui-card`. Inside the card in `Dialog` and `Drawer` content, so the edge of the scrolling content doesn't cut it.
 - `--_hover-bg-color`: Background of a hovered `.ui-card`. Defaults to `--ui-surface-tonal-hover`.
 - `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
 - `--_on-accent`: Color of the checkmark, dash and dots on `--_accent`. `--ui-on-fill` when invalid. Default: `--ui-choice-on-accent`, then `--ui-control-on-accent`, then `light-dark(var(--ui-on-primary), var(--ui-on-fill))`.
@@ -111,7 +112,7 @@ Outputs: `--_bg-color`, `--_border-color`, `--_border-width`, `--_duration`, `--
 - `--_title-font-size`: Font size of a dialog's or drawer's title, a heading in `.ui-header`. A drawer reads `--ui-drawer-title-font-size` first. Default: `--ui-dialog-title-font-size`, then `--ui-font-size-h4`.
 - `--_tonal-bg-color`: Background of `.ui-tonal`. Default: `--ui-surface-tonal`.
 
-Outputs: `--_bg-color`, `--_bg-image`, `--_border-color`, `--_border-width`, `--_content-anchor`, `--_duration`, `--_orientation` and `--_shadow`.
+Outputs: `--_bg-color`, `--_bg-image`, `--_border-color`, `--_border-width`, `--_content-anchor`, `--_duration`, `--_orientation`, `--_ring-reach` and `--_shadow`.
 
 ### form.css
 

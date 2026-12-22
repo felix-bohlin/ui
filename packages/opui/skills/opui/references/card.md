@@ -89,7 +89,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_title-font-size`: Font size of a dialog's or drawer's title, a heading in `.ui-header`. A drawer reads `--ui-drawer-title-font-size` first. Default: `--ui-dialog-title-font-size`, then `--ui-font-size-h4`.
 - `--_tonal-bg-color`: Background of `.ui-tonal`. Default: `--ui-surface-tonal`.
 
-Outputs: `--_bg-color`, `--_bg-image`, `--_border-color`, `--_border-width`, `--_content-anchor`, `--_duration`, `--_orientation` and `--_shadow`.
+Outputs: `--_bg-color`, `--_bg-image`, `--_border-color`, `--_border-width`, `--_content-anchor`, `--_duration`, `--_orientation`, `--_ring-reach` and `--_shadow`.
 
 ## Theme tokens
 

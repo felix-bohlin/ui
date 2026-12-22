@@ -3,6 +3,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
@@ -10,6 +11,7 @@ import path from "node:path"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import { parse } from "vue/compiler-sfc"
 import {
+  emitVueTypes,
   isAugmentation,
   parsedVue,
   reachable,
@@ -128,6 +130,34 @@ test("a Vue component with only a template builds with an empty script setup", (
       file,
     ).descriptor.scriptSetup?.content,
   ).toBe('\nconst label = "Sample"\n')
+})
+
+test("the Vue types refuse a component that renders a tag no element type declares", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "opui-vue-types-"))
+  const emit = (tag: string) => {
+    writeFileSync(
+      path.join(root, "Sample.vue"),
+      `<script setup lang="ts">\nimport type {} from "./elements"\n</script>\n\n<template>\n  <${tag} />\n</template>\n`,
+    )
+    emitVueTypes(root, path.join(root, "dist"), "Sample.vue")
+  }
+  try {
+    symlinkSync(
+      path.resolve(packageDir, "../../node_modules"),
+      path.join(root, "node_modules"),
+      "dir",
+    )
+    writeFileSync(
+      path.join(root, "elements.ts"),
+      'import type { HTMLAttributes } from "vue"\n\ndeclare module "vue" {\n  interface GlobalComponents {\n    "opui-known": new () => HTMLElement & { $props: HTMLAttributes }\n  }\n}\n',
+    )
+    emit("opui-known")
+    expect(() => emit("opui-unknown")).toThrow(
+      "Property 'opui-unknown' does not exist",
+    )
+  } finally {
+    rmSync(root, { force: true, recursive: true })
+  }
 })
 
 describe("rewriteSpecifiers", () => {

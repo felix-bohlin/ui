@@ -378,12 +378,19 @@ const buildVue = (root, dist, files) => {
       }
     }
   }
+  emitVueTypes(root, dist, "vue/index.ts")
+}
+
+export const emitVueTypes = (root, dist, entry) => {
   const config = join(tmpdir(), `opui-vue-${process.pid}.json`)
   writeFileSync(
     config,
     JSON.stringify({
-      ...typeConfig(root, dist, "vue/index.ts"),
-      vueCompilerOptions: { inferComponentDollarEl: true },
+      ...typeConfig(root, dist, entry),
+      vueCompilerOptions: {
+        checkUnknownComponents: true,
+        inferComponentDollarEl: true,
+      },
     }),
   )
   try {

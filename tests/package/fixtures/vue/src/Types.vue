@@ -37,6 +37,12 @@ const score = ref<number>()
 const size = ref<"large" | "small">("small")
 const tab = ref<string>()
 const topics = ref<string[]>([])
+const toaster = useTemplateRef("toaster")
+const show = () => {
+  // @ts-expect-error the ref is the element, not any
+  toaster.value?.open()
+  toaster.value?.show("Saved")
+}
 const view = ref<string>()
 const views = ref<string[]>([])
 </script>
@@ -87,4 +93,18 @@ const views = ref<string[]>([])
   <ToggleGroup v-model="views" multiple name="views" />
   <!-- @vue-expect-error -->
   <ToggleGroup v-model="views" name="views" />
+  <opui-toaster
+    ref="toaster"
+    key="toaster"
+    class="ui-toaster"
+    close-label="Dismiss"
+    :duration="5000"
+    @click="show"
+    @dismiss="(event) => event.preventDefault()"
+  />
+  <!-- @vue-expect-error -->
+  <opui-toaster :close-label="5000" />
+  <opui-sortable-table @sort="(event) => event.detail.direction" />
+  <!-- @vue-expect-error -->
+  <opui-sortable-table @sort="(event) => event.detail.unknown" />
 </template>

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process"
 import { globSync, readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 import { expect, expectTypeOf, test } from "vitest"
+import { camelize } from "vue"
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
 import type { ComponentApi } from "../../src/component-api/types"
 import type { CalloutElement } from "../../packages/opui/elements/callout.js"
@@ -16,6 +17,7 @@ import type { SelectAllElement } from "../../packages/opui/elements/select-all.j
 import type { SortableTableElement } from "../../packages/opui/elements/sortable-table.js"
 import type { StepButtonElement } from "../../packages/opui/elements/step-button.js"
 import type { ToasterElement } from "../../packages/opui/elements/toaster.js"
+import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
 
 const importErrors = (urls: string[]) =>
   JSON.parse(
@@ -558,13 +560,14 @@ const attributeTypeProblems = (
   return Object.entries(frameworks).flatMap(([file, types]) => {
     const typed = typedAttributes(types, tag)
     if (!typed) return [`${file} doesn't type <${tag}>`]
+    const keyOf = file.startsWith("vue/") ? camelize : String
     return own
       .filter(
         (name) =>
           !typed.some((key) =>
-            new RegExp(`^${name.replace(/\$\{[^}]*\}/g, "[\\w-]+")}$`).test(
-              key,
-            ),
+            new RegExp(
+              `^${keyOf(name).replace(/\$\{[^}]*\}/g, "[\\w-]+")}$`,
+            ).test(key),
           ),
       )
       .map(
@@ -574,27 +577,19 @@ const attributeTypeProblems = (
   })
 }
 
-test("react/elements.ts, solid/elements.ts and svelte/elements.ts type every attribute an element reads", () => {
+test("every framework's elements.ts types every element and every attribute it reads", () => {
   const scripts = globSync("packages/opui/elements/*.js").toSorted()
-  const frameworks = {
-    "react/elements.ts": readFileSync(
-      "packages/opui/react/elements.ts",
-      "utf8",
-    ),
-    "solid/elements.ts": readFileSync(
-      "packages/opui/solid/elements.ts",
-      "utf8",
-    ),
-    "svelte/elements.ts": readFileSync(
-      "packages/opui/svelte/elements.ts",
-      "utf8",
-    ),
-  }
+  const frameworks = Object.fromEntries(
+    HYDRATED_FRAMEWORK_IDS.map((framework) => [
+      `${framework}/elements.ts`,
+      readFileSync(`packages/opui/${framework}/elements.ts`, "utf8"),
+    ]),
+  )
   expect(
     scripts.flatMap((file) =>
       attributeTypeProblems(readFileSync(file, "utf8"), frameworks),
     ),
-    "type the attribute on the element's tag in every file, so a component's props reach it in React, Solid and Svelte",
+    "type the attribute on the element's tag in every file, in camelCase in vue/elements.ts, where Vue's type checker looks up close-label as closeLabel",
   ).toEqual([])
 })
 
@@ -612,6 +607,14 @@ test("the attribute type check flags an attribute one framework leaves out, and 
   ).toEqual([
     "react/elements.ts doesn't type the close-label attribute that <opui-a> reads",
     "vue/elements.ts doesn't type <opui-a>",
+  ])
+  expect(
+    attributeTypeProblems(script, {
+      "vue/elements.ts":
+        '"opui-a": CustomElement<AElement, { "close-label"?: string; startLabel?: string }>',
+    }),
+  ).toEqual([
+    "vue/elements.ts doesn't type the close-label attribute that <opui-a> reads",
   ])
 })
 

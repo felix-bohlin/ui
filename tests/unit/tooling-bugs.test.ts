@@ -105,6 +105,39 @@ describe("tooling bugs the generator and the components work around", () => {
     ).toEqual([])
   })
 
+  test("Vue resolves <search> and <selectedcontent> as components and types neither", () => {
+    const tags = ["search", "selectedcontent"]
+    const { code } = compileTemplate({
+      filename: "Box.vue",
+      id: "box",
+      source: tags.map((tag) => `<${tag}></${tag}>`).join(""),
+    })
+    const types = readFileSync(
+      join(
+        dirname(
+          createRequire(
+            createRequire(import.meta.url).resolve("vue/package.json"),
+          ).resolve("@vue/runtime-dom/package.json"),
+        ),
+        "dist/runtime-dom.d.ts",
+      ),
+      "utf8",
+    )
+    expect(
+      tags.filter((tag) => !code.includes(`_resolveComponent("${tag}")`)),
+      fixed(
+        'these tags in isVueElementTag in src/utils/framework.js, and <component is="search"> in the examples',
+      ),
+    ).toEqual([])
+    expect(
+      tags.filter((tag) =>
+        new RegExp(`\\b${tag}\\??: HTMLAttributes`).test(types),
+      ),
+      fixed("the selectedcontent entry in packages/opui/vue/elements.ts"),
+    ).toEqual([])
+    expect(types).toMatch(/\bsection\??: HTMLAttributes/)
+  })
+
   test("React leaves an empty style attribute when the style prop goes from an object to undefined", () => {
     type Stub = Record<string, unknown> & { childNodes: Stub[] }
     const removed: string[] = []

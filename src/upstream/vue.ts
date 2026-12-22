@@ -73,6 +73,33 @@ export const vue = [
   },
   {
     actual:
+      "The console shows `Failed to resolve component: search` and `Failed to resolve component: selectedcontent`. With server rendering in 3.5.48, the HTML has `<!---->` in place of each element, without its content. 3.6.0-rc.20 renders both elements and still warns.",
+    context:
+      'Its SelectButton component renders `<selectedcontent>`, and some of its page examples wrap a search form in `<search>`. Its build passes `isCustomElement` for both tags. An app that copies an example has no such option, so the examples write `<component is="search">`.',
+    expected:
+      "No warning, and both elements in the server HTML, as for `<section>`.",
+    fix: "In `packages/shared/src/domTagConfig.ts`, add `search` and `selectedcontent` to `HTML_TAGS`. In `packages/runtime-dom/src/jsx.ts`, add both to `IntrinsicElementAttributes` with `HTMLAttributes`.",
+    id: "vue-search-selectedcontent",
+    issues: [],
+    playground: true,
+    project: "Vue",
+    search: ["search element", "selectedcontent", "HTML_TAGS search"],
+    seenIn: "vue 3.5.46; still in 3.5.48, the latest release, and 3.6.0-rc.20",
+    status: "to file",
+    steps: ["Open the playground.", "Read the console."],
+    summary:
+      "`isHTMLTag` in `@vue/shared` doesn't know two elements of the HTML spec, `<search>` and `<selectedcontent>`. So the compiler looks both up as components, and neither is in the element types of `@vue/runtime-dom`.",
+    title:
+      "<search> and <selectedcontent> are resolved as components instead of HTML elements",
+    tracker: { kind: "github", repo: "vuejs/core" },
+    tracks: {
+      test: "Vue resolves <search> and <selectedcontent> as components and types neither",
+    },
+    workaround:
+      '`isVueElementTag` in `src/utils/framework.js` names both tags, `packages/opui/vue/elements.ts` declares `selectedcontent`, and the examples write `<component is="search">`.',
+  },
+  {
+    actual:
       "The terminal shows two warnings: `<button> cannot be child of <select>` and `<div> cannot be child of <select>`.",
     comment:
       "I still see this in 3.5.48 and 3.6.0-rc.20. A component that uses the customizable select markup (`appearance: base-select`) gets two warnings. They show whenever the dev server compiles the component, even when no page renders it, because the compiler checks the template:\n\n```\n[Vue warn]: <button> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n[Vue warn]: <div> cannot be child of <select>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality.\n```\n\nAny app that writes this markup in its own SFC gets them too. Production builds don't warn.\n\nThe HTML spec now allows this content in a `select` (https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element): an optional `button` first, then `option`, `optgroup`, `hr` and `div`, plus script-supporting elements. In browsers that support the customizable select, the HTML parser keeps the `button` and the `div` inside the `select`. So there is no hydration mismatch in the browsers that render it.\n\n#13720 updates `onlyValidChildren.select` to match the spec, and it would remove both warnings. Is anything blocking it?",

@@ -371,7 +371,7 @@ Inside a `Fieldset`, `FieldLegend` comes first, then an optional `FieldDescripti
 
 ### Unique IDs
 
-Use `createId(Astro.locals)` from `../id` for ids in Astro; it falls back to random ids when no middleware sets `Astro.locals.$id`. The compiler writes `useId()` in React and Vue, `createUniqueId()` in Solid and `$props.id()` in Svelte, so ids match between server and client and two instances never collide. Only generate an id for elements the component links itself; don't generate an input `id` the user didn't pass.
+Use `createId(Astro.locals)` from `../id` for ids in Astro; when no middleware sets `Astro.locals.$id`, it sets one that counts per prefix, so the ids are unique in the request. The compiler writes `useId()` in React and Vue, `createUniqueId()` in Solid and `$props.id()` in Svelte, so ids match between server and client and two instances never collide. Only generate an id for elements the component links itself; don't generate an input `id` the user didn't pass.
 
 A component with several linked parts takes one base per instance, the `id` the user passed or one generated id, and names each part after it: `${base}-description`, `${base}-legend`, `${base}-title`. A Field or OneTimeCode names its parts after `for`, the control's own `id`, instead. In Astro, `createIds(Astro.locals, prefix, id)` from `../id` returns that function and asks `$id` for the base at most once; in the other frameworks the base is `` id ?? `${prefix}-${uid}` ``. `tests/unit/component-ids.test.ts` checks it in every framework.
 

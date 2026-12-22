@@ -8,8 +8,8 @@ import type { CalloutElement } from "../../packages/opui/elements/callout.js"
 import type { CharacterCountElement } from "../../packages/opui/elements/character-count.js"
 import type { ComboboxElement } from "../../packages/opui/elements/combobox.js"
 import type { CopyElement } from "../../packages/opui/elements/copy.js"
-import { watchValue } from "../../packages/opui/elements/internal/field-part.js"
 import { removeOnNullish } from "../../packages/opui/elements/internal/nullish.js"
+import { watchProperty } from "../../packages/opui/elements/internal/watch-property.js"
 import type { PasswordToggleElement } from "../../packages/opui/elements/password-toggle.js"
 import type { ReactionsElement } from "../../packages/opui/elements/reactions.js"
 import type { SelectAllElement } from "../../packages/opui/elements/select-all.js"
@@ -91,11 +91,15 @@ class Control {
   }
 }
 
-test("watchValue calls each update when a script sets the value, through one wrapper per control, and gives the control its value back after the last unwatch", () => {
+test("watchProperty calls each update when a script sets the value, through one wrapper per control, and gives the control its value back after the last unwatch", () => {
   const control = new Control()
   const calls: string[] = []
-  const stopA = watchValue(control, () => calls.push(`a ${control.value}`))
-  const stopB = watchValue(control, () => calls.push(`b ${control.value}`))
+  const stopA = watchProperty(control, "value", () =>
+    calls.push(`a ${control.value}`),
+  )
+  const stopB = watchProperty(control, "value", () =>
+    calls.push(`b ${control.value}`),
+  )
   const wrapper = Object.getPrototypeOf(control)
   expect(wrapper).not.toBe(Control.prototype)
   expect(Object.getPrototypeOf(wrapper)).toBe(Control.prototype)
@@ -111,7 +115,7 @@ test("watchValue calls each update when a script sets the value, through one wra
   expect(Object.getOwnPropertySymbols(control)).toEqual([])
 })
 
-test("watchValue wraps a value property the control has of its own, as React's value tracker sets, and puts it back", () => {
+test("watchProperty wraps a value property the control has of its own, as React's value tracker sets, and puts it back", () => {
   const control = new Control()
   const tracked: string[] = []
   const own = {
@@ -126,7 +130,7 @@ test("watchValue wraps a value property the control has of its own, as React's v
   }
   Object.defineProperty(control, "value", own)
   const calls: string[] = []
-  const stop = watchValue(control, () => calls.push(control.value))
+  const stop = watchProperty(control, "value", () => calls.push(control.value))
   control.value = "x"
   stop()
   control.value = "y"
@@ -138,9 +142,9 @@ test("watchValue wraps a value property the control has of its own, as React's v
   expect(Object.getPrototypeOf(control)).toBe(Control.prototype)
 })
 
-test("two copies of the field part module share one wrapper per control", () => {
+test("two copies of the property watcher share one wrapper per control", () => {
   const url = pathToFileURL(
-    "packages/opui/elements/internal/field-part.js",
+    "packages/opui/elements/internal/watch-property.js",
   ).href
   const result = JSON.parse(
     execFileSync(
@@ -163,8 +167,8 @@ class Control {
 }
 const control = new Control()
 const calls = []
-const stopOne = one.watchValue(control, () => calls.push("one"))
-const stopTwo = two.watchValue(control, () => calls.push("two"))
+const stopOne = one.watchProperty(control, "value", () => calls.push("one"))
+const stopTwo = two.watchProperty(control, "value", () => calls.push("two"))
 const depth = (object) => {
   let count = 0
   for (let proto = Object.getPrototypeOf(object); proto !== Control.prototype; proto = Object.getPrototypeOf(proto)) count++

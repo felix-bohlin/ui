@@ -1,61 +1,4 @@
-const WATCH = Symbol.for("opui-value-watch")
-
-function descriptorOf(object) {
-  for (let proto = object; proto; proto = Object.getPrototypeOf(proto)) {
-    const descriptor = Object.getOwnPropertyDescriptor(proto, "value")
-    if (descriptor) return descriptor
-  }
-}
-
-export function watchValue(control, update) {
-  let watch = control[WATCH]
-  if (!watch) {
-    const own = Object.getOwnPropertyDescriptor(control, "value")
-    const { get, set } = own ?? descriptorOf(control)
-    const updates = new Set()
-    const value = {
-      configurable: true,
-      get() {
-        return get.call(this)
-      },
-      set(next) {
-        set.call(this, next)
-        for (const each of updates) each()
-      },
-    }
-    let restore
-    if (own) {
-      Object.defineProperty(control, "value", { ...own, ...value })
-      restore = () => {
-        if (
-          Object.getOwnPropertyDescriptor(control, "value")?.set === value.set
-        )
-          Object.defineProperty(control, "value", own)
-      }
-    } else {
-      const proto = Object.getPrototypeOf(control)
-      function Watched() {}
-      Watched.prototype = Object.create(proto, {
-        constructor: { configurable: true, value: Watched, writable: true },
-        value,
-      })
-      Object.setPrototypeOf(control, Watched.prototype)
-      restore = () => {
-        if (Object.getPrototypeOf(control) === Watched.prototype)
-          Object.setPrototypeOf(control, proto)
-      }
-    }
-    watch = { restore, updates }
-    control[WATCH] = watch
-  }
-  watch.updates.add(update)
-  return () => {
-    watch.updates.delete(update)
-    if (watch.updates.size) return
-    watch.restore()
-    delete control[WATCH]
-  }
-}
+import { watchProperty } from "./watch-property.js"
 
 export function ariaDisabled(element) {
   return element?.getAttribute("aria-disabled") === "true"
@@ -93,7 +36,7 @@ export function followControl(
       const current = control()
       if (current !== watched) {
         unwatch?.()
-        unwatch = current ? watchValue(current, follow) : undefined
+        unwatch = current ? watchProperty(current, "value", follow) : undefined
         watched = current
       }
     }

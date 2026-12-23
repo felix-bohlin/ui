@@ -55,6 +55,7 @@ import {
   identifierCounts,
   isIdentifierName,
   itemBinding,
+  LOGICAL_OPERATORS,
   onlyClass,
   sourceFileOf,
   unsupported,
@@ -103,12 +104,6 @@ const CONTROL = named("../solid", "control")
 const propAccess = (prop: string) =>
   isIdentifierName(prop) ? `props.${prop}` : `props[${JSON.stringify(prop)}]`
 
-const CONDITION_OPERATORS: readonly ts.SyntaxKind[] = [
-  ts.SyntaxKind.AmpersandAmpersandToken,
-  ts.SyntaxKind.BarBarToken,
-  ts.SyntaxKind.QuestionQuestionToken,
-]
-
 const isCondition = (code: string) => {
   const [statement] = sourceFileOf(`(${code})`, "condition.ts").statements
   let expression: ts.Expression | undefined =
@@ -127,7 +122,7 @@ const isCondition = (code: string) => {
     !!expression &&
     (ts.isConditionalExpression(expression) ||
       (ts.isBinaryExpression(expression) &&
-        CONDITION_OPERATORS.includes(expression.operatorToken.kind)))
+        LOGICAL_OPERATORS.has(expression.operatorToken.kind)))
   )
 }
 

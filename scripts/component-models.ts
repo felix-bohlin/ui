@@ -21,12 +21,14 @@ import type { Frontmatter } from "./component-reader.ts"
 import {
   at,
   byName,
+  childLists,
   declarationAt,
   elementsIn,
   isArrayType,
   parenthesized,
   type Refusal,
   spreads,
+  staticAttribute,
   unionMembers,
   unsupported,
 } from "./component-shared.ts"
@@ -858,11 +860,6 @@ const radioGroupOf = <Facts>(
   }
 }
 
-const staticAttribute = (node: TreeElement, name: string) =>
-  node.attributes
-    .filter((item) => item.kind === "static")
-    .find((item) => item.name === name)?.value
-
 const matchesCompound = (node: TreeElement, compound: string) => {
   const [, tag, classes, attributes] =
     /^([a-z-]*)((?:\.[\w-]+)*)((?:\[[\w-]+="[^"]*"\])*)$/.exec(compound) ?? []
@@ -888,20 +885,12 @@ const elementsWithParents = <Facts>(
   nodes: readonly TreeNode<Facts>[],
   parent?: TreeElement<Facts>,
 ): Placed<Facts>[] =>
-  nodes.flatMap((node) => {
-    if (node.type === "element") {
-      return [{ node, parent }, ...elementsWithParents(node.children, node)]
-    }
-    if (node.type === "if") {
-      return [
-        ...elementsWithParents(node.consequent, parent),
-        ...elementsWithParents(node.alternate ?? [], parent),
-      ]
-    }
-    if (node.type === "each") return elementsWithParents(node.children, parent)
-    if (node.type === "slot") return elementsWithParents(node.fallback, parent)
-    return []
-  })
+  nodes.flatMap((node) => [
+    ...(node.type === "element" ? [{ node, parent }] : []),
+    ...childLists(node).flatMap((children) =>
+      elementsWithParents(children, node.type === "element" ? node : parent),
+    ),
+  ])
 
 const matchesSelector = (
   entry: Placed<unknown>,

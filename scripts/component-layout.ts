@@ -6,6 +6,7 @@ import {
   parenthesized,
   PRESERVED_TAGS,
   sourceFileOf,
+  staticAttribute,
 } from "./component-shared.ts"
 import type { TreeElement, TreeNode } from "./component-tree.ts"
 import {
@@ -55,10 +56,7 @@ const staticClasses = (node: TreeElement) => {
       ts.isStringLiteral(item) ? item.text.split(/\s+/).filter(Boolean) : [],
     )
   }
-  const fixed = node.attributes
-    .filter((item) => item.kind === "static")
-    .find((item) => item.name === "class")
-  return fixed ? fixed.value.split(/\s+/).filter(Boolean) : []
+  return (staticAttribute(node, "class") ?? "").split(/\s+/).filter(Boolean)
 }
 
 let inlineRules: ReturnType<typeof baseCssRules> | undefined
@@ -223,10 +221,7 @@ const layoutOf = (component: LayoutReader) => {
     const chain = [...ancestors, node].map(linkOf)
     const { classes, tags } = chain.at(-1)!
     if (classes.length === 0 || tags.length === 0) return false
-    const style = node.attributes
-      .filter((item) => item.kind === "static")
-      .find((item) => item.name === "style")
-    if (style && /\bdisplay\s*:/.test(style.value)) return false
+    if (/\bdisplay\s*:/.test(staticAttribute(node, "style") ?? "")) return false
     const rules = authorDisplayRules()
     const established = rules.some(
       (rule) =>

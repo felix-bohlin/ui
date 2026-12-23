@@ -3,7 +3,12 @@ import { slotProp } from "../src/component-api/frameworks.ts"
 import { type Ids, importedNames } from "./component-emit.ts"
 import type { Item, Model } from "./component-models.ts"
 import type { Frontmatter } from "./component-reader.ts"
-import { scanCode, sourceFileOf, unwrap } from "./component-shared.ts"
+import {
+  LOGICAL_OPERATORS,
+  scanCode,
+  sourceFileOf,
+  unwrap,
+} from "./component-shared.ts"
 import type {
   CodeFacts,
   Reads,
@@ -36,12 +41,6 @@ export type AnalysedComponent = ReturnType<typeof analyse>
 
 const CUSTOM_TAG_LITERAL = /(["'`])[a-z][\w.]*-[\w.-]*\1/
 
-const LOGICAL_OPERATORS: readonly ts.SyntaxKind[] = [
-  ts.SyntaxKind.AmpersandAmpersandToken,
-  ts.SyntaxKind.BarBarToken,
-  ts.SyntaxKind.QuestionQuestionToken,
-]
-
 const buildsAnew = (
   node: ts.Node | undefined,
   expressions: ReadonlyMap<string, ts.Expression | undefined>,
@@ -64,7 +63,7 @@ const buildsAnew = (
   }
   if (
     ts.isBinaryExpression(node) &&
-    LOGICAL_OPERATORS.includes(node.operatorToken.kind)
+    LOGICAL_OPERATORS.has(node.operatorToken.kind)
   ) {
     return (
       buildsAnew(node.left, expressions, seen) ||

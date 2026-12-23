@@ -147,18 +147,24 @@ export const childLists = <Facts>(node: TreeNode<Facts>) => {
 export const elementsIn = <Facts>(
   nodes: readonly TreeNode<Facts>[],
 ): TreeElement<Facts>[] =>
-  nodes.flatMap((node) => {
-    if (node.type === "element") return [node, ...elementsIn(node.children)]
-    if (node.type === "each") return elementsIn(node.children)
-    if (node.type === "if") {
-      return [
-        ...elementsIn(node.consequent),
-        ...elementsIn(node.alternate ?? []),
-      ]
-    }
-    if (node.type === "slot") return elementsIn(node.fallback)
-    return []
-  })
+  nodes.flatMap((node) => [
+    ...(node.type === "element" ? [node] : []),
+    ...childLists(node).flatMap((children) => elementsIn(children)),
+  ])
+
+export const LOGICAL_OPERATORS: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.AmpersandAmpersandToken,
+  ts.SyntaxKind.BarBarToken,
+  ts.SyntaxKind.QuestionQuestionToken,
+])
+
+export const staticAttribute = (
+  node: Pick<TreeElement, "attributes">,
+  name: string,
+) =>
+  node.attributes
+    .filter((item) => item.kind === "static")
+    .find((item) => item.name === name)?.value
 
 export const spreads = (
   node: Pick<TreeElement, "attributes">,

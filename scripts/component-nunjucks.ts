@@ -46,6 +46,7 @@ import {
 } from "./component-meaning.ts"
 import {
   at as placeAt,
+  childLists,
   declarationAt,
   elementsIn,
   expressionIn,
@@ -53,6 +54,7 @@ import {
   identifiersIn,
   isRefusal,
   itemBinding,
+  LOGICAL_OPERATORS,
   parenthesized,
   PRESERVED_TAGS,
   root,
@@ -219,8 +221,6 @@ const FALLBACKS = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.BarBarToken,
   ts.SyntaxKind.QuestionQuestionToken,
 ])
-
-const LOGICAL = new Set([ts.SyntaxKind.AmpersandAmpersandToken, ...FALLBACKS])
 
 const ARITHMETIC = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.AsteriskToken,
@@ -1029,17 +1029,10 @@ const toNunjucks = (
       : `{{ ${read} | safe }}`
   }
   const loopsIn = (nodes: readonly AnalysedNode[]): AnalysedEach[] =>
-    nodes.flatMap((node) =>
-      node.type === "each"
-        ? [node, ...loopsIn(node.children)]
-        : node.type === "if"
-          ? [...loopsIn(node.consequent), ...loopsIn(node.alternate ?? [])]
-          : node.type === "slot"
-            ? loopsIn(node.fallback)
-            : node.type === "element"
-              ? loopsIn(node.children)
-              : [],
-    )
+    nodes.flatMap((node) => [
+      ...(node.type === "each" ? [node] : []),
+      ...childLists(node).flatMap(loopsIn),
+    ])
   const loopPlans = new Map<AnalysedEach, ReadonlyMap<string, string>>()
   const loopPlan = (
     node: AnalysedEach,
@@ -1363,7 +1356,7 @@ const toNunjucks = (
       }
       if (ts.isBinaryExpression(item)) {
         return (
-          LOGICAL.has(item.operatorToken.kind) &&
+          LOGICAL_OPERATORS.has(item.operatorToken.kind) &&
           visit(item.left) &&
           visit(item.right)
         )
@@ -1415,7 +1408,8 @@ const toNunjucks = (
       }
       if (ts.isBinaryExpression(item)) {
         const operator = item.operatorToken.kind
-        if (LOGICAL.has(operator)) return visit(item.left) || visit(item.right)
+        if (LOGICAL_OPERATORS.has(operator))
+          return visit(item.left) || visit(item.right)
         return !ARITHMETIC.has(operator)
       }
       if (ts.isConditionalExpression(item)) {

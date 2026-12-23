@@ -1,7 +1,58 @@
 import ts from "typescript"
-import { identifierCounts, sourceFileOf, unwrap } from "./component-shared.ts"
+import type { Item } from "./component-models.ts"
+import {
+  expressionIn,
+  identifierCounts,
+  parenthesized,
+  sourceFileOf,
+  unwrap,
+} from "./component-shared.ts"
+import type { AnalysedNode, Reads } from "./component-tree.ts"
 
-export const keyOf = (node) => {
+type Names = { names: ReadonlyMap<string, number> }
+
+type MarkupUse = Names & {
+  code: string
+  facts: ReadonlySet<string>
+  kind:
+    | "attribute"
+    | "class"
+    | "component"
+    | "const"
+    | "list"
+    | "spread"
+    | "tag"
+    | "test"
+    | "text"
+  loops: ReadonlySet<string>
+}
+
+type ScriptUse = Names & {
+  code: string
+  facts?: undefined
+  kind: "derived" | "provide" | "statement"
+  loops?: undefined
+}
+
+type Use = MarkupUse | ScriptUse
+
+type Check = (node: ts.Node, use: Use) => boolean
+
+type Value = { code: string; reads: Pick<Reads, "names"> }
+
+type Warned = {
+  item?: Pick<Item, "checked" | "group" | "grouped">
+  name?: string
+}
+
+export type FactSource = Warned & {
+  derived: readonly Value[]
+  provide?: { value: readonly Value[] }
+  tree: readonly AnalysedNode[]
+  warnings: readonly Value[]
+}
+
+export const keyOf = (node: ts.Node): string => {
   const inner = unwrap(node)
   if (ts.isIdentifier(inner) || ts.isPrivateIdentifier(inner)) {
     return `I:${inner.text}`
@@ -16,7 +67,7 @@ export const keyOf = (node) => {
     return `S${inner.kind}:${JSON.stringify(inner.text)}`
   }
   if (ts.isNumericLiteral(inner)) return `N:${inner.text}`
-  const parts = []
+  const parts: string[] = []
   ts.forEachChild(inner, (child) => {
     parts.push(keyOf(child))
   })
@@ -27,26 +78,25 @@ export const keyOf = (node) => {
   return `${inner.kind}${operator}(${parts.join(",")})`
 }
 
-const parse = (code, statement = false) => {
-  const sourceFile = sourceFileOf(statement ? code : `(${code})`, "facts.ts")
-  return { root: sourceFile.statements[0], sourceFile }
-}
+const FILE = "facts.ts"
 
-const isReference = (node) =>
+const statementOf = (code: string, statement = false) =>
+  sourceFileOf(statement ? code : `(${code})`, FILE).statements[0]
+
+const isReference = (node: ts.Node): node is ts.Identifier =>
   ts.isIdentifier(node) &&
   !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) &&
   !(ts.isPropertyAssignment(node.parent) && node.parent.name === node)
 
-const isAnd = (node) =>
+const isAnd = (node: ts.Node): node is ts.BinaryExpression =>
   ts.isBinaryExpression(node) &&
   node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
 
-export const keyOfCode = (code) => keyOf(parse(code).root.expression)
+export const keyOfCode = (code: string) => keyOf(parenthesized(code, FILE))
 
-export const conditionsOf = (code) => {
-  const { root } = parse(code)
-  const found = new Set()
-  const visit = (node) => {
+export const conditionsOf = (code: string) => {
+  const found = new Set<string>()
+  const visit = (node: ts.Node) => {
     const inner = unwrap(node)
     found.add(keyOf(inner))
     if (isAnd(inner)) {
@@ -54,35 +104,43 @@ export const conditionsOf = (code) => {
       visit(inner.right)
     }
   }
-  visit(root.expression)
+  visit(parenthesized(code, FILE))
   return found
 }
 
-export const under = (facts, code) => new Set([...facts, ...conditionsOf(code)])
+export const under = (facts: ReadonlySet<string>, code: string) =>
+  new Set([...facts, ...conditionsOf(code)])
 
-export const mentions = (key, names) => {
+export const mentions = (key: string, names: Iterable<string>) => {
   const tokens = new Set(key.replace(/"(?:[^"\\]|\\.)*"/g, '""').split(/[(),]/))
   return [...names].some((name) => tokens.has(`I:${name}`))
 }
 
-export const itemWarning = ({ item, name }) =>
+export const itemWarning = ({ item, name }: Warned) =>
   item
     ? `warnGroupedChecked(${JSON.stringify(name)}, ${item.grouped}, ${item.checked ?? "undefined"}, ${JSON.stringify(item.group)})`
     : undefined
 
 export const expand = (
-  code,
-  { facts = new Set(), inline = new Map() } = {},
-) => {
+  code: string,
+  {
+    facts = new Set(),
+    inline = new Map(),
+  }: {
+    facts?: ReadonlySet<string>
+    inline?: ReadonlyMap<string, string>
+  } = {},
+): string => {
   if (!facts.size && !inline.size) return code
-  const { root, sourceFile } = parse(code)
+  const sourceFile = sourceFileOf(`(${code})`, FILE)
   const { text } = sourceFile
-  const rebuild = (node) => {
+  const rebuild = (node: ts.Node): string => {
     if (ts.isConditionalExpression(node) && facts.has(keyOf(node.condition))) {
       return `(${rebuild(node.whenTrue)})`
     }
-    if (isReference(node) && inline.has(node.text)) {
-      const replaced = `(${expand(inline.get(node.text), { facts, inline })})`
+    const value = isReference(node) ? inline.get(node.text) : undefined
+    if (isReference(node) && value !== undefined) {
+      const replaced = `(${expand(value, { facts, inline })})`
       return ts.isShorthandPropertyAssignment(node.parent)
         ? `${node.text}: ${replaced}`
         : replaced
@@ -96,13 +154,13 @@ export const expand = (
     })
     return written + text.slice(position, node.getEnd())
   }
-  return rebuild(root.expression.expression)
+  const root = expressionIn(sourceFile)!
+  return rebuild(ts.isParenthesizedExpression(root) ? root.expression : root)
 }
 
-export const isPure = (code, impure) => {
-  const { root } = parse(code)
+export const isPure = (code: string, impure: ReadonlySet<string>) => {
   let pure = true
-  const visit = (node) => {
+  const visit = (node: ts.Node) => {
     if (ts.isCallExpression(node)) {
       const callee = unwrap(node.expression)
       if (
@@ -114,13 +172,21 @@ export const isPure = (code, impure) => {
     }
     ts.forEachChild(node, visit)
   }
-  visit(root)
+  visit(statementOf(code))
   return pure
 }
 
-export const usesOf = (component) => {
-  const uses = []
-  const walk = (nodes, facts, loops) => {
+const scriptUse =
+  (kind: ScriptUse["kind"]) =>
+  ({ code, reads }: Value): ScriptUse => ({ code, kind, names: reads.names })
+
+const usesOf = (component: FactSource): Use[] => {
+  const uses: MarkupUse[] = []
+  const walk = (
+    nodes: readonly AnalysedNode[],
+    facts: ReadonlySet<string>,
+    loops: ReadonlySet<string>,
+  ) => {
     for (const node of nodes) {
       if (node.type === "if") {
         uses.push({
@@ -179,7 +245,7 @@ export const usesOf = (component) => {
               : item.kind === "spread"
                 ? "spread"
                 : "attribute"
-          if (item.code) {
+          if ("code" in item && item.code) {
             uses.push({
               code: item.code,
               facts,
@@ -188,13 +254,13 @@ export const usesOf = (component) => {
               names: item.reads.names,
             })
           }
-          if (item.condition) {
+          if (item.kind === "spread" && item.condition) {
             uses.push({
               code: item.condition,
               facts,
               kind: "test",
               loops,
-              names: item.conditionReads.names,
+              names: item.conditionReads!.names,
             })
           }
         }
@@ -206,58 +272,45 @@ export const usesOf = (component) => {
   const warning = itemWarning(component)
   return [
     ...uses,
-    ...component.derived.map(({ code, reads }) => ({
-      code,
-      kind: "derived",
-      names: reads.names,
-    })),
-    ...component.warnings.map(({ code, reads }) => ({
-      code,
-      kind: "statement",
-      names: reads.names,
-    })),
+    ...component.derived.map(scriptUse("derived")),
+    ...component.warnings.map(scriptUse("statement")),
     ...(warning
       ? [
-          {
+          scriptUse("statement")({
             code: warning,
-            kind: "statement",
-            names: identifierCounts(warning),
-          },
+            reads: { names: identifierCounts(warning) },
+          }),
         ]
       : []),
-    ...(component.provide?.value ?? []).map(({ code, reads }) => ({
-      code,
-      kind: "provide",
-      names: reads.names,
-    })),
+    ...(component.provide?.value ?? []).map(scriptUse("provide")),
   ]
 }
 
-const SINKS = new Set(["attribute", "list", "test", "text"])
+const SINKS = new Set<Use["kind"]>(["attribute", "list", "test", "text"])
 
-const PASSING = new Set([
+const PASSING = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.AmpersandAmpersandToken,
   ts.SyntaxKind.BarBarToken,
   ts.SyntaxKind.QuestionQuestionToken,
 ])
 
-const LOOSE = new Set([
+const LOOSE = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken,
 ])
 
-const isEmpty = (node) =>
+const isEmpty = (node: ts.Node) =>
   node.kind === ts.SyntaxKind.NullKeyword ||
   (ts.isIdentifier(node) && node.text === "undefined")
 
-const EQUALITY = new Set([
+const EQUALITY = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.EqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken,
 ])
 
-const isValue = (node) =>
+const isValue = (node: ts.Node) =>
   ts.isStringLiteral(node) ||
   ts.isNoSubstitutionTemplateLiteral(node) ||
   ts.isNumericLiteral(node) ||
@@ -265,20 +318,19 @@ const isValue = (node) =>
   node.kind === ts.SyntaxKind.FalseKeyword ||
   (ts.isPrefixUnaryExpression(node) && ts.isNumericLiteral(node.operand))
 
-const references = (use, name, check) => {
-  const { root } = parse(use.code, use.kind === "statement")
+const references = (use: Use, name: string, check: Check) => {
   let every = true
-  const visit = (node) => {
+  const visit = (node: ts.Node) => {
     if (isReference(node) && node.text === name && !check(node, use)) {
       every = false
     }
     ts.forEachChild(node, visit)
   }
-  visit(root)
+  visit(statementOf(use.code, use.kind === "statement"))
   return every
 }
 
-const testOnly = (node, use) => {
+const testOnly = (node: ts.Node, use: Use) => {
   let current = node
   for (;;) {
     const parent = current.parent
@@ -301,7 +353,7 @@ const testOnly = (node, use) => {
   }
 }
 
-const nullAgnostic = (node, use) => {
+const nullAgnostic = (node: ts.Node, use: Use) => {
   let current = node
   for (;;) {
     const parent = current.parent
@@ -346,22 +398,23 @@ const nullAgnostic = (node, use) => {
   }
 }
 
-export const analyze = (component) => {
+export const analyze = (component: FactSource) => {
   const uses = usesOf(component)
-  const count = (name) =>
+  const count = (name: string) =>
     uses.reduce((sum, { names }) => sum + (names.get(name) ?? 0), 0)
-  const sitesOf = (name) => uses.filter(({ names }) => names.has(name))
+  const sitesOf = (name: string) => uses.filter(({ names }) => names.has(name))
   return {
     count,
-    nullAgnostic: (name) =>
+    nullAgnostic: (name: string) =>
       uses.every((use) => references(use, name, nullAgnostic)),
     sitesOf,
-    testOnly: (name) => uses.every((use) => references(use, name, testOnly)),
+    testOnly: (name: string) =>
+      uses.every((use) => references(use, name, testOnly)),
     uses,
   }
 }
 
-export const inResult = (node) => {
+export const inResult = (node: ts.Node) => {
   let current = node
   for (;;) {
     const parent = current.parent

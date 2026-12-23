@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from "vitest"
 import * as Vue from "vue"
-import { compileComponent } from "../../scripts/build-components.mjs"
+import { compileComponent } from "../../scripts/build-components.ts"
 import { loadApis } from "../../scripts/component-reader.ts"
 import { clientComponent, createApp, html, node } from "./vue-client"
 

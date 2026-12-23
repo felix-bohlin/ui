@@ -1,11 +1,11 @@
-import type { ComponentApi } from "../src/component-api/types.ts"
+import type { ModelApi } from "./component-models.ts"
 import { apiOf, readComponent } from "./component-reader.ts"
 import { folderOf, isRefusal, type Refusal } from "./component-shared.ts"
 import { folderTypes, typeFactsOf, type Types } from "./component-types.ts"
 
-type Meaning = Awaited<ReturnType<typeof understand>>
+export type Meaning = Awaited<ReturnType<typeof understand>>
 
-export type MeaningOptions = { api?: ComponentApi; types?: Types }
+export type MeaningOptions = { api?: ModelApi; types?: Types }
 
 export type Component = Meaning & ReturnType<typeof typeFactsOf>
 

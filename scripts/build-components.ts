@@ -8,27 +8,51 @@ import {
   HYDRATED_FRAMEWORK_IDS,
   TYPES_FILES,
 } from "../src/utils/framework.js"
-import { DIAGNOSTICS, explain, SAMPLE_FILE } from "./component-diagnostics.ts"
+import {
+  DIAGNOSTICS,
+  explain,
+  type Sample,
+  SAMPLE_FILE,
+} from "./component-diagnostics.ts"
 import { toReact } from "./component-react.ts"
-import { meaningOf, need } from "./component-meaning.ts"
+import {
+  type Component,
+  type MeaningOptions,
+  meaningOf,
+  need,
+} from "./component-meaning.ts"
 import { loadApis, readComponent } from "./component-reader.ts"
 import {
   compileNunjucksComponent,
   componentFiles,
   NUNJUCKS_DIR,
   nunjucksOutputs,
-} from "./component-nunjucks.mjs"
-import { root, unsupported } from "./component-shared.ts"
+} from "./component-nunjucks.ts"
+import { folderOf, isRefusal, root, unsupported } from "./component-shared.ts"
 import { toSolid } from "./component-solid.ts"
 import { toSvelte } from "./component-svelte.ts"
-import { folderTypes, readTypes, toTypes } from "./component-types.ts"
+import {
+  folderTypes,
+  readTypes,
+  toTypes,
+  type Types,
+} from "./component-types.ts"
 import { toVue } from "./component-vue.ts"
 import { formatStably } from "./format.ts"
 import { load } from "./ledgers.ts"
 
 export { loadApis, readComponent, readTypes, toTypes }
 
+type HandWritten = Record<string, unknown>
+
+type Exists = (file: string) => boolean
+
+type Failure = Error & { code?: string }
+
 const componentsDir = join(root, "packages/opui/components")
+
+const asError = (error: unknown): Failure =>
+  error instanceof Error ? error : new Error(String(error))
 
 export const PORTS = Object.fromEntries(
   HYDRATED_FRAMEWORK_IDS.map((framework) => [
@@ -51,27 +75,34 @@ export const EMITTERS = {
   vue: toVue,
 }
 
-export const compileComponent = async (source, file, options = {}) => {
+export const compileComponent = async (
+  source: string,
+  file: string,
+  options: MeaningOptions = {},
+) => {
   const meaning = await meaningOf(source, file, options)
   const named = { ...meaning, ...need(meaning.typeFacts) }
   const { folder, name } = named
-  const outputs = new Map()
-  const refused = new Map()
-  const ports = Object.entries(PORTS)
-  for (const [framework, extension] of ports) {
-    const target = `packages/opui/components/${folder}/${name}${extension}`
+  const outputs = new Map<string, string>()
+  const refused = new Map<string, Failure>()
+  for (const framework of HYDRATED_FRAMEWORK_IDS) {
+    const target = `packages/opui/components/${folder}/${name}${PORTS[framework]}`
     try {
       const code = EMITTERS[framework](named)
       outputs.set(target, await formatStably(code, target))
     } catch (error) {
-      refused.set(target, error)
+      refused.set(target, asError(error))
     }
   }
-  if (refused.size === ports.length) throw [...refused.values()][0]
+  if (refused.size === HYDRATED_FRAMEWORK_IDS.length)
+    throw [...refused.values()][0]
   return { component: named, outputs, refused }
 }
 
-export const handWrittenProblems = (handWritten, exists) => {
+export const handWrittenProblems = (
+  handWritten: HandWritten,
+  exists: Exists,
+) => {
   const files = Object.keys(handWritten)
   const list = "scripts/hand-written-components.json"
   return [
@@ -102,12 +133,12 @@ const NUNJUCKS_FILES = new Set([
   `${NUNJUCKS_DIR}/macros.ts`,
 ])
 
-export const isNunjucksLibrary = (file) => NUNJUCKS_FILES.has(file)
+export const isNunjucksLibrary = (file: string) => NUNJUCKS_FILES.has(file)
 
 export const astroSourceOf = (
-  file,
-  exists,
-  handWritten = load("scripts/hand-written-components.json"),
+  file: string,
+  exists: Exists,
+  handWritten: HandWritten = load("scripts/hand-written-components.json"),
 ) => {
   const match = COMPILED_FILE.exec(file)
   if (!match) return undefined
@@ -121,7 +152,11 @@ export const astroSourceOf = (
   return exists(source) ? source : undefined
 }
 
-const folderTypeFiles = (types, components, allCompiled) => {
+const folderTypeFiles = (
+  types: Types,
+  components: readonly Component[],
+  allCompiled: boolean,
+) => {
   if (!allCompiled) {
     throw unsupported(
       "BC606",
@@ -132,16 +167,16 @@ const folderTypeFiles = (types, components, allCompiled) => {
   return toTypes(types, components)
 }
 
-export const refusalsOf = async (sample) => {
+export const refusalsOf = async (sample: Sample) => {
   const { api, astro, file = SAMPLE_FILE, types } = sample
-  const folder = file.split("/").at(-2)
+  const folder = folderOf(file)
   const read = types ? readTypes(folder, types) : folderTypes(folder)
-  const refusals = []
-  const attempt = async (run) => {
+  const refusals: Failure[] = []
+  const attempt = async <Result>(run: () => Promise<Result> | Result) => {
     try {
       return await run()
     } catch (error) {
-      if (!error.code) throw error
+      if (!isRefusal(error)) throw error
       refusals.push(error)
     }
   }
@@ -167,7 +202,7 @@ export const refusalsOf = async (sample) => {
 export const generate = async ({
   only = [],
   handWritten = load("scripts/hand-written-components.json"),
-} = {}) => {
+}: { handWritten?: HandWritten; only?: readonly string[] } = {}) => {
   const folders = (await readdir(componentsDir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
@@ -176,16 +211,16 @@ export const generate = async ({
   if (unknown.length > 0) {
     throw new Error(`--only names no component folder: ${unknown.join(", ")}`)
   }
-  const outputs = new Map()
+  const outputs = new Map<string, string>()
   const problems = handWrittenProblems(handWritten, (file) =>
     existsSync(join(root, file)),
   )
-  const skipped = []
+  const skipped: string[] = []
   for (const folder of folders) {
     if (only.length > 0 && !only.includes(folder)) continue
     const files = (await readdir(join(componentsDir, folder))).toSorted()
     const types = folderTypes(folder)
-    const components = []
+    const components: Component[] = []
     let allCompiled = true
     for (const file of files.filter((entry) => entry.endsWith(".astro"))) {
       const key = `${folder}/${file}`
@@ -217,9 +252,10 @@ export const generate = async ({
         const ledgerKeys = Object.values(PORTS).map(
           (extension) => `${folder}/${file.replace(/\.astro$/, extension)}`,
         )
-        const message = error.message.startsWith(relative)
-          ? error.message
-          : `${relative}: ${error.message}`
+        const { message: told } = asError(error)
+        const message = told.startsWith(relative)
+          ? told
+          : `${relative}: ${told}`
         if (ledgerKeys.every((ledgerKey) => ledgerKey in handWritten)) {
           skipped.push(message)
         } else {
@@ -229,15 +265,17 @@ export const generate = async ({
     }
     try {
       const typeFiles = folderTypeFiles(types, components, allCompiled)
-      for (const [framework, typeFile] of Object.entries(TYPE_FILES)) {
+      for (const framework of HYDRATED_FRAMEWORK_IDS) {
+        const typeFile = TYPE_FILES[framework]
         const target = `packages/opui/components/${folder}/${typeFile}`
         if (`${folder}/${typeFile}` in handWritten) continue
         outputs.set(target, await formatStably(typeFiles[framework], target))
       }
     } catch (error) {
-      const message = error.message.startsWith(types.file)
-        ? error.message
-        : `${types.file}: ${error.message}`
+      const { message: told } = asError(error)
+      const message = told.startsWith(types.file)
+        ? told
+        : `${types.file}: ${told}`
       if (
         Object.values(TYPE_FILES).every(
           (typeFile) => `${folder}/${typeFile}` in handWritten,
@@ -261,12 +299,12 @@ export const generate = async ({
       )
     }
   } catch (error) {
-    problems.push(error.message)
+    problems.push(asError(error).message)
   }
   return { outputs, problems, skipped }
 }
 
-const explainHint = (problems) =>
+const explainHint = (problems: readonly string[]) =>
   problems.some((problem) => / \[BC\d{3}\]$/.test(problem))
     ? [
         "\nRun pnpm build-components --explain <code> for what a [BC...] code refuses and how to fix it.",
@@ -291,7 +329,7 @@ const main = async () => {
   const { outputs, problems, skipped } = await generate({
     only: values.only?.split(",") ?? [],
   })
-  const read = (file) => {
+  const read = (file: string) => {
     try {
       return readFileSync(join(root, file), "utf8")
     } catch {
@@ -337,7 +375,7 @@ if (
   realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   await main().catch((error) => {
-    console.error(error.message)
+    console.error(asError(error).message)
     process.exit(1)
   })
 }

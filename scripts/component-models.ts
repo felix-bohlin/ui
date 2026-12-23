@@ -1,5 +1,5 @@
 import ts from "typescript"
-import { type ComponentApi } from "../src/component-api/types.ts"
+import type { ComponentApi } from "../src/component-api/types.ts"
 import {
   FRAMEWORKS,
   HYDRATED_FRAMEWORK_IDS,
@@ -155,8 +155,11 @@ type FrameworkParts = {
   vue: Parts<Writer>
 }
 
+export type ModelApi = Partial<Pick<ComponentApi, "root">> &
+  Pick<ComponentApi, "component" | "model" | "options" | "parts">
+
 type ModelInput<Facts> = {
-  api?: ComponentApi
+  api?: ModelApi
   apis?: ReadonlyMap<string, ComponentApi>
   file: string
   folder: string

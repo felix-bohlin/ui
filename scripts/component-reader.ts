@@ -21,6 +21,7 @@ import {
   bindingOf,
   isCheckedAttribute,
   type Item,
+  type ModelApi,
   recognizeModel,
 } from "./component-models.ts"
 import {
@@ -1218,7 +1219,7 @@ const callsGroupWarning = (code: string) =>
 export const readComponent = async (
   source: string,
   file: string,
-  api?: ComponentApi,
+  api?: ModelApi,
 ) => {
   await loadApis()
   const { ast } = await parse(source, { position: true })

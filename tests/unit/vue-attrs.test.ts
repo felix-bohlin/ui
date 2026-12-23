@@ -1,6 +1,6 @@
 import { beforeAll, expect, test, vi } from "vitest"
 import * as Vue from "vue"
-import { compileComponent } from "../../scripts/build-components.mjs"
+import { compileComponent } from "../../scripts/build-components.ts"
 import { loadApis } from "../../scripts/component-reader.ts"
 import { resetWarnings } from "../../packages/opui/components/dev"
 import {

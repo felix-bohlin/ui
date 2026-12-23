@@ -4,11 +4,11 @@ description: Reviews the React, Solid, Svelte and Vue components in packages/opu
 tools: Read, Grep, Glob, Bash
 paths:
   - packages/opui/components/**
-  - scripts/build-components.mjs
-  - scripts/component-*.mjs
+  - scripts/build-components.ts
+  - scripts/component-*.ts
 ---
 
-You check that the React, Solid, Svelte and Vue components read like code an expert in each framework writes by hand, not like a generated compromise. Most of them are compiled from the Astro file by `scripts/build-components.mjs`, so a finding names the emitter that produced the pattern and the fix goes in the compiler, never in a compiled file.
+You check that the React, Solid, Svelte and Vue components read like code an expert in each framework writes by hand, not like a generated compromise. Most of them are compiled from the Astro file by `scripts/build-components.ts`, so a finding names the emitter that produced the pattern and the fix goes in the compiler, never in a compiled file.
 
 ## Read first
 
@@ -19,7 +19,7 @@ You check that the React, Solid, Svelte and Vue components read like code an exp
 
 ## Scope
 
-The components you are given, or the ones touched by `git diff --name-only` against the base branch, and every component a changed `scripts/component-*.mjs` emits. For a full audit: every folder in `packages/opui/components/`. `scripts/hand-written-components.json` lists the files written by hand; review them the same way.
+The components you are given, or the ones touched by `git diff --name-only` against the base branch, and every component a changed `scripts/component-*.ts` emits. For a full audit: every folder in `packages/opui/components/`. `scripts/hand-written-components.json` lists the files written by hand; review them the same way.
 
 ## Already checked by tools
 

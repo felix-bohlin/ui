@@ -12,7 +12,7 @@ import {
   readTypes,
   toTypes,
   TYPE_FILES,
-} from "../../scripts/build-components.mjs"
+} from "../../scripts/build-components.ts"
 import {
   type Import,
   needsOf,
@@ -1586,7 +1586,7 @@ describe("the ports of a sample", () => {
       ).rejects.toMatchObject({
         code: "BC406",
         message: expect.stringContaining(
-          `the value model of Sample on its own <${tag}>, which scripts/build-components.mjs can't compile: a component no longer binds the value of its own control: the user writes the <input>, <select> or <textarea> in a Field`,
+          `the value model of Sample on its own <${tag}>, which scripts/build-components.ts can't compile: a component no longer binds the value of its own control: the user writes the <input>, <select> or <textarea> in a Field`,
         ),
       })
     },
@@ -2046,8 +2046,8 @@ describe("the ports of a sample", () => {
       "...defined({ checked: grouped ?? checked }),\n        ...defined(attrs),",
     )
     expect(vue).not.toContain("grouped ?? model")
-    expect(vue.match(/:data-off="!\(model \?\? checked\)"/g)).toHaveLength(2)
-    expect(vue.match(/:data-off="!checked"/g)).toHaveLength(1)
+    expect(vue?.match(/:data-off="!\(model \?\? checked\)"/g)).toHaveLength(2)
+    expect(vue?.match(/:data-off="!checked"/g)).toHaveLength(1)
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
     expect(solid).toContain(
       "() => grouped() ?? props.checked,\n    () => isSelected(group?.defaultValue, props.value) ?? props.defaultChecked,\n",

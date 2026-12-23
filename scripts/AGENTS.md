@@ -1,6 +1,6 @@
 # The example and component generators
 
-`pnpm build-examples` (`scripts/build-examples.mjs`) writes the HTML, Nunjucks, React, Solid, Svelte and Vue files of every `.astro` example in `src/component-examples/` and every block in `src/blocks/`. `pnpm build-components` (`scripts/build-components.mjs`) compiles each `.astro` component to its Nunjucks macro, its React, Solid, Svelte and Vue files and their type files. Both refuse what they can't convert, naming the file and the construct, and never guess. The output is checked against the Astro render, never against the generator itself.
+`pnpm build-examples` (`scripts/build-examples.mjs`) writes the HTML, Nunjucks, React, Solid, Svelte and Vue files of every `.astro` example in `src/component-examples/` and every block in `src/blocks/`. `pnpm build-components` (`scripts/build-components.ts`) compiles each `.astro` component to its Nunjucks macro, its React, Solid, Svelte and Vue files and their type files. Both refuse what they can't convert, naming the file and the construct, and never guess. The output is checked against the Astro render, never against the generator itself.
 
 ## Modules
 
@@ -26,7 +26,7 @@ Each module owns one invariant, and one test enforces it.
 
 ### Component compiler
 
-- `scripts/build-components.mjs`: the entry. `compileComponent` compiles one file, `generate()` every folder, `refusalsOf` lists a source's refusals, and the CLI takes `--check`, `--explain`, `--only` and `--report`. `tests/unit/build-components.test.ts`, `pnpm check-ports`.
+- `scripts/build-components.ts`: the entry. `compileComponent` compiles one file, `generate()` every folder, `refusalsOf` lists a source's refusals, and the CLI takes `--check`, `--explain`, `--only` and `--report`. `tests/unit/build-components.test.ts`, `pnpm check-ports`.
 - `scripts/component-shared.ts`: `unsupported()`, `at()`, `declarationAt()` and the TypeScript helpers. `tests/unit/build-components.test.ts`.
 - `scripts/component-diagnostics.ts`: `DIAGNOSTICS`, each refusal code with its explanation and sample. `tests/unit/component-diagnostics.test.ts`.
 - `scripts/component-reader.ts`: `readComponent`, the frontmatter, the template tree and the `model` kind from `api.ts`. Anything outside the grammar is refused. Every node of the tree but text, and every prop, const and context provide, keeps the `position` of its source. `tests/unit/build-components.test.ts`.
@@ -44,10 +44,10 @@ Each module owns one invariant, and one test enforces it.
 
 ### Nunjucks compiler
 
-- `scripts/component-nunjucks.mjs`: `toNunjucks` writes a component as a macro, `nunjucksOutputs` writes the macros, `packages/opui/nunjucks/index.njk` and `packages/opui/nunjucks/macros.ts`, and `--print <Name>` prints one. One macro per template, since Nunjucks runs a `{% call %}` body with the variables of a macro in the same template. A loop's `{% set %}` is renamed where it would overwrite an outer name, since Nunjucks writes it to the enclosing frame. `tests/unit/nunjucks.test.ts`.
-- `scripts/component-nunjucks-expression.mjs`: `nunjucksExpression` translates a TypeScript expression, or refuses it with a BC7xx code. `tests/unit/nunjucks.test.ts`.
-- `scripts/component-nunjucks-facts.mjs`: what the emitter knows of a component's values, for the simplifications it allows. `tests/unit/nunjucks-facts.test.ts`.
-- `scripts/component-nunjucks-layout.mjs`: `layout`, which breaks a macro's lines to fit 100 columns without changing what it renders. `tests/unit/nunjucks-facts.test.ts`.
+- `scripts/component-nunjucks.ts`: `toNunjucks` writes a component as a macro, `nunjucksOutputs` writes the macros, `packages/opui/nunjucks/index.njk` and `packages/opui/nunjucks/macros.ts`, and `--print <Name>` prints one. One macro per template, since Nunjucks runs a `{% call %}` body with the variables of a macro in the same template. A loop's `{% set %}` is renamed where it would overwrite an outer name, since Nunjucks writes it to the enclosing frame. `tests/unit/nunjucks.test.ts`.
+- `scripts/component-nunjucks-expression.ts`: `nunjucksExpression` translates a TypeScript expression, or refuses it with a BC7xx code. `tests/unit/nunjucks.test.ts`.
+- `scripts/component-nunjucks-facts.ts`: what the emitter knows of a component's values, for the simplifications it allows. `tests/unit/nunjucks-facts.test.ts`.
+- `scripts/component-nunjucks-layout.ts`: `layout`, which breaks a macro's lines to fit 100 columns without changing what it renders. `tests/unit/nunjucks-facts.test.ts`.
 
 ## Workarounds
 

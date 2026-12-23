@@ -525,7 +525,7 @@ export const DIAGNOSTICS: Record<string, Diagnostic> = {
   BC701: {
     title: "An expression the Nunjucks compiler can't write",
     explain:
-      "The Nunjucks compiler (`scripts/component-nunjucks.mjs`) translates each expression into Nunjucks syntax, which has no arrow functions, spreads, `typeof`, `new`, regular expressions, assignments, optional calls or globals such as `Intl` and `Math`. Move the logic into a helper in `packages/opui/components/` and call it, or write the expression with the operators the translator takes.",
+      "The Nunjucks compiler (`scripts/component-nunjucks.ts`) translates each expression into Nunjucks syntax, which has no arrow functions, spreads, `typeof`, `new`, regular expressions, assignments, optional calls or globals such as `Intl` and `Math`. Move the logic into a helper in `packages/opui/components/` and call it, or write the expression with the operators the translator takes.",
     sample: {
       astro: component(
         `${PROPS}\nconst { value, ...rest } = Astro.props\n\nconst count = Math.max(Number(value), 1)\n`,
@@ -537,7 +537,7 @@ export const DIAGNOSTICS: Record<string, Diagnostic> = {
   BC702: {
     title: "A helper the Nunjucks runtime doesn't register",
     explain:
-      "The Nunjucks macros call helpers through the `opui` global, which `packages/opui/nunjucks/macros.ts` fills with the helpers of the shared modules in `packages/opui/components/` that `scripts/component-nunjucks.mjs` finds. Export the helper from one of those modules, or import it from one.",
+      "The Nunjucks macros call helpers through the `opui` global, which `packages/opui/nunjucks/macros.ts` fills with the helpers of the shared modules in `packages/opui/components/` that `scripts/component-nunjucks.ts` finds. Export the helper from one of those modules, or import it from one.",
     sample: {
       astro: component(
         `${PROPS}import { selectionOf } from "../ToggleGroup/selection"\n\nconst { value, ...rest } = Astro.props\n\nconst selected = selectionOf(undefined, false, value)\n`,
@@ -561,7 +561,7 @@ export const DIAGNOSTICS: Record<string, Diagnostic> = {
   BC704: {
     title: "A named slot passed to an inner component in Nunjucks",
     explain:
-      "The Nunjucks compiler writes an inner component as a `{% call %}` of its macro, whose body is the inner component's default slot. A child with a `slot` attribute fills one of its named slots, which a macro reads from `props.slots`, and the compiler doesn't yet capture it there. Pass the content in the default slot, or teach `scripts/component-nunjucks.mjs` to capture it with `{% set %}` into `slots`.",
+      "The Nunjucks compiler writes an inner component as a `{% call %}` of its macro, whose body is the inner component's default slot. A child with a `slot` attribute fills one of its named slots, which a macro reads from `props.slots`, and the compiler doesn't yet capture it there. Pass the content in the default slot, or teach `scripts/component-nunjucks.ts` to capture it with `{% set %}` into `slots`.",
     sample: {
       astro: component(
         `${PROPS}import Button from "../Button/Button.astro"\n\nconst { ...rest } = Astro.props\n`,

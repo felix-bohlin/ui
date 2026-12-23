@@ -5,7 +5,7 @@ import {
   compileComponent,
   loadApis,
   refusalsOf,
-} from "../../scripts/build-components.mjs"
+} from "../../scripts/build-components.ts"
 import {
   DIAGNOSTICS,
   diagnosticProblems,
@@ -16,11 +16,11 @@ import { at, unsupported } from "../../scripts/component-shared.ts"
 const compilerSources = () =>
   Object.fromEntries(
     [
-      "scripts/build-components.mjs",
+      "scripts/build-components.ts",
       ...readdirSync("scripts")
         .filter(
           (file) =>
-            /^component-.+\.(?:mjs|ts)$/.test(file) &&
+            /^component-.+\.ts$/.test(file) &&
             file !== "component-diagnostics.ts",
         )
         .map((file) => `scripts/${file}`),
@@ -111,7 +111,7 @@ test.each([
 ] as const)(
   "the refusal of the sample of %s names the line and column of the construct",
   async (code, place) => {
-    const refusal = (await refusalsOf(DIAGNOSTICS[code].sample)).find(
+    const refusal = (await refusalsOf(DIAGNOSTICS[code].sample!)).find(
       (error) => error.code === code,
     )
     expect(refusal?.message).toContain(`/${place} uses `)
@@ -130,7 +130,7 @@ test("a refusal of the compiler carries its code", async () => {
 test("--explain prints a code's title and explanation, and fails on an unknown code", () => {
   const known = spawnSync(
     "node",
-    ["scripts/build-components.mjs", "--explain", "BC210"],
+    ["scripts/build-components.ts", "--explain", "BC210"],
     { encoding: "utf8" },
   )
   expect(known.status).toBe(0)
@@ -139,7 +139,7 @@ test("--explain prints a code's title and explanation, and fails on an unknown c
   expect(known.stdout).toContain(DIAGNOSTICS.BC210.sample!.astro.trimEnd())
   const unknown = spawnSync(
     "node",
-    ["scripts/build-components.mjs", "--explain", "BC999"],
+    ["scripts/build-components.ts", "--explain", "BC999"],
     { encoding: "utf8" },
   )
   expect(unknown.status).toBe(1)
@@ -148,7 +148,7 @@ test("--explain prints a code's title and explanation, and fails on an unknown c
 
 test.each(
   Object.entries(DIAGNOSTICS).flatMap(([code, diagnostic]) =>
-    "sample" in diagnostic ? [[code, diagnostic.sample] as const] : [],
+    diagnostic.sample ? [[code, diagnostic.sample] as const] : [],
   ),
 )("the sample of %s is refused with it", async (code, sample) => {
   const refusals = await refusalsOf(sample)
@@ -160,7 +160,7 @@ test.each(
 
 test("refusalsOf collects the refusals of the reader, each port, the types and the Nunjucks macro", async () => {
   const { sample } = DIAGNOSTICS.BC504
-  expect((await refusalsOf(sample)).map((refusal) => refusal.code)).toEqual([
+  expect((await refusalsOf(sample!)).map((refusal) => refusal.code)).toEqual([
     "BC504",
     "BC706",
   ])
@@ -173,7 +173,9 @@ test("refusalsOf collects the refusals of the reader, each port, the types and t
     ).map((refusal) => refusal.code),
   ).toEqual(["BC601", "BC706"])
   expect(
-    (await refusalsOf(DIAGNOSTICS.BC603.sample)).map((refusal) => refusal.code),
+    (await refusalsOf(DIAGNOSTICS.BC603.sample!)).map(
+      (refusal) => refusal.code,
+    ),
   ).toEqual(["BC603", "BC606", "BC706"])
   expect(
     (

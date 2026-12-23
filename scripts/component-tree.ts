@@ -108,3 +108,5 @@ export type AnalysedElement = TreeElement<CodeFacts>
 export type AnalysedIf = TreeIf<CodeFacts>
 
 export type AnalysedNode = TreeNode<CodeFacts>
+
+export type AnalysedSlot = TreeSlot<CodeFacts>

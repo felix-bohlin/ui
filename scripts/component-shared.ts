@@ -74,7 +74,7 @@ export const unsupported = (
   where: Place,
   what: string,
   hint?: string,
-  compiler = "scripts/build-components.mjs",
+  compiler = "scripts/build-components.ts",
 ): Refusal => {
   if (!(code in DIAGNOSTICS)) {
     throw new Error(
@@ -88,7 +88,7 @@ export const unsupported = (
   const place = line === undefined ? file : `${file}:${line}:${column}`
   return Object.assign(
     new Error(
-      `${place} uses ${what}, which ${compiler} can't compile: ${hint ?? "support the construct in scripts/build-components.mjs, or list the file in scripts/hand-written-components.json with the reason"} [${code}]`,
+      `${place} uses ${what}, which ${compiler} can't compile: ${hint ?? "support the construct in scripts/build-components.ts, or list the file in scripts/hand-written-components.json with the reason"} [${code}]`,
     ),
     { code, file, ...(line !== undefined && { column, line }) },
   )

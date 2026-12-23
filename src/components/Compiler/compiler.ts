@@ -5,8 +5,8 @@ const fromRepo = (file: string) => import(pathToFileURL(resolve(file)).href)
 
 export const compiler = async () =>
   (await fromRepo(
-    "scripts/build-components.mjs",
-  )) as typeof import("../../../scripts/build-components.mjs")
+    "scripts/build-components.ts",
+  )) as typeof import("../../../scripts/build-components.ts")
 
 export const meaning = async () =>
   (await fromRepo(

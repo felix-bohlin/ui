@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { expect, test } from "vitest"
 import { FRAMEWORKS as BUILT } from "../../packages/opui/scripts/build-frameworks.mjs"
-import { EMITTERS, PORTS, TYPE_FILES } from "../../scripts/build-components.mjs"
+import { EMITTERS, PORTS, TYPE_FILES } from "../../scripts/build-components.ts"
 import { frameworks as syntax } from "../../src/component-api/frameworks"
 import {
   EXAMPLE_EXTENSIONS,
@@ -134,11 +134,11 @@ const problemsOf = (
           ...missing(
             facts.ports[id] === `.${extension}` &&
               facts.typeFiles[id] === types,
-            `PORTS and TYPE_FILES in scripts/build-components.mjs must map ${id} to .${extension} and ${types}`,
+            `PORTS and TYPE_FILES in scripts/build-components.ts must map ${id} to .${extension} and ${types}`,
           ),
           ...missing(
             facts.emitters.includes(id),
-            `EMITTERS in scripts/build-components.mjs has no ${id}: write scripts/component-${id}.mjs and add its emitter, so pnpm build-components compiles the ${label} files`,
+            `EMITTERS in scripts/build-components.ts has no ${id}: write scripts/component-${id}.ts and add its emitter, so pnpm build-components compiles the ${label} files`,
           ),
           ...missing(
             facts.built.includes(id),

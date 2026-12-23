@@ -4,7 +4,7 @@ import { fileProblems } from "../../scripts/check-file.mjs"
 import {
   astroSourceOf as compiledFrom,
   isNunjucksLibrary,
-} from "../../scripts/build-components.mjs"
+} from "../../scripts/build-components.ts"
 import { astroSourceOf } from "../../scripts/example-targets.mjs"
 import { load, workingTree } from "../../scripts/ledgers.ts"
 import { input, project, suites, vitest } from "./checks.mjs"

@@ -10,6 +10,7 @@ import {
   DIAGNOSTICS,
   diagnosticProblems,
   explain,
+  type RefusalCode,
 } from "../../scripts/component-diagnostics.ts"
 import { at, unsupported } from "../../scripts/component-shared.ts"
 
@@ -69,7 +70,9 @@ test("unsupported() ends its message with the code and refuses an unlisted one",
   expect(error.message).toMatch(
     /^a\.astro uses the expression \{x\}, .* \[BC202\]$/,
   )
-  expect(() => unsupported("BC999", "a.astro", "x")).toThrow(
+  expect(() =>
+    unsupported("BC999" as string as RefusalCode, "a.astro", "x"),
+  ).toThrow(
     "unsupported() takes a code from scripts/component-diagnostics.ts, not BC999",
   )
 })

@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url"
 import type { Node as AstroNode } from "@astrojs/compiler/types"
 import ts from "typescript"
-import { DIAGNOSTICS } from "./component-diagnostics.ts"
+import { DIAGNOSTICS, type RefusalCode } from "./component-diagnostics.ts"
 import type {
   Position,
   TreeAttribute,
@@ -70,7 +70,7 @@ export const isRefusal = (error: unknown): error is Refusal =>
   error instanceof Error && "code" in error && !!error.code
 
 export const unsupported = (
-  code: string,
+  code: RefusalCode,
   where: Place,
   what: string,
   hint?: string,

@@ -46,7 +46,7 @@ const modelApi = (prop: string, selector: string) => ({
   parts: [{ description: "", model: true, selector }],
 })
 
-export const DIAGNOSTICS: Record<string, Diagnostic> = {
+const diagnosticsByCode = {
   BC101: {
     title: "An import the ports have no counterpart for",
     explain:
@@ -594,7 +594,13 @@ export const DIAGNOSTICS: Record<string, Diagnostic> = {
       file: TABS_FILE,
     },
   },
-}
+} satisfies Record<string, Diagnostic>
+
+export type RefusalCode = keyof typeof diagnosticsByCode
+
+export const DIAGNOSTICS: Record<RefusalCode, Diagnostic> = diagnosticsByCode
+
+const isRefusalCode = (code: string): code is RefusalCode => code in DIAGNOSTICS
 
 const sampleText = ({ api, astro, file = SAMPLE_FILE, types }: Sample) => {
   const folder = file.slice(0, file.lastIndexOf("/") + 1)
@@ -615,10 +621,10 @@ const sampleText = ({ api, astro, file = SAMPLE_FILE, types }: Sample) => {
 }
 
 export const explain = (code: string) => {
-  const diagnostic = DIAGNOSTICS[code]
-  if (!diagnostic) {
+  if (!isRefusalCode(code)) {
     return `${code} is no build-components code. The codes are ${Object.keys(DIAGNOSTICS).join(", ")}.`
   }
+  const diagnostic = DIAGNOSTICS[code]
   return [
     `${code}: ${diagnostic.title}`,
     diagnostic.explain,

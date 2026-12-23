@@ -17,7 +17,8 @@ import {
   renderedText as jsxRenderedText,
   SPACE as JSX_SPACE,
   sourceText as jsxSourceText,
-} from "../../scripts/print-jsx.mjs"
+} from "../../scripts/print-jsx.ts"
+import type { PropTable } from "../../scripts/example-react-props.ts"
 import {
   svelteRender,
   templatePrinter,
@@ -144,13 +145,15 @@ describe("the JSX printer", () => {
       emptyElements: "components",
       other: () => "",
       props: (node: ElementNode) => ({
-        attributes: node.attributes.map((item) =>
-          jsxAttributeCode(
-            dialect,
-            { item, name: item.name, where: `<${node.tag}>` },
-            { policy: "keep", refuse },
+        attributes: node.attributes
+          .filter((item) => item.name !== undefined)
+          .map((item) =>
+            jsxAttributeCode(
+              dialect,
+              { item, name: item.name, where: `<${node.tag}>` },
+              { policy: "keep", refuse },
+            ),
           ),
-        ),
       }),
       refuse,
       text: jsxSourceText,
@@ -262,11 +265,7 @@ describe("the JSX printer", () => {
   })
 
   test("a static value takes the quote it doesn't contain, or a string expression, and the types decide the rest under the refuse policy", () => {
-    const value = (
-      dialect: typeof react,
-      item: Attribute,
-      table?: Map<string, Set<string>>,
-    ) =>
+    const value = (dialect: typeof react, item: Attribute, table?: PropTable) =>
       written(
         jsxAttributeCode(
           dialect,

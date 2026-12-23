@@ -5,8 +5,8 @@ import {
   PRESERVED_TAGS,
   sourceFileOf,
   unwrap,
-} from "./component-shared.mjs"
-import { baseCssRules, parseDisplay, UA_CSS } from "./example-display.mjs"
+} from "./component-shared.ts"
+import { baseCssRules, parseDisplay, UA_CSS } from "./example-display.ts"
 
 const BLOCK_TAGS = new Set(
   [...UA_CSS.matchAll(/^([^{@]+)\{\s*display:\s*([^;}]+)\}/gm)].flatMap(

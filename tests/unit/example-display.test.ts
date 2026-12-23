@@ -6,8 +6,8 @@ import {
   parseSelectorList,
   renderedText,
   specificityOf,
-} from "../../scripts/example-display.mjs"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+} from "../../scripts/example-display.ts"
+import { parseHtml } from "../../scripts/html-tokens.ts"
 
 const elements = (nodes: ReturnType<typeof parseHtml>): any[] =>
   nodes.flatMap((node) =>

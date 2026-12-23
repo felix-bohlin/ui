@@ -1,6 +1,6 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { reactAttributeName } from "./example-react-props.mjs"
+import { reactAttributeName } from "./example-react-props.ts"
 import {
   componentImport,
   contextLines,
@@ -41,8 +41,8 @@ import {
   isIdentifierName,
   sourceFileOf,
   unsupported,
-} from "./component-shared.mjs"
-import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.mjs"
+} from "./component-shared.ts"
+import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.ts"
 
 const REACT = JSX_DIALECTS.react
 

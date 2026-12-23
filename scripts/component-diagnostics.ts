@@ -1,10 +1,30 @@
+import type { ComponentApi } from "../src/component-api/types.ts"
+
+type SampleApi = Pick<ComponentApi, "component" | "options" | "parts"> & {
+  model: NonNullable<ComponentApi["model"]>
+}
+
+export type Sample = {
+  api?: SampleApi
+  astro: string
+  file?: string
+  types?: { astro: string; base: string }
+}
+
+type Diagnostic = {
+  explain: string
+  guards?: string
+  sample?: Sample
+  title: string
+}
+
 export const SAMPLE_FILE = "packages/opui/components/Sample/Sample.astro"
 
 const TABS_FILE = "packages/opui/components/Tabs/Sample.astro"
 
 const PROPS = 'import type { Props } from "./types.astro"\n'
 
-const component = (frontmatter, template) =>
+const component = (frontmatter: string, template: string) =>
   `---\n${frontmatter}---\n\n${template}\n`
 
 const BASE = 'export type Props = {\n  tone?: "info" | "warning"\n}\n'
@@ -19,14 +39,14 @@ const WRAPPER = component(
   '<div class:list={["ui-sample", tone && `ui-${tone}`, className]} {...rest}>\n  <slot />\n</div>',
 )
 
-const modelApi = (prop, selector) => ({
+const modelApi = (prop: string, selector: string) => ({
   component: "Sample",
   model: { description: "", prop, type: "string" },
   options: [],
   parts: [{ description: "", model: true, selector }],
 })
 
-export const DIAGNOSTICS = {
+export const DIAGNOSTICS: Record<string, Diagnostic> = {
   BC101: {
     title: "An import the ports have no counterpart for",
     explain:
@@ -565,7 +585,7 @@ export const DIAGNOSTICS = {
   BC706: {
     title: "A props type the Nunjucks prototype can't read",
     explain:
-      "The Nunjucks prototype reads the kinds of a component's props from the type its `.astro` file imports from `./types.astro`, through the TypeScript checker (`astroPropsOf` in `scripts/example-react-props.mjs`). It decides with them where a value prints through `| opuiText` and compares with `==`, and `opuiRest` warns with them about unknown props. Export the imported type from the folder's `types.astro.ts`, as a type alias or a re-export.",
+      "The Nunjucks prototype reads the kinds of a component's props from the type its `.astro` file imports from `./types.astro`, through the TypeScript checker (`astroPropsOf` in `scripts/example-react-props.ts`). It decides with them where a value prints through `| opuiText` and compares with `==`, and `opuiRest` warns with them about unknown props. Export the imported type from the folder's `types.astro.ts`, as a type alias or a re-export.",
     sample: {
       astro: component(
         'import type { SampleProps } from "./types.astro"\n\nconst { value, ...rest } = Astro.props\n',
@@ -576,7 +596,7 @@ export const DIAGNOSTICS = {
   },
 }
 
-const sampleText = ({ api, astro, file = SAMPLE_FILE, types }) => {
+const sampleText = ({ api, astro, file = SAMPLE_FILE, types }: Sample) => {
   const folder = file.slice(0, file.lastIndexOf("/") + 1)
   return [
     `For example, ${file}${api ? `, whose api.ts declares the ${api.model.prop} model` : ""}:`,
@@ -594,7 +614,7 @@ const sampleText = ({ api, astro, file = SAMPLE_FILE, types }) => {
     .join("\n\n")
 }
 
-export const explain = (code) => {
+export const explain = (code: string) => {
   const diagnostic = DIAGNOSTICS[code]
   if (!diagnostic) {
     return `${code} is no build-components code. The codes are ${Object.keys(DIAGNOSTICS).join(", ")}.`
@@ -608,7 +628,10 @@ export const explain = (code) => {
   ].join("\n\n")
 }
 
-export const diagnosticProblems = (sources, diagnostics = DIAGNOSTICS) => {
+export const diagnosticProblems = (
+  sources: Record<string, string>,
+  diagnostics = DIAGNOSTICS,
+) => {
   const used = new Set()
   const problems = Object.entries(sources).flatMap(([file, source]) =>
     [...source.matchAll(/\bunsupported\(\s*([^,\s)]+)/g)].flatMap(
@@ -617,14 +640,14 @@ export const diagnosticProblems = (sources, diagnostics = DIAGNOSTICS) => {
         const code = /^"(BC\d{3})"$/.exec(argument)?.[1]
         if (!code) {
           return [
-            `${file}:${line} calls unsupported() without a code: pass a code from scripts/component-diagnostics.mjs first`,
+            `${file}:${line} calls unsupported() without a code: pass a code from scripts/component-diagnostics.ts first`,
           ]
         }
         used.add(code)
         return code in DIAGNOSTICS
           ? []
           : [
-              `${file}:${line} uses ${code}, which scripts/component-diagnostics.mjs doesn't list`,
+              `${file}:${line} uses ${code}, which scripts/component-diagnostics.ts doesn't list`,
             ]
       },
     ),
@@ -636,16 +659,16 @@ export const diagnosticProblems = (sources, diagnostics = DIAGNOSTICS) => {
       .filter(([, diagnostic]) => !diagnostic.sample === !diagnostic.guards)
       .map(
         ([code]) =>
-          `${code} in scripts/component-diagnostics.mjs needs a sample the compiler refuses with it, or, when no source reaches it, the table it guards`,
+          `${code} in scripts/component-diagnostics.ts needs a sample the compiler refuses with it, or, when no source reaches it, the table it guards`,
       ),
     ...(codes.every((code, index) => !index || codes[index - 1] < code)
       ? []
-      : ["scripts/component-diagnostics.mjs lists its codes out of order"]),
+      : ["scripts/component-diagnostics.ts lists its codes out of order"]),
     ...codes
       .filter((code) => !used.has(code))
       .map(
         (code) =>
-          `${code} in scripts/component-diagnostics.mjs is never thrown: remove it`,
+          `${code} in scripts/component-diagnostics.ts is never thrown: remove it`,
       ),
   ]
 }

@@ -6,7 +6,7 @@ import type { Component as SvelteComponent } from "svelte"
 import type { Component as VueComponent } from "vue"
 import { beforeAll, describe, expect, test, vi } from "vitest"
 import { readExample } from "../../scripts/build-examples.mjs"
-import { parseHtml, serialize } from "../../scripts/html-tokens.mjs"
+import { parseHtml, serialize } from "../../scripts/html-tokens.ts"
 import {
   DEFAULT_FRAMEWORK,
   exampleExtension,

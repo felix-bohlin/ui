@@ -1,5 +1,5 @@
 import ts from "typescript"
-import { identifierCounts, sourceFileOf, unwrap } from "./component-shared.mjs"
+import { identifierCounts, sourceFileOf, unwrap } from "./component-shared.ts"
 
 export const keyOf = (node) => {
   const inner = unwrap(node)

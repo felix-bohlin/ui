@@ -99,7 +99,7 @@ export const commandsFor = (files, generatorOf) =>
 export const classifier = async (cwd = root) => {
   const components = await import("./build-components.mjs")
   const examples = await import("./example-targets.mjs")
-  const { load, workingTree } = await import("./ledgers.mjs")
+  const { load, workingTree } = await import("./ledgers.ts")
   const exists = (path) => existsSync(join(cwd, path))
   const handWritten = load(
     "scripts/hand-written-components.json",

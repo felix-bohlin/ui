@@ -33,7 +33,7 @@ import {
   onlyClass,
   propKey,
   unsupported,
-} from "./component-shared.mjs"
+} from "./component-shared.ts"
 import { svelteRender, templatePrinter } from "./print-template.ts"
 
 const CONTENT = named("../content.svelte", "content")

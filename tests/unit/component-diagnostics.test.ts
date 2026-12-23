@@ -10,8 +10,8 @@ import {
   DIAGNOSTICS,
   diagnosticProblems,
   explain,
-} from "../../scripts/component-diagnostics.mjs"
-import { at, unsupported } from "../../scripts/component-shared.mjs"
+} from "../../scripts/component-diagnostics.ts"
+import { at, unsupported } from "../../scripts/component-shared.ts"
 
 const compilerSources = () =>
   Object.fromEntries(
@@ -20,8 +20,8 @@ const compilerSources = () =>
       ...readdirSync("scripts")
         .filter(
           (file) =>
-            /^component-.+\.mjs$/.test(file) &&
-            file !== "component-diagnostics.mjs",
+            /^component-.+\.(?:mjs|ts)$/.test(file) &&
+            file !== "component-diagnostics.ts",
         )
         .map((file) => `scripts/${file}`),
     ]
@@ -47,18 +47,18 @@ test("diagnosticProblems flags a call without a code, an unlisted code, an unuse
       "a.mjs": `${thrown}\nthrow unsupported(file, "y")\nthrow unsupported(\n  "BC999",\n  file,\n)`,
     }),
   ).toEqual([
-    `a.mjs:${codes.length + 1} calls unsupported() without a code: pass a code from scripts/component-diagnostics.mjs first`,
-    `a.mjs:${codes.length + 3} uses BC999, which scripts/component-diagnostics.mjs doesn't list`,
+    `a.mjs:${codes.length + 1} calls unsupported() without a code: pass a code from scripts/component-diagnostics.ts first`,
+    `a.mjs:${codes.length + 3} uses BC999, which scripts/component-diagnostics.ts doesn't list`,
   ])
   expect(diagnosticProblems({ "a.mjs": "" })).toContain(
-    "BC101 in scripts/component-diagnostics.mjs is never thrown: remove it",
+    "BC101 in scripts/component-diagnostics.ts is never thrown: remove it",
   )
   expect(
     diagnosticProblems({ "a.mjs": 'throw unsupported("BC101", file, "x")' }, {
       BC101: { explain: "", title: "" },
     } as unknown as typeof DIAGNOSTICS),
   ).toEqual([
-    "BC101 in scripts/component-diagnostics.mjs needs a sample the compiler refuses with it, or, when no source reaches it, the table it guards",
+    "BC101 in scripts/component-diagnostics.ts needs a sample the compiler refuses with it, or, when no source reaches it, the table it guards",
   ])
   expect(codes).toEqual(codes.toSorted())
 })
@@ -70,7 +70,7 @@ test("unsupported() ends its message with the code and refuses an unlisted one",
     /^a\.astro uses the expression \{x\}, .* \[BC202\]$/,
   )
   expect(() => unsupported("BC999", "a.astro", "x")).toThrow(
-    "unsupported() takes a code from scripts/component-diagnostics.mjs, not BC999",
+    "unsupported() takes a code from scripts/component-diagnostics.ts, not BC999",
   )
 })
 
@@ -136,7 +136,7 @@ test("--explain prints a code's title and explanation, and fails on an unknown c
   expect(known.status).toBe(0)
   expect(known.stdout).toBe(`${explain("BC210")}\n`)
   expect(known.stdout).toContain(DIAGNOSTICS.BC210.title)
-  expect(known.stdout).toContain(DIAGNOSTICS.BC210.sample.astro.trimEnd())
+  expect(known.stdout).toContain(DIAGNOSTICS.BC210.sample!.astro.trimEnd())
   const unknown = spawnSync(
     "node",
     ["scripts/build-components.mjs", "--explain", "BC999"],
@@ -154,7 +154,7 @@ test.each(
   const refusals = await refusalsOf(sample)
   expect(
     refusals.map((refusal) => refusal.code),
-    `the sample of ${code} in scripts/component-diagnostics.mjs must be refused with ${code}`,
+    `the sample of ${code} in scripts/component-diagnostics.ts must be refused with ${code}`,
   ).toContain(code)
 })
 
@@ -167,8 +167,8 @@ test("refusalsOf collects the refusals of the reader, each port, the types and t
   expect(
     (
       await refusalsOf({
-        astro: DIAGNOSTICS.BC601.sample.astro,
-        types: DIAGNOSTICS.BC601.sample.types,
+        astro: DIAGNOSTICS.BC601.sample!.astro,
+        types: DIAGNOSTICS.BC601.sample!.types,
       })
     ).map((refusal) => refusal.code),
   ).toEqual(["BC601", "BC706"])

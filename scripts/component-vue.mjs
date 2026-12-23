@@ -4,7 +4,7 @@ import {
   reactKinds,
   reactPropsOf,
   resolveReactProp,
-} from "./example-react-props.mjs"
+} from "./example-react-props.ts"
 import {
   chosenSpreadCode,
   componentImport,
@@ -54,7 +54,7 @@ import {
   staticClass,
   unsupported,
   withoutClassEntry,
-} from "./component-shared.mjs"
+} from "./component-shared.ts"
 import { vueAttributeList } from "./component-vue-attributes.mjs"
 import {
   templatePrinter,

@@ -4,7 +4,7 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "parse5"
 import { scanStylesheet } from "../packages/opui/bin/stylesheet.mjs"
-import { formatCode } from "./format.mjs"
+import { formatCode } from "./format.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const opuiDir = join(root, "packages/opui")

@@ -1,4 +1,4 @@
-import { stale } from "../../scripts/ledgers.mjs"
+import { stale } from "../../scripts/ledgers.ts"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, test } from "vitest"

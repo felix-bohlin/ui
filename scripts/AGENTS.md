@@ -8,13 +8,13 @@ Each module owns one invariant, and one test enforces it.
 
 ### Shared
 
-- `scripts/html-tokens.mjs`: the source-faithful HTML parser on parse5's tokenizer (`parseHtml`, `serialize`). `tests/unit/html-tokens.test.ts`.
-- `scripts/example-display.mjs`: the display model, which decides which whitespace renders from the UA defaults and the repo's CSS. `tests/unit/example-display.test.ts`, `tests/e2e/example-display.spec.ts`.
-- `scripts/example-encoders.mjs`: one encoder per target context (`htmlText`, `jsxText` and the rest). The printers write every static value with them. `tests/unit/example-encoders.test.ts`.
+- `scripts/html-tokens.ts`: the source-faithful HTML parser on parse5's tokenizer (`parseHtml`, `serialize`). `tests/unit/html-tokens.test.ts`.
+- `scripts/example-display.ts`: the display model, which decides which whitespace renders from the UA defaults and the repo's CSS. `tests/unit/example-display.test.ts`, `tests/e2e/example-display.spec.ts`.
+- `scripts/example-encoders.ts`: one encoder per target context (`htmlText`, `jsxText` and the rest). The printers write every static value with them. `tests/unit/example-encoders.test.ts`.
 - `scripts/markup-nodes.ts`: the node vocabulary both generators and the printers share (`MarkupNode`), `attributeNode` and `selfCloses`, the one close rule. `tests/unit/markup-printers.test.ts`.
-- `scripts/print-jsx.mjs`, `scripts/print-template.ts`: the printers both generators print through. `jsxPrinter` walks the tree for React and Solid, and `JSX_DIALECTS` holds every difference between them. `templatePrinter` walks it for Svelte and Vue, the examples with their rendered text and the ports with the source text: it decides the whitespace, the Vue clauses and templates, the slot outlets and fills and the loops, and hooks give it each caller's attributes, rewrite, loop scope and the nodes only a caller knows. Svelte wraps a `<progress>` with a bound `value` in `{#key value == null}`, since Svelte can't take the value off to make it indeterminate again. Vue writes the static `value` of an input straight in a component's slot as `:value.attr`, which hydration sets as an attribute, so a value typed before hydration stays. `tests/unit/markup-printers.test.ts`, `pnpm check-ports`, `pnpm check-examples`.
-- `scripts/example-react-props.mjs`: prop names and kinds from the React and Solid types (`propsOf`) and the Astro types (`astroPropsOf`, `helperReturnsOf`), and `typeDiagnostics` for generated React. `tests/unit/example-react-props.test.ts`.
-- `scripts/format.mjs`: `formatCode` and `formatStably`, which refuses code a second pass changes. Every script and test that formats goes through it. `tests/unit/component-formatting.test.ts`.
+- `scripts/print-jsx.ts`, `scripts/print-template.ts`: the printers both generators print through. `jsxPrinter` walks the tree for React and Solid, and `JSX_DIALECTS` holds every difference between them. `templatePrinter` walks it for Svelte and Vue, the examples with their rendered text and the ports with the source text: it decides the whitespace, the Vue clauses and templates, the slot outlets and fills and the loops, and hooks give it each caller's attributes, rewrite, loop scope and the nodes only a caller knows. Svelte wraps a `<progress>` with a bound `value` in `{#key value == null}`, since Svelte can't take the value off to make it indeterminate again. Vue writes the static `value` of an input straight in a component's slot as `:value.attr`, which hydration sets as an attribute, so a value typed before hydration stays. `tests/unit/markup-printers.test.ts`, `pnpm check-ports`, `pnpm check-examples`.
+- `scripts/example-react-props.ts`: prop names and kinds from the React and Solid types (`propsOf`) and the Astro types (`astroPropsOf`, `helperReturnsOf`), and `typeDiagnostics` for generated React. `tests/unit/example-react-props.test.ts`.
+- `scripts/format.ts`: `formatCode` and `formatStably`, which refuses code a second pass changes. Every script and test that formats goes through it. `tests/unit/component-formatting.test.ts`.
 
 ### Example generator
 
@@ -27,9 +27,10 @@ Each module owns one invariant, and one test enforces it.
 ### Component compiler
 
 - `scripts/build-components.mjs`: the entry. `compileComponent` compiles one file, `generate()` every folder, `refusalsOf` lists a source's refusals, and the CLI takes `--check`, `--explain`, `--only` and `--report`. `tests/unit/build-components.test.ts`, `pnpm check-ports`.
-- `scripts/component-shared.mjs`: `unsupported()`, `at()`, `declarationAt()` and the TypeScript helpers. `tests/unit/build-components.test.ts`.
-- `scripts/component-diagnostics.mjs`: `DIAGNOSTICS`, each refusal code with its explanation and sample. `tests/unit/component-diagnostics.test.ts`.
+- `scripts/component-shared.ts`: `unsupported()`, `at()`, `declarationAt()` and the TypeScript helpers. `tests/unit/build-components.test.ts`.
+- `scripts/component-diagnostics.ts`: `DIAGNOSTICS`, each refusal code with its explanation and sample. `tests/unit/component-diagnostics.test.ts`.
 - `scripts/component-reader.mjs`: `readComponent`, the frontmatter, the template tree and the `model` kind from `api.ts`. Anything outside the grammar is refused. Every node of the tree but text, and every prop, const and context provide, keeps the `position` of its source. `tests/unit/build-components.test.ts`.
+- `scripts/component-tree.ts`: the types of the template tree, whose nodes carry the facts `analyse` adds. `pnpm typecheck`.
 - `scripts/component-meaning.mjs`: `meaningOf`, what a component means, read once for its ports, its type files and its Nunjucks macro: the reader's tree and facts, and its type facts, or the refusal they hit, kept as a value that `need` throws for the ports. `tests/unit/build-components.test.ts`, `tests/unit/component-diagnostics.test.ts`.
 - `scripts/component-analysis.mjs`: `analyse`, the facts every emitter reads, worked out once: what each value reads, whether it reads a slot, has to be tracked or is new on every render, its shape (the functions it calls, the names it passes them, an arrow's head and body), static tags and custom-element roots. An emitter reads these facts, never the code's text. `tests/unit/component-analysis.test.ts`.
 - `scripts/component-layout.mjs`: `shapeWhitespace`, which template whitespace a port keeps. Whitespace goes only where no CSS can make it render. `tests/unit/build-components.test.ts`, `tests/unit/parity.test.ts`.
@@ -54,7 +55,7 @@ A workaround for a dependency bug comes with its repro in `tests/unit/tooling-bu
 
 ## Adding support for a construct
 
-- Reject first: throw `unsupported()` with the fix, then make it work. In the component compiler it takes a code from `scripts/component-diagnostics.mjs` first: reuse the code of the same kind of refusal, or add one with its explanation and a sample. Pass the file as `at(file, node.position)` where the construct's node is at hand, or `declarationAt(component, name)` for a prop or const, so the refusal names its line and column. `tests/unit/component-diagnostics.test.ts` checks the place of each code it lists.
+- Reject first: throw `unsupported()` with the fix, then make it work. In the component compiler it takes a code from `scripts/component-diagnostics.ts` first: reuse the code of the same kind of refusal, or add one with its explanation and a sample. Pass the file as `at(file, node.position)` where the construct's node is at hand, or `declarationAt(component, name)` for a prop or const, so the refusal names its line and column. `tests/unit/component-diagnostics.test.ts` checks the place of each code it lists.
 - A new rule gets its line in the root `AGENTS.md` Testing section.
 - A list that could be derived (React's value-holding components, the input types React fixes, the custom element tags) is derived in a test, not maintained by hand.
 - Run `pnpm build-components` and `pnpm build-examples` and commit what they regenerate.

@@ -50,8 +50,8 @@ import {
   onlyClass,
   sourceFileOf,
   unsupported,
-} from "./component-shared.mjs"
-import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.mjs"
+} from "./component-shared.ts"
+import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.ts"
 
 const SOLID = JSX_DIALECTS.solid
 

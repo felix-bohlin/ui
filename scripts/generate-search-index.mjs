@@ -9,7 +9,7 @@ import { posts } from "../src/utils/blog-posts.ts"
 import { conditionalSlot, FRAMEWORKS, hrefFor } from "../src/utils/framework.js"
 import { SEARCH_CATEGORIES } from "../src/utils/search-categories.js"
 import { loadCatalog } from "./catalog.mjs"
-import { VOID_ELEMENTS } from "./html-tokens.mjs"
+import { VOID_ELEMENTS } from "./html-tokens.ts"
 
 /** @typedef {import("../src/utils/search-categories.js").SearchItem} SearchItem */
 

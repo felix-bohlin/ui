@@ -48,8 +48,8 @@ import {
   sourceFileOf,
   unsupported,
   unwrap,
-} from "./component-shared.mjs"
-import { astroPropsOf, helperReturnsOf } from "./example-react-props.mjs"
+} from "./component-shared.ts"
+import { astroPropsOf, helperReturnsOf } from "./example-react-props.ts"
 import {
   block,
   glue,
@@ -62,7 +62,7 @@ import {
 import {
   BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES,
   VOID_ELEMENTS,
-} from "./html-tokens.mjs"
+} from "./html-tokens.ts"
 
 const componentsDir = join(root, "packages/opui/components")
 

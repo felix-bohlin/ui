@@ -1,4 +1,4 @@
-import { load, stale } from "../../scripts/ledgers.mjs"
+import { load, stale } from "../../scripts/ledgers.ts"
 import { existsSync, readFileSync } from "node:fs"
 import { beforeAll, describe, expect, test } from "vitest"
 import {
@@ -29,8 +29,9 @@ import {
   elementsIn,
   isArrayType,
   unionMembers,
-} from "../../scripts/component-shared.mjs"
-import { formatCode } from "../../scripts/format.mjs"
+} from "../../scripts/component-shared.ts"
+import type { TreeElement } from "../../scripts/component-tree.ts"
+import { formatCode } from "../../scripts/format.ts"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
 
 const sampleFile = (name = "Sample") =>
@@ -3023,7 +3024,7 @@ describe("model kinds", () => {
     rewrite: (code: string) => code,
   }
 
-  type Node = { tag: string }
+  type Node = TreeElement
 
   type Shape = {
     attributes: (
@@ -3063,7 +3064,7 @@ describe("model kinds", () => {
     >
 
   const contractOf = (shape: Shape, tree: Node[]) => {
-    const parts = elementsIn(tree).flatMap((node: Node) => {
+    const parts = elementsIn(tree).flatMap((node) => {
       const added = shape.attributes(node, port)
       return [
         ...[added.bound ?? []].flat().flatMap(({ attributes }) => attributes),
@@ -3072,7 +3073,7 @@ describe("model kinds", () => {
         ...added.rest,
       ]
     })
-    const attributes = elementsIn(tree).flatMap((node: Node) => {
+    const attributes = elementsIn(tree).flatMap((node) => {
       const added = shape.attributes(node, port)
       const parts = [
         ...[added.bound ?? []]

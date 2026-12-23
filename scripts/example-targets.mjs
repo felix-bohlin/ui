@@ -1,4 +1,4 @@
-import { load } from "./ledgers.mjs"
+import { load } from "./ledgers.ts"
 import {
   exampleExtension,
   extensionPattern,

@@ -18,7 +18,7 @@ import {
 } from "../../scripts/component-nunjucks-layout.mjs"
 import { compileNunjucks, keptNone } from "../../scripts/component-nunjucks.mjs"
 import { readComponent } from "../../scripts/component-reader.mjs"
-import { astroPropsOf } from "../../scripts/example-react-props.mjs"
+import { astroPropsOf } from "../../scripts/example-react-props.ts"
 import { configure } from "../../packages/opui/nunjucks/index"
 
 const key = (code: string) => keyOfCode(code)

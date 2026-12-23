@@ -15,7 +15,7 @@ import {
 } from "../src/utils/framework.js"
 import { BARREL_TYPES, barrelExports } from "../src/utils/package-source.js"
 import { loadCatalog } from "./catalog.mjs"
-import { SOLID_PRAGMA } from "./component-shared.mjs"
+import { SOLID_PRAGMA } from "./component-shared.ts"
 import { byAttributeName } from "./example-targets.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))

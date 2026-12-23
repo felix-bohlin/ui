@@ -25,8 +25,8 @@ import {
   spreads,
   unsupported,
   unwrap,
-} from "./component-shared.mjs"
-import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "./html-tokens.mjs"
+} from "./component-shared.ts"
+import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "./html-tokens.ts"
 import { attributeNode } from "./markup-nodes.ts"
 
 const apiDir = join(root, "src/component-api")

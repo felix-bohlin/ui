@@ -6,8 +6,8 @@ import { createRenderer } from "../../scripts/build-examples.mjs"
 import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.mjs"
 import { LIMIT } from "../../scripts/component-nunjucks-layout.mjs"
 import { readComponent } from "../../scripts/component-reader.mjs"
-import { formatCode } from "../../scripts/format.mjs"
-import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "../../scripts/html-tokens.mjs"
+import { formatCode } from "../../scripts/format.ts"
+import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "../../scripts/html-tokens.ts"
 import {
   compileNunjucks,
   compileNunjucksComponent,

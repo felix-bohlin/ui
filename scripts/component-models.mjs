@@ -21,7 +21,7 @@ import {
   unionMembers,
   unsupported,
   unwrap,
-} from "./component-shared.mjs"
+} from "./component-shared.ts"
 
 export const isCheckedAttribute = (entry) =>
   entry.kind === "expression" && entry.name === "checked"

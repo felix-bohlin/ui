@@ -1,7 +1,7 @@
 ---
 import { posix } from "node:path"
 import ciSource from "../../../.github/workflows/ci.yml?raw"
-import { inMemory, LEDGERS, summary } from "../../../scripts/ledgers.mjs"
+import { inMemory, LEDGERS, summary } from "../../../scripts/ledgers.ts"
 
 const id = "ratchets"
 
@@ -98,7 +98,7 @@ const command = historyJob[1]
   <p class="ratchets-ci">
     The <code>history</code> job in <code>.github/workflows/ci.yml</code> runs
     <code>{command}</code> on every pull request, against the
-    {Object.keys(LEDGERS).length} lists in <code>scripts/ledgers.mjs</code>.
+    {Object.keys(LEDGERS).length} lists in <code>scripts/ledgers.ts</code>.
   </p>
 </div>
 

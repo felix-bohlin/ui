@@ -8,7 +8,7 @@ import {
   stale,
   summary,
   workingTree,
-} from "../../scripts/ledgers.mjs"
+} from "../../scripts/ledgers.ts"
 
 const A11Y = "tests/e2e/a11y-known-violations.json"
 const COVERAGE = "tests/unit/example-coverage-allowlist.json"
@@ -203,7 +203,7 @@ describe("stale", () => {
 
   test("refuses a file that isn't a ledger and a ledger without a stale-entry check", () => {
     expect(() => stale("package.json", [], source)).toThrow(
-      "package.json is not a ledger: add it to LEDGERS in scripts/ledgers.mjs",
+      "package.json is not a ledger: add it to LEDGERS in scripts/ledgers.ts",
     )
     expect(() => stale(CSS_VARS, [], source)).toThrow(
       `${CSS_VARS} has no stale-entry check`,

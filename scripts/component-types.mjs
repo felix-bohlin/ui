@@ -8,7 +8,7 @@ import {
   attributeValuesOf,
   propsOf,
   reactAttributeName,
-} from "./example-react-props.mjs"
+} from "./example-react-props.ts"
 import {
   at,
   byName,
@@ -20,7 +20,7 @@ import {
   sourceFileOf,
   unionMembers,
   unsupported,
-} from "./component-shared.mjs"
+} from "./component-shared.ts"
 
 const camelEvent = (event) => `on${event[0].toUpperCase()}${event.slice(1)}`
 

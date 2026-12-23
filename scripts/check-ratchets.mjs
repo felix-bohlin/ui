@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { atRef, growth, intended, LEDGERS, workingTree } from "./ledgers.mjs"
+import { atRef, growth, intended, LEDGERS, workingTree } from "./ledgers.ts"
 
 const TRAILER = "Ledger-Change"
 
@@ -60,7 +60,7 @@ const main = () => {
   }
 
   console.log(
-    `Checked the ${Object.keys(LEDGERS).length} ledgers in scripts/ledgers.mjs against ${base}.`,
+    `Checked the ${Object.keys(LEDGERS).length} ledgers in scripts/ledgers.ts against ${base}.`,
   )
 }
 

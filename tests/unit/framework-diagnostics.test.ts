@@ -1,4 +1,4 @@
-import { stale } from "../../scripts/ledgers.mjs"
+import { stale } from "../../scripts/ledgers.ts"
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { format, stripVTControlCharacters } from "node:util"

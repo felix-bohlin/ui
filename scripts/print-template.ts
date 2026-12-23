@@ -17,8 +17,8 @@ import {
   PRESERVED_TAGS,
   sourceFileOf,
   unwrap,
-} from "./component-shared.mjs"
-import { attributeText, markupAttribute } from "./example-encoders.mjs"
+} from "./component-shared.ts"
+import { attributeText, markupAttribute } from "./example-encoders.ts"
 import {
   atEdge,
   type Attribute,

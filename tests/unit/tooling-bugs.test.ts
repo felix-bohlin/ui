@@ -440,7 +440,7 @@ describe("tooling bugs the generator and the components work around", () => {
         ? select.childNodes.map((node) => node.nodeName)
         : [],
       fixed(
-        "scripts/html-tokens.mjs, where browserView and parse5View skip the children of a select",
+        "scripts/html-tokens.ts, where browserView and parse5View skip the children of a select",
       ),
     ).toEqual(["option"])
   })

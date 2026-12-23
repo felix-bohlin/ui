@@ -18,7 +18,7 @@ import {
   resolveReactProp,
   shapesOfSource,
   typeDiagnostics,
-} from "../../scripts/example-react-props.mjs"
+} from "../../scripts/example-react-props.ts"
 
 const sampleFile = "src/component-examples/sample/Example.astro"
 
@@ -88,7 +88,7 @@ describe("the React prop table", () => {
     const table = reactPropsOf(tag, component)!
     const resolved = resolveReactProp(table, name)
     expect(resolved).toBe(expected)
-    expect([...reactKinds(table, resolved)]).toContain(kind)
+    expect([...reactKinds(table, resolved!)]).toContain(kind)
   })
 
   test.each([

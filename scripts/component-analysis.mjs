@@ -1,7 +1,7 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import { importedNames } from "./component-emit.mjs"
-import { scanCode, sourceFileOf, unwrap } from "./component-shared.mjs"
+import { scanCode, sourceFileOf, unwrap } from "./component-shared.ts"
 
 const CUSTOM_TAG_LITERAL = /(["'`])[a-z][\w.]*-[\w.-]*\1/
 

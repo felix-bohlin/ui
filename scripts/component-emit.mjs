@@ -16,7 +16,7 @@ import {
   sourceFileOf,
   unsupported,
   unwrap,
-} from "./component-shared.mjs"
+} from "./component-shared.ts"
 
 const synthesize = (node) => {
   ts.setTextRange(node, { end: -1, pos: -1 })

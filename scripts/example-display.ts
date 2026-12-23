@@ -1,7 +1,79 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import postcss from "postcss"
+import postcss, { type AtRule, type ChildNode } from "postcss"
+import type { HtmlElement, HtmlNode, HtmlText } from "./html-tokens.ts"
+
+type Layout = { inner: string; outer: string }
+
+type Compound = Simple[]
+
+export type Steps = { combinator?: string; compound: Compound }[]
+
+type Nested = {
+  argument: Steps[]
+  name: "has" | "is" | "not" | "where"
+  type: "pseudo"
+}
+
+type Plain = { argument?: string; name: string; type: "pseudo" }
+
+type Simple =
+  | Nested
+  | Plain
+  | {
+      flag?: string
+      name: string
+      operator?: string
+      type: "attribute"
+      value?: string
+    }
+  | { element: HtmlElement; type: "anchor" }
+  | { name: string; type: "class" }
+  | { name: string; type: "id" }
+  | { name: string; type: "type" }
+
+type Generated = { content?: string; display?: string; position?: string }
+
+type Side = "after" | "before"
+
+type CssRule = { rank: number; selector: Steps[]; text: string } & (
+  | {
+      display?: string
+      generated?: undefined
+      pseudo?: undefined
+      whiteSpace?: string
+    }
+  | {
+      display?: undefined
+      generated: Generated
+      pseudo: Side
+      whiteSpace?: undefined
+    }
+)
+
+type Mark = "break" | "generated" | undefined
+
+type Box = Layout & {
+  after: Mark
+  before: Mark
+  shown: Layout
+  whiteSpace: string
+}
+
+type TextAtom = {
+  items?: boolean
+  kind: "text"
+  node: HtmlText
+  text: string
+  verbatim: boolean
+}
+
+type Atom = TextAtom | { kind: "atomic" | "break" }
+
+type Winner = { key: number[]; value: string }
+
+type Declared<Property extends string> = Partial<Record<Property, Winner>>
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const componentCssDir = join(root, "packages/opui/css/components")
@@ -56,9 +128,9 @@ export const SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 
 const OUTER = { block: "block", inline: "inline" }
 
-export const parseDisplay = (value) => {
+export const parseDisplay = (value: string) => {
   const keywords = value.trim().toLowerCase().split(/\s+/).join(" ")
-  const table = {
+  const table: Record<string, [outer: string, inner: string]> = {
     block: ["block", "flow"],
     "block flex": ["block", "flex"],
     "block flow": ["block", "flow"],
@@ -95,17 +167,17 @@ export const parseDisplay = (value) => {
   }
   if (!table[keywords]) {
     throw new Error(
-      `display: ${value}, which the display model in scripts/example-display.mjs doesn't know`,
+      `display: ${value}, which the display model in scripts/example-display.ts doesn't know`,
     )
   }
   const [outer, inner] = table[keywords]
   return { inner, outer }
 }
 
-export const preserves = (whiteSpace) =>
+export const preserves = (whiteSpace: string) =>
   /^(pre|pre-wrap|pre-line|break-spaces|preserve)/.test(whiteSpace)
 
-const balanced = (text, open) => {
+const balanced = (text: string, open: number) => {
   let depth = 0
   for (let index = open; index < text.length; index++) {
     if (text[index] === "(") depth++
@@ -120,9 +192,11 @@ const PSEUDO_ELEMENT = /::|:(after|before|first-letter|first-line|marker)\b/
 
 const GENERATED = /^(.*?)::?(after|before)$/s
 
+const GENERATED_PROPERTIES = ["content", "display", "position"] as const
+
 const PROPERTIES = ["content", "display", "position", "white-space"]
 
-const nest = (selectors, parents) =>
+const nest = (selectors: string[], parents: string[] | undefined) =>
   parents === undefined
     ? selectors
     : selectors.map((selector) =>
@@ -134,13 +208,16 @@ const nest = (selectors, parents) =>
 const layerOrder = () => {
   const statement = postcss
     .parse(readFileSync(layersFile, "utf8"))
-    .nodes.find((node) => node.type === "atrule" && node.name === "layer")
+    .nodes.find(
+      (node): node is AtRule => node.type === "atrule" && node.name === "layer",
+    )
+  if (!statement) throw new Error(`${layersFile} declares no layers`)
   return statement.params.split(",").map((name) => name.trim())
 }
 
 const COMBINATORS = new Set([" ", ">", "+", "~"])
 
-export const splitTopLevel = (text, separator) => {
+export const splitTopLevel = (text: string, separator: string) => {
   const parts = []
   let depth = 0
   let quote = ""
@@ -164,10 +241,10 @@ export const splitTopLevel = (text, separator) => {
 
 const IDENTIFIER = /^-?(?:[\w-]|\\.)+/
 
-const parseCompound = (text) => {
-  const simples = []
+const parseCompound = (text: string) => {
+  const simples: Compound = []
   let rest = text
-  const take = (pattern) => {
+  const take = (pattern: RegExp) => {
     const match = pattern.exec(rest)
     if (!match)
       throw new Error(`the selector ${text} has a part the matcher can't read`)
@@ -213,23 +290,28 @@ const parseCompound = (text) => {
       })
     } else if (sigil === ":") {
       const name = take(/^[\w-]+/).toLowerCase()
-      let argument
+      let argument: string | undefined
       if (rest.startsWith("(")) {
         argument = balanced(rest, 0)
         rest = rest.slice(argument.length + 2)
       }
-      simples.push({
-        argument:
-          name === "has"
-            ? splitTopLevel(argument, ",").map((part) =>
+      simples.push(
+        name === "has"
+          ? {
+              argument: splitTopLevel(argument ?? "", ",").map((part) =>
                 parseComplex(part, true),
-              )
-            : ["is", "not", "where"].includes(name)
-              ? parseSelectorList(argument)
-              : argument,
-        name,
-        type: "pseudo",
-      })
+              ),
+              name,
+              type: "pseudo",
+            }
+          : name === "is" || name === "not" || name === "where"
+            ? {
+                argument: parseSelectorList(argument ?? ""),
+                name,
+                type: "pseudo",
+              }
+            : { argument, name, type: "pseudo" },
+      )
     } else {
       throw new Error(`the selector ${text} has a part the matcher can't read`)
     }
@@ -237,10 +319,10 @@ const parseCompound = (text) => {
   return simples
 }
 
-const parseComplex = (text, relative = false) => {
-  const steps = []
+const parseComplex = (text: string, relative = false): Steps => {
+  const steps: Steps = []
   let compound = ""
-  let combinator = relative ? " " : undefined
+  let combinator: string | undefined = relative ? " " : undefined
   let depth = 0
   let quote = ""
   const push = () => {
@@ -272,14 +354,17 @@ const parseComplex = (text, relative = false) => {
   return steps
 }
 
-export const parseSelectorList = (text) =>
+export const parseSelectorList = (text: string): Steps[] =>
   splitTopLevel(text, ",").map((part) => parseComplex(part))
 
 const ID = 1_000_000
 const CLASS = 1_000
 const TYPE = 1
 
-const compoundSpecificity = (compound) =>
+const takesSelectors = (simple: Simple): simple is Nested =>
+  simple.type === "pseudo" && Array.isArray(simple.argument)
+
+const compoundSpecificity = (compound: readonly Simple[]): number =>
   compound.reduce((total, simple) => {
     if (simple.type === "id") return total + ID
     if (simple.type === "class" || simple.type === "attribute") {
@@ -288,19 +373,23 @@ const compoundSpecificity = (compound) =>
     if (simple.type === "type") return total + TYPE
     if (simple.type !== "pseudo") return total
     if (simple.name === "where") return total
-    if (["has", "is", "not"].includes(simple.name)) {
+    if (takesSelectors(simple)) {
       return total + Math.max(0, ...simple.argument.map(specificityOf))
     }
     return total + CLASS
   }, 0)
 
-export const specificityOf = (steps) =>
+export const specificityOf = (steps: Steps) =>
   steps.reduce(
     (total, { compound }) => total + compoundSpecificity(compound),
     0,
   )
 
-const matchingSpecificity = (list, element, tree) =>
+const matchingSpecificity = (
+  list: readonly Steps[],
+  element: HtmlElement,
+  tree: ElementTree,
+) =>
   Math.max(
     -1,
     ...list
@@ -308,7 +397,7 @@ const matchingSpecificity = (list, element, tree) =>
       .map(specificityOf),
   )
 
-const nth = (formula, position) => {
+const nth = (formula: string, position: number) => {
   const text = formula.replace(/\s+/g, "").toLowerCase()
   if (text === "odd") return position % 2 === 1
   if (text === "even") return position % 2 === 0
@@ -327,14 +416,14 @@ const nth = (formula, position) => {
   return (position - offset) / step >= 0 && (position - offset) % step === 0
 }
 
-const attributeOf = (element, name) =>
+const attributeOf = (element: HtmlElement, name: string) =>
   element.attrs.find((attribute) => attribute.name.toLowerCase() === name)
     ?.value
 
-const classesOf = (element) =>
+const classesOf = (element: HtmlElement) =>
   (attributeOf(element, "class") ?? "").split(/[\t\n\f\r ]+/).filter(Boolean)
 
-const STATIC_PSEUDOS = {
+const STATIC_PSEUDOS: Record<string, () => boolean> = {
   active: () => false,
   defined: () => true,
   focus: () => false,
@@ -345,7 +434,11 @@ const STATIC_PSEUDOS = {
   "popover-open": () => false,
 }
 
-const matchesSimple = (simple, element, tree) => {
+const matchesSimple = (
+  simple: Exclude<Simple, { type: "anchor" }>,
+  element: HtmlElement,
+  tree: ElementTree,
+): boolean => {
   if (simple.type === "type") return element.tag.toLowerCase() === simple.name
   if (simple.type === "class") return classesOf(element).includes(simple.name)
   if (simple.type === "id") return attributeOf(element, "id") === simple.name
@@ -353,7 +446,7 @@ const matchesSimple = (simple, element, tree) => {
     let actual = attributeOf(element, simple.name)
     if (actual === undefined) return false
     if (!simple.operator) return true
-    let expected = simple.value
+    let expected = simple.value ?? ""
     if (simple.flag === "i") {
       actual = actual.toLowerCase()
       expected = expected.toLowerCase()
@@ -369,13 +462,15 @@ const matchesSimple = (simple, element, tree) => {
       return expected !== "" && actual.endsWith(expected)
     return expected !== "" && actual.includes(expected)
   }
-  const { argument, name } = simple
-  if (name === "is" || name === "where")
-    return matchesList(argument, element, tree)
-  if (name === "not") return !matchesList(argument, element, tree)
-  if (name === "has")
-    return argument.some((relative) => hasMatch(relative, element, tree))
-  if (name in STATIC_PSEUDOS) return STATIC_PSEUDOS[name](element)
+  if (takesSelectors(simple)) {
+    const { argument, name } = simple
+    if (name === "has") {
+      return argument.some((relative) => hasMatch(relative, element, tree))
+    }
+    return matchesList(argument, element, tree) === (name !== "not")
+  }
+  const { argument = "", name } = simple
+  if (name in STATIC_PSEUDOS) return STATIC_PSEUDOS[name]()
   const siblings = tree.siblings(element)
   const position = siblings.indexOf(element) + 1
   const ofType = siblings.filter((sibling) => sibling.tag === element.tag)
@@ -414,18 +509,27 @@ const matchesSimple = (simple, element, tree) => {
   }
   if (name === "scope") return tree.parent(element) === undefined
   throw new Error(
-    `the pseudo-class :${name}, which the matcher in scripts/example-display.mjs doesn't know`,
+    `the pseudo-class :${name}, which the matcher in scripts/example-display.ts doesn't know`,
   )
 }
 
-const matchesCompound = (compound, element, tree) =>
+const matchesCompound = (
+  compound: readonly Simple[],
+  element: HtmlElement,
+  tree: ElementTree,
+) =>
   compound.every((simple) =>
     simple.type === "anchor"
       ? element === simple.element
       : matchesSimple(simple, element, tree),
   )
 
-const matchesFrom = (steps, index, element, tree) => {
+const matchesFrom = (
+  steps: Steps,
+  index: number,
+  element: HtmlElement,
+  tree: ElementTree,
+): boolean => {
   if (!matchesCompound(steps[index].compound, element, tree)) return false
   if (index === 0) return true
   const { combinator } = steps[index]
@@ -456,15 +560,22 @@ const matchesFrom = (steps, index, element, tree) => {
     .some((sibling) => matchesFrom(steps, index - 1, sibling, tree))
 }
 
-const matchesComplex = (steps, element, tree) =>
-  matchesFrom(steps, steps.length - 1, element, tree)
+const matchesComplex = (
+  steps: Steps,
+  element: HtmlElement,
+  tree: ElementTree,
+) => matchesFrom(steps, steps.length - 1, element, tree)
 
-function matchesList(list, element, tree) {
+function matchesList(
+  list: readonly Steps[],
+  element: HtmlElement,
+  tree: ElementTree,
+) {
   return list.some((steps) => matchesComplex(steps, element, tree))
 }
 
-const hasMatch = (relative, element, tree) => {
-  const anchored = [
+const hasMatch = (relative: Steps, element: HtmlElement, tree: ElementTree) => {
+  const anchored: Steps = [
     { combinator: undefined, compound: [{ element, type: "anchor" }] },
     ...relative,
   ]
@@ -480,10 +591,15 @@ const hasMatch = (relative, element, tree) => {
   )
 }
 
-const treeOf = (nodes) => {
-  const parents = new Map()
-  const elements = []
-  const visit = (children, parent) => {
+type ElementTree = ReturnType<typeof treeOf>
+
+const treeOf = (nodes: readonly HtmlNode[]) => {
+  const parents = new Map<HtmlElement, HtmlElement | undefined>()
+  const elements: HtmlElement[] = []
+  const visit = (
+    children: readonly HtmlNode[],
+    parent: HtmlElement | undefined,
+  ) => {
     for (const child of children) {
       if (child.type !== "element") continue
       parents.set(child, parent)
@@ -492,10 +608,10 @@ const treeOf = (nodes) => {
     }
   }
   visit(nodes, undefined)
-  const childElements = (children) =>
+  const childElements = (children: readonly HtmlNode[]) =>
     children.filter((child) => child.type === "element")
   return {
-    descendants: (element) =>
+    descendants: (element: HtmlElement) =>
       elements.filter((candidate) => {
         for (
           let parent = parents.get(candidate);
@@ -507,20 +623,37 @@ const treeOf = (nodes) => {
         return false
       }),
     elements,
-    parent: (element) => parents.get(element),
-    siblings: (element) =>
+    parent: (element: HtmlElement) => parents.get(element),
+    siblings: (element: HtmlElement) =>
       childElements(parents.get(element)?.children ?? nodes),
   }
 }
 
-export const matches = (selector, element, nodes) =>
-  matchesList(parseSelectorList(selector), element, treeOf(nodes))
+export const matches = (
+  selector: string,
+  element: HtmlElement,
+  nodes: readonly HtmlNode[],
+) => matchesList(parseSelectorList(selector), element, treeOf(nodes))
 
-/** @param {string} css @param {{ conditions?: Map<string, boolean>, layered?: boolean, rank?: number }} [options] */
-export const cssRules = (css, { conditions, layered = true, rank } = {}) => {
+export const cssRules = (
+  css: string,
+  {
+    conditions,
+    layered = true,
+    rank,
+  }: {
+    conditions?: Map<string, boolean>
+    layered?: boolean
+    rank?: number
+  } = {},
+) => {
   const layers = layerOrder()
-  const rules = []
-  const visit = (container, parents, layer) => {
+  const rules: CssRule[] = []
+  const visit = (
+    container: { nodes?: readonly ChildNode[] },
+    parents: string[] | undefined,
+    layer: string | undefined,
+  ) => {
     for (const node of container.nodes ?? []) {
       if (node.type === "atrule") {
         if (node.name === "layer") {
@@ -533,7 +666,7 @@ export const cssRules = (css, { conditions, layered = true, rank } = {}) => {
           node.walkDecls((decl) => {
             if (decl.prop === "display" || decl.prop === "white-space") {
               throw new Error(
-                `@supports ${node.params} sets ${decl.prop}, which the display model in scripts/example-display.mjs can't evaluate; it only follows content, which reads the same with or without the alternative text`,
+                `@supports ${node.params} sets ${decl.prop}, which the display model in scripts/example-display.ts can't evaluate; it only follows content, which reads the same with or without the alternative text`,
               )
             }
           })
@@ -549,7 +682,7 @@ export const cssRules = (css, { conditions, layered = true, rank } = {}) => {
             : ""
           visit(
             {
-              nodes: node.nodes.map((child) =>
+              nodes: (node.nodes ?? []).map((child) =>
                 child.type === "rule"
                   ? child.clone({
                       selectors: child.selectors.map(
@@ -581,19 +714,20 @@ export const cssRules = (css, { conditions, layered = true, rank } = {}) => {
           const condition = `@${node.name} ${node.params}`
           if (!conditions) {
             throw new Error(
-              `${condition} sets content, display or white-space, which the display model in scripts/example-display.mjs doesn't evaluate`,
+              `${condition} sets content, display or white-space, which the display model in scripts/example-display.ts doesn't evaluate`,
             )
           }
           if (!conditions.has(condition)) conditions.set(condition, false)
           if (!conditions.get(condition)) continue
-          const own = node.nodes.filter((child) => child.type === "decl")
+          const children = node.nodes ?? []
+          const own = children.filter((child) => child.type === "decl")
           visit(
             {
               nodes: [
                 ...(own.length > 0
                   ? [postcss.rule({ nodes: own, selector: "&" })]
                   : []),
-                ...node.nodes.filter((child) => child.type !== "decl"),
+                ...children.filter((child) => child.type !== "decl"),
               ],
             },
             parents,
@@ -606,9 +740,8 @@ export const cssRules = (css, { conditions, layered = true, rank } = {}) => {
       const selectors = nest(node.selectors, parents)
       const declarations = Object.fromEntries(
         node.nodes
-          .filter(
-            (child) => child.type === "decl" && PROPERTIES.includes(child.prop),
-          )
+          .filter((child) => child.type === "decl")
+          .filter((child) => PROPERTIES.includes(child.prop))
           .map((child) => [child.prop, child.value]),
       )
       if (layer && layered && !layers.includes(layer)) {
@@ -632,11 +765,11 @@ export const cssRules = (css, { conditions, layered = true, rank } = {}) => {
           whiteSpace: declarations["white-space"],
         })
       }
-      for (const pseudo of ["before", "after"]) {
+      for (const pseudo of ["before", "after"] as const) {
         const bases = selectors
           .map((selector) => GENERATED.exec(selector))
           .filter((match) => match?.[2] === pseudo)
-          .map((match) => match[1] || "*")
+          .map((match) => match?.[1] || "*")
         if (
           bases.length > 0 &&
           (declarations.content ||
@@ -663,7 +796,7 @@ export const cssRules = (css, { conditions, layered = true, rank } = {}) => {
   return rules
 }
 
-let baseRules
+let baseRules: CssRule[] | undefined
 export const baseCssRules = () => {
   if (!baseRules) {
     const files = readdirSync(componentCssDir)
@@ -682,19 +815,20 @@ export const baseCssRules = () => {
   return baseRules
 }
 
-const inlineStyle = (element, property) => {
+const inlineStyle = (element: HtmlElement, property: string) => {
   const style = element.attrs.find(({ name }) => name === "style")?.value
   if (!style) return undefined
-  return postcss
-    .parse(`a{${style}}`)
-    .first.nodes.findLast(
-      (node) => node.type === "decl" && node.prop === property,
-    )?.value
+  const rule = postcss.parse(`a{${style}}`).first
+  return rule?.type === "rule"
+    ? rule.nodes
+        .filter((node) => node.type === "decl")
+        .findLast((node) => node.prop === property)?.value
+    : undefined
 }
 
 const NO_BOX = /^(none|normal)$/
 
-export const generatedAtom = (pseudo) => {
+export const generatedAtom = (pseudo: Partial<Generated> | undefined) => {
   if (!pseudo?.content || NO_BOX.test(pseudo.content.trim())) return undefined
   if (/^(absolute|fixed)$/.test(pseudo.position?.trim() ?? "")) return undefined
   const { outer } = parseDisplay(pseudo.display ?? "inline")
@@ -704,21 +838,36 @@ export const generatedAtom = (pseudo) => {
   return /^(""|'')$/.test(text) ? undefined : "generated"
 }
 
-/** @param {any[]} nodes @param {string[]} [css] */
-export const boxesOf = (nodes, css = [], conditions = new Map()) => {
+export const boxesOf = (
+  nodes: readonly HtmlNode[],
+  css: readonly string[] = [],
+  conditions = new Map<string, boolean>(),
+) => {
   const rules = [
     ...baseCssRules(),
     ...css.flatMap((text) => cssRules(text, { conditions, layered: false })),
   ].map((rule, order) => ({ ...rule, order }))
   const tree = treeOf(nodes)
-  const declared = new Map()
-  const generated = new Map()
-  const beats = (key, other) => {
+  const declared = new Map<
+    HtmlElement,
+    Declared<"display" | "shown" | "whiteSpace">
+  >()
+  const generated = new Map<
+    HtmlElement,
+    Partial<Record<Side, Declared<keyof Generated>>>
+  >()
+  const beats = (key: readonly number[], other: readonly number[]) => {
     const index = key.findIndex((part, at) => part !== other[at])
     return index !== -1 && key[index] > other[index]
   }
-  const declare = (entry, property, value, key) => {
-    if (value && (!entry[property] || beats(key, entry[property].key))) {
+  const declare = <Property extends string>(
+    entry: Declared<Property>,
+    property: Property,
+    value: string | undefined,
+    key: number[],
+  ) => {
+    const winner = entry[property]
+    if (value && (!winner || beats(key, winner.key))) {
       entry[property] = { key, value }
     }
   }
@@ -729,9 +878,9 @@ export const boxesOf = (nodes, css = [], conditions = new Map()) => {
       const key = [rule.rank, specificity, rule.order]
       if (rule.pseudo) {
         const pseudos = generated.get(element) ?? {}
-        pseudos[rule.pseudo] ??= {}
-        for (const [property, value] of Object.entries(rule.generated)) {
-          declare(pseudos[rule.pseudo], property, value, key)
+        const pseudo = (pseudos[rule.pseudo] ??= {})
+        for (const property of GENERATED_PROPERTIES) {
+          declare(pseudo, property, rule.generated[property], key)
         }
         generated.set(element, pseudos)
         continue
@@ -745,9 +894,9 @@ export const boxesOf = (nodes, css = [], conditions = new Map()) => {
       declared.set(element, entry)
     }
   }
-  const valueOf = (entry) => entry?.value
-  const boxes = new Map()
-  const visit = (children, whiteSpace) => {
+  const valueOf = (entry: Winner | undefined) => entry?.value
+  const boxes = new Map<HtmlElement, Box>()
+  const visit = (children: readonly HtmlNode[], whiteSpace: string) => {
     for (const element of children) {
       if (element.type !== "element") continue
       const entry = declared.get(element) ?? {}
@@ -759,6 +908,7 @@ export const boxesOf = (nodes, css = [], conditions = new Map()) => {
         inlineStyle(element, "white-space") ??
         valueOf(entry.whiteSpace) ??
         whiteSpace
+      const replacedInner = REPLACED.get(element.tag)
       let box = parseDisplay(display)
       let shownBox = parseDisplay(shown ?? "block")
       if (element.namespace === SVG_NAMESPACE && element.tag !== "svg") {
@@ -768,9 +918,9 @@ export const boxesOf = (nodes, css = [], conditions = new Map()) => {
             ? { inner: "inline", outer: OUTER.inline }
             : { inner: "svg", outer: OUTER.block }
         shownBox = box
-      } else if (REPLACED.has(element.tag)) {
-        const inner = REPLACED.get(element.tag)
-        const replaced = (value) =>
+      } else if (replacedInner !== undefined) {
+        const inner = replacedInner
+        const replaced = (value: Layout) =>
           value.outer === "inline"
             ? { inner, outer: "atomic" }
             : { ...value, inner }
@@ -779,14 +929,14 @@ export const boxesOf = (nodes, css = [], conditions = new Map()) => {
         shownBox = replaced(shownBox)
       }
       const pseudos = generated.get(element) ?? {}
-      const pseudo = (name) =>
-        pseudos[name] &&
-        Object.fromEntries(
-          Object.entries(pseudos[name]).map(([property, entry]) => [
-            property,
-            entry.value,
-          ]),
-        )
+      const pseudo = (name: Side) => {
+        const { content, display, position } = pseudos[name] ?? {}
+        return {
+          content: valueOf(content),
+          display: valueOf(display),
+          position: valueOf(position),
+        }
+      }
       boxes.set(element, {
         ...box,
         after: generatedAtom(pseudo("after")),
@@ -801,19 +951,25 @@ export const boxesOf = (nodes, css = [], conditions = new Map()) => {
   return boxes
 }
 
-const isBlank = (text) => /^[\t\n\f\r ]*$/.test(text)
+const isBlank = (text: string) => /^[\t\n\f\r ]*$/.test(text)
 
-const BREAK = { kind: "break" }
-const ATOMIC = { kind: "atomic" }
+const BREAK: Atom = { kind: "break" }
+const ATOMIC: Atom = { kind: "atomic" }
 
-/** @param {any[]} nodes @param {{ css?: string[], root?: string }} [options] */
-export const renderedText = (nodes, options = {}) => {
-  const conditions = new Map()
+type RenderOptions = { css?: readonly string[]; root?: string }
+
+type Rendered = { items: boolean; text: string; verbatim: boolean }
+
+export const renderedText = (
+  nodes: readonly HtmlNode[],
+  options: RenderOptions = {},
+) => {
+  const conditions = new Map<string, boolean>()
   const rendered = renderedWith(nodes, options, conditions)
   const names = [...conditions.keys()]
   if (names.length > MAX_CONDITIONS) {
     throw new Error(
-      `${names.length} conditional rules set content, display or white-space, and the display model in scripts/example-display.mjs evaluates at most ${MAX_CONDITIONS}: ${names.join(", ")}`,
+      `${names.length} conditional rules set content, display or white-space, and the display model in scripts/example-display.ts evaluates at most ${MAX_CONDITIONS}: ${names.join(", ")}`,
     )
   }
   for (let mask = 1; mask < 2 ** names.length; mask++) {
@@ -826,7 +982,7 @@ export const renderedText = (nodes, options = {}) => {
     for (const [node, { text }] of rendered) {
       if (other.get(node)?.text !== text) {
         throw new Error(
-          `the whitespace of ${JSON.stringify(node.value)} renders as ${JSON.stringify(other.get(node)?.text)} when ${applied.join(" and ")} applies and as ${JSON.stringify(text)} when not, and the display model in scripts/example-display.mjs keeps one answer: lay the text out the same in both, or remove the whitespace`,
+          `the whitespace of ${JSON.stringify(node.value)} renders as ${JSON.stringify(other.get(node)?.text)} when ${applied.join(" and ")} applies and as ${JSON.stringify(text)} when not, and the display model in scripts/example-display.ts keeps one answer: lay the text out the same in both, or remove the whitespace`,
         )
       }
     }
@@ -836,11 +992,15 @@ export const renderedText = (nodes, options = {}) => {
 
 const MAX_CONDITIONS = 6
 
-const renderedWith = (nodes, { css = [], root = "grid" }, conditions) => {
+const renderedWith = (
+  nodes: readonly HtmlNode[],
+  { css = [], root = "grid" }: RenderOptions,
+  conditions: Map<string, boolean>,
+) => {
   const boxes = boxesOf(nodes, css, conditions)
-  const rendered = new Map()
+  const rendered = new Map<HtmlText, Rendered>()
 
-  const settle = (atoms) => {
+  const settle = (atoms: readonly Atom[]) => {
     let space = true
     for (const atom of atoms) {
       if (atom.kind === "text") {
@@ -883,32 +1043,47 @@ const renderedWith = (nodes, { css = [], root = "grid" }, conditions) => {
     }
   }
 
-  const blockified = (box) => (box.inner === "inline" ? "flow" : box.inner)
+  const blockified = (box: Layout) =>
+    box.inner === "inline" ? "flow" : box.inner
 
-  const layout = (children, inner, whiteSpace, owner) =>
+  const layout = (
+    children: readonly HtmlNode[],
+    inner: string,
+    whiteSpace: string,
+    owner?: Box,
+  ) =>
     inner === "flow" || inner === "inline"
       ? flow(children, whiteSpace, owner)
       : items(children, whiteSpace)
 
-  const hidden = (element, box) =>
+  const hidden = (element: HtmlElement, box: Box) =>
     layout(element.children, blockified(box.shown), box.whiteSpace, box)
 
-  const pseudo = (kind) =>
+  const pseudo = (kind: Box["after"]) =>
     kind === "break" ? BREAK : kind === "generated" ? ATOMIC : undefined
 
-  const flow = (children, whiteSpace, owner) => {
-    const atoms = []
-    const push = (atom) => {
+  const flow = (
+    children: readonly HtmlNode[],
+    whiteSpace: string,
+    owner?: Box,
+  ) => {
+    const atoms: Atom[] = []
+    const push = (atom: Atom | undefined) => {
       if (atom) atoms.push(atom)
     }
-    const collect = (nodes, inherited) => {
+    const collect = (nodes: readonly HtmlNode[], inherited: string) => {
       for (const node of nodes) {
         if (node.type === "comment") continue
         if (node.type === "text") {
-          atoms.push({ kind: "text", node, verbatim: preserves(inherited) })
+          atoms.push({
+            kind: "text",
+            node,
+            text: "",
+            verbatim: preserves(inherited),
+          })
           continue
         }
-        const box = boxes.get(node)
+        const box = boxes.get(node)!
         if (box.outer === "none") {
           hidden(node, box)
         } else if (box.outer === "contents") {
@@ -935,8 +1110,8 @@ const renderedWith = (nodes, { css = [], root = "grid" }, conditions) => {
     settle(atoms)
   }
 
-  const items = (children, whiteSpace) => {
-    let run = []
+  const items = (children: readonly HtmlNode[], whiteSpace: string) => {
+    let run: TextAtom[] = []
     const end = () => {
       if (run.some((atom) => atom.verbatim || !isBlank(atom.node.value))) {
         settle([BREAK, ...run, BREAK])
@@ -947,7 +1122,7 @@ const renderedWith = (nodes, { css = [], root = "grid" }, conditions) => {
       }
       run = []
     }
-    const visit = (nodes, inherited) => {
+    const visit = (nodes: readonly HtmlNode[], inherited: string) => {
       for (const node of nodes) {
         if (node.type === "comment") continue
         if (node.type === "text") {
@@ -955,11 +1130,12 @@ const renderedWith = (nodes, { css = [], root = "grid" }, conditions) => {
             items: true,
             kind: "text",
             node,
+            text: "",
             verbatim: preserves(inherited),
           })
           continue
         }
-        const box = boxes.get(node)
+        const box = boxes.get(node)!
         if (box.outer === "none") {
           hidden(node, box)
         } else if (box.outer === "contents") {

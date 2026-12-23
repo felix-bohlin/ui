@@ -8,7 +8,7 @@ import {
   needsOf,
   uses,
 } from "./component-fragment.ts"
-import { unsupported } from "./component-shared.mjs"
+import { unsupported } from "./component-shared.ts"
 import { vueBinding } from "./print-template.ts"
 
 const OBJECT = { shorthand: false }

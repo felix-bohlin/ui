@@ -15,7 +15,7 @@ import {
   nunjucksValue,
 } from "./component-nunjucks-expression.mjs"
 import { boundComponents } from "./component-reader.mjs"
-import { unwrap } from "./component-shared.mjs"
+import { unwrap } from "./component-shared.ts"
 import {
   attributeText,
   decodeText,
@@ -23,7 +23,7 @@ import {
   markupAttribute,
   markupText,
   templateLiteral,
-} from "./example-encoders.mjs"
+} from "./example-encoders.ts"
 import {
   cleanRender,
   declarations as styleDeclarations,
@@ -37,7 +37,7 @@ import {
   ID_PLACEHOLDER,
   idBaseOf,
 } from "./example-ids.mjs"
-import { reactPropsOf } from "./example-react-props.mjs"
+import { reactPropsOf } from "./example-react-props.ts"
 import {
   byAttributeName,
   EXAMPLES_DIR,
@@ -48,9 +48,9 @@ import {
   TARGETS,
 } from "./example-targets.mjs"
 import { BLANK_LINE, markWhitespace, RAW_TEXT } from "./example-whitespace.mjs"
-import { formatStably } from "./format.mjs"
-import { parseHtml, VOID_ELEMENTS } from "./html-tokens.mjs"
-import { load } from "./ledgers.mjs"
+import { formatStably } from "./format.ts"
+import { parseHtml, VOID_ELEMENTS } from "./html-tokens.ts"
+import { load } from "./ledgers.ts"
 import { attributeNode } from "./markup-nodes.ts"
 import {
   JSX_DIALECTS,
@@ -58,7 +58,7 @@ import {
   jsxName,
   jsxPrinter,
   renderedText as jsxRenderedText,
-} from "./print-jsx.mjs"
+} from "./print-jsx.ts"
 import {
   svelteRender,
   svelteSnippet,

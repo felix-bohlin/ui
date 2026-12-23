@@ -1,7 +1,7 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import { inResult, keyOf } from "./component-nunjucks-facts.mjs"
-import { sourceFileOf, unsupported, unwrap } from "./component-shared.mjs"
+import { sourceFileOf, unsupported, unwrap } from "./component-shared.ts"
 
 export const COMPILER = "scripts/component-nunjucks.mjs"
 

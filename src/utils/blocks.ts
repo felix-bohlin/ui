@@ -1,5 +1,5 @@
 import { blockCategories, blocks, type Block } from "./blocks-data"
-import { SOLID_PRAGMA } from "../../scripts/component-shared.mjs"
+import { SOLID_PRAGMA } from "../../scripts/component-shared.ts"
 import { exampleExtension, FRAMEWORK_IDS, type FrameworkId } from "./framework"
 
 const sources = import.meta.glob<string>(

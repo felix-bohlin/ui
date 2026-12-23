@@ -1,4 +1,4 @@
-import { load } from "../../scripts/ledgers.mjs"
+import { load } from "../../scripts/ledgers.ts"
 import { readFileSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { compile as compileSvelte } from "svelte/compiler"
@@ -14,8 +14,8 @@ import {
   scriptImports,
 } from "../../scripts/build-examples.mjs"
 import { boundComponents } from "../../scripts/component-reader.mjs"
-import { typeDiagnostics } from "../../scripts/example-react-props.mjs"
-import { formatCode } from "../../scripts/format.mjs"
+import { typeDiagnostics } from "../../scripts/example-react-props.ts"
+import { formatCode } from "../../scripts/format.ts"
 import {
   astroSourceOf,
   generatedTargets,

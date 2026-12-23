@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import ts from "typescript"
 import { describe, expect, test } from "vitest"
 import config from "../../playwright.config"
-import { load, stale } from "../../scripts/ledgers.mjs"
+import { load, stale } from "../../scripts/ledgers.ts"
 
 const E2E = "tests/e2e"
 const RAISED = "tests/e2e/raised-timeouts.json"

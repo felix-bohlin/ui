@@ -8,7 +8,7 @@ import {
   HYDRATED_FRAMEWORK_IDS,
   TYPES_FILES,
 } from "../src/utils/framework.js"
-import { DIAGNOSTICS, explain, SAMPLE_FILE } from "./component-diagnostics.mjs"
+import { DIAGNOSTICS, explain, SAMPLE_FILE } from "./component-diagnostics.ts"
 import { toReact } from "./component-react.mjs"
 import { meaningOf, need } from "./component-meaning.mjs"
 import { loadApis, readComponent } from "./component-reader.mjs"
@@ -18,13 +18,13 @@ import {
   NUNJUCKS_DIR,
   nunjucksOutputs,
 } from "./component-nunjucks.mjs"
-import { root, unsupported } from "./component-shared.mjs"
+import { root, unsupported } from "./component-shared.ts"
 import { toSolid } from "./component-solid.mjs"
 import { toSvelte } from "./component-svelte.mjs"
 import { folderTypes, readTypes, toTypes } from "./component-types.mjs"
 import { toVue } from "./component-vue.mjs"
-import { formatStably } from "./format.mjs"
-import { load } from "./ledgers.mjs"
+import { formatStably } from "./format.ts"
+import { load } from "./ledgers.ts"
 
 export { loadApis, readComponent, readTypes, toTypes }
 

@@ -6,7 +6,7 @@ import {
   isNunjucksLibrary,
 } from "../../scripts/build-components.mjs"
 import { astroSourceOf } from "../../scripts/example-targets.mjs"
-import { load, workingTree } from "../../scripts/ledgers.mjs"
+import { load, workingTree } from "../../scripts/ledgers.ts"
 import { input, project, suites, vitest } from "./checks.mjs"
 
 try {

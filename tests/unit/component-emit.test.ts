@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest"
 import {
   rewriteExpression,
   rewriteStatement,
-} from "../../scripts/component-emit.mjs"
+} from "../../scripts/component-emit.ts"
 
 const rename = new Map([
   ["item", "props.item"],

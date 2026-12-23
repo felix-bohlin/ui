@@ -10,8 +10,8 @@ import {
 } from "../src/utils/framework.js"
 import { DIAGNOSTICS, explain, SAMPLE_FILE } from "./component-diagnostics.ts"
 import { toReact } from "./component-react.mjs"
-import { meaningOf, need } from "./component-meaning.mjs"
-import { loadApis, readComponent } from "./component-reader.mjs"
+import { meaningOf, need } from "./component-meaning.ts"
+import { loadApis, readComponent } from "./component-reader.ts"
 import {
   compileNunjucksComponent,
   componentFiles,
@@ -21,7 +21,7 @@ import {
 import { root, unsupported } from "./component-shared.ts"
 import { toSolid } from "./component-solid.mjs"
 import { toSvelte } from "./component-svelte.mjs"
-import { folderTypes, readTypes, toTypes } from "./component-types.mjs"
+import { folderTypes, readTypes, toTypes } from "./component-types.ts"
 import { toVue } from "./component-vue.mjs"
 import { formatStably } from "./format.ts"
 import { load } from "./ledgers.ts"

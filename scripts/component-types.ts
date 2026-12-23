@@ -2,7 +2,9 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { bindingOf } from "./component-models.mjs"
+import type { HydratedFrameworkId } from "../src/utils/framework.js"
+import type { AnalysedComponent } from "./component-analysis.ts"
+import { bindingOf } from "./component-models.ts"
 import {
   REACT_ATTRIBUTE_NAMES,
   attributeValuesOf,
@@ -22,13 +24,63 @@ import {
   unsupported,
 } from "./component-shared.ts"
 
-const camelEvent = (event) => `on${event[0].toUpperCase()}${event.slice(1)}`
+type Imported = { evented: boolean; link?: string; slotted: boolean }
 
-const lowerEvent = (event) => `on${event}`
+type Dialect = {
+  attributeKey: (element: string, key: string) => string
+  element: (element: string) => string
+  elementImport: (imported: Imported) => string
+  event: (event: string) => string
+  eventHandler: (target: string, event: string) => string
+  link?: string
+  omitsDeclared: boolean
+  renames: boolean
+  slot: string
+}
 
-const sameKey = (_element, key) => key
+type Alias = ReturnType<typeof typeAliases>[number]
 
-const TYPE_DIALECTS = {
+export type Types = ReturnType<typeof readTypes>
+
+type TypedComponent = Pick<
+  AnalysedComponent,
+  | "elementTag"
+  | "file"
+  | "model"
+  | "props"
+  | "provide"
+  | "rootElements"
+  | "slots"
+> & { name: string }
+
+type ElementRef = {
+  element: string
+  keys: string[]
+  node: ts.TypeNode
+  omittable: boolean
+  others?: string[]
+}
+
+type OmittedBase = ts.TypeReferenceNode & {
+  typeArguments: ts.NodeArray<ts.TypeNode>
+}
+
+type TypedProperty = ts.PropertySignature & { type: ts.TypeNode }
+
+type SlotMember = { name: string; string: boolean }
+
+type Edit = { end: number; start: number; text: string }
+
+const camelEvent = (event: string) =>
+  `on${event[0].toUpperCase()}${event.slice(1)}`
+
+const lowerEvent = (event: string) => `on${event}`
+
+const sameKey = (_element: string, key: string) => key
+
+const TYPE_DIALECTS: Record<Exclude<HydratedFrameworkId, "vue">, Dialect> & {
+  vue: Pick<Dialect, "element"> & { link: string }
+} = {
   react: {
     attributeKey: (element, key) =>
       reactAttributeName(JSON.parse(element), key),
@@ -73,18 +125,23 @@ const TYPE_DIALECTS = {
   },
 }
 
-const isReference = (node, name) =>
+const UNBOUND = { file: "", name: "", rootElements: [] }
+
+const isReference = (
+  node: ts.Node,
+  name: string,
+): node is ts.TypeReferenceNode =>
   ts.isTypeReferenceNode(node) && node.typeName.getText() === name
 
-const elementRef = (node) =>
+const elementRef = (node: ts.Node) =>
   isReference(node, "HTMLAttributes") &&
   node.typeArguments?.length === 1 &&
   ts.isLiteralTypeNode(node.typeArguments[0]) &&
   ts.isStringLiteral(node.typeArguments[0].literal)
-    ? node
+    ? { element: node.typeArguments[0].literal.getText(), node }
     : undefined
 
-const literalKeys = (node) =>
+const literalKeys = (node: ts.TypeNode): string[] =>
   ts.isUnionTypeNode(node)
     ? node.types.flatMap(literalKeys)
     : ts.isParenthesizedTypeNode(node)
@@ -93,7 +150,7 @@ const literalKeys = (node) =>
         ? [node.literal.text]
         : []
 
-const otherKeys = (node) =>
+const otherKeys = (node: ts.TypeNode): string[] =>
   ts.isUnionTypeNode(node)
     ? node.types.flatMap(otherKeys)
     : ts.isParenthesizedTypeNode(node)
@@ -102,16 +159,16 @@ const otherKeys = (node) =>
         ? []
         : [node.getText()]
 
-const elementRefs = (node) => {
-  const refs = []
-  const visit = (child) => {
-    if (
-      isReference(child, "Omit") &&
-      child.typeArguments?.length === 2 &&
-      elementRef(child.typeArguments[0])
-    ) {
+const elementRefs = (node: ts.Node) => {
+  const refs: ElementRef[] = []
+  const visit = (child: ts.Node) => {
+    const omitted =
+      isReference(child, "Omit") && child.typeArguments?.length === 2
+        ? elementRef(child.typeArguments[0])
+        : undefined
+    if (omitted && isReference(child, "Omit") && child.typeArguments) {
       refs.push({
-        element: child.typeArguments[0].typeArguments[0].literal.getText(),
+        element: omitted.element,
         keys: literalKeys(child.typeArguments[1]),
         node: child,
         omittable: true,
@@ -122,12 +179,12 @@ const elementRefs = (node) => {
     const ref = elementRef(child)
     if (ref) {
       refs.push({
-        element: ref.typeArguments[0].literal.getText(),
+        element: ref.element,
         keys: [],
-        node: ref,
+        node: ref.node,
         omittable:
-          !ts.isTypeReferenceNode(ref.parent) &&
-          !ts.isIndexedAccessTypeNode(ref.parent),
+          !ts.isTypeReferenceNode(ref.node.parent) &&
+          !ts.isIndexedAccessTypeNode(ref.node.parent),
       })
       return
     }
@@ -137,13 +194,15 @@ const elementRefs = (node) => {
   return refs
 }
 
-const elementsOf = (node) => [
-  ...new Set(elementRefs(node).map(({ element }) => JSON.parse(element))),
+const elementsOf = (node: ts.Node) => [
+  ...new Set(
+    elementRefs(node).map(({ element }) => JSON.parse(element) as string),
+  ),
 ]
 
-const hasElement = (node) => elementRefs(node).length > 0
+const hasElement = (node: ts.Node) => elementRefs(node).length > 0
 
-const joinedElements = (node) => {
+const joinedElements = (node: ts.Node): string[] | undefined => {
   if (ts.isIntersectionTypeNode(node)) {
     const elements = [
       ...new Set(
@@ -152,39 +211,39 @@ const joinedElements = (node) => {
     ]
     if (elements.length > 1) return elements
   }
-  let found
+  let found: string[] | undefined
   ts.forEachChild(node, (child) => {
     found ??= joinedElements(child)
   })
   return found
 }
 
-const baseRef = (node, name) =>
+const baseRef = (node: ts.Node, name: string) =>
   ts.isTypeReferenceNode(node) &&
   ts.isQualifiedName(node.typeName) &&
   node.typeName.left.getText() === "Base" &&
   node.typeName.right.text === name
 
-const omitsBase = (node, name) =>
+const omitsBase = (node: ts.Node, name: string): node is OmittedBase =>
   isReference(node, "Omit") &&
   node.typeArguments?.length === 2 &&
   baseRef(node.typeArguments[0], name) &&
   otherKeys(node.typeArguments[1]).length === 0
 
-const members = (node) =>
+const members = (node: ts.TypeNode): readonly ts.TypeNode[] =>
   ts.isIntersectionTypeNode(node)
     ? node.types
     : ts.isParenthesizedTypeNode(node)
       ? members(node.type)
       : [node]
 
-const declaresProperty = (node, name) =>
+const declaresProperty = (node: ts.Node, name: string) =>
   containsKind(
     node,
     (child) => ts.isPropertySignature(child) && child.name.getText() === name,
   )
 
-const spliced = (text, edits) =>
+const spliced = (text: string, edits: readonly Edit[]) =>
   edits
     .toSorted((a, b) => b.start - a.start)
     .reduce(
@@ -193,27 +252,35 @@ const spliced = (text, edits) =>
       text,
     )
 
-const replacing = (node, text) => ({
+const replacing = (node: ts.Node, text: string) => ({
   end: node.end,
   start: node.getStart(),
   text,
 })
 
-const appending = (node, text) => ({ end: node.end, start: node.end, text })
+const appending = (node: ts.Node, text: string) => ({
+  end: node.end,
+  start: node.end,
+  text,
+})
 
-const definedMembers = (type) =>
+const definedMembers = (type: ts.TypeNode) =>
   (ts.isUnionTypeNode(type) ? type.types : [type])
     .filter((member) => member.kind !== ts.SyntaxKind.UndefinedKeyword)
     .map((member) => member.getText())
 
-const orUndefined = (type) =>
+const orUndefined = (type: string) =>
   /(?:^|\|)\s*undefined$/.test(type) ? type : `${type} | undefined`
 
-const handler = (parameter) => `((${parameter}) => void) | undefined`
+const handler = (parameter: string) => `((${parameter}) => void) | undefined`
 
-const keyTypes = (node, key, aliases) => {
-  const types = []
-  const visit = (child) => {
+const keyTypes = (
+  node: ts.Node,
+  key: string,
+  aliases: readonly ts.TypeAliasDeclaration[],
+) => {
+  const types: ts.TypeNode[] = []
+  const visit = (child: ts.Node) => {
     if (
       ts.isPropertySignature(child) &&
       child.name.getText().replace(/^["']|["']$/g, "") === key
@@ -226,7 +293,7 @@ const keyTypes = (node, key, aliases) => {
       aliases.some((alias) => alias.name.text === child.typeName.getText())
     ) {
       visit(
-        aliases.find((alias) => alias.name.text === child.typeName.getText())
+        aliases.find((alias) => alias.name.text === child.typeName.getText())!
           .type,
       )
       return
@@ -237,7 +304,10 @@ const keyTypes = (node, key, aliases) => {
   return types
 }
 
-const holds = (values, node) => {
+const holds = (
+  values: NonNullable<ReturnType<typeof attributeValuesOf>>,
+  node: ts.TypeNode,
+): boolean => {
   if (ts.isParenthesizedTypeNode(node)) return holds(values, node.type)
   if (ts.isUnionTypeNode(node)) {
     return node.types.every((type) => holds(values, type))
@@ -275,8 +345,13 @@ const holds = (values, node) => {
   return false
 }
 
-const declaredAttributes = (element, keys, base, aliases) => {
-  const tag = JSON.parse(element)
+const declaredAttributes = (
+  element: string,
+  keys: readonly string[],
+  base: ts.TypeNode,
+  aliases: readonly ts.TypeAliasDeclaration[],
+) => {
+  const tag: string = JSON.parse(element)
   const attributes = propsOf("solid", tag, false)
   return attributes
     ? keys.filter((key) => {
@@ -290,7 +365,12 @@ const declaredAttributes = (element, keys, base, aliases) => {
     : []
 }
 
-const omitted = (framework, element, keys, others = []) =>
+const omitted = (
+  framework: Exclude<HydratedFrameworkId, "vue">,
+  element: string,
+  keys: readonly string[],
+  others: readonly string[] = [],
+) =>
   keys.length || others.length
     ? `Omit<${TYPE_DIALECTS[framework].element(element)}, ${[
         ...[
@@ -306,7 +386,7 @@ const omitted = (framework, element, keys, others = []) =>
       ].join(" | ")}>`
     : TYPE_DIALECTS[framework].element(element)
 
-const typeAliases = (source) =>
+const typeAliases = (source: ts.SourceFile) =>
   source.statements.filter(ts.isTypeAliasDeclaration).map((statement) => ({
     name: statement.name.text,
     node: statement,
@@ -314,21 +394,24 @@ const typeAliases = (source) =>
     typeParameters: statement.typeParameters?.length ?? 0,
   }))
 
-const objectKeys = (node) =>
+const objectKeys = (node: ts.TypeNode): string[] =>
   ts.isTypeLiteralNode(node)
-    ? node.members.map((member) => member.name.getText())
+    ? node.members.map((member) => member.name!.getText())
     : ts.isIntersectionTypeNode(node)
       ? node.types.flatMap(objectKeys)
       : ts.isParenthesizedTypeNode(node)
         ? objectKeys(node.type)
         : []
 
-const isUnion = (node) =>
+const isUnion = (node: ts.TypeNode): boolean =>
   ts.isUnionTypeNode(node) ||
   (ts.isParenthesizedTypeNode(node) && isUnion(node.type)) ||
   (ts.isIntersectionTypeNode(node) && node.types.some(isUnion))
 
-const typeKeys = (node, aliases) =>
+const typeKeys = (
+  node: ts.TypeNode,
+  aliases: readonly ts.TypeAliasDeclaration[],
+): string[] =>
   ts.isIntersectionTypeNode(node)
     ? node.types.flatMap((type) => typeKeys(type, aliases))
     : ts.isUnionTypeNode(node)
@@ -342,14 +425,18 @@ const typeKeys = (node, aliases) =>
           ? typeKeys(
               aliases.find(
                 (alias) => alias.name.text === node.typeName.getText(),
-              ).type,
+              )!.type,
               aliases,
             )
           : objectKeys(node)
 
-const requiredKey = (node, key, aliases) => {
+const requiredKey = (
+  node: ts.Node,
+  key: string,
+  aliases: readonly ts.TypeAliasDeclaration[],
+) => {
   let required = false
-  const visit = (child) => {
+  const visit = (child: ts.Node) => {
     if (
       ts.isPropertySignature(child) &&
       child.name.getText().replace(/^["']|["']$/g, "") === key
@@ -362,7 +449,7 @@ const requiredKey = (node, key, aliases) => {
       aliases.some((alias) => alias.name.text === child.typeName.getText())
     ) {
       visit(
-        aliases.find((alias) => alias.name.text === child.typeName.getText())
+        aliases.find((alias) => alias.name.text === child.typeName.getText())!
           .type,
       )
       return
@@ -373,9 +460,12 @@ const requiredKey = (node, key, aliases) => {
   return required
 }
 
-const attributeKeys = (node, aliases) => {
-  const keys = new Set()
-  const visit = (child) => {
+const attributeKeys = (
+  node: ts.Node,
+  aliases: readonly ts.TypeAliasDeclaration[],
+) => {
+  const keys = new Set<string>()
+  const visit = (child: ts.Node) => {
     if (
       ts.isPropertySignature(child) &&
       ts.isStringLiteral(child.name) &&
@@ -395,47 +485,50 @@ const attributeKeys = (node, aliases) => {
   return [...keys].toSorted()
 }
 
-const mentions = (node, parameter) =>
+const mentions = (node: ts.Node, parameter: string) =>
   containsKind(node, (child) => isReference(child, parameter))
 
-const isStringTyped = (node) =>
+const isStringTyped = (node: ts.Node) =>
   containsKind(node, (child) => child.kind === ts.SyntaxKind.StringKeyword)
 
-const slotMembers = (node, parameter) =>
+const slotMembers = (node: ts.TypeNode, parameter: string): SlotMember[] =>
   ts.isTypeLiteralNode(node)
-    ? node.members
-        .filter(
-          (member) =>
-            ts.isPropertySignature(member) &&
-            member.type &&
-            mentions(member.type, parameter),
-        )
-        .map((member) => ({
-          name: member.name.getText(),
-          string: isStringTyped(member.type),
-        }))
+    ? node.members.flatMap((member) =>
+        ts.isPropertySignature(member) &&
+        member.type &&
+        mentions(member.type, parameter)
+          ? [
+              {
+                name: member.name.getText(),
+                string: isStringTyped(member.type),
+              },
+            ]
+          : [],
+      )
     : ts.isUnionTypeNode(node) ||
         ts.isIntersectionTypeNode(node) ||
         ts.isParenthesizedTypeNode(node)
       ? [
           ...new Map(
-            (node.types ?? [node.type])
+            (ts.isParenthesizedTypeNode(node) ? [node.type] : node.types)
               .flatMap((type) => slotMembers(type, parameter))
-              .map((member) => [member.name, member]),
+              .map((member) => [member.name, member] as const),
           ).values(),
         ]
       : []
 
-export const eventProp = (framework, event) =>
-  TYPE_DIALECTS[framework].event(event)
+export const eventProp = (
+  framework: Exclude<HydratedFrameworkId, "vue">,
+  event: string,
+) => TYPE_DIALECTS[framework].event(event)
 
-export const eventsTypeOf = (name) =>
+const eventsTypeOf = (name: string) =>
   name === "Props" ? "Events" : name.replace(/Props$/, "Events")
 
-export const emitsTypeOf = (name) =>
+export const emitsTypeOf = (name: string) =>
   name === "Props" ? "Emits" : name.replace(/Props$/, "Emits")
 
-const eventNames = (alias, file) => {
+const eventNames = (alias: ts.TypeAliasDeclaration, file: string) => {
   if (!ts.isTypeLiteralNode(alias.type)) {
     throw unsupported(
       "BC603",
@@ -463,13 +556,16 @@ const eventNames = (alias, file) => {
   })
 }
 
-const slotsTypeOf = (name) =>
+const slotsTypeOf = (name: string) =>
   name === "Props" ? "Slots" : name.replace(/Props$/, "Slots")
 
-const propsTypeOf = (types, name) =>
+const propsTypeOf = (types: { folder: string }, name: string) =>
   name === types.folder ? "Props" : `${name}Props`
 
-export const readTypes = (folder, { astro, base } = {}) => {
+export const readTypes = (
+  folder: string,
+  { astro, base }: { astro?: string; base?: string } = {},
+) => {
   const astroSource =
     astro === undefined ? undefined : sourceFileOf(astro, "types.astro.ts")
   const baseSource =
@@ -484,8 +580,8 @@ export const readTypes = (folder, { astro, base } = {}) => {
   }
 }
 
-export const folderTypes = (folder) => {
-  const read = (name) => {
+export const folderTypes = (folder: string) => {
+  const read = (name: string) => {
     const path = join(root, "packages/opui/components", folder, name)
     return existsSync(path) ? readFileSync(path, "utf8") : undefined
   }
@@ -495,27 +591,27 @@ export const folderTypes = (folder) => {
   })
 }
 
-const baseAliasOf = (types, name) =>
+const baseAliasOf = (types: Types, name: string) =>
   types.baseAliases.find((alias) => alias.name.text === name)
 
-const keysOf = (types, name) => {
+const keysOf = (types: Types, name: string) => {
   const alias = baseAliasOf(types, name)
   return alias ? typeKeys(alias.type, types.baseAliases) : []
 }
 
-const eventsOf = (types, propsName) => {
+const eventsOf = (types: Types, propsName: string) => {
   const alias = baseAliasOf(types, eventsTypeOf(propsName))
   return alias ? eventNames(alias, types.baseFile) : []
 }
 
-const slotMembersOf = (types, propsName) => {
+const slotMembersOf = (types: Types, propsName: string) => {
   const alias = baseAliasOf(types, slotsTypeOf(propsName))
   return alias
     ? slotMembers(alias.type, alias.typeParameters?.[0]?.name.text ?? "S")
     : []
 }
 
-const linkedBaseNames = (baseAliases) =>
+const linkedBaseNames = (baseAliases: readonly ts.TypeAliasDeclaration[]) =>
   new Set(
     baseAliases
       .filter((alias) =>
@@ -526,7 +622,7 @@ const linkedBaseNames = (baseAliases) =>
       .map((alias) => alias.name.text),
   )
 
-const referencesBase = (node, names) =>
+const referencesBase = (node: ts.Node, names: ReadonlySet<string>) =>
   containsKind(
     node,
     (child) =>
@@ -535,7 +631,7 @@ const referencesBase = (node, names) =>
       names.has(child.right.text),
   )
 
-const referencesAlias = (node, names) =>
+const referencesAlias = (node: ts.Node, names: ReadonlySet<string>) =>
   containsKind(
     node,
     (child) =>
@@ -544,7 +640,7 @@ const referencesAlias = (node, names) =>
       names.has(child.typeName.text),
   )
 
-const genericAliasesOf = ({ aliases, baseAliases }) => {
+const genericAliasesOf = ({ aliases, baseAliases }: Types) => {
   const linked = linkedBaseNames(baseAliases)
   const generic = new Set(
     aliases
@@ -564,7 +660,11 @@ const genericAliasesOf = ({ aliases, baseAliases }) => {
   return generic
 }
 
-export const typeFactsOf = (types, name, { propsType, slots }) => {
+export const typeFactsOf = (
+  types: Types,
+  name: string,
+  { propsType, slots }: { propsType: string; slots: readonly string[] },
+) => {
   const propsName = propsTypeOf(types, name)
   const alias = types.aliases.find((entry) => entry.name === propsType)
   const elements = alias ? elementsOf(alias.node.type) : []
@@ -581,36 +681,41 @@ export const typeFactsOf = (types, name, { propsType, slots }) => {
   }
 }
 
-export const toTypes = (types, components) => {
+export const toTypes = (
+  types: Types,
+  components: readonly TypedComponent[],
+) => {
   const { aliases, baseAliases, baseFile: baseFileName, file, folder } = types
-  const componentNamed = (name) =>
+  const componentNamed = (name: string) =>
     components.find((component) => component.name === name)
-  const modelOf = (name) => {
+  const modelOf = (name: string) => {
     const model = componentNamed(name)?.model
     return model?.refusal ? undefined : model
   }
-  const bindingNamed = (name) => bindingOf(componentNamed(name) ?? {})
+  const bindingNamed = (name: string) =>
+    bindingOf(componentNamed(name) ?? UNBOUND)
   const source = types.astro
-  const baseImport = source?.statements.find(
-    (statement) =>
-      ts.isImportDeclaration(statement) &&
-      statement.moduleSpecifier.text === "./types" &&
-      statement.importClause?.namedBindings &&
-      ts.isNamespaceImport(statement.importClause.namedBindings) &&
-      statement.importClause.namedBindings.name.text === "Base",
+  const importOf = (specifier: string) =>
+    source?.statements
+      .filter(ts.isImportDeclaration)
+      .filter(
+        ({ moduleSpecifier }) =>
+          (moduleSpecifier as ts.StringLiteral).text === specifier,
+      ) ?? []
+  const baseImport = importOf("./types").find(
+    ({ importClause }) =>
+      importClause?.namedBindings &&
+      ts.isNamespaceImport(importClause.namedBindings) &&
+      importClause.namedBindings.name.text === "Base",
   )
-  if (!baseImport) {
+  if (!source || !baseImport) {
     throw unsupported("BC601", file, "a types.astro.ts without the Base import")
   }
-  const elementImport = source.statements.find(
-    (statement) =>
-      ts.isImportDeclaration(statement) &&
-      statement.moduleSpecifier.text === "astro/types",
-  )
+  const [elementImport] = importOf("astro/types")
   const slotTypes = new Map(
     baseAliases
       .filter(({ name }) => name.text.endsWith("Slots"))
-      .map((alias) => [alias.name.text, alias]),
+      .map((alias) => [alias.name.text, alias] as const),
   )
   const linked = linkedBaseNames(baseAliases)
   const generic = genericAliasesOf(types)
@@ -627,13 +732,13 @@ export const toTypes = (types, components) => {
       )
     }
   }
-  const linksBase = (node) => referencesBase(node, linked)
-  const takesLink = (node) =>
+  const linksBase = (node: ts.Node) => referencesBase(node, linked)
+  const takesLink = (node: ts.Node): node is TypedProperty =>
     ts.isPropertySignature(node) &&
     node.name.getText() === "as" &&
     !!node.type &&
     literalKeys(node.type).includes("a")
-  const componentOf = (name) =>
+  const componentOf = (name: string) =>
     name === "Props" ? folder : name.replace(/Props$/, "")
   for (const alias of aliases) {
     if (!hasElement(alias.node.type)) {
@@ -671,8 +776,8 @@ export const toTypes = (types, components) => {
   const slotted = propsAliases.filter(({ name }) =>
     slotTypes.has(slotsTypeOf(name)),
   )
-  const slotsAt = (name) =>
-    at(baseFileName, positionOf(baseAliasOf(types, slotsTypeOf(name))))
+  const slotsAt = (name: string) =>
+    at(baseFileName, positionOf(baseAliasOf(types, slotsTypeOf(name))!))
   for (const { name } of slotted) {
     const members = slotMembersOf(types, name)
     const slotKeys = members.map((member) => member.name)
@@ -707,16 +812,16 @@ export const toTypes = (types, components) => {
       )
     }
   }
-  const stringSlotKeys = (name) =>
+  const stringSlotKeys = (name: string) =>
     slotMembersOf(types, name)
       .filter((member) => member.string)
       .map((member) => member.name)
       .toSorted(byName)
-  const reactRenamed = (name) =>
+  const reactRenamed = (name: string) =>
     keysOf(types, name)
       .filter((key) => key !== "class" && REACT_ATTRIBUTE_NAMES[key])
       .toSorted(byName)
-  const withoutHelper = (framework) =>
+  const withoutHelper = (framework: Exclude<HydratedFrameworkId, "vue">) =>
     propsAliases.some(
       ({ name }) =>
         stringSlotKeys(name).some((key) => keysOf(types, name).includes(key)) ||
@@ -725,7 +830,7 @@ export const toTypes = (types, components) => {
       ? "\n\ntype Without<T, K extends PropertyKey> = T extends unknown\n  ? Omit<T, K>\n  : never"
       : ""
   const linking = aliases.some(({ node }) => linksBase(node.type))
-  const typed = (framework) => {
+  const typed = (framework: Exclude<HydratedFrameworkId, "vue">) => {
     const dialect = TYPE_DIALECTS[framework]
     const link = linking ? dialect.link : undefined
     const edits = [
@@ -746,15 +851,18 @@ export const toTypes = (types, components) => {
       const strings = isProps ? stringSlotKeys(name) : []
       const tag = isProps ? componentNamed(component)?.elementTag : undefined
       const known = keysOf(types, name)
-      const bound = isProps ? bindingNamed(component)[framework].props : {}
-      const extras = (bound.bound ?? [])
+      const bound = isProps
+        ? bindingNamed(component)[framework].props
+        : undefined
+      const extras = (bound?.bound ?? [])
         .filter(
           ({ prop }) => !known.includes(prop) && !declaresProperty(type, prop),
         )
         .toSorted((a, b) => byName(a.prop, b.prop))
       const callbacks = ["defaultValue", "onValueChange"].every((prop) =>
-        bound.added?.includes(prop),
+        bound?.added.includes(prop),
       )
+      const valued = callbacks ? model : undefined
       const events = isProps ? eventsOf(types, name) : []
       const omit = [
         ...(slots && !slots.includes("default") ? ["children"] : []),
@@ -762,6 +870,7 @@ export const toTypes = (types, components) => {
         ...(callbacks ? ["defaultValue"] : []),
         ...(tag ? events.map((event) => eventProp(framework, event)) : []),
       ]
+      const base = baseAliasOf(types, name)
       for (const ref of elementRefs(type)) {
         edits.push(
           replacing(
@@ -774,11 +883,12 @@ export const toTypes = (types, components) => {
                     ...ref.keys,
                     ...omit,
                     ...(dialect.omitsDeclared &&
+                    base &&
                     !ref.others?.includes(`keyof Base.${name}`)
                       ? declaredAttributes(
                           tag ? JSON.stringify(tag) : ref.element,
                           known,
-                          baseAliasOf(types, name)?.type,
+                          base.type,
                           types.baseAliases,
                         )
                       : []),
@@ -789,17 +899,16 @@ export const toTypes = (types, components) => {
           ),
         )
       }
-      const tied = []
-      if (callbacks) {
-        const visit = (node) => {
+      const tied: ts.TypeLiteralNode[] = []
+      if (valued) {
+        const visit = (node: ts.Node) => {
           if (ts.isTypeLiteralNode(node)) {
-            const member = node.members.find(
-              (entry) =>
-                ts.isPropertySignature(entry) &&
-                entry.type &&
-                entry.name.getText() === model.prop,
-            )
-            if (member) {
+            const member = node.members
+              .filter(ts.isPropertySignature)
+              .find(
+                (entry) => entry.type && entry.name.getText() === valued.prop,
+              )
+            if (member?.type) {
               tied.push(node)
               const valueType = definedMembers(member.type).join(" | ")
               edits.push(
@@ -810,8 +919,8 @@ export const toTypes = (types, components) => {
                       .filter((entry) => entry !== member)
                       .map((entry) => entry.getText().replace(/[;,]$/, "")),
                     `defaultValue?: ${valueType} | undefined`,
-                    `onValueChange?: ${handler(`value: ${model.reported ?? valueType}`)}`,
-                    `${model.prop}?: ${valueType} | undefined`,
+                    `onValueChange?: ${handler(`value: ${valued.reported ?? valueType}`)}`,
+                    `${valued.prop}?: ${valueType} | undefined`,
                   ]
                     .toSorted(byName)
                     .join("; ")} }`,
@@ -825,7 +934,7 @@ export const toTypes = (types, components) => {
         visit(type)
       }
       if (link && linksBase(type)) {
-        const visit = (node) => {
+        const visit = (node: ts.Node) => {
           if (takesLink(node)) {
             if (tied.length > 0) {
               throw unsupported(
@@ -848,8 +957,8 @@ export const toTypes = (types, components) => {
         }
         visit(type)
       }
-      const baseParts = []
-      const collect = (node) => {
+      const baseParts: ts.TypeNode[] = []
+      const collect = (node: ts.Node) => {
         if (ts.isIntersectionTypeNode(node)) {
           node.types.forEach((part, index) => {
             if (
@@ -888,8 +997,8 @@ export const toTypes = (types, components) => {
           ? ` & { ${events.map((event) => `${eventProp(framework, event)}?: ${dialect.eventHandler(target, `Base.${eventsTypeOf(name)}[${JSON.stringify(event)}]`)}`).join("; ")} }`
           : ""
         const untied =
-          callbacks && tied.length === 0
-            ? ` & { defaultValue?: ${orUndefined(model.type)}; onValueChange?: ${handler(`value: ${model.reported ?? model.type}`)}${declaresProperty(type, model.prop) || known.includes(model.prop) ? "" : `; ${model.prop}?: ${orUndefined(model.type)}`} }`
+          valued && tied.length === 0
+            ? ` & { defaultValue?: ${orUndefined(valued.type)}; onValueChange?: ${handler(`value: ${valued.reported ?? valued.type}`)}${declaresProperty(type, valued.prop) || known.includes(valued.prop) ? "" : `; ${valued.prop}?: ${orUndefined(valued.type)}`} }`
             : ""
         const renamed = dialect.renames ? reactRenamed(name) : []
         const omitted = omitsBase(part, name)
@@ -908,13 +1017,11 @@ export const toTypes = (types, components) => {
           : omitted.length
             ? part.getText().replace(`Base.${name}`, baseType)
             : baseType
-        const baseAlias = baseAliasOf(types, name)
         const reactNames = renamed.length
           ? ` & { ${renamed
               .map((key) => {
                 const type = `Base.${name}[${JSON.stringify(key)}]`
-                return baseAlias &&
-                  requiredKey(baseAlias.type, key, baseAliases)
+                return base && requiredKey(base.type, key, baseAliases)
                   ? `${REACT_ATTRIBUTE_NAMES[key]}: ${type}`
                   : `${REACT_ATTRIBUTE_NAMES[key]}?: ${type} | undefined`
               })
@@ -936,7 +1043,7 @@ export const toTypes = (types, components) => {
         )
       }
       if (isGeneric) {
-        const visit = (node) => {
+        const visit = (node: ts.Node) => {
           if (
             ts.isTypeReferenceNode(node) &&
             ts.isIdentifier(node.typeName) &&
@@ -1024,10 +1131,10 @@ export const toTypes = (types, components) => {
   const imported = [...based, ...emitting.map(eventsTypeOf)]
     .map((name) => `${name} as Base${name}`)
     .toSorted(byName)
-  const vueText = (node) => {
+  const vueText = (node: ts.Node) => {
     const start = node.getStart()
-    const edits = []
-    const visit = (child) => {
+    const edits: Edit[] = []
+    const visit = (child: ts.Node) => {
       if (ts.isQualifiedName(child) && child.left.getText() === "Base") {
         edits.push(
           replacing(
@@ -1039,12 +1146,7 @@ export const toTypes = (types, components) => {
       }
       const ref = elementRef(child)
       if (ref) {
-        edits.push(
-          replacing(
-            ref,
-            TYPE_DIALECTS.vue.element(ref.typeArguments[0].literal.getText()),
-          ),
-        )
+        edits.push(replacing(ref.node, TYPE_DIALECTS.vue.element(ref.element)))
         return
       }
       ts.forEachChild(child, visit)
@@ -1059,13 +1161,13 @@ export const toTypes = (types, components) => {
       })),
     )
   }
-  const vueMembers = (alias) => {
+  const vueMembers = (alias: Alias) => {
     const { dropped } = bindingNamed(componentOf(alias.name)).vue.props
-    const modelOnly = (node) =>
+    const modelOnly = (node: ts.Node) =>
       ts.isTypeLiteralNode(node) &&
       node.members.length > 0 &&
-      node.members.every((member) => dropped.includes(member.name.getText()))
-    const kept = []
+      node.members.every((member) => dropped.includes(member.name!.getText()))
+    const kept: string[] = []
     for (const part of members(alias.node.type)) {
       if (ts.isTypeLiteralNode(part) && hasElement(part)) {
         kept.push(vueText(part))
@@ -1075,13 +1177,14 @@ export const toTypes = (types, components) => {
       if (
         modelOnly(part) ||
         (ts.isTypeReferenceNode(part) &&
-          part.typeArguments?.length > 0 &&
+          part.typeArguments &&
+          part.typeArguments.length > 0 &&
           part.typeArguments.every(modelOnly))
       ) {
         continue
       }
       if (ts.isTypeLiteralNode(part)) {
-        if (part.members.every((member) => member.name.getText() === "as")) {
+        if (part.members.every((member) => member.name!.getText() === "as")) {
           continue
         }
         kept.push(part.getText())
@@ -1107,9 +1210,9 @@ export const toTypes = (types, components) => {
     }
     return { kept }
   }
-  const asValues = (node) => {
-    const values = []
-    const visit = (child) => {
+  const asValues = (node: ts.Node) => {
+    const values: string[] = []
+    const visit = (child: ts.Node) => {
       if (
         ts.isPropertySignature(child) &&
         child.name.getText() === "as" &&
@@ -1125,7 +1228,7 @@ export const toTypes = (types, components) => {
     visit(node)
     return values.toSorted()
   }
-  const extrasOf = ({ name, node }) => {
+  const extrasOf = ({ name, node }: Alias) => {
     const component = componentOf(name)
     const known = keysOf(types, name)
     const { dropped } = bindingNamed(component).vue.props
@@ -1155,13 +1258,13 @@ export const toTypes = (types, components) => {
     )
   }
   const extrasByAlias = new Map(
-    propsAliases.map((alias) => [alias.name, extrasOf(alias)]),
+    propsAliases.map((alias) => [alias.name, extrasOf(alias)] as const),
   )
-  const vueModelOf = (name) => {
+  const vueModelOf = (name: string) => {
     const component = componentOf(name)
     return modelOf(component) ? bindingNamed(component).vue.model : undefined
   }
-  const publicModelType = (name) => {
+  const publicModelType = (name: string) => {
     const vueModel = vueModelOf(name)
     if (!vueModel) return []
     const { multiple, type, value } = vueModel
@@ -1179,7 +1282,7 @@ export const toTypes = (types, components) => {
       propsAliases.flatMap(({ name }) => {
         const vueModel = vueModelOf(name)
         if (!vueModel) return []
-        const { type } = modelOf(componentOf(name))
+        const { type } = modelOf(componentOf(name))!
         const members = unionMembers(type)
         return [
           [
@@ -1204,7 +1307,7 @@ export const toTypes = (types, components) => {
         ...(values.length
           ? [`as?: ${[...values, "undefined"].join(" | ")}`]
           : []),
-        ...extrasByAlias.get(name),
+        ...extrasByAlias.get(name)!,
       ]
       const { kept } = isUnion(node.type)
         ? {
@@ -1224,7 +1327,7 @@ export const toTypes = (types, components) => {
         const attributes = baseAlias
           ? attributeKeys(baseAlias.type, baseAliases)
           : []
-        if (!attributes.length) return entry
+        if (!baseAlias || !attributes.length) return entry
         const unions = members(baseAlias.type).filter(
           (part) =>
             isUnion(part) &&

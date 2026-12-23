@@ -17,7 +17,7 @@ import {
   unmarked,
 } from "../../scripts/component-nunjucks-layout.mjs"
 import { compileNunjucks, keptNone } from "../../scripts/component-nunjucks.mjs"
-import { readComponent } from "../../scripts/component-reader.mjs"
+import { readComponent } from "../../scripts/component-reader.ts"
 import { astroPropsOf } from "../../scripts/example-react-props.ts"
 import { configure } from "../../packages/opui/nunjucks/index"
 

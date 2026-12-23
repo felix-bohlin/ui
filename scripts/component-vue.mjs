@@ -21,7 +21,7 @@ import {
   scriptImports,
   styleImports,
   styleOption,
-} from "./component-emit.mjs"
+} from "./component-emit.ts"
 import {
   arrowBody,
   asFragment,
@@ -37,9 +37,9 @@ import {
   typed,
   uses,
 } from "./component-fragment.ts"
-import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
-import { emitsTypeOf } from "./component-types.mjs"
-import { allValues, scriptValues, valuesIn } from "./component-analysis.mjs"
+import { bindingFor, isCheckedAttribute } from "./component-models.ts"
+import { emitsTypeOf } from "./component-types.ts"
+import { allValues, scriptValues, valuesIn } from "./component-analysis.ts"
 import {
   aliasedName,
   at,

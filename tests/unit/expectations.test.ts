@@ -210,7 +210,7 @@ describe("the stale-entry check", () => {
     })
     expect(expectRecorder.failures).toEqual([
       expect.stringMatching(
-        /^hydration-late react callout\/Dismissible data-hydrating: HYDRATING no longer happens, so remove its entry from hydratingRoots\(\) in scripts\/component-emit\.mjs \(HYDRATING: /,
+        /^hydration-late react callout\/Dismissible data-hydrating: HYDRATING no longer happens, so remove its entry from hydratingRoots\(\) in scripts\/component-emit\.ts \(HYDRATING: /,
       ),
     ])
   })

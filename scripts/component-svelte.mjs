@@ -12,7 +12,7 @@ import {
   rewriteStatementFragment,
   scriptImports,
   slotOrder,
-} from "./component-emit.mjs"
+} from "./component-emit.ts"
 import {
   asFragment,
   code,
@@ -23,8 +23,8 @@ import {
   uses,
   withoutImport,
 } from "./component-fragment.ts"
-import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
-import { eventProp } from "./component-types.mjs"
+import { bindingFor, isCheckedAttribute } from "./component-models.ts"
+import { eventProp } from "./component-types.ts"
 import {
   byName,
   classMayBeEmpty,

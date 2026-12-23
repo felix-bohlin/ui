@@ -254,7 +254,7 @@ export const DIAGNOSTICS: Record<string, Diagnostic> = {
   BC208: {
     title: "A template node the compiler can't translate",
     explain:
-      "The template holds a node type the compiler has no form for, such as a doctype. Remove it, or support the node type in scripts/component-reader.mjs.",
+      "The template holds a node type the compiler has no form for, such as a doctype. Remove it, or support the node type in scripts/component-reader.ts.",
     sample: {
       astro: component(
         `${PROPS}\nconst { ...rest } = Astro.props\n`,
@@ -309,7 +309,7 @@ export const DIAGNOSTICS: Record<string, Diagnostic> = {
   BC301: {
     title: "A name a port also declares",
     explain:
-      "A prop, const or import has the name a port declares for itself: `emit` in Vue, the event locals in React, the names a model kind declares in any port (`declares` in scripts/component-models.mjs), the added props in Svelte, or a value Solid reads once into a local. Rename the prop or const in the Astro file.",
+      "A prop, const or import has the name a port declares for itself: `emit` in Vue, the event locals in React, the names a model kind declares in any port (`declares` in scripts/component-models.ts), the added props in Svelte, or a value Solid reads once into a local. Rename the prop or const in the Astro file.",
     sample: {
       astro: component(
         `${PROPS}\nconst { class: className, ...rest } = Astro.props\n\nconst emit = "change"\n`,
@@ -332,7 +332,7 @@ export const DIAGNOSTICS: Record<string, Diagnostic> = {
   BC401: {
     title: "A model the compiler can't bind",
     explain:
-      "The `model` in the component's `api.ts` names a value the ports bind (`v-model`, `bind:`, a controlled prop), and the Astro file renders it in a way the model kind can't follow, so every port refuses it. Write the behavior by hand and list the files in scripts/hand-written-components.json, or extend the model kinds in scripts/component-models.mjs.",
+      "The `model` in the component's `api.ts` names a value the ports bind (`v-model`, `bind:`, a controlled prop), and the Astro file renders it in a way the model kind can't follow, so every port refuses it. Write the behavior by hand and list the files in scripts/hand-written-components.json, or extend the model kinds in scripts/component-models.ts.",
     sample: {
       api: modelApi("checked", "input"),
       astro: component(
@@ -344,8 +344,8 @@ export const DIAGNOSTICS: Record<string, Diagnostic> = {
   BC402: {
     title: "A model kind without an entry for every framework",
     explain:
-      "The model kind the reader names has no function in `MODEL_KINDS`, or its function leaves out a framework, so every port refuses the component instead of one of them binding nothing. Give the kind an entry for React, Solid, Svelte and Vue in scripts/component-models.mjs, `NOTHING` where it adds nothing.",
-    guards: "MODEL_KINDS in scripts/component-models.mjs",
+      "The model kind the reader names has no function in `MODEL_KINDS`, or its function leaves out a framework, so every port refuses the component instead of one of them binding nothing. Give the kind an entry for React, Solid, Svelte and Vue in scripts/component-models.ts, `NOTHING` where it adds nothing.",
+    guards: "MODEL_KINDS in scripts/component-models.ts",
   },
   BC403: {
     title: "A provided value that reads a slot",

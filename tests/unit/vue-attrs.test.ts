@@ -1,7 +1,7 @@
 import { beforeAll, expect, test, vi } from "vitest"
 import * as Vue from "vue"
 import { compileComponent } from "../../scripts/build-components.mjs"
-import { loadApis } from "../../scripts/component-reader.mjs"
+import { loadApis } from "../../scripts/component-reader.ts"
 import { resetWarnings } from "../../packages/opui/components/dev"
 import {
   useBound,

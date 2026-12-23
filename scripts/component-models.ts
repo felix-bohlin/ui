@@ -1,32 +1,178 @@
 import ts from "typescript"
-import { FRAMEWORKS, HYDRATED_FRAMEWORK_IDS } from "../src/utils/framework.js"
-import { devOnly, groupWarning, selectionImport } from "./component-emit.mjs"
+import { type ComponentApi } from "../src/component-api/types.ts"
+import {
+  FRAMEWORKS,
+  HYDRATED_FRAMEWORK_IDS,
+  type HydratedFrameworkId,
+} from "../src/utils/framework.js"
+import { devOnly, groupWarning, selectionImport } from "./component-emit.ts"
 import {
   code,
   declaration,
   declaredIn,
   fragment,
   named,
+  type Part,
   reads,
   uses,
 } from "./component-fragment.ts"
+import type { Frontmatter } from "./component-reader.ts"
 import {
   at,
   byName,
   declarationAt,
   elementsIn,
   isArrayType,
-  sourceFileOf,
+  parenthesized,
+  type Refusal,
   spreads,
   unionMembers,
   unsupported,
-  unwrap,
 } from "./component-shared.ts"
+import type {
+  CodeFacts,
+  Position,
+  TreeAttribute,
+  TreeElement,
+  TreeNode,
+} from "./component-tree.ts"
 
-export const isCheckedAttribute = (entry) =>
+type Bindable = { prop: string; type: string }
+
+type ModelBase = Bindable & {
+  bindables: Bindable[]
+  refusal?: undefined
+  reported?: string
+}
+
+type ElementModel<Facts> = ModelBase & {
+  element: TreeElement<Facts>
+  kind: "checked" | "checkedItem" | "forward" | "open" | "radio"
+}
+
+type GroupModel = ModelBase & {
+  kind: "group"
+  local: string
+  name: string
+  read: string
+}
+
+type RadioGroupModel<Facts> = ModelBase & {
+  kind: "radioGroup"
+  local: string
+  radios: Map<TreeElement<Facts>, string>
+}
+
+export type Model<Facts = unknown> =
+  | ElementModel<Facts>
+  | GroupModel
+  | RadioGroupModel<Facts>
+  | { kind?: undefined; prop?: undefined; refusal: Refusal }
+
+export type Item<Facts = unknown> = {
+  checked?: string
+  checkedCode: string
+  defaultGrouped: string
+  group: string
+  grouped: string
+  input: TreeElement<Facts>
+  parent: string
+  value?: string
+}
+
+type Element = TreeElement<CodeFacts>
+
+type ModelComponent = {
+  file: string
+  item?: Item<CodeFacts>
+  model?: Model<CodeFacts>
+  name: string
+  provide?: { value: { code: string; key: string }[] }
+  rootElements: readonly Element[]
+}
+
+type Modelled<Known> = ModelComponent & { model: Known }
+
+type ItemComponent = ModelComponent & { item: Item<CodeFacts> }
+
+type Rewrite = (code: string) => Part
+
+type Writer = { rewrite: Rewrite }
+
+type CheckedAttribute<Facts> = Extract<
+  TreeAttribute<Facts>,
+  { kind: "expression" }
+> & { name: "checked" }
+
+type ReactWriter = Writer & {
+  attribute: (item: CheckedAttribute<CodeFacts>) => Part
+}
+
+type SolidWriter = Writer & { control: (read: Part, initial: Part) => Part }
+
+type Bound = { attributes: Part[]; condition: string }
+
+type Rename = [local: string, read: string, declared?: string]
+
+type NodeParts = {
+  bound?: Bound | Bound[]
+  checked?: Part[]
+  end: Part[]
+  rename: Rename[]
+  rest: Part[]
+}
+
+type ContextEntry =
+  | { code: string; key: string; text?: undefined }
+  | { code?: undefined; key: string; text: Part }
+
+type VueModel = { multiple: boolean; type: string; value?: string }
+
+type PropParts = {
+  added: string[]
+  bound: Bindable[]
+  dropped: string[]
+  initial: [prop: string, name: string][]
+  unset: string[]
+}
+
+type ScriptParts = { after: Part[]; before: Part[] }
+
+type Parts<Port> = {
+  attributes?: (node: Element, port: Port) => Partial<NodeParts>
+  context?: ContextEntry[]
+  model?: VueModel
+  props?: Partial<PropParts>
+  rename?: Rename[]
+  script?: (rewrite: Rewrite) => Partial<ScriptParts>
+}
+
+type FrameworkParts = {
+  react: Parts<ReactWriter>
+  solid: Parts<SolidWriter>
+  svelte: Parts<Writer>
+  vue: Parts<Writer>
+}
+
+type ModelInput<Facts> = {
+  api?: ComponentApi
+  apis?: ReadonlyMap<string, ComponentApi>
+  file: string
+  folder: string
+  frontmatter: Frontmatter
+  item?: Item<Facts>
+  tree: readonly TreeNode<Facts>[]
+}
+
+type Placed<Facts> = { node: TreeElement<Facts>; parent?: TreeElement<Facts> }
+
+export const isCheckedAttribute = <Facts>(
+  entry: TreeAttribute<Facts>,
+): entry is CheckedAttribute<Facts> =>
   entry.kind === "expression" && entry.name === "checked"
 
-const arrayValue = (model) => unionMembers(model.type).some(isArrayType)
+const arrayValue = (model: { type: string }) =>
+  unionMembers(model.type).some(isArrayType)
 
 const CALL_HANDLER = named("../solid", "callHandler")
 const COMPUTED = named("vue", "computed")
@@ -42,18 +188,23 @@ const V_CHECKED = named("../vue", "vChecked")
 const USE_MODEL = named("vue", "useModel")
 const WATCH_EFFECT = named("vue", "watchEffect")
 
-const modelRef = (name) =>
+const modelRef = (name: string) =>
   declaration(
     name,
     uses(`const ${name} = useModel(props, "modelValue")`, USE_MODEL),
   )
 
-const vueModelOf = (component, multiple = false) => ({
+const vueModelOf = (component: { file: string }, multiple = false) => ({
   multiple,
   type: `${component.file.split("/").at(-2)}Model`,
 })
 
-const report = (component, callback, multiple, selected) =>
+const report = (
+  component: Modelled<GroupModel>,
+  callback: string,
+  multiple: string,
+  selected: string,
+) =>
   arrayValue(component.model)
     ? uses(
         `if (${multiple}) ${callback}?.(checkedValues(input, ${selected}))\n  else ${callback}?.(input.value)`,
@@ -65,9 +216,10 @@ const BOUND = declaration("bound", uses("const bound = useBound()", USE_BOUND))
 
 const NOTHING = {}
 
-const checkedOf = (node) => node.attributes.find(isCheckedAttribute)
+const checkedOf = (node: Element) =>
+  node.attributes.find((item) => isCheckedAttribute(item))!
 
-const solidControl = (model) => ({
+const solidControl = (model: ElementModel<CodeFacts>): Parts<SolidWriter> => ({
   attributes: (node) =>
     node === model.element
       ? {
@@ -88,7 +240,9 @@ const solidControl = (model) => ({
   }),
 })
 
-const vueControl = (component) => ({
+const vueControl = (
+  component: Modelled<ElementModel<CodeFacts>>,
+): Parts<Writer> => ({
   attributes: (node) =>
     node === component.model.element
       ? { bound: { attributes: ['v-model="model"'], condition: "bound" } }
@@ -103,13 +257,22 @@ const vueControl = (component) => ({
   script: () => ({ before: [modelRef("model"), BOUND] }),
 })
 
-const svelteRelay = (model, { added, attributes, script }) => ({
+const svelteRelay = (
+  model: ElementModel<CodeFacts>,
+  {
+    added,
+    attributes,
+    script,
+  }: { added: string[]; attributes: Part[]; script: Part[] },
+): Parts<Writer> => ({
   attributes: (node) => (node === model.element ? { end: attributes } : {}),
   props: { added, bound: model.bindables },
   script: () => ({ before: script }),
 })
 
-const checked = (component) => {
+const checked = (
+  component: Modelled<ElementModel<CodeFacts>>,
+): FrameworkParts => {
   const { model } = component
   return {
     react: NOTHING,
@@ -145,7 +308,9 @@ const checked = (component) => {
   }
 }
 
-const radio = (component) => {
+const radio = (
+  component: Modelled<ElementModel<CodeFacts>>,
+): FrameworkParts => {
   const { model } = component
   return {
     react: NOTHING,
@@ -178,7 +343,9 @@ const radio = (component) => {
   }
 }
 
-const open = ({ model }) => ({
+const open = ({
+  model,
+}: Modelled<ElementModel<CodeFacts>>): FrameworkParts => ({
   react: NOTHING,
   solid: NOTHING,
   svelte: svelteRelay(model, {
@@ -200,7 +367,9 @@ const open = ({ model }) => ({
   vue: NOTHING,
 })
 
-const forward = (component) => {
+const forward = (
+  component: Modelled<ElementModel<CodeFacts>>,
+): FrameworkParts => {
   const { model } = component
   return {
     react: NOTHING,
@@ -216,12 +385,12 @@ const forward = (component) => {
   }
 }
 
-const controlled = (model) => ({
+const controlled = (model: { prop: string }): Partial<PropParts> => ({
   added: ["defaultValue", "onValueChange"],
   initial: [[model.prop, "defaultValue"]],
 })
 
-const group = (component) => {
+const group = (component: Modelled<GroupModel>): FrameworkParts => {
   const { model } = component
   const provided = component.provide?.value ?? []
   const generic = arrayValue(model)
@@ -313,9 +482,11 @@ const group = (component) => {
   }
 }
 
-const radioGroup = (component) => {
+const radioGroup = (
+  component: Modelled<RadioGroupModel<CodeFacts>>,
+): FrameworkParts => {
   const { model } = component
-  const radioOf = (node, port) => {
+  const radioOf = (node: Element, port: Writer) => {
     const value = model.radios.get(node)
     return value === undefined
       ? undefined
@@ -415,9 +586,12 @@ const radioGroup = (component) => {
   }
 }
 
-const groupItem = (component, model) => {
+const groupItem = (
+  component: ItemComponent,
+  model?: ElementModel<CodeFacts>,
+): FrameworkParts => {
   const { item } = component
-  const change = (call) =>
+  const change = (call: Part) =>
     code`onChange={(event) => {\n  ${item.parent}?.change?.(event.currentTarget)\n  ${call}\n}}`
   return {
     react: {
@@ -574,7 +748,7 @@ const groupItem = (component, model) => {
   }
 }
 
-const none = () => ({
+const none = (): FrameworkParts => ({
   react: NOTHING,
   solid: NOTHING,
   svelte: NOTHING,
@@ -583,25 +757,30 @@ const none = () => ({
 
 export const MODEL_KINDS = {
   checked,
-  checkedItem: (component) => groupItem(component, component.model),
+  checkedItem: (component: ItemComponent & Modelled<ElementModel<CodeFacts>>) =>
+    groupItem(component, component.model),
   forward,
   group,
-  item: (component) => groupItem(component),
+  item: (component: ItemComponent) => groupItem(component),
   none,
   open,
   radio,
   radioGroup,
 }
 
-const shapeOf = (parts, context, refusal) => {
-  const script = (rewrite) => ({
+const shapeOf = <Port>(
+  parts: Parts<Port>,
+  context: ContextEntry[],
+  refusal: Refusal | undefined,
+) => {
+  const script = (rewrite: Rewrite): ScriptParts => ({
     after: [],
     before: [],
     ...parts.script?.(rewrite),
   })
   const { after, before } = script((text) => text)
   return {
-    attributes: (node, port) => ({
+    attributes: (node: Element, port: Port): NodeParts => ({
       bound: undefined,
       checked: undefined,
       end: [],
@@ -622,7 +801,7 @@ const shapeOf = (parts, context, refusal) => {
       initial: [],
       unset: [],
       ...parts.props,
-    },
+    } satisfies PropParts as PropParts,
     refusal,
     rename: parts.rename ?? [],
     script,
@@ -631,7 +810,11 @@ const shapeOf = (parts, context, refusal) => {
 
 const CONTROLS = new Set(["input", "select", "textarea"])
 
-const radioGroupOf = (tree, frontmatter, declared) => {
+const radioGroupOf = <Facts>(
+  tree: readonly TreeNode<Facts>[],
+  frontmatter: Frontmatter,
+  declared: { prop: string },
+) => {
   const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
   const radios = elementsIn(tree).filter(
     (node) => node.tag === "input" && staticAttribute(node, "type") === "radio",
@@ -641,15 +824,14 @@ const radioGroupOf = (tree, frontmatter, declared) => {
   }
   const values = radios.map((radio) => {
     const value = radio.attributes.find((item) => item.name === "value")
-    const checked = radio.attributes.find(
-      (item) => item.kind === "expression" && item.name === "checked",
-    )
-    if (!value || !checked || !["expression", "static"].includes(value.kind)) {
+    const checked = radio.attributes.find((item) => isCheckedAttribute(item))
+    if (
+      !checked ||
+      (value?.kind !== "expression" && value?.kind !== "static")
+    ) {
       return undefined
     }
-    const test = unwrap(
-      sourceFileOf(`(${checked.code})`, "checked.ts").statements[0].expression,
-    )
+    const test = parenthesized(checked.code, "checked.ts")
     if (
       !ts.isBinaryExpression(test) ||
       test.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken
@@ -668,15 +850,16 @@ const radioGroupOf = (tree, frontmatter, declared) => {
   if (values.includes(undefined)) return undefined
   return {
     local: prop.local,
-    radios: new Map(radios.map((radio, index) => [radio, values[index]])),
+    radios: new Map(radios.map((radio, index) => [radio, values[index]!])),
   }
 }
 
-const staticAttribute = (node, name) =>
-  node.attributes.find((item) => item.kind === "static" && item.name === name)
-    ?.value
+const staticAttribute = (node: TreeElement, name: string) =>
+  node.attributes
+    .filter((item) => item.kind === "static")
+    .find((item) => item.name === name)?.value
 
-const matchesCompound = (node, compound) => {
+const matchesCompound = (node: TreeElement, compound: string) => {
   const [, tag, classes, attributes] =
     /^([a-z-]*)((?:\.[\w-]+)*)((?:\[[\w-]+="[^"]*"\])*)$/.exec(compound) ?? []
   if (tag === undefined) return false
@@ -697,7 +880,10 @@ const matchesCompound = (node, compound) => {
   return hasClasses && hasAttributes
 }
 
-const elementsWithParents = (nodes, parent = undefined) =>
+const elementsWithParents = <Facts>(
+  nodes: readonly TreeNode<Facts>[],
+  parent?: TreeElement<Facts>,
+): Placed<Facts>[] =>
   nodes.flatMap((node) => {
     if (node.type === "element") {
       return [{ node, parent }, ...elementsWithParents(node.children, node)]
@@ -713,7 +899,10 @@ const elementsWithParents = (nodes, parent = undefined) =>
     return []
   })
 
-const matchesSelector = (entry, compounds) => {
+const matchesSelector = (
+  entry: Placed<unknown>,
+  compounds: readonly string[],
+) => {
   const [last, ...ancestors] = compounds
   if (!matchesCompound(entry.node, last)) return false
   return ancestors.length === 0
@@ -721,15 +910,23 @@ const matchesSelector = (entry, compounds) => {
     : !!entry.parent && matchesCompound(entry.parent, ancestors[0])
 }
 
-const recognize = ({ api, apis, file, folder, frontmatter, item, tree }) => {
+const recognize = <Facts>({
+  api,
+  apis,
+  file,
+  folder,
+  frontmatter,
+  item,
+  tree,
+}: ModelInput<Facts>): Model<Facts> | undefined => {
   const declared = api?.model
   if (!declared) return undefined
-  const describe = (what, position) => ({
+  const describe = (what: string, position?: Position) => ({
     refusal: unsupported(
       "BC401",
       at(file, position),
       `the ${declared.prop} model of ${api.component}, ${what}`,
-      "write the behavior by hand, or extend the model kinds in scripts/component-models.mjs",
+      "write the behavior by hand, or extend the model kinds in scripts/component-models.ts",
     ),
   })
   const bindables = declared.frameworks?.svelte ?? [
@@ -886,21 +1083,24 @@ const recognize = ({ api, apis, file, folder, frontmatter, item, tree }) => {
   }
 }
 
-export const recognizeModel = (input) => {
+export const recognizeModel = <Facts>(
+  input: ModelInput<Facts>,
+): Model<Facts> | undefined => {
   const model = recognize(input)
   const reported = input.api?.model?.reported
   return model && !model.refusal && reported ? { ...model, reported } : model
 }
 
-const kindOf = ({ item, model }) =>
+const kindOf = ({ item, model }: Pick<ModelComponent, "item" | "model">) =>
   model ? model.kind : item ? "item" : "none"
 
-export const bindingOf = (component) => {
+export const bindingOf = (component: ModelComponent) => {
   const kind = kindOf(component)
-  const parts =
-    component.model?.refusal || !(kind in MODEL_KINDS)
+  const partsOf =
+    component.model?.refusal || !kind || !(kind in MODEL_KINDS)
       ? undefined
-      : MODEL_KINDS[kind](component)
+      : (MODEL_KINDS[kind] as (component: ModelComponent) => FrameworkParts)
+  const parts = partsOf?.(component)
   const lacking = parts
     ? HYDRATED_FRAMEWORK_IDS.find((framework) => !parts[framework])
     : undefined
@@ -911,28 +1111,35 @@ export const bindingOf = (component) => {
           "BC402",
           component.file,
           `the ${kind} model kind, which has no ${lacking ? `${lacking} entry` : "entry"}`,
-          "give the kind an entry for every framework in MODEL_KINDS in scripts/component-models.mjs, NOTHING where it adds nothing",
+          "give the kind an entry for every framework in MODEL_KINDS in scripts/component-models.ts, NOTHING where it adds nothing",
         )
       : undefined)
+  const shape = <Port>(known: Parts<Port> | undefined) =>
+    shapeOf(
+      refusal || !known ? NOTHING : known,
+      component.provide?.value ?? [],
+      refusal,
+    )
   return {
     kind,
-    ...Object.fromEntries(
-      HYDRATED_FRAMEWORK_IDS.map((framework) => [
-        framework,
-        shapeOf(
-          refusal ? NOTHING : parts[framework],
-          component.provide?.value ?? [],
-          refusal,
-        ),
-      ]),
-    ),
+    react: shape(parts?.react),
+    solid: shape(parts?.solid),
+    svelte: shape(parts?.svelte),
+    vue: shape(parts?.vue),
   }
 }
 
-const labelOf = (framework) =>
-  FRAMEWORKS.find(({ id }) => id === framework).label
+const labelOf = (framework: HydratedFrameworkId) =>
+  FRAMEWORKS.find(({ id }) => id === framework)!.label
 
-export const bindingFor = (component, framework) => {
+export const bindingFor = <Framework extends HydratedFrameworkId>(
+  component: ModelComponent & {
+    declared: ReadonlySet<string>
+    derived: readonly { name: string; position?: Position }[]
+    props: readonly { local: string; position?: Position }[]
+  },
+  framework: Framework,
+) => {
   const binding = bindingOf(component)[framework]
   if (binding.refusal) throw binding.refusal
   const clash = binding.declares.find((name) => component.declared.has(name))

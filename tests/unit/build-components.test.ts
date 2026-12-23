@@ -18,19 +18,20 @@ import {
   needsOf,
   type Part,
 } from "../../scripts/component-fragment.ts"
-import { meaningOf } from "../../scripts/component-meaning.mjs"
+import { meaningOf } from "../../scripts/component-meaning.ts"
 import {
   bindingFor,
   bindingOf,
   MODEL_KINDS,
-} from "../../scripts/component-models.mjs"
+} from "../../scripts/component-models.ts"
 import {
   classMayBeEmpty,
   elementsIn,
   isArrayType,
+  type Refusal,
   unionMembers,
 } from "../../scripts/component-shared.ts"
-import type { TreeElement } from "../../scripts/component-tree.ts"
+import type { CodeFacts, TreeNode } from "../../scripts/component-tree.ts"
 import { formatCode } from "../../scripts/format.ts"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
 
@@ -61,7 +62,7 @@ const typesOf = (
         props: props.map((prop) => ({ local: prop, prop })),
         slots,
       }),
-    ),
+    ) as unknown as Parameters<typeof toTypes>[1],
   )
 
 const compile = async (source: string, name = "Sample") => {
@@ -3024,46 +3025,14 @@ describe("model kinds", () => {
     rewrite: (code: string) => code,
   }
 
-  type Node = TreeElement
-
-  type Shape = {
-    attributes: (
-      node: Node,
-      writer: typeof port,
-    ) => {
-      bound?:
-        | { attributes: Part[]; condition: string }
-        | { attributes: Part[]; condition: string }[]
-      checked?: Part[]
-      end: Part[]
-      rename: [string, string][]
-      rest: Part[]
-    }
-    context: { code?: string; key: string; text?: Part }[]
-    declares: string[]
-    model?: { multiple: boolean; type: string }
-    props: {
-      added: string[]
-      bound: { prop: string; type: string }[]
-      dropped: string[]
-      initial: [string, string][]
-      unset: string[]
-    }
-    refusal?: Error
-    rename: [string, string][]
-    script: (rewrite: (code: string) => string) => {
-      after: Part[]
-      before: Part[]
-    }
-  }
+  type Shape = ReturnType<
+    typeof bindingOf
+  >[(typeof HYDRATED_FRAMEWORK_IDS)[number]]
 
   const bindingIn = (component: unknown) =>
-    bindingOf(component) as { kind: string } & Record<
-      (typeof HYDRATED_FRAMEWORK_IDS)[number],
-      Shape
-    >
+    bindingOf(component as Parameters<typeof bindingOf>[0])
 
-  const contractOf = (shape: Shape, tree: Node[]) => {
+  const contractOf = (shape: Shape, tree: TreeNode<CodeFacts>[]) => {
     const parts = elementsIn(tree).flatMap((node) => {
       const added = shape.attributes(node, port)
       return [
@@ -3494,7 +3463,9 @@ describe("model kinds", () => {
           type,
         },
         provide: { value: [] },
-      }) as unknown as Record<
+      } as unknown as Parameters<
+        typeof MODEL_KINDS.group
+      >[0]) as unknown as Record<
         "react" | "solid" | "svelte",
         {
           context: { text?: Part }[]
@@ -3536,7 +3507,7 @@ describe("model kinds", () => {
           declared: new Set(),
           file: sampleFile(),
           model: { kind, prop: "value" },
-        }
+        } as unknown as Parameters<typeof bindingFor>[0]
         for (const framework of HYDRATED_FRAMEWORK_IDS) {
           expect(() => bindingFor(component, framework)).toThrow(reason)
         }
@@ -3547,7 +3518,7 @@ describe("model kinds", () => {
   })
 
   test("a refused model refuses every port and adds nothing to the types", () => {
-    const refusal = new Error("refused")
+    const refusal = new Error("refused") as Refusal
     const binding = bindingIn({ file: sampleFile(), model: { refusal } })
     for (const framework of HYDRATED_FRAMEWORK_IDS) {
       expect(binding[framework].refusal).toBe(refusal)
@@ -3555,7 +3526,11 @@ describe("model kinds", () => {
       expect(binding[framework].props.bound).toEqual([])
       expect(() =>
         bindingFor(
-          { declared: new Set(), file: sampleFile(), model: { refusal } },
+          {
+            declared: new Set(),
+            file: sampleFile(),
+            model: { refusal },
+          } as unknown as Parameters<typeof bindingFor>[0],
           framework,
         ),
       ).toThrow("refused")

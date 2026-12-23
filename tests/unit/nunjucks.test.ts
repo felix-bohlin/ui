@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
 import { createRenderer } from "../../scripts/build-examples.mjs"
 import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.mjs"
 import { LIMIT } from "../../scripts/component-nunjucks-layout.mjs"
-import { readComponent } from "../../scripts/component-reader.mjs"
+import { readComponent } from "../../scripts/component-reader.ts"
 import { formatCode } from "../../scripts/format.ts"
 import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "../../scripts/html-tokens.ts"
 import {

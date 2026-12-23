@@ -1,49 +1,105 @@
 import ts from "typescript"
+import type {
+  CodeFacts,
+  ComponentRef,
+  TreeElement,
+  TreeNode,
+} from "./component-tree.ts"
 import {
   asFragment,
   code,
   fragment,
+  type Fragment,
+  type importsOf,
   named,
   needsOf,
+  type Part,
   renamedImport,
   uses,
 } from "./component-fragment.ts"
 import {
   at,
   byName,
+  expressionIn,
   isIdentifierName,
+  parenthesized,
   printer,
   sourceFileOf,
   unsupported,
   unwrap,
 } from "./component-shared.ts"
 
-const synthesize = (node) => {
+export type Ids = {
+  bases: ReadonlyMap<string, string>
+  prefixes: ReadonlySet<string>
+}
+
+type Rename = ReadonlyMap<string, Part | ((read: ts.Node) => Part)>
+
+export type RewriteOptions = {
+  declared?: ReadonlySet<string>
+  falseCalls?: ReadonlySet<string>
+  ids?: Ids
+  rename?: Rename
+  slotHas?: (name: string) => Part
+  style?: { args: string[]; local: string }
+  test?: boolean
+  trimmed?: ReadonlyMap<string, string>
+  wholeProps?: { props: (name: string) => boolean; rest?: string }
+}
+
+type Tracked = Map<ts.Node, Fragment>
+
+type ObjectEntry =
+  | { code: string; key: string; spread?: undefined }
+  | { spread: string }
+
+type ContextReader = { contexts: readonly { folder?: string }[] }
+
+type WholeRestReader = {
+  derived: readonly unknown[]
+  props: readonly unknown[]
+  reads: readonly unknown[]
+  rest?: string
+  tree: readonly TreeNode[]
+}
+
+type EventReader = {
+  events?: readonly string[]
+  file: string
+  multiRoot: boolean
+  rootElements: readonly TreeElement<CodeFacts>[]
+  tree: readonly TreeNode<CodeFacts>[]
+}
+
+const synthesize = (node: ts.Node) => {
   ts.setTextRange(node, { end: -1, pos: -1 })
   ts.forEachChild(node, synthesize)
 }
 
-const synthesized = (node) => {
+const synthesized = <Node extends ts.Node>(node: Node) => {
   synthesize(node)
   return node
 }
 
-const expressions = new Map()
+const expressions = new Map<string, ts.Expression>()
 
-const parseExpression = (text) => {
-  const sourceFile = sourceFileOf(`(${text})`, "replacement.ts")
-  const node = synthesized(unwrap(sourceFile.statements[0].expression))
+const parseExpression = (text: string) => {
+  const node = synthesized(parenthesized(text, "replacement.ts"))
   return ts.isBinaryExpression(node) || ts.isConditionalExpression(node)
     ? ts.factory.createParenthesizedExpression(node)
     : node
 }
 
-const expressionOf = (text) => {
-  if (!expressions.has(text)) expressions.set(text, parseExpression(text))
-  return expressions.get(text)
+const expressionOf = (text: string) => {
+  const known = expressions.get(text)
+  if (known) return known
+  const expression = parseExpression(text)
+  expressions.set(text, expression)
+  return expression
 }
 
-const bindingNames = (name) =>
+const bindingNames = (name: ts.BindingName): string[] =>
   ts.isIdentifier(name)
     ? [name.text]
     : ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)
@@ -52,12 +108,12 @@ const bindingNames = (name) =>
         )
       : []
 
-const shadowedBy = (node) =>
+const shadowedBy = (node: ts.Node) =>
   ts.isArrowFunction(node) || ts.isFunctionExpression(node)
     ? node.parameters.flatMap((parameter) => bindingNames(parameter.name))
     : []
 
-const templateOf = (head, spans) =>
+const templateOf = (head: string, spans: [ts.Expression, string][]) =>
   ts.factory.createTemplateExpression(
     ts.factory.createTemplateHead(head),
     spans.map(([expression, text], index) =>
@@ -72,9 +128,10 @@ const templateOf = (head, spans) =>
 
 const UID = fragment("uid", { declarations: ["uid"] })
 
-const generatedId = (prefix, uid) => templateOf(`${prefix}-`, [[uid, ""]])
+const generatedId = (prefix: string, uid: ts.Expression) =>
+  templateOf(`${prefix}-`, [[uid, ""]])
 
-const ownName = (property) =>
+const ownName = (property: ts.ObjectLiteralElementLike) =>
   ts.isShorthandPropertyAssignment(property)
     ? property.name.text
     : ts.isPropertyAssignment(property) &&
@@ -84,7 +141,11 @@ const ownName = (property) =>
       ? property.name.text
       : undefined
 
-const isWholeProps = (node, whole, rename) => {
+const isWholeProps = (
+  node: ts.ObjectLiteralExpression,
+  whole: RewriteOptions["wholeProps"],
+  rename: Rename,
+) => {
   const [first, ...others] = node.properties
   return (
     whole !== undefined &&
@@ -100,11 +161,11 @@ const isWholeProps = (node, whole, rename) => {
   )
 }
 
-const NO_IDS = { bases: new Map(), prefixes: new Set() }
+const NO_IDS: Ids = { bases: new Map(), prefixes: new Set() }
 
-const NO_SLOTS = new Map()
+const NO_SLOTS: ReadonlyMap<string, string> = new Map()
 
-const filledOf = (node) =>
+const filledOf = (node: ts.Node) =>
   ts.isCallExpression(node) &&
   ts.isIdentifier(node.expression) &&
   node.expression.text === "filled" &&
@@ -112,7 +173,7 @@ const filledOf = (node) =>
     ? node.arguments[0]
     : undefined
 
-const isTested = (node, test) => {
+const isTested = (node: ts.Node, test: boolean): boolean => {
   const { parent } = node
   if (ts.isExpressionStatement(parent)) return test
   if (ts.isParenthesizedExpression(parent)) return isTested(parent, test)
@@ -137,16 +198,16 @@ const isTested = (node, test) => {
   )
 }
 
-const NO_NAMES = new Set()
+const NO_NAMES: ReadonlySet<string> = new Set()
 
-const grouped = (node) =>
+const grouped = (node: ts.Expression) =>
   ts.isBinaryExpression(node) || ts.isConditionalExpression(node)
     ? ts.factory.createParenthesizedExpression(node)
     : node
 
 const transformer =
   (
-    sourceFile,
+    sourceFile: ts.SourceFile,
     {
       declared = NO_NAMES,
       falseCalls = NO_NAMES,
@@ -157,16 +218,16 @@ const transformer =
       test = false,
       trimmed = NO_SLOTS,
       wholeProps,
-    } = {},
-    tracked = new Map(),
+    }: RewriteOptions = {},
+    tracked: Tracked = new Map(),
   ) =>
-  (context) =>
-  (node) => {
-    const renamed = (name, read) => {
+  (context: ts.TransformationContext) =>
+  (node: ts.Node) => {
+    const renamed = (name: string, read: ts.Node) => {
       const value = rename.get(name)
       return typeof value === "function" ? value(read) : value
     }
-    const substituted = (part) => {
+    const substituted = (part: Part) => {
       const replacement = asFragment(part)
       const cached = expressionOf(replacement.code)
       const expression =
@@ -176,7 +237,7 @@ const transformer =
       tracked.set(expression, replacement)
       return expression
     }
-    const scoped = (names) => {
+    const scoped = (names: readonly string[]) => {
       const inner = new Map(rename)
       names.forEach((name) => inner.delete(name))
       return transformer(
@@ -197,14 +258,14 @@ const transformer =
         tracked,
       )(context)
     }
-    const visit = (child) => {
+    const visit = (child: ts.Node): ts.Node => {
       const shadowed = shadowedBy(child).filter(
         (name) => rename.has(name) || declared.has(name),
       )
       if (shadowed.length > 0) {
         return ts.visitEachChild(child, scoped(shadowed), context)
       }
-      const isFalseCall = (node) =>
+      const isFalseCall = (node: ts.Node) =>
         ts.isCallExpression(node) &&
         ts.isIdentifier(node.expression) &&
         falseCalls.has(node.expression.text)
@@ -241,10 +302,13 @@ const transformer =
         named !== undefined
       ) {
         const [, prefix, id] = child.expression.arguments
-        const fallback = generatedId(prefix.text, substituted(UID))
+        const fallback = generatedId(
+          (prefix as ts.StringLiteral).text,
+          substituted(UID),
+        )
         const base = id
           ? ts.factory.createBinaryExpression(
-              grouped(ts.visitNode(id, visit)),
+              grouped(ts.visitNode(id, visit, ts.isExpression)),
               ts.SyntaxKind.BarBarToken,
               fallback,
             )
@@ -287,7 +351,7 @@ const transformer =
           substituted(uses("styleObject", STYLE_OBJECT)),
           undefined,
           [
-            ts.visitNode(child.arguments[0], visit),
+            ts.visitNode(child.arguments[0], visit, ts.isExpression),
             ...style.args.map(expressionOf),
           ],
         )
@@ -323,7 +387,11 @@ const transformer =
         child.expression.text === "Boolean" &&
         child.arguments.length === 1
       ) {
-        const argument = ts.visitNode(child.arguments[0], visit)
+        const argument = ts.visitNode(
+          child.arguments[0],
+          visit,
+          ts.isExpression,
+        )
         return filledOf(argument)
           ? argument
           : ts.factory.updateCallExpression(
@@ -337,21 +405,21 @@ const transformer =
         ts.isBinaryExpression(child) &&
         child.operatorToken.kind === ts.SyntaxKind.BarBarToken
       ) {
-        const left = ts.visitNode(child.left, visit)
-        const right = ts.visitNode(child.right, visit)
-        const text = (node) =>
+        const left = ts.visitNode(child.left, visit, ts.isExpression)
+        const right = ts.visitNode(child.right, visit, ts.isExpression)
+        const text = (node: ts.Expression) =>
           printer.printNode(ts.EmitHint.Expression, node, sourceFile)
-        const negated = (node) =>
+        const negated = (node: ts.Expression) =>
           ts.isPrefixUnaryExpression(node) &&
           node.operator === ts.SyntaxKind.ExclamationToken
             ? node.operand
             : undefined
-        const coerced = negated(left) && negated(negated(left))
+        const inner = negated(left)
+        const coerced = inner && negated(inner)
+        const filled = filledOf(right)
         if (
-          filledOf(right) &&
-          [left, coerced].some(
-            (node) => node && text(node) === text(filledOf(right)),
-          )
+          filled &&
+          [left, coerced].some((node) => node && text(node) === text(filled))
         ) {
           return right
         }
@@ -368,13 +436,17 @@ const transformer =
       }
       if (ts.isObjectLiteralExpression(child)) {
         return ts.factory.createObjectLiteralExpression(
-          child.properties.map((property) => ts.visitNode(property, visit)),
+          child.properties.map((property) =>
+            ts.visitNode(property, visit, ts.isObjectLiteralElementLike),
+          ),
           false,
         )
       }
       if (ts.isArrayLiteralExpression(child)) {
         return ts.factory.createArrayLiteralExpression(
-          child.elements.map((element) => ts.visitNode(element, visit)),
+          child.elements.map((element) =>
+            ts.visitNode(element, visit, ts.isExpression),
+          ),
           false,
         )
       }
@@ -383,40 +455,47 @@ const transformer =
     return ts.visitNode(node, visit)
   }
 
-const transformed = (sourceFile, options) => {
-  const tracked = new Map()
+const transformed = (sourceFile: ts.SourceFile, options?: RewriteOptions) => {
+  const tracked: Tracked = new Map()
   const [result] = ts.transform(sourceFile, [
-    transformer(sourceFile, options, tracked),
+    (context) => {
+      const visit = transformer(sourceFile, options, tracked)(context)
+      return (file) => ts.visitNode(file, visit, ts.isSourceFile)
+    },
   ]).transformed
-  const parts = []
-  const collect = (node) => {
-    if (tracked.has(node)) parts.push(tracked.get(node))
+  const parts: Fragment[] = []
+  const collect = (node: ts.Node) => {
+    const part = tracked.get(node)
+    if (part) parts.push(part)
     else ts.forEachChild(node, collect)
   }
   collect(result)
   return { needs: needsOf(parts), result }
 }
 
-export const rewriteFragment = (code, options) => {
+export const rewriteFragment = (code: string, options?: RewriteOptions) => {
   const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
   const { needs, result } = transformed(sourceFile, options)
-  const [statement] = result.statements
+  const expression = expressionIn(result)!
   return fragment(
     printer.printNode(
       ts.EmitHint.Expression,
-      ts.isParenthesizedExpression(statement.expression)
-        ? statement.expression.expression
-        : statement.expression,
+      ts.isParenthesizedExpression(expression)
+        ? expression.expression
+        : expression,
       sourceFile,
     ),
     needs,
   )
 }
 
-export const rewriteExpression = (code, options) =>
+export const rewriteExpression = (code: string, options?: RewriteOptions) =>
   rewriteFragment(code, options).code
 
-export const rewriteStatementFragment = (code, options) => {
+export const rewriteStatementFragment = (
+  code: string,
+  options?: RewriteOptions,
+) => {
   const sourceFile = sourceFileOf(code, "statement.ts")
   const { needs, result } = transformed(sourceFile, options)
   return fragment(
@@ -429,14 +508,14 @@ export const rewriteStatementFragment = (code, options) => {
   )
 }
 
-export const rewriteStatement = (code, options) =>
+export const rewriteStatement = (code: string, options?: RewriteOptions) =>
   rewriteStatementFragment(code, options).code
 
 const DEV = ts.factory.createIdentifier("DEV")
 
 const DEV_IMPORT = named("../dev", "DEV")
 
-export const devOnly = (part) => {
+export const devOnly = (part: Part) => {
   const warning = asFragment(part)
   const sourceFile = sourceFileOf(warning.code, "warning.ts")
   const text = sourceFile.statements
@@ -458,19 +537,20 @@ export const devOnly = (part) => {
   return uses(fragment(text, needsOf([warning])), DEV_IMPORT)
 }
 
-const blankText = (node) => node.type === "text" && node.value.trim() === ""
+const blankText = (node: TreeNode) =>
+  node.type === "text" && node.value.trim() === ""
 
-export const wholeRest = (component) => {
+export const wholeRest = (component: WholeRestReader) => {
   const roots = component.tree.filter((node) => !blankText(node))
   const [root] = roots
-  const content = root?.children?.filter((node) => !blankText(node)) ?? []
+  if (root?.type !== "element") return false
+  const content = root.children.filter((node) => !blankText(node))
   return (
     !!component.rest &&
     component.props.length === 0 &&
     component.derived.length === 0 &&
     component.reads.length === 0 &&
     roots.length === 1 &&
-    root.type === "element" &&
     !root.variable &&
     root.attributes.length === 1 &&
     root.attributes[0].kind === "spread" &&
@@ -482,28 +562,37 @@ export const wholeRest = (component) => {
   )
 }
 
-export const propsOnRoot = (tree) =>
+export const propsOnRoot = (tree: readonly TreeNode<CodeFacts>[]) =>
   tree
-    .filter((node) => !blankText(node))
+    .filter((node) => node.type === "element")
     .map((node) => ({
       ...node,
-      attributes: [{ ...node.attributes[0], code: "props" }],
+      attributes: node.attributes.map((item) =>
+        item.kind === "spread" ? { ...item, code: "props" } : item,
+      ),
       children: [],
     }))
 
-export const chosenSpreadCode = (item, spread, condition) =>
+export const chosenSpreadCode = (
+  item: { negated?: boolean },
+  spread: Part,
+  condition: Part,
+) =>
   item.negated
     ? code`${condition} ? {} : ${spread}`
     : code`${condition} ? ${spread} : {}`
 
 const STYLE_OBJECT = named("../style", "styleObject")
 
-export const styleOption = (component, args) => {
+export const styleOption = (
+  component: { props: readonly { local: string; prop: string }[] },
+  args: string[],
+) => {
   const style = component.props.find(({ prop }) => prop === "style")
   return style ? { args, local: style.local } : undefined
 }
 
-export const styleImports = (imports, parts) => {
+export const styleImports = (imports: string[], parts: readonly Part[]) => {
   const text = parts.map((part) => asFragment(part).code).join("\n")
   return /\bmergeStyle\(/.test(text) || !/\bstyleObject\(/.test(text)
     ? imports
@@ -512,15 +601,18 @@ export const styleImports = (imports, parts) => {
 
 const PRINTED = sourceFileOf("", "printed.ts")
 
-const printed = (node) =>
+const printed = (node: ts.Node) =>
   printer.printNode(ts.EmitHint.Expression, node, PRINTED)
 
-const propertyName = (key) =>
+const propertyName = (key: string) =>
   isIdentifierName(key)
     ? ts.factory.createIdentifier(key)
     : ts.factory.createStringLiteral(key)
 
-const objectProperties = (entries, { shorthand = true } = {}) =>
+const objectProperties = (
+  entries: readonly ObjectEntry[],
+  { shorthand = true }: { shorthand?: boolean } = {},
+) =>
   entries.map((entry) =>
     entry.spread !== undefined
       ? ts.factory.createSpreadAssignment(expressionOf(entry.spread))
@@ -532,7 +624,10 @@ const objectProperties = (entries, { shorthand = true } = {}) =>
           ),
   )
 
-export const objectCode = (entries, options) =>
+export const objectCode = (
+  entries: readonly ObjectEntry[],
+  options?: { shorthand?: boolean },
+) =>
   printed(
     ts.factory.createObjectLiteralExpression(
       objectProperties(entries, options),
@@ -540,23 +635,33 @@ export const objectCode = (entries, options) =>
     ),
   )
 
-export const objectMembers = (entries, options) =>
+export const objectMembers = (
+  entries: readonly ObjectEntry[],
+  options?: { shorthand?: boolean },
+) =>
   objectProperties(entries, options).map((property) =>
     printer.printNode(ts.EmitHint.Unspecified, property, PRINTED),
   )
 
-export const contextModule = (context, file) =>
+export const contextModule = (context: { folder?: string }, file: string) =>
   `${context.folder ? `../${context.folder}` : "."}/context.${file}`
 
-export const contextModules = (component, file) =>
+export const contextModules = (component: ContextReader, file: string) =>
   component.contexts.map((context) => contextModule(context, file))
 
-export const contextLines = (component, file, imports) =>
-  contextModules(component, file).flatMap((module) => imports.line(module))
+export const contextLines = (
+  component: ContextReader,
+  file: string,
+  imports: ReturnType<typeof importsOf>,
+) => contextModules(component, file).flatMap((module) => imports.line(module))
 
-export const importedNames = (lines) =>
+export const importedNames = (lines: readonly string[]) =>
   lines.flatMap((line) => {
-    const clause = sourceFileOf(line, "import.ts").statements[0]?.importClause
+    const [statement] = sourceFileOf(line, "import.ts").statements
+    const clause =
+      statement && ts.isImportDeclaration(statement)
+        ? statement.importClause
+        : undefined
     if (!clause) return []
     const bindings = clause.namedBindings
     return [
@@ -570,10 +675,10 @@ export const importedNames = (lines) =>
   })
 
 export const groupWarning = (
-  component,
-  item,
-  checked,
-  grouped = item.grouped,
+  component: { name: string },
+  item: { group: string; grouped: string },
+  checked: Part,
+  grouped: Part = item.grouped,
 ) =>
   uses(
     fragment(
@@ -594,33 +699,40 @@ export const groupWarning = (
     named("../dev", "warnGroupedChecked"),
   )
 
-const helperImport = (component, folder, module) =>
+const helperImport = (
+  component: { file: string },
+  folder: string,
+  module: string,
+) =>
   `${component.file.split("/").at(-2) === folder ? "." : `../${folder}`}/${module}`
 
-export const selectionImport = (component) =>
+export const selectionImport = (component: { file: string }) =>
   helperImport(component, "ToggleGroup", "selection")
 
-export const scriptImports = (component) =>
+export const scriptImports = (component: { scripts: readonly string[] }) =>
   component.scripts.map((specifier) => `import ${JSON.stringify(specifier)}`)
 
-export const slotOrder = (slots) => [
+export const slotOrder = (slots: readonly string[]) => [
   ...slots.filter((slot) => slot === "default"),
   ...slots.filter((slot) => slot !== "default").toSorted(byName),
 ]
 
-export const indent = (text, spaces) =>
+export const indent = (text: string, spaces: number) =>
   text
     .split("\n")
     .map((line) => (line ? " ".repeat(spaces) + line : line))
     .join("\n")
 
-export const componentImport = ({ folder, local, name }, extension) =>
+export const componentImport = (
+  { folder, local, name }: ComponentRef,
+  extension: string,
+) =>
   `import ${local} from "${folder ? `../${folder}` : "."}/${name}${extension}"`
 
-export const propsImport = (propsType, file, extra = []) =>
+export const propsImport = (propsType: string, file: string, extra = []) =>
   `import type { ${[propsType === "Props" ? "Props" : `${propsType} as Props`, ...extra].join(", ")} } from "./${file}"`
 
-export const eventRoots = (component) => {
+export const eventRoots = (component: EventReader) => {
   const { events = [], multiRoot, rootElements } = component
   if (events.length === 0) return []
   if (
@@ -641,7 +753,12 @@ export const eventRoots = (component) => {
   return rootElements
 }
 
-export const hydratingRoots = (component, listened = eventRoots(component)) =>
+export const hydratingRoots = (
+  component: EventReader & {
+    customRoots: ReadonlyMap<TreeElement<CodeFacts>, string | undefined>
+  },
+  listened = eventRoots(component),
+) =>
   new Map(
     listened
       .filter((node) => component.customRoots.has(node))

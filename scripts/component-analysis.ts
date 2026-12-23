@@ -1,17 +1,52 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { importedNames } from "./component-emit.mjs"
+import { type Ids, importedNames } from "./component-emit.ts"
+import type { Item, Model } from "./component-models.ts"
+import type { Frontmatter } from "./component-reader.ts"
 import { scanCode, sourceFileOf, unwrap } from "./component-shared.ts"
+import type {
+  CodeFacts,
+  Reads,
+  TreeElement,
+  TreeNode,
+} from "./component-tree.ts"
+
+export type ReadComponent<Facts = unknown> = Frontmatter & {
+  chosenRest: boolean
+  file: string
+  ids: Ids
+  item?: Item<Facts>
+  model?: Model<Facts>
+  multiRoot: boolean
+  restOnRoot: boolean
+  rootElements: TreeElement<Facts>[]
+  scripts: string[]
+  slots: string[]
+  tree: TreeNode<Facts>[]
+  variableTags: string[]
+}
+
+type ScriptReader<Derived, Provided, Warning> = {
+  derived: readonly Derived[]
+  provide?: { value: readonly Provided[] }
+  warnings: readonly Warning[]
+}
+
+export type AnalysedComponent = ReturnType<typeof analyse>
 
 const CUSTOM_TAG_LITERAL = /(["'`])[a-z][\w.]*-[\w.-]*\1/
 
-const LOGICAL_OPERATORS = [
+const LOGICAL_OPERATORS: readonly ts.SyntaxKind[] = [
   ts.SyntaxKind.AmpersandAmpersandToken,
   ts.SyntaxKind.BarBarToken,
   ts.SyntaxKind.QuestionQuestionToken,
 ]
 
-const buildsAnew = (node, expressions, seen) => {
+const buildsAnew = (
+  node: ts.Node | undefined,
+  expressions: ReadonlyMap<string, ts.Expression | undefined>,
+  seen: Set<string>,
+): boolean => {
   if (!node) return false
   if (
     ts.isParenthesizedExpression(node) ||
@@ -52,25 +87,35 @@ const buildsAnew = (node, expressions, seen) => {
   )
 }
 
-const unique = (names) => [...new Set(names)]
+const unique = (names: readonly string[]) => [...new Set(names)]
 
-export const customTagsOf = ({ derived, props }, node) => {
+export const customTagsOf = (
+  { derived, props }: Pick<ReadComponent, "derived" | "props">,
+  node: TreeElement,
+) => {
   if (node.custom) return [node.tag]
   if (!node.variable) return []
   const source = [
-    ...derived.filter(({ name }) => name === node.tag),
-    ...props.filter(({ local }) => local === node.tag),
-  ]
-    .map((entry) => entry.code ?? entry.default ?? "")
-    .join(" ")
+    ...derived
+      .filter(({ name }) => name === node.tag)
+      .map((entry) => entry.code),
+    ...props
+      .filter(({ local }) => local === node.tag)
+      .map((entry) => entry.default ?? ""),
+  ].join(" ")
   return [...source.matchAll(new RegExp(CUSTOM_TAG_LITERAL, "g"))].map(
     ([literal]) => literal.slice(1, -1),
   )
 }
 
-const customTestOf = ({ derived }, tag) => {
+const customTestOf = (
+  { derived }: Pick<ReadComponent, "derived">,
+  tag: string,
+) => {
   const code = derived.find(({ name }) => name === tag)?.code
-  const sourceFile = code && sourceFileOf(`(${code})`, "expression.ts")
+  const sourceFile = code
+    ? sourceFileOf(`(${code})`, "expression.ts")
+    : undefined
   const [statement] = sourceFile ? sourceFile.statements : []
   const expression =
     statement && ts.isExpressionStatement(statement)
@@ -96,7 +141,7 @@ const customTestOf = ({ derived }, tag) => {
   return `${tag}.includes("-")`
 }
 
-const customRootsOf = (component) =>
+const customRootsOf = (component: ReadComponent<CodeFacts>) =>
   new Map(
     component.rootElements.flatMap((node) =>
       customTagsOf(component, node).length === 0
@@ -105,7 +150,10 @@ const customRootsOf = (component) =>
     ),
   )
 
-const customTagOf = ({ restOnRoot, rootElements }) => {
+const customTagOf = ({
+  restOnRoot,
+  rootElements,
+}: Pick<ReadComponent, "restOnRoot" | "rootElements">) => {
   const tags = restOnRoot
     ? [
         ...new Set(
@@ -118,7 +166,7 @@ const customTagOf = ({ restOnRoot, rootElements }) => {
 
 const PLAIN_TAGS = new Set(["div", "span"])
 
-const elementTagOf = (component) => {
+const elementTagOf = (component: ReadComponent) => {
   const custom = customTagOf(component)
   const [root, ...others] = component.rootElements
   if (custom || !component.restOnRoot || others.length || !root?.variable) {
@@ -136,29 +184,21 @@ const elementTagOf = (component) => {
     : undefined
 }
 
-export const valuesIn = (nodes) =>
+export const valuesIn = <Facts>(
+  nodes: readonly TreeNode<Facts>[],
+): (Facts & { code: string })[] =>
   nodes.flatMap((node) => {
     if (node.type === "expression") return [node]
     if (node.type === "each") {
       return [
-        {
-          code: node.list,
-          reads: node.reads,
-          readsSlot: node.readsSlot,
-          shape: node.shape,
-        },
+        { ...node, code: node.list },
         ...node.consts,
         ...valuesIn(node.children),
       ]
     }
     if (node.type === "if") {
       return [
-        {
-          code: node.test,
-          reads: node.reads,
-          readsSlot: node.readsSlot,
-          shape: node.shape,
-        },
+        { ...node, code: node.test },
         ...valuesIn(node.consequent),
         ...valuesIn(node.alternate ?? []),
       ]
@@ -178,21 +218,24 @@ export const valuesIn = (nodes) =>
     return []
   })
 
-export const scriptValues = (component) => [
+export const scriptValues = <Derived, Provided, Warning>(
+  component: ScriptReader<Derived, Provided, Warning>,
+) => [
   ...component.derived,
   ...component.warnings,
   ...(component.provide?.value ?? []),
 ]
 
-export const allValues = (component) => [
-  ...valuesIn(component.tree),
-  ...scriptValues(component),
-]
+export const allValues = <Facts, Derived, Provided, Warning>(
+  component: ScriptReader<Derived, Provided, Warning> & {
+    tree: readonly TreeNode<Facts>[]
+  },
+) => [...valuesIn(component.tree), ...scriptValues(component)]
 
-const shapeOf = (expression) => {
-  const calls = new Set()
-  const passes = new Set()
-  const visit = (node) => {
+const shapeOf = (expression: ts.Expression | undefined) => {
+  const calls = new Set<string>()
+  const passes = new Set<string>()
+  const visit = (node: ts.Node) => {
     if (ts.isCallExpression(node)) {
       if (ts.isIdentifier(node.expression)) calls.add(node.expression.text)
       for (const argument of node.arguments) {
@@ -219,7 +262,7 @@ const shapeOf = (expression) => {
   }
 }
 
-export const analyse = (component) => {
+export const analyse = (component: ReadComponent) => {
   const { derived, ids, props, provide, reads, rest, slots, trimmedSlots } =
     component
   const scope = {
@@ -229,7 +272,7 @@ export const analyse = (component) => {
     props: new Set(props.map(({ local }) => local)),
     trimmed: new Map(trimmedSlots.map(({ local, slot }) => [local, slot])),
   }
-  const scanned = (code, loop) => {
+  const scanned = (code: string, loop: ReadonlySet<string>) => {
     const { expression, names, slots: checked } = scanCode(code)
     const read = [...names.keys()]
     return {
@@ -239,11 +282,7 @@ export const analyse = (component) => {
         contexts: read.filter((name) => scope.contexts.has(name)),
         derived: unique(
           read.flatMap((name) =>
-            scope.derived.has(name)
-              ? [name]
-              : scope.bases.has(name)
-                ? [scope.bases.get(name)]
-                : [],
+            scope.derived.has(name) ? [name] : (scope.bases.get(name) ?? []),
           ),
         ),
         loop: read.filter((name) => loop.has(name)),
@@ -252,9 +291,7 @@ export const analyse = (component) => {
         rest: rest !== undefined && names.has(rest),
         slots: unique([
           ...checked,
-          ...read.flatMap((name) =>
-            scope.trimmed.has(name) ? [scope.trimmed.get(name)] : [],
-          ),
+          ...read.flatMap((name) => scope.trimmed.get(name) ?? []),
         ]),
       },
     }
@@ -263,9 +300,9 @@ export const analyse = (component) => {
   const expressions = new Map(
     derived.map(({ name }, index) => [name, scans[index].expression]),
   )
-  const slotReaders = new Set()
-  const trackedNames = new Set()
-  const readsSlot = ({ derived: consts, slots: checked }) =>
+  const slotReaders = new Set<string>()
+  const trackedNames = new Set<string>()
+  const readsSlot = ({ derived: consts, slots: checked }: Reads) =>
     checked.length > 0 || consts.some((name) => slotReaders.has(name))
   const isTracked = ({
     contexts,
@@ -273,7 +310,7 @@ export const analyse = (component) => {
     props: read,
     rest: readsRest,
     slots: checked,
-  }) =>
+  }: Reads) =>
     contexts.length > 0 ||
     read.length > 0 ||
     readsRest ||
@@ -293,7 +330,10 @@ export const analyse = (component) => {
     if (facts.tracked) trackedNames.add(value.name)
     return facts
   })
-  const valueOf = (value, loop) => {
+  const valueOf = <Value extends { code: string }>(
+    value: Value,
+    loop: ReadonlySet<string>,
+  ) => {
     const { expression, reads: valueReads, shape } = scanned(value.code, loop)
     return {
       ...value,
@@ -303,11 +343,11 @@ export const analyse = (component) => {
       shape,
     }
   }
-  const readsOf = (code, loop) => {
+  const readsOf = (code: string, loop: ReadonlySet<string>) => {
     const { reads: codeReads, shape } = scanned(code, loop)
     return { reads: codeReads, readsSlot: readsSlot(codeReads), shape }
   }
-  const annotate = (nodes, loop) => {
+  const annotate = (nodes: readonly TreeNode[], loop: ReadonlySet<string>) => {
     for (const node of nodes) {
       if (node.type === "expression") {
         Object.assign(node, readsOf(node.code, loop))
@@ -318,15 +358,13 @@ export const analyse = (component) => {
       } else if (node.type === "slot") {
         annotate(node.fallback, loop)
       } else if (node.type === "element") {
-        for (const item of node.attributes.filter(
-          (entry) => entry.code !== undefined,
-        )) {
-          Object.assign(item, readsOf(item.code, loop))
+        for (const item of node.attributes) {
+          if ("code" in item) Object.assign(item, readsOf(item.code, loop))
         }
-        for (const item of node.attributes.filter(
-          (entry) => entry.condition !== undefined,
-        )) {
-          item.conditionReads = readsOf(item.condition, loop).reads
+        for (const item of node.attributes) {
+          if (item.kind === "spread" && item.condition !== undefined) {
+            item.conditionReads = readsOf(item.condition, loop).reads
+          }
         }
         annotate(node.children, loop)
       } else if (node.type === "each") {
@@ -338,11 +376,12 @@ export const analyse = (component) => {
     }
   }
   annotate(component.tree, new Set())
+  const annotated = component as ReadComponent<CodeFacts>
   return {
-    ...component,
-    customRoots: customRootsOf(component),
-    customTag: customTagOf(component),
-    elementTag: elementTagOf(component),
+    ...annotated,
+    customRoots: customRootsOf(annotated),
+    customTag: customTagOf(annotated),
+    elementTag: elementTagOf(annotated),
     declared: new Set([
       ...props.map(({ local }) => local),
       ...derived.map(({ name }) => name),

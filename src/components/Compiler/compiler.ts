@@ -10,14 +10,14 @@ export const compiler = async () =>
 
 export const meaning = async () =>
   (await fromRepo(
-    "scripts/component-meaning.mjs",
-  )) as typeof import("../../../scripts/component-meaning.mjs")
+    "scripts/component-meaning.ts",
+  )) as typeof import("../../../scripts/component-meaning.ts")
 
 export const modelKinds = async () =>
   Object.keys(
     (
       (await fromRepo(
-        "scripts/component-models.mjs",
-      )) as typeof import("../../../scripts/component-models.mjs")
+        "scripts/component-models.ts",
+      )) as typeof import("../../../scripts/component-models.ts")
     ).MODEL_KINDS,
   )

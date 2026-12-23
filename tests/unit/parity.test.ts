@@ -428,7 +428,7 @@ describe.each(cases)("$key", (example) => {
       expectStill(expect, actual !== rendering, derived, late)
       expect(
         unmarked(parseHtml(await rendered(example, framework)), marked),
-        `${framework} leaves ${late.aspect} off a root that hydratingRoots() in scripts/component-emit.mjs marks`,
+        `${framework} leaves ${late.aspect} off a root that hydratingRoots() in scripts/component-emit.ts marks`,
       ).toEqual([])
     }
     for (const name of [framework, reference]) {

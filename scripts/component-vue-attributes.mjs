@@ -1,4 +1,4 @@
-import { objectCode, objectMembers } from "./component-emit.mjs"
+import { objectCode, objectMembers } from "./component-emit.ts"
 import {
   asFragment,
   code,

@@ -8,7 +8,7 @@ import { renderToString as renderVue } from "vue/server-renderer"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import { readFileSync } from "node:fs"
 import { createRenderer } from "../../scripts/build-examples.mjs"
-import { readComponent } from "../../scripts/component-reader.mjs"
+import { readComponent } from "../../scripts/component-reader.ts"
 import { reactAttributeName } from "../../scripts/example-react-props.ts"
 import { type HtmlElement, parseHtml } from "../../scripts/html-tokens.ts"
 import { tagAttrs } from "../../packages/opui/components/tag"
@@ -85,7 +85,7 @@ type TemplateNode = {
   attributes?: { code?: string; kind: string; name?: string }[]
   children?: TemplateNode[]
   alternate?: TemplateNode[]
-  component?: boolean
+  component?: unknown
   consequent?: TemplateNode[]
   custom?: boolean
   fallback?: TemplateNode[]

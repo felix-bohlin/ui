@@ -1,5 +1,5 @@
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { indent } from "./component-emit.mjs"
+import { indent } from "./component-emit.ts"
 import { asFragment, code } from "./component-fragment.ts"
 import { jsxPrinter, sourceText } from "./print-jsx.ts"
 

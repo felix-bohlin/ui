@@ -37,7 +37,7 @@ Read the compiled file next to the closest sibling of its kind (`Checkbox` for a
 - `"use client"` on the smallest component that needs it: a server component that renders one client part keeps the boundary at the part.
 - Form controls pass `checked`/`defaultChecked` and `onChange` through, never both of a pair.
 - React 19 forms: `ref` as a prop, no `forwardRef`, context as `<XContext value>`.
-- Keys that survive a reorder: no index key on a list the user can sort or filter. The compiler keys every loop by its index (`scripts/component-reader.mjs`).
+- Keys that survive a reorder: no index key on a list the user can sort or filter. The compiler keys every loop by its index (`scripts/component-reader.ts`).
 - A node a custom element or the browser fills has `set:html=""` in the Astro file, which the compiler turns into `dangerouslySetInnerHTML` and `suppressHydrationWarning`.
 - Effects that load element modules or add listeners are safe to run twice.
 
@@ -74,7 +74,7 @@ Read the compiled file next to the closest sibling of its kind (`Checkbox` for a
 **Every framework**
 
 - The same component reads alike in all four, apart from what each framework does differently. A workaround in one framework that the others don't need is a finding.
-- A pattern repeated in many compiled files points at its emitter: `MODEL_KINDS` in `scripts/component-models.mjs`, `toReact` in `scripts/component-react.mjs`, `toSolid` in `scripts/component-solid.mjs`, `toSvelte` in `scripts/component-svelte.mjs`, `toVue` in `scripts/component-vue.mjs`, the tree in `scripts/component-reader.mjs`.
+- A pattern repeated in many compiled files points at its emitter: `MODEL_KINDS` in `scripts/component-models.ts`, `toReact` in `scripts/component-react.mjs`, `toSolid` in `scripts/component-solid.mjs`, `toSvelte` in `scripts/component-svelte.mjs`, `toVue` in `scripts/component-vue.mjs`, the tree in `scripts/component-reader.ts`.
 
 ## Blind port
 
@@ -86,4 +86,4 @@ When asked to blind-port a component:
 
 ## Report
 
-Follow `.claude/skills/audit/findings-format.md`. A pattern that changes behavior goes under `## Bugs`, the rest under `## Compiler` when the emitter writes it and under `## Suggestions` when the file is hand-written. Cite the compiled file and the emitter line, for example `packages/opui/components/Rating/Rating.vue:70-90` and `scripts/component-models.mjs:140-160`.
+Follow `.claude/skills/audit/findings-format.md`. A pattern that changes behavior goes under `## Bugs`, the rest under `## Compiler` when the emitter writes it and under `## Suggestions` when the file is hand-written. Cite the compiled file and the emitter line, for example `packages/opui/components/Rating/Rating.vue:70-90` and `scripts/component-models.ts:140-160`.

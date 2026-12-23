@@ -13,7 +13,7 @@ import {
   scriptImports,
   slotOrder,
   wholeRest,
-} from "./component-emit.mjs"
+} from "./component-emit.ts"
 import {
   arrowBody,
   asFragment,
@@ -34,8 +34,8 @@ import {
   componentPrinter,
   tagNamer,
 } from "./component-jsx.mjs"
-import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
-import { valuesIn } from "./component-analysis.mjs"
+import { bindingFor, isCheckedAttribute } from "./component-models.ts"
+import { valuesIn } from "./component-analysis.ts"
 import {
   at,
   byName,

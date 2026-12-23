@@ -2,13 +2,13 @@ import type { Attribute } from "./markup-nodes.ts"
 
 export type Position = { column: number; line: number }
 
-type ComponentRef = {
+export type ComponentRef = {
   folder?: string
   local: string
   name: string
 }
 
-type Reads = {
+export type Reads = {
   contexts: string[]
   derived: string[]
   loop: string[]
@@ -17,6 +17,14 @@ type Reads = {
   rest: boolean
   slots: string[]
 }
+
+type Shape = {
+  arrow?: { body: string; head: string }
+  calls: Set<string>
+  passes: Set<string>
+}
+
+export type CodeFacts = { reads: Reads; readsSlot: boolean; shape: Shape }
 
 type SpreadAttribute = {
   cast?: string

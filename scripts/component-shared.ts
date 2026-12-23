@@ -31,6 +31,8 @@ export const root = fileURLToPath(new URL("..", import.meta.url))
 
 export const SOLID_PRAGMA = "/** @jsxImportSource @solidjs/web */"
 
+export const folderOf = (file: string) => file.split("/").at(-2) ?? ""
+
 export const at = (file: string, position: Position | undefined) =>
   position ? { column: position.column, file, line: position.line } : file
 
@@ -64,6 +66,9 @@ export const positionOf = (node: ts.Node) => {
   return { column: character + 1, line: line + 1 }
 }
 
+export const isRefusal = (error: unknown): error is Refusal =>
+  error instanceof Error && "code" in error && !!error.code
+
 export const unsupported = (
   code: string,
   where: Place,
@@ -92,12 +97,15 @@ export const unsupported = (
 export const sourceFileOf = (code: string, name = "frontmatter.ts") =>
   ts.createSourceFile(name, code, ts.ScriptTarget.Latest, true)
 
-const expressionIn = (sourceFile: ts.SourceFile) => {
+export const expressionIn = (sourceFile: ts.SourceFile) => {
   const [statement] = sourceFile.statements
   return statement && ts.isExpressionStatement(statement)
     ? statement.expression
     : undefined
 }
+
+export const parenthesized = (code: string, name: string) =>
+  unwrap(expressionIn(sourceFileOf(`(${code})`, name))!)
 
 export const printer = ts.createPrinter({ removeComments: false })
 
@@ -129,6 +137,12 @@ export const isBlank = (node: AstroNode | MarkupNode) =>
   node.type === "text" && !node.value.trim()
 
 export const PRESERVED_TAGS = new Set(["pre", "textarea"])
+
+export const childLists = <Facts>(node: TreeNode<Facts>) => {
+  if (node.type === "if") return [node.consequent, node.alternate ?? []]
+  if (node.type === "slot") return [node.fallback]
+  return node.type === "each" || node.type === "element" ? [node.children] : []
+}
 
 export const elementsIn = <Facts>(
   nodes: readonly TreeNode<Facts>[],

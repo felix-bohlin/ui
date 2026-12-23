@@ -19,7 +19,7 @@ import {
   styleOption,
   chosenSpreadCode,
   wholeRest,
-} from "./component-emit.mjs"
+} from "./component-emit.ts"
 import {
   code,
   declaration,
@@ -30,8 +30,8 @@ import {
   uses,
 } from "./component-fragment.ts"
 import { componentFunction, componentPrinter } from "./component-jsx.mjs"
-import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
-import { eventProp } from "./component-types.mjs"
+import { bindingFor, isCheckedAttribute } from "./component-models.ts"
+import { eventProp } from "./component-types.ts"
 import {
   at,
   byName,

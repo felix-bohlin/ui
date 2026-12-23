@@ -35,8 +35,8 @@ import {
   mentions,
   under,
 } from "./component-nunjucks-facts.mjs"
-import { valuesIn } from "./component-analysis.mjs"
-import { meaningOf } from "./component-meaning.mjs"
+import { valuesIn } from "./component-analysis.ts"
+import { meaningOf } from "./component-meaning.ts"
 import {
   at as placeAt,
   declarationAt,

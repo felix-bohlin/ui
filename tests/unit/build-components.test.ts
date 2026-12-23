@@ -2373,6 +2373,30 @@ describe("the ports of a sample", () => {
     ).rejects.toThrow(reason)
   })
 
+  test.each(["label: { text }", "items: [first]", '["label"]: text'])(
+    "rejects the prop pattern %s",
+    async (pattern) => {
+      await expect(
+        readComponent(
+          `---\nimport type { Props } from "./types.astro"\n\nconst { ${pattern}, ...rest } = Astro.props\n---\n\n<div {...rest} />\n`,
+          sampleFile(),
+        ),
+      ).rejects.toThrow(
+        `${sampleFile()}:4:9 uses the prop pattern \`${pattern}\``,
+      )
+    },
+  )
+
+  test("takes a prop by a quoted name", async () => {
+    const { props } = await readComponent(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { "data-label": label, ...rest } = Astro.props\n---\n\n<div {...rest}>{label}</div>\n',
+      sampleFile(),
+    )
+    expect(props).toEqual([
+      expect.objectContaining({ local: "label", prop: "data-label" }),
+    ])
+  })
+
   test.each([
     [
       "const rootId = sampleContext.get()?.rootId ?? className",

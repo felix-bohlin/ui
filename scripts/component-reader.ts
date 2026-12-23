@@ -379,7 +379,19 @@ const readFrontmatter = (code: string, file: string) => {
         !result.rest
       ) {
         for (const element of declaration.name.elements) {
-          const local = (element.name as ts.Identifier).text
+          const { name, propertyName } = element
+          if (
+            !ts.isIdentifier(name) ||
+            (propertyName && ts.isComputedPropertyName(propertyName))
+          ) {
+            throw unsupported(
+              "BC103",
+              at(file, positionOf(element)),
+              `the prop pattern \`${element.getText(sourceFile)}\``,
+              "destructure each prop by its own name, and read what's in it below",
+            )
+          }
+          const local = name.text
           if (element.dotDotDotToken) {
             result.rest = local
             continue
@@ -393,9 +405,7 @@ const readFrontmatter = (code: string, file: string) => {
                 : element.initializer?.getText(sourceFile),
             local,
             position: positionOf(element),
-            prop: element.propertyName
-              ? (element.propertyName as ts.Identifier).text
-              : local,
+            prop: propertyName ? propertyName.text : local,
           })
         }
         continue

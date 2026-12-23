@@ -70,9 +70,9 @@ const diagnosticsByCode = {
     },
   },
   BC103: {
-    title: "Astro.props read outside its destructuring",
+    title: "Astro.props read in a form the compiler can't follow",
     explain:
-      "The compiler reads the props from the one `const { ... } = Astro.props` destructuring. A statement that reads `Astro.props` itself has no form in the ports, since each framework receives its props its own way. Destructure what the statement needs and read the names.",
+      "The compiler reads the props from the one `const { ... } = Astro.props` destructuring. A statement that reads `Astro.props` itself has no form in the ports, since each framework receives its props its own way. Destructure what the statement needs and read the names. A pattern inside the destructuring, such as `label: { text }`, or a computed name is refused too: take the prop by its own name and read what's in it below.",
     sample: {
       astro: component(
         `${PROPS}\nconst { ...rest } = Astro.props\n\nif (Astro.props.open) rest.open = true\n`,

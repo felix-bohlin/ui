@@ -158,7 +158,7 @@ Outputs: `--_font-size`, `--_icon-size`, `--_item-duration`, `--_selected-indica
 - `--_border-width`: The border width. Default: `--ui-border-width`.
 - `--_max-block-size`: Maximum height. Default: `60dvb`.
 - `--_max-inline-size`: Maximum width, capped to the viewport minus `--_offset` at both ends. Default: `24rem`.
-- `--_min-block-size`: Height it keeps when space is tight, unless its content is shorter. Needs `calc-size()`. Default: `min(12rem, 40dvb)`.
+- `--_min-block-size`: Height it keeps when space is tight, unless its content is shorter. Without `calc-size()`, it applies only below or above the trigger, once neither side fits. Default: `min(12rem, 40dvb)`.
 - `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
 - `--_offset`: Gap between the popover and its trigger. Default: `--ui-space-1`.
 - `--_padding`: Padding around the content. Default: `--ui-space-3`.

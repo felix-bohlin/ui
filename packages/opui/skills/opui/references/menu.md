@@ -75,7 +75,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_divider-gap`: Room the lines between items take, with the line in its middle. Smaller in `.ui-dense`. Default: `calc(2 * var(--ui-menu-divider-gap, var(--ui-list-divider-gap, var(--ui-space-2))))`.
 - `--_item-min-block-size`: Least height of the items. Default: `--ui-menu-item-size`, then `--ui-list-item-size`, then `--ui-control-size`.
 - `--_item-padding-block`: Vertical padding of the items. Default: `--ui-menu-item-padding-block`, then `--ui-list-item-padding-block`, then `--ui-space-2`.
-- `--_min-block-size`: Height a popover menu keeps when space is tight, unless its content is shorter. Needs `calc-size()`.
+- `--_min-block-size`: Height a popover menu keeps when space is tight, unless its content is shorter. Without `calc-size()`, it applies only below or above the trigger, once neither side fits.
 - `--_min-inline-size`: Minimum width. A popover menu is also at least as wide as its invoker. Default: `--ui-menu-min-inline-size`, then `12rem`.
 - `--_padding-block`: Vertical padding of the menu, which also places its scroll shadows. Default: `--ui-menu-padding-block`, then `--ui-space-1`.
 - `--_padding-inline`: Horizontal padding between the edge of the menu and its items. Default: `--ui-menu-padding-inline`, then `0px`.
@@ -119,7 +119,7 @@ Outputs: `--_font-size`, `--_icon-size`, `--_item-duration`, `--_selected-indica
 - `--_border-width`: The border width. Default: `--ui-border-width`.
 - `--_max-block-size`: Maximum height. Default: `60dvb`.
 - `--_max-inline-size`: Maximum width, capped to the viewport minus `--_offset` at both ends. Default: `24rem`.
-- `--_min-block-size`: Height it keeps when space is tight, unless its content is shorter. Needs `calc-size()`. Default: `min(12rem, 40dvb)`.
+- `--_min-block-size`: Height it keeps when space is tight, unless its content is shorter. Without `calc-size()`, it applies only below or above the trigger, once neither side fits. Default: `min(12rem, 40dvb)`.
 - `--_motion`: Motion multiplier for the transitions. `0` turns them off. Default: `--ui-motion`.
 - `--_offset`: Gap between the popover and its trigger. Default: `--ui-space-1`.
 - `--_padding`: Padding around the content. Default: `--ui-space-3`.

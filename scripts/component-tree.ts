@@ -98,3 +98,13 @@ export type TreeNode<Facts = unknown> =
   | TreeSlot<Facts>
   | TreeText
   | (Placed & Facts & { code: string; type: "expression" })
+
+export type AnalysedAttribute = TreeAttribute<CodeFacts>
+
+export type AnalysedEach = TreeEach<CodeFacts>
+
+export type AnalysedElement = TreeElement<CodeFacts>
+
+export type AnalysedIf = TreeIf<CodeFacts>
+
+export type AnalysedNode = TreeNode<CodeFacts>

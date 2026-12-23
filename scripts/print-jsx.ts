@@ -45,7 +45,7 @@ type FormState = {
   extra: { code: string; name: string }[]
 }
 
-type JsxDialect = {
+export type JsxDialect = {
   clientFunctions: boolean
   fallback: (name: string) => string
   formState: (node: ElementNode, table: PropTable, refuse: Refuse) => FormState
@@ -68,7 +68,7 @@ type Row<Scope> = {
   scope?: Scope
 }
 
-type Branch<Scope> = (
+export type Branch<Scope> = (
   nodes: readonly MarkupNode[],
   scope: Scope,
   extra?: Part,
@@ -83,7 +83,7 @@ type Special = Exclude<
   | { type: "comment" | "expression" }
 >
 
-type JsxHooks<Scope> = {
+export type JsxHooks<Scope> = {
   bare?(only: MarkupNode, scope: Scope): Part
   each?(node: EachNode, scope: Scope): Row<Scope>
   emptyElements: EmptyElements

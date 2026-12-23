@@ -7,6 +7,8 @@ type Meaning = Awaited<ReturnType<typeof understand>>
 
 export type MeaningOptions = { api?: ComponentApi; types?: Types }
 
+export type Component = Meaning & ReturnType<typeof typeFactsOf>
+
 const fromDisk = new Map<string, Promise<Meaning>>()
 
 const understand = async (

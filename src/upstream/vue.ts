@@ -30,7 +30,7 @@ export const vue = [
       test: "Vue keeps the attributes a component passed through to a component root once they are all removed",
     },
     workaround:
-      '`componentRoot` in `scripts/component-vue.mjs` gives a component whose root is another component `inheritAttrs: false` and `v-bind="$attrs"` on that root (Badge, Tooltip).',
+      '`componentRoot` in `scripts/component-vue.ts` gives a component whose root is another component `inheritAttrs: false` and `v-bind="$attrs"` on that root (Badge, Tooltip).',
   },
   {
     actual:

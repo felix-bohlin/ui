@@ -1,3 +1,4 @@
+import type { Part } from "./component-fragment.ts"
 import { VOID_ELEMENTS } from "./html-tokens.ts"
 
 export type Attribute =
@@ -33,7 +34,9 @@ export type EachNode = {
   type: "each"
 }
 
-export type LoopHead = Pick<EachNode, "index" | "item" | "key" | "list">
+export type LoopHead = Pick<EachNode, "index" | "item" | "key"> & {
+  list: Part
+}
 
 export type IfNode = {
   alternate?: MarkupNode[]

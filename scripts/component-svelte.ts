@@ -19,11 +19,14 @@ import {
   importsOf,
   join,
   named,
+  type Part,
   typed,
   uses,
   withoutImport,
 } from "./component-fragment.ts"
+import type { Component } from "./component-meaning.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.ts"
+import type { AnalysedAttribute, AnalysedElement } from "./component-tree.ts"
 import { eventProp } from "./component-types.ts"
 import {
   byName,
@@ -34,7 +37,10 @@ import {
   propKey,
   unsupported,
 } from "./component-shared.ts"
+import type { Attribute } from "./markup-nodes.ts"
 import { svelteRender, templatePrinter } from "./print-template.ts"
+
+type Prop = { default?: string; local: string; prop: string }
 
 const CONTENT = named("../content.svelte", "content")
 
@@ -48,7 +54,7 @@ const UNTRACK = named("svelte", "untrack")
 
 const COMPONENT_TAG_CHECKS = ["disabledLink"]
 
-export const toSvelte = (component) => {
+export const toSvelte = (component: Component) => {
   const {
     components,
     derived,
@@ -71,10 +77,10 @@ export const toSvelte = (component) => {
       component.helpers.filter((name) => COMPONENT_TAG_CHECKS.includes(name)),
     ),
     rename: new Map(
-      trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)]),
+      trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)] as const),
     ),
     ids: component.ids,
-    slotHas: (name) => slotProp(name),
+    slotHas: (name: string) => slotProp(name),
   }
   const props = component.props.filter(
     ({ local }) => !stringSlots.some((entry) => entry.local === local),
@@ -88,7 +94,7 @@ export const toSvelte = (component) => {
       "rename the const in the Astro file",
     )
   }
-  const rewrite = (source) => rewriteFragment(source, options)
+  const rewrite = (source: string) => rewriteFragment(source, options)
   const bindableProps = model.props.bound.map(({ prop }) => prop)
   const listened = eventRoots(component)
   const carried = listened.every((node) =>
@@ -103,7 +109,7 @@ export const toSvelte = (component) => {
   const plainProps = [...model.props.added, ...handlers]
   const added = [...bindableProps, ...plainProps]
     .filter((prop) => !props.some((entry) => entry.prop === prop))
-    .map((prop) => ({ local: prop, prop }))
+    .map((prop): Prop => ({ local: prop, prop }))
   const clash = added.find(({ local }) => component.declared.has(local))
   if (clash) {
     throw unsupported(
@@ -128,7 +134,11 @@ export const toSvelte = (component) => {
     !component.declared.has("props")
   if (restIsProps) options.rename.set(rest, "props")
   const restName = restIsProps ? "props" : rest
-  const attribute = (node, item, plain) => {
+  const attribute = (
+    node: AnalysedElement,
+    item: AnalysedAttribute,
+    plain: (item: Attribute) => Part,
+  ) => {
     if (item.kind === "class") {
       const value = rewrite(onlyClass(item.code, { object: true }) ?? item.code)
       if (
@@ -181,8 +191,9 @@ export const toSvelte = (component) => {
     }
     return plain(item)
   }
-  const print = templatePrinter("svelte", {
-    attributes: (node, _, plain) => {
+  const print = templatePrinter<void>("svelte", {
+    attributes: (node: AnalysedElement, _, plain) => {
+      const hydratingTest = hydrating.get(node)
       const modelAttributes = model.attributes(node, { rewrite })
       const spreadAt = node.attributes.findIndex(
         (item) => item.kind === "spread" && item.code === rest,
@@ -193,8 +204,8 @@ export const toSvelte = (component) => {
             ...handlers.map((handler) => `{${handler}}`),
             ...(hydrating.has(node)
               ? [
-                  hydrating.get(node)
-                    ? code`data-hydrating={${rewrite(hydrating.get(node))} ? "" : undefined}`
+                  hydratingTest
+                    ? code`data-hydrating={${rewrite(hydratingTest)} ? "" : undefined}`
                     : 'data-hydrating=""',
                   uses("{@attach hydrated}", named("../svelte", "hydrated")),
                 ]

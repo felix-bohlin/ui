@@ -257,7 +257,7 @@ describe("tooling bugs the generator and the components work around", () => {
     expect(
       span()?.props.title,
       fixed(
-        'componentRoot in scripts/component-vue.mjs, which gives a component whose root is another component inheritAttrs: false and v-bind="$attrs" on that root (Badge, Tooltip)',
+        'componentRoot in scripts/component-vue.ts, which gives a component whose root is another component inheritAttrs: false and v-bind="$attrs" on that root (Badge, Tooltip)',
       ),
     ).toBe("Hint")
   })

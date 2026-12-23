@@ -10,6 +10,7 @@ import {
   code,
   declaration,
   declaredIn,
+  type Fragment,
   fragment,
   named,
   type Part,
@@ -122,9 +123,9 @@ type NodeParts = {
   rest: Part[]
 }
 
-type ContextEntry =
+export type ContextEntry =
   | { code: string; key: string; text?: undefined }
-  | { code?: undefined; key: string; text: Part }
+  | { code?: undefined; key: string; text: Fragment | string }
 
 type VueModel = { multiple: boolean; type: string; value?: string }
 
@@ -1115,7 +1116,7 @@ export const bindingOf = (component: ModelComponent) => {
         )
       : undefined)
   const shape = <Port>(known: Parts<Port> | undefined) =>
-    shapeOf(
+    shapeOf<Port>(
       refusal || !known ? NOTHING : known,
       component.provide?.value ?? [],
       refusal,

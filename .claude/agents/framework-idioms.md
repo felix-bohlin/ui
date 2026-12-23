@@ -74,7 +74,7 @@ Read the compiled file next to the closest sibling of its kind (`Checkbox` for a
 **Every framework**
 
 - The same component reads alike in all four, apart from what each framework does differently. A workaround in one framework that the others don't need is a finding.
-- A pattern repeated in many compiled files points at its emitter: `MODEL_KINDS` in `scripts/component-models.ts`, `toReact` in `scripts/component-react.mjs`, `toSolid` in `scripts/component-solid.mjs`, `toSvelte` in `scripts/component-svelte.mjs`, `toVue` in `scripts/component-vue.mjs`, the tree in `scripts/component-reader.ts`.
+- A pattern repeated in many compiled files points at its emitter: `MODEL_KINDS` in `scripts/component-models.ts`, `toReact` in `scripts/component-react.ts`, `toSolid` in `scripts/component-solid.ts`, `toSvelte` in `scripts/component-svelte.ts`, `toVue` in `scripts/component-vue.ts`, the tree in `scripts/component-reader.ts`.
 
 ## Blind port
 

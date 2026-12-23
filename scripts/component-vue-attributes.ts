@@ -6,14 +6,34 @@ import {
   join,
   named,
   needsOf,
+  type Part,
   uses,
 } from "./component-fragment.ts"
-import { unsupported } from "./component-shared.ts"
+import { type Place, unsupported } from "./component-shared.ts"
 import { vueBinding } from "./print-template.ts"
+
+type Text = NonNullable<Part>
+
+export type VueMember =
+  | { code: Text; key: string; spread?: undefined }
+  | { spread: Text }
+
+type Plain =
+  | { empty?: boolean; kind: "bind"; name: string; value: Part }
+  | { kind: "text"; part: Part }
+
+export type VueEntry =
+  | Plain
+  | { kind: "object"; leads?: boolean; members?: undefined; value: Part }
+  | { kind: "object"; members: VueMember[] }
+
+type Folded =
+  | Plain
+  | { kind: "object"; leads?: boolean; members?: string[]; value: Part }
 
 const OBJECT = { shorthand: false }
 
-const folded = (entry) => {
+const folded = (entry: VueEntry): Folded => {
   if (entry.kind !== "object" || entry.members === undefined) return entry
   const printable = entry.members.map((member) =>
     member.spread === undefined
@@ -30,37 +50,47 @@ const folded = (entry) => {
   }
 }
 
-const led = (entries) => {
-  const lead = entries.find((entry) => entry.leads)
-  const at = entries.findIndex(
-    (entry) => entry.kind === "object" && !entry.leads,
-  )
-  if (lead === undefined || at === -1) return entries
-  const { value } = entries[at]
+const led = (entries: readonly Folded[]) => {
+  const objects = entries.filter((entry) => entry.kind === "object")
+  const lead = objects.find((entry) => entry.leads)
+  const target = objects.find((entry) => !entry.leads)
+  if (lead === undefined || target === undefined) return entries
+  const { value } = target
   return entries
     .filter((entry) => entry !== lead)
-    .map((entry) =>
-      entry === entries[at]
+    .map((entry): Folded =>
+      entry === target
         ? {
             kind: "object",
-            members: [`...${lead.value.code}`, `...${asFragment(value).code}`],
+            members: [
+              `...${asFragment(lead.value).code}`,
+              `...${asFragment(value).code}`,
+            ],
             value: code`{ ...${lead.value}, ...${value} }`,
           }
         : entry,
     )
 }
 
-const emptyValue = (entry) =>
+const emptyValue = (entry: Folded) =>
   entry.kind === "bind" && entry.name === ":class" && entry.empty
     ? uses(code`classAttrs(${entry.value})`, named("../cx", "classAttrs"))
     : entry.kind === "bind" && entry.name === ":style"
       ? uses(code`styleAttrs(${entry.value})`, named("../style", "styleAttrs"))
       : undefined
 
-const withEmptiesMerged = (entries, file) => {
+const withEmptiesMerged = (entries: readonly Folded[], file: Place) => {
   const omitted = entries.flatMap((entry, at) => {
     const value = emptyValue(entry)
-    return value ? [{ at, styled: entry.name === ":style", value }] : []
+    return value
+      ? [
+          {
+            at,
+            styled: entry.kind === "bind" && entry.name === ":style",
+            value,
+          },
+        ]
+      : []
   })
   if (omitted.length === 0) return entries
   const objects = entries.filter((entry) => entry.kind === "object")
@@ -99,13 +129,13 @@ const withEmptiesMerged = (entries, file) => {
         }, ${spreads} }`
   const dropped = new Set(omitted.map(({ at }) => at))
   return entries
-    .map((entry, index) =>
+    .map((entry, index): Folded =>
       index === place ? { kind: "object", value } : entry,
     )
     .filter((_, index) => index === place || !dropped.has(index))
 }
 
-const printed = (entry) =>
+const printed = (entry: Folded) =>
   entry.kind === "text"
     ? asFragment(entry.part)
     : entry.kind === "object"
@@ -114,7 +144,7 @@ const printed = (entry) =>
 
 const KEEPS_STYLE = new Set(["attrs", "restAttrs"])
 
-const withoutOwnStyle = (entries) =>
+const withoutOwnStyle = (entries: readonly Folded[]) =>
   entries.some(
     (entry) =>
       entry.kind === "object" && KEEPS_STYLE.has(asFragment(entry.value).code),
@@ -127,7 +157,7 @@ const withoutOwnStyle = (entries) =>
       )
     : entries
 
-export const vueAttributeList = (entries, file) =>
+export const vueAttributeList = (entries: readonly VueEntry[], file: Place) =>
   withEmptiesMerged(
     led(
       withoutOwnStyle(entries.map(folded)).filter(

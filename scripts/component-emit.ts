@@ -729,7 +729,11 @@ export const componentImport = (
 ) =>
   `import ${local} from "${folder ? `../${folder}` : "."}/${name}${extension}"`
 
-export const propsImport = (propsType: string, file: string, extra = []) =>
+export const propsImport = (
+  propsType: string,
+  file: string,
+  extra: readonly string[] = [],
+) =>
   `import type { ${[propsType === "Props" ? "Props" : `${propsType} as Props`, ...extra].join(", ")} } from "./${file}"`
 
 export const eventRoots = (component: EventReader) => {

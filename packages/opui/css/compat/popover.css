@@ -1,4 +1,52 @@
 @layer components.compat {
+  @supports not (min-block-size: calc-size(fit-content, size)) {
+    :where(
+      .ui-file-upload .ui-description:popover-open,
+      .ui-menu,
+      .ui-popover,
+      opui-combobox > .ui-list
+    )[popover] {
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        --ui-popover-block-end-full,
+        --ui-popover-block-start-full,
+        --ui-popover-block-end-min,
+        --ui-popover-block-start-min,
+        --ui-popover-block-end,
+        --ui-popover-block-start;
+    }
+
+    @position-try --ui-popover-block-end-full {
+      margin-block: var(--_offset);
+      margin-inline: 0;
+      position-area: self-block-end span-all;
+    }
+
+    @position-try --ui-popover-block-start-full {
+      margin-block: var(--_offset);
+      margin-inline: 0;
+      position-area: self-block-start span-all;
+    }
+
+    @position-try --ui-popover-block-end-min {
+      margin-block: var(--_offset);
+      margin-inline: 0;
+      max-block-size: var(--_fit-max-block-size);
+      min-block-size: var(--_min-block-size);
+      position-area: self-block-end span-all;
+    }
+
+    @position-try --ui-popover-block-start-min {
+      margin-block: var(--_offset);
+      margin-inline: 0;
+      max-block-size: var(--_fit-max-block-size);
+      min-block-size: var(--_min-block-size);
+      position-area: self-block-start span-all;
+    }
+  }
+
   @supports not (overflow-block: auto) {
     :where(.ui-menu, .ui-popover) {
       overflow-y: auto;

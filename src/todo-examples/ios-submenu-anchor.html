@@ -1,4 +1,8 @@
 <style>
+  .todo-ios-space {
+    block-size: 150vh;
+  }
+
   .todo-ios-submenu-off {
     .ui-menu:has(.ui-menu[popover]) {
       anchor-name: none;
@@ -15,15 +19,15 @@
   }
 </style>
 <p class="todo-note">
-  For iPhone and iPad. Turn an iPhone sideways: upright, a submenu has no room
-  beside the menu and opens below it. Open File, then Export, in both menus. The
-  first menu has the iOS block from <code>css/compat/menu.css</code>, which
-  anchors the submenu to the whole menu, so its top lines up with New. The
-  second undoes the block, so the submenu uses Export as its anchor, as in other
-  browsers. If the second submenu opens level with Export on the device, iOS
-  Safari places submenus right and the block can go. On a desktop browser both
-  open level with Export, since the block only applies on iOS.
+  For iPhone and iPad. Scroll down to the menus, then open File, then Export, in
+  both. The first menu has the iOS block from <code>css/compat/menu.css</code>,
+  which anchors the submenu to the whole menu. The second undoes the block, so
+  the submenu uses Export as its anchor, as in other browsers. If PDF opens
+  right below or above Export in the second menu, or beside Export with the
+  phone sideways, this iOS version doesn't need the block. If PDF is nowhere to
+  be seen, it opened off screen and the block is needed.
 </p>
+<div class="todo-ios-space"></div>
 <div class="todo-compare">
   <section class="todo-current">
     <p class="todo-label">Today: with the iOS block</p>
@@ -174,3 +178,4 @@
     </menu>
   </section>
 </div>
+<div class="todo-ios-space"></div>

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { openFixture } from "./fixtures"
+import { openFixture, settle } from "./fixtures"
 
 const APPLIES: Record<string, string[]> = {
   chromium: ["not (position-visibility: anchor-visible)"],
@@ -7,12 +7,14 @@ const APPLIES: Record<string, string[]> = {
     "not (appearance: base-select)",
     "not (corner-shape: squircle)",
     "not (inline-size: if(else: 0px))",
+    "not (min-block-size: calc-size(fit-content, size))",
     "not (position-visibility: anchor-visible)",
     "not (row-rule: none)",
     "not selector(: interest-source)",
   ],
   webkit: [
     "(-webkit-nbsp-mode: space) and (not (-webkit-touch-callout: none))",
+    "not (min-block-size: calc-size(fit-content, size))",
     "not (row-rule: none)",
     "not selector(: interest-source)",
   ],
@@ -70,3 +72,51 @@ test("a squircle avatar is a rounded square without corner-shape", async ({
   })
   expect(squircle === circle).toBe(supported)
 })
+
+for (const [room, side] of [
+  [60, "above"],
+  [160, "below"],
+] as const) {
+  test(`a submenu with ${room}px under its item on a narrow screen opens ${side} it at full height`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 660, width: 393 })
+    await openFixture(page, "html", "menu")
+    const example = page.locator('[data-example="Submenu"]')
+    const menu = example.locator("menu.ui-menu").first()
+    const submenu = menu.locator("menu.ui-menu")
+    const item = menu.locator(':scope > li > [command="toggle-popover"]')
+    await example.evaluate((element, space) => {
+      const trigger = element.querySelector<HTMLElement>("button")!
+      const root = document.getElementById(trigger.getAttribute("commandfor")!)!
+      trigger.style.cssText = "inset: 0 auto auto 2rem; position: fixed"
+      trigger.click()
+      const { bottom } = root
+        .querySelector(':scope > li > [command="toggle-popover"]')!
+        .getBoundingClientRect()
+      trigger.style.insetBlockStart = `${innerHeight - space - bottom}px`
+    }, room)
+    await settle(menu)
+    await item.evaluate((element: HTMLElement) => element.click())
+    await settle(submenu)
+    const placement = await submenu.evaluate((element) => {
+      const { bottom, top } = element.getBoundingClientRect()
+      const trigger = document
+        .querySelector(
+          `[commandfor="${element.id}"][command="toggle-popover"]`,
+        )!
+        .getBoundingClientRect()
+      return {
+        hidden: element.scrollHeight - element.clientHeight,
+        inView: top >= 0 && bottom <= innerHeight,
+        side:
+          bottom <= trigger.top
+            ? "above"
+            : top >= trigger.bottom
+              ? "below"
+              : "over",
+      }
+    })
+    expect(placement).toEqual({ hidden: 0, inView: true, side })
+  })
+}

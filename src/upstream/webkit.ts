@@ -366,8 +366,6 @@ export const webkit = [
   {
     actual:
       'The popover sits 2000px above the button, the amount of the page scroll. The console reads `popover top minus trigger bottom: -2000px`. Without the `scrollTo` line, it opens right below the button. To test the popover case, replace the `dialog` tags with `<div id="container" popover="manual">` and `</div>`, and call `showPopover()` instead of `showModal()`.',
-    comment:
-      'Here is another case, on a scrolled page. A popover is anchored to a button inside a modal `<dialog>`, through its invoker. It is placed with `position-area: block-end span-inline-end`. At the top of the page, it opens right below the button. On a page scrolled down 2000px, WebKit moves it up by 2000px, out of view. The same happens with a `popover="manual"` container instead of the dialog. A popover anchored in the normal page flow is placed correctly on the scrolled page. Chromium and Firefox place it correctly in every case.',
     context:
       "Its menus and tooltips can open inside a dialog, a drawer or another menu. Far down a page in Safari, they open far above the button that opened them.",
     docs: [
@@ -381,8 +379,12 @@ export const webkit = [
     id: "webkit-top-layer-anchor",
     issues: [
       {
+        href: "https://bugs.webkit.org/show_bug.cgi?id=324348",
+        note: "fixed in WebKit's main branch since 20 September 2026 (321475@main) and in its 7625.2 release branch, but not in 7625.1.29: once Safari is seen to place it right, give that version as the `fixedIn` in `tests/expectations.ts`",
+      },
+      {
         href: "https://bugs.webkit.org/show_bug.cgi?id=301023",
-        note: "the open bug: if it's still open and its test case has no scrolled page, comment there with this one",
+        note: "an anchor that comes later in the tree isn't found, fixed in April 2026: not this bug",
       },
       {
         href: "https://bugs.webkit.org/show_bug.cgi?id=304551",
@@ -390,13 +392,9 @@ export const webkit = [
       },
     ],
     project: "WebKit",
-    search: [
-      "anchor top layer scroll",
-      "anchor positioning dialog scroll",
-      "position-area popover dialog scrolled",
-    ],
+    search: [],
     seenIn,
-    status: "to comment on",
+    status: "filed",
     steps: [
       "Open the test case. The script scrolls the page down 2000px and opens the modal dialog.",
       "Click **Open** in the dialog.",
@@ -485,9 +483,9 @@ export const webkit = [
   },
   {
     actual:
-      "The second submenu isn't placed at Export, the item that opened it.",
+      "The second submenu isn't placed at Export, the item that opened it, or opens out of view.",
     context:
-      "Its Menu component should open a submenu level with the item that opened it. On iPhone and iPad, Safari doesn't place it there. For now the component anchors each submenu to the whole menu on iOS, so it sits next to the menu instead of next to the item.",
+      "Its Menu component should open a submenu level with the item that opened it. On iPhone and iPad, Safari hasn't always placed it there. For now the component anchors each submenu to the whole menu on iOS, so it sits next to the menu instead of next to the item.",
     expected:
       "The second submenu opens level with Export, as in desktop browsers.",
     id: "ios-submenu-anchor",
@@ -496,6 +494,10 @@ export const webkit = [
         href: "https://bugs.webkit.org/show_bug.cgi?id=301670",
         note: "WebKit's own test of a popover's implicit anchor fails on iOS: maybe the same bug",
       },
+      {
+        href: "https://bugs.webkit.org/show_bug.cgi?id=324348",
+        note: "the submenu moves up by the page scroll, fixed in WebKit's 7625.2 release branch",
+      },
     ],
     project: "iOS Safari",
     search: [
@@ -503,17 +505,18 @@ export const webkit = [
       "popover implicit anchor nested",
       "position-area submenu iOS",
     ],
-    seenIn: "iOS Safari, by hand (the e2e projects run desktop WebKit)",
+    seenIn:
+      "iOS Safari, by hand (the e2e projects run desktop WebKit). iOS 27.2.1 places it right on a page that isn't scrolled",
     status: "needs a repro",
     steps: [
       "On an iPhone or iPad, open `/dev/todo/example/ios-submenu-anchor/` on the pull request's preview, or on the same network after `pnpm dev --host`.",
-      "Turn an iPhone sideways. Upright, the submenu has no room beside the menu and opens below it in both cases.",
-      "In the first menu, open File, then Export. This menu has the iOS workaround from `css/compat/menu.css`. It anchors the submenu to the whole menu, so the top of the submenu lines up with New.",
+      "Scroll down to the menus. A scrolled page is part of the check: `webkit-top-layer-anchor` only happens there.",
+      "In the first menu, open File, then Export. This menu has the iOS workaround from `css/compat/menu.css`, which anchors the submenu to the whole menu.",
       "In the second menu, open File, then Export. This menu undoes the workaround, so the submenu uses Export as its anchor.",
-      "Compare where the second submenu opens with where Export is.",
+      "Look for PDF in the second menu. It should be right below or above Export on an upright iPhone, and beside Export with the phone sideways or on an iPad.",
     ],
     summary:
-      "On iOS, Safari doesn't place a submenu popover at the menu item that opened it. That item's `commandfor` button gives the popover its implicit anchor. Desktop WebKit places the popover there. So it needs a check on a device with the steps below. Then it needs a reduced test case, a plain popover inside a popover, before it can be filed.",
+      "An earlier check on iOS found a submenu popover away from the menu item that opened it. That item's `commandfor` button gives the popover its implicit anchor. iOS 27.2.1 places it right on a page that isn't scrolled. On a scrolled page, WebKit before the fix for bug 324348 moves it up by the page scroll, out of view, and the workaround avoids that. So the workaround stays for the iOS versions without the fix, and the steps below show whether a device has it.",
     title:
       "A popover opened from a button inside another popover isn't placed at its implicit anchor on iOS",
     tracker: { component: "CSS", kind: "webkit" },

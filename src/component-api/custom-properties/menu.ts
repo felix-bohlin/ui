@@ -34,7 +34,7 @@ export default {
   },
   "--_min-block-size": {
     description:
-      "Height a popover menu keeps when space is tight, unless its content is shorter. Needs `calc-size()`.",
+      "Height a popover menu keeps when space is tight, unless its content is shorter. Without `calc-size()`, it applies only below or above the trigger, once neither side fits.",
     kind: "input",
   },
   "--_min-inline-size": {

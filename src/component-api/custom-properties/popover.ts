@@ -56,7 +56,7 @@ export default {
   },
   "--_min-block-size": {
     description:
-      "Height it keeps when space is tight, unless its content is shorter. Needs `calc-size()`.",
+      "Height it keeps when space is tight, unless its content is shorter. Without `calc-size()`, it applies only below or above the trigger, once neither side fits.",
     kind: "input",
   },
   "--_motion": {

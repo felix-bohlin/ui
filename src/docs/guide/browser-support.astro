@@ -263,8 +263,10 @@ export const keywords = [
       </li>
       <li>
         Popover (<code>css/compat/popover.css</code>): without
-        <code>overflow-block</code>, a long popover or menu scrolls through
-        <code>overflow-y</code>.
+        <code>calc-size()</code>, a popover or menu that fits on neither side of
+        its trigger opens below or above it, where all of it fits, and shrinks
+        only when it fits in neither place. Without <code>overflow-block</code>,
+        a long popover or menu scrolls through <code>overflow-y</code>.
       </li>
       <li>
         Select (<code>css/compat/select.css</code>): without customizable

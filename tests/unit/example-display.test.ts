@@ -68,6 +68,16 @@ describe("the selector matcher", () => {
       "the pseudo-class :nonsense",
     )
   })
+
+  test.each(["has", "is", "not", "nth-child", "where"])(
+    "rejects :%s without parentheses",
+    (name) => {
+      const { element, nodes } = find("<p></p>", "p")
+      expect(() => matches(`p:${name}`, element, nodes)).toThrow(
+        `the selector p:${name} has :${name} without parentheses`,
+      )
+    },
+  )
 })
 
 describe("cssRules", () => {

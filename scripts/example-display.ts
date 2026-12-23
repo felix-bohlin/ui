@@ -241,6 +241,16 @@ export const splitTopLevel = (text: string, separator: string) => {
 
 const IDENTIFIER = /^-?(?:[\w-]|\\.)+/
 
+const FUNCTIONAL_PSEUDOS = new Set([
+  "has",
+  "is",
+  "not",
+  "nth-child",
+  "nth-last-child",
+  "nth-of-type",
+  "where",
+])
+
 const parseCompound = (text: string) => {
   const simples: Compound = []
   let rest = text
@@ -294,6 +304,9 @@ const parseCompound = (text: string) => {
       if (rest.startsWith("(")) {
         argument = balanced(rest, 0)
         rest = rest.slice(argument.length + 2)
+      }
+      if (argument === undefined && FUNCTIONAL_PSEUDOS.has(name)) {
+        throw new Error(`the selector ${text} has :${name} without parentheses`)
       }
       simples.push(
         name === "has"

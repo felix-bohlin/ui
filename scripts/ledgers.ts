@@ -298,9 +298,6 @@ const driftLines = (diff: string) => {
 const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`
 
-const numberIn = (value: Json | undefined) =>
-  typeof value === "number" ? value : 0
-
 const textIn = (value: Json) => (typeof value === "string" ? value : "")
 
 const gained: Partial<
@@ -311,7 +308,7 @@ const gained: Partial<
 > = {
   counts: (path, before, after) =>
     Object.entries(after).flatMap(([tier, count]) => {
-      const more = numberIn(count) - numberIn(before[tier])
+      const more = Number(count) - Number(before[tier] ?? 0)
       return more > 0
         ? [`${path} counts ${count} ${tier} tokens, ${more} more than the base`]
         : []
@@ -376,7 +373,7 @@ export const summary = (source = workingTree()) =>
             ]
           : entries === "counts"
             ? [
-                values.reduce<number>((sum, value) => sum + numberIn(value), 0),
+                values.reduce<number>((sum, value) => sum + Number(value), 0),
                 plural(values.length, "tier"),
               ]
             : [listed({ entries }, json).length, undefined]

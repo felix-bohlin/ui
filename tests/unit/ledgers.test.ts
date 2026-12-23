@@ -151,6 +151,12 @@ describe("growth", () => {
     ])
   })
 
+  test("reports a tier whose count became text", () => {
+    expect(
+      grown({ [TIERS]: { local: 1 } }, { [TIERS]: { local: "5" } }).intended,
+    ).toEqual([`${TIERS} counts 5 local tokens, 4 more than the base`])
+  })
+
   test("skips a ledger the base doesn't have and refuses a file that isn't JSON", () => {
     expect(grown({}, { [COVERAGE]: { "Button.size": "r" } })).toEqual({
       intended: [],

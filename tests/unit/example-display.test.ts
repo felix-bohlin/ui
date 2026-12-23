@@ -92,6 +92,10 @@ describe("cssRules", () => {
     ])
   })
 
+  test("a @scope without a block has no rules", () => {
+    expect(cssRules("@scope (.r);")).toEqual([])
+  })
+
   test("a scope limit excludes the limit elements and their descendants without adding specificity", () => {
     const rules = cssRules(
       "@scope (.r) to (.stop) { p { display: flex } :scope > q { display: grid } }",

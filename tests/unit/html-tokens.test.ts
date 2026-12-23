@@ -82,6 +82,12 @@ describe("parseHtml", () => {
     expect(svg.children[2].children[0].value).toBe("x<y")
   })
 
+  test("reads a <template> inside an SVG as an element with children", () => {
+    const [svg] = parsed("<svg><template><path></path></template></svg>")
+    expect(svg.children[0].tag).toBe("template")
+    expect(svg.children[0].children[0].tag).toBe("path")
+  })
+
   test("keeps comments, including the <!> Svelte writes", () => {
     const nodes = parseHtml("a<!-- b --><!>c")
     expect(nodes.map(({ type }: { type: string }) => type)).toEqual([

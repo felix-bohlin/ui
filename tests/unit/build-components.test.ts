@@ -2363,6 +2363,7 @@ describe("the ports of a sample", () => {
       "export const other = 1",
       "the frontmatter statement `export const other = 1`",
     ],
+    ['import "./styles.css"', "the import of ./styles.css"],
     ['import { getContext } from "../context"', "the import of ../context"],
   ])("rejects the frontmatter %s", async (line, reason) => {
     await expect(
@@ -2395,6 +2396,13 @@ describe("the ports of a sample", () => {
     expect(props).toEqual([
       expect.objectContaining({ local: "label", prop: "data-label" }),
     ])
+  })
+
+  test("leaves out a side-effect import of ../attrs", async () => {
+    const body = "<div {...rest}>\n  <slot />\n</div>"
+    expect(await compile(astro(body, 'import "../attrs"'))).toEqual(
+      await compile(astro(body)),
+    )
   })
 
   test.each([

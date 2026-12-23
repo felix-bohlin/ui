@@ -447,8 +447,6 @@ export const webkit = [
   {
     actual:
       'The line reads `picked: 3 (Denmark, Finland, Norway), events: input, change`, but the select still shows "2 items". It keeps the count it had when the page loaded, whatever the user picks.',
-    beforeFiling:
-      "It was seen in Brave, which renders with the same system WebKit as every iOS browser: check it in Safari on the iPhone too. WebKit's main branch marks the label for an update after a pick from the picker (`updateListBoxSelection()` calls `invalidateButtonText()` in `HTMLSelectElement.cpp`), so search for a report that may have fixed it already.",
     checkedIn: "27.2.1",
     context:
       'Its Select docs show a `<select multiple size="1">`, which shows the number of picked options. On iPhone, that number stays at its first value after the user picks other options, so the field disagrees with what the form submits.',
@@ -461,16 +459,17 @@ export const webkit = [
     expected:
       'The select shows "3 items", the number of picked options, as the line under it says.',
     id: "ios-select-multiple-count",
-    issues: [],
-    project: "iOS Safari",
-    search: [
-      "select multiple items count iOS",
-      "select multiple label not updated",
-      "multiple select picker count",
+    issues: [
+      {
+        href: "https://bugs.webkit.org/show_bug.cgi?id=321964",
+        note: "fixed in WebKit's main branch since 17 August 2026 (319325@main) and in its 7626 release branch, but not in 7625.2 from October 2026: wait for an iOS release with it",
+      },
     ],
+    project: "iOS Safari",
+    search: [],
     seenIn:
       "iOS 27.2.1 on an iPhone, in Brave, which renders with the system WebKit",
-    status: "to file",
+    status: "filed",
     steps: [
       'Open the test case on an iPhone. The select shows "2 items", and the line under it reads `picked: 2 (Denmark, Norway), events: none`.',
       "Tap the select, pick Finland and close the picker.",
@@ -492,7 +491,12 @@ export const webkit = [
     expected:
       "The second submenu opens level with Export, as in desktop browsers.",
     id: "ios-submenu-anchor",
-    issues: [],
+    issues: [
+      {
+        href: "https://bugs.webkit.org/show_bug.cgi?id=301670",
+        note: "WebKit's own test of a popover's implicit anchor fails on iOS: maybe the same bug",
+      },
+    ],
     project: "iOS Safari",
     search: [
       "implicit anchor commandfor iOS",
@@ -502,8 +506,8 @@ export const webkit = [
     seenIn: "iOS Safari, by hand (the e2e projects run desktop WebKit)",
     status: "needs a repro",
     steps: [
-      "Run `pnpm dev --host`.",
-      "On an iPhone or iPad on the same network, open `/dev/todo/example/ios-submenu-anchor/`.",
+      "On an iPhone or iPad, open `/dev/todo/example/ios-submenu-anchor/` on the pull request's preview, or on the same network after `pnpm dev --host`.",
+      "Turn an iPhone sideways. Upright, the submenu has no room beside the menu and opens below it in both cases.",
       "In the first menu, open File, then Export. This menu has the iOS workaround from `css/compat/menu.css`. It anchors the submenu to the whole menu, so the top of the submenu lines up with New.",
       "In the second menu, open File, then Export. This menu undoes the workaround, so the submenu uses Export as its anchor.",
       "Compare where the second submenu opens with where Export is.",

@@ -635,6 +635,7 @@ export const matches = (
   nodes: readonly HtmlNode[],
 ) => matchesList(parseSelectorList(selector), element, treeOf(nodes))
 
+/** @param {string} css @param {{ conditions?: Map<string, boolean>, layered?: boolean, rank?: number }} [options] */
 export const cssRules = (
   css: string,
   {
@@ -838,6 +839,7 @@ export const generatedAtom = (pseudo: Partial<Generated> | undefined) => {
   return /^(""|'')$/.test(text) ? undefined : "generated"
 }
 
+/** @param {any[]} nodes @param {string[]} [css] */
 export const boxesOf = (
   nodes: readonly HtmlNode[],
   css: readonly string[] = [],
@@ -960,6 +962,7 @@ type RenderOptions = { css?: readonly string[]; root?: string }
 
 type Rendered = { items: boolean; text: string; verbatim: boolean }
 
+/** @param {any[]} nodes @param {{ css?: string[], root?: string }} [options] */
 export const renderedText = (
   nodes: readonly HtmlNode[],
   options: RenderOptions = {},

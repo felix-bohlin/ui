@@ -8,8 +8,8 @@ import {
   hydratingRoots,
   propsImport,
   propsOnRoot,
-  type RewriteOptions,
   rewriteFragment,
+  type RewriteOptions,
   rewriteStatementFragment,
   scriptImports,
   slotOrder,
@@ -280,8 +280,7 @@ const solidFile = (
     hoisted: [],
     ids: component.ids,
     rename: renames,
-    slotHas: (name: string) =>
-      uses(code`filled(${access(slotProp(name))})`, FILLED),
+    slotHas: (name) => uses(code`filled(${access(slotProp(name))})`, FILLED),
     trimmed: new Map(trimmedSlots.map(({ local, slot }) => [local, slot])),
   })
   const options = optionsWith(rename, slotAccess)
@@ -740,7 +739,7 @@ const solidFile = (
       )
       const modelAttributes = model.attributes(node, {
         control: (read, initial) => controlOf(read, initial, scope),
-        rewrite: (source: string) => rewrite(source, scope),
+        rewrite: (source) => rewrite(source, scope),
       })
       const hydratingTest = hydrating.get(node)
       const guard = hydrating.has(node)

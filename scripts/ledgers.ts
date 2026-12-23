@@ -219,7 +219,7 @@ const entry = (path: readonly string[]) => path.join(": ")
 const readAt = (path: string, source: Source): Contents | undefined => {
   if (ledgerOf(path).entries === "drift") {
     return Object.fromEntries(
-      source.list(path).map((file: string) => [file, source.read(file) ?? ""]),
+      source.list(path).map((file) => [file, source.read(file) ?? ""]),
     )
   }
   const text = source.read(path)

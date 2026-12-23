@@ -41,8 +41,8 @@ import {
 import { valuesIn } from "./component-analysis.ts"
 import {
   type Meaning,
-  type MeaningOptions,
   meaningOf,
+  type MeaningOptions,
 } from "./component-meaning.ts"
 import {
   at as placeAt,

@@ -336,14 +336,14 @@ export const toVue = (component: Component) => {
     declared,
     rename,
     ids: component.ids,
-    slotHas: (name: string) => `$slots${vueSlot(name)}`,
+    slotHas: (name) => `$slots${vueSlot(name)}`,
     style: styleOption(component, []),
   }
   const script: Scope = {
     declared,
     rename: scriptRename,
     ids: component.ids,
-    slotHas: (name: string) => `slots${vueSlot(name)}`,
+    slotHas: (name) => `slots${vueSlot(name)}`,
     style: styleOption(component, []),
   }
   const nameIn = (scope: Scope, name: string) => {
@@ -562,7 +562,7 @@ export const toVue = (component: Component) => {
     attributes: (node: AnalysedElement, scope, plain) => {
       const hydratingTest = hydrating.get(node)
       const modelAttributes = model.attributes(node, {
-        rewrite: (source: string) => rewrite(source, scope),
+        rewrite: (source) => rewrite(source, scope),
       })
       const ownChecked = modelAttributes.checked
         ? node.attributes.find((item) => isCheckedAttribute(item))

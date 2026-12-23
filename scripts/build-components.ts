@@ -17,8 +17,8 @@ import {
 import { toReact } from "./component-react.ts"
 import {
   type Component,
-  type MeaningOptions,
   meaningOf,
+  type MeaningOptions,
   need,
 } from "./component-meaning.ts"
 import { loadApis, readComponent } from "./component-reader.ts"
@@ -47,11 +47,11 @@ type HandWritten = Record<string, unknown>
 
 type Exists = (file: string) => boolean
 
-type Failure = Error & { code?: string }
+type CaughtError = Error & { code?: string }
 
 const componentsDir = join(root, "packages/opui/components")
 
-const asError = (error: unknown): Failure =>
+const asError = (error: unknown): CaughtError =>
   error instanceof Error ? error : new Error(String(error))
 
 export const PORTS = Object.fromEntries(
@@ -84,7 +84,7 @@ export const compileComponent = async (
   const named = { ...meaning, ...need(meaning.typeFacts) }
   const { folder, name } = named
   const outputs = new Map<string, string>()
-  const refused = new Map<string, Failure>()
+  const refused = new Map<string, CaughtError>()
   for (const framework of HYDRATED_FRAMEWORK_IDS) {
     const target = `packages/opui/components/${folder}/${name}${PORTS[framework]}`
     try {
@@ -171,7 +171,7 @@ export const refusalsOf = async (sample: Sample) => {
   const { api, astro, file = SAMPLE_FILE, types } = sample
   const folder = folderOf(file)
   const read = types ? readTypes(folder, types) : folderTypes(folder)
-  const refusals: Failure[] = []
+  const refusals: CaughtError[] = []
   const attempt = async <Result>(run: () => Promise<Result> | Result) => {
     try {
       return await run()

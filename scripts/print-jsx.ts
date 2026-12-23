@@ -207,7 +207,7 @@ const formDefaults = (node: ElementNode, table: PropTable, refuse: Refuse) => {
 export const JSX_DIALECTS: Record<JsxDialect["id"], JsxDialect> = {
   react: {
     clientFunctions: true,
-    fallback: (name: string) => REACT_ATTRIBUTE_NAMES[name] ?? name,
+    fallback: (name) => REACT_ATTRIBUTE_NAMES[name] ?? name,
     formState: formDefaults,
     framework: "React",
     id: "react",
@@ -216,22 +216,22 @@ export const JSX_DIALECTS: Record<JsxDialect["id"], JsxDialect> = {
     propsOf: (tag, component) => propsOf("react", tag, component),
     resolve: resolveReactProp,
     sharedMarkup: (markup) => code`(${markup})`,
-    sharedRead: (name: string) => name,
+    sharedRead: (name) => name,
     styleObjects: true,
   },
   solid: {
     clientFunctions: false,
-    fallback: (name: string) => name,
+    fallback: (name) => name,
     formState: (node) => ({ children: node.children, extra: [] }),
     framework: "Solid",
     id: "solid",
     keyed: false,
     pragma: `${SOLID_PRAGMA}\n`,
     propsOf: (tag, component) => propsOf("solid", tag, component),
-    resolve: (table: PropTable, name: string) =>
+    resolve: (table, name) =>
       table.has(name) || name.startsWith("data-") ? name : undefined,
     sharedMarkup: (markup) => code`() => (${markup})`,
-    sharedRead: (name: string) => `${name}()`,
+    sharedRead: (name) => `${name}()`,
     styleObjects: false,
   },
 }

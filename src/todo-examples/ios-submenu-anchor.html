@@ -14,6 +14,13 @@
     }
 
     .ui-menu .ui-menu[popover] {
+      --_margin-inline: calc(
+        var(--ui-space-1) + var(--_padding-inline) + var(--_border-width)
+      );
+      --_offset: calc(
+        var(--ui-space-1) + var(--_padding-block) + var(--_border-width)
+      );
+
       position-anchor: auto;
     }
   }

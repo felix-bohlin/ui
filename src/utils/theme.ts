@@ -1,4 +1,4 @@
-import { EXAMPLE_THEMES } from "./example-themes"
+import { EXAMPLE_THEMES, exampleTheme } from "./example-themes"
 import { splitHue } from "./palette-hue"
 import { readStored, removeStored, writeStored } from "./storage"
 import { BUNDLED_FONTS, fontImports, webFontIds } from "./theme-fonts"
@@ -90,6 +90,13 @@ export const COMPONENT_RADII = CORNER_TOKENS.filter(
 )
 
 export const FOLLOW_RADIUS = "var(--ui-radius)"
+
+const RADIUS_FALLBACKS: Record<string, string[]> = {
+  "--ui-button-radius": ["--ui-control-radius"],
+  "--ui-chip-radius": ["--ui-control-radius"],
+  "--ui-dialog-radius": [],
+  "--ui-field-radius": ["--ui-control-radius"],
+}
 
 export const FONT_TOKENS = ["--ui-font-family-body", "--ui-font-family-heading"]
 
@@ -241,10 +248,27 @@ export const themeFontIds = ({ preset, tokens }: Theme) => {
   ).filter((id) => !BUNDLED_FONTS.includes(id))
 }
 
+const followsUnset = ({ preset, tokens }: Theme, name: string) => {
+  const base = exampleTheme(preset)?.tokens ?? {}
+  const set = { ...base, ...tokens }
+  return (
+    name in RADIUS_FALLBACKS &&
+    !(name in base) &&
+    !RADIUS_FALLBACKS[name].some((fallback) => fallback in set) &&
+    !Object.values(set).some((value) => value.includes(`var(${name})`))
+  )
+}
+
+export const writtenTokens = (theme: Theme) =>
+  Object.fromEntries(
+    Object.entries(theme.tokens).filter(
+      ([name, value]) => value !== FOLLOW_RADIUS || !followsUnset(theme, name),
+    ),
+  )
+
 export const exportCss = (theme: Theme, icons?: IconBlock | null) => {
-  const { preset, tokens } = theme
-  const base = presetCss(preset)
-  const custom = customCss(tokens, icons)
+  const base = presetCss(theme.preset)
+  const custom = customCss(writtenTokens(theme), icons)
   const imports = fontImports(themeFontIds(theme))
   const fonts = imports ? `${imports}\n\n` : ""
   if (!base && !custom) return PLACEHOLDER_CSS
@@ -323,7 +347,7 @@ const readLegacy = (key: string) => {
 
 const store = (theme: Theme): StoredTheme => ({
   ...theme,
-  css: customCss(theme.tokens),
+  css: customCss(writtenTokens(theme)),
 })
 
 const apply = (theme: StoredTheme) => {
@@ -356,12 +380,17 @@ const read = () => {
   return legacy
 }
 
-export const cornersOf = (tokens: ThemeTokens) => {
+export const cornersOf = (theme: Theme) => {
+  const { tokens } = theme
   if (CORNER_TOKENS.every((name) => !(name in tokens))) return null
   const value = tokens["--ui-radius"]
   const macro = cornersTokens(value ?? "")
   return CORNERS.some((option) => option.value === value) &&
-    CORNER_TOKENS.every((name) => tokens[name] === macro[name])
+    CORNER_TOKENS.every(
+      (name) =>
+        tokens[name] === macro[name] ||
+        (!(name in tokens) && followsUnset(theme, name)),
+    )
     ? value
     : "custom"
 }

@@ -164,7 +164,7 @@ const startCorners = {
           ? brand
           : (resolveOklch("var(--ui-primary)") ?? custom.value)
 
-      const corners = cornersOf(tokens)
+      const corners = cornersOf(theme)
       check("theme-corners", corners ?? startCorners[preset ?? ""] ?? null)
       cornersReset.disabled = corners === null
 

@@ -24,7 +24,13 @@ import {
 import { tokenData } from "../../packages/opui/bin/token-file.mjs"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
 import { EXAMPLE_THEMES } from "../../src/utils/example-themes"
-import { exportCss } from "../../src/utils/theme"
+import {
+  CORNERS,
+  cornersTokens,
+  customCss,
+  exportCss,
+  writtenTokens,
+} from "../../src/utils/theme"
 import { CONTROLS } from "../../src/utils/theme-builder-controls"
 import { applyControl } from "../../src/utils/theme-control-state"
 import { BRAND, resolverFor } from "./theme-resolver"
@@ -81,13 +87,14 @@ const BUILDER_EXCEPTIONS = {
 }
 
 describe("theme check", () => {
-  test("every value a Theme builder control but Roundness writes passes in the builder's export, on its own and over each preset", () => {
+  test("every value a Theme builder control writes passes in the builder's export, on its own and over each preset", () => {
     const resolve = resolverFor()
     const written = CONTROLS.flatMap((control) => {
-      if (control.kind === "corners") return []
       const inputs: { input: number | string; label: string }[] =
-        control.kind === "choice"
-          ? control.options.map(({ label, value }) => ({ input: value, label }))
+        control.kind === "choice" || control.kind === "corners"
+          ? (control.kind === "corners" ? CORNERS : control.options).map(
+              ({ label, value }) => ({ input: value, label }),
+            )
           : control.kind === "range"
             ? [control.min, control.max].map((value) => ({
                 input: value,
@@ -119,11 +126,17 @@ describe("theme check", () => {
         return [
           {
             label: `${preset?.name ?? "no preset"}: ${label}`,
-            ...checkTheme(exportCss({ preset: null, tokens: kept }), {
-              base: preset?.css,
-              exceptions: BUILDER_EXCEPTIONS,
-              tokens,
-            }),
+            ...checkTheme(
+              exportCss({ preset: preset?.name ?? null, tokens: kept }).replace(
+                preset?.css.trimEnd() ?? "",
+                "",
+              ),
+              {
+                base: preset?.css,
+                exceptions: BUILDER_EXCEPTIONS,
+                tokens,
+              },
+            ),
           },
         ]
       }),
@@ -145,6 +158,30 @@ describe("theme check", () => {
         )
         .filter((key) => !used.has(key)),
     ).toEqual([])
+  })
+
+  test("the builder's export leaves out the component radii the check calls restated, and no other", () => {
+    const corners = Object.fromEntries(
+      Object.entries(cornersTokens("1rem")).flatMap(([name, value]) =>
+        value === null ? [] : [[name, value]],
+      ),
+    )
+    const left = [undefined, ...EXAMPLE_THEMES].flatMap((preset) =>
+      [corners, { ...corners, "--ui-control-radius": "1.5rem" }].map((all) => {
+        const written = writtenTokens({
+          preset: preset?.name ?? null,
+          tokens: all,
+        })
+        const out = Object.keys(all).filter((name) => !(name in written))
+        expect(out, preset?.name).toEqual(
+          checkTheme(customCss(all), { base: preset?.css, tokens })
+            .problems.filter(({ rule }) => rule === "restated-fallback")
+            .map(({ token }) => token),
+        )
+        return out.length
+      }),
+    )
+    expect(new Set(left)).toEqual(new Set([0, 1, 3, 4]))
   })
 
   test("the command reads the package's tokens.json, and flags what the build's does", () => {

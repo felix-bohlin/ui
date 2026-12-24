@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 import tokensJson from "../../packages/opui/tokens.json" with { type: "json" }
 import { colorToOklch } from "../../src/utils/color-utils"
-import { exampleTheme } from "../../src/utils/example-themes"
+import { EXAMPLE_THEMES, exampleTheme } from "../../src/utils/example-themes"
 import {
   BRAND_SWATCHES,
   CORNER_TOKENS,
@@ -15,6 +15,8 @@ import {
   migrateLegacy,
   normalizeTheme,
   presetBrand,
+  writtenTokens,
+  type ThemeTokens,
 } from "../../src/utils/theme"
 
 describe("customCss", () => {
@@ -131,6 +133,33 @@ describe("exportCss", () => {
   })
 })
 
+describe("writtenTokens", () => {
+  const dialog = { "--ui-dialog-radius": "var(--ui-radius)" }
+  const field = { "--ui-field-radius": "var(--ui-radius)" }
+
+  test("leaves out a component radius that already follows the corners", () => {
+    const tokens = { ...dialog, ...field, "--ui-radius": "1rem" }
+    expect(writtenTokens({ preset: null, tokens })).toEqual({
+      "--ui-radius": "1rem",
+    })
+    expect(writtenTokens({ preset: "material", tokens })).toEqual(tokens)
+  })
+
+  test("keeps one that replaces the control radius of the preset or the theme", () => {
+    expect(writtenTokens({ preset: "shadcn", tokens: field })).toEqual(field)
+    const own = { ...field, "--ui-control-radius": "0.5rem" }
+    expect(writtenTokens({ preset: null, tokens: own })).toEqual(own)
+  })
+
+  test("keeps one that another token reads", () => {
+    const tokens = {
+      ...dialog,
+      "--ui-drawer-block-side-radius": "var(--ui-dialog-radius)",
+    }
+    expect(writtenTokens({ preset: null, tokens })).toEqual(tokens)
+  })
+})
+
 describe("normalizeTheme", () => {
   test("drops unknown presets and anything that is not a --ui- token", () => {
     expect(
@@ -229,15 +258,21 @@ describe("migrateLegacy fallbacks", () => {
 
 describe("corners", () => {
   test("round-trips every option and reports the preset and custom states", () => {
-    expect(cornersOf({})).toBeNull()
+    const of = (tokens: ThemeTokens, preset: string | null = null) =>
+      cornersOf({ preset, tokens })
+    expect(of({})).toBeNull()
     const tokens = Object.fromEntries(
       Object.entries(cornersTokens("1rem")).filter(
         (entry): entry is [string, string] => entry[1] !== null,
       ),
     )
     expect(Object.keys(tokens)).toEqual(CORNER_TOKENS)
-    expect(cornersOf(tokens)).toBe("1rem")
-    expect(cornersOf({ ...tokens, "--ui-button-radius": "2rem" })).toBe(
+    expect(of(tokens)).toBe("1rem")
+    expect(of({ ...tokens, "--ui-button-radius": "2rem" })).toBe("custom")
+    for (const preset of [null, ...EXAMPLE_THEMES.map(({ name }) => name)]) {
+      expect(of(writtenTokens({ preset, tokens }), preset)).toBe("1rem")
+    }
+    expect(of(writtenTokens({ preset: null, tokens }), "material")).toBe(
       "custom",
     )
     expect(

@@ -641,6 +641,7 @@ export const restatedFallback = rule(
     const set = byToken(sheet)
     const below = byToken(base ?? { ...sheet, declarations: [] })
     const known = new Set([...set.keys(), ...below.keys()])
+    const reads = [...sheet.reads, ...(base?.reads ?? [])]
     return [...set].flatMap(([name, declarations]) => {
       const facts = data.get(name)
       const chain = facts?.fallback
@@ -670,6 +671,14 @@ export const restatedFallback = rule(
       }
       const same = new Set(unsetValues(chain, known, data))
       if (!declarations.every(({ value }) => same.has(tidy(value)))) return []
+      const needed = reads.some(
+        (read) =>
+          read.token === name &&
+          (read.kind === "style" ||
+            (read.fallback !== nested(chain) &&
+              declarations.some(({ value }) => tidy(value) !== read.fallback))),
+      )
+      if (needed) return []
       return declarations.map(({ line, value }) => ({
         line,
         message: `${name}: ${tidy(value)} repeats what the components read when ${name} is unset (${nested(chain)}). Drop the line: set a component token only where it differs from the global or the chain it falls back to`,

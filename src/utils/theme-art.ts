@@ -1,10 +1,9 @@
-import { exampleTheme } from "./example-themes"
-import type { Theme, ThemeTokens } from "./theme"
+import { baseTokens, type Theme, type ThemeTokens } from "./theme"
 
 export const inlineTokens = (defaults: ThemeTokens, theme: Theme) =>
   Object.entries({
     ...defaults,
-    ...exampleTheme(theme.preset)?.tokens,
+    ...baseTokens(theme),
     ...theme.tokens,
   })
     .map(([token, value]) => `${token}: ${value}`)

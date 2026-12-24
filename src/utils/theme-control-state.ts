@@ -1,9 +1,9 @@
 import { colorToOklch, formatOklch, parseOklch } from "./color-utils"
-import { exampleTheme } from "./example-themes"
 import {
   COMPONENT_RADII,
   CORNERS,
   FOLLOW_RADIUS,
+  baseTokens,
   cornersTokens,
   cornersUpdate,
   type Theme,
@@ -83,14 +83,15 @@ const grayHue = (color: string | null) => {
 }
 
 const readTheme = (
-  { preset, tokens }: Theme,
+  theme: Theme,
   resolve: Resolver,
   palette = lazy(
     () => resolveColors([PALETTE], resolve).get(PALETTE)?.light ?? null,
   ),
 ) => {
+  const { tokens } = theme
   const { defaults } = resolve
-  const base = exampleTheme(preset)?.tokens ?? {}
+  const base = baseTokens(theme)
   const valueOf = (token: string) => tokens[token] ?? base[token]
   const same = (token: string, a?: string, b?: string) =>
     canonical(a, token, defaults) === canonical(b, token, defaults)
@@ -423,7 +424,7 @@ export const applyRemix = (
   remix: Remix,
   resolve: Resolver,
 ): ThemeUpdate => {
-  const base = exampleTheme(theme.preset)?.tokens ?? {}
+  const base = baseTokens(theme)
   return Object.assign(
     {},
     ...remix.parts.map((part) =>

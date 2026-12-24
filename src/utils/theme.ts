@@ -91,12 +91,11 @@ export const COMPONENT_RADII = CORNER_TOKENS.filter(
 
 export const FOLLOW_RADIUS = "var(--ui-radius)"
 
-const RADIUS_FALLBACKS: Record<string, string[]> = {
-  "--ui-button-radius": ["--ui-control-radius"],
-  "--ui-chip-radius": ["--ui-control-radius"],
-  "--ui-dialog-radius": [],
-  "--ui-field-radius": ["--ui-control-radius"],
-}
+const CONTROL_RADII = [
+  "--ui-button-radius",
+  "--ui-chip-radius",
+  "--ui-field-radius",
+]
 
 export const FONT_TOKENS = ["--ui-font-family-body", "--ui-font-family-heading"]
 
@@ -248,14 +247,25 @@ export const themeFontIds = ({ preset, tokens }: Theme) => {
   ).filter((id) => !BUNDLED_FONTS.includes(id))
 }
 
-const followsUnset = ({ preset, tokens }: Theme, name: string) => {
+export const baseTokens = ({ preset, tokens }: Theme): ThemeTokens => {
   const base = exampleTheme(preset)?.tokens ?? {}
-  const set = { ...base, ...tokens }
+  const radius = tokens["--ui-control-radius"] ?? base["--ui-control-radius"]
+  return {
+    ...(radius === undefined
+      ? {}
+      : Object.fromEntries(CONTROL_RADII.map((name) => [name, radius]))),
+    ...base,
+  }
+}
+
+const followsUnset = (theme: Theme, name: string) => {
+  const base = baseTokens(theme)
   return (
-    name in RADIUS_FALLBACKS &&
+    [...CONTROL_RADII, "--ui-dialog-radius"].includes(name) &&
     !(name in base) &&
-    !RADIUS_FALLBACKS[name].some((fallback) => fallback in set) &&
-    !Object.values(set).some((value) => value.includes(`var(${name})`))
+    !Object.values({ ...base, ...theme.tokens }).some((value) =>
+      value.includes(`var(${name}`),
+    )
   )
 }
 

@@ -148,6 +148,25 @@ test("each preset card keeps its own theme after a preset is picked", async ({
   expect(await looks()).toEqual(before)
 })
 
+test("the buttons of a preset with its own control radius follow the corners on request", async ({
+  page,
+}) => {
+  await open(page)
+  const button = page
+    .locator('[data-tab="components"] .ui-button.ui-filled:not(.ui-small)')
+    .first()
+  const shape = page.locator('[data-control="button-shape"]')
+  await page.locator(".preset-card", { hasText: "Shadcn" }).click()
+  await expect(button).toHaveCSS("border-radius", "8px")
+  await room(page, "corners").click()
+  await expect(shape.getByRole("radio", { checked: true })).toHaveCount(0)
+  await shape.getByText("Follow corners", { exact: true }).click()
+  await expect(button).toHaveCSS("border-radius", "14px")
+  await room(page, "brand").click()
+  await page.locator('[data-mood="corporate"]').click()
+  await expect(button).toHaveCSS("border-radius", "4px")
+})
+
 test("Reset clears the changes and keeps the preset", async ({ page }) => {
   await open(page)
   await page.locator(".preset-card", { hasText: "Material" }).click()

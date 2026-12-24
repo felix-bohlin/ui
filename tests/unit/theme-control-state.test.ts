@@ -1,11 +1,13 @@
 import { describe, expect, test } from "vitest"
 import { EXAMPLE_THEMES, exampleTheme } from "../../src/utils/example-themes"
-import { CORNERS, type Theme } from "../../src/utils/theme"
+import { CORNERS, exportCss, type Theme } from "../../src/utils/theme"
+import { inlineTokens } from "../../src/utils/theme-art"
 import {
   BALANCED_PRIMARY,
   BUILDER_TOKENS,
   CONTROLS,
   MONOCHROME_PRIMARY,
+  changeCount,
   controlTokens,
 } from "../../src/utils/theme-builder-controls"
 import {
@@ -356,6 +358,75 @@ describe("a reset", () => {
     })
     expect(radius({ ...own, "--ui-radius": "1rem" }, "material")).toEqual({
       "--ui-dialog-radius": null,
+    })
+  })
+})
+
+describe("a preset with a control radius", () => {
+  const button = "--ui-button-radius"
+  const follow = "var(--ui-radius)"
+
+  test("shows it as the button and field corners, and no change", () => {
+    const start = theme({}, "shadcn")
+    expect(stateOf("choice", "button-shape", start)).toMatchObject({
+      changed: false,
+      text: "Preset value, 0.5rem",
+      value: null,
+    })
+    expect(stateOf("range", "field-radius", start)).toMatchObject({
+      changed: false,
+      text: "0.5rem",
+      value: 0.5,
+    })
+    expect(changeCount(start)).toBe(0)
+  })
+
+  test("draws the buttons of its preset card", () => {
+    const card = (preset: string | null) =>
+      inlineTokens({ [button]: follow }, theme({}, preset)).split("; ")
+    expect(card("shadcn")).toContain(`${button}: 0.5rem`)
+    expect(card(null)).toContain(`${button}: ${follow}`)
+  })
+
+  test("gives way to buttons that follow the corners", () => {
+    for (const start of [
+      theme({}, "shadcn"),
+      theme({ [button]: "var(--ui-radius-round)" }, "shadcn"),
+    ]) {
+      const update = applyControl(start, "button-shape", "follow", resolve)
+      expect(update).toEqual({ [button]: follow })
+      const next = updated(start, update)
+      expect(stateOf("choice", "button-shape", next)).toMatchObject({
+        changed: true,
+        value: "follow",
+      })
+      expect(exportCss(next)).toContain(`${button}: ${follow};`)
+      expect(applyControl(next, "button-shape", null, resolve)).toEqual({
+        [button]: null,
+      })
+    }
+  })
+
+  test("gives way to the corners of a mood", () => {
+    const start = theme({}, "shadcn")
+    for (const mood of MOODS) {
+      const next = updated(
+        start,
+        applyRemix(start, moodRemix(mood, start.tokens), resolve),
+      )
+      expect(next.tokens[button], mood.id).toBe(
+        mood.choices["button-shape"] === "pill"
+          ? "var(--ui-radius-round)"
+          : follow,
+      )
+    }
+  })
+
+  test("of the theme itself counts like one of the preset", () => {
+    const start = theme({ "--ui-control-radius": "0.5rem" })
+    expect(stateOf("choice", "button-shape", start).value).toBeNull()
+    expect(applyControl(start, "button-shape", "follow", resolve)).toEqual({
+      [button]: follow,
     })
   })
 })

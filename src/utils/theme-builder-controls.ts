@@ -1,5 +1,4 @@
 import { scanStylesheet } from "../../packages/opui/bin/stylesheet.mjs"
-import { exampleTheme } from "./example-themes"
 import { iconUrl } from "./icon-libraries"
 import ICON_SETS from "./icon-sets.json" with { type: "json" }
 import {
@@ -7,6 +6,7 @@ import {
   COMPONENT_RADII,
   CORNER_TOKENS,
   FOLLOW_RADIUS,
+  baseTokens,
   type Theme,
   type ThemeTokens,
 } from "./theme"
@@ -1730,8 +1730,9 @@ export const isChanged = (
       ),
   )
 
-export const changeCount = ({ preset, tokens }: Theme) => {
-  const base = exampleTheme(preset)?.tokens ?? {}
+export const changeCount = (theme: Theme) => {
+  const { tokens } = theme
+  const base = baseTokens(theme)
   return (
     CONTROLS.filter((control) => isChanged(control, tokens, base)).length +
     Object.keys(tokens).filter((token) => !BUILDER_TOKENS.includes(token))

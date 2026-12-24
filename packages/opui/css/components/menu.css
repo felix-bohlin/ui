@@ -103,6 +103,18 @@
       anchor-scope: --ui-menu-root;
     }
 
+    & .ui-menu[popover] {
+      --_offset: calc(
+        var(--ui-space-1) + var(--_padding-block) + var(--_border-width)
+      );
+
+      &:is(.ui-inline-end, .ui-inline-start) {
+        --_margin-inline: calc(
+          var(--ui-space-1) + var(--_padding-inline) + var(--_border-width)
+        );
+      }
+    }
+
     /* Submenus of submenus keep a flipped parent's direction: once the parent
        item sits on the root menu's start side, their end edge stops at the
        root menu's start edge. * 1000 makes min() and max() pick either that

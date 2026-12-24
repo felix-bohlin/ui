@@ -1293,6 +1293,9 @@
       "--ui-menu-min-inline-size",
       "12rem"
     ],
+    "--_offset": [
+      "calc(var(--ui-space-1) + var(--_padding-block) + var(--_border-width))"
+    ],
     "--_padding-block": [
       "--ui-menu-padding-block",
       "--ui-space-1"

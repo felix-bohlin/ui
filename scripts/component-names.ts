@@ -12,6 +12,7 @@ import {
   bindingsIn,
   identifiersIn,
   type Names,
+  within,
   withNames,
   withParameterNames,
 } from "./component-values.ts"
@@ -190,10 +191,7 @@ export const renamed = (
       }
       if (node.type === "element") return element(node, names)
       if (node.type !== "each") return node
-      const inner = new Map([
-        ...names,
-        ...[...nested].filter(([name]) => node.declares.includes(name)),
-      ])
+      const inner = within(names, node.declares, nested)
       const own = (name: string) => inner.get(name) ?? name
       return {
         ...node,

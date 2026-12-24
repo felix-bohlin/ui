@@ -174,6 +174,17 @@ const diagnosticsByCode = {
       ),
     },
   },
+  BC113: {
+    title: "A prop default that reads more than a plain const",
+    explain:
+      'A default is written where the port declares the prop, before anything else in the component exists there. It can read an import, or a const whose value is known without the props (`const base = "a"`), which the compiler writes into the default. One that reads another prop, a context, an id or a slot has no place in the ports: leave the default out, and work the value out in a const after the destructuring (`const resolvedTitle = title ?? label`).',
+    sample: {
+      astro: component(
+        `${PROPS}\nconst { label, title = label, ...rest } = Astro.props\n`,
+        "<div title={title} {...rest} />",
+      ),
+    },
+  },
   BC201: {
     title: "An attribute the compiler can't translate",
     explain:

@@ -90,6 +90,7 @@ test("unsupported() names the line and column it is given", () => {
 
 test.each([
   ["BC103", "Sample/Sample.astro:6:1"],
+  ["BC113", "Sample/Sample.astro:4:16"],
   ["BC201", "Sample/Sample.astro:7:6"],
   ["BC202", "Sample/Sample.astro:8:3"],
   ["BC204", "Sample/Sample.astro:8:3"],

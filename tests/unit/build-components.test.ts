@@ -1144,6 +1144,47 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("a prop default that reads a const gets its value, since the port declares the prop before it", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\nimport { LABEL } from "./label"\n\nconst size = 2\nconst sizes = [size, LABEL]\nconst { items = sizes, label = LABEL, pick = (size) => size, ...rest } = Astro.props\n---\n\n<div data-items={items[0]} data-pick={pick(size)} title={label} {...rest} />\n',
+    )
+    expect(ports["react.tsx"]).toContain("items = [2, LABEL],\n")
+    expect(ports["react.tsx"]).toContain("pick = (sizeItem) => sizeItem,\n")
+    expect(ports["react.tsx"]).toContain("const size = 2\n")
+    expect(ports["solid.tsx"]).toContain(
+      "props.items === undefined ? [2, LABEL] : props.items",
+    )
+    expect(ports.svelte).toContain("items = [2, LABEL],\n")
+    expect(ports.vue).toContain("items = [2, LABEL],\n")
+  })
+
+  test.each([
+    ["another prop", "const { label, title = label, ...rest } = Astro.props"],
+    [
+      "a const that reads a slot",
+      'const label = Astro.slots.has("default")\nconst { title = label ? "a" : "b", ...rest } = Astro.props',
+    ],
+    [
+      "a function",
+      'const label = () => "a"\nconst { title = label(), ...rest } = Astro.props',
+    ],
+    [
+      "an id",
+      'const label = createIds(Astro.locals, "sample")\nconst { title = label(), ...rest } = Astro.props',
+    ],
+  ])("refuses a prop default that reads %s", async (_, lines) => {
+    await expect(
+      compile(
+        `---\nimport type { Props } from "./types.astro"\nimport { createIds } from "../id"\n\n${lines}\n---\n\n<div title={title} {...rest} />\n`,
+      ),
+    ).rejects.toMatchObject({
+      code: "BC113",
+      message: expect.stringContaining(
+        "the default of the prop title, which reads `label`",
+      ),
+    })
+  })
+
   test("Solid reads an accessor once into a local where a derived value reads it twice, so TypeScript narrows it", async () => {
     const source =
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, items, ...rest } = Astro.props\n\nconst first = items?.[0]\nconst caption = typeof first === "object" ? first.label : first\n---\n\n<div class:list={["ui-sample", className]} {...rest}>{caption}</div>\n'

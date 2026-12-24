@@ -2,10 +2,12 @@ import { globSync, readFileSync } from "node:fs"
 import ts from "typescript"
 import { describe, expect, test } from "vitest"
 import {
+  bindingsIn,
   classMayBeEmpty,
   classText,
   detachedExpression,
   expressionOf,
+  freeNamesIn,
   isArrayType,
   isNothing,
   itemBinding,
@@ -16,6 +18,7 @@ import {
   tagsIn,
   unionMembers,
   valueSourceOf,
+  withNames,
   withoutClassEntry,
 } from "../../scripts/component-values.ts"
 
@@ -87,6 +90,53 @@ describe("a value", () => {
     expect([...passes]).toEqual(["size"])
     expect(slots).toEqual(["icon"])
     expect([...scanOf("if (open) {\n  warn(rest)\n}").calls]).toEqual(["warn"])
+  })
+
+  test("reads the names nothing in it binds, each in its own scope", () => {
+    expect([
+      ...freeNamesIn(
+        "[size, ...items.map(({ size, id: key }) => [size, key, () => label as Label])]",
+      ),
+    ]).toEqual(["size", "items", "label"])
+    expect([...freeNamesIn("(a) => { const b = a; return b + c }")]).toEqual([
+      "c",
+    ])
+  })
+
+  test("binds the names of every function in it", () => {
+    expect([
+      ...bindingsIn("(a, { b, c: [d] }) => list.map((e) => { const f = e })"),
+    ]).toEqual(["a", "b", "d", "e", "f"])
+  })
+
+  test("takes new names, where the old one is read and not where a function binds it again", () => {
+    const names = new Map([
+      ["label", "labelProp"],
+      ["size", "sizeProp"],
+    ])
+    expect(
+      withNames("{ label, size: size.label, [size]: `${label}` }", names),
+    ).toBe(
+      "{ label: labelProp, size: sizeProp.label, [sizeProp]: `${labelProp}` }",
+    )
+    expect(
+      withNames(
+        "[size, list.map((x) => [size, x.map((size) => size)])]",
+        names,
+      ),
+    ).toBe("[sizeProp, list.map((x) => [sizeProp, x.map((size) => size)])]")
+    expect(
+      withNames(
+        "({ size, ...label }: Size) => [size, label, () => size]",
+        names,
+        new Map([
+          ["label", "labelItem"],
+          ["size", "sizeItem"],
+        ]),
+      ),
+    ).toBe(
+      "({ size: sizeItem, ...labelItem }: Size) => [sizeItem, labelItem, () => sizeItem]",
+    )
   })
 
   test("is nothing as null or undefined, in parentheses too", () => {

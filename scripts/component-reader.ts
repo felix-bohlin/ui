@@ -17,7 +17,11 @@ import { slotProp } from "../src/component-api/frameworks.ts"
 import type { ComponentApi } from "../src/component-api/types.ts"
 import { allValues } from "./component-analysis.ts"
 import { type Ids, rewriteExpression } from "./component-emit.ts"
-import { type SourceImport, withoutImport } from "./component-imports.ts"
+import {
+  importedNames,
+  type SourceImport,
+  withoutImport,
+} from "./component-imports.ts"
 import { shapeWhitespace } from "./component-layout.ts"
 import type { ModelApi } from "./component-models.ts"
 import { freeName, topNames } from "./component-names.ts"
@@ -45,12 +49,14 @@ import {
   expressionIn,
   expressionOf,
   expressionSourceOf,
+  freeNamesIn,
   identifiersIn,
   isNothing,
   isReference,
   sourceOf,
   tagsIn,
   valueSourceOf,
+  withNames,
 } from "./component-values.ts"
 import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "./html-tokens.ts"
 import { attributeNode } from "./markup-nodes.ts"
@@ -607,7 +613,43 @@ const readFrontmatter = (code: string, file: string) => {
     if (!alias) result.ids = { bases, generated: base, prefixes }
   }
   result.imports = withoutImport(result.imports, "../id", [...ID_FACTORIES])
+  result.props = result.props.map((entry) => ({
+    ...entry,
+    default:
+      entry.default === undefined
+        ? undefined
+        : withPlainConsts(entry.default, result, (name) =>
+            unsupported(
+              "BC113",
+              at(file, entry.position),
+              `the default of the prop ${entry.prop}, which reads \`${name}\``,
+              "read it in a const after the destructuring",
+            ),
+          ),
+  }))
   return { frontmatter: result, optionalTags }
+}
+
+const withPlainConsts = (
+  code: string,
+  frontmatter: Frontmatter,
+  refusal: (name: string) => Error,
+): string => {
+  const { components, derived, ids, imports } = frontmatter
+  const imported = new Set([
+    ...importedNames(imports),
+    ...components.map(({ local }) => local),
+  ])
+  const own = new Set([...topNames(frontmatter), ...ids.bases.keys()])
+  const consts = [...freeNamesIn(code)].flatMap((name) => {
+    if (!own.has(name) || imported.has(name)) return []
+    const entry = derived.find((known) => known.name === name)
+    if (!entry || entry.fn || name === ids.generated) throw refusal(name)
+    if (freeNamesIn(entry.code).has("Astro")) throw refusal(name)
+    const value = withPlainConsts(entry.code, frontmatter, refusal)
+    return [[name, `(${value})`] as const]
+  })
+  return withNames(code, new Map(consts))
 }
 
 const uncast = (node: ts.Expression) => {

@@ -109,7 +109,8 @@ export const scanOf = (code: string) => {
 export const isReference = (node: ts.Node): node is ts.Identifier =>
   ts.isIdentifier(node) &&
   !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) &&
-  !(ts.isPropertyAssignment(node.parent) && node.parent.name === node)
+  !(ts.isPropertyAssignment(node.parent) && node.parent.name === node) &&
+  !(ts.isBindingElement(node.parent) && node.parent.propertyName === node)
 
 export const identifiersIn = (code: string) =>
   new Set(scanOf(code).names.keys())
@@ -130,14 +131,51 @@ const boundBy = (scope: ts.Node) => {
       names.push(...namesIn(node.name))
     }
     if (ts.isFunctionDeclaration(node) && node.name) names.push(node.name.text)
-    ts.forEachChild(node, visit)
+    if (node === scope || !ts.isFunctionLike(node)) {
+      ts.forEachChild(node, visit)
+    }
   }
   visit(scope)
   return names
 }
 
-export const bindingsIn = (code: string) =>
-  new Set(boundBy(valueSourceOf(code)))
+export const bindingsIn = (code: string) => {
+  const source = valueSourceOf(code)
+  const names = new Set(boundBy(source))
+  const visit = (node: ts.Node) => {
+    if (ts.isFunctionLike(node)) {
+      for (const name of boundBy(node)) names.add(name)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return names
+}
+
+export const freeNamesIn = (code: string) => {
+  const source = valueSourceOf(code)
+  const names = new Set<string>()
+  const visit = (node: ts.Node, hidden: readonly string[]) => {
+    if (ts.isTypeNode(node)) return
+    if (isReference(node) && !hidden.includes(node.text)) names.add(node.text)
+    const inner = ts.isFunctionLike(node)
+      ? [...hidden, ...boundBy(node)]
+      : hidden
+    ts.forEachChild(node, (child) => visit(child, inner))
+  }
+  visit(source, boundBy(source))
+  return names
+}
+
+export const within = (
+  active: Names,
+  bound: readonly string[],
+  nested: Names,
+): Names =>
+  new Map([
+    ...[...active].filter(([name]) => !bound.includes(name)),
+    ...[...nested].filter(([name]) => bound.includes(name)),
+  ])
 
 export const withNames = (
   code: string,
@@ -159,10 +197,7 @@ export const withNames = (
           parent.name === node &&
           !parent.propertyName &&
           !parent.dotDotDotToken)
-      const key =
-        !isReference(node) ||
-        (ts.isBindingElement(parent) && parent.propertyName === node)
-      if (!key) {
+      if (isReference(node)) {
         edits.push({
           end: node.getEnd() - offset,
           start: node.getStart() - offset,
@@ -171,15 +206,9 @@ export const withNames = (
       }
       return
     }
-    const inner =
-      ts.isFunctionLike(node) && nested.size > 0
-        ? new Map([
-            ...active,
-            ...boundBy(node).flatMap((name) =>
-              nested.has(name) ? [[name, nested.get(name)!] as const] : [],
-            ),
-          ])
-        : active
+    const inner = ts.isFunctionLike(node)
+      ? within(active, boundBy(node), nested)
+      : active
     const inType = ts.isTypeNode(node) ? !ts.isTypeQueryNode(node) : typed
     ts.forEachChild(node, (child) => visit(child, inner, inType))
   }
@@ -192,7 +221,7 @@ export const withNames = (
 }
 
 export const withParameterNames = (item: string, names: Names) =>
-  withNames(`(${item}) => 0`, names).slice(1, -") => 0".length)
+  withNames(`(${item}) => 0`, names, names).slice(1, -") => 0".length)
 
 export const isNothing = (node: ts.Node) => {
   const value = unwrap(node)

@@ -380,7 +380,7 @@ export const webkit = [
     issues: [
       {
         href: "https://bugs.webkit.org/show_bug.cgi?id=324348",
-        note: "fixed in WebKit's main branch since 20 September 2026 (321475@main) and in its 7625.2 release branch, but not in 7625.1.29: once Safari is seen to place it right, give that version as the `fixedIn` in `tests/expectations.ts`",
+        note: "fixed in WebKit's main branch since 20 September 2026 (321475@main) and in its 7625.2 release branch, but not in 7625.1.29. iOS 27.2.1 places it right. `fixedIn` in `tests/expectations.ts` takes a major version and Safari 27.0 has the bug, so wait for a Playwright whose WebKit passes the repro",
       },
       {
         href: "https://bugs.webkit.org/show_bug.cgi?id=301023",
@@ -491,23 +491,19 @@ export const webkit = [
     id: "ios-submenu-anchor",
     issues: [
       {
-        href: "https://bugs.webkit.org/show_bug.cgi?id=301670",
-        note: "WebKit's own test of a popover's implicit anchor fails on iOS: maybe the same bug",
-      },
-      {
         href: "https://bugs.webkit.org/show_bug.cgi?id=324348",
         note: "the submenu moves up by the page scroll, fixed in WebKit's 7625.2 release branch",
       },
+      {
+        href: "https://bugs.webkit.org/show_bug.cgi?id=301670",
+        note: "WebKit's own test of a popover's implicit anchor fails on iOS: maybe the same bug",
+      },
     ],
     project: "iOS Safari",
-    search: [
-      "implicit anchor commandfor iOS",
-      "popover implicit anchor nested",
-      "position-area submenu iOS",
-    ],
+    search: [],
     seenIn:
-      "iOS Safari, by hand (the e2e projects run desktop WebKit). iOS 27.2.1 places it right on a page that isn't scrolled",
-    status: "needs a repro",
+      "iOS Safari, by hand (the e2e projects run desktop WebKit). iOS 27.2.1 places it right, also on a scrolled page",
+    status: "filed",
     steps: [
       "On an iPhone or iPad, open `/dev/todo/example/ios-submenu-anchor/` on the pull request's preview, or on the same network after `pnpm dev --host`.",
       "Scroll down to the menus. A scrolled page is part of the check: `webkit-top-layer-anchor` only happens there.",
@@ -516,7 +512,7 @@ export const webkit = [
       "Look for PDF in the second menu. It should be right below or above Export on an upright iPhone, and beside Export with the phone sideways or on an iPad.",
     ],
     summary:
-      "An earlier check on iOS found a submenu popover away from the menu item that opened it. That item's `commandfor` button gives the popover its implicit anchor. iOS 27.2.1 places it right on a page that isn't scrolled. On a scrolled page, WebKit before the fix for bug 324348 moves it up by the page scroll, out of view, and the workaround avoids that. So the workaround stays for the iOS versions without the fix, and the steps below show whether a device has it.",
+      "An earlier check on iOS found a submenu popover away from the menu item that opened it. That item's `commandfor` button gives the popover its implicit anchor. iOS 27.2.1 places it right, also on a scrolled page. There, WebKit before the fix for bug 324348 moves it up by the page scroll, out of view, and the workaround avoids that. So the workaround stays for the iOS versions without the fix, and the steps below show whether a device has it.",
     title:
       "A popover opened from a button inside another popover isn't placed at its implicit anchor on iOS",
     tracker: { component: "CSS", kind: "webkit" },

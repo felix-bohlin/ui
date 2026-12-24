@@ -13,7 +13,13 @@
       }
 
       & .ui-menu[popover] {
+        --_offset: var(--ui-space-1);
+
         position-anchor: --ui-menu;
+
+        &:is(.ui-inline-end, .ui-inline-start) {
+          --_margin-inline: var(--_offset);
+        }
       }
     }
   }

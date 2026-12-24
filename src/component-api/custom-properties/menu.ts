@@ -32,6 +32,11 @@ export default {
     description: "Vertical padding of the items.",
     kind: "input",
   },
+  "--_margin-inline": {
+    description:
+      "Inline margin of a submenu with a side: `--ui-space-1`, plus the inline padding and border of its menu.",
+    kind: "output",
+  },
   "--_min-block-size": {
     description:
       "Height a popover menu keeps when space is tight, unless its content is shorter. Without `calc-size()`, it applies only below or above the trigger, once neither side fits.",
@@ -41,6 +46,11 @@ export default {
     description:
       "Minimum width. A popover menu is also at least as wide as its invoker.",
     kind: "input",
+  },
+  "--_offset": {
+    description:
+      "Gap between a submenu and its trigger item when it opens below or above it: `--ui-space-1`, plus the block padding and border of its menu.",
+    kind: "output",
   },
   "--_padding-block": {
     description:

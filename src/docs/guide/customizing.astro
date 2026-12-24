@@ -401,9 +401,12 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       following <code>--ui-text-strong</code> inside a <code>.ui-scope</code>.
       The rule stays quiet when your theme sets the token to another value
       elsewhere, such as a reset inside a section, or sets an earlier step of
-      the chain. With <code>--base</code>, a token the base theme sets is
-      flagged when your line repeats the base's line in the same scope, since
-      the base's value applies without it.
+      the chain, and when another line reads the token and would change without
+      it, such as
+      <code>--ui-drawer-block-side-radius: var(--ui-dialog-radius)</code>. With
+      <code>--base</code>, a token the base theme sets is flagged when your line
+      repeats the base's line in the same scope, since the base's value applies
+      without it.
     </p>
     <h3 id="check-scaled-size">scaled-size</h3>
     <p>

@@ -1112,6 +1112,55 @@ describe("theme rules", () => {
     ).toEqual([expect.objectContaining({ rule: "restated-fallback" })])
   })
 
+  test("the restated-fallback rule keeps a line that another declaration needs", () => {
+    const dialog = "    --ui-dialog-radius: var(--ui-radius);"
+    const callout = "    --ui-callout-radius: var(--ui-radius);"
+    const drawer = (value: string) =>
+      `    --ui-drawer-block-side-radius: ${value};`
+    expect(
+      [
+        theme(`${dialog}\n${drawer("var(--ui-dialog-radius)")}`),
+        theme(`${dialog}\n${drawer("var(--ui-dialog-radius, 0px)")}`),
+        theme(`${dialog}\n${drawer("calc(var(--ui-dialog-radius) * 2)")}`),
+        theme(
+          `${dialog}\n${drawer("var(--ui-dialog-radius, var(--ui-control-radius))")}`,
+        ),
+        theme(`${dialog}\n    --brand-radius: var(--ui-dialog-radius);`),
+        `${theme(dialog)}\n.panel { border-radius: var(--ui-dialog-radius); }`,
+        `${theme("    --ui-button-hover: shade;")}\n@container style(--ui-button-hover: shade) { .panel { color: red; } }`,
+        theme(
+          `${callout}\n    --ui-toast-radius: var(--ui-callout-radius);\n${drawer("var(--ui-toast-radius)")}`,
+        ),
+      ].map((css) => flagged(restatedFallback, css)),
+    ).toEqual(Array.from({ length: 8 }, () => []))
+    expect(
+      restatedFallback(scanStylesheet(theme(dialog)), data, {
+        base: scanStylesheet(theme(drawer("var(--ui-dialog-radius)"))),
+      }),
+    ).toEqual([])
+    expect(
+      [
+        theme(
+          `${dialog}\n${drawer("var(--ui-dialog-radius, var(--ui-radius))")}`,
+        ),
+        theme(
+          `${dialog}\n${drawer("var(--ui-dialog-radius, var(--ui-control-radius, var(--ui-radius)))")}`,
+        ),
+        theme(`${dialog}\n${drawer("var(--ui-radius)")}`),
+        theme(`${callout}\n    --ui-toast-radius: var(--ui-callout-radius);`),
+        theme(
+          `${callout}\n    --ui-toast-radius: var(--ui-callout-radius);\n${drawer("var(--ui-toast-radius, var(--ui-callout-radius))")}`,
+        ),
+      ].map((css) => flagged(restatedFallback, css)),
+    ).toEqual([
+      ["3 --ui-dialog-radius"],
+      ["3 --ui-dialog-radius"],
+      ["3 --ui-dialog-radius"],
+      ["3 --ui-callout-radius", "4 --ui-toast-radius"],
+      ["4 --ui-toast-radius"],
+    ])
+  })
+
   test("samples the scaled-size rule must flag and must keep", () => {
     expect(
       [

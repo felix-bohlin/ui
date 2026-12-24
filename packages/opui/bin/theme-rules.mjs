@@ -634,6 +634,64 @@ const unsetValues = (chain, set, data) => {
   ]
 }
 
+/**
+ * @param {string} value
+ * @param {Set<string>} set
+ * @param {TokenData} data
+ * @returns {string | undefined}
+ */
+const settled = (value, set, data) => {
+  const chain = fallbackChain(value)
+  const at = chain.findIndex((link) => {
+    const facts = data.get(link)
+    return (
+      !facts ||
+      set.has(link) ||
+      (!unsetByBase(facts) && facts.value !== undefined)
+    )
+  })
+  return at === -1 ? undefined : chain[at]
+}
+
+/**
+ * @param {Map<string, Declaration[]>} restated
+ * @param {Stylesheet} sheet
+ * @param {Stylesheet | undefined} base
+ * @param {Set<string>} set
+ * @param {TokenData} data
+ */
+const droppable = (restated, sheet, base, set, data) => {
+  const reads = [
+    ...sheet.reads.map((read) => ({
+      owner: sheet.declarations.find(
+        ({ end, start }) => start <= read.start && read.start < end,
+      )?.property,
+      read,
+    })),
+    ...(base?.reads ?? []).map((read) => ({ owner: undefined, read })),
+  ].filter(({ read }) => restated.has(read.token))
+  const names = new Set(restated.keys())
+  /** @param {string} name */
+  const needed = (name) =>
+    reads.some(({ owner, read }) => {
+      if (read.token !== name || (owner && names.has(owner))) return false
+      if (read.kind === "style") return true
+      const without =
+        read.fallback === undefined
+          ? undefined
+          : settled(read.fallback, set, data)
+      return (restated.get(name) ?? []).some(({ value }) => {
+        const now = settled(value, set, data)
+        return now !== undefined && now !== without
+      })
+    })
+  for (;;) {
+    const kept = [...names].filter(needed)
+    if (kept.length === 0) return names
+    for (const name of kept) names.delete(name)
+  }
+}
+
 export const restatedFallback = rule(
   "restated-fallback",
   "warning",
@@ -641,18 +699,27 @@ export const restatedFallback = rule(
     const set = byToken(sheet)
     const below = byToken(base ?? { ...sheet, declarations: [] })
     const known = new Set([...set.keys(), ...below.keys()])
-    return [...set].flatMap(([name, declarations]) => {
+    const checked = [...set].flatMap(([name, declarations]) => {
       const facts = data.get(name)
       const chain = facts?.fallback
-      if (
-        !chain ||
+      return !chain ||
         facts.presence ||
         (facts.kind !== "optional" && facts.kind !== "switch") ||
         chain.some((link) => link.startsWith("--_"))
-      ) {
-        return []
-      }
-      const lines = below.get(name)
+        ? []
+        : [{ chain, declarations, lines: below.get(name), name }]
+    })
+    const restated = new Map(
+      checked.flatMap(({ chain, declarations, lines, name }) => {
+        const same = new Set(unsetValues(chain, known, data))
+        return !lines &&
+          declarations.every(({ value }) => same.has(tidy(value)))
+          ? [[name, declarations]]
+          : []
+      }),
+    )
+    const drop = droppable(restated, sheet, base, known, data)
+    return checked.flatMap(({ chain, declarations, lines, name }) => {
       if (lines) {
         const repeated = declarations.map(({ scope, value }) =>
           lines.find(
@@ -668,8 +735,7 @@ export const restatedFallback = rule(
           token: name,
         }))
       }
-      const same = new Set(unsetValues(chain, known, data))
-      if (!declarations.every(({ value }) => same.has(tidy(value)))) return []
+      if (!drop.has(name)) return []
       return declarations.map(({ line, value }) => ({
         line,
         message: `${name}: ${tidy(value)} repeats what the components read when ${name} is unset (${nested(chain)}). Drop the line: set a component token only where it differs from the global or the chain it falls back to`,

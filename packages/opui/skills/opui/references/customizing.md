@@ -199,7 +199,7 @@ Error. A deprecated token whose `removeIn` major has come: `tokens.json` keeps t
 
 ### restated-fallback
 
-Warning. An optional or switch token is set to what the components read when it is unset: its `fallback` chain in `tokens.json`, or a later step of it, such as `--ui-chip-text-color: var(--ui-text-strong)`. Drop the line: it repeats the default, and set on `html` alone it stops following `--ui-text-strong` inside a `.ui-scope`. The rule stays quiet when your theme sets the token to another value elsewhere, such as a reset inside a section, or sets an earlier step of the chain. With `--base`, a token the base theme sets is flagged when your line repeats the base's line in the same scope, since the base's value applies without it.
+Warning. An optional or switch token is set to what the components read when it is unset: its `fallback` chain in `tokens.json`, or a later step of it, such as `--ui-chip-text-color: var(--ui-text-strong)`. Drop the line: it repeats the default, and set on `html` alone it stops following `--ui-text-strong` inside a `.ui-scope`. The rule stays quiet when your theme sets the token to another value elsewhere, such as a reset inside a section, or sets an earlier step of the chain, and when another line reads the token and would change without it, such as `--ui-drawer-block-side-radius: var(--ui-dialog-radius)`. With `--base`, a token the base theme sets is flagged when your line repeats the base's line in the same scope, since the base's value applies without it.
 
 ### scaled-size
 

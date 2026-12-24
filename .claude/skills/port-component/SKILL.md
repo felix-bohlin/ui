@@ -6,7 +6,7 @@ argument-hint: "<Component>…"
 
 # Port a component
 
-Astro is the source of truth for a component's markup. `pnpm build-components` compiles the Nunjucks, React, Solid, Svelte and Vue files from it, so a port is written by hand only for a file in `scripts/hand-written-components.json`: one the compiler refuses with a reason the ledger records, or one that carries behavior the Astro file doesn't express. Before porting, try the compiler: when it refuses a construct that other components would use too, support it in `scripts/build-components.ts` instead. Otherwise list only the refused files in the ledger with the reason, plus the folder's framework type files (`pnpm build-components --explain BC606`), and commit with the `Ledger-Change: intended` trailer.
+Astro is the source of truth for a component's markup. `pnpm build-components` compiles the Nunjucks, React, Solid, Svelte and Vue files from it, so a port is written by hand only for a file in `scripts/hand-written-components.json`: one the compiler refuses with a reason the ledger records, or one that carries behavior the Astro file doesn't express. Before porting, try the compiler: when it refuses a construct that other components would use too, support it in `scripts/build-components.ts` instead. Otherwise list only the refused files in the ledger with the reason, plus the folder's framework type files (`pnpm build-components --explain BC606`), and commit with the `Ledger-Change: intended` trailer. A Nunjucks macro is always compiled, since the package ships it in `packages/opui/nunjucks/macros.ts`, so a construct the compiler can't read at all, or that only the Nunjucks compiler refuses, has to be supported.
 
 ## Read first
 
@@ -18,7 +18,7 @@ Astro is the source of truth for a component's markup. `pnpm build-components` c
 ## Steps
 
 1. **Types.** Shared props in `types.ts`; `types.astro.ts`, `types.react.ts`, `types.solid.ts`, `types.svelte.ts` and `types.vue-props.ts` as section 1 lays them out. A slot becomes a `ReactNode` prop in React, a `JSX.Element` prop in Solid, a `Snippet` in Svelte and a `Slots` entry in Vue, named by `slotProp()` in `src/component-api/frameworks.ts` (`end-text` is `endText`).
-2. **Ports.** Write each ledgered file (`<Component>.njk`, `.react.tsx`, `.solid.tsx`, `.svelte`, `.vue`), mirroring the Astro file element for element: same tag, same class list in the same order, same attributes, slots in the same places. Where Astro trims a slot with `trimEdges()`, Vue uses `<TrimmedSlot>`. Where Astro uses `createIds()`, the base is `` id ?? `${prefix}-${uid}` `` with `useId()`, `createUniqueId()` or `$props.id()`. Export the component and its props type from the barrels in `packages/opui/{astro,react,solid,svelte,vue}/index.ts`, sorted.
+2. **Ports.** Write each ledgered file (`<Component>.react.tsx`, `.solid.tsx`, `.svelte`, `.vue`), mirroring the Astro file element for element: same tag, same class list in the same order, same attributes, slots in the same places. Where Astro trims a slot with `trimEdges()`, Vue uses `<TrimmedSlot>`. Where Astro uses `createIds()`, the base is `` id ?? `${prefix}-${uid}` `` with `useId()`, `createUniqueId()` or `$props.id()`. Export the component and its props type from the barrels in `packages/opui/{astro,react,solid,svelte,vue}/index.ts`, sorted.
 3. **Loop until green.** Run
 
    ```sh

@@ -1,42 +1,38 @@
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
   chosenSpreadCode,
-  componentImport,
-  contextLines,
-  contextModule,
-  contextModules,
   eventRoots,
   hydratingRoots,
-  propsImport,
   rewriteFragment,
   rewriteStatementFragment,
-  scriptImports,
   slotOrder,
 } from "./component-emit.ts"
 import {
   asFragment,
   code,
-  importsOf,
+  declaration,
+  declaredIn,
   join,
   named,
+  needsOf,
   type Part,
   typed,
   uses,
-  withoutImport,
 } from "./component-fragment.ts"
+import {
+  contextModule,
+  localName,
+  portImports,
+  propsName,
+  withoutImport,
+} from "./component-imports.ts"
+import { slotLocal } from "./component-names.ts"
 import type { Component } from "./component-meaning.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.ts"
 import type { AnalysedAttribute, AnalysedElement } from "./component-tree.ts"
-import { eventProp } from "./component-types.ts"
-import {
-  byName,
-  classMayBeEmpty,
-  declarationAt,
-  filtersSpread,
-  onlyClass,
-  propKey,
-  unsupported,
-} from "./component-shared.ts"
+import { eventProp } from "./component-types-rewrite.ts"
+import { byName, filtersSpread, propKey } from "./component-shared.ts"
+import { classMayBeEmpty, onlyClass } from "./component-values.ts"
 import type { Attribute } from "./markup-nodes.ts"
 import { svelteRender, templatePrinter } from "./print-template.ts"
 
@@ -56,7 +52,6 @@ const COMPONENT_TAG_CHECKS = ["disabledLink"]
 
 export const toSvelte = (component: Component) => {
   const {
-    components,
     derived,
     element,
     imports,
@@ -74,26 +69,21 @@ export const toSvelte = (component: Component) => {
   const model = bindingFor(component, "svelte")
   const options = {
     falseCalls: new Set(
-      component.helpers.filter((name) => COMPONENT_TAG_CHECKS.includes(name)),
+      COMPONENT_TAG_CHECKS.flatMap(
+        (name) => localName(imports, "../tag", name) ?? [],
+      ),
     ),
     rename: new Map(
-      trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)] as const),
+      [...stringSlots, ...trimmedSlots].map(
+        ({ local, slot }) => [local, slotLocal(component, slot)] as const,
+      ),
     ),
     ids: component.ids,
-    slotHas: (name: string) => slotProp(name),
+    slotHas: (name: string) => slotLocal(component, name),
   }
   const props = component.props.filter(
     ({ local }) => !stringSlots.some((entry) => entry.local === local),
   )
-  const reserved = derived.find(({ name }) => name.startsWith("$"))
-  if (reserved) {
-    throw unsupported(
-      "BC302",
-      declarationAt(component, reserved.name),
-      `the const \`${reserved.name}\`, whose \`$\` prefix Svelte reserves`,
-      "rename the const in the Astro file",
-    )
-  }
   const rewrite = (source: string) => rewriteFragment(source, options)
   const bindableProps = model.props.bound.map(({ prop }) => prop)
   const listened = eventRoots(component)
@@ -104,29 +94,24 @@ export const toSvelte = (component: Component) => {
   )
   const handlers = carried
     ? []
-    : (component.events ?? []).map((event) => eventProp("svelte", event))
+    : component.events.map((event) => eventProp("svelte", event))
   const hydrating = hydratingRoots(component, listened)
   const plainProps = [...model.props.added, ...handlers]
   const added = [...bindableProps, ...plainProps]
     .filter((prop) => !props.some((entry) => entry.prop === prop))
     .map((prop): Prop => ({ local: prop, prop }))
-  const clash = added.find(({ local }) => component.declared.has(local))
-  if (clash) {
-    throw unsupported(
-      "BC301",
-      declarationAt(component, clash.local),
-      `the name \`${clash.local}\`, which the Svelte port also declares as a prop`,
-      "rename the import or const in the Astro file",
-    )
-  }
+  const bound = (prop: string, local: string) =>
+    prop === local ? prop : `${propKey(prop)}: ${local}`
   const entries = [...props, ...added]
     .toSorted((a, b) => byName(a.prop, b.prop))
     .map(({ default: fallback, local, prop }) =>
       bindableProps.includes(prop)
-        ? `${prop} = $bindable(${fallback ?? ""})`
-        : `${prop === local ? prop : `${propKey(prop)}: ${local}`}${fallback ? ` = ${fallback}` : ""}`,
+        ? `${bound(prop, local)} = $bindable(${fallback ?? ""})`
+        : `${bound(prop, local)}${fallback ? ` = ${fallback}` : ""}`,
     )
-  const slotEntries = slotOrder(slots).map((slot) => slotProp(slot))
+  const slotEntries = slotOrder(slots).map((slot) =>
+    bound(slotProp(slot), slotLocal(component, slot)),
+  )
   const restIsProps =
     !!rest &&
     entries.length === 0 &&
@@ -235,18 +220,24 @@ export const toSvelte = (component: Component) => {
           (sibling) => sibling.type === "slot" && sibling.name === string.slot,
         )
           ? ""
-          : uses(svelteRender("content", { argument: string.prop }), CONTENT)
+          : uses(
+              svelteRender("content", {
+                argument: slotLocal(component, string.slot),
+              }),
+              CONTENT,
+            )
       }
       if (node.type === "slot") {
-        const name = slotProp(node.name)
+        const argument = slotLocal(component, node.name)
         return stringSlots.some(({ slot }) => slot === node.name) ||
-          component.stringTypedSlots.includes(name)
-          ? uses(svelteRender("content", { argument: name }), CONTENT)
+          component.stringTypedSlots.includes(slotProp(node.name))
+          ? uses(svelteRender("content", { argument }), CONTENT)
           : undefined
       }
       return undefined
     },
     rewrite,
+    slotName: (name) => slotLocal(component, name),
   })
   const markup = print(tree)
   const lines = [
@@ -259,17 +250,23 @@ export const toSvelte = (component: Component) => {
   const modelScript = model.script(rewrite)
   const script = [
     ...reads.map(({ context, name }) =>
-      uses(
-        `const ${name} = get${context.name}Context()`,
-        named(contextModule(context, "svelte"), `get${context.name}Context`),
+      declaration(
+        name,
+        uses(
+          `const ${name} = get${context.name}Context()`,
+          named(contextModule(context, "svelte"), `get${context.name}Context`),
+        ),
       ),
     ),
-    ...(uid ? ["const uid = $props.id()"] : []),
+    ...(uid ? [declaration("uid", "const uid = $props.id()")] : []),
     ...modelScript.before,
     ...derived.map(({ code: source, fn, name, tracked }) =>
-      fn || !tracked
-        ? code`const ${name} = ${rewrite(source)}`
-        : code`const ${name} = $derived(${rewrite(source)})`,
+      declaration(
+        name,
+        fn || !tracked
+          ? code`const ${name} = ${rewrite(source)}`
+          : code`const ${name} = $derived(${rewrite(source)})`,
+      ),
     ),
     ...warnings.map(({ block, code: source }) =>
       uses(
@@ -299,31 +296,26 @@ export const toSvelte = (component: Component) => {
         ]
       : []),
   ].map(asFragment)
-  const needed = importsOf([...script, markup])
-  const importLines = [
-    ...scriptImports(component),
-    ...needed.line("svelte"),
-    ...needed.line("../content.svelte"),
-    ...needed.rest([
-      "../attrs",
-      "../cx",
-      "../dev",
-      "svelte/elements",
-      ...contextModules(component, "svelte"),
-    ]),
-    ...components
-      .map((entry) => componentImport(entry, ".svelte"))
-      .toSorted(byName),
-    ...contextLines(component, "svelte", needed),
-    ...needed.merged(
-      COMPONENT_TAG_CHECKS.reduce(
-        (lines, name) => withoutImport(lines, "../tag", name),
-        imports,
-      ),
-      ["../attrs", "../dev", "../cx"],
-    ),
-    propsImport(propsType, "types.svelte"),
-    ...needed.line("svelte/elements"),
-  ]
-  return `<script lang="ts">\n${importLines.map((line) => `  ${line}`).join("\n")}\n\n  ${restIsProps ? "let props: Props = $props()" : `let {\n${lines.join("\n")}\n  }: Props = $props()`}\n${script.length ? `\n${script.map((line) => `  ${line.code}`).join("\n")}\n` : ""}</script>\n\n${markup.code}\n`
+  const imported = portImports(
+    "svelte",
+    {
+      ...component,
+      imports: withoutImport(imports, "../tag", COMPONENT_TAG_CHECKS),
+    },
+    [...script, markup],
+    { module: "./types.svelte", names: [propsName(propsType)] },
+  )
+  const text = `<script lang="ts">\n${imported.lines.map((line) => `  ${line}`).join("\n")}\n\n  ${restIsProps ? "let props: Props = $props()" : `let {\n${lines.join("\n")}\n  }: Props = $props()`}\n${script.length ? `\n${script.map((line) => `  ${line.code}`).join("\n")}\n` : ""}</script>\n\n${markup.code}\n`
+  return {
+    bound: [
+      ...imported.bound,
+      ...[...props, ...added].map(({ local }) => local),
+      ...slots.map((slot) => slotLocal(component, slot)),
+      ...(restName === undefined ? [] : [restName]),
+      ...declaredIn(script),
+    ],
+    enclosing: needsOf([...script, markup]).encloses,
+    reads: [...bindableProps, ...model.props.named, ...plainProps],
+    text,
+  }
 }

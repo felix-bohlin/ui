@@ -1,18 +1,15 @@
 import { spawnSync } from "node:child_process"
 import { readdirSync, readFileSync } from "node:fs"
 import { beforeAll, expect, test } from "vitest"
-import {
-  compileComponent,
-  loadApis,
-  refusalsOf,
-} from "../../scripts/build-components.ts"
+import { loadApis, refusalsOf } from "../../scripts/build-components.ts"
 import {
   DIAGNOSTICS,
   diagnosticProblems,
   explain,
   type RefusalCode,
 } from "../../scripts/component-diagnostics.ts"
-import { at, unsupported } from "../../scripts/component-shared.ts"
+import { at, isRefusal, unsupported } from "../../scripts/component-shared.ts"
+import { compilePorts } from "./compiled"
 
 const compilerSources = () =>
   Object.fromEntries(
@@ -77,6 +74,13 @@ test("unsupported() ends its message with the code and refuses an unlisted one",
   )
 })
 
+test("isRefusal() takes an error with a listed code, not one with a code of its own", () => {
+  expect(isRefusal(unsupported("BC202", "a.astro", "x"))).toBe(true)
+  expect(
+    isRefusal(Object.assign(new Error("no such file"), { code: "ENOENT" })),
+  ).toBe(false)
+})
+
 test("unsupported() names the line and column it is given", () => {
   const error = unsupported(
     "BC202",
@@ -90,11 +94,10 @@ test("unsupported() names the line and column it is given", () => {
 
 test.each([
   ["BC103", "Sample/Sample.astro:6:1"],
+  ["BC113", "Sample/Sample.astro:4:16"],
   ["BC201", "Sample/Sample.astro:7:6"],
   ["BC202", "Sample/Sample.astro:8:3"],
   ["BC204", "Sample/Sample.astro:8:3"],
-  ["BC301", "Sample/Sample.astro:6:7"],
-  ["BC302", "Sample/Sample.astro:6:7"],
   ["BC401", "Sample/Sample.astro:4:9"],
   ["BC403", "Sample/Sample.astro:8:7"],
   ["BC404", "Sample/Sample.astro:7:1"],
@@ -104,6 +107,7 @@ test.each([
   ["BC502", "Sample/Sample.astro:9:3"],
   ["BC503", "Sample/Sample.astro:7:1"],
   ["BC504", "Sample/Sample.astro:7:1"],
+  ["BC505", "Sample/Sample.astro:8:9"],
   ["BC602", "Sample/types.astro.ts:4:34"],
   ["BC603", "Sample/types.ts:6:3"],
   ["BC701", "Tabs/Sample.astro:6:7"],
@@ -123,7 +127,7 @@ test.each([
 
 test("a refusal of the compiler carries its code", async () => {
   await expect(
-    compileComponent(
+    compilePorts(
       "---\nconst { ...rest } = Astro.props\n---\n\n<div {...rest} />\n",
       "packages/opui/components/Sample/Sample.astro",
     ),
@@ -174,12 +178,12 @@ test("refusalsOf collects the refusals of the reader, each port, the types and t
         types: DIAGNOSTICS.BC601.sample!.types,
       })
     ).map((refusal) => refusal.code),
-  ).toEqual(["BC601", "BC706"])
+  ).toEqual(["BC601"])
   expect(
     (await refusalsOf(DIAGNOSTICS.BC603.sample!)).map(
       (refusal) => refusal.code,
     ),
-  ).toEqual(["BC603", "BC606", "BC706"])
+  ).toEqual(["BC603", "BC606"])
   expect(
     (
       await refusalsOf({

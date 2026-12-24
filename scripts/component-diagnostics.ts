@@ -100,7 +100,7 @@ const diagnosticsByCode = {
   BC106: {
     title: "An id factory used in a form the compiler can't follow",
     explain:
-      'Ids come from `createIds(Astro.locals, "prefix", id)`, called once into a const and read as `ids()` or `ids("part")`, or called inline with one part. A second call, another use of the factory, or a const named like the id base next to it has no form in the ports.',
+      'Ids come from `createIds(Astro.locals, "prefix", id)`, called once into a const and read as `ids()` or `ids("part")`, or called inline with one part. A second call or another use of the factory has no form in the ports.',
     sample: {
       astro: component(
         `${PROPS}import { createIds } from "../id"\n\nconst { id, ...rest } = Astro.props\n\nconst ids = createIds(Astro.locals, "sample", id)\nconst hints = createIds(Astro.locals, "hint", id)\n`,
@@ -166,11 +166,22 @@ const diagnosticsByCode = {
   BC112: {
     title: "A group value read in a form the compiler can't follow",
     explain:
-      "An item of a group (a radio or checkbox in a group) reads the group's value as `group?.value`, which the compiler turns into `group?.defaultValue` for the item's default. Read the group's value that way, and only that way.",
+      "An item of a group (a radio or checkbox in a group) compares its value with the group's in a const, `isSelected(group?.value, value)`, and checks its one input with it. The compiler knows an item by that call, and turns `group?.value` into `group?.defaultValue` for the item's default. Compare the two that way, and only that way: a component that reads a group and checks its input otherwise is refused, since its ports wouldn't follow the group.",
     sample: {
       astro: component(
         `${PROPS}import { toggleGroupContext } from "../ToggleGroup/context.astro"\nimport { isSelected } from "../ToggleGroup/selection"\n\nconst { checked, value, ...rest } = Astro.props\n\nconst group = toggleGroupContext.get()\nconst grouped = isSelected(group.value, value)\n`,
         '<input checked={grouped ?? checked} type="checkbox" value={value} {...rest} />',
+      ),
+    },
+  },
+  BC113: {
+    title: "A prop default that reads more than a plain const",
+    explain:
+      'A default is written where the port declares the prop, before anything else in the component exists there. It can read an import, or a const whose value is known without the props (`const base = "a"`), which the compiler writes into the default. One that reads another prop, a context, an id or a slot has no place in the ports: leave the default out, and work the value out in a const after the destructuring (`const resolvedTitle = title ?? label`).',
+    sample: {
+      astro: component(
+        `${PROPS}\nconst { label, title = label, ...rest } = Astro.props\n`,
+        "<div title={title} {...rest} />",
       ),
     },
   },
@@ -306,26 +317,14 @@ const diagnosticsByCode = {
       ),
     },
   },
-  BC301: {
-    title: "A name a port also declares",
+  BC213: {
+    title: "Two slots with one prop name",
     explain:
-      "A prop, const or import has the name a port declares for itself: `emit` in Vue, the event locals in React, the names a model kind declares in any port (`declares` in scripts/component-models.ts), the added props in Svelte, or a value Solid reads once into a local. Rename the prop or const in the Astro file.",
+      "A slot is a prop in React, Solid and Svelte, named after the slot in camelCase, and the default slot is `children`. Two slots whose names give one prop, such as a slot named `children` next to the default one, need different names, since the prop name is part of the component's API.",
     sample: {
       astro: component(
-        `${PROPS}\nconst { class: className, ...rest } = Astro.props\n\nconst emit = "change"\n`,
-        '<div class:list={["ui-sample", className]} data-emit={emit} {...rest} />',
-      ),
-      types: { astro: astroTypes(), base: EVENTS },
-    },
-  },
-  BC302: {
-    title: "A const whose $ prefix Svelte reserves",
-    explain:
-      "Svelte reserves names that start with `$` for its stores and runes. Rename the const in the Astro file.",
-    sample: {
-      astro: component(
-        `${PROPS}\nconst { id, ...rest } = Astro.props\n\nconst $part = (part: string) => \`\${id}-\${part}\`\n`,
-        '<div id={$part("root")} {...rest} />',
+        `${PROPS}\nconst { ...rest } = Astro.props\n`,
+        '<div {...rest}>\n  <slot name="children" />\n  <slot />\n</div>',
       ),
     },
   },
@@ -434,6 +433,17 @@ const diagnosticsByCode = {
       astro: component(
         `${PROPS}\nconst { class: className, ...rest } = Astro.props\n`,
         '<div class:list={[className ? "ui-sample" : "ui-sample-plain"]} {...rest}>\n  <slot />\n</div>',
+      ),
+    },
+  },
+  BC505: {
+    title: "Attributes a Vue component passes on in two ways",
+    explain:
+      "A Vue component passes the caller's attributes on in one way: through Vue's fallthrough on its root, as an object on the root (when an attribute stands before the rest spread, when the component reads a dashed prop such as `aria-label`, when the root is a component, or when the root is written once bound and once not), or on an inner element. Two of these at once would drop attributes on one element or write them over the component's own on another. Spread the rest on each root in the same way: make the roots all elements or all components, or don't destructure a dashed prop next to a model.",
+    sample: {
+      astro: component(
+        `${PROPS}import Badge from "../Badge/Badge.astro"\n\nconst { href, ...rest } = Astro.props\n`,
+        "{href ? <Badge {...rest}>New</Badge> : <div {...rest} />}",
       ),
     },
   },

@@ -1,15 +1,15 @@
 import { beforeAll, expect, test } from "vitest"
 import * as Vue from "vue"
-import { compileComponent } from "../../scripts/build-components.ts"
 import { loadApis } from "../../scripts/component-reader.ts"
 import { clientComponent, createApp, html, node } from "./vue-client"
+import { compilePorts } from "./compiled"
 
 beforeAll(async () => {
   await loadApis()
 })
 
 test("a provided value that reads a slot is refused in Vue", async () => {
-  const { outputs, refused } = await compileComponent(
+  const { outputs, refused } = await compilePorts(
     '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n\nconst hasLabel = Boolean(label || Astro.slots.has("label"))\nconst html = await sampleContext.provide({ labelled: hasLabel }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <slot name="label" />\n  <Fragment set:html={html} />\n</div>\n',
     "packages/opui/components/Sample/Sample.astro",
   )
@@ -25,7 +25,7 @@ test("a provided value that reads a slot is refused in Vue", async () => {
 })
 
 test("a Vue value that reads a slot follows a slot the parent adds after mount", async () => {
-  const { outputs } = await compileComponent(
+  const { outputs } = await compilePorts(
     '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, endText, ...rest } = Astro.props\n\nconst hasEndText = Boolean(endText || Astro.slots.has("end-text"))\nconst Root = hasEndText ? "label" : "div"\nconst endTextId = hasEndText ? "sample-end-text" : undefined\n---\n\n<Root class:list={["ui-sample", className]} {...rest}>\n  <input aria-describedby={endTextId} />\n  {hasEndText && (\n    <span class="ui-end-text" id={endTextId}>{endText}<slot name="end-text" /></span>\n  )}\n</Root>\n',
     "packages/opui/components/Sample/Sample.astro",
   )

@@ -22,6 +22,8 @@ export type PropShape = {
   nullable: boolean
 }
 
+export type TypeSources = { astro?: string; base?: string }
+
 const root = fileURLToPath(new URL("..", import.meta.url))
 const virtualFile = join(root, "src/component-examples/react-props.tsx")
 const virtualSource = `import type { JSX } from "react"
@@ -82,7 +84,10 @@ const createProgram = (
     ...files,
   ])
   const host = ts.createCompilerHost(options)
-  const { fileExists, getSourceFile, readFile } = host
+  const { directoryExists, fileExists, getSourceFile, readFile } = host
+  host.directoryExists = (directory) =>
+    [...sources.keys()].some((file) => file.startsWith(`${directory}/`)) ||
+    directoryExists?.(directory) === true
   host.fileExists = (file) => sources.has(file) || fileExists(file)
   host.readFile = (file) => sources.get(file) ?? readFile(file)
   host.getSourceFile = (file, ...rest) => {
@@ -311,6 +316,8 @@ export const reactBareAttribute = (name: string, kinds: Kinds) =>
       ? `${name}=""`
       : undefined
 
+const componentsDir = join(root, "packages/opui/components")
+
 const astroFile = join(root, "src/component-examples/astro-props.ts")
 
 export const exportedTypes = (source: string) =>
@@ -330,8 +337,23 @@ export const exportedTypes = (source: string) =>
           : [],
     )
 
+const astroProgramSource = (
+  entries: readonly { folder: string; name: string }[],
+) =>
+  [
+    ...[...new Set(entries.map(({ folder }) => folder))].map(
+      (folder) =>
+        `import type * as ${folder} from "../../packages/opui/components/${folder}/types.astro"`,
+    ),
+    `export type Props = {`,
+    ...entries.map(
+      ({ folder, name }) =>
+        `  ${JSON.stringify(`${folder}/${name}`)}: ${folder}.${name}`,
+    ),
+    "}",
+  ].join("\n")
+
 const astroSource = () => {
-  const componentsDir = join(root, "packages/opui/components")
   const entries = readdirSync(componentsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
@@ -348,18 +370,7 @@ const astroSource = () => {
       }
       return exportedTypes(source).map((name) => ({ folder, name }))
     })
-  return [
-    ...[...new Set(entries.map(({ folder }) => folder))].map(
-      (folder) =>
-        `import type * as ${folder} from "../../packages/opui/components/${folder}/types.astro"`,
-    ),
-    `export type Props = {`,
-    ...entries.map(
-      ({ folder, name }) =>
-        `  ${JSON.stringify(`${folder}/${name}`)}: ${folder}.${name}`,
-    ),
-    "}",
-  ].join("\n")
+  return astroProgramSource(entries)
 }
 
 type TypeProgram = {
@@ -565,8 +576,9 @@ const typeProgram = (
   file: string,
   source: string,
   alias: string,
+  files: ReadonlyMap<string, string> = new Map(),
 ): TypeProgram => {
-  const program = createProgram(new Map([[file, source]]), false)
+  const program = createProgram(new Map([...files, [file, source]]), false)
   const location = typeAlias(program, file, alias)
   const checker = program.getTypeChecker()
   return {
@@ -576,34 +588,54 @@ const typeProgram = (
   }
 }
 
-export const astroPropsOf = (folder: string, propsType: string) => {
+const propsIn = (
+  { checker, container, location }: TypeProgram,
+  key: string,
+): Map<string, PropShape> | undefined => {
+  const symbol = checker.getPropertyOfType(container, key)
+  if (!symbol) return undefined
+  const props = new Map<string, PropShape>()
+  for (const member of members(
+    checker.getTypeOfSymbolAtLocation(symbol, location),
+  )) {
+    for (const property of checker.getPropertiesOfType(member)) {
+      props.set(
+        property.name,
+        merged(props.get(property.name), shapeOf(checker, property, location)),
+      )
+    }
+  }
+  return props
+}
+
+const givenProgram = (
+  folder: string,
+  { astro: types = "", base }: TypeSources,
+) =>
+  typeProgram(
+    astroFile,
+    astroProgramSource(exportedTypes(types).map((name) => ({ folder, name }))),
+    "Props",
+    new Map([
+      [join(componentsDir, folder, "types.astro.ts"), types],
+      ...(base === undefined
+        ? []
+        : [[join(componentsDir, folder, "types.ts"), base] as const]),
+    ]),
+  )
+
+export const astroPropsOf = (
+  folder: string,
+  propsType: string,
+  given?: TypeSources,
+) => {
+  const key = `${folder}/${propsType}`
+  if (given) return propsIn(givenProgram(folder, given), key)
   astro ??= {
     cache: new Map(),
     ...typeProgram(astroFile, astroSource(), "Props"),
   }
-  const key = `${folder}/${propsType}`
-  if (!astro.cache.has(key)) {
-    const { checker, container, location } = astro
-    const symbol = checker.getPropertyOfType(container, key)
-    let props: Map<string, PropShape> | undefined
-    if (symbol) {
-      props = new Map<string, PropShape>()
-      for (const member of members(
-        checker.getTypeOfSymbolAtLocation(symbol, location),
-      )) {
-        for (const property of checker.getPropertiesOfType(member)) {
-          props.set(
-            property.name,
-            merged(
-              props.get(property.name),
-              shapeOf(checker, property, location),
-            ),
-          )
-        }
-      }
-    }
-    astro.cache.set(key, props)
-  }
+  if (!astro.cache.has(key)) astro.cache.set(key, propsIn(astro, key))
   return astro.cache.get(key)
 }
 

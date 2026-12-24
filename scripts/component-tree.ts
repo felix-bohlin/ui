@@ -12,7 +12,7 @@ export type Reads = {
   contexts: string[]
   derived: string[]
   loop: string[]
-  names: Map<string, number>
+  names: ReadonlyMap<string, number>
   props: string[]
   rest: boolean
   slots: string[]
@@ -20,8 +20,8 @@ export type Reads = {
 
 type Shape = {
   arrow?: { body: string; head: string }
-  calls: Set<string>
-  passes: Set<string>
+  calls: ReadonlySet<string>
+  passes: ReadonlySet<string>
 }
 
 export type CodeFacts = { reads: Reads; readsSlot: boolean; shape: Shape }

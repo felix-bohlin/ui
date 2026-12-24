@@ -3,15 +3,13 @@ import { existsSync, readFileSync } from "node:fs"
 import { beforeAll, describe, expect, test } from "vitest"
 import {
   astroSourceOf,
+  compileAll,
   compileComponent,
-  generate,
   handWrittenProblems,
   loadApis,
-  PORTS,
   readComponent,
   readTypes,
-  toTypes,
-  TYPE_FILES,
+  withLedger,
 } from "../../scripts/build-components.ts"
 import {
   type Import,
@@ -25,15 +23,14 @@ import {
   MODEL_KINDS,
 } from "../../scripts/component-models.ts"
 import {
-  classMayBeEmpty,
   elementsIn,
-  isArrayType,
   type Refusal,
-  unionMembers,
+  unsupported,
 } from "../../scripts/component-shared.ts"
 import type { CodeFacts, TreeNode } from "../../scripts/component-tree.ts"
 import { formatCode } from "../../scripts/format.ts"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
+import { compilePorts } from "./compiled"
 
 const sampleFile = (name = "Sample") =>
   `packages/opui/components/Sample/${name}.astro`
@@ -41,32 +38,8 @@ const sampleFile = (name = "Sample") =>
 const astro = (body: string, frontmatter = "", name = "Sample") =>
   `---\nimport type { ${name === "Sample" ? "Props" : `${name}Props as Props`} } from "./types.astro"\n${frontmatter}\nconst { class: className, ...rest } = Astro.props\n---\n\n${body}\n`
 
-type SampleFacts = {
-  elementTag?: string
-  model?: Record<string, unknown>
-  props?: string[]
-  slots?: string[]
-}
-
-const typesOf = (
-  files: { astro: string; base: string },
-  components: Record<string, SampleFacts>,
-) =>
-  toTypes(
-    readTypes("Sample", files),
-    Object.entries(components).map(
-      ([name, { props = [], slots = [], ...facts }]) => ({
-        ...facts,
-        file: sampleFile(name),
-        name,
-        props: props.map((prop) => ({ local: prop, prop })),
-        slots,
-      }),
-    ) as unknown as Parameters<typeof toTypes>[1],
-  )
-
 const compile = async (source: string, name = "Sample") => {
-  const { outputs } = await compileComponent(source, sampleFile(name))
+  const { outputs } = await compilePorts(source, sampleFile(name))
   return Object.fromEntries(
     [...outputs].map(([file, code]) => [
       file.split(".").slice(1).join("."),
@@ -77,7 +50,7 @@ const compile = async (source: string, name = "Sample") => {
 
 beforeAll(async () => {
   await loadApis()
-  await compileComponent(
+  await compilePorts(
     astro(
       '<button class:list={["ui-sample", className]} type="button" {...rest} />',
     ),
@@ -159,7 +132,7 @@ describe("the ports of a sample", () => {
   })
 
   test("casts rest on an element that isn't the one the types extend", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       astro(
         '{Astro.slots.has("default") ? (<div class:list={["ui-sample", className]} {...rest}><slot /></div>) : (<hr class:list={["ui-sample", className]} {...rest} />)}',
       ),
@@ -188,7 +161,7 @@ describe("the ports of a sample", () => {
 
   test("a cast on a spread reads the same with or without parentheses", async () => {
     const compile = (spread: string) =>
-      compileComponent(
+      compilePorts(
         astro(`<button class:list={["ui-sample", className]} ${spread} />`),
         sampleFile(),
       )
@@ -418,21 +391,6 @@ describe("the ports of a sample", () => {
     expect(ports["react.tsx"]).toContain("<SampleContext value={contextValue}>")
   })
 
-  test("refuses a const named Context in a provider for React only, which imports the type under that name", async () => {
-    const result = await compileComponent(
-      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, ...rest } = Astro.props\n\nconst Context = name || "sample"\nconst html = await sampleContext.provide({ name: Context }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
-      sampleFile(),
-    )
-    expect([...result.refused.keys()]).toEqual([
-      sampleFile().replace(".astro", ".react.tsx"),
-    ])
-    expect(
-      result.refused.get(sampleFile().replace(".astro", ".react.tsx"))?.message,
-    ).toContain(
-      "the name `Context`, which the React port imports for the type of its provided value",
-    )
-  })
-
   test.each([
     [
       "",
@@ -467,7 +425,7 @@ describe("the ports of a sample", () => {
   ])(
     "refuses a provider whose memo would never hold for React only: %s%s",
     async (lines, value, reason) => {
-      const result = await compileComponent(
+      const result = await compilePorts(
         `---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, ...rest } = Astro.props\n\n${lines}const html = await sampleContext.provide(${value}, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n`,
         sampleFile(),
       )
@@ -763,7 +721,7 @@ describe("the ports of a sample", () => {
   })
 
   test("an event in types.ts listens on the root: a ref callback in React, an emit in Vue and the on<Event> prop the rest spread carries in Solid and Svelte, and each lifts data-hydrating from a custom element", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<opui-sample class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</opui-sample>\n\n<script>\n  import "../../elements/sample.js"\n</script>\n',
       sampleFile(),
       {
@@ -806,7 +764,7 @@ describe("the ports of a sample", () => {
   })
 
   test("an event on a root whose rest goes to an inner element is destructured and written back on the root in Svelte", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<opui-sample class:list={["ui-sample", className]}>\n  <input {...rest} />\n</opui-sample>\n\n<script>\n  import "../../elements/sample.js"\n</script>\n',
       sampleFile(),
       {
@@ -826,7 +784,7 @@ describe("the ports of a sample", () => {
 
   test("an event on a root tag that can be a custom element renders data-hydrating on the custom element only, and none on a plain root", async () => {
     const portsOf = async (source: string) => {
-      const { outputs } = await compileComponent(source, sampleFile(), {
+      const { outputs } = await compilePorts(source, sampleFile(), {
         types: readTypes("Sample", {
           base: "export type Props = {\n  open?: boolean\n}\n\nexport type Events = {\n  close: Event\n}\n",
         }),
@@ -880,7 +838,7 @@ describe("the ports of a sample", () => {
 
   test("an event on a component with more than one root element is refused", async () => {
     await expect(
-      compileComponent(
+      compilePorts(
         astro(
           '<div class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</div>\n<p>After</p>',
         ),
@@ -897,7 +855,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a native prop destructured under its HTML name takes its React name in React", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { "aria-describedby": ariaDescribedBy, class: className, inputmode, readonly, ...rest } = Astro.props\n---\n\n<input aria-describedby={ariaDescribedBy} class:list={["ui-sample", className]} inputmode={inputmode ?? "text"} readonly={readonly} {...rest} />\n',
       sampleFile(),
       {
@@ -1143,17 +1101,6 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("Vue binds the attributes on a component root explicitly", async () => {
-    const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport Button from "../Button/Button.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<Button class:list={["ui-sample", className]} {...rest}><slot /></Button>\n',
-    )
-    expect(ports.vue).toContain("defineOptions({\n  inheritAttrs: false,\n})")
-    expect(ports.vue).toContain("const attrs = useRestAttrs()")
-    expect(ports.vue).toContain(
-      '<Button :class="[\'ui-sample\', $attrs.class]" v-bind="attrs">',
-    )
-  })
-
   test("Solid resolves a slot it reads twice once through children()", async () => {
     const ports = await compile(
       astro(
@@ -1165,6 +1112,47 @@ describe("the ports of a sample", () => {
     )
   })
 
+  test("a prop default that reads a const gets its value, since the port declares the prop before it", async () => {
+    const ports = await compile(
+      '---\nimport type { Props } from "./types.astro"\nimport { LABEL } from "./label"\n\nconst size = 2\nconst sizes = [size, LABEL]\nconst { items = sizes, label = LABEL, pick = (size) => size, ...rest } = Astro.props\n---\n\n<div data-items={items[0]} data-pick={pick(size)} title={label} {...rest} />\n',
+    )
+    expect(ports["react.tsx"]).toContain("items = [2, LABEL],\n")
+    expect(ports["react.tsx"]).toContain("pick = (sizeItem) => sizeItem,\n")
+    expect(ports["react.tsx"]).toContain("const size = 2\n")
+    expect(ports["solid.tsx"]).toContain(
+      "props.items === undefined ? [2, LABEL] : props.items",
+    )
+    expect(ports.svelte).toContain("items = [2, LABEL],\n")
+    expect(ports.vue).toContain("items = [2, LABEL],\n")
+  })
+
+  test.each([
+    ["another prop", "const { label, title = label, ...rest } = Astro.props"],
+    [
+      "a const that reads a slot",
+      'const label = Astro.slots.has("default")\nconst { title = label ? "a" : "b", ...rest } = Astro.props',
+    ],
+    [
+      "a function",
+      'const label = () => "a"\nconst { title = label(), ...rest } = Astro.props',
+    ],
+    [
+      "an id",
+      'const label = createIds(Astro.locals, "sample")\nconst { title = label(), ...rest } = Astro.props',
+    ],
+  ])("refuses a prop default that reads %s", async (_, lines) => {
+    await expect(
+      compile(
+        `---\nimport type { Props } from "./types.astro"\nimport { createIds } from "../id"\n\n${lines}\n---\n\n<div title={title} {...rest} />\n`,
+      ),
+    ).rejects.toMatchObject({
+      code: "BC113",
+      message: expect.stringContaining(
+        "the default of the prop title, which reads `label`",
+      ),
+    })
+  })
+
   test("Solid reads an accessor once into a local where a derived value reads it twice, so TypeScript narrows it", async () => {
     const source =
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, items, ...rest } = Astro.props\n\nconst first = items?.[0]\nconst caption = typeof first === "object" ? first.label : first\n---\n\n<div class:list={["ui-sample", className]} {...rest}>{caption}</div>\n'
@@ -1172,19 +1160,6 @@ describe("the ports of a sample", () => {
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { omit } from "solid-js"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "items")\n  const first = () => props.items?.[0]\n  const caption = () => {\n    const firstValue = first()\n    return typeof firstValue === "object" ? firstValue.label : firstValue\n  }\n\n  return (\n    <div class={["ui-sample", props.class]} {...rest}>\n      {caption()}\n    </div>\n  )\n}\n',
     )
-    const clash = await compileComponent(
-      source.replace(
-        "const first = items?.[0]\n",
-        "const first = items?.[0]\nconst firstValue = 1\n",
-      ),
-      sampleFile(),
-    )
-    expect([...clash.refused.keys()]).toEqual([
-      sampleFile().replace(".astro", ".solid.tsx"),
-    ])
-    expect(
-      clash.refused.get(sampleFile().replace(".astro", ".solid.tsx"))?.message,
-    ).toContain("uses the name firstValue")
   })
 
   test("Solid reads a ternary, &&, || or ?? in a component's prop through an accessor named after the attribute, since each read of the compiled prop takes a hydration id", async () => {
@@ -1237,7 +1212,7 @@ describe("the ports of a sample", () => {
     expect(rows["solid.tsx"]).toContain(
       '      <For each={props.items} keyed={false}>\n        {(entry) => {\n          const item = () => omit(entry(), "description")\n          return <li {...item()}>{entry().description}</li>\n        }}\n      </For>\n',
     )
-    const refused = await compileComponent(
+    const refused = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, items, ...rest } = Astro.props\n---\n\n<ol class:list={["ui-sample", className]} {...rest}>\n  {items.map(({ label = "x" }) => <li>{label}</li>)}\n</ol>\n',
       sampleFile(),
     )
@@ -1251,7 +1226,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a list whose api.ts option names a key is keyed by that field in every framework, and Solid reads the item and its index through accessors", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, items, ...rest } = Astro.props\n---\n\n<ol class:list={["ui-sample", className]} {...rest}>\n  {items.map((item, index) => <li data-index={index}>{item.label}</li>)}\n</ol>\n',
       sampleFile(),
       {
@@ -1277,7 +1252,7 @@ describe("the ports of a sample", () => {
       '<li v-for="(item, index) in items" :key="item.value" :data-index="index">',
     )
     await expect(
-      compileComponent(
+      compilePorts(
         '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, items, ...rest } = Astro.props\n---\n\n<ol class:list={["ui-sample", className]} {...rest}>\n  {items.map(({ label }) => <li>{label}</li>)}\n</ol>\n',
         sampleFile(),
         {
@@ -1387,10 +1362,10 @@ describe("the ports of a sample", () => {
       '---\nimport type { Props } from "./types.astro"\n\nconst { items, ...rest } = Astro.props\n\nconst Tag = "b"\n---\n\n<ul {...rest}>\n  <Tag>All</Tag>\n  {items.map((Tag) => <li><Tag>{Tag}</Tag></li>)}\n</ul>\n',
     )
     expect(ports["react.tsx"]).toContain(
-      "<b>All</b>\n      {items.map((Tag, index) => (\n        <li key={index}>\n          <Tag>{Tag}</Tag>",
+      "<b>All</b>\n      {items.map((TagItem, index) => (\n        <li key={index}>\n          <TagItem>{TagItem}</TagItem>",
     )
     expect(ports.svelte).toContain(
-      "<b>All</b>\n  {#each items as Tag, index (index)}\n    <li>\n      <svelte:element this={Tag}>{Tag}</svelte:element>",
+      "<b>All</b>\n  {#each items as TagItem, index (index)}\n    <li>\n      <svelte:element this={TagItem}>{TagItem}</svelte:element>",
     )
   })
 
@@ -1452,7 +1427,12 @@ describe("the ports of a sample", () => {
         sampleFile(),
       ),
     ).resolves.toMatchObject({
-      imports: ['import { isSelected } from "../ToggleGroup/selection"'],
+      imports: [
+        {
+          module: "../ToggleGroup/selection",
+          names: [{ local: "isSelected", name: "isSelected" }],
+        },
+      ],
     })
   })
 
@@ -1464,7 +1444,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a value read by radios that check themselves against it is a radio group in every framework", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, name, value, ...rest } = Astro.props\n\nconst stars = [1, 2]\nconst current = Number(value)\n---\n\n<fieldset class:list={["ui-sample", className]} {...rest}>\n  <input checked={current === 0} name={name} type="radio" value="0" />\n  {stars.map((star) => (\n    <input checked={current === star} name={name} type="radio" value={star} />\n  ))}\n</fieldset>\n',
       sampleFile(),
       { api: modelApi("value", 'input[value="1"]') },
@@ -1521,17 +1501,6 @@ describe("the ports of a sample", () => {
     expect(solid).toContain("ref={itemCheckedControl.ref}")
   })
 
-  test("Vue keeps the hyphenated props a component reads out of the attrs its root spreads", async () => {
-    const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { "aria-describedby": ariaDescribedBy, class: className, ...rest } = Astro.props\n---\n\n<fieldset class:list={["ui-sample", className]} {...rest}>\n  <input aria-describedby={ariaDescribedBy} />\n</fieldset>\n',
-    )
-    expect(ports.vue).toContain("inheritAttrs: false")
-    expect(ports.vue).toContain(
-      'const { "aria-describedby": _ariaDescribedBy, ...rest } = attrs.value',
-    )
-    expect(ports.vue).toContain('v-bind="restAttrs"')
-  })
-
   test("Vue binds a style that can be empty through styleAttrs, merged with the attrs in attribute order", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\nimport { mergeStyle } from "../style"\n\nconst { "aria-describedby": ariaDescribedBy, class: className, max, style, ...rest } = Astro.props\n---\n\n<fieldset class:list={["ui-sample", className]} style={mergeStyle({ "--_max": max }, style)} {...rest}>\n  <input aria-describedby={ariaDescribedBy} />\n</fieldset>\n',
@@ -1548,37 +1517,11 @@ describe("the ports of a sample", () => {
     expect(ports.vue).not.toContain(":style=")
   })
 
-  test.each([
-    [
-      '<div class:list={[className ? "ui-sample" : "ui-other"]} {...rest}><slot /></div>',
-      "a class list on the root that reads `className` without ending in it",
-    ],
-    [
-      '<label class:list={["ui-sample", className]}><input {...rest} /></label>',
-      "`className` in the frontmatter of a component that passes its attributes to an inner element",
-      '\nimport { warnUnnamed } from "../dev"\nwarnUnnamed("Sample", className)',
-    ],
-  ])(
-    "refuses a caller class Vue can't place: %s",
-    async (body, reason, frontmatter = "") => {
-      const { refused } = await compileComponent(
-        astro(body, frontmatter),
-        sampleFile(),
-      )
-      expect([...refused.keys()]).toEqual([
-        sampleFile().replace(".astro", ".vue"),
-      ])
-      expect(refused.get(sampleFile().replace(".astro", ".vue"))).toMatchObject(
-        { code: "BC504", message: expect.stringContaining(reason) },
-      )
-    },
-  )
-
   test.each(["input", "select", "textarea"])(
     "refuses a value model on its own <%s> in every framework",
     async (tag) => {
       await expect(
-        compileComponent(
+        compilePorts(
           `---\nimport type { Props } from "./types.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<label class:list={["ui-sample", className]}>\n  <${tag} {...rest}></${tag}>\n</label>\n`,
           sampleFile(),
           { api: modelApi("value", tag) },
@@ -1612,7 +1555,7 @@ describe("the ports of a sample", () => {
     "refuses a model it can't bind in every framework: %s",
     async (body, api, reason) => {
       await expect(
-        compileComponent(
+        compilePorts(
           `---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n---\n\n${body}\n`,
           sampleFile(),
           { api },
@@ -1622,7 +1565,7 @@ describe("the ports of a sample", () => {
   )
 
   test("React takes an element attribute by its React name, and Vue keeps a boolean one undefined until it is set", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { autocomplete = "off", class: className, spellcheck, ...rest } = Astro.props\n---\n\n<span class:list={["ui-sample", className]}>\n  <input {...rest} autocomplete={autocomplete} spellcheck={spellcheck ?? "false"} />\n  <span popover></span>\n  <input disabled />\n</span>\n',
       sampleFile(),
       {
@@ -1642,21 +1585,11 @@ describe("the ports of a sample", () => {
     expect(port(".vue")).toContain(
       'const { autocomplete = "off", spellcheck = undefined } = defineProps<Props>()',
     )
-    expect(
-      typesOf(
-        {
-          astro:
-            'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & Omit<HTMLAttributes<"input">, "maxlength">\n',
-          base: "export type Props = {}\n",
-        },
-        { Sample: { slots: ["default"] } },
-      ).react,
-    ).toContain('Omit<ComponentProps<"input">, "maxLength">')
   })
 
   test("a model whose context shares something else is refused in every framework", async () => {
     await expect(
-      compileComponent(
+      compilePorts(
         '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ selected: value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
         sampleFile(),
         { api: modelApi("value", "div") },
@@ -1678,7 +1611,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a slot typed string or S renders through content in Svelte", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <slot name="end" />\n</div>\n',
       sampleFile(),
       {
@@ -1713,7 +1646,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a checked model binds the group or the checked state", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { name, ...rest } = Astro.props\n---\n\n<input type="checkbox" name={name} {...rest} />\n',
       sampleFile(),
       {
@@ -1752,7 +1685,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a radio model binds the group", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n---\n\n<input type="radio" {...rest} />\n',
       sampleFile(),
       {
@@ -1779,7 +1712,7 @@ describe("the ports of a sample", () => {
 
   test("a wrapper forwards its model to the component that holds it", async () => {
     await loadApis()
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\nimport RadioInput from "../Radio/RadioInput.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<label class:list={["ui-sample", className]}>\n  <RadioInput {...rest} />\n  <slot />\n</label>\n',
       sampleFile(),
       {
@@ -1802,7 +1735,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a model the context shares compiles to a group with a change callback, and in Vue to a group that shares its model and reports its inputs' change to it", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ groupName: name, value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
       sampleFile(),
       {
@@ -1838,7 +1771,7 @@ describe("the ports of a sample", () => {
 
   test("refuses a group whose context doesn't share groupName, which Vue reads to tell its inputs' change from others", async () => {
     await expect(
-      compileComponent(
+      compilePorts(
         '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
         sampleFile(),
         {
@@ -1858,22 +1791,9 @@ describe("the ports of a sample", () => {
     })
   })
 
-  test.each(["parent!.value", 'parent?.["value"]', "parent"])(
-    "refuses an item that reads the group as %s, whose defaultValue it couldn't find",
-    async (read) => {
-      await loadApis()
-      await expect(
-        compileComponent(
-          `---\nimport type { Props } from "./types.astro"\nimport { isSelected } from "../ToggleGroup/selection"\nimport { tabsContext } from "../Tabs/context.astro"\n\nconst { checked, class: className, value, ...rest } = Astro.props\n\nconst parent = tabsContext.get()\nconst grouped = isSelected(${read}, value)\n---\n\n<input checked={grouped ?? checked} class:list={["ui-sample", className]} type="radio" value={value} {...rest} />\n<slot />\n`,
-          sampleFile(),
-        ),
-      ).rejects.toThrow(`the group read as \`${read}\` in \`grouped\``)
-    },
-  )
-
   test("an item of a group wires its input's change to the group, and in Vue reads a bound group's model without writing it", async () => {
     await loadApis()
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\nimport { isSelected } from "../ToggleGroup/selection"\nimport { tabsContext } from "../Tabs/context.astro"\n\nconst { checked, class: className, value, ...rest } = Astro.props\n\nconst parent = tabsContext.get()\nconst grouped = isSelected(parent?.value, value)\n---\n\n<input checked={grouped ?? checked} class:list={["ui-sample", className]} type="radio" value={value} {...rest} />\n<slot />\n',
       sampleFile(),
     )
@@ -1926,7 +1846,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a newline between two inline children renders as a space in React and Vue", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       astro(
         '<label class:list={["ui-sample", className]}>\n  <input type="checkbox" {...rest} />\n  <slot />\n</label>',
       ),
@@ -1944,7 +1864,7 @@ describe("the ports of a sample", () => {
   })
 
   test("text with a newline at its edge renders a space before or after an inline sibling in React", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       astro(
         '<label class:list={["ui-sample", className]}>\n  Text\n  <input type="checkbox" {...rest} />\n  More\n</label>',
       ),
@@ -1963,7 +1883,7 @@ describe("the ports of a sample", () => {
 
   test("a block tag that a component class lays out inline-level keeps the space around it", async () => {
     const compile = (className: string) =>
-      compileComponent(
+      compilePorts(
         astro(
           `<label class:list={["ui-sample", className]} {...rest}>\n  <div class="${className}">a</div>\n  <span>b</span>\n</label>`,
         ),
@@ -1980,7 +1900,7 @@ describe("the ports of a sample", () => {
   })
 
   test("a group with an array value ties it to multiple in the Vue generic", async () => {
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, multiple, name, value, ...rest } = Astro.props\n\nconst html = await sampleContext.provide({ groupName: name, value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
       sampleFile(),
       {
@@ -2012,7 +1932,7 @@ describe("the ports of a sample", () => {
 
   test("an item with a checked model binds it when the group has no value, and in Vue reads a bound group's model and binds its own otherwise", async () => {
     await loadApis()
-    const { outputs } = await compileComponent(
+    const { outputs } = await compilePorts(
       '---\nimport type { Props } from "./types.astro"\nimport { isSelected } from "../ToggleGroup/selection"\nimport { toggleGroupContext } from "../ToggleGroup/context.astro"\n\nconst { checked, class: className, type, value, ...rest } = Astro.props\n\nconst group = toggleGroupContext.get()\nconst finalType = group?.inputType === "radio" ? "radio" : (type ?? "checkbox")\nconst grouped = isSelected(group?.value, value)\n---\n\n<label class:list={["ui-sample", className]}>\n  <input checked={grouped ?? checked} data-off={!checked} type={finalType} value={value} {...rest} />\n  <slot />\n</label>\n',
       sampleFile(),
       {
@@ -2057,79 +1977,9 @@ describe("the ports of a sample", () => {
     expect(solid).not.toMatch(/\schecked=\{/)
   })
 
-  test("Solid refuses a name its checked model declares", async () => {
-    const clash = await compileComponent(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, ...rest } = Astro.props\nconst checkedControl = 1\n---\n\n<label class:list={["ui-sample", className]} data-middle={checkedControl}>\n  <input {...rest} type="checkbox" />\n</label>\n',
-      sampleFile(),
-      { api: modelApi("checked", "input") },
-    )
-    expect(
-      clash.refused.get(sampleFile().replace(".astro", ".solid.tsx"))?.message,
-    ).toContain(
-      "the name `checkedControl`, which the Solid port also declares for its checked model",
-    )
-  })
-
-  test.each([
-    [
-      "a checked model",
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, ...rest } = Astro.props\nconst bound = 1\nconst checkedControl = 2\nconst relay = 3\n---\n\n<label class:list={["ui-sample", className]} data-bound={bound} data-control={checkedControl} data-relay={relay}>\n  <input {...rest} type="checkbox" />\n</label>\n',
-      modelApi("checked", "input"),
-      {
-        solid:
-          "6:7 uses the name `checkedControl`, which the Solid port also declares for its checked model",
-        svelte:
-          "7:7 uses the name `relay`, which the Svelte port also declares for its checked model",
-        vue: "5:7 uses the name `bound`, which the Vue port also declares for its checked model",
-      },
-    ],
-    [
-      "a group",
-      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, value, ...rest } = Astro.props\nconst change = "change"\n\nconst html = await sampleContext.provide({ groupName: name, value }, () =>\n  Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", className]} data-on={change} {...rest}>\n  <Fragment set:html={html} />\n</div>\n',
-      {
-        component: "Sample",
-        model: { description: "", prop: "value", type: "string" },
-        options: [],
-        parts: [],
-      },
-      {
-        react:
-          "6:7 uses the name `change`, which the React port also declares for its value model",
-        solid:
-          "6:7 uses the name `change`, which the Solid port also declares for its value model",
-        vue: "6:7 uses the name `change`, which the Vue port also declares for its value model",
-      },
-    ],
-  ])(
-    "every port refuses a name the model kind of %s declares there, and only that port, at the line and column of its declaration",
-    async (_, source, api, messages) => {
-      const { refused } = await compileComponent(source, sampleFile(), {
-        api,
-      })
-      const ports = Object.entries(PORTS)
-      expect(
-        Object.fromEntries(
-          ports.flatMap(([framework, extension]) => {
-            const error = refused.get(sampleFile().replace(".astro", extension))
-            return error
-              ? [[framework, error.message.split(", which scripts")[0]]]
-              : []
-          }),
-        ),
-      ).toEqual(
-        Object.fromEntries(
-          Object.entries(messages).map(([framework, message]) => [
-            framework,
-            `${sampleFile()}:${message}`,
-          ]),
-        ),
-      )
-    },
-  )
-
   test("a model refusal refuses every port, React too", async () => {
     await expect(
-      compileComponent(
+      compilePorts(
         '---\nimport type { Props } from "./types.astro"\n\nconst { checked, ...rest } = Astro.props\n---\n\n<input data-on={checked} type="checkbox" {...rest} />\n',
         sampleFile(),
         { api: modelApi("checked", "input") },
@@ -2198,14 +2048,14 @@ describe("the ports of a sample", () => {
       'the handler string onclick="history.back()"',
     ],
   ])("rejects %s", async (body, reason) => {
-    await expect(compileComponent(astro(body), sampleFile())).rejects.toThrow(
+    await expect(compilePorts(astro(body), sampleFile())).rejects.toThrow(
       reason,
     )
   })
 
   test("refuses a value bound to a boolean attribute Astro writes as text, unless it is undefined when off", async () => {
     const bound = (tag: string, value: string) =>
-      compileComponent(
+      compilePorts(
         astro(`<${tag} {...rest} multiple={${value}} />`),
         sampleFile(),
       )
@@ -2221,19 +2071,6 @@ describe("the ports of a sample", () => {
       await expect(bound("input", value)).resolves.toBeDefined()
     }
     await expect(bound("x-input", 'className === "x"')).resolves.toBeDefined()
-  })
-
-  test("refuses a const with the `$` prefix for Svelte only", async () => {
-    const result = await compileComponent(
-      `---\nimport type { Props } from "./types.astro"\n\nconst { id, ...rest } = Astro.props\nconst $id = (part: string) => \`\${part}-\${id}\`\n---\n\n<div id={$id("root")} {...rest} />\n`,
-      sampleFile(),
-    )
-    expect([...result.refused.keys()]).toEqual([
-      sampleFile().replace(".astro", ".svelte"),
-    ])
-    expect(
-      result.refused.get(sampleFile().replace(".astro", ".svelte"))?.message,
-    ).toContain("the const `$id`, whose `$` prefix Svelte reserves")
   })
 
   test("a rest spread after an attribute drops the caller's undefined values in every framework, so it can't remove the attribute", async () => {
@@ -2314,48 +2151,6 @@ describe("the ports of a sample", () => {
     expect(ports.vue).toContain("...defined(attrs)")
     expect(ports["solid.tsx"]).toContain("{...defined(rest)}")
     expect(ports["solid.tsx"].match(/from "\.\.\/attrs"/g)).toHaveLength(1)
-  })
-
-  test("a root attribute that reads rest before the spread gets inheritAttrs off, so the fix 3 guard stays quiet", async () => {
-    const result = await compileComponent(
-      astro(
-        '<div role="group" id={rest.id ?? "sample"} {...rest}><slot /></div>',
-      ),
-      sampleFile(),
-    )
-    expect([...result.refused.keys()]).toEqual([])
-    const vue = result.outputs.get(sampleFile().replace(".astro", ".vue"))
-    expect(vue).toContain("inheritAttrs: false")
-    expect(vue).toContain("...defined(attrs)")
-  })
-
-  test("refuses a root attribute that reads rest for Vue only, whose attributes fall through after it", async () => {
-    const result = await compileComponent(
-      astro('<div {...rest} id={rest.id ?? "sample"}><slot /></div>'),
-      sampleFile(),
-    )
-    expect([...result.refused.keys()]).toEqual([
-      sampleFile().replace(".astro", ".vue"),
-    ])
-    expect(
-      result.refused.get(sampleFile().replace(".astro", ".vue"))?.message,
-    ).toContain("the attribute `id` on the root element, which reads `rest`")
-  })
-
-  test("refuses an import named like a prop the Svelte model adds", async () => {
-    const result = await compileComponent(
-      '---\nimport type { Props } from "./types.astro"\nimport { defaultChecked } from "./checked"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<label class:list={["ui-sample", className]} data-middle={defaultChecked}>\n  <input {...rest} type="checkbox" />\n</label>\n',
-      sampleFile(),
-      { api: modelApi("checked", "input") },
-    )
-    expect([...result.refused.keys()]).toEqual([
-      sampleFile().replace(".astro", ".svelte"),
-    ])
-    expect(
-      result.refused.get(sampleFile().replace(".astro", ".svelte"))?.message,
-    ).toContain(
-      "the name `defaultChecked`, which the Svelte port also declares as a prop",
-    )
   })
 
   test.each([
@@ -2446,599 +2241,6 @@ describe("the ports of a sample", () => {
   })
 })
 
-test("a model type splits into its members at the top level, and arrays are told apart", () => {
-  expect(unionMembers("Array<string | number> | string")).toEqual([
-    "Array<string | number>",
-    "string",
-  ])
-  expect(
-    ["string[]", "Array<string>", "ReadonlyArray<string>"].map(isArrayType),
-  ).toEqual([true, true, true])
-  expect(isArrayType("string")).toBe(false)
-})
-
-describe("toTypes", () => {
-  const base =
-    'export type Props = {\n  variant?: "a" | "b"\n}\n\nexport type SamplePartProps = {}\n'
-
-  test("the folder's types give a component its base props, element, events, string-typed slots and whether the folder has a Slots type", async () => {
-    const types = readTypes("Sample", {
-      astro:
-        'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"section">\n\nexport type SamplePartProps = Base.SamplePartProps & HTMLAttributes<"span">\n',
-      base: 'export type Props = {\n  size?: "small"\n}\n\nexport type SamplePartProps = {\n  open?: boolean\n}\n\nexport type SamplePartEvents = {\n  close: Event\n}\n\nexport type SamplePartSlots<S> = {\n  end?: string | S\n  start?: S\n}\n',
-    })
-    const { component } = await compileComponent(
-      astro(
-        '<span class:list={["ui-sample", className]} {...rest}>\n  <slot name="start" />\n  <slot name="end" />\n</span>',
-        "",
-        "SamplePart",
-      ),
-      sampleFile("SamplePart"),
-      { types },
-    )
-    expect(component).toMatchObject({
-      baseProps: ["open"],
-      element: "span",
-      events: ["close"],
-      folderSlots: false,
-      stringTypedSlots: ["end"],
-    })
-  })
-
-  test("writes the framework type files from types.ts and types.astro.ts", () => {
-    const types = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"div">\n\nexport type SamplePartProps = HTMLAttributes<"dd">\n',
-        base,
-      },
-      { Sample: { slots: ["default"] }, SamplePart: { slots: ["default"] } },
-    )
-    expect(types.react).toBe(
-      'import type * as Base from "./types"\nimport type { ComponentProps } from "react"\n\nexport type Props = Base.Props & ComponentProps<"div">\n\nexport type SamplePartProps = ComponentProps<"dd">\n',
-    )
-    expect(types.solid).toBe(
-      'import type * as Base from "./types"\nimport type { ComponentProps } from "@solidjs/web"\n\nexport type Props = Base.Props & ComponentProps<"div">\n\nexport type SamplePartProps = ComponentProps<"dd">\n',
-    )
-    expect(types.svelte).toBe(
-      'import type * as Base from "./types"\nimport type { SvelteHTMLElements } from "svelte/elements"\n\nexport type Props = Base.Props & SvelteHTMLElements["div"]\n\nexport type SamplePartProps = SvelteHTMLElements["dd"]\n',
-    )
-    expect(types.vue).toBe(
-      'import type { DefaultSlots } from "../vue"\nimport type {\n  Props as BaseProps,\n} from "./types"\n\nexport type Props = BaseProps\n\nexport type SamplePartProps = {}\n\nexport type Slots = DefaultSlots\n',
-    )
-  })
-
-  test("a component without a slot gets no Vue slot type", () => {
-    const { vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"div">\n',
-        base: 'export type Props = {\n  variant?: "a" | "b"\n}\n',
-      },
-      { Sample: { slots: [] } },
-    )
-    expect(vue).toBe(
-      'import type {\n  Props as BaseProps,\n} from "./types"\n\nexport type Props = BaseProps\n',
-    )
-  })
-
-  test("a part with only the default slot gets its own Vue slot type when the folder's Slots names others", async () => {
-    const { vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"div">\n\nexport type SamplePartProps = HTMLAttributes<"dd">\n',
-        base: `${base}\nexport type Slots<S> = {\n  end?: S\n}\n`,
-      },
-      {
-        Sample: { slots: ["default", "end"] },
-        SamplePart: { slots: ["default"] },
-      },
-    )
-    expect(vue).toContain(
-      "export type SamplePartSlots = DefaultSlots\n\nexport type Slots = { end?: (() => VNode[]) | undefined } & DefaultSlots\n",
-    )
-    const { outputs } = await compileComponent(
-      astro("<dd {...rest}>\n  <slot />\n</dd>", "", "SamplePart"),
-      sampleFile("SamplePart"),
-      {
-        types: readTypes("Sample", {
-          base: `${base}\nexport type Slots<S> = {\n  end?: S\n}\n`,
-        }),
-      },
-    )
-    expect(
-      outputs.get(sampleFile("SamplePart").replace(".astro", ".vue")),
-    ).toContain("defineSlots<SamplePartSlots>()")
-  })
-
-  test("Vue leaves the attribute keys of the base props out, so they fall through to the element", () => {
-    const { react, vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"div">\n',
-        base: 'export type Props = {\n  variant?: "a" | "b"\n} & ({ "aria-label": string } | { "aria-labelledby": string })\n',
-      },
-      { Sample: { slots: ["default"] } },
-    )
-    expect(react).toContain(
-      'export type Props = Base.Props & ComponentProps<"div">',
-    )
-    expect(vue).toContain(
-      'export type Props = Omit<BaseProps, "aria-label" | "aria-labelledby">',
-    )
-  })
-
-  test("a Link parameter takes the link component in React, Solid and Vue, and so does an as that takes an a", () => {
-    const { react, solid, svelte, vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props =\n  | (Base.Props & { as?: "button" } & HTMLAttributes<"button">)\n  | (Base.Props & { as?: "a"; href: string } & HTMLAttributes<"a">)\n',
-        base: 'export type Props<Link = never> =\n  | { as?: "a" | Link; href: string }\n  | { as?: "button"; href?: never }\n',
-      },
-      { Sample: { slots: ["default"] } },
-    )
-    expect(react).toContain(
-      'import type { ComponentProps, ComponentType } from "react"',
-    )
-    expect(react).toContain('import type { LinkProps } from "../react"')
-    expect(react).toContain(
-      "export type Props<Link extends ComponentType<any> = ComponentType<any>> =",
-    )
-    expect(react).toContain(
-      '(Base.Props<Link> & { as?: "a" | Link | undefined; href: string } & ComponentProps<"a">)) & LinkProps<Link>',
-    )
-    expect(react).toContain(
-      '(Base.Props<Link> & { as?: "button" } & ComponentProps<"button">)',
-    )
-    expect(solid).toContain('import type { Component } from "solid-js"')
-    expect(solid).toContain('import type { LinkProps } from "../solid"')
-    expect(solid).toContain(
-      "export type Props<Link extends Component<any> = Component<any>> =",
-    )
-    expect(solid).toContain(
-      '(Base.Props<Link> & { as?: "a" | Link | undefined; href: string } & ComponentProps<"a">)) & LinkProps<Link>',
-    )
-    expect(svelte).toContain(
-      '(Base.Props & { as?: "a"; href: string } & SvelteHTMLElements["a"])',
-    )
-    expect(vue).toContain('import type { Component } from "vue"')
-    expect(vue).toContain("export type Props = BaseProps<Component>\n")
-  })
-
-  test("rejects an as that takes a link component in the type literal of a group's model", () => {
-    expect(() =>
-      typesOf(
-        {
-          astro:
-            'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & { as?: "a"; value?: string } & HTMLAttributes<"a">\n',
-          base: 'export type Props<Link = never> = {\n  as?: "a" | Link\n  href: string\n}\n',
-        },
-        {
-          Sample: {
-            model: {
-              bindables: [{ prop: "value", type: "string" }],
-              kind: "group",
-              prop: "value",
-              type: "string",
-            },
-            slots: ["default"],
-          },
-        },
-      ),
-    ).toThrow("the type Props, whose as takes a link component next to a model")
-  })
-
-  test("an Omit keeps the keyof members of its keys next to the literal ones", () => {
-    const types = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props &\n  Omit<HTMLAttributes<"input">, keyof Base.Props | "type">\n',
-        base,
-      },
-      { Sample: { slots: [] } },
-    )
-    expect(types.react).toContain(
-      'Omit<ComponentProps<"input">, "children" | "type" | keyof Base.Props>',
-    )
-    expect(types.svelte).toContain(
-      'Omit<SvelteHTMLElements["input"], "children" | "type" | keyof Base.Props>',
-    )
-  })
-
-  test("React and Solid type a radio group's defaultValue and onValueChange like a group's", () => {
-    const { react, solid } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"fieldset">\n',
-        base: "export type Props = {\n  value?: number | string\n}\n",
-      },
-      {
-        Sample: {
-          model: {
-            bindables: [{ prop: "value", type: "number | string" }],
-            kind: "radioGroup",
-            prop: "value",
-            type: "number | string",
-          },
-        },
-      },
-    )
-    expect(react).toContain('import type { ComponentProps } from "react"')
-    expect(react).toContain(
-      'Base.Props & { defaultValue?: number | string | undefined; onValueChange?: ((value: number | string) => void) | undefined } & Omit<ComponentProps<"fieldset">, "children" | "defaultValue">',
-    )
-    expect(solid).toContain(
-      'import type { ComponentProps } from "@solidjs/web"',
-    )
-    expect(solid).toContain(
-      'Base.Props & { defaultValue?: number | string | undefined; onValueChange?: ((value: number | string) => void) | undefined } & Omit<ComponentProps<"fieldset">, "children" | "defaultValue">',
-    )
-  })
-
-  test("an HTML attribute a component reads becomes a Vue prop", () => {
-    const { vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"label">\n',
-        base: 'export type Props = {\n  size?: "small"\n} & ({ trigger?: never } | { trigger: "hover" })\n',
-      },
-      {
-        Sample: {
-          props: ["for", "id", "size", "trigger"],
-          slots: ["default"],
-        },
-      },
-    )
-    expect(vue).toContain(
-      'export type Props = BaseProps & { for?: IntrinsicElementAttributes["label"]["for"] | undefined; id?: IntrinsicElementAttributes["label"]["id"] | undefined }',
-    )
-    expect(vue).toContain(
-      'import type { IntrinsicElementAttributes } from "vue"',
-    )
-  })
-
-  test("an HTML attribute a component with several elements reads becomes a Vue prop of each element's type", () => {
-    const { vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props =\n  | (Base.Props & { as?: "legend" } & HTMLAttributes<"legend">)\n  | (Base.Props & { as: "p" } & HTMLAttributes<"p">)\n',
-        base: "export type Props = {}\n",
-      },
-      { Sample: { props: ["as", "id"], slots: ["default"] } },
-    )
-    expect(vue).toContain(
-      'id?: IntrinsicElementAttributes["legend"]["id"] | IntrinsicElementAttributes["p"]["id"]',
-    )
-  })
-
-  test("a literal that reads an element attribute keeps its declaration in Vue, and an element read twice is one element", () => {
-    const { react, vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & {\n  type?: HTMLAttributes<"input">["type"] | "numeric"\n} & Omit<HTMLAttributes<"input">, "type">\n',
-        base: 'export type Props = {\n  size?: "small"\n}\n',
-      },
-      { Sample: { props: ["id", "size", "type"] } },
-    )
-    expect(react).toContain(
-      'type?: ComponentProps<"input">["type"] | "numeric"',
-    )
-    expect(vue).toContain(
-      'export type Props = BaseProps & {\n  type?: IntrinsicElementAttributes["input"]["type"] | "numeric"\n} & { id?: IntrinsicElementAttributes["input"]["id"] | undefined }',
-    )
-  })
-
-  test("React takes a base prop like for by its React name", () => {
-    const { react, svelte } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"li">\n',
-        base: "export type Props = {\n  for?: string\n  inset?: boolean\n}\n",
-      },
-      { Sample: { slots: ["default"] } },
-    )
-    expect(react).toContain(
-      'Without<Base.Props, "for"> & { htmlFor?: Base.Props["for"] | undefined }',
-    )
-    expect(svelte).toContain("Base.Props & SvelteHTMLElements")
-  })
-
-  test("slots on a union, a string-or-slot prop, a custom element root and a plain alias", () => {
-    const types = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props =\n  | (Base.Props & { as?: "button"; href?: never } & HTMLAttributes<"button">)\n  | (Base.Props & { as?: "a"; href: string } & HTMLAttributes<"a">)\n\nexport type SampleItem = Base.SampleItem & Omit<HTMLAttributes<"a">, "children">\n\nexport type SampleTagProps = Base.SampleTagProps & Omit<HTMLAttributes<"div">, "id">\n',
-        base: 'export type Props = {\n  size?: "small"\n}\n\nexport type Slots<S> =\n  | { "aria-label": string; children?: S }\n  | { "aria-label"?: string; children: S }\n\nexport type SampleItem = { label: string }\n\nexport type SampleTagProps = { id: string; label?: string }\n\nexport type SampleTagSlots<S> = {\n  end?: S\n  label?: string | S\n  top?: string | S\n}\n',
-      },
-      {
-        Sample: { slots: ["default"] },
-        SampleTag: {
-          elementTag: "opui-sample",
-          slots: ["end", "label", "top"],
-        },
-      },
-    )
-    expect(types.react).toContain(
-      '  | (Base.Props & Base.Slots<ReactNode> & { as?: "button"; href?: never } & ComponentProps<"button">)\n  | (Base.Props & Base.Slots<ReactNode> & { as?: "a"; href: string } & ComponentProps<"a">)',
-    )
-    expect(types.react).toContain(
-      "type Without<T, K extends PropertyKey> = T extends unknown\n  ? Omit<T, K>\n  : never",
-    )
-    expect(types.react).toContain(
-      'export type SampleTagProps = Without<Base.SampleTagProps, "label"> & Base.SampleTagSlots<ReactNode> & Omit<ComponentProps<"opui-sample">, "children" | "id">',
-    )
-    expect(types.svelte).toContain(
-      'export type SampleItem = Base.SampleItem & Omit<SvelteHTMLElements["a"], "children">',
-    )
-    expect(types.vue).toContain(
-      'export type SampleItem = BaseSampleItem & Omit<IntrinsicElementAttributes["a"], "children">',
-    )
-    expect(types.vue).toContain("export type Slots = DefaultSlots")
-    expect(types.vue).toContain(
-      "export type SampleTagSlots = { end?: (() => VNode[]) | undefined; label?: (() => VNode[]) | undefined; top?: (() => VNode[]) | undefined }",
-    )
-  })
-
-  test("the React and Solid types of a group add defaultValue and onValueChange", () => {
-    const { react, solid, svelte, vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & { value?: string } & HTMLAttributes<"div">\n',
-        base,
-      },
-      {
-        Sample: {
-          model: {
-            bindables: [{ prop: "value", type: "string" }],
-            kind: "group",
-            prop: "value",
-            type: "string",
-          },
-          slots: ["default"],
-        },
-      },
-    )
-    expect(react).toContain(
-      'export type Props = Base.Props & { defaultValue?: string | undefined; onValueChange?: ((value: string) => void) | undefined; value?: string | undefined } & Omit<ComponentProps<"div">, "defaultValue">',
-    )
-    expect(solid).toContain(
-      'export type Props = Base.Props & { defaultValue?: string | undefined; onValueChange?: ((value: string) => void) | undefined; value?: string | undefined } & Omit<ComponentProps<"div">, "defaultValue">',
-    )
-    expect(svelte).toContain(
-      'export type Props = Base.Props & { value?: string } & SvelteHTMLElements["div"]\n',
-    )
-    expect(vue).toContain("export type Props = BaseProps\n")
-  })
-
-  test("the types of a group tie the value's React and Solid props to each declaration of it", () => {
-    const { react, solid, vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props &\n  Base.Selection<{ value?: string }, { value?: string[] }> &\n  Omit<HTMLAttributes<"div">, "size">\n',
-        base: `${base}\n\nexport type Selection<Single, Multiple> =\n  ({ multiple?: false } & Single) | ({ multiple: true } & Multiple)\n`,
-      },
-      {
-        Sample: {
-          model: {
-            bindables: [{ prop: "value", type: "string | string[]" }],
-            kind: "group",
-            prop: "value",
-            type: "string | string[]",
-          },
-          props: ["value"],
-          slots: ["default"],
-        },
-      },
-    )
-    expect(react).toContain(
-      'export type Props = Base.Props &\n  Base.Selection<{ defaultValue?: string | undefined; onValueChange?: ((value: string) => void) | undefined; value?: string | undefined }, { defaultValue?: string[] | undefined; onValueChange?: ((value: string[]) => void) | undefined; value?: string[] | undefined }> &\n  Omit<ComponentProps<"div">, "defaultValue" | "size">',
-    )
-    expect(solid).toContain(
-      'export type Props = Base.Props &\n  Base.Selection<{ defaultValue?: string | undefined; onValueChange?: ((value: string) => void) | undefined; value?: string | undefined }, { defaultValue?: string[] | undefined; onValueChange?: ((value: string[]) => void) | undefined; value?: string[] | undefined }> &\n  Omit<ComponentProps<"div">, "defaultValue" | "size">',
-    )
-    expect(vue).toContain("export type Props = BaseProps\n")
-  })
-
-  test("the Svelte types declare a model's bindables", () => {
-    const { react, svelte } = typesOf(
-      { astro: simple, base },
-      {
-        Sample: {
-          model: {
-            bindables: [
-              { prop: "group", type: "(string | number)[]" },
-              { prop: "checked", type: "boolean" },
-            ],
-            kind: "checked",
-            prop: "checked",
-            type: "boolean | (string | number)[]",
-          },
-          slots: ["default"],
-        },
-      },
-    )
-    expect(svelte).toContain(
-      'export type Props = Base.Props & Omit<SvelteHTMLElements["div"], "checked" | "group"> & { checked?: boolean | undefined; group?: (string | number)[] | undefined }',
-    )
-    expect(react).toContain(
-      'export type Props = Base.Props & ComponentProps<"div">\n',
-    )
-  })
-
-  test("a Props alias keeps its Omit and literal parts in Vue", () => {
-    const { vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Omit<Base.Props, "items"> & {\n  items?: string[]\n} & Omit<HTMLAttributes<"menu">, "id">\n',
-        base: "export type Props = {\n  id: string\n  items?: number[]\n}\n",
-      },
-      { Sample: { slots: ["default"] } },
-    )
-    expect(vue).toContain(
-      'export type Props = Omit<BaseProps, "items"> & {\n  items?: string[]\n}',
-    )
-  })
-
-  test("a polymorphic root lists its tags for Vue", () => {
-    const { vue } = typesOf(
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props =\n  | (Base.Props & { as?: "fieldset" } & HTMLAttributes<"fieldset">)\n  | (Base.Props & { as: "div" } & HTMLAttributes<"div">)\n',
-        base,
-      },
-      { Sample: { slots: ["default"] } },
-    )
-    expect(vue).toContain(
-      'export type Props = BaseProps & { as?: "div" | "fieldset" | undefined }',
-    )
-  })
-
-  const simple =
-    'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & HTMLAttributes<"div">\n'
-
-  test("a Slots type joins the props in every framework", () => {
-    const types = typesOf(
-      { astro: simple, base: `${base}\nexport type Slots<S> = { end?: S }\n` },
-      { Sample: { slots: ["default", "end"] } },
-    )
-    expect(types.react).toContain(
-      'import type { ComponentProps, ReactNode } from "react"',
-    )
-    expect(types.react).toContain(
-      'export type Props = Base.Props & Base.Slots<ReactNode> & ComponentProps<"div">',
-    )
-    expect(types.svelte).toContain('import type { Snippet } from "svelte"')
-    expect(types.svelte).toContain(
-      'export type Props = Base.Props & Base.Slots<Snippet> & SvelteHTMLElements["div"]',
-    )
-    expect(types.vue).toContain('import type { VNode } from "vue"')
-    expect(types.vue).toContain(
-      "export type Slots = { end?: (() => VNode[]) | undefined } & DefaultSlots",
-    )
-  })
-
-  test("an Events type adds on<Event> in React and Solid, on<event> in Svelte and an Emits type in Vue", () => {
-    const types = typesOf(
-      {
-        astro: simple,
-        base: `${base}\nexport type Events = {\n  close: CustomEvent<number>\n}\n`,
-      },
-      { Sample: { slots: ["default"] } },
-    )
-    expect(types.react).toContain(
-      'export type Props = Base.Props & { onClose?: ((event: Base.Events["close"]) => void) | undefined } & ComponentProps<"div">',
-    )
-    expect(types.solid).toContain(
-      'export type Props = Base.Props & { onClose?: JSX.EventHandlerUnion<HTMLElementTagNameMap["div"], Base.Events["close"]> | undefined } & ComponentProps<"div">',
-    )
-    expect(types.solid).toContain(
-      'import type { ComponentProps, JSX } from "@solidjs/web"',
-    )
-    expect(types.svelte).toContain(
-      'export type Props = Base.Props & { onclose?: ((event: Base.Events["close"]) => void) | undefined } & SvelteHTMLElements["div"]',
-    )
-    expect(types.vue).toContain(
-      'import type {\n  Events as BaseEvents,\n  Props as BaseProps,\n} from "./types"',
-    )
-    expect(types.vue).toContain(
-      'export type Props = BaseProps\n\nexport type Emits = { close: [event: BaseEvents["close"]] }\n\nexport type Slots = DefaultSlots\n',
-    )
-  })
-
-  test("a custom element root leaves out its own typing of a component event", () => {
-    const { solid, svelte } = typesOf(
-      {
-        astro: simple,
-        base: `${base}\nexport type Events = {\n  close: Event\n}\n`,
-      },
-      { Sample: { elementTag: "opui-sample", slots: ["default"] } },
-    )
-    expect(svelte).toContain(
-      'export type Props = Base.Props & { onclose?: ((event: Base.Events["close"]) => void) | undefined } & Omit<SvelteHTMLElements["opui-sample"], "onclose">',
-    )
-    expect(solid).toContain(
-      'export type Props = Base.Props & { onClose?: JSX.EventHandlerUnion<HTMLElement, Base.Events["close"]> | undefined } & Omit<ComponentProps<"opui-sample">, "onClose">',
-    )
-  })
-
-  test.each([
-    [
-      { astro: simple, base },
-      { Sample: { slots: ["default", "end-text"] } },
-      "the slot end-text of Sample, which types.ts has no Slots type for",
-    ],
-    [
-      {
-        astro: simple,
-        base: `${base}\nexport type Events = {\n  valueChange: Event\n}\n`,
-      },
-      { Sample: { slots: ["default"] } },
-      "the event valueChange in Events",
-    ],
-    [
-      {
-        astro: simple,
-        base: `${base}\nexport type OtherEvents = {\n  close: Event\n}\n`,
-      },
-      { Sample: { slots: ["default"] } },
-      "the type OtherEvents, which names no props type in types.astro.ts",
-    ],
-    [
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = HTMLAttributes<"div">\n',
-        base: `${base}\nexport type Events = {\n  close: Event\n}\n`,
-      },
-      { Sample: { slots: ["default"] } },
-      "the type Props, which has Events but no Base.Props to join them to",
-    ],
-    [
-      {
-        astro: simple,
-        base: `${base}\nexport type Slots<S> = { variant?: S }\n`,
-      },
-      { Sample: { slots: ["default", "variant"] } },
-      "a prop and a slot both named variant",
-    ],
-    [
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & Extra & HTMLAttributes<"div">\n',
-        base,
-      },
-      { Sample: { slots: ["default"] } },
-      "the type Props, whose part Extra has no Vue form",
-    ],
-    [
-      {
-        astro: simple,
-        base: `${base}\nexport type Slots<S> = { endText?: S }\n`,
-      },
-      { Sample: { slots: ["default"] } },
-      "the slot endText, whose Vue name is kebab-case",
-    ],
-    [
-      {
-        astro: simple,
-        base: 'export type Props<Link> = {\n  as?: "a" | Link\n}\n',
-      },
-      { Sample: { slots: ["default"] } },
-      "the type parameter Link of Props without the default never",
-    ],
-    [
-      {
-        astro:
-          'import type * as Base from "./types"\nimport type { HTMLAttributes } from "astro/types"\n\nexport type Props = Base.Props & Omit<HTMLAttributes<"fieldset"> & HTMLAttributes<"meter">, keyof Base.Props>\n',
-        base,
-      },
-      { Sample: { slots: ["default"] } },
-      "the type Props, which joins the attributes of fieldset and meter with &",
-    ],
-  ])("rejects %j", (files, components, reason) => {
-    expect(() => typesOf(files, components)).toThrow(reason)
-  })
-})
-
 describe("model kinds", () => {
   const SHAPE = [
     "attributes",
@@ -3111,6 +2313,7 @@ describe("model kinds", () => {
               ),
               ...before,
               ...after,
+              shape.model?.value,
             ]).imports as Import[]
           ).map(({ module, name }) => `${name} from ${module}`),
         ),
@@ -3125,7 +2328,14 @@ describe("model kinds", () => {
       ...Object.fromEntries(
         Object.entries(contract).filter(([, values]) => values.length > 0),
       ),
-      ...(shape.model ? { model: shape.model } : {}),
+      ...(shape.model
+        ? {
+            model: {
+              ...shape.model,
+              ...(shape.model.value ? { value: shape.model.value.code } : {}),
+            },
+          }
+        : {}),
       ...(props.length ? { props: Object.fromEntries(props) } : {}),
     }
   }
@@ -3159,8 +2369,12 @@ describe("model kinds", () => {
       },
       vue: {
         attributes: ["<input> bound if bound"],
-        declares: ["bound", "model", "props"],
-        imports: ["useBound from ../vue", "useModel from vue"],
+        declares: ["bound", "model"],
+        imports: [
+          "CheckboxValue from ../vue",
+          "useBound from ../vue",
+          "useModel from vue",
+        ],
         model: {
           multiple: false,
           type: "CheckboxModel",
@@ -3205,7 +2419,7 @@ describe("model kinds", () => {
         attributes: [
           "<input> bound if group?.bound, bound if bound, checked 0, rename checked",
         ],
-        declares: ["bound", "model", "props"],
+        declares: ["bound", "model"],
         imports: [
           "DEV from ../dev",
           "useBound from ../vue",
@@ -3229,8 +2443,12 @@ describe("model kinds", () => {
       },
       vue: {
         attributes: ["<CheckboxInput> bound if bound"],
-        declares: ["bound", "model", "props"],
-        imports: ["useBound from ../vue", "useModel from vue"],
+        declares: ["bound", "model"],
+        imports: [
+          "CheckboxValue from ../vue",
+          "useBound from ../vue",
+          "useModel from vue",
+        ],
         model: {
           multiple: false,
           type: "CheckboxModel",
@@ -3249,6 +2467,7 @@ describe("model kinds", () => {
         props: {
           added: ["defaultValue", "onValueChange"],
           initial: ["value as defaultValue"],
+          named: ["multiple"],
         },
         script: ["1 before"],
       },
@@ -3265,7 +2484,7 @@ describe("model kinds", () => {
       svelte: {
         context: ["change as written", "groupName", "inputType", "value"],
         imports: ["selectionOf from ./selection"],
-        props: { bound: ["value"] },
+        props: { bound: ["value"], named: ["multiple"] },
       },
       vue: {
         attributes: ["<div> end 1"],
@@ -3275,7 +2494,7 @@ describe("model kinds", () => {
           "inputType",
           "value as written",
         ],
-        declares: ["bound", "change", "model", "props"],
+        declares: ["bound", "change", "model"],
         imports: [
           "selectionOf from ./selection",
           "useBound from ../vue",
@@ -3377,8 +2596,12 @@ describe("model kinds", () => {
       },
       vue: {
         attributes: ["<input> bound if bound"],
-        declares: ["bound", "model", "props"],
-        imports: ["useBound from ../vue", "useModel from vue"],
+        declares: ["bound", "model"],
+        imports: [
+          "RadioValue from ../vue",
+          "useBound from ../vue",
+          "useModel from vue",
+        ],
         model: {
           multiple: false,
           type: "RadioModel",
@@ -3416,7 +2639,7 @@ describe("model kinds", () => {
           "<input> bound if bound, checked 0",
           "<input> bound if bound, checked 0",
         ],
-        declares: ["bound", "model", "modelValue", "props"],
+        declares: ["bound", "model", "modelValue"],
         imports: [
           "computed from vue",
           "useBound from ../vue",
@@ -3453,6 +2676,7 @@ describe("model kinds", () => {
           "bound",
           "dropped",
           "initial",
+          "named",
           "unset",
         ])
         expect(Object.keys(shape.script(port.rewrite)).toSorted()).toEqual([
@@ -3570,14 +2794,125 @@ describe("model kinds", () => {
   })
 })
 
+describe("the outcome of a component", () => {
+  const five = [".react.tsx", ".solid.tsx", ".svelte", ".vue", ".njk"].map(
+    (extension) => sampleFile().replace(".astro", extension),
+  )
+  const types = readTypes("Sample", {
+    astro:
+      'import type * as Base from "./types"\n\nexport type Props = Base.Props & { class?: string }\n',
+    base: "export type Props = {\n  count?: number\n}\n",
+  })
+  const compileSample = (body: string, script = "") =>
+    compileComponent(astro(body, script), sampleFile(), { types })
+
+  test("holds the code of five targets, whose macro reads the types it is given", async () => {
+    const { macro, outputs, refused } = await compileSample(
+      '<div class:list={["ui-sample", className]} {...rest} />',
+    )
+    expect([...refused]).toEqual([])
+    expect([...outputs.keys()]).toEqual(five)
+    expect(macro?.meta.attributes).toEqual(["class", "count"])
+    expect(outputs.get(five[4])).toBe(macro?.template)
+  })
+
+  test("is one refusal for all five when the compiler can't read the component", async () => {
+    const { component, macro, outputs, refused } = await compileSample(
+      '<div onclick="go()" {...rest} />',
+    )
+    expect([component, macro]).toEqual([undefined, undefined])
+    expect([...outputs]).toEqual([])
+    expect([...refused.keys()]).toEqual(five)
+    expect(new Set(refused.values()).size).toBe(1)
+  })
+
+  test.each([
+    {
+      body: '<div {...rest} id={rest.id ?? "sample"} />',
+      code: "BC503",
+      target: ".vue",
+    },
+    {
+      body: "<div {...rest}>{count}</div>",
+      code: "BC701",
+      script: "\nconst count = Math.max(1, 2)\n",
+      target: ".njk",
+    },
+  ])(
+    "is a refusal for $target alone when only it refuses",
+    async ({ body, code, script, target }) => {
+      const { outputs, refused } = await compileSample(body, script)
+      const file = sampleFile().replace(".astro", target)
+      expect([...refused.keys()]).toEqual([file])
+      expect(refused.get(file)).toMatchObject({ code })
+      expect([...outputs.keys()]).toEqual(five.filter((name) => name !== file))
+    },
+  )
+
+  test("is never a crash, which stops the build and names the files", async () => {
+    const crash = compileComponent(astro("<div {...rest} />"), sampleFile(), {
+      types: {} as typeof types,
+    })
+    await expect(crash).rejects.toThrow(
+      `The compiler crashed on ${five.join(", ")}`,
+    )
+    await expect(crash).rejects.toMatchObject({ cause: expect.any(TypeError) })
+  })
+})
+
+describe("the ledger", () => {
+  const file = (name: string) => `packages/opui/components/Sample/${name}`
+  const refusal = (what: string) =>
+    unsupported("BC202", file("Sample.astro"), what)
+  const outcomes = {
+    outputs: new Map([
+      [file("Sample.react.tsx"), "react"],
+      [file("Sample.solid.tsx"), "solid"],
+    ]),
+    refused: new Map([
+      [file("Sample.svelte"), refusal("a construct")],
+      [file("Sample.vue"), refusal("a construct")],
+    ]),
+  }
+
+  test("reports a refusal once, until it lists every file refused with it", () => {
+    const { message } = refusal("a construct")
+    const listed = (handWritten: Record<string, unknown>) => {
+      const { problems, skipped } = withLedger(
+        outcomes,
+        handWritten,
+        () => true,
+      )
+      return { problems, skipped }
+    }
+    expect(listed({})).toEqual({ problems: [message], skipped: [] })
+    expect(listed({ "Sample/Sample.vue": "r" })).toEqual({
+      problems: [message],
+      skipped: [],
+    })
+    expect(
+      listed({ "Sample/Sample.svelte": "r", "Sample/Sample.vue": "r" }),
+    ).toEqual({ problems: [], skipped: [message] })
+  })
+
+  test("keeps the compiler off a file it lists", () => {
+    const { outputs } = withLedger(
+      outcomes,
+      { "Sample/Sample.react.tsx": "r" },
+      () => true,
+    )
+    expect([...outputs.keys()]).toEqual([file("Sample.solid.tsx")])
+  })
+})
+
 describe("the compiled components", () => {
-  let all: Awaited<ReturnType<typeof generate>>
-  let unledgered: Awaited<ReturnType<typeof generate>>
+  let compiled: Awaited<ReturnType<typeof compileAll>>
+  let all: ReturnType<typeof withLedger>
   const handWritten = load("scripts/hand-written-components.json")
 
   beforeAll(async () => {
-    all = await generate()
-    unledgered = await generate({ handWritten: {} })
+    compiled = await compileAll()
+    all = withLedger(compiled, handWritten, existsSync)
   }, 300_000)
 
   const read = (file: string) =>
@@ -3597,30 +2932,15 @@ describe("the compiled components", () => {
   })
 
   test("the ledger is sorted, names files that exist and only files the compiler refuses or that differ from its output", () => {
+    expect(handWrittenProblems(handWritten, existsSync)).toEqual([])
     expect(
-      handWrittenProblems(handWritten, (file: string) => existsSync(file)),
-    ).toEqual([])
-    const refused = new Set(
-      unledgered.problems.flatMap((problem) => {
-        const match =
-          /^packages\/opui\/components\/([^/]+)\/([^ ]+) uses /.exec(problem)
-        if (!match) return []
-        const [, folder, file] = match
-        return file === "types.astro.ts"
-          ? Object.values(TYPE_FILES).map((typeFile) => `${folder}/${typeFile}`)
-          : Object.values(PORTS).map(
-              (extension) => `${folder}/${file.replace(/\.astro$/, extension)}`,
-            )
+      stale("scripts/hand-written-components.json", (name: string) => {
+        const file = `packages/opui/components/${name}`
+        return (
+          compiled.refused.has(file) ||
+          compiled.outputs.get(file) !== read(file)
+        )
       }),
-    )
-    expect(
-      stale(
-        "scripts/hand-written-components.json",
-        (file: string) =>
-          refused.has(file) ||
-          unledgered.outputs.get(`packages/opui/components/${file}`) !==
-            read(`packages/opui/components/${file}`),
-      ),
     ).toEqual([])
   })
 
@@ -3630,6 +2950,9 @@ describe("the compiled components", () => {
     ).toEqual(["scripts/hand-written-components.json is not sorted"])
     expect(handWrittenProblems({ "a/Gone.vue": "r" }, () => false)).toEqual([
       "scripts/hand-written-components.json names a/Gone.vue, which doesn't exist",
+    ])
+    expect(handWrittenProblems({ "a/A.njk": "r" }, () => true)).toEqual([
+      "scripts/hand-written-components.json names a/A.njk, but a macro can't be written by hand: packages/opui/nunjucks/macros.ts ships the compiled ones. Support the construct in scripts/component-nunjucks.ts",
     ])
   })
 
@@ -3676,7 +2999,7 @@ describe("the compiled components", () => {
     for (const file of sources) {
       const source = readFileSync(file, "utf8")
       for (const printWidth of [40, 200]) {
-        const { outputs } = await compileComponent(
+        const { outputs } = await compilePorts(
           await formatCode(source, file, { printWidth }),
           file,
         )
@@ -3690,27 +3013,4 @@ describe("the compiled components", () => {
       }
     }
   }, 300_000)
-})
-
-test.each([
-  ['["ui-sample", className]', false],
-  ['[hideLabel ? "ui-sr-only" : "ui-label"]', false],
-  ["[`ui-${size}`, className]", false],
-  ["[className]", true],
-  ['[total && "ui-total", className]', true],
-  ['[{ "ui-numeric": numeric }, className]', true],
-  ["[color && `ui-${color}`]", true],
-  ["$attrs.class", true],
-])("a class list %s may be empty: %s", (code, empty) => {
-  expect(classMayBeEmpty(code)).toBe(empty)
-})
-
-test("the meaning of a component on disk is read once for its ports and its Nunjucks macro", async () => {
-  const file = "packages/opui/components/Button/Button.astro"
-  const source = readFileSync(file, "utf8")
-  const meaning = meaningOf(source, file)
-  expect(meaningOf(source, file)).toBe(meaning)
-  expect(meaningOf(source, file, { api: undefined })).not.toBe(meaning)
-  const { component } = await compileComponent(source, file)
-  expect(component.tree).toBe((await meaning).tree)
 })

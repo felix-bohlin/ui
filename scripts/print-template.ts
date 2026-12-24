@@ -12,12 +12,8 @@ import {
   type Part,
   uses,
 } from "./component-fragment.ts"
-import {
-  isBlank,
-  PRESERVED_TAGS,
-  sourceFileOf,
-  unwrap,
-} from "./component-shared.ts"
+import { isBlank, PRESERVED_TAGS, unwrap } from "./component-shared.ts"
+import { expressionOf } from "./component-values.ts"
 import { attributeText, markupAttribute } from "./example-encoders.ts"
 import {
   atEdge,
@@ -242,6 +238,7 @@ type Hooks<Scope> = {
   plainTag?(tag: string): boolean
   rendered?(node: TextNode): readonly TextPart[]
   rewrite?(source: string, scope: Scope): Part
+  slotName?(name: string): string
   tag?(node: ElementNode, scope: Scope): Part
 }
 
@@ -298,8 +295,7 @@ const truthyNames = (test: string) => {
       names.push(inner.text)
     }
   }
-  const [statement] = sourceFileOf(`(${test})`, "test.ts").statements
-  if (ts.isExpressionStatement(statement)) visit(statement.expression)
+  visit(expressionOf(test))
   return names
 }
 
@@ -324,6 +320,7 @@ export const templatePrinter = <Scope>(
     plainTag = () => false,
     rendered,
     rewrite = (source) => source,
+    slotName = slotProp,
     tag = (node) => node.tag,
   }: Hooks<Scope> = {},
 ) => {
@@ -382,7 +379,7 @@ export const templatePrinter = <Scope>(
   }
   const slot = (node: SlotNode, context: Context<Scope>, clause?: Part) => {
     if (!vue) {
-      const name = slotProp(node.name)
+      const name = slotName(node.name)
       if (node.fallback.length === 0) {
         return svelteRender(name, { optional: !context.guards.has(name) })
       }

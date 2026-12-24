@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs"
-import { readdir, readFile } from "node:fs/promises"
+import { readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { parse } from "@astrojs/compiler"
 import type {
@@ -13,32 +13,27 @@ import {
   BOOLEAN_ATTRIBUTES,
   BOOLEAN_WHEN_BOOLEAN,
 } from "../packages/opui/nunjucks/attributes.ts"
+import { slotProp } from "../src/component-api/frameworks.ts"
 import type { ComponentApi } from "../src/component-api/types.ts"
-import { allValues, analyse } from "./component-analysis.ts"
+import { allValues } from "./component-analysis.ts"
 import { type Ids, rewriteExpression } from "./component-emit.ts"
-import { shapeWhitespace } from "./component-layout.ts"
 import {
-  bindingOf,
-  isCheckedAttribute,
-  type Item,
-  type ModelApi,
-  recognizeModel,
-} from "./component-models.ts"
+  importedNames,
+  type SourceImport,
+  withoutImport,
+} from "./component-imports.ts"
+import { shapeWhitespace } from "./component-layout.ts"
+import type { ModelApi } from "./component-models.ts"
+import { freeName, topNames } from "./component-names.ts"
 import {
   at,
-  byName,
   capitalize,
   childLists,
   containsKind,
   elementsIn,
-  expressionIn,
-  folderOf,
-  identifiersIn,
   isBlank,
-  parenthesized,
   positionOf,
   root,
-  sourceFileOf,
   spreads,
   unsupported,
   unwrap,
@@ -47,8 +42,22 @@ import type {
   ComponentRef,
   Position,
   TreeAttribute,
+  TreeElement,
   TreeNode,
 } from "./component-tree.ts"
+import {
+  expressionIn,
+  expressionOf,
+  expressionSourceOf,
+  freeNamesIn,
+  identifiersIn,
+  isNothing,
+  isReference,
+  sourceOf,
+  tagsIn,
+  valueSourceOf,
+  withNames,
+} from "./component-values.ts"
 import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "./html-tokens.ts"
 import { attributeNode } from "./markup-nodes.ts"
 
@@ -80,11 +89,8 @@ export type Frontmatter = {
   components: ComponentRef[]
   contexts: ComponentRef[]
   derived: Derived[]
-  helpers: string[]
-  idBases: [factory: string, name: string][]
-  idPrefixes: string[]
-  imports: string[]
-  optionalTags: (OptionalTag & { name: string })[]
+  ids: Ids
+  imports: SourceImport[]
   props: Prop[]
   propsType: string
   provide?: Provide
@@ -92,6 +98,19 @@ export type Frontmatter = {
   rest?: string
   trimmedSlots: { local: string; slot: string }[]
   warnings: { block?: boolean; code: string }[]
+}
+
+export type SourceComponent = Frontmatter & {
+  chosenRest: boolean
+  file: string
+  multiRoot: boolean
+  restOnRoot: boolean
+  rootElements: TreeElement[]
+  scripts: string[]
+  slots: string[]
+  tree: TreeNode[]
+  uid: boolean
+  variableTags: string[]
 }
 
 type Context = {
@@ -139,9 +158,6 @@ export const loadApis = async () => {
   return apiIndex
 }
 
-export const apiOf = async (folder: string, name: string) =>
-  (await loadApis()).get(`${folder}/${name}`)
-
 const MARKUP = "__markup"
 
 const HELPER_MODULES = new Set(["../dev", "../id", "../style", "../tag"])
@@ -151,11 +167,10 @@ const CONTEXT_MODULE = /^(?:\.\.\/([^/]+)|\.)\/context\.astro$/
 const SLOT_RENDER = /^Astro\.slots\.render\("([^"]+)"\)$/
 
 const ID_BASE = "base"
+
 const ID_FACTORIES = new Set(["createId", "createIds"])
 
 const BROWSER_FILLED = new Set(["selectedcontent"])
-
-const STATIC_TAG = /^"([a-z][a-z0-9-]*)"$/
 
 const idFactoryOf = (initializer: ts.Expression, sourceFile: ts.SourceFile) => {
   if (
@@ -177,31 +192,22 @@ const idFactoryOf = (initializer: ts.Expression, sourceFile: ts.SourceFile) => {
     : undefined
 }
 
-const withoutIdFactories = (line: string) => {
-  const match = /^import \{([^}]*)\} from "\.\.\/id"$/.exec(line)
-  if (!match) return line
-  const names = match[1]
-    .split(",")
-    .map((name) => name.trim())
-    .filter((name) => name && !ID_FACTORIES.has(name))
-  return names.length ? `import { ${names.join(", ")} } from "../id"` : ""
-}
-
 const readFrontmatter = (code: string, file: string) => {
-  const sourceFile = sourceFileOf(code)
+  const sourceFile = sourceOf(code)
+  const bases = new Map<string, string>()
+  const optionalTags = new Map<string, OptionalTag>()
+  const prefixes = new Set<string>()
+  let idBase: Derived | undefined
   const result: Frontmatter = {
     components: [],
     contexts: [],
     derived: [],
-    helpers: [],
-    idBases: [],
-    idPrefixes: [],
+    ids: { bases, prefixes },
     imports: [],
     props: [],
     propsType: "",
     provide: undefined,
     reads: [],
-    optionalTags: [],
     rest: undefined,
     trimmedSlots: [],
     warnings: [],
@@ -329,10 +335,19 @@ const readFrontmatter = (code: string, file: string) => {
             devFunctions.add(element.name.text)
           }
         }
-        if (specifier === "../tag") {
-          result.helpers.push(...named.map((element) => element.name.text))
-        }
-        result.imports.push(statement.getText(sourceFile))
+        result.imports.push({
+          module: specifier,
+          names: [
+            ...(clause!.name
+              ? [{ local: clause!.name.text, name: "default" }]
+              : []),
+            ...named.map((element) => ({
+              local: element.name.text,
+              name: (element.propertyName ?? element.name).text,
+              ...((clause!.isTypeOnly || element.isTypeOnly) && { type: true }),
+            })),
+          ],
+        })
         continue
       }
       throw unsupported("BC101", here, `the import of ${specifier}`)
@@ -427,22 +442,23 @@ const readFrontmatter = (code: string, file: string) => {
       }
       const factory = initializer && idFactoryOf(initializer, sourceFile)
       if (factory?.kind === "prefix") {
-        result.idPrefixes.push(name)
+        prefixes.add(name)
         continue
       }
       if (factory?.kind === "base") {
-        if (result.idBases.length > 0) {
+        if (bases.size > 0) {
           throw unsupported("BC106", here, `a second createIds in \`${text}\``)
         }
-        result.idBases.push([name, ID_BASE])
+        bases.set(name, ID_BASE)
         const fallback = `\`${factory.prefix}-\${Astro.locals}\``
-        result.derived.push({
+        idBase = {
           code: factory.id
             ? `${/^[\w$.?]+$/.test(factory.id) ? factory.id : `(${factory.id})`} || ${fallback}`
             : fallback,
           fn: false,
           name: ID_BASE,
-        })
+        }
+        result.derived.push(idBase)
         continue
       }
       if (
@@ -466,10 +482,7 @@ const readFrontmatter = (code: string, file: string) => {
       }
       const optionalTag = initializer && optionalTagOf(initializer)
       if (optionalTag) {
-        result.optionalTags.push({
-          name,
-          ...optionalTag,
-        })
+        optionalTags.set(name, optionalTag)
         continue
       }
       if (
@@ -580,35 +593,63 @@ const readFrontmatter = (code: string, file: string) => {
   if (result.props.length === 0 && !result.rest) {
     throw unsupported("BC105", file, "no Astro.props destructuring")
   }
-  const [idBase] = result.idBases
-  const baseAlias =
-    idBase &&
-    result.derived.find(
-      ({ code, fn }) => !fn && code.replace(/\s/g, "") === `${idBase[0]}()`,
+  const [idFactory] = bases.keys()
+  if (idFactory !== undefined && idBase) {
+    const alias = result.derived.find(
+      ({ code, fn }) => !fn && code.replace(/\s/g, "") === `${idFactory}()`,
     )
-  if (baseAlias) {
-    result.idBases = [[idBase[0], baseAlias.name]]
+    const others = result.derived.filter(
+      (entry) => entry !== alias && entry !== idBase,
+    )
+    const taken = new Set(topNames({ ...result, derived: others }))
+    const base =
+      alias?.name ?? freeName([ID_BASE, "idBase"], (name) => !taken.has(name))
+    bases.set(idFactory, base)
     result.derived = result.derived.flatMap((entry) =>
-      entry === baseAlias
+      entry === alias
         ? []
-        : entry.name === ID_BASE
-          ? [{ ...entry, name: baseAlias.name }]
-          : [entry],
+        : [entry === idBase ? { ...entry, name: base } : entry],
     )
+    if (!alias) result.ids = { bases, generated: base, prefixes }
   }
-  if (
-    result.idBases.length > 0 &&
-    [
-      ...result.props.map(({ local }) => local),
-      ...result.derived.map(({ name }) => name),
-    ].filter((name) => name === ID_BASE).length > 1
-  ) {
-    throw unsupported("BC106", file, `a \`${ID_BASE}\` next to createIds`)
-  }
-  result.imports = result.imports
-    .map((line) => withoutIdFactories(line))
-    .filter(Boolean)
-  return result
+  result.imports = withoutImport(result.imports, "../id", [...ID_FACTORIES])
+  result.props = result.props.map((entry) => ({
+    ...entry,
+    default:
+      entry.default === undefined
+        ? undefined
+        : withPlainConsts(entry.default, result, (name) =>
+            unsupported(
+              "BC113",
+              at(file, entry.position),
+              `the default of the prop ${entry.prop}, which reads \`${name}\``,
+              "read it in a const after the destructuring",
+            ),
+          ),
+  }))
+  return { frontmatter: result, optionalTags }
+}
+
+const withPlainConsts = (
+  code: string,
+  frontmatter: Frontmatter,
+  refusal: (name: string) => Error,
+): string => {
+  const { components, derived, ids, imports } = frontmatter
+  const imported = new Set([
+    ...importedNames(imports),
+    ...components.map(({ local }) => local),
+  ])
+  const own = new Set([...topNames(frontmatter), ...ids.bases.keys()])
+  const consts = [...freeNamesIn(code)].flatMap((name) => {
+    if (!own.has(name) || imported.has(name)) return []
+    const entry = derived.find((known) => known.name === name)
+    if (!entry || entry.fn || name === ids.generated) throw refusal(name)
+    if (freeNamesIn(entry.code).has("Astro")) throw refusal(name)
+    const value = withPlainConsts(entry.code, frontmatter, refusal)
+    return [[name, `(${value})`] as const]
+  })
+  return withNames(code, new Map(consts))
 }
 
 const uncast = (node: ts.Expression) => {
@@ -644,23 +685,16 @@ const WRITTEN_AS_TEXT = new Set(
 )
 
 const isOn = (code: string) => {
-  const node = parenthesized(code, "boolean.ts")
-  const empty = (branch: ts.Expression) => {
-    const inner = unwrap(branch)
-    return (
-      inner.kind === ts.SyntaxKind.NullKeyword ||
-      (ts.isIdentifier(inner) && inner.text === "undefined")
-    )
-  }
+  const node = expressionOf(code)
   return (
     node.kind === ts.SyntaxKind.TrueKeyword ||
     ts.isStringLiteral(node) ||
-    empty(node) ||
+    isNothing(node) ||
     (ts.isConditionalExpression(node) &&
-      (empty(node.whenTrue) || empty(node.whenFalse))) ||
+      (isNothing(node.whenTrue) || isNothing(node.whenFalse))) ||
     (ts.isBinaryExpression(node) &&
       node.operatorToken.kind === ts.SyntaxKind.BarBarToken &&
-      empty(node.right))
+      isNothing(node.right))
   )
 }
 
@@ -670,8 +704,7 @@ const attributeOf = (
   element = false,
 ): TreeAttribute => {
   if (item.kind === "spread") {
-    const sourceFile = sourceFileOf(`(${item.name})`, "spread.ts")
-    const written = unwrap(expressionIn(sourceFile)!)
+    const written = expressionOf(item.name)
     const filtered =
       ts.isCallExpression(written) &&
       ts.isIdentifier(written.expression) &&
@@ -684,16 +717,14 @@ const attributeOf = (
         ? unwrap(expression.expression)
         : expression
     const castTag = ts.isAsExpression(expression)
-      ? /^HTMLAttributes<"([\w-]+)">$/.exec(
-          expression.type.getText(sourceFile),
-        )?.[1]
+      ? /^HTMLAttributes<"([\w-]+)">$/.exec(expression.type.getText())?.[1]
       : undefined
     const chosen = chosenSpread(expression)
     if (chosen) {
       return {
         ...(castTag && { cast: castTag }),
         code: chosen.spread.text,
-        condition: chosen.condition.getText(sourceFile),
+        condition: chosen.condition.getText(),
         ...(filtered && { defined: true }),
         kind: "spread",
         negated: chosen.negated,
@@ -701,7 +732,7 @@ const attributeOf = (
     }
     return {
       ...(castTag && { cast: castTag }),
-      code: cast.getText(sourceFile),
+      code: cast.getText(),
       ...(filtered && { defined: true }),
       kind: "spread",
     }
@@ -779,16 +810,9 @@ const expressionNode = (node: ExpressionNode, context: Context): TreeNode[] => {
     })
     .join("")
     .trim()
-  const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
-  const [statement] = sourceFile.statements
-  const { parseDiagnostics } = sourceFile as ts.SourceFile & {
-    parseDiagnostics: readonly ts.Diagnostic[]
-  }
-  if (
-    parseDiagnostics.length > 0 ||
-    sourceFile.statements.length !== 1 ||
-    !ts.isExpressionStatement(statement)
-  ) {
+  const sourceFile = expressionSourceOf(code)
+  const written = expressionIn(sourceFile)
+  if (sourceFile.parseDiagnostics.length > 0 || !written) {
     throw unsupported(
       "BC202",
       at(context.file, startOf(node, context)),
@@ -857,7 +881,7 @@ const expressionNode = (node: ExpressionNode, context: Context): TreeNode[] => {
       ? []
       : [{ code: text, type: "expression" }]
   }
-  const expression = unwrap(statement.expression)
+  const expression = unwrap(written)
   const mapped =
     ts.isCallExpression(expression) &&
     ts.isPropertyAccessExpression(expression.expression) &&
@@ -1015,13 +1039,8 @@ const slotOfHtml = (value: string, context: Context): TreeNode | undefined => {
       type: "slot",
     }
   }
-  const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
-  const [statement] = sourceFile.statements
-  const expression =
-    statement && ts.isExpressionStatement(statement)
-      ? unwrap(statement.expression)
-      : undefined
-  if (expression && ts.isConditionalExpression(expression)) {
+  const expression = expressionOf(code)
+  if (ts.isConditionalExpression(expression)) {
     const isEmpty = (node: ts.Expression) => {
       const inner = unwrap(node)
       return ts.isStringLiteral(inner) && inner.text === ""
@@ -1030,10 +1049,10 @@ const slotOfHtml = (value: string, context: Context): TreeNode | undefined => {
     const shown = branches.find((branch) => !isEmpty(branch))
     const slot =
       shown && branches.some(isEmpty)
-        ? slotOfHtml(unwrap(shown).getText(sourceFile), context)
+        ? slotOfHtml(unwrap(shown).getText(), context)
         : undefined
     if (slot?.type === "slot") {
-      const condition = expression.condition.getText(sourceFile)
+      const condition = expression.condition.getText()
       return {
         consequent: [slot],
         test: shown === expression.whenTrue ? condition : `!(${condition})`,
@@ -1217,35 +1236,27 @@ const nodeTree = (node: AstroNode, context: Context): TreeNode[] => {
   )
 }
 
-const callsGroupWarning = (code: string) =>
-  containsKind(
-    sourceFileOf(code, "warning.ts"),
-    (node) =>
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === "warnGroupedChecked",
-  )
-
 export const readComponent = async (
   source: string,
   file: string,
-  api?: ModelApi,
-) => {
-  await loadApis()
+  api?: Pick<ModelApi, "options">,
+): Promise<SourceComponent> => {
   const { ast } = await parse(source, { position: true })
   const frontmatterNode = ast.children.find(
     (node) => node.type === "frontmatter",
   )
-  const frontmatter = readFrontmatter(frontmatterNode?.value ?? "", file)
+  const { frontmatter, optionalTags } = readFrontmatter(
+    frontmatterNode?.value ?? "",
+    file,
+  )
   const body = ast.children.filter((node) => node.type !== "frontmatter")
   const isScript = (node: AstroNode): node is ScriptNode =>
     node.type === "element" && node.name === "script"
   const scripts = body.filter(isScript).flatMap((node) => {
-    const { statements } = sourceFileOf(
+    const { statements } = sourceOf(
       node.children
         .map((child) => ("value" in child ? child.value : ""))
         .join(""),
-      "script.ts",
     )
     const imports = statements.filter(ts.isImportDeclaration)
     if (
@@ -1266,8 +1277,8 @@ export const readComponent = async (
   })
   const staticTags = new Map(
     frontmatter.derived.flatMap(({ code, name }) => {
-      const tag = STATIC_TAG.exec(code.trim())?.[1]
-      return tag ? [[name, tag] as const] : []
+      const { names, open } = tagsIn(code)
+      return names.length === 1 && !open ? [[name, names[0]] as const] : []
     }),
   )
   const keyedProps = new Map(
@@ -1301,9 +1312,7 @@ export const readComponent = async (
       ...frontmatter.props.map(({ local }) => local),
       ...frontmatter.derived.map(({ name }) => name),
     ]),
-    optionalTags: new Map(
-      frontmatter.optionalTags.map((entry) => [entry.name, entry]),
-    ),
+    optionalTags,
     provide: frontmatter.provide,
     source,
     staticTags,
@@ -1330,6 +1339,17 @@ export const readComponent = async (
   visit(tree)
   for (const { slot } of frontmatter.trimmedSlots) {
     if (!slots.includes(slot)) slots.push(slot)
+  }
+  const shared = Object.values(
+    Object.groupBy(slots.toSorted(), (slot) => slotProp(slot)),
+  ).find((names) => names && names.length > 1)
+  if (shared) {
+    throw unsupported(
+      "BC213",
+      file,
+      `the slots ${shared.join(" and ")}, both the prop ${slotProp(shared[0])}`,
+      "give each slot a name of its own in camelCase",
+    )
   }
   const roots = tree.filter((node) => !isBlank(node))
   const [rootNode] = roots
@@ -1395,48 +1415,15 @@ export const readComponent = async (
         .map((node) => node.tag),
     ),
   ]
-  const item = itemOf(file, frontmatter, roots, folderOf(file))
-  const ids = {
-    bases: new Map(frontmatter.idBases),
-    prefixes: new Set(frontmatter.idPrefixes),
-  }
-  const sourceCodes = allValues({ ...frontmatter, tree: roots }).map(
+  const written = allValues({ ...frontmatter, tree: roots })
+  const derived = frontmatter.derived.filter(
+    ({ name }) =>
+      !staticTags.has(name) ||
+      written.some(({ code }) => identifiersIn(code).has(name)),
+  )
+  const codes = allValues({ ...frontmatter, derived, tree: roots }).map(
     ({ code }) => code,
   )
-  const component = analyse({
-    ...frontmatter,
-    derived: frontmatter.derived.filter(
-      ({ name }) =>
-        !staticTags.has(name) ||
-        sourceCodes.some((code) => identifiersIn(code).has(name)),
-    ),
-    file,
-    item,
-    warnings: item
-      ? frontmatter.warnings.filter(({ code }) => !callsGroupWarning(code))
-      : frontmatter.warnings,
-    chosenRest: chosenRest.length > 0,
-    ids,
-    model: recognizeModel({
-      api,
-      apis: apiIndex,
-      file,
-      folder: folderOf(file),
-      frontmatter,
-      item,
-      tree: roots,
-    }),
-    multiRoot,
-    restOnRoot: (rootElements ?? []).some((node) =>
-      spreads(node, frontmatter.rest),
-    ),
-    scripts,
-    rootElements: rootElements ?? [],
-    slots: slots.toSorted(),
-    tree: roots,
-    variableTags,
-  })
-  const codes = allValues(component).map(({ code }) => code)
   const untranslated = codes.find((code) =>
     /\bAstro\.(?!slots\.has\(|locals\b)/.test(code),
   )
@@ -1448,6 +1435,7 @@ export const readComponent = async (
       "read a slot with Astro.slots.has(name), and props from the Astro.props destructuring",
     )
   }
+  const { ids } = frontmatter
   const idProblem = codes
     .map((code) => unloweredIdCall(code, ids))
     .find(Boolean)
@@ -1460,21 +1448,33 @@ export const readComponent = async (
     )
   }
   return {
-    ...component,
+    ...frontmatter,
+    chosenRest: chosenRest.length > 0,
+    derived,
+    file,
+    multiRoot,
+    restOnRoot: (rootElements ?? []).some((node) =>
+      spreads(node, frontmatter.rest),
+    ),
+    rootElements: rootElements ?? [],
+    scripts,
+    slots: slots.toSorted(),
+    tree: roots,
     uid:
       ids.prefixes.size > 0 ||
       codes.some((code) => /\bAstro\.locals\b/.test(code)),
+    variableTags,
   }
 }
 
 const unloweredIdCall = (code: string, { bases, prefixes }: Ids) => {
-  const sourceFile = sourceFileOf(code)
+  const sourceFile = valueSourceOf(code)
   const single = (call: ts.CallExpression) =>
     call.arguments.length === 1 && ts.isStringLiteral(call.arguments[0])
   let problem: string | undefined
   const visit = (node: ts.Node) => {
     if (problem) return
-    if (ts.isIdentifier(node)) {
+    if (isReference(node)) {
       const parent = node.parent
       const callee =
         ts.isCallExpression(parent) && parent.expression === node
@@ -1491,120 +1491,10 @@ const unloweredIdCall = (code: string, { bases, prefixes }: Ids) => {
               single(callee.parent) &&
               idFactoryOf(callee, sourceFile)?.kind === "base"
             : true
-      if (!allowed) problem = (callee?.parent ?? parent).getText(sourceFile)
+      if (!allowed) problem = unwrap(callee?.parent ?? parent).getText()
     }
     ts.forEachChild(node, visit)
   }
   visit(sourceFile)
   return problem
 }
-
-const groupDefaultOf = (
-  file: string,
-  grouped: { code: string; name: string },
-  parent: string,
-) => {
-  const sourceFile = sourceFileOf(`(${grouped.code})`, "grouped.ts")
-  const reads: ts.PropertyAccessExpression[] = []
-  let other: string | undefined
-  const visit = (node: ts.Node) => {
-    if (
-      ts.isPropertyAccessExpression(node) &&
-      node.questionDotToken &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === parent &&
-      node.name.text === "value"
-    ) {
-      reads.push(node)
-      return
-    }
-    if (
-      ts.isIdentifier(node) &&
-      node.text === parent &&
-      !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)
-    ) {
-      let read: ts.Node = node
-      while (
-        (ts.isPropertyAccessExpression(read.parent) ||
-          ts.isElementAccessExpression(read.parent) ||
-          ts.isNonNullExpression(read.parent)) &&
-        read.parent.expression === read
-      ) {
-        read = read.parent
-      }
-      other ??= read.getText(sourceFile)
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(sourceFile)
-  if (other !== undefined || reads.length === 0) {
-    throw unsupported(
-      "BC112",
-      file,
-      `the group read as \`${other ?? parent}\` in \`${grouped.name}\``,
-      `read the group's value as \`${parent}?.value\`, which the compiler turns into \`${parent}?.defaultValue\` for the item's default`,
-    )
-  }
-  return reads.toReversed().reduce((code, read) => {
-    const start = read.getStart(sourceFile) - 1
-    const end = read.getEnd() - 1
-    return `${code.slice(0, start)}${parent}?.defaultValue${code.slice(end)}`
-  }, grouped.code)
-}
-
-const itemOf = (
-  file: string,
-  frontmatter: Frontmatter,
-  tree: readonly TreeNode[],
-  folder: string,
-): Item | undefined => {
-  const read = frontmatter.reads.find((entry) => {
-    const group = entry.context.folder ?? folder
-    return apiIndex?.get(`${group}/${group}`)?.model
-  })
-  if (!read) return undefined
-  const grouped = frontmatter.derived.find(
-    ({ code }) =>
-      /\bisSelected\(/.test(code) && identifiersIn(code).has(read.name),
-  )
-  if (!grouped) return undefined
-  const inputs = elementsIn(tree).filter(
-    (node) =>
-      node.tag === "input" &&
-      spreads(node, frontmatter.rest) &&
-      node.attributes.some((item) => isCheckedAttribute(item)),
-  )
-  if (inputs.length !== 1) return undefined
-  return {
-    checked: frontmatter.props.find(({ prop }) => prop === "checked")?.local,
-    checkedCode: inputs[0].attributes.find((item) => isCheckedAttribute(item))!
-      .code,
-    defaultGrouped: groupDefaultOf(file, grouped, read.name),
-    group: read.context.folder ?? folder,
-    grouped: grouped.name,
-    input: inputs[0],
-    parent: read.name,
-    value: frontmatter.props.find(({ prop }) => prop === "value")?.local,
-  }
-}
-
-let bound: Promise<Map<string, ReturnType<typeof bindingOf>>> | undefined
-
-export const boundComponents = () =>
-  (bound ??= (async () => {
-    const apis = await loadApis()
-    const entries: [string, ReturnType<typeof bindingOf>][] = []
-    for (const api of [...apis.values()].filter(({ model }) => model)) {
-      const file = `packages/opui/components/${api.source}/${api.component}.astro`
-      const component = await readComponent(
-        await readFile(join(root, file), "utf8"),
-        file,
-        api,
-      )
-      entries.push([
-        api.component,
-        bindingOf({ ...component, name: api.component }),
-      ])
-    }
-    return new Map(entries.toSorted(([a], [b]) => byName(a, b)))
-  })())

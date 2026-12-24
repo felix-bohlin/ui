@@ -1,11 +1,10 @@
-import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
+import { staticClasses, tagNamesOf } from "./component-analysis.ts"
+import type { SourceComponent } from "./component-reader.ts"
 import {
   childLists,
   isBlank,
-  parenthesized,
   PRESERVED_TAGS,
-  sourceFileOf,
   staticAttribute,
 } from "./component-shared.ts"
 import type { TreeElement, TreeNode } from "./component-tree.ts"
@@ -16,10 +15,7 @@ import {
   UA_CSS,
 } from "./example-display.ts"
 
-type LayoutReader = {
-  derived: readonly { code: string; name: string }[]
-  props: readonly { default?: string; local: string; prop: string }[]
-}
+type LayoutReader = Pick<SourceComponent, "derived" | "props">
 
 type Compound = Steps[number]["compound"]
 
@@ -44,20 +40,6 @@ const BLOCK_TAGS = new Set(
         : [],
   ),
 )
-
-const staticClasses = (node: TreeElement) => {
-  const list = node.attributes.find((item) => item.kind === "class")
-  if (list) {
-    const expression = parenthesized(list.code, "class.ts")
-    const items = ts.isArrayLiteralExpression(expression)
-      ? expression.elements
-      : [expression]
-    return items.flatMap((item) =>
-      ts.isStringLiteral(item) ? item.text.split(/\s+/).filter(Boolean) : [],
-    )
-  }
-  return (staticAttribute(node, "class") ?? "").split(/\s+/).filter(Boolean)
-}
 
 let inlineRules: ReturnType<typeof baseCssRules> | undefined
 
@@ -170,21 +152,8 @@ function holds(
   })
 }
 
-const tagsOf = (node: TreeElement, component: LayoutReader) => {
-  if (node.component) return []
-  if (!node.variable) return [node.tag]
-  const code =
-    component.props.find(({ local }) => local === node.tag)?.default ??
-    component.derived.find(({ name }) => name === node.tag)?.code
-  if (!code) return []
-  const tags: string[] = []
-  const visit = (child: ts.Node) => {
-    if (ts.isStringLiteral(child)) tags.push(child.text)
-    ts.forEachChild(child, visit)
-  }
-  visit(sourceFileOf(`(${code})`, "tag.ts"))
-  return tags
-}
+const tagsOf = (node: TreeElement, component: LayoutReader) =>
+  node.component ? [] : tagNamesOf(component, node)
 
 const isBlock = (tags: readonly string[]) =>
   tags.length > 0 && tags.every((tag) => BLOCK_TAGS.has(tag))

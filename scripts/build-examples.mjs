@@ -14,7 +14,7 @@ import {
   nunjucksText,
   nunjucksValue,
 } from "./component-nunjucks-expression.ts"
-import { boundComponents } from "./component-reader.ts"
+import { boundComponents } from "./component-meaning.ts"
 import { unwrap } from "./component-shared.ts"
 import {
   attributeText,

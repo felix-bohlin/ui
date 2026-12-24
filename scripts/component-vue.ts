@@ -7,20 +7,13 @@ import {
 } from "./example-react-props.ts"
 import {
   chosenSpreadCode,
-  componentImport,
-  contextLines,
-  contextModule,
-  contextModules,
   devOnly,
   eventRoots,
   hydratingRoots,
   indent,
-  propsImport,
   rewriteFragment,
   type RewriteOptions,
   rewriteStatementFragment,
-  scriptImports,
-  styleImports,
   styleOption,
 } from "./component-emit.ts"
 import {
@@ -28,9 +21,9 @@ import {
   asFragment,
   code,
   declaration,
+  declaredIn,
   type Fragment,
   fragment,
-  importsOf,
   join,
   named,
   needed,
@@ -40,6 +33,8 @@ import {
   typed,
   uses,
 } from "./component-fragment.ts"
+import { contextModule, portImports, propsName } from "./component-imports.ts"
+import { freeName } from "./component-names.ts"
 import type { Component } from "./component-meaning.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.ts"
 import { emitsTypeOf } from "./component-types.ts"
@@ -48,28 +43,29 @@ import {
   aliasedName,
   at,
   byName,
-  classMayBeEmpty,
-  declarationAt,
   elementsIn,
   filtersRest,
-  itemBinding,
-  onlyClass,
   propKey,
-  staticClass,
   unsupported,
-  withoutClassEntry,
 } from "./component-shared.ts"
 import type {
   AnalysedAttribute,
   AnalysedEach,
   AnalysedElement,
-  Reads,
 } from "./component-tree.ts"
 import {
   vueAttributeList,
   type VueEntry,
   type VueMember,
 } from "./component-vue-attributes.ts"
+import { declaredProp, fallthroughOf } from "./component-vue-fallthrough.ts"
+import {
+  classMayBeEmpty,
+  itemBinding,
+  onlyClass,
+  sourceOf,
+  staticClass,
+} from "./component-values.ts"
 import type { Attribute } from "./markup-nodes.ts"
 import {
   type Paired,
@@ -92,43 +88,19 @@ type Scope = Omit<RewriteOptions, "declared" | "rename"> & {
 
 const textEntry = (part: Part): VueEntry => ({ kind: "text", part })
 
-const declaredProp = (name: string) =>
-  name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())
-
 const COMPUTED = named("vue", "computed")
 const TO_REF = named("vue", "toRef")
 
 const DEFINED = named("../attrs", "defined")
 
-const HTML_ATTRIBUTES = typed("vue", "HTMLAttributes")
-
-const isMember = (read: ts.Node) =>
-  (ts.isPropertyAccessExpression(read.parent) ||
-    ts.isElementAccessExpression(read.parent)) &&
-  read.parent.expression === read &&
-  !read.parent.questionDotToken
-
-const isEntriesArgument = (read: ts.Node) =>
-  ts.isCallExpression(read.parent) &&
-  read.parent.arguments.length === 1 &&
-  read.parent.arguments[0] === read &&
-  ts.isPropertyAccessExpression(read.parent.expression) &&
-  ts.isIdentifier(read.parent.expression.expression) &&
-  read.parent.expression.expression.text === "Object" &&
-  read.parent.expression.name.text === "entries"
-
 export const toVue = (component: Component) => {
   const {
-    components,
     derived,
-    imports,
     props,
     propsType,
     provide,
     reads: contextReads,
     rest,
-    restOnRoot,
-    rootElements,
     slots,
     tree,
     trimmedSlots,
@@ -142,42 +114,7 @@ export const toVue = (component: Component) => {
     ...values.flatMap(({ reads: valueReads }) => [...valueReads.names.keys()]),
     ...variableTags,
   ])
-  const usedInScript = new Set(
-    scriptValues(component).flatMap(({ reads: valueReads }) => [
-      ...valueReads.names.keys(),
-    ]),
-  )
-  const attrsOnInner = !restOnRoot
-  const { chosenRest, multiRoot } = component
-  const allAttrs = multiRoot || chosenRest
-  const computedAttrs = attrsOnInner && !allAttrs
-  const attributeProps = props.filter(
-    ({ local, prop }) => prop.includes("-") && used.has(local),
-  )
-  const restUsed =
-    values.some(
-      ({ code: source, reads: valueReads }) =>
-        source !== rest && valueReads.rest,
-    ) || attributeProps.length > 0
-  if (
-    attrsOnInner &&
-    values.some(({ shape }) => shape.calls.has("mergeStyle"))
-  ) {
-    throw unsupported(
-      "BC502",
-      at(
-        component.file,
-        elementsIn(component.tree).find((node) =>
-          node.attributes.some(
-            (item) => "shape" in item && item.shape.calls.has("mergeStyle"),
-          ),
-        )?.position,
-      ),
-      `mergeStyle with ${rest} on an inner element`,
-    )
-  }
-  const classProp = props.find(({ prop }) => prop === "class")
-  const classInScript = classProp && usedInScript.has(classProp.local)
+  const fallthrough = fallthroughOf(component, model)
   const getters = new Set(
     derived
       .filter(({ fn, readsSlot }) => !fn && readsSlot)
@@ -196,78 +133,11 @@ export const toVue = (component: Component) => {
     ({ fn, name, tracked }) => !fn && !getters.has(name) && tracked,
   )
   const derivedNames = new Set(computedConsts.map(({ name }) => name))
-  const events = component.events ?? []
+  const { events } = component
   const listened = eventRoots(component)
   const hydrating = hydratingRoots(component, listened)
-  if (events.length > 0 && used.has("emit")) {
-    throw unsupported(
-      "BC301",
-      declarationAt(component, "emit"),
-      "the name `emit`, which the Vue port also declares for its events",
-      "rename the prop or const in the Astro file",
-    )
-  }
-  const pairedRoot = rootElements.find(
-    (node) =>
-      !node.component &&
-      !node.custom &&
-      !node.variable &&
-      model.attributes(node, { rewrite: (source) => source }).bound !==
-        undefined,
-  )
-  const explicitAttrs = pairedRoot !== undefined
-  const filteredAttrs =
-    restOnRoot && attributeProps.length > 0 && !explicitAttrs
-  const definedRoot =
-    restOnRoot &&
-    !explicitAttrs &&
-    !filteredAttrs &&
-    rootElements.some((node) =>
-      node.attributes.some(
-        (item) =>
-          item.kind === "spread" &&
-          item.condition === undefined &&
-          filtersRest(node, item, component, declaredProp),
-      ),
-    )
-  const componentRoot =
-    restOnRoot &&
-    !explicitAttrs &&
-    !filteredAttrs &&
-    !definedRoot &&
-    rootElements.some(
-      (node) =>
-        node.component &&
-        node.attributes.some(
-          (item) => item.kind === "spread" && item.code === rest,
-        ),
-    )
-  const inheritsAttrs = !(
-    attrsOnInner ||
-    explicitAttrs ||
-    filteredAttrs ||
-    definedRoot ||
-    componentRoot
-  )
-  const plainAttrs =
-    inheritsAttrs &&
-    (allAttrs || explicitAttrs || restUsed || definedRoot || classInScript)
-  const untypedAttrs = plainAttrs && !explicitAttrs
-  const attrsRead = (text: string, typedRead: boolean): Text =>
-    untypedAttrs && typedRead ? uses(text, HTML_ATTRIBUTES) : text
   const rename = new Map<string, Renamed>([
-    ...props.flatMap(({ local, prop }): [string, Text][] =>
-      prop === "class"
-        ? [[local, "$attrs.class"]]
-        : prop === "style"
-          ? [[local, "$attrs.style"]]
-          : prop.includes("-")
-            ? [[local, attrsRead(`attrs['${prop}']`, true)]]
-            : [],
-    ),
-    ...(rest && restUsed
-      ? [[rest, (read: ts.Node) => attrsRead("attrs", isMember(read))] as const]
-      : []),
+    ...fallthrough.template,
     ...trimmedSlots.map(
       ({ local, slot }) => [local, `$slots${vueSlot(slot)}`] as const,
     ),
@@ -276,53 +146,9 @@ export const toVue = (component: Component) => {
       ([local, source, template = source]) => [local, template] as const,
     ),
   ])
-  if (classInScript && !inheritsAttrs) {
-    throw unsupported(
-      "BC504",
-      declarationAt(component, classProp.local),
-      `\`${classProp.local}\` in the frontmatter of a component that passes its attributes to an inner element`,
-      "read it in the template",
-    )
-  }
-  const callerClass = (
-    node: AnalysedElement,
-    { code: source, reads: classReads }: { code: string; reads: Reads },
-  ) => {
-    if (!classProp || !inheritsAttrs || !rootElements.includes(node)) {
-      return source
-    }
-    const { code: kept, dropped } = withoutClassEntry(source, classProp.local)
-    if (!dropped && classReads.names.has(classProp.local)) {
-      throw unsupported(
-        "BC504",
-        at(component.file, node.position),
-        `a class list on the root that reads \`${classProp.local}\` without ending in it`,
-        `end the list in \`${classProp.local}\``,
-      )
-    }
-    return kept
-  }
   const scriptRename = new Map<string, Renamed>([
     ...rename,
-    ...(rest && inheritsAttrs && restUsed
-      ? [
-          [
-            rest,
-            (read: ts.Node) => attrsRead("attrs", !isEntriesArgument(read)),
-          ] as const,
-        ]
-      : []),
-    ...(classInScript
-      ? [[classProp.local, attrsRead("attrs.class", true)] as const]
-      : []),
-    ...(rest && !inheritsAttrs && restUsed
-      ? [[rest, "attrs.value"] as const]
-      : []),
-    ...(!inheritsAttrs
-      ? attributeProps.map(
-          ({ local, prop }) => [local, `attrs.value['${prop}']`] as const,
-        )
-      : []),
+    ...fallthrough.script,
     ...computedConsts.map(
       ({ name }) => [name, reads(`${name}.value`, name)] as const,
     ),
@@ -401,7 +227,7 @@ export const toVue = (component: Component) => {
         }
         ts.forEachChild(node, visit)
       }
-      visit(ts.createSourceFile("warning.ts", source, ts.ScriptTarget.Latest))
+      visit(sourceOf(source))
       return names
     }),
   )
@@ -414,7 +240,7 @@ export const toVue = (component: Component) => {
     ).has("boolean")
   }
   const declaredProps = [
-    ...forwarded.map((key) => ({ prop: key, text: key })),
+    ...forwarded.map((key) => ({ local: key, prop: key, text: key })),
     ...props
       .filter(
         ({ local, prop }) =>
@@ -427,6 +253,7 @@ export const toVue = (component: Component) => {
             model.props.added.includes(prop)),
       )
       .map(({ default: fallback, local, prop }) => ({
+        local,
         prop,
         text: `${local === prop ? prop : `${propKey(prop)}: ${local}`}${
           fallback
@@ -438,9 +265,7 @@ export const toVue = (component: Component) => {
               : ""
         }`,
       })),
-  ]
-    .toSorted((a, b) => byName(a.prop, b.prop))
-    .map(({ text }) => text)
+  ].toSorted((a, b) => byName(a.prop, b.prop))
   const slotsInScript = scriptValues(component).some(
     ({ reads: valueReads }) => valueReads.slots.length > 0,
   )
@@ -463,7 +288,7 @@ export const toVue = (component: Component) => {
     plain: (item: Attribute) => Part,
   ): VueEntry[] => {
     if (item.kind === "class") {
-      const source = callerClass(node, item)
+      const source = fallthrough.classList(node, item)
       if (source === undefined) return []
       const text = source === item.code ? undefined : staticClass(source)
       return [
@@ -498,16 +323,7 @@ export const toVue = (component: Component) => {
         ]
       }
       if (item.code === rest) {
-        const object =
-          rootElements.includes(node) && !explicitAttrs
-            ? filteredAttrs
-              ? "restAttrs"
-              : definedRoot
-                ? "attrs"
-                : componentRoot && node.component
-                  ? "attrs"
-                  : undefined
-            : "attrs"
+        const object = fallthrough.spread
         if (object && !node.component && forwarded.length > 0) {
           return [
             {
@@ -542,14 +358,7 @@ export const toVue = (component: Component) => {
     if (item.kind === "static" || item.kind === "boolean") {
       return [{ kind: "text", part: plain(item) }]
     }
-    if (rootElements.includes(node) && inheritsAttrs && item.reads.rest) {
-      throw unsupported(
-        "BC503",
-        at(component.file, node.position),
-        `the attribute \`${item.name}\` on the root element, which reads \`${rest}\``,
-        "Vue merges the attributes that fall through after it, so the caller's value wins: destructure the prop in the Astro file",
-      )
-    }
+    fallthrough.checkBound(node, item)
     return [
       {
         kind: "bind",
@@ -576,8 +385,7 @@ export const toVue = (component: Component) => {
           !(
             item.code === rest &&
             item.condition === undefined &&
-            rootElements.includes(node) &&
-            !definedRoot
+            !fallthrough.merges
           ),
       )
       const first = ownAttributes.indexOf(spreads[0])
@@ -679,22 +487,7 @@ export const toVue = (component: Component) => {
                   textEntry(uses("v-hydrated", named("../vue", "vHydrated"))),
                 ]
               : []),
-            ...((rootElements.includes(node) ||
-              (multiRoot &&
-                node.attributes.some(
-                  (entry) => entry.kind === "spread" && entry.code === rest,
-                ))) &&
-            !inheritsAttrs &&
-            !node.attributes.some((entry) => entry.kind === "class")
-              ? ([
-                  {
-                    empty: true,
-                    kind: "bind",
-                    name: ":class",
-                    value: "$attrs.class",
-                  },
-                ] satisfies VueEntry[])
-              : []),
+            ...fallthrough.callerClass(node),
             ...(checked
               ? ([
                   {
@@ -784,18 +577,14 @@ export const toVue = (component: Component) => {
       ...node.consts.map(({ name }) => name),
       node.index,
     ])
-    const free = (bases: readonly string[]) => {
-      const found = bases.find((base) => !used.has(base) && !declares.has(base))
-      if (!found) {
-        throw unsupported(
-          "BC301",
-          at(component.file, node.position),
-          `the names ${bases.join(", ")}`,
-          "rename one: the Vue port declares it for the rows of a loop",
-        )
-      }
-      return found
-    }
+    const free = (bases: readonly string[]) =>
+      freeName(
+        bases,
+        (base) =>
+          !used.has(base) &&
+          !declares.has(base) &&
+          !component.locals.top.has(base),
+      )
     const name = free([
       "rows",
       ...(/^[A-Za-z_$][\w$]*$/.test(node.list.trim())
@@ -883,12 +672,13 @@ export const toVue = (component: Component) => {
       )
     : []
   const vueProps = generic?.props ?? "Props"
+  const propTexts = declaredProps.map(({ text }) => text)
   const propsLine = generic
     ? declaredProps.length
-      ? `const { ${[...declaredProps, "...props"].join(", ")} } = defineProps<${vueProps}>()`
+      ? `const { ${[...propTexts, "...props"].join(", ")} } = defineProps<${vueProps}>()`
       : `const props = defineProps<${vueProps}>()`
     : declaredProps.length
-      ? `const { ${declaredProps.join(", ")} } = defineProps<${vueProps}>()`
+      ? `const { ${propTexts.join(", ")} } = defineProps<${vueProps}>()`
       : undefined
   const emitted = [
     ...(events.length ? [emitsType] : []),
@@ -923,23 +713,21 @@ export const toVue = (component: Component) => {
   )
   const modelScript = model.script((source) => rewrite(source, script))
   const statements = [
-    ...(filteredAttrs
-      ? [
-          uses(
-            `const restAttrs = computed(() => {\n  const { ${attributeProps.map(({ local, prop }) => `${JSON.stringify(prop)}: _${local}, `).join("")}...rest } = attrs.value\n  return rest\n})`,
-            COMPUTED,
-          ),
-        ]
-      : []),
+    ...(fallthrough.rest ? [fallthrough.rest] : []),
     ...modelScript.before,
     ...contextReads.map(({ context, name }) =>
-      uses(
-        `const ${name} = inject(${context.name}Key, undefined)`,
-        named("vue", "inject"),
-        named(contextModule(context, "vue"), `${context.name}Key`),
+      declaration(
+        name,
+        uses(
+          `const ${name} = inject(${context.name}Key, undefined)`,
+          named("vue", "inject"),
+          named(contextModule(context, "vue"), `${context.name}Key`),
+        ),
       ),
     ),
-    ...(uid ? [uses("const uid = useId()", named("vue", "useId"))] : []),
+    ...(uid
+      ? [declaration("uid", uses("const uid = useId()", named("vue", "useId")))]
+      : []),
     ...declarations,
     ...rowLists,
     ...warnings.map(({ code: source }) =>
@@ -969,82 +757,57 @@ export const toVue = (component: Component) => {
   const keptStatements = statements.filter(
     (line) => !declarations.includes(line) || kept.has(line),
   )
-  const attrsLine = computedAttrs
-    ? uses("const attrs = useInputAttrs()", named("../vue", "useInputAttrs"))
-    : explicitAttrs
-      ? uses(
-          `const attrs = useRestAttrs<IntrinsicElementAttributes[${JSON.stringify(pairedRoot.tag)}]>()`,
-          named("../vue", "useRestAttrs"),
-          typed("vue", "IntrinsicElementAttributes"),
-        )
-      : !inheritsAttrs
-        ? uses("const attrs = useRestAttrs()", named("../vue", "useRestAttrs"))
-        : plainAttrs
-          ? importsOf([markup, ...keptStatements]).has(
-              HTML_ATTRIBUTES.module,
-              HTML_ATTRIBUTES.name,
-            )
-            ? uses(
-                "const attrs = useAttrs() as HTMLAttributes",
-                named("vue", "useAttrs"),
-                HTML_ATTRIBUTES,
-              )
-            : uses("const attrs = useAttrs()", named("vue", "useAttrs"))
-          : undefined
-  const setupLines = [...(attrsLine ? [attrsLine] : []), ...keptStatements]
-  const imported = importsOf([markup, emitsLine, ...setupLines])
-  const typeImports = [
-    ...(events.length ? [emitsType] : []),
-    ...(slots.length ? [slotsType] : []),
+  const setupLines = [
+    ...fallthrough.lines(needsOf([markup, ...keptStatements]).imports),
+    ...keptStatements,
   ]
-  const importLines = [
-    ...scriptImports(component),
-    ...imported.line("vue"),
-    ...imported.line("../vue"),
-    ...imported.line("../whitespace.vue"),
-    ...imported.rest([
-      "../attrs",
-      "../cx",
-      "../dev",
-      "../style",
-      ...contextModules(component, "vue"),
-    ]),
-    ...components
-      .map((entry) => componentImport(entry, ".vue"))
-      .toSorted(byName),
-    ...contextLines(component, "vue", imported),
-    ...imported.merged(styleImports(imports, [markup, ...setupLines]), [
-      "../attrs",
-      "../dev",
-      "../cx",
-      "../style",
-    ]),
-    ...(propsLine
-      ? [
-          propsImport(
-            generic ? `${propsType}WithModel` : propsType,
-            "types.vue-props",
-            generic
-              ? [...typeImports, generic.modelType].toSorted(byName)
-              : typeImports,
-          ),
+  const imported = portImports(
+    "vue",
+    component,
+    [markup, emitsLine, ...setupLines],
+    {
+      module: "./types.vue-props",
+      names: [
+        ...(propsLine
+          ? [propsName(generic ? `${propsType}WithModel` : propsType)]
+          : []),
+        ...[
+          ...(events.length ? [emitsType] : []),
+          ...(slots.length ? [slotsType] : []),
+          ...(propsLine && generic ? [generic.modelType] : []),
         ]
-      : typeImports.length
-        ? [`import type { ${typeImports.join(", ")} } from "./types.vue-props"`]
-        : []),
-  ]
+          .toSorted(byName)
+          .map((name) => ({ local: name, name, type: true })),
+      ],
+    },
+  )
   const setup = [
-    importLines.join("\n"),
+    imported.lines.join("\n"),
     [
       ...(propsLine ? [propsLine] : []),
       ...(slots.length ? [slotsLine] : []),
       ...(emitted ? [emitsLine.code] : []),
     ].join("\n"),
-    ...(inheritsAttrs ? [] : ["defineOptions({\n  inheritAttrs: false,\n})"]),
+    ...(fallthrough.inherits
+      ? []
+      : ["defineOptions({\n  inheritAttrs: false,\n})"]),
     ...setupLines.map((line) => line.code),
   ].filter(Boolean)
   const templateBlock = `<template>\n${indent(markup.code, 2)}\n</template>\n`
-  return setup.length
+  const text = setup.length
     ? `<script setup lang="ts"${generic ? ` generic="${generic.parameter}"` : ""}>\n${setup.join("\n\n")}\n</script>\n\n${templateBlock}`
     : templateBlock
+  return {
+    bound: [
+      ...imported.bound,
+      ...declaredProps.map(({ local }) => local),
+      ...(generic ? ["props"] : []),
+      ...(events.length ? ["emit"] : []),
+      ...(slotsInScript ? ["slots"] : []),
+      ...declaredIn(setupLines),
+    ],
+    enclosing: needsOf([markup, ...setupLines]).encloses,
+    reads: [...forwarded, ...model.props.added, ...model.props.named],
+    text,
+  }
 }

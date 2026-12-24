@@ -1,44 +1,48 @@
 import ts from "typescript"
 import type { ComponentApi } from "../src/component-api/types.ts"
 import {
-  FRAMEWORKS,
   HYDRATED_FRAMEWORK_IDS,
   type HydratedFrameworkId,
 } from "../src/utils/framework.js"
-import { devOnly, groupWarning, selectionImport } from "./component-emit.ts"
+import { type AnalysedComponent, staticClasses } from "./component-analysis.ts"
+import { devOnly, groupWarning } from "./component-emit.ts"
 import {
   code,
   declaration,
   declaredIn,
+  encloses,
   type Fragment,
   fragment,
   named,
   type Part,
   reads,
+  typed,
   uses,
 } from "./component-fragment.ts"
-import type { Frontmatter } from "./component-reader.ts"
+import { localName, selectionImport } from "./component-imports.ts"
 import {
   at,
   byName,
   childLists,
-  declarationAt,
   elementsIn,
-  isArrayType,
-  parenthesized,
+  folderOf,
   type Refusal,
   spreads,
   staticAttribute,
-  unionMembers,
   unsupported,
 } from "./component-shared.ts"
 import type {
-  CodeFacts,
+  AnalysedAttribute,
+  AnalysedElement,
+  AnalysedNode,
   Position,
-  TreeAttribute,
-  TreeElement,
-  TreeNode,
 } from "./component-tree.ts"
+import {
+  expressionOf,
+  expressionSourceOf,
+  isArrayType,
+  unionMembers,
+} from "./component-values.ts"
 
 type Bindable = { prop: string; type: string }
 
@@ -48,8 +52,8 @@ type ModelBase = Bindable & {
   reported?: string
 }
 
-type ElementModel<Facts> = ModelBase & {
-  element: TreeElement<Facts>
+type ElementModel = ModelBase & {
+  element: AnalysedElement
   kind: "checked" | "checkedItem" | "forward" | "open" | "radio"
 }
 
@@ -60,55 +64,48 @@ type GroupModel = ModelBase & {
   read: string
 }
 
-type RadioGroupModel<Facts> = ModelBase & {
+type RadioGroupModel = ModelBase & {
   kind: "radioGroup"
   local: string
-  radios: Map<TreeElement<Facts>, string>
+  radios: Map<AnalysedElement, string>
 }
 
-export type Model<Facts = unknown> =
-  | ElementModel<Facts>
+export type Model =
+  | ElementModel
   | GroupModel
-  | RadioGroupModel<Facts>
+  | RadioGroupModel
   | { kind?: undefined; prop?: undefined; refusal: Refusal }
 
-export type Item<Facts = unknown> = {
+export type Item = {
   checked?: string
   checkedCode: string
   defaultGrouped: string
   group: string
   grouped: string
-  input: TreeElement<Facts>
+  input: AnalysedElement
   parent: string
   value?: string
 }
 
-type Element = TreeElement<CodeFacts>
-
-type ModelComponent = {
-  file: string
-  item?: Item<CodeFacts>
-  model?: Model<CodeFacts>
-  name: string
-  provide?: { value: { code: string; key: string }[] }
-  rootElements: readonly Element[]
-}
+type ModelComponent = Pick<
+  AnalysedComponent,
+  "file" | "provide" | "rootElements"
+> & { item?: Item; model?: Model; name: string }
 
 type Modelled<Known> = ModelComponent & { model: Known }
 
-type ItemComponent = ModelComponent & { item: Item<CodeFacts> }
+type ItemComponent = ModelComponent & { item: Item }
 
 type Rewrite = (code: string) => Part
 
 type Writer = { rewrite: Rewrite }
 
-type CheckedAttribute<Facts> = Extract<
-  TreeAttribute<Facts>,
-  { kind: "expression" }
-> & { name: "checked" }
+type CheckedAttribute = Extract<AnalysedAttribute, { kind: "expression" }> & {
+  name: "checked"
+}
 
 type ReactWriter = Writer & {
-  attribute: (item: CheckedAttribute<CodeFacts>) => Part
+  attribute: (item: CheckedAttribute) => Part
 }
 
 type SolidWriter = Writer & { control: (read: Part, initial: Part) => Part }
@@ -129,20 +126,21 @@ export type ContextEntry =
   | { code: string; key: string; text?: undefined }
   | { code?: undefined; key: string; text: Fragment | string }
 
-type VueModel = { multiple: boolean; type: string; value?: string }
+type VueModel = { multiple: boolean; type: string; value?: Fragment }
 
 type PropParts = {
   added: string[]
   bound: Bindable[]
   dropped: string[]
   initial: [prop: string, name: string][]
+  named: string[]
   unset: string[]
 }
 
 type ScriptParts = { after: Part[]; before: Part[] }
 
 type Parts<Port> = {
-  attributes?: (node: Element, port: Port) => Partial<NodeParts>
+  attributes?: (node: AnalysedElement, port: Port) => Partial<NodeParts>
   context?: ContextEntry[]
   model?: VueModel
   props?: Partial<PropParts>
@@ -160,21 +158,13 @@ type FrameworkParts = {
 export type ModelApi = Partial<Pick<ComponentApi, "root">> &
   Pick<ComponentApi, "component" | "model" | "options" | "parts">
 
-type ModelInput<Facts> = {
-  api?: ModelApi
-  apis?: ReadonlyMap<string, ComponentApi>
-  file: string
-  folder: string
-  frontmatter: Frontmatter
-  item?: Item<Facts>
-  tree: readonly TreeNode<Facts>[]
-}
+type Apis = ReadonlyMap<string, Pick<ComponentApi, "model">>
 
-type Placed<Facts> = { node: TreeElement<Facts>; parent?: TreeElement<Facts> }
+type Placed = { node: AnalysedElement; parent?: AnalysedElement }
 
-export const isCheckedAttribute = <Facts>(
-  entry: TreeAttribute<Facts>,
-): entry is CheckedAttribute<Facts> =>
+export const isCheckedAttribute = (
+  entry: AnalysedAttribute,
+): entry is CheckedAttribute =>
   entry.kind === "expression" && entry.name === "checked"
 
 const arrayValue = (model: { type: string }) =>
@@ -222,10 +212,10 @@ const BOUND = declaration("bound", uses("const bound = useBound()", USE_BOUND))
 
 const NOTHING = {}
 
-const checkedOf = (node: Element) =>
+const checkedOf = (node: AnalysedElement) =>
   node.attributes.find((item) => isCheckedAttribute(item))!
 
-const solidControl = (model: ElementModel<CodeFacts>): Parts<SolidWriter> => ({
+const solidControl = (model: ElementModel): Parts<SolidWriter> => ({
   attributes: (node) =>
     node === model.element
       ? {
@@ -246,9 +236,7 @@ const solidControl = (model: ElementModel<CodeFacts>): Parts<SolidWriter> => ({
   }),
 })
 
-const vueControl = (
-  component: Modelled<ElementModel<CodeFacts>>,
-): Parts<Writer> => ({
+const vueControl = (component: Modelled<ElementModel>): Parts<Writer> => ({
   attributes: (node) =>
     node === component.model.element
       ? { bound: { attributes: ['v-model="model"'], condition: "bound" } }
@@ -256,15 +244,15 @@ const vueControl = (
   model: {
     ...vueModelOf(component),
     value: arrayValue(component.model)
-      ? "CheckboxValue<Model>"
-      : "RadioValue<Model>",
+      ? uses("CheckboxValue<Model>", typed("../vue", "CheckboxValue"))
+      : uses("RadioValue<Model>", typed("../vue", "RadioValue")),
   },
   props: { added: ["value"] },
   script: () => ({ before: [modelRef("model"), BOUND] }),
 })
 
 const svelteRelay = (
-  model: ElementModel<CodeFacts>,
+  model: ElementModel,
   {
     added,
     attributes,
@@ -276,9 +264,7 @@ const svelteRelay = (
   script: () => ({ before: script }),
 })
 
-const checked = (
-  component: Modelled<ElementModel<CodeFacts>>,
-): FrameworkParts => {
+const checked = (component: Modelled<ElementModel>): FrameworkParts => {
   const { model } = component
   return {
     react: NOTHING,
@@ -314,9 +300,7 @@ const checked = (
   }
 }
 
-const radio = (
-  component: Modelled<ElementModel<CodeFacts>>,
-): FrameworkParts => {
+const radio = (component: Modelled<ElementModel>): FrameworkParts => {
   const { model } = component
   return {
     react: NOTHING,
@@ -349,9 +333,7 @@ const radio = (
   }
 }
 
-const open = ({
-  model,
-}: Modelled<ElementModel<CodeFacts>>): FrameworkParts => ({
+const open = ({ model }: Modelled<ElementModel>): FrameworkParts => ({
   react: NOTHING,
   solid: NOTHING,
   svelte: svelteRelay(model, {
@@ -373,9 +355,7 @@ const open = ({
   vue: NOTHING,
 })
 
-const forward = (
-  component: Modelled<ElementModel<CodeFacts>>,
-): FrameworkParts => {
+const forward = (component: Modelled<ElementModel>): FrameworkParts => {
   const { model } = component
   return {
     react: NOTHING,
@@ -400,6 +380,7 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
   const { model } = component
   const provided = component.provide?.value ?? []
   const generic = arrayValue(model)
+  const ownProps = { named: generic ? ["multiple"] : [] }
   return {
     react: {
       context: [
@@ -407,13 +388,16 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
         { code: "defaultValue", key: "defaultValue" },
         ...provided,
       ],
-      props: controlled(model),
+      props: { ...controlled(model), ...ownProps },
       script: () => ({
         before: [
           declaration(
             "change",
             uses(
-              code`const change = useHandler((input: HTMLInputElement) => {\n  ${report(component, "onValueChange", "multiple", model.local)}\n})`,
+              encloses(
+                code`const change = useHandler((input: HTMLInputElement) => {\n  ${report(component, "onValueChange", "multiple", model.local)}\n})`,
+                "input",
+              ),
               named("../react", "useHandler"),
             ),
           ),
@@ -431,7 +415,10 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
         before: [
           declaration(
             "change",
-            code`const change = (input: HTMLInputElement) => {\n  ${report(component, "props.onValueChange", "props.multiple", `props.${model.prop}`)}\n}`,
+            encloses(
+              code`const change = (input: HTMLInputElement) => {\n  ${report(component, "props.onValueChange", "props.multiple", `props.${model.prop}`)}\n}`,
+              "input",
+            ),
           ),
         ],
       }),
@@ -440,16 +427,19 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
       context: [
         {
           key: "change",
-          text: uses(
-            `change(input) {\nif (input.checked${generic ? ' || input.type === "checkbox"' : ""}) ${model.prop} = ${model.read}\nelse if (${model.prop} === input.value) ${model.prop} = undefined\n},`,
-            ...(generic
-              ? [named(selectionImport(component), "selectionOf")]
-              : []),
+          text: encloses(
+            uses(
+              `change(input) {\nif (input.checked${generic ? ' || input.type === "checkbox"' : ""}) ${model.prop} = ${model.read}\nelse if (${model.prop} === input.value) ${model.prop} = undefined\n},`,
+              ...(generic
+                ? [named(selectionImport(component), "selectionOf")]
+                : []),
+            ),
+            "input",
           ),
         },
         ...provided,
       ],
-      props: { bound: model.bindables },
+      props: { bound: model.bindables, ...ownProps },
     },
     vue: {
       attributes: (node) =>
@@ -472,14 +462,18 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
         after: [
           declaration(
             "change",
-            code`const change = (event: Event) => {\n  const input = event.target\n  if (!bound.value || !(input instanceof HTMLInputElement) || input.name !== ${rewrite(model.name)}) return\n  model.value = ${
-              generic
-                ? uses(
-                    "selectionOf(input, multiple, model.value)",
-                    named(selectionImport(component), "selectionOf"),
-                  )
-                : "input.value"
-            } as typeof model.value\n}`,
+            encloses(
+              code`const change = (event: Event) => {\n  const input = event.target\n  if (!bound.value || !(input instanceof HTMLInputElement) || input.name !== ${rewrite(model.name)}) return\n  model.value = ${
+                generic
+                  ? uses(
+                      "selectionOf(input, multiple, model.value)",
+                      named(selectionImport(component), "selectionOf"),
+                    )
+                  : "input.value"
+              } as typeof model.value\n}`,
+              "event",
+              "input",
+            ),
           ),
         ],
         before: [modelRef("model"), BOUND],
@@ -488,11 +482,9 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
   }
 }
 
-const radioGroup = (
-  component: Modelled<RadioGroupModel<CodeFacts>>,
-): FrameworkParts => {
+const radioGroup = (component: Modelled<RadioGroupModel>): FrameworkParts => {
   const { model } = component
-  const radioOf = (node: Element, port: Writer) => {
+  const radioOf = (node: AnalysedElement, port: Writer) => {
     const value = model.radios.get(node)
     return value === undefined
       ? undefined
@@ -549,7 +541,10 @@ const radioGroup = (
                   SVELTE_UNTRACK,
                 ),
                 uses(
-                  code`{@attach relayChecked(\n  (input) => {\n    if (input.checked) ${model.local} = ${radio.value}\n    else if (${radio.checked}) ${model.local} = undefined\n  },\n  () => (${model.local} === undefined ? undefined : ${radio.checked}),\n)}`,
+                  encloses(
+                    code`{@attach relayChecked(\n  (input) => {\n    if (input.checked) ${model.local} = ${radio.value}\n    else if (${radio.checked}) ${model.local} = undefined\n  },\n  () => (${model.local} === undefined ? undefined : ${radio.checked}),\n)}`,
+                    "input",
+                  ),
                   RELAY_CHECKED,
                 ),
               ],
@@ -594,11 +589,14 @@ const radioGroup = (
 
 const groupItem = (
   component: ItemComponent,
-  model?: ElementModel<CodeFacts>,
+  model?: ElementModel,
 ): FrameworkParts => {
   const { item } = component
   const change = (call: Part) =>
-    code`onChange={(event) => {\n  ${item.parent}?.change?.(event.currentTarget)\n  ${call}\n}}`
+    encloses(
+      code`onChange={(event) => {\n  ${item.parent}?.change?.(event.currentTarget)\n  ${call}\n}}`,
+      "event",
+    )
   return {
     react: {
       attributes: (node, port) => {
@@ -695,18 +693,21 @@ const groupItem = (
           ),
           declaration(
             "change",
-            `const change = (input: HTMLInputElement) => {\n${[
-              ...(model
-                ? [
-                    `if (${item.grouped} === undefined) ${model.prop} = input.checked`,
-                  ]
-                : []),
-              item.value
-                ? `if (${item.value} !== undefined) ${item.parent}?.change?.(input)`
-                : `${item.parent}?.change?.(input)`,
-            ]
-              .map((line) => `  ${line}\n`)
-              .join("")}}`,
+            encloses(
+              `const change = (input: HTMLInputElement) => {\n${[
+                ...(model
+                  ? [
+                      `if (${item.grouped} === undefined) ${item.checked ?? model.prop} = input.checked`,
+                    ]
+                  : []),
+                item.value
+                  ? `if (${item.value} !== undefined) ${item.parent}?.change?.(input)`
+                  : `${item.parent}?.change?.(input)`,
+              ]
+                .map((line) => `  ${line}\n`)
+                .join("")}}`,
+              "input",
+            ),
           ),
         ],
       }),
@@ -763,7 +764,7 @@ const none = (): FrameworkParts => ({
 
 export const MODEL_KINDS = {
   checked,
-  checkedItem: (component: ItemComponent & Modelled<ElementModel<CodeFacts>>) =>
+  checkedItem: (component: ItemComponent & Modelled<ElementModel>) =>
     groupItem(component, component.model),
   forward,
   group,
@@ -786,7 +787,7 @@ const shapeOf = <Port>(
   })
   const { after, before } = script((text) => text)
   return {
-    attributes: (node: Element, port: Port): NodeParts => ({
+    attributes: (node: AnalysedElement, port: Port): NodeParts => ({
       bound: undefined,
       checked: undefined,
       end: [],
@@ -795,16 +796,14 @@ const shapeOf = <Port>(
       ...parts.attributes?.(node, port),
     }),
     context: parts.context ?? context,
-    declares: [
-      ...declaredIn([...before, ...after]),
-      ...(parts.model ? ["props"] : []),
-    ].toSorted(byName),
+    declares: declaredIn([...before, ...after]).toSorted(byName),
     model: parts.model,
     props: {
       added: [],
       bound: [],
       dropped: [],
       initial: [],
+      named: [],
       unset: [],
       ...parts.props,
     } satisfies PropParts as PropParts,
@@ -816,12 +815,11 @@ const shapeOf = <Port>(
 
 const CONTROLS = new Set(["input", "select", "textarea"])
 
-const radioGroupOf = <Facts>(
-  tree: readonly TreeNode<Facts>[],
-  frontmatter: Frontmatter,
+const radioGroupOf = (
+  { props, tree }: Pick<AnalysedComponent, "props" | "tree">,
   declared: { prop: string },
 ) => {
-  const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
+  const prop = props.find((entry) => entry.prop === declared.prop)
   const radios = elementsIn(tree).filter(
     (node) => node.tag === "input" && staticAttribute(node, "type") === "radio",
   )
@@ -837,7 +835,7 @@ const radioGroupOf = <Facts>(
     ) {
       return undefined
     }
-    const test = parenthesized(checked.code, "checked.ts")
+    const test = expressionOf(checked.code)
     if (
       !ts.isBinaryExpression(test) ||
       test.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken
@@ -860,31 +858,26 @@ const radioGroupOf = <Facts>(
   }
 }
 
-const matchesCompound = (node: TreeElement, compound: string) => {
+const matchesCompound = (node: AnalysedElement, compound: string) => {
   const [, tag, classes, attributes] =
     /^([a-z-]*)((?:\.[\w-]+)*)((?:\[[\w-]+="[^"]*"\])*)$/.exec(compound) ?? []
   if (tag === undefined) return false
   if (tag && node.tag !== tag) return false
+  const given = staticClasses(node)
   const hasClasses = classes
     .split(".")
     .filter(Boolean)
-    .every((name) => {
-      const list = node.attributes.find((item) => item.kind === "class")
-      return (
-        (staticAttribute(node, "class") ?? "").split(/\s+/).includes(name) ||
-        (list !== undefined && list.code.includes(`"${name}"`))
-      )
-    })
+    .every((name) => given.includes(name))
   const hasAttributes = [
     ...attributes.matchAll(/\[([\w-]+)="([^"]*)"\]/g),
   ].every(([, name, value]) => staticAttribute(node, name) === value)
   return hasClasses && hasAttributes
 }
 
-const elementsWithParents = <Facts>(
-  nodes: readonly TreeNode<Facts>[],
-  parent?: TreeElement<Facts>,
-): Placed<Facts>[] =>
+const elementsWithParents = (
+  nodes: readonly AnalysedNode[],
+  parent?: AnalysedElement,
+): Placed[] =>
   nodes.flatMap((node) => [
     ...(node.type === "element" ? [{ node, parent }] : []),
     ...childLists(node).flatMap((children) =>
@@ -892,10 +885,7 @@ const elementsWithParents = <Facts>(
     ),
   ])
 
-const matchesSelector = (
-  entry: Placed<unknown>,
-  compounds: readonly string[],
-) => {
+const matchesSelector = (entry: Placed, compounds: readonly string[]) => {
   const [last, ...ancestors] = compounds
   if (!matchesCompound(entry.node, last)) return false
   return ancestors.length === 0
@@ -903,15 +893,13 @@ const matchesSelector = (
     : !!entry.parent && matchesCompound(entry.parent, ancestors[0])
 }
 
-const recognize = <Facts>({
-  api,
-  apis,
-  file,
-  folder,
-  frontmatter,
-  item,
-  tree,
-}: ModelInput<Facts>): Model<Facts> | undefined => {
+const modelOf = (
+  component: AnalysedComponent,
+  api: ModelApi | undefined,
+  apis: Apis,
+  item: Item | undefined,
+): Model | undefined => {
+  const { file, props, provide, rest, tree } = component
   const declared = api?.model
   if (!declared) return undefined
   const describe = (what: string, position?: Position) => ({
@@ -925,12 +913,12 @@ const recognize = <Facts>({
   const bindables = declared.frameworks?.svelte ?? [
     { prop: declared.prop, type: declared.type },
   ]
-  if (frontmatter.provide) {
-    const shared = frontmatter.provide.value.some(
+  if (provide) {
+    const shared = provide.value.some(
       ({ code, key }) => key === declared.prop && code === declared.prop,
     )
     if (!shared) return describe("which its context doesn't share")
-    const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
+    const prop = props.find((entry) => entry.prop === declared.prop)
     if (!prop || prop.local !== declared.prop) {
       return describe(
         "whose prop the destructuring doesn't keep by name",
@@ -938,15 +926,10 @@ const recognize = <Facts>({
       )
     }
     const multiple = unionMembers(declared.type).some(isArrayType)
-    if (
-      multiple &&
-      !frontmatter.props.some(({ prop }) => prop === "multiple")
-    ) {
+    if (multiple && !props.some(({ prop }) => prop === "multiple")) {
       return describe("whose array value needs a multiple prop")
     }
-    const groupName = frontmatter.provide.value.find(
-      ({ key }) => key === "groupName",
-    )
+    const groupName = provide.value.find(({ key }) => key === "groupName")
     if (!groupName) {
       return describe("whose context doesn't share groupName, its inputs' name")
     }
@@ -972,7 +955,7 @@ const recognize = <Facts>({
     matchesSelector(entry, compounds),
   )
   if (matches.length === 0) {
-    const group = radioGroupOf(tree, frontmatter, declared)
+    const group = radioGroupOf(component, declared)
     if (group) {
       return {
         bindables,
@@ -986,16 +969,17 @@ const recognize = <Facts>({
     const children = elementsIn(tree).filter(
       (node) =>
         node.component &&
-        apis?.get(`${node.component.folder ?? folder}/${node.component.name}`)
-          ?.model,
+        apis.get(
+          `${node.component.folder ?? folderOf(file)}/${node.component.name}`,
+        )?.model,
     )
     if (children.length !== 1) {
       return describe(`whose part ${part.selector} matches no element`)
     }
     const [element] = children
-    if (!spreads(element, frontmatter.rest)) {
+    if (!spreads(element, rest)) {
       return describe(
-        `whose component doesn't spread ${frontmatter.rest}`,
+        `whose component doesn't spread ${rest}`,
         element.position,
       )
     }
@@ -1054,13 +1038,10 @@ const recognize = <Facts>({
       "which isn't a checked or radio model of a control, or an open model of a details",
       element.position,
     )
-  if (!spreads(element, frontmatter.rest)) {
-    return describe(
-      `whose element doesn't spread ${frontmatter.rest}`,
-      element.position,
-    )
+  if (!spreads(element, rest)) {
+    return describe(`whose element doesn't spread ${rest}`, element.position)
   }
-  const prop = frontmatter.props.find((entry) => entry.prop === declared.prop)
+  const prop = props.find((entry) => entry.prop === declared.prop)
   if (prop) {
     return describe(
       `whose prop ${prop.local} is read by the component`,
@@ -1076,12 +1057,129 @@ const recognize = <Facts>({
   }
 }
 
-export const recognizeModel = <Facts>(
-  input: ModelInput<Facts>,
-): Model<Facts> | undefined => {
-  const model = recognize(input)
-  const reported = input.api?.model?.reported
+const recognizeModel = (
+  component: AnalysedComponent,
+  api: ModelApi | undefined,
+  apis: Apis,
+  item: Item | undefined,
+): Model | undefined => {
+  const model = modelOf(component, api, apis, item)
+  const reported = api?.model?.reported
   return model && !model.refusal && reported ? { ...model, reported } : model
+}
+
+const groupDefaultOf = (
+  file: string,
+  grouped: { code: string; name: string; position?: Position },
+  parent: string,
+) => {
+  const sourceFile = expressionSourceOf(grouped.code)
+  const reads: ts.PropertyAccessExpression[] = []
+  let other: string | undefined
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isPropertyAccessExpression(node) &&
+      node.questionDotToken &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === parent &&
+      node.name.text === "value"
+    ) {
+      reads.push(node)
+      return
+    }
+    if (
+      ts.isIdentifier(node) &&
+      node.text === parent &&
+      !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)
+    ) {
+      let read: ts.Node = node
+      while (
+        (ts.isPropertyAccessExpression(read.parent) ||
+          ts.isElementAccessExpression(read.parent) ||
+          ts.isNonNullExpression(read.parent)) &&
+        read.parent.expression === read
+      ) {
+        read = read.parent
+      }
+      other ??= read.getText(sourceFile)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sourceFile)
+  if (other !== undefined || reads.length === 0) {
+    throw unsupported(
+      "BC112",
+      at(file, grouped.position),
+      `the group read as \`${other ?? parent}\` in \`${grouped.name}\``,
+      `read the group's value as \`${parent}?.value\`, which the compiler turns into \`${parent}?.defaultValue\` for the item's default`,
+    )
+  }
+  return reads.toReversed().reduce((code, read) => {
+    const start = read.getStart(sourceFile) - 1
+    const end = read.getEnd() - 1
+    return `${code.slice(0, start)}${parent}?.defaultValue${code.slice(end)}`
+  }, grouped.code)
+}
+
+const recognizeItem = (
+  {
+    derived,
+    file,
+    imports,
+    props,
+    reads: contexts,
+    rest,
+    tree,
+  }: AnalysedComponent,
+  apis: Apis,
+): Item | undefined => {
+  const groupOf = ({ context }: (typeof contexts)[number]) =>
+    context.folder ?? folderOf(file)
+  const read = contexts.find((entry) => {
+    const group = groupOf(entry)
+    return apis.get(`${group}/${group}`)?.model
+  })
+  const checked = elementsIn(tree).filter(
+    (node) =>
+      node.tag === "input" &&
+      node.attributes.some((entry) => isCheckedAttribute(entry)),
+  )
+  const [input] = checked
+  if (!read || !input) return undefined
+  const isSelected = localName(imports, selectionImport({ file }), "isSelected")
+  const grouped = derived.find(
+    ({ reads: { contexts: from }, shape }) =>
+      from.includes(read.name) &&
+      isSelected !== undefined &&
+      shape.calls.has(isSelected),
+  )
+  if (!grouped || checked.length > 1 || !spreads(input, rest)) {
+    throw unsupported(
+      "BC112",
+      at(file, input.position),
+      `an input whose checked state the compiler can't tie to \`${read.name}\`, the group it reads`,
+      `compare the two in a const, \`isSelected(${read.name}?.value, value)\` with isSelected from ToggleGroup/selection.ts, and check the one input that spreads ${rest ?? "the rest"} with it`,
+    )
+  }
+  return {
+    checked: props.find(({ prop }) => prop === "checked")?.local,
+    checkedCode: checkedOf(input).code,
+    defaultGrouped: groupDefaultOf(file, grouped, read.name),
+    group: groupOf(read),
+    grouped: grouped.name,
+    input,
+    parent: read.name,
+    value: props.find(({ prop }) => prop === "value")?.local,
+  }
+}
+
+export const recognize = (
+  component: AnalysedComponent,
+  api: ModelApi | undefined,
+  apis: Apis,
+) => {
+  const item = recognizeItem(component, apis)
+  return { item, model: recognizeModel(component, api, apis, item) }
 }
 
 const kindOf = ({ item, model }: Pick<ModelComponent, "item" | "model">) =>
@@ -1122,27 +1220,11 @@ export const bindingOf = (component: ModelComponent) => {
   }
 }
 
-const labelOf = (framework: HydratedFrameworkId) =>
-  FRAMEWORKS.find(({ id }) => id === framework)!.label
-
 export const bindingFor = <Framework extends HydratedFrameworkId>(
-  component: ModelComponent & {
-    declared: ReadonlySet<string>
-    derived: readonly { name: string; position?: Position }[]
-    props: readonly { local: string; position?: Position }[]
-  },
+  component: ModelComponent,
   framework: Framework,
 ) => {
   const binding = bindingOf(component)[framework]
   if (binding.refusal) throw binding.refusal
-  const clash = binding.declares.find((name) => component.declared.has(name))
-  if (clash) {
-    throw unsupported(
-      "BC301",
-      declarationAt(component, clash),
-      `the name \`${clash}\`, which the ${labelOf(framework)} port also declares for its ${component.model ? `${component.model.prop} model` : "group item"}`,
-      "rename the prop or const in the Astro file",
-    )
-  }
   return binding
 }

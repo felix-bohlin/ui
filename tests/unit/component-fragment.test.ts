@@ -11,34 +11,24 @@ import {
   declaration,
   declaredIn,
   fragment,
-  importsOf,
   join,
   named,
   needed,
   needsOf,
   reads,
   slotReads,
-  typed,
   uses,
 } from "../../scripts/component-fragment.ts"
 
 const CX = named("../cx", "cx")
-const DEFINED = named("../attrs", "defined")
 const FILLED = named("../attrs", "filled")
-
-const lines = (
-  parts: Parameters<typeof importsOf>[0],
-  ...modules: string[]
-) => {
-  const imports = importsOf(parts)
-  return modules.flatMap((module) => imports.line(module))
-}
 
 describe("composing fragments", () => {
   test("code and join keep the text of strings and fragments and the needs of every part", () => {
     const attribute = uses(
       fragment("class={cx(list)}", {
         declarations: ["list"],
+        encloses: ["item"],
         slots: [{ scope: "top", slot: "children" }],
       }),
       CX,
@@ -47,6 +37,7 @@ describe("composing fragments", () => {
     expect(element.code).toBe('<div class={cx(list)} id="x">')
     expect(needsOf([element])).toEqual({
       declarations: ["list"],
+      encloses: ["item"],
       imports: [CX],
       slots: [{ scope: "top", slot: "children" }],
     })
@@ -60,78 +51,6 @@ describe("composing fragments", () => {
     expect(line.code).toBe("const label = () => text()")
     expect(line.declarations).toEqual(["text"])
     expect(declaredIn([line, fragment("if (DEV) warn()")])).toEqual(["label"])
-  })
-})
-
-describe("imports from the fragments", () => {
-  test("a module's line names each import once, sorted, and is a type import only when every name is a type", () => {
-    const parts = [
-      uses("a", named("react", "useMemo"), typed("react", "ComponentProps")),
-      uses("b", named("react", "useId"), named("react", "useMemo")),
-      uses("c", typed("./types", "Context")),
-    ]
-    expect(lines(parts, "react", "./types")).toEqual([
-      'import { type ComponentProps, useId, useMemo } from "react"',
-      'import type { Context } from "./types"',
-    ])
-  })
-
-  test("a port that writes every type inline keeps one form", () => {
-    const parts = [uses("a", typed("vue", "IntrinsicElementAttributes"))]
-    expect(importsOf(parts).line("vue", { typeOnly: false })).toEqual([
-      'import { type IntrinsicElementAttributes } from "vue"',
-    ])
-  })
-
-  test("a name one fragment needs as a value and another as a type imports as a value", () => {
-    const parts = [
-      uses("a", typed("vue", "Ref")),
-      uses("b", named("vue", "Ref")),
-    ]
-    expect(lines(parts, "vue")).toEqual(['import { Ref } from "vue"'])
-  })
-
-  test("an import no kept fragment needs isn't written, and a module is written once", () => {
-    const parts = [uses("a", DEFINED)]
-    const imports = importsOf(parts)
-    expect(imports.line("../cx")).toEqual([])
-    expect(imports.line("../attrs")).toEqual([
-      'import { defined } from "../attrs"',
-    ])
-    expect(imports.line("../attrs")).toEqual([])
-  })
-
-  test("the rest are the modules no line took yet, ordered by their first name, without the ones left for later", () => {
-    const parts = [
-      uses("a", named("../group", "toggleInGroup")),
-      uses("b", named("../svelte", "relayChecked")),
-      uses("c", named("svelte", "untrack")),
-      uses("d", named("../dev", "DEV")),
-    ]
-    const imports = importsOf(parts)
-    expect(imports.line("svelte")).toEqual(['import { untrack } from "svelte"'])
-    expect(imports.rest(["../dev"])).toEqual([
-      'import { relayChecked } from "../svelte"',
-      'import { toggleInGroup } from "../group"',
-    ])
-    expect(imports.rest()).toEqual(['import { DEV } from "../dev"'])
-  })
-
-  test("merged adds the names to the source's own import of the module, or appends a line for it", () => {
-    const parts = [
-      uses("a", named("../dev", "DEV")),
-      uses("b", named("../dev", "warnGroupedChecked")),
-      uses("c", named("../cx", "cx")),
-    ]
-    expect(
-      importsOf(parts).merged(
-        ['import { warnUnnamed } from "../dev"'],
-        ["../dev", "../cx"],
-      ),
-    ).toEqual([
-      'import { DEV, warnGroupedChecked, warnUnnamed } from "../dev"',
-      'import { cx } from "../cx"',
-    ])
   })
 })
 
@@ -157,9 +76,9 @@ describe("declarations from the fragments", () => {
       uses("const items = computed(() => list)", named("vue", "computed")),
     )
     const kept = needed([fragment("<ul />")], [line])
-    expect(lines(kept, "vue")).toEqual([])
-    expect(lines(needed([reads("items", "items")], [line]), "vue")).toEqual([
-      'import { computed } from "vue"',
+    expect(needsOf(kept).imports).toEqual([])
+    expect(needsOf(needed([reads("items", "items")], [line])).imports).toEqual([
+      named("vue", "computed"),
     ])
   })
 })
@@ -202,6 +121,7 @@ describe("the needs of rewritten code", () => {
     expect(rewritten.code).toBe("label() && filled(props.children)")
     expect(needsOf([rewritten])).toEqual({
       declarations: ["label"],
+      encloses: [],
       imports: [FILLED],
       slots: [top],
     })
@@ -288,6 +208,7 @@ describe("the needs of rewritten code", () => {
     )
     expect(needsOf([warning])).toEqual({
       declarations: ["checked"],
+      encloses: [],
       imports: [named("../dev", "warnGroupedChecked"), named("../dev", "DEV")],
       slots: [],
     })

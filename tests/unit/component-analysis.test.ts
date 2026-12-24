@@ -5,13 +5,14 @@ import {
   scriptValues,
   valuesIn,
 } from "../../scripts/component-analysis.ts"
-import { loadApis, readComponent } from "../../scripts/component-reader.ts"
+import { meaningOf } from "../../scripts/component-meaning.ts"
+import { loadApis } from "../../scripts/component-reader.ts"
 
 type Reads = {
   contexts: string[]
   derived: string[]
   loop: string[]
-  names: Map<string, number>
+  names: ReadonlyMap<string, number>
   props: string[]
   rest: boolean
   slots: string[]
@@ -25,8 +26,8 @@ type Value = {
   readsSlot: boolean
   shape: {
     arrow?: { body: string; head: string }
-    calls: Set<string>
-    passes: Set<string>
+    calls: ReadonlySet<string>
+    passes: ReadonlySet<string>
   }
   staticTag?: string
   tracked?: boolean
@@ -46,13 +47,13 @@ type TemplateNode = {
 const file = "packages/opui/components/Sample/Sample.astro"
 
 const read = async (frontmatter: string, body: string) =>
-  readComponent(
+  meaningOf(
     `---\nimport type { Props } from "./types.astro"\n${frontmatter}\n---\n\n${body}\n`,
     file,
   )
 
 const derivedNamed = (
-  component: Awaited<ReturnType<typeof readComponent>>,
+  component: Awaited<ReturnType<typeof meaningOf>>,
   name: string,
 ) => component.derived.find((value: Value) => value.name === name) as Value
 
@@ -219,7 +220,7 @@ describe("what a value reads", () => {
 })
 
 describe("what a component declares and renders", () => {
-  test("declared names the props, consts, context reads, imports and components of the source", async () => {
+  test("declared names the props, the rest, consts, context reads, imports and components of the source", async () => {
     const component = await read(
       'import Button from "../Button/Button.astro"\nimport { fieldGroupContext } from "../FieldGroup/context.astro"\nimport { autoLabelledBy } from "../id"\n\nconst { class: className, label: text, ...rest } = Astro.props\n\nconst field = fieldGroupContext.get()\nconst labelledBy = autoLabelledBy(rest, field?.name)',
       '<div class:list={["ui-sample", className]} aria-labelledby={labelledBy} {...rest}>\n  <Button>{text}</Button>\n</div>',
@@ -230,6 +231,7 @@ describe("what a component declares and renders", () => {
       "className",
       "field",
       "labelledBy",
+      "rest",
       "text",
     ])
   })
@@ -253,16 +255,14 @@ describe("what a component declares and renders", () => {
     expect([...custom.customRoots]).toEqual([
       [custom.rootElements[0], undefined],
     ])
-    expect(custom.customTag).toBe("opui-sample")
     expect(custom.elementTag).toBe("opui-sample")
-    const callout = await readComponent(
+    const callout = await meaningOf(
       readFileSync("packages/opui/components/Callout/Callout.astro", "utf8"),
       "packages/opui/components/Callout/Callout.astro",
     )
     expect([...callout.customRoots]).toEqual([
       [callout.rootElements[0], "closeButton"],
     ])
-    expect(callout.customTag).toBe(undefined)
     expect(callout.elementTag).toBe("opui-callout")
     const sectioned = await read(
       'const { class: className, open, ...rest } = Astro.props\nconst Root = open ? "opui-sample" : "section"',
@@ -274,7 +274,6 @@ describe("what a component declares and renders", () => {
       '<section class:list={["ui-sample", className]} {...rest}>\n  <slot />\n</section>',
     )
     expect(plain.customRoots.size).toBe(0)
-    expect(plain.customTag).toBe(undefined)
     expect(plain.elementTag).toBe(undefined)
   })
 })

@@ -25,7 +25,7 @@
     "${component} examples hold the same control state in every framework": "120_000"
   },
   "tests/e2e/example-text.spec.ts": {
-    "${component} examples read the same in every framework": "120_000"
+    "${component} examples read the same in ${scope}": "120_000"
   },
   "tests/e2e/icons.spec.ts": {
     "${component} keeps its layout with hostile icons": "180_000",

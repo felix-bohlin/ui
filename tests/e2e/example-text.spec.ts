@@ -47,8 +47,22 @@ const texts = async (page: Page, framework: Framework, component: string) => {
   return result
 }
 
-for (const component of COMPONENTS) {
-  test(`${component} examples read the same in every framework`, async ({
+const OTHERS = FRAMEWORKS.filter((name) => name !== "astro")
+
+const SPLIT_BY_FRAMEWORK = ["menu"]
+
+const comparisons = COMPONENTS.flatMap((component) =>
+  SPLIT_BY_FRAMEWORK.includes(component)
+    ? OTHERS.map((framework) => ({
+        component,
+        frameworks: [framework],
+        scope: `astro and ${framework}`,
+      }))
+    : [{ component, frameworks: OTHERS, scope: "every framework" }],
+)
+
+for (const { component, frameworks, scope } of comparisons) {
+  test(`${component} examples read the same in ${scope}`, async ({
     browserName,
     page,
   }) => {
@@ -60,7 +74,7 @@ for (const component of COMPONENTS) {
     test.setTimeout(120_000)
     const astro = await texts(page, "astro", component)
     expect(astro.size).toBeGreaterThan(0)
-    for (const framework of FRAMEWORKS.filter((name) => name !== "astro")) {
+    for (const framework of frameworks) {
       for (const [name, actual] of await texts(page, framework, component)) {
         const expected = astro.get(name)
         if (!expected) continue

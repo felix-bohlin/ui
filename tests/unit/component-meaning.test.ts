@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
-import { compileComponent } from "../../scripts/build-components.ts"
 import { meaningOf } from "../../scripts/component-meaning.ts"
+import { compilePorts } from "./compiled"
 
 const FILE = "packages/opui/components/Sample/Sample.astro"
 
@@ -38,7 +38,7 @@ test("the meaning of a component on disk is read once for its ports and its Nunj
   const meaning = meaningOf(source, file)
   expect(meaningOf(source, file)).toBe(meaning)
   expect(meaningOf(source, file, { api: undefined })).not.toBe(meaning)
-  const { component } = await compileComponent(source, file)
+  const { component } = await compilePorts(source, file)
   expect(component.tree).toBe((await meaning).tree)
 })
 

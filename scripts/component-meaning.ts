@@ -62,6 +62,7 @@ const understand = async (
     model,
     name,
     typeFacts: refusalOr(() => typeFactsOf(types, name, component)),
+    types,
     warnings:
       item && groupWarning !== undefined
         ? component.warnings.filter(

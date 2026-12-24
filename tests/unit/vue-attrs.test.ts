@@ -1,6 +1,5 @@
 import { beforeAll, expect, test, vi } from "vitest"
 import * as Vue from "vue"
-import { compileComponent } from "../../scripts/build-components.ts"
 import { loadApis } from "../../scripts/component-reader.ts"
 import { resetWarnings } from "../../packages/opui/components/dev"
 import {
@@ -9,6 +8,7 @@ import {
   vChecked,
 } from "../../packages/opui/components/vue"
 import { clientComponent, createApp, html, node } from "./vue-client"
+import { compilePorts } from "./compiled"
 
 beforeAll(async () => {
   await loadApis()
@@ -135,7 +135,7 @@ test("useBound counts a passed value, not a listener alone, and warns that the l
 })
 
 test("a compiled Vue component passes on an attribute that arrives after a mount with none", async () => {
-  const { outputs } = await compileComponent(
+  const { outputs } = await compilePorts(
     '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, "aria-label": ariaLabel, ...rest } = Astro.props\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <input aria-label={ariaLabel} />\n</div>\n',
     "packages/opui/components/Sample/Sample.astro",
   )

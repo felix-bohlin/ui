@@ -378,7 +378,7 @@ describe("tooling bugs the generator and the components work around", () => {
         {},
       ),
       fixed(
-        "nunjucksOutputs in scripts/component-nunjucks.ts, which writes each macro to a template of its own, the one-macro check in tests/unit/nunjucks.test.ts and the replacement rule on the Nunjucks getting-started page",
+        "nunjucksLibrary in scripts/component-nunjucks.ts, which writes each macro to a template of its own, the one-macro check in tests/unit/nunjucks.test.ts and the replacement rule on the Nunjucks getting-started page",
       ),
     ).toBe("<p>card</p>")
   })

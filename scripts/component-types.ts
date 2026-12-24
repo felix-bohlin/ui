@@ -10,6 +10,7 @@ import {
   attributeValuesOf,
   propsOf,
   reactAttributeName,
+  type TypeSources,
 } from "./example-react-props.ts"
 import {
   at,
@@ -566,10 +567,8 @@ const slotsTypeOf = (name: string) =>
 const propsTypeOf = (types: { folder: string }, name: string) =>
   name === types.folder ? "Props" : `${name}Props`
 
-export const readTypes = (
-  folder: string,
-  { astro, base }: { astro?: string; base?: string } = {},
-) => {
+export const readTypes = (folder: string, given: TypeSources = {}) => {
+  const { astro, base } = given
   const astroSource = astro === undefined ? undefined : sourceOf(astro)
   const baseSource = base === undefined ? undefined : sourceOf(base)
   return {
@@ -579,18 +578,17 @@ export const readTypes = (
     baseFile: `packages/opui/components/${folder}/types.ts`,
     file: `packages/opui/components/${folder}/types.astro.ts`,
     folder,
+    given: given as TypeSources | undefined,
   }
 }
 
-export const folderTypes = (folder: string) => {
+export const folderTypes = (folder: string): Types => {
   const read = (name: string) => {
     const path = join(root, "packages/opui/components", folder, name)
     return existsSync(path) ? readFileSync(path, "utf8") : undefined
   }
-  return readTypes(folder, {
-    astro: read("types.astro.ts"),
-    base: read("types.ts"),
-  })
+  const sources = { astro: read("types.astro.ts"), base: read("types.ts") }
+  return { ...readTypes(folder, sources), given: undefined }
 }
 
 const baseAliasOf = (types: Types, name: string) =>

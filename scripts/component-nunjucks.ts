@@ -50,8 +50,6 @@ import {
   childLists,
   declarationAt,
   elementsIn,
-  folderOf,
-  isRefusal,
   LOGICAL_OPERATORS,
   PRESERVED_TAGS,
   root,
@@ -128,9 +126,9 @@ type ClassEntry =
   | { output: string; test?: Translated; text?: undefined }
   | { output?: undefined; test?: Translated; text: string }
 
-type Build = Awaited<ReturnType<typeof nunjucksBuild>>
+type Library = ReturnType<typeof nunjucksLibrary>
 
-type Census = Awaited<ReturnType<typeof nunjucksCensus>>
+export type Macro = ReturnType<typeof toMacro>
 
 const componentsDir = join(root, "packages/opui/components")
 
@@ -1543,14 +1541,9 @@ const toNunjucks = (
   )
 }
 
-export const compileNunjucksComponent = async (
-  source: string,
-  file: string,
-  options?: MeaningOptions,
-) => {
-  const component = await meaningOf(source, file, options)
-  const { folder, name } = component
-  const types = astroPropsOf(folder, component.propsType)
+export const toMacro = (component: Meaning) => {
+  const { file, folder, name } = component
+  const types = astroPropsOf(folder, component.propsType, component.types.given)
   if (!types) {
     throw unsupported(
       "BC706",
@@ -1562,6 +1555,7 @@ export const compileNunjucksComponent = async (
   }
   return {
     file,
+    folder,
     meta: {
       attributes: [...types.keys()].toSorted(),
       depths: Object.fromEntries(
@@ -1583,6 +1577,12 @@ export const compileNunjucksComponent = async (
     template: toNunjucks(component, { types }),
   }
 }
+
+export const compileNunjucksComponent = async (
+  source: string,
+  file: string,
+  options?: MeaningOptions,
+) => toMacro(await meaningOf(source, file, options))
 
 export const compileNunjucks = async (source: string, file: string) =>
   (await compileNunjucksComponent(source, file)).template
@@ -1617,28 +1617,17 @@ const nunjucksIndex = (
     )
     .join("")
 
-export const nunjucksBuild = async (files: readonly string[]) => {
-  const results = await Promise.all(
-    files.map((file) =>
-      compileNunjucksComponent(readFileSync(join(root, file), "utf8"), file),
-    ),
-  )
-  const templates: Record<string, string> = {
+export const nunjucksLibrary = (macros: readonly Macro[]) => ({
+  components: Object.fromEntries(
+    macros.map(({ folder, meta, name }) => [name, { ...meta, folder }]),
+  ),
+  templates: {
     ...Object.fromEntries(
-      results.map(({ name, template }) => [`opui/${name}.njk`, template]),
+      macros.map(({ name, template }) => [`opui/${name}.njk`, template]),
     ),
-    "opui/index.njk": nunjucksIndex(results.map(({ name }) => name)),
-  }
-  return {
-    components: Object.fromEntries(
-      results.map(({ file, meta, name }) => [
-        name,
-        { ...meta, folder: folderOf(file) },
-      ]),
-    ),
-    templates,
-  }
-}
+    "opui/index.njk": nunjucksIndex(macros.map(({ name }) => name)),
+  } as Record<string, string>,
+})
 
 const usedHelpers = (templates: Record<string, string>) => {
   const names = new Set(
@@ -1654,7 +1643,7 @@ const byName = (a: string, b: string) => a.localeCompare(b, "en")
 const list = (items: readonly string[]) =>
   `[${items.map((item) => JSON.stringify(item)).join(", ")}]`
 
-const nunjucksModule = ({ components, templates }: Build) => {
+const nunjucksModule = ({ components, templates }: Library) => {
   const metas = Object.values(components)
   const counts = new Map<string, number>()
   for (const { attributes } of metas) {
@@ -1712,17 +1701,12 @@ const nunjucksModule = ({ components, templates }: Build) => {
 
 export const NUNJUCKS_DIR = "packages/opui/nunjucks"
 
-export const nunjucksOutputs = async (files: readonly string[]) => {
-  const build = await nunjucksBuild(files)
-  const outputs = new Map(
-    Object.entries(build.components).map(([name, { folder }]) => [
-      `packages/opui/components/${folder}/${name}.njk`,
-      build.templates[`opui/${name}.njk`],
-    ]),
-  )
-  outputs.set(`${NUNJUCKS_DIR}/index.njk`, build.templates["opui/index.njk"])
-  outputs.set(`${NUNJUCKS_DIR}/macros.ts`, nunjucksModule(build))
-  return outputs
+export const nunjucksOutputs = (macros: readonly Macro[]) => {
+  const library = nunjucksLibrary(macros)
+  return new Map([
+    [`${NUNJUCKS_DIR}/index.njk`, library.templates["opui/index.njk"]],
+    [`${NUNJUCKS_DIR}/macros.ts`, nunjucksModule(library)],
+  ])
 }
 
 export const componentFiles = async () =>
@@ -1732,42 +1716,9 @@ export const componentFiles = async () =>
     .map((file) => `packages/opui/components/${file}`)
     .toSorted()
 
-export const nunjucksCensus = async () => {
-  const compiled: string[] = []
-  const refused: { code: string; file: string; message: string }[] = []
-  for (const file of await componentFiles()) {
-    try {
-      await compileNunjucks(readFileSync(join(root, file), "utf8"), file)
-      compiled.push(file)
-    } catch (error) {
-      if (!isRefusal(error)) throw error
-      refused.push({ code: error.code, file, message: error.message })
-    }
-  }
-  return { compiled, refused }
-}
-
-const report = ({ compiled, refused }: Census) => {
-  const codes = [...new Set(refused.map(({ code }) => code))].toSorted()
-  return [
-    `${compiled.length} of ${compiled.length + refused.length} components compile to Nunjucks macros.${refused.length ? " The first construct each refused file can't compile:" : ""}`,
-    ...codes.flatMap((code) => {
-      const files = refused.filter((item) => item.code === code)
-      return [
-        "",
-        `${code} (${files.length})`,
-        ...files.map(
-          ({ file, message }) =>
-            `  ${file}: ${(/ uses ([\s\S]*?), which /.exec(message)?.[1] ?? message).replace(/\s+/g, " ")}`,
-        ),
-      ]
-    }),
-  ].join("\n")
-}
-
 const main = async () => {
   const { values } = parseArgs({
-    options: { print: { type: "string" }, report: { type: "boolean" } },
+    options: { print: { type: "string" } },
   })
   if (values.print) {
     const file = (await componentFiles()).find((item) =>
@@ -1779,13 +1730,7 @@ const main = async () => {
     )
     return
   }
-  if (values.report) {
-    console.log(report(await nunjucksCensus()))
-    return
-  }
-  console.log(
-    "Usage: node scripts/component-nunjucks.ts --print <Name> | --report",
-  )
+  console.log("Usage: node scripts/component-nunjucks.ts --print <Name>")
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main()

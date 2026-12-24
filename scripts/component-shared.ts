@@ -63,7 +63,10 @@ export const positionOf = (node: ts.Node) => {
 }
 
 export const isRefusal = (error: unknown): error is Refusal =>
-  error instanceof Error && "code" in error && !!error.code
+  error instanceof Error &&
+  "code" in error &&
+  typeof error.code === "string" &&
+  error.code in DIAGNOSTICS
 
 export const unsupported = (
   code: RefusalCode,

@@ -26,7 +26,7 @@ Each module owns one invariant, and one test enforces it.
 
 ### Component compiler
 
-- `scripts/build-components.ts`: the entry. `compileComponent` compiles one file, `generate()` every folder, `refusalsOf` lists a source's refusals, and the CLI takes `--check`, `--explain`, `--only` and `--report`. `tests/unit/build-components.test.ts`, `pnpm check-ports`.
+- `scripts/build-components.ts`: the entry. `compileComponent` compiles one file to its five targets, each with code or a refusal, `compileAll` every folder with its type files and the macro library, `withLedger` drops the files in `scripts/hand-written-components.json`, `refusalsOf` lists a source's refusals, and the CLI takes `--check`, `--explain`, `--only` and `--report`. `tests/unit/build-components.test.ts`, `pnpm check-ports`.
 - `scripts/component-shared.ts`: `unsupported()`, `at()`, `declarationAt()` and the helpers for tree nodes. `tests/unit/build-components.test.ts`.
 - `scripts/component-values.ts`: the one module that parses code, once per text, and answers what a value is: its expression (`expressionOf`), what it reads and calls (`scanOf`), the tags it can be (`tagsIn`), its class list and the fields of a loop item. The nodes it returns are shared, so only `detachedExpression` gives one to change. `tests/unit/component-values.test.ts`.
 - `scripts/component-diagnostics.ts`: `DIAGNOSTICS`, each refusal code with its explanation and sample. `tests/unit/component-diagnostics.test.ts`.
@@ -48,7 +48,7 @@ Each module owns one invariant, and one test enforces it.
 
 ### Nunjucks compiler
 
-- `scripts/component-nunjucks.ts`: `toNunjucks` writes a component as a macro, `nunjucksOutputs` writes the macros, `packages/opui/nunjucks/index.njk` and `packages/opui/nunjucks/macros.ts`, and `--print <Name>` prints one. One macro per template, since Nunjucks runs a `{% call %}` body with the variables of a macro in the same template. A loop's `{% set %}` is renamed where it would overwrite an outer name, since Nunjucks writes it to the enclosing frame. `tests/unit/nunjucks.test.ts`.
+- `scripts/component-nunjucks.ts`: `toMacro` writes a component as a macro, `nunjucksOutputs` writes `packages/opui/nunjucks/index.njk` and `packages/opui/nunjucks/macros.ts` from the macros that compile, and `--print <Name>` prints one. One macro per template, since Nunjucks runs a `{% call %}` body with the variables of a macro in the same template. A loop's `{% set %}` is renamed where it would overwrite an outer name, since Nunjucks writes it to the enclosing frame. `tests/unit/nunjucks.test.ts`.
 - `scripts/component-nunjucks-expression.ts`: `nunjucksExpression` translates a TypeScript expression, or refuses it with a BC7xx code. `tests/unit/nunjucks.test.ts`.
 - `scripts/component-nunjucks-facts.ts`: what the emitter knows of a component's values, for the simplifications it allows. `tests/unit/nunjucks-facts.test.ts`.
 - `scripts/component-nunjucks-layout.ts`: `layout`, which breaks a macro's lines to fit 100 columns without changing what it renders. `tests/unit/nunjucks-facts.test.ts`.

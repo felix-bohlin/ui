@@ -1,9 +1,10 @@
 import { globSync, readFileSync } from "node:fs"
 import { beforeAll, describe, expect, test } from "vitest"
-import { compileComponent, loadApis } from "../../scripts/build-components.ts"
+import { loadApis } from "../../scripts/build-components.ts"
 import { meaningOf, need } from "../../scripts/component-meaning.ts"
 import { bindingFor, type ModelApi } from "../../scripts/component-models.ts"
 import { fallthroughOf } from "../../scripts/component-vue-fallthrough.ts"
+import { compilePorts } from "./compiled"
 
 const FILE = "packages/opui/components/Sample/Sample.astro"
 const VUE = FILE.replace(".astro", ".vue")
@@ -32,7 +33,7 @@ const fallthroughIn = async (source: string, file = FILE, api?: ModelApi) => {
 }
 
 const vueOf = async (source: string, api?: ModelApi) => {
-  const { outputs, refused } = await compileComponent(
+  const { outputs, refused } = await compilePorts(
     source,
     FILE,
     api ? { api } : {},

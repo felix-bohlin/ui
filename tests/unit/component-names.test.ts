@@ -3,12 +3,7 @@ import { compile } from "svelte/compiler"
 import ts from "typescript"
 import { describe, expect, test } from "vitest"
 import { compileScript, parse, registerTS } from "vue/compiler-sfc"
-import {
-  compileComponent,
-  loadApis,
-  PORTS,
-  readTypes,
-} from "../../scripts/build-components.ts"
+import { loadApis, PORTS, readTypes } from "../../scripts/build-components.ts"
 import { meaningOf, need } from "../../scripts/component-meaning.ts"
 import type { ModelApi } from "../../scripts/component-models.ts"
 import { freeName } from "../../scripts/component-names.ts"
@@ -17,6 +12,7 @@ import { toSolid } from "../../scripts/component-solid.ts"
 import { toSvelte } from "../../scripts/component-svelte.ts"
 import { toVue } from "../../scripts/component-vue.ts"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
+import { compilePorts } from "./compiled"
 
 const FILE = "packages/opui/components/Sample/Sample.astro"
 
@@ -97,7 +93,7 @@ const TYPES = {
 }
 
 const compiled = async (source: string, api?: ModelApi) => {
-  const { outputs, refused } = await compileComponent(source, FILE, {
+  const { outputs, refused } = await compilePorts(source, FILE, {
     api,
     types: readTypes("Sample", TYPES),
   })

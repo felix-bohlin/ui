@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { spreadAttributes } from "astro/runtime/server/index.js"
 import nunjucks from "nunjucks"
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
+import { compileAll } from "../../scripts/build-components.ts"
 import { createRenderer } from "../../scripts/build-examples.mjs"
 import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.ts"
 import { LIMIT } from "../../scripts/component-nunjucks-layout.ts"
@@ -12,11 +13,10 @@ import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "../../scripts/htm
 import {
   compileNunjucks,
   compileNunjucksComponent,
-  componentFiles,
   helperEntries,
   HELPERS,
-  nunjucksCensus,
-  nunjucksBuild,
+  nunjucksLibrary,
+  nunjucksOutputs,
 } from "../../scripts/component-nunjucks.ts"
 import eleventy from "../../packages/opui/nunjucks/eleventy"
 import { configure } from "../../packages/opui/nunjucks/index"
@@ -37,30 +37,25 @@ import { contentOf } from "./renderers"
 
 const TARGETS = ["Button", "Dialog", "DialogTitle", "Field", "Tabs", "TabsItem"]
 
-const census = await nunjucksCensus()
+const { macros, refused } = await compileAll({ targets: ["nunjucks"] })
 
-const nameOf = (file: string) =>
-  file
-    .split("/")
-    .at(-1)!
-    .replace(/\.astro$/, "")
+const COMPILED = macros.map(({ name }) => name)
 
-const COMPILED = census.compiled.map(nameOf)
+const FILES = macros.map(({ file }) => file)
 
 const fileOf = (name: string) =>
-  census.compiled.find((file) => nameOf(file) === name)!
+  macros.find((macro) => macro.name === name)!.file
+
+const { components, templates } = nunjucksLibrary(macros)
 
 const CASES = Object.values(apis)
   .flatMap((api) => [...casesOf(api), ...partCasesOf(api)])
   .filter((entry) => COMPILED.includes(entry.component))
   .toSorted((a, b) => a.component.localeCompare(b.component, "en"))
 
-let templates: Record<string, string>
-let components: Record<string, { keepsNone: string[]; omit: string[] }>
 let renderer: Awaited<ReturnType<typeof createRenderer>>
 
 beforeAll(async () => {
-  ;({ components, templates } = await nunjucksBuild(census.compiled))
   renderer = await createRenderer()
 }, 60_000)
 
@@ -883,12 +878,8 @@ describe("the emitter refuses what it can't write", () => {
   })
 })
 
-test("the census compiles every component", async () => {
-  const { compiled, refused } = census
-  expect([...compiled, ...refused.map(({ file }) => file)].toSorted()).toEqual(
-    await componentFiles(),
-  )
-  expect(refused).toEqual([])
+test("every component compiles to a macro", () => {
+  expect([...refused]).toEqual([])
   expect(COMPILED).toEqual(expect.arrayContaining(TARGETS))
   expect(
     COMPILED.filter((name) => !CASES.some((entry) => entry.component === name)),
@@ -910,7 +901,7 @@ describe("the macros", () => {
     )
   })
 
-  test.each(census.compiled)(
+  test.each(FILES)(
     "%s compiles to the same macro formatted at printWidth 40 and 200",
     async (file) => {
       const source = readFileSync(file, "utf8")
@@ -938,7 +929,7 @@ describe("the macros", () => {
       ]),
     ).toEqual(["nope"])
     const missing = []
-    for (const file of census.compiled) {
+    for (const file of FILES) {
       const { imports } = await readComponent(readFileSync(file, "utf8"), file)
       missing.push(...unregistered(imports).map((name) => `${file}: ${name}`))
     }
@@ -1050,6 +1041,21 @@ describe("the package", () => {
 })
 
 describe("the macro library", () => {
+  test("leaves a refused macro and its aliases out of the index and the package", () => {
+    const outputs = (names: typeof macros) =>
+      [...nunjucksOutputs(names).values()].join("\n")
+    const without = outputs(macros.filter(({ name }) => name !== "Button"))
+    for (const text of [
+      'from "opui/Button.njk" import Button %}\n{% set',
+      "\n  Button: {",
+      '"opui/Button.njk": ',
+    ]) {
+      expect(outputs(macros)).toContain(text)
+      expect(without).not.toContain(text)
+    }
+    expect(without).toContain('"opui/Callout.njk": ')
+  })
+
   test("every macro is named after its component, and the index exports them all", () => {
     for (const name of COMPILED) {
       expect(templates[`opui/${name}.njk`]).toContain(

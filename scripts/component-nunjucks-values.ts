@@ -7,7 +7,6 @@ import {
   expressionIn,
   expressionOf,
   expressionSourceOf,
-  identifiersIn,
   isNothing,
   isReference,
   itemBinding,
@@ -291,8 +290,20 @@ export const isBoolean = (code: string, known: Known) => {
   return visit(expressionOf(code))
 }
 
-const isMarkupNode = (node: ts.Node, { values }: Known) =>
-  [...identifiersIn(node.getText())].some((name) => values.get(name)?.isMarkup)
+const isMarkupNode = (node: ts.Node, known: Known): boolean => {
+  const item = unwrap(node)
+  if (ts.isIdentifier(item)) return !!known.values.get(item.text)?.isMarkup
+  if (ts.isConditionalExpression(item)) {
+    return [item.whenTrue, item.whenFalse].some((branch) =>
+      isMarkupNode(branch, known),
+    )
+  }
+  return (
+    ts.isBinaryExpression(item) &&
+    LOGICAL_OPERATORS.has(item.operatorToken.kind) &&
+    [item.left, item.right].some((side) => isMarkupNode(side, known))
+  )
+}
 
 export const isMarkup = (code: string, known: Known) =>
   isMarkupNode(expressionOf(code), known)
@@ -313,8 +324,7 @@ const printsNodeAsIs = (node: ts.Node, known: Known): boolean => {
   const kinds = shapeOf(item, known)?.kinds
   if (kinds) return [...kinds].every((kind) => PRINTED.has(kind))
   if (ts.isIdentifier(item)) {
-    const value = known.values.get(item.text)
-    return !!value?.printsAsIs || !!value?.isMarkup
+    return !!known.values.get(item.text)?.printsAsIs
   }
   if (ts.isCallExpression(item)) {
     return calleeOf(item) === "String" || isPresentNode(item, known)
@@ -342,6 +352,7 @@ const described = (code: string, known: Known): Value => {
       isNothing(node.whenFalse)
         ? keyOf(node.condition)
         : undefined,
+    isMarkup: isMarkupNode(node, known),
     isPresent: isPresentNode(node, known),
     printsAsIs: printsNodeAsIs(node, known),
   }
@@ -374,7 +385,7 @@ export const knownOf = (
     ]),
     ...trimmedSlots.map(({ local }): [string, Value] => [
       local,
-      { isMarkup: true },
+      { isMarkup: true, printsAsIs: true },
     ]),
   ]
   const start: Known = {

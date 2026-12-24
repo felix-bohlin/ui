@@ -51,6 +51,7 @@ const { checked, items, label, max = 5, size = "medium", title = "Card", ...rest
 const heading = Astro.slots.has("heading") ? trimEdges(await Astro.slots.render("heading")) : ""
 const id = label ? \`\${label}-id\` : undefined
 const on = checked || undefined
+const shown = heading || undefined
 const rating = ratingOf(max, 1)
 ---
 
@@ -193,10 +194,20 @@ describe("what is known about a value", () => {
     ).toEqual(['label === "x"', "label === size", "max === -1"])
   })
 
-  test("it is markup when it reads a trimmed slot", () => {
-    expect(answers(["heading", "label", "label || heading"], isMarkup)).toEqual(
-      ["heading", "label || heading"],
-    )
+  test("it is markup when it can be the content of a trimmed slot", () => {
+    expect(
+      answers(
+        [
+          "`${heading}!`",
+          "heading",
+          'heading ? "a" : "b"',
+          "label",
+          "label || heading",
+          "shown",
+        ],
+        isMarkup,
+      ),
+    ).toEqual(["heading", "label || heading", "shown"])
   })
 
   test("a loop names its item and index, and hides what was known about the names it binds", () => {

@@ -778,6 +778,24 @@ const SAMPLES = [
     source: `---\n${FRONTMATTER}import { trimEdges } from "../whitespace"\nconst { ...rest } = Astro.props\nconst label = Astro.slots.has("default")\n  ? trimEdges(await Astro.slots.render("default"))\n  : ""\n---\n\n<div {...rest} title={label}><Fragment set:html={label} /></div>\n`,
   },
   {
+    body: '<b class="q">Hi</b> "you" & me',
+    name: "a trimmed slot with a fallback, written into an attribute",
+    props: {},
+    source: `---\n${FRONTMATTER}import { trimEdges } from "../whitespace"\nconst { ...rest } = Astro.props\nconst label = Astro.slots.has("default")\n  ? trimEdges(await Astro.slots.render("default"))\n  : ""\nconst title = label || "x"\n---\n\n<div {...rest} data-title={title} title={title}><Fragment set:html={label} /></div>\n`,
+  },
+  {
+    body: '<b class="q">Hi</b> "you" & me',
+    name: "a trimmed slot in a template, written into an attribute",
+    props: {},
+    source: `---\n${FRONTMATTER}import { trimEdges } from "../whitespace"\nconst { ...rest } = Astro.props\nconst label = Astro.slots.has("default")\n  ? trimEdges(await Astro.slots.render("default"))\n  : ""\nconst title = \`\${label}!\`\n---\n\n<div {...rest} data-title={title} title={title}><Fragment set:html={label} /></div>\n`,
+  },
+  {
+    body: '<b class="q">Hi</b> "you" & me',
+    name: "a trimmed slot behind a test, written into an attribute",
+    props: {},
+    source: `---\n${FRONTMATTER}import { trimEdges } from "../whitespace"\nconst { ...rest } = Astro.props\nconst label = Astro.slots.has("default")\n  ? trimEdges(await Astro.slots.render("default"))\n  : ""\nconst title = label ? label : undefined\n---\n\n<div {...rest} data-title={title} title={title}><Fragment set:html={label} /></div>\n`,
+  },
+  {
     name: "a spread written with || on a custom element",
     props: { attrs: { title: "Kept" }, fallback: { title: "Fallback" } },
     source: `---\n${FRONTMATTER}const { attrs, fallback, ...rest } = Astro.props\n---\n\n<opui-sample {...(attrs || fallback)}><span {...rest}>Plants</span></opui-sample>\n`,

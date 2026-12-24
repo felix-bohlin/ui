@@ -57,6 +57,14 @@ test("writes a list in a table cell inline, since a cell holds one line", async 
   ).toBe("| A | B          |\n| - | ---------- |\n| a | [X](/x), Y |")
 })
 
+test("leaves out the label a docs table cell folds under", async () => {
+  expect(
+    await markdown(
+      '<table><thead><tr><th>Prop</th><th>Description</th></tr></thead><tbody><tr><td>size</td><td data-fold><details class="docs-table-fold"><summary>Description</summary> The size of the element. </details></td></tr></tbody></table>',
+    ),
+  ).toContain("| size | The size of the element. |")
+})
+
 test("keeps the tables of an API section that the page renders on demand", async () => {
   expect(
     await markdown(

@@ -196,7 +196,7 @@ export const toVue = (component: Component) => {
     ({ fn, name, tracked }) => !fn && !getters.has(name) && tracked,
   )
   const derivedNames = new Set(computedConsts.map(({ name }) => name))
-  const events = component.events ?? []
+  const { events } = component
   const listened = eventRoots(component)
   const hydrating = hydratingRoots(component, listened)
   if (events.length > 0 && used.has("emit")) {

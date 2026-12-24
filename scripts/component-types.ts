@@ -3,7 +3,7 @@ import { join } from "node:path"
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import type { HydratedFrameworkId } from "../src/utils/framework.js"
-import type { AnalysedComponent } from "./component-analysis.ts"
+import type { Meaning } from "./component-meaning.ts"
 import { bindingOf } from "./component-models.ts"
 import {
   REACT_ATTRIBUTE_NAMES,
@@ -43,15 +43,16 @@ type Alias = ReturnType<typeof typeAliases>[number]
 export type Types = ReturnType<typeof readTypes>
 
 type TypedComponent = Pick<
-  AnalysedComponent,
+  Meaning,
   | "elementTag"
   | "file"
   | "model"
+  | "name"
   | "props"
   | "provide"
   | "rootElements"
   | "slots"
-> & { name: string }
+>
 
 type ElementRef = {
   element: string
@@ -125,7 +126,12 @@ const TYPE_DIALECTS: Record<Exclude<HydratedFrameworkId, "vue">, Dialect> & {
   },
 }
 
-const UNBOUND = { file: "", name: "", rootElements: [] }
+const UNBOUND = {
+  file: "",
+  name: "",
+  provide: undefined,
+  rootElements: [],
+}
 
 const isReference = (
   node: ts.Node,

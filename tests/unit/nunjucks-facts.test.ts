@@ -17,7 +17,7 @@ import {
   unmarked,
 } from "../../scripts/component-nunjucks-layout.ts"
 import { compileNunjucks, keptNone } from "../../scripts/component-nunjucks.ts"
-import { readComponent } from "../../scripts/component-reader.ts"
+import { meaningOf } from "../../scripts/component-meaning.ts"
 import { astroPropsOf } from "../../scripts/example-react-props.ts"
 import { configure } from "../../packages/opui/nunjucks/index"
 
@@ -82,7 +82,7 @@ describe("the facts", () => {
   })
 
   test("analyze counts the reads and tells tests and null-agnostic reads apart", async () => {
-    const facts = analyze(await readComponent(SAMPLE, FILE))
+    const facts = analyze(await meaningOf(SAMPLE, FILE))
     expect(facts.count("labelId")).toBe(1)
     expect(facts.count("twice")).toBe(2)
     expect(facts.testOnly("hasLabel")).toBe(true)
@@ -98,7 +98,7 @@ describe("the facts", () => {
   })
 
   test("analyze counts the reads of a variable tag and of the group item's warning", async () => {
-    const sample = await readComponent(
+    const sample = await meaningOf(
       `---\nimport type { Props } from "./types.astro"\nconst { href, ...rest } = Astro.props\nconst Tag = href ? "a" : "span"\n---\n\n<Tag {...rest} href={href} />\n`,
       FILE,
     )
@@ -114,7 +114,7 @@ describe("the facts", () => {
   })
 
   test("a prop keeps none only where its type takes null and a read tells null from not given", async () => {
-    const sample = await readComponent(
+    const sample = await meaningOf(
       `---\nimport type { Props } from "./types.astro"\nconst { class: className, id = "tabs", role, ...rest } = Astro.props\n---\n\n<div {...rest} class:list={["ui-tabs", className]} id={id} role={role ?? "tablist"} />\n`,
       FILE,
     )
@@ -127,7 +127,7 @@ describe("the facts", () => {
 
   test("a comparison with a value reads null and not given alike, and a comparison with null or an order does not", async () => {
     const facts = analyze(
-      await readComponent(
+      await meaningOf(
         `---\nimport type { Props } from "./types.astro"\nconst { a, b, c, ...rest } = Astro.props\n---\n\n<div {...rest} data-a={a === "tablist" ? "x" : undefined} data-b={b === null ? "x" : undefined} data-c={c < 1 ? "x" : undefined} />\n`,
         FILE,
       ),
@@ -139,7 +139,7 @@ describe("the facts", () => {
 
   test("a list a loop reads reads null and not given alike, and a list passed on does not", async () => {
     const facts = analyze(
-      await readComponent(
+      await meaningOf(
         `---\nimport type { Props } from "./types.astro"\nimport Inner from "./Inner.astro"\nconst { a, b, ...rest } = Astro.props\nconst looped = a ? b : undefined\nconst passed = a ? b : undefined\n---\n\n<div {...rest}>{looped?.map((item) => <i>{item}</i>)}<Inner items={passed} /></div>\n`,
         FILE,
       ),

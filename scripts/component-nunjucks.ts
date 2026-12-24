@@ -39,11 +39,13 @@ import {
   under,
 } from "./component-nunjucks-facts.ts"
 import { valuesIn } from "./component-analysis.ts"
+import { importedNames } from "./component-fragment.ts"
 import {
   type Meaning,
   meaningOf,
   type MeaningOptions,
 } from "./component-meaning.ts"
+import { ID_BASE } from "./component-reader.ts"
 import {
   at as placeAt,
   childLists,
@@ -235,23 +237,32 @@ const SERIALIZED_ATTRIBUTES = new Set([...BOOLEAN_WHEN_BOOLEAN, "style"])
 const attributeValue = (value: string) =>
   nunjucksText(value.replace(/&/g, "&amp;").replace(/"/g, "&quot;"))
 
-const importedNames = (lines: readonly string[]) =>
-  lines.flatMap((line) =>
-    (/\{([^}]*)\}/.exec(line)?.[1] ?? "")
-      .split(",")
-      .map((name) =>
-        name
-          .trim()
-          .split(/\s+as\s+/)
-          .at(-1)!,
-      )
-      .filter(Boolean),
-  )
-
 const lowerFirst = (name: string) => `${name[0].toLowerCase()}${name.slice(1)}`
 
 const camel = (name: string) =>
   name.replace(/[-:]+(\w)/g, (_, letter: string) => letter.toUpperCase())
+
+type Const = Meaning["derived"][number] & { factory?: string }
+
+const constsOf = ({ derived, ids }: Pick<Meaning, "derived" | "ids">) => {
+  const [[factory, base] = []] = ids.bases
+  return derived.flatMap((entry): Const[] =>
+    entry.name !== base
+      ? [entry]
+      : [
+          { ...entry, factory },
+          ...(base === ID_BASE
+            ? []
+            : [
+                {
+                  ...entry,
+                  code: `${factory}()`,
+                  reads: { ...entry.reads, names: new Map(), props: [] },
+                },
+              ]),
+        ],
+  )
+}
 
 const toNunjucks = (
   component: Meaning,
@@ -270,7 +281,9 @@ const toNunjucks = (
     }
     return name
   }
-  const analysis = analyze(component)
+  const consts = constsOf(component)
+  const derived = consts.filter(({ factory }) => !factory)
+  const analysis = analyze({ ...component, derived: consts })
   const defaulted = component.props.flatMap((prop) =>
     prop.default === undefined ? [] : [{ ...prop, default: prop.default }],
   )
@@ -286,8 +299,6 @@ const toNunjucks = (
             kind === "attribute" && code.trim() === prop.local,
         ),
   )
-  const idsName = component.idBases[0]?.[0]
-  const isIdBase = ({ name }: { name: string }) => !!idsName && name === "base"
   const locals = new Set(
     [
       ...(component.rest ? [component.rest] : []),
@@ -295,10 +306,8 @@ const toNunjucks = (
       ...defaulted.map((prop) => prop.local),
       ...component.reads.map((read) => read.name),
       ...component.trimmedSlots.map((slot) => slot.local),
-      ...component.derived
-        .filter((entry) => !isIdBase(entry))
-        .map((entry) => entry.name),
-      ...(idsName ? [idsName] : []),
+      ...derived.map((entry) => entry.name),
+      ...component.ids.bases.keys(),
     ].map((name) => reserve(name)),
   )
   const taken = new Set([...locals, ...RESERVED])
@@ -338,17 +347,13 @@ const toNunjucks = (
       : undefined
   }
   const scope = {
-    derived: new Map(
-      component.derived
-        .filter((entry) => !isIdBase(entry))
-        .map(({ code, name }) => [name, code] as const),
-    ),
+    derived: new Map(derived.map(({ code, name }) => [name, code] as const)),
     facts: new Set<string>(),
     file,
     guarded: new Map<string, string>(),
     helpers: new Set(Object.keys(HELPERS)),
-    idBases: new Set(idsName ? [idsName] : []),
-    idPrefixes: new Set(component.idPrefixes),
+    idBases: new Set(component.ids.bases.keys()),
+    idPrefixes: component.ids.prefixes,
     imports: new Set(importedNames(component.imports)),
     keepsNone: new Set(
       keptNone(component, types, analysis).map(({ local }) => local),
@@ -387,8 +392,7 @@ const toNunjucks = (
     renames,
     returns,
   }
-  for (const entry of component.derived) {
-    if (isIdBase(entry)) continue
+  for (const entry of derived) {
     const shape = helperShape(parenthesized(entry.code, "derived.ts"), scope)
     if (shape?.kinds.size) scope.kinds.set(entry.name, shape.kinds)
     if (shape?.list.items.size) scope.lists.set(entry.name, shape.list)
@@ -410,7 +414,7 @@ const toNunjucks = (
       ? call.arguments[0].getText()
       : code
   }
-  const idsLine = ({ code }: { code: string }) => {
+  const idsLine = (factory: string, code: string) => {
     const expression = parenthesized(code, "base.ts")
     const [given, template] =
       ts.isBinaryExpression(expression) &&
@@ -419,7 +423,7 @@ const toNunjucks = (
         : [undefined, expression]
     const { head } = template as ts.TemplateExpression
     const prefix = nunjucksString(head.text.replace(/-$/, ""))
-    return `{% set ${idsName} = opui.ids(${prefix}${given ? `, ${value(given).text}` : ""}) %}`
+    return `{% set ${factory} = opui.ids(${prefix}${given ? `, ${value(given).text}` : ""}) %}`
   }
   const inline = new Map<string, string>()
   const expanded = (code: string, inner: Scope = scope) =>
@@ -432,8 +436,8 @@ const toNunjucks = (
     isNonNull(expanded(code, inner), inner)
   const sink = (inner: Scope): Scope => ({ ...inner, undefinedAs: "none" })
   const impure = new Set([
-    ...component.idPrefixes,
-    ...(idsName ? [idsName] : []),
+    ...component.ids.prefixes,
+    ...component.ids.bases.keys(),
     "createIds",
   ])
   const isClean = (code: string) => {
@@ -503,8 +507,7 @@ const toNunjucks = (
       ? `${at(shown, LEVEL.filter)} | opuiTag`
       : shown.text
   const derivedLines = new Map<string, string>()
-  for (const entry of component.derived) {
-    if (isIdBase(entry)) continue
+  for (const entry of derived) {
     const code = derivedCode(entry)
     const agnostic = analysis.nullAgnostic(entry.name)
     const sites = analysis.sitesOf(entry.name)
@@ -585,8 +588,8 @@ const toNunjucks = (
       const read = slot === "default" ? "(caller() if caller)" : slotRead(slot)
       return `{% set ${local} = ${read} | opuiTrim %}`
     }),
-    ...component.derived.flatMap((entry) => {
-      if (isIdBase(entry)) return [idsLine(entry)]
+    ...consts.flatMap((entry) => {
+      if (entry.factory) return [idsLine(entry.factory, entry.code)]
       const line = derivedLines.get(entry.name)
       return line === undefined ? [] : [line]
     }),
@@ -1564,35 +1567,12 @@ const toNunjucks = (
   )
 }
 
-const withIdsCall = (component: Meaning): Meaning => {
-  const [base] = component.idBases
-  if (!base || base[1] === "base") return component
-  const [ids, name] = base
-  return {
-    ...component,
-    derived: component.derived.flatMap((entry) =>
-      entry.name === name
-        ? [
-            { ...entry, name: "base" },
-            {
-              ...entry,
-              code: `${ids}()`,
-              reads: { ...entry.reads, names: new Map(), props: [] },
-            },
-          ]
-        : [entry],
-    ),
-    idBases: [[ids, "base"]],
-    ids: { ...component.ids, bases: new Map([[ids, "base"]]) },
-  }
-}
-
 export const compileNunjucksComponent = async (
   source: string,
   file: string,
   options?: MeaningOptions,
 ) => {
-  const component = withIdsCall(await meaningOf(source, file, options))
+  const component = await meaningOf(source, file, options)
   const { folder, name } = component
   const types = astroPropsOf(folder, component.propsType)
   if (!types) {

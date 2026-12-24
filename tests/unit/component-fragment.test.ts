@@ -125,7 +125,12 @@ describe("imports from the fragments", () => {
     ]
     expect(
       importsOf(parts).merged(
-        ['import { warnUnnamed } from "../dev"'],
+        [
+          {
+            module: "../dev",
+            names: [{ local: "warnUnnamed", name: "warnUnnamed" }],
+          },
+        ],
         ["../dev", "../cx"],
       ),
     ).toEqual([

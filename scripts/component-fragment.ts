@@ -1,7 +1,10 @@
-import ts from "typescript"
-import { byName, sourceFileOf } from "./component-shared.ts"
+import { byName } from "./component-shared.ts"
 
 export type Import = { module: string; name: string; type?: boolean }
+
+type ImportedName = { local: string; name: string; type?: boolean }
+
+export type SourceImport = { module: string; names: ImportedName[] }
 
 type SlotRead = { scope: unknown; slot: string }
 
@@ -118,72 +121,85 @@ export const slotReads = (
   return counts
 }
 
-const namedImport = (line: string) => {
-  const [statement] = sourceFileOf(line, "import.ts").statements
-  return statement &&
-    ts.isImportDeclaration(statement) &&
-    ts.isStringLiteral(statement.moduleSpecifier) &&
-    !statement.importClause?.isTypeOnly &&
-    !statement.importClause?.name &&
-    statement.importClause?.namedBindings &&
-    ts.isNamedImports(statement.importClause.namedBindings)
-    ? {
-        module: statement.moduleSpecifier.text,
-        names: statement.importClause.namedBindings.elements.map((element) =>
-          element.getText(),
-        ),
-      }
-    : undefined
+const importText = (
+  module: string,
+  names: readonly (ImportedName | Import)[],
+  { typeOnly = true } = {},
+) => {
+  const types = typeOnly && names.every(({ type }) => type)
+  const written = names.map((entry) =>
+    entry.type && !types ? `type ${nameText(entry)}` : nameText(entry),
+  )
+  return `import ${types ? "type " : ""}{ ${written.join(", ")} } from "${module}"`
 }
 
-const withImport = (lines: string[], module: string, name: string) => {
-  const imports = lines.map(namedImport)
-  const index = imports.findIndex((entry) => entry?.module === module)
-  if (index === -1) return [...lines, `import { ${name} } from "${module}"`]
-  const names = [...new Set([...imports[index]!.names, name])].toSorted(byName)
-  return lines.with(index, `import { ${names.join(", ")} } from "${module}"`)
+const nameText = (entry: ImportedName | Import) =>
+  "local" in entry && entry.local !== entry.name
+    ? `${entry.name} as ${entry.local}`
+    : entry.name
+
+const ownName = (name: string): ImportedName => ({ local: name, name })
+
+const withNames = (
+  imports: readonly SourceImport[],
+  module: string,
+  added: readonly string[],
+) => {
+  if (added.length === 0) return imports
+  const known = imports.find((entry) => entry.module === module)
+  const names = sortedNames([...(known?.names ?? []), ...added.map(ownName)])
+  return known
+    ? imports.map((entry) => (entry === known ? { module, names } : entry))
+    : [...imports, { module, names }]
 }
+
+const sortedNames = (names: readonly ImportedName[]) =>
+  [...new Map(names.map((entry) => [entry.local, entry])).values()].toSorted(
+    (a, b) => byName(nameText(a), nameText(b)),
+  )
 
 export const renamedImport = (
-  lines: readonly string[],
+  imports: readonly SourceImport[],
   module: string,
   from: string,
   to: string,
 ) =>
-  lines.map((line) => {
-    const entry = namedImport(line)
-    if (entry?.module !== module || !entry.names.includes(from)) return line
-    const names = [
-      ...new Set(entry.names.map((name) => (name === from ? to : name))),
-    ].toSorted(byName)
-    return `import { ${names.join(", ")} } from "${module}"`
-  })
+  imports.map((entry) =>
+    entry.module === module && entry.names.some(({ name }) => name === from)
+      ? {
+          module,
+          names: sortedNames(
+            entry.names.map((item) =>
+              item.name === from ? ownName(to) : item,
+            ),
+          ),
+        }
+      : entry,
+  )
 
 export const withoutImport = (
-  lines: readonly string[],
+  imports: readonly SourceImport[],
+  module: string,
+  excluded: readonly string[],
+) =>
+  imports.flatMap((entry) => {
+    if (entry.module !== module) return [entry]
+    const names = entry.names.filter(({ name }) => !excluded.includes(name))
+    return names.length ? [{ module, names }] : []
+  })
+
+export const importedNames = (imports: readonly SourceImport[]) =>
+  imports.flatMap(({ names }) => names.map(({ local }) => local))
+
+export const localName = (
+  imports: readonly SourceImport[],
   module: string,
   name: string,
 ) =>
-  lines.flatMap((line) => {
-    const entry = namedImport(line)
-    if (entry?.module !== module || !entry.names.includes(name)) return [line]
-    const names = entry.names.filter((other) => other !== name)
-    return names.length
-      ? [`import { ${names.join(", ")} } from "${module}"`]
-      : []
-  })
-
-const importText = (
-  module: string,
-  entries: readonly Import[],
-  { typeOnly = true } = {},
-) => {
-  const types = typeOnly && entries.every((entry) => entry.type)
-  const names = entries.map(({ name, type }) =>
-    type && !types ? `type ${name}` : name,
-  )
-  return `import ${types ? "type " : ""}{ ${names.join(", ")} } from "${module}"`
-}
+  imports
+    .filter((entry) => entry.module === module)
+    .flatMap(({ names }) => names)
+    .find((entry) => entry.name === name)?.local
 
 export const importsOf = (parts: readonly Part[]) => {
   const byModule = new Map<string, Map<string, Import>>()
@@ -213,15 +229,18 @@ export const importsOf = (parts: readonly Part[]) => {
       const entries = take(module)
       return entries.length ? [importText(module, entries, options)] : []
     },
-    merged: (lines: string[], modules: readonly string[]) =>
-      modules.reduce(
-        (merged, module) =>
-          take(module).reduce(
-            (into, { name }) => withImport(into, module, name),
-            merged,
-          ),
-        lines,
-      ),
+    merged: (imports: readonly SourceImport[], modules: readonly string[]) =>
+      modules
+        .reduce(
+          (merged, module) =>
+            withNames(
+              merged,
+              module,
+              take(module).map(({ name }) => name),
+            ),
+          imports,
+        )
+        .map(({ module, names }) => importText(module, names)),
     rest: (except: readonly string[] = []) => {
       const modules = [...byModule.keys()]
         .filter((module) => !taken.has(module) && !except.includes(module))

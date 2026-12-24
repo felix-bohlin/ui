@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url"
 import type { Node as AstroNode } from "@astrojs/compiler/types"
 import ts from "typescript"
 import { DIAGNOSTICS, type RefusalCode } from "./component-diagnostics.ts"
+import type { SourceComponent } from "./component-reader.ts"
 import type {
   Position,
   TreeAttribute,
@@ -19,13 +20,7 @@ export type Refusal = Error & {
   line?: number
 }
 
-type Declarations = {
-  derived: readonly { name: string; position?: Position }[]
-  file: string
-  props: readonly { local: string; position?: Position }[]
-}
-
-type RestReader = { props: readonly { prop: string }[]; rest?: string }
+type RestReader = Pick<SourceComponent, "props" | "rest">
 
 export const root = fileURLToPath(new URL("..", import.meta.url))
 
@@ -36,7 +31,10 @@ export const folderOf = (file: string) => file.split("/").at(-2) ?? ""
 export const at = (file: string, position: Position | undefined) =>
   position ? { column: position.column, file, line: position.line } : file
 
-export const declarationAt = (component: Declarations, name: string) =>
+export const declarationAt = (
+  component: Pick<SourceComponent, "derived" | "file" | "props">,
+  name: string,
+) =>
   at(
     component.file,
     [
@@ -49,13 +47,11 @@ export const declarationAt = (component: Declarations, name: string) =>
   )
 
 export const aliasedName = (
-  component: { idBases?: readonly (readonly [string, string])[] },
+  { ids }: { ids: { bases: ReadonlyMap<string, string> } },
   source: string,
 ) => {
   const text = source.trim()
-  return (
-    component.idBases?.find(([factory]) => text === `${factory}()`)?.[1] ?? text
-  )
+  return ids.bases.get(text.replace(/\(\)$/, "")) ?? text
 }
 
 export const positionOf = (node: ts.Node) => {
@@ -229,8 +225,11 @@ const slotChecked = (node: ts.Node) => {
     : undefined
 }
 
-export const scanCode = (code: string) => {
-  const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
+export const scanCode = (code: string, { statement = false } = {}) => {
+  const sourceFile = sourceFileOf(
+    statement ? code : `(${code})`,
+    "expression.ts",
+  )
   const names = new Map<string, number>()
   const slots: string[] = []
   const visit = (node: ts.Node) => {
@@ -248,7 +247,7 @@ export const scanCode = (code: string) => {
     ts.forEachChild(node, visit)
   }
   visit(sourceFile)
-  return { expression: expressionIn(sourceFile), names, slots }
+  return { expression: expressionIn(sourceFile), names, slots, sourceFile }
 }
 
 export const identifierCounts = (code: string) => scanCode(code).names

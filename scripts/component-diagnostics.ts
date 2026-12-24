@@ -166,7 +166,7 @@ const diagnosticsByCode = {
   BC112: {
     title: "A group value read in a form the compiler can't follow",
     explain:
-      "An item of a group (a radio or checkbox in a group) reads the group's value as `group?.value`, which the compiler turns into `group?.defaultValue` for the item's default. Read the group's value that way, and only that way.",
+      "An item of a group (a radio or checkbox in a group) compares its value with the group's in a const, `isSelected(group?.value, value)`, and checks its one input with it. The compiler knows an item by that call, and turns `group?.value` into `group?.defaultValue` for the item's default. Compare the two that way, and only that way: a component that reads a group and checks its input otherwise is refused, since its ports wouldn't follow the group.",
     sample: {
       astro: component(
         `${PROPS}import { toggleGroupContext } from "../ToggleGroup/context.astro"\nimport { isSelected } from "../ToggleGroup/selection"\n\nconst { checked, value, ...rest } = Astro.props\n\nconst group = toggleGroupContext.get()\nconst grouped = isSelected(group.value, value)\n`,

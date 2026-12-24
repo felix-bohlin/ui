@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
 import { createRenderer } from "../../scripts/build-examples.mjs"
 import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.ts"
 import { LIMIT } from "../../scripts/component-nunjucks-layout.ts"
+import type { SourceImport } from "../../scripts/component-fragment.ts"
 import { readComponent } from "../../scripts/component-reader.ts"
 import { formatCode } from "../../scripts/format.ts"
 import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "../../scripts/html-tokens.ts"
@@ -922,17 +923,20 @@ describe("the macros", () => {
     },
   )
 
-  const unregistered = (imports: string[]) =>
-    imports.flatMap((line) =>
-      (/\{([^}]*)\}/.exec(line)?.[1].split(",") ?? [])
-        .map((name) => name.trim().split(/\s+as\s+/)[0])
-        .filter((name) => name && !(name in HELPERS)),
+  const unregistered = (imports: readonly SourceImport[]) =>
+    imports.flatMap(({ names }) =>
+      names.map(({ name }) => name).filter((name) => !(name in HELPERS)),
     )
 
   test("the runtime registers every helper a component imports", async () => {
-    expect(unregistered(['import { nope, cx } from "../style"'])).toEqual([
-      "nope",
-    ])
+    expect(
+      unregistered([
+        {
+          module: "../style",
+          names: ["nope", "cx"].map((name) => ({ local: name, name })),
+        },
+      ]),
+    ).toEqual(["nope"])
     const missing = []
     for (const file of census.compiled) {
       const { imports } = await readComponent(readFileSync(file, "utf8"), file)

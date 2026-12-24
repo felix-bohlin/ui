@@ -17,6 +17,7 @@ import {
   asFragment,
   code,
   importsOf,
+  localName,
   join,
   named,
   type Part,
@@ -74,7 +75,9 @@ export const toSvelte = (component: Component) => {
   const model = bindingFor(component, "svelte")
   const options = {
     falseCalls: new Set(
-      component.helpers.filter((name) => COMPONENT_TAG_CHECKS.includes(name)),
+      COMPONENT_TAG_CHECKS.flatMap(
+        (name) => localName(imports, "../tag", name) ?? [],
+      ),
     ),
     rename: new Map(
       trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)] as const),
@@ -104,7 +107,7 @@ export const toSvelte = (component: Component) => {
   )
   const handlers = carried
     ? []
-    : (component.events ?? []).map((event) => eventProp("svelte", event))
+    : component.events.map((event) => eventProp("svelte", event))
   const hydrating = hydratingRoots(component, listened)
   const plainProps = [...model.props.added, ...handlers]
   const added = [...bindableProps, ...plainProps]
@@ -315,13 +318,11 @@ export const toSvelte = (component: Component) => {
       .map((entry) => componentImport(entry, ".svelte"))
       .toSorted(byName),
     ...contextLines(component, "svelte", needed),
-    ...needed.merged(
-      COMPONENT_TAG_CHECKS.reduce(
-        (lines, name) => withoutImport(lines, "../tag", name),
-        imports,
-      ),
-      ["../attrs", "../dev", "../cx"],
-    ),
+    ...needed.merged(withoutImport(imports, "../tag", COMPONENT_TAG_CHECKS), [
+      "../attrs",
+      "../dev",
+      "../cx",
+    ]),
     propsImport(propsType, "types.svelte"),
     ...needed.line("svelte/elements"),
   ]

@@ -1,5 +1,6 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
+import type { SourceComponent } from "./component-reader.ts"
 import {
   childLists,
   isBlank,
@@ -16,10 +17,7 @@ import {
   UA_CSS,
 } from "./example-display.ts"
 
-type LayoutReader = {
-  derived: readonly { code: string; name: string }[]
-  props: readonly { default?: string; local: string; prop: string }[]
-}
+type LayoutReader = Pick<SourceComponent, "derived" | "props">
 
 type Compound = Steps[number]["compound"]
 

@@ -27,6 +27,7 @@ import {
   declaration,
   declaredIn,
   type Fragment,
+  importedNames,
   importsOf,
   named,
   typed,
@@ -123,7 +124,7 @@ export const toReact = (component: Component) => {
       entry.prop,
     )
   const taken = component.declared
-  const events = component.events ?? []
+  const { events } = component
   const listened = eventRoots(component)
   const hydrating = new Map(
     [...hydratingRoots(component, listened)].map(
@@ -403,10 +404,7 @@ export const toReact = (component: Component) => {
     const contextCode = rewrite(
       objectCode(model.context.filter((entry) => entry.code !== undefined)),
     )
-    if (
-      locals.has("Context") ||
-      imports.some((line) => /\bContext\b/.test(line))
-    ) {
+    if (locals.has("Context") || importedNames(imports).includes("Context")) {
       throw unsupported(
         "BC301",
         declarationAt(component, "Context"),

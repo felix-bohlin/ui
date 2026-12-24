@@ -1452,7 +1452,12 @@ describe("the ports of a sample", () => {
         sampleFile(),
       ),
     ).resolves.toMatchObject({
-      imports: ['import { isSelected } from "../ToggleGroup/selection"'],
+      imports: [
+        {
+          module: "../ToggleGroup/selection",
+          names: [{ local: "isSelected", name: "isSelected" }],
+        },
+      ],
     })
   })
 
@@ -1857,19 +1862,6 @@ describe("the ports of a sample", () => {
       ),
     })
   })
-
-  test.each(["parent!.value", 'parent?.["value"]', "parent"])(
-    "refuses an item that reads the group as %s, whose defaultValue it couldn't find",
-    async (read) => {
-      await loadApis()
-      await expect(
-        compileComponent(
-          `---\nimport type { Props } from "./types.astro"\nimport { isSelected } from "../ToggleGroup/selection"\nimport { tabsContext } from "../Tabs/context.astro"\n\nconst { checked, class: className, value, ...rest } = Astro.props\n\nconst parent = tabsContext.get()\nconst grouped = isSelected(${read}, value)\n---\n\n<input checked={grouped ?? checked} class:list={["ui-sample", className]} type="radio" value={value} {...rest} />\n<slot />\n`,
-          sampleFile(),
-        ),
-      ).rejects.toThrow(`the group read as \`${read}\` in \`grouped\``)
-    },
-  )
 
   test("an item of a group wires its input's change to the group, and in Vue reads a bound group's model without writing it", async () => {
     await loadApis()
@@ -3703,14 +3695,4 @@ test.each([
   ["$attrs.class", true],
 ])("a class list %s may be empty: %s", (code, empty) => {
   expect(classMayBeEmpty(code)).toBe(empty)
-})
-
-test("the meaning of a component on disk is read once for its ports and its Nunjucks macro", async () => {
-  const file = "packages/opui/components/Button/Button.astro"
-  const source = readFileSync(file, "utf8")
-  const meaning = meaningOf(source, file)
-  expect(meaningOf(source, file)).toBe(meaning)
-  expect(meaningOf(source, file, { api: undefined })).not.toBe(meaning)
-  const { component } = await compileComponent(source, file)
-  expect(component.tree).toBe((await meaning).tree)
 })

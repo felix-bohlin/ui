@@ -1,10 +1,5 @@
 import ts from "typescript"
-import type {
-  CodeFacts,
-  ComponentRef,
-  TreeElement,
-  TreeNode,
-} from "./component-tree.ts"
+import type { CodeFacts, ComponentRef, TreeNode } from "./component-tree.ts"
 import {
   asFragment,
   code,
@@ -15,8 +10,11 @@ import {
   needsOf,
   type Part,
   renamedImport,
+  type SourceImport,
   uses,
 } from "./component-fragment.ts"
+import type { Component } from "./component-meaning.ts"
+import type { SourceComponent } from "./component-reader.ts"
 import {
   at,
   byName,
@@ -54,23 +52,12 @@ type ObjectEntry =
   | { code: string; key: string; spread?: undefined }
   | { spread: string }
 
-type ContextReader = { contexts: readonly { folder?: string }[] }
+type ContextReader = Pick<SourceComponent, "contexts">
 
-type WholeRestReader = {
-  derived: readonly unknown[]
-  props: readonly unknown[]
-  reads: readonly unknown[]
-  rest?: string
-  tree: readonly TreeNode[]
-}
-
-type EventReader = {
-  events?: readonly string[]
-  file: string
-  multiRoot: boolean
-  rootElements: readonly TreeElement<CodeFacts>[]
-  tree: readonly TreeNode<CodeFacts>[]
-}
+type EventReader = Pick<
+  Component,
+  "events" | "file" | "multiRoot" | "rootElements" | "tree"
+>
 
 const synthesize = (node: ts.Node) => {
   ts.setTextRange(node, { end: -1, pos: -1 })
@@ -540,7 +527,12 @@ export const devOnly = (part: Part) => {
 const blankText = (node: TreeNode) =>
   node.type === "text" && node.value.trim() === ""
 
-export const wholeRest = (component: WholeRestReader) => {
+export const wholeRest = (
+  component: Pick<
+    SourceComponent,
+    "derived" | "props" | "reads" | "rest" | "tree"
+  >,
+) => {
   const roots = component.tree.filter((node) => !blankText(node))
   const [root] = roots
   if (root?.type !== "element") return false
@@ -592,7 +584,10 @@ export const styleOption = (
   return style ? { args, local: style.local } : undefined
 }
 
-export const styleImports = (imports: string[], parts: readonly Part[]) => {
+export const styleImports = (
+  imports: readonly SourceImport[],
+  parts: readonly Part[],
+) => {
   const text = parts.map((part) => asFragment(part).code).join("\n")
   return /\bmergeStyle\(/.test(text) || !/\bstyleObject\(/.test(text)
     ? imports
@@ -654,25 +649,6 @@ export const contextLines = (
   file: string,
   imports: ReturnType<typeof importsOf>,
 ) => contextModules(component, file).flatMap((module) => imports.line(module))
-
-export const importedNames = (lines: readonly string[]) =>
-  lines.flatMap((line) => {
-    const [statement] = sourceFileOf(line, "import.ts").statements
-    const clause =
-      statement && ts.isImportDeclaration(statement)
-        ? statement.importClause
-        : undefined
-    if (!clause) return []
-    const bindings = clause.namedBindings
-    return [
-      ...(clause.name ? [clause.name.text] : []),
-      ...(bindings && ts.isNamedImports(bindings)
-        ? bindings.elements.map((element) => element.name.text)
-        : bindings
-          ? [bindings.name.text]
-          : []),
-    ]
-  })
 
 export const groupWarning = (
   component: { name: string },
@@ -737,7 +713,7 @@ export const propsImport = (
   `import type { ${[propsType === "Props" ? "Props" : `${propsType} as Props`, ...extra].join(", ")} } from "./${file}"`
 
 export const eventRoots = (component: EventReader) => {
-  const { events = [], multiRoot, rootElements } = component
+  const { events, multiRoot, rootElements } = component
   if (events.length === 0) return []
   if (
     multiRoot ||
@@ -758,9 +734,7 @@ export const eventRoots = (component: EventReader) => {
 }
 
 export const hydratingRoots = (
-  component: EventReader & {
-    customRoots: ReadonlyMap<TreeElement<CodeFacts>, string | undefined>
-  },
+  component: EventReader & Pick<Component, "customRoots">,
   listened = eventRoots(component),
 ) =>
   new Map(

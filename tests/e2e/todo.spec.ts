@@ -52,9 +52,9 @@ test.describe("todo page", () => {
   test("accepts the recommendation from the row and copies it", async ({
     page,
   }) => {
-    const item = page.locator(".todo-item[data-todo-recommended]").first()
+    const item = page.locator(".todo-item[data-recommended]").first()
     test.skip((await item.count()) === 0, "no recommended todo")
-    const recommended = await item.getAttribute("data-todo-recommended")
+    const recommended = await item.getAttribute("data-recommended")
     const accept = item.locator("[data-accept]")
 
     await accept.click()

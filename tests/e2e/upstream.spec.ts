@@ -60,7 +60,7 @@ test.describe("upstream page", () => {
 
     await page.reload()
     await expect(link).toHaveValue(`https://${host}/1`)
-    await expect(item.locator("[data-record-preview]")).toHaveText(
+    await expect(item.locator("[data-answer-preview]")).toHaveText(
       `Filed as ${host}/1. Asked for a WPT`,
     )
   })

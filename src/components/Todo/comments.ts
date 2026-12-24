@@ -1,19 +1,4 @@
-import { copyText, readStored, writeStored } from "../../utils/storage"
-
-export const copyOrSelect = async (
-  text: string,
-  fallback: HTMLDialogElement,
-) => {
-  const copied = await copyText(text)
-  if (!copied) {
-    const field = fallback.querySelector("textarea")!
-    field.value = text
-    fallback.showModal()
-    field.focus()
-    field.setSelectionRange(0, text.length)
-  }
-  return copied
-}
+import { readStored, writeStored } from "../../utils/storage"
 
 type CommentOptions = {
   items: HTMLElement[]

@@ -320,7 +320,7 @@ const actions = ["None", ...actionValues]
           data-todo-component={slugify(item.component ?? "Other")}
           data-todo-key={item.key}
           data-todo-line={item.line}
-          data-todo-recommended={item.recommended?.action}
+          data-recommended={item.recommended?.action}
           data-todo-reply={JSON.stringify(item.reply)}
           data-todo-severity={item.severity}
           data-todo-state={item.state}
@@ -589,7 +589,7 @@ const actions = ["None", ...actionValues]
             with <code>/todo-answers</code>. Until then, answers are saved in
             this browser.
           </p>
-          <Checkbox checked id="todo-only-commented"
+          <Checkbox checked id="todo-only-answered"
             >Only answered todos</Checkbox
           >
           <pre
@@ -631,19 +631,8 @@ const actions = ["None", ...actionValues]
   /></Document>
 
 <script>
-  import {
-    disclosure,
-    highlightMatches,
-    isTyping,
-    plural,
-    progressMaps,
-    shortcutsOff,
-    statusLines,
-  } from "../../../components/Review/review"
-  import {
-    copyOrSelect,
-    trackComments,
-  } from "../../../components/Todo/comments"
+  import { plural, reviewList } from "../../../components/Review/review"
+  import { trackComments } from "../../../components/Todo/comments"
   import { readStored, writeStored } from "../../../utils/storage"
   import { carryOver } from "../../../utils/todo"
 
@@ -657,14 +646,9 @@ const actions = ["None", ...actionValues]
 
   const root = document.querySelector<HTMLElement>(".todo")!
   const items = [...root.querySelectorAll<HTMLElement>(".todo-item")]
-  const sections = [
-    ...root.querySelectorAll<HTMLElement>("[data-todo-section]"),
-  ]
   const keyOf = (item: HTMLElement) => item.dataset.todoKey!
   const replyOf = (item: HTMLElement): string[] =>
     JSON.parse(item.dataset.todoReply!)
-  const itemsOf = (section: HTMLElement) =>
-    items.filter((item) => section.contains(item))
 
   const readVersions = () => readStored<Record<string, string>>(versionsKey, {})
 
@@ -718,29 +702,9 @@ const actions = ["None", ...actionValues]
     const value = actionsOf(item).find((input) => input.checked)?.value
     return value === "None" ? undefined : value
   }
-  const review = root.querySelector<HTMLDialogElement>("#todo-review")!
-  const status = statusLines(
-    [
-      root.querySelector<HTMLElement>("#todo-status")!,
-      root.querySelector<HTMLElement>("#todo-review-status")!,
-    ],
-    () => (review.open ? 1 : 0),
-  )
-  const onlyCommented = root.querySelector<HTMLInputElement>(
-    "#todo-only-commented",
-  )!
-  const reviewText = root.querySelector<HTMLElement>("#todo-review-text")!
-  const search = root.querySelector<HTMLInputElement>("#todo-search")!
-  const stageInputs = [
-    ...root.querySelectorAll<HTMLInputElement>(".review-stages input"),
-  ]
-  const expandAll = root.querySelector<HTMLButtonElement>("#todo-expand")!
-  const empty = root.querySelector<HTMLElement>("#todo-empty")!
-  const pendingCount = root.querySelector("[data-pending-count]")!
-  const pendingDetail = root.querySelector("[data-pending-detail]")!
 
   const notSaved = () =>
-    status.set(
+    list.say(
       "Comments can't be saved in this browser. Copy them before leaving the page.",
     )
 
@@ -771,224 +735,13 @@ const actions = ["None", ...actionValues]
   const localAnswer = (item: HTMLElement) =>
     [checkedAction(item), comments.commentOf(item)].filter(Boolean).join(": ")
 
-  const answerOf = (item: HTMLElement) =>
-    localAnswer(item) ||
-    (item.dataset.todoState === "waiting" ? replyOf(item).join(": ") : "")
-
-  const stageOf = (item: HTMLElement) =>
-    localAnswer(item) ? "answered" : item.dataset.openStage!
-
-  const visibleItems = () => items.filter((item) => !item.hidden)
-  const updateExpandAll = () => {
-    const visible = visibleItems()
-    expandAll.textContent =
-      visible.length && visible.every((item) => panels.get(item)!.isOpen())
-        ? "Collapse all"
-        : "Expand all"
-  }
-  const panels = new Map(
-    items.map((item) => [item, disclosure(item, () => updateExpandAll())]),
-  )
-  const toggleOf = (item: HTMLElement) => panels.get(item)!.toggle
-  const setOpen = (item: HTMLElement, open: boolean) =>
-    panels.get(item)!.setOpen(open)
-
-  const maps = progressMaps((key) => {
-    const item = items.find((item) => keyOf(item) === key)
-    if (!item) return
-    if (item.hidden) showAll()
-    setOpen(item, true)
-    item.scrollIntoView({ block: "start" })
-    lastItem = item
-    toggleOf(item).focus({ preventScroll: true })
-  })
-
-  const render = () => {
-    for (const item of items) {
-      const answer = localAnswer(item)
-      item.dataset.stage = stageOf(item)
-      item.toggleAttribute("data-answered", Boolean(answer))
-      item.toggleAttribute("data-marked", Boolean(answer))
-      item.querySelector("[data-answer-preview]")!.textContent = answer
-      item
-        .querySelector("[data-accept]")
-        ?.setAttribute(
-          "aria-pressed",
-          String(checkedAction(item) === item.dataset.todoRecommended),
-        )
-    }
-
-    maps.update(
-      items.map((item) => ({
-        changed: Boolean(localAnswer(item)),
-        key: keyOf(item),
-        stage: stageOf(item),
-      })),
-    )
-
-    for (const section of sections) {
-      const list = itemsOf(section)
-      const answered = list.filter((item) =>
-        ["answered", "waiting"].includes(stageOf(item)),
-      ).length
-      section
-        .querySelector<HTMLElement>("[data-section-meter]")!
-        .style.setProperty("--ratio", String(answered / list.length))
-      section.querySelector("[data-section-progress]")!.textContent =
-        `${answered} of ${list.length} answered`
-    }
-
-    for (const input of stageInputs) {
-      root.querySelector(`[data-stage-count="${input.value}"]`)!.textContent =
-        String(items.filter((item) => stageOf(item) === input.value).length)
-    }
-
-    const answered = items.filter(localAnswer)
-    const withAction = answered.filter(checkedAction).length
-    const withComment = answered.filter(comments.commentOf).length
-    root.toggleAttribute("data-pending", answered.length > 0)
-    pendingCount.textContent = answered.length
-      ? `${plural(answered.length, "answer")} not in TODO.md yet`
-      : "No answers yet"
-    pendingDetail.textContent = answered.length
-      ? [
-          withAction && plural(withAction, "action"),
-          withComment && plural(withComment, "comment"),
-        ]
-          .filter(Boolean)
-          .join(", ")
-      : "Accept, pick an action or comment, then copy them for an agent."
-  }
-
-  const filters = {
-    component: root.querySelector<HTMLSelectElement>("#todo-filter-component")!,
-    section: root.querySelector<HTMLSelectElement>("#todo-filter-section")!,
-    severity: root.querySelector<HTMLSelectElement>("#todo-filter-severity")!,
-  }
-
-  const shownStages = () =>
-    new Set(
-      stageInputs.filter((input) => input.checked).map((input) => input.value),
-    )
-
-  const searchTexts = new Map(
-    items.map((item) => [
-      item,
-      [
-        toggleOf(item).textContent,
-        ...[...item.querySelectorAll(".todo-text, .todo-notes")].map(
-          (part) => part.textContent,
-        ),
-      ]
-        .join(" ")
-        .toLowerCase(),
-    ]),
-  )
-
-  const matchesFilters = (item: HTMLElement, query: string) => {
-    const section = item.closest<HTMLElement>("[data-todo-section-slug]")!
-    const severity = Number(item.dataset.todoSeverity ?? 0)
-    const wanted = Number(filters.severity.value)
-    return (
-      (!filters.section.value ||
-        section.dataset.todoSectionSlug === filters.section.value) &&
-      (!filters.severity.value ||
-        (wanted >= 4 ? severity >= 4 : severity === wanted)) &&
-      (!filters.component.value ||
-        item.dataset.todoComponent === filters.component.value) &&
-      shownStages().has(stageOf(item)) &&
-      (!query || searchTexts.get(item)!.includes(query))
-    )
-  }
-
-  const applyFilters = () => {
-    const query = search.value.trim().toLowerCase()
-    for (const item of items) item.hidden = !matchesFilters(item, query)
-    for (const section of sections)
-      section.hidden = itemsOf(section).every((item) => item.hidden)
-    empty.hidden = sections.some((section) => !section.hidden)
-    highlightMatches(
-      visibleItems().flatMap((item) => [
-        ...item.querySelectorAll(".review-toggle, .todo-text, .todo-notes"),
-      ]),
-      query,
-    )
-    updateExpandAll()
-  }
-
-  const syncFiltersToUrl = () => {
-    const params = new URLSearchParams(location.search)
-    params.delete("unanswered")
-    for (const [name, control] of Object.entries(filters)) {
-      if (control.value) params.set(name, control.value)
-      else params.delete(name)
-    }
-    const shown = shownStages()
-    if (shown.size === stageInputs.length) params.delete("status")
-    else params.set("status", [...shown].join(","))
-    const query = params.toString()
-    history.replaceState(
-      null,
-      "",
-      `${location.pathname}${query ? `?${query}` : ""}${location.hash}`,
-    )
-  }
-
-  const readFiltersFromUrl = () => {
-    const params = new URLSearchParams(location.search)
-    for (const [name, control] of Object.entries(filters)) {
-      const value = params.get(name) ?? ""
-      if ([...control.options].some((option) => option.value === value))
-        control.value = value
-    }
-    const shown = params.has("status")
-      ? params.get("status")!.split(",")
-      : params.get("unanswered") === "1"
-        ? ["open", "follow-up"]
-        : stageInputs.map((input) => input.value)
-    for (const input of stageInputs) input.checked = shown.includes(input.value)
-  }
-
-  const showAll = () => {
-    search.value = ""
-    for (const control of Object.values(filters)) control.value = ""
-    for (const input of stageInputs) input.checked = true
-    syncFiltersToUrl()
-    applyFilters()
-  }
-
-  for (const control of [...Object.values(filters), ...stageInputs])
-    control.addEventListener("change", () => {
-      syncFiltersToUrl()
-      applyFilters()
-    })
-  search.addEventListener("input", applyFilters)
-  root
-    .querySelector("#todo-show-all")!
-    .addEventListener("click", () => showAll())
-
-  expandAll.addEventListener("click", () => {
-    const visible = visibleItems()
-    const open = !visible.every((item) => panels.get(item)!.isOpen())
-    for (const item of visible) setOpen(item, open)
-  })
-
-  for (const item of items)
-    item.querySelector("textarea")!.addEventListener("input", () => {
-      saveVersion(item)
-      render()
-    })
+  const isWaiting = (item: HTMLElement) =>
+    item.dataset.todoState === "waiting" && replyOf(item).some(Boolean)
 
   const savedActions = readActions()
   for (const item of items) {
-    for (const input of actionsOf(item)) {
+    for (const input of actionsOf(item))
       input.checked = (savedActions[keyOf(item)] ?? "None") === input.value
-      input.addEventListener("change", () => {
-        saveActions(item)
-        saveVersion(item)
-        render()
-      })
-    }
   }
 
   const pick = (item: HTMLElement, value: string) => {
@@ -998,153 +751,113 @@ const actions = ["None", ...actionValues]
     input.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
-  const accept = (item: HTMLElement) => {
-    const recommended = item.dataset.todoRecommended
-    if (!recommended) return
-    if (checkedAction(item) === recommended) {
-      pick(item, "None")
-      status.set(`Took back: ${recommended}`)
-      return
-    }
-    pick(item, recommended)
-    status.set(`Accepted: ${recommended}`)
+  const params = new URLSearchParams(location.search)
+  if (params.has("unanswered")) {
+    if (params.get("unanswered") === "1" && !params.has("status"))
+      params.set("status", "open,follow-up")
+    params.delete("unanswered")
+    history.replaceState(null, "", `?${params}${location.hash}`)
   }
 
-  for (const item of items)
-    item
-      .querySelector("[data-accept]")
-      ?.addEventListener("click", () => accept(item))
+  const list = reviewList({
+    accept: (item, recommended) =>
+      pick(item, checkedAction(item) === recommended ? "None" : recommended),
+    answerOf: (item) => ({
+      preview: localAnswer(item),
+      reply: checkedAction(item),
+      stage: localAnswer(item) ? "answered" : item.dataset.openStage!,
+    }),
+    filters: {
+      component: (item, component) => item.dataset.todoComponent === component,
+      severity: (item, wanted) => {
+        const severity = Number(item.dataset.todoSeverity ?? 0)
+        return Number(wanted) >= 4 ? severity >= 4 : severity === Number(wanted)
+      },
+    },
+    items,
+    keyOf,
+    needsAnswer: (item) => !localAnswer(item) && !isWaiting(item),
+    nothingLeft: "No unanswered todos.",
+    nothingYet: "No answers yet.",
+    noun: "todo",
+    onKey: (key, item) => {
+      const action = /^[1-5]$/.test(key)
+        ? item.querySelectorAll<HTMLInputElement>(
+            ".todo-action-row .todo-action input",
+          )[Number(key) - 1]
+        : undefined
+      if (key !== "c" && !action) return false
+      list.open(item)
+      if (action) pick(item, action.value)
+      else item.querySelector("textarea")!.focus()
+      return true
+    },
+    pending: () => ({
+      parts: [
+        [items.filter(checkedAction).length, "action"],
+        [items.filter(comments.commentOf).length, "comment"],
+      ],
+      title: `${plural(items.filter(localAnswer).length, "answer")} not in TODO.md yet`,
+    }),
+    prefix: "todo",
+    root,
+    searchIn: ".todo-text, .todo-notes",
+    textOf: (onlyAnswered) => {
+      comments.saveAll()
+      const blocks: string[] = []
+      let count = 0
 
-  let lastItem: HTMLElement | undefined
-  let openedByNext: HTMLElement | undefined
-
-  const currentItem = () =>
-    document.activeElement?.closest<HTMLElement>(".todo-item") ??
-    (lastItem && !lastItem.hidden ? lastItem : undefined)
-
-  const goTo = (item: HTMLElement, block: ScrollLogicalPosition) => {
-    lastItem = item
-    item.scrollIntoView({ block })
-    toggleOf(item).focus({ preventScroll: true })
-  }
-
-  const nextUnanswered = () => {
-    const candidates = visibleItems().filter((item) => !answerOf(item))
-    const current = currentItem()
-    const top = current ? current.getBoundingClientRect().top : 0
-    const next =
-      candidates.find(
-        (item) => item !== current && item.getBoundingClientRect().top > top,
-      ) ?? candidates.find((item) => item !== current)
-    if (!next) {
-      status.set("No unanswered todos.")
-      return
-    }
-    if (openedByNext && openedByNext !== next) setOpen(openedByNext, false)
-    if (!panels.get(next)!.isOpen()) {
-      setOpen(next, true)
-      openedByNext = next
-    }
-    goTo(next, "start")
-  }
-
-  const step = (direction: 1 | -1) => {
-    const visible = visibleItems()
-    const current = currentItem()
-    const index = current ? visible.indexOf(current) : -1
-    const item =
-      visible[
-        index < 0 ? (direction > 0 ? 0 : visible.length - 1) : index + direction
-      ]
-    if (item) goTo(item, "nearest")
-  }
-
-  root
-    .querySelector("#todo-next")!
-    .addEventListener("click", () => nextUnanswered())
-
-  document.addEventListener("keydown", (event) => {
-    if (shortcutsOff(event)) return
-    const target = event.target as HTMLElement
-    if (isTyping(target)) {
-      if (event.key === "Escape") {
-        const item = target.closest<HTMLElement>(".todo-item")
-        if (item) toggleOf(item).focus({ preventScroll: true })
-        else if (target === search) search.blur()
+      for (const section of list.sections) {
+        const lines = list.itemsOf(section).flatMap((item) => {
+          const comment = comments.commentOf(item)
+          const checked = checkedAction(item)
+          if (!comment && !checked && onlyAnswered) return []
+          if (comment || checked) count++
+          return [
+            item.dataset.todoLine!,
+            ...(checked ? [`  > ${checked}`] : []),
+            ...(comment
+              ? comment.split("\n").map((line) => `  > ${line}`.trimEnd())
+              : []),
+          ]
+        })
+        if (lines.length)
+          blocks.push(`## ${section.dataset.todoSection}`, "", ...lines, "")
       }
-      return
-    }
-    const item = currentItem()
-    const action = /^[1-5]$/.test(event.key)
-      ? item?.querySelectorAll<HTMLInputElement>(
-          ".todo-action-row .todo-action input",
-        )[Number(event.key) - 1]
-      : undefined
-    if (event.key === "j") step(1)
-    else if (event.key === "k") step(-1)
-    else if (event.key === "n") nextUnanswered()
-    else if (event.key === "/") search.focus()
-    else if (event.key === "a" && item) accept(item)
-    else if (event.key === "e" && item)
-      setOpen(item, !panels.get(item)!.isOpen())
-    else if (event.key === "c" && item) {
-      setOpen(item, true)
-      item.querySelector("textarea")!.focus()
-    } else if (action && item) {
-      setOpen(item, true)
-      pick(item, action.value)
-    } else return
-    event.preventDefault()
+
+      return {
+        count,
+        text: ["TODO.md with my comments", "", ...blocks].join("\n").trim(),
+      }
+    },
   })
 
-  readFiltersFromUrl()
-  render()
-  applyFilters()
-
-  const buildText = () => {
-    const blocks: string[] = []
-    let commented = 0
-
-    for (const section of sections) {
-      const lines = itemsOf(section).flatMap((item) => {
-        const comment = comments.commentOf(item)
-        const checked = checkedAction(item)
-        if (!comment && !checked && onlyCommented.checked) return []
-        if (comment || checked) commented++
-        return [
-          item.dataset.todoLine!,
-          ...(checked ? [`  > ${checked}`] : []),
-          ...(comment
-            ? comment.split("\n").map((line) => `  > ${line}`.trimEnd())
-            : []),
-        ]
+  for (const item of items) {
+    item.querySelector("textarea")!.addEventListener("input", () => {
+      saveVersion(item)
+      list.render()
+    })
+    for (const input of actionsOf(item)) {
+      input.addEventListener("change", () => {
+        saveActions(item)
+        saveVersion(item)
+        list.render()
       })
-      if (lines.length)
-        blocks.push(`## ${section.dataset.todoSection}`, "", ...lines, "")
-    }
-
-    return {
-      commented,
-      text: ["TODO.md with my comments", "", ...blocks].join("\n").trim(),
     }
   }
 
-  const updateReview = () => {
-    status.clear()
-    comments.saveAll()
-    const { commented, text } = buildText()
-    reviewText.textContent =
-      onlyCommented.checked && !commented ? "No answers yet." : text
-  }
-
-  root
-    .querySelector("#todo-review-open")!
-    .addEventListener("click", updateReview)
-  onlyCommented.addEventListener("change", updateReview)
-
-  const copyFallback = root.querySelector<HTMLDialogElement>(
-    "[data-copy-fallback]",
-  )!
+  list.resetButton("clear", {
+    ask: "Clear all comments and actions?",
+    done: "Comments and actions cleared.",
+    reset: () => {
+      comments.clear()
+      for (const item of items)
+        for (const input of actionsOf(item))
+          input.checked = input.value === "None"
+      writeActions({})
+      writeStored(versionsKey, {})
+    },
+  })
 
   const syncScheme = (frame: HTMLIFrameElement) => {
     const page = frame.contentDocument?.documentElement
@@ -1187,37 +900,6 @@ const actions = ["None", ...actionValues]
     document.documentElement,
     { attributeFilter: ["class"] },
   )
-
-  const copy = async () => {
-    comments.saveAll()
-    const { commented, text } = buildText()
-    if (onlyCommented.checked && !commented) {
-      status.set("No answers yet.")
-      return
-    }
-    status.set(
-      (await copyOrSelect(text, copyFallback))
-        ? `Copied ${plural(commented, "todo")}. Paste them to an agent.`
-        : "This browser blocked copying.",
-    )
-  }
-
-  root.querySelector("#todo-copy")!.addEventListener("click", copy)
-  root.querySelector("#todo-copy-review")!.addEventListener("click", copy)
-
-  root.querySelector("#todo-clear")!.addEventListener("click", () => {
-    if (!confirm("Clear all comments and actions?")) return
-    comments.clear()
-    for (const item of items)
-      for (const input of actionsOf(item))
-        input.checked = input.value === "None"
-    writeActions({})
-    writeStored(versionsKey, {})
-    render()
-    applyFilters()
-    updateReview()
-    status.set("Comments and actions cleared.")
-  })
 </script>
 
 <style>

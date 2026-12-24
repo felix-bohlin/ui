@@ -283,7 +283,7 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
               </p>
               <p class="review-preview review-preview-answer">
                 <span class="review-preview-label" data-tone="you">You</span>
-                <span data-record-preview></span>
+                <span data-answer-preview></span>
               </p>
             </div>
             <div class="review-tags">
@@ -589,16 +589,7 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
 </Document>
 
 <script>
-  import {
-    disclosure,
-    highlightMatches,
-    isTyping,
-    plural,
-    progressMaps,
-    shortcutsOff,
-    statusLines,
-  } from "../../../components/Review/review"
-  import { copyOrSelect } from "../../../components/Todo/comments"
+  import { plural, reviewList } from "../../../components/Review/review"
   import {
     changeOf,
     linkProblem,
@@ -610,16 +601,8 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
 
   const root = document.querySelector<HTMLElement>("[data-upstream]")!
   const recordsKey = "opui-upstream-records"
-  const hiddenKey = "opui-upstream-hidden-statuses"
-  const notSaved =
-    "Links and notes can't be saved in this browser. Copy them before leaving the page."
 
   const items = [...root.querySelectorAll<HTMLElement>(".upstream-item")]
-  const sections = [...root.querySelectorAll<HTMLElement>("[data-project]")]
-  const itemsOf = (section: HTMLElement) =>
-    items.filter((item) => section.contains(item))
-  const sectionOf = (item: HTMLElement) =>
-    sections.find((section) => section.contains(item))!
 
   const entryOf = (item: HTMLElement): Entry => ({
     firstIssue: item.dataset.firstIssue,
@@ -636,8 +619,6 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
     )
   const noteOf = (item: HTMLElement) =>
     item.querySelector<HTMLTextAreaElement>("[data-record-note]")!
-  const toggleOf = (item: HTMLElement) =>
-    item.querySelector<HTMLButtonElement>(".review-toggle")!
 
   const savedOf = (item: HTMLElement): Saved => ({
     existing: kindOf(item, "existing")?.checked || undefined,
@@ -648,126 +629,32 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
   const changeOfItem = (item: HTMLElement) =>
     changeOf(entryOf(item), savedOf(item))
 
-  const review = root.querySelector<HTMLDialogElement>("#upstream-review")!
-  const status = statusLines(
-    [
-      root.querySelector<HTMLElement>("#upstream-status")!,
-      root.querySelector<HTMLElement>("#upstream-review-status")!,
-    ],
-    () => (review.open ? 1 : 0),
-  )
-  const copyFallback = root.querySelector<HTMLDialogElement>(
-    "[data-copy-fallback]",
-  )!
-  const search = root.querySelector<HTMLInputElement>("#upstream-search")!
-  const projectFilter = root.querySelector<HTMLSelectElement>(
-    "#upstream-filter-project",
-  )!
-  const statusInputs = [
-    ...root.querySelectorAll<HTMLInputElement>(".review-stages input"),
-  ]
-  const expandAll = root.querySelector<HTMLButtonElement>("#upstream-expand")!
-  const empty = root.querySelector<HTMLElement>("#upstream-empty")!
-  const reviewText = root.querySelector<HTMLElement>("#upstream-review-text")!
-  const pendingCount = root.querySelector("[data-pending-count]")!
-  const pendingDetail = root.querySelector("[data-pending-detail]")!
-
-  const visibleItems = () => items.filter((item) => !item.hidden)
-  const updateExpandAll = () => {
-    const visible = visibleItems()
-    expandAll.textContent =
-      visible.length && visible.every((item) => panels.get(item)!.isOpen())
-        ? "Collapse all"
-        : "Expand all"
-  }
-  const panels = new Map(
-    items.map((item) => [item, disclosure(item, () => updateExpandAll())]),
-  )
-  const isOpen = (item: HTMLElement) => panels.get(item)!.isOpen()
-  const setOpen = (item: HTMLElement, open: boolean) =>
-    panels.get(item)!.setOpen(open)
-
-  let lastItem: HTMLElement | undefined
-
-  const reveal = (item: HTMLElement) => {
-    if (item.hidden) showAll()
-    setOpen(item, true)
-    item.scrollIntoView({ block: "start" })
-    lastItem = item
-    toggleOf(item).focus({ preventScroll: true })
-  }
-
-  const maps = progressMaps((key) => {
-    const item = items.find((item) => item.id === key)
-    if (item) reveal(item)
-  })
-
-  const entries = (count: number) =>
-    `${count} ${count === 1 ? "entry" : "entries"}`
-
   const shortLink = (href: string) => href.replace(/^https?:\/\//, "")
 
-  const render = () => {
-    const changes = new Map(items.map((item) => [item, changeOfItem(item)]))
-    for (const item of items) {
-      const change = changes.get(item)
-      item.dataset.stage = change?.href ? "waiting" : item.dataset.fileStage
-      item.toggleAttribute("data-changed", Boolean(change))
-      item.toggleAttribute("data-marked", Boolean(change))
-      item.toggleAttribute("data-answered", Boolean(change))
-      item.querySelector("[data-record-preview]")!.textContent = change
-        ? [
-            change.href &&
-              `${item.dataset.status === "to comment on" ? "Commented at" : change.existing ? "Already reported as" : "Filed as"} ${shortLink(change.href)}`,
-            change.note?.replace(/\s+/g, " "),
-          ]
-            .filter(Boolean)
-            .join(". ")
+  const renderSteps = (item: HTMLElement) => {
+    item
+      .querySelector("[data-record-step]")
+      ?.toggleAttribute("data-done", Boolean(changeOfItem(item)?.href))
+    const link = linkOf(item)
+    const problem = item.querySelector("[data-link-problem]")
+    if (link && problem) {
+      problem.textContent = link.value.trim()
+        ? (linkProblem(item.dataset.hosts!.split(" "), link.value) ?? "")
         : ""
-      item
-        .querySelector("[data-record-step]")
-        ?.toggleAttribute("data-done", Boolean(change?.href))
-      const link = linkOf(item)
-      const problem = item.querySelector("[data-link-problem]")
-      if (link && problem) {
-        problem.textContent = link.value.trim()
-          ? (linkProblem(item.dataset.hosts!.split(" "), link.value) ?? "")
-          : ""
-      }
     }
+  }
 
-    maps.update(
-      items.map((item) => ({
-        changed: Boolean(changes.get(item)),
-        key: item.id,
-        stage: item.dataset.stage!,
-      })),
-    )
-
-    for (const section of sections) {
-      const list = itemsOf(section)
-      const reported = list.filter((item) =>
-        ["done", "waiting"].includes(item.dataset.stage!),
-      ).length
-      section
-        .querySelector<HTMLElement>("[data-section-meter]")!
-        .style.setProperty("--ratio", String(reported / list.length))
-      section.querySelector("[data-section-progress]")!.textContent =
-        `${reported} of ${list.length} reported`
-    }
-
-    const recorded = [...changes.values()].filter(Boolean)
-    const links = recorded.filter((change) => change!.href).length
-    const notes = recorded.filter((change) => change!.note).length
-    root.toggleAttribute("data-pending", recorded.length > 0)
-    pendingCount.textContent = recorded.length
-      ? `${entries(recorded.length)} to update in src/upstream/`
-      : "Nothing recorded yet"
-    pendingDetail.textContent = recorded.length
-      ? [links && plural(links, "link"), notes && plural(notes, "note")]
+  const previewOf = (item: HTMLElement) => {
+    const change = changeOfItem(item)
+    return change
+      ? [
+          change.href &&
+            `${item.dataset.status === "to comment on" ? "Commented at" : change.existing ? "Already reported as" : "Filed as"} ${shortLink(change.href)}`,
+          change.note?.replace(/\s+/g, " "),
+        ]
           .filter(Boolean)
-          .join(", ")
-      : "File a bug, paste its link here, then copy your links for an agent."
+          .join(". ")
+      : ""
   }
 
   const records = readStored<Record<string, Saved>>(recordsKey, {})
@@ -786,14 +673,76 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
     const existing = kindOf(item, "existing")
     if (existing && record.existing) existing.checked = true
     noteOf(item).value = record.note ?? ""
+    renderSteps(item)
   }
+
+  const list = reviewList({
+    answerOf: (item) => ({
+      changed: Boolean(changeOfItem(item)),
+      preview: previewOf(item),
+      stage: changeOfItem(item)?.href ? "waiting" : item.dataset.fileStage!,
+    }),
+    items,
+    keyOf: (item) => item.id,
+    needsAnswer: (item) =>
+      ["to comment on", "to file"].includes(item.dataset.status!) &&
+      !changeOfItem(item)?.href,
+    nothingLeft: "Nothing left to file or comment on.",
+    nothingYet:
+      "Nothing recorded yet: paste the link of a report you filed first.",
+    noun: "entry",
+    onKey: (key, item) => {
+      const fileIt = item.querySelector<HTMLAnchorElement>("[data-file-it]")
+      if (key === "f" && fileIt) {
+        list.open(item)
+        fileIt.click()
+        return true
+      }
+      if (key === "l" && linkOf(item)) {
+        list.open(item)
+        linkOf(item)!.focus()
+        return true
+      }
+      return false
+    },
+    pending: () => {
+      const changes = items.map(changeOfItem).filter((change) => change)
+      return {
+        parts: [
+          [changes.filter((change) => change!.href).length, "link"],
+          [changes.filter((change) => change!.note).length, "note"],
+        ],
+        title: `${plural(changes.length, "entry")} to update in src/upstream/`,
+      }
+    },
+    prefix: "upstream",
+    remember: { key: "opui-upstream-hidden-statuses" },
+    root,
+    searchIn: ".review-preview",
+    searchText: (item) =>
+      [
+        item.id,
+        item.closest<HTMLElement>("[data-project]")!.dataset.project,
+        item.querySelector(".review-body")!.textContent,
+      ].join(" "),
+    sectionFilter: "project",
+    statusOf: (item) => item.dataset.statusFilter!,
+    textOf: () =>
+      reportsText(
+        items.map((item) => ({ entry: entryOf(item), saved: savedOf(item) })),
+      ),
+  })
 
   const save = (item: HTMLElement) => {
     const record = savedOf(item)
     if (record.href || record.note) records[item.id] = record
     else delete records[item.id]
-    if (!writeStored(recordsKey, records)) status.set(notSaved)
-    render()
+    if (!writeStored(recordsKey, records))
+      list.say(
+        "Links and notes can't be saved in this browser. Copy them before leaving the page.",
+      )
+    renderSteps(item)
+    list.render()
   }
 
   for (const item of items) {
@@ -825,262 +774,35 @@ const statuses = Object.entries(STATUSES).map(([status, description]) => ({
     if (document.visibilityState !== "visible" || !awaitingLink) return
     const item = awaitingLink
     awaitingLink = undefined
-    setOpen(item, true)
+    list.open(item)
     linkOf(item)!.focus({ preventScroll: true })
     linkOf(item)!.scrollIntoView({ block: "center" })
   })
 
-  expandAll.addEventListener("click", () => {
-    const visible = visibleItems()
-    const open = !visible.every(isOpen)
-    for (const item of visible) setOpen(item, open)
-  })
-
-  const searchTexts = new Map(
-    items.map((item) => [
-      item,
-      [
-        item.id,
-        sectionOf(item).dataset.project,
-        toggleOf(item).textContent,
-        ...[...item.querySelectorAll(".review-preview, .review-body")].map(
-          (part) => part.textContent,
-        ),
-      ]
-        .join(" ")
-        .toLowerCase(),
-    ]),
-  )
-
-  const shownStatuses = () =>
-    new Set(
-      statusInputs.filter((input) => input.checked).map((input) => input.value),
-    )
-
-  const applyFilter = () => {
-    const query = search.value.trim().toLowerCase()
-    const shown = shownStatuses()
-    const wanted = projectFilter.value
-    for (const item of items) {
-      item.hidden =
-        Boolean(wanted && sectionOf(item).id !== wanted) ||
-        !shown.has(item.dataset.statusFilter!) ||
-        Boolean(query && !searchTexts.get(item)!.includes(query))
-    }
-    for (const section of sections) {
-      section.hidden = itemsOf(section).every((item) => item.hidden)
-    }
-    empty.hidden = sections.some((section) => !section.hidden)
-    highlightMatches(
-      visibleItems().flatMap((item) => [
-        ...item.querySelectorAll(".review-toggle, .review-preview"),
-      ]),
-      query,
-    )
-    updateExpandAll()
-  }
-
-  const syncFiltersToUrl = () => {
-    const params = new URLSearchParams(location.search)
-    if (projectFilter.value) params.set("project", projectFilter.value)
-    else params.delete("project")
-    const shown = shownStatuses()
-    if (shown.size === statusInputs.length) params.delete("status")
-    else params.set("status", [...shown].join(","))
-    const query = params.toString()
-    history.replaceState(
-      null,
-      "",
-      `${location.pathname}${query ? `?${query}` : ""}${location.hash}`,
-    )
-  }
-
-  const saveFilters = () => {
-    const shown = shownStatuses()
-    writeStored(
-      hiddenKey,
-      statusInputs
-        .map((input) => input.value)
-        .filter((value) => !shown.has(value)),
-    )
-    syncFiltersToUrl()
-  }
-
-  const showAll = () => {
-    search.value = ""
-    projectFilter.value = ""
-    for (const input of statusInputs) input.checked = true
-    saveFilters()
-    applyFilter()
-  }
-
-  const params = new URLSearchParams(location.search)
-  const hidden = params.has("status")
-    ? statusInputs
-        .map((input) => input.value)
-        .filter((value) => !params.get("status")!.split(",").includes(value))
-    : readStored<string[]>(hiddenKey, [])
-  for (const input of statusInputs) {
-    input.checked = !hidden.includes(input.value)
-    input.addEventListener("change", () => {
-      saveFilters()
-      applyFilter()
-    })
-  }
-  if (
-    [...projectFilter.options].some(
-      (option) => option.value === params.get("project"),
-    )
-  )
-    projectFilter.value = params.get("project")!
-  projectFilter.addEventListener("change", () => {
-    syncFiltersToUrl()
-    applyFilter()
-  })
-  syncFiltersToUrl()
-
-  search.addEventListener("input", applyFilter)
-  root
-    .querySelector("#upstream-show-all")!
-    .addEventListener("click", () => showAll())
-
-  const buildText = () =>
-    reportsText(
-      items.map((item) => ({ entry: entryOf(item), saved: savedOf(item) })),
-    )
-
-  const updateReview = () => {
-    status.clear()
-    const { count, text } = buildText()
-    reviewText.textContent = count ? text : "Nothing recorded yet."
-  }
-
-  root
-    .querySelector("#upstream-review-open")!
-    .addEventListener("click", updateReview)
-
-  const copy = async () => {
-    const { count, text } = buildText()
-    if (!count) {
-      status.set(
-        "Nothing recorded yet: paste the link of a report you filed first.",
-      )
-      return
-    }
-    status.set(
-      (await copyOrSelect(text, copyFallback))
-        ? `Copied ${entries(count)}. Paste ${count === 1 ? "it" : "them"} to an agent.`
-        : "This browser blocked copying.",
-    )
-  }
-
-  root.querySelector("#upstream-copy")!.addEventListener("click", copy)
-  root.querySelector("#upstream-copy-review")!.addEventListener("click", copy)
-
-  root.querySelector("#upstream-clear")!.addEventListener("click", () => {
-    if (!confirm("Clear every link and note?")) return
-    for (const item of items) {
-      const link = linkOf(item)
-      if (link) link.value = ""
-      const filed = kindOf(item, "filed")
-      if (filed) filed.checked = true
-      noteOf(item).value = ""
-    }
-    for (const id of Object.keys(records)) delete records[id]
-    writeStored(recordsKey, records)
-    render()
-    updateReview()
-    status.set("Links and notes cleared.")
-  })
-
-  const currentItem = () =>
-    document.activeElement?.closest<HTMLElement>(".upstream-item") ??
-    (lastItem && !lastItem.hidden ? lastItem : undefined)
-
-  const goTo = (item: HTMLElement, block: ScrollLogicalPosition) => {
-    lastItem = item
-    item.scrollIntoView({ block })
-    toggleOf(item).focus({ preventScroll: true })
-  }
-
-  let openedByNext: HTMLElement | undefined
-
-  const stillToFile = (item: HTMLElement) =>
-    ["to comment on", "to file"].includes(item.dataset.status!) &&
-    !changeOfItem(item)?.href
-
-  const nextToFile = () => {
-    const candidates = visibleItems().filter(stillToFile)
-    const current = currentItem()
-    const top = current ? current.getBoundingClientRect().top : 0
-    const next =
-      candidates.find(
-        (item) => item !== current && item.getBoundingClientRect().top > top,
-      ) ?? candidates.find((item) => item !== current)
-    if (!next) {
-      status.set("Nothing left to file or comment on.")
-      return
-    }
-    if (openedByNext && openedByNext !== next) setOpen(openedByNext, false)
-    if (!isOpen(next)) {
-      setOpen(next, true)
-      openedByNext = next
-    }
-    goTo(next, "start")
-  }
-
-  const step = (direction: 1 | -1) => {
-    const visible = visibleItems()
-    const current = currentItem()
-    const index = current ? visible.indexOf(current) : -1
-    const item =
-      visible[
-        index < 0 ? (direction > 0 ? 0 : visible.length - 1) : index + direction
-      ]
-    if (item) goTo(item, "nearest")
-  }
-
-  root
-    .querySelector("#upstream-next")!
-    .addEventListener("click", () => nextToFile())
-
-  document.addEventListener("keydown", (event) => {
-    if (shortcutsOff(event)) return
-    const target = event.target as HTMLElement
-    if (isTyping(target)) {
-      if (event.key === "Escape") {
-        const item = target.closest<HTMLElement>(".upstream-item")
-        if (item) toggleOf(item).focus({ preventScroll: true })
-        else if (target === search) search.blur()
+  list.resetButton("clear", {
+    ask: "Clear every link and note?",
+    done: "Links and notes cleared.",
+    reset: () => {
+      for (const item of items) {
+        const link = linkOf(item)
+        if (link) link.value = ""
+        const filed = kindOf(item, "filed")
+        if (filed) filed.checked = true
+        noteOf(item).value = ""
+        renderSteps(item)
       }
-      return
-    }
-    const item = currentItem()
-    if (event.key === "j") step(1)
-    else if (event.key === "k") step(-1)
-    else if (event.key === "n") nextToFile()
-    else if (event.key === "/") search.focus()
-    else if (event.key === "e" && item) setOpen(item, !isOpen(item))
-    else if (event.key === "f" && item?.querySelector("[data-file-it]")) {
-      setOpen(item, true)
-      item.querySelector<HTMLAnchorElement>("[data-file-it]")!.click()
-    } else if (event.key === "l" && item && linkOf(item)) {
-      setOpen(item, true)
-      linkOf(item)!.focus()
-    } else return
-    event.preventDefault()
+      for (const id of Object.keys(records)) delete records[id]
+      writeStored(recordsKey, records)
+    },
   })
 
   const openFromHash = () => {
     const item = items.find(
       (item) => item.id === decodeURIComponent(location.hash.slice(1)),
     )
-    if (item) reveal(item)
+    if (item) list.reveal(item)
   }
   addEventListener("hashchange", openFromHash)
-
-  render()
-  applyFilter()
   openFromHash()
 </script>
 

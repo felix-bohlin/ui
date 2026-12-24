@@ -71,7 +71,7 @@ test.describe("checklist pages", () => {
 
     await page.reload()
     await expect(item.locator(".checks-done input")).toBeChecked()
-    await expect(item.locator("[data-comment-preview]")).toHaveText(
+    await expect(item.locator("[data-answer-preview]")).toHaveText(
       "Merge the first two",
     )
     await expect(section.locator(".checks-new")).toHaveCount(1)
@@ -162,10 +162,10 @@ test.describe("checklist pages", () => {
   test("accepts a recommended reply and copies it", async ({ page }) => {
     await page.goto("/dev/checklist/")
     const item = page
-      .locator(".checks-item[data-check-recommended]:not([data-check-done])")
+      .locator(".checks-item[data-recommended]:not([data-check-done])")
       .first()
     test.skip((await item.count()) === 0, "no recommended item")
-    const recommended = await item.getAttribute("data-check-recommended")
+    const recommended = await item.getAttribute("data-recommended")
     const line = await item.getAttribute("data-check-line")
     const accept = item.locator("[data-accept]")
 
@@ -173,9 +173,7 @@ test.describe("checklist pages", () => {
     await accept.click()
     await expect(accept).toHaveAttribute("aria-pressed", "true")
     await expect(item.locator("textarea")).toHaveValue(recommended!)
-    await expect(item.locator("[data-comment-preview]")).toHaveText(
-      recommended!,
-    )
+    await expect(item.locator("[data-answer-preview]")).toHaveText(recommended!)
     await expect(page.locator("#checks-status")).toHaveText(
       `Accepted: ${recommended}`,
     )

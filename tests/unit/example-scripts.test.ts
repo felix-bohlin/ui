@@ -1,82 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { parseFragment } from "parse5"
-import type { DefaultTreeAdapterMap } from "parse5"
 import { describe, expect, test } from "vitest"
-
-type Node = DefaultTreeAdapterMap["node"]
-type Element = DefaultTreeAdapterMap["element"]
+import { neededModules } from "../../packages/opui/bin/needed-modules.mjs"
 
 const EXAMPLES = "src/component-examples"
-
-const elementsOf = (node: Node): Element[] => [
-  ...("tagName" in node ? [node] : []),
-  ...("childNodes" in node ? node.childNodes : []).flatMap(elementsOf),
-  ...("content" in node ? node.content.childNodes : []).flatMap(elementsOf),
-]
-
-const hasAttribute = (element: Element, name: string) =>
-  element.attrs.some((attr) => attr.name === name)
-
-const hasClass = (element: Element, name: string) =>
-  element.attrs
-    .find((attr) => attr.name === "class")
-    ?.value.split(/\s+/)
-    .includes(name) ?? false
-
-const HOOKS = [
-  {
-    hook: "an <opui-*> element",
-    module: (element: Element) =>
-      element.tagName.startsWith("opui-")
-        ? `opui-css/elements/${element.tagName.slice("opui-".length)}.js`
-        : undefined,
-  },
-  {
-    hook: "an input[data-indeterminate]",
-    module: (element: Element) =>
-      element.tagName === "input" && hasAttribute(element, "data-indeterminate")
-        ? "opui-css/elements/checkbox.js"
-        : undefined,
-  },
-  {
-    hook: "a dialog[data-close-on-navigate]",
-    module: (element: Element) =>
-      element.tagName === "dialog" &&
-      hasAttribute(element, "data-close-on-navigate")
-        ? "opui-css/elements/close-on-navigate.js"
-        : undefined,
-  },
-  {
-    hook: 'a dialog.ui-drawer at the block start or end without closedby="none"',
-    module: (element: Element) =>
-      element.tagName === "dialog" &&
-      hasClass(element, "ui-drawer") &&
-      (hasClass(element, "ui-block-start") ||
-        hasClass(element, "ui-block-end")) &&
-      element.attrs
-        .find((attr) => attr.name === "closedby")
-        ?.value.toLowerCase() !== "none"
-        ? "opui-css/elements/drawer-swipe.js"
-        : undefined,
-  },
-  {
-    hook: "a link or a submit or reset button as a .ui-menu item",
-    module: (element: Element) =>
-      !hasAttribute(element, "data-keep-open") &&
-      ((element.tagName === "a" && hasAttribute(element, "href")) ||
-        (element.tagName === "button" &&
-          element.attrs.some(
-            ({ name, value }) =>
-              name === "type" && ["reset", "submit"].includes(value),
-          ))) &&
-      element.parentNode?.nodeName === "li" &&
-      !!element.parentNode.parentNode &&
-      "tagName" in element.parentNode.parentNode &&
-      hasClass(element.parentNode.parentNode, "ui-menu")
-        ? "opui-css/elements/menu.js"
-        : undefined,
-  },
-]
 
 const IMPORT = /\bimport\s+(?:[^"';]*?\sfrom\s+)?["']([^"']+)["'];?/g
 
@@ -97,13 +23,7 @@ const problemsOf = ({
   html: string
   name: string
 }) => {
-  const needed = new Map<string, string>()
-  for (const element of elementsOf(parseFragment(html))) {
-    for (const { hook, module } of HOOKS) {
-      const path = module(element)
-      if (path) needed.set(path, hook)
-    }
-  }
+  const needed = neededModules(html)
   const imported = new Set(
     scriptsOf(html).flatMap((body) =>
       [...body.matchAll(IMPORT)]
@@ -112,14 +32,14 @@ const problemsOf = ({
     ),
   )
   return [
-    ...[...needed]
-      .filter(([path]) => !imported.has(path))
+    ...needed
+      .filter(({ module }) => !imported.has(module))
       .map(
-        ([path, hook]) =>
-          `${name}.html has ${hook} but doesn't import "${path}"`,
+        ({ because, module }) =>
+          `${name}.html has ${because} but doesn't import "${module}"`,
       ),
     ...[...imported]
-      .filter((path) => !needed.has(path))
+      .filter((path) => !needed.some(({ module }) => module === path))
       .map(
         (path) =>
           `${name}.html imports "${path}" but has no element that needs it`,
@@ -162,31 +82,7 @@ describe("example scripts", () => {
         name: "a/Missing",
       }),
     ).toEqual([
-      'a/Missing.html has an <opui-*> element but doesn\'t import "opui-css/elements/copy.js"',
-    ])
-    expect(
-      problemsOf({
-        html: "<input data-indeterminate>",
-        name: "a/Hooks",
-      }),
-    ).toEqual([
-      'a/Hooks.html has an input[data-indeterminate] but doesn\'t import "opui-css/elements/checkbox.js"',
-    ])
-    expect(
-      problemsOf({
-        html: '<menu class="ui-menu" popover><li><a href="/help/">Help</a></li></menu>',
-        name: "a/Menu",
-      }),
-    ).toEqual([
-      'a/Menu.html has a link or a submit or reset button as a .ui-menu item but doesn\'t import "opui-css/elements/menu.js"',
-    ])
-    expect(
-      problemsOf({
-        html: '<dialog class="ui-drawer" data-close-on-navigate></dialog>',
-        name: "a/Drawer",
-      }),
-    ).toEqual([
-      'a/Drawer.html has a dialog[data-close-on-navigate] but doesn\'t import "opui-css/elements/close-on-navigate.js"',
+      'a/Missing.html has <opui-copy> but doesn\'t import "opui-css/elements/copy.js"',
     ])
     expect(
       problemsOf({

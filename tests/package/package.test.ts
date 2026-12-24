@@ -1182,6 +1182,24 @@ describe("the opui-css command", () => {
       expect(output).toContain("1 problem in 1 field in 1 file.")
     })
 
+    test("check lists the scripts the HTML needs, and passes", () => {
+      mkdirSync(path.join(dir, "scripts"))
+      writeFileSync(
+        path.join(dir, "scripts/a.html"),
+        `<opui-copy></opui-copy>${FIELD("a")}`,
+      )
+      writeFileSync(
+        path.join(dir, "scripts/b.html"),
+        '<opui-copy></opui-copy><menu class="ui-menu"><li><a href="/">Home</a></li></menu>',
+      )
+      const { output, status } = opui("check", "scripts")
+      expect(status).toBe(0)
+      expect(output).toContain(
+        `  opui-css/elements/copy.js: <opui-copy> in ${path.join("scripts", "a.html")} and 1 more file\n  opui-css/elements/menu.js: a link or a submit or reset button in a menu in ${path.join("scripts", "b.html")}\n`,
+      )
+      expect(opui("check", "page.html").output).not.toContain("Scripts")
+    })
+
     test("check reads the .html files of a folder and skips node_modules", () => {
       mkdirSync(path.join(dir, "site/node_modules"), { recursive: true })
       writeFileSync(path.join(dir, "site/a.html"), FIELD("a"))

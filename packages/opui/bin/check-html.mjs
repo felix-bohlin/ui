@@ -1,39 +1,10 @@
 // @ts-check
-import { createRequire } from "node:module"
+import { attribute, children, hasClass, parseHtml } from "./html-tree.mjs"
 
 /**
- * @typedef {import("parse5").DefaultTreeAdapterMap} Tree
- * @typedef {Tree["element"]} Element
+ * @typedef {import("./html-tree.mjs").Element} Element
+ * @typedef {import("./html-tree.mjs").Tree} Tree
  */
-
-const require = createRequire(import.meta.url)
-
-/** @type {typeof import("parse5").parse | undefined} */
-let parse
-
-const parser = () => {
-  if (!parse) {
-    try {
-      ;({ parse } = /** @type {typeof import("parse5")} */ (require("parse5")))
-    } catch (error) {
-      const failure = /** @type {NodeJS.ErrnoException | undefined} */ (error)
-      if (
-        failure?.code !== "MODULE_NOT_FOUND" ||
-        !/'parse5'/.test(failure.message)
-      ) {
-        throw error
-      }
-      throw Object.assign(
-        new Error(
-          "checkHtml reads HTML with parse5. Install it with npm install --save-dev parse5.",
-          { cause: error },
-        ),
-        { code: "ERR_MODULE_NOT_FOUND" },
-      )
-    }
-  }
-  return parse
-}
 
 const PARTS = ["start-text", "top", "start", "end", "bottom", "end-text"]
 
@@ -45,30 +16,12 @@ const BUTTONS = ["opui-password-toggle", "opui-step-button"]
 
 const UNREAD = ["button", "output", "script", "style", "template"]
 
-/** @param {Tree["parentNode"]} node */
-const children = (node) =>
-  (node.childNodes ?? []).filter((child) => "tagName" in child)
-
 /**
  * @param {Tree["parentNode"]} node
  * @returns {Element[]}
  */
 const descendants = (node) =>
   children(node).flatMap((child) => [child, ...descendants(child)])
-
-/**
- * @param {Element | undefined} element
- * @param {string} name
- */
-const attribute = (element, name) =>
-  element?.attrs.find((attr) => attr.name === name)?.value
-
-/**
- * @param {Element} element
- * @param {string} name
- */
-const hasClass = (element, name) =>
-  (attribute(element, "class") ?? "").split(/\s+/).includes(name)
 
 /**
  * @param {Tree["childNode"]} node
@@ -178,7 +131,7 @@ const buttonProblems = (button) => {
 
 /** @param {string} html */
 export function checkHtml(html) {
-  const elements = descendants(parser()(html, { sourceCodeLocationInfo: true }))
+  const elements = descendants(parseHtml(html))
   const roots = elements.filter((element) =>
     ROOTS.some((name) => hasClass(element, name)),
   )

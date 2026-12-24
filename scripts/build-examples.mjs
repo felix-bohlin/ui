@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs"
 import { readdir, readFile, writeFile } from "node:fs/promises"
 import { stripTypeScriptTypes } from "node:module"
-import { join, posix } from "node:path"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
-import { parse, transform } from "@astrojs/compiler"
-import { parseFragment } from "parse5"
+import { parse } from "@astrojs/compiler"
 import ts from "typescript"
+import { neededModules } from "../packages/opui/bin/needed-modules.mjs"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
   nunjucksKey,
@@ -66,7 +66,6 @@ import {
 } from "./print-template.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
-const componentsDir = join(root, "packages/opui/components")
 
 export const REACT_FIXED_VALUE_TYPES = [
   "button",
@@ -1458,186 +1457,6 @@ const toFramework = async (framework, example, textParts, file, modules) => {
   return formatStably(toVue(example, textParts, models), target)
 }
 
-export const runtimeImports = (code, file) => {
-  const sourceFile = ts.createSourceFile(
-    "script.ts",
-    code,
-    ts.ScriptTarget.Latest,
-    true,
-  )
-  const specifiers = []
-  const visit = (node) => {
-    if (
-      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-      node.moduleSpecifier
-    ) {
-      specifiers.push(node.moduleSpecifier.text)
-    }
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword
-    ) {
-      const [argument] = node.arguments
-      if (
-        !argument ||
-        !(
-          ts.isStringLiteral(argument) ||
-          ts.isNoSubstitutionTemplateLiteral(argument)
-        )
-      ) {
-        throw new Error(
-          `${file} has a computed import(), which scripts/build-examples.mjs can't follow to the HTML scripts`,
-        )
-      }
-      specifiers.push(argument.text)
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(sourceFile)
-  return specifiers
-}
-
-const componentRuntimes = async () => {
-  const paths = new Set()
-  for (const folder of await readdir(componentsDir, { withFileTypes: true })) {
-    if (!folder.isDirectory()) continue
-    for (const file of await readdir(join(componentsDir, folder.name))) {
-      if (!file.endsWith(".astro")) continue
-      const where = `packages/opui/components/${folder.name}/${file}`
-      const source = await readFile(join(root, where), "utf8")
-      const { scripts } = await transform(source, { filename: where })
-      for (const script of scripts) {
-        for (const specifier of runtimeImports(script.code ?? "", where)) {
-          const path = posix.join(posix.dirname(where), specifier)
-          const [, runtime] =
-            /^packages\/opui\/((?:elements|css\/js)\/[\w-]+\.js)$/.exec(path) ??
-            []
-          if (runtime) paths.add(runtime)
-        }
-      }
-    }
-  }
-  return [...paths].toSorted()
-}
-
-let tagFiles
-export const elementTags = () => {
-  tagFiles ??= (async () => {
-    const tags = new Map()
-    const elementsDir = join(root, "packages/opui/elements")
-    for (const file of (await readdir(elementsDir)).toSorted()) {
-      if (!file.endsWith(".js")) continue
-      const sourceFile = ts.createSourceFile(
-        file,
-        await readFile(join(elementsDir, file), "utf8"),
-        ts.ScriptTarget.Latest,
-        true,
-      )
-      const visit = (node) => {
-        if (
-          ts.isCallExpression(node) &&
-          node.expression.getText(sourceFile) === "customElements.define" &&
-          ts.isStringLiteral(node.arguments[0])
-        ) {
-          tags.set(node.arguments[0].text, `elements/${file}`)
-        }
-        ts.forEachChild(node, visit)
-      }
-      visit(sourceFile)
-    }
-    return tags
-  })()
-  return tagFiles
-}
-
-const htmlElements = (markup) => {
-  const found = []
-  const walk = (nodes, parent) => {
-    for (const node of nodes) {
-      if (!node.tagName) continue
-      const element = {
-        attrs: new Set(node.attrs.map(({ name }) => name)),
-        classes: new Set(
-          node.attrs.find(({ name }) => name === "class")?.value.split(/\s+/) ??
-            [],
-        ),
-        parent,
-        tag: node.tagName,
-        values: new Map(node.attrs.map(({ name, value }) => [name, value])),
-      }
-      found.push(element)
-      walk(node.content?.childNodes ?? node.childNodes, element)
-    }
-  }
-  walk(parseFragment(markup).childNodes)
-  return found
-}
-
-const HTML_SCRIPT_RULES = [
-  {
-    covers: (path, tags) => [...tags.values()].includes(path),
-    lines: (elements, tags) =>
-      [
-        ...new Set(
-          elements
-            .filter(({ tag }) => tags.has(tag))
-            .map(({ tag }) => tags.get(tag)),
-        ),
-      ]
-        .toSorted()
-        .map((path) => `import "opui-css/${path}"`),
-  },
-  {
-    covers: (path) => path === "elements/checkbox.js",
-    lines: (elements) =>
-      elements.some(({ attrs }) => attrs.has("data-indeterminate"))
-        ? ['import "opui-css/elements/checkbox.js"']
-        : [],
-  },
-  {
-    covers: (path) => path === "elements/close-on-navigate.js",
-    lines: (elements) =>
-      elements.some(
-        ({ attrs, tag }) =>
-          tag === "dialog" && attrs.has("data-close-on-navigate"),
-      )
-        ? ['import "opui-css/elements/close-on-navigate.js"']
-        : [],
-  },
-  {
-    covers: (path) => path === "elements/drawer-swipe.js",
-    lines: (elements) =>
-      elements.some(
-        ({ classes, tag, values }) =>
-          tag === "dialog" &&
-          (classes.has("ui-block-start") || classes.has("ui-block-end")) &&
-          values.get("closedby")?.toLowerCase() !== "none",
-      )
-        ? ['import "opui-css/elements/drawer-swipe.js"']
-        : [],
-  },
-  {
-    covers: (path) => path === "elements/menu.js",
-    lines: (elements) =>
-      elements.some(
-        (element) =>
-          !element.attrs.has("data-keep-open") &&
-          ((element.tag === "a" && element.attrs.has("href")) ||
-            (element.tag === "button" &&
-              ["reset", "submit"].includes(element.values.get("type")))) &&
-          element.parent?.tag === "li" &&
-          !!element.parent.parent?.classes.has("ui-menu"),
-      )
-        ? ['import "opui-css/elements/menu.js"']
-        : [],
-  },
-]
-
-export const scriptImports = (markup, tags) => {
-  const elements = htmlElements(markup)
-  return HTML_SCRIPT_RULES.flatMap((rule) => rule.lines(elements, tags))
-}
-
 const stripTypes = (code) => {
   const { emitWarning } = process
   process.emitWarning = () => {}
@@ -1654,13 +1473,13 @@ const renderedMarkup = (rendered, example, file) =>
     file,
   })
 
-const scriptModules = async (markup, example) => {
+const scriptModules = (markup, example) => {
   const imported = new Set(
     example.scripts.flatMap((script) => importsOf(script).modules),
   )
-  const imports = scriptImports(markup, await elementTags()).filter(
-    (line) => !imported.has(/"([^"]+)"/.exec(line)?.[1]),
-  )
+  const imports = neededModules(markup)
+    .filter(({ module }) => !imported.has(module))
+    .map(({ module }) => `import "${module}"`)
   return [
     imports.join("\n"),
     ...example.scripts.map((script) => stripTypes(script).trim()),
@@ -1793,16 +1612,18 @@ export const compileExample = async (
     return { outputs, problems: [`${file}: ${error.message}`] }
   }
   let page
-  const pageOf = () =>
-    (page ??= (async () => {
+  const pageOf = () => {
+    if (!page) {
       const { markup, nodes } = renderedMarkup(rendered, read, file)
-      return { markup, modules: await scriptModules(markup, read), nodes }
-    })())
+      page = { markup, modules: scriptModules(markup, read), nodes }
+    }
+    return page
+  }
   const problems = []
   for (const target of targets) {
     try {
       if (target === "html") {
-        outputs.set(target, await toHtml(read, file, await pageOf()))
+        outputs.set(target, await toHtml(read, file, pageOf()))
         continue
       }
       if (refusal) throw refusal
@@ -1813,7 +1634,7 @@ export const compileExample = async (
           example,
           textParts,
           file,
-          target === "nunjucks" ? (await pageOf()).modules : [],
+          target === "nunjucks" ? pageOf().modules : [],
         ),
       )
     } catch (error) {
@@ -1849,24 +1670,11 @@ const exampleKeys = async (only) => {
   return keys
 }
 
-const checkScriptRules = async () => {
-  const tags = await elementTags()
-  const missing = (await componentRuntimes()).filter(
-    (path) => !HTML_SCRIPT_RULES.some((rule) => rule.covers(path, tags)),
-  )
-  if (missing.length > 0) {
-    throw new Error(
-      `A component loads ${missing.join(", ")}, which no rule in HTML_SCRIPT_RULES (scripts/build-examples.mjs) adds to the HTML examples`,
-    )
-  }
-}
-
 /** @param {{ only?: string[], handWritten?: Record<string, string> }} [options] */
 export const generate = async ({
   only = [],
   handWritten = load("scripts/hand-written-examples.json"),
 } = {}) => {
-  await checkScriptRules()
   const keys = await exampleKeys(only)
   const renderer = await createRenderer()
   const outputs = new Map()

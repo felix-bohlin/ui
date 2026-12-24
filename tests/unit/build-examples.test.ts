@@ -7,11 +7,8 @@ import {
   compileExample,
   createRenderer,
   generate,
-  elementTags,
   parseExample,
   readExample,
-  runtimeImports,
-  scriptImports,
 } from "../../scripts/build-examples.mjs"
 import { boundComponents } from "../../scripts/component-meaning.ts"
 import { typeDiagnostics } from "../../scripts/example-react-props.ts"
@@ -39,7 +36,6 @@ const keys = Object.keys(sources)
   .toSorted()
 
 const handWritten = load("scripts/hand-written-examples.json")
-const tags = await elementTags()
 const committed = (file: string) => {
   try {
     return readFileSync(file, "utf8")
@@ -773,64 +769,6 @@ describe("the source layout", () => {
 })
 
 describe("HTML", () => {
-  test("imports the scripts the rendered components need", () => {
-    const imports = (html: string) => scriptImports(html, tags)
-    expect(imports("<opui-toaster></opui-toaster><opui-copy>")).toEqual([
-      'import "opui-css/elements/copy.js"',
-      'import "opui-css/elements/toaster.js"',
-    ])
-    expect(imports("<input data-indeterminate>")).toEqual([
-      'import "opui-css/elements/checkbox.js"',
-    ])
-    expect(
-      imports(
-        '<label class="ui-field"><input list="b"><datalist id="b"><option label="Low" value="Low"></option></datalist></label>',
-      ),
-    ).toEqual([])
-    expect(
-      imports('<dialog class="ui-drawer" data-close-on-navigate></dialog>'),
-    ).toEqual(['import "opui-css/elements/close-on-navigate.js"'])
-    expect(imports('<dialog class="ui-drawer"></dialog>')).toEqual([])
-    expect(
-      imports(
-        '<menu class="ui-menu" popover><li><a href="/help/">Help</a></li></menu>',
-      ),
-    ).toEqual(['import "opui-css/elements/menu.js"'])
-    expect(
-      imports(
-        '<menu class="ui-menu" popover><li><button form="a" type="submit">Delete</button></li></menu>',
-      ),
-    ).toEqual(['import "opui-css/elements/menu.js"'])
-    expect(
-      imports(
-        '<menu class="ui-menu" popover><li><button type="button">Edit</button></li><li><a data-keep-open href="/help/">Help</a></li></menu><ul class="ui-list"><li><a href="/help/">Help</a></li></ul>',
-      ),
-    ).toEqual([])
-  })
-
-  test("matches elements and attributes, not text", () => {
-    expect(
-      scriptImports("<code>data-indeterminate</code><p>opui-copy</p>", tags),
-    ).toEqual([])
-    expect(
-      scriptImports("<code>opui-toaster</code><span data-live></span>", tags),
-    ).toEqual([])
-  })
-
-  test("takes the element-to-file map from the customElements.define calls", () => {
-    expect(tags.get("opui-password-toggle")).toBe("elements/password-toggle.js")
-    expect(tags.get("opui-character-count")).toBe("elements/character-count.js")
-    expect(
-      scriptImports(
-        "<opui-select-all><input data-indeterminate></opui-select-all>",
-        tags,
-      ),
-    ).toEqual([
-      'import "opui-css/elements/select-all.js"',
-      'import "opui-css/elements/checkbox.js"',
-    ])
-  })
-
   test("appends the example's script without its types", async () => {
     expect(
       (
@@ -1218,55 +1156,6 @@ describe("an example's structure", () => {
     )
     expect(html.indexOf("const a = 1")).toBeLessThan(
       html.indexOf("const a = 2"),
-    )
-  })
-})
-
-describe("component runtimes", () => {
-  test.each([
-    [
-      "a side-effect import",
-      'import "../../elements/copy.js"',
-      ["../../elements/copy.js"],
-    ],
-    [
-      "a named import",
-      'import { a } from "../../elements/checkbox.js"',
-      ["../../elements/checkbox.js"],
-    ],
-    [
-      "a default import",
-      'import a from "../../elements/checkbox.js"',
-      ["../../elements/checkbox.js"],
-    ],
-    [
-      "a namespace import",
-      'import * as a from "../../elements/checkbox.js"',
-      ["../../elements/checkbox.js"],
-    ],
-    [
-      "a re-export",
-      'export { a } from "../../elements/checkbox.js"',
-      ["../../elements/checkbox.js"],
-    ],
-    [
-      "a dynamic import",
-      'import("../../elements/copy.js")',
-      ["../../elements/copy.js"],
-    ],
-    [
-      "a template literal import",
-      "import(`../../elements/copy.js`)",
-      ["../../elements/copy.js"],
-    ],
-    ["no import", "console.log(1)", []],
-  ])("finds %s", (_, code, expected) => {
-    expect(runtimeImports(code, "Component.astro")).toEqual(expected)
-  })
-
-  test("rejects a computed import", () => {
-    expect(() => runtimeImports("import(path)", "Component.astro")).toThrow(
-      "Component.astro has a computed import()",
     )
   })
 })

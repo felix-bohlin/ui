@@ -27,7 +27,8 @@ Commands:
   skill                Copy the opui agent skill into .agents/skills/opui, and into
                        .claude/skills/opui in a project with .claude or CLAUDE.md
   check                Check the fields and buttons in HTML files and the theme in
-                       CSS files, and in the .html and .css files of a folder
+                       CSS files, and in the .html and .css files of a folder, and
+                       list the scripts the HTML needs
   tokens               Write a DTCG token or resolver file with the opui tokens
                        at the top level or in a group per section
 
@@ -154,6 +155,7 @@ if (positionals[0] === "check") {
     }
   }
   const { checkHtml, checkTheme } = await import("./check.mjs")
+  const { neededModules } = await import("./needed-modules.mjs")
   if (pages.length > 0 || stylesheets.length === 0) {
     try {
       checkHtml("")
@@ -176,20 +178,29 @@ if (positionals[0] === "check") {
   let warnings = 0
   const excepted = new Set()
   const rules = new Map()
+  const scripts = new Map()
   for (const file of files) {
     const css = file.endsWith(".css")
+    const source = readFileSync(file, "utf8")
     const result = css
-      ? checkTheme(readFileSync(file, "utf8"), {
+      ? checkTheme(source, {
           base: file === baseFile ? undefined : base,
           exceptions,
         })
-      : checkHtml(readFileSync(file, "utf8"))
+      : checkHtml(source)
     if (css) {
       tokens += result.tokens
       for (const { rule, token } of result.excepted) {
         excepted.add(`${rule} ${token}`)
       }
-    } else fields += result.fields
+    } else {
+      fields += result.fields
+      for (const { because, module } of neededModules(source)) {
+        const script = scripts.get(module) ?? { because, files: 0, first: file }
+        script.files++
+        scripts.set(module, script)
+      }
+    }
     for (const { line, message, rule, severity, url } of result.problems) {
       if (severity === "warning") warnings++
       else problems++
@@ -232,6 +243,20 @@ if (positionals[0] === "check") {
   ].filter(Boolean)
   if (counted.length > 0) {
     console.error(`\n${counted.join(" and ")} in ${checked.join(" and ")}.`)
+  }
+  if (scripts.size > 0) {
+    console.log(
+      [
+        "Scripts this HTML needs. The Astro, React, Solid, Svelte and Vue components load theirs. In plain HTML and with the Nunjucks macros, import each one once per page:",
+        ...[...scripts]
+          .toSorted(([a], [b]) => a.localeCompare(b))
+          .map(
+            ([module, { because, files, first }]) =>
+              `  ${module}: ${because} in ${shownPath(first)}${files > 1 ? ` and ${plural(files - 1, "more file", "more files")}` : ""}`,
+          ),
+        "",
+      ].join("\n"),
+    )
   }
   if (problems > 0) process.exit(1)
   if (pages.length > 0 || stylesheets.length === 0) {

@@ -21,6 +21,7 @@ Each module owns one invariant, and one test enforces it.
 - `scripts/build-examples.mjs`: `compileExample` compiles one example, `parseExample` reads it into the node vocabulary, `createRenderer` is the Astro container the component tests share, and `generate()` compiles them all. `tests/unit/build-examples.test.ts`, `pnpm check-examples`.
 - `scripts/example-whitespace.mjs`: `markWhitespace` marks each whitespace run whose role the render decides, and throws on a run it never saw. `tests/unit/example-whitespace.test.ts`.
 - `scripts/example-html.mjs`: `cleanRender` turns the Astro render into the HTML example, and `meaningOf` proves formatting changed nothing. `tests/unit/example-html.test.ts`.
+- `packages/opui/bin/needed-modules.mjs` (`neededModules`): which scripts in `packages/opui/elements/` markup needs, one rule for the HTML and Nunjucks examples and for `npx opui-css check`. The selectors in the scripts themselves are the source of truth, and the test compares the rule with them. `tests/unit/needed-modules.test.ts`.
 - `scripts/example-ids.mjs`: the `Astro.locals.$id` placeholders, numbered `<slug>-<example>-<n>`. `tests/unit/example-ids.test.ts`, `tests/unit/component-ids.test.ts`.
 - `scripts/example-targets.mjs`: which files each example writes, the `scripts/hand-written-examples.json` ledger and the stale check. `tests/unit/build-examples.test.ts`.
 

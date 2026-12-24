@@ -3,7 +3,7 @@ import { spreadAttributes } from "astro/runtime/server/index.js"
 import nunjucks from "nunjucks"
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
 import { compileAll } from "../../scripts/build-components.ts"
-import { createRenderer } from "../../scripts/build-examples.mjs"
+import { createRenderer } from "../../scripts/astro-renderer.mjs"
 import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.ts"
 import { LIMIT } from "../../scripts/component-nunjucks-layout.ts"
 import {

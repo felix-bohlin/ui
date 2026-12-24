@@ -1,9 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
-import {
-  compileExample,
-  createRenderer,
-} from "../../scripts/build-examples.mjs"
+import { createRenderer } from "../../scripts/astro-renderer.mjs"
+import { compileExample } from "../../scripts/build-examples.mjs"
 import {
   BLANK_LINE_MARKER,
   markWhitespace,

@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs"
 import { stripTypeScriptTypes } from "node:module"
 import { compile as compileSvelte } from "svelte/compiler"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
+import { createRenderer } from "../../scripts/astro-renderer.mjs"
 import {
   compileExample,
-  createRenderer,
   generate,
   parseExample,
   readExample,

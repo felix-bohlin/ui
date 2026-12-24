@@ -1,9 +1,9 @@
 import { createElement } from "react"
 import { renderToString } from "react-dom/server"
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
+import { createRenderer } from "../../scripts/astro-renderer.mjs"
 import {
   compileExample,
-  createRenderer,
   REACT_FIXED_VALUE_TYPES,
 } from "../../scripts/build-examples.mjs"
 import { checkAttributeOrder } from "../../scripts/check-components.mjs"

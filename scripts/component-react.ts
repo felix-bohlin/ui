@@ -41,7 +41,7 @@ import type {
   AnalysedEach,
   AnalysedElement,
 } from "./component-tree.ts"
-import { eventProp } from "./component-types.ts"
+import { eventProp } from "./component-types-rewrite.ts"
 import {
   at,
   byName,

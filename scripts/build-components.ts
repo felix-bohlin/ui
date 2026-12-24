@@ -41,17 +41,15 @@ import {
 } from "./component-shared.ts"
 import { toSolid } from "./component-solid.ts"
 import { toSvelte } from "./component-svelte.ts"
-import {
-  folderTypes,
-  readTypes,
-  toTypes,
-  type Types,
-} from "./component-types.ts"
+import { folderTypes, readTypes, type Types } from "./component-types.ts"
+import { type TypedComponent, typedFolder } from "./component-types-folder.ts"
+import { rewrittenTypes } from "./component-types-rewrite.ts"
+import { vueTypes } from "./component-types-vue.ts"
 import { toVue } from "./component-vue.ts"
 import { formatStably } from "./format.ts"
 import { load } from "./ledgers.ts"
 
-export { loadApis, readComponent, readTypes, toTypes }
+export { loadApis, readComponent, readTypes }
 
 type HandWritten = Record<string, unknown>
 
@@ -217,6 +215,19 @@ export const astroSourceOf = (
     ? `packages/opui/components/${folder}/types.astro.ts`
     : `packages/opui/components/${folder}/${name}.astro`
   return exists(source) ? source : undefined
+}
+
+export const toTypes = (
+  types: Types,
+  components: readonly TypedComponent[],
+) => {
+  const folder = typedFolder(types, components)
+  return {
+    react: rewrittenTypes("react", folder),
+    solid: rewrittenTypes("solid", folder),
+    svelte: rewrittenTypes("svelte", folder),
+    vue: vueTypes(folder),
+  }
 }
 
 const compileTypes = async (

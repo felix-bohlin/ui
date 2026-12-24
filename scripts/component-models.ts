@@ -16,6 +16,7 @@ import {
   named,
   type Part,
   reads,
+  typed,
   uses,
 } from "./component-fragment.ts"
 import { localName, selectionImport } from "./component-imports.ts"
@@ -125,7 +126,7 @@ export type ContextEntry =
   | { code: string; key: string; text?: undefined }
   | { code?: undefined; key: string; text: Fragment | string }
 
-type VueModel = { multiple: boolean; type: string; value?: string }
+type VueModel = { multiple: boolean; type: string; value?: Fragment }
 
 type PropParts = {
   added: string[]
@@ -243,8 +244,8 @@ const vueControl = (component: Modelled<ElementModel>): Parts<Writer> => ({
   model: {
     ...vueModelOf(component),
     value: arrayValue(component.model)
-      ? "CheckboxValue<Model>"
-      : "RadioValue<Model>",
+      ? uses("CheckboxValue<Model>", typed("../vue", "CheckboxValue"))
+      : uses("RadioValue<Model>", typed("../vue", "RadioValue")),
   },
   props: { added: ["value"] },
   script: () => ({ before: [modelRef("model"), BOUND] }),

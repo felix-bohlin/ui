@@ -215,6 +215,17 @@ const defaultImport = (
   text: `import ${local} from "${folder ? `../${folder}` : "."}/${name}.${framework}"`,
 })
 
+export const typeImports = (
+  parts: readonly Part[],
+  modules: readonly string[],
+) => {
+  const needed = neededModules(parts)
+  return modules.flatMap((module) => {
+    const entry = needed.get(module)
+    return entry ? [lineOf(entry).text] : []
+  })
+}
+
 export const portImports = (
   framework: HydratedFrameworkId,
   component: Importer,

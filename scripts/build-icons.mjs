@@ -14,7 +14,7 @@ import {
   iconUrl,
   SAMPLE_ICONS,
 } from "../src/utils/icon-libraries.ts"
-import { formatCode } from "./format.mjs"
+import { formatCode } from "./format.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 export const ICON_SETS = `${root}src/utils/icon-sets.json`

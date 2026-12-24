@@ -2,9 +2,12 @@ export const LINE = 80
 
 export const LIMIT = 100
 
-export const indent = (depth) => "  ".repeat(depth)
+export const indent = (depth: number) => "  ".repeat(depth)
 
-export const trimmedTag = (tag, { after = true, before = true } = {}) => {
+export const trimmedTag = (
+  tag: string,
+  { after = true, before = true } = {},
+) => {
   const open = tag.slice(0, 2)
   const close = tag.slice(-2)
   const head = before && tag[2] !== "-" ? `${open}-` : open
@@ -12,7 +15,13 @@ export const trimmedTag = (tag, { after = true, before = true } = {}) => {
   return `${head}${tag.slice(2, -2)}${tail}`
 }
 
-export const layoutList = (open, items, close, depth, pad = "") => {
+export const layoutList = (
+  open: string,
+  items: readonly string[],
+  close: string,
+  depth: number,
+  pad = "",
+) => {
   if (!items.length) return `${open}${close}`
   const flat = `${open}${pad}${items.join(", ")}${pad}${close}`
   if (!flat.includes("\n") && indent(depth).length + flat.length <= LINE) {
@@ -23,7 +32,14 @@ export const layoutList = (open, items, close, depth, pad = "") => {
     .join(",\n")}\n${indent(depth)}${close}`
 }
 
-export const block = (open, body, close, depth, sets = [], force = false) => {
+export const block = (
+  open: string,
+  body: string,
+  close: string,
+  depth: number,
+  sets: readonly string[] = [],
+  force = false,
+) => {
   const startsBlank = /^\s/.test(body)
   const endsBlank = /\s$/.test(body)
   if (
@@ -53,7 +69,12 @@ const MARK = "\u0001"
 const END = "\u0002"
 const BREAK = new RegExp(`${MARK}(\\d+)${END}`, "g")
 
-export const glue = (before, after, depth, { closes = false } = {}) => {
+export const glue = (
+  before: string,
+  after: string,
+  depth: number,
+  { closes = false } = {},
+) => {
   if (!before || !after || /\s$/.test(before) || /^\s/.test(after)) {
     return `${before}${after}`
   }
@@ -63,11 +84,11 @@ export const glue = (before, after, depth, { closes = false } = {}) => {
   return `${before}${after}`
 }
 
-export const unmarked = (text) => text.replace(BREAK, "")
+export const unmarked = (text: string) => text.replace(BREAK, "")
 
 const visible = unmarked
 
-const breakAt = (before, after, depth) => {
+const breakAt = (before: string, after: string, depth: number) => {
   if (/^\{[{%]/.test(after)) {
     const tag = after.slice(0, 2)
     const rest = after.slice(2)
@@ -84,11 +105,12 @@ const breakAt = (before, after, depth) => {
   ]
 }
 
-const fit = (line) => {
+const fit = (line: string): string[] => {
   if (visible(line).length <= LIMIT) return [visible(line)]
   const marks = [...line.matchAll(BREAK)]
   if (!marks.length) return [line]
-  const column = (mark) => visible(line.slice(0, mark.index)).length
+  const column = (mark: RegExpExecArray) =>
+    visible(line.slice(0, mark.index)).length
   const chosen =
     marks.findLast((mark) => column(mark) <= LIMIT && column(mark) > 0) ??
     marks[0]
@@ -100,18 +122,44 @@ const fit = (line) => {
   return [visible(left), ...fit(right)]
 }
 
-const CLOSERS = { "{#": "#}", "{%": "%}", "{{": "}}" }
+const CLOSERS: Record<string, string> = { "{#": "#}", "{%": "%}", "{{": "}}" }
 
 const START = { element: false, quote: "", tag: "", value: "" }
 
-const scan = (line, state) => {
+type State = typeof START
+
+type Boundary = {
+  closer?: number
+  index: number
+  kind: "after" | "before"
+  opened: boolean
+  output: boolean
+  splits: boolean
+  value: boolean
+}
+
+type Region = { end: number; start: number }
+
+type Group = {
+  commas: number[]
+  depth: number
+  open: number
+  operators: number
+}
+
+const leadOf = (line: string) => /^\s*/.exec(line)![0]
+
+const scan = (line: string, state: State) => {
   let { element, quote, tag, value } = state
-  const lead = /^\s*/.exec(line)[0].length
-  const boundaries = []
-  const regions = []
+  const lead = leadOf(line).length
+  const boundaries: Boundary[] = []
+  const regions: Region[] = []
   let regionStart = tag ? lead : 0
   let valueHere = false
-  const boundary = (index, extra) =>
+  const boundary = (
+    index: number,
+    extra: Pick<Boundary, "closer" | "kind" | "output">,
+  ) =>
     boundaries.push({
       ...extra,
       index,
@@ -128,7 +176,7 @@ const scan = (line, state) => {
       } else if (tag !== "{#" && (char === '"' || char === "'")) {
         quote = char
       } else if (line.startsWith(CLOSERS[tag], index)) {
-        const end = /\s*-?$/.exec(line.slice(regionStart, index))
+        const end = /\s*-?$/.exec(line.slice(regionStart, index))!
         regions.push({ end: regionStart + end.index, start: regionStart })
         const next = line[index + 2]
         if (
@@ -154,7 +202,7 @@ const scan = (line, state) => {
         boundary(index, { kind: "before", output: opener === "{{" })
       }
       tag = opener
-      regionStart = index + 2 + /^-?\s*/.exec(line.slice(index + 2))[0].length
+      regionStart = index + 2 + /^-?\s*/.exec(line.slice(index + 2))![0].length
       index++
     } else if (value) {
       if (char === value) value = ""
@@ -173,10 +221,10 @@ const scan = (line, state) => {
 
 const OPERATORS = [/^ (?:if|else) /, /^ or /, /^ and /]
 
-const structure = (text) => {
-  const operators = OPERATORS.map(() => [])
-  const groups = []
-  const open = []
+const structure = (text: string) => {
+  const operators = OPERATORS.map((): number[] => [])
+  const groups: (Group & { close: number })[] = []
+  const open: Group[] = []
   let quote = ""
   for (let index = 0; index < text.length; index++) {
     const char = text[index]
@@ -206,7 +254,7 @@ const structure = (text) => {
   return { groups, operators }
 }
 
-const splitRegion = (line, { end, start }, lead) => {
+const splitRegion = (line: string, { end, start }: Region, lead: string) => {
   const text = line.slice(start, end)
   const { groups, operators } = structure(text)
   const inner = `${lead}  `
@@ -244,7 +292,7 @@ const splitRegion = (line, { end, start }, lead) => {
   ]
 }
 
-const splitAt = (line, item, lead) => {
+const splitAt = (line: string, item: Boundary, lead: string) => {
   const indent = item.opened ? `${lead}  ` : lead
   if (item.kind === "before") {
     const rest = line.slice(item.index + 2)
@@ -253,23 +301,24 @@ const splitAt = (line, item, lead) => {
       `${indent}${line.slice(item.index, item.index + 2)}${rest.startsWith("-") ? "" : "-"}${rest}`,
     ]
   }
-  const trimmed = line[item.closer - 1] === "-"
+  const { closer = item.index } = item
+  const trimmed = line[closer - 1] === "-"
   return [
-    `${line.slice(0, item.closer)}${trimmed ? "" : "-"}${line.slice(item.closer, item.index)}`,
+    `${line.slice(0, closer)}${trimmed ? "" : "-"}${line.slice(closer, item.index)}`,
     `${indent}${line.slice(item.index)}`,
   ]
 }
 
-const splitLine = (line, state) => {
+const splitLine = (line: string, state: State) => {
   const { boundaries, regions } = scan(line, state)
-  const lead = /^\s*/.exec(line)[0]
-  const shorter = (pieces) =>
+  const lead = leadOf(line)
+  const shorter = (pieces: string[] | undefined) =>
     pieces && pieces.every((piece) => piece.length < line.length)
       ? pieces
       : undefined
-  const splits = (items) =>
+  const splits = (items: readonly Boundary[]) =>
     items.map((item) => shorter(splitAt(line, item, lead)))
-  const fitting = (items) =>
+  const fitting = (items: readonly Boundary[]) =>
     splits(items).findLast((pieces) => pieces && pieces[0].length <= LIMIT)
   const safe = boundaries.filter((item) => !item.splits)
   const inValue = boundaries.filter((item) => item.splits)
@@ -291,7 +340,7 @@ const splitLine = (line, state) => {
   )
 }
 
-const wrap = (line, state) => {
+const wrap = (line: string, state: State): string[] => {
   if (line.length <= LIMIT) return [line]
   const pieces = splitLine(line, state)
   if (!pieces) return [line]
@@ -303,7 +352,7 @@ const wrap = (line, state) => {
   })
 }
 
-export const layout = (text) => {
+export const layout = (text: string) => {
   let state = START
   return text
     .split("\n")

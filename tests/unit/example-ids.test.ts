@@ -6,7 +6,7 @@ import {
   createExampleIdPlaceholders,
   idBaseOf,
 } from "../../scripts/example-ids.mjs"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+import { type HtmlElement, parseHtml } from "../../scripts/html-tokens.ts"
 import { exampleIdBase } from "../../src/utils/id"
 import AwaitsIds from "./fixtures/AwaitsIds.astro"
 
@@ -106,17 +106,17 @@ const OWNERS = [
 
 const GROUPS = ["ui-tabs", "ui-toggle-group"]
 
-const attribute = (node: Node, name: string) =>
+const attribute = (node: HtmlElement, name: string) =>
   node.attrs.find((attr: { name: string }) => attr.name === name)?.value as
     | string
     | undefined
 
-const hasClass = (node: Node, names: string[]) =>
+const hasClass = (node: HtmlElement, names: string[]) =>
   (attribute(node, "class") ?? "")
     .split(/\s+/)
     .some((name) => names.includes(name))
 
-const elements = (nodes: Node[]): Node[] =>
+const elements = (nodes: Node[]): HtmlElement[] =>
   nodes.flatMap((node) =>
     node.type === "element" ? [node, ...elements(node.children)] : [],
   )
@@ -141,9 +141,9 @@ export const idProblems = (html: string) => {
 
 export const ownerProblems = (html: string, key: string, source = "") => {
   const own = new RegExp(`^${exampleIdBase(key)}-(\\d+)`)
-  const owners = new Map<string, Set<Node>>()
+  const owners = new Map<string, Set<HtmlElement>>()
   const generated = new Set<string>()
-  const visit = (nodes: Node[], owner?: Node) => {
+  const visit = (nodes: Node[], owner?: HtmlElement) => {
     for (const node of nodes) {
       if (node.type !== "element") continue
       const inner = owner ?? (hasClass(node, OWNERS) ? node : undefined)
@@ -166,7 +166,7 @@ export const ownerProblems = (html: string, key: string, source = "") => {
       ([number, nodes]) =>
         `the number ${number} names ${nodes.size} elements or components`,
     )
-  const numbers = new Map<Node, string[]>()
+  const numbers = new Map<HtmlElement, string[]>()
   for (const [number, nodes] of owners) {
     for (const node of nodes)
       numbers.set(node, [...(numbers.get(node) ?? []), number])
@@ -182,8 +182,8 @@ export const ownerProblems = (html: string, key: string, source = "") => {
 }
 
 export const radioNames = (html: string) => {
-  const groups = new Map<string, Set<Node | undefined>>()
-  const visit = (nodes: Node[], group?: Node) => {
+  const groups = new Map<string, Set<HtmlElement | undefined>>()
+  const visit = (nodes: Node[], group?: HtmlElement) => {
     for (const node of nodes) {
       if (node.type !== "element") continue
       const inner = hasClass(node, GROUPS) ? node : group

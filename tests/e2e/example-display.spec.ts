@@ -8,8 +8,8 @@ import {
   preserves,
   REPLACED,
   SVG_NAMESPACE,
-} from "../../scripts/example-display.mjs"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+} from "../../scripts/example-display.ts"
+import { type HtmlElement, parseHtml } from "../../scripts/html-tokens.ts"
 import { COMPONENTS, openFixture } from "./fixtures"
 
 type Pseudo = { content: string; display: string; position: string }
@@ -30,7 +30,7 @@ type Node = ReturnType<typeof parseHtml>[number]
 
 const examplesDir = new URL("../../src/component-examples/", import.meta.url)
 
-const elementsOf = (nodes: Node[]): Node[] =>
+const elementsOf = (nodes: Node[]): HtmlElement[] =>
   nodes.flatMap((node) =>
     node.type === "element" ? [node, ...elementsOf(node.children)] : [],
   )
@@ -137,7 +137,7 @@ for (const component of COMPONENTS) {
       ).toEqual(example.values.map(({ tag }) => tag))
       elements.forEach((node, index) => {
         const actual = example.values[index]
-        const box = boxes.get(node)
+        const box = boxes.get(node)!
         const where = `${example.name}: <${node.tag}> #${index}`
         if (node.namespace === SVG_NAMESPACE && node.tag !== "svg") return
         if (actual.display === "") return

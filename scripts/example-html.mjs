@@ -1,7 +1,7 @@
-import { boxesOf, renderedText, splitTopLevel } from "./example-display.mjs"
-import { attributeText, htmlText } from "./example-encoders.mjs"
+import { boxesOf, renderedText, splitTopLevel } from "./example-display.ts"
+import { attributeText, htmlText } from "./example-encoders.ts"
 import { BLANK_LINE_MARKER, isWhitespaceMark } from "./example-whitespace.mjs"
-import { BOOLEAN_ATTRIBUTES, parseHtml, VOID_ELEMENTS } from "./html-tokens.mjs"
+import { BOOLEAN_ATTRIBUTES, parseHtml, VOID_ELEMENTS } from "./html-tokens.ts"
 
 const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
 

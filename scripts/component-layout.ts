@@ -1,12 +1,37 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
+  childLists,
   isBlank,
+  parenthesized,
   PRESERVED_TAGS,
   sourceFileOf,
-  unwrap,
-} from "./component-shared.mjs"
-import { baseCssRules, parseDisplay, UA_CSS } from "./example-display.mjs"
+  staticAttribute,
+} from "./component-shared.ts"
+import type { TreeElement, TreeNode } from "./component-tree.ts"
+import {
+  baseCssRules,
+  parseDisplay,
+  type Steps,
+  UA_CSS,
+} from "./example-display.ts"
+
+type LayoutReader = {
+  derived: readonly { code: string; name: string }[]
+  props: readonly { default?: string; local: string; prop: string }[]
+}
+
+type Compound = Steps[number]["compound"]
+
+type Nested = Extract<Compound[number], { argument: Steps[] }> & {
+  name: "is" | "where"
+}
+
+type Link = { classes: string[]; tags: string[] }
+
+type Outer = (node: TreeNode) => string
+
+type TextNode = Extract<TreeNode, { type: "text" }>
 
 const BLOCK_TAGS = new Set(
   [...UA_CSS.matchAll(/^([^{@]+)\{\s*display:\s*([^;}]+)\}/gm)].flatMap(
@@ -20,12 +45,10 @@ const BLOCK_TAGS = new Set(
   ),
 )
 
-const staticClasses = (node) => {
+const staticClasses = (node: TreeElement) => {
   const list = node.attributes.find((item) => item.kind === "class")
   if (list) {
-    const expression = unwrap(
-      sourceFileOf(`(${list.code})`, "class.ts").statements[0].expression,
-    )
+    const expression = parenthesized(list.code, "class.ts")
     const items = ts.isArrayLiteralExpression(expression)
       ? expression.elements
       : [expression]
@@ -33,13 +56,10 @@ const staticClasses = (node) => {
       ts.isStringLiteral(item) ? item.text.split(/\s+/).filter(Boolean) : [],
     )
   }
-  const fixed = node.attributes.find(
-    (item) => item.kind === "static" && item.name === "class",
-  )
-  return fixed ? fixed.value.split(/\s+/).filter(Boolean) : []
+  return (staticAttribute(node, "class") ?? "").split(/\s+/).filter(Boolean)
 }
 
-let inlineRules
+let inlineRules: ReturnType<typeof baseCssRules> | undefined
 
 const inlineLevelRules = () => {
   inlineRules ??= baseCssRules().filter((rule) => {
@@ -49,7 +69,11 @@ const inlineLevelRules = () => {
   return inlineRules
 }
 
-const couldMatch = (compound, tag, classes) => {
+const couldMatch = (
+  compound: Compound,
+  tag: string,
+  classes: readonly string[],
+): boolean => {
   const type = compound.find((simple) => simple.type === "type")
   if (type && type.name !== tag) return false
   const named = compound.filter((simple) => simple.type === "class")
@@ -59,60 +83,64 @@ const couldMatch = (compound, tag, classes) => {
   ) {
     return false
   }
-  const nested = compound.filter(
-    (simple) =>
-      simple.type === "pseudo" &&
-      (simple.name === "is" || simple.name === "where"),
-  )
+  const nested = compound.filter(isNested)
   if (nested.length > 0) {
     return nested.every((simple) =>
       simple.argument.some((complex) =>
-        couldMatch(complex.at(-1).compound, tag, classes),
+        couldMatch(complex.at(-1)!.compound, tag, classes),
       ),
     )
   }
   return true
 }
 
-const inlineLevelByCss = (tag, classes) =>
+const inlineLevelByCss = (tag: string, classes: readonly string[]) =>
   inlineLevelRules().some((rule) =>
     rule.selector.some((complex) =>
-      couldMatch(complex.at(-1).compound, tag, classes),
+      couldMatch(complex.at(-1)!.compound, tag, classes),
     ),
   )
 
 const FLEX_OR_GRID = new Set(["flex", "grid"])
 
-let authorRules
-
-const authorDisplayRules = () => {
-  authorRules ??= baseCssRules()
-    .filter((rule) => rule.display && rule.rank > 0)
-    .map((rule) => ({ ...rule, layout: parseDisplay(rule.display) }))
+const readAuthorRules = () =>
+  baseCssRules()
+    .flatMap((rule) =>
+      rule.display && rule.rank > 0
+        ? [{ ...rule, layout: parseDisplay(rule.display) }]
+        : [],
+    )
     .filter(({ layout }) => layout.outer !== "none")
-  return authorRules
-}
 
-const isNested = (simple) =>
+let authorRules: ReturnType<typeof readAuthorRules> | undefined
+
+const authorDisplayRules = () => (authorRules ??= readAuthorRules())
+
+const isNested = (simple: Compound[number]): simple is Nested =>
   simple.type === "pseudo" && (simple.name === "is" || simple.name === "where")
 
-const namesClass = (compound, classes) =>
+const namesClass = (compound: Compound, classes: readonly string[]): boolean =>
   compound.some(
     (simple) =>
       (simple.type === "class" && classes.includes(simple.name)) ||
       (isNested(simple) &&
         simple.argument.some((steps) =>
-          namesClass(steps.at(-1).compound, classes),
+          namesClass(steps.at(-1)!.compound, classes),
         )),
   )
 
-const contextual = (steps) =>
+const contextual = (steps: Steps): boolean =>
   steps.length > 1 ||
   steps[0].compound.some(
     (simple) => isNested(simple) && simple.argument.every(contextual),
   )
 
-const guaranteed = (steps, chain, index, step = steps.length - 1) => {
+const guaranteed = (
+  steps: Steps,
+  chain: readonly Link[],
+  index: number,
+  step = steps.length - 1,
+): boolean => {
   if (index < 0 || !holds(steps[step].compound, chain, index)) return false
   if (step === 0) return true
   const { combinator } = steps[step]
@@ -124,7 +152,11 @@ const guaranteed = (steps, chain, index, step = steps.length - 1) => {
   return false
 }
 
-function holds(compound, chain, index) {
+function holds(
+  compound: Compound,
+  chain: readonly Link[],
+  index: number,
+): boolean {
   const { classes, tags } = chain[index]
   return compound.every((simple) => {
     if (simple.type === "class") return classes.includes(simple.name)
@@ -138,15 +170,15 @@ function holds(compound, chain, index) {
   })
 }
 
-const tagsOf = (node, component) => {
+const tagsOf = (node: TreeElement, component: LayoutReader) => {
   if (node.component) return []
   if (!node.variable) return [node.tag]
   const code =
     component.props.find(({ local }) => local === node.tag)?.default ??
     component.derived.find(({ name }) => name === node.tag)?.code
   if (!code) return []
-  const tags = []
-  const visit = (child) => {
+  const tags: string[] = []
+  const visit = (child: ts.Node) => {
     if (ts.isStringLiteral(child)) tags.push(child.text)
     ts.forEachChild(child, visit)
   }
@@ -154,13 +186,13 @@ const tagsOf = (node, component) => {
   return tags
 }
 
-const isBlock = (tags) =>
+const isBlock = (tags: readonly string[]) =>
   tags.length > 0 && tags.every((tag) => BLOCK_TAGS.has(tag))
 
-const layoutOf = (component) => {
-  const uaOuter = (node) =>
+const layoutOf = (component: LayoutReader) => {
+  const uaOuter = (node: TreeElement) =>
     isBlock(tagsOf(node, component)) ? "block" : "inline"
-  const outer = (node) => {
+  const outer = (node: TreeNode): string => {
     if (node.type === "element") {
       const tags = tagsOf(node, component)
       return isBlock(tags) &&
@@ -180,26 +212,23 @@ const layoutOf = (component) => {
       ? "block"
       : "inline"
   }
-  const linkOf = (node) =>
+  const linkOf = (node: TreeElement) =>
     node.component
       ? { classes: [], tags: [] }
       : { classes: staticClasses(node), tags: tagsOf(node, component) }
-  const container = (node, ancestors) => {
+  const container = (node: TreeElement, ancestors: readonly TreeElement[]) => {
     if (node.component || node.foreign) return false
     const chain = [...ancestors, node].map(linkOf)
-    const { classes, tags } = chain.at(-1)
+    const { classes, tags } = chain.at(-1)!
     if (classes.length === 0 || tags.length === 0) return false
-    const style = node.attributes.find(
-      (item) => item.kind === "static" && item.name === "style",
-    )
-    if (style && /\bdisplay\s*:/.test(style.value)) return false
+    if (/\bdisplay\s*:/.test(staticAttribute(node, "style") ?? "")) return false
     const rules = authorDisplayRules()
     const established = rules.some(
       (rule) =>
         FLEX_OR_GRID.has(rule.layout.inner) &&
         rule.selector.some(
           (steps) =>
-            namesClass(steps.at(-1).compound, classes) &&
+            namesClass(steps.at(-1)!.compound, classes) &&
             guaranteed(steps, chain, chain.length - 1),
         ),
     )
@@ -209,7 +238,7 @@ const layoutOf = (component) => {
         (rule) =>
           !FLEX_OR_GRID.has(rule.layout.inner) &&
           rule.selector.some((steps) => {
-            const subject = steps.at(-1).compound
+            const subject = steps.at(-1)!.compound
             return (
               tags.some((tag) => couldMatch(subject, tag, classes)) &&
               (namesClass(subject, classes) || !contextual(steps))
@@ -218,22 +247,22 @@ const layoutOf = (component) => {
       )
     )
   }
-  const transparent = (node) =>
+  const transparent = (node: TreeElement) =>
     baseCssRules().some(
       (rule) =>
         rule.display &&
         parseDisplay(rule.display).outer === "contents" &&
         rule.selector.some((steps) =>
           tagsOf(node, component).some((tag) =>
-            couldMatch(steps.at(-1).compound, tag, staticClasses(node)),
+            couldMatch(steps.at(-1)!.compound, tag, staticClasses(node)),
           ),
         ),
     )
-  const producesText = (node) => {
+  const producesText = (node: TreeNode): boolean => {
     if (node.type === "text") return !isBlank(node)
     if (node.type === "element") {
       return (
-        node.component ||
+        !!node.component ||
         tagsOf(node, component).length === 0 ||
         transparent(node)
       )
@@ -247,11 +276,12 @@ const layoutOf = (component) => {
   return { container, outer, producesText, uaOuter }
 }
 
-const LINE = { type: "text", value: "\n" }
+const LINE: TextNode = { type: "text", value: "\n" }
 
-const isBox = (node) => ["each", "element", "if", "slot"].includes(node.type)
+const isBox = (node: TreeNode) =>
+  ["each", "element", "if", "slot"].includes(node.type)
 
-const boxesOnLines = (children) => {
+const boxesOnLines = (children: TreeNode[]) => {
   const boxes = children.filter(isBox)
   if (
     boxes.length === 0 ||
@@ -262,11 +292,13 @@ const boxesOnLines = (children) => {
   return [LINE, ...boxes.flatMap((box) => [box, LINE])]
 }
 
-const blockChildren = (children) =>
+const blockChildren = (children: TreeNode[]) =>
   children.every(isBlank) ? [] : boxesOnLines(children)
 
-const splitEdges = (children) =>
-  children.flatMap((child, index) => {
+const isSpace = (node: TreeNode) => node.type === "text" && node.value === " "
+
+const splitEdges = (children: readonly TreeNode[]) =>
+  children.flatMap((child, index): TreeNode[] => {
     if (child.type !== "text" || isBlank(child)) return [child]
     const leading = index > 0 && /^\s*\n/.test(child.value)
     const trailing = index < children.length - 1 && /\n\s*$/.test(child.value)
@@ -278,10 +310,10 @@ const splitEdges = (children) =>
     ]
   })
 
-const inlineChildren = (children, outer) => {
+const inlineChildren = (children: readonly TreeNode[], outer: Outer) => {
   const split = splitEdges(children)
   return split.map((child, index) =>
-    isBlank(child) &&
+    child.type === "text" &&
     child.value === "\n" &&
     index > 0 &&
     index < split.length - 1 &&
@@ -294,11 +326,11 @@ const inlineChildren = (children, outer) => {
   )
 }
 
-const flowChildren = (children, outer) => {
+const flowChildren = (children: readonly TreeNode[], outer: Outer) => {
   const split = splitEdges(children)
   const significant = split.filter((child) => !isBlank(child))
   const boxed = significant.every(isBox)
-  const shaped = significant.flatMap((child, index) => {
+  const shaped = significant.flatMap((child, index): TreeNode[] => {
     if (index === 0) return [child]
     const previous = significant[index - 1]
     const between = split.slice(
@@ -309,18 +341,18 @@ const flowChildren = (children, outer) => {
       return [LINE, child]
     }
     if (between.length === 0) return [child]
-    return [
-      between[0].value === " " ? between[0] : { ...LINE, inline: true },
-      child,
-    ]
+    return [isSpace(between[0]) ? between[0] : { ...LINE, inline: true }, child]
   })
   return boxed ? [LINE, ...shaped, LINE] : shaped
 }
 
-const containerChildren = (children, producesText) => {
+const containerChildren = (
+  children: readonly TreeNode[],
+  producesText: (node: TreeNode) => boolean,
+) => {
   const split = splitEdges(children)
   const significant = split.filter((child) => !isBlank(child))
-  const shaped = significant.flatMap((child, index) => {
+  const shaped = significant.flatMap((child, index): TreeNode[] => {
     if (index === 0) return [child]
     const previous = significant[index - 1]
     const between = split.slice(
@@ -329,18 +361,15 @@ const containerChildren = (children, producesText) => {
     )
     if (between.length === 0) return [child]
     if (!producesText(previous) || !producesText(child)) return [LINE, child]
-    return [
-      between[0].value === " " ? between[0] : { ...LINE, inline: true },
-      child,
-    ]
+    return [isSpace(between[0]) ? between[0] : { ...LINE, inline: true }, child]
   })
   return significant.every(isBox) ? [LINE, ...shaped, LINE] : shaped
 }
 
 const SPACE = /^\s*(["'`]) \1\s*$/
 
-const spaceText = (nodes, props) => {
-  const joins = (a, b) =>
+const spaceText = (nodes: TreeNode[], props: LayoutReader["props"]) => {
+  const joins = (a: TreeNode | undefined, b: TreeNode | undefined) =>
     [
       [a, b],
       [b, a],
@@ -355,7 +384,8 @@ const spaceText = (nodes, props) => {
     )
   for (let index = 0; index < nodes.length; index++) {
     const node = nodes[index]
-    const blank = isBlank(nodes[index + 1] ?? {}) ? 1 : 0
+    const next = nodes[index + 1]
+    const blank = next && isBlank(next) ? 1 : 0
     if (
       node.type === "expression" &&
       SPACE.test(node.code) &&
@@ -364,21 +394,17 @@ const spaceText = (nodes, props) => {
       nodes.splice(index, 1 + blank, { type: "text", value: "\n" })
       continue
     }
-    for (const children of [
-      node.children,
-      node.consequent,
-      node.alternate,
-      node.fallback,
-    ]) {
-      if (children) spaceText(children, props)
-    }
+    for (const children of childLists(node)) spaceText(children, props)
   }
 }
 
-export const shapeWhitespace = (tree, component) => {
+export const shapeWhitespace = (tree: TreeNode[], component: LayoutReader) => {
   const layout = layoutOf(component)
   spaceText(tree, component.props)
-  const shape = (nodes, ancestors) => {
+  const shape = (
+    nodes: readonly TreeNode[],
+    ancestors: readonly TreeElement[],
+  ) => {
     for (const node of nodes) {
       if (node.type === "element") {
         if (PRESERVED_TAGS.has(node.tag)) continue

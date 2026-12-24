@@ -4,7 +4,7 @@ import {
   reactKinds,
   reactPropsOf,
   resolveReactProp,
-} from "./example-react-props.mjs"
+} from "./example-react-props.ts"
 import {
   chosenSpreadCode,
   componentImport,
@@ -17,29 +17,33 @@ import {
   indent,
   propsImport,
   rewriteFragment,
+  type RewriteOptions,
   rewriteStatementFragment,
   scriptImports,
   styleImports,
   styleOption,
-} from "./component-emit.mjs"
+} from "./component-emit.ts"
 import {
   arrowBody,
   asFragment,
   code,
   declaration,
+  type Fragment,
   fragment,
   importsOf,
   join,
   named,
   needed,
   needsOf,
+  type Part,
   reads,
   typed,
   uses,
 } from "./component-fragment.ts"
-import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
-import { emitsTypeOf } from "./component-types.mjs"
-import { allValues, scriptValues, valuesIn } from "./component-analysis.mjs"
+import type { Component } from "./component-meaning.ts"
+import { bindingFor, isCheckedAttribute } from "./component-models.ts"
+import { emitsTypeOf } from "./component-types.ts"
+import { allValues, scriptValues, valuesIn } from "./component-analysis.ts"
 import {
   aliasedName,
   at,
@@ -54,9 +58,21 @@ import {
   staticClass,
   unsupported,
   withoutClassEntry,
-} from "./component-shared.mjs"
-import { vueAttributeList } from "./component-vue-attributes.mjs"
+} from "./component-shared.ts"
+import type {
+  AnalysedAttribute,
+  AnalysedEach,
+  AnalysedElement,
+  Reads,
+} from "./component-tree.ts"
 import {
+  vueAttributeList,
+  type VueEntry,
+  type VueMember,
+} from "./component-vue-attributes.ts"
+import type { Attribute } from "./markup-nodes.ts"
+import {
+  type Paired,
   templatePrinter,
   vueAttribute,
   vueBinding,
@@ -64,8 +80,20 @@ import {
   vueSlot,
 } from "./print-template.ts"
 
-const declaredProp = (name) =>
-  name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())
+type Text = NonNullable<Part>
+
+type Renamed = Text | ((read: ts.Node) => Part)
+
+type Scope = Omit<RewriteOptions, "declared" | "rename"> & {
+  declared: ReadonlySet<string>
+  declares?: ReadonlySet<string>
+  rename: ReadonlyMap<string, Renamed>
+}
+
+const textEntry = (part: Part): VueEntry => ({ kind: "text", part })
+
+const declaredProp = (name: string) =>
+  name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())
 
 const COMPUTED = named("vue", "computed")
 const TO_REF = named("vue", "toRef")
@@ -74,13 +102,13 @@ const DEFINED = named("../attrs", "defined")
 
 const HTML_ATTRIBUTES = typed("vue", "HTMLAttributes")
 
-const isMember = (read) =>
+const isMember = (read: ts.Node) =>
   (ts.isPropertyAccessExpression(read.parent) ||
     ts.isElementAccessExpression(read.parent)) &&
   read.parent.expression === read &&
   !read.parent.questionDotToken
 
-const isEntriesArgument = (read) =>
+const isEntriesArgument = (read: ts.Node) =>
   ts.isCallExpression(read.parent) &&
   read.parent.arguments.length === 1 &&
   read.parent.arguments[0] === read &&
@@ -89,7 +117,7 @@ const isEntriesArgument = (read) =>
   read.parent.expression.expression.text === "Object" &&
   read.parent.expression.name.text === "entries"
 
-export const toVue = (component) => {
+export const toVue = (component: Component) => {
   const {
     components,
     derived,
@@ -140,7 +168,9 @@ export const toVue = (component) => {
       at(
         component.file,
         elementsIn(component.tree).find((node) =>
-          node.attributes.some((item) => item.shape?.calls.has("mergeStyle")),
+          node.attributes.some(
+            (item) => "shape" in item && item.shape.calls.has("mergeStyle"),
+          ),
         )?.position,
       ),
       `mergeStyle with ${rest} on an inner element`,
@@ -154,7 +184,7 @@ export const toVue = (component) => {
       .map(({ name }) => name),
   )
   const providedReader = provide?.value.find(({ readsSlot }) => readsSlot)
-  if (providedReader) {
+  if (provide && providedReader) {
     throw unsupported(
       "BC403",
       at(component.file, provide.position),
@@ -182,7 +212,8 @@ export const toVue = (component) => {
       !node.component &&
       !node.custom &&
       !node.variable &&
-      model.attributes(node, {}).bound !== undefined,
+      model.attributes(node, { rewrite: (source) => source }).bound !==
+        undefined,
   )
   const explicitAttrs = pairedRoot !== undefined
   const filteredAttrs =
@@ -194,6 +225,7 @@ export const toVue = (component) => {
     rootElements.some((node) =>
       node.attributes.some(
         (item) =>
+          item.kind === "spread" &&
           item.condition === undefined &&
           filtersRest(node, item, component, declaredProp),
       ),
@@ -221,10 +253,10 @@ export const toVue = (component) => {
     inheritsAttrs &&
     (allAttrs || explicitAttrs || restUsed || definedRoot || classInScript)
   const untypedAttrs = plainAttrs && !explicitAttrs
-  const attrsRead = (text, typedRead) =>
+  const attrsRead = (text: string, typedRead: boolean): Text =>
     untypedAttrs && typedRead ? uses(text, HTML_ATTRIBUTES) : text
-  const rename = new Map([
-    ...props.flatMap(({ local, prop }) =>
+  const rename = new Map<string, Renamed>([
+    ...props.flatMap(({ local, prop }): [string, Text][] =>
       prop === "class"
         ? [[local, "$attrs.class"]]
         : prop === "style"
@@ -233,13 +265,16 @@ export const toVue = (component) => {
             ? [[local, attrsRead(`attrs['${prop}']`, true)]]
             : [],
     ),
-    ...(restUsed ? [[rest, (read) => attrsRead("attrs", isMember(read))]] : []),
-    ...trimmedSlots.map(({ local, slot }) => [local, `$slots${vueSlot(slot)}`]),
-    ...[...getters].map((name) => [name, reads(`${name}()`, name)]),
-    ...model.rename.map(([local, source, template = source]) => [
-      local,
-      template,
-    ]),
+    ...(rest && restUsed
+      ? [[rest, (read: ts.Node) => attrsRead("attrs", isMember(read))] as const]
+      : []),
+    ...trimmedSlots.map(
+      ({ local, slot }) => [local, `$slots${vueSlot(slot)}`] as const,
+    ),
+    ...[...getters].map((name) => [name, reads(`${name}()`, name)] as const),
+    ...model.rename.map(
+      ([local, source, template = source]) => [local, template] as const,
+    ),
   ])
   if (classInScript && !inheritsAttrs) {
     throw unsupported(
@@ -249,7 +284,10 @@ export const toVue = (component) => {
       "read it in the template",
     )
   }
-  const callerClass = (node, { code: source, reads: classReads }) => {
+  const callerClass = (
+    node: AnalysedElement,
+    { code: source, reads: classReads }: { code: string; reads: Reads },
+  ) => {
     if (!classProp || !inheritsAttrs || !rootElements.includes(node)) {
       return source
     }
@@ -264,43 +302,53 @@ export const toVue = (component) => {
     }
     return kept
   }
-  const scriptRename = new Map([
+  const scriptRename = new Map<string, Renamed>([
     ...rename,
-    ...(inheritsAttrs && restUsed
-      ? [[rest, (read) => attrsRead("attrs", !isEntriesArgument(read))]]
+    ...(rest && inheritsAttrs && restUsed
+      ? [
+          [
+            rest,
+            (read: ts.Node) => attrsRead("attrs", !isEntriesArgument(read)),
+          ] as const,
+        ]
       : []),
     ...(classInScript
-      ? [[classProp.local, attrsRead("attrs.class", true)]]
+      ? [[classProp.local, attrsRead("attrs.class", true)] as const]
       : []),
-    ...(!inheritsAttrs && restUsed ? [[rest, "attrs.value"]] : []),
+    ...(rest && !inheritsAttrs && restUsed
+      ? [[rest, "attrs.value"] as const]
+      : []),
     ...(!inheritsAttrs
-      ? attributeProps.map(({ local, prop }) => [
-          local,
-          `attrs.value['${prop}']`,
-        ])
+      ? attributeProps.map(
+          ({ local, prop }) => [local, `attrs.value['${prop}']`] as const,
+        )
       : []),
-    ...computedConsts.map(({ name }) => [name, reads(`${name}.value`, name)]),
-    ...trimmedSlots.map(({ local, slot }) => [local, `slots${vueSlot(slot)}`]),
-    ...model.rename,
+    ...computedConsts.map(
+      ({ name }) => [name, reads(`${name}.value`, name)] as const,
+    ),
+    ...trimmedSlots.map(
+      ({ local, slot }) => [local, `slots${vueSlot(slot)}`] as const,
+    ),
+    ...model.rename.map(([local, read]) => [local, read] as const),
   ])
   const declared = new Set(derived.map(({ name }) => name))
-  const template = {
+  const template: Scope = {
     declared,
     rename,
     ids: component.ids,
     slotHas: (name) => `$slots${vueSlot(name)}`,
     style: styleOption(component, []),
   }
-  const script = {
+  const script: Scope = {
     declared,
     rename: scriptRename,
     ids: component.ids,
     slotHas: (name) => `slots${vueSlot(name)}`,
     style: styleOption(component, []),
   }
-  const nameIn = (scope, name) => {
+  const nameIn = (scope: Scope, name: string) => {
     const value = scope.rename.get(name)
-    return value === undefined
+    return value === undefined || typeof value === "function"
       ? scope.declared.has(name)
         ? reads(name, name)
         : name
@@ -310,10 +358,12 @@ export const toVue = (component) => {
   const generic = model.model
     ? model.model.multiple
       ? {
+          modelType: model.model.type,
           parameter: `Multiple extends boolean = false, Model extends ${modelType}<Multiple> | undefined = ${modelType}<Multiple> | undefined`,
           props: "Props<Multiple, Model>",
         }
       : {
+          modelType: model.model.type,
           parameter: `Model extends ${modelType} | undefined`,
           props: "Props<Model>",
         }
@@ -335,8 +385,8 @@ export const toVue = (component) => {
     .toSorted(byName)
   const checkedForUndefined = new Set(
     component.warnings.flatMap(({ code: source }) => {
-      const names = []
-      const visit = (node) => {
+      const names: string[] = []
+      const visit = (node: ts.Node) => {
         if (
           ts.isBinaryExpression(node) &&
           [
@@ -355,7 +405,7 @@ export const toVue = (component) => {
       return names
     }),
   )
-  const castsToFalse = (prop) => {
+  const castsToFalse = (prop: string) => {
     if (!component.element || component.baseProps?.includes(prop)) return false
     const attributes = reactPropsOf(component.element, false) ?? new Map()
     return reactKinds(
@@ -394,14 +444,24 @@ export const toVue = (component) => {
   const slotsInScript = scriptValues(component).some(
     ({ reads: valueReads }) => valueReads.slots.length > 0,
   )
-  const rewrite = (source, scope) => rewriteFragment(source, scope)
-  const filteredSpread = (node, item, spread) =>
+  const rewrite = (source: string, scope: Scope) =>
+    rewriteFragment(source, scope)
+  const filteredSpread = (
+    node: AnalysedElement,
+    item: AnalysedAttribute,
+    spread: Text,
+  ) =>
     filtersRest(node, item, component, declaredProp)
       ? uses(code`defined(${spread})`, DEFINED)
       : spread
-  const definedSpread = (item, spread) =>
+  const definedSpread = (item: { defined?: boolean }, spread: Text) =>
     item.defined === true ? uses(code`defined(${spread})`, DEFINED) : spread
-  const attribute = (node, item, scope, plain) => {
+  const attribute = (
+    node: AnalysedElement,
+    item: AnalysedAttribute,
+    scope: Scope,
+    plain: (item: Attribute) => Part,
+  ): VueEntry[] => {
     if (item.kind === "class") {
       const source = callerClass(node, item)
       if (source === undefined) return []
@@ -461,9 +521,11 @@ export const toVue = (component) => {
         }
         return [
           ...(object
-            ? [{ kind: "object", value: filteredSpread(node, item, object) }]
+            ? ([
+                { kind: "object", value: filteredSpread(node, item, object) },
+              ] satisfies VueEntry[])
             : []),
-          ...forwarded.map((key) => ({
+          ...forwarded.map((key): VueEntry => ({
             kind: "bind",
             name: `:${key}`,
             value: key,
@@ -496,13 +558,14 @@ export const toVue = (component) => {
       },
     ]
   }
-  const print = templatePrinter("vue", {
-    attributes: (node, scope, plain) => {
+  const print = templatePrinter<Scope>("vue", {
+    attributes: (node: AnalysedElement, scope, plain) => {
+      const hydratingTest = hydrating.get(node)
       const modelAttributes = model.attributes(node, {
         rewrite: (source) => rewrite(source, scope),
       })
       const ownChecked = modelAttributes.checked
-        ? node.attributes.find(isCheckedAttribute)
+        ? node.attributes.find((item) => isCheckedAttribute(item))
         : undefined
       const ownAttributes = node.attributes.filter(
         (item) => item !== ownChecked,
@@ -518,8 +581,8 @@ export const toVue = (component) => {
           ),
       )
       const first = ownAttributes.indexOf(spreads[0])
-      const last = ownAttributes.indexOf(spreads.at(-1))
-      const merged = (item) => {
+      const last = ownAttributes.indexOf(spreads.at(-1)!)
+      const merged = (item: AnalysedAttribute): VueMember => {
         if (item.kind === "spread") {
           return {
             spread:
@@ -554,7 +617,7 @@ export const toVue = (component) => {
           `a class list between two spreads on <${node.tag}>`,
         )
       }
-      const bound =
+      const bound: (AnalysedAttribute | { entry: VueEntry; kind: "bound" })[] =
         spreads.length > 1
           ? [
               ...ownAttributes.slice(0, first),
@@ -571,14 +634,23 @@ export const toVue = (component) => {
       const bindScope = modelAttributes.rename.length
         ? {
             ...scope,
-            rename: new Map([...scope.rename, ...modelAttributes.rename]),
+            rename: new Map([
+              ...scope.rename,
+              ...modelAttributes.rename.map(
+                ([local, read]) => [local, read] as const,
+              ),
+            ]),
           }
         : scope
       const own = ownChecked && {
         code: rewrite(ownChecked.code, scope),
         name: "checked",
       }
-      const listedFor = (extra, checked, attributeScope = bindScope) =>
+      const listedFor = (
+        extra: readonly Part[],
+        checked?: { code: Fragment; name: string },
+        attributeScope = bindScope,
+      ) =>
         vueAttributeList(
           [
             ...bound.flatMap((entry) =>
@@ -586,28 +658,25 @@ export const toVue = (component) => {
                 ? [entry.entry]
                 : attribute(node, entry, attributeScope, plain),
             ),
-            ...extra.map((part) => ({ kind: "text", part })),
+            ...extra.map(textEntry),
             ...(listened.includes(node)
-              ? events.map((event) => ({
-                  kind: "text",
-                  part: vueBinding(`@${event}`, `emit('${event}', $event)`),
-                }))
+              ? events.map((event) =>
+                  textEntry(
+                    vueBinding(`@${event}`, `emit('${event}', $event)`),
+                  ),
+                )
               : []),
             ...(hydrating.has(node)
               ? [
-                  {
-                    kind: "text",
-                    part: hydrating.get(node)
+                  textEntry(
+                    hydratingTest
                       ? vueBinding(
                           ":data-hydrating",
-                          code`${rewrite(hydrating.get(node), scope)} ? '' : undefined`,
+                          code`${rewrite(hydratingTest, scope)} ? '' : undefined`,
                         )
                       : 'data-hydrating=""',
-                  },
-                  {
-                    kind: "text",
-                    part: uses("v-hydrated", named("../vue", "vHydrated")),
-                  },
+                  ),
+                  textEntry(uses("v-hydrated", named("../vue", "vHydrated"))),
                 ]
               : []),
             ...((rootElements.includes(node) ||
@@ -617,17 +686,17 @@ export const toVue = (component) => {
                 ))) &&
             !inheritsAttrs &&
             !node.attributes.some((entry) => entry.kind === "class")
-              ? [
+              ? ([
                   {
                     empty: true,
                     kind: "bind",
                     name: ":class",
                     value: "$attrs.class",
                   },
-                ]
+                ] satisfies VueEntry[])
               : []),
             ...(checked
-              ? [
+              ? ([
                   {
                     kind: "object",
                     leads: true,
@@ -636,14 +705,14 @@ export const toVue = (component) => {
                       DEFINED,
                     ),
                   },
-                ]
+                ] satisfies VueEntry[])
               : []),
           ],
           at(component.file, node.position),
         )
       const pairs = [modelAttributes.bound ?? []].flat()
       if (!pairs.length) return listedFor(modelAttributes.end, own)
-      return pairs.reduceRight(
+      return pairs.reduceRight<Paired | readonly Part[]>(
         (alternate, pair) => ({
           alternate,
           consequent: listedFor([...pair.attributes, ...modelAttributes.end]),
@@ -652,7 +721,7 @@ export const toVue = (component) => {
         listedFor(modelAttributes.end, own, scope),
       )
     },
-    loop: (node, scope) => {
+    loop: (node: AnalysedEach, scope) => {
       const rows = rowsOf(node, scope)
       const declares = new Set([...(scope.declares ?? []), ...node.declares])
       return {
@@ -669,10 +738,10 @@ export const toVue = (component) => {
               declares,
               rename: new Map([
                 ...scope.rename,
-                ...node.consts.map(({ code: source, name }) => [
-                  name,
-                  rewrite(source, scope),
-                ]),
+                ...node.consts.map(
+                  ({ code: source, name }) =>
+                    [name, rewrite(source, scope)] as const,
+                ),
               ]),
             },
       }
@@ -681,13 +750,13 @@ export const toVue = (component) => {
     rewrite,
     tag: (node, scope) => nameIn(scope, node.tag),
   })
-  const rowLists = []
-  const rowsOf = (node, scope) => {
+  const rowLists: Fragment[] = []
+  const rowsOf = (node: AnalysedEach, scope: Scope) => {
     const loopValues = [...node.consts, ...valuesIn(node.children)]
     const tags = elementsIn(node.children)
       .filter((element) => element.variable)
       .map((element) => element.tag)
-    const readsOf = (name) =>
+    const readsOf = (name: string) =>
       loopValues.reduce(
         (total, value) => total + (value.reads.names.get(name) ?? 0),
         tags.filter((tag) => tag === name).length,
@@ -715,7 +784,7 @@ export const toVue = (component) => {
       ...node.consts.map(({ name }) => name),
       node.index,
     ])
-    const free = (bases) => {
+    const free = (bases: readonly string[]) => {
       const found = bases.find((base) => !used.has(base) && !declares.has(base))
       if (!found) {
         throw unsupported(
@@ -736,7 +805,7 @@ export const toVue = (component) => {
     ])
     used.add(name)
     const key = free(["item", "entry", "row"])
-    const readInConsts = (local) =>
+    const readInConsts = (local: string) =>
       node.consts.some(({ reads: constReads }) => constReads.names.has(local))
     const fields = binding.fields.filter(({ local }) => readInConsts(local))
     const pattern = binding.name
@@ -812,7 +881,7 @@ export const toVue = (component) => {
                   COMPUTED,
                 )),
       )
-    : undefined
+    : []
   const vueProps = generic?.props ?? "Props"
   const propsLine = generic
     ? declaredProps.length
@@ -836,20 +905,21 @@ export const toVue = (component) => {
   const slotsLine = slotsInScript
     ? `const slots = defineSlots<${slotsType}>()`
     : `defineSlots<${slotsType}>()`
-  const declarations = derived.map(({ code: source, fn, name, tracked }) =>
-    declaration(
-      name,
-      fn || !tracked
-        ? code`const ${name} = ${rewrite(source, script)}`
-        : getters.has(name)
-          ? code`const ${name} = () => ${arrowBody(rewrite(source, script))}`
-          : derivedNames.has(aliasedName(component, source))
-            ? code`const ${name} = ${fragment(aliasedName(component, source), needsOf([rewrite(source, script)]))}`
-            : uses(
-                code`const ${name} = computed(() => ${arrowBody(rewrite(source, script))})`,
-                COMPUTED,
-              ),
-    ),
+  const declarations: Fragment[] = derived.map(
+    ({ code: source, fn, name, tracked }) =>
+      declaration(
+        name,
+        fn || !tracked
+          ? code`const ${name} = ${rewrite(source, script)}`
+          : getters.has(name)
+            ? code`const ${name} = () => ${arrowBody(rewrite(source, script))}`
+            : derivedNames.has(aliasedName(component, source))
+              ? code`const ${name} = ${fragment(aliasedName(component, source), needsOf([rewrite(source, script)]))}`
+              : uses(
+                  code`const ${name} = computed(() => ${arrowBody(rewrite(source, script))})`,
+                  COMPUTED,
+                ),
+      ),
   )
   const modelScript = model.script((source) => rewrite(source, script))
   const statements = [
@@ -955,7 +1025,7 @@ export const toVue = (component) => {
             generic ? `${propsType}WithModel` : propsType,
             "types.vue-props",
             generic
-              ? [...typeImports, modelType].toSorted(byName)
+              ? [...typeImports, generic.modelType].toSorted(byName)
               : typeImports,
           ),
         ]

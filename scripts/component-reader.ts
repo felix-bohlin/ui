@@ -2,36 +2,125 @@ import { existsSync } from "node:fs"
 import { readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { parse } from "@astrojs/compiler"
+import type {
+  AttributeNode,
+  ElementNode,
+  ExpressionNode,
+  Node as AstroNode,
+} from "@astrojs/compiler/types"
 import ts from "typescript"
 import {
   BOOLEAN_ATTRIBUTES,
   BOOLEAN_WHEN_BOOLEAN,
 } from "../packages/opui/nunjucks/attributes.ts"
-import { allValues, analyse } from "./component-analysis.mjs"
-import { rewriteExpression } from "./component-emit.mjs"
-import { shapeWhitespace } from "./component-layout.mjs"
-import { bindingOf, recognizeModel } from "./component-models.mjs"
+import type { ComponentApi } from "../src/component-api/types.ts"
+import { allValues, analyse } from "./component-analysis.ts"
+import { type Ids, rewriteExpression } from "./component-emit.ts"
+import { shapeWhitespace } from "./component-layout.ts"
+import {
+  bindingOf,
+  isCheckedAttribute,
+  type Item,
+  type ModelApi,
+  recognizeModel,
+} from "./component-models.ts"
 import {
   at,
   byName,
   capitalize,
+  childLists,
   containsKind,
   elementsIn,
+  expressionIn,
+  folderOf,
   identifiersIn,
   isBlank,
+  parenthesized,
   positionOf,
   root,
   sourceFileOf,
   spreads,
   unsupported,
   unwrap,
-} from "./component-shared.mjs"
-import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "./html-tokens.mjs"
+} from "./component-shared.ts"
+import type {
+  ComponentRef,
+  Position,
+  TreeAttribute,
+  TreeNode,
+} from "./component-tree.ts"
+import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "./html-tokens.ts"
 import { attributeNode } from "./markup-nodes.ts"
+
+type Prop = {
+  default?: string
+  local: string
+  position: Position
+  prop: string
+}
+
+type Derived = {
+  code: string
+  fn: boolean
+  name: string
+  position?: Position
+}
+
+type OptionalTag = { tag: string; test: string }
+
+type Provide = {
+  context: ComponentRef
+  html: string
+  position: Position
+  slot: string
+  value: { code: string; key: string }[]
+}
+
+export type Frontmatter = {
+  components: ComponentRef[]
+  contexts: ComponentRef[]
+  derived: Derived[]
+  helpers: string[]
+  idBases: [factory: string, name: string][]
+  idPrefixes: string[]
+  imports: string[]
+  optionalTags: (OptionalTag & { name: string })[]
+  props: Prop[]
+  propsType: string
+  provide?: Provide
+  reads: { context: ComponentRef; name: string }[]
+  rest?: string
+  trimmedSlots: { local: string; slot: string }[]
+  warnings: { block?: boolean; code: string }[]
+}
+
+type Context = {
+  components: readonly ComponentRef[]
+  file: string
+  foreign?: boolean
+  jsx?: boolean
+  listKeys: ReadonlyMap<string, string>
+  locals: ReadonlySet<string>
+  optionalTags: ReadonlyMap<string, OptionalTag>
+  provide?: Provide
+  source: string
+  staticTags: ReadonlyMap<string, string>
+  trimmedSlots: ReadonlyMap<string, string>
+}
+
+type ScriptNode = ElementNode & { name: "script" }
+
+type ContextCall = ts.CallExpression & {
+  expression: ts.PropertyAccessExpression
+}
+
+type PlainProperty =
+  | ts.ShorthandPropertyAssignment
+  | (ts.PropertyAssignment & { name: ts.Identifier })
 
 const apiDir = join(root, "src/component-api")
 
-let apiIndex
+let apiIndex: Map<string, ComponentApi> | undefined
 
 export const loadApis = async () => {
   if (apiIndex) return apiIndex
@@ -39,18 +128,18 @@ export const loadApis = async () => {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .toSorted()
-  const entries = []
+  const entries: [string, ComponentApi][] = []
   for (const folder of folders) {
     const file = join(apiDir, folder, "api.ts")
     if (!existsSync(file)) continue
-    const { default: api } = await import(file)
+    const { default: api }: { default: ComponentApi } = await import(file)
     if (api.source) entries.push([`${api.source}/${api.component}`, api])
   }
   apiIndex = new Map(entries)
   return apiIndex
 }
 
-export const apiOf = async (folder, name) =>
+export const apiOf = async (folder: string, name: string) =>
   (await loadApis()).get(`${folder}/${name}`)
 
 const MARKUP = "__markup"
@@ -68,7 +157,7 @@ const BROWSER_FILLED = new Set(["selectedcontent"])
 
 const STATIC_TAG = /^"([a-z][a-z0-9-]*)"$/
 
-const idFactoryOf = (initializer, sourceFile) => {
+const idFactoryOf = (initializer: ts.Expression, sourceFile: ts.SourceFile) => {
   if (
     !ts.isCallExpression(initializer) ||
     !ts.isIdentifier(initializer.expression) ||
@@ -88,7 +177,7 @@ const idFactoryOf = (initializer, sourceFile) => {
     : undefined
 }
 
-const withoutIdFactories = (line) => {
+const withoutIdFactories = (line: string) => {
   const match = /^import \{([^}]*)\} from "\.\.\/id"$/.exec(line)
   if (!match) return line
   const names = match[1]
@@ -98,9 +187,9 @@ const withoutIdFactories = (line) => {
   return names.length ? `import { ${names.join(", ")} } from "../id"` : ""
 }
 
-const readFrontmatter = (code, file) => {
+const readFrontmatter = (code: string, file: string) => {
   const sourceFile = sourceFileOf(code)
-  const result = {
+  const result: Frontmatter = {
     components: [],
     contexts: [],
     derived: [],
@@ -109,7 +198,7 @@ const readFrontmatter = (code, file) => {
     idPrefixes: [],
     imports: [],
     props: [],
-    propsType: undefined,
+    propsType: "",
     provide: undefined,
     reads: [],
     optionalTags: [],
@@ -117,9 +206,9 @@ const readFrontmatter = (code, file) => {
     trimmedSlots: [],
     warnings: [],
   }
-  const compact = (node) =>
+  const compact = (node: ts.Node) =>
     node.getText(sourceFile).replace(/\s+/g, "").replace(/,\)/g, ")")
-  const trimmedSlotOf = (node) => {
+  const trimmedSlotOf = (node: ts.Expression) => {
     if (!ts.isConditionalExpression(node)) return undefined
     const has = /^Astro\.slots\.has\("([^"]+)"\)$/.exec(compact(node.condition))
     const call = unwrap(node.whenTrue)
@@ -142,7 +231,7 @@ const readFrontmatter = (code, file) => {
       ? has[1]
       : undefined
   }
-  const optionalTagOf = (node) => {
+  const optionalTagOf = (node: ts.Expression) => {
     if (!ts.isConditionalExpression(node)) return undefined
     const branches = [unwrap(node.whenTrue), unwrap(node.whenFalse)]
     const fragment = branches.find(
@@ -156,20 +245,30 @@ const readFrontmatter = (code, file) => {
       test: tag === branches[0] ? condition : `!(${condition})`,
     }
   }
-  const handlerString = (node) =>
+  const handlerString = (node: ts.Node) =>
     ts.isPropertyAssignment(node) &&
     /^on[a-z]/.test(node.name.getText(sourceFile)) &&
     ts.isStringLiteral(node.initializer)
-  const devFunctions = new Set()
-  const contextOf = (node) =>
-    ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)
-      ? result.contexts.find(({ local }) => local === node.expression.text)
+  const isPlainProperty = (
+    property: ts.ObjectLiteralElementLike,
+  ): property is PlainProperty =>
+    ts.isShorthandPropertyAssignment(property) ||
+    (ts.isPropertyAssignment(property) && ts.isIdentifier(property.name))
+  const devFunctions = new Set<string>()
+  const contextOf = (node: ts.Node) => {
+    const owner = ts.isPropertyAccessExpression(node) && node.expression
+    return owner && ts.isIdentifier(owner)
+      ? result.contexts.find(({ local }) => local === owner.text)
       : undefined
-  const contextCall = (node, method) =>
+  }
+  const contextCall = (node: ts.Node, method: string): node is ContextCall =>
     ts.isCallExpression(node) &&
-    contextOf(node.expression) &&
+    ts.isPropertyAccessExpression(node.expression) &&
+    !!contextOf(node.expression) &&
     node.expression.name.text === method
-  const isWarning = (statement) =>
+  const isWarning = (
+    statement: ts.Statement,
+  ): statement is ts.ExpressionStatement =>
     ts.isExpressionStatement(statement) &&
     ts.isCallExpression(statement.expression) &&
     ts.isIdentifier(statement.expression.expression) &&
@@ -177,10 +276,14 @@ const readFrontmatter = (code, file) => {
   for (const statement of sourceFile.statements) {
     const here = at(file, positionOf(statement))
     if (ts.isImportDeclaration(statement)) {
-      const specifier = statement.moduleSpecifier.text
+      const specifier = (statement.moduleSpecifier as ts.StringLiteral).text
       const clause = statement.importClause
+      const named =
+        clause?.namedBindings && ts.isNamedImports(clause.namedBindings)
+          ? clause.namedBindings.elements
+          : undefined
       if (specifier === "./types.astro") {
-        const [element] = clause.namedBindings.elements
+        const [element] = named!
         result.propsType = element.propertyName?.text ?? element.name.text
         continue
       }
@@ -191,10 +294,6 @@ const readFrontmatter = (code, file) => {
       ) {
         continue
       }
-      const named =
-        clause.namedBindings && ts.isNamedImports(clause.namedBindings)
-          ? clause.namedBindings.elements
-          : undefined
       const context = CONTEXT_MODULE.exec(specifier)
       if (context && named) {
         for (const element of named) {
@@ -207,7 +306,7 @@ const readFrontmatter = (code, file) => {
         }
         continue
       }
-      if (specifier.endsWith(".astro") && clause.name) {
+      if (specifier.endsWith(".astro") && clause?.name) {
         const match = /^(?:\.\.\/([^/]+)|\.)\/([^/]+)\.astro$/.exec(specifier)
         if (!match)
           throw unsupported("BC101", here, `the import of ${specifier}`)
@@ -226,16 +325,12 @@ const readFrontmatter = (code, file) => {
           /^\.\.\/[A-Z]\w*\/[a-z][\w-]*$/.test(specifier))
       ) {
         if (specifier === "../dev") {
-          for (const element of clause.namedBindings.elements) {
+          for (const element of named) {
             devFunctions.add(element.name.text)
           }
         }
         if (specifier === "../tag") {
-          result.helpers.push(
-            ...clause.namedBindings.elements.map(
-              (element) => element.name.text,
-            ),
-          )
+          result.helpers.push(...named.map((element) => element.name.text))
         }
         result.imports.push(statement.getText(sourceFile))
         continue
@@ -251,7 +346,7 @@ const readFrontmatter = (code, file) => {
     ) {
       throw unsupported("BC102", here, `the frontmatter statement \`${text}\``)
     }
-    const usesProps = (node) =>
+    const usesProps = (node: ts.Node) =>
       containsKind(
         node,
         (child) =>
@@ -284,8 +379,21 @@ const readFrontmatter = (code, file) => {
         !result.rest
       ) {
         for (const element of declaration.name.elements) {
+          const { name, propertyName } = element
+          if (
+            !ts.isIdentifier(name) ||
+            (propertyName && ts.isComputedPropertyName(propertyName))
+          ) {
+            throw unsupported(
+              "BC103",
+              at(file, positionOf(element)),
+              `the prop pattern \`${element.getText(sourceFile)}\``,
+              "destructure each prop by its own name, and read what's in it below",
+            )
+          }
+          const local = name.text
           if (element.dotDotDotToken) {
-            result.rest = element.name.text
+            result.rest = local
             continue
           }
           result.props.push({
@@ -295,11 +403,9 @@ const readFrontmatter = (code, file) => {
                 ts.isArrayLiteralExpression(element.initializer))
                 ? rewriteExpression(element.initializer.getText(sourceFile))
                 : element.initializer?.getText(sourceFile),
-            local: element.name.text,
+            local,
             position: positionOf(element),
-            prop: element.propertyName
-              ? element.propertyName.text
-              : element.name.text,
+            prop: propertyName ? propertyName.text : local,
           })
         }
         continue
@@ -309,8 +415,9 @@ const readFrontmatter = (code, file) => {
         ts.isIdentifier(declaration.name) &&
         !declaration.type &&
         !!declaration.initializer
+      const name = simple ? declaration.name.text : ""
       const initializer = simple ? unwrap(declaration.initializer) : undefined
-      if (simple && usesProps(initializer)) {
+      if (initializer && usesProps(initializer)) {
         throw unsupported(
           "BC103",
           here,
@@ -318,16 +425,16 @@ const readFrontmatter = (code, file) => {
           "destructure what the statement needs and read the names",
         )
       }
-      const factory = simple ? idFactoryOf(initializer, sourceFile) : undefined
+      const factory = initializer && idFactoryOf(initializer, sourceFile)
       if (factory?.kind === "prefix") {
-        result.idPrefixes.push(declaration.name.text)
+        result.idPrefixes.push(name)
         continue
       }
       if (factory?.kind === "base") {
         if (result.idBases.length > 0) {
           throw unsupported("BC106", here, `a second createIds in \`${text}\``)
         }
-        result.idBases.push([declaration.name.text, ID_BASE])
+        result.idBases.push([name, ID_BASE])
         const fallback = `\`${factory.prefix}-\${Astro.locals}\``
         result.derived.push({
           code: factory.id
@@ -339,34 +446,34 @@ const readFrontmatter = (code, file) => {
         continue
       }
       if (
-        simple &&
+        initializer &&
         contextCall(initializer, "get") &&
         initializer.arguments.length === 0
       ) {
         result.reads.push({
-          context: contextOf(initializer.expression),
-          name: declaration.name.text,
+          context: contextOf(initializer.expression)!,
+          name,
         })
         continue
       }
-      const trimmedSlot = simple ? trimmedSlotOf(initializer) : undefined
+      const trimmedSlot = initializer && trimmedSlotOf(initializer)
       if (trimmedSlot) {
         result.trimmedSlots.push({
-          local: declaration.name.text,
+          local: name,
           slot: trimmedSlot,
         })
         continue
       }
-      const optionalTag = simple ? optionalTagOf(initializer) : undefined
+      const optionalTag = initializer && optionalTagOf(initializer)
       if (optionalTag) {
         result.optionalTags.push({
-          name: declaration.name.text,
+          name,
           ...optionalTag,
         })
         continue
       }
       if (
-        simple &&
+        initializer &&
         containsKind(
           initializer,
           (node) => ts.isIdentifier(node) && node.text === "Fragment",
@@ -379,7 +486,7 @@ const readFrontmatter = (code, file) => {
           "write it as a condition between one tag and Fragment",
         )
       }
-      if (simple && containsKind(initializer, handlerString)) {
+      if (initializer && containsKind(initializer, handlerString)) {
         throw unsupported(
           "BC108",
           here,
@@ -387,7 +494,7 @@ const readFrontmatter = (code, file) => {
           'React drops a string handler and Svelte refuses one; give the element a custom command (command="--name" and commandfor) that an element in packages/opui/elements/ handles, as Copy and Callout do',
         )
       }
-      if (simple && ts.isAwaitExpression(initializer)) {
+      if (initializer && ts.isAwaitExpression(initializer)) {
         const call = unwrap(initializer.expression)
         const [value, render] = ts.isCallExpression(call)
           ? call.arguments.map((argument) => unwrap(argument))
@@ -402,22 +509,17 @@ const readFrontmatter = (code, file) => {
           contextCall(call, "provide") &&
           call.arguments.length === 2 &&
           ts.isObjectLiteralExpression(value) &&
-          value.properties.every(
-            (property) =>
-              ts.isShorthandPropertyAssignment(property) ||
-              (ts.isPropertyAssignment(property) &&
-                ts.isIdentifier(property.name)),
-          )
+          value.properties.every(isPlainProperty)
         ) {
           if (result.provide) {
             throw unsupported("BC109", here, "a second context provide")
           }
           result.provide = {
-            context: contextOf(call.expression),
-            html: declaration.name.text,
+            context: contextOf(call.expression)!,
+            html: name,
             position: positionOf(declaration),
             slot: rendered[1],
-            value: value.properties.map((property) => ({
+            value: value.properties.filter(isPlainProperty).map((property) => ({
               code: ts.isShorthandPropertyAssignment(property)
                 ? property.name.text
                 : property.initializer.getText(sourceFile),
@@ -428,7 +530,7 @@ const readFrontmatter = (code, file) => {
         }
       }
       if (
-        simple &&
+        initializer &&
         containsKind(initializer, (node) => contextCall(node, "get"))
       ) {
         throw unsupported(
@@ -439,15 +541,15 @@ const readFrontmatter = (code, file) => {
         )
       }
       if (
-        simple &&
+        initializer &&
         !containsKind(initializer, (node) => ts.isAwaitExpression(node))
       ) {
         result.derived.push({
-          code: declaration.initializer.getText(sourceFile),
+          code: declaration.initializer!.getText(sourceFile),
           fn:
             ts.isArrowFunction(initializer) ||
             ts.isFunctionExpression(initializer),
-          name: declaration.name.text,
+          name,
           position: positionOf(declaration),
         })
         continue
@@ -509,17 +611,17 @@ const readFrontmatter = (code, file) => {
   return result
 }
 
-const uncast = (node) => {
+const uncast = (node: ts.Expression) => {
   const inner = unwrap(node)
   return ts.isAsExpression(inner) ? unwrap(inner.expression) : inner
 }
 
-const chosenSpread = (node) => {
+const chosenSpread = (node: ts.Expression) => {
   const choice = uncast(node)
   if (!ts.isConditionalExpression(choice)) return undefined
   const whenTrue = uncast(choice.whenTrue)
   const whenFalse = uncast(choice.whenFalse)
-  const empty = (branch) =>
+  const empty = (branch: ts.Expression) =>
     ts.isObjectLiteralExpression(branch) && branch.properties.length === 0
   const spread =
     ts.isIdentifier(whenTrue) && empty(whenFalse)
@@ -541,13 +643,15 @@ const WRITTEN_AS_TEXT = new Set(
   ),
 )
 
-const isOn = (code) => {
-  const node = unwrap(
-    sourceFileOf(`(${code})`, "boolean.ts").statements[0].expression,
-  )
-  const empty = (branch) =>
-    unwrap(branch).kind === ts.SyntaxKind.NullKeyword ||
-    (ts.isIdentifier(unwrap(branch)) && unwrap(branch).text === "undefined")
+const isOn = (code: string) => {
+  const node = parenthesized(code, "boolean.ts")
+  const empty = (branch: ts.Expression) => {
+    const inner = unwrap(branch)
+    return (
+      inner.kind === ts.SyntaxKind.NullKeyword ||
+      (ts.isIdentifier(inner) && inner.text === "undefined")
+    )
+  }
   return (
     node.kind === ts.SyntaxKind.TrueKeyword ||
     ts.isStringLiteral(node) ||
@@ -560,10 +664,14 @@ const isOn = (code) => {
   )
 }
 
-const attributeOf = (item, context, element = false) => {
+const attributeOf = (
+  item: AttributeNode,
+  context: Context,
+  element = false,
+): TreeAttribute => {
   if (item.kind === "spread") {
     const sourceFile = sourceFileOf(`(${item.name})`, "spread.ts")
-    const written = unwrap(sourceFile.statements[0].expression)
+    const written = unwrap(expressionIn(sourceFile)!)
     const filtered =
       ts.isCallExpression(written) &&
       ts.isIdentifier(written.expression) &&
@@ -625,6 +733,7 @@ const attributeOf = (item, context, element = false) => {
   )
   if (
     item.kind === "expression" &&
+    read.kind === "expression" &&
     element &&
     WRITTEN_AS_TEXT.has(read.name) &&
     !isOn(read.code)
@@ -638,9 +747,9 @@ const attributeOf = (item, context, element = false) => {
   return read
 }
 
-const markupIdentifier = (index) => `${MARKUP}${index}`
+const markupIdentifier = (index: number) => `${MARKUP}${index}`
 
-const bindingNames = (name) =>
+const bindingNames = (name: ts.BindingName): string[] =>
   ts.isIdentifier(name)
     ? [name.text]
     : ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)
@@ -649,16 +758,19 @@ const bindingNames = (name) =>
         )
       : []
 
-const startOf = (node, { source }) => {
+const startOf = (
+  node: AstroNode,
+  { source }: { source: string },
+): Position | undefined => {
   if (node.type !== "expression") return node.position?.start
   const before = source
-    .slice(0, source.indexOf("{", node.position.start.offset))
+    .slice(0, source.indexOf("{", node.position!.start.offset))
     .split("\n")
-  return { column: before.at(-1).length + 1, line: before.length }
+  return { column: before.at(-1)!.length + 1, line: before.length }
 }
 
-const expressionNode = (node, context) => {
-  const markup = []
+const expressionNode = (node: ExpressionNode, context: Context): TreeNode[] => {
+  const markup: AstroNode[] = []
   const code = node.children
     .map((child) => {
       if (child.type === "text") return child.value
@@ -669,8 +781,11 @@ const expressionNode = (node, context) => {
     .trim()
   const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
   const [statement] = sourceFile.statements
+  const { parseDiagnostics } = sourceFile as ts.SourceFile & {
+    parseDiagnostics: readonly ts.Diagnostic[]
+  }
   if (
-    sourceFile.parseDiagnostics.length > 0 ||
+    parseDiagnostics.length > 0 ||
     sourceFile.statements.length !== 1 ||
     !ts.isExpressionStatement(statement)
   ) {
@@ -680,16 +795,16 @@ const expressionNode = (node, context) => {
       `the expression {${code}}`,
     )
   }
-  const placeholder = (expression) => {
+  const placeholder = (expression: ts.Node) => {
     const inner = unwrap(expression)
     if (!ts.isIdentifier(inner) || !inner.text.startsWith(MARKUP)) {
       return undefined
     }
     return markup[Number(inner.text.slice(MARKUP.length))]
   }
-  const hasPlaceholder = (expression) =>
+  const hasPlaceholder = (expression: ts.Node) =>
     expression.getText(sourceFile).includes(MARKUP)
-  const nodesOf = (expression, scope) => {
+  const nodesOf = (expression: ts.Node, scope: Context): TreeNode[] => {
     const inner = unwrap(expression)
     const child = placeholder(inner)
     if (child) return toTree([child], { ...scope, jsx: true })
@@ -743,15 +858,24 @@ const expressionNode = (node, context) => {
       : [{ code: text, type: "expression" }]
   }
   const expression = unwrap(statement.expression)
-  const callback =
+  const mapped =
     ts.isCallExpression(expression) &&
     ts.isPropertyAccessExpression(expression.expression) &&
     expression.expression.name.text === "map" &&
     expression.arguments.length === 1
-      ? unwrap(expression.arguments[0])
+      ? {
+          callback: unwrap(expression.arguments[0]),
+          source: expression.expression,
+        }
       : undefined
-  if (callback && ts.isArrowFunction(callback) && hasPlaceholder(callback)) {
-    const describe = (what) =>
+  const callback = mapped?.callback
+  if (
+    mapped &&
+    callback &&
+    ts.isArrowFunction(callback) &&
+    hasPlaceholder(callback)
+  ) {
+    const describe = (what: string) =>
       unsupported(
         "BC203",
         at(context.file, startOf(node, context)),
@@ -765,15 +889,18 @@ const expressionNode = (node, context) => {
     }
     const [parameter, indexParameter] = callback.parameters
     const statements = ts.isBlock(callback.body) ? callback.body.statements : []
-    const consts = []
-    let returned = ts.isBlock(callback.body) ? undefined : callback.body
+    const consts: { code: string; name: string }[] = []
+    let returned: ts.Expression | undefined = ts.isBlock(callback.body)
+      ? undefined
+      : callback.body
     for (const [index, inner] of statements.entries()) {
-      const [declaration] = ts.isVariableStatement(inner)
+      const declarations = ts.isVariableStatement(inner)
         ? inner.declarationList.declarations
         : []
+      const [declaration] = declarations
       if (
         declaration &&
-        inner.declarationList.declarations.length === 1 &&
+        declarations.length === 1 &&
         ts.isIdentifier(declaration.name) &&
         declaration.initializer &&
         !hasPlaceholder(declaration.initializer)
@@ -803,7 +930,7 @@ const expressionNode = (node, context) => {
       ...consts.map(({ name }) => name),
     ])
     const index =
-      indexParameter?.name.text ??
+      (indexParameter?.name as ts.Identifier | undefined)?.text ??
       [
         "index",
         ...(ts.isIdentifier(parameter.name)
@@ -813,7 +940,7 @@ const expressionNode = (node, context) => {
           { length: unavailable.size + 1 },
           (_, n) => `index${n + 2}`,
         ),
-      ].find((name) => !unavailable.has(name))
+      ].find((name) => !unavailable.has(name))!
     const declared = new Set([
       ...bindingNames(parameter.name),
       ...(indexParameter ? [index] : []),
@@ -832,7 +959,7 @@ const expressionNode = (node, context) => {
     if (roots.length !== 1 || root.type !== "element") {
       throw describe("map callback doesn't return one element")
     }
-    const list = expression.expression.expression.getText(sourceFile)
+    const list = mapped.source.expression.getText(sourceFile)
     const keyField = context.listKeys?.get(list.trim())
     const keyOf = () => {
       if (keyField === undefined) return index
@@ -849,7 +976,7 @@ const expressionNode = (node, context) => {
           )
         : undefined
       if (!field) throw describe(`item drops the ${keyField} it is keyed by`)
-      return field.name.text
+      return (field.name as ts.Identifier).text
     }
     return [
       {
@@ -865,7 +992,7 @@ const expressionNode = (node, context) => {
         key: keyOf(),
         ...(keyField !== undefined && { keyField }),
         list,
-        optional: !!expression.expression.questionDotToken,
+        optional: !!mapped.source.questionDotToken,
         row: root,
         type: "each",
       },
@@ -874,15 +1001,16 @@ const expressionNode = (node, context) => {
   return nodesOf(expression, context)
 }
 
-const slotOfHtml = (value, context) => {
+const slotOfHtml = (value: string, context: Context): TreeNode | undefined => {
   const code = value.trim()
   if (code === context.provide?.html) {
     return { fallback: [], name: context.provide.slot, type: "slot" }
   }
-  if (context.trimmedSlots.has(code)) {
+  const trimmed = context.trimmedSlots.get(code)
+  if (trimmed !== undefined) {
     return {
       fallback: [],
-      name: context.trimmedSlots.get(code),
+      name: trimmed,
       trimmed: true,
       type: "slot",
     }
@@ -894,8 +1022,10 @@ const slotOfHtml = (value, context) => {
       ? unwrap(statement.expression)
       : undefined
   if (expression && ts.isConditionalExpression(expression)) {
-    const isEmpty = (node) =>
-      ts.isStringLiteral(unwrap(node)) && unwrap(node).text === ""
+    const isEmpty = (node: ts.Expression) => {
+      const inner = unwrap(node)
+      return ts.isStringLiteral(inner) && inner.text === ""
+    }
     const branches = [expression.whenTrue, expression.whenFalse]
     const shown = branches.find((branch) => !isEmpty(branch))
     const slot =
@@ -914,7 +1044,7 @@ const slotOfHtml = (value, context) => {
   return undefined
 }
 
-const toTree = (nodes, context) =>
+const toTree = (nodes: readonly AstroNode[], context: Context): TreeNode[] =>
   nodes.flatMap((node) => {
     const tree = nodeTree(node, context)
     if (node.type === "text") return tree
@@ -925,7 +1055,7 @@ const toTree = (nodes, context) =>
     return tree
   })
 
-const nodeTree = (node, context) => {
+const nodeTree = (node: AstroNode, context: Context): TreeNode[] => {
   if (node.type === "text") {
     return [
       {
@@ -1087,7 +1217,7 @@ const nodeTree = (node, context) => {
   )
 }
 
-const callsGroupWarning = (code) =>
+const callsGroupWarning = (code: string) =>
   containsKind(
     sourceFileOf(code, "warning.ts"),
     (node) =>
@@ -1096,7 +1226,11 @@ const callsGroupWarning = (code) =>
       node.expression.text === "warnGroupedChecked",
   )
 
-export const readComponent = async (source, file, api) => {
+export const readComponent = async (
+  source: string,
+  file: string,
+  api?: ModelApi,
+) => {
   await loadApis()
   const { ast } = await parse(source, { position: true })
   const frontmatterNode = ast.children.find(
@@ -1104,19 +1238,21 @@ export const readComponent = async (source, file, api) => {
   )
   const frontmatter = readFrontmatter(frontmatterNode?.value ?? "", file)
   const body = ast.children.filter((node) => node.type !== "frontmatter")
-  const isScript = (node) => node.type === "element" && node.name === "script"
+  const isScript = (node: AstroNode): node is ScriptNode =>
+    node.type === "element" && node.name === "script"
   const scripts = body.filter(isScript).flatMap((node) => {
     const { statements } = sourceFileOf(
-      node.children.map((child) => child.value ?? "").join(""),
+      node.children
+        .map((child) => ("value" in child ? child.value : ""))
+        .join(""),
       "script.ts",
     )
+    const imports = statements.filter(ts.isImportDeclaration)
     if (
       node.attributes.length > 0 ||
       statements.length === 0 ||
-      !statements.every(
-        (statement) =>
-          ts.isImportDeclaration(statement) && !statement.importClause,
-      )
+      imports.length !== statements.length ||
+      imports.some((statement) => statement.importClause)
     ) {
       throw unsupported(
         "BC111",
@@ -1124,12 +1260,14 @@ export const readComponent = async (source, file, api) => {
         "a <script> with more than side-effect imports",
       )
     }
-    return statements.map((statement) => statement.moduleSpecifier.text)
+    return imports.map(
+      (statement) => (statement.moduleSpecifier as ts.StringLiteral).text,
+    )
   })
   const staticTags = new Map(
     frontmatter.derived.flatMap(({ code, name }) => {
       const tag = STATIC_TAG.exec(code.trim())?.[1]
-      return tag ? [[name, tag]] : []
+      return tag ? [[name, tag] as const] : []
     }),
   )
   const keyedProps = new Map(
@@ -1138,7 +1276,7 @@ export const readComponent = async (source, file, api) => {
         ? []
         : frontmatter.props
             .filter((entry) => entry.prop === prop)
-            .map(({ local }) => [local, key]),
+            .map(({ local }) => [local, key] as const),
     ),
   )
   const listKeys = new Map([
@@ -1146,10 +1284,13 @@ export const readComponent = async (source, file, api) => {
     ...frontmatter.derived.flatMap(({ code, name }) => {
       const keys = new Set(
         [...identifiersIn(code)].flatMap((local) =>
-          keyedProps.has(local) ? [keyedProps.get(local)] : [],
+          keyedProps.has(local) ? [keyedProps.get(local)!] : [],
         ),
       )
-      return keys.size === 1 ? [[name, ...keys]] : []
+      const [key, ...others] = keys
+      return key !== undefined && others.length === 0
+        ? [[name, key] as const]
+        : []
     }),
   ])
   const context = {
@@ -1177,16 +1318,13 @@ export const readComponent = async (source, file, api) => {
     ),
     frontmatter,
   )
-  const slots = []
-  const visit = (nodes) => {
+  const slots: string[] = []
+  const visit = (nodes: readonly TreeNode[]) => {
     for (const node of nodes) {
       if (node.type === "slot" && !slots.includes(node.name)) {
         slots.push(node.name)
       }
-      if (node.children) visit(node.children)
-      if (node.fallback) visit(node.fallback)
-      if (node.consequent) visit(node.consequent)
-      if (node.alternate) visit(node.alternate)
+      childLists(node).forEach(visit)
     }
   }
   visit(tree)
@@ -1195,28 +1333,27 @@ export const readComponent = async (source, file, api) => {
   }
   const roots = tree.filter((node) => !isBlank(node))
   const [rootNode] = roots
-  const branches =
+  const branches: TreeNode[][] =
     roots.length === 1 && rootNode.type === "if"
       ? [
           rootNode.consequent,
           ...(rootNode.alternate ? [rootNode.alternate] : []),
         ]
       : []
+  const branchRoots = branches.flatMap((branch) => {
+    const [only, ...others] = branch.filter((node) => !isBlank(node))
+    return others.length === 0 && only?.type === "element" ? [only] : []
+  })
   const rootElements =
     roots.length === 1 && rootNode.type === "element"
       ? [rootNode]
-      : branches.length > 0 &&
-          branches.every(
-            (branch) =>
-              branch.filter((node) => !isBlank(node)).length === 1 &&
-              branch.find((node) => !isBlank(node)).type === "element",
-          )
-        ? branches.map((branch) => branch.find((node) => !isBlank(node)))
+      : branches.length > 0 && branchRoots.length === branches.length
+        ? branchRoots
         : undefined
   const restSpreads = elementsIn(roots).flatMap((node) =>
-    node.attributes.filter(
-      (item) => item.kind === "spread" && item.code === frontmatter.rest,
-    ),
+    node.attributes
+      .filter((item) => item.kind === "spread")
+      .filter((item) => item.code === frontmatter.rest),
   )
   const chosenRest = restSpreads.filter((item) => item.condition !== undefined)
   if (
@@ -1243,7 +1380,7 @@ export const readComponent = async (source, file, api) => {
   if (
     chosenRest.length === 0 &&
     !multiRoot &&
-    restElements.length !== rootElements.length
+    restElements.length !== rootElements?.length
   ) {
     throw unsupported(
       "BC209",
@@ -1258,7 +1395,7 @@ export const readComponent = async (source, file, api) => {
         .map((node) => node.tag),
     ),
   ]
-  const item = itemOf(file, frontmatter, roots, file.split("/").at(-2))
+  const item = itemOf(file, frontmatter, roots, folderOf(file))
   const ids = {
     bases: new Map(frontmatter.idBases),
     prefixes: new Set(frontmatter.idPrefixes),
@@ -1284,7 +1421,7 @@ export const readComponent = async (source, file, api) => {
       api,
       apis: apiIndex,
       file,
-      folder: file.split("/").at(-2),
+      folder: folderOf(file),
       frontmatter,
       item,
       tree: roots,
@@ -1330,12 +1467,12 @@ export const readComponent = async (source, file, api) => {
   }
 }
 
-const unloweredIdCall = (code, { bases, prefixes }) => {
+const unloweredIdCall = (code: string, { bases, prefixes }: Ids) => {
   const sourceFile = sourceFileOf(code)
-  const single = (call) =>
+  const single = (call: ts.CallExpression) =>
     call.arguments.length === 1 && ts.isStringLiteral(call.arguments[0])
-  let problem
-  const visit = (node) => {
+  let problem: string | undefined
+  const visit = (node: ts.Node) => {
     if (problem) return
     if (ts.isIdentifier(node)) {
       const parent = node.parent
@@ -1362,11 +1499,15 @@ const unloweredIdCall = (code, { bases, prefixes }) => {
   return problem
 }
 
-const groupDefaultOf = (file, grouped, parent) => {
+const groupDefaultOf = (
+  file: string,
+  grouped: { code: string; name: string },
+  parent: string,
+) => {
   const sourceFile = sourceFileOf(`(${grouped.code})`, "grouped.ts")
-  const reads = []
-  let other
-  const visit = (node) => {
+  const reads: ts.PropertyAccessExpression[] = []
+  let other: string | undefined
+  const visit = (node: ts.Node) => {
     if (
       ts.isPropertyAccessExpression(node) &&
       node.questionDotToken &&
@@ -1382,7 +1523,7 @@ const groupDefaultOf = (file, grouped, parent) => {
       node.text === parent &&
       !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)
     ) {
-      let read = node
+      let read: ts.Node = node
       while (
         (ts.isPropertyAccessExpression(read.parent) ||
           ts.isElementAccessExpression(read.parent) ||
@@ -1411,30 +1552,33 @@ const groupDefaultOf = (file, grouped, parent) => {
   }, grouped.code)
 }
 
-const itemOf = (file, frontmatter, tree, folder) => {
+const itemOf = (
+  file: string,
+  frontmatter: Frontmatter,
+  tree: readonly TreeNode[],
+  folder: string,
+): Item | undefined => {
   const read = frontmatter.reads.find((entry) => {
     const group = entry.context.folder ?? folder
     return apiIndex?.get(`${group}/${group}`)?.model
   })
+  if (!read) return undefined
   const grouped = frontmatter.derived.find(
     ({ code }) =>
-      /\bisSelected\(/.test(code) && identifiersIn(code).has(read?.name),
+      /\bisSelected\(/.test(code) && identifiersIn(code).has(read.name),
   )
-  if (!read || !grouped) return undefined
+  if (!grouped) return undefined
   const inputs = elementsIn(tree).filter(
     (node) =>
       node.tag === "input" &&
       spreads(node, frontmatter.rest) &&
-      node.attributes.some(
-        (item) => item.kind === "expression" && item.name === "checked",
-      ),
+      node.attributes.some((item) => isCheckedAttribute(item)),
   )
   if (inputs.length !== 1) return undefined
   return {
     checked: frontmatter.props.find(({ prop }) => prop === "checked")?.local,
-    checkedCode: inputs[0].attributes.find(
-      (item) => item.kind === "expression" && item.name === "checked",
-    ).code,
+    checkedCode: inputs[0].attributes.find((item) => isCheckedAttribute(item))!
+      .code,
     defaultGrouped: groupDefaultOf(file, grouped, read.name),
     group: read.context.folder ?? folder,
     grouped: grouped.name,
@@ -1444,12 +1588,12 @@ const itemOf = (file, frontmatter, tree, folder) => {
   }
 }
 
-let bound
+let bound: Promise<Map<string, ReturnType<typeof bindingOf>>> | undefined
 
 export const boundComponents = () =>
   (bound ??= (async () => {
     const apis = await loadApis()
-    const entries = []
+    const entries: [string, ReturnType<typeof bindingOf>][] = []
     for (const api of [...apis.values()].filter(({ model }) => model)) {
       const file = `packages/opui/components/${api.source}/${api.component}.astro`
       const component = await readComponent(

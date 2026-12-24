@@ -4,8 +4,8 @@ import {
   allValues,
   scriptValues,
   valuesIn,
-} from "../../scripts/component-analysis.mjs"
-import { loadApis, readComponent } from "../../scripts/component-reader.mjs"
+} from "../../scripts/component-analysis.ts"
+import { loadApis, readComponent } from "../../scripts/component-reader.ts"
 
 type Reads = {
   contexts: string[]
@@ -127,7 +127,7 @@ describe("what a value reads", () => {
       ["size", false],
     ])
     expect(
-      component.provide.value.map(
+      component.provide?.value.map(
         ({ key, readsSlot }: Value & { key: string }) => [key, readsSlot],
       ),
     ).toEqual([
@@ -189,7 +189,7 @@ describe("what a value reads", () => {
       "const { class: className, groups, ...rest } = Astro.props",
       '<ul class:list={["ui-sample", className]} {...rest}>\n  {groups.map(({ items, label }) => <li>{items.map((entry) => {\n    const both = label + entry\n    return <span title={both}>{entry}</span>\n  })}</li>)}\n</ul>',
     )
-    const [outer, inner] = eachIn(component.tree)
+    const [outer, inner] = eachIn(component.tree as TemplateNode[])
     expect(outer?.declares).toEqual(["items", "label", "index"])
     expect(inner?.declares).toEqual(["entry", "index", "both"])
     expect(inner?.reads?.loop).toEqual(["items"])

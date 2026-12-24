@@ -4,7 +4,7 @@ import {
   EXAMPLE_THEME_NOTES,
   exampleThemeNotes,
 } from "../src/utils/example-theme-notes.ts"
-import { formatCode } from "./format.mjs"
+import { formatCode } from "./format.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const README = `${root}packages/opui/README.md`

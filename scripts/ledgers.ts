@@ -5,7 +5,27 @@ import { fileURLToPath } from "node:url"
 
 const REPO = fileURLToPath(new URL("..", import.meta.url))
 
-export const LEDGERS = {
+type Ledger = {
+  entries: "counts" | "drift" | "keys" | "paths"
+  fix?: string
+  gone?: string
+  grows: "intended" | "never"
+  holds: string
+  label: string
+  unit: string
+}
+
+type Json = number | string | Json[] | { [key: string]: Json }
+
+type Contents = { [key: string]: Json }
+
+type Source = {
+  list: (dir: string) => string[]
+  read: (file: string) => string | undefined
+  renames?: () => string[][]
+}
+
+export const LEDGERS: Record<string, Ledger> = {
   "scripts/css-vars-allowlist.json": {
     entries: "paths",
     fix: "use a --ui-* global token or a documented local token instead of a new allowlist entry",
@@ -113,45 +133,48 @@ export const LEDGERS = {
   },
 }
 
-const ledgerOf = (path) => {
+const ledgerOf = (path: string) => {
   const ledger = LEDGERS[path]
   if (!ledger) {
     throw new Error(
-      `${path} is not a ledger: add it to LEDGERS in scripts/ledgers.mjs`,
+      `${path} is not a ledger: add it to LEDGERS in scripts/ledgers.ts`,
     )
   }
   return ledger
 }
 
-const isDrift = (file) => file.endsWith(".diff")
+const isDrift = (file: string) => file.endsWith(".diff")
 
 export const workingTree = (root = REPO) => ({
-  list: (dir) =>
+  list: (dir: string) =>
     existsSync(join(root, dir))
-      ? readdirSync(join(root, dir), { recursive: true })
-          .map((file) => `${dir}/${String(file).replaceAll("\\", "/")}`)
+      ? readdirSync(join(root, dir), {
+          encoding: "utf8",
+          recursive: true,
+        })
+          .map((file: string) => `${dir}/${String(file).replaceAll("\\", "/")}`)
           .filter(isDrift)
           .toSorted()
       : [],
-  read: (file) =>
+  read: (file: string) =>
     existsSync(join(root, file))
       ? readFileSync(join(root, file), "utf-8")
       : undefined,
 })
 
-const git = (cwd, ...args) =>
+const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, {
     cwd,
     encoding: "utf-8",
     stdio: ["ignore", "pipe", "pipe"],
   })
 
-export const atRef = (ref, cwd = process.cwd()) => ({
-  list: (dir) =>
+export const atRef = (ref: string, cwd = process.cwd()) => ({
+  list: (dir: string) =>
     git(cwd, "ls-tree", "-r", "--name-only", ref, "--", dir)
       .split("\n")
       .filter(isDrift),
-  read: (file) => {
+  read: (file: string) => {
     try {
       return git(cwd, "show", `${ref}:${file}`)
     } catch {
@@ -165,30 +188,35 @@ export const atRef = (ref, cwd = process.cwd()) => ({
       .map((line) => line.split("\t").slice(1)),
 })
 
-export const inMemory = (files, renames = []) => ({
-  list: (dir) =>
+export const inMemory = (
+  files: Record<string, string>,
+  renames: string[][] = [],
+) => ({
+  list: (dir: string) =>
     Object.keys(files)
       .filter((file) => file.startsWith(`${dir}/`) && isDrift(file))
       .toSorted(),
-  read: (file) => files[file],
+  read: (file: string) => files[file],
   renames: () => renames,
 })
 
-const pathsOf = (value, path = []) =>
+const pathsOf = (value: Json, path: string[] = []): string[][] =>
   typeof value === "string"
     ? [[...path, value]]
-    : Array.isArray(value)
-      ? value.flatMap((item) => pathsOf(item, path))
-      : Object.entries(value).flatMap(([key, item]) =>
-          pathsOf(item, [...path, key]),
-        )
+    : typeof value === "number"
+      ? []
+      : Array.isArray(value)
+        ? value.flatMap((item) => pathsOf(item, path))
+        : Object.entries(value).flatMap(([key, item]) =>
+            pathsOf(item, [...path, key]),
+          )
 
-const listed = ({ entries }, json) =>
+const listed = ({ entries }: Pick<Ledger, "entries">, json: Contents) =>
   entries === "keys" ? Object.keys(json).map((key) => [key]) : pathsOf(json)
 
-const entry = (path) => path.join(": ")
+const entry = (path: readonly string[]) => path.join(": ")
 
-const readAt = (path, source) => {
+const readAt = (path: string, source: Source): Contents | undefined => {
   if (ledgerOf(path).entries === "drift") {
     return Object.fromEntries(
       source.list(path).map((file) => [file, source.read(file) ?? ""]),
@@ -197,28 +225,36 @@ const readAt = (path, source) => {
   const text = source.read(path)
   if (text === undefined) return undefined
   try {
-    return JSON.parse(text)
+    const contents: Contents = JSON.parse(text)
+    return contents
   } catch (error) {
-    throw new Error(`${path} is not valid JSON: ${error.message}`, {
+    const reason = error instanceof Error ? error.message : error
+    throw new Error(`${path} is not valid JSON: ${reason}`, {
       cause: error,
     })
   }
 }
 
-export const load = (path, source = workingTree()) => readAt(path, source) ?? {}
+export const load = (path: string, source = workingTree()) =>
+  readAt(path, source) ?? {}
 
-export const stale = (path, live, source = workingTree()) => {
+const inSet = (set: ReadonlySet<string>) => (name: string) => set.has(name)
+
+export const stale = (
+  path: string,
+  live: Iterable<string> | ((entry: string, parts: string[]) => boolean),
+  source = workingTree(),
+) => {
   const ledger = ledgerOf(path)
   if (!ledger.gone) {
     throw new Error(
-      `${path} has no stale-entry check: give it a gone text in scripts/ledgers.mjs`,
+      `${path} has no stale-entry check: give it a gone text in scripts/ledgers.ts`,
     )
   }
   const json = load(path, source)
   const keys = Object.keys(json)
-  const set = typeof live === "function" ? undefined : new Set(live)
-  const keeps = (parts) =>
-    set ? set.has(entry(parts)) : live(entry(parts), parts)
+  const listedAs = typeof live === "function" ? live : inSet(new Set(live))
+  const keeps = (parts: string[]) => listedAs(entry(parts), parts)
   return [
     ...(keys.every((key, index) => !index || keys[index - 1] < key)
       ? []
@@ -232,7 +268,7 @@ export const stale = (path, live, source = workingTree()) => {
   ]
 }
 
-const followRenames = (list, renames) =>
+const followRenames = (list: readonly string[], renames: readonly string[][]) =>
   list.map((entry) => {
     const [key = ""] = entry.split(": ")
     const moved = renames.find(
@@ -246,12 +282,12 @@ const followRenames = (list, renames) =>
       : entry
   })
 
-const added = (before, after) => {
+const added = (before: readonly string[], after: readonly string[]) => {
   const seen = new Set(before)
   return after.filter((entry) => !seen.has(entry))
 }
 
-const driftLines = (diff) => {
+const driftLines = (diff: string) => {
   const lines = diff.split("\n")
   const start = lines.findIndex((line) => line.startsWith("@@"))
   return start === -1
@@ -259,12 +295,20 @@ const driftLines = (diff) => {
     : lines.slice(start).filter((line) => /^[+-]/.test(line))
 }
 
-const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`
 
-const gained = {
+const textIn = (value: Json) => (typeof value === "string" ? value : "")
+
+const gained: Partial<
+  Record<
+    Ledger["entries"],
+    (path: string, before: Contents, after: Contents) => string[]
+  >
+> = {
   counts: (path, before, after) =>
     Object.entries(after).flatMap(([tier, count]) => {
-      const more = count - (before[tier] ?? 0)
+      const more = Number(count) - Number(before[tier] ?? 0)
       return more > 0
         ? [`${path} counts ${count} ${tier} tokens, ${more} more than the base`]
         : []
@@ -272,16 +316,19 @@ const gained = {
   drift: (_, before, after) =>
     Object.entries(after).flatMap(([file, diff]) => {
       if (before[file] === undefined) return [`${file} records new drift`]
-      const lines = added(driftLines(before[file]), driftLines(diff))
+      const lines = added(
+        driftLines(textIn(before[file])),
+        driftLines(textIn(diff)),
+      )
       return lines.length > 0
         ? [`${file} gained ${plural(lines.length, "drift line")}`]
         : []
     }),
 }
 
-export const growth = (base, head) => {
+export const growth = (base: Source, head: Source) => {
   const renames = base.renames?.() ?? []
-  const found = { intended: [], never: [] }
+  const found: Record<Ledger["grows"], string[]> = { intended: [], never: [] }
   for (const [path, ledger] of Object.entries(LEDGERS)) {
     const before = readAt(path, base)
     if (before === undefined) continue
@@ -301,7 +348,7 @@ export const growth = (base, head) => {
   return found
 }
 
-export const intended = (trailers) =>
+export const intended = (trailers: string) =>
   trailers
     .split("\n")
     .some((value) => value.trim().toLowerCase() === "intended")
@@ -317,13 +364,16 @@ export const summary = (source = workingTree()) =>
           ? [
               values.length,
               plural(
-                values.reduce((sum, diff) => sum + driftLines(diff).length, 0),
+                values.reduce<number>(
+                  (sum, diff) => sum + driftLines(textIn(diff)).length,
+                  0,
+                ),
                 "drift line",
               ),
             ]
           : entries === "counts"
             ? [
-                values.reduce((sum, value) => sum + value, 0),
+                values.reduce<number>((sum, value) => sum + Number(value), 0),
                 plural(values.length, "tier"),
               ]
             : [listed({ entries }, json).length, undefined]

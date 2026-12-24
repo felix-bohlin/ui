@@ -1,4 +1,4 @@
-import { stale } from "../../scripts/ledgers.mjs"
+import { stale } from "../../scripts/ledgers.ts"
 import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, normalize } from "node:path"

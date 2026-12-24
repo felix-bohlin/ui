@@ -62,9 +62,7 @@ const { outputs: unbound } = await compileComponent(
   read(sourceFile),
   sourceFile,
   {
-    api: Object.fromEntries(
-      Object.entries(declared).filter(([key]) => key !== "model"),
-    ),
+    api: { ...declared, model: undefined },
   },
 )
 

@@ -20,7 +20,7 @@ import MenuVue from "../../packages/opui/components/Menu/Menu.vue"
 import StepperReact from "../../packages/opui/components/Stepper/Stepper.react"
 import StepperSolid from "../../packages/opui/components/Stepper/Stepper.solid"
 import StepperVue from "../../packages/opui/components/Stepper/Stepper.vue"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+import { parseHtml } from "../../scripts/html-tokens.ts"
 import { render } from "./renderers"
 
 type Node = ReturnType<typeof parseHtml>[number]

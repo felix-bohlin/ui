@@ -26,6 +26,6 @@ export const parse5 = [
     tracker: { kind: "github", repo: "inikulin/parse5" },
     tracks: { test: "parse5 drops the button and div inside a select" },
     workaround:
-      "`browserView` and `parse5View` in `scripts/html-tokens.mjs` skip the children of a select.",
+      "`browserView` and `parse5View` in `scripts/html-tokens.ts` skip the children of a select.",
   },
 ] satisfies UpstreamBug[]

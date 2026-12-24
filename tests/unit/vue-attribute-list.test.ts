@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import { asFragment, type Part } from "../../scripts/component-fragment.ts"
-import { vueAttributeList } from "../../scripts/component-vue-attributes.mjs"
+import { vueAttributeList } from "../../scripts/component-vue-attributes.ts"
 
 const codes = (entries: Parameters<typeof vueAttributeList>[0]) =>
   vueAttributeList(entries, "Sample.astro").map(
@@ -31,7 +31,11 @@ describe("the Vue attribute list", () => {
   })
 
   test("puts a leading object at the head of the first other one, or keeps it last", () => {
-    const lead = { kind: "object", leads: true, value: "defined({ checked })" }
+    const lead = {
+      kind: "object",
+      leads: true,
+      value: "defined({ checked })",
+    } as const
     expect(codes([{ kind: "object", value: "attrs" }, lead])).toEqual([
       'v-bind="{ ...defined({ checked }), ...attrs }"',
     ])

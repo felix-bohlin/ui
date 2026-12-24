@@ -17,7 +17,7 @@ import {
   jsxText,
   markupText,
   templateLiteral,
-} from "../../scripts/example-encoders.mjs"
+} from "../../scripts/example-encoders.ts"
 import { cleanRender } from "../../scripts/example-html.mjs"
 
 const VALUES = [

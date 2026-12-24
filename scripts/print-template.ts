@@ -17,8 +17,8 @@ import {
   PRESERVED_TAGS,
   sourceFileOf,
   unwrap,
-} from "./component-shared.mjs"
-import { attributeText, markupAttribute } from "./example-encoders.mjs"
+} from "./component-shared.ts"
+import { attributeText, markupAttribute } from "./example-encoders.ts"
 import {
   atEdge,
   type Attribute,
@@ -218,31 +218,31 @@ const vueElement = (
     : code`${open}>${content}</${tag}>`
 }
 
-type Paired = {
+export type Paired = {
   alternate: readonly Part[] | Paired
   consequent: readonly Part[]
   test: Part
 }
 
 type Hooks<Scope> = {
-  attributes?: (
+  attributes?(
     node: ElementNode,
     scope: Scope,
     plain: (item: Attribute) => Part,
-  ) => readonly Part[] | Paired
-  claim?: (
+  ): readonly Part[] | Paired
+  claim?(
     node: MarkupNode,
     scope: Scope,
     at: {
       print: (nodes: readonly MarkupNode[]) => Fragment
       siblings: readonly MarkupNode[]
     },
-  ) => Part | undefined
-  loop?: (node: EachNode, scope: Scope) => { head: LoopHead; scope: Scope }
-  plainTag?: (tag: string) => boolean
-  rendered?: (node: TextNode) => readonly TextPart[]
-  rewrite?: (source: string, scope: Scope) => Part
-  tag?: (node: ElementNode, scope: Scope) => Part
+  ): Part | undefined
+  loop?(node: EachNode, scope: Scope): { head: LoopHead; scope: Scope }
+  plainTag?(tag: string): boolean
+  rendered?(node: TextNode): readonly TextPart[]
+  rewrite?(source: string, scope: Scope): Part
+  tag?(node: ElementNode, scope: Scope): Part
 }
 
 type Context<Scope> = {

@@ -1,6 +1,6 @@
 import nunjucks from "nunjucks"
 import { describe, expect, test } from "vitest"
-import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.mjs"
+import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.ts"
 import {
   analyze,
   conditionsOf,
@@ -9,16 +9,16 @@ import {
   keyOfCode,
   mentions,
   under,
-} from "../../scripts/component-nunjucks-facts.mjs"
+} from "../../scripts/component-nunjucks-facts.ts"
 import {
   glue,
   layout,
   LIMIT,
   unmarked,
-} from "../../scripts/component-nunjucks-layout.mjs"
-import { compileNunjucks, keptNone } from "../../scripts/component-nunjucks.mjs"
-import { readComponent } from "../../scripts/component-reader.mjs"
-import { astroPropsOf } from "../../scripts/example-react-props.mjs"
+} from "../../scripts/component-nunjucks-layout.ts"
+import { compileNunjucks, keptNone } from "../../scripts/component-nunjucks.ts"
+import { readComponent } from "../../scripts/component-reader.ts"
+import { astroPropsOf } from "../../scripts/example-react-props.ts"
 import { configure } from "../../packages/opui/nunjucks/index"
 
 const key = (code: string) => keyOfCode(code)
@@ -119,8 +119,8 @@ describe("the facts", () => {
       FILE,
     )
     expect(
-      keptNone(sample, astroPropsOf("Tabs", sample.propsType)).map(
-        ({ prop }: { prop: string }) => prop,
+      keptNone(sample, astroPropsOf("Tabs", sample.propsType)!).map(
+        ({ prop }) => prop,
       ),
     ).toEqual(["class", "id"])
   })
@@ -245,7 +245,7 @@ describe("the facts", () => {
       file: "Sample.astro",
       helpers: new Set(["pick"]),
       locals: new Set(["a", "b"]),
-      undefinedAs: "none",
+      undefinedAs: "none" as const,
     }
     expect(nunjucksExpression("a ? b : undefined", scope)).toBe(
       "b if a else none",

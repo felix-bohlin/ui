@@ -1,4 +1,4 @@
-import { format } from "oxfmt"
+import { format, type FormatOptions } from "oxfmt"
 import rc from "../.oxfmtrc.json" with { type: "json" }
 
 const config = Object.fromEntries(
@@ -7,7 +7,11 @@ const config = Object.fromEntries(
   ),
 )
 
-export const formatCode = async (code, file, options = {}) => {
+export const formatCode = async (
+  code: string,
+  file: string,
+  options: FormatOptions = {},
+) => {
   const result = await format(file, code, {
     ...config,
     ...Object.fromEntries(
@@ -22,7 +26,7 @@ export const formatCode = async (code, file, options = {}) => {
   return result.code
 }
 
-export const formatStably = async (code, file) => {
+export const formatStably = async (code: string, file: string) => {
   const formatted = await formatCode(code, file)
   if ((await formatCode(formatted, file)) !== formatted) {
     throw new Error(

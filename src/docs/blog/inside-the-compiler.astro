@@ -1,7 +1,7 @@
 ---
 import { readdirSync, readFileSync } from "node:fs"
-import { DIAGNOSTICS } from "../../../scripts/component-diagnostics.mjs"
-import { load } from "../../../scripts/ledgers.mjs"
+import { DIAGNOSTICS } from "../../../scripts/component-diagnostics.ts"
+import { load } from "../../../scripts/ledgers.ts"
 import TechniquePost from "../../layouts/TechniquePost.astro"
 import Code from "../../components/Code.astro"
 import DocLink from "../../components/DocLink.astro"
@@ -311,7 +311,7 @@ const format = (value: number) => value.toLocaleString("en")
       code={`pnpm build-components --only Timeline
 pnpm build-components --check
 pnpm build-components --explain ${explained}
-node scripts/component-nunjucks.mjs --print Timeline`}
+node scripts/component-nunjucks.ts --print Timeline`}
       lang="shell"
     />
     <p>

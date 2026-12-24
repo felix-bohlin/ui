@@ -325,9 +325,9 @@ export const derivedExpectations = async (): Promise<Expectation[]> => {
     { hydratingRoots },
     { htmlMarkup },
   ] = await Promise.all([
-    import("../scripts/component-meaning.mjs"),
-    import("../scripts/component-analysis.mjs"),
-    import("../scripts/component-emit.mjs"),
+    import("../scripts/component-meaning.ts"),
+    import("../scripts/component-analysis.ts"),
+    import("../scripts/component-emit.ts"),
     import("./unit/example-markup"),
   ])
   const hydrating = new Map<string, string[]>()
@@ -356,7 +356,7 @@ export const derivedExpectations = async (): Promise<Expectation[]> => {
         .map((file) => `${prefix}${slug}/${file.slice(0, -".html".length)}`),
     )
   const examples = examplesRendering(EXAMPLES_DIR)
-  const source = "hydratingRoots() in scripts/component-emit.mjs"
+  const source = "hydratingRoots() in scripts/component-emit.ts"
   return [
     ...[...hydrating].map(([component, on]): Expectation => ({
       aspect: "data-hydrating",

@@ -1,4 +1,4 @@
-import { load, stale } from "../../scripts/ledgers.mjs"
+import { load, stale } from "../../scripts/ledgers.ts"
 import { existsSync, readFileSync } from "node:fs"
 import { beforeAll, describe, expect, test } from "vitest"
 import {
@@ -12,25 +12,27 @@ import {
   readTypes,
   toTypes,
   TYPE_FILES,
-} from "../../scripts/build-components.mjs"
+} from "../../scripts/build-components.ts"
 import {
   type Import,
   needsOf,
   type Part,
 } from "../../scripts/component-fragment.ts"
-import { meaningOf } from "../../scripts/component-meaning.mjs"
+import { meaningOf } from "../../scripts/component-meaning.ts"
 import {
   bindingFor,
   bindingOf,
   MODEL_KINDS,
-} from "../../scripts/component-models.mjs"
+} from "../../scripts/component-models.ts"
 import {
   classMayBeEmpty,
   elementsIn,
   isArrayType,
+  type Refusal,
   unionMembers,
-} from "../../scripts/component-shared.mjs"
-import { formatCode } from "../../scripts/format.mjs"
+} from "../../scripts/component-shared.ts"
+import type { CodeFacts, TreeNode } from "../../scripts/component-tree.ts"
+import { formatCode } from "../../scripts/format.ts"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
 
 const sampleFile = (name = "Sample") =>
@@ -60,7 +62,7 @@ const typesOf = (
         props: props.map((prop) => ({ local: prop, prop })),
         slots,
       }),
-    ),
+    ) as unknown as Parameters<typeof toTypes>[1],
   )
 
 const compile = async (source: string, name = "Sample") => {
@@ -1584,7 +1586,7 @@ describe("the ports of a sample", () => {
       ).rejects.toMatchObject({
         code: "BC406",
         message: expect.stringContaining(
-          `the value model of Sample on its own <${tag}>, which scripts/build-components.mjs can't compile: a component no longer binds the value of its own control: the user writes the <input>, <select> or <textarea> in a Field`,
+          `the value model of Sample on its own <${tag}>, which scripts/build-components.ts can't compile: a component no longer binds the value of its own control: the user writes the <input>, <select> or <textarea> in a Field`,
         ),
       })
     },
@@ -2044,8 +2046,8 @@ describe("the ports of a sample", () => {
       "...defined({ checked: grouped ?? checked }),\n        ...defined(attrs),",
     )
     expect(vue).not.toContain("grouped ?? model")
-    expect(vue.match(/:data-off="!\(model \?\? checked\)"/g)).toHaveLength(2)
-    expect(vue.match(/:data-off="!checked"/g)).toHaveLength(1)
+    expect(vue?.match(/:data-off="!\(model \?\? checked\)"/g)).toHaveLength(2)
+    expect(vue?.match(/:data-off="!checked"/g)).toHaveLength(1)
     const solid = outputs.get(sampleFile().replace(".astro", ".solid.tsx"))
     expect(solid).toContain(
       "() => grouped() ?? props.checked,\n    () => isSelected(group?.defaultValue, props.value) ?? props.defaultChecked,\n",
@@ -2361,6 +2363,7 @@ describe("the ports of a sample", () => {
       "export const other = 1",
       "the frontmatter statement `export const other = 1`",
     ],
+    ['import "./styles.css"', "the import of ./styles.css"],
     ['import { getContext } from "../context"', "the import of ../context"],
   ])("rejects the frontmatter %s", async (line, reason) => {
     await expect(
@@ -2369,6 +2372,37 @@ describe("the ports of a sample", () => {
         sampleFile(),
       ),
     ).rejects.toThrow(reason)
+  })
+
+  test.each(["label: { text }", "items: [first]", '["label"]: text'])(
+    "rejects the prop pattern %s",
+    async (pattern) => {
+      await expect(
+        readComponent(
+          `---\nimport type { Props } from "./types.astro"\n\nconst { ${pattern}, ...rest } = Astro.props\n---\n\n<div {...rest} />\n`,
+          sampleFile(),
+        ),
+      ).rejects.toThrow(
+        `${sampleFile()}:4:9 uses the prop pattern \`${pattern}\``,
+      )
+    },
+  )
+
+  test("takes a prop by a quoted name", async () => {
+    const { props } = await readComponent(
+      '---\nimport type { Props } from "./types.astro"\n\nconst { "data-label": label, ...rest } = Astro.props\n---\n\n<div {...rest}>{label}</div>\n',
+      sampleFile(),
+    )
+    expect(props).toEqual([
+      expect.objectContaining({ local: "label", prop: "data-label" }),
+    ])
+  })
+
+  test("leaves out a side-effect import of ../attrs", async () => {
+    const body = "<div {...rest}>\n  <slot />\n</div>"
+    expect(await compile(astro(body, 'import "../attrs"'))).toEqual(
+      await compile(astro(body)),
+    )
   })
 
   test.each([
@@ -3023,47 +3057,15 @@ describe("model kinds", () => {
     rewrite: (code: string) => code,
   }
 
-  type Node = { tag: string }
-
-  type Shape = {
-    attributes: (
-      node: Node,
-      writer: typeof port,
-    ) => {
-      bound?:
-        | { attributes: Part[]; condition: string }
-        | { attributes: Part[]; condition: string }[]
-      checked?: Part[]
-      end: Part[]
-      rename: [string, string][]
-      rest: Part[]
-    }
-    context: { code?: string; key: string; text?: Part }[]
-    declares: string[]
-    model?: { multiple: boolean; type: string }
-    props: {
-      added: string[]
-      bound: { prop: string; type: string }[]
-      dropped: string[]
-      initial: [string, string][]
-      unset: string[]
-    }
-    refusal?: Error
-    rename: [string, string][]
-    script: (rewrite: (code: string) => string) => {
-      after: Part[]
-      before: Part[]
-    }
-  }
+  type Shape = ReturnType<
+    typeof bindingOf
+  >[(typeof HYDRATED_FRAMEWORK_IDS)[number]]
 
   const bindingIn = (component: unknown) =>
-    bindingOf(component) as { kind: string } & Record<
-      (typeof HYDRATED_FRAMEWORK_IDS)[number],
-      Shape
-    >
+    bindingOf(component as Parameters<typeof bindingOf>[0])
 
-  const contractOf = (shape: Shape, tree: Node[]) => {
-    const parts = elementsIn(tree).flatMap((node: Node) => {
+  const contractOf = (shape: Shape, tree: TreeNode<CodeFacts>[]) => {
+    const parts = elementsIn(tree).flatMap((node) => {
       const added = shape.attributes(node, port)
       return [
         ...[added.bound ?? []].flat().flatMap(({ attributes }) => attributes),
@@ -3072,7 +3074,7 @@ describe("model kinds", () => {
         ...added.rest,
       ]
     })
-    const attributes = elementsIn(tree).flatMap((node: Node) => {
+    const attributes = elementsIn(tree).flatMap((node) => {
       const added = shape.attributes(node, port)
       const parts = [
         ...[added.bound ?? []]
@@ -3493,7 +3495,9 @@ describe("model kinds", () => {
           type,
         },
         provide: { value: [] },
-      }) as unknown as Record<
+      } as unknown as Parameters<
+        typeof MODEL_KINDS.group
+      >[0]) as unknown as Record<
         "react" | "solid" | "svelte",
         {
           context: { text?: Part }[]
@@ -3535,7 +3539,7 @@ describe("model kinds", () => {
           declared: new Set(),
           file: sampleFile(),
           model: { kind, prop: "value" },
-        }
+        } as unknown as Parameters<typeof bindingFor>[0]
         for (const framework of HYDRATED_FRAMEWORK_IDS) {
           expect(() => bindingFor(component, framework)).toThrow(reason)
         }
@@ -3546,7 +3550,7 @@ describe("model kinds", () => {
   })
 
   test("a refused model refuses every port and adds nothing to the types", () => {
-    const refusal = new Error("refused")
+    const refusal = new Error("refused") as Refusal
     const binding = bindingIn({ file: sampleFile(), model: { refusal } })
     for (const framework of HYDRATED_FRAMEWORK_IDS) {
       expect(binding[framework].refusal).toBe(refusal)
@@ -3554,7 +3558,11 @@ describe("model kinds", () => {
       expect(binding[framework].props.bound).toEqual([])
       expect(() =>
         bindingFor(
-          { declared: new Set(), file: sampleFile(), model: { refusal } },
+          {
+            declared: new Set(),
+            file: sampleFile(),
+            model: { refusal },
+          } as unknown as Parameters<typeof bindingFor>[0],
           framework,
         ),
       ).toThrow("refused")

@@ -47,7 +47,7 @@ describe("tooling bugs the generator and the components work around", () => {
     expect(
       await container.renderToString(BooleanSpread),
       fixed(
-        'attributeOf in scripts/example-html.mjs and normalizeAttribute in tests/unit/normalize.ts, which read a boolean attribute with the value "true" as the bare attribute, and BC211 in scripts/component-reader.mjs, which refuses a value bound to such an attribute unless it is undefined when off',
+        'attributeOf in scripts/example-html.mjs and normalizeAttribute in tests/unit/normalize.ts, which read a boolean attribute with the value "true" as the bare attribute, and BC211 in scripts/component-reader.ts, which refuses a value bound to such an attribute unless it is undefined when off',
       ),
     ).toContain('multiple="true"')
   })
@@ -61,7 +61,7 @@ describe("tooling bugs the generator and the components work around", () => {
     expect(
       source[expression?.position?.start.offset ?? 0],
       fixed(
-        "startOf in scripts/component-reader.mjs, which finds the { of an expression from the offset before it",
+        "startOf in scripts/component-reader.ts, which finds the { of an expression from the offset before it",
       ),
     ).toBe(">")
   })
@@ -257,7 +257,7 @@ describe("tooling bugs the generator and the components work around", () => {
     expect(
       span()?.props.title,
       fixed(
-        'componentRoot in scripts/component-vue.mjs, which gives a component whose root is another component inheritAttrs: false and v-bind="$attrs" on that root (Badge, Tooltip)',
+        'componentRoot in scripts/component-vue.ts, which gives a component whose root is another component inheritAttrs: false and v-bind="$attrs" on that root (Badge, Tooltip)',
       ),
     ).toBe("Hint")
   })
@@ -378,7 +378,7 @@ describe("tooling bugs the generator and the components work around", () => {
         {},
       ),
       fixed(
-        "nunjucksOutputs in scripts/component-nunjucks.mjs, which writes each macro to a template of its own, the one-macro check in tests/unit/nunjucks.test.ts and the replacement rule on the Nunjucks getting-started page",
+        "nunjucksOutputs in scripts/component-nunjucks.ts, which writes each macro to a template of its own, the one-macro check in tests/unit/nunjucks.test.ts and the replacement rule on the Nunjucks getting-started page",
       ),
     ).toBe("<p>card</p>")
   })
@@ -440,7 +440,7 @@ describe("tooling bugs the generator and the components work around", () => {
         ? select.childNodes.map((node) => node.nodeName)
         : [],
       fixed(
-        "scripts/html-tokens.mjs, where browserView and parse5View skip the children of a select",
+        "scripts/html-tokens.ts, where browserView and parse5View skip the children of a select",
       ),
     ).toEqual(["option"])
   })

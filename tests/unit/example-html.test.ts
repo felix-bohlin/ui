@@ -1,14 +1,14 @@
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import { readExample } from "../../scripts/build-examples.mjs"
-import { decodeText, htmlText } from "../../scripts/example-encoders.mjs"
+import { decodeText, htmlText } from "../../scripts/example-encoders.ts"
 import {
   cleanRender,
   meaningChange,
   meaningOf,
 } from "../../scripts/example-html.mjs"
 import { BLANK_LINE_MARKER } from "../../scripts/example-whitespace.mjs"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+import { parseHtml } from "../../scripts/html-tokens.ts"
 
 const clean = (html: string, css: string[] = []) =>
   cleanRender(html, { css }).markup
@@ -199,8 +199,8 @@ describe("the HTML examples", () => {
         astro,
       )
       const nodes = parseHtml(readFileSync(file, "utf8")).filter(
-        (node: { tag?: string }) =>
-          !["script", "style"].includes(node.tag ?? ""),
+        (node) =>
+          node.type !== "element" || !["script", "style"].includes(node.tag),
       )
       const content = nodes.flatMap(
         (node: { type: string; value?: string }, index: number) =>

@@ -5,7 +5,7 @@
   "scripts": {
     "astro": "astro",
     "build": "pnpm build-icons && pnpm build-tokens && pnpm build-components && pnpm build-examples && pnpm build-search-index && pnpm build-readme && astro build && pnpm build-skill && pnpm check-dist",
-    "build-components": "node scripts/build-components.mjs",
+    "build-components": "node scripts/build-components.ts",
     "build-examples": "node scripts/build-examples.mjs",
     "build-icons": "node scripts/build-icons.mjs",
     "build-readme": "node scripts/build-readme.mjs",
@@ -23,7 +23,7 @@
     "check-css-vars": "node scripts/check-css-vars.mjs",
     "check-dist": "node scripts/check-dist.mjs",
     "check-examples": "node scripts/build-examples.mjs --check",
-    "check-ports": "node scripts/build-components.mjs --check",
+    "check-ports": "node scripts/build-components.ts --check",
     "check-tokens": "node scripts/build-tokens.mjs --check",
     "check-unused": "knip --no-progress",
     "dev": "astro dev",

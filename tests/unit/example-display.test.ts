@@ -6,8 +6,8 @@ import {
   parseSelectorList,
   renderedText,
   specificityOf,
-} from "../../scripts/example-display.mjs"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+} from "../../scripts/example-display.ts"
+import { parseHtml } from "../../scripts/html-tokens.ts"
 
 const elements = (nodes: ReturnType<typeof parseHtml>): any[] =>
   nodes.flatMap((node) =>
@@ -68,6 +68,16 @@ describe("the selector matcher", () => {
       "the pseudo-class :nonsense",
     )
   })
+
+  test.each(["has", "is", "not", "nth-child", "where"])(
+    "rejects :%s without parentheses",
+    (name) => {
+      const { element, nodes } = find("<p></p>", "p")
+      expect(() => matches(`p:${name}`, element, nodes)).toThrow(
+        `the selector p:${name} has :${name} without parentheses`,
+      )
+    },
+  )
 })
 
 describe("cssRules", () => {
@@ -80,6 +90,10 @@ describe("cssRules", () => {
       ":is(:where(.a)) .c",
       ":where(.r) p",
     ])
+  })
+
+  test("a @scope without a block has no rules", () => {
+    expect(cssRules("@scope (.r);")).toEqual([])
   })
 
   test("a scope limit excludes the limit elements and their descendants without adding specificity", () => {

@@ -27,6 +27,6 @@ export const nunjucks = [
       test: "Nunjucks runs a {% call %} body with the set variables and caller of the macro it calls when both sit in one template",
     },
     workaround:
-      "`nunjucksOutputs` in `scripts/component-nunjucks.mjs` writes each macro to a template of its own, which the one-macro check in `tests/unit/nunjucks.test.ts` holds, and the Nunjucks getting-started page says so.",
+      "`nunjucksOutputs` in `scripts/component-nunjucks.ts` writes each macro to a template of its own, which the one-macro check in `tests/unit/nunjucks.test.ts` holds, and the Nunjucks getting-started page says so.",
   },
 ] satisfies UpstreamBug[]

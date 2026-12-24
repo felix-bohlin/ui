@@ -14,6 +14,7 @@ import packageJson from "../../package.json"
 import {
   DRIVER,
   GENERATORS,
+  GENERATOR_SCRIPTS,
   attributeProblems,
   classifier,
   commandsFor,
@@ -202,6 +203,16 @@ describe("the rebuild after a merge", () => {
       ).map(([name]) => name),
     ).toEqual(GENERATORS)
   })
+
+  test.each(Object.entries(GENERATOR_SCRIPTS))(
+    "runs the script of pnpm %s",
+    (name, script) => {
+      expect(
+        packageJson.scripts[name as keyof typeof packageJson.scripts],
+      ).toBe(`node ${script}`)
+      expect(existsSync(script)).toBe(true)
+    },
+  )
 })
 
 test("pnpm install registers the merge driver", () => {

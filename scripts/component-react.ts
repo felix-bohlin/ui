@@ -1,6 +1,6 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { reactAttributeName } from "./example-react-props.mjs"
+import { reactAttributeName } from "./example-react-props.ts"
 import {
   componentImport,
   contextLines,
@@ -12,6 +12,7 @@ import {
   propsImport,
   propsOnRoot,
   rewriteFragment,
+  type RewriteOptions,
   rewriteStatementFragment,
   scriptImports,
   slotOrder,
@@ -19,19 +20,27 @@ import {
   styleOption,
   chosenSpreadCode,
   wholeRest,
-} from "./component-emit.mjs"
+} from "./component-emit.ts"
 import {
+  asFragment,
   code,
   declaration,
   declaredIn,
+  type Fragment,
   importsOf,
   named,
   typed,
   uses,
 } from "./component-fragment.ts"
-import { componentFunction, componentPrinter } from "./component-jsx.mjs"
-import { bindingFor, isCheckedAttribute } from "./component-models.mjs"
-import { eventProp } from "./component-types.mjs"
+import { componentFunction, componentPrinter } from "./component-jsx.ts"
+import type { Component } from "./component-meaning.ts"
+import { bindingFor, isCheckedAttribute } from "./component-models.ts"
+import type {
+  AnalysedAttribute,
+  AnalysedEach,
+  AnalysedElement,
+} from "./component-tree.ts"
+import { eventProp } from "./component-types.ts"
 import {
   at,
   byName,
@@ -41,8 +50,10 @@ import {
   isIdentifierName,
   sourceFileOf,
   unsupported,
-} from "./component-shared.mjs"
-import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.mjs"
+} from "./component-shared.ts"
+import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.ts"
+
+type SpreadAttribute = Extract<AnalysedAttribute, { kind: "spread" }>
 
 const REACT = JSX_DIALECTS.react
 
@@ -50,9 +61,9 @@ const DEFINED = named("../attrs", "defined")
 
 const FILLED = named("../attrs", "filled")
 
-const dependenciesOf = (text, locals) => {
-  const found = new Set()
-  const visit = (node) => {
+const dependenciesOf = (text: string, locals: ReadonlySet<string>) => {
+  const found = new Set<string>()
+  const visit = (node: ts.Node) => {
     if (
       ts.isIdentifier(node) &&
       locals.has(node.text) &&
@@ -61,7 +72,7 @@ const dependenciesOf = (text, locals) => {
       ) &&
       !(ts.isPropertyAssignment(node.parent) && node.parent.name === node)
     ) {
-      let chain = node
+      let chain: ts.Expression = node
       while (
         ts.isPropertyAccessExpression(chain.parent) &&
         chain.parent.expression === chain &&
@@ -80,7 +91,7 @@ const dependenciesOf = (text, locals) => {
   return [...found].toSorted(byName)
 }
 
-export const toReact = (component) => {
+export const toReact = (component: Component) => {
   const {
     components,
     derived,
@@ -101,12 +112,12 @@ export const toReact = (component) => {
   const model = bindingFor(component, "react")
   const contextTypes = provide
     ? `${provide.context.folder ? `../${provide.context.folder}` : "."}/types`
-    : undefined
+    : ""
   const props = component.props.filter(
     ({ local }) => !stringSlots.some((entry) => entry.local === local),
   )
   const tagProps = props.filter(({ local }) => variableTags.includes(local))
-  const reactPropOf = (entry) =>
+  const reactPropOf = (entry: { prop: string }) =>
     reactAttributeName(
       component.baseProps?.includes(entry.prop) ? undefined : component.element,
       entry.prop,
@@ -115,10 +126,15 @@ export const toReact = (component) => {
   const events = component.events ?? []
   const listened = eventRoots(component)
   const hydrating = new Map(
-    [...hydratingRoots(component, listened)].map(([node, test]) => [
-      node,
-      test ? `data-hydrating={${test} ? "" : undefined}` : 'data-hydrating=""',
-    ]),
+    [...hydratingRoots(component, listened)].map(
+      ([node, test]) =>
+        [
+          node,
+          test
+            ? `data-hydrating={${test} ? "" : undefined}`
+            : 'data-hydrating=""',
+        ] as const,
+    ),
   )
   const handlers = events.map((event) => eventProp("react", event))
   const clash = ["ref", "rootRef", ...handlers].find(
@@ -142,20 +158,20 @@ export const toReact = (component) => {
           isIdentifierName(reactPropOf(entry)) &&
           !taken.has(reactPropOf(entry)),
       )
-      .map((entry) => [entry.local, reactPropOf(entry)]),
+      .map((entry) => [entry.local, reactPropOf(entry)] as const),
   )
   const rename = new Map([
-    ...model.rename,
+    ...model.rename.map(([local, read]) => [local, read] as const),
     ...props
       .filter(({ prop }) => prop === "class")
-      .map(({ local }) => [local, "className"]),
+      .map(({ local }) => [local, "className"] as const),
     ...renamed,
-    ...trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)]),
+    ...trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)] as const),
   ])
   const options = {
     rename,
     ids: component.ids,
-    slotHas: (name) => uses(`filled(${slotProp(name)})`, FILLED),
+    slotHas: (name: string) => uses(`filled(${slotProp(name)})`, FILLED),
     style: styleOption(component, ["style"]),
     trimmed: new Map(trimmedSlots.map(({ local, slot }) => [local, slot])),
   }
@@ -182,7 +198,7 @@ export const toReact = (component) => {
   })
   const slotEntries = slotOrder(slots).map((slot) => slotProp(slot))
   const { multiRoot } = component
-  const rewrite = (source, _scope, how) =>
+  const rewrite = (source: string, _scope?: void, how?: RewriteOptions) =>
     rewriteFragment(source, how ? { ...options, ...how } : options)
   const script = model.script(rewrite)
   const extraEntries = [
@@ -225,14 +241,14 @@ export const toReact = (component) => {
           ),
         ]
       : []),
-    ...script.before,
+    ...script.before.map(asFragment),
     ...derived.map(({ code: source, name }) =>
       declaration(name, code`const ${name} = ${rewrite(source)}`),
     ),
     ...warnings.map(({ code: source }) =>
       devOnly(rewriteStatementFragment(source, options)),
     ),
-    ...script.after,
+    ...script.after.map(asFragment),
     ...(events.length
       ? [
           declaration(
@@ -250,18 +266,18 @@ export const toReact = (component) => {
         ]
       : []),
   ]
-  const hoisted = new Map()
-  const filteredRest = (spread) => {
+  const hoisted = new Map<string, { name: string; spread: Fragment }>()
+  const filteredRest = (spread: Fragment) => {
     if (!provide) return uses(code`{...defined(${spread})}`, DEFINED)
     if (!hoisted.has(spread.code)) {
       const name = ["attrs", "restAttrs", "definedAttrs"]
         .map((base) => (hoisted.size ? `${base}${hoisted.size + 1}` : base))
-        .find((base) => !taken.has(base))
+        .find((base) => !taken.has(base))!
       hoisted.set(spread.code, { name, spread })
     }
-    return code`{...${hoisted.get(spread.code).name}}`
+    return code`{...${hoisted.get(spread.code)!.name}}`
   }
-  const restType = (node, item) => {
+  const restType = (node: AnalysedElement, item: SpreadAttribute) => {
     if (node.variable) {
       return uses(
         "HTMLAttributes<HTMLElement>",
@@ -276,7 +292,7 @@ export const toReact = (component) => {
     }
     return "object"
   }
-  const attribute = (node, item) => {
+  const attribute = (node: AnalysedElement, item: AnalysedAttribute) => {
     if (item.kind === "class") {
       const text = classText(item.code)
       if (text) return code`className={${rewrite(text)}}`
@@ -318,7 +334,7 @@ export const toReact = (component) => {
       REACT,
       {
         item,
-        name: jsxName(REACT, table, item.name, "keep"),
+        name: jsxName(REACT, table, item.name, "keep")!,
         table,
         value: item.kind === "expression" ? rewrite(item.code) : undefined,
         where: `<${node.tag}>`,
@@ -330,7 +346,7 @@ export const toReact = (component) => {
       },
     )
   }
-  const elementAttributes = (node) => {
+  const elementAttributes = (node: AnalysedElement) => {
     const modelAttributes = model.attributes(node, {
       attribute: (entry) => attribute(node, entry),
       rewrite,
@@ -363,9 +379,9 @@ export const toReact = (component) => {
       ...(listens && restAt === -1 ? rootRef : []),
     ]
   }
-  const { render } = componentPrinter(REACT, {
+  const { render } = componentPrinter<void>(REACT, {
     attributes: elementAttributes,
-    each: (node) => ({
+    each: (node: AnalysedEach) => ({
       consts: node.consts.map(
         ({ code: source, name }) => code`const ${name} = ${rewrite(source)}`,
       ),
@@ -379,14 +395,14 @@ export const toReact = (component) => {
   const whole = wholeRest(component)
   const [rootNode] = tree
   const rendered = render(whole ? propsOnRoot(tree) : tree)
-  const contextCode = provide ? rewrite(objectCode(model.context)) : undefined
-  const locals = provide
-    ? new Set([...destructuredNames, ...declaredIn(body)])
-    : undefined
+  const locals = new Set([...destructuredNames, ...declaredIn(body)])
   const contextName = ["context", "contextValue", "providedContext"].find(
-    (name) => !locals?.has(name),
-  )
+    (name) => !locals.has(name),
+  )!
   if (provide) {
+    const contextCode = rewrite(
+      objectCode(model.context.filter((entry) => entry.code !== undefined)),
+    )
     if (
       locals.has("Context") ||
       imports.some((line) => /\bContext\b/.test(line))
@@ -399,10 +415,10 @@ export const toReact = (component) => {
       )
     }
     const dependencies = dependenciesOf(contextCode.code, locals)
-    if (dependencies.includes(rest)) {
+    if (rest && dependencies.includes(rest)) {
       throw unsupported(
         "BC405",
-        at(component.file, component.provide.position),
+        at(component.file, provide.position),
         `\`${rest}\` itself in the provided context value, an object that is new on every render, so the memo of the React port would never hold`,
         `read a member of it (\`${rest}.id\`) or destructure the attribute in the Astro file`,
       )
@@ -413,7 +429,7 @@ export const toReact = (component) => {
     if (unstable) {
       throw unsupported(
         "BC405",
-        at(component.file, component.provide.position),
+        at(component.file, provide.position),
         `the const \`${unstable.name}\` in the provided context value, a function, an object or an array that is new on every render, itself or through a condition or another const, so the memo of the React port would never hold`,
         "provide the primitive values it is built from in the Astro file",
       )

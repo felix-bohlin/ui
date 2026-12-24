@@ -1,10 +1,11 @@
-import { renderedText } from "../../scripts/example-display.mjs"
+import { renderedText } from "../../scripts/example-display.ts"
 import { declarations, mergeText } from "../../scripts/example-html.mjs"
 import {
   BOOLEAN_ATTRIBUTES,
+  type HtmlElement,
   parseHtml,
   VOID_ELEMENTS,
-} from "../../scripts/html-tokens.mjs"
+} from "../../scripts/html-tokens.ts"
 
 type Node = ReturnType<typeof parseHtml>[number]
 
@@ -40,7 +41,7 @@ const GENERATED_NAME =
 const GENERATED_REFERENCE =
   /(^|-)(\d+|_R_\w+_|s\d+|v-\d+|solid-[\dA-Za-z]+)(-|$)/
 
-const attribute = (node: Node, name: string) =>
+const attribute = (node: HtmlElement, name: string) =>
   node.attrs.find((attr: { name: string }) => attr.name === name)?.value as
     | string
     | undefined

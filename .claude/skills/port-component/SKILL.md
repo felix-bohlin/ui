@@ -1,12 +1,12 @@
 ---
 name: port-component
-description: Writes or updates by hand the framework files of a component that scripts/build-components.mjs refuses, listed in scripts/hand-written-components.json, and loops on the component tests until every framework renders the same markup. Use when the compiler refuses a component and the construct is not worth supporting, when a ledgered component's .astro file or types change, or when the user asks to port, sync or mirror such a component. Every other component is compiled by pnpm build-components.
+description: Writes or updates by hand the framework files of a component that scripts/build-components.ts refuses, listed in scripts/hand-written-components.json, and loops on the component tests until every framework renders the same markup. Use when the compiler refuses a component and the construct is not worth supporting, when a ledgered component's .astro file or types change, or when the user asks to port, sync or mirror such a component. Every other component is compiled by pnpm build-components.
 argument-hint: "<Component>…"
 ---
 
 # Port a component
 
-Astro is the source of truth for a component's markup. `pnpm build-components` compiles the Nunjucks, React, Solid, Svelte and Vue files from it, so a port is written by hand only for a file in `scripts/hand-written-components.json`: one the compiler refuses with a reason the ledger records, or one that carries behavior the Astro file doesn't express. Before porting, try the compiler: when it refuses a construct that other components would use too, support it in `scripts/build-components.mjs` instead. Otherwise list only the refused files in the ledger with the reason, plus the folder's framework type files (`pnpm build-components --explain BC606`), and commit with the `Ledger-Change: intended` trailer.
+Astro is the source of truth for a component's markup. `pnpm build-components` compiles the Nunjucks, React, Solid, Svelte and Vue files from it, so a port is written by hand only for a file in `scripts/hand-written-components.json`: one the compiler refuses with a reason the ledger records, or one that carries behavior the Astro file doesn't express. Before porting, try the compiler: when it refuses a construct that other components would use too, support it in `scripts/build-components.ts` instead. Otherwise list only the refused files in the ledger with the reason, plus the folder's framework type files (`pnpm build-components --explain BC606`), and commit with the `Ledger-Change: intended` trailer.
 
 ## Read first
 

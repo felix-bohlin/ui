@@ -35,13 +35,13 @@ export const astro = [
       test: 'Astro writes multiple="true" for a true boolean attribute it doesn\'t list',
     },
     workaround:
-      '`attributeOf` in `scripts/example-html.mjs` and `normalizeAttribute` in `tests/unit/normalize.ts` read `="true"` as the bare attribute, and BC211 in `scripts/component-reader.mjs` refuses a value bound to such an attribute unless it is `undefined` when off.',
+      '`attributeOf` in `scripts/example-html.mjs` and `normalizeAttribute` in `tests/unit/normalize.ts` read `="true"` as the bare attribute, and BC211 in `scripts/component-reader.ts` refuses a value bound to such an attribute unless it is `undefined` when off.',
   },
   {
     actual:
       'It prints `the expression starts at offset 2, at ">" (expected offset 3, at "{")`. The expression starts one character before its `{`.',
     beforeFiling:
-      "`withastro/compiler` may no longer take fixes, since Astro 7 compiles with `@astrojs/compiler-rs`, whose `parse()` gets this right. The report says so. Moving `scripts/component-reader.mjs` to `@astrojs/compiler-rs` would remove the workaround without a report: if you'd rather do that, ask Claude instead of filing.",
+      "`withastro/compiler` may no longer take fixes, since Astro 7 compiles with `@astrojs/compiler-rs`, whose `parse()` gets this right. The report says so. Moving `scripts/component-reader.ts` to `@astrojs/compiler-rs` would remove the workaround without a report: if you'd rather do that, ask Claude instead of filing.",
     context:
       "Its build reads each component's `.astro` file with `parse()` and writes the same component for other frameworks. The build points at expressions in the source by their positions, and lands one character too early. For now it searches for the `{` after each expression's offset.",
     expected: "The expression starts at offset 3, at its `{`.",
@@ -63,7 +63,7 @@ export const astro = [
       test: "the Astro compiler starts the position of an expression one character before its {",
     },
     workaround:
-      "`startOf` in `scripts/component-reader.mjs` finds the `{` of an expression from the offset before it.",
+      "`startOf` in `scripts/component-reader.ts` finds the `{` of an expression from the offset before it.",
   },
   {
     context:

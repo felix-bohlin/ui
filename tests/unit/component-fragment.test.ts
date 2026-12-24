@@ -5,7 +5,7 @@ import {
   groupWarning,
   rewriteFragment,
   rewriteStatementFragment,
-} from "../../scripts/component-emit.mjs"
+} from "../../scripts/component-emit.ts"
 import {
   code,
   declaration,

@@ -3,6 +3,25 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
 
+type JsxFramework = "react" | "solid"
+
+export type Kind = "any" | "boolean" | "number" | "other" | "string"
+
+type Kinds = Set<Kind>
+
+export type PropTable = Map<string, Kinds>
+
+type ListShape = { defined: boolean; fields: PropTable; items: Kinds }
+
+export type PropShape = {
+  depth: number
+  kinds: Kinds
+  list: ListShape
+  lists: Map<string, ListShape>
+  members: PropTable
+  nullable: boolean
+}
+
 const root = fileURLToPath(new URL("..", import.meta.url))
 const virtualFile = join(root, "src/component-examples/react-props.tsx")
 const virtualSource = `import type { JSX } from "react"
@@ -19,7 +38,7 @@ export type Intrinsic = JSX.IntrinsicElements
 export type Components = typeof ui
 `
 
-export const REACT_ATTRIBUTE_NAMES = {
+export const REACT_ATTRIBUTE_NAMES: Record<string, string> = {
   autocomplete: "autoComplete",
   class: "className",
   for: "htmlFor",
@@ -48,14 +67,17 @@ const compilerOptions = () =>
     root,
   ).options
 
-const createProgram = (files = new Map(), frameworks = true) => {
+const createProgram = (
+  files: ReadonlyMap<string, string> = new Map(),
+  frameworks = true,
+) => {
   const options = compilerOptions()
-  const sources = new Map([
+  const sources = new Map<string, string>([
     ...(frameworks
-      ? [
+      ? ([
           [virtualFile, virtualSource],
           [solidFile, solidSource],
-        ]
+        ] as const)
       : []),
     ...files,
   ])
@@ -63,14 +85,16 @@ const createProgram = (files = new Map(), frameworks = true) => {
   const { fileExists, getSourceFile, readFile } = host
   host.fileExists = (file) => sources.has(file) || fileExists(file)
   host.readFile = (file) => sources.get(file) ?? readFile(file)
-  host.getSourceFile = (file, ...rest) =>
-    sources.has(file)
-      ? ts.createSourceFile(file, sources.get(file), rest[0])
-      : getSourceFile(file, ...rest)
+  host.getSourceFile = (file, ...rest) => {
+    const source = sources.get(file)
+    return source === undefined
+      ? getSourceFile(file, ...rest)
+      : ts.createSourceFile(file, source, rest[0])
+  }
   return ts.createProgram([...sources.keys()], options, host)
 }
 
-export const typeDiagnostics = (samples) => {
+export const typeDiagnostics = (samples: ReadonlyMap<string, string>) => {
   const files = new Map(
     [...samples].map(([name, code]) => [
       join(root, "src/component-examples/sample", name),
@@ -90,34 +114,44 @@ export const typeDiagnostics = (samples) => {
   )
 }
 
-let shared
-const loaded = new Map()
-const load = (framework = "react") => {
-  if (!loaded.has(framework)) {
-    shared ??= createProgram()
-    const checker = shared.getTypeChecker()
-    const source = shared.getSourceFile(
-      framework === "solid" ? solidFile : virtualFile,
-    )
-    const alias = (name) =>
-      source.statements.find(
-        (statement) =>
-          ts.isTypeAliasDeclaration(statement) && statement.name.text === name,
-      )
-    loaded.set(framework, {
-      cache: new Map(),
-      checker,
-      components: alias("Components"),
-      intrinsic: alias("Intrinsic"),
-    })
-  }
-  return loaded.get(framework)
+type Loaded = {
+  cache: Map<string, PropTable | undefined>
+  checker: ts.TypeChecker
+  components: ts.TypeAliasDeclaration
+  intrinsic: ts.TypeAliasDeclaration
 }
 
-const members = (type) => (type.isUnion() ? type.types : [type])
+const typeAlias = (program: ts.Program, file: string, name: string) => {
+  const alias = program
+    .getSourceFile(file)
+    ?.statements.filter(ts.isTypeAliasDeclaration)
+    .find((statement) => statement.name.text === name)
+  if (!alias) throw new Error(`${file} declares no type ${name}`)
+  return alias
+}
 
-const kindsOfParts = (checker, all) => {
-  const kinds = new Set()
+let shared: ts.Program | undefined
+const loaded = new Map<JsxFramework, Loaded>()
+const load = (framework: JsxFramework) => {
+  const known = loaded.get(framework)
+  if (known) return known
+  shared ??= createProgram()
+  const checker = shared.getTypeChecker()
+  const file = framework === "solid" ? solidFile : virtualFile
+  const state: Loaded = {
+    cache: new Map(),
+    checker,
+    components: typeAlias(shared, file, "Components"),
+    intrinsic: typeAlias(shared, file, "Intrinsic"),
+  }
+  loaded.set(framework, state)
+  return state
+}
+
+const members = (type: ts.Type) => (type.isUnion() ? type.types : [type])
+
+const kindsOfParts = (checker: ts.TypeChecker, all: readonly ts.Type[]) => {
+  const kinds: Kinds = new Set()
   const allowsTrue = all.some(
     (member) =>
       member.flags & ts.TypeFlags.BooleanLike &&
@@ -136,14 +170,22 @@ const kindsOfParts = (checker, all) => {
   return kinds
 }
 
-const kindsOf = (checker, symbol, location) =>
+const kindsOf = (
+  checker: ts.TypeChecker,
+  symbol: ts.Symbol,
+  location: ts.Node,
+) =>
   kindsOfParts(
     checker,
     members(checker.getTypeOfSymbolAtLocation(symbol, location)),
   )
 
-const propsOfType = (checker, type, location) => {
-  const props = new Map()
+const propsOfType = (
+  checker: ts.TypeChecker,
+  type: ts.Type,
+  location: ts.Node,
+) => {
+  const props: PropTable = new Map()
   for (const member of members(type)) {
     for (const symbol of checker.getPropertiesOfType(member)) {
       const kinds = kindsOf(checker, symbol, location)
@@ -156,7 +198,11 @@ const propsOfType = (checker, type, location) => {
   return props
 }
 
-export const propsOf = (framework, tag, component) => {
+export const propsOf = (
+  framework: JsxFramework,
+  tag: string,
+  component: boolean,
+) => {
   const state = load(framework)
   const key = `${component ? "component" : "intrinsic"}:${tag}`
   if (!state.cache.has(key)) {
@@ -164,7 +210,7 @@ export const propsOf = (framework, tag, component) => {
     const location = component ? state.components : state.intrinsic
     const container = checker.getTypeFromTypeNode(location.type)
     const symbol = checker.getPropertyOfType(container, tag)
-    let props
+    let props: PropTable | undefined
     if (symbol) {
       const type = checker.getTypeOfSymbolAtLocation(symbol, location)
       if (!component) {
@@ -186,18 +232,19 @@ export const propsOf = (framework, tag, component) => {
   return state.cache.get(key)
 }
 
-const valuesOfParts = (checker, all) => {
-  const values = { literals: new Set(), wide: new Set() }
+const valuesOfParts = (checker: ts.TypeChecker, all: readonly ts.Type[]) => {
+  const values = {
+    literals: new Set<boolean | number | string>(),
+    wide: new Set<"boolean" | "number" | "string">(),
+  }
   for (const member of all) {
     const { flags } = member
     if (flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) {
-      for (const kind of ["boolean", "number", "string"]) values.wide.add(kind)
+      for (const kind of ["boolean", "number", "string"] as const)
+        values.wide.add(kind)
     } else if (flags & ts.TypeFlags.String) values.wide.add("string")
     else if (flags & ts.TypeFlags.Number) values.wide.add("number")
-    else if (
-      flags &
-      (ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral)
-    ) {
+    else if (member.isStringLiteral() || member.isNumberLiteral()) {
       values.literals.add(member.value)
     } else if (flags & ts.TypeFlags.BooleanLiteral) {
       values.literals.add(checker.typeToString(member) === "true")
@@ -209,7 +256,11 @@ const valuesOfParts = (checker, all) => {
   return values
 }
 
-export const attributeValuesOf = (framework, tag, name) => {
+export const attributeValuesOf = (
+  framework: JsxFramework,
+  tag: string,
+  name: string,
+) => {
   const { checker, intrinsic } = load(framework)
   const container = checker.getTypeFromTypeNode(intrinsic.type)
   const element = checker.getPropertyOfType(container, tag)
@@ -226,34 +277,35 @@ export const attributeValuesOf = (framework, tag, name) => {
     : undefined
 }
 
-export const reactPropsOf = (tag, component) => propsOf("react", tag, component)
+export const reactPropsOf = (tag: string, component: boolean) =>
+  propsOf("react", tag, component)
 
-export const resolveReactProp = (props, name) => {
+export const resolveReactProp = (props: PropTable, name: string) => {
   if (props.has(name)) return name
   if (REACT_ATTRIBUTE_NAMES[name] && props.has(REACT_ATTRIBUTE_NAMES[name])) {
     return REACT_ATTRIBUTE_NAMES[name]
   }
   if (name.startsWith("data-")) return name
-  const normalized = (text) => text.toLowerCase().replace(/[-:]/g, "")
+  const normalized = (text: string) => text.toLowerCase().replace(/[-:]/g, "")
   const matches = [...props.keys()].filter(
     (candidate) => normalized(candidate) === normalized(name),
   )
   return matches.length === 1 ? matches[0] : undefined
 }
 
-export const reactKinds = (props, name) =>
+export const reactKinds = (props: PropTable, name: string): Kinds =>
   props.get(name) ??
-  (name.startsWith("data-") ? new Set(["string"]) : new Set())
+  (name.startsWith("data-") ? new Set<Kind>(["string"]) : new Set<Kind>())
 
-export const reactAttributeName = (tag, name) =>
+export const reactAttributeName = (tag: string | undefined, name: string) =>
   REACT_ATTRIBUTE_NAMES[name] ??
   (tag
     ? resolveReactProp(reactPropsOf(tag, false) ?? new Map(), name)
     : undefined) ??
   name
 
-export const reactBareAttribute = (name, kinds) =>
-  ["any", "boolean", "other"].some((kind) => kinds.has(kind))
+export const reactBareAttribute = (name: string, kinds: Kinds) =>
+  (["any", "boolean", "other"] as const).some((kind) => kinds.has(kind))
     ? name
     : kinds.has("string")
       ? `${name}=""`
@@ -261,7 +313,7 @@ export const reactBareAttribute = (name, kinds) =>
 
 const astroFile = join(root, "src/component-examples/astro-props.ts")
 
-export const exportedTypes = (source) =>
+export const exportedTypes = (source: string) =>
   ts
     .createSourceFile("types.astro.ts", source, ts.ScriptTarget.Latest)
     .statements.flatMap((statement) =>
@@ -285,7 +337,7 @@ const astroSource = () => {
     .map((entry) => entry.name)
     .toSorted()
     .flatMap((folder) => {
-      let source
+      let source: string
       try {
         source = readFileSync(
           join(componentsDir, folder, "types.astro.ts"),
@@ -310,13 +362,27 @@ const astroSource = () => {
   ].join("\n")
 }
 
-let astro
+type TypeProgram = {
+  checker: ts.TypeChecker
+  container: ts.Type
+  location: ts.TypeAliasDeclaration
+}
+
+let astro:
+  | (TypeProgram & {
+      cache: Map<string, Map<string, PropShape> | undefined>
+    })
+  | undefined
 
 const OPEN = ts.TypeFlags.Any | ts.TypeFlags.Unknown
 
 const NONE = ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void
 
-const takes = (checker, type, flags) => {
+const takes = (
+  checker: ts.TypeChecker,
+  type: ts.Type,
+  flags: ts.TypeFlags,
+): boolean => {
   if (type.flags & (flags | OPEN)) return true
   if (type.flags & ts.TypeFlags.TypeParameter) {
     const constraint = checker.getBaseConstraintOfType(type)
@@ -328,17 +394,26 @@ const takes = (checker, type, flags) => {
   return false
 }
 
-const takesNull = (checker, type) => takes(checker, type, ts.TypeFlags.Null)
+const takesNull = (checker: ts.TypeChecker, type: ts.Type) =>
+  takes(checker, type, ts.TypeFlags.Null)
 
-const isOwnProperty = (property) =>
+const typeArguments = (checker: ts.TypeChecker, type: ts.Type) =>
+  checker.getTypeArguments(type as ts.TypeReference)
+
+const isOwnProperty = (property: ts.Symbol) =>
   !!property.declarations?.some(
     (declaration) =>
       !declaration.getSourceFile().fileName.includes("/node_modules/"),
   )
 
-const depths = new WeakMap()
+const depths = new WeakMap<ts.Type, number>()
 
-const depthOf = (checker, type, location, open = new Set()) => {
+const depthOf = (
+  checker: ts.TypeChecker,
+  type: ts.Type,
+  location: ts.Node,
+  open = new Set<ts.Type>(),
+): number => {
   if (type.flags & OPEN) return Infinity
   if (type.flags & ts.TypeFlags.TypeParameter) {
     const constraint = checker.getBaseConstraintOfType(type)
@@ -354,12 +429,13 @@ const depthOf = (checker, type, location, open = new Set()) => {
     return 0
   }
   if (type.getCallSignatures().length) return 0
-  if (depths.has(type)) return depths.get(type)
+  const known = depths.get(type)
+  if (known !== undefined) return known
   if (open.has(type)) return Infinity
   open.add(type)
   const children =
     checker.isArrayType(type) || checker.isTupleType(type)
-      ? checker.getTypeArguments(type)
+      ? typeArguments(checker, type)
       : checker
           .getPropertiesOfType(type)
           .filter(isOwnProperty)
@@ -377,8 +453,8 @@ const depthOf = (checker, type, location, open = new Set()) => {
   return depth
 }
 
-const unite = (maps) => {
-  const united = new Map()
+const unite = (maps: readonly PropTable[]) => {
+  const united: PropTable = new Map()
   for (const map of maps) {
     for (const [name, kinds] of map) {
       united.set(name, new Set([...(united.get(name) ?? []), ...kinds]))
@@ -387,7 +463,7 @@ const unite = (maps) => {
   return united
 }
 
-const objectParts = (checker, type) =>
+const objectParts = (checker: ts.TypeChecker, type: ts.Type) =>
   members(type).filter(
     (part) =>
       (part.flags & ts.TypeFlags.Object || part.isIntersection()) &&
@@ -396,7 +472,7 @@ const objectParts = (checker, type) =>
       !part.getCallSignatures().length,
   )
 
-const fieldsOf = (checker, type, location) =>
+const fieldsOf = (checker: ts.TypeChecker, type: ts.Type, location: ts.Node) =>
   unite(
     objectParts(checker, type).map(
       (part) =>
@@ -408,10 +484,10 @@ const fieldsOf = (checker, type, location) =>
     ),
   )
 
-const listOf = (checker, type, location) => {
+const listOf = (checker: ts.TypeChecker, type: ts.Type, location: ts.Node) => {
   const items = members(type)
     .filter((part) => checker.isArrayType(part))
-    .flatMap((list) => members(checker.getTypeArguments(list)[0]))
+    .flatMap((list) => members(typeArguments(checker, list)[0]))
   return {
     defined:
       items.length > 0 && !items.some((item) => takes(checker, item, NONE)),
@@ -420,33 +496,31 @@ const listOf = (checker, type, location) => {
   }
 }
 
-const unitedList = (known, list) => ({
+const unitedList = (known: ListShape, list: ListShape) => ({
   defined: known.defined && list.defined,
   fields: unite([known.fields, list.fields]),
   items: new Set([...known.items, ...list.items]),
 })
 
-const uniteLists = (maps) => {
-  const united = new Map()
+const uniteLists = (maps: readonly ReadonlyMap<string, ListShape>[]) => {
+  const united = new Map<string, ListShape>()
   for (const map of maps) {
     for (const [name, list] of map) {
-      united.set(
-        name,
-        united.has(name) ? unitedList(united.get(name), list) : list,
-      )
+      const known = united.get(name)
+      united.set(name, known ? unitedList(known, list) : list)
     }
   }
   return united
 }
 
-const listsOf = (checker, type, location) =>
+const listsOf = (checker: ts.TypeChecker, type: ts.Type, location: ts.Node) =>
   uniteLists(
     objectParts(checker, type).map(
       (part) =>
         new Map(
           checker
             .getPropertiesOfType(part)
-            .map((field) => [
+            .map((field): [string, ListShape] => [
               field.name,
               listOf(
                 checker,
@@ -459,7 +533,11 @@ const listsOf = (checker, type, location) =>
     ),
   )
 
-const shapeOf = (checker, symbol, location) => {
+const shapeOf = (
+  checker: ts.TypeChecker,
+  symbol: ts.Symbol,
+  location: ts.Node,
+) => {
   const type = checker.getTypeOfSymbolAtLocation(symbol, location)
   return {
     depth: depthOf(checker, type, location),
@@ -471,7 +549,7 @@ const shapeOf = (checker, symbol, location) => {
   }
 }
 
-const merged = (known, shape) =>
+const merged = (known: PropShape | undefined, shape: PropShape) =>
   known
     ? {
         depth: Math.max(known.depth, shape.depth),
@@ -483,14 +561,13 @@ const merged = (known, shape) =>
       }
     : shape
 
-const typeProgram = (file, source, alias) => {
+const typeProgram = (
+  file: string,
+  source: string,
+  alias: string,
+): TypeProgram => {
   const program = createProgram(new Map([[file, source]]), false)
-  const location = program
-    .getSourceFile(file)
-    .statements.find(
-      (statement) =>
-        ts.isTypeAliasDeclaration(statement) && statement.name.text === alias,
-    )
+  const location = typeAlias(program, file, alias)
   const checker = program.getTypeChecker()
   return {
     checker,
@@ -499,7 +576,7 @@ const typeProgram = (file, source, alias) => {
   }
 }
 
-export const astroPropsOf = (folder, propsType) => {
+export const astroPropsOf = (folder: string, propsType: string) => {
   astro ??= {
     cache: new Map(),
     ...typeProgram(astroFile, astroSource(), "Props"),
@@ -508,9 +585,9 @@ export const astroPropsOf = (folder, propsType) => {
   if (!astro.cache.has(key)) {
     const { checker, container, location } = astro
     const symbol = checker.getPropertyOfType(container, key)
-    let props
+    let props: Map<string, PropShape> | undefined
     if (symbol) {
-      props = new Map()
+      props = new Map<string, PropShape>()
       for (const member of members(
         checker.getTypeOfSymbolAtLocation(symbol, location),
       )) {
@@ -532,7 +609,7 @@ export const astroPropsOf = (folder, propsType) => {
 
 const shapesFile = join(root, "src/component-examples/shapes.ts")
 
-export const shapesOfSource = (source) => {
+export const shapesOfSource = (source: string) => {
   const { checker, container, location } = typeProgram(
     shapesFile,
     source,
@@ -547,37 +624,37 @@ export const shapesOfSource = (source) => {
 
 const returnsFile = join(root, "src/component-examples/helper-returns.ts")
 
-const returnsCache = new Map()
+const returnsCache = new Map<string, Map<string, PropShape>>()
 
-export const helperReturnsOf = (entries) => {
+export const helperReturnsOf = (
+  entries: readonly { file: string; name: string }[],
+) => {
   const key = JSON.stringify(entries)
-  if (!returnsCache.has(key)) {
-    const modules = [...new Set(entries.map(({ file }) => file))].toSorted()
-    const source = [
-      ...modules.map(
-        (file, index) =>
-          `import type * as m${index} from "../../packages/opui/components/${file.replace(/\.ts$/, "")}"`,
-      ),
-      "export type Returns = {",
-      ...entries.map(
-        ({ file, name }) =>
-          `  ${JSON.stringify(name)}: ReturnType<typeof m${modules.indexOf(file)}.${name}>`,
-      ),
-      "}",
-    ].join("\n")
-    const { checker, container, location } = typeProgram(
-      returnsFile,
-      source,
-      "Returns",
-    )
-    returnsCache.set(
-      key,
-      new Map(
-        checker
-          .getPropertiesOfType(container)
-          .map((symbol) => [symbol.name, shapeOf(checker, symbol, location)]),
-      ),
-    )
-  }
-  return returnsCache.get(key)
+  const known = returnsCache.get(key)
+  if (known) return known
+  const modules = [...new Set(entries.map(({ file }) => file))].toSorted()
+  const source = [
+    ...modules.map(
+      (file, index) =>
+        `import type * as m${index} from "../../packages/opui/components/${file.replace(/\.ts$/, "")}"`,
+    ),
+    "export type Returns = {",
+    ...entries.map(
+      ({ file, name }) =>
+        `  ${JSON.stringify(name)}: ReturnType<typeof m${modules.indexOf(file)}.${name}>`,
+    ),
+    "}",
+  ].join("\n")
+  const { checker, container, location } = typeProgram(
+    returnsFile,
+    source,
+    "Returns",
+  )
+  const returns = new Map(
+    checker
+      .getPropertiesOfType(container)
+      .map((symbol) => [symbol.name, shapeOf(checker, symbol, location)]),
+  )
+  returnsCache.set(key, returns)
+  return returns
 }

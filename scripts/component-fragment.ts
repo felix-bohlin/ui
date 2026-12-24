@@ -1,5 +1,5 @@
 import ts from "typescript"
-import { byName, sourceFileOf } from "./component-shared.mjs"
+import { byName, sourceFileOf } from "./component-shared.ts"
 
 export type Import = { module: string; name: string; type?: boolean }
 

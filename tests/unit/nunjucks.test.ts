@@ -3,11 +3,11 @@ import { spreadAttributes } from "astro/runtime/server/index.js"
 import nunjucks from "nunjucks"
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
 import { createRenderer } from "../../scripts/build-examples.mjs"
-import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.mjs"
-import { LIMIT } from "../../scripts/component-nunjucks-layout.mjs"
-import { readComponent } from "../../scripts/component-reader.mjs"
-import { formatCode } from "../../scripts/format.mjs"
-import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "../../scripts/html-tokens.mjs"
+import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.ts"
+import { LIMIT } from "../../scripts/component-nunjucks-layout.ts"
+import { readComponent } from "../../scripts/component-reader.ts"
+import { formatCode } from "../../scripts/format.ts"
+import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "../../scripts/html-tokens.ts"
 import {
   compileNunjucks,
   compileNunjucksComponent,
@@ -16,7 +16,7 @@ import {
   HELPERS,
   nunjucksCensus,
   nunjucksBuild,
-} from "../../scripts/component-nunjucks.mjs"
+} from "../../scripts/component-nunjucks.ts"
 import eleventy from "../../packages/opui/nunjucks/eleventy"
 import { configure } from "../../packages/opui/nunjucks/index"
 import {
@@ -875,7 +875,7 @@ describe("the emitter refuses what it can't write", () => {
       expect.objectContaining({
         code,
         message: expect.stringContaining(
-          `packages/opui/components/Tabs/Sample.astro${place && `:${place}`} uses ${what}, which scripts/component-nunjucks.mjs can't compile`,
+          `packages/opui/components/Tabs/Sample.astro${place && `:${place}`} uses ${what}, which scripts/component-nunjucks.ts can't compile`,
         ),
       }),
     )

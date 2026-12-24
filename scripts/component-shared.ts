@@ -1,15 +1,42 @@
 import { fileURLToPath } from "node:url"
+import type { Node as AstroNode } from "@astrojs/compiler/types"
 import ts from "typescript"
-import { DIAGNOSTICS } from "./component-diagnostics.mjs"
+import { DIAGNOSTICS, type RefusalCode } from "./component-diagnostics.ts"
+import type {
+  Position,
+  TreeAttribute,
+  TreeElement,
+  TreeNode,
+} from "./component-tree.ts"
+import type { MarkupNode } from "./markup-nodes.ts"
+
+export type Place = string | { column?: number; file: string; line?: number }
+
+export type Refusal = Error & {
+  code: string
+  column?: number
+  file: string
+  line?: number
+}
+
+type Declarations = {
+  derived: readonly { name: string; position?: Position }[]
+  file: string
+  props: readonly { local: string; position?: Position }[]
+}
+
+type RestReader = { props: readonly { prop: string }[]; rest?: string }
 
 export const root = fileURLToPath(new URL("..", import.meta.url))
 
 export const SOLID_PRAGMA = "/** @jsxImportSource @solidjs/web */"
 
-export const at = (file, position) =>
+export const folderOf = (file: string) => file.split("/").at(-2) ?? ""
+
+export const at = (file: string, position: Position | undefined) =>
   position ? { column: position.column, file, line: position.line } : file
 
-export const declarationAt = (component, name) =>
+export const declarationAt = (component: Declarations, name: string) =>
   at(
     component.file,
     [
@@ -21,14 +48,17 @@ export const declarationAt = (component, name) =>
     ].find((entry) => entry.name === name)?.position,
   )
 
-export const aliasedName = (component, source) => {
+export const aliasedName = (
+  component: { idBases?: readonly (readonly [string, string])[] },
+  source: string,
+) => {
   const text = source.trim()
   return (
     component.idBases?.find(([factory]) => text === `${factory}()`)?.[1] ?? text
   )
 }
 
-export const positionOf = (node) => {
+export const positionOf = (node: ts.Node) => {
   const sourceFile = node.getSourceFile()
   const { character, line } = sourceFile.getLineAndCharacterOfPosition(
     node.getStart(sourceFile),
@@ -36,69 +66,110 @@ export const positionOf = (node) => {
   return { column: character + 1, line: line + 1 }
 }
 
+export const isRefusal = (error: unknown): error is Refusal =>
+  error instanceof Error && "code" in error && !!error.code
+
 export const unsupported = (
-  code,
-  where,
-  what,
-  hint,
-  compiler = "scripts/build-components.mjs",
-) => {
+  code: RefusalCode,
+  where: Place,
+  what: string,
+  hint?: string,
+  compiler = "scripts/build-components.ts",
+): Refusal => {
   if (!(code in DIAGNOSTICS)) {
     throw new Error(
-      `unsupported() takes a code from scripts/component-diagnostics.mjs, not ${code}`,
+      `unsupported() takes a code from scripts/component-diagnostics.ts, not ${code}`,
     )
   }
   const { column, file, line } =
-    typeof where === "string" ? { file: where } : where
+    typeof where === "string"
+      ? { column: undefined, file: where, line: undefined }
+      : where
   const place = line === undefined ? file : `${file}:${line}:${column}`
   return Object.assign(
     new Error(
-      `${place} uses ${what}, which ${compiler} can't compile: ${hint ?? "support the construct in scripts/build-components.mjs, or list the file in scripts/hand-written-components.json with the reason"} [${code}]`,
+      `${place} uses ${what}, which ${compiler} can't compile: ${hint ?? "support the construct in scripts/build-components.ts, or list the file in scripts/hand-written-components.json with the reason"} [${code}]`,
     ),
     { code, file, ...(line !== undefined && { column, line }) },
   )
 }
 
-export const sourceFileOf = (code, name = "frontmatter.ts") =>
+export const sourceFileOf = (code: string, name = "frontmatter.ts") =>
   ts.createSourceFile(name, code, ts.ScriptTarget.Latest, true)
+
+export const expressionIn = (sourceFile: ts.SourceFile) => {
+  const [statement] = sourceFile.statements
+  return statement && ts.isExpressionStatement(statement)
+    ? statement.expression
+    : undefined
+}
+
+export const parenthesized = (code: string, name: string) =>
+  unwrap(expressionIn(sourceFileOf(`(${code})`, name))!)
 
 export const printer = ts.createPrinter({ removeComments: false })
 
-export const unwrap = (node, { casts = false } = {}) => {
+export const unwrap = <Node extends ts.Node>(
+  node: Node,
+  { casts = false } = {},
+) => {
+  let inner: Node | ts.Expression = node
   while (
-    ts.isParenthesizedExpression(node) ||
-    (casts && (ts.isAsExpression(node) || ts.isSatisfiesExpression(node)))
+    ts.isParenthesizedExpression(inner) ||
+    (casts && (ts.isAsExpression(inner) || ts.isSatisfiesExpression(inner)))
   ) {
-    node = node.expression
+    inner = inner.expression
   }
-  return node
+  return inner
 }
 
-export const capitalize = (name) => `${name[0].toUpperCase()}${name.slice(1)}`
+export const capitalize = (name: string) =>
+  `${name[0].toUpperCase()}${name.slice(1)}`
 
-export const containsKind = (node, test) =>
+export const containsKind = (
+  node: ts.Node,
+  test: (node: ts.Node) => boolean,
+): boolean =>
   test(node) ||
   ts.forEachChild(node, (child) => containsKind(child, test)) === true
 
-export const isBlank = (node) => node.type === "text" && !node.value.trim()
+export const isBlank = (node: AstroNode | MarkupNode) =>
+  node.type === "text" && !node.value.trim()
 
 export const PRESERVED_TAGS = new Set(["pre", "textarea"])
 
-export const elementsIn = (nodes) =>
-  nodes.flatMap((node) => {
-    if (node.type === "element") return [node, ...elementsIn(node.children)]
-    if (node.type === "each") return elementsIn(node.children)
-    if (node.type === "if") {
-      return [
-        ...elementsIn(node.consequent),
-        ...elementsIn(node.alternate ?? []),
-      ]
-    }
-    if (node.type === "slot") return elementsIn(node.fallback)
-    return []
-  })
+export const childLists = <Facts>(node: TreeNode<Facts>) => {
+  if (node.type === "if") return [node.consequent, node.alternate ?? []]
+  if (node.type === "slot") return [node.fallback]
+  return node.type === "each" || node.type === "element" ? [node.children] : []
+}
 
-export const spreads = (node, code) =>
+export const elementsIn = <Facts>(
+  nodes: readonly TreeNode<Facts>[],
+): TreeElement<Facts>[] =>
+  nodes.flatMap((node) => [
+    ...(node.type === "element" ? [node] : []),
+    ...childLists(node).flatMap((children) => elementsIn(children)),
+  ])
+
+export const LOGICAL_OPERATORS: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.AmpersandAmpersandToken,
+  ts.SyntaxKind.BarBarToken,
+  ts.SyntaxKind.QuestionQuestionToken,
+])
+
+export const staticAttribute = (
+  node: Pick<TreeElement, "attributes">,
+  name: string,
+) =>
+  node.attributes
+    .filter((item) => item.kind === "static")
+    .find((item) => item.name === name)?.value
+
+export const spreads = (
+  node: Pick<TreeElement, "attributes">,
+  code: string | undefined,
+) =>
   node.attributes.some(
     (item) =>
       item.kind === "spread" &&
@@ -106,7 +177,12 @@ export const spreads = (node, code) =>
       item.condition === undefined,
   )
 
-export const filtersRest = (node, item, component, propOf = (name) => name) => {
+export const filtersRest = (
+  node: TreeElement,
+  item: TreeAttribute,
+  component: RestReader,
+  propOf = (name: string) => name,
+) => {
   if (
     node.component ||
     item.kind !== "spread" ||
@@ -127,13 +203,17 @@ export const filtersRest = (node, item, component, propOf = (name) => name) => {
     )
 }
 
-export const filtersSpread = (node, item, component) =>
+export const filtersSpread = (
+  node: TreeElement,
+  item: TreeAttribute,
+  component: RestReader,
+) =>
   item.kind === "spread" &&
   (item.code === component.rest
     ? filtersRest(node, item, component)
     : item.defined === true)
 
-const slotChecked = (node) => {
+const slotChecked = (node: ts.Node) => {
   const callee = ts.isCallExpression(node) && node.expression
   const owner =
     callee && ts.isPropertyAccessExpression(callee) && callee.expression
@@ -149,11 +229,11 @@ const slotChecked = (node) => {
     : undefined
 }
 
-export const scanCode = (code) => {
+export const scanCode = (code: string) => {
   const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
-  const names = new Map()
-  const slots = []
-  const visit = (node) => {
+  const names = new Map<string, number>()
+  const slots: string[] = []
+  const visit = (node: ts.Node) => {
     if (
       ts.isIdentifier(node) &&
       !(
@@ -168,14 +248,15 @@ export const scanCode = (code) => {
     ts.forEachChild(node, visit)
   }
   visit(sourceFile)
-  return { expression: sourceFile.statements[0]?.expression, names, slots }
+  return { expression: expressionIn(sourceFile), names, slots }
 }
 
-export const identifierCounts = (code) => scanCode(code).names
+export const identifierCounts = (code: string) => scanCode(code).names
 
-export const identifiersIn = (code) => new Set(identifierCounts(code).keys())
+export const identifiersIn = (code: string) =>
+  new Set(identifierCounts(code).keys())
 
-export const itemBinding = (text) => {
+export const itemBinding = (text: string) => {
   const [statement] = sourceFileOf(`(${text}) => 0`, "item.ts").statements
   const arrow =
     statement && ts.isExpressionStatement(statement)
@@ -186,8 +267,8 @@ export const itemBinding = (text) => {
   if (!name) return undefined
   if (ts.isIdentifier(name)) return { fields: [], name: name.text }
   if (!ts.isObjectBindingPattern(name)) return undefined
-  const fields = []
-  let rest
+  const fields: { key: string; local: string }[] = []
+  let rest: string | undefined
   for (const element of name.elements) {
     const key = element.propertyName ?? element.name
     if (
@@ -203,17 +284,22 @@ export const itemBinding = (text) => {
   return { fields, rest }
 }
 
-const typeNodeOf = (type) =>
-  sourceFileOf(`type T = ${type}`, "type.ts").statements[0].type
+const typeNodeOf = (type: string) => {
+  const [statement] = sourceFileOf(`type T = ${type}`, "type.ts").statements
+  if (!ts.isTypeAliasDeclaration(statement)) {
+    throw new Error(`${type} is not a type`)
+  }
+  return statement.type
+}
 
-export const unionMembers = (type) => {
+export const unionMembers = (type: string) => {
   const node = typeNodeOf(type)
   return (ts.isUnionTypeNode(node) ? node.types : [node]).map((member) =>
     member.getText(),
   )
 }
 
-export const isArrayType = (member) => {
+export const isArrayType = (member: string) => {
   const node = typeNodeOf(member)
   return (
     ts.isArrayTypeNode(node) ||
@@ -222,14 +308,15 @@ export const isArrayType = (member) => {
   )
 }
 
-export const byName = (a, b) => a.localeCompare(b, "en")
+export const byName = (a: string, b: string) => a.localeCompare(b, "en")
 
-export const isIdentifierName = (name) => /^[A-Za-z_$][\w$]*$/.test(name)
+export const isIdentifierName = (name: string) =>
+  /^[A-Za-z_$][\w$]*$/.test(name)
 
-export const propKey = (prop) =>
+export const propKey = (prop: string) =>
   isIdentifierName(prop) ? prop : JSON.stringify(prop)
 
-const isClassText = (node) =>
+const isClassText = (node: ts.Node): boolean =>
   ts.isParenthesizedExpression(node)
     ? isClassText(node.expression)
     : ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)
@@ -242,7 +329,7 @@ const isClassText = (node) =>
           isClassText(node.whenTrue) &&
           isClassText(node.whenFalse)
 
-const givesClass = (node) =>
+const givesClass = (node: ts.Expression): boolean =>
   isClassText(node) ||
   (ts.isParenthesizedExpression(node)
     ? givesClass(node.expression)
@@ -250,16 +337,15 @@ const givesClass = (node) =>
       ? givesClass(node.whenTrue) && givesClass(node.whenFalse)
       : ts.isArrayLiteralExpression(node) && node.elements.some(givesClass))
 
-const classNode = (code) =>
-  ts.createSourceFile("class.ts", `(${code})`, ts.ScriptTarget.Latest, true)
-    .statements[0]?.expression
+const classNode = (code: string) =>
+  expressionIn(sourceFileOf(`(${code})`, "class.ts"))
 
-export const classMayBeEmpty = (code) => {
+export const classMayBeEmpty = (code: string) => {
   const node = classNode(code)
   return !node || !givesClass(node)
 }
 
-export const classText = (code) => {
+export const classText = (code: string) => {
   const parsed = classNode(code)
   const node = parsed && unwrap(parsed)
   const only =
@@ -269,13 +355,13 @@ export const classText = (code) => {
   return only && isClassText(only) ? unwrap(only).getText() : undefined
 }
 
-export const withoutClassEntry = (code, name) => {
+export const withoutClassEntry = (code: string, name: string) => {
   const [statement] = sourceFileOf(`(${code})`, "class.ts").statements
   const node =
     statement && ts.isExpressionStatement(statement)
       ? unwrap(statement.expression)
       : undefined
-  const isName = (entry) => {
+  const isName = (entry: ts.Expression) => {
     const value = unwrap(entry)
     return ts.isIdentifier(value) && value.text === name
   }
@@ -292,7 +378,7 @@ export const withoutClassEntry = (code, name) => {
   }
 }
 
-export const staticClass = (code) => {
+export const staticClass = (code: string) => {
   const node = classNode(code)
   const list = node && unwrap(node)
   const only =
@@ -305,7 +391,7 @@ export const staticClass = (code) => {
     : undefined
 }
 
-export const onlyClass = (code, { object = false } = {}) => {
+export const onlyClass = (code: string, { object = false } = {}) => {
   const [statement] = sourceFileOf(`(${code})`, "class.ts").statements
   const list =
     statement && ts.isExpressionStatement(statement)

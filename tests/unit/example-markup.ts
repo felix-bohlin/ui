@@ -1,8 +1,8 @@
 import { parse } from "@astrojs/compiler"
 import type { AttributeNode, Node } from "@astrojs/compiler/types"
 import ts from "typescript"
-import { unwrap } from "../../scripts/component-shared.mjs"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+import { unwrap } from "../../scripts/component-shared.ts"
+import { parseHtml } from "../../scripts/html-tokens.ts"
 
 type HtmlNode = ReturnType<typeof parseHtml>[number]
 

@@ -12,7 +12,12 @@ import { fileURLToPath } from "node:url"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 
-export const GENERATORS = ["build-components", "build-examples"]
+export const GENERATOR_SCRIPTS = {
+  "build-components": "scripts/build-components.ts",
+  "build-examples": "scripts/build-examples.mjs",
+}
+
+export const GENERATORS = Object.keys(GENERATOR_SCRIPTS)
 
 export const DRIVER = "node scripts/merge-generated.mjs %O %A %B %P"
 
@@ -97,9 +102,9 @@ export const commandsFor = (files, generatorOf) =>
   })
 
 export const classifier = async (cwd = root) => {
-  const components = await import("./build-components.mjs")
+  const components = await import("./build-components.ts")
   const examples = await import("./example-targets.mjs")
-  const { load, workingTree } = await import("./ledgers.mjs")
+  const { load, workingTree } = await import("./ledgers.ts")
   const exists = (path) => existsSync(join(cwd, path))
   const handWritten = load(
     "scripts/hand-written-components.json",
@@ -133,7 +138,7 @@ export const attributeProblems = (attributes, generatorOf, handWritten) =>
 const runScript =
   (cwd) =>
   ([name, ...args]) =>
-    spawnSync(process.execPath, [join(cwd, `scripts/${name}.mjs`), ...args], {
+    spawnSync(process.execPath, [join(cwd, GENERATOR_SCRIPTS[name]), ...args], {
       cwd,
       stdio: "inherit",
     }).status

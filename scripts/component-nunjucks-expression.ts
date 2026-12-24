@@ -1,9 +1,38 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { inResult, keyOf } from "./component-nunjucks-facts.mjs"
-import { sourceFileOf, unsupported, unwrap } from "./component-shared.mjs"
+import { inResult, keyOf } from "./component-nunjucks-facts.ts"
+import {
+  parenthesized,
+  type Place,
+  sourceFileOf,
+  unsupported,
+  unwrap,
+} from "./component-shared.ts"
 
-export const COMPILER = "scripts/component-nunjucks.mjs"
+type KindTable = ReadonlyMap<string, ReadonlySet<string> | undefined>
+
+export type Translated = { level: number; string?: string; text: string }
+
+export type ExpressionScope = {
+  facts?: ReadonlySet<string>
+  file: Place
+  guarded?: ReadonlyMap<string, string>
+  helpers?: ReadonlySet<string>
+  idBases?: ReadonlySet<string>
+  idPrefixes?: ReadonlySet<string>
+  imports?: ReadonlySet<string>
+  keepsNone?: ReadonlySet<string>
+  kinds?: KindTable
+  locals?: ReadonlySet<string>
+  members?: ReadonlyMap<string, KindTable>
+  nonNull?: ReadonlySet<string>
+  props?: ReadonlyMap<string, string>
+  quote?: string
+  renames?: ReadonlyMap<string, Translated>
+  undefinedAs?: "none"
+}
+
+export const COMPILER = "scripts/component-nunjucks.ts"
 
 export const KEYWORDS = new Set([
   "False",
@@ -34,7 +63,10 @@ export const LEVEL = {
   primary: 17,
 }
 
-const ARITHMETIC = new Map([
+const ARITHMETIC = new Map<
+  ts.SyntaxKind,
+  readonly [symbol: string, level: number]
+>([
   [ts.SyntaxKind.AsteriskToken, ["*", 11]],
   [ts.SyntaxKind.MinusToken, ["-", 10]],
   [ts.SyntaxKind.PercentToken, ["%", 14]],
@@ -42,7 +74,7 @@ const ARITHMETIC = new Map([
   [ts.SyntaxKind.SlashToken, ["/", 12]],
 ])
 
-const COMPARISONS = new Map([
+const COMPARISONS = new Map<ts.SyntaxKind, string>([
   [ts.SyntaxKind.EqualsEqualsEqualsToken, "==="],
   [ts.SyntaxKind.EqualsEqualsToken, "=="],
   [ts.SyntaxKind.ExclamationEqualsEqualsToken, "!=="],
@@ -62,7 +94,7 @@ const IDENTIFIER = /^[A-Za-z_][\w]*$/
 
 const ID_FACTORY = "createIds"
 
-export const nunjucksString = (value, quote = '"') => {
+export const nunjucksString = (value: string, quote = '"') => {
   const mark = quote === "'" && !value.includes("'") ? "'" : '"'
   const escaped = value.replace(
     mark === "'" ? /[\\\n\r\t]/g : /[\\"\n\r\t]/g,
@@ -80,27 +112,32 @@ export const nunjucksString = (value, quote = '"') => {
 
 const TEMPLATE_START = /\{(?=[{%#])/g
 
-export const nunjucksText = (value) =>
+export const nunjucksText = (value: string) =>
   value.replace(TEMPLATE_START, '{{ "{" }}')
 
-const isName = (name) => IDENTIFIER.test(name) && !KEYWORDS.has(name)
+const isName = (name: string) => IDENTIFIER.test(name) && !KEYWORDS.has(name)
 
-export const nunjucksName = (name) =>
+export const nunjucksName = (name: string) =>
   isName(name) ? `.${name}` : `[${nunjucksString(name)}]`
 
-export const nunjucksKey = (name) =>
+export const nunjucksKey = (name: string) =>
   isName(name) ? name : nunjucksString(name)
 
-export const at = ({ level, text }, min) => (level >= min ? text : `(${text})`)
+export const at = (
+  { level, text }: Pick<Translated, "level" | "text">,
+  min: number,
+) => (level >= min ? text : `(${text})`)
 
-export const dict = (entries) =>
+export const dict = (
+  entries: readonly (readonly [key: string, value: string])[],
+) =>
   entries.length
     ? `{ ${entries.map(([key, value]) => `${nunjucksKey(key)}: ${value}`).join(", ")} }`
     : "{}"
 
-const kindOf = (node) => ts.SyntaxKind[node.kind]
+const kindOf = (node: ts.Node) => ts.SyntaxKind[node.kind]
 
-const isChain = (node) => {
+const isChain = (node: ts.Node): boolean => {
   const inner = unwrap(node)
   if (ts.isIdentifier(inner)) return true
   if (ts.isPropertyAccessExpression(inner)) return isChain(inner.expression)
@@ -114,17 +151,17 @@ const isChain = (node) => {
   return false
 }
 
-const isUndefined = (node, scope) =>
+const isUndefined = (node: ts.Node, scope: ExpressionScope) =>
   ts.isIdentifier(node) &&
   node.text === "undefined" &&
   !scope.locals?.has("undefined")
 
-const isNull = (node) => node.kind === ts.SyntaxKind.NullKeyword
+const isNull = (node: ts.Node) => node.kind === ts.SyntaxKind.NullKeyword
 
-const isAstroLocals = (node, sourceFile) =>
+const isAstroLocals = (node: ts.Node, sourceFile: ts.SourceFile) =>
   unwrap(node).getText(sourceFile) === "Astro.locals"
 
-const slotHas = (node, sourceFile) =>
+const slotHas = (node: ts.CallExpression, sourceFile: ts.SourceFile) =>
   ts.isCallExpression(node) &&
   node.expression.getText(sourceFile) === "Astro.slots.has" &&
   node.arguments.length === 1 &&
@@ -132,7 +169,7 @@ const slotHas = (node, sourceFile) =>
     ? node.arguments[0].text
     : undefined
 
-const idCall = (node) => {
+const idCall = (node: ts.CallExpression) => {
   const factory = unwrap(node.expression)
   if (
     !ts.isCallExpression(factory) ||
@@ -145,15 +182,15 @@ const idCall = (node) => {
   return { id, part: node.arguments[0], prefix }
 }
 
-export const slotRead = (name) =>
+export const slotRead = (name: string) =>
   name === "default" ? "caller" : `props.slots${nunjucksName(slotProp(name))}`
 
-export const slotPresent = (name) =>
+export const slotPresent = (name: string): Translated =>
   name === "default"
     ? { level: LEVEL.is, text: "caller is defined" }
     : { level: LEVEL.filter, text: `${slotRead(name)} | opuiTrim` }
 
-const parse = (code, file) => {
+const parse = (code: string, file: Place) => {
   const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
   const statement = sourceFile.statements[0]
   if (!statement || !ts.isExpressionStatement(statement)) {
@@ -168,21 +205,25 @@ const parse = (code, file) => {
   return { node: statement.expression, sourceFile }
 }
 
-export const nunjucksValue = (code, scope) => {
+export const nunjucksValue = (code: string, scope: ExpressionScope) => {
   const { node, sourceFile } = parse(code, scope.file)
   return translate(node, scope, sourceFile)
 }
 
-export const nunjucksExpression = (code, scope) =>
+export const nunjucksExpression = (code: string, scope: ExpressionScope) =>
   nunjucksValue(code, scope).text
 
-const translate = (root, scope, sourceFile) => {
+const translate = (
+  root: ts.Node,
+  scope: ExpressionScope,
+  sourceFile: ts.SourceFile,
+): Translated => {
   let calls = 0
-  const invoked = (text) => {
+  const invoked = (text: string) => {
     calls += 1
     return { level: LEVEL.primary, text }
   }
-  const refuse = (node, what) =>
+  const refuse = (node: ts.Node, what?: string) =>
     unsupported(
       "BC701",
       scope.file,
@@ -190,23 +231,31 @@ const translate = (root, scope, sourceFile) => {
       "move the logic into a helper in packages/opui/components/ and call it",
       COMPILER,
     )
-  const primary = (text) => ({ level: LEVEL.primary, text })
-  const string = (raw) => ({
+  const primary = (text: string): Translated => ({
+    level: LEVEL.primary,
+    text,
+  })
+  const string = (raw: string) => ({
     level: LEVEL.primary,
     string: raw,
     text: nunjucksString(raw, scope.quote),
   })
-  const binary = (left, operator, right, level) => ({
+  const binary = (
+    left: Translated,
+    operator: string,
+    right: Translated,
+    level: number,
+  ) => ({
     level,
     text: `${at(left, level)} ${operator} ${at(right, level + 1)}`,
   })
-  const identifier = (node) => {
+  const identifier = (node: ts.Identifier) => {
     const name = node.text
-    if (scope.renames?.has(name)) return scope.renames.get(name)
+    const renamed = scope.renames?.get(name)
+    if (renamed) return renamed
     if (scope.locals?.has(name)) return primary(name)
-    if (scope.props?.has(name)) {
-      return primary(`props${nunjucksName(scope.props.get(name))}`)
-    }
+    const prop = scope.props?.get(name)
+    if (prop !== undefined) return primary(`props${nunjucksName(prop)}`)
     if (name === "undefined") {
       return primary(
         scope.undefinedAs === "none" && inResult(node) ? "none" : "undefined",
@@ -218,14 +267,14 @@ const translate = (root, scope, sourceFile) => {
         "BC702",
         scope.file,
         `the helper ${name}`,
-        "export it from a module in packages/opui/components/ that scripts/component-nunjucks.mjs finds",
+        "export it from a module in packages/opui/components/ that scripts/component-nunjucks.ts finds",
         COMPILER,
       )
     }
     throw refuse(node, `the global ${name}`)
   }
   const KINDS = { number: new Set(["number"]), string: new Set(["string"]) }
-  const kindsOf = (node) => {
+  const kindsOf = (node: ts.Node) => {
     const inner = unwrap(node)
     if (
       ts.isStringLiteral(inner) ||
@@ -243,24 +292,20 @@ const translate = (root, scope, sourceFile) => {
       return KINDS.number
     }
     if (ts.isIdentifier(inner)) return scope.kinds?.get(inner.text)
-    if (
-      ts.isPropertyAccessExpression(inner) &&
-      ts.isIdentifier(unwrap(inner.expression))
-    ) {
-      return scope.members
-        ?.get(unwrap(inner.expression).text)
-        ?.get(inner.name.text)
-    }
-    return undefined
+    if (!ts.isPropertyAccessExpression(inner)) return undefined
+    const owner = unwrap(inner.expression)
+    return ts.isIdentifier(owner)
+      ? scope.members?.get(owner.text)?.get(inner.name.text)
+      : undefined
   }
-  const alike = (left, right) =>
+  const alike = (left: ts.Expression, right: ts.Expression) =>
     Object.keys(KINDS).some((kind) =>
       [left, right].every((side) => {
         const kinds = kindsOf(side)
         return !!kinds?.size && [...kinds].every((item) => item === kind)
       }),
     ) && [left, right].some((side) => isNonNull(side.getText(), scope))
-  const comparison = (node, operator) => {
+  const comparison = (node: ts.BinaryExpression, operator: string) => {
     const [subject, other] = isUndefined(node.right, scope)
       ? [node.left, node.right]
       : [node.right, node.left]
@@ -285,7 +330,7 @@ const translate = (root, scope, sourceFile) => {
       text: `${at(visit(node.left), LEVEL.concat)} ${loose ? LOOSE.get(operator) : operator} ${at(visit(node.right), LEVEL.concat)}`,
     }
   }
-  const call = (node) => {
+  const call = (node: ts.CallExpression): Translated => {
     if (node.questionDotToken) throw refuse(node, "an optional call")
     if (node.arguments.some((argument) => ts.isSpreadElement(argument))) {
       throw refuse(node, "a spread argument")
@@ -334,8 +379,8 @@ const translate = (root, scope, sourceFile) => {
     }
     throw refuse(node, "a call of a computed function")
   }
-  const concat = (parts) => {
-    const merged = parts.reduce((list, part) => {
+  const concat = (parts: readonly Translated[]): Translated => {
+    const merged = parts.reduce<Translated[]>((list, part) => {
       const last = list.at(-1)
       return last?.string !== undefined && part.string !== undefined
         ? [...list.slice(0, -1), string(`${last.string}${part.string}`)]
@@ -353,7 +398,7 @@ const translate = (root, scope, sourceFile) => {
         .join(" ~ "),
     }
   }
-  const literal = (node) => {
+  const literal = (node: ts.LiteralExpression) => {
     if (ts.isNumericLiteral(node)) {
       if (!/^\d+(\.\d+)?$/.test(node.getText(sourceFile))) {
         throw refuse(node, "a number Nunjucks can't read")
@@ -362,7 +407,7 @@ const translate = (root, scope, sourceFile) => {
     }
     return string(node.text)
   }
-  const template = (node) => {
+  const template = (node: ts.TemplateExpression) => {
     const head = node.head.text
     const [span] = node.templateSpans
     if (
@@ -383,9 +428,9 @@ const translate = (root, scope, sourceFile) => {
       ]),
     ])
   }
-  const object = (node) => {
-    const parts = []
-    let entries = []
+  const object = (node: ts.ObjectLiteralExpression) => {
+    const parts: string[] = []
+    let entries: [key: string, value: string][] = []
     const flush = () => {
       if (entries.length) parts.push(dict(entries))
       entries = []
@@ -422,7 +467,7 @@ const translate = (root, scope, sourceFile) => {
         : `opui.merge(${parts.join(", ")})`,
     )
   }
-  const array = (node) =>
+  const array = (node: ts.ArrayLiteralExpression) =>
     primary(
       `[${node.elements
         .map((element) => {
@@ -434,7 +479,7 @@ const translate = (root, scope, sourceFile) => {
         })
         .join(", ")}]`,
     )
-  const binaryExpression = (node) => {
+  const binaryExpression = (node: ts.BinaryExpression): Translated => {
     const operator = node.operatorToken.kind
     if (operator === ts.SyntaxKind.AmpersandAmpersandToken) {
       return binary(visit(node.left), "and", visit(node.right), LEVEL.and)
@@ -477,7 +522,7 @@ const translate = (root, scope, sourceFile) => {
     }
     throw refuse(node, `the operator ${node.operatorToken.getText(sourceFile)}`)
   }
-  const visit = (node) => {
+  const visit = (node: ts.Node): Translated => {
     if (
       ts.isAsExpression(node) ||
       ts.isNonNullExpression(node) ||
@@ -554,10 +599,10 @@ const translate = (root, scope, sourceFile) => {
   return visit(root)
 }
 
-export const nunjucksStatement = (code, scope) => {
+export const nunjucksStatement = (code: string, scope: ExpressionScope) => {
   const sourceFile = sourceFileOf(code, "statement.ts")
   const [statement] = sourceFile.statements
-  const calls = (node) => {
+  const calls = (node: ts.Statement) => {
     const statements = ts.isBlock(node) ? node.statements : [node]
     return statements.map((item) => {
       if (
@@ -585,9 +630,8 @@ export const nunjucksStatement = (code, scope) => {
   return calls(statement).join("")
 }
 
-export const isNonNull = (code, scope) => {
-  const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
-  const check = (node) => {
+export const isNonNull = (code: string, scope: ExpressionScope) => {
+  const check = (node: ts.Node): boolean => {
     const inner = unwrap(node)
     if (
       ts.isStringLiteral(inner) ||
@@ -604,10 +648,10 @@ export const isNonNull = (code, scope) => {
       return true
     }
     if (ts.isIdentifier(inner)) {
+      const guard = scope.guarded?.get(inner.text)
       return (
         !!scope.nonNull?.has(inner.text) ||
-        (!!scope.guarded?.has(inner.text) &&
-          !!scope.facts?.has(scope.guarded.get(inner.text)))
+        (guard !== undefined && !!scope.facts?.has(guard))
       )
     }
     if (ts.isConditionalExpression(inner)) {
@@ -635,5 +679,5 @@ export const isNonNull = (code, scope) => {
     }
     return false
   }
-  return check(sourceFile.statements[0].expression)
+  return check(parenthesized(code, "expression.ts"))
 }

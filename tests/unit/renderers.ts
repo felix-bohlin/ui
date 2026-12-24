@@ -5,10 +5,15 @@ import { createElement, type ComponentType, type ReactNode } from "react"
 import { renderToString as renderReact } from "react-dom/server"
 import { createRawSnippet, type Component as SvelteComponent } from "svelte"
 import { render as renderSvelte } from "svelte/server"
-import { createSSRApp, h, type Component as VueComponent } from "vue"
+import {
+  createSSRApp,
+  h,
+  type VNodeArrayChildren,
+  type Component as VueComponent,
+} from "vue"
 import { renderToString as renderVue } from "vue/server-renderer"
-import { REACT_ATTRIBUTE_NAMES } from "../../scripts/example-react-props.mjs"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+import { REACT_ATTRIBUTE_NAMES } from "../../scripts/example-react-props.ts"
+import { parseHtml } from "../../scripts/html-tokens.ts"
 import { slotProp } from "../../src/component-api/frameworks"
 import { configure } from "../../packages/opui/nunjucks/index"
 import { renderSolid as renderSolidRoot } from "../../src/components/Example/render-solid"
@@ -82,7 +87,7 @@ const reactAttributes = (node: Node & { type: "element" }) =>
   )
 
 const reactTree = (nodes: Node[]): ReactNode[] =>
-  nodes.flatMap((node, index) =>
+  nodes.flatMap((node, index): ReactNode[] =>
     node.type === "text"
       ? [node.value]
       : node.type === "element"
@@ -96,8 +101,8 @@ const reactTree = (nodes: Node[]): ReactNode[] =>
         : [],
   )
 
-const vueTree = (nodes: Node[]): unknown[] =>
-  nodes.flatMap((node) =>
+const vueTree = (nodes: Node[]): VNodeArrayChildren =>
+  nodes.flatMap((node): VNodeArrayChildren =>
     node.type === "text"
       ? [node.value]
       : node.type === "element"

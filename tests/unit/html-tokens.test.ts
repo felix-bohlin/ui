@@ -1,6 +1,19 @@
 import { globSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
-import { parseHtml, serialize } from "../../scripts/html-tokens.mjs"
+import {
+  type HtmlElement,
+  parseHtml,
+  serialize,
+} from "../../scripts/html-tokens.ts"
+
+type Parsed = {
+  attrs: HtmlElement["attrs"]
+  children: Parsed[]
+  tag: string
+  value: string
+}
+
+const parsed = (source: string) => parseHtml(source) as unknown as Parsed[]
 
 const htmlFiles = globSync("src/component-examples/**/*.html").toSorted()
 
@@ -15,7 +28,7 @@ describe("parseHtml", () => {
   })
 
   test("keeps the button, selectedcontent and div inside a select", () => {
-    const [select] = parseHtml(
+    const [select] = parsed(
       '<select><button><selectedcontent></selectedcontent></button><div class="ui-list"><option>a</option></div></select>',
     )
     expect(select.children.map(({ tag }: { tag: string }) => tag)).toEqual([
@@ -27,7 +40,7 @@ describe("parseHtml", () => {
 
   test("decodes text and attribute values and keeps the source", () => {
     const source = '<p title="a &amp; b">Tom &amp; Jerry&nbsp;</p>'
-    const [p] = parseHtml(source)
+    const [p] = parsed(source)
     expect(p.attrs).toEqual([
       { name: "title", raw: 'title="a &amp; b"', value: "a & b" },
     ])
@@ -39,7 +52,7 @@ describe("parseHtml", () => {
   })
 
   test("drops the first newline of pre and textarea from the value only", () => {
-    const [pre, , textarea] = parseHtml(
+    const [pre, , textarea] = parsed(
       "<pre>\nline</pre>\n<textarea>\n<b>x</b></textarea>",
     )
     expect(pre.children[0]).toMatchObject({ raw: "\nline", value: "line" })
@@ -49,7 +62,7 @@ describe("parseHtml", () => {
   })
 
   test("reads script and style as text", () => {
-    const [script, style] = parseHtml(
+    const [script, style] = parsed(
       '<script>if (a < b) document.write("</p>")</script><style>a > b {}</style>',
     )
     expect(script.children[0].value).toBe('if (a < b) document.write("</p>")')
@@ -57,7 +70,7 @@ describe("parseHtml", () => {
   })
 
   test("follows SVG names and HTML inside foreignObject", () => {
-    const [svg] = parseHtml(
+    const [svg] = parsed(
       '<svg viewBox="0 0 1 1"><foreignObject><p>a</p></foreignObject><path d=""/><text><![CDATA[x<y]]></text></svg>',
     )
     expect(svg.attrs[0].name).toBe("viewBox")
@@ -67,6 +80,12 @@ describe("parseHtml", () => {
       "text",
     ])
     expect(svg.children[2].children[0].value).toBe("x<y")
+  })
+
+  test("reads a <template> inside an SVG as an element with children", () => {
+    const [svg] = parsed("<svg><template><path></path></template></svg>")
+    expect(svg.children[0].tag).toBe("template")
+    expect(svg.children[0].children[0].tag).toBe("path")
   })
 
   test("keeps comments, including the <!> Svelte writes", () => {

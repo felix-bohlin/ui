@@ -1,5 +1,5 @@
 import { exampleIdBase } from "../src/utils/id.ts"
-import { parseHtml } from "./html-tokens.mjs"
+import { parseHtml } from "./html-tokens.ts"
 
 export const ID_PLACEHOLDER = "opui-example-id-"
 

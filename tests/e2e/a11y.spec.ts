@@ -11,7 +11,7 @@ import {
   settle,
   stubExternalHosts,
 } from "./fixtures"
-import { stale } from "../../scripts/ledgers.mjs"
+import { stale } from "../../scripts/ledgers.ts"
 
 const KNOWN_VIOLATIONS_FILE = new URL(
   "./a11y-known-violations.json",

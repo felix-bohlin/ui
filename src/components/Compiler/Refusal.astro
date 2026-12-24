@@ -1,8 +1,5 @@
 ---
-import {
-  DIAGNOSTICS,
-  explain,
-} from "../../../scripts/component-diagnostics.mjs"
+import { DIAGNOSTICS, explain } from "../../../scripts/component-diagnostics.ts"
 import Code from "../Code.astro"
 import { compiler } from "./compiler"
 
@@ -10,7 +7,7 @@ type Props = { code: keyof typeof DIAGNOSTICS }
 
 const { code } = Astro.props
 const diagnostic = DIAGNOSTICS[code]
-if (!("sample" in diagnostic)) {
+if (!diagnostic.sample) {
   throw new Error(`Refusal.astro: ${code} has no sample to compile`)
 }
 const { refusalsOf } = await compiler()

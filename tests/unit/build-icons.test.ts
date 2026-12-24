@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from "node:fs"
 import { basename } from "node:path"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+import { type HtmlNode, parseHtml } from "../../scripts/html-tokens.ts"
 import { describe, expect, test } from "vitest"
 import {
   buildIconSet,
@@ -473,13 +473,6 @@ describe("default icons", () => {
     expect(drawnShapes('<svg viewBox="0 0 1 1"></svg>')).toEqual([])
   })
 })
-
-type HtmlNode = {
-  attrs: { name: string; value: string }[]
-  children: HtmlNode[]
-  tag: string
-  type: string
-}
 
 const unnamedIcons = (source: string, drawnOnly = false) => {
   const found: string[] = []

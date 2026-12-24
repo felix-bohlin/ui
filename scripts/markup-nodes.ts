@@ -1,4 +1,5 @@
-import { VOID_ELEMENTS } from "./html-tokens.mjs"
+import type { Part } from "./component-fragment.ts"
+import { VOID_ELEMENTS } from "./html-tokens.ts"
 
 export type Attribute =
   | { kind: "boolean"; name: string }
@@ -28,13 +29,16 @@ export type EachNode = {
   item: string
   key: string
   list: string
+  optional?: boolean
   row: MarkupNode
   type: "each"
 }
 
-export type LoopHead = Pick<EachNode, "index" | "item" | "key" | "list">
+export type LoopHead = Pick<EachNode, "index" | "item" | "key"> & {
+  list: Part
+}
 
-type IfNode = {
+export type IfNode = {
   alternate?: MarkupNode[]
   consequent: MarkupNode[]
   test: string
@@ -68,7 +72,7 @@ export type MarkupNode =
 
 export type TextPart =
   | { role: string; run: string; text?: undefined }
-  | { text: string }
+  | { role?: undefined; run?: undefined; text: string }
 
 export type Edges = { leading?: boolean; trailing?: boolean }
 

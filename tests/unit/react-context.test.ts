@@ -341,7 +341,7 @@ const unstable = (
       return `${where}: the test can't exercise ${contextName}, since ${component} didn't render again with its parent`
     }
     if (seen.values.slice(renders).some((value) => !Object.is(value, first))) {
-      return `${where}: the value ${component} provides as ${contextName} changed between two renders with the same props, so a dependency of its useMemo is new on every render (an object, an array or a function built in the component body, also by a call) and every consumer renders again with the provider. Depend on the primitives it reads, or build it in its own useMemo or useCallback; for a compiled file, change the .astro source, or make toReact in scripts/component-react.mjs refuse the construct`
+      return `${where}: the value ${component} provides as ${contextName} changed between two renders with the same props, so a dependency of its useMemo is new on every render (an object, an array or a function built in the component body, also by a call) and every consumer renders again with the provider. Depend on the primitives it reads, or build it in its own useMemo or useCallback; for a compiled file, change the .astro source, or make toReact in scripts/component-react.ts refuse the construct`
     }
     return undefined
   } catch (error) {

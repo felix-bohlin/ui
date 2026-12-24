@@ -1,10 +1,30 @@
+import type { ComponentApi } from "../src/component-api/types.ts"
+
+type SampleApi = Pick<ComponentApi, "component" | "options" | "parts"> & {
+  model: NonNullable<ComponentApi["model"]>
+}
+
+export type Sample = {
+  api?: SampleApi
+  astro: string
+  file?: string
+  types?: { astro: string; base: string }
+}
+
+type Diagnostic = {
+  explain: string
+  guards?: string
+  sample?: Sample
+  title: string
+}
+
 export const SAMPLE_FILE = "packages/opui/components/Sample/Sample.astro"
 
 const TABS_FILE = "packages/opui/components/Tabs/Sample.astro"
 
 const PROPS = 'import type { Props } from "./types.astro"\n'
 
-const component = (frontmatter, template) =>
+const component = (frontmatter: string, template: string) =>
   `---\n${frontmatter}---\n\n${template}\n`
 
 const BASE = 'export type Props = {\n  tone?: "info" | "warning"\n}\n'
@@ -19,14 +39,14 @@ const WRAPPER = component(
   '<div class:list={["ui-sample", tone && `ui-${tone}`, className]} {...rest}>\n  <slot />\n</div>',
 )
 
-const modelApi = (prop, selector) => ({
+const modelApi = (prop: string, selector: string) => ({
   component: "Sample",
   model: { description: "", prop, type: "string" },
   options: [],
   parts: [{ description: "", model: true, selector }],
 })
 
-export const DIAGNOSTICS = {
+const diagnosticsByCode = {
   BC101: {
     title: "An import the ports have no counterpart for",
     explain:
@@ -50,9 +70,9 @@ export const DIAGNOSTICS = {
     },
   },
   BC103: {
-    title: "Astro.props read outside its destructuring",
+    title: "Astro.props read in a form the compiler can't follow",
     explain:
-      "The compiler reads the props from the one `const { ... } = Astro.props` destructuring. A statement that reads `Astro.props` itself has no form in the ports, since each framework receives its props its own way. Destructure what the statement needs and read the names.",
+      "The compiler reads the props from the one `const { ... } = Astro.props` destructuring. A statement that reads `Astro.props` itself has no form in the ports, since each framework receives its props its own way. Destructure what the statement needs and read the names. A pattern inside the destructuring, such as `label: { text }`, or a computed name is refused too: take the prop by its own name and read what's in it below.",
     sample: {
       astro: component(
         `${PROPS}\nconst { ...rest } = Astro.props\n\nif (Astro.props.open) rest.open = true\n`,
@@ -234,7 +254,7 @@ export const DIAGNOSTICS = {
   BC208: {
     title: "A template node the compiler can't translate",
     explain:
-      "The template holds a node type the compiler has no form for, such as a doctype. Remove it, or support the node type in scripts/component-reader.mjs.",
+      "The template holds a node type the compiler has no form for, such as a doctype. Remove it, or support the node type in scripts/component-reader.ts.",
     sample: {
       astro: component(
         `${PROPS}\nconst { ...rest } = Astro.props\n`,
@@ -289,7 +309,7 @@ export const DIAGNOSTICS = {
   BC301: {
     title: "A name a port also declares",
     explain:
-      "A prop, const or import has the name a port declares for itself: `emit` in Vue, the event locals in React, the names a model kind declares in any port (`declares` in scripts/component-models.mjs), the added props in Svelte, or a value Solid reads once into a local. Rename the prop or const in the Astro file.",
+      "A prop, const or import has the name a port declares for itself: `emit` in Vue, the event locals in React, the names a model kind declares in any port (`declares` in scripts/component-models.ts), the added props in Svelte, or a value Solid reads once into a local. Rename the prop or const in the Astro file.",
     sample: {
       astro: component(
         `${PROPS}\nconst { class: className, ...rest } = Astro.props\n\nconst emit = "change"\n`,
@@ -312,7 +332,7 @@ export const DIAGNOSTICS = {
   BC401: {
     title: "A model the compiler can't bind",
     explain:
-      "The `model` in the component's `api.ts` names a value the ports bind (`v-model`, `bind:`, a controlled prop), and the Astro file renders it in a way the model kind can't follow, so every port refuses it. Write the behavior by hand and list the files in scripts/hand-written-components.json, or extend the model kinds in scripts/component-models.mjs.",
+      "The `model` in the component's `api.ts` names a value the ports bind (`v-model`, `bind:`, a controlled prop), and the Astro file renders it in a way the model kind can't follow, so every port refuses it. Write the behavior by hand and list the files in scripts/hand-written-components.json, or extend the model kinds in scripts/component-models.ts.",
     sample: {
       api: modelApi("checked", "input"),
       astro: component(
@@ -324,8 +344,8 @@ export const DIAGNOSTICS = {
   BC402: {
     title: "A model kind without an entry for every framework",
     explain:
-      "The model kind the reader names has no function in `MODEL_KINDS`, or its function leaves out a framework, so every port refuses the component instead of one of them binding nothing. Give the kind an entry for React, Solid, Svelte and Vue in scripts/component-models.mjs, `NOTHING` where it adds nothing.",
-    guards: "MODEL_KINDS in scripts/component-models.mjs",
+      "The model kind the reader names has no function in `MODEL_KINDS`, or its function leaves out a framework, so every port refuses the component instead of one of them binding nothing. Give the kind an entry for React, Solid, Svelte and Vue in scripts/component-models.ts, `NOTHING` where it adds nothing.",
+    guards: "MODEL_KINDS in scripts/component-models.ts",
   },
   BC403: {
     title: "A provided value that reads a slot",
@@ -505,7 +525,7 @@ export const DIAGNOSTICS = {
   BC701: {
     title: "An expression the Nunjucks compiler can't write",
     explain:
-      "The Nunjucks compiler (`scripts/component-nunjucks.mjs`) translates each expression into Nunjucks syntax, which has no arrow functions, spreads, `typeof`, `new`, regular expressions, assignments, optional calls or globals such as `Intl` and `Math`. Move the logic into a helper in `packages/opui/components/` and call it, or write the expression with the operators the translator takes.",
+      "The Nunjucks compiler (`scripts/component-nunjucks.ts`) translates each expression into Nunjucks syntax, which has no arrow functions, spreads, `typeof`, `new`, regular expressions, assignments, optional calls or globals such as `Intl` and `Math`. Move the logic into a helper in `packages/opui/components/` and call it, or write the expression with the operators the translator takes.",
     sample: {
       astro: component(
         `${PROPS}\nconst { value, ...rest } = Astro.props\n\nconst count = Math.max(Number(value), 1)\n`,
@@ -517,7 +537,7 @@ export const DIAGNOSTICS = {
   BC702: {
     title: "A helper the Nunjucks runtime doesn't register",
     explain:
-      "The Nunjucks macros call helpers through the `opui` global, which `packages/opui/nunjucks/macros.ts` fills with the helpers of the shared modules in `packages/opui/components/` that `scripts/component-nunjucks.mjs` finds. Export the helper from one of those modules, or import it from one.",
+      "The Nunjucks macros call helpers through the `opui` global, which `packages/opui/nunjucks/macros.ts` fills with the helpers of the shared modules in `packages/opui/components/` that `scripts/component-nunjucks.ts` finds. Export the helper from one of those modules, or import it from one.",
     sample: {
       astro: component(
         `${PROPS}import { selectionOf } from "../ToggleGroup/selection"\n\nconst { value, ...rest } = Astro.props\n\nconst selected = selectionOf(undefined, false, value)\n`,
@@ -541,7 +561,7 @@ export const DIAGNOSTICS = {
   BC704: {
     title: "A named slot passed to an inner component in Nunjucks",
     explain:
-      "The Nunjucks compiler writes an inner component as a `{% call %}` of its macro, whose body is the inner component's default slot. A child with a `slot` attribute fills one of its named slots, which a macro reads from `props.slots`, and the compiler doesn't yet capture it there. Pass the content in the default slot, or teach `scripts/component-nunjucks.mjs` to capture it with `{% set %}` into `slots`.",
+      "The Nunjucks compiler writes an inner component as a `{% call %}` of its macro, whose body is the inner component's default slot. A child with a `slot` attribute fills one of its named slots, which a macro reads from `props.slots`, and the compiler doesn't yet capture it there. Pass the content in the default slot, or teach `scripts/component-nunjucks.ts` to capture it with `{% set %}` into `slots`.",
     sample: {
       astro: component(
         `${PROPS}import Button from "../Button/Button.astro"\n\nconst { ...rest } = Astro.props\n`,
@@ -565,7 +585,7 @@ export const DIAGNOSTICS = {
   BC706: {
     title: "A props type the Nunjucks prototype can't read",
     explain:
-      "The Nunjucks prototype reads the kinds of a component's props from the type its `.astro` file imports from `./types.astro`, through the TypeScript checker (`astroPropsOf` in `scripts/example-react-props.mjs`). It decides with them where a value prints through `| opuiText` and compares with `==`, and `opuiRest` warns with them about unknown props. Export the imported type from the folder's `types.astro.ts`, as a type alias or a re-export.",
+      "The Nunjucks prototype reads the kinds of a component's props from the type its `.astro` file imports from `./types.astro`, through the TypeScript checker (`astroPropsOf` in `scripts/example-react-props.ts`). It decides with them where a value prints through `| opuiText` and compares with `==`, and `opuiRest` warns with them about unknown props. Export the imported type from the folder's `types.astro.ts`, as a type alias or a re-export.",
     sample: {
       astro: component(
         'import type { SampleProps } from "./types.astro"\n\nconst { value, ...rest } = Astro.props\n',
@@ -574,9 +594,15 @@ export const DIAGNOSTICS = {
       file: TABS_FILE,
     },
   },
-}
+} satisfies Record<string, Diagnostic>
 
-const sampleText = ({ api, astro, file = SAMPLE_FILE, types }) => {
+export type RefusalCode = keyof typeof diagnosticsByCode
+
+export const DIAGNOSTICS: Record<RefusalCode, Diagnostic> = diagnosticsByCode
+
+const isRefusalCode = (code: string): code is RefusalCode => code in DIAGNOSTICS
+
+const sampleText = ({ api, astro, file = SAMPLE_FILE, types }: Sample) => {
   const folder = file.slice(0, file.lastIndexOf("/") + 1)
   return [
     `For example, ${file}${api ? `, whose api.ts declares the ${api.model.prop} model` : ""}:`,
@@ -594,11 +620,11 @@ const sampleText = ({ api, astro, file = SAMPLE_FILE, types }) => {
     .join("\n\n")
 }
 
-export const explain = (code) => {
-  const diagnostic = DIAGNOSTICS[code]
-  if (!diagnostic) {
+export const explain = (code: string) => {
+  if (!isRefusalCode(code)) {
     return `${code} is no build-components code. The codes are ${Object.keys(DIAGNOSTICS).join(", ")}.`
   }
+  const diagnostic = DIAGNOSTICS[code]
   return [
     `${code}: ${diagnostic.title}`,
     diagnostic.explain,
@@ -608,7 +634,10 @@ export const explain = (code) => {
   ].join("\n\n")
 }
 
-export const diagnosticProblems = (sources, diagnostics = DIAGNOSTICS) => {
+export const diagnosticProblems = (
+  sources: Record<string, string>,
+  diagnostics = DIAGNOSTICS,
+) => {
   const used = new Set()
   const problems = Object.entries(sources).flatMap(([file, source]) =>
     [...source.matchAll(/\bunsupported\(\s*([^,\s)]+)/g)].flatMap(
@@ -617,14 +646,14 @@ export const diagnosticProblems = (sources, diagnostics = DIAGNOSTICS) => {
         const code = /^"(BC\d{3})"$/.exec(argument)?.[1]
         if (!code) {
           return [
-            `${file}:${line} calls unsupported() without a code: pass a code from scripts/component-diagnostics.mjs first`,
+            `${file}:${line} calls unsupported() without a code: pass a code from scripts/component-diagnostics.ts first`,
           ]
         }
         used.add(code)
         return code in DIAGNOSTICS
           ? []
           : [
-              `${file}:${line} uses ${code}, which scripts/component-diagnostics.mjs doesn't list`,
+              `${file}:${line} uses ${code}, which scripts/component-diagnostics.ts doesn't list`,
             ]
       },
     ),
@@ -636,16 +665,16 @@ export const diagnosticProblems = (sources, diagnostics = DIAGNOSTICS) => {
       .filter(([, diagnostic]) => !diagnostic.sample === !diagnostic.guards)
       .map(
         ([code]) =>
-          `${code} in scripts/component-diagnostics.mjs needs a sample the compiler refuses with it, or, when no source reaches it, the table it guards`,
+          `${code} in scripts/component-diagnostics.ts needs a sample the compiler refuses with it, or, when no source reaches it, the table it guards`,
       ),
     ...(codes.every((code, index) => !index || codes[index - 1] < code)
       ? []
-      : ["scripts/component-diagnostics.mjs lists its codes out of order"]),
+      : ["scripts/component-diagnostics.ts lists its codes out of order"]),
     ...codes
       .filter((code) => !used.has(code))
       .map(
         (code) =>
-          `${code} in scripts/component-diagnostics.mjs is never thrown: remove it`,
+          `${code} in scripts/component-diagnostics.ts is never thrown: remove it`,
       ),
   ]
 }

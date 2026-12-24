@@ -1,6 +1,6 @@
 import { parse } from "@astrojs/compiler"
-import { renderedText } from "./example-display.mjs"
-import { parseHtml } from "./html-tokens.mjs"
+import { renderedText } from "./example-display.ts"
+import { parseHtml } from "./html-tokens.ts"
 
 export const BLANK_LINE_MARKER = "opui-blank-line"
 

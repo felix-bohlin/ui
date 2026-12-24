@@ -1,10 +1,40 @@
 import {
+  type DefaultTreeAdapterTypes,
   foreignContent,
   html,
   parseFragment,
+  type Token,
   Tokenizer,
   TokenizerMode,
 } from "parse5"
+
+type Source = { end: number; raw: string; start: number }
+
+export type HtmlElement = {
+  attrs: { name: string; raw?: string; value: string }[]
+  children: HtmlNode[]
+  close: string
+  end: number
+  namespace: html.NS
+  open: string
+  start: number
+  tag: string
+  type: "element"
+}
+
+export type HtmlText = Source & { type: "text"; value: string }
+
+type HtmlComment = Source & { type: "comment"; value: string }
+
+export type HtmlNode = HtmlComment | HtmlElement | HtmlText
+
+type View = {
+  attrs?: string[]
+  children?: View[]
+  tag?: string
+  type: string
+  value?: string
+}
 
 export const VOID_ELEMENTS = new Set([
   "area",
@@ -70,8 +100,8 @@ const TOLERATED_ERRORS = new Set([
 const RAW_ATTRIBUTE =
   /[\t\n\f\r /]+([^\t\n\f\r />=]+)(?:[\t\n\f\r ]*=[\t\n\f\r ]*("[^"]*"|'[^']*'|[^\t\n\f\r >]+))?/g
 
-const repeatedAttribute = (open) => {
-  const seen = new Map()
+const repeatedAttribute = (open: string) => {
+  const seen = new Map<string, string>()
   for (const [, name, raw = ""] of open
     .replace(/^<[^\t\n\f\r />]+/, "")
     .matchAll(RAW_ATTRIBUTE)) {
@@ -86,7 +116,7 @@ const LEADING_NEWLINE = new Set(["listing", "pre", "textarea"])
 
 const SVG_HTML_POINTS = new Set(["desc", "foreignObject", "title"])
 
-const namespaceOf = (tag, parent) => {
+const namespaceOf = (tag: string, parent: HtmlElement | undefined) => {
   const inHtml =
     !parent ||
     parent.namespace === html.NS.HTML ||
@@ -97,19 +127,23 @@ const namespaceOf = (tag, parent) => {
   return html.NS.HTML
 }
 
-const isForeign = (element) =>
+const isForeign = (element: HtmlElement | undefined) =>
   !!element &&
   element.namespace !== html.NS.HTML &&
   !(element.namespace === html.NS.SVG && SVG_HTML_POINTS.has(element.tag))
 
-const fail = (source, offset, message) => {
+const fail = (source: string, offset: number, message: string) => {
   const line = source.slice(0, offset).split("\n").length
   return new Error(`${message} (line ${line})`)
 }
 
-const attributesOf = (token, namespace, source) => {
+const attributesOf = (
+  token: Token.TagToken,
+  namespace: html.NS,
+  source: string,
+) => {
   const raw = new Map(
-    Object.entries(token.location.attrs ?? {}).map(
+    Object.entries(token.location?.attrs ?? {}).map(
       ([name, { endOffset, startOffset }]) => [
         name,
         source.slice(startOffset, endOffset),
@@ -126,13 +160,23 @@ const attributesOf = (token, namespace, source) => {
   }))
 }
 
-const parseTree = (source) => {
-  const root = { children: [], namespace: html.NS.HTML, tag: "" }
+const parseTree = (source: string) => {
+  const root: HtmlElement = {
+    attrs: [],
+    children: [],
+    close: "",
+    end: 0,
+    namespace: html.NS.HTML,
+    open: "",
+    start: 0,
+    tag: "",
+    type: "element",
+  }
   const stack = [root]
-  const top = () => stack.at(-1)
+  const top = () => stack[stack.length - 1]
   let offset = 0
   let chars = ""
-  const flush = (end) => {
+  const flush = (end: number) => {
     if (offset < end) {
       const parent = top()
       const first =
@@ -149,29 +193,34 @@ const parseTree = (source) => {
     }
     chars = ""
   }
-  const onText = (token) => {
+  const onText = (token: Token.CharacterToken) => {
     chars += token.chars
+  }
+  const placed = ({ location }: Token.Token) => {
+    if (!location) throw new Error("a token without its place in the source")
+    return location
   }
   const tokenizer = new Tokenizer(
     { sourceCodeLocationInfo: true },
     {
       onCharacter: onText,
-      onComment: ({ data, location }) => {
+      onComment: (token) => {
+        const location = placed(token)
         flush(location.startOffset)
         top().children.push({
           end: location.endOffset,
           raw: source.slice(location.startOffset, location.endOffset),
           start: location.startOffset,
           type: "comment",
-          value: data,
+          value: token.data,
         })
         offset = location.endOffset
       },
-      onDoctype: ({ location }) => {
-        throw fail(source, location.startOffset, "a <!DOCTYPE>")
+      onDoctype: (token) => {
+        throw fail(source, placed(token).startOffset, "a <!DOCTYPE>")
       },
       onEndTag: (token) => {
-        const { location } = token
+        const location = placed(token)
         flush(location.startOffset)
         offset = location.endOffset
         const element = top()
@@ -201,7 +250,7 @@ const parseTree = (source) => {
         throw fail(source, error.startOffset, `the parse error ${error.code}`)
       },
       onStartTag: (token) => {
-        const { location } = token
+        const location = placed(token)
         flush(location.startOffset)
         offset = location.endOffset
         const repeated = repeatedAttribute(
@@ -223,7 +272,7 @@ const parseTree = (source) => {
         if (namespace === html.NS.SVG) {
           foreignContent.adjustTokenSVGTagName(token)
         }
-        const element = {
+        const element: HtmlElement = {
           attrs: attributesOf(token, namespace, source),
           children: [],
           close: "",
@@ -248,9 +297,8 @@ const parseTree = (source) => {
           return
         }
         stack.push(element)
-        if (isHtml && TEXT_MODES.has(name)) {
-          tokenizer.state = TEXT_MODES.get(name)
-        }
+        const mode = isHtml ? TEXT_MODES.get(name) : undefined
+        if (mode !== undefined) tokenizer.state = mode
         tokenizer.inForeignNode = isForeign(element)
       },
       onWhitespaceCharacter: onText,
@@ -263,17 +311,19 @@ const parseTree = (source) => {
   return root.children
 }
 
-const p5Children = (node) =>
-  node.nodeName === "template" ? node.content.childNodes : node.childNodes
+const p5Children = (node: DefaultTreeAdapterTypes.Element) =>
+  "content" in node
+    ? (node as DefaultTreeAdapterTypes.Template).content.childNodes
+    : node.childNodes
 
-const describe = (node) =>
+const describe = (node: HtmlNode) =>
   node.type === "element"
     ? `<${node.tag}>`
     : node.type === "text"
       ? JSON.stringify(node.value.slice(0, 40))
       : "a comment"
 
-const browserView = (nodes) =>
+const browserView = (nodes: readonly HtmlNode[]): View[] =>
   nodes.map((node) =>
     node.type === "element"
       ? {
@@ -285,7 +335,9 @@ const browserView = (nodes) =>
       : { type: node.type, value: node.value },
   )
 
-const parse5View = (nodes) =>
+const parse5View = (
+  nodes: readonly DefaultTreeAdapterTypes.ChildNode[],
+): View[] =>
   nodes.map((node) =>
     "tagName" in node
       ? {
@@ -300,10 +352,15 @@ const parse5View = (nodes) =>
         }
       : node.nodeName === "#comment"
         ? { type: "comment", value: node.data }
-        : { type: "text", value: node.value },
+        : { type: "text", value: "value" in node ? node.value : undefined },
   )
 
-const firstDifference = (ours, theirs, nodes, path = []) => {
+const firstDifference = (
+  ours: readonly View[],
+  theirs: readonly View[],
+  nodes: readonly HtmlNode[],
+  path: string[] = [],
+): { at: string[]; node?: HtmlNode } | undefined => {
   for (let index = 0; index < Math.max(ours.length, theirs.length); index++) {
     const [a, b] = [ours[index], theirs[index]]
     const at = [...path, a ? describe(nodes[index]) : "the end"]
@@ -317,11 +374,12 @@ const firstDifference = (ours, theirs, nodes, path = []) => {
     ) {
       return { at, node: nodes[index] }
     }
-    if (a.type === "element") {
+    const node = nodes[index]
+    if (node.type === "element") {
       const inner = firstDifference(
-        a.children,
-        b.children,
-        nodes[index].children,
+        a.children ?? [],
+        b.children ?? [],
+        node.children,
         at,
       )
       if (inner) return inner
@@ -329,7 +387,7 @@ const firstDifference = (ours, theirs, nodes, path = []) => {
   }
 }
 
-export const parseHtml = (source) => {
+export const parseHtml = (source: string) => {
   const nodes = parseTree(source)
   const difference = firstDifference(
     browserView(nodes),
@@ -346,7 +404,7 @@ export const parseHtml = (source) => {
   return nodes
 }
 
-export const serialize = (nodes) =>
+export const serialize = (nodes: readonly HtmlNode[]): string =>
   nodes
     .map((node) =>
       node.type === "element"

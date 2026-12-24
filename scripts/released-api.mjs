@@ -9,7 +9,7 @@ import {
   barrelExports,
   classNamesIn,
 } from "../src/utils/package-source.js"
-import { formatCode } from "./format.mjs"
+import { formatCode } from "./format.ts"
 
 const OLDER_TYPE_FILES = { vue: ["types.d.vue.ts"] }
 

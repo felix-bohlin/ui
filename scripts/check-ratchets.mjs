@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process"
 import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { atRef, growth, intended, LEDGERS, workingTree } from "./ledgers.mjs"
+import { atRef, growth, intended, LEDGERS, workingTree } from "./ledgers.ts"
 
 const TRAILER = "Ledger-Change"
 
@@ -49,7 +49,7 @@ const main = () => {
     } else {
       errors.push(
         ...ledgerAdditions.map((entry) => `${entry}.`),
-        `The accessibility ledger, the parity drift, the hand-written examples, the hand-written components, the TypeScript 7 errors and the number of theme tokens in each tier only grow for an intended change. Fix the violation or the drift, support the construct in scripts/build-examples.mjs or scripts/build-components.mjs, reuse a token or a local token instead of adding one, or, when it is intended, add the trailer "${TRAILER}: intended" to a commit on the branch (git commit --amend --trailer "${TRAILER}: intended") and say in its message what it accepts.`,
+        `The accessibility ledger, the parity drift, the hand-written examples, the hand-written components, the TypeScript 7 errors and the number of theme tokens in each tier only grow for an intended change. Fix the violation or the drift, support the construct in scripts/build-examples.mjs or scripts/build-components.ts, reuse a token or a local token instead of adding one, or, when it is intended, add the trailer "${TRAILER}: intended" to a commit on the branch (git commit --amend --trailer "${TRAILER}: intended") and say in its message what it accepts.`,
       )
     }
   }
@@ -60,7 +60,7 @@ const main = () => {
   }
 
   console.log(
-    `Checked the ${Object.keys(LEDGERS).length} ledgers in scripts/ledgers.mjs against ${base}.`,
+    `Checked the ${Object.keys(LEDGERS).length} ledgers in scripts/ledgers.ts against ${base}.`,
   )
 }
 

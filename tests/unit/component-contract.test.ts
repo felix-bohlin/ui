@@ -8,9 +8,9 @@ import { renderToString as renderVue } from "vue/server-renderer"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import { readFileSync } from "node:fs"
 import { createRenderer } from "../../scripts/build-examples.mjs"
-import { readComponent } from "../../scripts/component-reader.mjs"
-import { reactAttributeName } from "../../scripts/example-react-props.mjs"
-import { parseHtml } from "../../scripts/html-tokens.mjs"
+import { readComponent } from "../../scripts/component-reader.ts"
+import { reactAttributeName } from "../../scripts/example-react-props.ts"
+import { type HtmlElement, parseHtml } from "../../scripts/html-tokens.ts"
 import { tagAttrs } from "../../packages/opui/components/tag"
 import { slotProp } from "../../src/component-api/frameworks"
 import { typedAttributes } from "../../src/utils/component-source"
@@ -67,8 +67,7 @@ const PRELOAD = /<link rel="preload" as="image"[^>]*\/>/g
 const DERIVED = await derivedExpectations()
 
 const rootTagOf = (markup: string) =>
-  parseHtml(markup).find(({ type }: { type: string }) => type === "element")
-    ?.tag
+  parseHtml(markup).find((node) => node.type === "element")?.tag
 
 const withoutAttribute = (markup: string, attribute: string) =>
   markup.replace(new RegExp(`\\s${attribute}(?:="[^"]*")?(?=[\\s>])`), "")
@@ -86,7 +85,7 @@ type TemplateNode = {
   attributes?: { code?: string; kind: string; name?: string }[]
   children?: TemplateNode[]
   alternate?: TemplateNode[]
-  component?: boolean
+  component?: unknown
   consequent?: TemplateNode[]
   custom?: boolean
   fallback?: TemplateNode[]
@@ -480,7 +479,7 @@ const repeatedAttribute = (markup: string) => {
 
 type ParsedNode = ReturnType<typeof parseHtml>[number]
 
-const elementsIn = (nodes: ParsedNode[]): ParsedNode[] =>
+const elementsIn = (nodes: ParsedNode[]): HtmlElement[] =>
   nodes.flatMap((node) =>
     node.type === "element" ? [node, ...elementsIn(node.children)] : [],
   )

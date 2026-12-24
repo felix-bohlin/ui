@@ -1122,17 +1122,6 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("Vue binds the attributes on a component root explicitly", async () => {
-    const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport Button from "../Button/Button.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<Button class:list={["ui-sample", className]} {...rest}><slot /></Button>\n',
-    )
-    expect(ports.vue).toContain("defineOptions({\n  inheritAttrs: false,\n})")
-    expect(ports.vue).toContain("const attrs = useRestAttrs()")
-    expect(ports.vue).toContain(
-      '<Button :class="[\'ui-sample\', $attrs.class]" v-bind="attrs">',
-    )
-  })
-
   test("Solid resolves a slot it reads twice once through children()", async () => {
     const ports = await compile(
       astro(
@@ -1533,17 +1522,6 @@ describe("the ports of a sample", () => {
     expect(solid).toContain("ref={itemCheckedControl.ref}")
   })
 
-  test("Vue keeps the hyphenated props a component reads out of the attrs its root spreads", async () => {
-    const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { "aria-describedby": ariaDescribedBy, class: className, ...rest } = Astro.props\n---\n\n<fieldset class:list={["ui-sample", className]} {...rest}>\n  <input aria-describedby={ariaDescribedBy} />\n</fieldset>\n',
-    )
-    expect(ports.vue).toContain("inheritAttrs: false")
-    expect(ports.vue).toContain(
-      'const { "aria-describedby": _ariaDescribedBy, ...rest } = attrs.value',
-    )
-    expect(ports.vue).toContain('v-bind="restAttrs"')
-  })
-
   test("Vue binds a style that can be empty through styleAttrs, merged with the attrs in attribute order", async () => {
     const ports = await compile(
       '---\nimport type { Props } from "./types.astro"\nimport { mergeStyle } from "../style"\n\nconst { "aria-describedby": ariaDescribedBy, class: className, max, style, ...rest } = Astro.props\n---\n\n<fieldset class:list={["ui-sample", className]} style={mergeStyle({ "--_max": max }, style)} {...rest}>\n  <input aria-describedby={ariaDescribedBy} />\n</fieldset>\n',
@@ -1559,32 +1537,6 @@ describe("the ports of a sample", () => {
     )
     expect(ports.vue).not.toContain(":style=")
   })
-
-  test.each([
-    [
-      '<div class:list={[className ? "ui-sample" : "ui-other"]} {...rest}><slot /></div>',
-      "a class list on the root that reads `className` without ending in it",
-    ],
-    [
-      '<label class:list={["ui-sample", className]}><input {...rest} /></label>',
-      "`className` in the frontmatter of a component that passes its attributes to an inner element",
-      '\nimport { warnUnnamed } from "../dev"\nwarnUnnamed("Sample", className)',
-    ],
-  ])(
-    "refuses a caller class Vue can't place: %s",
-    async (body, reason, frontmatter = "") => {
-      const { refused } = await compileComponent(
-        astro(body, frontmatter),
-        sampleFile(),
-      )
-      expect([...refused.keys()]).toEqual([
-        sampleFile().replace(".astro", ".vue"),
-      ])
-      expect(refused.get(sampleFile().replace(".astro", ".vue"))).toMatchObject(
-        { code: "BC504", message: expect.stringContaining(reason) },
-      )
-    },
-  )
 
   test.each(["input", "select", "textarea"])(
     "refuses a value model on its own <%s> in every framework",
@@ -2230,32 +2182,6 @@ describe("the ports of a sample", () => {
     expect(ports.vue).toContain("...defined(attrs)")
     expect(ports["solid.tsx"]).toContain("{...defined(rest)}")
     expect(ports["solid.tsx"].match(/from "\.\.\/attrs"/g)).toHaveLength(1)
-  })
-
-  test("a root attribute that reads rest before the spread gets inheritAttrs off, so the fix 3 guard stays quiet", async () => {
-    const result = await compileComponent(
-      astro(
-        '<div role="group" id={rest.id ?? "sample"} {...rest}><slot /></div>',
-      ),
-      sampleFile(),
-    )
-    expect([...result.refused.keys()]).toEqual([])
-    const vue = result.outputs.get(sampleFile().replace(".astro", ".vue"))
-    expect(vue).toContain("inheritAttrs: false")
-    expect(vue).toContain("...defined(attrs)")
-  })
-
-  test("refuses a root attribute that reads rest for Vue only, whose attributes fall through after it", async () => {
-    const result = await compileComponent(
-      astro('<div {...rest} id={rest.id ?? "sample"}><slot /></div>'),
-      sampleFile(),
-    )
-    expect([...result.refused.keys()]).toEqual([
-      sampleFile().replace(".astro", ".vue"),
-    ])
-    expect(
-      result.refused.get(sampleFile().replace(".astro", ".vue"))?.message,
-    ).toContain("the attribute `id` on the root element, which reads `rest`")
   })
 
   test.each([

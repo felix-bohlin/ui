@@ -436,6 +436,17 @@ const diagnosticsByCode = {
       ),
     },
   },
+  BC505: {
+    title: "Attributes a Vue component passes on in two ways",
+    explain:
+      "A Vue component passes the caller's attributes on in one way: through Vue's fallthrough on its root, as an object on the root (when an attribute stands before the rest spread, when the component reads a dashed prop such as `aria-label`, when the root is a component, or when the root is written once bound and once not), or on an inner element. Two of these at once would drop attributes on one element or write them over the component's own on another. Spread the rest on each root in the same way: make the roots all elements or all components, or don't destructure a dashed prop next to a model.",
+    sample: {
+      astro: component(
+        `${PROPS}import Badge from "../Badge/Badge.astro"\n\nconst { href, ...rest } = Astro.props\n`,
+        "{href ? <Badge {...rest}>New</Badge> : <div {...rest} />}",
+      ),
+    },
+  },
   BC601: {
     title: "A types.astro.ts without the Base import",
     explain:

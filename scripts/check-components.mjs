@@ -1,6 +1,6 @@
-import { realpathSync } from "node:fs"
+import { existsSync, realpathSync } from "node:fs"
 import { readdir, readFile } from "node:fs/promises"
-import { basename, extname, join, relative } from "node:path"
+import { basename, dirname, extname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse as parseAstro } from "@astrojs/compiler"
 import ts from "typescript"
@@ -19,9 +19,9 @@ import { SOLID_PRAGMA } from "./component-shared.ts"
 import { byAttributeName } from "./example-targets.mjs"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
-const componentsDir = join(root, "packages/opui/components")
-const examplesDir = join(root, "src/component-examples")
-const docsDir = join(root, "src/docs/components")
+const componentsDir = "packages/opui/components"
+const examplesDir = "src/component-examples"
+const docsDir = "src/docs/components"
 
 const SOURCE_FRAMEWORK_IDS = PACKAGE_FRAMEWORK_IDS.filter(
   (framework) => framework !== "nunjucks",
@@ -1290,106 +1290,49 @@ export const checkExampleWrapper = (file, name, source) => {
     : []
 }
 
-const pageExamples = async (file, slug, seen = new Set()) => {
-  if (seen.has(file)) return []
-  seen.add(file)
-  const raw = await readFile(file, "utf8").catch(() => "")
-  const fence = raw.match(/^---\n([\s\S]*?)\n---\n/)
-  const frontmatter = fence?.[1] ?? ""
-  const source = raw
-    .slice(fence?.[0].length ?? 0)
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
-  const examples = [...source.matchAll(/<AutoExample\b[^>]*>/g)].flatMap(
-    ([tag]) => {
-      const name = tag.match(/\bname="([^"]+)"/)?.[1]
-      const own = tag.match(/\bslug="([^"]+)"/)?.[1]
-      return name ? [{ auto: true, name, slug: own ?? slug }] : []
-    },
-  )
-  for (const [, binding, folder, name] of frontmatter.matchAll(
-    EXAMPLE_IMPORT,
-  )) {
-    if (new RegExp(`(?<![\\w$])${binding}(?![\\w$])`).test(source)) {
-      examples.push({ auto: false, name, slug: folder })
-    }
-  }
-  for (const [, partial] of frontmatter.matchAll(
-    /from "(\.{1,2}\/[^"]+\.astro)"/g,
-  )) {
-    const path = join(file, "..", partial)
-    if (!relative(docsDir, path).startsWith("..")) {
-      examples.push(...(await pageExamples(path, slug, seen)))
-    }
-  }
-  return examples
-}
+const barrelOf = (framework) => join("packages/opui", framework, "index.ts")
 
-const readModels = async () => {
-  const { apis } = await loadCatalog()
-  return new Map(
-    apis.map(({ api, folder }) => {
-      const props = (framework) =>
-        (
-          api.model?.frameworks?.[framework] ?? (api.model ? [api.model] : [])
-        ).map(({ prop }) => prop)
-      return [
-        api.component,
-        {
-          api: `src/component-api/${folder}/api.ts`,
-          svelte: props("svelte"),
-          vue: props("vue"),
-        },
-      ]
-    }),
-  )
-}
+const filesIn = (files, dir) =>
+  [...files.keys()]
+    .filter((path) => dirname(path) === dir)
+    .map((path) => basename(path))
+    .toSorted()
 
-const main = async () => {
-  const errors = []
-  const report = (file, message) =>
-    errors.push(`${relative(root, file)}: ${message}`)
+const foldersIn = (files, dir) =>
+  [
+    ...new Set(
+      [...files.keys()]
+        .filter((path) => dirname(path).startsWith(`${dir}/`))
+        .map((path) => path.slice(dir.length + 1).split("/")[0]),
+    ),
+  ].toSorted()
+
+const reporter = () => {
+  const problems = []
+  const report = (file, message) => problems.push(`${file}: ${message}`)
   const reportAll = (file, messages) => {
     for (const message of messages) report(file, message)
   }
+  return { problems, report, reportAll }
+}
 
-  const folders = (await readdir(componentsDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .toSorted()
+const folderProblems = async (files, models) => {
+  const { problems, report, reportAll } = reporter()
 
-  const barrels = Object.fromEntries(
-    await Promise.all(
-      Object.keys(BARRELS).map(async (framework) => [
-        framework,
-        await readFile(
-          join(root, "packages/opui", framework, "index.ts"),
-          "utf-8",
-        ),
-      ]),
-    ),
-  )
-
-  const models = await readModels()
-  const vueModelTypes = []
-
-  for (const folder of folders) {
+  for (const folder of foldersIn(files, componentsDir)) {
     const dir = join(componentsDir, folder)
-    const files = (await readdir(dir)).toSorted()
+    const own = filesIn(files, dir)
     const names = (ext) =>
-      files
+      own
         .filter((file) => extname(file) === ext)
         .map((file) => basename(file, ext))
 
     const astro = names(".astro")
-    if (astro.some((name) => models.get(name)?.vue.length)) {
-      vueModelTypes.push(`${folder}Model`)
-    }
     const ported = Object.entries(COMPONENT_FILES).filter(
       ([framework]) => framework !== "astro",
     )
     for (const [, extension] of ported) {
-      const ports = files
+      const ports = own
         .filter((file) => file.endsWith(extension))
         .map((file) => basename(file, extension))
       for (const name of astro.filter((name) => !ports.includes(name))) {
@@ -1405,12 +1348,16 @@ const main = async () => {
         )
       }
     }
-    for (const name of TYPE_FILES.filter((name) => !files.includes(name))) {
+    for (const name of TYPE_FILES.filter((name) => !own.includes(name))) {
       report(join(dir, name), "is missing")
     }
     for (const [framework, extension] of Object.entries(BARRELS)) {
       for (const name of astro) {
-        if (!barrels[framework].includes(`/${folder}/${name}${extension}"`)) {
+        if (
+          !files
+            .get(barrelOf(framework))
+            ?.includes(`/${folder}/${name}${extension}"`)
+        ) {
           report(
             join(dir, `${name}.astro`),
             `is not exported from packages/opui/${framework}/index.ts`,
@@ -1426,22 +1373,18 @@ const main = async () => {
       )
     }
 
-    const context = CONTEXT_FILES.filter((name) => files.includes(name))
+    const context = CONTEXT_FILES.filter((name) => own.includes(name))
     if (context.length > 0) {
-      for (const name of CONTEXT_FILES.filter(
-        (name) => !files.includes(name),
-      )) {
+      for (const name of CONTEXT_FILES.filter((name) => !own.includes(name))) {
         report(join(dir, name), "is missing")
       }
     }
 
     const parts = astro.filter((name) => name !== folder)
-    const sources = new Map()
     const tokens = new Map()
-    for (const file of files) {
+    for (const file of own) {
       const path = join(dir, file)
-      const source = await readFile(path, "utf-8")
-      sources.set(file, source)
+      const source = files.get(path)
 
       if (/^types.*\.ts$/.test(file)) {
         reportAll(path, checkOptionalUndefined(path, source))
@@ -1467,11 +1410,9 @@ const main = async () => {
       if (file.endsWith(".react.tsx")) {
         reportAll(path, checkReactProps(path, source))
         const svelte = `${basename(file, ".react.tsx")}.svelte`
-        const snippets = files.includes(svelte)
-          ? (destructuredRuns(
-              svelte,
-              await readFile(join(dir, svelte), "utf-8"),
-            )?.slice(1) ?? [])
+        const snippets = own.includes(svelte)
+          ? (destructuredRuns(svelte, files.get(join(dir, svelte)))?.slice(1) ??
+            [])
           : []
         reportAll(
           path,
@@ -1479,18 +1420,14 @@ const main = async () => {
         )
       } else if (file.endsWith(".solid.tsx")) {
         const svelte = `${basename(file, ".solid.tsx")}.svelte`
-        const snippets = files.includes(svelte)
-          ? (destructuredRuns(
-              svelte,
-              await readFile(join(dir, svelte), "utf-8"),
-            )?.slice(1) ?? [])
+        const snippets = own.includes(svelte)
+          ? (destructuredRuns(svelte, files.get(join(dir, svelte)))?.slice(1) ??
+            [])
           : []
         const astro = `${basename(file, ".solid.tsx")}.astro`
         const astroRest =
-          files.includes(astro) &&
-          /\.\.\.rest\s*\}\s*=\s*Astro\.props/.test(
-            await readFile(join(dir, astro), "utf-8"),
-          )
+          own.includes(astro) &&
+          /\.\.\.rest\s*\}\s*=\s*Astro\.props/.test(files.get(join(dir, astro)))
         reportAll(
           path,
           checkSolidProps(path, source, snippets.flat(), astroRest),
@@ -1540,9 +1477,9 @@ const main = async () => {
       }
       for (const [framework, extension] of Object.entries(COMPONENT_FILES)) {
         const file = `${name}${extension}`
-        if (!sources.has(file)) continue
         const path = join(dir, file)
-        const source = sources.get(file)
+        const source = files.get(path)
+        if (source === undefined) continue
         reportAll(
           path,
           checkPropsType(
@@ -1552,8 +1489,8 @@ const main = async () => {
             `${name === folder ? "" : name}Props${framework === "vue" && models.get(name)?.vue.length ? "WithModel" : ""}`,
             {
               empty: emptyPropsType(
-                sources.get("types.vue-props.ts"),
-                sources.get("types.ts"),
+                files.get(join(dir, "types.vue-props.ts")),
+                files.get(join(dir, "types.ts")),
                 `${name === folder ? "" : name}Props`,
               ),
             },
@@ -1581,39 +1518,73 @@ const main = async () => {
     }
   }
 
-  const EXAMPLE_FILE = new RegExp(
-    `\\.(${FRAMEWORK_IDS.map(exampleExtension).join("|").replaceAll(".", "\\.")})$`,
-  )
+  return problems
+}
 
-  const exampleFolders = (await readdir(examplesDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .toSorted()
+const pageExamples = (files, file, slug, seen = new Set()) => {
+  if (seen.has(file)) return []
+  seen.add(file)
+  const raw = files.get(file) ?? ""
+  const fence = raw.match(/^---\n([\s\S]*?)\n---\n/)
+  const frontmatter = fence?.[1] ?? ""
+  const source = raw
+    .slice(fence?.[0].length ?? 0)
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+  const examples = [...source.matchAll(/<AutoExample\b[^>]*>/g)].flatMap(
+    ([tag]) => {
+      const name = tag.match(/\bname="([^"]+)"/)?.[1]
+      const own = tag.match(/\bslug="([^"]+)"/)?.[1]
+      return name ? [{ auto: true, name, slug: own ?? slug }] : []
+    },
+  )
+  for (const [, binding, folder, name] of frontmatter.matchAll(
+    EXAMPLE_IMPORT,
+  )) {
+    if (new RegExp(`(?<![\\w$])${binding}(?![\\w$])`).test(source)) {
+      examples.push({ auto: false, name, slug: folder })
+    }
+  }
+  for (const [, partial] of frontmatter.matchAll(
+    /from "(\.{1,2}\/[^"]+\.astro)"/g,
+  )) {
+    const path = join(file, "..", partial)
+    if (path.startsWith(`${docsDir}/`)) {
+      examples.push(...pageExamples(files, path, slug, seen))
+    }
+  }
+  return examples
+}
+
+const EXAMPLE_FILE = new RegExp(
+  `\\.(${FRAMEWORK_IDS.map(exampleExtension).join("|").replaceAll(".", "\\.")})$`,
+)
+
+const exampleProblems = async (files) => {
+  const { problems, report, reportAll } = reporter()
 
   const shown = []
-  for (const file of (await readdir(docsDir))
-    .filter((file) => file.endsWith(".astro"))
-    .toSorted()) {
+  for (const file of filesIn(files, docsDir).filter((file) =>
+    file.endsWith(".astro"),
+  )) {
     const page = join(docsDir, file)
-    for (const example of await pageExamples(page, basename(file, ".astro"))) {
+    for (const example of pageExamples(files, page, basename(file, ".astro"))) {
       shown.push({ ...example, page })
     }
   }
   const exampleNames = new Map()
 
-  for (const slug of exampleFolders) {
+  for (const slug of foldersIn(files, examplesDir)) {
     const dir = join(examplesDir, slug)
-    const files = (await readdir(dir, { withFileTypes: true }))
-      .filter((entry) => entry.isFile() && EXAMPLE_FILE.test(entry.name))
-      .map((entry) => entry.name)
+    const own = filesIn(files, dir).filter((file) => EXAMPLE_FILE.test(file))
     const names = [
-      ...new Set(files.map((file) => file.replace(EXAMPLE_FILE, ""))),
+      ...new Set(own.map((file) => file.replace(EXAMPLE_FILE, ""))),
     ].toSorted()
     exampleNames.set(slug, names)
     const page = join(docsDir, `${slug}.astro`)
-    for (const file of files) {
+    for (const file of own) {
       const path = join(dir, file)
-      const source = await readFile(path, "utf8")
+      const source = files.get(path)
       for (const [, from] of source.matchAll(
         /from\s+["'](@opui\/[^"']*)["']/g,
       )) {
@@ -1642,7 +1613,7 @@ const main = async () => {
       ) {
         report(
           join(dir, name),
-          `is shown on no docs page; add <AutoExample name="${name}" /> to ${relative(root, page)} or delete the files`,
+          `is shown on no docs page; add <AutoExample name="${name}" /> to ${page} or delete the files`,
         )
       }
       if (FRAMEWORK_AGNOSTIC_EXAMPLES.includes(`${slug}/${name}`)) continue
@@ -1652,7 +1623,7 @@ const main = async () => {
       }
       for (const framework of FRAMEWORK_IDS) {
         const file = `${name}.${exampleExtension(framework)}`
-        if (!(code && framework === "html") && !files.includes(file)) {
+        if (!(code && framework === "html") && !own.includes(file)) {
           report(join(dir, file), "is missing")
         }
       }
@@ -1663,13 +1634,28 @@ const main = async () => {
     if (!(exampleNames.get(slug) ?? []).includes(name)) {
       report(
         page,
-        `shows <AutoExample name="${name}">, which has no files in ${relative(root, join(examplesDir, slug))}`,
+        `shows <AutoExample name="${name}">, which has no files in ${join(examplesDir, slug)}`,
       )
     }
   }
 
-  const astroNames = exportedNames(barrels.astro)
-  const astroTypes = exportedTypes(barrels.astro)
+  return problems
+}
+
+const barrelProblems = (files, models) => {
+  const { problems, report, reportAll } = reporter()
+
+  const astroNames = exportedNames(files.get(barrelOf("astro")) ?? "")
+  const astroTypes = exportedTypes(files.get(barrelOf("astro")) ?? "")
+  const vueModelTypes = foldersIn(files, componentsDir)
+    .filter((folder) =>
+      filesIn(files, join(componentsDir, folder)).some(
+        (file) =>
+          file.endsWith(".astro") &&
+          models.get(basename(file, ".astro"))?.vue.length,
+      ),
+    )
+    .map((folder) => `${folder}Model`)
   const firstUnsorted = (list) =>
     list.findIndex(
       (item, index) =>
@@ -1679,15 +1665,16 @@ const main = async () => {
   for (const framework of SOURCE_FRAMEWORK_IDS) {
     for (const path of [
       join(componentsDir, `${framework}.ts`),
-      join(root, "packages/opui", framework, "elements.ts"),
+      join("packages/opui", framework, "elements.ts"),
     ]) {
-      const source = await readFile(path, "utf-8").catch(() => undefined)
+      const source = files.get(path)
       if (source) reportAll(path, checkOptionalUndefined(path, source))
     }
   }
 
-  for (const [framework, source] of Object.entries(barrels)) {
-    const barrel = join(root, "packages/opui", framework, "index.ts")
+  for (const framework of SOURCE_FRAMEWORK_IDS) {
+    const barrel = barrelOf(framework)
+    const source = files.get(barrel) ?? ""
     const values = barrelExports(source).map(({ name }) => name)
     const value = firstUnsorted(values)
     if (value !== -1) {
@@ -1764,14 +1751,73 @@ const main = async () => {
     }
   }
 
-  if (errors.length > 0) {
-    console.error(errors.join("\n"))
-    console.error(`\n${errors.length} component check(s) failed.`)
+  return problems
+}
+
+export const componentProblems = async (files, models = new Map()) => [
+  ...(await folderProblems(files, models)),
+  ...(await exampleProblems(files)),
+  ...barrelProblems(files, models),
+]
+
+const readModels = async () => {
+  const { apis } = await loadCatalog()
+  return new Map(
+    apis.map(({ api, folder }) => {
+      const props = (framework) =>
+        (
+          api.model?.frameworks?.[framework] ?? (api.model ? [api.model] : [])
+        ).map(({ prop }) => prop)
+      return [
+        api.component,
+        {
+          api: `src/component-api/${folder}/api.ts`,
+          svelte: props("svelte"),
+          vue: props("vue"),
+        },
+      ]
+    }),
+  )
+}
+
+const readTree = async () => {
+  const listed = await Promise.all(
+    [componentsDir, docsDir, examplesDir].map((dir) =>
+      readdir(join(root, dir), { recursive: true, withFileTypes: true }),
+    ),
+  )
+  const paths = [
+    ...listed
+      .flat()
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(root, join(entry.parentPath, entry.name))),
+    ...SOURCE_FRAMEWORK_IDS.flatMap((framework) => [
+      barrelOf(framework),
+      join("packages/opui", framework, "elements.ts"),
+    ]).filter((path) => existsSync(join(root, path))),
+  ]
+  return new Map(
+    await Promise.all(
+      paths.map(async (path) => [
+        path,
+        await readFile(join(root, path), "utf8"),
+      ]),
+    ),
+  )
+}
+
+const main = async () => {
+  const [files, models] = await Promise.all([readTree(), readModels()])
+  const problems = await componentProblems(files, models)
+
+  if (problems.length > 0) {
+    console.error(problems.join("\n"))
+    console.error(`\n${problems.length} component check(s) failed.`)
     process.exit(1)
   }
 
   console.log(
-    `Checked ${folders.length} component folders and ${exampleFolders.length} example folders.`,
+    `Checked ${foldersIn(files, componentsDir).length} component folders and ${foldersIn(files, examplesDir).length} example folders.`,
   )
 }
 

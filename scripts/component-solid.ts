@@ -15,6 +15,7 @@ import {
   asFragment,
   code,
   declaration,
+  declaredIn,
   type Fragment,
   fragment,
   join,
@@ -27,6 +28,7 @@ import {
   uses,
 } from "./component-fragment.ts"
 import { contextModule, portImports, propsName } from "./component-imports.ts"
+import { freeName } from "./component-names.ts"
 import {
   componentFunction,
   componentPrinter,
@@ -169,9 +171,7 @@ export const toSolid = (component: Component) => {
   const resolved = component.slots
     .map((slot) => slotProp(slot))
     .filter((name) => (counts.get(name) ?? 0) > 1)
-  return resolved.length
-    ? solidFile(component, new Set(resolved)).text
-    : first.text
+  return resolved.length ? solidFile(component, new Set(resolved)) : first
 }
 
 const solidFile = (
@@ -274,7 +274,6 @@ const solidFile = (
   const taken = component.declared
   const script = model.script(rewrite)
   const narrowed = (
-    name: string,
     source: string,
     names: ReadonlyMap<string, number>,
     base = options,
@@ -286,18 +285,15 @@ const solidFile = (
       )
       .map(
         ([read]) =>
-          [read, read === "value" ? "current" : `${read}Value`] as const,
+          [
+            read,
+            freeName(
+              [read === "value" ? "current" : `${read}Value`],
+              (local) => !taken.has(local) && !names.has(local),
+            ),
+          ] as const,
       )
     if (once.length === 0) return { locals: [], value: rewrite(source, base) }
-    const clash = once.find(([, local]) => taken.has(local) || names.has(local))
-    if (clash) {
-      throw unsupported(
-        "BC301",
-        component.file,
-        `the name ${clash[1]}`,
-        `rename it: the Solid port reads ${clash[0]}() once into ${clash[1]} where ${name} reads it twice`,
-      )
-    }
     const scope = {
       ...base,
       rename: new Map([...base.rename, ...once]),
@@ -316,10 +312,10 @@ const solidFile = (
   const accessorCode = ({ code: source, name, reads: valueReads }: Derived) =>
     declaration(
       name,
-      code`const ${name} = () => ${functionBody(narrowed(name, source, valueReads.names))}`,
+      code`const ${name} = () => ${functionBody(narrowed(source, valueReads.names))}`,
     )
   const functionCode = ({ code: source, name, shape: { arrow } }: Derived) => {
-    const parts = arrow && narrowed(name, arrow.body, scanOf(arrow.body).names)
+    const parts = arrow && narrowed(arrow.body, scanOf(arrow.body).names)
     return declaration(
       name,
       arrow && parts?.locals.length
@@ -444,7 +440,7 @@ const solidFile = (
     ...script.after.map(asFragment),
   ]
   const hoistedNames = new Set<string>()
-  const freeName = (
+  const freeIn = (
     scope: Scope,
     bases: readonly string[],
     used: readonly string[] = [],
@@ -456,11 +452,7 @@ const solidFile = (
       !names.has(name) &&
       !used.includes(name) &&
       !scope.shadowed?.includes(name)
-    let name = bases.find(free)
-    for (let count = 2; !name; count += 1) {
-      if (free(`${bases[0]}${count}`)) name = `${bases[0]}${count}`
-    }
-    return name
+    return freeName(bases, free)
   }
   const declare = (
     scope: Scope,
@@ -470,7 +462,7 @@ const solidFile = (
   ) => {
     const known = scope.hoisted.find((entry) => entry.key === key)
     if (known) return known.name
-    const name = freeName(scope, bases)
+    const name = freeIn(scope, bases)
     const names = scope.names ?? hoistedNames
     names.add(name)
     scope.hoisted.push({ key, line: declaration(name, line(name)), name })
@@ -602,7 +594,7 @@ const solidFile = (
     const fallback = node.alternate
       ? code` fallback={${branch(node.alternate, scope)}}`
       : ""
-    const shown = freeName(scope, [`shown${capitalize(accessor)}`])
+    const shown = freeIn(scope, [`shown${capitalize(accessor)}`])
     const inner = {
       ...scope,
       rename: new Map([...scope.rename, [name, call(shown)]]),
@@ -625,7 +617,7 @@ const solidFile = (
       )
     }
     const row =
-      binding.name ?? freeName(scope, ["item", "entry", "row"], declares)
+      binding.name ?? freeIn(scope, ["item", "entry", "row"], declares)
     const shadowed = [...declares, row]
     const inner = new Map(scope.rename)
     shadowed.forEach((name) => inner.delete(name))
@@ -777,12 +769,7 @@ const solidFile = (
               value.name,
               {
                 line,
-                parts: narrowed(
-                  value.name,
-                  value.code,
-                  value.reads.names,
-                  providerOptions,
-                ),
+                parts: narrowed(value.code, value.reads.names, providerOptions),
               },
             ] as const,
           ]
@@ -866,15 +853,23 @@ const solidFile = (
   const linkType = component.linked
     ? uses("", typed("solid-js", "Component"))
     : undefined
-  const { lines: importLines } = portImports(
+  const imported = portImports(
     "solid",
     component,
     [...resolvedBody, resolvedReturn, linkType],
     { module: "./types.solid", names: [propsName(propsType)] },
   )
   return {
+    bound: [
+      component.name,
+      ...imported.bound,
+      "props",
+      ...declaredIn(resolvedBody),
+    ],
+    enclosing: needsOf([...resolvedBody, resolvedReturn]).encloses,
+    reads: [],
     parts: [...body, returned],
-    text: `${SOLID.pragma}${importLines.join("\n")}\n\n${componentFunction(
+    text: `${SOLID.pragma}${imported.lines.join("\n")}\n\n${componentFunction(
       component.name,
       `props: Props${component.linked ? "<Link>" : ""}`,
       resolvedBody.map((line) => line.code),

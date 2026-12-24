@@ -30,6 +30,7 @@ import {
 
 export type Ids = {
   bases: ReadonlyMap<string, string>
+  generated?: string
   prefixes: ReadonlySet<string>
 }
 

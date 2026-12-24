@@ -93,8 +93,6 @@ test.each([
   ["BC201", "Sample/Sample.astro:7:6"],
   ["BC202", "Sample/Sample.astro:8:3"],
   ["BC204", "Sample/Sample.astro:8:3"],
-  ["BC301", "Sample/Sample.astro:6:7"],
-  ["BC302", "Sample/Sample.astro:6:7"],
   ["BC401", "Sample/Sample.astro:4:9"],
   ["BC403", "Sample/Sample.astro:8:7"],
   ["BC404", "Sample/Sample.astro:7:1"],

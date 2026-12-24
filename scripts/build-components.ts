@@ -17,10 +17,12 @@ import {
 import { toReact } from "./component-react.ts"
 import {
   type Component,
+  type Meaning,
   meaningOf,
   type MeaningOptions,
   need,
 } from "./component-meaning.ts"
+import { withFreeNames } from "./component-names.ts"
 import { loadApis, readComponent } from "./component-reader.ts"
 import {
   compileNunjucksComponent,
@@ -81,15 +83,22 @@ export const compileComponent = async (
   options: MeaningOptions = {},
 ) => {
   const meaning = await meaningOf(source, file, options)
-  const named = { ...meaning, ...need(meaning.typeFacts) }
+  const withTypes = (known: Meaning) => ({ ...known, ...need(known.typeFacts) })
+  const named = withTypes(meaning)
   const { folder, name } = named
   const outputs = new Map<string, string>()
   const refused = new Map<string, CaughtError>()
   for (const framework of HYDRATED_FRAMEWORK_IDS) {
     const target = `packages/opui/components/${folder}/${name}${PORTS[framework]}`
     try {
-      const code = EMITTERS[framework](named)
-      outputs.set(target, await formatStably(code, target))
+      const { text } = await withFreeNames(
+        framework,
+        named,
+        EMITTERS[framework],
+        async (renames) =>
+          withTypes(await meaningOf(source, file, { ...options, renames })),
+      )
+      outputs.set(target, await formatStably(text, target))
     } catch (error) {
       refused.set(target, asError(error))
     }

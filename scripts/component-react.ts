@@ -22,16 +22,17 @@ import {
   declaredIn,
   type Fragment,
   named,
+  needsOf,
   typed,
   uses,
 } from "./component-fragment.ts"
 import {
   contextModule,
   contextTypes,
-  importedNames,
   portImports,
   propsName,
 } from "./component-imports.ts"
+import { freeName, slotLocal } from "./component-names.ts"
 import { componentFunction, componentPrinter } from "./component-jsx.ts"
 import type { Component } from "./component-meaning.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.ts"
@@ -44,12 +45,12 @@ import { eventProp } from "./component-types.ts"
 import {
   at,
   byName,
-  declarationAt,
   filtersSpread,
   isIdentifierName,
+  propKey,
   unsupported,
 } from "./component-shared.ts"
-import { classText, valueSourceOf } from "./component-values.ts"
+import { classText, isReference, valueSourceOf } from "./component-values.ts"
 import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.ts"
 
 type SpreadAttribute = Extract<AnalysedAttribute, { kind: "spread" }>
@@ -63,14 +64,7 @@ const FILLED = named("../attrs", "filled")
 const dependenciesOf = (text: string, locals: ReadonlySet<string>) => {
   const found = new Set<string>()
   const visit = (node: ts.Node) => {
-    if (
-      ts.isIdentifier(node) &&
-      locals.has(node.text) &&
-      !(
-        ts.isPropertyAccessExpression(node.parent) && node.parent.name === node
-      ) &&
-      !(ts.isPropertyAssignment(node.parent) && node.parent.name === node)
-    ) {
+    if (isReference(node) && locals.has(node.text)) {
       let chain: ts.Expression = node
       while (
         ts.isPropertyAccessExpression(chain.parent) &&
@@ -93,7 +87,6 @@ const dependenciesOf = (text: string, locals: ReadonlySet<string>) => {
 export const toReact = (component: Component) => {
   const {
     derived,
-    imports,
     propsType,
     provide,
     reads,
@@ -132,17 +125,6 @@ export const toReact = (component: Component) => {
     ),
   )
   const handlers = events.map((event) => eventProp("react", event))
-  const clash = ["ref", "rootRef", ...handlers].find(
-    (name) => events.length > 0 && taken.has(name),
-  )
-  if (clash) {
-    throw unsupported(
-      "BC301",
-      declarationAt(component, clash),
-      `the name \`${clash}\`, which the React port also declares for its events`,
-      "rename the prop or const in the Astro file",
-    )
-  }
   const renamed = new Map(
     props
       .filter(
@@ -157,24 +139,33 @@ export const toReact = (component: Component) => {
   )
   const rename = new Map([
     ...model.rename.map(([local, read]) => [local, read] as const),
+    ...stringSlots.map(
+      ({ local, slot }) => [local, slotLocal(component, slot)] as const,
+    ),
     ...props
       .filter(({ prop }) => prop === "class")
       .map(({ local }) => [local, "className"] as const),
     ...renamed,
-    ...trimmedSlots.map(({ local, slot }) => [local, slotProp(slot)] as const),
+    ...trimmedSlots.map(
+      ({ local, slot }) => [local, slotLocal(component, slot)] as const,
+    ),
   ])
   const options = {
     rename,
     ids: component.ids,
-    slotHas: (name: string) => uses(`filled(${slotProp(name)})`, FILLED),
+    slotHas: (name: string) =>
+      uses(`filled(${slotLocal(component, name)})`, FILLED),
     style: styleOption(component, ["style"]),
     trimmed: new Map(trimmedSlots.map(({ local, slot }) => [local, slot])),
   }
   const entries = props.map((entry) => {
-    if (entry.prop === "class") return { key: "className", text: "className" }
+    if (entry.prop === "class") {
+      return { key: "className", local: "className", text: "className" }
+    }
     if (tagProps.includes(entry)) {
       return {
         key: entry.prop,
+        local: entry.local,
         text: `${entry.prop}: ${entry.local}${entry.default ? ` = ${entry.default}` : ""}`,
       }
     }
@@ -183,39 +174,46 @@ export const toReact = (component: Component) => {
     if (reactProp === local) {
       return {
         key: local,
+        local,
         text: entry.default ? `${local} = ${entry.default}` : local,
       }
     }
     return {
-      key: entry.local,
-      text: `${JSON.stringify(reactProp)}: ${entry.local}${entry.default ? ` = ${entry.default}` : ""}`,
+      key: isIdentifierName(reactProp) ? reactProp : local,
+      local,
+      text: `${propKey(reactProp)}: ${local}${entry.default ? ` = ${entry.default}` : ""}`,
     }
   })
-  const slotEntries = slotOrder(slots).map((slot) => slotProp(slot))
+  const slotEntries = slotOrder(slots).map((slot) => ({
+    local: slotLocal(component, slot),
+    prop: slotProp(slot),
+  }))
   const { multiRoot } = component
   const rewrite = (source: string, _scope?: void, how?: RewriteOptions) =>
     rewriteFragment(source, how ? { ...options, ...how } : options)
   const script = model.script(rewrite)
-  const extraEntries = [
+  const added = [
     ...model.props.added,
     ...(events.length ? [...handlers, "ref"] : []),
   ]
+  const extraEntries = added
     .filter(
       (key, index, keys) =>
         keys.indexOf(key) === index &&
         !entries.some((entry) => entry.key === key),
     )
-    .map((key) => ({ key, text: key }))
+    .map((key) => ({ key, local: key, text: key }))
   const destructured = [
     ...[...entries, ...extraEntries]
       .toSorted((a, b) => byName(a.key, b.key))
       .map(({ text }) => text),
-    ...slotEntries,
+    ...slotEntries.map(({ local, prop }) =>
+      local === prop ? prop : `${prop}: ${local}`,
+    ),
     ...(rest ? [`...${rest}`] : []),
   ]
   const destructuredNames = [
-    ...[...entries, ...extraEntries].map(({ key }) => key),
-    ...slotEntries,
+    ...[...entries, ...extraEntries, ...slotEntries].map(({ local }) => local),
     ...(rest ? [rest] : []),
   ]
   const body = [
@@ -265,9 +263,12 @@ export const toReact = (component: Component) => {
   const filteredRest = (spread: Fragment) => {
     if (!provide) return uses(code`{...defined(${spread})}`, DEFINED)
     if (!hoisted.has(spread.code)) {
-      const name = ["attrs", "restAttrs", "definedAttrs"]
-        .map((base) => (hoisted.size ? `${base}${hoisted.size + 1}` : base))
-        .find((base) => !taken.has(base))!
+      const name = freeName(
+        ["attrs", "restAttrs", "definedAttrs"].map((base) =>
+          hoisted.size ? `${base}${hoisted.size + 1}` : base,
+        ),
+        (base) => !taken.has(base),
+      )
       hoisted.set(spread.code, { name, spread })
     }
     return code`{...${hoisted.get(spread.code)!.name}}`
@@ -384,28 +385,21 @@ export const toReact = (component: Component) => {
       parameters: `${node.item}${node.index ? `, ${node.index}` : ""}`,
     }),
     rewrite,
-    slotCode: (name) => name,
+    slotCode: (name) => component.slotLocals.get(name) ?? name,
     stringSlots,
   })
   const whole = wholeRest(component)
   const [rootNode] = tree
   const rendered = render(whole ? propsOnRoot(tree) : tree)
   const locals = new Set([...destructuredNames, ...declaredIn(body)])
-  const contextName = ["context", "contextValue", "providedContext"].find(
-    (name) => !locals.has(name),
-  )!
+  const contextName = freeName(
+    ["context", "contextValue", "providedContext"],
+    (name) => !locals.has(name) && !taken.has(name),
+  )
   if (provide) {
     const contextCode = rewrite(
       objectCode(model.context.filter((entry) => entry.code !== undefined)),
     )
-    if (locals.has("Context") || importedNames(imports).includes("Context")) {
-      throw unsupported(
-        "BC301",
-        declarationAt(component, "Context"),
-        "the name `Context`, which the React port imports for the type of its provided value",
-        "rename the prop, const or import in the Astro file",
-      )
-    }
     const dependencies = dependenciesOf(contextCode.code, locals)
     if (rest && dependencies.includes(rest)) {
       throw unsupported(
@@ -457,7 +451,7 @@ export const toReact = (component: Component) => {
   const linkType = component.linked
     ? uses("", typed("react", "ComponentType"))
     : undefined
-  const { lines: importLines } = portImports(
+  const imported = portImports(
     "react",
     component,
     [...body, returned, linkType],
@@ -469,7 +463,7 @@ export const toReact = (component: Component) => {
     scripts.length > 0 ||
     events.length > 0 ||
     model.props.added.length > 0
-  return `${client ? '"use client"\n\n' : ""}${importLines.join("\n")}\n\n${componentFunction(
+  const text = `${client ? '"use client"\n\n' : ""}${imported.lines.join("\n")}\n\n${componentFunction(
     component.name,
     `${whole ? "props" : destructured.length === 1 && rest ? rest : `{ ${destructured.join(", ")} }`}: Props${component.linked ? "<Link>" : ""}`,
     body.map((line) => line.code),
@@ -478,4 +472,15 @@ export const toReact = (component: Component) => {
       ? "<Link extends ComponentType<any> = ComponentType<any>>"
       : "",
   )}`
+  return {
+    bound: [
+      component.name,
+      ...imported.bound,
+      ...(whole ? ["props"] : destructuredNames),
+      ...declaredIn(body),
+    ],
+    enclosing: needsOf([...body, returned]).encloses,
+    reads: [...model.props.named, ...added],
+    text,
+  }
 }

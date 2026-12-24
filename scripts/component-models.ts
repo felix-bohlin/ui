@@ -1,7 +1,6 @@
 import ts from "typescript"
 import type { ComponentApi } from "../src/component-api/types.ts"
 import {
-  FRAMEWORKS,
   HYDRATED_FRAMEWORK_IDS,
   type HydratedFrameworkId,
 } from "../src/utils/framework.js"
@@ -11,6 +10,7 @@ import {
   code,
   declaration,
   declaredIn,
+  encloses,
   type Fragment,
   fragment,
   named,
@@ -23,7 +23,6 @@ import {
   at,
   byName,
   childLists,
-  declarationAt,
   elementsIn,
   folderOf,
   type Refusal,
@@ -133,6 +132,7 @@ type PropParts = {
   bound: Bindable[]
   dropped: string[]
   initial: [prop: string, name: string][]
+  named: string[]
   unset: string[]
 }
 
@@ -379,6 +379,7 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
   const { model } = component
   const provided = component.provide?.value ?? []
   const generic = arrayValue(model)
+  const ownProps = { named: generic ? ["multiple"] : [] }
   return {
     react: {
       context: [
@@ -386,13 +387,16 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
         { code: "defaultValue", key: "defaultValue" },
         ...provided,
       ],
-      props: controlled(model),
+      props: { ...controlled(model), ...ownProps },
       script: () => ({
         before: [
           declaration(
             "change",
             uses(
-              code`const change = useHandler((input: HTMLInputElement) => {\n  ${report(component, "onValueChange", "multiple", model.local)}\n})`,
+              encloses(
+                code`const change = useHandler((input: HTMLInputElement) => {\n  ${report(component, "onValueChange", "multiple", model.local)}\n})`,
+                "input",
+              ),
               named("../react", "useHandler"),
             ),
           ),
@@ -410,7 +414,10 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
         before: [
           declaration(
             "change",
-            code`const change = (input: HTMLInputElement) => {\n  ${report(component, "props.onValueChange", "props.multiple", `props.${model.prop}`)}\n}`,
+            encloses(
+              code`const change = (input: HTMLInputElement) => {\n  ${report(component, "props.onValueChange", "props.multiple", `props.${model.prop}`)}\n}`,
+              "input",
+            ),
           ),
         ],
       }),
@@ -419,16 +426,19 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
       context: [
         {
           key: "change",
-          text: uses(
-            `change(input) {\nif (input.checked${generic ? ' || input.type === "checkbox"' : ""}) ${model.prop} = ${model.read}\nelse if (${model.prop} === input.value) ${model.prop} = undefined\n},`,
-            ...(generic
-              ? [named(selectionImport(component), "selectionOf")]
-              : []),
+          text: encloses(
+            uses(
+              `change(input) {\nif (input.checked${generic ? ' || input.type === "checkbox"' : ""}) ${model.prop} = ${model.read}\nelse if (${model.prop} === input.value) ${model.prop} = undefined\n},`,
+              ...(generic
+                ? [named(selectionImport(component), "selectionOf")]
+                : []),
+            ),
+            "input",
           ),
         },
         ...provided,
       ],
-      props: { bound: model.bindables },
+      props: { bound: model.bindables, ...ownProps },
     },
     vue: {
       attributes: (node) =>
@@ -451,14 +461,18 @@ const group = (component: Modelled<GroupModel>): FrameworkParts => {
         after: [
           declaration(
             "change",
-            code`const change = (event: Event) => {\n  const input = event.target\n  if (!bound.value || !(input instanceof HTMLInputElement) || input.name !== ${rewrite(model.name)}) return\n  model.value = ${
-              generic
-                ? uses(
-                    "selectionOf(input, multiple, model.value)",
-                    named(selectionImport(component), "selectionOf"),
-                  )
-                : "input.value"
-            } as typeof model.value\n}`,
+            encloses(
+              code`const change = (event: Event) => {\n  const input = event.target\n  if (!bound.value || !(input instanceof HTMLInputElement) || input.name !== ${rewrite(model.name)}) return\n  model.value = ${
+                generic
+                  ? uses(
+                      "selectionOf(input, multiple, model.value)",
+                      named(selectionImport(component), "selectionOf"),
+                    )
+                  : "input.value"
+              } as typeof model.value\n}`,
+              "event",
+              "input",
+            ),
           ),
         ],
         before: [modelRef("model"), BOUND],
@@ -526,7 +540,10 @@ const radioGroup = (component: Modelled<RadioGroupModel>): FrameworkParts => {
                   SVELTE_UNTRACK,
                 ),
                 uses(
-                  code`{@attach relayChecked(\n  (input) => {\n    if (input.checked) ${model.local} = ${radio.value}\n    else if (${radio.checked}) ${model.local} = undefined\n  },\n  () => (${model.local} === undefined ? undefined : ${radio.checked}),\n)}`,
+                  encloses(
+                    code`{@attach relayChecked(\n  (input) => {\n    if (input.checked) ${model.local} = ${radio.value}\n    else if (${radio.checked}) ${model.local} = undefined\n  },\n  () => (${model.local} === undefined ? undefined : ${radio.checked}),\n)}`,
+                    "input",
+                  ),
                   RELAY_CHECKED,
                 ),
               ],
@@ -575,7 +592,10 @@ const groupItem = (
 ): FrameworkParts => {
   const { item } = component
   const change = (call: Part) =>
-    code`onChange={(event) => {\n  ${item.parent}?.change?.(event.currentTarget)\n  ${call}\n}}`
+    encloses(
+      code`onChange={(event) => {\n  ${item.parent}?.change?.(event.currentTarget)\n  ${call}\n}}`,
+      "event",
+    )
   return {
     react: {
       attributes: (node, port) => {
@@ -672,18 +692,21 @@ const groupItem = (
           ),
           declaration(
             "change",
-            `const change = (input: HTMLInputElement) => {\n${[
-              ...(model
-                ? [
-                    `if (${item.grouped} === undefined) ${model.prop} = input.checked`,
-                  ]
-                : []),
-              item.value
-                ? `if (${item.value} !== undefined) ${item.parent}?.change?.(input)`
-                : `${item.parent}?.change?.(input)`,
-            ]
-              .map((line) => `  ${line}\n`)
-              .join("")}}`,
+            encloses(
+              `const change = (input: HTMLInputElement) => {\n${[
+                ...(model
+                  ? [
+                      `if (${item.grouped} === undefined) ${item.checked ?? model.prop} = input.checked`,
+                    ]
+                  : []),
+                item.value
+                  ? `if (${item.value} !== undefined) ${item.parent}?.change?.(input)`
+                  : `${item.parent}?.change?.(input)`,
+              ]
+                .map((line) => `  ${line}\n`)
+                .join("")}}`,
+              "input",
+            ),
           ),
         ],
       }),
@@ -772,16 +795,14 @@ const shapeOf = <Port>(
       ...parts.attributes?.(node, port),
     }),
     context: parts.context ?? context,
-    declares: [
-      ...declaredIn([...before, ...after]),
-      ...(parts.model ? ["props"] : []),
-    ].toSorted(byName),
+    declares: declaredIn([...before, ...after]).toSorted(byName),
     model: parts.model,
     props: {
       added: [],
       bound: [],
       dropped: [],
       initial: [],
+      named: [],
       unset: [],
       ...parts.props,
     } satisfies PropParts as PropParts,
@@ -1198,25 +1219,11 @@ export const bindingOf = (component: ModelComponent) => {
   }
 }
 
-const labelOf = (framework: HydratedFrameworkId) =>
-  FRAMEWORKS.find(({ id }) => id === framework)!.label
-
 export const bindingFor = <Framework extends HydratedFrameworkId>(
-  component: ModelComponent & {
-    declared: ReadonlySet<string>
-  } & Pick<AnalysedComponent, "derived" | "props">,
+  component: ModelComponent,
   framework: Framework,
 ) => {
   const binding = bindingOf(component)[framework]
   if (binding.refusal) throw binding.refusal
-  const clash = binding.declares.find((name) => component.declared.has(name))
-  if (clash) {
-    throw unsupported(
-      "BC301",
-      declarationAt(component, clash),
-      `the name \`${clash}\`, which the ${labelOf(framework)} port also declares for its ${component.model ? `${component.model.prop} model` : "group item"}`,
-      "rename the prop or const in the Astro file",
-    )
-  }
   return binding
 }

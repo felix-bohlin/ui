@@ -238,6 +238,7 @@ type Hooks<Scope> = {
   plainTag?(tag: string): boolean
   rendered?(node: TextNode): readonly TextPart[]
   rewrite?(source: string, scope: Scope): Part
+  slotName?(name: string): string
   tag?(node: ElementNode, scope: Scope): Part
 }
 
@@ -319,6 +320,7 @@ export const templatePrinter = <Scope>(
     plainTag = () => false,
     rendered,
     rewrite = (source) => source,
+    slotName = slotProp,
     tag = (node) => node.tag,
   }: Hooks<Scope> = {},
 ) => {
@@ -377,7 +379,7 @@ export const templatePrinter = <Scope>(
   }
   const slot = (node: SlotNode, context: Context<Scope>, clause?: Part) => {
     if (!vue) {
-      const name = slotProp(node.name)
+      const name = slotName(node.name)
       if (node.fallback.length === 0) {
         return svelteRender(name, { optional: !context.guards.has(name) })
       }

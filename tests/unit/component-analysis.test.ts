@@ -220,7 +220,7 @@ describe("what a value reads", () => {
 })
 
 describe("what a component declares and renders", () => {
-  test("declared names the props, consts, context reads, imports and components of the source", async () => {
+  test("declared names the props, the rest, consts, context reads, imports and components of the source", async () => {
     const component = await read(
       'import Button from "../Button/Button.astro"\nimport { fieldGroupContext } from "../FieldGroup/context.astro"\nimport { autoLabelledBy } from "../id"\n\nconst { class: className, label: text, ...rest } = Astro.props\n\nconst field = fieldGroupContext.get()\nconst labelledBy = autoLabelledBy(rest, field?.name)',
       '<div class:list={["ui-sample", className]} aria-labelledby={labelledBy} {...rest}>\n  <Button>{text}</Button>\n</div>',
@@ -231,6 +231,7 @@ describe("what a component declares and renders", () => {
       "className",
       "field",
       "labelledBy",
+      "rest",
       "text",
     ])
   })

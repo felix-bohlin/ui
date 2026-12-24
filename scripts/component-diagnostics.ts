@@ -100,7 +100,7 @@ const diagnosticsByCode = {
   BC106: {
     title: "An id factory used in a form the compiler can't follow",
     explain:
-      'Ids come from `createIds(Astro.locals, "prefix", id)`, called once into a const and read as `ids()` or `ids("part")`, or called inline with one part. A second call, another use of the factory, or a const named like the id base next to it has no form in the ports.',
+      'Ids come from `createIds(Astro.locals, "prefix", id)`, called once into a const and read as `ids()` or `ids("part")`, or called inline with one part. A second call or another use of the factory has no form in the ports.',
     sample: {
       astro: component(
         `${PROPS}import { createIds } from "../id"\n\nconst { id, ...rest } = Astro.props\n\nconst ids = createIds(Astro.locals, "sample", id)\nconst hints = createIds(Astro.locals, "hint", id)\n`,
@@ -306,26 +306,14 @@ const diagnosticsByCode = {
       ),
     },
   },
-  BC301: {
-    title: "A name a port also declares",
+  BC213: {
+    title: "Two slots with one prop name",
     explain:
-      "A prop, const or import has the name a port declares for itself: `emit` in Vue, the event locals in React, the names a model kind declares in any port (`declares` in scripts/component-models.ts), the added props in Svelte, or a value Solid reads once into a local. Rename the prop or const in the Astro file.",
+      "A slot is a prop in React, Solid and Svelte, named after the slot in camelCase, and the default slot is `children`. Two slots whose names give one prop, such as a slot named `children` next to the default one, need different names, since the prop name is part of the component's API.",
     sample: {
       astro: component(
-        `${PROPS}\nconst { class: className, ...rest } = Astro.props\n\nconst emit = "change"\n`,
-        '<div class:list={["ui-sample", className]} data-emit={emit} {...rest} />',
-      ),
-      types: { astro: astroTypes(), base: EVENTS },
-    },
-  },
-  BC302: {
-    title: "A const whose $ prefix Svelte reserves",
-    explain:
-      "Svelte reserves names that start with `$` for its stores and runes. Rename the const in the Astro file.",
-    sample: {
-      astro: component(
-        `${PROPS}\nconst { id, ...rest } = Astro.props\n\nconst $part = (part: string) => \`\${id}-\${part}\`\n`,
-        '<div id={$part("root")} {...rest} />',
+        `${PROPS}\nconst { ...rest } = Astro.props\n`,
+        '<div {...rest}>\n  <slot name="children" />\n  <slot />\n</div>',
       ),
     },
   },

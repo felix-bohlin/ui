@@ -1,6 +1,7 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { importedNames } from "./component-imports.ts"
+import type { Renames } from "./component-names.ts"
+import { localsOf, NO_RENAMES } from "./component-names.ts"
 import type { SourceComponent } from "./component-reader.ts"
 import {
   LOGICAL_OPERATORS,
@@ -231,7 +232,11 @@ const arrowOf = (expression: ts.Expression | undefined) => {
   )
 }
 
-export const analyse = (component: SourceComponent) => {
+export const analyse = (
+  component: SourceComponent,
+  { avoid, slots: slotLocals }: Renames = NO_RENAMES,
+) => {
+  const locals = localsOf(component)
   const { derived, ids, props, provide, reads, rest, slots, trimmedSlots } =
     component
   const scope = {
@@ -351,18 +356,14 @@ export const analyse = (component: SourceComponent) => {
     ...annotated,
     customRoots: customRootsOf(annotated),
     elementTag: elementTagOf(annotated),
-    declared: new Set([
-      ...props.map(({ local }) => local),
-      ...derived.map(({ name }) => name),
-      ...reads.map(({ name }) => name),
-      ...importedNames(component.imports),
-      ...component.components.map(({ local }) => local),
-    ]),
+    declared: new Set([...locals.top, ...locals.nested, ...avoid]),
     derived: analysedDerived,
     provide: provide && {
       ...provide,
       value: provide.value.map((value) => valueOf(value, new Set())),
     },
+    locals,
+    slotLocals,
     stringSlots: props.flatMap(({ local, prop }) => {
       const slot = slots.find((name) => slotProp(name) === prop)
       return slot === undefined ? [] : [{ local, prop, slot }]

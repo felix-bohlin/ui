@@ -114,6 +114,86 @@ export const isReference = (node: ts.Node): node is ts.Identifier =>
 export const identifiersIn = (code: string) =>
   new Set(scanOf(code).names.keys())
 
+export type Names = ReadonlyMap<string, string>
+
+const namesIn = (name: ts.BindingName): string[] =>
+  ts.isIdentifier(name)
+    ? [name.text]
+    : name.elements.flatMap((element) =>
+        ts.isBindingElement(element) ? namesIn(element.name) : [],
+      )
+
+const boundBy = (scope: ts.Node) => {
+  const names: string[] = []
+  const visit = (node: ts.Node) => {
+    if (ts.isParameter(node) || ts.isVariableDeclaration(node)) {
+      names.push(...namesIn(node.name))
+    }
+    if (ts.isFunctionDeclaration(node) && node.name) names.push(node.name.text)
+    ts.forEachChild(node, visit)
+  }
+  visit(scope)
+  return names
+}
+
+export const bindingsIn = (code: string) =>
+  new Set(boundBy(valueSourceOf(code)))
+
+export const withNames = (
+  code: string,
+  names: Names,
+  nested: Names = new Map(),
+) => {
+  if (names.size + nested.size === 0) return code
+  const source = valueSourceOf(code)
+  const offset = source.text === code ? 0 : 1
+  const edits: { end: number; start: number; text: string }[] = []
+  const visit = (node: ts.Node, active: Names, typed = false) => {
+    if (ts.isIdentifier(node) && active.has(node.text) && !typed) {
+      const { parent } = node
+      const text = active.get(node.text)!
+      const own =
+        ts.isShorthandPropertyAssignment(parent) ||
+        (ts.isBindingElement(parent) &&
+          ts.isObjectBindingPattern(parent.parent) &&
+          parent.name === node &&
+          !parent.propertyName &&
+          !parent.dotDotDotToken)
+      const key =
+        !isReference(node) ||
+        (ts.isBindingElement(parent) && parent.propertyName === node)
+      if (!key) {
+        edits.push({
+          end: node.getEnd() - offset,
+          start: node.getStart() - offset,
+          text: own ? `${node.text}: ${text}` : text,
+        })
+      }
+      return
+    }
+    const inner =
+      ts.isFunctionLike(node) && nested.size > 0
+        ? new Map([
+            ...active,
+            ...boundBy(node).flatMap((name) =>
+              nested.has(name) ? [[name, nested.get(name)!] as const] : [],
+            ),
+          ])
+        : active
+    const inType = ts.isTypeNode(node) ? !ts.isTypeQueryNode(node) : typed
+    ts.forEachChild(node, (child) => visit(child, inner, inType))
+  }
+  visit(source, names)
+  return edits.reduceRight(
+    (text, { end, start, text: name }) =>
+      `${text.slice(0, start)}${name}${text.slice(end)}`,
+    code,
+  )
+}
+
+export const withParameterNames = (item: string, names: Names) =>
+  withNames(`(${item}) => 0`, names).slice(1, -") => 0".length)
+
 export const isNothing = (node: ts.Node) => {
   const value = unwrap(node)
   return (

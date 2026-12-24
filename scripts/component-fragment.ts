@@ -6,17 +6,21 @@ export type Fragment = {
   code: string
   declarations: string[]
   declares?: string
+  encloses: string[]
   imports: Import[]
   slots: SlotRead[]
 }
 
 export type Part = Fragment | string | undefined
 
-type Needs = Partial<Pick<Fragment, "declarations" | "imports" | "slots">>
+type Needs = Partial<
+  Pick<Fragment, "declarations" | "encloses" | "imports" | "slots">
+>
 
 export const fragment = (code: string, needs: Needs = {}): Fragment => ({
   code,
   declarations: needs.declarations ?? [],
+  encloses: needs.encloses ?? [],
   imports: needs.imports ?? [],
   slots: needs.slots ?? [],
 })
@@ -30,6 +34,7 @@ export const needsOf = (parts: readonly Part[]) => {
   const fragments = parts.map(asFragment)
   return {
     declarations: fragments.flatMap((part) => part.declarations),
+    encloses: fragments.flatMap((part) => part.encloses),
     imports: fragments.flatMap((part) => part.imports),
     slots: fragments.flatMap((part) => part.slots),
   }
@@ -69,6 +74,11 @@ export const typed = (module: string, name: string) => ({
 export const uses = (part: Part, ...imports: Import[]) => {
   const used = asFragment(part)
   return { ...used, imports: [...used.imports, ...imports] }
+}
+
+export const encloses = (part: Part, ...names: string[]) => {
+  const scope = asFragment(part)
+  return { ...scope, encloses: [...scope.encloses, ...names] }
 }
 
 export const reads = (text: string, ...declarations: string[]) =>

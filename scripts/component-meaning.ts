@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { analyse } from "./component-analysis.ts"
 import { localName } from "./component-imports.ts"
 import { bindingOf, type ModelApi, recognize } from "./component-models.ts"
+import { NO_RENAMES, renamed, type Renames } from "./component-names.ts"
 import { loadApis, readComponent } from "./component-reader.ts"
 import {
   byName,
@@ -15,7 +16,11 @@ import { folderTypes, typeFactsOf, type Types } from "./component-types.ts"
 
 export type Meaning = Awaited<ReturnType<typeof understand>>
 
-export type MeaningOptions = { api?: ModelApi; types?: Types }
+export type MeaningOptions = {
+  api?: ModelApi
+  renames?: Renames
+  types?: Types
+}
 
 export type Component = Meaning & ReturnType<typeof typeFactsOf>
 
@@ -39,7 +44,11 @@ const understand = async (
     api: apis.get(`${folder}/${name}`),
     ...options,
   }
-  const component = analyse(await readComponent(source, file, api))
+  const { renames = NO_RENAMES } = options
+  const component = analyse(
+    renamed(await readComponent(source, file, api), renames),
+    renames,
+  )
   const { item, model } = recognize(component, api, apis)
   const groupWarning = localName(
     component.imports,
@@ -83,7 +92,11 @@ export const meaningOf = (
   file: string,
   options: MeaningOptions = {},
 ) => {
-  if ("api" in options || options.types !== undefined) {
+  if (
+    "api" in options ||
+    options.renames !== undefined ||
+    options.types !== undefined
+  ) {
     return understand(source, file, options)
   }
   const key = `${file}\n${source}`

@@ -13,12 +13,14 @@ import {
   BOOLEAN_ATTRIBUTES,
   BOOLEAN_WHEN_BOOLEAN,
 } from "../packages/opui/nunjucks/attributes.ts"
+import { slotProp } from "../src/component-api/frameworks.ts"
 import type { ComponentApi } from "../src/component-api/types.ts"
 import { allValues } from "./component-analysis.ts"
 import { type Ids, rewriteExpression } from "./component-emit.ts"
 import { type SourceImport, withoutImport } from "./component-imports.ts"
 import { shapeWhitespace } from "./component-layout.ts"
 import type { ModelApi } from "./component-models.ts"
+import { freeName, topNames } from "./component-names.ts"
 import {
   at,
   capitalize,
@@ -45,6 +47,7 @@ import {
   expressionSourceOf,
   identifiersIn,
   isNothing,
+  isReference,
   sourceOf,
   tagsIn,
   valueSourceOf,
@@ -76,7 +79,7 @@ type Provide = {
   value: { code: string; key: string }[]
 }
 
-type Frontmatter = {
+export type Frontmatter = {
   components: ComponentRef[]
   contexts: ComponentRef[]
   derived: Derived[]
@@ -157,7 +160,7 @@ const CONTEXT_MODULE = /^(?:\.\.\/([^/]+)|\.)\/context\.astro$/
 
 const SLOT_RENDER = /^Astro\.slots\.render\("([^"]+)"\)$/
 
-export const ID_BASE = "base"
+const ID_BASE = "base"
 
 const ID_FACTORIES = new Set(["createId", "createIds"])
 
@@ -188,6 +191,7 @@ const readFrontmatter = (code: string, file: string) => {
   const bases = new Map<string, string>()
   const optionalTags = new Map<string, OptionalTag>()
   const prefixes = new Set<string>()
+  let idBase: Derived | undefined
   const result: Frontmatter = {
     components: [],
     contexts: [],
@@ -441,13 +445,14 @@ const readFrontmatter = (code: string, file: string) => {
         }
         bases.set(name, ID_BASE)
         const fallback = `\`${factory.prefix}-\${Astro.locals}\``
-        result.derived.push({
+        idBase = {
           code: factory.id
             ? `${/^[\w$.?]+$/.test(factory.id) ? factory.id : `(${factory.id})`} || ${fallback}`
             : fallback,
           fn: false,
           name: ID_BASE,
-        })
+        }
+        result.derived.push(idBase)
         continue
       }
       if (
@@ -583,29 +588,23 @@ const readFrontmatter = (code: string, file: string) => {
     throw unsupported("BC105", file, "no Astro.props destructuring")
   }
   const [idFactory] = bases.keys()
-  const baseAlias =
-    idFactory &&
-    result.derived.find(
+  if (idFactory !== undefined && idBase) {
+    const alias = result.derived.find(
       ({ code, fn }) => !fn && code.replace(/\s/g, "") === `${idFactory}()`,
     )
-  if (baseAlias) {
-    bases.set(idFactory, baseAlias.name)
-    result.derived = result.derived.flatMap((entry) =>
-      entry === baseAlias
-        ? []
-        : entry.name === ID_BASE
-          ? [{ ...entry, name: baseAlias.name }]
-          : [entry],
+    const others = result.derived.filter(
+      (entry) => entry !== alias && entry !== idBase,
     )
-  }
-  if (
-    bases.size > 0 &&
-    [
-      ...result.props.map(({ local }) => local),
-      ...result.derived.map(({ name }) => name),
-    ].filter((name) => name === ID_BASE).length > 1
-  ) {
-    throw unsupported("BC106", file, `a \`${ID_BASE}\` next to createIds`)
+    const taken = new Set(topNames({ ...result, derived: others }))
+    const base =
+      alias?.name ?? freeName([ID_BASE, "idBase"], (name) => !taken.has(name))
+    bases.set(idFactory, base)
+    result.derived = result.derived.flatMap((entry) =>
+      entry === alias
+        ? []
+        : [entry === idBase ? { ...entry, name: base } : entry],
+    )
+    if (!alias) result.ids = { bases, generated: base, prefixes }
   }
   result.imports = withoutImport(result.imports, "../id", [...ID_FACTORIES])
   return { frontmatter: result, optionalTags }
@@ -1299,6 +1298,17 @@ export const readComponent = async (
   for (const { slot } of frontmatter.trimmedSlots) {
     if (!slots.includes(slot)) slots.push(slot)
   }
+  const shared = Object.values(
+    Object.groupBy(slots.toSorted(), (slot) => slotProp(slot)),
+  ).find((names) => names && names.length > 1)
+  if (shared) {
+    throw unsupported(
+      "BC213",
+      file,
+      `the slots ${shared.join(" and ")}, both the prop ${slotProp(shared[0])}`,
+      "give each slot a name of its own in camelCase",
+    )
+  }
   const roots = tree.filter((node) => !isBlank(node))
   const [rootNode] = roots
   const branches: TreeNode[][] =
@@ -1422,7 +1432,7 @@ const unloweredIdCall = (code: string, { bases, prefixes }: Ids) => {
   let problem: string | undefined
   const visit = (node: ts.Node) => {
     if (problem) return
-    if (ts.isIdentifier(node)) {
+    if (isReference(node)) {
       const parent = node.parent
       const callee =
         ts.isCallExpression(parent) && parent.expression === node

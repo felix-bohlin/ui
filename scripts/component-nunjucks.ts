@@ -45,7 +45,6 @@ import {
   meaningOf,
   type MeaningOptions,
 } from "./component-meaning.ts"
-import { ID_BASE } from "./component-reader.ts"
 import {
   at as placeAt,
   childLists,
@@ -253,7 +252,7 @@ const constsOf = ({ derived, ids }: Pick<Meaning, "derived" | "ids">) => {
       ? [entry]
       : [
           { ...entry, factory },
-          ...(base === ID_BASE
+          ...(base === ids.generated
             ? []
             : [
                 {

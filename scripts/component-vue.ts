@@ -21,6 +21,7 @@ import {
   asFragment,
   code,
   declaration,
+  declaredIn,
   type Fragment,
   fragment,
   join,
@@ -33,6 +34,7 @@ import {
   uses,
 } from "./component-fragment.ts"
 import { contextModule, portImports, propsName } from "./component-imports.ts"
+import { freeName } from "./component-names.ts"
 import type { Component } from "./component-meaning.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.ts"
 import { emitsTypeOf } from "./component-types.ts"
@@ -193,14 +195,6 @@ export const toVue = (component: Component) => {
   const { events } = component
   const listened = eventRoots(component)
   const hydrating = hydratingRoots(component, listened)
-  if (events.length > 0 && used.has("emit")) {
-    throw unsupported(
-      "BC301",
-      declarationAt(component, "emit"),
-      "the name `emit`, which the Vue port also declares for its events",
-      "rename the prop or const in the Astro file",
-    )
-  }
   const pairedRoot = rootElements.find(
     (node) =>
       !node.component &&
@@ -408,7 +402,7 @@ export const toVue = (component: Component) => {
     ).has("boolean")
   }
   const declaredProps = [
-    ...forwarded.map((key) => ({ prop: key, text: key })),
+    ...forwarded.map((key) => ({ local: key, prop: key, text: key })),
     ...props
       .filter(
         ({ local, prop }) =>
@@ -421,6 +415,7 @@ export const toVue = (component: Component) => {
             model.props.added.includes(prop)),
       )
       .map(({ default: fallback, local, prop }) => ({
+        local,
         prop,
         text: `${local === prop ? prop : `${propKey(prop)}: ${local}`}${
           fallback
@@ -432,9 +427,7 @@ export const toVue = (component: Component) => {
               : ""
         }`,
       })),
-  ]
-    .toSorted((a, b) => byName(a.prop, b.prop))
-    .map(({ text }) => text)
+  ].toSorted((a, b) => byName(a.prop, b.prop))
   const slotsInScript = scriptValues(component).some(
     ({ reads: valueReads }) => valueReads.slots.length > 0,
   )
@@ -778,18 +771,14 @@ export const toVue = (component: Component) => {
       ...node.consts.map(({ name }) => name),
       node.index,
     ])
-    const free = (bases: readonly string[]) => {
-      const found = bases.find((base) => !used.has(base) && !declares.has(base))
-      if (!found) {
-        throw unsupported(
-          "BC301",
-          at(component.file, node.position),
-          `the names ${bases.join(", ")}`,
-          "rename one: the Vue port declares it for the rows of a loop",
-        )
-      }
-      return found
-    }
+    const free = (bases: readonly string[]) =>
+      freeName(
+        bases,
+        (base) =>
+          !used.has(base) &&
+          !declares.has(base) &&
+          !component.locals.top.has(base),
+      )
     const name = free([
       "rows",
       ...(/^[A-Za-z_$][\w$]*$/.test(node.list.trim())
@@ -877,12 +866,13 @@ export const toVue = (component: Component) => {
       )
     : []
   const vueProps = generic?.props ?? "Props"
+  const propTexts = declaredProps.map(({ text }) => text)
   const propsLine = generic
     ? declaredProps.length
-      ? `const { ${[...declaredProps, "...props"].join(", ")} } = defineProps<${vueProps}>()`
+      ? `const { ${[...propTexts, "...props"].join(", ")} } = defineProps<${vueProps}>()`
       : `const props = defineProps<${vueProps}>()`
     : declaredProps.length
-      ? `const { ${declaredProps.join(", ")} } = defineProps<${vueProps}>()`
+      ? `const { ${propTexts.join(", ")} } = defineProps<${vueProps}>()`
       : undefined
   const emitted = [
     ...(events.length ? [emitsType] : []),
@@ -919,21 +909,29 @@ export const toVue = (component: Component) => {
   const statements = [
     ...(filteredAttrs
       ? [
-          uses(
-            `const restAttrs = computed(() => {\n  const { ${attributeProps.map(({ local, prop }) => `${JSON.stringify(prop)}: _${local}, `).join("")}...rest } = attrs.value\n  return rest\n})`,
-            COMPUTED,
+          declaration(
+            "restAttrs",
+            uses(
+              `const restAttrs = computed(() => {\n  const { ${attributeProps.map(({ local, prop }) => `${JSON.stringify(prop)}: _${local}, `).join("")}...rest } = attrs.value\n  return rest\n})`,
+              COMPUTED,
+            ),
           ),
         ]
       : []),
     ...modelScript.before,
     ...contextReads.map(({ context, name }) =>
-      uses(
-        `const ${name} = inject(${context.name}Key, undefined)`,
-        named("vue", "inject"),
-        named(contextModule(context, "vue"), `${context.name}Key`),
+      declaration(
+        name,
+        uses(
+          `const ${name} = inject(${context.name}Key, undefined)`,
+          named("vue", "inject"),
+          named(contextModule(context, "vue"), `${context.name}Key`),
+        ),
       ),
     ),
-    ...(uid ? [uses("const uid = useId()", named("vue", "useId"))] : []),
+    ...(uid
+      ? [declaration("uid", uses("const uid = useId()", named("vue", "useId")))]
+      : []),
     ...declarations,
     ...rowLists,
     ...warnings.map(({ code: source }) =>
@@ -984,8 +982,11 @@ export const toVue = (component: Component) => {
               )
             : uses("const attrs = useAttrs()", named("vue", "useAttrs"))
           : undefined
-  const setupLines = [...(attrsLine ? [attrsLine] : []), ...keptStatements]
-  const { lines: importLines } = portImports(
+  const setupLines = [
+    ...(attrsLine ? [declaration("attrs", attrsLine)] : []),
+    ...keptStatements,
+  ]
+  const imported = portImports(
     "vue",
     component,
     [markup, emitsLine, ...setupLines],
@@ -1006,7 +1007,7 @@ export const toVue = (component: Component) => {
     },
   )
   const setup = [
-    importLines.join("\n"),
+    imported.lines.join("\n"),
     [
       ...(propsLine ? [propsLine] : []),
       ...(slots.length ? [slotsLine] : []),
@@ -1016,7 +1017,20 @@ export const toVue = (component: Component) => {
     ...setupLines.map((line) => line.code),
   ].filter(Boolean)
   const templateBlock = `<template>\n${indent(markup.code, 2)}\n</template>\n`
-  return setup.length
+  const text = setup.length
     ? `<script setup lang="ts"${generic ? ` generic="${generic.parameter}"` : ""}>\n${setup.join("\n\n")}\n</script>\n\n${templateBlock}`
     : templateBlock
+  return {
+    bound: [
+      ...imported.bound,
+      ...declaredProps.map(({ local }) => local),
+      ...(generic ? ["props"] : []),
+      ...(events.length ? ["emit"] : []),
+      ...(slotsInScript ? ["slots"] : []),
+      ...declaredIn(setupLines),
+    ],
+    enclosing: needsOf([markup, ...setupLines]).encloses,
+    reads: [...forwarded, ...model.props.added, ...model.props.named],
+    text,
+  }
 }

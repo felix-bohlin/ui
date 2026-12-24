@@ -28,6 +28,7 @@ describe("composing fragments", () => {
     const attribute = uses(
       fragment("class={cx(list)}", {
         declarations: ["list"],
+        encloses: ["item"],
         slots: [{ scope: "top", slot: "children" }],
       }),
       CX,
@@ -36,6 +37,7 @@ describe("composing fragments", () => {
     expect(element.code).toBe('<div class={cx(list)} id="x">')
     expect(needsOf([element])).toEqual({
       declarations: ["list"],
+      encloses: ["item"],
       imports: [CX],
       slots: [{ scope: "top", slot: "children" }],
     })
@@ -119,6 +121,7 @@ describe("the needs of rewritten code", () => {
     expect(rewritten.code).toBe("label() && filled(props.children)")
     expect(needsOf([rewritten])).toEqual({
       declarations: ["label"],
+      encloses: [],
       imports: [FILLED],
       slots: [top],
     })
@@ -205,6 +208,7 @@ describe("the needs of rewritten code", () => {
     )
     expect(needsOf([warning])).toEqual({
       declarations: ["checked"],
+      encloses: [],
       imports: [named("../dev", "warnGroupedChecked"), named("../dev", "DEV")],
       slots: [],
     })

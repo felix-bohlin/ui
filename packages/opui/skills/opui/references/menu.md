@@ -82,7 +82,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_radius`: The corner radius. Default: `--ui-menu-radius`, then `--ui-radius`.
 - `--_scroll-shadow`: The shadow at an edge of a scrolling menu with more beyond it. Default: `--ui-shadow-scroll`.
 
-Outputs: `--_hover-bg-color`, `--_hover-text-color` and `--_selected-shadow`.
+Outputs: `--_hover-bg-color`, `--_hover-text-color`, `--_margin-inline`, `--_offset` and `--_selected-shadow`.
 
 ### list.css
 

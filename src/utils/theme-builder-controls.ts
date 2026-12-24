@@ -29,7 +29,6 @@ type BrandControl = Base & { kind: "brand" }
 type CornersControl = Base & { kind: "corners" }
 
 export type ColorControl = Base & {
-  follow?: string[]
   kind: "color"
   token: string
 }
@@ -83,7 +82,7 @@ const REVERT = "revert-layer"
 const revert = (...tokens: string[]) =>
   Object.fromEntries(tokens.map((token) => [token, REVERT]))
 
-export { BALANCED_PRIMARY, COMPONENT_RADII, FOLLOW_RADIUS, MONOCHROME_PRIMARY }
+export { BALANCED_PRIMARY, MONOCHROME_PRIMARY }
 
 const SYSTEM_FONTS = [
   {
@@ -1611,9 +1610,9 @@ export const CONTROLS = GROUPS.flatMap((group) => group.controls)
 export const controlTokens = (control: Control) => {
   if (control.kind === "brand") return BRAND_TOKENS
   if (control.kind === "corners") return CORNER_TOKENS
-  if (control.kind === "color")
-    return [control.token, ...(control.follow ?? [])]
-  if (control.kind === "range") return [control.token]
+  if (control.kind === "color" || control.kind === "range") {
+    return [control.token]
+  }
   if (control.dynamic === "primary-tone") return ["--ui-primary-source"]
   if (control.dynamic === "brand-hue")
     return ["--ui-gray-chroma", "--ui-gray-hue"]

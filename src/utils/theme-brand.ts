@@ -43,18 +43,20 @@ export const contrastRatio = (a: Rgb, b: Rgb) => {
   return (high + 0.05) / (low + 0.05)
 }
 
-const surfaceOf = (scheme: "dark" | "light") => {
-  const [[color]] = probeColors(document.body, [
-    {
-      className: `ui-${scheme}`,
-      colors: ["color(from var(--ui-surface) srgb r g b)"],
-    },
-  ])
-  return parseSrgb(color)
+export type SchemeColors = (
+  colors: string[],
+) => { dark: string; light: string }[]
+
+export const pageColors: SchemeColors = (colors) => {
+  const [dark, light] = probeColors(
+    document.body,
+    ["ui-dark", "ui-light"].map((className) => ({ className, colors })),
+  )
+  return colors.map((_, index) => ({ dark: dark[index], light: light[index] }))
 }
 
-const fitBrand = (color: string, scheme: "dark" | "light") => {
-  const surface = surfaceOf(scheme)
+const fitBrand = (color: string, behind: string) => {
+  const surface = parseSrgb(behind)
   const oklch = colorToOklch(color)
   if (!surface || !oklch) return color
   const { C, H, L } = oklch
@@ -78,9 +80,10 @@ const fitBrand = (color: string, scheme: "dark" | "light") => {
 
 export const isBrandColor = (value: string) => colorToOklch(value) !== null
 
-export const brandTokens = (color: string) => {
-  const light = fitBrand(color, "light")
-  const dark = fitBrand(color, "dark")
+export const brandTokens = (color: string, colorsOf = pageColors) => {
+  const [surface] = colorsOf(["color(from var(--ui-surface) srgb r g b)"])
+  const light = fitBrand(color, surface.light)
+  const dark = fitBrand(color, surface.dark)
   return {
     "--ui-palette-source": color,
     "--ui-primary-source":
@@ -99,7 +102,11 @@ export const resolveOklch = (color: string) => {
 const grayHueOf = (color: string) =>
   String(Math.round(colorToOklch(color)?.H ?? 0))
 
-export const brandUpdate = (tokens: ThemeTokens, color: string) => {
+export const brandUpdate = (
+  tokens: ThemeTokens,
+  color: string,
+  colorsOf = pageColors,
+) => {
   const previous = tokens["--ui-palette-source"]
   const primary = tokens["--ui-primary-source"] ?? ""
   const update: Record<string, string> = [
@@ -107,7 +114,7 @@ export const brandUpdate = (tokens: ThemeTokens, color: string) => {
     MONOCHROME_PRIMARY,
   ].includes(primary)
     ? { "--ui-palette-source": color }
-    : brandTokens(color)
+    : brandTokens(color, colorsOf)
   if (
     previous &&
     isBrandColor(previous) &&

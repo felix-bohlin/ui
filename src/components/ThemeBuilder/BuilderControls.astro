@@ -127,54 +127,41 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
 
 <script>
   import { syncBrandPicker } from "../../utils/brand-picker"
-  import { probeColors } from "../../utils/color-probe"
-  import {
-    colorToOklch,
-    formatOklch,
-    parseOklch,
-  } from "../../utils/color-utils"
   import { exampleTheme } from "../../utils/example-themes"
   import { OklchInput } from "../../utils/oklch-input"
   import { readStored, writeStored } from "../../utils/storage"
   import {
-    CORNERS,
-    cornersTokens,
-    cornersUpdate,
     isSafeToken,
     themeStore,
     type Theme,
     type ThemeTokens,
   } from "../../utils/theme"
-  import { resolveOklch, switchPreset } from "../../utils/theme-brand"
+  import {
+    pageColors,
+    resolveOklch,
+    switchPreset,
+  } from "../../utils/theme-brand"
   import { imageColor, parsePaste, type Paste } from "../../utils/theme-import"
   import { tokenProbes } from "../../utils/dtcg-tokens"
   import { onPageModeChange, pageMore } from "../../utils/page-mode"
   import { readTokens } from "../../utils/read-tokens"
   import { TOKEN_FACTS } from "../../utils/token-facts"
   import {
-    BALANCED_PRIMARY,
     BUILDER_TOKENS,
-    COMPONENT_RADII,
     CONTROLS,
-    FOLLOW_RADIUS,
-    MONOCHROME_PRIMARY,
-    SCALE_KNOBS,
-    canonical,
     changeCount,
     controlTokens,
-    isChanged,
-    isFollow,
-    matchOption,
-    nullIfBase,
-    ownTokens,
-    scaledValue,
-    tidy,
-    type ChoiceControl,
-    type ColorControl,
     type Control,
-    type RangeControl,
   } from "../../utils/theme-builder-controls"
-  import { brandTokens, brandUpdate } from "../../utils/theme-brand"
+  import {
+    applyControl,
+    applyRemix,
+    rangeText,
+    readControls,
+    type ControlState,
+    type Resolver,
+    type ThemeUpdate,
+  } from "../../utils/theme-control-state"
   import {
     LOCKED_BY_DEFAULT,
     MOODS,
@@ -182,8 +169,6 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     shuffleRemix,
     type Remix,
   } from "../../utils/theme-remix"
-
-  type Update = Record<string, string | null>
 
   const ROOM_KEY = "opui-builder-room"
   const LOCKS_KEY = "opui-builder-locks"
@@ -230,7 +215,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     const dual = new Set<string>()
     const picked = new Set<string>()
     let theme = themeStore.get()
-    let queued: Update | null = null
+    let queued: ThemeUpdate | null = null
     let frame = 0
     let room = ""
 
@@ -239,82 +224,15 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     lengthProbe.style.forcedColorAdjust = "none"
     root.append(lengthProbe)
 
-    const presetTokens = () => exampleTheme(theme.preset)?.tokens ?? {}
-    const valueOf = (token: string) =>
-      theme.tokens[token] ?? presetTokens()[token]
-    const baseOf = (token: string) => presetTokens()[token]
-    const same = (token: string, a?: string, b?: string) =>
-      canonical(a, token, defaults) === canonical(b, token, defaults)
-
-    const toColor = (value: string) => {
-      const parsed = parseOklch(value)
-      return parsed && { value: formatOklch(parsed, parsed.alpha) }
-    }
-
-    const resolveColors = (expressions: string[]) => {
-      const colors = expressions.map(
-        (expression) => `oklch(from ${expression} l c h / alpha)`,
-      )
-      const resolved = probeColors(
-        root,
-        (["light", "dark"] as const).map((scheme) => ({
-          className: `ui-${scheme}`,
-          colors,
-        })),
-      ).map((mode) => mode.map(toColor))
-      return new Map(
-        expressions.map((expression, index) => [
-          expression,
-          resolved.map((mode) => mode[index]),
-        ]),
-      )
-    }
-
-    const resolvePx = (expression: string) => {
-      lengthProbe.style.inlineSize = expression
-      const px = parseFloat(getComputedStyle(lengthProbe).inlineSize)
-      lengthProbe.style.inlineSize = ""
-      return Number.isFinite(px) ? px : null
-    }
-
-    const round = (value: number, digits = 4) => +value.toFixed(digits)
-
-    const colorText = (color: ReturnType<typeof toColor>) =>
-      color ? color.value : "not set"
-
-    const describeColor = (
-      [light, dark]: ReturnType<typeof toColor>[],
-      isDual: boolean,
-    ) =>
-      isDual
-        ? `Light ${colorText(light)}, dark ${colorText(dark)}`
-        : colorText(light)
-
-    const changed = (control: Control) =>
-      isChanged(control, theme.tokens, presetTokens())
-
-    const resetTokens = (control: Control): Update => {
-      if (control.kind === "corners") {
-        return Object.fromEntries(
-          Object.keys(cornersTokens(null))
-            .filter(
-              (token) =>
-                !COMPONENT_RADII.includes(token) ||
-                isFollow(theme.tokens[token]),
-            )
-            .map((token) => [token, null]),
-        )
-      }
-      return Object.fromEntries(
-        ownTokens(control, theme.tokens).map((token) => [
-          token,
-          COMPONENT_RADII.includes(token) &&
-          "--ui-radius" in theme.tokens &&
-          (baseOf(token) === undefined || isFollow(baseOf(token)))
-            ? FOLLOW_RADIUS
-            : null,
-        ]),
-      )
+    const resolve: Resolver = {
+      colors: pageColors,
+      defaults,
+      px: (css) => {
+        lengthProbe.style.inlineSize = css
+        const px = parseFloat(getComputedStyle(lengthProbe).inlineSize)
+        lengthProbe.style.inlineSize = ""
+        return Number.isFinite(px) ? px : null
+      },
     }
 
     const flush = () => {
@@ -326,7 +244,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       themeStore.update(update)
     }
 
-    const write = (update: Update, throttle = false) => {
+    const write = (update: ThemeUpdate, throttle = false) => {
       queued = { ...queued, ...update }
       if (!throttle) flush()
       else if (!frame) frame = requestAnimationFrame(flush)
@@ -337,124 +255,6 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         new CustomEvent("builder:say", { detail: { before, focus, message } }),
       )
 
-    const paletteColor = () =>
-      resolveColors(["var(--ui-palette-source)"]).get(
-        "var(--ui-palette-source)",
-      )?.[0]?.value ?? null
-
-    const fitted = new Map<string, string>()
-
-    const autoPrimary = (color: string | null) => {
-      if (!color) return null
-      if (!fitted.has(color)) {
-        fitted.set(color, brandTokens(color)["--ui-primary-source"])
-      }
-      return fitted.get(color)!
-    }
-
-    const isFitted = (primary: string) => {
-      const source = valueOf("--ui-palette-source")
-      const base = source ? colorToOklch(source) : null
-      const sides = primary
-        .match(/^light-dark\((.*)\)$/)?.[1]
-        .split(/,(?![^(]*\))/)
-        .map((side) => side.trim())
-      if (!source || !base || sides?.length !== 2) return false
-      const others = sides.filter((side) => !same("", side, source))
-      return (
-        others.length === 1 &&
-        others.every((side) => {
-          const fit = colorToOklch(side)
-          return (
-            !!fit &&
-            Math.abs(fit.C - base.C) < 0.002 &&
-            (base.C < 0.002 ||
-              Math.abs(((fit.H - base.H + 540) % 360) - 180) < 0.2)
-          )
-        })
-      )
-    }
-
-    const toneOf = (primary: string | undefined, color: string | null) => {
-      const token = "--ui-primary-source"
-      if (same(token, primary, BALANCED_PRIMARY)) return "balanced"
-      if (same(token, primary, MONOCHROME_PRIMARY)) return "monochrome"
-      if (
-        primary?.startsWith("light-dark(") &&
-        !primary.includes("var(") &&
-        !isFitted(primary) &&
-        !same(token, primary, autoPrimary(color) ?? undefined)
-      ) {
-        return "dual"
-      }
-      return "brand"
-    }
-
-    const grayHue = (color: string | null) => {
-      const oklch = color ? colorToOklch(color) : null
-      return oklch ? `${Math.round(oklch.H)}` : null
-    }
-
-    const applyBrand = (color: string, darkColor?: string) => {
-      const update: Update = brandUpdate(
-        {
-          ...theme.tokens,
-          "--ui-palette-source":
-            theme.tokens["--ui-palette-source"] ?? paletteColor() ?? "",
-        },
-        color,
-      )
-      if (darkColor) {
-        update["--ui-primary-source"] = `light-dark(${color}, ${darkColor})`
-      }
-      return update
-    }
-
-    const choiceTokens = (control: ChoiceControl, value: string): Update => {
-      if (control.dynamic === "primary-tone") {
-        const primary =
-          value === "balanced"
-            ? BALANCED_PRIMARY
-            : value === "monochrome"
-              ? MONOCHROME_PRIMARY
-              : autoPrimary(paletteColor())
-        return { "--ui-primary-source": primary }
-      }
-      if (control.dynamic === "brand-hue" && value === "brand") {
-        return {
-          "--ui-gray-chroma": "0.012",
-          "--ui-gray-hue": grayHue(paletteColor()),
-        }
-      }
-      const option = control.options.find((entry) => entry.value === value)
-      return Object.fromEntries(
-        controlTokens(control).map((token) => [
-          token,
-          option?.tokens[token] ?? null,
-        ]),
-      )
-    }
-
-    const choiceValue = (
-      control: ChoiceControl,
-      read: (token: string) => string | undefined,
-      color: string | null,
-    ) => {
-      if (control.dynamic === "primary-tone") {
-        const tone = toneOf(read("--ui-primary-source"), color)
-        return tone === "dual" ? "brand" : tone
-      }
-      if (
-        control.dynamic === "brand-hue" &&
-        color &&
-        same("--ui-gray-chroma", read("--ui-gray-chroma"), "0.012") &&
-        same("--ui-gray-hue", read("--ui-gray-hue"), grayHue(color) ?? "")
-      ) {
-        return "brand"
-      }
-      return matchOption(control.options, read, defaults)?.value ?? null
-    }
-
     const check = (element: HTMLElement, value: string | null) => {
       for (const radio of element.querySelectorAll<HTMLInputElement>(
         "input[type=radio]",
@@ -463,18 +263,19 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       }
     }
 
+    const colorText = (color: string | null) => color ?? "not set"
+
     const setColorInputs = (
       element: HTMLElement,
-      [light, dark]: ReturnType<typeof toColor>[],
-      isDual: boolean,
+      { dark, dual: isDual, light }: Extract<ControlState, { dual: boolean }>,
     ) => {
       const [lightInput, darkInput] = [
         ...element.querySelectorAll<OklchInput>("oklch-input[data-color]"),
       ]
       const darkField = element.querySelector<HTMLElement>("[data-mode=dark]")!
       const dualButton = element.querySelector<HTMLElement>("[data-dual]")!
-      if (light) lightInput.value = light.value
-      darkInput.value = (dark ?? light)?.value ?? ""
+      if (light) lightInput.value = light
+      darkInput.value = dark ?? light ?? ""
       darkField.hidden = !isDual
       dualButton.setAttribute("aria-pressed", `${isDual}`)
       element.classList.toggle("is-dual", isDual)
@@ -490,144 +291,48 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         : (lightInput.dataset.label ?? name)
     }
 
-    const formatRange = (control: RangeControl, value: number) =>
-      control.display === "percent"
-        ? `${Math.round(value * 100)}%`
-        : `${round(value)}${control.unit}`
-
-    const rangeNumber = (control: RangeControl) => {
-      const raw = valueOf(control.token)
-      const value = raw?.trim()
-      const toUnit = (number: number, unit: string) =>
-        control.unit === "rem" && unit === "px"
-          ? number / 16
-          : control.unit === "px" && unit === "rem"
-            ? number * 16
-            : number
-      const plain = value?.match(/^(-?[\d.]+)(px|rem)?$/)
-      if (plain) return toUnit(Number(plain[1]), plain[2] ?? control.unit)
-      const scaled = value?.match(
-        /^calc\((-?[\d.]+)(px|rem) \* var\(--ui-density\)\)$/,
-      )
-      if (scaled) return toUnit(Number(scaled[1]), scaled[2])
-      if (control.unit === "") {
-        return Number(defaults[control.token] ?? control.min)
-      }
-      const px = resolvePx(
-        `var(${control.token}${control.fallback ? `, ${control.fallback}` : ""})`,
-      )
-      if (px === null) return control.min
-      const knob = control.scale && SCALE_KNOBS[control.scale]
-      const factor = knob ? Number(valueOf(knob) ?? defaults[knob] ?? 1) : 1
-      return toUnit(px / factor, "px")
-    }
-
     const render = () => {
-      fitted.clear()
-      const colorExpressions = [
-        "var(--ui-palette-source)",
-        "var(--ui-primary-source)",
-        ...CONTROLS.filter(
-          (control): control is ColorControl => control.kind === "color",
-        ).map((control) => `var(${control.token})`),
-      ]
-      const colors = resolveColors(colorExpressions)
-      const palette = colors.get("var(--ui-palette-source)")?.[0]?.value ?? null
-      const tone = toneOf(valueOf("--ui-primary-source"), palette)
-      const ranges = new Map(
-        CONTROLS.filter(
-          (control): control is RangeControl => control.kind === "range",
-        ).map((control) => [control.id, rangeNumber(control)]),
-      )
+      const { controls: states, moods } = readControls(theme, resolve, dual)
 
       for (const [id, element] of elements) {
-        const control = controls.get(id)
-        if (!control) continue
-        const isChanged = changed(control)
+        const state = states.get(id)
+        if (!state) continue
         const origin = element.querySelector<HTMLElement>("[data-origin]")!
-        origin.textContent = isChanged
-          ? "Changed"
-          : theme.preset
-            ? "Preset value"
-            : "Default value"
-        origin.classList.toggle("ui-sr-only", !isChanged)
-        element.classList.toggle("is-changed", isChanged)
+        origin.textContent = state.origin
+        origin.classList.toggle("ui-sr-only", !state.changed)
+        element.classList.toggle("is-changed", state.changed)
         element.querySelector<HTMLButtonElement>("[data-reset]")!.disabled =
-          !isChanged
-        const valueText = element.querySelector<HTMLElement>("[data-value]")!
-        const owner = isChanged ? "Your" : theme.preset ? "Preset" : "Default"
-        let text = ""
+          !state.changed
 
-        if (control.kind === "brand") {
-          const isDual = dual.has(id) || tone === "dual"
-          const pair = isDual
-            ? colors.get("var(--ui-primary-source)")!
-            : colors.get("var(--ui-palette-source)")!
-          setColorInputs(element, pair, isDual)
-          syncBrandPicker(
-            element.querySelector<HTMLElement>(".brand-picker")!,
-            theme.preset,
-            theme.tokens["--ui-palette-source"] ?? null,
-          )
-          text = describeColor(pair, isDual)
-        } else if (control.kind === "color") {
-          const pair = colors.get(`var(${control.token})`)!
-          const isDual =
-            dual.has(id) ||
-            (!!pair[0] && !!pair[1] && pair[0].value !== pair[1].value)
-          setColorInputs(element, pair, isDual)
-          text = describeColor(pair, isDual)
-        } else if (control.kind === "corners") {
-          const radius = valueOf("--ui-radius")
-          const match = CORNERS.find((corner) =>
-            same("--ui-radius", radius, corner.value),
-          )
-          check(element, match?.value ?? null)
-          const value = radius ?? defaults["--ui-radius"]
-          text = match ? `${match.label}, ${value}` : `${owner} value, ${value}`
-        } else if (control.kind === "choice") {
-          const value = choiceValue(control, valueOf, palette)
-          const option = control.options.find((entry) => entry.value === value)
-          if (control.display === "select") {
-            const select = element.querySelector("select")!
-            if (document.activeElement !== select) {
-              select.value = value ?? "custom"
-            }
-          } else {
-            check(element, value)
+        if (state.kind === "brand" || state.kind === "color") {
+          setColorInputs(element, state)
+          if (state.kind === "brand") {
+            syncBrandPicker(
+              element.querySelector<HTMLElement>(".brand-picker")!,
+              theme.preset,
+              theme.tokens["--ui-palette-source"] ?? null,
+            )
           }
-          const tokens = controlTokens(control)
-          text = option
-            ? ""
-            : control.icons
-              ? `${owner} icons`
-              : tokens.length === 1
-                ? `${owner} value, ${tidy(valueOf(tokens[0]) ?? "not set")}`
-                : `${owner} values: ${tokens
-                    .filter((token) => valueOf(token) !== undefined)
-                    .map((token) => `${token}: ${tidy(valueOf(token)!)}`)
-                    .join("; ")}`
-          if (control.display === "select") {
-            element.querySelector<HTMLOptionElement>(
-              "option[value=custom]",
-            )!.textContent = control.icons ? `${owner} icons` : `${owner} value`
-          }
-        } else if (control.kind === "range") {
-          const raw = valueOf(control.token)
-          const number = ranges.get(id) ?? control.min
+        } else if (state.kind === "range") {
           const input =
             element.querySelector<HTMLInputElement>("input[type=range]")!
-          if (document.activeElement !== input) {
-            input.value = `${Math.min(control.max, Math.max(control.min, number))}`
+          if (document.activeElement !== input) input.value = `${state.value}`
+          input.setAttribute("aria-valuetext", state.text)
+        } else {
+          const select = element.querySelector("select")
+          if (state.kind === "choice" && select) {
+            if (document.activeElement !== select) {
+              select.value = state.value ?? "custom"
+            }
+            select.querySelector<HTMLOptionElement>(
+              "option[value=custom]",
+            )!.textContent = state.custom
+          } else {
+            check(element, state.value)
           }
-          const formatted = formatRange(control, number)
-          text =
-            control.follows && (raw === undefined || isFollow(raw))
-              ? `${control.follows}, ${formatted}`
-              : formatted
-          input.setAttribute("aria-valuetext", text)
         }
-        valueText.textContent = text
+        element.querySelector<HTMLElement>("[data-value]")!.textContent =
+          state.text
       }
 
       for (const group of groups) {
@@ -662,19 +367,11 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         }
       }
 
-      const radius = valueOf("--ui-radius")
       for (const button of moodButtons) {
-        const mood = MOODS.find((entry) => entry.id === button.dataset.mood)!
-        const holds =
-          same("--ui-radius", radius, mood.corners) &&
-          Object.entries(mood.choices).every(([id, value]) => {
-            const control = controls.get(id)
-            return (
-              control?.kind === "choice" &&
-              choiceValue(control, valueOf, palette) === value
-            )
-          })
-        button.setAttribute("aria-pressed", `${holds}`)
+        button.setAttribute(
+          "aria-pressed",
+          `${moods.includes(button.dataset.mood!)}`,
+        )
       }
 
       const extra = Object.keys(theme.tokens).filter(
@@ -732,24 +429,16 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         ...element.querySelectorAll<OklchInput>("oklch-input[data-color]"),
       ].map((input) => input.value)
       const isDual = element.classList.contains("is-dual")
-      if (control.kind === "brand") {
-        if (isDual) dual.add(control.id)
-        write(applyBrand(light, isDual ? dark : undefined), throttle)
-      } else if (control.kind === "color") {
-        const value = isDual ? `light-dark(${light}, ${dark})` : light
-        write(
-          {
-            [control.token]: value,
-            ...Object.fromEntries(
-              (control.follow ?? []).map((token) => [
-                token,
-                `var(${control.token})`,
-              ]),
-            ),
-          },
-          throttle,
-        )
-      }
+      if (control.kind === "brand" && isDual) dual.add(control.id)
+      write(
+        applyControl(
+          theme,
+          control.id,
+          isDual ? { dark, light } : light,
+          resolve,
+        ),
+        throttle,
+      )
     }
 
     const setDual = (control: Control, element: HTMLElement, on: boolean) => {
@@ -770,17 +459,12 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       }
     }
 
-    const applyRemix = (remix: Remix) => {
-      const update: Update = {}
-      for (const part of remix.parts) {
-        Object.assign(update, nullIfBase(part.tokens, presetTokens(), defaults))
-      }
+    const useRemix = (remix: Remix) => {
       if (remix.brand) {
         dual.delete("brand")
         picked.delete("brand")
-        Object.assign(update, applyBrand(remix.brand))
       }
-      write(update)
+      write(applyRemix(theme, remix, resolve))
     }
 
     const renderTokenValues = () => {
@@ -818,7 +502,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       const before = themeStore.get()
       dual.delete("brand")
       picked.delete("brand")
-      write(applyBrand(color))
+      write(applyControl(theme, "brand", color, resolve))
       say(message, pasteField, before)
     }
 
@@ -945,30 +629,34 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         )!
         if (target.value && element.classList.contains("is-dual")) {
           dual.add(control.id)
-          write(applyBrand(target.value, dark.value))
+          write(
+            applyControl(
+              theme,
+              control.id,
+              { dark: dark.value, light: target.value },
+              resolve,
+            ),
+          )
           return
         }
         dual.delete(control.id)
         picked.delete(control.id)
-        write(target.value ? applyBrand(target.value) : resetTokens(control))
+        write(applyControl(theme, control.id, target.value || null, resolve))
       } else if (
         control.kind === "corners" &&
         event.type === "change" &&
         target instanceof HTMLInputElement &&
         target.checked
       ) {
-        write(cornersUpdate(theme.tokens, target.value))
+        write(applyControl(theme, control.id, target.value, resolve))
       } else if (control.kind === "choice" && event.type === "change") {
         const value = (target as HTMLInputElement | HTMLSelectElement).value
         if (target instanceof HTMLInputElement && !target.checked) return
-        write(
-          nullIfBase(choiceTokens(control, value), presetTokens(), defaults),
-        )
+        write(applyControl(theme, control.id, value, resolve))
       } else if (control.kind === "range") {
         const number = Number((target as HTMLInputElement).value)
-        target.setAttribute("aria-valuetext", formatRange(control, number))
-        const value = scaledValue(control, `${number}${control.unit}`)
-        write({ [control.token]: value }, throttle)
+        target.setAttribute("aria-valuetext", rangeText(control, number))
+        write(applyControl(theme, control.id, number, resolve), throttle)
       }
     }
 
@@ -1098,7 +786,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       const remix = shuffleRemix(lockedRooms(), theme.tokens)
       const focus =
         document.querySelector<HTMLElement>("[data-shuffle]") ?? root
-      applyRemix(remix)
+      useRemix(remix)
       say("Shuffled the unlocked settings.", focus, before)
     }
 
@@ -1112,16 +800,19 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         if (!definition) return
         const before = themeStore.get()
         if (mood.getAttribute("aria-pressed") === "true") {
-          const update: Update = {}
-          for (const id of ["corners", ...Object.keys(definition.choices)]) {
-            Object.assign(update, resetTokens(controls.get(id)!))
-          }
-          write(update)
+          write(
+            Object.assign(
+              {},
+              ...["corners", ...Object.keys(definition.choices)].map((id) =>
+                applyControl(theme, id, null, resolve),
+              ),
+            ),
+          )
           say(`${definition.label} removed.`, mood, before)
           return
         }
         const remix = moodRemix(definition, theme.tokens)
-        applyRemix(remix)
+        useRemix(remix)
         say(`${definition.label} applied.`, mood, before)
         return
       }
@@ -1156,7 +847,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       }
       dual.delete(control.id)
       picked.delete(control.id)
-      write(resetTokens(control))
+      write(applyControl(theme, control.id, null, resolve))
       element
         .querySelector<HTMLElement>(
           "input:not([type=checkbox], [type=radio]), select, input:checked, input[type=radio], .oklch-trigger",

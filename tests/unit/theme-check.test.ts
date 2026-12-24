@@ -25,12 +25,9 @@ import { tokenData } from "../../packages/opui/bin/token-file.mjs"
 import { generate, stylesheets } from "../../scripts/build-tokens.mjs"
 import { EXAMPLE_THEMES } from "../../src/utils/example-themes"
 import { exportCss } from "../../src/utils/theme"
-import {
-  CONTROLS,
-  libraryDefaults,
-  nullIfBase,
-  scaledValue,
-} from "../../src/utils/theme-builder-controls"
+import { CONTROLS } from "../../src/utils/theme-builder-controls"
+import { applyControl } from "../../src/utils/theme-control-state"
+import { BRAND, resolverFor } from "./theme-resolver"
 
 const tokens = JSON.parse(
   generate({
@@ -84,50 +81,35 @@ const BUILDER_EXCEPTIONS = {
 }
 
 describe("theme check", () => {
-  test("every value a Theme builder control writes passes in the builder's export, on its own and over each preset", () => {
-    const defaults = libraryDefaults(
-      readFileSync("packages/opui/css/theme.base.css", "utf8"),
-    )
+  test("every value a Theme builder control but Roundness writes passes in the builder's export, on its own and over each preset", () => {
+    const resolve = resolverFor()
     const written = CONTROLS.flatMap((control) => {
-      if (control.kind === "choice") {
-        return control.options.map(({ label, tokens: set }) => ({
-          choice: true,
-          label: `${control.label}: ${label}`,
-          set,
-        }))
-      }
-      if (control.kind === "range") {
-        return [control.min, control.max].map((value) => ({
-          choice: false,
-          label: `${control.label}: ${value}`,
-          set: {
-            [control.token]: scaledValue(control, `${value}${control.unit}`),
-          },
-        }))
-      }
-      if (control.kind === "color") {
-        return [
-          {
-            choice: false,
-            label: control.label,
-            set: Object.fromEntries(
-              [control.token, ...(control.follow ?? [])].map((name) => [
-                name,
-                "oklch(0.5 0.1 250)",
-              ]),
-            ),
-          },
-        ]
-      }
-      return []
+      if (control.kind === "corners") return []
+      const inputs: { input: number | string; label: string }[] =
+        control.kind === "choice"
+          ? control.options.map(({ label, value }) => ({ input: value, label }))
+          : control.kind === "range"
+            ? [control.min, control.max].map((value) => ({
+                input: value,
+                label: `${value}`,
+              }))
+            : [{ input: BRAND, label: BRAND }]
+      return inputs.map(({ input, label }) => ({
+        id: control.id,
+        input,
+        label: `${control.label}: ${label}`,
+      }))
     })
     expect(written.length).toBeGreaterThan(100)
     expect(EXAMPLE_THEMES).toHaveLength(6)
     const results = [undefined, ...EXAMPLE_THEMES].flatMap((preset) =>
-      written.flatMap(({ choice, label, set }) => {
-        const part = choice
-          ? nullIfBase(set, preset?.tokens ?? {}, defaults)
-          : set
+      written.flatMap(({ id, input, label }) => {
+        const part = applyControl(
+          { preset: preset?.name ?? null, tokens: {} },
+          id,
+          input,
+          resolve,
+        )
         const kept = Object.fromEntries(
           Object.entries(part).flatMap(([name, value]) =>
             value === null ? [] : [[name, value]],

@@ -1109,6 +1109,10 @@ export const whatsNew = {
       html: `Import <code>opui-css/elements/menu.js</code> to <a href="#basics">close the menu</a> on a click on a link, or on a submit or reset button.`,
     },
     {
+      default: `Esc in a <a href="#submenu">submenu</a> closes only the submenu and returns focus to its item.`,
+      html: `Import <code>opui-css/elements/menu.js</code> to return focus to the item of a <a href="#submenu">submenu</a> when Esc closes it.`,
+    },
+    {
       default: `In Chromium, the <a href="#keyboard-support">arrow keys</a> move between the items and the menu is one tab stop, through the <code>focusgroup</code> attribute it renders.`,
       html: `Give the <code>&lt;menu&gt;</code> <code>focusgroup="menu"</code>, and in Chromium the <a href="#keyboard-support">arrow keys</a> move between the items and the menu is one tab stop.`,
     },

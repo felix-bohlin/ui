@@ -278,7 +278,7 @@ A few features need a script in plain HTML:
 | Feature | Import | What it does |
 | --- | --- | --- |
 | [Character count](https://opui.dev/html/components/field.md#character-count) | `opui-css/elements/character-count.js` | Counts the characters left, in a Field |
-| [Close on click](https://opui.dev/html/components/menu.md#basics) | `opui-css/elements/menu.js` | Closes a menu on a click on a link, submit or reset item |
+| [Close on click](https://opui.dev/html/components/menu.md#basics) | `opui-css/elements/menu.js` | Closes a menu on a click on a link, submit or reset item, and returns focus to a submenu's item after Esc |
 | [Close on navigate](https://opui.dev/html/components/drawer.md#navigation) | `opui-css/elements/close-on-navigate.js` | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates |
 | [Combobox](https://opui.dev/html/components/combobox.md) | `opui-css/elements/combobox.js` | Filters a field's suggestions into a listbox as you type |
 | [Copy](https://opui.dev/html/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |
@@ -659,7 +659,7 @@ The macros render markup only. A few features need a script:
 | Feature | Import | What it does |
 | --- | --- | --- |
 | [Character count](https://opui.dev/nunjucks/components/field.md#character-count) | `opui-css/elements/character-count.js` | Counts the characters left, in a Field |
-| [Close on click](https://opui.dev/nunjucks/components/menu.md#basics) | `opui-css/elements/menu.js` | Closes a menu on a click on a link, submit or reset item |
+| [Close on click](https://opui.dev/nunjucks/components/menu.md#basics) | `opui-css/elements/menu.js` | Closes a menu on a click on a link, submit or reset item, and returns focus to a submenu's item after Esc |
 | [Close on navigate](https://opui.dev/nunjucks/components/drawer.md#navigation) | `opui-css/elements/close-on-navigate.js` | Closes open menus and `[data-close-on-navigate]` drawers when the page navigates |
 | [Combobox](https://opui.dev/nunjucks/components/combobox.md) | `opui-css/elements/combobox.js` | Filters a field's suggestions into a listbox as you type |
 | [Copy](https://opui.dev/nunjucks/components/copy.md) | `opui-css/elements/copy.js` | Copies text or a field's value |

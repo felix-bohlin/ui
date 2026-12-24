@@ -30,6 +30,14 @@ const isDrawer = (element) =>
   element.tagName === "dialog" && hasClass(element, "ui-drawer")
 
 /** @param {Element} element */
+const isSubmenu = (element) => {
+  const { parentNode: row } = element
+  if (!hasClass(element, "ui-menu") || !isMenuItem(element)) return false
+  const siblings = children(/** @type {Element} */ (row))
+  return siblings[siblings.indexOf(element) - 1]?.tagName === "button"
+}
+
+/** @param {Element} element */
 const isMenuItem = ({ parentNode: row }) =>
   !!row &&
   "tagName" in row &&
@@ -75,6 +83,11 @@ const HOOKS = [
           ["reset", "submit"].includes(
             attribute(element, "type")?.toLowerCase() ?? "",
           ))),
+  },
+  {
+    because: "a submenu",
+    file: "menu.js",
+    needs: isSubmenu,
   },
 ]
 

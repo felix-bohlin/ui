@@ -16,7 +16,7 @@ import {
 import type { ComponentApi } from "../src/component-api/types.ts"
 import { allValues } from "./component-analysis.ts"
 import { type Ids, rewriteExpression } from "./component-emit.ts"
-import { type SourceImport, withoutImport } from "./component-fragment.ts"
+import { type SourceImport, withoutImport } from "./component-imports.ts"
 import { shapeWhitespace } from "./component-layout.ts"
 import type { ModelApi } from "./component-models.ts"
 import {

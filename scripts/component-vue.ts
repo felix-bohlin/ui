@@ -7,20 +7,13 @@ import {
 } from "./example-react-props.ts"
 import {
   chosenSpreadCode,
-  componentImport,
-  contextLines,
-  contextModule,
-  contextModules,
   devOnly,
   eventRoots,
   hydratingRoots,
   indent,
-  propsImport,
   rewriteFragment,
   type RewriteOptions,
   rewriteStatementFragment,
-  scriptImports,
-  styleImports,
   styleOption,
 } from "./component-emit.ts"
 import {
@@ -30,7 +23,6 @@ import {
   declaration,
   type Fragment,
   fragment,
-  importsOf,
   join,
   named,
   needed,
@@ -40,6 +32,7 @@ import {
   typed,
   uses,
 } from "./component-fragment.ts"
+import { contextModule, portImports, propsName } from "./component-imports.ts"
 import type { Component } from "./component-meaning.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.ts"
 import { emitsTypeOf } from "./component-types.ts"
@@ -122,9 +115,7 @@ const isEntriesArgument = (read: ts.Node) =>
 
 export const toVue = (component: Component) => {
   const {
-    components,
     derived,
-    imports,
     props,
     propsType,
     provide,
@@ -983,9 +974,8 @@ export const toVue = (component: Component) => {
       : !inheritsAttrs
         ? uses("const attrs = useRestAttrs()", named("../vue", "useRestAttrs"))
         : plainAttrs
-          ? importsOf([markup, ...keptStatements]).has(
-              HTML_ATTRIBUTES.module,
-              HTML_ATTRIBUTES.name,
+          ? needsOf([markup, ...keptStatements]).imports.includes(
+              HTML_ATTRIBUTES,
             )
             ? uses(
                 "const attrs = useAttrs() as HTMLAttributes",
@@ -995,47 +985,26 @@ export const toVue = (component: Component) => {
             : uses("const attrs = useAttrs()", named("vue", "useAttrs"))
           : undefined
   const setupLines = [...(attrsLine ? [attrsLine] : []), ...keptStatements]
-  const imported = importsOf([markup, emitsLine, ...setupLines])
-  const typeImports = [
-    ...(events.length ? [emitsType] : []),
-    ...(slots.length ? [slotsType] : []),
-  ]
-  const importLines = [
-    ...scriptImports(component),
-    ...imported.line("vue"),
-    ...imported.line("../vue"),
-    ...imported.line("../whitespace.vue"),
-    ...imported.rest([
-      "../attrs",
-      "../cx",
-      "../dev",
-      "../style",
-      ...contextModules(component, "vue"),
-    ]),
-    ...components
-      .map((entry) => componentImport(entry, ".vue"))
-      .toSorted(byName),
-    ...contextLines(component, "vue", imported),
-    ...imported.merged(styleImports(imports, [markup, ...setupLines]), [
-      "../attrs",
-      "../dev",
-      "../cx",
-      "../style",
-    ]),
-    ...(propsLine
-      ? [
-          propsImport(
-            generic ? `${propsType}WithModel` : propsType,
-            "types.vue-props",
-            generic
-              ? [...typeImports, generic.modelType].toSorted(byName)
-              : typeImports,
-          ),
+  const { lines: importLines } = portImports(
+    "vue",
+    component,
+    [markup, emitsLine, ...setupLines],
+    {
+      module: "./types.vue-props",
+      names: [
+        ...(propsLine
+          ? [propsName(generic ? `${propsType}WithModel` : propsType)]
+          : []),
+        ...[
+          ...(events.length ? [emitsType] : []),
+          ...(slots.length ? [slotsType] : []),
+          ...(propsLine && generic ? [generic.modelType] : []),
         ]
-      : typeImports.length
-        ? [`import type { ${typeImports.join(", ")} } from "./types.vue-props"`]
-        : []),
-  ]
+          .toSorted(byName)
+          .map((name) => ({ local: name, name, type: true })),
+      ],
+    },
+  )
   const setup = [
     importLines.join("\n"),
     [

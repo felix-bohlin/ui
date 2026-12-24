@@ -6,19 +6,19 @@ import {
   type HydratedFrameworkId,
 } from "../src/utils/framework.js"
 import { type AnalysedComponent, staticClasses } from "./component-analysis.ts"
-import { devOnly, groupWarning, selectionImport } from "./component-emit.ts"
+import { devOnly, groupWarning } from "./component-emit.ts"
 import {
   code,
   declaration,
   declaredIn,
   type Fragment,
   fragment,
-  localName,
   named,
   type Part,
   reads,
   uses,
 } from "./component-fragment.ts"
+import { localName, selectionImport } from "./component-imports.ts"
 import {
   at,
   byName,

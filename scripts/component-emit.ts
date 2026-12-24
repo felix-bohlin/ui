@@ -1,18 +1,16 @@
 import ts from "typescript"
-import type { CodeFacts, ComponentRef, TreeNode } from "./component-tree.ts"
+import type { CodeFacts, TreeNode } from "./component-tree.ts"
 import {
   asFragment,
   code,
   fragment,
   type Fragment,
-  type importsOf,
   named,
   needsOf,
   type Part,
-  renamedImport,
-  type SourceImport,
   uses,
 } from "./component-fragment.ts"
+import { localName } from "./component-imports.ts"
 import type { Component } from "./component-meaning.ts"
 import type { SourceComponent } from "./component-reader.ts"
 import {
@@ -43,7 +41,7 @@ export type RewriteOptions = {
   ids?: Ids
   rename?: Rename
   slotHas?: (name: string) => Part
-  style?: { args: string[]; local: string }
+  style?: { args: string[]; local: string; merge: string }
   test?: boolean
   trimmed?: ReadonlyMap<string, string>
   wholeProps?: { props: (name: string) => boolean; rest?: string }
@@ -54,8 +52,6 @@ type Tracked = Map<ts.Node, Fragment>
 type ObjectEntry =
   | { code: string; key: string; spread?: undefined }
   | { spread: string }
-
-type ContextReader = Pick<SourceComponent, "contexts">
 
 type EventReader = Pick<
   Component,
@@ -322,7 +318,7 @@ const transformer =
         style &&
         ts.isCallExpression(child) &&
         ts.isIdentifier(child.expression) &&
-        child.expression.text === "mergeStyle" &&
+        child.expression.text === style.merge &&
         child.arguments.length === 2 &&
         ts.isIdentifier(child.arguments[1]) &&
         child.arguments[1].text === style.local
@@ -357,7 +353,7 @@ const transformer =
             : renamed(child.text, child),
         )
       }
-      if (read && declared.has(child.text)) {
+      if (read && (declared.has(child.text) || child.text === style?.merge)) {
         tracked.set(child, fragment(child.text, { declarations: [child.text] }))
         return child
       }
@@ -570,21 +566,14 @@ export const chosenSpreadCode = (
 const STYLE_OBJECT = named("../style", "styleObject")
 
 export const styleOption = (
-  component: { props: readonly { local: string; prop: string }[] },
+  component: Pick<SourceComponent, "imports" | "props">,
   args: string[],
 ) => {
+  const merge = localName(component.imports, "../style", "mergeStyle")
   const style = component.props.find(({ prop }) => prop === "style")
-  return style ? { args, local: style.local } : undefined
-}
-
-export const styleImports = (
-  imports: readonly SourceImport[],
-  parts: readonly Part[],
-) => {
-  const text = parts.map((part) => asFragment(part).code).join("\n")
-  return /\bmergeStyle\(/.test(text) || !/\bstyleObject\(/.test(text)
-    ? imports
-    : renamedImport(imports, "../style", "mergeStyle", "styleObject")
+  return style && merge !== undefined
+    ? { args, local: style.local, merge }
+    : undefined
 }
 
 const PRINTED = sourceOf("")
@@ -631,18 +620,6 @@ export const objectMembers = (
     printer.printNode(ts.EmitHint.Unspecified, property, PRINTED),
   )
 
-export const contextModule = (context: { folder?: string }, file: string) =>
-  `${context.folder ? `../${context.folder}` : "."}/context.${file}`
-
-export const contextModules = (component: ContextReader, file: string) =>
-  component.contexts.map((context) => contextModule(context, file))
-
-export const contextLines = (
-  component: ContextReader,
-  file: string,
-  imports: ReturnType<typeof importsOf>,
-) => contextModules(component, file).flatMap((module) => imports.line(module))
-
 export const groupWarning = (
   component: { name: string },
   item: { group: string; grouped: string },
@@ -668,19 +645,6 @@ export const groupWarning = (
     named("../dev", "warnGroupedChecked"),
   )
 
-const helperImport = (
-  component: { file: string },
-  folder: string,
-  module: string,
-) =>
-  `${component.file.split("/").at(-2) === folder ? "." : `../${folder}`}/${module}`
-
-export const selectionImport = (component: { file: string }) =>
-  helperImport(component, "ToggleGroup", "selection")
-
-export const scriptImports = (component: { scripts: readonly string[] }) =>
-  component.scripts.map((specifier) => `import ${JSON.stringify(specifier)}`)
-
 export const slotOrder = (slots: readonly string[]) => [
   ...slots.filter((slot) => slot === "default"),
   ...slots.filter((slot) => slot !== "default").toSorted(byName),
@@ -691,19 +655,6 @@ export const indent = (text: string, spaces: number) =>
     .split("\n")
     .map((line) => (line ? " ".repeat(spaces) + line : line))
     .join("\n")
-
-export const componentImport = (
-  { folder, local, name }: ComponentRef,
-  extension: string,
-) =>
-  `import ${local} from "${folder ? `../${folder}` : "."}/${name}${extension}"`
-
-export const propsImport = (
-  propsType: string,
-  file: string,
-  extra: readonly string[] = [],
-) =>
-  `import type { ${[propsType === "Props" ? "Props" : `${propsType} as Props`, ...extra].join(", ")} } from "./${file}"`
 
 export const eventRoots = (component: EventReader) => {
   const { events, multiRoot, rootElements } = component

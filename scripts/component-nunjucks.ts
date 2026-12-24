@@ -39,7 +39,7 @@ import {
   under,
 } from "./component-nunjucks-facts.ts"
 import { valuesIn } from "./component-analysis.ts"
-import { importedNames } from "./component-fragment.ts"
+import { importedNames } from "./component-imports.ts"
 import {
   type Meaning,
   meaningOf,

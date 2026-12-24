@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { analyse } from "./component-analysis.ts"
-import { localName } from "./component-fragment.ts"
+import { localName } from "./component-imports.ts"
 import { bindingOf, type ModelApi, recognize } from "./component-models.ts"
 import { loadApis, readComponent } from "./component-reader.ts"
 import {

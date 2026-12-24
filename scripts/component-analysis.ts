@@ -1,6 +1,6 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { importedNames } from "./component-fragment.ts"
+import { importedNames } from "./component-imports.ts"
 import type { SourceComponent } from "./component-reader.ts"
 import {
   LOGICAL_OPERATORS,

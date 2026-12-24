@@ -1,30 +1,28 @@
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
   chosenSpreadCode,
-  componentImport,
-  contextLines,
-  contextModule,
-  contextModules,
   eventRoots,
   hydratingRoots,
-  propsImport,
   rewriteFragment,
   rewriteStatementFragment,
-  scriptImports,
   slotOrder,
 } from "./component-emit.ts"
 import {
   asFragment,
   code,
-  importsOf,
-  localName,
   join,
   named,
   type Part,
   typed,
   uses,
-  withoutImport,
 } from "./component-fragment.ts"
+import {
+  contextModule,
+  localName,
+  portImports,
+  propsName,
+  withoutImport,
+} from "./component-imports.ts"
 import type { Component } from "./component-meaning.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.ts"
 import type { AnalysedAttribute, AnalysedElement } from "./component-tree.ts"
@@ -56,7 +54,6 @@ const COMPONENT_TAG_CHECKS = ["disabledLink"]
 
 export const toSvelte = (component: Component) => {
   const {
-    components,
     derived,
     element,
     imports,
@@ -301,29 +298,14 @@ export const toSvelte = (component: Component) => {
         ]
       : []),
   ].map(asFragment)
-  const needed = importsOf([...script, markup])
-  const importLines = [
-    ...scriptImports(component),
-    ...needed.line("svelte"),
-    ...needed.line("../content.svelte"),
-    ...needed.rest([
-      "../attrs",
-      "../cx",
-      "../dev",
-      "svelte/elements",
-      ...contextModules(component, "svelte"),
-    ]),
-    ...components
-      .map((entry) => componentImport(entry, ".svelte"))
-      .toSorted(byName),
-    ...contextLines(component, "svelte", needed),
-    ...needed.merged(withoutImport(imports, "../tag", COMPONENT_TAG_CHECKS), [
-      "../attrs",
-      "../dev",
-      "../cx",
-    ]),
-    propsImport(propsType, "types.svelte"),
-    ...needed.line("svelte/elements"),
-  ]
+  const { lines: importLines } = portImports(
+    "svelte",
+    {
+      ...component,
+      imports: withoutImport(imports, "../tag", COMPONENT_TAG_CHECKS),
+    },
+    [...script, markup],
+    { module: "./types.svelte", names: [propsName(propsType)] },
+  )
   return `<script lang="ts">\n${importLines.map((line) => `  ${line}`).join("\n")}\n\n  ${restIsProps ? "let props: Props = $props()" : `let {\n${lines.join("\n")}\n  }: Props = $props()`}\n${script.length ? `\n${script.map((line) => `  ${line.code}`).join("\n")}\n` : ""}</script>\n\n${markup.code}\n`
 }

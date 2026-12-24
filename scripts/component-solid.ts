@@ -2,16 +2,11 @@ import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import {
   chosenSpreadCode,
-  componentImport,
-  contextLines,
-  contextModule,
   hydratingRoots,
-  propsImport,
   propsOnRoot,
   rewriteFragment,
   type RewriteOptions,
   rewriteStatementFragment,
-  scriptImports,
   slotOrder,
   wholeRest,
 } from "./component-emit.ts"
@@ -22,7 +17,6 @@ import {
   declaration,
   type Fragment,
   fragment,
-  importsOf,
   join,
   named,
   needsOf,
@@ -32,6 +26,7 @@ import {
   typed,
   uses,
 } from "./component-fragment.ts"
+import { contextModule, portImports, propsName } from "./component-imports.ts"
 import {
   componentFunction,
   componentPrinter,
@@ -184,10 +179,8 @@ const solidFile = (
   resolvedSlots: ReadonlySet<string>,
 ) => {
   const {
-    components,
     derived,
     element,
-    imports,
     multiRoot,
     propsType,
     provide,
@@ -873,21 +866,12 @@ const solidFile = (
   const linkType = component.linked
     ? uses("", typed("solid-js", "Component"))
     : undefined
-  const needed = importsOf([...resolvedBody, resolvedReturn, linkType])
-  const importLines = [
-    ...needed.line("@solidjs/web"),
-    ...needed.line("solid-js"),
-    ...scriptImports(component),
-    ...needed.line("../attrs"),
-    ...components
-      .map((entry) => componentImport(entry, ".solid"))
-      .toSorted(byName),
-    ...contextLines(component, "solid", needed),
-    ...needed.rest(["../cx", "../dev", "../solid"]),
-    ...needed.merged(imports, ["../dev", "../cx"]),
-    ...needed.line("../solid"),
-    propsImport(propsType, "types.solid"),
-  ]
+  const { lines: importLines } = portImports(
+    "solid",
+    component,
+    [...resolvedBody, resolvedReturn, linkType],
+    { module: "./types.solid", names: [propsName(propsType)] },
+  )
   return {
     parts: [...body, returned],
     text: `${SOLID.pragma}${importLines.join("\n")}\n\n${componentFunction(

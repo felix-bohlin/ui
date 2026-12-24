@@ -2,21 +2,15 @@ import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import { reactAttributeName } from "./example-react-props.ts"
 import {
-  componentImport,
-  contextLines,
-  contextModule,
   devOnly,
   eventRoots,
   hydratingRoots,
   objectCode,
-  propsImport,
   propsOnRoot,
   rewriteFragment,
   type RewriteOptions,
   rewriteStatementFragment,
-  scriptImports,
   slotOrder,
-  styleImports,
   styleOption,
   chosenSpreadCode,
   wholeRest,
@@ -27,12 +21,17 @@ import {
   declaration,
   declaredIn,
   type Fragment,
-  importedNames,
-  importsOf,
   named,
   typed,
   uses,
 } from "./component-fragment.ts"
+import {
+  contextModule,
+  contextTypes,
+  importedNames,
+  portImports,
+  propsName,
+} from "./component-imports.ts"
 import { componentFunction, componentPrinter } from "./component-jsx.ts"
 import type { Component } from "./component-meaning.ts"
 import { bindingFor, isCheckedAttribute } from "./component-models.ts"
@@ -93,7 +92,6 @@ const dependenciesOf = (text: string, locals: ReadonlySet<string>) => {
 
 export const toReact = (component: Component) => {
   const {
-    components,
     derived,
     imports,
     propsType,
@@ -110,9 +108,6 @@ export const toReact = (component: Component) => {
     warnings,
   } = component
   const model = bindingFor(component, "react")
-  const contextTypes = provide
-    ? `${provide.context.folder ? `../${provide.context.folder}` : "."}/types`
-    : ""
   const props = component.props.filter(
     ({ local }) => !stringSlots.some((entry) => entry.local === local),
   )
@@ -443,7 +438,7 @@ export const toReact = (component: Component) => {
         uses(
           code`const ${contextName} = useMemo<Context>(\n  () => (${contextCode}),\n  [${dependencies.join(", ")}],\n)`,
           named("react", "useMemo"),
-          typed(contextTypes, "Context"),
+          typed(contextTypes(provide.context), "Context"),
         ),
       ),
     )
@@ -462,25 +457,12 @@ export const toReact = (component: Component) => {
   const linkType = component.linked
     ? uses("", typed("react", "ComponentType"))
     : undefined
-  const needed = importsOf([...body, returned, linkType])
-  const importLines = [
-    ...needed.line("react"),
-    ...scriptImports(component),
-    ...needed.line("../attrs"),
-    ...needed.line("../cx"),
-    ...needed.line("../react"),
-    ...components
-      .map((entry) => componentImport(entry, ".react"))
-      .toSorted(byName),
-    ...contextLines(component, "react", needed),
-    ...needed.rest(["../dev", "../style", contextTypes]),
-    ...needed.merged(styleImports(imports, [...body, returned]), [
-      "../dev",
-      "../style",
-    ]),
-    propsImport(propsType, "types.react"),
-    ...needed.line(contextTypes),
-  ]
+  const { lines: importLines } = portImports(
+    "react",
+    component,
+    [...body, returned, linkType],
+    { module: "./types.react", names: [propsName(propsType)] },
+  )
   const client =
     reads.length > 0 ||
     provide ||

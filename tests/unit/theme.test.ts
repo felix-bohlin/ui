@@ -152,11 +152,13 @@ describe("writtenTokens", () => {
   })
 
   test("keeps one that another token reads", () => {
-    const tokens = {
-      ...dialog,
-      "--ui-drawer-block-side-radius": "var(--ui-dialog-radius)",
+    for (const read of [
+      "var(--ui-dialog-radius)",
+      "var(--ui-dialog-radius, 0px)",
+    ]) {
+      const tokens = { ...dialog, "--ui-drawer-block-side-radius": read }
+      expect(writtenTokens({ preset: null, tokens })).toEqual(tokens)
     }
-    expect(writtenTokens({ preset: null, tokens })).toEqual(tokens)
   })
 })
 

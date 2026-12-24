@@ -264,7 +264,7 @@ const followsUnset = (theme: Theme, name: string) => {
     [...CONTROL_RADII, "--ui-dialog-radius"].includes(name) &&
     !(name in base) &&
     !Object.values({ ...base, ...theme.tokens }).some((value) =>
-      value.includes(`var(${name})`),
+      value.includes(`var(${name}`),
     )
   )
 }

@@ -1050,6 +1050,31 @@ describe("theme rules", () => {
         theme("    --ui-button-edge: shade;"),
       ].flatMap((css) => flagged(restatedFallback, css)),
     ).toEqual([])
+    const dialog = "    --ui-dialog-radius: var(--ui-radius);"
+    const reads = [
+      `${theme(dialog)}\n.panel { border-radius: calc(var( --ui-dialog-radius ) / 2); }`,
+      `${theme(dialog)}\n.panel { border-radius: var(--ui-dialog-radius, 0px); }`,
+      `${theme(dialog)}\n@container style(--ui-dialog-radius: 1rem) { .panel { color: red; } }`,
+      theme(
+        `${dialog}\n    --ui-drawer-block-side-radius: var(--ui-dialog-radius);`,
+      ),
+      theme(
+        "    --ui-field-radius: var(--ui-radius);\n    --ui-choice-card-radius: var(--ui-field-radius, 4px);",
+      ),
+    ]
+    expect(reads.flatMap((css) => flagged(restatedFallback, css))).toEqual([])
+    const same = [
+      `${theme(dialog)}\n.panel { border-radius: var(--ui-dialog-radius, var(--ui-radius)); }`,
+      theme(
+        "    --ui-field-radius: var(--ui-radius);\n    --ui-choice-card-radius: var(--ui-field-radius, var(--ui-control-radius, var(--ui-radius)));",
+      ),
+      `${theme(dialog)}\n.panel { border-radius: var(--ui-radius); }`,
+    ]
+    expect(same.flatMap((css) => flagged(restatedFallback, css))).toEqual([
+      "3 --ui-dialog-radius",
+      "3 --ui-field-radius",
+      "3 --ui-dialog-radius",
+    ])
     const base = (declarations: string) => ({
       base: scanStylesheet(theme(declarations)),
     })
@@ -1072,6 +1097,10 @@ describe("theme rules", () => {
         withBase(
           theme("    --ui-button-hover: shade;"),
           "    --ui-button-hover: none;",
+        ),
+        withBase(
+          theme(dialog),
+          "    --ui-drawer-block-side-radius: var(--ui-dialog-radius);",
         ),
       ].flat(),
     ).toEqual([])

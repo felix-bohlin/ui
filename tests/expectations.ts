@@ -321,7 +321,7 @@ const filesIn = (dir: URL, folder: string, extension: string) =>
 export const derivedExpectations = async (): Promise<Expectation[]> => {
   const [
     { meaningOf, need },
-    { customTagsOf },
+    { tagNamesOf },
     { hydratingRoots },
     { htmlMarkup },
   ] = await Promise.all([
@@ -339,7 +339,7 @@ export const derivedExpectations = async (): Promise<Expectation[]> => {
       )
       const component = { ...meaning, ...need(meaning.typeFacts) }
       const tags = [...hydratingRoots(component).keys()].flatMap((node) =>
-        customTagsOf(component, node),
+        tagNamesOf(component, node).filter((tag) => tag.includes("-")),
       )
       if (tags.length > 0) hydrating.set(component.name, tags)
     }

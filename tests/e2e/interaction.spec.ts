@@ -2877,6 +2877,52 @@ interaction(
 
 interaction(
   "menu",
+  "Submenu",
+  "a submenu closes with Escape and returns focus to its item, and the root menu stays open until the next Escape",
+  async ({ page, root }) => {
+    const trigger = root.getByRole("button", { name: "File" })
+    const menu = root.locator("menu.ui-menu").first()
+    const submenu = menu.locator("menu.ui-menu")
+    const item = menu.getByRole("button", { name: "Export" })
+
+    await trigger.focus()
+    await page.keyboard.press("Enter")
+    await expect(menu).toBeVisible()
+    await item.focus()
+    await page.keyboard.press("Enter")
+    await expect(submenu).toBeVisible()
+    await submenu.getByRole("button", { name: "PDF" }).focus()
+    await page.keyboard.press("Escape")
+    await expect(submenu).toBeHidden()
+    await expect(menu).toBeVisible()
+    await expect(item).toBeFocused()
+    await page.keyboard.press("Escape")
+    await expect(menu).toBeHidden()
+    await expect(trigger).toBeFocused()
+  },
+)
+
+interaction(
+  "menu",
+  "Submenu",
+  "an item in a submenu closes the whole menu and returns focus to the trigger",
+  async ({ page, root }) => {
+    const trigger = root.getByRole("button", { name: "File" })
+    const menu = root.locator("menu.ui-menu").first()
+
+    await trigger.focus()
+    await page.keyboard.press("Enter")
+    await menu.getByRole("button", { name: "Export" }).focus()
+    await page.keyboard.press("Enter")
+    await menu.getByRole("button", { name: "PDF" }).focus()
+    await page.keyboard.press("Enter")
+    await expect(menu).toBeHidden()
+    await expect(trigger).toBeFocused()
+  },
+)
+
+interaction(
+  "menu",
   "Basics",
   "in a browser with focusgroup, the arrow keys, Home and End move between the items of an open menu, skipping disabled ones and wrapping, and the menu is one tab stop",
   async ({ page, root }) => {

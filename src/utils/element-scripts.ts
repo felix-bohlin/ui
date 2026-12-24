@@ -10,7 +10,7 @@ export const scripts = [
     tip: "Counts the characters left.",
   },
   {
-    does: "Closes a menu on a click on a link, submit or reset item",
+    does: "Closes a menu on a click on a link, submit or reset item, and returns focus to a submenu's item after Esc",
     file: "elements/menu.js",
     href: "/components/menu#basics",
     label: "Close on click",

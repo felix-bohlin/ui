@@ -272,11 +272,19 @@ export const keywords = ["actions", "context menu", "dropdown"]
     <Conditional as="p">
       <Fragment slot="components">
         Pass a <code>Menu</code> to a <code>ListItem</code>'s
-        <code>submenu</code>.
+        <code>submenu</code>. Esc closes only the submenu and returns focus to
+        its item.
       </Fragment>
       <Fragment slot="html">
         Put a <code>menu</code> in the <code>li</code>. Point its items'
-        <code>commandfor</code> at the root menu.
+        <code>commandfor</code> at the root menu. Import
+        <code>opui-css/elements/menu.js</code> to return focus to the submenu's
+        item when Esc closes it.
+      </Fragment>
+      <Fragment slot="nunjucks">
+        Pass a <code>Menu</code> to a <code>ListItem</code>'s
+        <code>submenu</code>. Load <code>opui-css/elements/menu.js</code> to
+        return focus to the submenu's item when Esc closes it.
       </Fragment>
     </Conditional>
     <AutoExample name="Submenu" centered />

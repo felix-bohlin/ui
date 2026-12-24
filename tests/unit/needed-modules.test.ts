@@ -27,6 +27,7 @@ const HOOKS = [
     file: "drawer-swipe.js",
   },
   { constant: "ITEM", file: "menu.js" },
+  { constant: "SUBMENU", file: "menu.js" },
 ]
 
 const constantIn = (source: string, name: string) => {
@@ -37,15 +38,18 @@ const constantIn = (source: string, name: string) => {
   return selector.replace("[open]", "")
 }
 
-const selectors = new Map([
-  ...files.flatMap((file) =>
-    tagsIn(sourceOf(file)).map((tag) => [file, tag] as const),
-  ),
-  ...HOOKS.map(
-    ({ also = "", constant, file }) =>
-      [file, `${constantIn(sourceOf(file), constant)}${also}`] as const,
-  ),
-])
+const selectors = new Map(
+  files.map((file) => [
+    file,
+    [
+      ...tagsIn(sourceOf(file)),
+      ...HOOKS.filter((hook) => hook.file === file).map(
+        ({ also = "", constant }) =>
+          `${constantIn(sourceOf(file), constant)}${also}`,
+      ),
+    ].join(", "),
+  ]),
+)
 
 const parser = unified().use(rehypeParse, { fragment: true })
 
@@ -108,6 +112,7 @@ const NEEDED: Record<string, string[]> = {
     '<menu class="ui-menu" popover><li><a href="/help/">Help</a></li></menu>',
     '<menu class="ui-menu" popover><li><button form="a" type="submit">Delete</button></li></menu>',
     '<menu class="ui-menu" popover><li><button type="reset">Clear</button></li></menu>',
+    '<menu class="ui-menu" popover><li><button type="button">Export</button><menu class="ui-menu" popover></menu></li></menu>',
   ],
   "password-toggle.js": ["<opui-password-toggle></opui-password-toggle>"],
   "reactions.js": ["<opui-reactions></opui-reactions>"],
@@ -130,6 +135,7 @@ const NOT_NEEDED = [
   '<menu class="ui-menu"><li><a data-keep-open href="/help/">Help</a></li></menu>',
   '<menu class="ui-menu"><li><button>Rename</button></li></menu>',
   '<menu class="ui-menu"><li><button type="button">Edit</button></li></menu>',
+  '<menu class="ui-menu"><li><menu class="ui-menu"></menu></li></menu>',
   '<menu class="ui-menu"><li><span><a href="/help/">Help</a></span></li></menu>',
   "<my-element></my-element>",
   '<ul class="ui-list"><li><a href="/help/">Help</a></li></ul>',
@@ -177,7 +183,7 @@ describe("neededModules", () => {
 
 describe("the scripts' own selectors", () => {
   test("every script has one", () => {
-    expect([...selectors.keys()].toSorted()).toEqual(files)
+    expect(files.filter((file) => !selectors.get(file))).toEqual([])
   })
 
   test("match the markup neededModules names each script for", () => {

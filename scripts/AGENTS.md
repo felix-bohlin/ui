@@ -50,8 +50,9 @@ Each module owns one invariant, and one test enforces it.
 
 - `scripts/component-nunjucks.ts`: `toMacro` writes a component as a macro, `nunjucksOutputs` writes `packages/opui/nunjucks/index.njk` and `packages/opui/nunjucks/macros.ts` from the macros that compile, and `--print <Name>` prints one. One macro per template, since Nunjucks runs a `{% call %}` body with the variables of a macro in the same template. A loop's `{% set %}` is renamed where it would overwrite an outer name, since Nunjucks writes it to the enclosing frame. `tests/unit/nunjucks.test.ts`.
 - `scripts/component-nunjucks-expression.ts`: `nunjucksExpression` translates a TypeScript expression, or refuses it with a BC7xx code. `tests/unit/nunjucks.test.ts`.
-- `scripts/component-nunjucks-facts.ts`: what the emitter knows of a component's values, for the simplifications it allows. `tests/unit/nunjucks-facts.test.ts`.
-- `scripts/component-nunjucks-layout.ts`: `layout`, which breaks a macro's lines to fit 100 columns without changing what it renders. `tests/unit/nunjucks-facts.test.ts`.
+- `scripts/component-nunjucks-layout.ts`: `layout`, which breaks a macro's lines to fit 100 columns without changing what it renders. `tests/unit/nunjucks-layout.test.ts`.
+- `scripts/component-nunjucks-uses.ts`: `analyze`, where and how a component reads each value, and `keptNone`, the props whose `none` a read tells from not given. `tests/unit/nunjucks-uses.test.ts`.
+- `scripts/component-nunjucks-values.ts`: what is known about a value at a point in the template (`Known`), and the questions that decide where a macro may be simplified: `isBoolean`, `isComparable`, `isMarkup`, `isPresent` and `printsAsIs`. `knownWhen` adds what a test makes true, and `knownInLoop` what a loop binds and hides. Ask it instead of reading a type or a default in the emitter. `tests/unit/nunjucks-values.test.ts`.
 
 ## Workarounds
 

@@ -15,7 +15,6 @@ import {
   COMPILER,
   dict,
   type ExpressionScope,
-  isNonNull,
   KEYWORDS,
   LEVEL,
   nunjucksKey,
@@ -28,16 +27,23 @@ import {
   slotRead,
   type Translated,
 } from "./component-nunjucks-expression.ts"
+import { analyze, itemWarning, keptNone } from "./component-nunjucks-uses.ts"
 import {
-  analyze,
-  expand,
-  type FactSource,
+  isBoolean,
+  isMarkup,
+  isPlain,
+  isPresent,
   isPure,
-  itemWarning,
-  keyOf,
-  mentions,
-  under,
-} from "./component-nunjucks-facts.ts"
+  type Known,
+  knownInLoop,
+  knownOf,
+  knownWhen,
+  literalOrNothing,
+  printsAsIs,
+  type PropShapes,
+  simplified,
+  testOf,
+} from "./component-nunjucks-values.ts"
 import { valuesIn } from "./component-analysis.ts"
 import { importedNames } from "./component-imports.ts"
 import {
@@ -50,7 +56,6 @@ import {
   childLists,
   declarationAt,
   elementsIn,
-  LOGICAL_OPERATORS,
   PRESERVED_TAGS,
   root,
   unsupported,
@@ -63,11 +68,7 @@ import type {
   AnalysedSlot,
   ComponentRef,
 } from "./component-tree.ts"
-import {
-  astroPropsOf,
-  helperReturnsOf,
-  type PropShape,
-} from "./example-react-props.ts"
+import { astroPropsOf, helperReturnsOf } from "./example-react-props.ts"
 import {
   block,
   glue,
@@ -77,13 +78,7 @@ import {
   LINE,
   trimmedTag,
 } from "./component-nunjucks-layout.ts"
-import {
-  expressionOf,
-  identifiersIn,
-  isNothing,
-  itemBinding,
-  tagsIn,
-} from "./component-values.ts"
+import { expressionOf, itemBinding, tagsIn } from "./component-values.ts"
 import {
   BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES,
   VOID_ELEMENTS,
@@ -91,26 +86,10 @@ import {
 
 type HelperModule = { file: string; module: Record<string, unknown> }
 
-type PropShapes = ReadonlyMap<string, PropShape>
-
-type Lists = ReadonlyMap<string, PropShape["list"]>
-
-type Kept = FactSource & Pick<Meaning, "props">
-
 type Scope = ExpressionScope & {
-  derived: ReadonlyMap<string, string>
-  facts: ReadonlySet<string>
-  guarded: ReadonlyMap<string, string>
-  kinds: ReadonlyMap<string, PropShape["kinds"] | undefined>
-  lists: Lists
+  known: Known
   locals: ReadonlySet<string>
-  markup: ReadonlySet<string>
-  memberLists: ReadonlyMap<string, Lists>
-  members: ReadonlyMap<string, PropShape["members"]>
-  nonNull: ReadonlySet<string>
-  props: ReadonlyMap<string, string>
   renames: ReadonlyMap<string, Translated>
-  returns: PropShapes
 }
 
 type Context = {
@@ -198,17 +177,6 @@ const returnsOf = () =>
     HELPER_ENTRIES.map(({ file, name }) => ({ file, name })),
   ))
 
-export const keptNone = (
-  component: Kept,
-  types: PropShapes,
-  analysis = analyze(component),
-) =>
-  component.props.filter(
-    ({ default: initial, local, prop }) =>
-      types.get(prop)?.nullable &&
-      (initial !== undefined || !analysis.nullAgnostic(local)),
-  )
-
 const RESERVED = new Set([
   "caller",
   "loop",
@@ -216,19 +184,6 @@ const RESERVED = new Set([
   "props",
   "undefined",
   ...KEYWORDS,
-])
-
-const FALLBACKS = new Set<ts.SyntaxKind>([
-  ts.SyntaxKind.BarBarToken,
-  ts.SyntaxKind.QuestionQuestionToken,
-])
-
-const ARITHMETIC = new Set<ts.SyntaxKind>([
-  ts.SyntaxKind.AsteriskToken,
-  ts.SyntaxKind.MinusToken,
-  ts.SyntaxKind.PercentToken,
-  ts.SyntaxKind.PlusToken,
-  ts.SyntaxKind.SlashToken,
 ])
 
 const SERIALIZED_ATTRIBUTES = new Set([...BOOLEAN_WHEN_BOOLEAN, "style"])
@@ -333,76 +288,6 @@ const toNunjucks = (
     named.set(item, name)
     return name
   }
-  const returns = returnsOf()
-  const helperShape = (node: ts.Node, inner: Scope) => {
-    const call = unwrap(node)
-    if (!ts.isCallExpression(call)) return undefined
-    const callee = unwrap(call.expression)
-    return ts.isIdentifier(callee) &&
-      !inner.locals.has(callee.text) &&
-      !inner.props.has(callee.text) &&
-      !inner.renames.has(callee.text)
-      ? inner.returns.get(callee.text)
-      : undefined
-  }
-  const scope = {
-    derived: new Map(derived.map(({ code, name }) => [name, code] as const)),
-    facts: new Set<string>(),
-    file,
-    guarded: new Map<string, string>(),
-    helpers: new Set(Object.keys(HELPERS)),
-    idBases: new Set(component.ids.bases.keys()),
-    idPrefixes: component.ids.prefixes,
-    imports: new Set(importedNames(component.imports)),
-    keepsNone: new Set(
-      keptNone(component, types, analysis).map(({ local }) => local),
-    ),
-    kinds: new Map(
-      component.props.map(
-        (prop) => [prop.local, types.get(prop.prop)?.kinds] as const,
-      ),
-    ),
-    lists: new Map(
-      component.props.flatMap(({ local, prop }) => {
-        const list = types.get(prop)?.list
-        return list?.items.size ? [[local, list] as const] : []
-      }),
-    ),
-    locals,
-    markup: new Set(component.trimmedSlots.map(({ local }) => local)),
-    memberLists: new Map(
-      component.props.flatMap(({ local, prop }) => {
-        const lists = types.get(prop)?.lists
-        return lists?.size ? [[local, lists] as const] : []
-      }),
-    ),
-    members: new Map(
-      component.props.flatMap(({ local, prop }) => {
-        const members = types.get(prop)?.members
-        return members?.size ? [[local, members] as const] : []
-      }),
-    ),
-    nonNull: new Set<string>(),
-    props: new Map(
-      component.props
-        .filter((prop) => prop.default === undefined && !aliased.includes(prop))
-        .map((prop) => [prop.local, prop.prop] as const),
-    ),
-    renames,
-    returns,
-  }
-  for (const entry of derived) {
-    const shape = helperShape(expressionOf(entry.code), scope)
-    if (shape?.kinds.size) scope.kinds.set(entry.name, shape.kinds)
-    if (shape?.list.items.size) scope.lists.set(entry.name, shape.list)
-    if (shape?.lists.size) scope.memberLists.set(entry.name, shape.lists)
-    if (shape?.members.size) scope.members.set(entry.name, shape.members)
-  }
-  for (const { default: initial, local } of defaulted) {
-    if (!scope.keepsNone.has(local) && isNonNull(initial, scope)) {
-      scope.nonNull.add(local)
-    }
-  }
   const derivedCode = ({ code, name }: { code: string; name: string }) => {
     const call = expressionOf(code)
     return ts.isCallExpression(call) &&
@@ -412,6 +297,32 @@ const toNunjucks = (
       analysis.testOnly(name)
       ? call.arguments[0].getText()
       : code
+  }
+  const constCodes = derived.map((entry) => ({
+    ...entry,
+    code: derivedCode(entry),
+  }))
+  const keepsNone = new Set(
+    keptNone(component, types, analysis).map(({ local }) => local),
+  )
+  const scope = {
+    file,
+    helpers: new Set(Object.keys(HELPERS)),
+    idPrefixes: component.ids.prefixes,
+    imports: new Set(importedNames(component.imports)),
+    known: knownOf(component, {
+      consts: constCodes,
+      helpers: returnsOf(),
+      keepsNone,
+      types,
+    }),
+    locals,
+    props: new Map(
+      component.props
+        .filter((prop) => prop.default === undefined && !aliased.includes(prop))
+        .map((prop) => [prop.local, prop.prop] as const),
+    ),
+    renames,
   }
   const idsLine = (factory: string, code: string) => {
     const expression = expressionOf(code)
@@ -426,32 +337,19 @@ const toNunjucks = (
   }
   const inline = new Map<string, string>()
   const expanded = (code: string, inner: Scope = scope) =>
-    expand(code, { facts: inner.facts, inline })
+    simplified(code, inner.known, inline)
   const value = (code: string, inner: Scope = scope) =>
     nunjucksValue(expanded(code, inner), inner)
   const expression = (code: string, inner: Scope = scope) =>
     value(code, inner).text
-  const nonNull = (code: string, inner: Scope = scope) =>
-    isNonNull(expanded(code, inner), inner)
+  const present = (code: string, inner: Scope = scope) =>
+    isPresent(expanded(code, inner), inner.known)
   const sink = (inner: Scope): Scope => ({ ...inner, undefinedAs: "none" })
   const impure = new Set([
     ...component.ids.prefixes,
     ...component.ids.bases.keys(),
     "createIds",
   ])
-  const isClean = (code: string) => {
-    const node = expressionOf(code)
-    const chain = (item: ts.Node): boolean =>
-      ts.isIdentifier(item) ||
-      (ts.isPropertyAccessExpression(item) && chain(item.expression))
-    return (
-      ts.isStringLiteral(node) ||
-      ts.isNoSubstitutionTemplateLiteral(node) ||
-      ts.isTemplateExpression(node) ||
-      ts.isNumericLiteral(node) ||
-      chain(node)
-    )
-  }
   const variableTags = new Set(component.variableTags)
   const renderedTags = (nodes: readonly AnalysedNode[]): string[] =>
     nodes.flatMap((node) =>
@@ -477,14 +375,14 @@ const toNunjucks = (
       literalTagNames.set(name, literals)
       return true
     }
-    return rendered.includes(name) && isNonNull(expanded(code, inner), inner)
+    return rendered.includes(name) && present(code, inner)
   }
   const alwaysRendered = renderedTags(component.tree)
   const checkedTags = new Set(
     defaulted
       .filter(
         ({ default: initial, local }) =>
-          !scope.keepsNone.has(local) &&
+          !keepsNone.has(local) &&
           tagChecked(local, initial, scope, alwaysRendered, true),
       )
       .map(({ local }) => local),
@@ -494,8 +392,8 @@ const toNunjucks = (
       ? `${at(shown, LEVEL.filter)} | opuiTag`
       : shown.text
   const derivedLines = new Map<string, string>()
-  for (const entry of derived) {
-    const code = derivedCode(entry)
+  for (const entry of constCodes) {
+    const { code } = entry
     const agnostic = analysis.nullAgnostic(entry.name)
     const sites = analysis.sitesOf(entry.name)
     const [site] = sites
@@ -509,7 +407,7 @@ const toNunjucks = (
       ![entry.name, ...entry.reads.names.keys()].some((name) =>
         site.loops.has(name),
       ) &&
-      (site.kind === "test" || isClean(expand(code, { facts: site.facts })))
+      (site.kind === "test" || isPlain(simplified(code, site)))
     ) {
       inline.set(entry.name, code)
       continue
@@ -522,15 +420,6 @@ const toNunjucks = (
       entry.name,
       `{% set ${localName(entry.name)} = ${checkedTag(entry.name, value(code, agnostic ? sink(declared) : declared))} %}`,
     )
-    if (isNonNull(code, scope)) scope.nonNull.add(entry.name)
-    const node = expressionOf(code)
-    if (
-      ts.isConditionalExpression(node) &&
-      isNonNull(node.whenTrue.getText(), scope) &&
-      isNothing(node.whenFalse)
-    ) {
-      scope.guarded.set(entry.name, keyOf(node.condition))
-    }
   }
   const contextKey = (context: ComponentRef) => {
     const folder = context.folder ?? component.folder
@@ -596,34 +485,9 @@ const toNunjucks = (
     translated.level === LEVEL.primary && !translated.text.includes("(")
   const isLiteral = (code: string) =>
     /^(?:"[^"\\]*"|'[^'\\]*'|\d+(?:\.\d+)?)$/.test(code.trim())
-  const optionalLiteral = (code: string) => {
-    const item = expressionOf(code)
-    if (!ts.isConditionalExpression(item)) return undefined
-    const literal = (node: ts.Node) => {
-      const branch = unwrap(node)
-      return ts.isStringLiteral(branch) ||
-        ts.isNoSubstitutionTemplateLiteral(branch)
-        ? branch.text
-        : ts.isNumericLiteral(branch)
-          ? String(Number(branch.text))
-          : undefined
-    }
-    const test = item.condition.getText()
-    const [whenTrue, whenFalse] = [
-      literal(item.whenTrue),
-      literal(item.whenFalse),
-    ]
-    if (isNothing(item.whenFalse) && whenTrue !== undefined) {
-      return { literal: whenTrue, negated: false, test }
-    }
-    if (isNothing(item.whenTrue) && whenFalse !== undefined) {
-      return { literal: whenFalse, negated: true, test }
-    }
-    return undefined
-  }
   const quoted = (inner: Scope) => ({ ...inner, quote: "'" })
   const attributeOutput = (code: string, shown: Translated, inner: Scope) =>
-    [...identifiersIn(code)].some((name) => inner.markup?.has(name))
+    isMarkup(code, inner.known)
       ? `{{ ${at(shown, LEVEL.filter)} | forceescape }}`
       : `{{ ${shown.text} }}`
   const templateOutput = (
@@ -643,7 +507,7 @@ const toNunjucks = (
     if (
       spans.every(
         (span, index) =>
-          covered.includes(span.text) || nonNull(codes[index], inner),
+          covered.includes(span.text) || present(codes[index], inner),
       )
     ) {
       return `${attributeValue(node.head.text)}${node.templateSpans
@@ -832,7 +696,7 @@ const toNunjucks = (
         continue
       }
       const optional =
-        !BOOLEAN_ATTRIBUTES.has(item.name) && optionalLiteral(code)
+        !BOOLEAN_ATTRIBUTES.has(item.name) && literalOrNothing(code)
       if (optional) {
         const test = value(optional.test, inner)
         tokens.push(
@@ -847,14 +711,14 @@ const toNunjucks = (
       }
       const bare =
         BOOLEAN_ATTRIBUTES.has(item.name) ||
-        (HTML_BOOLEAN_ATTRIBUTES.has(item.name) && booleanOnly(code, inner))
+        (HTML_BOOLEAN_ATTRIBUTES.has(item.name) && isBoolean(code, inner.known))
       if (bare) {
         tokens.push(
-          `{% if ${at(value(truthOf(code), inner), LEVEL.or)} %} ${item.name}{% endif %}`,
+          `{% if ${at(value(testOf(code), inner), LEVEL.or)} %} ${item.name}{% endif %}`,
         )
         continue
       }
-      const certain = isNonNull(code, inner)
+      const certain = isPresent(code, inner.known)
       const written = expressionOf(code)
       if (certain && ts.isTemplateExpression(written)) {
         tokens.push(
@@ -1106,79 +970,10 @@ const toNunjucks = (
         loopRenames.set(binding.rest, { level: LEVEL.filter, text: omitted })
       }
     }
-    const rebound = new Set([
-      ...names,
-      ...(binding.fields ?? []).map(({ local }) => local),
-      ...(binding.rest ? [binding.rest] : []),
-    ])
-    const outside = (name: string) => !rebound.has(name)
-    const listed = expressionOf(node.list)
-    const owner = ts.isPropertyAccessExpression(listed)
-      ? unwrap(listed.expression)
-      : undefined
-    const list = ts.isIdentifier(listed)
-      ? ctx.scope.lists.get(listed.text)
-      : ts.isPropertyAccessExpression(listed) && owner && ts.isIdentifier(owner)
-        ? ctx.scope.memberLists.get(owner.text)?.get(listed.name.text)
-        : helperShape(listed, ctx.scope)?.list
-    const fieldKinds = list?.fields.size ? list.fields : undefined
     const inner: Scope = {
       ...ctx.scope,
-      derived: new Map(
-        [...ctx.scope.derived].filter(([name]) => outside(name)),
-      ),
-      facts: new Set(
-        [...ctx.scope.facts].filter((key) => !mentions(key, rebound)),
-      ),
-      guarded: new Map(
-        [...ctx.scope.guarded].filter(
-          ([name, key]) => outside(name) && !mentions(key, rebound),
-        ),
-      ),
-      kinds: new Map([
-        ...[...ctx.scope.kinds].filter(([name]) => outside(name)),
-        ...(binding.fields ?? []).flatMap(({ key, local }) =>
-          fieldKinds?.has(key) ? [[local, fieldKinds.get(key)] as const] : [],
-        ),
-        ...(binding.name && list?.items.size
-          ? [[binding.name, list.items] as const]
-          : []),
-        ...(node.index
-          ? [[node.index, new Set(["number"] as const)] as const]
-          : []),
-      ]),
-      lists: new Map([...ctx.scope.lists].filter(([name]) => outside(name))),
+      known: knownInLoop(ctx.scope.known, node, binding),
       locals: new Set([...ctx.scope.locals, item, ...names]),
-      markup: new Set([...ctx.scope.markup].filter(outside)),
-      memberLists: new Map(
-        [...ctx.scope.memberLists].filter(([name]) => outside(name)),
-      ),
-      members: new Map([
-        ...[...ctx.scope.members].filter(([name]) => outside(name)),
-        ...(binding.name && fieldKinds
-          ? [[binding.name, fieldKinds] as const]
-          : []),
-        ...(binding.rest && fieldKinds
-          ? [
-              [
-                binding.rest,
-                new Map(
-                  [...fieldKinds].filter(
-                    ([key]) =>
-                      !(binding.fields ?? []).some(
-                        (field) => field.key === key,
-                      ),
-                  ),
-                ),
-              ] as const,
-            ]
-          : []),
-      ]),
-      nonNull: new Set([
-        ...[...ctx.scope.nonNull].filter(outside),
-        ...(binding.name && list?.defined ? [binding.name] : []),
-        ...(node.index ? [node.index] : []),
-      ]),
       renames: loopRenames,
     }
     const setName = (name: string) => renamed.get(name) ?? name
@@ -1311,111 +1106,12 @@ const toNunjucks = (
     }
     return text
   }
-  const BOOLEAN_KINDS = new Set<string>(["any", "boolean", "other"])
-  const truthOf = (code: string): string => {
-    const item = expressionOf(code)
-    if (!ts.isBinaryExpression(item)) return code
-    const right = unwrap(item.right)
-    return FALLBACKS.has(item.operatorToken.kind) &&
-      (isNothing(right) || right.kind === ts.SyntaxKind.FalseKeyword)
-      ? truthOf(item.left.getText())
-      : code
-  }
-  const booleanOnly = (code: string, inner: Scope) => {
-    const visit = (node: ts.Node): boolean => {
-      const item = unwrap(node)
-      if (ts.isIdentifier(item)) {
-        const kinds = inner.kinds?.get(item.text)
-        return (
-          item.text === "undefined" ||
-          (!!kinds?.size && [...kinds].every((kind) => kind === "boolean"))
-        )
-      }
-      if (ts.isBinaryExpression(item)) {
-        return (
-          LOGICAL_OPERATORS.has(item.operatorToken.kind) &&
-          visit(item.left) &&
-          visit(item.right)
-        )
-      }
-      if (ts.isConditionalExpression(item)) {
-        return visit(item.whenTrue) && visit(item.whenFalse)
-      }
-      return (
-        item.kind === ts.SyntaxKind.FalseKeyword ||
-        item.kind === ts.SyntaxKind.NullKeyword ||
-        item.kind === ts.SyntaxKind.TrueKeyword ||
-        (ts.isPrefixUnaryExpression(item) &&
-          item.operator === ts.SyntaxKind.ExclamationToken)
-      )
-    }
-    return visit(expressionOf(code))
-  }
-  const mayPrintOddly = (code: string, inner: Scope) => {
-    const visit = (node: ts.Node): boolean => {
-      const item = unwrap(node)
-      if (ts.isIdentifier(item)) {
-        const name = item.text
-        const kinds = inner.kinds?.get(name)
-        if (kinds) return [...kinds].some((kind) => BOOLEAN_KINDS.has(kind))
-        const derived = inner.derived.get(name)
-        if (derived !== undefined) {
-          return visit(expressionOf(derived))
-        }
-        return !(name === "undefined" || inner.markup?.has(name))
-      }
-      if (
-        ts.isPropertyAccessExpression(item) &&
-        ts.isIdentifier(item.expression) &&
-        inner.members.has(item.expression.text)
-      ) {
-        const kinds = inner.members
-          .get(item.expression.text)
-          ?.get(item.name.text)
-        return !kinds || [...kinds].some((kind) => BOOLEAN_KINDS.has(kind))
-      }
-      if (
-        ts.isArrayLiteralExpression(item) ||
-        item.kind === ts.SyntaxKind.TrueKeyword ||
-        item.kind === ts.SyntaxKind.FalseKeyword ||
-        (ts.isPrefixUnaryExpression(item) &&
-          item.operator === ts.SyntaxKind.ExclamationToken)
-      ) {
-        return true
-      }
-      if (ts.isBinaryExpression(item)) {
-        const operator = item.operatorToken.kind
-        if (LOGICAL_OPERATORS.has(operator))
-          return visit(item.left) || visit(item.right)
-        return !ARITHMETIC.has(operator)
-      }
-      if (ts.isConditionalExpression(item)) {
-        return visit(item.whenTrue) || visit(item.whenFalse)
-      }
-      if (ts.isCallExpression(item)) {
-        const callee = unwrap(item.expression)
-        const shape = helperShape(item, inner)
-        if (shape) {
-          return [...shape.kinds].some((kind) => BOOLEAN_KINDS.has(kind))
-        }
-        return !(
-          (ts.isIdentifier(callee) && callee.text === "String") ||
-          isNonNull(item.getText(), inner)
-        )
-      }
-      return (
-        ts.isPropertyAccessExpression(item) ||
-        ts.isElementAccessExpression(item)
-      )
-    }
-    return visit(expressionOf(code))
-  }
   const textOf = (code: string, outer: Scope) => {
     const inner = sink(outer)
     const shown = value(code, inner)
-    return mayPrintOddly(expanded(code, inner), inner)
-      ? `{{ ${at(shown, LEVEL.filter)} | opuiText }}`
-      : `{{ ${shown.text} }}`
+    return printsAsIs(expanded(code, inner), inner.known)
+      ? `{{ ${shown.text} }}`
+      : `{{ ${at(shown, LEVEL.filter)} | opuiText }}`
   }
   const textNode = (node: { value: string }, ctx: Context, last: boolean) => {
     if (ctx.preserved) return nunjucksText(node.value)
@@ -1448,8 +1144,9 @@ const toNunjucks = (
           hoist: false,
           scope: {
             ...ctx.scope,
-            facts: under(
-              under(ctx.scope.facts, node.test),
+            known: knownWhen(
+              ctx.scope.known,
+              node.test,
               expanded(node.test, ctx.scope),
             ),
           },

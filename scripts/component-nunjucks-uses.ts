@@ -1,11 +1,10 @@
 import ts from "typescript"
+import type { Meaning } from "./component-meaning.ts"
 import type { Item } from "./component-models.ts"
+import { type PropShapes, under } from "./component-nunjucks-values.ts"
 import { unwrap } from "./component-shared.ts"
 import type { AnalysedNode, Reads } from "./component-tree.ts"
 import {
-  expressionIn,
-  expressionOf,
-  expressionSourceOf,
   isNothing,
   isReference,
   scanOf,
@@ -48,65 +47,11 @@ type Warned = {
   name?: string
 }
 
-export type FactSource = Warned & {
+export type UseSource = Warned & {
   derived: readonly Value[]
   provide?: { value: readonly Value[] }
   tree: readonly AnalysedNode[]
   warnings: readonly Value[]
-}
-
-export const keyOf = (node: ts.Node): string => {
-  const inner = unwrap(node)
-  if (ts.isIdentifier(inner) || ts.isPrivateIdentifier(inner)) {
-    return `I:${inner.text}`
-  }
-  if (
-    ts.isStringLiteral(inner) ||
-    ts.isNoSubstitutionTemplateLiteral(inner) ||
-    ts.isTemplateHead(inner) ||
-    ts.isTemplateMiddle(inner) ||
-    ts.isTemplateTail(inner)
-  ) {
-    return `S${inner.kind}:${JSON.stringify(inner.text)}`
-  }
-  if (ts.isNumericLiteral(inner)) return `N:${inner.text}`
-  const parts: string[] = []
-  ts.forEachChild(inner, (child) => {
-    parts.push(keyOf(child))
-  })
-  const operator =
-    ts.isPrefixUnaryExpression(inner) || ts.isPostfixUnaryExpression(inner)
-      ? `.${inner.operator}`
-      : ""
-  return `${inner.kind}${operator}(${parts.join(",")})`
-}
-
-const isAnd = (node: ts.Node): node is ts.BinaryExpression =>
-  ts.isBinaryExpression(node) &&
-  node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-
-export const keyOfCode = (code: string) => keyOf(expressionOf(code))
-
-export const conditionsOf = (code: string) => {
-  const found = new Set<string>()
-  const visit = (node: ts.Node) => {
-    const inner = unwrap(node)
-    found.add(keyOf(inner))
-    if (isAnd(inner)) {
-      visit(inner.left)
-      visit(inner.right)
-    }
-  }
-  visit(expressionOf(code))
-  return found
-}
-
-export const under = (facts: ReadonlySet<string>, code: string) =>
-  new Set([...facts, ...conditionsOf(code)])
-
-export const mentions = (key: string, names: Iterable<string>) => {
-  const tokens = new Set(key.replace(/"(?:[^"\\]|\\.)*"/g, '""').split(/[(),]/))
-  return [...names].some((name) => tokens.has(`I:${name}`))
 }
 
 export const itemWarning = ({ item, name }: Warned) =>
@@ -114,66 +59,11 @@ export const itemWarning = ({ item, name }: Warned) =>
     ? `warnGroupedChecked(${JSON.stringify(name)}, ${item.grouped}, ${item.checked ?? "undefined"}, ${JSON.stringify(item.group)})`
     : undefined
 
-export const expand = (
-  code: string,
-  {
-    facts = new Set(),
-    inline = new Map(),
-  }: {
-    facts?: ReadonlySet<string>
-    inline?: ReadonlyMap<string, string>
-  } = {},
-): string => {
-  if (!facts.size && !inline.size) return code
-  const sourceFile = expressionSourceOf(code)
-  const { text } = sourceFile
-  const rebuild = (node: ts.Node): string => {
-    if (ts.isConditionalExpression(node) && facts.has(keyOf(node.condition))) {
-      return `(${rebuild(node.whenTrue)})`
-    }
-    const value = isReference(node) ? inline.get(node.text) : undefined
-    if (isReference(node) && value !== undefined) {
-      const replaced = `(${expand(value, { facts, inline })})`
-      return ts.isShorthandPropertyAssignment(node.parent)
-        ? `${node.text}: ${replaced}`
-        : replaced
-    }
-    let written = ""
-    let position = node.getStart(sourceFile)
-    ts.forEachChild(node, (child) => {
-      written +=
-        text.slice(position, child.getStart(sourceFile)) + rebuild(child)
-      position = child.getEnd()
-    })
-    return written + text.slice(position, node.getEnd())
-  }
-  const root = expressionIn(sourceFile)!
-  return rebuild(ts.isParenthesizedExpression(root) ? root.expression : root)
-}
-
-export const isPure = (code: string, impure: ReadonlySet<string>) => {
-  let pure = true
-  const visit = (node: ts.Node) => {
-    if (ts.isCallExpression(node)) {
-      const callee = unwrap(node.expression)
-      if (
-        ts.isCallExpression(callee) ||
-        (ts.isIdentifier(callee) && impure.has(callee.text))
-      ) {
-        pure = false
-      }
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(expressionOf(code))
-  return pure
-}
-
 const scriptUse =
   (kind: ScriptUse["kind"]) =>
   ({ code, reads }: Value): ScriptUse => ({ code, kind, names: reads.names })
 
-const usesOf = (component: FactSource): Use[] => {
+const usesOf = (component: UseSource): Use[] => {
   const uses: MarkupUse[] = []
   const walk = (
     nodes: readonly AnalysedNode[],
@@ -387,7 +277,7 @@ const nullAgnostic = (node: ts.Node, use: Use) => {
   }
 }
 
-export const analyze = (component: FactSource) => {
+export const analyze = (component: UseSource) => {
   const uses = usesOf(component)
   const count = (name: string) =>
     uses.reduce((sum, { names }) => sum + (names.get(name) ?? 0), 0)
@@ -418,3 +308,14 @@ export const inResult = (node: ts.Node) => {
     return ts.isExpressionStatement(parent)
   }
 }
+
+export const keptNone = (
+  component: UseSource & Pick<Meaning, "props">,
+  types: PropShapes,
+  analysis = analyze(component),
+) =>
+  component.props.filter(
+    ({ default: initial, local, prop }) =>
+      types.get(prop)?.nullable &&
+      (initial !== undefined || !analysis.nullAgnostic(local)),
+  )

@@ -6,6 +6,10 @@ import { compileAll } from "../../scripts/build-components.ts"
 import { createRenderer } from "../../scripts/build-examples.mjs"
 import { nunjucksExpression } from "../../scripts/component-nunjucks-expression.ts"
 import { LIMIT } from "../../scripts/component-nunjucks-layout.ts"
+import {
+  type Known,
+  NOTHING_KNOWN,
+} from "../../scripts/component-nunjucks-values.ts"
 import type { SourceImport } from "../../scripts/component-imports.ts"
 import { readComponent } from "../../scripts/component-reader.ts"
 import { formatCode } from "../../scripts/format.ts"
@@ -582,16 +586,18 @@ describe("opuiAttributes writes what Astro writes", () => {
 
 describe("the expression translator", () => {
   const LOCALS = ["a", "b", "c", "index", "size"]
+  const knowing = (
+    values: Record<string, ReturnType<Known["values"]["get"]>>,
+  ) => ({ ...NOTHING_KNOWN, values: new Map(Object.entries(values)) }) as Known
   const scope = {
     file: "Sample.astro",
     helpers: new Set(Object.keys(HELPERS)),
-    kinds: new Map([
-      ["index", new Set(["number"])],
-      ["size", new Set(["string"])],
-    ]),
+    known: knowing({
+      a: { members: new Map([["b", new Set(["string"])]]) },
+      index: { isPresent: true, kinds: new Set(["number"]) },
+      size: { kinds: new Set(["string"]) },
+    }),
     locals: new Set(LOCALS),
-    members: new Map([["a", new Map([["b", new Set(["string"])]])]]),
-    nonNull: new Set(["index"]),
   }
   const EXPRESSIONS = [
     "!(a && b)",
@@ -722,7 +728,7 @@ describe("the expression translator", () => {
     expect(
       nunjucksExpression('role ?? "group"', {
         ...props,
-        keepsNone: new Set(["role"]),
+        known: knowing({ role: { keepsNone: true } }),
       }),
     ).toBe('props.role if props.role != none else "group"')
     expect(nunjucksExpression("role ?? pick(a)", props)).toBe(

@@ -1,31 +1,28 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
-import { inResult, keyOf } from "./component-nunjucks-facts.ts"
+import { inResult } from "./component-nunjucks-uses.ts"
+import {
+  idCall,
+  isComparable,
+  type Known,
+  NOTHING_KNOWN,
+} from "./component-nunjucks-values.ts"
 import { type Place, unsupported, unwrap } from "./component-shared.ts"
 import {
   expressionIn,
-  expressionOf,
   expressionSourceOf,
   sourceOf,
 } from "./component-values.ts"
 
-type KindTable = ReadonlyMap<string, ReadonlySet<string> | undefined>
-
 export type Translated = { level: number; string?: string; text: string }
 
 export type ExpressionScope = {
-  facts?: ReadonlySet<string>
   file: Place
-  guarded?: ReadonlyMap<string, string>
   helpers?: ReadonlySet<string>
-  idBases?: ReadonlySet<string>
   idPrefixes?: ReadonlySet<string>
   imports?: ReadonlySet<string>
-  keepsNone?: ReadonlySet<string>
-  kinds?: KindTable
+  known?: Known
   locals?: ReadonlySet<string>
-  members?: ReadonlyMap<string, KindTable>
-  nonNull?: ReadonlySet<string>
   props?: ReadonlyMap<string, string>
   quote?: string
   renames?: ReadonlyMap<string, Translated>
@@ -91,8 +88,6 @@ const LOOSE = new Map([
 ])
 
 const IDENTIFIER = /^[A-Za-z_][\w]*$/
-
-const ID_FACTORY = "createIds"
 
 export const nunjucksString = (value: string, quote = '"') => {
   const mark = quote === "'" && !value.includes("'") ? "'" : '"'
@@ -169,19 +164,6 @@ const slotHas = (node: ts.CallExpression, sourceFile: ts.SourceFile) =>
     ? node.arguments[0].text
     : undefined
 
-const idCall = (node: ts.CallExpression) => {
-  const factory = unwrap(node.expression)
-  if (
-    !ts.isCallExpression(factory) ||
-    !ts.isIdentifier(factory.expression) ||
-    factory.expression.text !== ID_FACTORY
-  ) {
-    return undefined
-  }
-  const [, prefix, id] = factory.arguments
-  return { id, part: node.arguments[0], prefix }
-}
-
 export const slotRead = (name: string) =>
   name === "default" ? "caller" : `props.slots${nunjucksName(slotProp(name))}`
 
@@ -218,6 +200,7 @@ const translate = (
   scope: ExpressionScope,
   sourceFile: ts.SourceFile,
 ): Translated => {
+  const { known = NOTHING_KNOWN } = scope
   let calls = 0
   const invoked = (text: string) => {
     calls += 1
@@ -273,38 +256,6 @@ const translate = (
     }
     throw refuse(node, `the global ${name}`)
   }
-  const KINDS = { number: new Set(["number"]), string: new Set(["string"]) }
-  const kindsOf = (node: ts.Node) => {
-    const inner = unwrap(node)
-    if (
-      ts.isStringLiteral(inner) ||
-      ts.isNoSubstitutionTemplateLiteral(inner) ||
-      ts.isTemplateExpression(inner)
-    ) {
-      return KINDS.string
-    }
-    if (
-      ts.isNumericLiteral(inner) ||
-      (ts.isPrefixUnaryExpression(inner) &&
-        inner.operator === ts.SyntaxKind.MinusToken &&
-        ts.isNumericLiteral(inner.operand))
-    ) {
-      return KINDS.number
-    }
-    if (ts.isIdentifier(inner)) return scope.kinds?.get(inner.text)
-    if (!ts.isPropertyAccessExpression(inner)) return undefined
-    const owner = unwrap(inner.expression)
-    return ts.isIdentifier(owner)
-      ? scope.members?.get(owner.text)?.get(inner.name.text)
-      : undefined
-  }
-  const alike = (left: ts.Expression, right: ts.Expression) =>
-    Object.keys(KINDS).some((kind) =>
-      [left, right].every((side) => {
-        const kinds = kindsOf(side)
-        return !!kinds?.size && [...kinds].every((item) => item === kind)
-      }),
-    ) && [left, right].some((side) => isNonNull(side.getText(), scope))
   const comparison = (node: ts.BinaryExpression, operator: string) => {
     const [subject, other] = isUndefined(node.right, scope)
       ? [node.left, node.right]
@@ -324,7 +275,8 @@ const translate = (
         text: `${at(visit(value), LEVEL.compare)} is ${operator === "===" ? "" : "not "}null`,
       }
     }
-    const loose = LOOSE.has(operator) && alike(node.left, node.right)
+    const loose =
+      LOOSE.has(operator) && isComparable(node.left, node.right, known)
     return {
       level: LEVEL.compare,
       text: `${at(visit(node.left), LEVEL.concat)} ${loose ? LOOSE.get(operator) : operator} ${at(visit(node.right), LEVEL.concat)}`,
@@ -501,7 +453,7 @@ const translate = (
         !scope.renames?.has(name.text) &&
         !scope.locals?.has(name.text) &&
         scope.props?.has(name.text) &&
-        !scope.keepsNone?.has(name.text)
+        !known.values.get(name.text)?.keepsNone
       ) {
         return {
           level: LEVEL.filter,
@@ -628,56 +580,4 @@ export const nunjucksStatement = (code: string, scope: ExpressionScope) => {
       : `{% if ${test.text} %}${lines.join("")}{% endif %}`
   }
   return calls(statement).join("")
-}
-
-export const isNonNull = (code: string, scope: ExpressionScope) => {
-  const check = (node: ts.Node): boolean => {
-    const inner = unwrap(node)
-    if (
-      ts.isStringLiteral(inner) ||
-      ts.isNoSubstitutionTemplateLiteral(inner) ||
-      ts.isTemplateExpression(inner) ||
-      ts.isNumericLiteral(inner)
-    ) {
-      return true
-    }
-    if (
-      (ts.isIdentifier(inner) || ts.isPropertyAccessExpression(inner)) &&
-      !!scope.facts?.has(keyOf(inner))
-    ) {
-      return true
-    }
-    if (ts.isIdentifier(inner)) {
-      const guard = scope.guarded?.get(inner.text)
-      return (
-        !!scope.nonNull?.has(inner.text) ||
-        (guard !== undefined && !!scope.facts?.has(guard))
-      )
-    }
-    if (ts.isConditionalExpression(inner)) {
-      return check(inner.whenTrue) && check(inner.whenFalse)
-    }
-    if (ts.isBinaryExpression(inner)) {
-      const operator = inner.operatorToken.kind
-      if (
-        operator === ts.SyntaxKind.BarBarToken ||
-        operator === ts.SyntaxKind.QuestionQuestionToken
-      ) {
-        return check(inner.right)
-      }
-      return false
-    }
-    if (ts.isCallExpression(inner)) {
-      const callee = unwrap(inner.expression)
-      if (ts.isIdentifier(callee)) {
-        return (
-          !!scope.idPrefixes?.has(callee.text) ||
-          !!scope.idBases?.has(callee.text)
-        )
-      }
-      return !!idCall(inner)
-    }
-    return false
-  }
-  return check(expressionOf(code))
 }

@@ -51,16 +51,11 @@ import {
   childLists,
   declarationAt,
   elementsIn,
-  expressionIn,
   folderOf,
-  identifiersIn,
   isRefusal,
-  itemBinding,
   LOGICAL_OPERATORS,
-  parenthesized,
   PRESERVED_TAGS,
   root,
-  sourceFileOf,
   unsupported,
   unwrap,
 } from "./component-shared.ts"
@@ -85,6 +80,13 @@ import {
   LINE,
   trimmedTag,
 } from "./component-nunjucks-layout.ts"
+import {
+  expressionOf,
+  identifiersIn,
+  isNothing,
+  itemBinding,
+  tagsIn,
+} from "./component-values.ts"
 import {
   BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES,
   VOID_ELEMENTS,
@@ -393,7 +395,7 @@ const toNunjucks = (
     returns,
   }
   for (const entry of derived) {
-    const shape = helperShape(parenthesized(entry.code, "derived.ts"), scope)
+    const shape = helperShape(expressionOf(entry.code), scope)
     if (shape?.kinds.size) scope.kinds.set(entry.name, shape.kinds)
     if (shape?.list.items.size) scope.lists.set(entry.name, shape.list)
     if (shape?.lists.size) scope.memberLists.set(entry.name, shape.lists)
@@ -405,7 +407,7 @@ const toNunjucks = (
     }
   }
   const derivedCode = ({ code, name }: { code: string; name: string }) => {
-    const call = parenthesized(code, "derived.ts")
+    const call = expressionOf(code)
     return ts.isCallExpression(call) &&
       ts.isIdentifier(call.expression) &&
       call.expression.text === "Boolean" &&
@@ -415,7 +417,7 @@ const toNunjucks = (
       : code
   }
   const idsLine = (factory: string, code: string) => {
-    const expression = parenthesized(code, "base.ts")
+    const expression = expressionOf(code)
     const [given, template] =
       ts.isBinaryExpression(expression) &&
       expression.operatorToken.kind === ts.SyntaxKind.BarBarToken
@@ -441,7 +443,7 @@ const toNunjucks = (
     "createIds",
   ])
   const isClean = (code: string) => {
-    const node = parenthesized(code, "clean.ts")
+    const node = expressionOf(code)
     const chain = (item: ts.Node): boolean =>
       ts.isIdentifier(item) ||
       (ts.isPropertyAccessExpression(item) && chain(item.expression))
@@ -461,20 +463,8 @@ const toNunjucks = (
         : [],
     )
   const literalTags = (code: string) => {
-    const visit = (node: ts.Node): string[] | undefined => {
-      const item = unwrap(node, { casts: true })
-      if (ts.isConditionalExpression(item)) {
-        const [whenTrue, whenFalse] = [
-          visit(item.whenTrue),
-          visit(item.whenFalse),
-        ]
-        return whenTrue && whenFalse ? [...whenTrue, ...whenFalse] : undefined
-      }
-      return ts.isStringLiteral(item) && /^[a-z][a-z0-9-]*$/.test(item.text)
-        ? [item.text]
-        : undefined
-    }
-    return visit(parenthesized(code, "tag.ts"))
+    const { names, open } = tagsIn(code)
+    return open ? undefined : names
   }
   const literalTagNames = new Map<string, string[]>()
   const tagChecked = (
@@ -536,13 +526,11 @@ const toNunjucks = (
       `{% set ${localName(entry.name)} = ${checkedTag(entry.name, value(code, agnostic ? sink(declared) : declared))} %}`,
     )
     if (isNonNull(code, scope)) scope.nonNull.add(entry.name)
-    const node = parenthesized(code, "guard.ts")
+    const node = expressionOf(code)
     if (
       ts.isConditionalExpression(node) &&
       isNonNull(node.whenTrue.getText(), scope) &&
-      (node.whenFalse.kind === ts.SyntaxKind.NullKeyword ||
-        (ts.isIdentifier(node.whenFalse) &&
-          node.whenFalse.text === "undefined"))
+      isNothing(node.whenFalse)
     ) {
       scope.guarded.set(entry.name, keyOf(node.condition))
     }
@@ -612,15 +600,8 @@ const toNunjucks = (
   const isLiteral = (code: string) =>
     /^(?:"[^"\\]*"|'[^'\\]*'|\d+(?:\.\d+)?)$/.test(code.trim())
   const optionalLiteral = (code: string) => {
-    const item = parenthesized(code, "optional.ts")
+    const item = expressionOf(code)
     if (!ts.isConditionalExpression(item)) return undefined
-    const empty = (node: ts.Node) => {
-      const branch = unwrap(node)
-      return (
-        (ts.isIdentifier(branch) && branch.text === "undefined") ||
-        branch.kind === ts.SyntaxKind.NullKeyword
-      )
-    }
     const literal = (node: ts.Node) => {
       const branch = unwrap(node)
       return ts.isStringLiteral(branch) ||
@@ -635,10 +616,10 @@ const toNunjucks = (
       literal(item.whenTrue),
       literal(item.whenFalse),
     ]
-    if (empty(item.whenFalse) && whenTrue !== undefined) {
+    if (isNothing(item.whenFalse) && whenTrue !== undefined) {
       return { literal: whenTrue, negated: false, test }
     }
-    if (empty(item.whenTrue) && whenFalse !== undefined) {
+    if (isNothing(item.whenTrue) && whenFalse !== undefined) {
       return { literal: whenFalse, negated: true, test }
     }
     return undefined
@@ -679,10 +660,8 @@ const toNunjucks = (
     return attributeOutput(code, value(code, inner), inner)
   }
   const classArray = (code: string) => {
-    const list = expressionIn(sourceFileOf(`(${code})`, "class.ts"))
-    const array =
-      list && ts.isParenthesizedExpression(list) ? list.expression : list
-    return array && ts.isArrayLiteralExpression(array) ? array : undefined
+    const list = expressionOf(code)
+    return ts.isArrayLiteralExpression(list) ? list : undefined
   }
   const classTokens = (
     code: string,
@@ -879,7 +858,7 @@ const toNunjucks = (
         continue
       }
       const certain = isNonNull(code, inner)
-      const written = parenthesized(code, "attribute.ts")
+      const written = expressionOf(code)
       if (certain && ts.isTemplateExpression(written)) {
         tokens.push(
           ` ${item.name}="${templateOutput(written, inner, written.getSourceFile(), [])}"`,
@@ -1136,7 +1115,7 @@ const toNunjucks = (
       ...(binding.rest ? [binding.rest] : []),
     ])
     const outside = (name: string) => !rebound.has(name)
-    const listed = parenthesized(node.list, "list.ts")
+    const listed = expressionOf(node.list)
     const owner = ts.isPropertyAccessExpression(listed)
       ? unwrap(listed.expression)
       : undefined
@@ -1337,13 +1316,11 @@ const toNunjucks = (
   }
   const BOOLEAN_KINDS = new Set<string>(["any", "boolean", "other"])
   const truthOf = (code: string): string => {
-    const item = parenthesized(code, "test.ts")
+    const item = expressionOf(code)
     if (!ts.isBinaryExpression(item)) return code
     const right = unwrap(item.right)
     return FALLBACKS.has(item.operatorToken.kind) &&
-      ((ts.isIdentifier(right) && right.text === "undefined") ||
-        right.kind === ts.SyntaxKind.FalseKeyword ||
-        right.kind === ts.SyntaxKind.NullKeyword)
+      (isNothing(right) || right.kind === ts.SyntaxKind.FalseKeyword)
       ? truthOf(item.left.getText())
       : code
   }
@@ -1375,7 +1352,7 @@ const toNunjucks = (
           item.operator === ts.SyntaxKind.ExclamationToken)
       )
     }
-    return visit(parenthesized(code, "boolean.ts"))
+    return visit(expressionOf(code))
   }
   const mayPrintOddly = (code: string, inner: Scope) => {
     const visit = (node: ts.Node): boolean => {
@@ -1386,7 +1363,7 @@ const toNunjucks = (
         if (kinds) return [...kinds].some((kind) => BOOLEAN_KINDS.has(kind))
         const derived = inner.derived.get(name)
         if (derived !== undefined) {
-          return visit(parenthesized(derived, "derived.ts"))
+          return visit(expressionOf(derived))
         }
         return !(name === "undefined" || inner.markup?.has(name))
       }
@@ -1434,7 +1411,7 @@ const toNunjucks = (
         ts.isElementAccessExpression(item)
       )
     }
-    return visit(parenthesized(code, "text.ts"))
+    return visit(expressionOf(code))
   }
   const textOf = (code: string, outer: Scope) => {
     const inner = sink(outer)

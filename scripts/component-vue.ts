@@ -48,16 +48,11 @@ import {
   aliasedName,
   at,
   byName,
-  classMayBeEmpty,
   declarationAt,
   elementsIn,
   filtersRest,
-  itemBinding,
-  onlyClass,
   propKey,
-  staticClass,
   unsupported,
-  withoutClassEntry,
 } from "./component-shared.ts"
 import type {
   AnalysedAttribute,
@@ -70,6 +65,14 @@ import {
   type VueEntry,
   type VueMember,
 } from "./component-vue-attributes.ts"
+import {
+  classMayBeEmpty,
+  itemBinding,
+  onlyClass,
+  sourceOf,
+  staticClass,
+  withoutClassEntry,
+} from "./component-values.ts"
 import type { Attribute } from "./markup-nodes.ts"
 import {
   type Paired,
@@ -401,7 +404,7 @@ export const toVue = (component: Component) => {
         }
         ts.forEachChild(node, visit)
       }
-      visit(ts.createSourceFile("warning.ts", source, ts.ScriptTarget.Latest))
+      visit(sourceOf(source))
       return names
     }),
   )

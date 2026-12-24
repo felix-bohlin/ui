@@ -12,12 +12,8 @@ import {
   type Part,
   uses,
 } from "./component-fragment.ts"
-import {
-  isBlank,
-  PRESERVED_TAGS,
-  sourceFileOf,
-  unwrap,
-} from "./component-shared.ts"
+import { isBlank, PRESERVED_TAGS, unwrap } from "./component-shared.ts"
+import { expressionOf } from "./component-values.ts"
 import { attributeText, markupAttribute } from "./example-encoders.ts"
 import {
   atEdge,
@@ -298,8 +294,7 @@ const truthyNames = (test: string) => {
       names.push(inner.text)
     }
   }
-  const [statement] = sourceFileOf(`(${test})`, "test.ts").statements
-  if (ts.isExpressionStatement(statement)) visit(statement.expression)
+  visit(expressionOf(test))
   return names
 }
 

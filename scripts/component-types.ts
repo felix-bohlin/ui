@@ -15,14 +15,12 @@ import {
   at,
   byName,
   containsKind,
-  isArrayType,
   positionOf,
   propKey,
   root,
-  sourceFileOf,
-  unionMembers,
   unsupported,
 } from "./component-shared.ts"
+import { isArrayType, sourceOf, unionMembers } from "./component-values.ts"
 
 type Imported = { evented: boolean; link?: string; slotted: boolean }
 
@@ -572,10 +570,8 @@ export const readTypes = (
   folder: string,
   { astro, base }: { astro?: string; base?: string } = {},
 ) => {
-  const astroSource =
-    astro === undefined ? undefined : sourceFileOf(astro, "types.astro.ts")
-  const baseSource =
-    base === undefined ? undefined : sourceFileOf(base, "types.ts")
+  const astroSource = astro === undefined ? undefined : sourceOf(astro)
+  const baseSource = base === undefined ? undefined : sourceOf(base)
   return {
     aliases: astroSource ? typeAliases(astroSource) : [],
     astro: astroSource,

@@ -24,13 +24,7 @@ import {
   bindingOf,
   MODEL_KINDS,
 } from "../../scripts/component-models.ts"
-import {
-  classMayBeEmpty,
-  elementsIn,
-  isArrayType,
-  type Refusal,
-  unionMembers,
-} from "../../scripts/component-shared.ts"
+import { elementsIn, type Refusal } from "../../scripts/component-shared.ts"
 import type { CodeFacts, TreeNode } from "../../scripts/component-tree.ts"
 import { formatCode } from "../../scripts/format.ts"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
@@ -2438,17 +2432,6 @@ describe("the ports of a sample", () => {
   })
 })
 
-test("a model type splits into its members at the top level, and arrays are told apart", () => {
-  expect(unionMembers("Array<string | number> | string")).toEqual([
-    "Array<string | number>",
-    "string",
-  ])
-  expect(
-    ["string[]", "Array<string>", "ReadonlyArray<string>"].map(isArrayType),
-  ).toEqual([true, true, true])
-  expect(isArrayType("string")).toBe(false)
-})
-
 describe("toTypes", () => {
   const base =
     'export type Props = {\n  variant?: "a" | "b"\n}\n\nexport type SamplePartProps = {}\n'
@@ -3682,17 +3665,4 @@ describe("the compiled components", () => {
       }
     }
   }, 300_000)
-})
-
-test.each([
-  ['["ui-sample", className]', false],
-  ['[hideLabel ? "ui-sr-only" : "ui-label"]', false],
-  ["[`ui-${size}`, className]", false],
-  ["[className]", true],
-  ['[total && "ui-total", className]', true],
-  ['[{ "ui-numeric": numeric }, className]', true],
-  ["[color && `ui-${color}`]", true],
-  ["$attrs.class", true],
-])("a class list %s may be empty: %s", (code, empty) => {
-  expect(classMayBeEmpty(code)).toBe(empty)
 })

@@ -45,13 +45,12 @@ import { eventProp } from "./component-types.ts"
 import {
   at,
   byName,
-  classText,
   declarationAt,
   filtersSpread,
   isIdentifierName,
-  sourceFileOf,
   unsupported,
 } from "./component-shared.ts"
+import { classText, valueSourceOf } from "./component-values.ts"
 import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.ts"
 
 type SpreadAttribute = Extract<AnalysedAttribute, { kind: "spread" }>
@@ -88,7 +87,7 @@ const dependenciesOf = (text: string, locals: ReadonlySet<string>) => {
     }
     ts.forEachChild(node, visit)
   }
-  visit(sourceFileOf(`(${text})`, "expression.tsx"))
+  visit(valueSourceOf(text))
   return [...found].toSorted(byName)
 }
 

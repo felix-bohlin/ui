@@ -1,13 +1,13 @@
 import ts from "typescript"
 import { slotProp } from "../src/component-api/frameworks.ts"
 import { inResult, keyOf } from "./component-nunjucks-facts.ts"
+import { type Place, unsupported, unwrap } from "./component-shared.ts"
 import {
-  parenthesized,
-  type Place,
-  sourceFileOf,
-  unsupported,
-  unwrap,
-} from "./component-shared.ts"
+  expressionIn,
+  expressionOf,
+  expressionSourceOf,
+  sourceOf,
+} from "./component-values.ts"
 
 type KindTable = ReadonlyMap<string, ReadonlySet<string> | undefined>
 
@@ -191,9 +191,9 @@ export const slotPresent = (name: string): Translated =>
     : { level: LEVEL.filter, text: `${slotRead(name)} | opuiTrim` }
 
 const parse = (code: string, file: Place) => {
-  const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
-  const statement = sourceFile.statements[0]
-  if (!statement || !ts.isExpressionStatement(statement)) {
+  const sourceFile = expressionSourceOf(code)
+  const node = expressionIn(sourceFile)
+  if (!node) {
     throw unsupported(
       "BC701",
       file,
@@ -202,7 +202,7 @@ const parse = (code: string, file: Place) => {
       COMPILER,
     )
   }
-  return { node: statement.expression, sourceFile }
+  return { node, sourceFile }
 }
 
 export const nunjucksValue = (code: string, scope: ExpressionScope) => {
@@ -600,7 +600,7 @@ const translate = (
 }
 
 export const nunjucksStatement = (code: string, scope: ExpressionScope) => {
-  const sourceFile = sourceFileOf(code, "statement.ts")
+  const sourceFile = sourceOf(code)
   const [statement] = sourceFile.statements
   const calls = (node: ts.Statement) => {
     const statements = ts.isBlock(node) ? node.statements : [node]
@@ -679,5 +679,5 @@ export const isNonNull = (code: string, scope: ExpressionScope) => {
     }
     return false
   }
-  return check(parenthesized(code, "expression.ts"))
+  return check(expressionOf(code))
 }

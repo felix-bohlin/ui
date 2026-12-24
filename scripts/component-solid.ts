@@ -49,15 +49,10 @@ import {
   byName,
   aliasedName,
   capitalize,
-  classMayBeEmpty,
   elementsIn,
   filtersSpread,
-  identifierCounts,
   isIdentifierName,
-  itemBinding,
   LOGICAL_OPERATORS,
-  onlyClass,
-  sourceFileOf,
   unsupported,
 } from "./component-shared.ts"
 import type {
@@ -68,6 +63,13 @@ import type {
   AnalysedNode,
   Reads,
 } from "./component-tree.ts"
+import {
+  classMayBeEmpty,
+  expressionOf,
+  itemBinding,
+  onlyClass,
+  scanOf,
+} from "./component-values.ts"
 import {
   type Branch,
   JSX_DIALECTS,
@@ -105,24 +107,18 @@ const propAccess = (prop: string) =>
   isIdentifierName(prop) ? `props.${prop}` : `props[${JSON.stringify(prop)}]`
 
 const isCondition = (code: string) => {
-  const [statement] = sourceFileOf(`(${code})`, "condition.ts").statements
-  let expression: ts.Expression | undefined =
-    statement && ts.isExpressionStatement(statement)
-      ? statement.expression
-      : undefined
+  let expression = expressionOf(code)
   while (
-    expression &&
-    (ts.isParenthesizedExpression(expression) ||
-      ts.isAsExpression(expression) ||
-      ts.isNonNullExpression(expression))
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isNonNullExpression(expression)
   ) {
     expression = expression.expression
   }
   return (
-    !!expression &&
-    (ts.isConditionalExpression(expression) ||
-      (ts.isBinaryExpression(expression) &&
-        LOGICAL_OPERATORS.has(expression.operatorToken.kind)))
+    ts.isConditionalExpression(expression) ||
+    (ts.isBinaryExpression(expression) &&
+      LOGICAL_OPERATORS.has(expression.operatorToken.kind))
   )
 }
 
@@ -330,8 +326,7 @@ const solidFile = (
       code`const ${name} = () => ${functionBody(narrowed(name, source, valueReads.names))}`,
     )
   const functionCode = ({ code: source, name, shape: { arrow } }: Derived) => {
-    const parts =
-      arrow && narrowed(name, arrow.body, identifierCounts(arrow.body))
+    const parts = arrow && narrowed(name, arrow.body, scanOf(arrow.body).names)
     return declaration(
       name,
       arrow && parts?.locals.length

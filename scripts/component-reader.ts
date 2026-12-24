@@ -25,13 +25,9 @@ import {
   childLists,
   containsKind,
   elementsIn,
-  expressionIn,
-  identifiersIn,
   isBlank,
-  parenthesized,
   positionOf,
   root,
-  sourceFileOf,
   spreads,
   unsupported,
   unwrap,
@@ -43,6 +39,16 @@ import type {
   TreeElement,
   TreeNode,
 } from "./component-tree.ts"
+import {
+  expressionIn,
+  expressionOf,
+  expressionSourceOf,
+  identifiersIn,
+  isNothing,
+  sourceOf,
+  tagsIn,
+  valueSourceOf,
+} from "./component-values.ts"
 import { BOOLEAN_ATTRIBUTES as HTML_BOOLEAN_ATTRIBUTES } from "./html-tokens.ts"
 import { attributeNode } from "./markup-nodes.ts"
 
@@ -157,8 +163,6 @@ const ID_FACTORIES = new Set(["createId", "createIds"])
 
 const BROWSER_FILLED = new Set(["selectedcontent"])
 
-const STATIC_TAG = /^"([a-z][a-z0-9-]*)"$/
-
 const idFactoryOf = (initializer: ts.Expression, sourceFile: ts.SourceFile) => {
   if (
     !ts.isCallExpression(initializer) ||
@@ -180,7 +184,7 @@ const idFactoryOf = (initializer: ts.Expression, sourceFile: ts.SourceFile) => {
 }
 
 const readFrontmatter = (code: string, file: string) => {
-  const sourceFile = sourceFileOf(code)
+  const sourceFile = sourceOf(code)
   const bases = new Map<string, string>()
   const optionalTags = new Map<string, OptionalTag>()
   const prefixes = new Set<string>()
@@ -640,23 +644,16 @@ const WRITTEN_AS_TEXT = new Set(
 )
 
 const isOn = (code: string) => {
-  const node = parenthesized(code, "boolean.ts")
-  const empty = (branch: ts.Expression) => {
-    const inner = unwrap(branch)
-    return (
-      inner.kind === ts.SyntaxKind.NullKeyword ||
-      (ts.isIdentifier(inner) && inner.text === "undefined")
-    )
-  }
+  const node = expressionOf(code)
   return (
     node.kind === ts.SyntaxKind.TrueKeyword ||
     ts.isStringLiteral(node) ||
-    empty(node) ||
+    isNothing(node) ||
     (ts.isConditionalExpression(node) &&
-      (empty(node.whenTrue) || empty(node.whenFalse))) ||
+      (isNothing(node.whenTrue) || isNothing(node.whenFalse))) ||
     (ts.isBinaryExpression(node) &&
       node.operatorToken.kind === ts.SyntaxKind.BarBarToken &&
-      empty(node.right))
+      isNothing(node.right))
   )
 }
 
@@ -666,8 +663,7 @@ const attributeOf = (
   element = false,
 ): TreeAttribute => {
   if (item.kind === "spread") {
-    const sourceFile = sourceFileOf(`(${item.name})`, "spread.ts")
-    const written = unwrap(expressionIn(sourceFile)!)
+    const written = expressionOf(item.name)
     const filtered =
       ts.isCallExpression(written) &&
       ts.isIdentifier(written.expression) &&
@@ -680,16 +676,14 @@ const attributeOf = (
         ? unwrap(expression.expression)
         : expression
     const castTag = ts.isAsExpression(expression)
-      ? /^HTMLAttributes<"([\w-]+)">$/.exec(
-          expression.type.getText(sourceFile),
-        )?.[1]
+      ? /^HTMLAttributes<"([\w-]+)">$/.exec(expression.type.getText())?.[1]
       : undefined
     const chosen = chosenSpread(expression)
     if (chosen) {
       return {
         ...(castTag && { cast: castTag }),
         code: chosen.spread.text,
-        condition: chosen.condition.getText(sourceFile),
+        condition: chosen.condition.getText(),
         ...(filtered && { defined: true }),
         kind: "spread",
         negated: chosen.negated,
@@ -697,7 +691,7 @@ const attributeOf = (
     }
     return {
       ...(castTag && { cast: castTag }),
-      code: cast.getText(sourceFile),
+      code: cast.getText(),
       ...(filtered && { defined: true }),
       kind: "spread",
     }
@@ -775,16 +769,9 @@ const expressionNode = (node: ExpressionNode, context: Context): TreeNode[] => {
     })
     .join("")
     .trim()
-  const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
-  const [statement] = sourceFile.statements
-  const { parseDiagnostics } = sourceFile as ts.SourceFile & {
-    parseDiagnostics: readonly ts.Diagnostic[]
-  }
-  if (
-    parseDiagnostics.length > 0 ||
-    sourceFile.statements.length !== 1 ||
-    !ts.isExpressionStatement(statement)
-  ) {
+  const sourceFile = expressionSourceOf(code)
+  const written = expressionIn(sourceFile)
+  if (sourceFile.parseDiagnostics.length > 0 || !written) {
     throw unsupported(
       "BC202",
       at(context.file, startOf(node, context)),
@@ -853,7 +840,7 @@ const expressionNode = (node: ExpressionNode, context: Context): TreeNode[] => {
       ? []
       : [{ code: text, type: "expression" }]
   }
-  const expression = unwrap(statement.expression)
+  const expression = unwrap(written)
   const mapped =
     ts.isCallExpression(expression) &&
     ts.isPropertyAccessExpression(expression.expression) &&
@@ -1011,13 +998,8 @@ const slotOfHtml = (value: string, context: Context): TreeNode | undefined => {
       type: "slot",
     }
   }
-  const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
-  const [statement] = sourceFile.statements
-  const expression =
-    statement && ts.isExpressionStatement(statement)
-      ? unwrap(statement.expression)
-      : undefined
-  if (expression && ts.isConditionalExpression(expression)) {
+  const expression = expressionOf(code)
+  if (ts.isConditionalExpression(expression)) {
     const isEmpty = (node: ts.Expression) => {
       const inner = unwrap(node)
       return ts.isStringLiteral(inner) && inner.text === ""
@@ -1026,10 +1008,10 @@ const slotOfHtml = (value: string, context: Context): TreeNode | undefined => {
     const shown = branches.find((branch) => !isEmpty(branch))
     const slot =
       shown && branches.some(isEmpty)
-        ? slotOfHtml(unwrap(shown).getText(sourceFile), context)
+        ? slotOfHtml(unwrap(shown).getText(), context)
         : undefined
     if (slot?.type === "slot") {
-      const condition = expression.condition.getText(sourceFile)
+      const condition = expression.condition.getText()
       return {
         consequent: [slot],
         test: shown === expression.whenTrue ? condition : `!(${condition})`,
@@ -1230,11 +1212,10 @@ export const readComponent = async (
   const isScript = (node: AstroNode): node is ScriptNode =>
     node.type === "element" && node.name === "script"
   const scripts = body.filter(isScript).flatMap((node) => {
-    const { statements } = sourceFileOf(
+    const { statements } = sourceOf(
       node.children
         .map((child) => ("value" in child ? child.value : ""))
         .join(""),
-      "script.ts",
     )
     const imports = statements.filter(ts.isImportDeclaration)
     if (
@@ -1255,8 +1236,8 @@ export const readComponent = async (
   })
   const staticTags = new Map(
     frontmatter.derived.flatMap(({ code, name }) => {
-      const tag = STATIC_TAG.exec(code.trim())?.[1]
-      return tag ? [[name, tag] as const] : []
+      const { names, open } = tagsIn(code)
+      return names.length === 1 && !open ? [[name, names[0]] as const] : []
     }),
   )
   const keyedProps = new Map(
@@ -1435,7 +1416,7 @@ export const readComponent = async (
 }
 
 const unloweredIdCall = (code: string, { bases, prefixes }: Ids) => {
-  const sourceFile = sourceFileOf(code)
+  const sourceFile = valueSourceOf(code)
   const single = (call: ts.CallExpression) =>
     call.arguments.length === 1 && ts.isStringLiteral(call.arguments[0])
   let problem: string | undefined
@@ -1458,7 +1439,7 @@ const unloweredIdCall = (code: string, { bases, prefixes }: Ids) => {
               single(callee.parent) &&
               idFactoryOf(callee, sourceFile)?.kind === "base"
             : true
-      if (!allowed) problem = (callee?.parent ?? parent).getText(sourceFile)
+      if (!allowed) problem = unwrap(callee?.parent ?? parent).getText()
     }
     ts.forEachChild(node, visit)
   }

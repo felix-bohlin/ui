@@ -31,13 +31,12 @@ import type { AnalysedAttribute, AnalysedElement } from "./component-tree.ts"
 import { eventProp } from "./component-types.ts"
 import {
   byName,
-  classMayBeEmpty,
   declarationAt,
   filtersSpread,
-  onlyClass,
   propKey,
   unsupported,
 } from "./component-shared.ts"
+import { classMayBeEmpty, onlyClass } from "./component-values.ts"
 import type { Attribute } from "./markup-nodes.ts"
 import { svelteRender, templatePrinter } from "./print-template.ts"
 

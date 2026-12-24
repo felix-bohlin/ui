@@ -5,7 +5,7 @@ import {
   HYDRATED_FRAMEWORK_IDS,
   type HydratedFrameworkId,
 } from "../src/utils/framework.js"
-import type { AnalysedComponent } from "./component-analysis.ts"
+import { type AnalysedComponent, staticClasses } from "./component-analysis.ts"
 import { devOnly, groupWarning, selectionImport } from "./component-emit.ts"
 import {
   code,
@@ -26,13 +26,9 @@ import {
   declarationAt,
   elementsIn,
   folderOf,
-  isArrayType,
-  parenthesized,
   type Refusal,
-  sourceFileOf,
   spreads,
   staticAttribute,
-  unionMembers,
   unsupported,
 } from "./component-shared.ts"
 import type {
@@ -41,6 +37,12 @@ import type {
   AnalysedNode,
   Position,
 } from "./component-tree.ts"
+import {
+  expressionOf,
+  expressionSourceOf,
+  isArrayType,
+  unionMembers,
+} from "./component-values.ts"
 
 type Bindable = { prop: string; type: string }
 
@@ -811,7 +813,7 @@ const radioGroupOf = (
     ) {
       return undefined
     }
-    const test = parenthesized(checked.code, "checked.ts")
+    const test = expressionOf(checked.code)
     if (
       !ts.isBinaryExpression(test) ||
       test.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken
@@ -839,16 +841,11 @@ const matchesCompound = (node: AnalysedElement, compound: string) => {
     /^([a-z-]*)((?:\.[\w-]+)*)((?:\[[\w-]+="[^"]*"\])*)$/.exec(compound) ?? []
   if (tag === undefined) return false
   if (tag && node.tag !== tag) return false
+  const given = staticClasses(node)
   const hasClasses = classes
     .split(".")
     .filter(Boolean)
-    .every((name) => {
-      const list = node.attributes.find((item) => item.kind === "class")
-      return (
-        (staticAttribute(node, "class") ?? "").split(/\s+/).includes(name) ||
-        (list !== undefined && list.code.includes(`"${name}"`))
-      )
-    })
+    .every((name) => given.includes(name))
   const hasAttributes = [
     ...attributes.matchAll(/\[([\w-]+)="([^"]*)"\]/g),
   ].every(([, name, value]) => staticAttribute(node, name) === value)
@@ -1054,7 +1051,7 @@ const groupDefaultOf = (
   grouped: { code: string; name: string; position?: Position },
   parent: string,
 ) => {
-  const sourceFile = sourceFileOf(`(${grouped.code})`, "grouped.ts")
+  const sourceFile = expressionSourceOf(grouped.code)
   const reads: ts.PropertyAccessExpression[] = []
   let other: string | undefined
   const visit = (node: ts.Node) => {

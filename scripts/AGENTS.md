@@ -27,7 +27,8 @@ Each module owns one invariant, and one test enforces it.
 ### Component compiler
 
 - `scripts/build-components.ts`: the entry. `compileComponent` compiles one file, `generate()` every folder, `refusalsOf` lists a source's refusals, and the CLI takes `--check`, `--explain`, `--only` and `--report`. `tests/unit/build-components.test.ts`, `pnpm check-ports`.
-- `scripts/component-shared.ts`: `unsupported()`, `at()`, `declarationAt()` and the TypeScript helpers. `tests/unit/build-components.test.ts`.
+- `scripts/component-shared.ts`: `unsupported()`, `at()`, `declarationAt()` and the helpers for tree nodes. `tests/unit/build-components.test.ts`.
+- `scripts/component-values.ts`: the one module that parses code, once per text, and answers what a value is: its expression (`expressionOf`), what it reads and calls (`scanOf`), the tags it can be (`tagsIn`), its class list and the fields of a loop item. The nodes it returns are shared, so only `detachedExpression` gives one to change. `tests/unit/component-values.test.ts`.
 - `scripts/component-diagnostics.ts`: `DIAGNOSTICS`, each refusal code with its explanation and sample. `tests/unit/component-diagnostics.test.ts`.
 - `scripts/component-reader.ts`: `readComponent`, which only reads: the frontmatter and the template tree. Anything outside the grammar is refused. Every node of the tree but text, and every prop, const and context provide, keeps the `position` of its source. `tests/unit/build-components.test.ts`.
 - `scripts/component-tree.ts`: the types of the template tree, whose nodes carry the facts `analyse` adds. `pnpm typecheck`.

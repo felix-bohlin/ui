@@ -18,14 +18,17 @@ import type { SourceComponent } from "./component-reader.ts"
 import {
   at,
   byName,
-  expressionIn,
   isIdentifierName,
-  parenthesized,
   printer,
-  sourceFileOf,
   unsupported,
   unwrap,
 } from "./component-shared.ts"
+import {
+  detachedExpression,
+  expressionIn,
+  expressionSourceOf,
+  sourceOf,
+} from "./component-values.ts"
 
 export type Ids = {
   bases: ReadonlyMap<string, string>
@@ -59,26 +62,16 @@ type EventReader = Pick<
   "events" | "file" | "multiRoot" | "rootElements" | "tree"
 >
 
-const synthesize = (node: ts.Node) => {
-  ts.setTextRange(node, { end: -1, pos: -1 })
-  ts.forEachChild(node, synthesize)
-}
-
-const synthesized = <Node extends ts.Node>(node: Node) => {
-  synthesize(node)
-  return node
-}
-
 const expressions = new Map<string, ts.Expression>()
 
 const parseExpression = (text: string) => {
-  const node = synthesized(parenthesized(text, "replacement.ts"))
+  const node = detachedExpression(text)
   return ts.isBinaryExpression(node) || ts.isConditionalExpression(node)
     ? ts.factory.createParenthesizedExpression(node)
     : node
 }
 
-const expressionOf = (text: string) => {
+const replacementOf = (text: string) => {
   const known = expressions.get(text)
   if (known) return known
   const expression = parseExpression(text)
@@ -216,7 +209,7 @@ const transformer =
     }
     const substituted = (part: Part) => {
       const replacement = asFragment(part)
-      const cached = expressionOf(replacement.code)
+      const cached = replacementOf(replacement.code)
       const expression =
         tracked.has(cached) && tracked.get(cached) !== replacement
           ? parseExpression(replacement.code)
@@ -339,7 +332,7 @@ const transformer =
           undefined,
           [
             ts.visitNode(child.arguments[0], visit, ts.isExpression),
-            ...style.args.map(expressionOf),
+            ...style.args.map(replacementOf),
           ],
         )
       }
@@ -461,7 +454,7 @@ const transformed = (sourceFile: ts.SourceFile, options?: RewriteOptions) => {
 }
 
 export const rewriteFragment = (code: string, options?: RewriteOptions) => {
-  const sourceFile = sourceFileOf(`(${code})`, "expression.ts")
+  const sourceFile = expressionSourceOf(code)
   const { needs, result } = transformed(sourceFile, options)
   const expression = expressionIn(result)!
   return fragment(
@@ -483,7 +476,7 @@ export const rewriteStatementFragment = (
   code: string,
   options?: RewriteOptions,
 ) => {
-  const sourceFile = sourceFileOf(code, "statement.ts")
+  const sourceFile = sourceOf(code)
   const { needs, result } = transformed(sourceFile, options)
   return fragment(
     result.statements
@@ -504,7 +497,7 @@ const DEV_IMPORT = named("../dev", "DEV")
 
 export const devOnly = (part: Part) => {
   const warning = asFragment(part)
-  const sourceFile = sourceFileOf(warning.code, "warning.ts")
+  const sourceFile = sourceOf(warning.code)
   const text = sourceFile.statements
     .map((statement) =>
       printer.printNode(
@@ -594,7 +587,7 @@ export const styleImports = (
     : renamedImport(imports, "../style", "mergeStyle", "styleObject")
 }
 
-const PRINTED = sourceFileOf("", "printed.ts")
+const PRINTED = sourceOf("")
 
 const printed = (node: ts.Node) =>
   printer.printNode(ts.EmitHint.Expression, node, PRINTED)
@@ -610,12 +603,12 @@ const objectProperties = (
 ) =>
   entries.map((entry) =>
     entry.spread !== undefined
-      ? ts.factory.createSpreadAssignment(expressionOf(entry.spread))
+      ? ts.factory.createSpreadAssignment(replacementOf(entry.spread))
       : shorthand && entry.code === entry.key
         ? ts.factory.createShorthandPropertyAssignment(entry.key)
         : ts.factory.createPropertyAssignment(
             propertyName(entry.key),
-            expressionOf(entry.code),
+            replacementOf(entry.code),
           ),
   )
 
@@ -664,8 +657,8 @@ export const groupWarning = (
           undefined,
           [
             ts.factory.createStringLiteral(component.name),
-            expressionOf(asFragment(grouped).code),
-            expressionOf(asFragment(checked).code),
+            replacementOf(asFragment(grouped).code),
+            replacementOf(asFragment(checked).code),
             ts.factory.createStringLiteral(item.group),
           ],
         ),

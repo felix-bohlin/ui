@@ -1,13 +1,16 @@
 import ts from "typescript"
 import type { Item } from "./component-models.ts"
+import { unwrap } from "./component-shared.ts"
+import type { AnalysedNode, Reads } from "./component-tree.ts"
 import {
   expressionIn,
-  identifierCounts,
-  parenthesized,
-  sourceFileOf,
-  unwrap,
-} from "./component-shared.ts"
-import type { AnalysedNode, Reads } from "./component-tree.ts"
+  expressionOf,
+  expressionSourceOf,
+  isNothing,
+  isReference,
+  scanOf,
+  valueSourceOf,
+} from "./component-values.ts"
 
 type Names = { names: ReadonlyMap<string, number> }
 
@@ -78,21 +81,11 @@ export const keyOf = (node: ts.Node): string => {
   return `${inner.kind}${operator}(${parts.join(",")})`
 }
 
-const FILE = "facts.ts"
-
-const statementOf = (code: string, statement = false) =>
-  sourceFileOf(statement ? code : `(${code})`, FILE).statements[0]
-
-const isReference = (node: ts.Node): node is ts.Identifier =>
-  ts.isIdentifier(node) &&
-  !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) &&
-  !(ts.isPropertyAssignment(node.parent) && node.parent.name === node)
-
 const isAnd = (node: ts.Node): node is ts.BinaryExpression =>
   ts.isBinaryExpression(node) &&
   node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
 
-export const keyOfCode = (code: string) => keyOf(parenthesized(code, FILE))
+export const keyOfCode = (code: string) => keyOf(expressionOf(code))
 
 export const conditionsOf = (code: string) => {
   const found = new Set<string>()
@@ -104,7 +97,7 @@ export const conditionsOf = (code: string) => {
       visit(inner.right)
     }
   }
-  visit(parenthesized(code, FILE))
+  visit(expressionOf(code))
   return found
 }
 
@@ -132,7 +125,7 @@ export const expand = (
   } = {},
 ): string => {
   if (!facts.size && !inline.size) return code
-  const sourceFile = sourceFileOf(`(${code})`, FILE)
+  const sourceFile = expressionSourceOf(code)
   const { text } = sourceFile
   const rebuild = (node: ts.Node): string => {
     if (ts.isConditionalExpression(node) && facts.has(keyOf(node.condition))) {
@@ -172,7 +165,7 @@ export const isPure = (code: string, impure: ReadonlySet<string>) => {
     }
     ts.forEachChild(node, visit)
   }
-  visit(statementOf(code))
+  visit(expressionOf(code))
   return pure
 }
 
@@ -278,7 +271,7 @@ const usesOf = (component: FactSource): Use[] => {
       ? [
           scriptUse("statement")({
             code: warning,
-            reads: { names: identifierCounts(warning) },
+            reads: { names: scanOf(warning).names },
           }),
         ]
       : []),
@@ -298,10 +291,6 @@ const LOOSE = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken,
 ])
-
-const isEmpty = (node: ts.Node) =>
-  node.kind === ts.SyntaxKind.NullKeyword ||
-  (ts.isIdentifier(node) && node.text === "undefined")
 
 const EQUALITY = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EqualsEqualsEqualsToken,
@@ -326,7 +315,7 @@ const references = (use: Use, name: string, check: Check) => {
     }
     ts.forEachChild(node, visit)
   }
-  visit(statementOf(use.code, use.kind === "statement"))
+  visit(valueSourceOf(use.code))
   return every
 }
 
@@ -383,7 +372,7 @@ const nullAgnostic = (node: ts.Node, use: Use) => {
     if (
       ts.isBinaryExpression(parent) &&
       LOOSE.has(parent.operatorToken.kind) &&
-      isEmpty(unwrap(parent.left === current ? parent.right : parent.left))
+      isNothing(parent.left === current ? parent.right : parent.left)
     ) {
       return true
     }

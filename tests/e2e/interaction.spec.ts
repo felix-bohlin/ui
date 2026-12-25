@@ -7,6 +7,7 @@ import { failsIn } from "../expectations"
 import {
   axeNodes,
   computed,
+  contrast,
   FRAMEWORKS,
   hasExample,
   HYDRATED,
@@ -801,6 +802,67 @@ test("html toaster measures its insets from the safe area", async ({
   expect(moved.bottom).toBe(bottom)
   expect(moved.left).toBe((left - right) / 2)
 })
+
+const showToasts = (page: Page) =>
+  page
+    .locator('[data-example="Severities"] opui-toaster')
+    .evaluate((element: ToasterElement) => {
+      element.setAttribute("limit", "6")
+      const severities = [
+        "critical",
+        "info",
+        "neutral",
+        "success",
+        "warning",
+      ] as const
+      element.show("default", { duration: Infinity })
+      for (const severity of severities) {
+        element.show(severity, { duration: Infinity, severity })
+      }
+      return ["default", ...severities]
+    })
+
+for (const scheme of ["dark", "light"]) {
+  test(`a toast's edge reaches 3:1 on the page and on a card (${scheme})`, async ({
+    page,
+  }) => {
+    await openFixture(page, "html", "toast")
+    await page.waitForFunction(() => customElements.get("opui-toaster"))
+    await page.evaluate((name) => {
+      document.documentElement.className = `ui-${name}`
+    }, scheme)
+    for (const name of await showToasts(page)) {
+      const toast = page.getByRole("listitem").filter({ hasText: name })
+      const edge = await computed(toast, "border-block-start-color")
+      for (const surface of ["--ui-surface", "--ui-surface-raised"]) {
+        expect(
+          await contrast(toast, edge, `var(${surface})`),
+          `${name} on ${surface}`,
+        ).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+}
+
+for (const theme of ["bootstrap", "brutalist", "govuk", "shadcn"]) {
+  test(`a toast keeps the callout's edge in the ${theme} theme`, async ({
+    page,
+  }) => {
+    await openFixture(page, "html", "toast")
+    await page.addStyleTag({ path: `packages/opui/themes/${theme}.css` })
+    await page.waitForFunction(() => customElements.get("opui-toaster"))
+    for (const name of await showToasts(page)) {
+      const toast = page.getByRole("listitem").filter({ hasText: name })
+      const edge = await toast.evaluate((element) => {
+        const callout = document.createElement("div")
+        callout.className = element.className
+        element.closest("section")!.append(callout)
+        return getComputedStyle(callout).borderBlockStartColor
+      })
+      expect(await computed(toast, "border-block-start-color"), name).toBe(edge)
+    }
+  })
+}
 
 test.describe("drawer swipe", () => {
   test.use({ hasTouch: true })

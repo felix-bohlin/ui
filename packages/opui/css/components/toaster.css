@@ -110,6 +110,20 @@
           grid-template-columns: auto 1fr auto auto;
         }
 
+        @container not style(--ui-border-color-raised) {
+          --_border-color: var(--ui-field-border-color);
+
+          &:where(
+            .ui-critical,
+            .ui-info,
+            .ui-neutral,
+            .ui-success,
+            .ui-warning
+          ) {
+            --_border-color: var(--ui-palette-accent);
+          }
+        }
+
         @container style(--ui-toast-bg-color) {
           --_bg-color: var(--ui-toast-bg-color);
           --_border-color: var(

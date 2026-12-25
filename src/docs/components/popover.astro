@@ -15,11 +15,22 @@ export const description =
 export const keywords = ["dropdown", "flyout", "overlay", "panel", "toggletip"]
 ---
 
-<Component description={description}>
+<Component description={description} heroAnatomy>
   <Fragment slot="preamble">
     A panel that opens on a click, anchored to its trigger. For a list of
     actions, use a <DocLink href="/components/menu">Menu</DocLink>, and for
     content on hover, an <DocLink href="/components/anchor">Anchor</DocLink>.
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy zoom={1.25}>
+      <UIPopover
+        id="popover-anatomy"
+        style="display: block; opacity: 1; position: static; scale: none"
+      >
+        <p>Orders ship within two business days.</p>
+      </UIPopover>
+    </Anatomy>
   </Fragment>
 
   <Usage slot="usage">
@@ -110,16 +121,5 @@ export const keywords = ["dropdown", "flyout", "overlay", "panel", "toggletip"]
       popover, and puts the popover right after the trigger in the focus order.
     </p>
     <KeyboardSupport />
-  </Fragment>
-
-  <Fragment slot="anatomy">
-    <Anatomy zoom={1.25}>
-      <UIPopover
-        id="popover-anatomy"
-        style="display: block; opacity: 1; position: static; scale: none"
-      >
-        <p>Orders ship within two business days.</p>
-      </UIPopover>
-    </Anatomy>
   </Fragment>
 </Component>

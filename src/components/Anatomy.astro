@@ -5,7 +5,8 @@ import type { ComponentApi } from "../component-api/types"
 import { formatInline } from "../utils/format-inline"
 
 type Props = {
-  api?: ComponentApi
+  api?: ComponentApi | ComponentApi[]
+  omit?: string[]
   zoom?: number
 }
 
@@ -16,6 +17,7 @@ const apis = import.meta.glob<ComponentApi>("../component-api/*/api.ts", {
 
 const {
   api = apis[`../component-api/${Astro.locals.componentSlug}/api.ts`],
+  omit = [],
   zoom = 1,
 } = Astro.props
 const $id = createId(Astro.locals)
@@ -23,13 +25,20 @@ const $id = createId(Astro.locals)
 const id = $id("anatomy")
 const framework = Astro.locals.framework
 
-const parts = [
+const documented = [api].flat().flatMap((api) => [
   { ...api.root, label: partLabel(api, api.root, framework, true) },
   ...api.parts.map((part) => ({
     ...part,
     label: partLabel(api, part, framework),
   })),
-]
+])
+const unknown = omit.filter(
+  (selector) => !documented.some((part) => part.selector === selector),
+)
+if (unknown.length > 0) {
+  throw new Error(`<Anatomy omit> names no part: ${unknown.join(", ")}`)
+}
+const parts = documented.filter((part) => !omit.includes(part.selector))
 
 const anchors = parts
   .map(
@@ -38,14 +47,27 @@ const anchors = parts
   )
   .join("\n")
 
+const unsupported = parts
+  .map(({ selector }, i) =>
+    selector.includes("::")
+      ? `@supports not selector(${selector}) { [data-anatomy="${id}"] .part:nth-child(${i + 1}) :is(.frame, .leader) { display: none; } }`
+      : "",
+  )
+  .join("\n")
+
+const LONG = 110
+const summary = (description: string) =>
+  description.length > LONG
+    ? (description.match(/^.*?[.!?](?=\s+["'`A-Z])/s)?.[0] ?? description)
+    : description
+
 const step = 100 / parts.length
 const ramp = step * 0.2
-const fall = step * 0.8
 const keyframes = (
   target: string,
   off: string,
   on: string,
-  [upFrom, upTo, downFrom, downTo] = [0, ramp, fall, step],
+  [upFrom, upTo, downFrom, downTo] = [0, ramp, step, step + ramp],
 ) => `
 @keyframes ${id}-${target.replace(/\W+/g, "")} {
   0%, ${upFrom}%, ${downTo}%, 100% { ${off} }
@@ -56,42 +78,50 @@ const leader = (n: number) =>
   [
     (ramp * (n - 1)) / 3,
     (ramp * n) / 3,
-    fall + (ramp * (3 - n)) / 3,
-    fall + (ramp * (4 - n)) / 3,
+    step + (ramp * (3 - n)) / 3,
+    step + (ramp * (4 - n)) / 3,
   ] as [number, number, number, number]
-const tour = [
-  keyframes(".glow::before", "opacity: 0;", "opacity: 1;"),
-  keyframes(".marker::after", "opacity: 0;", "opacity: 1;"),
-  keyframes(".frame::before", "opacity: 0;", "opacity: 1;"),
-  keyframes(
-    ".leader > :nth-child(1) > *",
-    "scale: 0 1;",
-    "scale: 1 1;",
-    leader(1),
-  ),
-  keyframes(
-    ".leader > :nth-child(2) > *",
-    "scale: 1 0;",
-    "scale: 1 1;",
-    leader(2),
-  ),
-  keyframes(
-    ".leader > :nth-child(3) > *",
-    "scale: 0 1;",
-    "scale: 1 1;",
-    leader(3),
-  ),
-].join("\n")
+const touring = parts.length > 1
+const tour = touring
+  ? [
+      keyframes(".glow::before", "opacity: 0;", "opacity: 1;"),
+      keyframes(
+        ".marker::after",
+        "opacity: 0; scale: 0.5;",
+        "opacity: 1; scale: 1;",
+      ),
+      keyframes(
+        ".frame::before",
+        "opacity: 0; scale: 1.03;",
+        "opacity: 1; scale: 1;",
+      ),
+      keyframes(".ui-text > p", "opacity: 0;", "opacity: 1;", [
+        ramp / 2,
+        ramp,
+        step,
+        step + ramp / 2,
+      ]),
+      ...[1, 2, 3].map((n) =>
+        keyframes(
+          `.leader > :nth-child(${n}) > *`,
+          `opacity: 1; scale: ${n === 2 ? "1 0" : "0 1"};`,
+          "opacity: 1; scale: 1 1;",
+          leader(n),
+        ),
+      ),
+    ].join("\n")
+  : ""
 ---
 
 <figure
   class="anatomy-diagram ui-card ui-outlined ui-not-rich-text"
   data-anatomy={id}
+  data-touring={touring ? "" : undefined}
 >
-  <style is:inline set:html={anchors + tour}></style>
+  <style is:inline set:html={anchors + unsupported + tour}></style>
   <div
     class="layout"
-    style={`--count: ${parts.length}; --subject: --${id}-subject;`}
+    style={`--count: ${parts.length}; --legend: --${id}-legend; --subject: --${id}-subject;`}
   >
     <div class="stage">
       <div class="subject" inert style={`--zoom: ${zoom};`}>
@@ -110,7 +140,7 @@ const tour = [
         <Fragment
           slot="description"
           set:html={formatInline(
-            partDescription(part, framework),
+            summary(partDescription(part, framework)),
             Astro.locals.link,
           )}
         />
@@ -164,7 +194,7 @@ const tour = [
     --_idle: color-mix(in oklch, var(--ui-text) 45%, transparent);
     --_knee: var(--size-5);
     --_line: 1.5px;
-    --_step: 2.4s;
+    --_step: 3.2s;
 
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
@@ -211,10 +241,12 @@ const tour = [
 
   .layout :global(.legend) {
     align-content: center;
+    anchor-name: var(--legend);
     border-inline-start: var(--ui-border-width) solid var(--ui-border-color);
     display: grid;
     isolation: isolate;
     margin: 0;
+    overflow: visible;
     padding: var(--size-3);
   }
 
@@ -229,6 +261,7 @@ const tour = [
   }
 
   .anatomy-diagram[data-offscreen] {
+    .layout :global(.part > .ui-text > p),
     .glow::before,
     .marker::after,
     .frame::before,
@@ -285,6 +318,7 @@ const tour = [
       inset: calc(var(--_line) * -1);
       opacity: var(--anatomy-on);
       position: absolute;
+      scale: calc(0.5 + 0.5 * var(--anatomy-on));
     }
   }
 
@@ -299,15 +333,16 @@ const tour = [
     &::before {
       background-color: color-mix(
         in oklch,
-        var(--_anatomy-accent) 12%,
+        var(--_anatomy-accent) 10%,
         transparent
       );
-      border: 1px solid var(--_anatomy-accent);
+      border: var(--_line) solid var(--_anatomy-accent);
       border-radius: var(--radius-1);
       content: "";
-      inset: 0;
+      inset: -2px;
       opacity: var(--anatomy-on);
       position: absolute;
+      scale: calc(1.03 - 0.03 * var(--anatomy-on));
     }
   }
 
@@ -321,44 +356,44 @@ const tour = [
       > * {
         border: 0 solid var(--_anatomy-accent);
         inset: 0;
+        opacity: var(--anatomy-on);
         position: absolute;
       }
     }
 
     > :nth-child(1) {
+      block-size: var(--_line);
       left: calc(anchor(var(--subject) right) + var(--_knee));
       right: anchor(var(--marker) left);
-      top: anchor(var(--marker) center);
-      translate: 0 calc(var(--_line) / -2);
+      top: calc(anchor(var(--marker) center) - var(--_line) / 2);
 
       > * {
         border-block-start-width: var(--_line);
-        scale: clamp(0, var(--anatomy-on) * 3, 1) 1;
         transform-origin: right;
       }
     }
 
     > :nth-child(2) {
       bottom: min(anchor(var(--marker) center), anchor(var(--part) center));
-      left: calc(anchor(var(--subject) right) + var(--_knee));
+      inline-size: var(--_line);
+      left: calc(
+        anchor(var(--subject) right) + var(--_knee) - var(--_line) / 2
+      );
       top: min(anchor(var(--marker) center), anchor(var(--part) center));
-      translate: calc(var(--_line) / -2) 0;
 
       > * {
         border-inline-start-width: var(--_line);
-        scale: 1 clamp(0, var(--anatomy-on) * 3 - 1, 1);
       }
     }
 
     > :nth-child(3) {
+      block-size: var(--_line);
       left: anchor(var(--part) right);
       right: calc(anchor(var(--subject) right) - var(--_knee));
-      top: anchor(var(--part) center);
-      translate: 0 calc(var(--_line) / -2);
+      top: calc(anchor(var(--part) center) - var(--_line) / 2);
 
       > * {
         border-block-start-width: var(--_line);
-        scale: clamp(0, var(--anatomy-on) * 3 - 2, 1) 1;
         transform-origin: right;
       }
 
@@ -368,10 +403,9 @@ const tour = [
         border-radius: 50%;
         content: "";
         inline-size: 7px;
-        left: 0;
+        left: -3.5px;
         position: absolute;
-        top: 0;
-        translate: -50% calc(-50% - var(--_line) / 2);
+        top: calc(var(--_line) / -2 - 3.5px);
       }
     }
   }
@@ -383,8 +417,13 @@ const tour = [
     animation: none;
   }
 
+  .layout:global(:has(.part:hover, .part:focus)) :global(.part > .ui-text > p) {
+    animation: none;
+  }
+
   .layout :global(.part:hover),
-  .layout:global(:not(:has(.part:hover))) :global(.part:focus) {
+  .layout:global(:not(:has(.part:hover))) :global(.part:focus),
+  .anatomy-diagram:not([data-touring]) :global(.part) {
     --anatomy-on: 1;
   }
 
@@ -407,7 +446,95 @@ const tour = [
     }
 
     .leader {
-      display: none;
+      --_gutter: calc(
+        min(anchor(var(--subject) left), anchor(var(--marker) left)) -
+          var(--_knee)
+      );
+
+      > :nth-child(1) {
+        left: var(--_gutter);
+        right: calc(anchor(var(--marker) left) + var(--size-1));
+      }
+
+      > :nth-child(2) {
+        left: calc(var(--_gutter) - var(--_line) / 2);
+
+        > * {
+          transform-origin: bottom;
+        }
+      }
+
+      > :nth-child(3) {
+        left: var(--_gutter);
+        right: min(anchor(var(--part) left), anchor(var(--subject) left));
+
+        > * {
+          transform-origin: left;
+        }
+
+        > *:after {
+          left: calc(100% - 3.5px);
+        }
+      }
+    }
+
+    @supports (anchor-name: --a) {
+      .layout {
+        --_dot-gap: 1.5rem;
+        --_knee: 0.75rem;
+        --_step: 4s;
+      }
+
+      .anatomy-diagram[data-touring] {
+        .layout :global(.legend) {
+          padding-block-end: var(--size-7);
+        }
+
+        .layout :global(.part) {
+          align-content: start;
+          align-self: start;
+          grid-area: 1 / 1;
+          pointer-events: none;
+        }
+
+        .layout :global(.part > .ui-text > p) {
+          animation-delay: calc(var(--i) * var(--_step));
+          animation-duration: calc(var(--count) * var(--_step));
+          animation-iteration-count: infinite;
+          animation-timing-function: ease-in-out;
+          opacity: var(--anatomy-on);
+        }
+
+        .glow {
+          display: none;
+        }
+
+        .frame,
+        .marker {
+          cursor: pointer;
+          pointer-events: auto;
+        }
+
+        .layout :global(.part > .ui-text > p:first-child > code) {
+          anchor-name: var(--marker);
+        }
+
+        .marker {
+          anchor-name: none;
+          bottom: calc(anchor(var(--legend) bottom) + var(--size-3));
+          left: calc(
+            anchor(var(--legend) center) - 0.25rem +
+              (var(--i) - (var(--count) - 1) / 2) * var(--_dot-gap)
+          );
+          position: absolute;
+
+          &::before {
+            content: "";
+            inset: calc((0.5rem - var(--_dot-gap)) / 2 - var(--_line));
+            position: absolute;
+          }
+        }
+      }
     }
   }
 
@@ -486,12 +613,33 @@ const tour = [
     .layout .glow::before,
     .layout .marker::after,
     .layout .frame::before,
-    .layout .leader > * > * {
+    .layout .leader > * > *,
+    .anatomy-diagram[data-touring] .layout :global(.part > .ui-text > p) {
       animation: none;
+    }
+
+    .layout:global(:not(:has(.part:hover, .part:focus)))
+      :global(.part:first-child) {
+      --anatomy-on: 1;
     }
   }
 
   @media print {
+    .anatomy-diagram[data-touring] .layout :global(.part) {
+      grid-area: auto;
+
+      > :global(.ui-text > p) {
+        animation: none;
+        opacity: 1;
+      }
+    }
+
+    @container (inline-size < 40rem) {
+      .anatomy-diagram[data-touring] .marker {
+        display: none;
+      }
+    }
+
     .glow::before,
     .frame::before,
     .marker::after {

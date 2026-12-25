@@ -179,12 +179,14 @@
       row-gap: var(--ui-space-1);
 
       &
-        > :nth-child(
-          n + 2 of :is(
-            .ui-button,
-            .ui-field:where(:not(:has(> .ui-field-container > textarea)))
-          ):not([hidden])
-        ) {
+        > :where(
+          .ui-button,
+          .ui-field:where(:not(:has(> .ui-field-container > textarea)))
+        ):not([hidden])
+        ~ :is(
+          .ui-button,
+          .ui-field:where(:not(:has(> .ui-field-container > textarea)))
+        ):not([hidden]) {
         --_end-start-radius: min(var(--_inner-radius), var(--_outer-radius));
         --_start-start-radius: min(var(--_inner-radius), var(--_outer-radius));
 
@@ -194,11 +196,14 @@
       }
 
       &
-        > :nth-last-child(
-          n + 2 of :is(
-            .ui-button,
-            .ui-field:where(:not(:has(> .ui-field-container > textarea)))
-          ):not([hidden])
+        > :is(
+          .ui-button,
+          .ui-field:where(:not(:has(> .ui-field-container > textarea)))
+        ):not([hidden]):has(
+          ~ :where(.ui-button):not([hidden]),
+          ~ :where(.ui-field):not([hidden])
+            > :where(.ui-field-container)
+            > :where(:not(.ui-bottom, .ui-end, .ui-start, .ui-top, textarea))
         ) {
         --_end-end-radius: min(var(--_inner-radius), var(--_outer-radius));
         --_start-end-radius: min(var(--_inner-radius), var(--_outer-radius));
@@ -316,12 +321,11 @@
     }
 
     &:not(.ui-outlined, .ui-vertical)
-      > .ui-button:not(:focus-visible):nth-child(
-        n + 2 of :is(
-          .ui-button,
-          .ui-field:where(:not(:has(> .ui-field-container > textarea)))
-        ):not([hidden])
-      ) {
+      > :is(
+        .ui-button,
+        .ui-field:where(:not(:has(> .ui-field-container > textarea)))
+      ):not([hidden])
+      ~ .ui-button:not(:focus-visible):not([hidden]) {
       border-inline-start-color: var(--_start-border-color);
     }
 

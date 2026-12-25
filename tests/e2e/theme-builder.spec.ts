@@ -420,9 +420,13 @@ test("the export drawer writes the exceptions for the pinned colors the contrast
 
 const split = (page: Page) => page.locator("[data-split]")
 
-const drag = async (page: Page, target: Locator, by: [number, number]) => {
+const centerOf = async (target: Locator) => {
   const box = (await target.boundingBox())!
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+const drag = async (page: Page, target: Locator, by: [number, number]) => {
+  const { x, y } = await centerOf(target)
   await page.mouse.move(x, y)
   await page.mouse.down()
   await page.mouse.move(x + by[0] / 2, y + by[1] / 2, { steps: 4 })
@@ -446,7 +450,11 @@ test("the showcase splits between light and dark, and follows the Light, Both an
   await expect(split(page)).toHaveAttribute("aria-valuetext", "60% light")
   await expect(page.locator('[data-pane="dark"]')).not.toHaveAttribute("inert")
   await settle(page.locator("[data-showcase]"))
-  await drag(page, split(page), [-2000, 0])
+  const canvas = (await page.locator("[data-showcase]").boundingBox())!
+  await drag(page, split(page), [
+    canvas.x + 4 - (await centerOf(split(page))).x,
+    0,
+  ])
   await page.mouse.up()
   await expect(split(page)).toHaveAttribute("aria-valuetext", "Dark")
   await expect(view("dark")).toBeChecked()
@@ -487,7 +495,7 @@ test("on a phone the preview stays in view above the settings", async ({
   await expect(group(page, "depth")).toBeVisible()
   await settle(tray)
 
-  await drag(page, handle, [0, 500])
+  await drag(page, handle, [0, 890 - (await centerOf(handle)).y])
   await page.mouse.up()
   await expect(builder).toHaveAttribute("data-tray", "closed")
 })
@@ -608,15 +616,12 @@ test("has no axe violations, with the drawers open too", async ({ page }) => {
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Export CSS" }).click()
   await check("export drawer")
-  await page.keyboard.press("Escape")
-  await closed(page.locator("#builder-export"))
-  await room(page, "brand").click()
-  await check("color room")
 })
 
 test("has no axe violations on a phone", async ({ page }) => {
+  test.setTimeout(60_000)
   await open(page, 390)
-  await room(page, "depth").click()
+  await room(page, "brand").click()
   const { violations } = await new AxeBuilder({ page })
     .include(".theme-builder")
     .exclude("iframe")

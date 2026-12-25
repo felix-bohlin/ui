@@ -35,6 +35,16 @@ test.each([
   ],
   ["opui/motion-duration", block("--_duration: var(--ui-duration);")],
   [
+    "opui/nth-child-has",
+    block(
+      "& > :nth-child(n + 2 of :is(a, b:not(:has(> i)))) { color: CanvasText; }",
+    ),
+  ],
+  [
+    "opui/nth-child-has",
+    block("& > :nth-last-child(1 of :has(> i)) { color: CanvasText; }"),
+  ],
+  [
     "opui/selector-list-support",
     ":where(.ui-list),\n:where(select)::picker(select) { color: CanvasText; }\n",
   ],
@@ -72,6 +82,7 @@ test.each([
   block(
     "&::-webkit-meter-optimum-value, &::-webkit-meter-suboptimum-value { color: CanvasText; }",
   ),
+  block("& > :nth-child(1 of :not([hidden])):has(> i) { color: CanvasText; }"),
   block("&:where(:target-current, :open), &[open] { color: CanvasText; }"),
 ])("accepts %j", async (code) => {
   expect(await lint(code)).toEqual([])

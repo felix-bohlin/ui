@@ -252,6 +252,8 @@ import BuilderIcon from "./BuilderIcon.astro"
       say(message, !!focus)
     })
 
+    document.addEventListener("builder:join", () => stack.join())
+
     document.addEventListener("keydown", (event) => {
       const target = event.target as HTMLElement | null
       if (

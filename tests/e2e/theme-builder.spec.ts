@@ -512,21 +512,31 @@ test("dragging the color pad previews the color and sets it on release", async (
   const before = await fill()
   await drag(page, area, [-120, 10])
   await expect.poll(fill).not.toBe(before)
+  await expect(changes(page)).toHaveText("2 changes")
+  const rested = await fill()
+  const box = (await area.boundingBox())!
+  await page.mouse.move(box.x + 10, box.y + box.height / 2)
+  await expect.poll(fill).not.toBe(rested)
   await page.mouse.up()
   await expect(changes(page)).toHaveText("2 changes")
   await expect(page.locator('[data-pane="light"]')).not.toHaveAttribute(
     "style",
     /--ui-/,
   )
+  await page.locator("[data-undo-history]").click()
+  await expect(changes(page)).toHaveText("No changes")
+})
+
+test("the arrow keys turn the hue of the color pad", async ({ page }) => {
+  await open(page)
+  await room(page, "brand").click()
+  const area = page.locator("[data-pad-area]")
   const hue = Number(await area.getAttribute("aria-valuenow"))
   await area.press("ArrowRight")
   await expect(area).toHaveAttribute("aria-valuenow", `${hue + 2}`)
   await expect(
     page.locator('[data-control="brand"] [data-caption]').first(),
   ).toContainText(` ${hue + 2})`)
-  await page.keyboard.press("Control+z")
-  await page.keyboard.press("Control+z")
-  await expect(changes(page)).toHaveText("No changes")
 })
 
 test("From a photo in the Color room opens the file picker", async ({
@@ -602,10 +612,16 @@ test("has no axe violations, with the drawers open too", async ({ page }) => {
   await closed(page.locator("#builder-export"))
   await room(page, "brand").click()
   await check("color room")
-  await page.setViewportSize({ height: 844, width: 390 })
-  await check("phone")
-  await room(page, "brand").click()
-  await check("phone with the settings closed")
+})
+
+test("has no axe violations on a phone", async ({ page }) => {
+  await open(page, 390)
+  await room(page, "depth").click()
+  const { violations } = await new AxeBuilder({ page })
+    .include(".theme-builder")
+    .exclude("iframe")
+    .analyze()
+  expect(axeNodes(violations)).toEqual([])
 })
 
 test("pasting a color, a theme.css or an image sets the theme", async ({

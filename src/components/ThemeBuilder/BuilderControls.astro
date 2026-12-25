@@ -265,6 +265,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     let frame = 0
     let room = ""
     let settle = 0
+    let settled = false
 
     const lengthProbe = document.createElement("div")
     lengthProbe.hidden = true
@@ -296,6 +297,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       if (!queued) return
       const update = queued
       queued = null
+      if (settled) document.dispatchEvent(new Event("builder:join"))
       themeStore.update(update)
       showLive(null)
     }
@@ -304,10 +306,14 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       queued = { ...queued, ...update }
       if (!throttle) {
         flush()
+        settled = false
         return
       }
       clearTimeout(settle)
-      settle = window.setTimeout(flush, 180)
+      settle = window.setTimeout(() => {
+        flush()
+        settled = true
+      }, 180)
       frame ||= requestAnimationFrame(() => {
         frame = 0
         showLive(queued)
@@ -1007,6 +1013,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       say(`${pair.label} fonts applied.`, button, before)
     }
 
+    root.addEventListener("pointerdown", () => {
+      settled = false
+    })
     root.addEventListener("input", onChange)
     root.addEventListener("change", onChange)
     root.addEventListener("click", (event) => {

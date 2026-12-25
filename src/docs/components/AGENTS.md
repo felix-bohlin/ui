@@ -141,7 +141,7 @@ The `anatomy` slot holds one `<Anatomy>` ([src/components/Anatomy.astro](../../c
 - The diagram reads `root` and `parts` from the page's `api.ts`. Every part needs a `selector` that matches inside the instance. Pass `api={...}` when it documents another component's parts, such as `listItemApi` on the List page, or an array for a component inside another, such as `[fieldApi, stepButtonApi]` on the Number field page. `omit` takes the selectors of parts to leave out, such as the field slots a page doesn't use.
 - Every page sets `heroAnatomy`, except the ones in `NO_PARTS` in `tests/unit/docs-pages.test.ts`, whose components have no parts to frame.
 - A description over 110 characters shows its first sentence only, so write one that stands on its own. The Parts table has the rest.
-- On a narrow screen the diagram shows one part at a time, with a dot for each.
+- On a narrow screen the diagram shows one part at a time, with a dot for each and a line down to its text.
 - Fill every part so each one has a box to frame, and keep normally hidden parts visible with props or inline `style` (`open` on Accordion, `--_button-disabled-opacity: 1` on Carousel).
 - Constrain a subject that would stretch with `style` (`inline-size: 18rem`), and enlarge a small one with the `zoom` prop.
 

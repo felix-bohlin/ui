@@ -438,12 +438,42 @@ const tour = touring
     }
 
     .leader {
-      display: none;
+      --_gutter: calc(
+        min(anchor(var(--subject) left), anchor(var(--marker) left)) -
+          var(--_knee)
+      );
+
+      > :nth-child(1) {
+        left: var(--_gutter);
+        right: calc(anchor(var(--marker) left) + var(--size-1));
+      }
+
+      > :nth-child(2) {
+        left: var(--_gutter);
+
+        > * {
+          transform-origin: bottom;
+        }
+      }
+
+      > :nth-child(3) {
+        left: var(--_gutter);
+        right: min(anchor(var(--part) left), anchor(var(--subject) left));
+
+        > * {
+          transform-origin: left;
+        }
+
+        > *:after {
+          left: 100%;
+        }
+      }
     }
 
     @supports (anchor-name: --a) {
       .layout {
         --_dot-gap: 1.5rem;
+        --_knee: 0.75rem;
         --_step: 4s;
       }
 
@@ -477,7 +507,12 @@ const tour = touring
           pointer-events: auto;
         }
 
+        .layout :global(.part > .ui-text > p:first-child > code) {
+          anchor-name: var(--marker);
+        }
+
         .marker {
+          anchor-name: none;
           bottom: calc(anchor(var(--legend) bottom) + var(--size-3));
           left: calc(
             anchor(var(--legend) center) - 0.25rem +

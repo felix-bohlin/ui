@@ -157,6 +157,26 @@ for (const framework of FRAMEWORKS) {
         await expect
           .poll(shown, "a dot shows only its part on a phone")
           .toEqual([parts - 1])
+        const gaps = await hero
+          .locator(".part")
+          .last()
+          .evaluate((part) => {
+            const box = (selector: string) =>
+              part.querySelector(selector)!.getBoundingClientRect()
+            const middle = ({ bottom, top }: DOMRect) => (bottom + top) / 2
+            const line = box(".leader > :nth-child(2)")
+            return [
+              line.top - middle(box(".frame")),
+              line.bottom - middle(box("code")),
+              box(".leader > :nth-child(3)").right - box(".frame").left,
+            ].map(Math.abs)
+          })
+        expect
+          .soft(
+            Math.max(...gaps),
+            "a line joins the part and its text on a phone",
+          )
+          .toBeLessThan(3)
       }
 
       for (const { lost, unmatched } of diagrams) {

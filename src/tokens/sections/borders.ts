@@ -43,8 +43,8 @@ export default {
       description: {
         note: "The borders inside a raised surface are `--ui-border-color`.",
         unset:
-          "each keeps its own edge: cards, accordions and dialogs the page background, so they stay visible on tonal surfaces, callouts their own fill, and drawers, menus and the picker `--ui-border-color`",
-        what: "The edge of every raised surface: tonal and elevated `Card`, `Accordion` and `Dialog`, tonal `Callout` without a severity, filled `Callout`, `Drawer`, `Menu` and the select picker. Set it to outline them all at once, or to `transparent` to drop their edges",
+          "each keeps its own edge: cards, accordions and dialogs the page background, so they stay visible on tonal surfaces, callouts their own fill, toasts `--ui-field-border-color` or their severity's color, and drawers, menus and the picker `--ui-border-color`",
+        what: "The edge of every raised surface: tonal and elevated `Card`, `Accordion` and `Dialog`, tonal `Callout` and toast without a severity, filled `Callout`, `Drawer`, `Menu` and the select picker. Set it to outline them all at once, or to `transparent` to drop their edges",
       },
       example: "var(--ui-border-color)",
       kind: "optional",

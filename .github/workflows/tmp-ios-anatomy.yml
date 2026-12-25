@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-26
-    timeout-minutes: 25
+    runs-on: xcode-27
+    timeout-minutes: 30
     steps:
       - name: Shoot
         run: |
@@ -33,7 +33,7 @@ jobs:
           const h=document.querySelector('.component-hero .anatomy-diagram');const P=h.querySelectorAll('.part');
           const up=()=>scrollTo(0,h.getBoundingClientRect().bottom+scrollY-innerHeight+40);up();
           const m=()=>JSON.stringify([innerWidth,devicePixelRatio,navigator.userAgent.match(/Version\\S+/)+'',[...P[2].querySelectorAll('.leader > span')].map(e=>{const c=getComputedStyle(e.firstElementChild),r=e.firstElementChild.getBoundingClientRect(),p=e.getBoundingClientRect();return [c.scale,c.animationName,r.left,r.top,r.width,r.height,p.left,p.top,p.width,p.height].join(' ')}),getComputedStyle(P[2]).getPropertyValue('--anatomy-on'),h.getBoundingClientRect().top]);
-          setTimeout(()=>{up();if(q.get('m')=='focus')P[2].focus({preventScroll:true})},1500);
+          setTimeout(()=>{up();if(q.get('m')=='focus')P[2].focus({preventScroll:true})},1500);setTimeout(()=>{if(q.get('m')=='late')P[2].focus({preventScroll:true})},3000);
           setTimeout(()=>fetch('/__m',{method:'POST',body:q.get('v')+' '+q.get('m')+' '+m()}),4000)})</script>""" % json.dumps(V)
           class H(http.server.BaseHTTPRequestHandler):
               def log_message(self, *a): pass
@@ -51,7 +51,7 @@ jobs:
           threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8123), H).serve_forever, daemon=True).start()
           sh = lambda *a: subprocess.run(a, capture_output=True, text=True, timeout=300)
           d = json.loads(sh("xcrun", "simctl", "list", "devices", "available", "-j").stdout)["devices"]
-          c = [(k, x["name"], x["udid"]) for k, v in sorted(d.items()) if "iOS" in k for x in v if "iPhone" in x["name"]]
+          c = [(k, x["name"], x["udid"]) for k, v in sorted(d.items()) if "iOS" in k for x in v if x["name"].startswith("iPhone 1")]
           print("D", [(a.split(".")[-1], b) for a, b, _ in c], flush=True)
           rt, name, u = [x for x in c if x[0] == c[-1][0]][0]
           print("USE", rt, name, sh("xcrun", "simctl", "bootstatus", u, "-b").returncode, flush=True)
@@ -62,10 +62,10 @@ jobs:
               b = base64.b64encode(open(n + ".jpg", "rb").read()).decode()
               for i in range(0, len(b), 4000): print("IMG", n, b[i:i + 4000], flush=True)
           sh("xcrun", "simctl", "openurl", u, "http://127.0.0.1:8123/react/components/dialog/?v=base&m=focus"); time.sleep(25)
-          for v, m in [("base", "focus"), ("base", "tour")] + [(k, "focus") for k in V if k != "base"]:
+          for v, m in [("base", "focus"), ("base", "tour"), ("base", "late")] + [(k, "focus") for k in V if k != "base"]:
               sh("xcrun", "simctl", "openurl", u, f"http://127.0.0.1:8123/react/components/dialog/?v={v}&m={m}"); time.sleep(8)
               shot(f"{v}-{m}")
               if m == "tour":
-                  for i in range(3): time.sleep(1.3); shot(f"{v}-{m}{i}")
+                  for i in range(4): time.sleep(1); shot(f"{v}-{m}{i}")
           PY
           python3 h.py

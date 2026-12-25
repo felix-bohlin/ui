@@ -269,7 +269,7 @@ const lines = snippet(START, framework, NARROW)
   const MORPH_TIME = 560
   const STAGE_GUTTER = 40
   const WIDE_CODE = 500
-  const EVERY_ZOOM = 1.25
+  const EVERY_SCALE = 1.25
 
   const ICON =
     '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" viewBox="0 0 24 24" width="24"><path d="M7 4h10a1.5 1.5 0 0 1 1.5 1.5V20L12 15.5 5.5 20V5.5A1.5 1.5 0 0 1 7 4Z"/></svg>'
@@ -412,12 +412,11 @@ const lines = snippet(START, framework, NARROW)
     const fitEvery = () => {
       const table = every.firstElementChild
       if (!(table instanceof HTMLElement)) return
-      table.style.zoom = "1"
-      table.style.zoom = String(
+      table.style.scale = String(
         Math.min(
-          EVERY_ZOOM,
-          every.clientWidth / table.scrollWidth,
-          every.clientHeight / table.scrollHeight,
+          EVERY_SCALE,
+          every.clientWidth / (table.offsetWidth + 1),
+          every.clientHeight / (table.offsetHeight + 1),
         ),
       )
     }
@@ -891,10 +890,8 @@ const lines = snippet(START, framework, NARROW)
     }
 
     .every {
-      display: grid;
       inset: 3.25rem 0.75rem 0.75rem;
       overflow: hidden;
-      place-content: center;
       position: absolute;
     }
     .every-table {
@@ -902,7 +899,12 @@ const lines = snippet(START, framework, NARROW)
       column-gap: 0.125rem;
       display: grid;
       grid-template-columns: repeat(4, auto);
+      inline-size: max-content;
+      inset-block-start: 50%;
       justify-items: center;
+      left: 50%;
+      position: absolute;
+      translate: -50% -50%;
     }
     .every-column,
     .every-row {

@@ -65,7 +65,7 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4322",
     proxy: { bypass: "localhost,127.0.0.1", server: "http://127.0.0.1:9" },
-    trace: "retain-on-failure",
+    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
   },
   webServer: {
     command: process.env.E2E_PREBUILT

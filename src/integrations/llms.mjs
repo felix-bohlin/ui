@@ -390,6 +390,10 @@ export default function llms() {
         })
       },
       "astro:build:done": async ({ dir, logger }) => {
+        if (process.env.OPUI_SKIP_MARKDOWN) {
+          logger.info("OPUI_SKIP_MARKDOWN is set, so no markdown pages")
+          return
+        }
         const outDir = fileURLToPath(dir)
         /** @param {string} file */
         const pathnameOf = (file) =>

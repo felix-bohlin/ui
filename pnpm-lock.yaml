@@ -357,6 +357,9 @@ importers:
       diff:
         specifier: ^9.0.0
         version: 9.0.0
+      hast-util-from-parse5:
+        specifier: ^8.0.4
+        version: 8.0.4
       hast-util-select:
         specifier: ^6.0.5
         version: 6.0.5

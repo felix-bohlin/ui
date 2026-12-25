@@ -52,7 +52,7 @@ const lines = snippet(START, framework, NARROW)
         <div class="light" data-light="none"></div>
         <div class="light" data-light="primary"></div>
         <div class="light" data-light="critical"></div>
-        <div class="mesh"></div>
+        <div class="dots"></div>
         <div class="guides" aria-hidden="true">
           <span class="guide-row"></span>
           <span class="guide-row"></span>
@@ -469,6 +469,7 @@ const lines = snippet(START, framework, NARROW)
 
     const paintControls = () => {
       root.dataset.color = state.color
+      root.toggleAttribute("data-every", showEvery)
       root.toggleAttribute("data-magnified", magnified)
       for (const input of root.querySelectorAll<HTMLInputElement>(
         ".panel [data-prop]",
@@ -654,35 +655,21 @@ const lines = snippet(START, framework, NARROW)
 <style is:global>
   .button-playground {
     --_accent: var(--_ink);
+    --_border: var(--ui-border-width) solid var(--ui-border-color);
     --_dock-start: calc(var(--size-10) + var(--size-3));
     --_ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --_edge: light-dark(
-      oklch(from var(--_ink) l c h / 0.06),
-      oklch(from var(--_ink) l c h / 0.05)
-    );
     --_gap: 0.5rem;
-    --_glow-critical: light-dark(
-      oklch(from var(--ui-critical) 0.87 min(c, 0.07) h),
-      oklch(from var(--ui-critical) 0.44 min(c, 0.12) h)
-    );
-    --_glow-none: light-dark(
-      oklch(from var(--_surface) 1 c h),
-      oklch(from var(--_surface) 0.42 c h)
-    );
-    --_glow-primary: light-dark(
-      oklch(from var(--ui-primary) 0.87 min(c, 0.07) h),
-      oklch(from var(--ui-primary) 0.47 min(c, 0.1) h)
-    );
-    --_hairline: light-dark(
-      oklch(from var(--_ink) l c h / 0.12),
-      oklch(from var(--_ink) l c h / 0.11)
-    );
+    --_glow-critical: oklch(from var(--ui-critical) l c h / 0.1);
+    --_glow-none: oklch(from var(--_ink) l c h / 0.04);
+    --_glow-primary: oklch(from var(--ui-primary) l c h / 0.1);
     --_ink: var(--ui-text-strong);
     --_muted: color-mix(in oklch, var(--_ink) 76%, var(--_surface));
-    --_radius: min(var(--ui-radius), 0.75rem);
-    --_radius-control: calc(var(--_radius) * 1.75);
-    --_radius-panel: calc(var(--_radius) * 2.5);
-    --_radius-segment: calc(var(--_radius) * 1.375);
+    --_radius: min(var(--ui-radius), 1rem);
+    --_radius-control: min(var(--ui-control-radius, var(--ui-radius)), 1rem);
+    --_radius-segment: max(
+      min(var(--_radius-control), 2px),
+      calc(var(--_radius-control) - 0.1875rem)
+    );
     --_spring: linear(
       0,
       0.009,
@@ -712,15 +699,16 @@ const lines = snippet(START, framework, NARROW)
     );
     --_well: light-dark(
       oklch(from var(--_surface) calc(l - 0.02) c h),
-      oklch(from var(--_surface) calc(l - 0.1) c h)
+      oklch(from var(--_surface) calc(l - 0.03) c h)
     );
 
     background: var(--_surface);
-    border-radius: calc(var(--_radius) * 3.5);
-    box-shadow:
-      0 0 0 1px var(--_hairline),
-      0 12px 28px -8px oklch(0 0 0 / 0.16),
-      0 40px 80px -24px oklch(0 0 0 / 0.32);
+    border: var(--_border);
+    border-radius: min(
+      calc(var(--_radius) * 2),
+      calc(var(--_radius) + var(--_gap))
+    );
+    box-shadow: var(--ui-shadow-elevated);
     color: var(--_ink);
     container: button-playground / inline-size;
     margin-block: var(--size-4);
@@ -756,7 +744,7 @@ const lines = snippet(START, framework, NARROW)
     }
 
     .dock {
-      border-radius: var(--_radius-panel);
+      border-radius: var(--_radius);
       box-shadow: 0 0 0 var(--_gap) var(--_surface);
       display: grid;
       inset-block-start: var(--_dock-start);
@@ -767,15 +755,15 @@ const lines = snippet(START, framework, NARROW)
     .stage {
       background: var(--_well);
       block-size: 16.5rem;
-      border-radius: var(--_radius-panel);
+      border-radius: var(--_radius);
       color: var(--_ink);
       isolation: isolate;
       overflow: hidden;
       position: relative;
       touch-action: manipulation;
       &::after {
+        border: var(--_border);
         border-radius: inherit;
-        box-shadow: inset 0 0 0 1px var(--_hairline);
         content: "";
         inset: 0;
         pointer-events: none;
@@ -785,10 +773,11 @@ const lines = snippet(START, framework, NARROW)
     }
 
     .light {
-      background:
-        radial-gradient(58% 78% at 50% 46%, var(--_glow), transparent),
-        linear-gradient(90deg, transparent 12%, var(--_glow), transparent 88%)
-          top / 100% 1px no-repeat;
+      background: radial-gradient(
+        58% 78% at 50% 50%,
+        var(--_glow),
+        transparent
+      );
       inset: 0;
       opacity: 0;
       position: absolute;
@@ -810,21 +799,25 @@ const lines = snippet(START, framework, NARROW)
       opacity: 1;
     }
 
-    .mesh {
-      --_line: oklch(from var(--_ink) l c h / 0.07);
-      background:
-        linear-gradient(var(--_line) 1px, transparent 1px) 50%
-          calc(50% + 14px) / 28px 28px,
-        linear-gradient(90deg, var(--_line) 1px, transparent 1px)
-          calc(50% + 14px) 50% / 28px 28px;
+    .dots {
+      background-image: radial-gradient(
+        var(--ui-text) 1.45px,
+        transparent 1.45px
+      );
+      background-position: center;
+      background-repeat: repeat;
+      background-size: 20px 20px;
       inset: 0;
-      mask: radial-gradient(56% 74% at 50% 50%, oklch(0 0 0) 10%, transparent);
+      opacity: 0.15;
       position: absolute;
       z-index: -1;
     }
+    &[data-every] .dots {
+      display: none;
+    }
 
     .guides {
-      --_line: oklch(from var(--_ink) l c h / 0.32);
+      --_line: oklch(from var(--_ink) l c h / 0.2);
       inset: 0;
       opacity: 0;
       pointer-events: none;
@@ -862,11 +855,9 @@ const lines = snippet(START, framework, NARROW)
       inline-size: 100%;
     }
     .dimensions {
-      background: oklch(from var(--_surface) l c h / 0.9);
-      border-radius: 99px;
-      box-shadow:
-        0 0 0 1px var(--_hairline),
-        0 2px 6px oklch(0 0 0 / 0.12);
+      background: var(--_surface);
+      border: var(--_border);
+      border-radius: var(--_radius-control);
       font-size: 0.8125rem;
       font-variant-numeric: tabular-nums;
       font-weight: 500;
@@ -940,7 +931,7 @@ const lines = snippet(START, framework, NARROW)
         white-space: nowrap;
       }
       &[aria-pressed="true"] {
-        box-shadow: inset 0 0 0 1.5px var(--_ink);
+        box-shadow: inset 0 0 0 var(--ui-border-width-large) var(--_ink);
       }
     }
 
@@ -986,7 +977,7 @@ const lines = snippet(START, framework, NARROW)
           oklch(from var(--_surface) l c h / 0.85),
           oklch(from var(--_ink) l c h / 0.12)
         );
-        box-shadow: 0 0 0 1px var(--_hairline);
+        box-shadow: inset 0 0 0 var(--ui-border-width) var(--ui-border-color);
         color: var(--_ink);
       }
       &[data-tool="reset"] {
@@ -1033,19 +1024,18 @@ const lines = snippet(START, framework, NARROW)
 
     .segments {
       background: var(--_track);
+      border: var(--_border);
       border-radius: var(--_radius-control);
-      box-shadow: inset 0 0 0 1px var(--_edge);
       display: grid;
       grid-template-columns: repeat(var(--count), minmax(0, 1fr));
       padding: 0.1875rem;
       position: relative;
       &::before {
         background: var(--_thumb);
+        border: var(--ui-border-width) solid
+          var(--ui-control-border-color, var(--ui-field-border-color));
         border-radius: var(--_radius-segment);
-        box-shadow:
-          0 0 0 0.5px var(--_hairline),
-          0 1px 2px oklch(0 0 0 / 0.14),
-          0 3px 8px oklch(0 0 0 / 0.1);
+        box-shadow: var(--ui-shadow-selected);
         content: "";
         inline-size: calc((100% - 0.375rem) / var(--count));
         inset-block: 0.1875rem;
@@ -1113,7 +1103,7 @@ const lines = snippet(START, framework, NARROW)
       background: var(--ui-surface-tonal);
       block-size: 0.875rem;
       border-radius: 50%;
-      box-shadow: inset 0 0 0 1px var(--_hairline);
+      box-shadow: inset 0 0 0 1px var(--ui-field-border-color);
       inline-size: 0.875rem;
       &[data-dot="critical"] {
         background: var(--ui-critical);
@@ -1156,11 +1146,10 @@ const lines = snippet(START, framework, NARROW)
     }
 
     .label-field {
-      background: var(--_track);
+      background: var(--ui-field-bg-color, var(--_track));
       block-size: 3.125rem;
-      border: 0;
+      border: var(--ui-field-border-width) solid var(--ui-field-border-color);
       border-radius: var(--_radius-control);
-      box-shadow: inset 0 0 0 1px var(--_hairline);
       color: var(--_ink);
       font: inherit;
       font-size: 1rem;
@@ -1178,8 +1167,8 @@ const lines = snippet(START, framework, NARROW)
     .switch {
       align-items: center;
       background: var(--_track);
+      border: var(--_border);
       border-radius: var(--_radius-control);
-      box-shadow: inset 0 0 0 1px var(--_edge);
       cursor: pointer;
       display: flex;
       font-size: 0.875rem;
@@ -1231,8 +1220,8 @@ const lines = snippet(START, framework, NARROW)
 
     .code {
       background: var(--_well);
-      border-radius: var(--_radius-panel);
-      box-shadow: inset 0 0 0 1px var(--_hairline);
+      border: var(--_border);
+      border-radius: var(--_radius);
       overflow: hidden;
     }
     .code-bar {
@@ -1333,7 +1322,7 @@ const lines = snippet(START, framework, NARROW)
     }
 
     .frameworks {
-      border-block: 1px solid var(--_hairline);
+      border-block: var(--_border);
       display: flex;
       padding: 0.375rem;
     }
@@ -1533,11 +1522,6 @@ const lines = snippet(START, framework, NARROW)
         background: Highlight;
         forced-color-adjust: none;
       }
-      .code,
-      .label-field,
-      .segments,
-      .stage,
-      .switch,
       .track {
         border: 1px solid;
       }

@@ -94,13 +94,21 @@ for (const framework of FRAMEWORKS) {
           await expect
             .poll(shown, "the first part shows on a phone")
             .toEqual([0])
-          await hero.locator(".marker").last().click()
+          const drawn = await hero
+            .locator(".frame")
+            .evaluateAll((frames) =>
+              frames.findLastIndex(
+                (frame) => getComputedStyle(frame).display !== "none",
+              ),
+            )
+          expect(drawn, "a part has a frame on a phone").toBeGreaterThan(0)
+          await hero.locator(".marker").nth(drawn).click()
           await expect
             .poll(shown, "a dot shows only its part on a phone")
-            .toEqual([parts - 1])
+            .toEqual([drawn])
           const gaps = await hero
             .locator(".part")
-            .last()
+            .nth(drawn)
             .evaluate((part) => {
               const box = (selector: string) =>
                 part.querySelector(selector)!.getBoundingClientRect()

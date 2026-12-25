@@ -113,6 +113,8 @@ for (const framework of FRAMEWORKS) {
             }
           }
           return {
+            legendOverflow: getComputedStyle(diagram.querySelector(".legend")!)
+              .overflow,
             lost: elements.flatMap((element, index) =>
               own[index]
                 .filter((name) => !named[index].includes(name))
@@ -179,7 +181,10 @@ for (const framework of FRAMEWORKS) {
           .toBeLessThan(3)
       }
 
-      for (const { lost, unmatched } of diagrams) {
+      for (const { legendOverflow, lost, unmatched } of diagrams) {
+        expect
+          .soft(legendOverflow, "WebKit clips frames and lines to the legend")
+          .toBe("visible")
         expect.soft(unmatched, "parts that match nothing").toEqual([])
         expect
           .soft(

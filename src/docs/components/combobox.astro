@@ -161,16 +161,21 @@ export const keywords = ["autocomplete", "autosuggest", "search", "typeahead"]
   .combobox-anatomy {
     padding-block-end: 6.5rem;
 
-    .ui-field-container opui-combobox > .ui-list {
+    .ui-field-container opui-combobox {
       display: block;
       inline-size: 100%;
       inset: calc(100% + var(--ui-space-1)) auto auto 0;
-      margin: 0;
-      opacity: 1;
       position: absolute;
-      position-area: none;
-      scale: none;
-      transition: none;
+
+      > .ui-list {
+        display: block;
+        inline-size: 100%;
+        margin: 0;
+        opacity: 1;
+        position: static;
+        scale: none;
+        transition: none;
+      }
     }
   }
 

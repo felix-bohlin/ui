@@ -118,7 +118,7 @@ export const keywords = ["counter", "dot", "indicator", "notification count"]
 
   <Fragment slot="anatomy">
     <Anatomy zoom={2}>
-      <UIBadge label="5">
+      <UIBadge class="badge-anatomy" label="5" style="margin: 0.75rem">
         <svg
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
@@ -135,3 +135,11 @@ export const keywords = ["counter", "dot", "indicator", "notification count"]
     </Anatomy>
   </Fragment>
 </Component>
+
+<style is:global>
+  .badge-anatomy > .ui-floating {
+    inset: calc(var(--_indicator-size) / -2) calc(var(--_indicator-size) / -2)
+      auto auto;
+    translate: none;
+  }
+</style>

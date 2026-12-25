@@ -47,6 +47,14 @@ const anchors = parts
   )
   .join("\n")
 
+const unsupported = parts
+  .map(({ selector }, i) =>
+    selector.includes("::")
+      ? `@supports not selector(${selector}) { [data-anatomy="${id}"] .part:nth-child(${i + 1}) :is(.frame, .leader) { display: none; } }`
+      : "",
+  )
+  .join("\n")
+
 const LONG = 110
 const summary = (description: string) =>
   description.length > LONG
@@ -110,7 +118,7 @@ const tour = touring
   data-anatomy={id}
   data-touring={touring ? "" : undefined}
 >
-  <style is:inline set:html={anchors + tour}></style>
+  <style is:inline set:html={anchors + unsupported + tour}></style>
   <div
     class="layout"
     style={`--count: ${parts.length}; --legend: --${id}-legend; --subject: --${id}-subject;`}
@@ -238,6 +246,7 @@ const tour = touring
     display: grid;
     isolation: isolate;
     margin: 0;
+    overflow: visible;
     padding: var(--size-3);
   }
 

@@ -15,7 +15,7 @@ jobs:
     steps:
       - name: Shoot
         run: |
-          sudo safaridriver --enable || true
+          sudo xcode-select -s /Applications/Xcode_27.2.app; sudo safaridriver --enable || true
           cat > h.py <<'PY'
           import base64, json, subprocess, time, urllib.request, urllib.error
           URL = "https://pr-482--open-props-ui.netlify.app/react/components/dialog/"
@@ -34,18 +34,22 @@ jobs:
           rt, name, u = c[-1]
           print("USE", rt, name, sh("xcrun", "simctl", "bootstatus", u, "-b").returncode, flush=True)
           sh("xcrun", "simctl", "ui", u, "appearance", "dark")
-          sh("xcrun", "simctl", "openurl", u, URL); time.sleep(30)
+          sh("xcrun", "simctl", "openurl", u, URL); time.sleep(10)
           subprocess.Popen(["safaridriver", "-p", "4999"]); time.sleep(3)
           def r(m, p, b=None):
               q = urllib.request.Request("http://127.0.0.1:4999" + p, method=m, data=None if b is None else json.dumps(b).encode(), headers={"Content-Type": "application/json"})
               try: return json.load(urllib.request.urlopen(q, timeout=280))["value"]
               except urllib.error.HTTPError as e: print("E", p, e.read().decode()[:600], flush=True); raise
           def shot(n):
-              sh("xcrun", "simctl", "io", u, "screenshot", n + ".png")
+              sh("xcrun", "simctl", "io", "booted", "screenshot", n + ".png")
               sh("sips", "-Z", "1000", n + ".png", "--out", n + ".jpg", "-s", "format", "jpeg", "-s", "formatOptions", "60")
               b = base64.b64encode(open(n + ".jpg", "rb").read()).decode()
               for i in range(0, len(b), 4000): print("IMG", n, b[i:i + 4000], flush=True)
-          s = r("POST", "/session", {"capabilities": {"alwaysMatch": {"browserName": "safari", "platformName": "iOS", "safari:useSimulator": True, "safari:deviceUDID": u}}})
+          s = None
+          B = {"browserName": "safari", "platformName": "iOS", "safari:useSimulator": True}
+          for x in ({"safari:deviceUDID": u}, {"safari:deviceName": "iPhone 17"}, {"safari:deviceType": "iPhone", "safari:platformVersion": "27.2"}, {"safari:deviceType": "iPhone"}, {}):
+              try: s = r("POST", "/session", {"capabilities": {"alwaysMatch": {**B, **x}}}); break
+              except Exception as e: print("X", x, e, flush=True)
           print("S", json.dumps(s)[:500], flush=True); S = "/session/" + s["sessionId"]
           js = lambda c, *a: r("POST", S + "/execute/sync", {"script": c, "args": list(a)})
           for v, css in V.items():

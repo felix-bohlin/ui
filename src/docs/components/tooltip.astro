@@ -44,7 +44,7 @@ export const keywords = ["hint", "hover", "title", "toggletip"]
 
   <Fragment slot="anatomy">
     <Anatomy>
-      <UITooltip arrow style="margin: 3rem 3rem 0">
+      <UITooltip arrow class="tooltip-anatomy" style="margin: 3rem 3rem 0">
         <UIButton
           aria-describedby="tooltip-anatomy"
           interestfor="tooltip-anatomy"
@@ -141,3 +141,10 @@ export const keywords = ["hint", "hover", "title", "toggletip"]
 
   <TooltipBuild slot="under-the-hood" />
 </Component>
+
+<style is:global>
+  .tooltip-anatomy > .ui-floating.ui-floating::before {
+    inset: 100% auto auto 50%;
+    position: absolute;
+  }
+</style>

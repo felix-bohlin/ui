@@ -71,30 +71,33 @@ const contentOf = ({ icon, label }: ButtonState) => {
 const squash = (html: string) =>
   normalize(html.replace(/>\s+/g, ">").replace(/\s+</g, "<"))
 
-test("the HTML and Nunjucks code render what the Astro component renders", async () => {
-  for (const state of STATES) {
-    const rendered = squash(
-      await render.astro(
-        Button,
-        {
-          "aria-label": state.icon === "only" ? state.label : undefined,
-          color: state.color === "none" ? undefined : state.color,
-          disabled: state.disabled,
-          round: state.round,
-          size: state.size,
-          variant: state.variant,
-        },
-        { default: contentOf(state) },
-      ),
-    )
-    for (const width of [NARROW, WIDE]) {
-      expect(squash(textOf(state, "html", width))).toBe(rendered)
-      expect(
-        squash(renderNunjucks(textOf(state, "nunjucks", width)).trim()),
-      ).toBe(rendered)
+test.each(OPTIONS.variant)(
+  "the HTML and Nunjucks code of a %s Button render what the Astro component renders",
+  async (variant) => {
+    for (const state of STATES.filter((entry) => entry.variant === variant)) {
+      const rendered = squash(
+        await render.astro(
+          Button,
+          {
+            "aria-label": state.icon === "only" ? state.label : undefined,
+            color: state.color === "none" ? undefined : state.color,
+            disabled: state.disabled,
+            round: state.round,
+            size: state.size,
+            variant: state.variant,
+          },
+          { default: contentOf(state) },
+        ),
+      )
+      for (const width of [NARROW, WIDE]) {
+        expect(squash(textOf(state, "html", width))).toBe(rendered)
+        expect(
+          squash(renderNunjucks(textOf(state, "nunjucks", width)).trim()),
+        ).toBe(rendered)
+      }
     }
-  }
-})
+  },
+)
 
 const elementOf = (code: string) =>
   code

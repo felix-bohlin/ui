@@ -500,6 +500,53 @@ test("on a phone the preview stays in view above the settings", async ({
   await expect(builder).toHaveAttribute("data-tray", "closed")
 })
 
+test("a row that scrolls fades at each edge with more to scroll", async ({
+  page,
+}) => {
+  await open(page, 402)
+  test.skip(
+    !(await page.evaluate(() =>
+      CSS.supports("animation-timeline", "scroll()"),
+    )),
+    "This browser has no scroll-driven animations",
+  )
+  const shelf = page.locator(".builder-shelf").first()
+  const tabs = page.locator(".preview-tabs")
+  const fades = (row: Locator) =>
+    row.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return ["start", "end"].map(
+        (edge) =>
+          parseFloat(style.getPropertyValue(`--builder-fade-${edge}`)) > 0,
+      )
+    })
+  const scrollTo = (row: Locator, left: number) =>
+    row.evaluate((element, x) => element.scrollTo(x, 0), left)
+
+  await expect.poll(() => fades(shelf)).toEqual([false, true])
+  expect(
+    await shelf.evaluate((element) => {
+      const edge = element.getBoundingClientRect().right
+      return [...element.children].some((card) => {
+        const { left, right } = card.getBoundingClientRect()
+        return left < edge - 16 && right > edge
+      })
+    }),
+  ).toBe(true)
+  await scrollTo(shelf, 120)
+  await expect.poll(() => fades(shelf)).toEqual([true, true])
+  await scrollTo(shelf, 9999)
+  await expect.poll(() => fades(shelf)).toEqual([true, false])
+
+  await page.setViewportSize({ height: 900, width: 1000 })
+  await expect.poll(() => fades(shelf)).toEqual([false, false])
+  await expect.poll(() => fades(tabs)).toEqual([false, true])
+  await scrollTo(tabs, 9999)
+  await expect.poll(() => fades(tabs)).toEqual([true, false])
+  await page.setViewportSize({ height: 900, width: 1600 })
+  await expect.poll(() => fades(tabs)).toEqual([false, false])
+})
+
 test("on a phone the menu button opens the site menu", async ({ page }) => {
   await open(page, 390)
   await page.locator(".builder-menu").click()

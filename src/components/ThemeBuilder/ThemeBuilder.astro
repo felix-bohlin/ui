@@ -222,6 +222,102 @@ import PreviewContrast from "./PreviewContrast.astro"
       }
     }
   }
+
+  @property --builder-fade-end {
+    inherits: false;
+    initial-value: 0px;
+    syntax: "<length>";
+  }
+
+  @property --builder-fade-start {
+    inherits: false;
+    initial-value: 0px;
+    syntax: "<length>";
+  }
+
+  .builder-scroll-fade {
+    --_reveal: calc(2rem + 1vi);
+    animation-direction: normal, reverse;
+    animation-fill-mode: both;
+    animation-name: builder-fade-start, builder-fade-end;
+    animation-range:
+      0 var(--_reveal),
+      calc(100% - var(--_reveal)) 100%;
+    animation-timeline: scroll(self inline);
+    animation-timing-function: linear;
+    mask-image: linear-gradient(
+      var(--_direction, to right),
+      transparent,
+      oklch(0 0 0 / 16%) calc(var(--builder-fade-start) * 0.25),
+      oklch(0 0 0 / 50%) calc(var(--builder-fade-start) * 0.5),
+      oklch(0 0 0 / 84%) calc(var(--builder-fade-start) * 0.75),
+      oklch(0 0 0) var(--builder-fade-start)
+        calc(100% - var(--builder-fade-end)),
+      oklch(0 0 0 / 84%) calc(100% - var(--builder-fade-end) * 0.75),
+      oklch(0 0 0 / 50%) calc(100% - var(--builder-fade-end) * 0.5),
+      oklch(0 0 0 / 16%) calc(100% - var(--builder-fade-end) * 0.25),
+      transparent
+    );
+
+    &:is(.builder-shelf, .font-pairs-list) {
+      @media (width >= 900px) {
+        animation-name: none;
+        mask-image: none;
+      }
+
+      @media (width < 900px) and (prefers-reduced-motion: no-preference) {
+        & > * {
+          animation-fill-mode: both, forwards;
+          animation-name: builder-card-enter, builder-card-exit;
+          animation-range: entry, exit;
+          animation-timeline: view(inline);
+          animation-timing-function: linear;
+        }
+      }
+    }
+
+    &.builder-rooms {
+      @media (width >= 900px) {
+        --_direction: to bottom;
+        --_reveal: calc(2rem + 1vb);
+        animation-timeline: scroll(self block);
+      }
+    }
+  }
+
+  @keyframes builder-card-enter {
+    from {
+      scale: 0.8;
+      transform-origin: left;
+    }
+
+    to {
+      transform-origin: left;
+    }
+  }
+
+  @keyframes builder-card-exit {
+    from {
+      transform-origin: right;
+    }
+
+    to {
+      scale: 0.8;
+      transform-origin: right;
+    }
+  }
+
+  @keyframes builder-fade-end {
+    to {
+      --builder-fade-end: 3.5rem;
+    }
+  }
+
+  @keyframes builder-fade-start {
+    to {
+      --builder-fade-start: 1.75rem;
+    }
+  }
 </style>
 
 <style>

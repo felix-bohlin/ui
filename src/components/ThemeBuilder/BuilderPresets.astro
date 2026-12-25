@@ -21,7 +21,7 @@ const presets = [
 
 <fieldset class="preset-cards" data-presets>
   <legend class="preset-cards-legend">Start from</legend>
-  <div class="builder-shelf">
+  <div class="builder-scroll-fade builder-shelf">
     {presets.map((preset) => <label class="preset-card">
       <input
         class="preset-card-input"
@@ -45,8 +45,8 @@ const presets = [
     grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
 
     @media (width < 900px) {
-      gap: var(--size-3);
-      grid-auto-columns: 7rem;
+      gap: 0.75rem;
+      grid-auto-columns: 28.5%;
       grid-auto-flow: column;
       grid-template-columns: none;
       margin-inline: calc(-1 * var(--size-4));
@@ -56,6 +56,14 @@ const presets = [
       scroll-padding-inline: var(--size-4);
       scroll-snap-type: x proximity;
       scrollbar-width: none;
+    }
+
+    @media (width < 380px) {
+      grid-auto-columns: 38%;
+    }
+
+    @media (480px <= width < 900px) {
+      grid-auto-columns: 7rem;
     }
   }
 </style>

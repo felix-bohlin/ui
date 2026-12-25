@@ -4,7 +4,7 @@ import { FONT_PAIRS, fontStackOf } from "../../utils/theme-font-pairs"
 
 <div aria-labelledby="builder-pairs-title" class="font-pairs" role="group">
   <p class="font-pairs-title" id="builder-pairs-title">Pairs</p>
-  <div class="font-pairs-list">
+  <div class="builder-scroll-fade font-pairs-list">
     {FONT_PAIRS.map(({ body, heading, id, label }) => <button
       aria-pressed="false"
       class="font-pair"

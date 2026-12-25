@@ -9,7 +9,7 @@ const defaults = artDefaults()
 
 <div aria-labelledby="builder-ready-title" class="ready" role="group">
   <p class="ready-title" id="builder-ready-title">Ready-made</p>
-  <div class="builder-shelf">
+  <div class="builder-scroll-fade builder-shelf">
     {GALLERY.map((entry) => <button
       class="ready-card"
       data-ready={entry.id}

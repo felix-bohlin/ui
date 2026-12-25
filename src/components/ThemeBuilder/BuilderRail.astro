@@ -6,7 +6,7 @@ import BuilderIcon from "./BuilderIcon.astro"
 ---
 
 <nav aria-label="Settings" class="builder-rail">
-  <ul class="builder-rooms">
+  <ul class="builder-rooms builder-scroll-fade">
     {ROOMS.map(({ id, label, short }) => <li class="builder-room">
       <button
         aria-current="false"
@@ -67,11 +67,6 @@ import BuilderIcon from "./BuilderIcon.astro"
     scrollbar-width: none;
 
     @media (width < 900px) {
-      mask-image: linear-gradient(
-        to right,
-        oklch(0 0 0) calc(100% - 2rem),
-        transparent
-      );
       padding-inline-end: var(--size-5);
     }
 

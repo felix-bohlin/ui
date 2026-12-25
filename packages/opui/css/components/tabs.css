@@ -348,9 +348,10 @@
       }
 
       & > .ui-input[type="radio"] {
+        block-size: 100%;
         grid-column: calc((sibling-index() + 2) / 3) / span 1;
         grid-row: 1 / span 1;
-        inset-block-start: 50%;
+        inset-block-start: 0;
         inset-inline-start: 50%;
         margin: 0;
       }

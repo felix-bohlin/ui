@@ -1481,6 +1481,35 @@ interaction(
 
 interaction(
   "tabs",
+  "WithoutPanels",
+  "tabs without panels have nothing to scroll vertically when a tab is picked",
+  async ({ root }) => {
+    const group = root.getByRole("radiogroup", { name: "Show in the feed" })
+
+    for (const variant of ["", "ui-filled", "ui-line", "ui-outlined"]) {
+      await group.evaluate((element, name) => {
+        element.setAttribute("class", `ui-tabs ${name}`.trim())
+      }, variant)
+      for (const name of ["Events", "All"]) {
+        await group.locator(".ui-label", { hasText: name }).click()
+        await expect(group.getByRole("radio", { name })).toBeChecked()
+        expect(
+          await group.evaluate((element) => {
+            const picked = element.scrollTop
+            element.scrollTop = 100
+            const furthest = element.scrollTop
+            element.scrollTop = 0
+            return { furthest, picked }
+          }),
+          `${variant || "tonal"} ${name}`,
+        ).toEqual({ furthest: 0, picked: 0 })
+      }
+    }
+  },
+)
+
+interaction(
+  "tabs",
   "Basics",
   "tabs wrap between the last and the first tab with the arrow keys",
   async ({ page, root }) => {

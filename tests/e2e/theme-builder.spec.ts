@@ -529,7 +529,9 @@ test("dragging the color pad previews the color and sets it on release", async (
   await expect(changes(page)).toHaveText("No changes")
 })
 
-test("a photo from the Color room sets the brand color", async ({ page }) => {
+test("From a photo in the Color room opens the file picker", async ({
+  page,
+}) => {
   await open(page)
   await room(page, "brand").click()
   const [chooser] = await Promise.all([

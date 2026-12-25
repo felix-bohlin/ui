@@ -69,6 +69,9 @@ const MARK = "\u0001"
 const END = "\u0002"
 const BREAK = new RegExp(`${MARK}(\\d+)${END}`, "g")
 
+const betweenTags = (before: string, after: string) =>
+  /<\/[\w-]+>$/.test(before) && /^<\w/.test(after)
+
 export const glue = (
   before: string,
   after: string,
@@ -78,7 +81,11 @@ export const glue = (
   if (!before || !after || /\s$/.test(before) || /^\s/.test(after)) {
     return `${before}${after}`
   }
-  if (/^\{[{%]/.test(after) || (closes && /[%}]\}$/.test(before))) {
+  if (
+    /^\{[{%]/.test(after) ||
+    (closes && /[%}]\}$/.test(before)) ||
+    betweenTags(before, after)
+  ) {
     return `${before}${MARK}${depth}${END}${after}`
   }
   return `${before}${after}`
@@ -97,6 +104,9 @@ const breakAt = (before: string, after: string, depth: number) => {
       `${indent(depth)}${tag}${rest.startsWith("-") ? "" : "-"}${rest}`,
     ]
   }
+  if (betweenTags(before, after)) {
+    return [before.slice(0, -1), `${indent(depth)}>${after}`]
+  }
   const head = before.slice(0, -2)
   const close = before.slice(-2)
   return [
@@ -107,7 +117,15 @@ const breakAt = (before: string, after: string, depth: number) => {
 
 const fit = (line: string): string[] => {
   if (visible(line).length <= LIMIT) return [visible(line)]
-  const marks = [...line.matchAll(BREAK)]
+  const all = [...line.matchAll(BREAK)]
+  const marks = all.filter(
+    ({ 0: mark, index }) =>
+      !betweenTags(
+        visible(line.slice(0, index)),
+        visible(line.slice(index + mark.length)),
+      ),
+  )
+  if (!marks.length) marks.push(...all)
   if (!marks.length) return [line]
   const column = (mark: RegExpExecArray) =>
     visible(line.slice(0, mark.index)).length

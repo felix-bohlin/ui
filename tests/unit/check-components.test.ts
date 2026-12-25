@@ -466,11 +466,6 @@ const breaks: [
     `${NOTE}/types.ts: Props keys are not sorted`,
   ],
   [
-    "checkTextSlotSpace",
-    edit(`${NOTE}/Note.astro`, '{label}{" "}', "{label}"),
-    `${NOTE}/Note.astro: joins {label} and <slot name="label" />`,
-  ],
-  [
     "checkTypeNames",
     add(
       `${NOTE}/types.react.ts`,

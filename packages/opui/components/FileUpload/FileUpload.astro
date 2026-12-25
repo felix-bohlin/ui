@@ -62,14 +62,14 @@ const descriptionId = description ? ids("description") : undefined
         class:list={[{ "ui-state-error": item.state === "error" }]}
       >
         <div class="ui-start">
-          {item.preview && <img alt="" src={item.preview} />}
+          {item.preview && <img alt="" src={item.preview} />}{" "}
           {item.state === "error" && item.description && (
             <button
               aria-labelledby={`${inputId}-label-${index} ${inputId}-description-${index}`}
               popovertarget={`${inputId}-description-${index}`}
               type="button"
             />
-          )}
+          )}{" "}
           {item.state === "error" && item.retry && <Button
             aria-label={fillLabel(retryLabel, item.label)}
             command="--retry"

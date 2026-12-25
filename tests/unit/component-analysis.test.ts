@@ -96,7 +96,7 @@ describe("what a value reads", () => {
   test("a derived value reads props, context reads, rest, slots and other consts, and an id base reads base", async () => {
     const component = await read(
       'import { fieldGroupContext } from "../FieldGroup/context.astro"\nimport { createIds } from "../id"\nimport { trimEdges } from "../whitespace"\n\nconst { class: className, id, label, ...rest } = Astro.props\n\nconst ids = createIds(Astro.locals, "sample", id)\nconst field = fieldGroupContext.get()\nconst labelSlot = Astro.slots.has("label")\n  ? trimEdges(await Astro.slots.render("label"))\n  : ""\nconst hasIcon = Astro.slots.has("icon")\nconst named = label || field?.name || rest.title\nconst labelled = named && (hasIcon || labelSlot)\nconst titleId = ids("title")',
-      '<div class:list={["ui-sample", className]} aria-labelledby={titleId} data-labelled={labelled} {...rest}>\n  <slot name="icon" />\n  {labelSlot}\n</div>',
+      '<div class:list={["ui-sample", className]} aria-labelledby={titleId} data-labelled={labelled} {...rest}>\n  <slot name="icon" />{" "}\n  {labelSlot}\n</div>',
     )
     expect(readsOf(derivedNamed(component, "named").reads)).toEqual({
       contexts: ["field"],
@@ -118,7 +118,7 @@ describe("what a value reads", () => {
   test("a value reads a slot itself or through a const that does, and a provided value carries the same facts", async () => {
     const component = await read(
       'import { sampleContext } from "./context.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n\nconst hasLabel = Boolean(label || Astro.slots.has("label"))\nconst labelled = hasLabel ? "true" : undefined\nconst size = label ? "large" : "small"\nconst html = await sampleContext.provide({ labelled, size }, () =>\n  Astro.slots.render("default"),\n)',
-      '<div class:list={["ui-sample", className]} {...rest}>\n  <slot name="label" />\n  <Fragment set:html={html} />\n</div>',
+      '<div class:list={["ui-sample", className]} {...rest}>\n  <slot name="label" />{" "}\n  <Fragment set:html={html} />\n</div>',
     )
     expect(
       component.derived.map(({ name, readsSlot }: Value) => [name, readsSlot]),
@@ -239,7 +239,7 @@ describe("what a component declares and renders", () => {
   test("a string slot pairs the prop with the slot of its name", async () => {
     const component = await read(
       "const { class: className, endText, label, ...rest } = Astro.props",
-      '<div class:list={["ui-sample", className]} {...rest}>\n  {label}<slot name="label" />\n  {endText}<slot name="end-text" />\n</div>',
+      '<div class:list={["ui-sample", className]} {...rest}>\n  {label}<slot name="label" />{" "}\n  {endText}<slot name="end-text" />\n</div>',
     )
     expect(component.stringSlots).toEqual([
       { local: "endText", prop: "endText", slot: "end-text" },

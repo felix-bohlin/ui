@@ -75,7 +75,7 @@
           <span class="ui-end">
             <kbd>{shortcut}</kbd>
           </span>
-        {/if}{" "}
+        {/if}
         {#if iconChecked}
           <span aria-hidden="true" class="ui-icon-checked">
             {@render iconChecked()}

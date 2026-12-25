@@ -64,10 +64,10 @@ const hasDescription = !!description || Astro.slots.has("description")
         /></span>}{" "}
         {hasLabel || hasDescription ? (
           <span class="ui-text"
-            >{hasLabel && <span>{label}<slot name="label" /></span>}
+            >{hasLabel && <span>{label}<slot name="label" /></span>}{" "}
             {hasDescription && <span
               >{description}<slot name="description"
-            /></span>}
+            /></span>}{" "}
             <slot
           /></span>
         ) : (
@@ -89,7 +89,7 @@ const hasDescription = !!description || Astro.slots.has("description")
       >
         {Astro.slots.has("start") && <div class="ui-start">
           <slot name="start" />
-        </div>}
+        </div>}{" "}
         {hasLabel || hasDescription ? (
           <div class="ui-text">
             {hasLabel && <p>
@@ -104,10 +104,10 @@ const hasDescription = !!description || Astro.slots.has("description")
           </div>
         ) : (
           <slot />
-        )}
+        )}{" "}
         {Astro.slots.has("end") && <div class="ui-end">
           <slot name="end" />
-        </div>}
+        </div>}{" "}
         {Astro.slots.has("icon-checked") && <span
           aria-hidden="true"
           class="ui-icon-checked"
@@ -119,7 +119,7 @@ const hasDescription = !!description || Astro.slots.has("description")
       <>
         {Astro.slots.has("start") && <div class="ui-start">
           <slot name="start" />
-        </div>}
+        </div>}{" "}
         {hasLabel || hasDescription ? (
           <div class="ui-text">
             {hasLabel && <p>
@@ -134,10 +134,10 @@ const hasDescription = !!description || Astro.slots.has("description")
           </div>
         ) : (
           <slot />
-        )}
+        )}{" "}
         {Astro.slots.has("end") && <div class="ui-end">
           <slot name="end" />
-        </div>}
+        </div>}{" "}
         {Astro.slots.has("icon-checked") && <span
           aria-hidden="true"
           class="ui-icon-checked"

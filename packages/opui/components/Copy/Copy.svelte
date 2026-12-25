@@ -26,7 +26,9 @@
   {id}
   {...defined(rest)}
 >
-  {@render children?.()}
-  <span class="ui-sr-only" role="status"></span>
-  <span aria-hidden="true" class="ui-floating" popover></span>
+  {@render children?.()}<span class="ui-sr-only" role="status"></span><span
+    aria-hidden="true"
+    class="ui-floating"
+    popover
+  ></span>
 </opui-copy>

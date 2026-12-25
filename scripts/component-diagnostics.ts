@@ -280,7 +280,7 @@ const diagnosticsByCode = {
     sample: {
       astro: component(
         `${PROPS}\nconst { ...rest } = Astro.props\n`,
-        "<div>\n  <input {...rest} />\n  <input {...rest} />\n</div>",
+        '<div>\n  <input {...rest} />{" "}\n  <input {...rest} />\n</div>',
       ),
     },
   },
@@ -324,7 +324,18 @@ const diagnosticsByCode = {
     sample: {
       astro: component(
         `${PROPS}\nconst { ...rest } = Astro.props\n`,
-        '<div {...rest}>\n  <slot name="children" />\n  <slot />\n</div>',
+        '<div {...rest}>\n  <slot name="children" />{" "}\n  <slot />\n</div>',
+      ),
+    },
+  },
+  BC214: {
+    title: "A line break between two inline siblings",
+    explain:
+      'Whether a line break between two inline siblings renders as a space depends on where it sits and on the project\'s `compressHTML`: Astro 7\'s default, `"jsx"`, drops it everywhere, and `true` keeps it in an element but drops it, or a plain space, after an expression in the children of a component, such as `<Tag>`. End the line with `{" "}`, which every setting renders as one space, or write the two with nothing between them. A line break next to a block, or in a flex or grid container, never renders and needs neither.',
+    sample: {
+      astro: component(
+        `${PROPS}\nconst { label, ...rest } = Astro.props\n`,
+        "<p {...rest}>\n  {label && <b>{label}</b>}\n  <slot />\n</p>",
       ),
     },
   },
@@ -353,7 +364,7 @@ const diagnosticsByCode = {
     sample: {
       astro: component(
         `${PROPS}import { tabsContext } from "../Tabs/context.astro"\n\nconst { ...rest } = Astro.props\n\nconst labelled = Astro.slots.has("label")\nconst html = await tabsContext.provide({ labelled }, () =>\n  Astro.slots.render("default"),\n)\n`,
-        '<div {...rest}>\n  <slot name="label" />\n  <Fragment set:html={html} />\n</div>',
+        '<div {...rest}>\n  <slot name="label" />{" "}\n  <Fragment set:html={html} />\n</div>',
       ),
     },
   },
@@ -575,7 +586,7 @@ const diagnosticsByCode = {
     sample: {
       astro: component(
         `${PROPS}import Button from "../Button/Button.astro"\n\nconst { ...rest } = Astro.props\n`,
-        '<div {...rest}>\n  <Button>\n    <svg aria-hidden="true" slot="icon" />\n    Add tab\n  </Button>\n</div>',
+        '<div {...rest}>\n  <Button>\n    <svg aria-hidden="true" slot="icon" />{" "}\n    Add tab\n  </Button>\n</div>',
       ),
       file: TABS_FILE,
     },

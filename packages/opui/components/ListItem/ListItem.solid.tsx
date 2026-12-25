@@ -96,7 +96,7 @@ export default function ListItem<Link extends Component<any> = Component<any>>(
             <>
               {filled(resolvedStart()) && (
                 <div class="ui-start">{resolvedStart()}</div>
-              )}
+              )}{" "}
               {hasLabel() || hasDescription() ? (
                 <div class="ui-text">
                   {hasLabel() && <p>{resolvedLabel()}</p>}
@@ -105,10 +105,10 @@ export default function ListItem<Link extends Component<any> = Component<any>>(
                 </div>
               ) : (
                 resolvedChildren()
-              )}
+              )}{" "}
               {filled(resolvedEnd()) && (
                 <div class="ui-end">{resolvedEnd()}</div>
-              )}
+              )}{" "}
               {filled(resolvedIconChecked()) && (
                 <span aria-hidden="true" class="ui-icon-checked">
                   {resolvedIconChecked()}

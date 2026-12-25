@@ -89,7 +89,12 @@ type TreeSlot<Facts = unknown> = Placed & {
   type: "slot"
 }
 
-type TreeText = { inline?: boolean; type: "text"; value: string }
+type TreeText = {
+  explicit?: boolean
+  inline?: boolean
+  type: "text"
+  value: string
+}
 
 export type TreeNode<Facts = unknown> =
   | TreeEach<Facts>

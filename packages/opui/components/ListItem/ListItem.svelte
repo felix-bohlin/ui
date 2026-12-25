@@ -58,7 +58,7 @@
         <span class="ui-start">
           {@render start()}
         </span>
-      {/if}{" "}
+      {/if}
       {#if hasLabel || hasDescription}
         <span class="ui-text">
           {#if hasLabel}
@@ -75,12 +75,12 @@
         </span>
       {:else}
         {@render children?.()}
-      {/if}{" "}
+      {/if}
       {#if end}
         <span class="ui-end">
           {@render end()}
         </span>
-      {/if}{" "}
+      {/if}
       {#if iconChecked}
         <span aria-hidden="true" class="ui-icon-checked">
           {@render iconChecked()}

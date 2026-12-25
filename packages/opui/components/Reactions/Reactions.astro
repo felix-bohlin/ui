@@ -41,7 +41,8 @@ const pills = pillsOf(items, quick, used)
       ><span aria-hidden="true">{item.label}</span></ToggleButton
     >)}
   </ToggleGroup>
-  <slot />
+  {" "}
+  <slot />{" "}
   <span class="ui-sr-only" role="status" set:html="" />
 </opui-reactions>
 

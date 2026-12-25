@@ -27,7 +27,8 @@ export default function Copy(props: Props) {
       id={props.id}
       {...defined(rest)}
     >
-      {props.children} <span class="ui-sr-only" role="status" />{" "}
+      {props.children}
+      <span class="ui-sr-only" role="status" />
       <span aria-hidden="true" class="ui-floating" popover />
     </opui-copy>
   )

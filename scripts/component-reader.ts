@@ -1325,7 +1325,7 @@ export const readComponent = async (
       body.filter((node) => !isScript(node)),
       context,
     ),
-    frontmatter,
+    { ...frontmatter, file },
   )
   const slots: string[] = []
   const visit = (nodes: readonly TreeNode[]) => {

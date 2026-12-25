@@ -67,17 +67,17 @@
     </{{ tag | opuiTag }}>{% else %}
     {% if props.slots.start | opuiTrim %}<div class="ui-start">
       {{- props.slots.start | safe -}}
-    </div>{% endif %}
+    </div>{% endif %}{{ " " }}
     {% if hasLabel or hasDescription %}<div class="ui-text">
       {%- if hasLabel %}<p>{{ props.label }}
         {{ props.slots.label | safe }}</p>{% endif %}
       {% if hasDescription %}<p>{{ props.description }}
         {{ props.slots.description | safe }}</p>{% endif %}
       {{ caller() if caller -}}
-    </div>{% else %}{{ caller() if caller }}{% endif %}
+    </div>{% else %}{{ caller() if caller }}{% endif %}{{ " " }}
     {% if props.slots.end | opuiTrim %}<div class="ui-end">
       {{- props.slots.end | safe -}}
-    </div>{% endif %}
+    </div>{% endif %}{{ " " }}
     {% if props.slots.iconChecked | opuiTrim -%}
       <span aria-hidden="true" class="ui-icon-checked">{{ props.slots.iconChecked | safe }}</span>
     {%- endif %}{% endif %}{% endif %}{{ submenu -}}

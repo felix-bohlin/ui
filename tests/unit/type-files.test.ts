@@ -48,7 +48,7 @@ describe("toTypes", () => {
     })
     const { component } = await compilePorts(
       astro(
-        '<span class:list={["ui-sample", className]} {...rest}>\n  <slot name="start" />\n  <slot name="end" />\n</span>',
+        '<span class:list={["ui-sample", className]} {...rest}>\n  <slot name="start" />{" "}\n  <slot name="end" />\n</span>',
         "",
         "SamplePart",
       ),

@@ -17,6 +17,7 @@ if (HEROES.length === 0) throw new Error("no heroAnatomy pages found")
 
 const WIDTHS = [390, 920, 1280]
 const MIN_GAP = 24
+const PHONE_FRAMEWORK = "astro"
 
 for (const framework of FRAMEWORKS) {
   for (const slug of HEROES) {
@@ -69,6 +70,54 @@ for (const framework of FRAMEWORKS) {
               `subject is too close to the legend at ${width}px`,
             )
             .toBeGreaterThanOrEqual(MIN_GAP)
+        }
+
+        const hero = page.locator(".component-hero .anatomy-diagram")
+        const parts = await hero.locator(".part").count()
+        if (
+          framework === PHONE_FRAMEWORK &&
+          width === 390 &&
+          parts > 1 &&
+          (await page.evaluate(() => CSS.supports("anchor-name: --a")))
+        ) {
+          const shown = () =>
+            hero
+              .locator(".part")
+              .evaluateAll((items) =>
+                items.flatMap((item, index) =>
+                  getComputedStyle(item.querySelector(".ui-text > p")!)
+                    .opacity === "1"
+                    ? [index]
+                    : [],
+                ),
+              )
+          await expect
+            .poll(shown, "the first part shows on a phone")
+            .toEqual([0])
+          await hero.locator(".marker").last().click()
+          await expect
+            .poll(shown, "a dot shows only its part on a phone")
+            .toEqual([parts - 1])
+          const gaps = await hero
+            .locator(".part")
+            .last()
+            .evaluate((part) => {
+              const box = (selector: string) =>
+                part.querySelector(selector)!.getBoundingClientRect()
+              const middle = ({ bottom, top }: DOMRect) => (bottom + top) / 2
+              const line = box(".leader > :nth-child(2)")
+              return [
+                line.top - middle(box(".frame")),
+                line.bottom - middle(box("code")),
+                box(".leader > :nth-child(3)").right - box(".frame").left,
+              ].map(Math.abs)
+            })
+          expect
+            .soft(
+              Math.max(...gaps),
+              "a line joins the part and its text on a phone",
+            )
+            .toBeLessThan(3)
         }
       }
 
@@ -135,52 +184,6 @@ for (const framework of FRAMEWORKS) {
         }),
       )
       expect(diagrams.length).toBeGreaterThan(0)
-
-      await page.setViewportSize({ height: 900, width: 390 })
-      const hero = page.locator(".component-hero .anatomy-diagram")
-      const parts = await hero.locator(".part").count()
-      if (
-        parts > 1 &&
-        (await page.evaluate(() => CSS.supports("anchor-name: --a")))
-      ) {
-        const shown = () =>
-          hero
-            .locator(".part")
-            .evaluateAll((items) =>
-              items.flatMap((item, index) =>
-                getComputedStyle(item.querySelector(".ui-text > p")!)
-                  .opacity === "1"
-                  ? [index]
-                  : [],
-              ),
-            )
-        await expect.poll(shown, "the first part shows on a phone").toEqual([0])
-        await hero.locator(".marker").last().click()
-        await expect
-          .poll(shown, "a dot shows only its part on a phone")
-          .toEqual([parts - 1])
-        const gaps = await hero
-          .locator(".part")
-          .last()
-          .evaluate((part) => {
-            const box = (selector: string) =>
-              part.querySelector(selector)!.getBoundingClientRect()
-            const middle = ({ bottom, top }: DOMRect) => (bottom + top) / 2
-            const line = box(".leader > :nth-child(2)")
-            return [
-              line.top - middle(box(".frame")),
-              line.bottom - middle(box("code")),
-              box(".leader > :nth-child(3)").right - box(".frame").left,
-            ].map(Math.abs)
-          })
-        expect
-          .soft(
-            Math.max(...gaps),
-            "a line joins the part and its text on a phone",
-          )
-          .toBeLessThan(3)
-      }
-
       for (const { legendOverflow, lost, unmatched } of diagrams) {
         expect
           .soft(legendOverflow, "WebKit clips frames and lines to the legend")

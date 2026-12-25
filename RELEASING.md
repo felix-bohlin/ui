@@ -8,7 +8,7 @@ A release goes through a pull request like any other change: the `Release` workf
 
 ## Before
 
-1. CI is green on `main`, `check`, `e2e` and the `firefox` and `webkit` e2e jobs, with everything the release ships merged.
+1. CI is green on `main`, `check`, `check-build`, `e2e` and the `firefox` and `webkit` e2e jobs, with everything the release ships merged.
 2. `packages/opui/CHANGELOG.md` starts with `## <version> - Unreleased`, and every `Added`, `Breaking` and `Changed` entry has a What's new note (see `AGENTS.md`).
 
 ## One-time setup
@@ -48,7 +48,7 @@ The workflow runs `node scripts/release.mjs <version>`. It stops if the branch i
 6. commits everything as `chore: release <version>`,
 7. pushes the branch and opens the pull request `chore: release <version>` against `main`.
 
-A push or a pull request made with `GITHUB_TOKEN` starts no workflow, so the `Release` workflow then runs the `CI` workflow on the branch. Its `check` and `e2e` jobs run on the release commit and show on the pull request, and later pushes to the branch run CI as usual.
+A push or a pull request made with `GITHUB_TOKEN` starts no workflow, so the `Release` workflow then runs the `CI` workflow on the branch. Its `check`, `check-build` and `e2e` jobs run on the release commit and show on the pull request, and later pushes to the branch run CI as usual.
 
 The script works locally too, on a clean `main` that matches `origin/main`, with your git and `gh` logins: `node scripts/release.mjs 6.0.0`, or `pnpm release`, `pnpm release:minor`, `pnpm release:major` and `pnpm release:prerelease` in `packages/opui`. A pull request you open starts CI by itself, and without `gh` the script prints the compare page to open it from. If `pnpm build-token-export` or `pnpm check` fails, nothing is pushed: fix the cause on `main` (locally, `git switch --discard-changes main && git branch -D release/<version>` first) and run it again.
 

@@ -62,6 +62,12 @@ jobs:
     timeout-minutes: 30
     env:
       GIT_LFS_SKIP_SMUDGE: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        apps:
+          - eleventy,solid-start,vite-react,vite-react-dev,vite-solid,vite-vue
+          - next,nuxt,sveltekit,vite-svelte
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -76,11 +82,12 @@ jobs:
       - run: pnpm test:apps
         env:
           HOME: /root
+          OPUI_APPS: ${{ matrix.apps }}
           OPUI_VERSION: ${{ inputs.version }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-apps
+          name: playwright-report-apps-${{ strategy.job-index }}
           path: |
             tests/apps/playwright-report/
             tests/apps/test-results/

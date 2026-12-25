@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
 import { expect, test } from "vitest"
 import { HYDRATED_FRAMEWORK_IDS } from "../../src/utils/framework"
-import { examplesOf, exampleSource } from "../apps/apps.ts"
+import { ALL_APPS, examplesOf, exampleSource } from "../apps/apps.ts"
+
+const APPS_WORKFLOW = ".github/workflows/apps.yml"
 
 const FRAMEWORKS = [...HYDRATED_FRAMEWORK_IDS, "nunjucks"] as const
 
@@ -81,3 +83,17 @@ test.each(FRAMEWORKS)(
     ).toEqual([])
   },
 )
+
+test("the apps jobs in CI run every app once", () => {
+  const [, list = ""] =
+    readFileSync(APPS_WORKFLOW, "utf8").match(
+      /\n {8}apps:\n((?: {10}- [\w,-]+\n)+)/,
+    ) ?? []
+  const apps = [...list.matchAll(/- (.+)/g)].flatMap(([, names = ""]) =>
+    names.split(","),
+  )
+  expect(
+    apps.toSorted(),
+    `list every app of tests/apps/apps.ts in one entry of the matrix in ${APPS_WORKFLOW}`,
+  ).toEqual(ALL_APPS.map((app) => app.name).toSorted())
+})

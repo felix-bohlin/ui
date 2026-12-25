@@ -236,26 +236,26 @@ import PreviewContrast from "./PreviewContrast.astro"
   }
 
   .builder-scroll-fade {
-    --_reveal: calc(2rem + 1vi);
+    --_end: min(var(--builder-fade-end), 3.5rem);
+    --_start: min(var(--builder-fade-start), 1.75rem);
     animation-direction: normal, reverse;
     animation-fill-mode: both;
     animation-name: builder-fade-start, builder-fade-end;
     animation-range:
-      0 var(--_reveal),
-      calc(100% - var(--_reveal)) 100%;
+      0 calc(100% + 3rem),
+      -3rem 100%;
     animation-timeline: scroll(self inline);
     animation-timing-function: linear;
     mask-image: linear-gradient(
       var(--_direction, to right),
       transparent,
-      oklch(0 0 0 / 16%) calc(var(--builder-fade-start) * 0.25),
-      oklch(0 0 0 / 50%) calc(var(--builder-fade-start) * 0.5),
-      oklch(0 0 0 / 84%) calc(var(--builder-fade-start) * 0.75),
-      oklch(0 0 0) var(--builder-fade-start)
-        calc(100% - var(--builder-fade-end)),
-      oklch(0 0 0 / 84%) calc(100% - var(--builder-fade-end) * 0.75),
-      oklch(0 0 0 / 50%) calc(100% - var(--builder-fade-end) * 0.5),
-      oklch(0 0 0 / 16%) calc(100% - var(--builder-fade-end) * 0.25),
+      oklch(0 0 0 / 16%) calc(var(--_start) * 0.25),
+      oklch(0 0 0 / 50%) calc(var(--_start) * 0.5),
+      oklch(0 0 0 / 84%) calc(var(--_start) * 0.75),
+      oklch(0 0 0) var(--_start) calc(100% - var(--_end)),
+      oklch(0 0 0 / 84%) calc(100% - var(--_end) * 0.75),
+      oklch(0 0 0 / 50%) calc(100% - var(--_end) * 0.5),
+      oklch(0 0 0 / 16%) calc(100% - var(--_end) * 0.25),
       transparent
     );
 
@@ -279,7 +279,6 @@ import PreviewContrast from "./PreviewContrast.astro"
     &.builder-rooms {
       @media (width >= 900px) {
         --_direction: to bottom;
-        --_reveal: calc(2rem + 1vb);
         animation-timeline: scroll(self block);
       }
     }
@@ -309,13 +308,13 @@ import PreviewContrast from "./PreviewContrast.astro"
 
   @keyframes builder-fade-end {
     to {
-      --builder-fade-end: 3.5rem;
+      --builder-fade-end: 40rem;
     }
   }
 
   @keyframes builder-fade-start {
     to {
-      --builder-fade-start: 1.75rem;
+      --builder-fade-start: 40rem;
     }
   }
 </style>

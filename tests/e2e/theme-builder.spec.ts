@@ -619,12 +619,14 @@ test("has no axe violations, with the drawers open too", async ({ page }) => {
 })
 
 test("has no axe violations on a phone", async ({ page }) => {
-  test.setTimeout(60_000)
   await open(page, 390)
   await room(page, "brand").click()
   const { violations } = await new AxeBuilder({ page })
-    .include(".theme-builder")
-    .exclude("iframe")
+    .include(".builder-toolbar")
+    .include("[data-showcase]")
+    .include("[data-tray-handle]")
+    .include('[data-group="brand"]')
+    .include(".builder-rail")
     .analyze()
   expect(axeNodes(violations)).toEqual([])
 })

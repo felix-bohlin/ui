@@ -37,7 +37,6 @@
   "tests/e2e/theme-builder.spec.ts": {
     "a mood applies a bundle of changes that Undo or a second press takes back": "60_000",
     "a saved theme loads and compares": "60_000",
-    "has no axe violations on a phone": "60_000",
     "has no axe violations, with the drawers open too": "90_000"
   },
   "tests/e2e/themes.spec.ts": {

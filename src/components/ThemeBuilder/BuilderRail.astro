@@ -1,111 +1,93 @@
 ---
-import { Field } from "opui-css/astro"
-import { GROUPS } from "../../utils/theme-builder-controls"
+import { Button } from "opui-css/astro"
+import type { BuilderIconName } from "../../utils/builder-icons"
+import { ROOMS } from "../../utils/theme-rooms"
+import BuilderIcon from "./BuilderIcon.astro"
 ---
 
 <nav aria-label="Settings" class="builder-rail">
-  <Field
-    class="builder-search"
-    for="builder-rail-search-settings"
-    hideLabel
-    label="Search settings"
-    size="small"
-  >
-    <input
-      autocomplete="off"
-      id="builder-rail-search-settings"
-      name="builder-search"
-      placeholder="Search settings"
-      type="search"
-    />
-  </Field>
   <ul class="builder-rooms">
-    {GROUPS.map((group) => <li class="builder-room">
+    {ROOMS.map(({ id, label, short }) => <li class="builder-room">
       <button
         aria-current="false"
         class="builder-room-button"
-        data-room={group.id}
+        data-room={id}
         type="button"
       >
-        <span class="builder-room-label">{group.label}</span>
-        <span class="builder-count" data-room-count={group.id} hidden />
-      </button>
-      <button
-        aria-label={`Keep ${group.label} when shuffling`}
-        aria-pressed="false"
-        class="builder-lock"
-        data-lock={group.id}
-        title={`Keep ${group.label} when shuffling`}
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <>
-            <path
-              class="builder-lock-open"
-              d="M12 2a5 5 0 0 1 5 5v1h-2V7a3 3 0 1 0-6 0v3h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5m0 12a1.5 1.5 0 0 0-1 2.6V18h2v-1.4A1.5 1.5 0 0 0 12 14"
-              fill="currentColor"
-            />
-            <path
-              class="builder-lock-closed"
-              d="M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3m0 10a1.5 1.5 0 0 0-1 2.6V18h2v-1.4A1.5 1.5 0 0 0 12 14"
-              fill="currentColor"
-            />
-          </>
-        </svg>
+        <span class="builder-room-icon">
+          <BuilderIcon name={id as BuilderIconName} />
+        </span>
+        <span class="builder-room-label">{label}</span>
+        <span class="builder-room-short">{short}</span>
+        <span class="builder-count" data-room-count={id} hidden />
       </button>
     </li>)}
-    <li class="builder-room">
-      <button
-        aria-current="false"
-        class="builder-room-button"
-        data-room="tokens"
-        type="button"
-      >
-        <span class="builder-room-label">All tokens</span>
-        <span class="builder-count" data-room-count="tokens" hidden></span>
-      </button>
-    </li>
   </ul>
+  <Button
+    aria-label="Shuffle the unlocked settings"
+    class="builder-shuffle"
+    color="primary"
+    data-shuffle
+    title="Shuffle the unlocked settings"
+    variant="filled"
+  >
+    <BuilderIcon name="shuffle" />
+    <span class="builder-shuffle-label">Shuffle</span>
+  </Button>
 </nav>
 
 <style>
   .builder-rail {
-    align-content: start;
+    align-items: center;
+    background-color: var(--ui-surface-raised);
+    border-block-start: var(--ui-border-width) solid var(--ui-border-color);
     display: grid;
-    gap: var(--size-3);
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     min-inline-size: 0;
-  }
+    padding-block-end: var(--ui-safe-area-inset-block-end);
 
-  .builder-search {
-    inline-size: 100%;
+    @media (width >= 900px) {
+      align-content: start;
+      background: none;
+      border: 0;
+      gap: var(--size-4);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, auto) auto;
+      padding: 0;
+    }
   }
 
   .builder-rooms {
     display: flex;
-    gap: var(--size-1);
     list-style: none;
     margin: 0;
     overflow-x: auto;
-    padding: 0;
-    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+    padding: 0 var(--size-1);
+    scrollbar-width: none;
+
+    @media (width < 900px) {
+      mask-image: linear-gradient(
+        to right,
+        oklch(0 0 0) calc(100% - 2rem),
+        transparent
+      );
+      padding-inline-end: var(--size-5);
+    }
 
     @media (width >= 900px) {
+      block-size: 100%;
       flex-direction: column;
-      overflow: visible;
+      gap: var(--size-1);
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      padding: 0;
     }
   }
 
   .builder-room {
-    align-items: center;
-    display: flex;
+    display: grid;
     flex: none;
-    gap: var(--size-1);
-    min-inline-size: 0;
   }
 
   .builder-room-button {
@@ -116,101 +98,153 @@ import { GROUPS } from "../../utils/theme-builder-controls"
     border-radius: var(--ui-radius);
     color: var(--ui-text);
     cursor: pointer;
-    display: flex;
-    flex: 1;
+    display: grid;
     font: inherit;
-    font-size: var(--ui-font-size-small);
+    font-size: var(--ui-font-size-caption);
     font-weight: var(--ui-font-weight-emphasis);
-    gap: var(--size-2);
-    justify-content: space-between;
-    min-block-size: var(--ui-control-size-small);
-    min-inline-size: 0;
-    padding: var(--size-1) var(--size-3);
-    text-align: start;
+    gap: 2px;
+    justify-items: center;
+    line-height: 1.2;
+    min-block-size: 3.75rem;
+    min-inline-size: 4.125rem;
+    padding: var(--size-1) 0;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
     white-space: nowrap;
-
-    &:hover {
-      background-color: var(--ui-surface-tonal);
-    }
-
-    &[aria-current="true"] {
-      background-color: var(--ui-primary-tonal, var(--ui-surface-tonal));
-      color: var(--ui-on-primary-tonal, var(--ui-text-strong));
-    }
 
     &:focus-visible {
       outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
         var(--ui-focus-ring-color);
-      outline-offset: var(--ui-focus-ring-offset);
+      outline-offset: var(--ui-focus-ring-inset);
+    }
+
+    @media (width < 900px) and (height < 480px) {
+      min-block-size: 2.75rem;
+    }
+
+    @media (width < 1200px) {
+      align-content: center;
+
+      &[aria-current="true"] {
+        color: var(--ui-text-strong);
+      }
+    }
+
+    @media (width >= 1200px) {
+      font-size: var(--ui-font-size-small);
+      gap: var(--size-2);
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      justify-items: start;
+      min-block-size: 2.25rem;
+      padding: var(--size-1) var(--size-2);
+      text-align: start;
+
+      &:hover {
+        background-color: var(--ui-surface-tonal);
+      }
+
+      &[aria-current="true"] {
+        background-color: var(--ui-primary-tonal, var(--ui-surface-tonal));
+        color: var(--ui-on-primary-tonal, var(--ui-text-strong));
+      }
+    }
+  }
+
+  .builder-room-icon {
+    border-radius: var(--ui-radius-round);
+    display: grid;
+    place-items: center;
+
+    :global(svg) {
+      block-size: 1.375rem;
+      inline-size: 1.375rem;
+    }
+
+    @media (width < 1200px) {
+      block-size: 1.875rem;
+      inline-size: 3.25rem;
+      transition: background-color var(--ui-duration) var(--ui-ease);
+
+      [aria-current="true"] & {
+        background-color: var(--ui-primary-tonal, var(--ui-surface-tonal));
+        color: var(--ui-on-primary-tonal, var(--ui-text-strong));
+      }
+    }
+
+    @media (width >= 1200px) {
+      :global(svg) {
+        block-size: 1.25rem;
+        inline-size: 1.25rem;
+      }
     }
   }
 
   .builder-room-label {
-    min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @media (width < 1200px) {
+      display: none;
+    }
+  }
+
+  .builder-room-short {
+    @media (width < 900px) and (height < 480px) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+    }
+
+    @media (width >= 1200px) {
+      display: none;
+    }
   }
 
   .builder-count {
     background-color: var(--ui-surface-inverse);
     border-radius: var(--ui-radius-round);
     color: var(--ui-on-inverse);
-    font-size: var(--ui-font-size-caption);
+    font-size: 0.6875rem;
     font-weight: var(--ui-font-weight-label);
-    line-height: var(--ui-line-height-tight);
-    padding: 0.125em 0.5em;
+    line-height: 1;
+    min-inline-size: 1.125rem;
+    padding: 0.1875rem 0.3125rem;
+    text-align: center;
 
     &[hidden] {
       display: none;
     }
+
+    @media (width < 1200px) {
+      inset-block-start: 0.25rem;
+      inset-inline-end: 0.5rem;
+      position: absolute;
+    }
   }
 
-  .builder-lock {
-    align-self: stretch;
-    appearance: none;
-    background: none;
-    border: 0;
-    border-radius: var(--ui-radius-round);
-    color: var(--ui-text-subtle);
-    cursor: pointer;
-    display: grid;
-    flex: none;
-    inline-size: var(--ui-control-size-x-small);
-    opacity: 0.6;
-    padding: 0;
-    place-items: center;
-
-    & svg {
-      block-size: 1rem;
-      inline-size: 1rem;
+  .builder-rail :global(.builder-shuffle) {
+    @media (width < 1200px) {
+      block-size: 3.25rem;
+      border-radius: var(--ui-radius-round);
+      inline-size: 3.25rem;
+      justify-self: center;
+      margin-inline: var(--size-1) var(--size-3);
+      min-inline-size: 0;
+      padding: 0;
     }
 
-    & .builder-lock-closed {
+    @media (900px <= width < 1200px) {
+      margin-inline: 0;
+    }
+
+    @media (width < 900px) and (height < 480px) {
+      block-size: 2.5rem;
+      inline-size: 2.5rem;
+    }
+  }
+
+  .builder-shuffle-label {
+    @media (width < 1200px) {
       display: none;
-    }
-
-    &[aria-pressed="true"] {
-      color: var(--ui-text-strong);
-      opacity: 1;
-
-      & .builder-lock-open {
-        display: none;
-      }
-
-      & .builder-lock-closed {
-        display: block;
-      }
-    }
-
-    &:hover {
-      opacity: 1;
-    }
-
-    &:focus-visible {
-      opacity: 1;
-      outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
-        var(--ui-focus-ring-color);
-      outline-offset: var(--ui-focus-ring-offset);
     }
   }
 </style>

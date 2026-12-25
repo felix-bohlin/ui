@@ -57,9 +57,9 @@ test("opens on Start with the preset cards and no changes", async ({
   page,
 }) => {
   await open(page)
-  await expect(room(page, "brand")).toHaveAttribute("aria-current", "true")
-  await expect(group(page, "brand")).toBeVisible()
-  await expect(group(page, "corners")).toBeHidden()
+  await expect(room(page, "start")).toHaveAttribute("aria-current", "true")
+  await expect(group(page, "start")).toBeVisible()
+  await expect(group(page, "brand")).toBeHidden()
   await expect(
     page.locator('[data-presets] input[name="builder-preset"]'),
   ).toHaveCount(PRESETS)
@@ -76,12 +76,12 @@ test("the rail switches rooms and remembers the last one", async ({ page }) => {
   await open(page)
   await room(page, "typography").click()
   await expect(group(page, "typography")).toBeVisible()
-  await expect(group(page, "brand")).toBeHidden()
+  await expect(group(page, "start")).toBeHidden()
   await expect(room(page, "typography")).toHaveAttribute("aria-current", "true")
   await expect(group(page, "typography").locator("h3")).toBeFocused()
   await page.reload()
   await expect(group(page, "typography")).toBeVisible()
-  await expect(group(page, "brand")).toBeHidden()
+  await expect(group(page, "start")).toBeHidden()
 })
 
 test("search lists matching settings from every room", async ({ page }) => {
@@ -100,7 +100,7 @@ test("search lists matching settings from every room", async ({ page }) => {
   )
   await search.press("Escape")
   await expect(page.locator("[data-search-summary]")).toBeHidden()
-  await expect(group(page, "brand")).toBeVisible()
+  await expect(group(page, "start")).toBeVisible()
   await expect(page.locator("[data-presets]")).toBeVisible()
 })
 
@@ -108,12 +108,16 @@ test("a preset card switches the starting point", async ({ page }) => {
   await open(page)
   await page.locator(".preset-card", { hasText: "Material" }).click()
   await expect(page.locator("[data-preset-name]")).toHaveText("Material")
-  await expect(toast(page)).toHaveText(
-    "Starting from Material. Your changes are kept.",
-  )
+  await expect(toast(page)).toHaveText("Starting from Material.")
   await expect(
     page.locator('[data-presets] input[name="builder-preset"]:checked'),
   ).toHaveValue("material")
+  await page.locator('[data-mood="minimal"]').click()
+  await expect(toast(page)).toHaveText("Minimal applied.")
+  await page.locator(".preset-card", { hasText: "Bootstrap" }).click()
+  await expect(toast(page)).toHaveText(
+    "Starting from Bootstrap. Your changes are kept.",
+  )
 })
 
 test("the Corners control selects None for a preset whose radius is 0px", async ({
@@ -162,7 +166,7 @@ test("the buttons of a preset with its own control radius follow the corners on 
   await expect(shape.getByRole("radio", { checked: true })).toHaveCount(0)
   await shape.getByText("Follow corners", { exact: true }).click()
   await expect(button).toHaveCSS("border-radius", "14px")
-  await room(page, "brand").click()
+  await room(page, "start").click()
   await page.locator('[data-mood="corporate"]').click()
   await expect(button).toHaveCSS("border-radius", "4px")
 })
@@ -228,6 +232,7 @@ test("a mood applies a bundle of changes that Undo or a second press takes back"
 
 test("shuffle skips locked rooms", async ({ page }) => {
   await open(page)
+  await room(page, "status").click()
   await expect(page.locator('[data-lock="status"]')).toHaveAttribute(
     "aria-pressed",
     "false",
@@ -261,6 +266,7 @@ test("shuffle changes nothing when every room is locked", async ({ page }) => {
 
 test("locks survive a reload", async ({ page }) => {
   await open(page)
+  await room(page, "status").click()
   await page.locator('[data-lock="status"]').click()
   await expect(page.locator('[data-lock="status"]')).toHaveAttribute(
     "aria-pressed",
@@ -412,21 +418,167 @@ test("the export drawer writes the exceptions for the pinned colors the contrast
   expect(warned(excepted)).toEqual(["--ui-field-border-color", "--ui-text"])
 })
 
-test("on a phone the preview opens as a sheet", async ({ page }) => {
+const split = (page: Page) => page.locator("[data-split]")
+
+const drag = async (page: Page, target: Locator, by: [number, number]) => {
+  const box = (await target.boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + by[0] / 2, y + by[1] / 2, { steps: 4 })
+  await page.mouse.move(x + by[0], y + by[1], { steps: 4 })
+}
+
+test("the showcase splits between light and dark, and follows the Light, Both and Dark buttons", async ({
+  page,
+}) => {
+  await open(page)
+  const view = (value: string) =>
+    page.locator(`input[data-view][value="${value}"]`)
+  await expect(split(page)).toHaveAttribute("aria-valuetext", "50% light")
+  await split(page).press("ArrowRight")
+  await expect(split(page)).toHaveAttribute("aria-valuetext", "60% light")
+  await split(page).press("End")
+  await expect(split(page)).toHaveAttribute("aria-valuetext", "Light")
+  await expect(view("light")).toBeChecked()
+  await expect(page.locator('[data-pane="dark"]')).toHaveAttribute("inert")
+  await page.locator('label:has(input[data-view][value="both"])').click()
+  await expect(split(page)).toHaveAttribute("aria-valuetext", "60% light")
+  await expect(page.locator('[data-pane="dark"]')).not.toHaveAttribute("inert")
+  await settle(page.locator("[data-showcase]"))
+  await drag(page, split(page), [-2000, 0])
+  await page.mouse.up()
+  await expect(split(page)).toHaveAttribute("aria-valuetext", "Dark")
+  await expect(view("dark")).toBeChecked()
+})
+
+test("on a phone the preview stays in view above the settings", async ({
+  page,
+}) => {
   await open(page, 390)
-  await expect(page.locator(".preview-strip")).toBeVisible()
-  await expect(page.locator("[data-canvas-home] .builder-preview")).toHaveCount(
-    1,
+  const builder = page.locator(".theme-builder")
+  const handle = page.locator("[data-tray-handle]")
+  const tray = page.locator(".builder-tray")
+  const canvas = page.locator("[data-showcase]")
+  await expect(page.locator(".site-header")).toBeHidden()
+  await expect(canvas).toBeVisible()
+  await expect(group(page, "start")).toBeVisible()
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight <= innerHeight,
+    ),
+  ).toBe(true)
+
+  await handle.click()
+  await expect(builder).toHaveAttribute("data-tray", "full")
+  await expect(handle).toHaveAttribute("aria-expanded", "true")
+  await expect(page.locator('input[name="builder-search"]')).toBeVisible()
+  await handle.click()
+  await expect(builder).toHaveAttribute("data-tray", "half")
+
+  await room(page, "corners").click()
+  await expect(group(page, "corners")).toBeVisible()
+  await room(page, "corners").click()
+  await expect(builder).toHaveAttribute("data-tray", "closed")
+  await expect(tray).toHaveAttribute("inert")
+  await expect(page.locator(".preview-tabs")).toBeVisible()
+  await room(page, "depth").click()
+  await expect(builder).toHaveAttribute("data-tray", "half")
+  await expect(group(page, "depth")).toBeVisible()
+  await settle(tray)
+
+  await drag(page, handle, [0, 500])
+  await page.mouse.up()
+  await expect(builder).toHaveAttribute("data-tray", "closed")
+})
+
+test("on a phone the menu button opens the site menu", async ({ page }) => {
+  await open(page, 390)
+  await page.locator(".builder-menu").click()
+  await expect(page.locator("#mobile-menu-drawer")).toHaveAttribute("open")
+})
+
+test("dragging the color pad previews the color and sets it on release", async ({
+  page,
+}) => {
+  await open(page)
+  await room(page, "brand").click()
+  const area = page.locator("[data-pad-area]")
+  const button = page
+    .locator('[data-pane="light"] .ui-button.ui-primary.ui-filled')
+    .first()
+  const fill = () =>
+    button.evaluate((element) => getComputedStyle(element).backgroundColor)
+  const before = await fill()
+  await drag(page, area, [-120, 10])
+  await expect.poll(fill).not.toBe(before)
+  await page.mouse.up()
+  await expect(changes(page)).toHaveText("2 changes")
+  await expect(page.locator('[data-pane="light"]')).not.toHaveAttribute(
+    "style",
+    /--ui-/,
   )
-  await page.locator("[data-open-preview]").click()
-  const sheet = page.locator("#builder-preview-drawer")
-  await expect(sheet).toHaveAttribute("open")
-  await expect(sheet.locator(".builder-preview")).toBeVisible()
-  await page.keyboard.press("Escape")
-  await expect(sheet).not.toHaveAttribute("open")
-  await expect(page.locator("[data-canvas-home] .builder-preview")).toHaveCount(
-    1,
+  const hue = Number(await area.getAttribute("aria-valuenow"))
+  await area.press("ArrowRight")
+  await expect(area).toHaveAttribute("aria-valuenow", `${hue + 2}`)
+  await expect(
+    page.locator('[data-control="brand"] [data-caption]').first(),
+  ).toContainText(` ${hue + 2})`)
+  await page.keyboard.press("Control+z")
+  await page.keyboard.press("Control+z")
+  await expect(changes(page)).toHaveText("No changes")
+})
+
+test("a photo from the Color room sets the brand color", async ({ page }) => {
+  await open(page)
+  await room(page, "brand").click()
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    group(page, "brand").getByRole("button", { name: "From a photo" }).click(),
+  ])
+  expect(chooser.isMultiple()).toBe(false)
+})
+
+test("a font pair sets both fonts, and a second press takes them back", async ({
+  page,
+}) => {
+  await page.route("**/fontsource/css/**", (route) =>
+    route.fulfill({ body: "", contentType: "text/css" }),
   )
+  await open(page)
+  await room(page, "typography").click()
+  const pair = page.locator('[data-font-pair="magazine"]')
+  await pair.click()
+  await expect(toast(page)).toHaveText("Magazine fonts applied.")
+  await expect(pair).toHaveAttribute("aria-pressed", "true")
+  await expect(
+    page.locator('[data-control="font-heading"] select'),
+  ).toHaveValue("Playfair Display")
+  await pair.click()
+  await expect(toast(page)).toHaveText("Magazine fonts removed.")
+  await expect(changes(page)).toHaveText("No changes")
+})
+
+test("the exact roundness slider sets a radius between the steps", async ({
+  page,
+}) => {
+  await open(page)
+  await room(page, "corners").click()
+  await page.locator("input[data-corner-size]").fill("0.8125")
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--ui-radius")
+          .trim(),
+      ),
+    )
+    .toBe("0.8125rem")
+  await expect(
+    page
+      .locator('[data-control="corners"]')
+      .getByRole("radio", { checked: true }),
+  ).toHaveCount(0)
 })
 
 test("has no axe violations, with the drawers open too", async ({ page }) => {
@@ -444,6 +596,14 @@ test("has no axe violations, with the drawers open too", async ({ page }) => {
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Export CSS" }).click()
   await check("export drawer")
+  await page.keyboard.press("Escape")
+  await closed(page.locator("#builder-export"))
+  await room(page, "brand").click()
+  await check("color room")
+  await page.setViewportSize({ height: 844, width: 390 })
+  await check("phone")
+  await room(page, "brand").click()
+  await check("phone with the settings closed")
 })
 
 test("pasting a color, a theme.css or an image sets the theme", async ({

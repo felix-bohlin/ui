@@ -1,0 +1,62 @@
+---
+import { inlineTokens } from "../../utils/theme-art"
+import { artDefaults } from "../../utils/theme-art-defaults"
+import { GALLERY } from "../../utils/theme-gallery"
+import ThemeArt from "./ThemeArt.astro"
+
+const defaults = artDefaults()
+---
+
+<div aria-labelledby="builder-ready-title" class="ready" role="group">
+  <p class="ready-title" id="builder-ready-title">Ready-made</p>
+  <div class="builder-shelf">
+    {GALLERY.map((entry) => <button
+      class="ready-card"
+      data-ready={entry.id}
+      title={entry.description}
+      type="button"
+    >
+      <ThemeArt style={inlineTokens(defaults, entry.theme)} />
+      <span class="ready-name">{entry.name}</span>
+    </button>)}
+  </div>
+</div>
+
+<style>
+  .ready {
+    display: grid;
+    gap: var(--size-2);
+    min-inline-size: 0;
+  }
+
+  .ready-title {
+    color: var(--ui-text-strong);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+    margin: 0;
+  }
+
+  .ready-card {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-3);
+    color: var(--ui-text-strong);
+    cursor: pointer;
+    display: grid;
+    font: inherit;
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-emphasis);
+    gap: var(--size-1);
+    min-inline-size: 0;
+    padding: 0;
+    scroll-snap-align: start;
+    text-align: center;
+
+    &:focus-visible {
+      outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
+        var(--ui-focus-ring-color);
+      outline-offset: 2px;
+    }
+  }
+</style>

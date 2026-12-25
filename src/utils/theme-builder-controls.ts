@@ -267,7 +267,7 @@ export const GROUPS: ControlGroup[] = [
         hint: "Buttons, links and selected items",
         id: "brand",
         kind: "brand",
-        label: "Color",
+        label: "Brand color",
         tier: "basic",
       },
       {
@@ -387,9 +387,9 @@ export const GROUPS: ControlGroup[] = [
       },
     ],
     description:
-      "A starting point, a mood and the color your theme is built around. The palette, buttons and links follow it.",
+      "The color your theme is built around. The palette, buttons and links follow it.",
     id: "brand",
-    label: "Start",
+    label: "Color",
   },
   {
     controls: [

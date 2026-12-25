@@ -16,6 +16,9 @@ import {
 import { CORNERS } from "../../utils/theme"
 import BrandPicker from "../BrandPicker.astro"
 import OklchInput from "../OklchInput.astro"
+import BuilderColorPad from "./BuilderColorPad.astro"
+import BuilderIcon from "./BuilderIcon.astro"
+import BuilderShadows from "./BuilderShadows.astro"
 
 type Props = { control: Control }
 
@@ -64,28 +67,15 @@ const rangeId = $id("builder-range")
     <span class="builder-control-origin ui-sr-only" data-origin id={originId}
       >Default value</span
     >
-    <Button
-      aria-label={`Show what ${name.toLowerCase()} changes`}
-      class="builder-control-spot"
-      data-spot
-      round
+    {control.kind === "brand" && <Button
+      class="builder-control-photo"
+      data-paste-image
       size="x-small"
-      title="Show me in the preview"
-      variant="transparent"
+      variant="outlined"
     >
-      <svg
-        aria-hidden="true"
-        height="24"
-        viewBox="0 0 24 24"
-        width="24"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          fill="currentColor"
-          d="M12 9.005a4 4 0 1 1 0 8a4 4 0 0 1 0-8m0 1.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M12 5.5c4.613 0 8.596 3.15 9.701 7.564a.75.75 0 1 1-1.455.365a8.504 8.504 0 0 0-16.493.004a.75.75 0 0 1-1.455-.363A10.003 10.003 0 0 1 12 5.5"
-        ></path>
-      </svg>
-    </Button>
+      <BuilderIcon name="image" />
+      <span>From a photo</span>
+    </Button>}
     <Button
       aria-label={`Reset ${name.toLowerCase()}`}
       class="builder-control-reset"
@@ -109,10 +99,34 @@ const rangeId = $id("builder-range")
         ></path>
       </svg>
     </Button>
+    <Button
+      aria-label={`Show what ${name.toLowerCase()} changes`}
+      class="builder-control-spot"
+      data-spot
+      round
+      size="x-small"
+      title="Show me in the preview"
+      variant="transparent"
+    >
+      <svg
+        aria-hidden="true"
+        height="24"
+        viewBox="0 0 24 24"
+        width="24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          fill="currentColor"
+          d="M12 9.005a4 4 0 1 1 0 8a4 4 0 0 1 0-8m0 1.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M12 5.5c4.613 0 8.596 3.15 9.701 7.564a.75.75 0 1 1-1.455.365a8.504 8.504 0 0 0-16.493.004a.75.75 0 0 1-1.455-.363A10.003 10.003 0 0 1 12 5.5"
+        ></path>
+      </svg>
+    </Button>
   </div>
   {control.hint && <p class="builder-control-hint" id={hintId}>
     {control.hint}
   </p>}
+
+  {control.kind === "brand" && <BuilderColorPad />}
 
   {isColor && <div class="builder-colors">
     <div class="builder-color" data-mode="light">
@@ -174,43 +188,78 @@ const rangeId = $id("builder-range")
     name={base}
     size="small"
   >
-    {options.map((option) => <ToggleButton value={option.value}
-      >{option.label}</ToggleButton
-    >)}
+    {options.map((option) => <ToggleButton value={option.value}>
+      {control.kind === "corners" && (
+        <span
+          aria-hidden="true"
+          class="builder-corner"
+          style={`border-start-start-radius: ${option.value}`}
+        />
+      )}
+      {option.label}
+    </ToggleButton>)}
   </ToggleGroup>}
 
-  {control.kind === "choice" && control.display === "select" && <Field
-    for={selectId}
+  {control.kind === "corners" && <Field
+    for={rangeId}
     hideLabel
-    label={control.label}
+    label="Exact roundness"
     size="small"
   >
-    <select aria-describedby={describedBy} id={selectId} name={base}>
-      <SelectButton />
-      <option disabled hidden value="custom">Custom</option>
-      {optionGroups.map((group) => {
-        const options = groupedOptions(group).map((option) => <option
-          style={
-            control.font && fontOf(option.label)
-              ? `font-family: ${fontOf(option.label)}`
-              : undefined
-          }
-          value={option.value}
-        >
-          {control.icons && option.preview && <span
-            aria-hidden="true"
-            class="builder-icon-preview"
-          >
-            {option.preview.map((image) => (
-              <span style={`mask-image: ${image}`} />
-            ))}
-          </span>}
-          {option.label}
-        </option>)
-        return group ? <optgroup label={group}>{options}</optgroup> : options
-      })}
-    </select>
+    <input
+      data-corner-size
+      id={rangeId}
+      max="2"
+      min="0"
+      name={`${base}-size`}
+      step="0.0625"
+      type="range"
+    />
   </Field>}
+
+  {control.kind === "choice" && control.id === "shadows" && (
+    <BuilderShadows
+      describedBy={describedBy}
+      labelledBy={labelId}
+      name={base}
+      options={control.options}
+    />
+  )}
+
+  {control.kind === "choice" &&
+    control.display === "select" &&
+    control.id !== "shadows" && <Field
+      for={selectId}
+      hideLabel
+      label={control.label}
+      size="small"
+    >
+      <select aria-describedby={describedBy} id={selectId} name={base}>
+        <SelectButton />
+        <option disabled hidden value="custom">Custom</option>
+        {optionGroups.map((group) => {
+          const options = groupedOptions(group).map((option) => <option
+            style={
+              control.font && fontOf(option.label)
+                ? `font-family: ${fontOf(option.label)}`
+                : undefined
+            }
+            value={option.value}
+          >
+            {control.icons && option.preview && <span
+              aria-hidden="true"
+              class="builder-icon-preview"
+            >
+              {option.preview.map((image) => (
+                <span style={`mask-image: ${image}`} />
+              ))}
+            </span>}
+            {option.label}
+          </option>)
+          return group ? <optgroup label={group}>{options}</optgroup> : options
+        })}
+      </select>
+    </Field>}
 
   {control.kind === "range" && <Field
     for={rangeId}
@@ -291,6 +340,19 @@ const rangeId = $id("builder-range")
     padding: 0.125em 0.625em;
   }
 
+  .builder-corner {
+    block-size: 0.875rem;
+    border: 2px solid currentColor;
+    border-block-end: 0;
+    border-inline-end: 0;
+    inline-size: 0.875rem;
+  }
+
+  .builder-control-head :global(.builder-control-photo svg) {
+    block-size: 1rem;
+    inline-size: 1rem;
+  }
+
   .builder-control-reset:disabled {
     visibility: hidden;
   }
@@ -335,6 +397,14 @@ const rangeId = $id("builder-range")
   .builder-control-hint {
     font-size: var(--ui-font-size-caption);
     margin-block-start: calc(-1 * var(--size-2));
+  }
+
+  .builder-control-hint {
+    @media (width < 900px) {
+      :global([data-tray="half"]) [data-kind="brand"] & {
+        display: none;
+      }
+    }
   }
 
   .builder-control-value:empty {

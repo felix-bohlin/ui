@@ -154,7 +154,7 @@ const prepare = (argument) => {
   const body = [
     `Releases \`opui-css@${version}\` to the \`${distTag(version)}\` dist-tag.`,
     "",
-    `- CI runs \`check\` and \`e2e\` on this commit. If the checks are missing, run the CI workflow on \`${branch}\` from the Actions tab.`,
+    `- CI runs \`check\`, \`check-build\` and \`e2e\` on this commit. If the checks are missing, run the CI workflow on \`${branch}\` from the Actions tab.`,
     "- Keep the branch up to date with `main`, so the commit that gets tagged is the one CI checked.",
     `- Merging tags the \`${releaseTitle(version)}\` commit \`${version}\` (the \`Release\` workflow)${prerelease ? "" : ", and the `After release` workflow opens the pull request with the released guards"}.`,
     `- The \`Publish\` workflow then publishes the tag to \`${distTag(version)}\` with provenance (RELEASING.md).`,

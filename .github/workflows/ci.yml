@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format('fork-{0}', github.event.pull_request.number) || github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   apps:
     permissions:
@@ -83,6 +87,24 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GIT_LFS_SKIP_SMUDGE: "1"
+      OPUI_TEST_PAGES: "1"
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:fast
+
+  check-build:
+    runs-on: ubuntu-latest
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+      OPUI_TEST_PAGES: "1"
     permissions:
       actions: write
       contents: write
@@ -95,7 +117,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm test:package
       - name: List the regenerated files
         run: |
           mapfile -t files < <(jq -r '.files[], .sections[]' scripts/generated-files.json)
@@ -341,7 +364,7 @@ jobs:
 
   newest:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [apps, build-production, check, e2e, reference]
+    needs: [apps, build-production, check, check-build, e2e, reference]
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -21,6 +21,7 @@ const REMOVE_SELECTORS = [
   ".component-footer",
   ".component-usage > summary",
   ".controls",
+  ".docs-table-fold > summary",
   ".example-preview",
   ".guide-footer",
   ".header-anchor",

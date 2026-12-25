@@ -256,6 +256,31 @@ test("the -text and on-fill formulas wait for @function in Firefox and Safari", 
   ).toBe(false)
 })
 
+const deprecatedValues = (css: string) => {
+  const found: string[] = []
+  postcss.parse(css).walkDecls("position-visibility", (declaration) => {
+    if (declaration.value === "anchors-visible") found.push(`${declaration}`)
+  })
+  return found
+}
+
+test("anchors-visible comes from a var(), since Chromium warns about a plain one even in a false @supports", () => {
+  expect(
+    deprecatedValues(
+      "@supports not (position-visibility: anchor-visible) { .a { position-visibility: anchors-visible; } }",
+    ),
+  ).toEqual(["position-visibility: anchors-visible"])
+  const files = readdirSync(CSS, { encoding: "utf8", recursive: true }).filter(
+    (file) => file.endsWith(".css"),
+  )
+  expect(files.length).toBeGreaterThan(0)
+  expect(
+    files.flatMap((file) =>
+      deprecatedValues(read(file)).map((found) => `${file}: ${found}`),
+    ),
+  ).toEqual([])
+})
+
 test("reads the compat files", () => {
   expect(compatFiles.length).toBeGreaterThan(0)
   expect(compatCss).toContain("@layer components.compat")

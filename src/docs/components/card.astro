@@ -142,14 +142,19 @@ export const keywords = ["panel", "surface", "tile"]
 
   <section id="clickable">
     <h2>Clickable card</h2>
-    <p>Add <code>.ui-card-link</code> to the link in the heading.</p>
+    <p>
+      Add <code>.ui-card-link</code> to the link in the heading, or to a
+      <code>&lt;button&gt;</code> when the card starts an action instead of
+      opening a page.
+    </p>
     <AutoExample name="Clickable" column />
+    <AutoExample name="ClickableButton" column />
     <div class="ui-not-rich-text">
       <UICallout>
         <UICalloutContent>
           <div class="ui-rich-text">
-            Only one <code>.ui-card-link</code> per card. The link covers the
-            text, so text in the card can't be selected.
+            Only one <code>.ui-card-link</code> per card. It covers the text, so
+            text in the card can't be selected.
           </div>
         </UICalloutContent>
       </UICallout>
@@ -181,9 +186,9 @@ export const keywords = ["panel", "surface", "tile"]
         <code>aria-labelledby</code> pointing at its heading.
       </li>
       <li>
-        In a clickable card, the link's name is the heading, so put what tells
-        the cards apart there. Buttons and links in the card stay their own tab
-        stops.
+        In a clickable card, the name of the link or button is the heading, so
+        put what tells the cards apart there. Buttons and links in the card stay
+        their own tab stops.
       </li>
     </ul>
   </Fragment>

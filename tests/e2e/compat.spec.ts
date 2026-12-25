@@ -55,6 +55,28 @@ test("the compat layer loads by default and applies only the expected fallbacks"
   ).toEqual(APPLIES[browserName])
 })
 
+for (const [component, example] of [
+  ["anchor", "ProfileCard"],
+  ["copy", "Basics"],
+  ["tooltip", "Basics"],
+] as const) {
+  test(`a ${component} popover hides with its trigger, through anchors-visible without anchor-visible`, async ({
+    page,
+  }) => {
+    await openFixture(page, "html", component)
+    const { singular, visibility } = await page
+      .locator(`[data-example="${example}"] .ui-floating[popover]`)
+      .first()
+      .evaluate((element) => ({
+        singular: CSS.supports("position-visibility", "anchor-visible"),
+        visibility: getComputedStyle(element).getPropertyValue(
+          "position-visibility",
+        ),
+      }))
+    expect(visibility).toBe(singular ? "anchor-visible" : "anchors-visible")
+  })
+}
+
 test("a squircle avatar is a rounded square without corner-shape", async ({
   page,
 }) => {

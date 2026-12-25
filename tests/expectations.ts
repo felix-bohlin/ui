@@ -4,9 +4,6 @@ import { test } from "@playwright/test"
 import { HYDRATED_FRAMEWORK_IDS } from "../src/utils/framework.js"
 
 const REASONS = {
-  ANCHORS_VISIBLE: {
-    text: "A Chromium that takes anchor-visible warns about the anchors-visible fallback in css/compat/anchor.css and copy.css when a page links them unbundled, as the Nunjucks getting-started page does, until Firefox takes anchor-visible and the fallback goes",
-  },
   CHROMIUM_FOCUSGROUP_REMOVE_ERROR: {
     engine: "chromium",
     text: "Chromium logs the console error that focusgroup requires a recognized behavior token when the focusgroup attribute is removed, though an element without the attribute asks for no focusgroup",
@@ -172,7 +169,6 @@ export const shippedFixes = (
 
 type Check =
   | "apps"
-  | "apps-console"
   | "contract"
   | "contract-attribute"
   | "example-state"
@@ -218,12 +214,6 @@ const SVELTE_BOUND_CASES = [
 ]
 
 export const EXPECTED: Expectation[] = [
-  {
-    app: "eleventy",
-    aspect: "`position-visibility: anchors-visible` value has been deprecated",
-    check: "apps-console",
-    reason: "ANCHORS_VISIBLE",
-  },
   {
     check: "example-text",
     engine: "webkit",

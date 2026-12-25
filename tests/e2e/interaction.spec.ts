@@ -2579,6 +2579,44 @@ interaction(
   },
 )
 
+interaction(
+  "card",
+  "ClickableButton",
+  "a card button looks like a card link and covers the card, and a disabled one leaves it without a hover border",
+  async ({ page, root }) => {
+    const cards = root.locator(".ui-card")
+    const borderOf = (index: number) =>
+      cards
+        .nth(index)
+        .evaluate((element) => getComputedStyle(element).borderTopColor)
+    const hoverEnd = async (index: number) => {
+      const box = (await cards.nth(index).boundingBox())!
+      await page.mouse.move(box.x + box.width - 8, box.y + box.height - 8)
+      await settle(cards.nth(index))
+    }
+
+    const enabled = root.getByRole("button", { name: "Lesson 1" })
+    const disabled = root.getByRole("button", { name: "Lesson 2" })
+    for (const button of [enabled, disabled]) {
+      await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+      await expect(button).toHaveCSS("padding", "0px")
+      await expect(button).toHaveCSS("text-align", "start")
+    }
+    await expect(enabled).toHaveCSS("cursor", "pointer")
+    await expect(disabled).toHaveCSS("cursor", "not-allowed")
+
+    await cards.nth(1).scrollIntoViewIfNeeded()
+    await page.mouse.move(0, 0)
+    const rest = await borderOf(1)
+    await hoverEnd(1)
+    expect(await borderOf(1)).toBe(rest)
+    await expect(disabled).toHaveCSS("text-decoration-line", "none")
+    await hoverEnd(0)
+    await expect.poll(() => borderOf(0)).not.toBe(rest)
+    await expect(enabled).toHaveCSS("text-decoration-line", "underline")
+  },
+)
+
 const markerPoint = (carousel: Locator, index: number) =>
   carousel.evaluate((element, index) => {
     const style = getComputedStyle(element)

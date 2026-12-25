@@ -612,7 +612,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `DescriptionList` no longer clips the focus ring of a link or button in a term.
 - `DescriptionListDescription`, `DescriptionListItem` and `DescriptionListTerm` in Vue no longer accept the list's `leader` prop (`bordered` in 5.4.3).
 - `Dialog` backdrop is themeable via `--_backdrop-bg-color` and `--_backdrop-blur` (same as `Drawer`).
-- `Dialog` scroll-lock matches `.ui-scroll-lock` and no longer shifts the layout when the scrollbar disappears. A page too short to scroll keeps its width too, in browsers with scroll-driven animations: the room for a scrollbar is reserved only where the page had one.
+- `Dialog` scroll-lock matches `.ui-scroll-lock` and no longer shifts the layout when the scrollbar disappears. A page too short to scroll keeps its width too, in browsers with scroll-driven animations: the room for a scrollbar is reserved only where the page had one. It takes an animation on `html` that never finishes while the page is locked, so a script or test that waits for every animation in `document.getAnimations()` has to skip those on a scroll timeline.
 - `Dialog` only locks page scroll for modal dialogs (`showModal()`).
 - `Dialog` actions only tighten the end padding when the last button is a text button, keeping room for its focus ring like `Card`, and start-aligned actions use Card's padding, so filled buttons line up with the content.
 - `Dialog` and `Drawer` only style their own direct parts, so a Callout, Card or TextField inside them keeps its own padding and alignment.

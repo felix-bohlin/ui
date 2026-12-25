@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 import { failsIn } from "../expectations"
-import { axeNodes, computed, openFixture } from "./fixtures"
+import { axeNodes, computed, openFixture, settle } from "./fixtures"
 import {
   SCENARIOS,
   id,
@@ -44,11 +44,7 @@ for (const { axeFailingIn, name, skipAxe, steps } of SCENARIOS) {
         "reads the opacity once during the fade",
       ).toBe(true)
     }
-    await page.evaluate(() =>
-      Promise.allSettled(
-        document.getAnimations().map((animation) => animation.finished),
-      ),
-    )
+    await settle(page.locator("html"))
     const overlays = []
     for (const overlay of opened(steps)) {
       if (await isOpen(page, id(overlay))) overlays.push(overlay)

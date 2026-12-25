@@ -61,7 +61,7 @@ The `Component` layout renders a page in this order. The page orders only the de
 
 1. `title` and `preamble`. Use the preamble for a short description, and name the close sibling when there is one (Chip vs Button, Dialog vs Drawer, Menu vs Select, Switch vs Checkbox vs Toggle, Tabs vs Toggle group), linked both ways with `<DocLink>`. The full guidance goes in the `usage` slot.
 2. Browser support chips (`featuresOf` in the catalog), with the hydration chip.
-3. The `anatomy` slot, when `heroAnatomy` is set.
+3. The `anatomy` slot, when `heroAnatomy` is set, then the `playground` slot.
 4. On every page but HTML, Installation (the catalog's `installOf` and `importsOf`, and the `installation` slot), with a Command tab and a Manual tab. Then the `usage` slot as a collapsed "Usage" accordion (see 5.7), before the examples so readers know they're on the right page, and collapsed so the examples stay near the top.
 5. The default slot, in this order. Skip what doesn't apply:
    1. Basics: the plain component, under `<section id="basics"><h2>Basics</h2>`.
@@ -113,6 +113,7 @@ Each page has an entry in `src/component-api/pages.ts`, keyed by its slug. The c
 - `preamble`: (Optional) Introductory text.
 - `default`: The main content.
 - `anatomy`: (Optional) An `<Anatomy>` diagram (see 5.4).
+- `playground`: (Optional) A playground whose controls change one live component and its code, such as `ButtonPlayground` ([src/components/Playground/ButtonPlayground.astro](../../components/Playground/ButtonPlayground.astro)). Its code starts folded, and the Markdown version of the page leaves it out.
 - `usage`: (Required on component pages) The `Usage` partial (see 5.7).
 - `accessibility`: (Optional) Accessibility notes and the `KeyboardSupport` partial (see 5.8).
 - `installation`: (Optional) Text above the files in the Manual installation tab.

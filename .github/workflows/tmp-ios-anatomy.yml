@@ -1,0 +1,71 @@
+name: tmp ios anatomy
+
+on:
+  push:
+    branches: [claude/project-thread-hppnvk]
+    paths: [.github/workflows/tmp-ios-anatomy.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - name: Shoot
+        run: |
+          cat > h.py <<'PY'
+          import base64, http.server, json, re, subprocess, threading, time, urllib.request
+          SITE = "https://pr-482--open-props-ui.netlify.app"
+          L = ".anatomy-diagram .layout .leader"
+          V = {
+              "base": "",
+              "nodot": L + " > :nth-child(3) > *::after{display:none!important}",
+              "nomin": L + " > :nth-child(3){right:anchor(var(--part) left)!important}",
+              "notranslate": L + " > *{translate:none!important}",
+              "noscale": L + " > * > *{scale:none!important}",
+              "fill": L + " > :nth-child(3){block-size:1.5px!important}" + L + " > :nth-child(3) > *{border:0!important;background:var(--_anatomy-accent)!important}",
+              "origin": L + " > :nth-child(3) > *{transform-origin:right!important}",
+              "layer": L + " > * > *{will-change:transform!important}",
+          }
+          JS = """<script>addEventListener('load',()=>{const q=new URLSearchParams(location.search);const s=document.createElement('style');s.textContent=%s[q.get('v')];document.head.append(s);
+          const h=document.querySelector('.component-hero .anatomy-diagram');const P=h.querySelectorAll('.part');
+          const up=()=>scrollTo(0,h.getBoundingClientRect().bottom+scrollY-innerHeight+40);up();
+          const m=()=>JSON.stringify([innerWidth,devicePixelRatio,navigator.userAgent.match(/Version\\S+/)+'',[...P[2].querySelectorAll('.leader > span')].map(e=>{const c=getComputedStyle(e.firstElementChild),r=e.firstElementChild.getBoundingClientRect(),p=e.getBoundingClientRect();return [c.scale,c.animationName,r.left,r.top,r.width,r.height,p.left,p.top,p.width,p.height].join(' ')}),getComputedStyle(P[2]).getPropertyValue('--anatomy-on'),h.getBoundingClientRect().top]);
+          setTimeout(()=>{up();if(q.get('m')=='focus')P[2].focus({preventScroll:true})},1500);
+          setTimeout(()=>fetch('/__m',{method:'POST',body:q.get('v')+' '+q.get('m')+' '+m()}),4000)})</script>""" % json.dumps(V)
+          class H(http.server.BaseHTTPRequestHandler):
+              def log_message(self, *a): pass
+              def do_POST(self):
+                  print("M", self.rfile.read(int(self.headers["content-length"])).decode(), flush=True)
+                  self.send_response(204); self.end_headers()
+              def do_GET(self):
+                  try:
+                      r = urllib.request.urlopen(urllib.request.Request(SITE + self.path, headers={"User-Agent": "Mozilla/5.0"}), timeout=20)
+                      b, t = r.read(), r.headers.get("content-type", "")
+                  except Exception as e:
+                      self.send_response(404); self.end_headers(); return
+                  if "text/html" in t: b = b.replace(b"</head>", JS.encode() + b"</head>", 1)
+                  self.send_response(200); self.send_header("content-type", t); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
+          threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8123), H).serve_forever, daemon=True).start()
+          sh = lambda *a: subprocess.run(a, capture_output=True, text=True, timeout=300)
+          d = json.loads(sh("xcrun", "simctl", "list", "devices", "available", "-j").stdout)["devices"]
+          c = [(k, x["name"], x["udid"]) for k, v in sorted(d.items()) if "iOS" in k for x in v if "iPhone" in x["name"]]
+          print("D", [(a.split(".")[-1], b) for a, b, _ in c], flush=True)
+          rt, name, u = [x for x in c if x[0] == c[-1][0]][0]
+          print("USE", rt, name, sh("xcrun", "simctl", "bootstatus", u, "-b").returncode, flush=True)
+          sh("xcrun", "simctl", "ui", u, "appearance", "dark")
+          def shot(n, crop=True):
+              sh("xcrun", "simctl", "io", u, "screenshot", n + ".png")
+              sh("sips", "-Z", "1100", n + ".png", "--out", n + ".jpg", "-s", "format", "jpeg", "-s", "formatOptions", "60")
+              b = base64.b64encode(open(n + ".jpg", "rb").read()).decode()
+              for i in range(0, len(b), 4000): print("IMG", n, b[i:i + 4000], flush=True)
+          sh("xcrun", "simctl", "openurl", u, "http://127.0.0.1:8123/react/components/dialog/?v=base&m=focus"); time.sleep(25)
+          for v, m in [("base", "focus"), ("base", "tour")] + [(k, "focus") for k in V if k != "base"]:
+              sh("xcrun", "simctl", "openurl", u, f"http://127.0.0.1:8123/react/components/dialog/?v={v}&m={m}"); time.sleep(8)
+              shot(f"{v}-{m}")
+              if m == "tour":
+                  for i in range(3): time.sleep(1.3); shot(f"{v}-{m}{i}")
+          PY
+          python3 h.py

@@ -104,8 +104,8 @@ const tour = touring
       ...[1, 2, 3].map((n) =>
         keyframes(
           `.leader > :nth-child(${n}) > *`,
-          n === 2 ? "scale: 1 0;" : "scale: 0 1;",
-          "scale: 1 1;",
+          `opacity: 1; scale: ${n === 2 ? "1 0" : "0 1"};`,
+          "opacity: 1; scale: 1 1;",
           leader(n),
         ),
       ),
@@ -356,44 +356,44 @@ const tour = touring
       > * {
         border: 0 solid var(--_anatomy-accent);
         inset: 0;
+        opacity: var(--anatomy-on);
         position: absolute;
       }
     }
 
     > :nth-child(1) {
+      block-size: var(--_line);
       left: calc(anchor(var(--subject) right) + var(--_knee));
       right: anchor(var(--marker) left);
-      top: anchor(var(--marker) center);
-      translate: 0 calc(var(--_line) / -2);
+      top: calc(anchor(var(--marker) center) - var(--_line) / 2);
 
       > * {
         border-block-start-width: var(--_line);
-        scale: clamp(0, var(--anatomy-on) * 3, 1) 1;
         transform-origin: right;
       }
     }
 
     > :nth-child(2) {
       bottom: min(anchor(var(--marker) center), anchor(var(--part) center));
-      left: calc(anchor(var(--subject) right) + var(--_knee));
+      inline-size: var(--_line);
+      left: calc(
+        anchor(var(--subject) right) + var(--_knee) - var(--_line) / 2
+      );
       top: min(anchor(var(--marker) center), anchor(var(--part) center));
-      translate: calc(var(--_line) / -2) 0;
 
       > * {
         border-inline-start-width: var(--_line);
-        scale: 1 clamp(0, var(--anatomy-on) * 3 - 1, 1);
       }
     }
 
     > :nth-child(3) {
+      block-size: var(--_line);
       left: anchor(var(--part) right);
       right: calc(anchor(var(--subject) right) - var(--_knee));
-      top: anchor(var(--part) center);
-      translate: 0 calc(var(--_line) / -2);
+      top: calc(anchor(var(--part) center) - var(--_line) / 2);
 
       > * {
         border-block-start-width: var(--_line);
-        scale: clamp(0, var(--anatomy-on) * 3 - 2, 1) 1;
         transform-origin: right;
       }
 
@@ -403,10 +403,9 @@ const tour = touring
         border-radius: 50%;
         content: "";
         inline-size: 7px;
-        left: 0;
+        left: -3.5px;
         position: absolute;
-        top: 0;
-        translate: -50% calc(-50% - var(--_line) / 2);
+        top: calc(var(--_line) / -2 - 3.5px);
       }
     }
   }
@@ -458,7 +457,7 @@ const tour = touring
       }
 
       > :nth-child(2) {
-        left: var(--_gutter);
+        left: calc(var(--_gutter) - var(--_line) / 2);
 
         > * {
           transform-origin: bottom;
@@ -474,7 +473,7 @@ const tour = touring
         }
 
         > *:after {
-          left: 100%;
+          left: calc(100% - 3.5px);
         }
       }
     }

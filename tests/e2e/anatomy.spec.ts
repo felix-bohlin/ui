@@ -133,6 +133,32 @@ for (const framework of FRAMEWORKS) {
         }),
       )
       expect(diagrams.length).toBeGreaterThan(0)
+
+      await page.setViewportSize({ height: 900, width: 390 })
+      const hero = page.locator(".component-hero .anatomy-diagram")
+      const parts = await hero.locator(".part").count()
+      if (
+        parts > 1 &&
+        (await page.evaluate(() => CSS.supports("anchor-name: --a")))
+      ) {
+        const shown = () =>
+          hero
+            .locator(".part")
+            .evaluateAll((items) =>
+              items.flatMap((item, index) =>
+                getComputedStyle(item.querySelector(".ui-text > p")!)
+                  .opacity === "1"
+                  ? [index]
+                  : [],
+              ),
+            )
+        await expect.poll(shown, "the first part shows on a phone").toEqual([0])
+        await hero.locator(".marker").last().click()
+        await expect
+          .poll(shown, "a dot shows only its part on a phone")
+          .toEqual([parts - 1])
+      }
+
       for (const { lost, unmatched } of diagrams) {
         expect.soft(unmatched, "parts that match nothing").toEqual([])
         expect

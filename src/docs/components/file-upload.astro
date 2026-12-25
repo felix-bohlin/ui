@@ -4,9 +4,11 @@ import DocLink from "../../components/DocLink.astro"
 import DefaultIcon from "./partials/DefaultIcon.astro"
 import KeyboardSupport from "./partials/KeyboardSupport.astro"
 import Usage from "./partials/Usage.astro"
+import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
+import { FileUpload as UIFileUpload } from "opui-css/astro"
 
 export const description =
   "A drop zone around a file input that lists the files your app is uploading, with a preview, progress, a message and a remove button for each."
@@ -14,12 +16,43 @@ export const description =
 export const keywords = ["attachment", "drop zone", "dropzone", "photos"]
 ---
 
-<Component description={description}>
+<Component description={description} heroAnatomy>
   <Fragment slot="preamble">
     A drop zone that lists the files your app uploads. For one file that posts
     with a form, use the
     <DocLink href="/components/field#drop-zone">drop zone</DocLink> of a Text
     field.
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy
+      omit={[
+        ".ui-content",
+        ".ui-field-container > .ui-label",
+        ".ui-label > input",
+        ".ui-label > .ui-button",
+        ".ui-field-container > .ui-description",
+        ".ui-list > li > .ui-text",
+        '[role="status"]',
+      ]}
+    >
+      <UIFileUpload
+        accept="image/*"
+        description="Or drop them here. PNG or JPG."
+        items={[
+          {
+            label: "adam-groove.png",
+            preview: "/photos/adam-groove.png",
+            progress: 0.6,
+            state: "uploading",
+            value: "adam",
+          },
+        ]}
+        label="Choose photos"
+        multiple
+        style="inline-size: 28rem"
+      />
+    </Anatomy>
   </Fragment>
 
   <Usage slot="usage">

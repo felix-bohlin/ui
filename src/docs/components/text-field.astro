@@ -3,6 +3,7 @@ import Component from "../../layouts/Component.astro"
 import DocLink from "../../components/DocLink.astro"
 import DefaultIcon from "./partials/DefaultIcon.astro"
 import Usage from "./partials/Usage.astro"
+import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
 import {
   Callout as UICallout,
@@ -12,6 +13,8 @@ import {
 } from "opui-css/astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
+import { Field as UIField } from "opui-css/astro"
+import fieldApi from "../../component-api/field/api"
 
 export const description =
   "A single-line text input in a Field: input types, numbers as text, a password toggle and suggestions."
@@ -21,6 +24,7 @@ export const keywords = ["email", "input", "password", "search", "text box"]
 
 <Component
   description={description}
+  heroAnatomy
   changelogPaths={[
     { path: "packages/opui/css/components/field.css", type: "css" },
     { path: "packages/opui/css/components/text-field.css", type: "css" },
@@ -29,6 +33,34 @@ export const keywords = ["email", "input", "password", "search", "text box"]
   <Fragment slot="preamble">
     Short free text, like a name or a search. For several lines, use a
     <DocLink href="/components/textarea">Textarea</DocLink>.
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy
+      api={fieldApi}
+      omit={[
+        ".ui-start-text",
+        ".ui-field-container > .ui-top",
+        ".ui-field-container > .ui-bottom",
+      ]}
+      zoom={1.25}
+    >
+      <UIField
+        endText="Per gig, before gas money."
+        for="text-field-anatomy"
+        label="Fee"
+        style="inline-size: 16rem"
+      >
+        <input
+          aria-describedby="text-field-anatomy-start text-field-anatomy-end text-field-anatomy-end-text"
+          id="text-field-anatomy"
+          inputmode="decimal"
+          value="250"
+        />
+        <span slot="start">€</span>
+        <span slot="end">EUR</span>
+      </UIField>
+    </Anatomy>
   </Fragment>
 
   <Usage slot="usage">

@@ -2,19 +2,32 @@
 import Component from "../../layouts/Component.astro"
 import Usage from "./partials/Usage.astro"
 import DocLink from "../../components/DocLink.astro"
+import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
+import { Meter as UIMeter } from "opui-css/astro"
 
 export const keywords = ["bar", "gauge", "measurement", "poll", "usage"]
 export const description =
   "A bar on the native meter element, for a value in a known range, like disk usage or a poll option's share."
 ---
 
-<Component description={description}>
+<Component description={description} heroAnatomy>
   <Fragment slot="preamble">
     A value in a known range, like disk usage or a poll option's share. For how
     far along a task is, use a
     <DocLink href="/components/progress">Progress</DocLink> bar.
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy zoom={1.5}>
+      <UIMeter
+        aria-label="Gig recordings, 14.2 of 20 GB"
+        max="20"
+        style="inline-size: 14rem"
+        value="14.2"
+      />
+    </Anatomy>
   </Fragment>
 
   <Usage slot="usage">

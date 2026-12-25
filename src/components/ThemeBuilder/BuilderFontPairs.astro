@@ -1,0 +1,121 @@
+---
+import { FONT_PAIRS, fontStackOf } from "../../utils/theme-font-pairs"
+---
+
+<div aria-labelledby="builder-pairs-title" class="font-pairs" role="group">
+  <p class="font-pairs-title" id="builder-pairs-title">Pairs</p>
+  <div class="builder-scroll-fade font-pairs-list">
+    {FONT_PAIRS.map(({ body, heading, id, label }) => <button
+      aria-pressed="false"
+      class="font-pair"
+      data-font-pair={id}
+      title={heading === body ? body : `${heading} with ${body}`}
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="font-pair-sample"
+        style={`font-family: ${fontStackOf(heading)}`}
+        >Ag</span
+      >
+      <span class="font-pair-label" style={`font-family: ${fontStackOf(body)}`}
+        >{label}</span
+      >
+      <span
+        aria-hidden="true"
+        class="font-pair-fonts"
+        style={`font-family: ${fontStackOf(body)}`}
+        >{heading === body ? body : `${heading}, ${body}`}</span
+      >
+    </button>)}
+  </div>
+</div>
+
+<style>
+  .font-pairs {
+    display: grid;
+    gap: var(--size-2);
+    min-inline-size: 0;
+  }
+
+  .font-pairs-title {
+    color: var(--ui-text-strong);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+    margin: 0;
+  }
+
+  .font-pairs-list {
+    display: grid;
+    gap: var(--size-2);
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+
+    @media (width < 900px) {
+      grid-auto-columns: 8.5rem;
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      margin-inline: calc(-1 * var(--size-4));
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      padding: 2px var(--size-4);
+      scroll-padding-inline: var(--size-4);
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+  }
+
+  .font-pair {
+    appearance: none;
+    background-color: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    color: var(--ui-text);
+    cursor: pointer;
+    display: grid;
+    font: inherit;
+    justify-items: start;
+    margin: 0;
+    min-inline-size: 0;
+    padding: var(--size-2) var(--size-3) var(--size-3);
+    scroll-snap-align: start;
+    text-align: start;
+
+    &:hover {
+      background-color: var(--ui-surface-tonal);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--ui-primary);
+      box-shadow: inset 0 0 0 1px var(--ui-primary);
+    }
+
+    &:focus-visible {
+      outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
+        var(--ui-focus-ring-color);
+      outline-offset: var(--ui-focus-ring-inset);
+    }
+  }
+
+  .font-pair-sample {
+    color: var(--ui-text-strong);
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .font-pair-label {
+    color: var(--ui-text-strong);
+    font-size: var(--ui-font-size-small);
+    font-weight: 700;
+  }
+
+  .font-pair-fonts {
+    color: var(--ui-text-subtle);
+    font-size: var(--ui-font-size-caption);
+    inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

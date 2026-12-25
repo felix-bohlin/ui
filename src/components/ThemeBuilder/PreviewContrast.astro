@@ -36,7 +36,7 @@ import { CONTRAST_MODES } from "../../utils/contrast"
 
   <div
     aria-label="Contrast checks"
-    class="preview-contrast-scroll"
+    class="builder-scroll-fade preview-contrast-scroll"
     role="region"
     tabindex="0"
   >
@@ -226,7 +226,6 @@ import { CONTRAST_MODES } from "../../utils/contrast"
     )!
     const moreNote = report.querySelector<HTMLElement>('[data-note="more"]')!
     const groups = new Map<string, HTMLTableSectionElement>()
-    let queued = false
 
     const filter = () => {
       let shown = 0
@@ -246,7 +245,6 @@ import { CONTRAST_MODES } from "../../utils/contrast"
     }
 
     const measure = () => {
-      queued = false
       const results = checkPromises(document.body, themeStore.get())
       const tokens = Map.groupBy(results, (row) => row.token)
       if (groups.size === 0) {
@@ -307,10 +305,8 @@ import { CONTRAST_MODES } from "../../utils/contrast"
     let timer = 0
 
     const schedule = () => {
-      if (queued) return
-      queued = true
       clearTimeout(timer)
-      timer = window.setTimeout(() => requestAnimationFrame(measure), 120)
+      timer = window.setTimeout(() => requestAnimationFrame(measure), 200)
     }
 
     report.addEventListener("click", (event) => {
@@ -362,7 +358,7 @@ import { CONTRAST_MODES } from "../../utils/contrast"
     &:focus-visible {
       outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
         var(--ui-focus-ring-color);
-      outline-offset: var(--ui-focus-ring-offset);
+      outline-offset: var(--ui-focus-ring-inset);
     }
   }
 

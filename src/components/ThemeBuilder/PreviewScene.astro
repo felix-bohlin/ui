@@ -1,0 +1,462 @@
+---
+import {
+  Avatar,
+  AvatarGroup,
+  Button,
+  Callout,
+  CalloutContent,
+  CalloutIcon,
+  Card,
+  CardContent,
+  Checkbox,
+  Chip,
+  createId,
+  Field,
+  List,
+  ListItem,
+  Progress,
+  Radio,
+  SelectButton,
+  Switch,
+  ToggleButton,
+  ToggleGroup,
+} from "opui-css/astro"
+import BuilderIcon from "./BuilderIcon.astro"
+
+type Props = {
+  scheme: "dark" | "light"
+}
+
+const { scheme } = Astro.props
+const $id = createId(Astro.locals)
+const sceneId = $id("preview-scene")
+
+const name = (part: string) => `scene-${scheme}-${part}`
+
+const bars = [42, 58, 36, 71, 49, 88, 64]
+---
+
+<div class="scene">
+  <div class="scene-tile scene-hero" data-for="start brand corners typography">
+    <div aria-hidden="true" class="scene-art">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="scene-hero-text">
+      <Chip dot label="On tour now" severity="success" size="small" />
+      <div class="ui-h1 scene-title">Basement tour</div>
+      <p>
+        Nine nights, one very loud bass. Read the
+        <a class="ui-link" href="#">rider</a> before you come.
+      </p>
+      <div class="scene-row">
+        <Button color="primary" type="button" variant="filled"
+          >Get tickets</Button
+        >
+        <Button type="button" variant="outlined">Listen</Button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-column">
+    <Card class="scene-tile scene-player" data-for="depth" variant="elevated">
+      <CardContent>
+        <div class="scene-track">
+          <span aria-hidden="true" class="scene-cover"></span>
+          <div>
+            <div class="ui-h5">Root Note Romance</div>
+            <p class="scene-muted">The Flatwounds</p>
+          </div>
+        </div>
+        <Field for={`${sceneId}-position`} hideLabel label="Position">
+          <input
+            id={`${sceneId}-position`}
+            name={name("position")}
+            type="range"
+            value="42"
+          />
+        </Field>
+        <div class="scene-row scene-transport">
+          <Button aria-label="Previous track" round type="button">
+            <BuilderIcon name="previous" />
+          </Button>
+          <Button
+            aria-label="Play"
+            color="primary"
+            round
+            size="large"
+            type="button"
+            variant="filled"
+          >
+            <BuilderIcon name="play" />
+          </Button>
+          <Button aria-label="Next track" round type="button">
+            <BuilderIcon name="next" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card class="scene-tile" data-for="controls" variant="outlined">
+      <CardContent>
+        <div class="ui-h5">Alerts</div>
+        <div class="scene-stack">
+          <Switch checked name={name("likes")} spread
+            >Someone slaps back</Switch
+          >
+          <Switch name={name("gigs")} spread>New gigs nearby</Switch>
+          <Checkbox checked name={name("digest")}>Weekly digest</Checkbox>
+          <div class="scene-row">
+            <Radio checked name={name("tone")} value="deep">Deep</Radio>
+            <Radio name={name("tone")} value="bright">Bright</Radio>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="scene-tile scene-stack" data-for="status">
+      <Callout severity="success">
+        <CalloutIcon />
+        <CalloutContent
+          ><strong>Saved.</strong> Your set list is live.</CalloutContent
+        >
+      </Callout>
+      <Callout severity="critical">
+        <CalloutIcon />
+        <CalloutContent
+          ><strong>Snapped.</strong> The E string is gone.</CalloutContent
+        >
+      </Callout>
+      <div class="scene-row">
+        <Chip label="Ready" severity="success" size="small" />
+        <Chip label="Tuning" severity="info" size="small" />
+        <Chip label="Low stock" severity="warning" size="small" />
+        <Chip label="Broken" severity="critical" size="small" />
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-column">
+    <Card class="scene-tile" data-for="density" variant="outlined">
+      <CardContent>
+        <div class="scene-between">
+          <div>
+            <p class="scene-muted">Slaps this week</p>
+            <div class="ui-h2 scene-number">12,480</div>
+          </div>
+          <ToggleGroup aria-label="Period" name={name("period")} size="small">
+            <ToggleButton checked value="week">Week</ToggleButton>
+            <ToggleButton value="year">Year</ToggleButton>
+          </ToggleGroup>
+        </div>
+        <div aria-hidden="true" class="scene-bars">
+          {bars.map((bar) => (
+            <span style={`block-size: ${bar}%`} />
+          ))}
+        </div>
+        <Progress
+          aria-label="Weekly goal"
+          max="100"
+          value="78"
+          variant="tonal"
+        />
+      </CardContent>
+    </Card>
+
+    <Card class="scene-tile" data-for="neutrals tokens" variant="outlined">
+      <CardContent>
+        <div class="scene-between">
+          <div class="ui-h5">Band</div>
+          <AvatarGroup aria-label="Listening now">
+            <Avatar size="small">SH</Avatar>
+            <Avatar size="small">AG</Avatar>
+            <Avatar size="small">EN</Avatar>
+          </AvatarGroup>
+        </div>
+        <List flush variant="transparent">
+          <ListItem description="Can we move rehearsal?" label="Adam">
+            <Avatar slot="start">AG</Avatar>
+            <span slot="end">09:41</span>
+          </ListItem>
+          <ListItem description="The new flatwounds are in." label="Josh">
+            <Avatar slot="start">JR</Avatar>
+            <span slot="end">Mon</span>
+          </ListItem>
+        </List>
+      </CardContent>
+    </Card>
+  </div>
+
+  <div class="scene-column">
+    <Card class="scene-tile" data-for="borders" variant="outlined">
+      <CardContent>
+        <div class="ui-h5">Invite a bandmate</div>
+        <div class="scene-stack scene-form">
+          <Field for={`${sceneId}-email`} label="Email">
+            <input
+              id={`${sceneId}-email`}
+              name={name("email")}
+              placeholder="josh@bassmail.example"
+              type="email"
+            />
+          </Field>
+          <Field for={`${sceneId}-role`} label="Role">
+            <select id={`${sceneId}-role`} name={name("role")}>
+              <SelectButton />
+              <option>Bass</option>
+              <option>Drums</option>
+              <option>More bass</option>
+            </select>
+          </Field>
+          <Button color="primary" type="button" variant="filled"
+            >Send invite</Button
+          >
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="scene-tile scene-backdrop">
+      <div class="ui-dialog ui-elevated scene-dialog">
+        <div class="ui-header">
+          <div class="ui-h5">Delete this take?</div>
+          <p>It stays in the trash for 30 days.</p>
+        </div>
+        <div class="ui-footer">
+          <button class="ui-button" type="button">Cancel</button
+          ><button class="ui-button ui-critical ui-filled" type="button">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .scene {
+    background-color: var(--ui-surface);
+    color: var(--ui-text);
+    container-type: inline-size;
+    display: grid;
+    font-family: var(--ui-font-family-body);
+    gap: var(--ui-space-4);
+    grid-template-columns: minmax(0, 1fr);
+    line-height: var(--ui-line-height-compact);
+    padding: var(--ui-space-4) var(--ui-space-4) 5rem;
+
+    p {
+      margin: 0;
+    }
+
+    @container preview-scroll (width >= 34rem) {
+      gap: var(--ui-space-5);
+      padding: var(--ui-space-5);
+    }
+
+    @container preview-scroll (width >= 44rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @container preview-scroll (width >= 66rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .scene-column,
+  .scene-stack {
+    align-content: start;
+    display: grid;
+    gap: var(--ui-space-4);
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .scene-column {
+    @container preview-scroll (width >= 34rem) {
+      gap: var(--ui-space-5);
+    }
+  }
+
+  .scene-tile {
+    contain-intrinsic-block-size: auto 16rem;
+    min-inline-size: 0;
+
+    :global(> .ui-content) {
+      display: grid;
+      gap: var(--ui-space-4);
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .scene-hero {
+    background-color: var(--ui-surface-tonal);
+    border-radius: var(--ui-radius-large);
+    display: grid;
+    isolation: isolate;
+    overflow: hidden;
+    padding: var(--ui-space-5);
+    position: relative;
+
+    @container preview-scroll (width >= 34rem) {
+      min-block-size: 18rem;
+      padding: var(--ui-space-7);
+    }
+
+    @container preview-scroll (width >= 44rem) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .scene-hero-text {
+    align-content: end;
+    display: grid;
+    gap: var(--ui-space-3);
+    justify-items: start;
+    max-inline-size: 26rem;
+  }
+
+  .scene-title {
+    margin: 0;
+  }
+
+  .scene-art {
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+
+    span {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      position: absolute;
+    }
+
+    span:nth-child(1) {
+      background-color: var(--ui-primary);
+      block-size: 52%;
+      inset-block-start: -18%;
+      inset-inline-end: -8%;
+
+      @container preview-scroll (width >= 34rem) {
+        block-size: 78%;
+        inset-block-start: -22%;
+        inset-inline-end: -4%;
+      }
+    }
+
+    span:nth-child(2) {
+      background-color: oklch(from var(--ui-primary) l c h / 35%);
+      block-size: 40%;
+      inset-block-end: -16%;
+      inset-inline-end: 6%;
+
+      @container preview-scroll (width >= 34rem) {
+        block-size: 62%;
+        inset-block-end: -18%;
+        inset-inline-end: 22%;
+      }
+    }
+
+    span:nth-child(3) {
+      background-color: oklch(from var(--ui-primary) l c calc(h + 60) / 70%);
+      block-size: 18%;
+      inset-block-end: 16%;
+      inset-inline-end: 4%;
+
+      @container preview-scroll (width >= 34rem) {
+        block-size: 34%;
+        inset-block-end: 14%;
+        inset-inline-end: 6%;
+      }
+    }
+  }
+
+  .scene-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+  }
+
+  .scene-between {
+    align-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+    justify-content: space-between;
+  }
+
+  .scene-muted {
+    color: var(--ui-text-subtle);
+    font-size: var(--ui-font-size-small);
+  }
+
+  .scene-number {
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+  }
+
+  .scene-track {
+    align-items: center;
+    display: grid;
+    gap: var(--ui-space-4);
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .scene-cover {
+    aspect-ratio: 1;
+    background-color: oklch(from var(--ui-primary) 0.25 calc(c * 0.4) h);
+    background-image: radial-gradient(
+      circle,
+      var(--ui-primary) 0 20%,
+      transparent 21% 36%,
+      oklch(1 0 0 / 14%) 36.5% 37.5%,
+      transparent 38% 52%,
+      oklch(1 0 0 / 14%) 52.5% 53.5%,
+      transparent 54%
+    );
+    border-radius: var(--ui-radius);
+    inline-size: 4rem;
+  }
+
+  .scene-transport {
+    gap: var(--ui-space-4);
+    justify-content: center;
+  }
+
+  .scene-bars {
+    align-items: end;
+    block-size: 7rem;
+    display: grid;
+    gap: var(--ui-space-2);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    span {
+      background-color: oklch(from var(--ui-primary) l c h / 30%);
+      border-radius: var(--ui-radius-small);
+    }
+
+    span:nth-child(6) {
+      background-color: var(--ui-primary);
+    }
+  }
+
+  .scene-form :global(.ui-field) {
+    inline-size: 100%;
+  }
+
+  .scene-backdrop {
+    background-color: oklch(from var(--ui-backdrop-bg-color) l c h / 20%);
+    border-radius: var(--ui-radius);
+    padding: var(--ui-space-5);
+  }
+
+  .scene-dialog {
+    color: CanvasText;
+    display: flex;
+    inline-size: auto;
+    margin: 0;
+    max-inline-size: none;
+    opacity: 1;
+    pointer-events: auto;
+    position: static;
+  }
+</style>

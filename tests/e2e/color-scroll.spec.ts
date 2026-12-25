@@ -241,6 +241,7 @@ test.describe("a visitor", () => {
     await page.goto("/theme-builder/")
     if (!(await hasScrollTimelines(page))) return
 
+    await page.locator('[data-room="brand"]').click()
     await page
       .locator('[data-control="brand"]')
       .getByRole("radio", { name: "Purple" })

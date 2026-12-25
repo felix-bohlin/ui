@@ -6,6 +6,7 @@ export const createHistory = (limit = 100) => {
   const past: string[] = []
   const future: string[] = []
   let current = ""
+  let joining = false
   let stamp = 0
 
   return {
@@ -17,11 +18,17 @@ export const createHistory = (limit = 100) => {
       return past.length > 0
     },
 
+    join() {
+      joining = true
+    },
+
     push(theme: Theme, now = Date.now()) {
       const next = key(theme)
+      const joins = joining || now - stamp < 400
+      joining = false
       if (next === current) return false
       if (current !== "") {
-        if (now - stamp < 400 && past.length > 0) {
+        if (joins && past.length > 0) {
           stamp = now
           current = next
           return true

@@ -6,6 +6,7 @@ import {
   CalloutIcon,
   Toaster,
 } from "opui-css/astro"
+import BuilderIcon from "./BuilderIcon.astro"
 ---
 
 <Callout class="builder-share" data-share hidden severity="info">
@@ -25,10 +26,21 @@ import {
 </Callout>
 
 <div class="builder-toolbar">
+  <Button
+    aria-label="Menu"
+    class="builder-menu"
+    command="show-modal"
+    commandfor="mobile-menu-drawer"
+    round
+    size="small"
+    variant="transparent"
+  >
+    <BuilderIcon name="menu" />
+  </Button>
   <div class="builder-identity">
     <p aria-hidden="true" class="builder-title">Theme builder</p>
     <p class="builder-summary">
-      <span data-preset-name>Default</span>
+      <span class="builder-preset-name" data-preset-name>Default</span>
       <span class="builder-summary-sep" aria-hidden="true"></span>
       <span data-change-count>No changes</span>
       <span class="builder-summary-sep" aria-hidden="true"></span>
@@ -42,86 +54,53 @@ import {
         type="button"
       >
         <span aria-hidden="true" class="builder-contrast-dot"></span>
-        <span data-contrast-text>Checking contrast</span>
+        <span class="builder-contrast-text" data-contrast-text
+          >Checking contrast</span
+        >
       </button>
     </p>
   </div>
   <div aria-label="Theme actions" class="builder-actions" role="toolbar">
-    <div class="builder-action-group">
-      <Button
-        aria-keyshortcuts="Control+Z Meta+Z"
-        aria-label="Undo"
-        data-undo-history
-        disabled
-        round
-        size="small"
-        title="Undo (Ctrl+Z)"
-        variant="transparent"
-      >
-        <svg
-          aria-hidden="true"
-          height="24"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fill="currentColor"
-            d="M4.75 2a.75.75 0 0 1 .743.648L5.5 2.75v5.69l4.574-4.56a6.41 6.41 0 0 1 8.879-.179l.185.179a6.41 6.41 0 0 1 0 9.064l-8.845 8.84a.75.75 0 0 1-1.06-1.062l8.845-8.838a4.91 4.91 0 0 0 0-6.943 4.91 4.91 0 0 0-6.766-.17l-.178.17L6.562 9.5h5.688a.75.75 0 0 1 .743.648l.007.102a.75.75 0 0 1-.648.743l-.102.007h-7.5a.75.75 0 0 1-.743-.648L4 10.25v-7.5A.75.75 0 0 1 4.75 2"
-          ></path>
-        </svg>
+    <Button
+      aria-keyshortcuts="Control+Z Meta+Z"
+      aria-label="Undo"
+      data-undo-history
+      disabled
+      round
+      size="small"
+      title="Undo (Ctrl+Z)"
+      variant="transparent"
+    >
+      <BuilderIcon name="undo" />
+    </Button>
+    <Button
+      aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+      aria-label="Redo"
+      data-redo-history
+      disabled
+      round
+      size="small"
+      title="Redo (Ctrl+Shift+Z)"
+      variant="transparent"
+    >
+      <BuilderIcon name="redo" />
+    </Button>
+    <Button
+      aria-label="More actions"
+      class="builder-more-button"
+      popovertarget="builder-more"
+      round
+      size="small"
+      title="More actions"
+      variant="transparent"
+    >
+      <BuilderIcon name="more" />
+    </Button>
+    <div class="builder-more" id="builder-more" popover>
+      <Button data-reset-all size="small" variant="transparent">
+        <BuilderIcon name="reset" />
+        <span>Reset</span>
       </Button>
-      <Button
-        aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
-        aria-label="Redo"
-        data-redo-history
-        disabled
-        round
-        size="small"
-        title="Redo (Ctrl+Shift+Z)"
-        variant="transparent"
-      >
-        <svg
-          aria-hidden="true"
-          height="24"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fill="currentColor"
-            d="M19.25 2a.75.75 0 0 0-.743.648l-.007.102v5.69l-4.574-4.56a6.41 6.41 0 0 0-8.879-.179l-.185.179a6.41 6.41 0 0 0 0 9.064l8.845 8.84a.75.75 0 0 0 1.06-1.062l-8.845-8.838a4.91 4.91 0 0 1 0-6.943 4.91 4.91 0 0 1 6.766-.17l.178.17L17.438 9.5H11.75a.75.75 0 0 0-.743.648l-.007.102c0 .38.282.694.648.743l.102.007h7.5a.75.75 0 0 0 .743-.648l.007-.102v-7.5A.75.75 0 0 0 19.25 2"
-          ></path>
-        </svg>
-      </Button>
-    </div>
-    <span aria-hidden="true" class="builder-action-sep"></span>
-    <div class="builder-action-group">
-      <Button
-        aria-label="Shuffle the unlocked settings"
-        data-shuffle
-        round
-        size="small"
-        title="Shuffle the unlocked settings"
-        variant="transparent"
-      >
-        <svg
-          aria-hidden="true"
-          height="24"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fill="currentColor"
-            d="M19.28 4.72a.75.75 0 0 0-1.06 1.06L19.44 7h-.19c-3.918 0-6.423 2.302-8.692 4.388l-.066.06C8.154 13.597 6.044 15.5 2.75 15.5a.75.75 0 0 0 0 1.5c3.918 0 6.423-2.302 8.692-4.388l.066-.06C13.846 10.403 15.956 8.5 19.25 8.5h.19l-1.22 1.22a.75.75 0 1 0 1.06 1.06l2.5-2.5a.75.75 0 0 0 0-1.06zM2.75 7c3.248 0 5.525 1.582 7.501 3.311a44 44 0 0 0-.303.279l-.132.121c-.232.213-.458.42-.68.62C7.283 9.732 5.4 8.5 2.75 8.5a.75.75 0 0 1 0-1.5m16.5 10c-3.248 0-5.525-1.582-7.501-3.311q.153-.14.302-.278l.133-.122c.231-.213.457-.42.68-.62 1.852 1.6 3.736 2.831 6.386 2.831h.19l-1.22-1.22a.75.75 0 1 1 1.06-1.06l2.5 2.5a.75.75 0 0 1 0 1.06l-2.5 2.5a.75.75 0 1 1-1.06-1.06L19.44 17z"
-          ></path>
-        </svg>
-      </Button>
-      <Button data-reset-all size="small" variant="transparent">Reset</Button>
-    </div>
-    <span aria-hidden="true" class="builder-action-sep"></span>
-    <div class="builder-action-group">
       <Button
         command="show-modal"
         commandfor="builder-saved"
@@ -129,48 +108,24 @@ import {
         size="small"
         variant="transparent"
       >
-        <svg
-          aria-hidden="true"
-          height="24"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fill="currentColor"
-            d="m11.066 8.004.184-.005h7.5a3.25 3.25 0 0 1 3.245 3.066l.005.184v7.5a3.25 3.25 0 0 1-3.066 3.245l-.184.005h-7.5a3.25 3.25 0 0 1-3.245-3.066L8 18.749v-7.5a3.25 3.25 0 0 1 3.066-3.245m7.684 1.495h-7.5a1.75 1.75 0 0 0-1.744 1.606l-.006.144v7.5a1.75 1.75 0 0 0 1.606 1.744l.144.006h7.5a1.75 1.75 0 0 0 1.744-1.606l.006-.144v-7.5a1.75 1.75 0 0 0-1.75-1.75M15 11a.75.75 0 0 1 .75.75v2.498l2.5.001a.75.75 0 0 1 0 1.5l-2.5-.001v2.502a.75.75 0 0 1-1.5 0v-2.502l-2.5.001a.75.75 0 0 1 0-1.5l2.5-.001V11.75A.75.75 0 0 1 15 11m.582-6.767.053.177.692 2.588h-1.553l-.588-2.2a1.75 1.75 0 0 0-2.144-1.237L4.798 5.502a1.75 1.75 0 0 0-1.27 1.995l.033.148 1.94 7.244a1.75 1.75 0 0 0 1.5 1.287v1.505a3.25 3.25 0 0 1-2.895-2.227l-.053-.177-1.941-7.244a3.25 3.25 0 0 1 2.121-3.928l.177-.053 7.244-1.94a3.25 3.25 0 0 1 3.928 2.121"
-          ></path>
-        </svg>
+        <BuilderIcon name="saved" />
         <span>My themes</span>
       </Button>
-    </div>
-    <span aria-hidden="true" class="builder-action-sep"></span>
-    <div class="builder-action-group">
-      <Button data-copy-link size="small" variant="outlined">
-        <svg
-          aria-hidden="true"
-          height="24"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fill="currentColor"
-            d="M9.25 7a.75.75 0 0 1 .11 1.492L9.25 8.5H7a3.5 3.5 0 0 0-.206 6.994L7 15.5h2.25a.75.75 0 0 1 .11 1.492L9.25 17H7a5 5 0 0 1-.25-9.994L7 7zM17 7a5 5 0 0 1 .25 9.994L17 17h-2.25a.75.75 0 0 1-.11-1.492l.11-.008H17a3.5 3.5 0 0 0 .206-6.994L17 8.5h-2.25a.75.75 0 0 1-.11-1.492L14.75 7zm-10 4.25h10a.75.75 0 0 1 .102 1.493L17 12.75H7a.75.75 0 0 1-.102-1.493z"
-          ></path>
-        </svg>
+      <Button data-copy-link size="small" variant="transparent">
+        <BuilderIcon name="link" />
         <span>Copy link</span>
       </Button>
-      <Button
-        color="primary"
-        command="show-modal"
-        commandfor="builder-export"
-        size="small"
-        variant="filled"
-      >
-        Export CSS
-      </Button>
     </div>
+    <Button
+      class="builder-export-button"
+      color="primary"
+      command="show-modal"
+      commandfor="builder-export"
+      size="small"
+      variant="filled"
+    >
+      <span>Export <span class="builder-export-unit">CSS</span></span>
+    </Button>
   </div>
 </div>
 
@@ -182,6 +137,7 @@ import {
   import { themeStore, type Theme } from "../../utils/theme"
   import { changeCount } from "../../utils/theme-builder-controls"
   import { createHistory } from "../../utils/theme-history"
+  import { reveal } from "../../utils/theme-reveal"
   import { toast, type ToasterElement } from "opui-css/elements/toaster.js"
   import { SHARE_PARAM, decodeTheme, shareUrl } from "../../utils/theme-share"
 
@@ -193,7 +149,8 @@ import {
     const resetButton =
       toolbar.querySelector<HTMLButtonElement>("[data-reset-all]")!
     const shuffleButton =
-      toolbar.querySelector<HTMLButtonElement>("[data-shuffle]")!
+      document.querySelector<HTMLButtonElement>("[data-shuffle]")!
+    const more = toolbar.querySelector<HTMLElement>("#builder-more")!
     const contrast = toolbar.querySelector<HTMLElement>("[data-contrast]")!
     const contrastText = toolbar.querySelector<HTMLElement>(
       "[data-contrast-text]",
@@ -256,11 +213,12 @@ import {
       message: string,
       focus: HTMLElement,
       action: () => void,
-    ) => {
-      action()
-      focus.focus({ preventScroll: true })
-      say(message, true)
-    }
+    ) =>
+      reveal(() => {
+        action()
+        focus.focus({ preventScroll: true })
+        say(message, true)
+      })
 
     const describe = (theme: Theme) => {
       const start = exampleTheme(theme.preset)?.label ?? "Default"
@@ -293,6 +251,8 @@ import {
       const { focus, message } = (event as CustomEvent<Say>).detail
       say(message, !!focus)
     })
+
+    document.addEventListener("builder:join", () => stack.join())
 
     document.addEventListener("keydown", (event) => {
       const target = event.target as HTMLElement | null
@@ -343,6 +303,16 @@ import {
         )
         say(copied ? "Link copied." : "Could not copy the link.")
       })
+
+    more.addEventListener("click", (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("button") &&
+        more.matches(":popover-open")
+      ) {
+        more.hidePopover()
+      }
+    })
 
     const params = new URLSearchParams(location.search)
     if (params.has(SHARE_PARAM)) {
@@ -404,6 +374,14 @@ import {
     }
   }
 
+  :global(#builder-toaster > ol) {
+    @media (width < 900px) {
+      --ui-toast-padding-block: var(--ui-space-2);
+
+      inset-block: 4rem auto;
+    }
+  }
+
   .builder-share-title {
     font-size: var(--ui-font-size-body);
     margin: 0;
@@ -411,16 +389,41 @@ import {
 
   .builder-toolbar {
     align-items: center;
-    border-block-end: var(--ui-border-width) solid var(--ui-border-color);
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-3) var(--size-4);
+    gap: var(--size-2);
     justify-content: space-between;
-    padding-block: var(--size-3);
+    padding: var(--size-1) var(--size-2);
+
+    @media (width >= 900px) {
+      border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+      gap: var(--size-4);
+      padding: var(--size-3) 0;
+    }
+
+    :global(svg) {
+      block-size: 1.25rem;
+      inline-size: 1.25rem;
+    }
+
+    @media (width < 900px) {
+      :global(.ui-button.ui-round) {
+        block-size: 2.5rem;
+        inline-size: 2.5rem;
+        min-inline-size: 0;
+        padding: 0;
+      }
+    }
+  }
+
+  .builder-toolbar :global(.builder-menu) {
+    @media (width >= 900px) {
+      display: none;
+    }
   }
 
   .builder-identity {
     display: grid;
+    flex: 1;
     gap: var(--size-1);
     min-inline-size: 0;
 
@@ -434,15 +437,55 @@ import {
     font-size: var(--ui-font-size-large);
     font-weight: var(--ui-font-weight-heading);
     line-height: var(--ui-line-height-tight);
+
+    @media (width < 900px) {
+      display: none;
+    }
   }
 
   .builder-summary {
     align-items: center;
     color: var(--ui-text-subtle);
     display: flex;
-    flex-wrap: wrap;
     font-size: var(--ui-font-size-small);
-    gap: var(--size-2);
+    gap: 0 var(--size-2);
+
+    @media (width < 900px) {
+      display: grid;
+      font-size: var(--ui-font-size-caption);
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-content: start;
+      line-height: var(--ui-line-height-tight);
+    }
+  }
+
+  .builder-preset-name,
+  [data-change-count] {
+    @media (width < 360px) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  .builder-preset-name {
+    @media (width < 900px) {
+      color: var(--ui-text-strong);
+      font-size: var(--ui-font-size-small);
+      font-weight: var(--ui-font-weight-heading);
+      grid-column: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      & ~ [data-change-count] {
+        grid-column: 2;
+        white-space: nowrap;
+      }
+    }
   }
 
   .builder-summary-sep {
@@ -450,7 +493,7 @@ import {
     block-size: 1em;
     inline-size: var(--ui-border-width);
 
-    @media (width < 640px) {
+    @media (width < 900px) {
       display: none;
     }
   }
@@ -487,48 +530,146 @@ import {
       color: var(--ui-critical-text);
       font-weight: var(--ui-font-weight-label);
     }
+
+    @media (width < 900px) {
+      background-color: var(--ui-surface-tonal);
+      block-size: 2.25rem;
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      inline-size: 2.25rem;
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+  }
+
+  .builder-contrast-text {
+    @media (width < 900px) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
   }
 
   .builder-contrast-dot {
-    background-color: var(--ui-text-subtle);
-    block-size: 0.6em;
-    border-radius: 50%;
-    display: inline-block;
-    inline-size: 0.6em;
+    @media (width >= 900px) {
+      background-color: var(--ui-text-subtle);
+      block-size: 0.6em;
+      border-radius: 50%;
+      inline-size: 0.6em;
 
-    [data-state="pass"] & {
-      background-color: var(--ui-success);
+      [data-state="pass"] & {
+        background-color: var(--ui-success);
+      }
+
+      [data-state="fail"] & {
+        background-color: var(--ui-critical);
+      }
     }
 
-    [data-state="fail"] & {
-      background-color: var(--ui-critical);
+    @media (width < 900px) {
+      font-size: var(--ui-font-size-small);
+      font-weight: var(--ui-font-weight-heading);
+      line-height: 1;
+
+      &::before {
+        color: var(--ui-text-strong);
+        content: "AA";
+      }
+
+      &::after {
+        background-color: var(--ui-text-subtle);
+        block-size: 0.75rem;
+        border: 2px solid var(--ui-surface);
+        border-radius: 50%;
+        content: "";
+        inline-size: 0.75rem;
+        inset-block-end: -1px;
+        inset-inline-end: -1px;
+        position: absolute;
+      }
+
+      [data-state="pass"] &::after {
+        background-color: var(--ui-success);
+      }
+
+      [data-state="fail"] &::after {
+        background-color: var(--ui-critical);
+      }
     }
   }
 
   .builder-actions {
     align-items: center;
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-2);
+    gap: var(--size-1);
 
     :global([hidden]) {
       display: none;
     }
   }
 
-  .builder-action-group {
-    align-items: center;
-    display: flex;
-    gap: var(--size-1);
+  .builder-share .builder-actions {
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    margin-block-start: var(--size-2);
   }
 
-  .builder-action-sep {
-    background-color: var(--ui-border-color);
-    block-size: var(--ui-control-size-small);
-    inline-size: var(--ui-border-width);
+  .builder-export-unit {
+    @media (width < 900px) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+    }
+  }
 
-    @media (width < 640px) {
+  .builder-actions :global(.builder-more-button) {
+    @media (width >= 900px) {
       display: none;
+    }
+  }
+
+  .builder-more {
+    border: 0;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+
+    @media (width < 900px) {
+      background-color: var(--ui-surface-raised);
+      border: var(--ui-border-width) solid
+        var(--ui-border-color-raised, var(--ui-border-color));
+      border-radius: var(--ui-menu-radius, var(--ui-radius));
+      box-shadow: var(--ui-shadow-overlay);
+      inset: 3.5rem var(--size-2) auto auto;
+      padding: var(--size-2);
+
+      &:popover-open {
+        display: grid;
+      }
+
+      :global(.ui-button) {
+        gap: var(--size-3);
+        justify-content: start;
+        min-block-size: 2.75rem;
+        padding-inline: var(--size-3) var(--size-5);
+      }
+    }
+
+    @media (width >= 900px) {
+      background: none;
+      display: flex;
+      gap: var(--size-1);
+      inline-size: auto;
+      margin-inline: var(--size-2);
+      overflow: visible;
+      position: static;
     }
   }
 </style>

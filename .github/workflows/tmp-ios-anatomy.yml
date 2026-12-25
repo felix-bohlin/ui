@@ -15,57 +15,46 @@ jobs:
     steps:
       - name: Shoot
         run: |
+          sudo safaridriver --enable || true
           cat > h.py <<'PY'
-          import base64, http.server, json, re, subprocess, threading, time, urllib.request
-          SITE = "https://pr-482--open-props-ui.netlify.app"
+          import base64, json, subprocess, time, urllib.request, urllib.error
+          URL = "https://pr-482--open-props-ui.netlify.app/react/components/dialog/"
           L = ".anatomy-diagram .layout .leader"
           V = {
               "base": "",
-              "nodot": L + " > :nth-child(3) > *::after{display:none!important}",
-              "nomin": L + " > :nth-child(3){right:anchor(var(--part) left)!important}",
-              "notranslate": L + " > *{translate:none!important}",
-              "noscale": L + " > * > *{scale:none!important}",
-              "fill": L + " > :nth-child(3){block-size:1.5px!important}" + L + " > :nth-child(3) > *{border:0!important;background:var(--_anatomy-accent)!important}",
-              "origin": L + " > :nth-child(3) > *{transform-origin:right!important}",
+              "early": L + " > :nth-child(3) > *{scale:clamp(0,var(--anatomy-on)*3.6 - 2.2,1) 1!important}",
+              "clip": L + " > * > *{scale:none!important;opacity:var(--anatomy-on)!important}",
               "layer": L + " > * > *{will-change:transform!important}",
+              "nodot": L + " > :nth-child(3) > *::after{display:none!important}",
+              "fill": L + " > :nth-child(3){block-size:1.5px!important}" + L + " > :nth-child(3) > *{border:0!important;background:var(--_anatomy-accent)!important}",
           }
-          JS = """<script>addEventListener('load',()=>{const q=new URLSearchParams(location.search);const s=document.createElement('style');s.textContent=%s[q.get('v')];document.head.append(s);
-          const h=document.querySelector('.component-hero .anatomy-diagram');const P=h.querySelectorAll('.part');
-          const up=()=>scrollTo(0,h.getBoundingClientRect().bottom+scrollY-innerHeight+40);up();
-          const m=()=>JSON.stringify([innerWidth,devicePixelRatio,navigator.userAgent.match(/Version\\S+/)+'',[...P[2].querySelectorAll('.leader > span')].map(e=>{const c=getComputedStyle(e.firstElementChild),r=e.firstElementChild.getBoundingClientRect(),p=e.getBoundingClientRect();return [c.scale,c.animationName,r.left,r.top,r.width,r.height,p.left,p.top,p.width,p.height].join(' ')}),getComputedStyle(P[2]).getPropertyValue('--anatomy-on'),h.getBoundingClientRect().top]);
-          setTimeout(()=>{up();if(q.get('m')=='focus')P[2].focus({preventScroll:true})},1500);setTimeout(()=>{if(q.get('m')=='late')P[2].focus({preventScroll:true})},3000);
-          setTimeout(()=>fetch('/__m',{method:'POST',body:q.get('v')+' '+q.get('m')+' '+m()}),4000)})</script>""" % json.dumps(V)
-          class H(http.server.BaseHTTPRequestHandler):
-              def log_message(self, *a): pass
-              def do_POST(self):
-                  print("M", self.rfile.read(int(self.headers["content-length"])).decode(), flush=True)
-                  self.send_response(204); self.end_headers()
-              def do_GET(self):
-                  try:
-                      r = urllib.request.urlopen(urllib.request.Request(SITE + self.path, headers={"User-Agent": "Mozilla/5.0"}), timeout=20)
-                      b, t = r.read(), r.headers.get("content-type", "")
-                  except Exception as e:
-                      self.send_response(404); self.end_headers(); return
-                  if "text/html" in t: b = b.replace(b"</head>", JS.encode() + b"</head>", 1)
-                  self.send_response(200); self.send_header("content-type", t); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
-          threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8123), H).serve_forever, daemon=True).start()
-          sh = lambda *a: subprocess.run(a, capture_output=True, text=True, timeout=300)
+          sh = lambda *a, t=300: subprocess.run(a, capture_output=True, text=True, timeout=t)
           d = json.loads(sh("xcrun", "simctl", "list", "devices", "available", "-j").stdout)["devices"]
-          c = [(k, x["name"], x["udid"]) for k, v in sorted(d.items()) if "iOS" in k for x in v if x["name"].startswith("iPhone 1")]
-          print("D", [(a.split(".")[-1], b) for a, b, _ in c], flush=True)
-          rt, name, u = [x for x in c if x[0] == c[-1][0]][0]
+          c = [(k, x["name"], x["udid"]) for k, v in sorted(d.items()) if "iOS" in k for x in v if x["name"] == "iPhone 17"]
+          rt, name, u = c[-1]
           print("USE", rt, name, sh("xcrun", "simctl", "bootstatus", u, "-b").returncode, flush=True)
           sh("xcrun", "simctl", "ui", u, "appearance", "dark")
-          def shot(n, crop=True):
+          sh("xcrun", "simctl", "openurl", u, URL); time.sleep(30)
+          subprocess.Popen(["safaridriver", "-p", "4999"]); time.sleep(3)
+          def r(m, p, b=None):
+              q = urllib.request.Request("http://127.0.0.1:4999" + p, method=m, data=None if b is None else json.dumps(b).encode(), headers={"Content-Type": "application/json"})
+              try: return json.load(urllib.request.urlopen(q, timeout=280))["value"]
+              except urllib.error.HTTPError as e: print("E", p, e.read().decode()[:600], flush=True); raise
+          def shot(n):
               sh("xcrun", "simctl", "io", u, "screenshot", n + ".png")
-              sh("sips", "-Z", "1100", n + ".png", "--out", n + ".jpg", "-s", "format", "jpeg", "-s", "formatOptions", "60")
+              sh("sips", "-Z", "1000", n + ".png", "--out", n + ".jpg", "-s", "format", "jpeg", "-s", "formatOptions", "60")
               b = base64.b64encode(open(n + ".jpg", "rb").read()).decode()
               for i in range(0, len(b), 4000): print("IMG", n, b[i:i + 4000], flush=True)
-          sh("xcrun", "simctl", "openurl", u, "http://127.0.0.1:8123/react/components/dialog/?v=base&m=focus"); time.sleep(25)
-          for v, m in [("base", "focus"), ("base", "tour"), ("base", "late")] + [(k, "focus") for k in V if k != "base"]:
-              sh("xcrun", "simctl", "openurl", u, f"http://127.0.0.1:8123/react/components/dialog/?v={v}&m={m}"); time.sleep(8)
-              shot(f"{v}-{m}")
-              if m == "tour":
-                  for i in range(4): time.sleep(1); shot(f"{v}-{m}{i}")
+          s = r("POST", "/session", {"capabilities": {"alwaysMatch": {"browserName": "safari", "platformName": "iOS", "safari:useSimulator": True, "safari:deviceUDID": u}}})
+          print("S", json.dumps(s)[:500], flush=True); S = "/session/" + s["sessionId"]
+          js = lambda c, *a: r("POST", S + "/execute/sync", {"script": c, "args": list(a)})
+          for v, css in V.items():
+              r("POST", S + "/url", {"url": URL}); time.sleep(2)
+              js("const s=document.createElement('style');s.textContent=arguments[0];document.head.append(s);const h=document.querySelector('.component-hero .anatomy-diagram');scrollTo(0,h.getBoundingClientRect().bottom+scrollY-innerHeight+60)", css); time.sleep(1)
+              for i in (1, 2, 3):
+                  e = js("return document.querySelectorAll('.component-hero .marker')[arguments[0]]", i)
+                  r("POST", S + "/element/" + list(e.values())[0] + "/click", {}); time.sleep(2)
+                  print("M", v, i, js("const p=document.querySelectorAll('.component-hero .part')[arguments[0]];return JSON.stringify([p.matches(':hover'),p.matches(':focus'),getComputedStyle(p).getPropertyValue('--anatomy-on'),[...p.querySelectorAll('.leader > span > span')].map(e=>getComputedStyle(e).scale+' '+getComputedStyle(e).animationName+' '+e.getAnimations().length)])", i), flush=True)
+                  if v == "base" or i > 1: shot(f"{v}-{i}")
           PY
           python3 h.py

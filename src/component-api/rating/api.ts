@@ -81,7 +81,7 @@ export default {
       description: "Number of stars.",
       group: "Max",
       htmlDescription:
-        "Number of stars, read with typed `attr()`. Browsers without it read `--_max`, so set both.",
+        "Number of stars, read with typed `attr()`. In browsers without it, a `max` above 10 needs `--_max` too.",
       prop: "max",
     },
     {

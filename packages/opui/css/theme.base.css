@@ -100,6 +100,7 @@
     /* --ui-font-family-heading: var(--ui-font-family-body); */
     /* --ui-font-family-kbd: var(--ui-font-family-code-inline); */
 
+    --ui-font-scale: 1;
     --ui-font-size-100: 0.75rem;
     --ui-font-size-200: 0.875rem;
     --ui-font-size-300: 1rem;
@@ -640,11 +641,15 @@
     );
 
     /* Typography */
-    --ui-font-size-caption: var(--ui-font-size-100);
-    --ui-font-size-small: var(--ui-font-size-200);
-    --ui-font-size-body: var(--ui-font-size-300);
-    --ui-font-size-control: var(--ui-font-size-300);
-    --ui-font-size-large: var(--ui-font-size-500);
+    --ui-font-size-caption: calc(
+      var(--ui-font-size-100) * var(--ui-font-scale)
+    );
+    --ui-font-size-small: calc(var(--ui-font-size-200) * var(--ui-font-scale));
+    --ui-font-size-body: calc(var(--ui-font-size-300) * var(--ui-font-scale));
+    --ui-font-size-control: calc(
+      var(--ui-font-size-300) * var(--ui-font-scale)
+    );
+    --ui-font-size-large: calc(var(--ui-font-size-500) * var(--ui-font-scale));
 
     --ui-fluid-progress: progress(
       100vi,
@@ -652,48 +657,56 @@
       var(--ui-fluid-max-inline-size)
     );
     --ui-font-size-h1: calc(
-      var(--ui-font-size-700) +
-        (var(--ui-font-size-900) - var(--ui-font-size-700)) *
-        var(--ui-fluid-progress)
+      (
+          var(--ui-font-size-700) +
+            (var(--ui-font-size-900) - var(--ui-font-size-700)) *
+            var(--ui-fluid-progress)
+        ) *
+        var(--ui-font-scale)
     );
     --ui-font-size-h2: calc(
-      var(--ui-font-size-600) +
-        (var(--ui-font-size-800) - var(--ui-font-size-600)) *
-        var(--ui-fluid-progress)
+      (
+          var(--ui-font-size-600) +
+            (var(--ui-font-size-800) - var(--ui-font-size-600)) *
+            var(--ui-fluid-progress)
+        ) *
+        var(--ui-font-scale)
     );
     --ui-font-size-h3: calc(
-      var(--ui-font-size-500) +
-        (var(--ui-font-size-600) - var(--ui-font-size-500)) *
-        var(--ui-fluid-progress)
+      (
+          var(--ui-font-size-500) +
+            (var(--ui-font-size-600) - var(--ui-font-size-500)) *
+            var(--ui-fluid-progress)
+        ) *
+        var(--ui-font-scale)
     );
     --ui-font-size-h4: calc(
-      var(--ui-font-size-400) +
-        (var(--ui-font-size-500) - var(--ui-font-size-400)) *
-        var(--ui-fluid-progress)
+      (
+          var(--ui-font-size-400) +
+            (var(--ui-font-size-500) - var(--ui-font-size-400)) *
+            var(--ui-fluid-progress)
+        ) *
+        var(--ui-font-scale)
     );
-    --ui-font-size-h5: var(--ui-font-size-400);
-    --ui-font-size-h6: var(--ui-font-size-300);
+    --ui-font-size-h5: calc(var(--ui-font-size-400) * var(--ui-font-scale));
+    --ui-font-size-h6: calc(var(--ui-font-size-300) * var(--ui-font-scale));
 
     @supports not (font-size: calc(1rem * progress(1, 0, 1))) {
-      --ui-font-size-h1: clamp(
-        var(--ui-font-size-700),
-        9vi,
-        var(--ui-font-size-900)
+      --ui-font-size-h1: calc(
+        clamp(var(--ui-font-size-700), 9vi, var(--ui-font-size-900)) *
+          var(--ui-font-scale)
       );
-      --ui-font-size-h2: clamp(
-        var(--ui-font-size-600),
-        6vi,
-        var(--ui-font-size-800)
+      --ui-font-size-h2: calc(
+        clamp(var(--ui-font-size-600), 6vi, var(--ui-font-size-800)) *
+          var(--ui-font-scale)
       );
-      --ui-font-size-h3: clamp(
-        var(--ui-font-size-500),
-        4vi,
-        var(--ui-font-size-600)
+      --ui-font-size-h3: calc(
+        clamp(var(--ui-font-size-500), 4vi, var(--ui-font-size-600)) *
+          var(--ui-font-scale)
       );
-      --ui-font-size-h4: clamp(
-        var(--ui-font-size-400),
-        3vi,
-        var(--ui-font-size-500)
+      --ui-font-size-h4: calc(
+        clamp(var(--ui-font-size-400), 3vi, var(--ui-font-size-500)) *
+          var(--ui-font-scale)
       );
     }
 

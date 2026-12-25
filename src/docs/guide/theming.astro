@@ -436,18 +436,19 @@ export const keywords = [
       A theme writes each size for a density of 1 and multiplies it by
       <code>--ui-density</code>, so the size follows the page's density:
       <code>calc(2.25rem * var(--ui-density))</code>. Spacing follows
-      <code>--ui-space-scale</code> the same way, which a theme may set: a theme
-      that sets its own scale writes the length it wants at that scale,
-      <code>calc(1rem * var(--ui-space-scale) / 1.25)</code>.
+      <code>--ui-space-scale</code> the same way, and font sizes
+      <a href="#text-size"><code>--ui-font-scale</code></a>. A theme may set the
+      space scale: a theme that sets its own scale writes the length it wants at
+      that scale, <code>calc(1rem * var(--ui-space-scale) / 1.25)</code>.
       <code>tokens.json</code> says which primitive a length token follows, as
       <code>scaledBy</code>: the one its default reads, directly or through
       another token. A token named for a gap, padding, margin or inset follows
       <code>--ui-space-scale</code>, and one named for a size, like
-      <code>--ui-badge-size</code>, follows <code>--ui-density</code>. A token
-      whose default is relative to the text or the viewport, such as the
-      button's inline padding in <code>ex</code>, has none, nor do the few that
-      follow neither, such as the icon sizes, the drawer's panel and the
-      safe-area insets.
+      <code>--ui-badge-size</code>, follows <code>--ui-density</code>. A font
+      size follows <code>--ui-font-scale</code>. A token whose default is
+      relative to the text or the viewport, such as the button's inline padding
+      in <code>ex</code>, has none, nor do the few that follow none of them,
+      such as the icon sizes, the drawer's panel and the safe-area insets.
     </p>
   </section>
 
@@ -499,11 +500,43 @@ export const keywords = [
 }`}
       lang="css"
     />
-    <p>Pin a size token, or replace the scale:</p>
+    <h3 id="text-size">Text size</h3>
+    <p>
+      Use <code>--ui-font-scale</code> to make all text larger or smaller.
+      Controls keep their height, so set <code>--ui-density</code> as well when
+      their text outgrows them:
+    </p>
+    <Code
+      code={`:where(html) {
+  --ui-font-scale: 1.125;
+}`}
+      lang="css"
+    />
+    <p>
+      Set it on a <code>.ui-scope</code> for part of the page. Components and
+      headings read their size there, but plain text inherits the size the page
+      computed, so give the scope a font size too:
+    </p>
+    <Code
+      code={`<section
+  class="ui-scope"
+  style="--ui-font-scale: 1.25; font-size: var(--ui-font-size-body)"
+>
+  <p>Larger text</p>
+</section>`}
+      lang="html"
+    />
+    <p>
+      It multiplies the sizes components read, such as
+      <code>--ui-font-size-body</code>, not the steps
+      <code>--ui-font-size-100</code> to <code>--ui-font-size-900</code>. A
+      theme writes each size for a font scale of 1, as with density. Pin a size
+      token, or replace the scale:
+    </p>
     <Code
       code={`:where(html, .ui-scope, .ui-contrast-more) {
   /* Pin one token */
-  --ui-font-size-caption: 0.8125rem;
+  --ui-font-size-caption: calc(0.8125rem * var(--ui-font-scale));
 }
 
 :where(html) {
@@ -537,7 +570,7 @@ export const keywords = [
 
 :where(html, .ui-scope, .ui-contrast-more) {
   /* Or pin a heading */
-  --ui-font-size-h1: var(--ui-font-size-800);
+  --ui-font-size-h1: calc(var(--ui-font-size-800) * var(--ui-font-scale));
 }`}
       lang="css"
     />

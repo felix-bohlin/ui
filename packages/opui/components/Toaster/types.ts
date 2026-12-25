@@ -1,5 +1,6 @@
 export type Props = {
   align?: "start" | "center" | "end" | undefined
+  clickThrough?: boolean | undefined
   closeLabel?: string | undefined
   duration?: number | undefined
   id: string

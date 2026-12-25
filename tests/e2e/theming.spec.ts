@@ -49,6 +49,40 @@ test("a .ui-light subtree renders light", async ({ page }) => {
   )
 })
 
+test("--ui-font-scale multiplies text and heading sizes, not control heights, and a .ui-scope sets its own", async ({
+  page,
+}) => {
+  const button = example(page, "Default").locator(".ui-button.ui-primary")
+  const scoped = example(page, "Palette")
+    .locator(".scope")
+    .locator(".ui-button.ui-primary")
+  const sizes = async () => ({
+    body: await computed(page.locator("body"), "font-size"),
+    button: await computed(button, "font-size"),
+    height: await computed(button, "min-block-size"),
+    scoped: await computed(scoped, "font-size"),
+  })
+  const before = await sizes()
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--ui-font-scale", "1.5"),
+  )
+  const times = (size: string, factor: number) =>
+    `${parseFloat(size) * factor}px`
+  expect(await sizes()).toEqual({
+    body: times(before.body, 1.5),
+    button: times(before.button, 1.5),
+    height: before.height,
+    scoped: times(before.scoped, 1.5),
+  })
+  await example(page, "Palette")
+    .locator(".scope")
+    .evaluate((element: HTMLElement) =>
+      element.style.setProperty("--ui-font-scale", "2"),
+    )
+  expect(await computed(scoped, "font-size")).toBe(times(before.scoped, 2))
+  expect(await computed(button, "font-size")).toBe(times(before.button, 1.5))
+})
+
 test("a .ui-scope subtree re-derives its colors, accent, caret and text colors included", async ({
   page,
 }) => {

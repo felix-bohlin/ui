@@ -91,8 +91,9 @@ export const keywords = ["review", "score", "stars"]
     <h2>Max</h2>
     <Conditional as="p">
       <Fragment slot="html"
-        >Set <code>max</code> and <code>--_max</code> to the same
-        number.</Fragment
+        >Five stars by default. Use <code>max</code> to change it. Above 10, set
+        <code>--_max</code> to the same number for browsers without typed
+        <code>attr()</code>.</Fragment
       >
       <Fragment slot="components"
         >Five stars by default. Use <code>max</code> to change it.</Fragment

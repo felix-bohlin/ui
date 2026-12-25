@@ -6,6 +6,7 @@
     "ui-toaster",
     props.side and props.side != "block-end" and "ui-" ~ props.side,
     props.align and props.align != "end" and "ui-align-" ~ props.align,
+    props.clickThrough and "ui-click-through",
     props.class
   ] | opuiClass -%}
   <opui-toaster{{ opui.merge(

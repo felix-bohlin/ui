@@ -11,6 +11,7 @@ export default function Toaster(props: Props) {
     props,
     "align",
     "class",
+    "clickThrough",
     "closeLabel",
     "duration",
     "id",
@@ -29,6 +30,7 @@ export default function Toaster(props: Props) {
         "ui-toaster",
         props.side && props.side !== "block-end" && `ui-${props.side}`,
         props.align && props.align !== "end" && `ui-align-${props.align}`,
+        props.clickThrough && "ui-click-through",
         props.class,
       ]}
       close-label={props.closeLabel}

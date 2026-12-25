@@ -61,7 +61,7 @@ const scopes = [
     "<code>html</code>, <code>.ui-scope</code>, <code>.ui-contrast-more</code>",
   ],
   [
-    "<code>--ui-density</code>, <code>--ui-space-scale</code>",
+    "<code>--ui-density</code>, <code>--ui-font-scale</code>, <code>--ui-space-scale</code>",
     "<code>html</code>, <code>.ui-scope</code>, <code>.ui-contrast-more</code>",
   ],
   ["<code>--ui-palette-*</code>", "<code>html</code>, <code>.ui-scope</code>"],
@@ -364,7 +364,7 @@ export const keywords = [
       </li>
       <li>
         A token's path is its CSS variable without the dashes, so an alias reads
-        <code>{"{ui-font-size-100}"}</code>, and
+        <code>{"{ui-font-size-control}"}</code>, and
         <a href="#grouped-tokens"><code>npx opui-css tokens --grouped</code></a>
         puts each token in the group of its section. <code>section</code> names
         the group it's in on this page, such as <code>intent</code> or

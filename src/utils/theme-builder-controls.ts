@@ -22,7 +22,12 @@ type ChoiceOption = {
   value: string
 }
 
-type Base = { hint?: string; id: string; label: string; tier: "basic" | "fine" }
+type Base = {
+  hint?: string
+  id: string
+  label: string
+  tier: "basic" | "fine"
+}
 
 type BrandControl = Base & { kind: "brand" }
 
@@ -169,7 +174,10 @@ const HEADING_SIZE_TOKENS = [1, 2, 3, 4, 5, 6].map(
 
 const headingSizes = (sizes: string[]) =>
   Object.fromEntries(
-    HEADING_SIZE_TOKENS.map((token, index) => [token, sizes[index]]),
+    HEADING_SIZE_TOKENS.map((token, index) => [
+      token,
+      `calc(${sizes[index]} * var(--ui-font-scale))`,
+    ]),
   )
 
 const STATE_TOKENS = [
@@ -932,10 +940,10 @@ export const GROUPS: ControlGroup[] = [
           {
             label: "Compact",
             tokens: headingSizes([
-              "min(calc(1.375rem + 1.5vi), 2.5rem)",
-              "min(calc(1.325rem + 0.9vi), 2rem)",
-              "min(calc(1.3rem + 0.6vi), 1.75rem)",
-              "min(calc(1.275rem + 0.3vi), 1.5rem)",
+              "min(1.375rem + 1.5vi, 2.5rem)",
+              "min(1.325rem + 0.9vi, 2rem)",
+              "min(1.3rem + 0.6vi, 1.75rem)",
+              "min(1.275rem + 0.3vi, 1.5rem)",
               "1.25rem",
               "1rem",
             ]),
@@ -953,7 +961,9 @@ export const GROUPS: ControlGroup[] = [
         options: [
           {
             label: "Small",
-            tokens: { "--ui-font-size-control": "0.875rem" },
+            tokens: {
+              "--ui-font-size-control": "calc(0.875rem * var(--ui-font-scale))",
+            },
             value: "small",
           },
           {

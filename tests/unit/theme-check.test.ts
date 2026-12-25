@@ -225,7 +225,7 @@ describe("theme check", () => {
     })
     expect(data.get("--ui-kbd-font-size")?.unit).toBe("em")
     expect(data.get("--ui-font-size-caption")?.value).toBe(
-      "var(--ui-font-size-100)",
+      "calc( var(--ui-font-size-100) * var(--ui-font-scale) )",
     )
     expect(data.get("--ui-card-padding")).toMatchObject({
       section: "card",
@@ -1149,6 +1149,8 @@ describe("theme rules", () => {
         "    --ui-card-padding: 1.5rem;",
         "    --ui-control-size-small: calc(2rem + var(--brand-extra));",
         "    --ui-space-4: -1rem;",
+        "    --ui-font-size-control: 0.875rem;",
+        "    --ui-font-size-h4: var(--ui-font-size-400);",
       ].flatMap((line) => flagged(scaledSize, theme(line))),
     ).toEqual([
       "3 --ui-control-size",
@@ -1156,6 +1158,8 @@ describe("theme rules", () => {
       "3 --ui-card-padding",
       "3 --ui-control-size-small",
       "3 --ui-space-4",
+      "3 --ui-font-size-control",
+      "3 --ui-font-size-h4",
     ])
     expect(messages(theme("    --ui-control-size: 2rem;"))).toEqual([
       expect.stringContaining("drops --ui-density"),
@@ -1201,6 +1205,9 @@ describe("theme rules", () => {
         "    --ui-dialog-max-inline-size: 500px;",
         "    --ui-drawer-block-size: 600px;",
         "    --ui-kbd-font-size: 12px;",
+        "    --ui-font-size-400: 1.25rem;",
+        "    --ui-font-size-h4: calc(var(--ui-font-size-400) * var(--ui-font-scale));",
+        "    --ui-font-size-h4: var(--ui-font-size-large);",
       ].flatMap((line) => flagged(scaledSize, theme(line))),
     ).toEqual([])
   })

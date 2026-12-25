@@ -121,7 +121,9 @@ export const pages = {
       overlay:
         "Without `overlay`, the dialog and its backdrop disappear at once when it closes, even in a browser that animates `display`.",
     },
-    features: { core: ["overflow-clip", "scrollbar-gutter"] },
+    features: {
+      core: ["overflow-clip", "scroll-driven-animations", "scrollbar-gutter"],
+    },
     title: "Dialog",
   },
   divider: {
@@ -143,7 +145,7 @@ export const pages = {
       overlay:
         "Without `overlay`, the drawer and its backdrop disappear at once when it closes, even in a browser that animates `display`.",
     },
-    features: { core: ["scrollbar-gutter"] },
+    features: { core: ["scroll-driven-animations", "scrollbar-gutter"] },
     title: "Drawer",
   },
   field: {

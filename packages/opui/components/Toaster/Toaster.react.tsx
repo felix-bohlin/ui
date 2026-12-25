@@ -10,6 +10,7 @@ import type { Props } from "./types.react"
 export default function Toaster({
   align,
   className,
+  clickThrough,
   closeLabel,
   duration,
   id,
@@ -28,6 +29,7 @@ export default function Toaster({
         "ui-toaster",
         side && side !== "block-end" && `ui-${side}`,
         align && align !== "end" && `ui-align-${align}`,
+        clickThrough && "ui-click-through",
         className,
       ])}
       close-label={closeLabel}

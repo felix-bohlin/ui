@@ -121,6 +121,14 @@ export default {
       type: "string",
     },
     {
+      class: ".ui-click-through",
+      default: "false",
+      description:
+        "Lets clicks and taps through the toasts to what's under them, except on their buttons. The pointer then pauses the toasts only over a button.",
+      group: "Click through",
+      prop: "clickThrough",
+    },
+    {
       attribute: "[close-label]",
       default: '"Close"',
       description: "The accessible name of the close button of each toast.",

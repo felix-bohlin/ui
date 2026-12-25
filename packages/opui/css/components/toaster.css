@@ -60,6 +60,14 @@
         margin-inline: auto;
       }
 
+      .ui-click-through > & {
+        pointer-events: none;
+
+        :where(a, button) {
+          pointer-events: auto;
+        }
+      }
+
       & > .ui-callout {
         --_font-size: var(
           --ui-toast-font-size,

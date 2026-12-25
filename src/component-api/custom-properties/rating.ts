@@ -43,7 +43,7 @@ export default {
   },
   "--_max": {
     description:
-      "Number of stars a meter is wide, for browsers without typed `attr()`. The components set it when `max` isn't `5`.",
+      "Number of stars a meter is wide, for browsers without typed `attr()`. The compat layer sets it for a `max` from 1 to 10, and the components set it when `max` isn't `5`.",
     kind: "input",
   },
   "--_motion": {

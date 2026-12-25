@@ -222,9 +222,9 @@ test("tokens.json holds native values where the CSS allows and the CSS beside th
     $type: "dimension",
     $value: { unit: "px", value: 1 },
   })
-  expect(json["ui-font-size-caption"]).toMatchObject({
+  expect(json["ui-field-font-size"]).toMatchObject({
     $type: "dimension",
-    $value: "{ui-font-size-100}",
+    $value: "{ui-font-size-control}",
   })
   expect(json["ui-text-strength-light"]).toMatchObject({
     $type: "number",

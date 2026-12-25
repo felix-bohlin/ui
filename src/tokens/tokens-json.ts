@@ -6,7 +6,7 @@ import { deprecationNote, type DeprecatedToken } from "./deprecated.ts"
 import { VENDOR } from "../../packages/opui/bin/token-file.mjs"
 import { fileFacts } from "./format.ts"
 
-const SCALE_PRIMITIVES = ["--ui-density", "--ui-space-scale"]
+const SCALE_PRIMITIVES = ["--ui-density", "--ui-font-scale", "--ui-space-scale"]
 const EXTENT = /-(gap|inset|margin|padding|size|space)(-|$)/
 
 export const tokenPath = (name: string) => name.replace(/^--/, "")

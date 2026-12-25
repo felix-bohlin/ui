@@ -127,6 +127,7 @@ describe("parsing a name", () => {
       [
         "--ui-color-12",
         "--ui-density",
+        "--ui-font-scale",
         "--ui-font-size-300",
         "--ui-font-size-control-small",
         "--ui-on-primary-tonal",
@@ -147,6 +148,11 @@ describe("parsing a name", () => {
         { family: "color", name: "--ui-color-12", step: "12" },
       ],
       ["global", "preference", { family: "density", name: "--ui-density" }],
+      [
+        "global",
+        "tuning",
+        { family: "font", name: "--ui-font-scale", tuning: "scale" },
+      ],
       [
         "global",
         "scale step",

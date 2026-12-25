@@ -14,6 +14,7 @@ const APPLIES: Record<string, string[]> = {
   ],
   webkit: [
     "(-webkit-nbsp-mode: space) and (not (-webkit-touch-callout: none))",
+    "not (inline-size: calc(attr(max type(<number>), 5) * 1px))",
     "not (min-block-size: calc-size(fit-content, size))",
     "not (row-rule: none)",
     "not selector(: interest-source)",
@@ -76,6 +77,26 @@ for (const [component, example] of [
     expect(visibility).toBe(singular ? "anchor-visible" : "anchors-visible")
   })
 }
+
+test("a rating meter is as many stars wide as its max, without --_max", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "rating")
+  const stars = await page
+    .locator('[data-example="Basics"] meter')
+    .first()
+    .evaluate((meter: HTMLMeterElement) => {
+      meter.style.removeProperty("--_max")
+      const width = () => meter.getBoundingClientRect().width
+      meter.removeAttribute("max")
+      const star = width() / 5
+      return Array.from({ length: 10 }, (_, index) => {
+        meter.setAttribute("max", String(index + 1))
+        return Math.round((width() / star) * 100) / 100
+      })
+    })
+  expect(stars).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+})
 
 test("a squircle avatar is a rounded square without corner-shape", async ({
   page,

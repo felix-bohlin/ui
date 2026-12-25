@@ -235,6 +235,31 @@ export const keywords = ["notification", "snackbar"]
     <AutoExample name="Position" column />
   </section>
 
+  <section id="in-a-container">
+    <h2>In a container</h2>
+    <p>
+      Toasts sit at the edges of the viewport. To keep them inside an element,
+      such as a game stage or an embedded widget, give it an
+      <code>anchor-name</code> and place the toaster's <code>ol</code> over it
+      with <code>position-area: center</code>. Set <code>place-self</code> to
+      the side and alignment of the toaster. Without <code>position-area</code>,
+      the toasts stay at the edges of the viewport.
+    </p>
+    <AutoExample name="Container" column />
+  </section>
+
+  <section id="click-through">
+    <h2>Click through</h2>
+    <p>
+      Use <PropOrClass prop="clickThrough" class=".ui-click-through" /> when a
+      toast can cover something people need to reach, such as a game or a map.
+      Clicks and taps go through the toast, and its buttons still work. The
+      toast no longer waits while the pointer is over its text, so give a longer
+      message a longer <a href="#duration">duration</a>.
+    </p>
+    <AutoExample name="ClickThrough" row />
+  </section>
+
   <section id="duration">
     <h2>Duration</h2>
     <p>

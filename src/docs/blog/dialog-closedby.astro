@@ -80,7 +80,9 @@ import CloseBehaviors from "../../component-examples/dialog/CloseBehaviors.astro
       {" "}<code>html:has(.ui-dialog:modal)</code> sets
       <code>overflow: clip</code>{" "} on the root while a modal dialog is open,
       and {" "}<code>scrollbar-gutter: stable</code> keeps the layout from
-      shifting when the scrollbar goes away.
+      shifting when the scrollbar goes away. A page too short to scroll has no
+      scrollbar to lose, so a scroll-driven animation on the root sets the
+      gutter only when the page can scroll.
     </p>
   </section>
 

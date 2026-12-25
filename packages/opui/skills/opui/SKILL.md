@@ -38,6 +38,7 @@ Most changes are a few broad settings. Start with this table, and set theme toke
 | Main color in one part of the page | `.ui-scope` and `--ui-palette-hue` on that element                                                                                              |
 | Corners                            | `--ui-radius` (buttons and fields follow it)                                                                                                    |
 | Fonts                              | `--ui-font-family-body`, `--ui-font-family-heading`, `--ui-font-family-code`                                                                    |
+| Text size                          | `--ui-font-scale`, on the page or a `.ui-scope`: it multiplies every font size but the `--ui-font-size-100` to `900` steps                      |
 | Control height                     | `--ui-density`, on the page or a `.ui-scope`: a theme writes its sizes for a density of 1, like `calc(2.25rem * var(--ui-density))`             |
 | Spacing in and between containers  | `--ui-space-scale`                                                                                                                              |
 | Shadows                            | `--ui-shadow-source` (light and dark), `--ui-shadow-elevated`, `--ui-shadow-overlay`                                                            |

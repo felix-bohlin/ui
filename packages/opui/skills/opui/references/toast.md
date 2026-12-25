@@ -22,6 +22,7 @@ Short messages that confirm an action and dismiss themselves.
 - `aria-label` (HTML, Nunjucks and Vue): `string`, `[aria-label]`. The accessible name of the toaster's region. Give it one, or `aria-labelledby`.
 - `aria-label` (Astro, React, Solid and Svelte): `string`. The accessible name of the toaster's region. The types require it, or `aria-labelledby`.
 - `aria-labelledby`: `string`. The id of the element that names the toaster's region, instead of `aria-label`.
+- `clickThrough`: `boolean`, `.ui-click-through`. Lets clicks and taps through the toasts to what's under them, except on their buttons. The pointer then pauses the toasts only over a button.
 - `closeLabel`: `string`, `[close-label]`, default `"Close"`. The accessible name of the close button of each toast.
 - `duration`: `number`, `[duration]`, default `5000`. How long a toast stays, in milliseconds, while the pointer and focus are elsewhere. A toast with an action stays twice as long, and `Infinity` keeps a toast until it's closed.
 - `id`: `string`. The id the buttons point at with `commandfor`. Required.

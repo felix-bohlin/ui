@@ -35,6 +35,11 @@ export default {
       extends: "--ui-font-family-code-inline",
       kind: "optional",
     },
+    "--ui-font-scale": {
+      description:
+        "Multiplier for every text size: `--ui-font-size-caption` to `--ui-font-size-large`, the headings, and every font size a theme writes as `calc(<length> * var(--ui-font-scale))`. The `--ui-font-size-100` to `--ui-font-size-900` steps keep their size. Controls keep their height, which follows `--ui-density`. See [Text size](/guide/theming#text-size).",
+      tier: "primitive",
+    },
     "--ui-font-size-100": {
       description:
         "The smallest step of the type scale, 12px. `--ui-font-size-caption` reads it. Set the steps to reshape every size at once, or a type token such as `--ui-font-size-body` to move one.",
@@ -262,23 +267,23 @@ export default {
     },
     "--ui-font-size-caption": {
       description:
-        "Font size of captions, `Badge`, `Chip`, `Divider` labels, `List` secondary text, `Menu` shortcuts, overlines, `small`, `figcaption` and x-small buttons, toggles and fields. Defaults to `--ui-font-size-100`.",
+        "Font size of captions, `Badge`, `Chip`, `Divider` labels, `List` secondary text, `Menu` shortcuts, overlines, `small`, `figcaption` and x-small buttons, toggles and fields. Defaults to `--ui-font-size-100` times `--ui-font-scale`.",
     },
     "--ui-font-size-small": {
       description:
-        "Font size of helper text, `Callout`, `Table`, `Tooltip`, code blocks, `List` text, small buttons, toggles and fields, and large chips. Defaults to `--ui-font-size-200`.",
+        "Font size of helper text, `Callout`, `Table`, `Tooltip`, code blocks, `List` text, small buttons, toggles and fields, and large chips. Defaults to `--ui-font-size-200` times `--ui-font-scale`.",
     },
     "--ui-font-size-body": {
       description:
-        "Font size of body copy, `Card` text and the `Callout` title. Defaults to `--ui-font-size-300`.",
+        "Font size of body copy, `Card` text and the `Callout` title. Defaults to `--ui-font-size-300` times `--ui-font-scale`.",
     },
     "--ui-font-size-control": {
       description:
-        "Font size of the default `Button`, `Field`, `Tabs` and `ToggleButton`. Small and x-small sizes read `--ui-font-size-small` and `--ui-font-size-caption`. Defaults to `--ui-font-size-300`.",
+        "Font size of the default `Button`, `Field`, `Tabs` and `ToggleButton`. Small and x-small sizes read `--ui-font-size-small` and `--ui-font-size-caption`. Defaults to `--ui-font-size-300` times `--ui-font-scale`.",
     },
     "--ui-font-size-large": {
       description:
-        "Font size of lead paragraphs, `.ui-p.ui-large`, large `Avatar` initials, the `DescriptionList` total row, the value of a small `Stat` and the `OneTimeCode` digits. Defaults to `--ui-font-size-500`.",
+        "Font size of lead paragraphs, `.ui-p.ui-large`, large `Avatar` initials, the `DescriptionList` total row, the value of a small `Stat` and the `OneTimeCode` digits. Defaults to `--ui-font-size-500` times `--ui-font-scale`.",
     },
     "--ui-fluid-progress": {
       description:
@@ -287,27 +292,27 @@ export default {
     },
     "--ui-font-size-h1": {
       description:
-        "Font size for `h1` and `.ui-h1`. Grows from `--ui-font-size-700` to `--ui-font-size-900` with `--ui-fluid-progress`.",
+        "Font size for `h1` and `.ui-h1`. Grows from `--ui-font-size-700` to `--ui-font-size-900` with `--ui-fluid-progress`, times `--ui-font-scale`.",
     },
     "--ui-font-size-h2": {
       description:
-        "Font size for `h2` and `.ui-h2`. Grows from `--ui-font-size-600` to `--ui-font-size-800` with `--ui-fluid-progress`.",
+        "Font size for `h2` and `.ui-h2`. Grows from `--ui-font-size-600` to `--ui-font-size-800` with `--ui-fluid-progress`, times `--ui-font-scale`.",
     },
     "--ui-font-size-h3": {
       description:
-        "Font size for `h3` and `.ui-h3`. Grows from `--ui-font-size-500` to `--ui-font-size-600` with `--ui-fluid-progress`.",
+        "Font size for `h3` and `.ui-h3`. Grows from `--ui-font-size-500` to `--ui-font-size-600` with `--ui-fluid-progress`, times `--ui-font-scale`.",
     },
     "--ui-font-size-h4": {
       description:
-        "Font size for `h4` and `.ui-h4`. Grows from `--ui-font-size-400` to `--ui-font-size-500` with `--ui-fluid-progress`.",
+        "Font size for `h4` and `.ui-h4`. Grows from `--ui-font-size-400` to `--ui-font-size-500` with `--ui-fluid-progress`, times `--ui-font-scale`.",
     },
     "--ui-font-size-h5": {
       description:
-        "Font size for `h5` and `.ui-h5`. Defaults to `--ui-font-size-400`.",
+        "Font size for `h5` and `.ui-h5`. Defaults to `--ui-font-size-400` times `--ui-font-scale`.",
     },
     "--ui-font-size-h6": {
       description:
-        "Font size for `h6` and `.ui-h6`. Defaults to `--ui-font-size-300`.",
+        "Font size for `h6` and `.ui-h6`. Defaults to `--ui-font-size-300` times `--ui-font-scale`.",
     },
   },
 } satisfies TokenSection

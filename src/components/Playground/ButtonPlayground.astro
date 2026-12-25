@@ -317,6 +317,7 @@ const lines = snippet(START, framework, NARROW)
     const code = find(".snippet code")
     const pre = find(".snippet")
     const dimensions = find(".dimensions")
+    const size = dimensions.appendChild(document.createTextNode(""))
     const showCode = find(".show-code")
     const copyCode = find(".copy-code")
     const label = find<HTMLInputElement>(".label-field")
@@ -346,7 +347,7 @@ const lines = snippet(START, framework, NARROW)
       columns[0].style.translate = `${left - 1}px 0`
       columns[1].style.translate = `${left + inner.width}px 0`
       dimensions.style.translate = `calc(${outer.width / 2}px - 50%) ${top + inner.height + 14}px`
-      dimensions.textContent = `${subject.offsetWidth} × ${subject.offsetHeight}`
+      size.data = `${subject.offsetWidth} × ${subject.offsetHeight}`
       root.dataset.ready = ""
     }
 
@@ -385,8 +386,6 @@ const lines = snippet(START, framework, NARROW)
     }
 
     const paint = () => {
-      const from = shape()
-      morph?.cancel()
       subject.className = `${buttonClass(state)} playground-subject`
       subject.disabled = state.disabled
       fill(subject, state)
@@ -396,7 +395,11 @@ const lines = snippet(START, framework, NARROW)
         subject.querySelector("svg")?.classList.add("playground-icon-in")
       }
       shownIcon = state.icon
+    }
+
+    const settle = (from: ReturnType<typeof shape>) => {
       fit()
+      fitEvery()
       if (!showEvery && !reducedMotion.matches) {
         const to = shape()
         if (JSON.stringify(from) !== JSON.stringify(to)) {
@@ -462,7 +465,6 @@ const lines = snippet(START, framework, NARROW)
         }
       }
       every.replaceChildren(table)
-      fitEvery()
     }
 
     const paintControls = () => {
@@ -519,10 +521,13 @@ const lines = snippet(START, framework, NARROW)
     }
 
     const paintAll = (changed?: Prop) => {
+      const from = shape()
+      morph?.cancel()
+      paintCode(changed)
       paintControls()
       paint()
       paintEvery()
-      paintCode(changed)
+      settle(from)
     }
 
     const setEvery = (value: boolean, changed?: Prop) =>
@@ -593,6 +598,7 @@ const lines = snippet(START, framework, NARROW)
       state = { ...state, color, variant } as ButtonState
       paintControls()
       paintEvery()
+      fitEvery()
       setEvery(false, "variant")
       tool("every").focus({ preventScroll: true })
     })

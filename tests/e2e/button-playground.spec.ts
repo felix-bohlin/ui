@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
-import { instantScrolling, stubExternalHosts } from "./fixtures"
+import { axeNodes, instantScrolling, stubExternalHosts } from "./fixtures"
 
 const playground = (page: Page) => page.locator(".button-playground")
 const subject = (page: Page) => page.locator(".magnifier .playground-subject")
@@ -100,27 +100,15 @@ test("the color scheme button changes only the stage", async ({ page }) => {
     .toEqual([before, before === "dark" ? "light" : "dark"])
 })
 
+const showEvery = (page: Page) =>
+  playground(page)
+    .getByRole("button", { name: "Show every variant and color" })
+    .click()
+
 for (const width of [320, 390, 920, 1280]) {
-  test(`fits a page ${width} wide without axe violations`, async ({ page }) => {
+  test(`fits a page ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ height: 844, width })
     await open(page)
-    const violations = async () => {
-      const found = []
-      for (const colorScheme of ["dark", "light"] as const) {
-        await page.emulateMedia({ colorScheme })
-        const { violations } = await new AxeBuilder({ page })
-          .include(".button-playground")
-          .analyze()
-        found.push(
-          ...violations.map(({ id, nodes }) => ({
-            colorScheme,
-            id,
-            targets: nodes.map(({ target }) => target.join(" ")),
-          })),
-        )
-      }
-      return found
-    }
     await playground(page).getByRole("button", { name: "Show code" }).click()
     const overflow = () =>
       playground(page).evaluate((element) =>
@@ -129,11 +117,27 @@ for (const width of [320, 390, 920, 1280]) {
           .map((node) => node.className),
       )
     expect(await overflow()).toEqual([])
-    expect(await violations()).toEqual([])
-    await playground(page)
-      .getByRole("button", { name: "Show every variant and color" })
-      .click()
+    await showEvery(page)
     expect(await overflow()).toEqual([])
-    expect(await violations()).toEqual([])
   })
+
+  for (const every of [false, true]) {
+    for (const colorScheme of ["dark", "light"] as const) {
+      test(`has no axe violations ${width} wide in ${colorScheme} mode, with ${every ? "every button" : "one button"}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ height: 844, width })
+        await page.emulateMedia({ colorScheme })
+        await open(page)
+        await playground(page)
+          .getByRole("button", { name: "Show code" })
+          .click()
+        if (every) await showEvery(page)
+        const { violations } = await new AxeBuilder({ page })
+          .include(".button-playground")
+          .analyze()
+        expect(axeNodes(violations)).toEqual([])
+      })
+    }
+  }
 }

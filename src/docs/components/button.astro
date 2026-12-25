@@ -10,6 +10,7 @@ import AutoExample from "../../components/AutoExample.astro"
 import { Button as UIButton } from "opui-css/astro"
 
 import Conditional from "../../components/Conditional.astro"
+import ButtonPlayground from "../../components/Playground/ButtonPlayground.astro"
 import ButtonBuild from "../../components/UnderTheHood/ButtonBuild.astro"
 
 export const description =
@@ -168,5 +169,6 @@ export const keywords = ["btn", "cta", "icon button", "submit"]
       </UIButton>
     </Anatomy>
   </Fragment>
+  <ButtonPlayground slot="playground" />
   <ButtonBuild slot="under-the-hood" />
 </Component>

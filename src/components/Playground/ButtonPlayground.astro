@@ -1,0 +1,1602 @@
+---
+import { Button, createId } from "opui-css/astro"
+import { FRAMEWORKS } from "../../utils/framework"
+import AstroLogo from "../AstroLogo.astro"
+import Html5Logo from "../Html5Logo.astro"
+import NunjucksLogo from "../NunjucksLogo.astro"
+import ReactLogo from "../ReactLogo.astro"
+import SolidLogo from "../SolidLogo.astro"
+import SvelteLogo from "../SvelteLogo.astro"
+import VueLogo from "../VueLogo.astro"
+import {
+  NARROW,
+  OPTIONS,
+  snippet,
+  START,
+  type Choice,
+} from "./button-playground"
+
+const LOGOS = {
+  astro: AstroLogo,
+  html: Html5Logo,
+  nunjucks: NunjucksLogo,
+  react: ReactLogo,
+  solid: SolidLogo,
+  svelte: SvelteLogo,
+  vue: VueLogo,
+}
+
+const CHOICES: Choice[] = ["variant", "color", "size", "icon"]
+const SWITCHES = ["round", "disabled"] as const
+
+const $id = createId(Astro.locals)
+const id = $id("button-playground")
+const framework = Astro.locals.framework
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)
+const indexOf = (choice: Choice) =>
+  (OPTIONS[choice] as readonly string[]).indexOf(START[choice])
+const lines = snippet(START, framework, NARROW)
+---
+
+<div
+  class="button-playground is-wide ui-not-rich-text"
+  data-color={START.color}
+  data-framework={framework}
+  data-magnified
+  role="group"
+  aria-label="Button playground"
+>
+  <div class="layout">
+    <div class="dock">
+      <div class="stage">
+        <div class="light" data-light="none"></div>
+        <div class="light" data-light="primary"></div>
+        <div class="light" data-light="critical"></div>
+        <div class="mesh"></div>
+        <div class="guides" aria-hidden="true">
+          <span class="guide-row"></span>
+          <span class="guide-row"></span>
+          <span class="guide-column"></span>
+          <span class="guide-column"></span>
+          <span class="dimensions"></span>
+        </div>
+        <div class="single">
+          <div class="magnifier">
+            <Button
+              class="playground-subject"
+              color={START.color === "none" ? undefined : START.color}
+              size={START.size}
+              variant={START.variant}
+            >
+              {START.label}
+            </Button>
+          </div>
+        </div>
+        <div class="every" hidden></div>
+        <div class="tools tools-start">
+          <button class="tool" data-tool="reset" data-hidden type="button">
+            <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 13.5"></path>
+            </svg>
+            Reset
+          </button>
+        </div>
+        <div class="tools tools-end">
+          <button
+            class="tool"
+            data-tool="magnify"
+            type="button"
+            aria-label="2× size"
+            aria-pressed="true"
+          >
+            2×
+          </button>
+          <button
+            class="tool"
+            data-tool="every"
+            type="button"
+            aria-label="Show every variant and color"
+            aria-pressed="false"
+          >
+            <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="6.5" height="6.5" rx="1.8"></rect>
+              <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"></rect>
+              <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"></rect>
+              <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"></rect>
+            </svg>
+          </button>
+          <button
+            class="tool"
+            data-tool="scheme"
+            type="button"
+            aria-label="Preview in the other color scheme"
+            aria-pressed="false"
+          >
+            <svg
+              class="line-icon to-light"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"
+              ></path>
+            </svg>
+            <svg
+              class="line-icon to-dark"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <form class="panel">
+      {CHOICES.map((choice) => <fieldset class="choice">
+        <legend class="name">{capitalize(choice)}</legend>
+        <div
+          class:list={["segments", { "segments-tall": choice === "variant" }]}
+          data-segments={choice}
+          style={`--count: ${OPTIONS[choice].length}; --index: ${indexOf(choice)};`}
+        >
+          {OPTIONS[choice].map((value) => <label class="segment">
+            <input
+              type="radio"
+              name={`${id}-${choice}`}
+              data-prop={choice}
+              value={value}
+              checked={value === START[choice]}
+            />
+            {choice === "variant" && <span class="glyph" data-glyph={value} />}
+            {choice === "color" && <span class="dot" data-dot={value} />}
+            <span class="segment-label">{capitalize(value)}</span>
+          </label>)}
+        </div>
+      </fieldset>)}
+      <div>
+        <label class="name" for={`${id}-label`}>Label</label>
+        <input
+          class="label-field"
+          id={`${id}-label`}
+          data-prop="label"
+          type="text"
+          maxlength="16"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="done"
+          value={START.label}
+        />
+      </div>
+      <div class="switches">
+        {SWITCHES.map((name) => <label class="switch">
+          {capitalize(name)}
+          <input type="checkbox" role="switch" data-prop={name} />
+          <span class="track" />
+        </label>)}
+      </div>
+    </form>
+
+    <div class="code">
+      <div class="code-bar">
+        <button
+          class="show-code"
+          type="button"
+          aria-controls={`${id}-code`}
+          aria-expanded="false"
+        >
+          {FRAMEWORKS.map(({ id: name }) => {
+            const Logo = LOGOS[name]
+            return <span
+              class="code-logo"
+              data-logo={name}
+              aria-hidden="true"
+              hidden={name !== framework}
+            >
+              <Logo size={20} />
+            </span>
+          })}
+          <span class="show-code-label">Show code</span>
+          <svg class="line-icon chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9.5 6 6 6-6"></path>
+          </svg>
+        </button>
+        <button class="copy-code" type="button">
+          <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="sheets">
+              <rect x="9" y="9" width="11" height="11" rx="2.5"></rect>
+              <path
+                d="M5.5 15A1.5 1.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4h7A1.5 1.5 0 0 1 15 5.5"
+              ></path>
+            </g>
+            <path class="tick" d="m5 12.5 4.5 4.5L19 7.5"></path>
+          </svg>
+          <span class="copy-label" aria-live="polite">Copy</span>
+        </button>
+      </div>
+      <div class="fold" id={`${id}-code`}>
+        <div>
+          <div class="frameworks" role="radiogroup" aria-label="Framework">
+            {FRAMEWORKS.map(({ id: name, label }) => {
+              const Logo = LOGOS[name]
+              return <label class="framework">
+                <input
+                  type="radio"
+                  name={`${id}-framework`}
+                  value={name}
+                  checked={name === framework}
+                />
+                <span class="framework-logo" aria-hidden="true">
+                  <Logo size={20} />
+                </span>
+                <span class="framework-name">
+                  <span>{label}</span>
+                </span>
+              </label>
+            })}
+          </div>
+          <pre
+            class="snippet"
+            tabindex="0"
+            role="region"
+            aria-label="Code for this button"
+          ><code>{lines.map((line, index) => <>{index > 0 && "\n"}{line.map((token) => <span data-kind={token.kind} data-token={token.prop}>{token.text}</span>)}</>)}</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { copyText } from "../../utils/storage"
+  import { isFrameworkId } from "../../utils/framework"
+  import {
+    buttonClass,
+    cleanLabel,
+    NARROW,
+    OPTIONS,
+    snippet,
+    snippetText,
+    START,
+    WIDE,
+    type ButtonState,
+    type Prop,
+  } from "./button-playground"
+
+  const FOLLOW_TIME = 900
+  const MORPH_TIME = 560
+  const STAGE_GUTTER = 40
+  const WIDE_CODE = 500
+  const EVERY_ZOOM = 1.25
+
+  const ICON =
+    '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" viewBox="0 0 24 24" width="24"><path d="M7 4h10a1.5 1.5 0 0 1 1.5 1.5V20L12 15.5 5.5 20V5.5A1.5 1.5 0 0 1 7 4Z"/></svg>'
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
+
+  const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)
+
+  const fill = (button: HTMLElement, state: ButtonState) => {
+    const icon = document.createElement("template")
+    icon.innerHTML = ICON
+    const text = document.createElement("span")
+    text.className = "ui-text"
+    text.textContent = state.label
+    const content = {
+      end: [text, icon.content],
+      none: [state.label],
+      only: [icon.content],
+      start: [icon.content, text],
+    }
+    button.replaceChildren(...content[state.icon])
+  }
+
+  const transition = (name: string, update: () => void) => {
+    if (!document.startViewTransition || reducedMotion.matches) {
+      update()
+      return
+    }
+    const root = document.documentElement
+    root.dataset.playgroundTransition = name
+    const running = document.startViewTransition(update)
+    running.ready.catch(() => {})
+    running.finished
+      .catch(() => {})
+      .then(() => delete root.dataset.playgroundTransition)
+  }
+
+  const setup = (root: HTMLElement) => {
+    const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
+      root.querySelector<T>(selector)!
+    const stage = find(".stage")
+    const magnifier = find(".magnifier")
+    const subject = find<HTMLButtonElement>(".playground-subject")
+    const every = find(".every")
+    const code = find(".snippet code")
+    const pre = find(".snippet")
+    const dimensions = find(".dimensions")
+    const showCode = find(".show-code")
+    const copyCode = find(".copy-code")
+    const label = find<HTMLInputElement>(".label-field")
+    const rows = root.querySelectorAll<HTMLElement>(".guide-row")
+    const columns = root.querySelectorAll<HTMLElement>(".guide-column")
+    const tool = (name: string) => find(`[data-tool="${name}"]`)
+
+    const initial = root.dataset.framework ?? null
+    let framework = isFrameworkId(initial) ? initial : ("html" as const)
+    let state = { ...START }
+    let magnified = true
+    let showEvery = false
+    let shownIcon = state.icon
+    let morph: Animation | undefined
+    let frame = 0
+    let followUntil = 0
+    let copyTimer = 0
+
+    const measure = () => {
+      if (showEvery) return
+      const outer = stage.getBoundingClientRect()
+      const inner = subject.getBoundingClientRect()
+      const left = inner.left - outer.left
+      const top = inner.top - outer.top
+      rows[0].style.translate = `0 ${top - 1}px`
+      rows[1].style.translate = `0 ${top + inner.height}px`
+      columns[0].style.translate = `${left - 1}px 0`
+      columns[1].style.translate = `${left + inner.width}px 0`
+      dimensions.style.translate = `calc(${outer.width / 2}px - 50%) ${top + inner.height + 14}px`
+      dimensions.textContent = `${subject.offsetWidth} × ${subject.offsetHeight}`
+      root.dataset.ready = ""
+    }
+
+    const step = () => {
+      measure()
+      frame = performance.now() < followUntil ? requestAnimationFrame(step) : 0
+    }
+
+    const follow = () => {
+      followUntil =
+        performance.now() + (reducedMotion.matches ? 60 : FOLLOW_TIME)
+      if (!frame) frame = requestAnimationFrame(step)
+    }
+
+    const fit = () => {
+      if (showEvery) return
+      const scale = Math.min(
+        magnified ? 2 : 1,
+        (stage.clientWidth - STAGE_GUTTER) / subject.offsetWidth,
+      )
+      magnifier.style.scale = String(scale)
+    }
+
+    const shape = () => {
+      const style = getComputedStyle(subject)
+      const height = subject.offsetHeight
+      return {
+        borderRadius: `${Math.min(parseFloat(style.borderTopLeftRadius) || 0, height / 2)}px`,
+        fontSize: style.fontSize,
+        height: `${height}px`,
+        minHeight: `${height}px`,
+        paddingLeft: style.paddingLeft,
+        paddingRight: style.paddingRight,
+        width: `${subject.offsetWidth}px`,
+      }
+    }
+
+    const paint = () => {
+      const from = shape()
+      morph?.cancel()
+      subject.className = `${buttonClass(state)} playground-subject`
+      subject.disabled = state.disabled
+      fill(subject, state)
+      if (state.icon === "only") subject.setAttribute("aria-label", state.label)
+      else subject.removeAttribute("aria-label")
+      if (shownIcon !== state.icon) {
+        subject.querySelector("svg")?.classList.add("playground-icon-in")
+      }
+      shownIcon = state.icon
+      fit()
+      if (!showEvery && !reducedMotion.matches) {
+        const to = shape()
+        if (JSON.stringify(from) !== JSON.stringify(to)) {
+          morph = subject.animate([from, to], {
+            duration: MORPH_TIME,
+            easing: getComputedStyle(root).getPropertyValue("--_spring").trim(),
+          })
+        }
+      }
+      follow()
+    }
+
+    const fitEvery = () => {
+      const table = every.firstElementChild
+      if (!(table instanceof HTMLElement)) return
+      table.style.zoom = "1"
+      table.style.zoom = String(
+        Math.min(
+          EVERY_ZOOM,
+          every.clientWidth / table.scrollWidth,
+          every.clientHeight / table.scrollHeight,
+        ),
+      )
+    }
+
+    const paintEvery = () => {
+      if (!showEvery) {
+        every.replaceChildren()
+        return
+      }
+      const table = document.createElement("div")
+      table.className = "every-table"
+      const heading = (text: string, name: string) => {
+        const element = document.createElement("span")
+        element.className = name
+        element.textContent = text
+        return element
+      }
+      table.append(
+        heading("", "every-column"),
+        ...OPTIONS.color.map((color) =>
+          heading(capitalize(color), "every-column"),
+        ),
+      )
+      for (const variant of OPTIONS.variant) {
+        table.append(heading(capitalize(variant), "every-row"))
+        for (const color of OPTIONS.color) {
+          const chosen = state.variant === variant && state.color === color
+          const cell = document.createElement("button")
+          cell.type = "button"
+          cell.className = "cell"
+          cell.dataset.color = color
+          cell.dataset.variant = variant
+          cell.ariaPressed = String(chosen)
+          cell.ariaLabel = `${state.label}, ${variant}, ${color === "none" ? "no color" : color}`
+          const sample = document.createElement("span")
+          sample.ariaHidden = "true"
+          sample.className = buttonClass({ ...state, color, variant })
+          sample.classList.toggle("playground-subject", chosen)
+          if (state.disabled) sample.ariaDisabled = "true"
+          fill(sample, state)
+          cell.append(sample)
+          table.append(cell)
+        }
+      }
+      every.replaceChildren(table)
+      fitEvery()
+    }
+
+    const paintControls = () => {
+      root.dataset.color = state.color
+      root.toggleAttribute("data-magnified", magnified)
+      for (const input of root.querySelectorAll<HTMLInputElement>(
+        ".panel [data-prop]",
+      )) {
+        const value = state[input.dataset.prop as Prop]
+        if (input.type === "radio") input.checked = input.value === value
+        else if (input.type === "checkbox") input.checked = value === true
+      }
+      for (const segments of root.querySelectorAll<HTMLElement>(
+        "[data-segments]",
+      )) {
+        const choice = segments.dataset.segments as keyof typeof OPTIONS
+        const values: readonly string[] = OPTIONS[choice]
+        segments.style.setProperty(
+          "--index",
+          String(values.indexOf(state[choice])),
+        )
+      }
+      tool("magnify").ariaPressed = String(magnified)
+      tool("magnify").hidden = showEvery
+      tool("every").ariaPressed = String(showEvery)
+      tool("reset").toggleAttribute(
+        "data-hidden",
+        JSON.stringify(state) === JSON.stringify(START),
+      )
+      every.hidden = !showEvery
+      find(".single").hidden = showEvery
+      find(".guides").hidden = showEvery
+    }
+
+    const paintCode = (changed?: Prop) => {
+      const lines = snippet(
+        state,
+        framework,
+        pre.clientWidth > WIDE_CODE ? WIDE : NARROW,
+      )
+      code.replaceChildren(
+        ...lines.flatMap((line, index) => [
+          ...(index > 0 ? ["\n"] : []),
+          ...line.map(({ kind, prop, text }) => {
+            const token = document.createElement("span")
+            if (kind) token.dataset.kind = kind
+            if (prop) token.dataset.token = prop
+            if (prop && prop === changed) token.dataset.changed = ""
+            token.textContent = text
+            return token
+          }),
+        ]),
+      )
+    }
+
+    const paintAll = (changed?: Prop) => {
+      paintControls()
+      paint()
+      paintEvery()
+      paintCode(changed)
+    }
+
+    const setEvery = (value: boolean, changed?: Prop) =>
+      transition("every", () => {
+        showEvery = value
+        paintAll(changed)
+        morph?.cancel()
+      })
+
+    root.addEventListener("submit", (event) => {
+      event.preventDefault()
+      label.blur()
+    })
+
+    find(".panel").addEventListener("input", (event) => {
+      const input = event.target
+      if (!(input instanceof HTMLInputElement)) return
+      const prop = input.dataset.prop as Prop
+      const value =
+        input.type === "checkbox"
+          ? input.checked
+          : prop === "label"
+            ? cleanLabel(input.value)
+            : input.value
+      state = { ...state, [prop]: value }
+      paintAll(prop)
+    })
+
+    label.addEventListener("change", () => {
+      label.value = state.label
+    })
+
+    tool("reset").addEventListener("click", () => {
+      state = { ...START }
+      label.value = state.label
+      paintAll()
+      tool("every").focus({ preventScroll: true })
+    })
+
+    tool("magnify").addEventListener("click", () => {
+      magnified = !magnified
+      paintControls()
+      fit()
+      follow()
+    })
+
+    tool("every").addEventListener("click", () => setEvery(!showEvery))
+
+    tool("scheme").addEventListener("click", () =>
+      transition("scheme", () => {
+        const flipped =
+          stage.classList.contains("ui-dark") ||
+          stage.classList.contains("ui-light")
+        const dark =
+          getComputedStyle(root)
+            .getPropertyValue("--ui-color-scheme")
+            .trim() === "dark"
+        stage.classList.toggle("ui-dark", !flipped && !dark)
+        stage.classList.toggle("ui-light", !flipped && dark)
+        tool("scheme").ariaPressed = String(!flipped)
+      }),
+    )
+
+    every.addEventListener("click", (event) => {
+      const cell = (event.target as Element).closest<HTMLElement>(".cell")
+      if (!cell) return
+      const { color, variant } = cell.dataset
+      state = { ...state, color, variant } as ButtonState
+      paintControls()
+      paintEvery()
+      setEvery(false, "variant")
+      tool("every").focus({ preventScroll: true })
+    })
+
+    showCode.addEventListener("click", () => {
+      const open = root.toggleAttribute("data-code-open")
+      showCode.ariaExpanded = String(open)
+      find(".show-code-label").textContent = open ? "Hide code" : "Show code"
+      paintCode()
+    })
+
+    find(".frameworks").addEventListener("input", (event) => {
+      const { value } = event.target as HTMLInputElement
+      if (!isFrameworkId(value)) return
+      framework = value
+      for (const logo of root.querySelectorAll<HTMLElement>("[data-logo]")) {
+        logo.hidden = logo.dataset.logo !== framework
+      }
+      paintCode()
+    })
+
+    copyCode.addEventListener("click", async () => {
+      const width = pre.clientWidth > WIDE_CODE ? WIDE : NARROW
+      const copied = await copyText(
+        snippetText(snippet(state, framework, width)),
+      )
+      copyCode.toggleAttribute("data-copied", copied)
+      find(".copy-label").textContent = copied ? "Copied" : "Copy failed"
+      clearTimeout(copyTimer)
+      copyTimer = window.setTimeout(() => {
+        copyCode.removeAttribute("data-copied")
+        find(".copy-label").textContent = "Copy"
+      }, 1600)
+    })
+
+    const resized = new ResizeObserver(() => {
+      fit()
+      fitEvery()
+      measure()
+    })
+    resized.observe(stage)
+    resized.observe(subject)
+    document.fonts.ready.then(follow)
+    paintAll()
+    morph?.cancel()
+  }
+
+  document
+    .querySelectorAll<HTMLElement>(".button-playground")
+    .forEach((root) => setup(root))
+</script>
+
+<style is:global>
+  .button-playground {
+    --_accent: var(--_ink);
+    --_dock-start: calc(var(--size-10) + var(--size-3));
+    --_ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --_edge: light-dark(
+      oklch(from var(--_ink) l c h / 0.06),
+      oklch(from var(--_ink) l c h / 0.05)
+    );
+    --_gap: 0.5rem;
+    --_glow-critical: light-dark(
+      oklch(from var(--ui-critical) 0.87 min(c, 0.07) h),
+      oklch(from var(--ui-critical) 0.44 min(c, 0.12) h)
+    );
+    --_glow-none: light-dark(
+      oklch(from var(--_surface) 1 c h),
+      oklch(from var(--_surface) 0.42 c h)
+    );
+    --_glow-primary: light-dark(
+      oklch(from var(--ui-primary) 0.87 min(c, 0.07) h),
+      oklch(from var(--ui-primary) 0.47 min(c, 0.1) h)
+    );
+    --_hairline: light-dark(
+      oklch(from var(--_ink) l c h / 0.12),
+      oklch(from var(--_ink) l c h / 0.11)
+    );
+    --_ink: var(--ui-text-strong);
+    --_muted: color-mix(in oklch, var(--_ink) 76%, var(--_surface));
+    --_radius: min(var(--ui-radius), 0.75rem);
+    --_radius-control: calc(var(--_radius) * 1.75);
+    --_radius-panel: calc(var(--_radius) * 2.5);
+    --_radius-segment: calc(var(--_radius) * 1.375);
+    --_spring: linear(
+      0,
+      0.009,
+      0.035 2.1%,
+      0.141 4.4%,
+      0.723 12.9%,
+      0.938 16.7%,
+      1.017,
+      1.077 20.9%,
+      1.107 23.2%,
+      1.121 25.7%,
+      1.118 29%,
+      1.013 41.7%,
+      0.991 47.8%,
+      0.986 53.2%,
+      1 71%,
+      1
+    );
+    --_surface: var(--ui-surface);
+    --_thumb: light-dark(
+      var(--_surface),
+      color-mix(in oklch, var(--_ink) 20%, var(--_surface))
+    );
+    --_track: light-dark(
+      oklch(from var(--_ink) l c h / 0.06),
+      oklch(0 0 0 / 0.26)
+    );
+    --_well: light-dark(
+      oklch(from var(--_surface) calc(l - 0.02) c h),
+      oklch(from var(--_surface) calc(l - 0.1) c h)
+    );
+
+    background: var(--_surface);
+    border-radius: calc(var(--_radius) * 3.5);
+    box-shadow:
+      0 0 0 1px var(--_hairline),
+      0 12px 28px -8px oklch(0 0 0 / 0.16),
+      0 40px 80px -24px oklch(0 0 0 / 0.32);
+    color: var(--_ink);
+    container: button-playground / inline-size;
+    margin-block: var(--size-4);
+    text-align: start;
+
+    &[data-color="critical"] {
+      --_accent: var(--ui-critical);
+    }
+    &[data-color="primary"] {
+      --_accent: var(--ui-primary);
+    }
+
+    & :is(button, input, label) {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .line-icon {
+      block-size: 1.25rem;
+      fill: none;
+      flex: none;
+      inline-size: 1.25rem;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.75;
+    }
+
+    .layout {
+      display: grid;
+      gap: var(--_gap);
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--_gap);
+    }
+
+    .dock {
+      border-radius: var(--_radius-panel);
+      box-shadow: 0 0 0 var(--_gap) var(--_surface);
+      display: grid;
+      inset-block-start: var(--_dock-start);
+      position: sticky;
+      z-index: 2;
+    }
+
+    .stage {
+      background: var(--_well);
+      block-size: 16.5rem;
+      border-radius: var(--_radius-panel);
+      color: var(--_ink);
+      isolation: isolate;
+      overflow: hidden;
+      position: relative;
+      touch-action: manipulation;
+      &::after {
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px var(--_hairline);
+        content: "";
+        inset: 0;
+        pointer-events: none;
+        position: absolute;
+        z-index: 5;
+      }
+    }
+
+    .light {
+      background:
+        radial-gradient(58% 78% at 50% 46%, var(--_glow), transparent),
+        linear-gradient(90deg, transparent 12%, var(--_glow), transparent 88%)
+          top / 100% 1px no-repeat;
+      inset: 0;
+      opacity: 0;
+      position: absolute;
+      transition: opacity 0.6s var(--_ease);
+      z-index: -2;
+    }
+    .light[data-light="critical"] {
+      --_glow: var(--_glow-critical);
+    }
+    .light[data-light="none"] {
+      --_glow: var(--_glow-none);
+    }
+    .light[data-light="primary"] {
+      --_glow: var(--_glow-primary);
+    }
+    &[data-color="critical"] .light[data-light="critical"],
+    &[data-color="none"] .light[data-light="none"],
+    &[data-color="primary"] .light[data-light="primary"] {
+      opacity: 1;
+    }
+
+    .mesh {
+      --_line: oklch(from var(--_ink) l c h / 0.07);
+      background:
+        linear-gradient(var(--_line) 1px, transparent 1px) 50%
+          calc(50% + 14px) / 28px 28px,
+        linear-gradient(90deg, var(--_line) 1px, transparent 1px)
+          calc(50% + 14px) 50% / 28px 28px;
+      inset: 0;
+      mask: radial-gradient(56% 74% at 50% 50%, oklch(0 0 0) 10%, transparent);
+      position: absolute;
+      z-index: -1;
+    }
+
+    .guides {
+      --_line: oklch(from var(--_ink) l c h / 0.32);
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      transition: opacity 0.3s;
+      z-index: -1;
+      & > * {
+        inset-block-start: 0;
+        left: 0;
+        position: absolute;
+      }
+    }
+    &[data-ready] .guides {
+      opacity: 1;
+    }
+    .guide-column {
+      background: linear-gradient(
+        transparent 4%,
+        var(--_line) 36%,
+        var(--_line) 64%,
+        transparent 96%
+      );
+      block-size: 100%;
+      inline-size: 1px;
+    }
+    .guide-row {
+      background: linear-gradient(
+        90deg,
+        transparent 4%,
+        var(--_line) 32%,
+        var(--_line) 68%,
+        transparent 96%
+      );
+      block-size: 1px;
+      inline-size: 100%;
+    }
+    .dimensions {
+      background: oklch(from var(--_surface) l c h / 0.9);
+      border-radius: 99px;
+      box-shadow:
+        0 0 0 1px var(--_hairline),
+        0 2px 6px oklch(0 0 0 / 0.12);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      line-height: 1.4;
+      padding: 0.1875rem 0.5625rem;
+      white-space: nowrap;
+    }
+
+    .single {
+      display: grid;
+      inset: 0;
+      place-items: center;
+      position: absolute;
+    }
+    .magnifier {
+      --ui-duration-fast: 0.2s;
+      transition: scale 0.5s var(--_spring);
+    }
+    &[data-magnified] .magnifier {
+      scale: 2;
+    }
+    .playground-subject {
+      white-space: nowrap;
+    }
+    .playground-icon-in {
+      animation: playground-pop 0.45s var(--_spring);
+    }
+
+    .every {
+      display: grid;
+      inset: 3.25rem 0.75rem 0.75rem;
+      overflow: hidden;
+      place-content: center;
+      position: absolute;
+    }
+    .every-table {
+      align-items: center;
+      column-gap: 0.125rem;
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      justify-items: center;
+    }
+    .every-column,
+    .every-row {
+      color: var(--_muted);
+      font-size: 0.8125rem;
+      line-height: 1.5rem;
+      padding-inline: 0.5rem;
+    }
+    .every-row {
+      justify-self: start;
+      padding-inline-start: 0.125rem;
+    }
+    .cell {
+      background: none;
+      border: 0;
+      border-radius: var(--_radius-segment);
+      cursor: pointer;
+      display: grid;
+      font: inherit;
+      inline-size: 100%;
+      min-block-size: 2.75rem;
+      padding: 0.1875rem 0.375rem;
+      place-items: center;
+      transition: background-color 0.2s;
+      & > * {
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      &[aria-pressed="true"] {
+        box-shadow: inset 0 0 0 1.5px var(--_ink);
+      }
+    }
+
+    .tools {
+      display: flex;
+      inset-block-start: 0.5rem;
+      position: absolute;
+      z-index: 4;
+    }
+    .tools-end {
+      inset-inline-end: 0.5rem;
+    }
+    .tools-start {
+      inset-inline-start: 0.5rem;
+    }
+    .tool {
+      align-items: center;
+      background: none;
+      block-size: 2.75rem;
+      border: 0;
+      border-radius: var(--_radius-segment);
+      color: var(--_muted);
+      cursor: pointer;
+      display: flex;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      gap: 0.375rem;
+      justify-content: center;
+      min-inline-size: 2.75rem;
+      padding: 0;
+      transition:
+        background-color 0.2s,
+        color 0.2s,
+        opacity 0.25s,
+        scale 0.2s var(--_ease),
+        visibility 0.25s;
+      &:active {
+        scale: 0.9;
+      }
+      &[aria-pressed="true"]:not([data-tool="scheme"]) {
+        background-color: light-dark(
+          oklch(from var(--_surface) l c h / 0.85),
+          oklch(from var(--_ink) l c h / 0.12)
+        );
+        box-shadow: 0 0 0 1px var(--_hairline);
+        color: var(--_ink);
+      }
+      &[data-tool="reset"] {
+        padding-inline: 0.75rem;
+      }
+      &[data-hidden] {
+        opacity: 0;
+        visibility: hidden;
+      }
+      @container style(--ui-color-scheme: dark) {
+        .to-dark {
+          display: none;
+        }
+      }
+      @container not style(--ui-color-scheme: dark) {
+        .to-light {
+          display: none;
+        }
+      }
+    }
+
+    .panel {
+      align-content: start;
+      display: grid;
+      gap: 0.875rem;
+      margin: 0;
+      padding: 0.75rem 0.5rem 0.5rem;
+    }
+    .choice {
+      border: 0;
+      margin: 0;
+      min-inline-size: 0;
+      padding: 0;
+    }
+    .name {
+      color: var(--_muted);
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.3;
+      margin: 0 0 0.375rem 0.125rem;
+      padding: 0;
+    }
+
+    .segments {
+      background: var(--_track);
+      border-radius: var(--_radius-control);
+      box-shadow: inset 0 0 0 1px var(--_edge);
+      display: grid;
+      grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+      padding: 0.1875rem;
+      position: relative;
+      &::before {
+        background: var(--_thumb);
+        border-radius: var(--_radius-segment);
+        box-shadow:
+          0 0 0 0.5px var(--_hairline),
+          0 1px 2px oklch(0 0 0 / 0.14),
+          0 3px 8px oklch(0 0 0 / 0.1);
+        content: "";
+        inline-size: calc((100% - 0.375rem) / var(--count));
+        inset-block: 0.1875rem;
+        inset-inline-start: 0.1875rem;
+        position: absolute;
+        transition: translate 0.42s var(--_spring);
+        translate: calc(var(--index) * 100%) 0;
+      }
+      &:dir(rtl)::before {
+        translate: calc(var(--index) * -100%) 0;
+      }
+    }
+    .segment {
+      align-content: center;
+      align-items: center;
+      border-radius: var(--_radius-segment);
+      color: var(--_muted);
+      cursor: pointer;
+      display: grid;
+      font-size: 0.875rem;
+      font-weight: 500;
+      gap: 0.5rem;
+      grid-auto-flow: column;
+      justify-content: center;
+      line-height: 1.2;
+      margin: 0;
+      min-block-size: 2.75rem;
+      min-inline-size: 0;
+      position: relative;
+      transition: color 0.2s;
+      -webkit-user-select: none;
+      user-select: none;
+      & > :not(input) {
+        transition: scale 0.2s var(--_ease);
+      }
+      &:active > :not(input) {
+        scale: 0.95;
+      }
+      &:has(:checked) {
+        color: var(--_ink);
+      }
+    }
+    .segments-tall .segment {
+      font-size: 0.84375rem;
+      gap: 0.5625rem;
+      grid-auto-flow: row;
+      justify-items: center;
+      letter-spacing: -0.01em;
+      min-block-size: 4.25rem;
+    }
+    :is(.framework, .segment, .switch) input {
+      appearance: none;
+      block-size: 100%;
+      border: 0;
+      cursor: pointer;
+      inline-size: 100%;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      position: absolute;
+      z-index: 1;
+    }
+
+    .dot {
+      background: var(--ui-surface-tonal);
+      block-size: 0.875rem;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px var(--_hairline);
+      inline-size: 0.875rem;
+      &[data-dot="critical"] {
+        background: var(--ui-critical);
+      }
+      &[data-dot="primary"] {
+        background: var(--ui-primary);
+      }
+    }
+
+    .glyph {
+      --_mark: currentColor;
+      block-size: 1.25rem;
+      border: 1.5px solid transparent;
+      border-radius: calc(var(--_radius) * 0.75);
+      display: grid;
+      inline-size: 2.5rem;
+      place-items: center;
+      &::after {
+        background: var(--_mark);
+        block-size: 0.1875rem;
+        border-radius: 3px;
+        content: "";
+        inline-size: 1.125rem;
+      }
+      &[data-glyph="filled"] {
+        background: var(--_mark);
+      }
+      &[data-glyph="filled"]::after {
+        background: var(--_surface);
+      }
+      &[data-glyph="outlined"] {
+        border-color: var(--_mark);
+      }
+      &[data-glyph="tonal"] {
+        background: color-mix(in oklch, var(--_mark) 26%, transparent);
+      }
+    }
+    .segment:has(:checked) .glyph {
+      --_mark: var(--_accent);
+    }
+
+    .label-field {
+      background: var(--_track);
+      block-size: 3.125rem;
+      border: 0;
+      border-radius: var(--_radius-control);
+      box-shadow: inset 0 0 0 1px var(--_hairline);
+      color: var(--_ink);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      inline-size: 100%;
+      margin: 0;
+      padding: 0 0.875rem;
+    }
+
+    .switches {
+      display: grid;
+      gap: 0.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .switch {
+      align-items: center;
+      background: var(--_track);
+      border-radius: var(--_radius-control);
+      box-shadow: inset 0 0 0 1px var(--_edge);
+      cursor: pointer;
+      display: flex;
+      font-size: 0.875rem;
+      font-weight: 500;
+      gap: 0.5rem;
+      justify-content: space-between;
+      margin: 0;
+      min-block-size: 3.125rem;
+      padding: 0 0.75rem 0 0.875rem;
+      position: relative;
+    }
+    .track {
+      background: color-mix(in oklch, var(--_ink) 55%, var(--_surface));
+      block-size: 1.625rem;
+      border-radius: 99px;
+      flex: none;
+      inline-size: 2.75rem;
+      padding: 0.1875rem;
+      transition: background-color 0.25s;
+      &::after {
+        background: light-dark(var(--_surface), var(--_ink));
+        block-size: 1.25rem;
+        border-radius: 99px;
+        box-shadow: 0 1px 3px oklch(0 0 0 / 0.3);
+        content: "";
+        display: block;
+        inline-size: 1.25rem;
+        transition:
+          inline-size 0.2s var(--_ease),
+          translate 0.4s var(--_spring);
+      }
+    }
+    .switch:active .track::after {
+      inline-size: 1.5rem;
+    }
+    .switch:has(:checked) .track {
+      background: var(--_ink);
+      &::after {
+        background: var(--_surface);
+        translate: 1.125rem 0;
+      }
+    }
+    .switch:active:has(:checked) .track::after {
+      translate: 0.875rem 0;
+    }
+    .switch:dir(rtl):has(:checked) .track::after {
+      translate: -1.125rem 0;
+    }
+
+    .code {
+      background: var(--_well);
+      border-radius: var(--_radius-panel);
+      box-shadow: inset 0 0 0 1px var(--_hairline);
+      overflow: hidden;
+    }
+    .code-bar {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: space-between;
+      padding: 0.375rem;
+    }
+    .copy-code,
+    .show-code {
+      align-items: center;
+      block-size: 2.75rem;
+      border: 0;
+      border-radius: var(--_radius-control);
+      cursor: pointer;
+      display: flex;
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      transition:
+        background-color 0.2s,
+        scale 0.2s var(--_ease);
+      white-space: nowrap;
+      &:active {
+        scale: 0.96;
+      }
+    }
+    .show-code {
+      background: none;
+      color: var(--_ink);
+      gap: 0.625rem;
+      padding: 0 0.75rem;
+    }
+    .code-logo,
+    .framework-logo {
+      display: grid;
+      flex: none;
+      place-items: center;
+    }
+    .chevron {
+      block-size: 1.125rem;
+      color: var(--_muted);
+      inline-size: 1.125rem;
+      margin-inline-start: -0.1875rem;
+      transition: rotate 0.45s var(--_spring);
+    }
+    &[data-code-open] .chevron {
+      rotate: 180deg;
+    }
+    .copy-code {
+      background: var(--_ink);
+      color: var(--_surface);
+      gap: 0.5rem;
+      justify-content: center;
+      min-inline-size: 6.75rem;
+      padding: 0 1rem 0 0.875rem;
+      .line-icon {
+        block-size: 1.125rem;
+        inline-size: 1.125rem;
+      }
+      .sheets {
+        transition: opacity 0.2s;
+      }
+      .tick {
+        opacity: 0;
+        stroke-dasharray: 22;
+        stroke-dashoffset: 22;
+        stroke-width: 2.25;
+        transition:
+          opacity 0.2s,
+          stroke-dashoffset 0.35s var(--_ease);
+      }
+      &[data-copied] .sheets {
+        opacity: 0;
+      }
+      &[data-copied] .tick {
+        opacity: 1;
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .fold {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition:
+        grid-template-rows 0.45s var(--_ease),
+        visibility 0.45s;
+      visibility: hidden;
+      & > * {
+        min-block-size: 0;
+        min-inline-size: 0;
+        overflow: hidden;
+      }
+    }
+    &[data-code-open] .fold {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+
+    .frameworks {
+      border-block: 1px solid var(--_hairline);
+      display: flex;
+      padding: 0.375rem;
+    }
+    .framework {
+      align-items: center;
+      block-size: 2.75rem;
+      border-radius: var(--_radius-control);
+      cursor: pointer;
+      display: flex;
+      font-size: 0.875rem;
+      font-weight: 600;
+      justify-content: center;
+      margin: 0;
+      min-inline-size: 0;
+      padding-inline: clamp(0.375rem, 2.4cqi, 0.75rem);
+      position: relative;
+      transition: background-color 0.25s;
+      &:has(:checked) {
+        background-color: oklch(from var(--_ink) l c h / 0.1);
+      }
+    }
+    .framework-logo {
+      filter: grayscale(1);
+      opacity: 0.85;
+      transition:
+        opacity 0.25s,
+        scale 0.2s var(--_ease);
+    }
+    .framework:active .framework-logo {
+      scale: 0.88;
+    }
+    .framework:has(:checked) .framework-logo {
+      filter: none;
+      opacity: 1;
+    }
+    .framework-name {
+      display: grid;
+      grid-template-columns: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-columns 0.4s var(--_ease),
+        opacity 0.25s;
+      & > * {
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      & > ::before {
+        content: "";
+        display: inline-block;
+        inline-size: 0.4375rem;
+      }
+    }
+    .framework:has(:checked) .framework-name {
+      grid-template-columns: 1fr;
+      opacity: 1;
+    }
+
+    .snippet {
+      background: none;
+      block-size: 14.5rem;
+      border: 0;
+      border-radius: 0;
+      color: var(--_ink);
+      font-family: var(--ui-font-family-code);
+      font-size: 0.8125rem;
+      font-variant-ligatures: none;
+      line-height: 1.7;
+      margin: 0;
+      overflow: auto;
+      overscroll-behavior-x: contain;
+      padding: 0.875rem;
+      white-space: pre;
+      code {
+        background: none;
+        border: 0;
+        color: inherit;
+        display: block;
+        font: inherit;
+        inline-size: max-content;
+        padding: 0;
+        white-space: inherit;
+      }
+      [data-kind="keyword"] {
+        font-weight: 600;
+      }
+      [data-kind="punctuation"] {
+        color: var(--_muted);
+      }
+      [data-kind="string"] {
+        color: var(--ui-primary-text);
+      }
+      [data-changed] {
+        animation: playground-changed 1.3s ease-out;
+        border-radius: 4px;
+      }
+    }
+
+    .label-field:focus-visible,
+    .cell:focus-visible,
+    .copy-code:focus-visible,
+    .show-code:focus-visible,
+    .snippet:focus-visible,
+    .tool:focus-visible,
+    :is(.framework, .segment, .switch):has(:focus-visible) {
+      outline: 2px solid var(--_ink);
+      outline-offset: 2px;
+    }
+    .cell:focus-visible,
+    .framework:has(:focus-visible),
+    .show-code:focus-visible,
+    .snippet:focus-visible {
+      outline-offset: -3px;
+    }
+
+    @media (hover: hover) {
+      .framework:hover .framework-logo {
+        opacity: 1;
+      }
+      .segment:hover,
+      .tool:hover {
+        color: var(--_ink);
+      }
+      .cell:hover,
+      .show-code:hover,
+      .tool:hover {
+        background-color: oklch(from var(--_ink) l c h / 0.08);
+      }
+    }
+
+    @media (width >= 900px) {
+      --_dock-start: calc(var(--size-10) + var(--size-7));
+    }
+    @media (height < 700px) {
+      .dock {
+        inset-block-start: 0;
+        position: relative;
+      }
+    }
+
+    @container button-playground (inline-size < 350px) {
+      .segments-tall .segment {
+        font-size: 0.8125rem;
+        letter-spacing: -0.03em;
+      }
+    }
+    @container button-playground (inline-size >= 560px) {
+      .stage {
+        block-size: 20rem;
+      }
+      .snippet {
+        font-size: 0.875rem;
+      }
+    }
+    @container button-playground (inline-size >= 700px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 21.5rem);
+        grid-template-rows: minmax(13.5rem, 1fr) auto;
+      }
+      .dock {
+        box-shadow: none;
+        inset-block-start: 0;
+        position: relative;
+      }
+      .stage {
+        block-size: auto;
+      }
+      .every {
+        inset: 3.25rem 0.75rem 0.75rem;
+      }
+      .panel {
+        align-content: space-between;
+        grid-column: 2;
+        grid-row: 1 / 3;
+        padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+      }
+      .code {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .snippet {
+        block-size: 14rem;
+        padding: 1rem 1.25rem;
+      }
+    }
+
+    [hidden] {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .segment:has(:checked),
+      .framework:has(:checked) {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+      .switch:has(:checked) .track {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+      .code,
+      .label-field,
+      .segments,
+      .stage,
+      .switch,
+      .track {
+        border: 1px solid;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      & *,
+      & *::before,
+      & *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media print {
+      display: none;
+    }
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+
+  @keyframes playground-changed {
+    0%,
+    25% {
+      background-color: color-mix(in oklch, var(--ui-primary) 32%, transparent);
+      box-shadow: 0 0 0 2px
+        color-mix(in oklch, var(--ui-primary) 32%, transparent);
+    }
+  }
+  @keyframes playground-iris {
+    from {
+      clip-path: circle(0 at calc(100% - 30px) 30px);
+    }
+    to {
+      clip-path: circle(125% at calc(100% - 30px) 30px);
+    }
+  }
+  @keyframes playground-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+  }
+
+  html[data-playground-transition="every"] {
+    .playground-subject {
+      view-transition-name: playground-subject;
+    }
+    &::view-transition-group(playground-subject) {
+      animation-duration: 0.5s;
+      animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  html[data-playground-transition="scheme"] {
+    .button-playground .stage {
+      view-transition-name: playground-stage;
+    }
+    &::view-transition-new(root),
+    &::view-transition-old(playground-stage),
+    &::view-transition-old(root) {
+      animation: none;
+    }
+    &::view-transition-new(playground-stage) {
+      animation: playground-iris 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      mix-blend-mode: normal;
+    }
+  }
+</style>

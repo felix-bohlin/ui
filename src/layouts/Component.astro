@@ -245,6 +245,14 @@ const moreBlocks = usedInBlocks.slice(BLOCK_THUMBNAILS)
     <slot name="anatomy" />
   </section>}
 
+  {Astro.slots.has("playground") && <section
+    class="component-playground"
+    id="playground"
+  >
+    <h2 class="ui-sr-only">Playground</h2>
+    <slot name="playground" />
+  </section>}
+
   {imports &&
     (docsPage ? (
       <Installation

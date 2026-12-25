@@ -80,3 +80,11 @@ test("drops the summary of the Usage accordion, which repeats the section headin
     ),
   ).toBe("## Usage\n\n### When to use\n\n- A value.")
 })
+
+test("leaves out the playground, which is all controls", async () => {
+  expect(
+    await markdown(
+      '<section class="component-playground" id="playground"><h2>Playground</h2><div>Save</div></section><p>a</p>',
+    ),
+  ).toBe("a")
+})

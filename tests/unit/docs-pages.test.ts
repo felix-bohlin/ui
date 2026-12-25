@@ -306,6 +306,46 @@ test("the anatomy slot holds only an Astro <Anatomy>", () => {
   ).toEqual([])
 })
 
+const NO_PARTS = ["divider", "layout", "spinner", "typography"]
+
+const withoutHero = (sources: { ast: Node; file: string }[]) =>
+  sources
+    .filter(({ file }) => onComponentPage(file))
+    .filter(
+      ({ ast }) =>
+        !("children" in ast) ||
+        !ast.children.some(
+          (node) =>
+            "name" in node &&
+            node.name === "Component" &&
+            attribute(node, "heroAnatomy"),
+        ),
+    )
+    .map(({ file }) =>
+      file
+        .split("/")
+        .at(-1)!
+        .replace(/\.astro$/, ""),
+    )
+    .toSorted()
+
+test("every component page opens with its anatomy", async () => {
+  const page = async (source: string) => [
+    {
+      ast: (await parse(source)).ast,
+      file: "src/docs/components/select.astro",
+    },
+  ]
+  expect(withoutHero(await page("<Component></Component>"))).toEqual(["select"])
+  expect(
+    withoutHero(await page("<Component heroAnatomy></Component>")),
+  ).toEqual([])
+  expect(
+    withoutHero(pages),
+    "set heroAnatomy and fill the anatomy slot, or list a page whose component has no parts to frame in NO_PARTS",
+  ).toEqual(NO_PARTS)
+})
+
 rules.callouts = (node, ancestors) =>
   "name" in node &&
   node.name === "UICallout" &&

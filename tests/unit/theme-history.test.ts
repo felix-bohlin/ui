@@ -49,6 +49,18 @@ describe("createHistory", () => {
     expect(history.redo()).toEqual(theme("0.3rem"))
   })
 
+  test("a joined change goes into the step before it, however late it comes", () => {
+    const history = createHistory()
+    history.push(theme("0"), 0)
+    history.push(theme("1rem"), 1000)
+    history.join()
+    history.push(theme("2rem"), 9000)
+    expect(history.undo()).toEqual(theme("0"))
+    expect(history.redo()).toEqual(theme("2rem"))
+    history.push(theme("3rem"), 20_000)
+    expect(history.undo()).toEqual(theme("2rem"))
+  })
+
   test("a sealed step takes no change into it, however soon it follows", () => {
     const history = createHistory()
     history.push(theme("0"), 0)

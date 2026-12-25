@@ -6,12 +6,12 @@ import {
   Tabs,
   TabsItem,
   TabsLabel,
-  TabsPanel,
   ToggleButton,
   ToggleGroup,
 } from "opui-css/astro"
 import { allBlocks, blockPreviewHref } from "../../utils/blocks"
 import { artDefaults } from "../../utils/theme-art-defaults"
+import PreviewShowcase from "./PreviewShowcase.astro"
 import PreviewSpecimen from "./PreviewSpecimen.astro"
 import PreviewStates from "./PreviewStates.astro"
 import PreviewView from "./PreviewView.astro"
@@ -42,6 +42,15 @@ const schemes = [
   { label: "Dark", scheme: "dark" },
 ] as const
 
+const tabs = [
+  { label: "Showcase", value: "showcase" },
+  { label: "Components", value: "components" },
+  { label: "Blocks", value: "blocks" },
+  { label: "States", value: "states" },
+  { label: "Compare", value: "compare" },
+  { label: "This site", value: "site" },
+]
+
 const { link } = Astro.locals
 const siteHref = link("/")
 const $id = createId(Astro.locals)
@@ -49,191 +58,189 @@ const blockSelectId = $id("preview-block")
 ---
 
 <section aria-label="Preview" class="builder-preview" data-defaults={defaults}>
-  <Tabs class="preview-tabs" name="preview-tab">
-    <TabsItem checked value="components">
-      <TabsLabel>Components</TabsLabel>
-      <TabsPanel data-tab="components">
-        <div class="preview-toolbar">
-          <PreviewView name="preview-components" />
-        </div>
-        <p class="preview-note" data-more-note hidden>
-          Your device or the site's high contrast setting asks for more
-          contrast, so the preview always shows it.
-        </p>
-        <div class="preview-panes" data-view="both">
-          {schemes.map(({ label, scheme }) => <div
-            aria-labelledby={`preview-components-${scheme}`}
-            class={`preview-pane ui-scope ui-${scheme}`}
-            data-scheme={scheme}
-            role="group"
+  <div class="preview-bar">
+    <Tabs
+      aria-label="Preview"
+      class="builder-scroll-fade preview-tabs"
+      name="preview-tab"
+      role="radiogroup"
+    >
+      {tabs.map(({ label, value }, index) => <TabsItem
+        checked={index === 0}
+        value={value}
+      >
+        <TabsLabel>{label}</TabsLabel>
+      </TabsItem>)}
+    </Tabs>
+    <PreviewView />
+  </div>
+
+  <div class="preview-scroll" data-preview-scroll>
+    <div class="preview-panel" data-tab="showcase">
+      <PreviewShowcase />
+    </div>
+    <div class="preview-panel is-padded" data-tab="components" hidden>
+      <p class="preview-note" data-more-note hidden>
+        Your device or the site's high contrast setting asks for more contrast,
+        so the preview always shows it.
+      </p>
+      <div class="preview-panes" data-view="both">
+        {schemes.map(({ label, scheme }) => <div
+          aria-labelledby={`preview-components-${scheme}`}
+          class={`preview-pane ui-scope ui-${scheme}`}
+          data-scheme={scheme}
+          role="group"
+        >
+          <p
+            class="preview-pane-label"
+            data-label={label}
+            id={`preview-components-${scheme}`}
           >
-            <p
-              class="preview-pane-label"
-              data-label={label}
-              id={`preview-components-${scheme}`}
-            >
-              {label}
-            </p>
-            <PreviewSpecimen scheme={scheme} />
-          </div>)}
-        </div>
-      </TabsPanel>
-    </TabsItem>
-    <TabsItem value="blocks">
-      <TabsLabel>Blocks</TabsLabel>
-      <TabsPanel data-tab="blocks">
-        <div class="preview-toolbar">
-          <Field
-            class="preview-block-select"
-            for={blockSelectId}
-            hideLabel
-            label="Block"
-            size="small"
-          >
-            <select id={blockSelectId} name="preview-block">
-              <SelectButton />
-              {blocks.map((block) => <option
-                data-href={block.href}
-                data-width={block.width}
-                value={block.slug}
-              >
-                {block.name}
-              </option>)}
-            </select>
-          </Field>
-          <PreviewView name="preview-blocks" />
-          <a
-            class="ui-link preview-open"
-            data-open-block
-            href={firstBlock.href}
-            rel="noopener"
-            target="_blank"
-            >Open full
-            size<span class="ui-sr-only"> (opens in a new tab)</span></a
-          >
-        </div>
-        <p class="preview-note" data-more-note hidden>
-          Your device or the site's high contrast setting asks for more
-          contrast, so the preview always shows it.
-        </p>
-        <div class="preview-panes" data-view="both">
-          {schemes.map(({ label, scheme }) => <div
-            aria-labelledby={`preview-blocks-${scheme}`}
-            class={`preview-pane preview-frame ui-scope ui-${scheme}`}
-            data-scheme={scheme}
-            role="group"
-          >
-            <p
-              class="preview-pane-label"
-              data-label={label}
-              id={`preview-blocks-${scheme}`}
-            >
-              {label}
-            </p>
-            <div
-              aria-label={`${firstBlock.name} block in ${label.toLowerCase()} mode`}
-              class="preview-frame-box"
-              role="img"
-            >
-              <iframe
-                data-scheme={scheme}
-                inert
-                title={`${firstBlock.name} block`}
-              />
-            </div>
-          </div>)}
-        </div>
-      </TabsPanel>
-    </TabsItem>
-    <TabsItem value="states">
-      <TabsLabel>States</TabsLabel>
-      <TabsPanel data-tab="states">
-        <div class="preview-toolbar">
-          <PreviewView name="preview-states" />
-        </div>
-        <p class="preview-note" data-more-note hidden>
-          Your device or the site's high contrast setting asks for more
-          contrast, so the preview always shows it.
-        </p>
-        <div class="preview-panes" data-view="both">
-          {schemes.map(({ label, scheme }) => <div
-            aria-labelledby={`preview-states-${scheme}`}
-            class={`preview-pane ui-scope ui-${scheme}`}
-            data-scheme={scheme}
-            role="group"
-          >
-            <p
-              class="preview-pane-label"
-              data-label={label}
-              id={`preview-states-${scheme}`}
-            >
-              {label}
-            </p>
-            <PreviewStates scheme={scheme} />
-          </div>)}
-        </div>
-      </TabsPanel>
-    </TabsItem>
-    <TabsItem value="compare">
-      <TabsLabel>Compare</TabsLabel>
-      <TabsPanel data-tab="compare">
-        <div class="preview-toolbar">
-          <ToggleGroup
-            aria-label="Color mode"
-            class="preview-view"
-            name="preview-compare-scheme"
-            size="small"
-          >
-            <ToggleButton checked data-compare-scheme value="light"
-              >Light</ToggleButton
-            >
-            <ToggleButton data-compare-scheme value="dark">Dark</ToggleButton>
-          </ToggleGroup>
-          <p class="preview-note preview-compare-note" data-compare-note>
-            Pick Compare on a saved or gallery theme to see it beside yours.
+            {label}
           </p>
-        </div>
-        <div class="preview-panes preview-compare" data-view="both" hidden>
-          <div
-            aria-labelledby="preview-compare-yours"
-            class="preview-pane ui-scope ui-light"
-            data-compare-pane="yours"
-            role="group"
+          <PreviewSpecimen scheme={scheme} />
+        </div>)}
+      </div>
+    </div>
+    <div class="preview-panel is-padded" data-tab="blocks" hidden>
+      <div class="preview-toolbar">
+        <Field
+          class="preview-block-select"
+          for={blockSelectId}
+          hideLabel
+          label="Block"
+          size="small"
+        >
+          <select id={blockSelectId} name="preview-block">
+            <SelectButton />
+            {blocks.map((block) => <option
+              data-href={block.href}
+              data-width={block.width}
+              value={block.slug}
+            >
+              {block.name}
+            </option>)}
+          </select>
+        </Field>
+        <a
+          class="ui-link preview-open"
+          data-open-block
+          href={firstBlock.href}
+          rel="noopener"
+          target="_blank"
+          >Open full
+          size<span class="ui-sr-only"> (opens in a new tab)</span></a
+        >
+      </div>
+      <p class="preview-note" data-more-note hidden>
+        Your device or the site's high contrast setting asks for more contrast,
+        so the preview always shows it.
+      </p>
+      <div class="preview-panes" data-view="both">
+        {schemes.map(({ label, scheme }) => <div
+          aria-labelledby={`preview-blocks-${scheme}`}
+          class={`preview-pane preview-frame ui-scope ui-${scheme}`}
+          data-scheme={scheme}
+          role="group"
+        >
+          <p
+            class="preview-pane-label"
+            data-label={label}
+            id={`preview-blocks-${scheme}`}
           >
-            <p class="preview-pane-label" id="preview-compare-yours">Yours</p>
-            <PreviewSpecimen scheme="light" />
-          </div>
+            {label}
+          </p>
           <div
-            aria-labelledby="preview-compare-other"
-            class="preview-pane ui-scope ui-light"
-            data-compare-pane="other"
-            role="group"
+            aria-label={`${firstBlock.name} block in ${label.toLowerCase()} mode`}
+            class="preview-frame-box"
+            role="img"
           >
-            <p class="preview-pane-label" id="preview-compare-other"></p>
-            <PreviewSpecimen scheme="dark" />
+            <iframe
+              data-scheme={scheme}
+              inert
+              title={`${firstBlock.name} block`}
+            />
           </div>
-        </div>
-      </TabsPanel>
-    </TabsItem>
-    <TabsItem value="site">
-      <TabsLabel>This site</TabsLabel>
-      <TabsPanel data-tab="site">
-        <p class="preview-note">
-          The docs with your theme, in the site's color mode. Browse it like the
-          real thing.
+        </div>)}
+      </div>
+    </div>
+    <div class="preview-panel is-padded" data-tab="states" hidden>
+      <p class="preview-note" data-more-note hidden>
+        Your device or the site's high contrast setting asks for more contrast,
+        so the preview always shows it.
+      </p>
+      <div class="preview-panes" data-view="both">
+        {schemes.map(({ label, scheme }) => <div
+          aria-labelledby={`preview-states-${scheme}`}
+          class={`preview-pane ui-scope ui-${scheme}`}
+          data-scheme={scheme}
+          role="group"
+        >
+          <p
+            class="preview-pane-label"
+            data-label={label}
+            id={`preview-states-${scheme}`}
+          >
+            {label}
+          </p>
+          <PreviewStates scheme={scheme} />
+        </div>)}
+      </div>
+    </div>
+    <div class="preview-panel is-padded" data-tab="compare" hidden>
+      <div class="preview-toolbar">
+        <ToggleGroup
+          aria-label="Color mode"
+          class="preview-view"
+          name="preview-compare-scheme"
+          size="small"
+        >
+          <ToggleButton checked data-compare-scheme value="light"
+            >Light</ToggleButton
+          >
+          <ToggleButton data-compare-scheme value="dark">Dark</ToggleButton>
+        </ToggleGroup>
+        <p class="preview-note preview-compare-note" data-compare-note>
+          Pick Compare on a saved or gallery theme to see it beside yours.
         </p>
-        <div class="preview-site-box">
-          <iframe
-            class="preview-site"
-            data-builder-header
-            data-site
-            data-src={siteHref}
-            title="This site with your theme"
-          ></iframe>
+      </div>
+      <div class="preview-panes preview-compare" data-view="both" hidden>
+        <div
+          aria-labelledby="preview-compare-yours"
+          class="preview-pane ui-scope ui-light"
+          data-compare-pane="yours"
+          role="group"
+        >
+          <p class="preview-pane-label" id="preview-compare-yours">Yours</p>
+          <PreviewSpecimen scheme="light" />
         </div>
-      </TabsPanel>
-    </TabsItem>
-  </Tabs>
+        <div
+          aria-labelledby="preview-compare-other"
+          class="preview-pane ui-scope ui-light"
+          data-compare-pane="other"
+          role="group"
+        >
+          <p class="preview-pane-label" id="preview-compare-other"></p>
+          <PreviewSpecimen scheme="dark" />
+        </div>
+      </div>
+    </div>
+    <div class="preview-panel is-padded" data-tab="site" hidden>
+      <p class="preview-note">
+        The docs with your theme, in the site's color mode. Browse it like the
+        real thing.
+      </p>
+      <div class="preview-site-box">
+        <iframe
+          class="preview-site"
+          data-builder-header
+          data-site
+          data-src={siteHref}
+          title="This site with your theme"
+        ></iframe>
+      </div>
+    </div>
+  </div>
 </section>
 
 <script>
@@ -259,6 +266,10 @@ const blockSelectId = $id("preview-block")
       'select[name="preview-block"]',
     )!
     const open = root.querySelector<HTMLAnchorElement>("[data-open-block]")!
+    const scroller = root.querySelector<HTMLElement>("[data-preview-scroll]")!
+    const showcase = root.querySelector<HTMLElement>("[data-showcase]")!
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-tab]")]
+    const phone = matchMedia("(width < 900px)")
     const frames = [
       ...root.querySelectorAll<HTMLIFrameElement>(".preview-frame iframe"),
     ]
@@ -284,15 +295,8 @@ const blockSelectId = $id("preview-block")
       more: stored.more === true,
       tab: tabs.some((input) => input.value === stored.tab)
         ? stored.tab!
-        : "components",
-      view:
-        stored.view && VIEWS.includes(stored.view)
-          ? stored.view
-          : root.clientWidth >= 640
-            ? "both"
-            : document.documentElement.classList.contains("ui-dark")
-              ? "dark"
-              : "light",
+        : "showcase",
+      view: stored.view && VIEWS.includes(stored.view) ? stored.view : "both",
     }
 
     const save = () =>
@@ -372,6 +376,14 @@ const blockSelectId = $id("preview-block")
         note.hidden = !forced
       }
       for (const input of tabs) input.checked = input.value === state.tab
+      for (const panel of panels) panel.hidden = panel.dataset.tab !== state.tab
+      root.dataset.tab = state.tab
+      for (const pane of showcase.querySelectorAll("[data-pane]")) {
+        pane.classList.toggle("ui-contrast-more", more)
+      }
+      showcase.dispatchEvent(
+        new CustomEvent("showcase:set", { detail: state.view }),
+      )
       select.value = state.block
       open.href = option().dataset.href!
       loadFrames()
@@ -401,26 +413,25 @@ const blockSelectId = $id("preview-block")
     const spotlight = (id: string) => {
       const selector = spotlightFor(id)
       if (!selector) return
-      if (state.tab !== "components") {
+      const inShowcase =
+        state.tab === "showcase" && !!showcase.querySelector(selector)
+      if (!inShowcase && state.tab !== "components") {
         state.tab = "components"
         save()
         render()
       }
-      const panel = root.querySelector<HTMLElement>('[data-tab="components"]')!
+      const panel = panels.find((entry) => entry.dataset.tab === state.tab)!
       clearTimeout(spotTimer)
       for (const lit of panel.querySelectorAll(".is-spotlit")) {
         lit.classList.remove("is-spotlit")
       }
-      const hits = [...panel.querySelectorAll(".preview-pane")].flatMap(
-        (pane) => [...pane.querySelectorAll(selector)],
-      )
+      const hits = [
+        ...panel.querySelectorAll(".preview-pane, .showcase-pane"),
+      ].flatMap((pane) => [...pane.querySelectorAll(selector)])
       for (const hit of hits) hit.classList.add("is-spotlit")
       panel.classList.toggle("is-spotlighting", hits.length > 0)
       const first = hits[0]
-      const scroller = first?.closest<HTMLElement>(
-        ".builder-canvas, .ui-content",
-      )
-      if (first && scroller) {
+      if (first) {
         const target = first.getBoundingClientRect()
         const box = scroller.getBoundingClientRect()
         scroller.scrollBy({
@@ -495,13 +506,53 @@ const blockSelectId = $id("preview-block")
         )
         ?.focus({ preventScroll: true })
     })
+    document.addEventListener("builder:room", (event) => {
+      if (!phone.matches || state.tab !== "showcase") return
+      const id = (event as CustomEvent<string>).detail
+      const tile = showcase.querySelector<HTMLElement>(`[data-for~="${id}"]`)
+      if (!tile) return
+      scroller.scrollBy({
+        behavior: "smooth",
+        top:
+          tile.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top -
+          12,
+      })
+    })
+    showcase.addEventListener("showcase:view", (event) => {
+      state.view = (event as CustomEvent<View>).detail
+      save()
+      render()
+    })
+    const livePanes = [
+      ...root.querySelectorAll<HTMLElement>(
+        ".preview-pane[data-scheme], [data-showcase] [data-pane]",
+      ),
+    ]
+    const live = new Set<string>()
+    document.addEventListener("builder:live", (event) => {
+      const tokens = (
+        event as CustomEvent<Record<string, string | null> | null>
+      ).detail
+      const names = new Set([...live, ...Object.keys(tokens ?? {})])
+      root.classList.toggle("is-live", tokens !== null)
+      for (const name of names) {
+        const value = tokens?.[name] ?? null
+        for (const pane of livePanes) {
+          if (value === null) pane.style.removeProperty(name)
+          else pane.style.setProperty(name, value)
+        }
+      }
+      live.clear()
+      for (const name of Object.keys(tokens ?? {})) live.add(name)
+    })
     document.addEventListener("builder:spotlight", (event) =>
       spotlight((event as CustomEvent<string>).detail),
     )
     themeStore.subscribe(() =>
       requestAnimationFrame(() => {
-        frames.forEach(fit)
-        renderCompare()
+        if (state.tab === "blocks") frames.forEach(fit)
+        if (state.tab === "compare") renderCompare()
       }),
     )
     onPageModeChange(render)
@@ -512,13 +563,84 @@ const blockSelectId = $id("preview-block")
 
 <style>
   .builder-preview {
+    block-size: 100%;
     container: builder-preview / inline-size;
+    display: grid;
+    gap: var(--size-3);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     min-inline-size: 0;
+    position: relative;
+
+    @media (width < 900px) {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
   }
 
-  .preview-tabs {
-    & > :global(.ui-panel) {
-      margin-block-start: var(--size-3);
+  .preview-bar {
+    align-items: center;
+    display: flex;
+    gap: var(--size-3);
+    justify-content: space-between;
+    min-inline-size: 0;
+
+    @media (width < 900px) {
+      display: none;
+
+      :global([data-tray="closed"]) & {
+        background-color: var(--ui-surface-raised);
+        border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+        display: block;
+        padding: var(--size-2);
+      }
+    }
+  }
+
+  .preview-bar :global(.preview-tabs) {
+    min-inline-size: 0;
+    position: relative;
+    scrollbar-width: none;
+
+    :global(input) {
+      inset-block-start: 0;
+    }
+  }
+
+  .preview-scroll {
+    container: preview-scroll / size;
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+
+    @media (width >= 900px) {
+      border: var(--ui-border-width) solid var(--ui-border-color);
+      border-radius: var(--radius-3);
+    }
+
+    @media (width < 900px) {
+      scrollbar-width: none;
+    }
+  }
+
+  .preview-panel {
+    &[hidden] {
+      display: none;
+    }
+
+    &.is-padded {
+      padding: var(--size-4);
+
+      @media (width < 900px) {
+        padding: var(--size-3) var(--size-3) 6rem;
+      }
+    }
+
+    &[data-tab="showcase"] {
+      min-block-size: 100%;
     }
   }
 
@@ -528,11 +650,6 @@ const blockSelectId = $id("preview-block")
     flex-wrap: wrap;
     gap: var(--size-2) var(--size-4);
     margin-block-end: var(--size-3);
-
-    & :global(.preview-view svg) {
-      block-size: 1.1em;
-      inline-size: 1.1em;
-    }
   }
 
   .preview-open {
@@ -605,6 +722,17 @@ const blockSelectId = $id("preview-block")
     display: none;
   }
 
+  .is-live .preview-panel :global(*),
+  .is-live .preview-panel :global(*::before),
+  .is-live .preview-panel :global(*::after) {
+    transition: none;
+  }
+
+  .is-live .preview-panel :global(:is(.is-far, [data-pane][inert])) {
+    content-visibility: hidden;
+  }
+
+  .is-spotlighting :global(.scene-tile:not(:has(.is-spotlit), .is-spotlit)),
   .is-spotlighting :global(.specimen-block:not(:has(.is-spotlit))),
   .is-spotlighting
     :global(
@@ -627,7 +755,7 @@ const blockSelectId = $id("preview-block")
   }
 
   .preview-site {
-    block-size: max(30rem, calc(100dvb - var(--builder-header) - 12rem));
+    block-size: max(20rem, calc(100cqb - 6rem));
     border: 0;
     display: block;
     inline-size: 100%;

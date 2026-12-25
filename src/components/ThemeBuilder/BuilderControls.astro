@@ -4,7 +4,10 @@ import themeCss from "../../../packages/opui/css/theme.base.css?raw"
 import { GROUPS, libraryDefaults } from "../../utils/theme-builder-controls"
 import { MOODS } from "../../utils/theme-remix"
 import BuilderControl from "./BuilderControl.astro"
+import BuilderFontPairs from "./BuilderFontPairs.astro"
+import BuilderIcon from "./BuilderIcon.astro"
 import BuilderPresets from "./BuilderPresets.astro"
+import BuilderReady from "./BuilderReady.astro"
 import BuilderTokens from "./BuilderTokens.astro"
 
 const defaults = JSON.stringify(libraryDefaults(themeCss))
@@ -22,88 +25,114 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     hidden
     role="status"
   ></p>
-  {GROUPS.map((group, index) => {
+  <section
+    aria-labelledby="builder-group-start"
+    class="builder-group"
+    data-group="start"
+  >
+    <header class="builder-group-head">
+      <h3 id="builder-group-start" tabindex="-1">Start</h3>
+      <p>
+        Pick a starting point, add a mood, or drop in something of your own. The
+        whole site follows.
+      </p>
+    </header>
+    <div class="builder-start" data-start>
+      <BuilderPresets />
+      <div
+        aria-labelledby="builder-moods-title"
+        class="builder-moods"
+        role="group"
+      >
+        <p class="builder-moods-title" id="builder-moods-title">Mood</p>
+        <div class="builder-moods-list">
+          {MOODS.map((mood) => (
+            <Chip
+              as="button"
+              aria-pressed="false"
+              data-mood={mood.id}
+              label={mood.label}
+              size="small"
+              title={mood.hint}
+              type="button"
+              variant="outlined"
+            />
+          ))}
+        </div>
+        <p class="builder-moods-hint">
+          A mood sets a handful of settings on top of your starting point. Press
+          it again to take them back.
+        </p>
+      </div>
+      <BuilderReady />
+      <div class="builder-paste" data-paste>
+        <p class="builder-paste-title" id="builder-paste-title">
+          Paste anything
+        </p>
+        <div class="builder-paste-row">
+          <Field
+            class="builder-paste-field"
+            for="builder-paste"
+            hideLabel
+            label="Paste a color, a theme.css or an image"
+            size="small"
+          >
+            <input
+              aria-describedby="builder-paste-hint"
+              autocomplete="off"
+              id="builder-paste"
+              name="builder-paste"
+              placeholder="A color, a theme.css or an image"
+              spellcheck="false"
+            />
+          </Field>
+          <Button data-paste-image size="small" variant="outlined">
+            Choose image
+          </Button>
+          <input
+            accept="image/*"
+            aria-label="Image for the brand color"
+            class="ui-sr-only"
+            data-paste-file
+            type="file"
+          />
+        </div>
+        <p class="builder-paste-hint" id="builder-paste-hint">
+          A hex, rgb or oklch color becomes the brand color. A theme.css from
+          this builder replaces the theme. An image gives its main color. You
+          can also drop them here.
+        </p>
+      </div>
+    </div>
+  </section>
+  {GROUPS.map((group) => {
     const basic = group.controls.filter((control) => control.tier === "basic")
     const fine = group.controls.filter((control) => control.tier === "fine")
     return <section
       aria-labelledby={`builder-group-${group.id}`}
       class="builder-group"
       data-group={group.id}
-      hidden={index > 0}
+      hidden
     >
       <header class="builder-group-head">
         <h3 id={`builder-group-${group.id}`} tabindex="-1">
           {group.label}
           <span class="builder-count" data-count hidden />
         </h3>
+        <button
+          aria-label={`Keep ${group.label} when shuffling`}
+          aria-pressed="false"
+          class="builder-lock"
+          data-lock={group.id}
+          title={`Keep ${group.label} when shuffling`}
+          type="button"
+        >
+          <BuilderIcon class="builder-lock-open" name="unlocked" />
+          <BuilderIcon class="builder-lock-closed" name="locked" />
+        </button>
         <p>{group.description}</p>
       </header>
-      {group.id === "brand" && <div class="builder-start" data-start>
-        <BuilderPresets />
-        <div
-          aria-labelledby="builder-moods-title"
-          class="builder-moods"
-          role="group"
-        >
-          <p class="builder-moods-title" id="builder-moods-title">Mood</p>
-          <div class="builder-moods-list">
-            {MOODS.map((mood) => (
-              <Chip
-                as="button"
-                aria-pressed="false"
-                data-mood={mood.id}
-                label={mood.label}
-                size="small"
-                title={mood.hint}
-                type="button"
-                variant="outlined"
-              />
-            ))}
-          </div>
-          <p class="builder-moods-hint">
-            A mood sets a handful of settings on top of your starting point and
-            stays marked while they all hold. Press it again to take them back.
-          </p>
-        </div>
-        <div class="builder-paste" data-paste>
-          <p class="builder-paste-title" id="builder-paste-title">
-            Paste anything
-          </p>
-          <div class="builder-paste-row">
-            <Field
-              class="builder-paste-field"
-              for="builder-paste"
-              hideLabel
-              label="Paste a color, a theme.css or an image"
-              size="small"
-            >
-              <input
-                aria-describedby="builder-paste-hint"
-                autocomplete="off"
-                id="builder-paste"
-                name="builder-paste"
-                placeholder="A color, a theme.css or an image"
-                spellcheck="false"
-              />
-            </Field>
-            <Button data-paste-image size="small" variant="outlined">
-              Choose image
-            </Button>
-            <input
-              accept="image/*"
-              aria-label="Image for the brand color"
-              class="ui-sr-only"
-              data-paste-file
-              type="file"
-            />
-          </div>
-          <p class="builder-paste-hint" id="builder-paste-hint">
-            A hex, rgb or oklch color becomes the brand color. A theme.css from
-            this builder replaces the theme. An image gives its main color. You
-            can also drop them here.
-          </p>
-        </div>
-      </div>}
+      {group.id === "typography" && <BuilderFontPairs />}
       <div class="builder-tier" data-tier="basic">
         {basic.map((control) => (
           <BuilderControl control={control} />
@@ -126,7 +155,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
 </section>
 
 <script>
+  import "../../utils/color-pad"
   import { syncBrandPicker } from "../../utils/brand-picker"
+  import type { ColorPad } from "../../utils/color-pad"
   import { exampleTheme } from "../../utils/example-themes"
   import { OklchInput } from "../../utils/oklch-input"
   import { readStored, writeStored } from "../../utils/storage"
@@ -137,6 +168,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     type ThemeTokens,
   } from "../../utils/theme"
   import {
+    holdColors,
     pageColors,
     resolveOklch,
     switchPreset,
@@ -162,13 +194,18 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     type Resolver,
     type ThemeUpdate,
   } from "../../utils/theme-control-state"
+  import { FONT_PAIRS, fontStackOf } from "../../utils/theme-font-pairs"
+  import { fontCssUrls, webFontIds } from "../../utils/theme-fonts"
+  import { GALLERY } from "../../utils/theme-gallery"
   import {
     LOCKED_BY_DEFAULT,
     MOODS,
+    fontRemix,
     moodRemix,
     shuffleRemix,
     type Remix,
   } from "../../utils/theme-remix"
+  import { reveal } from "../../utils/theme-reveal"
 
   const ROOM_KEY = "opui-builder-room"
   const LOCKS_KEY = "opui-builder-locks"
@@ -212,20 +249,33 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     const moodButtons = [
       ...root.querySelectorAll<HTMLButtonElement>("[data-mood]"),
     ]
+    const pairButtons = [
+      ...root.querySelectorAll<HTMLButtonElement>("[data-font-pair]"),
+    ]
+    const pad = root.querySelector<ColorPad>("color-pad")!
+    const cornerSize = root.querySelector<HTMLInputElement>(
+      "input[data-corner-size]",
+    )!
+    const phone = matchMedia("(width < 900px)")
+    let pairFonts = false
     const dual = new Set<string>()
     const picked = new Set<string>()
     let theme = themeStore.get()
     let queued: ThemeUpdate | null = null
     let frame = 0
     let room = ""
+    let settle = 0
+    let settled = false
 
     const lengthProbe = document.createElement("div")
     lengthProbe.hidden = true
     lengthProbe.style.forcedColorAdjust = "none"
     root.append(lengthProbe)
 
+    const colors = holdColors(pageColors)
+
     const resolve: Resolver = {
-      colors: pageColors,
+      colors: colors.resolve,
       defaults,
       px: (css) => {
         lengthProbe.style.inlineSize = css
@@ -235,19 +285,39 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       },
     }
 
+    const showLive = (tokens: ThemeUpdate | null) =>
+      document.dispatchEvent(
+        new CustomEvent("builder:live", { detail: tokens }),
+      )
+
     const flush = () => {
       cancelAnimationFrame(frame)
+      clearTimeout(settle)
       frame = 0
       if (!queued) return
       const update = queued
       queued = null
+      if (settled) document.dispatchEvent(new Event("builder:join"))
       themeStore.update(update)
+      showLive(null)
     }
 
     const write = (update: ThemeUpdate, throttle = false) => {
       queued = { ...queued, ...update }
-      if (!throttle) flush()
-      else if (!frame) frame = requestAnimationFrame(flush)
+      if (!throttle) {
+        flush()
+        settled = false
+        return
+      }
+      clearTimeout(settle)
+      settle = window.setTimeout(() => {
+        flush()
+        settled = true
+      }, 180)
+      frame ||= requestAnimationFrame(() => {
+        frame = 0
+        showLive(queued)
+      })
     }
 
     const say = (message: string, focus?: HTMLElement, before?: Theme) =>
@@ -265,6 +335,20 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
 
     const colorText = (color: string | null) => color ?? "not set"
 
+    const setCaptions = (
+      element: HTMLElement,
+      isDual: boolean,
+      light: string | null,
+      dark: string | null,
+    ) => {
+      const [lightCaption, darkCaption] =
+        element.querySelectorAll<HTMLElement>("[data-caption]")
+      lightCaption.textContent = isDual
+        ? `Light ${colorText(light)}`
+        : colorText(light)
+      darkCaption.textContent = `Dark ${colorText(dark)}`
+    }
+
     const setColorInputs = (
       element: HTMLElement,
       { dark, dual: isDual, light }: Extract<ControlState, { dual: boolean }>,
@@ -279,12 +363,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       darkField.hidden = !isDual
       dualButton.setAttribute("aria-pressed", `${isDual}`)
       element.classList.toggle("is-dual", isDual)
-      const [lightCaption, darkCaption] =
-        element.querySelectorAll<HTMLElement>("[data-caption]")
-      lightCaption.textContent = isDual
-        ? `Light ${colorText(light)}`
-        : colorText(light)
-      darkCaption.textContent = `Dark ${colorText(dark)}`
+      setCaptions(element, isDual, light, dark)
       const name = element.dataset.name ?? ""
       lightInput.label = isDual
         ? `${name} in light mode`
@@ -307,6 +386,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         if (state.kind === "brand" || state.kind === "color") {
           setColorInputs(element, state)
           if (state.kind === "brand") {
+            if (state.light) pad.value = state.light
             syncBrandPicker(
               element.querySelector<HTMLElement>(".brand-picker")!,
               theme.preset,
@@ -330,6 +410,13 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
           } else {
             check(element, state.value)
           }
+          if (
+            state.kind === "corners" &&
+            document.activeElement !== cornerSize
+          ) {
+            const size = resolve.px("var(--ui-radius)")
+            if (size !== null) cornerSize.value = `${size / 16}`
+          }
         }
         element.querySelector<HTMLElement>("[data-value]")!.textContent =
           state.text
@@ -341,9 +428,11 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
           element.classList.contains("is-changed"),
         ).length
         const label = count === 1 ? "1 change" : `${count} changes`
-        const badge = group.querySelector<HTMLElement>("[data-count]")!
-        badge.hidden = count === 0
-        badge.textContent = label
+        const badge = group.querySelector<HTMLElement>("[data-count]")
+        if (badge) {
+          badge.hidden = count === 0
+          badge.textContent = label
+        }
         const railCount = document.querySelector<HTMLElement>(
           `[data-room-count="${group.dataset.group}"]`,
         )
@@ -371,6 +460,21 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         button.setAttribute(
           "aria-pressed",
           `${moods.includes(button.dataset.mood!)}`,
+        )
+      }
+
+      const valueIn = (id: string) => {
+        const state = states.get(id)
+        return state && "value" in state ? state.value : null
+      }
+      for (const button of pairButtons) {
+        const pair = FONT_PAIRS.find(
+          ({ id }) => id === button.dataset.fontPair,
+        )!
+        const heading = valueIn("font-heading")
+        button.setAttribute(
+          "aria-pressed",
+          `${valueIn("font-body") === pair.body && (heading === pair.heading || (heading === "body" && pair.heading === pair.body))}`,
         )
       }
 
@@ -430,6 +534,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       ].map((input) => input.value)
       const isDual = element.classList.contains("is-dual")
       if (control.kind === "brand" && isDual) dual.add(control.id)
+      if (throttle) setCaptions(element, isDual, light, dark)
       write(
         applyControl(
           theme,
@@ -572,8 +677,20 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     }
 
     const onChange = (event: Event) => {
+      colors.hold(event.type === "input")
       const target = event.target
       if (!(target instanceof HTMLElement)) return
+      if (pad.contains(target) && target !== pad) return
+      if (target === pad) {
+        const element = elements.get("brand")!
+        if (element.classList.contains("is-dual")) picked.add("brand")
+        const [light] = element.querySelectorAll<OklchInput>(
+          "oklch-input[data-color]",
+        )
+        light.value = pad.value
+        onColor(controls.get("brand")!, element, event.type === "input")
+        return
+      }
       if (target === pasteField) {
         if (event.type !== "change" || pasteField.value.trim() === "") return
         usePaste(parsePaste(pasteField.value))
@@ -602,10 +719,18 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         target.name === "builder-preset"
       ) {
         if (event.type !== "change" || !target.checked) return
-        const before = themeStore.get()
         const label = exampleTheme(target.value)?.label ?? "Default"
-        switchPreset(target.value || null)
-        say(`Starting from ${label}. Your changes are kept.`, target, before)
+        reveal(() => {
+          const before = themeStore.get()
+          switchPreset(target.value || null)
+          say(
+            changeCount(before) > 0
+              ? `Starting from ${label}. Your changes are kept.`
+              : `Starting from ${label}.`,
+            target,
+            before,
+          )
+        })
         return
       }
       const element = target.closest<HTMLElement>("[data-control]")
@@ -642,6 +767,17 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         dual.delete(control.id)
         picked.delete(control.id)
         write(applyControl(theme, control.id, target.value || null, resolve))
+      } else if (control.kind === "corners" && target === cornerSize) {
+        const size = Number(cornerSize.value)
+        write(
+          applyControl(
+            theme,
+            control.id,
+            size === 0 ? "0" : `${size}rem`,
+            resolve,
+          ),
+          throttle,
+        )
       } else if (
         control.kind === "corners" &&
         event.type === "change" &&
@@ -655,8 +791,37 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         write(applyControl(theme, control.id, value, resolve))
       } else if (control.kind === "range") {
         const number = Number((target as HTMLInputElement).value)
-        target.setAttribute("aria-valuetext", rangeText(control, number))
+        const text = rangeText(control, number)
+        target.setAttribute("aria-valuetext", text)
+        element.querySelector<HTMLElement>("[data-value]")!.textContent = text
         write(applyControl(theme, control.id, number, resolve), throttle)
+      }
+    }
+
+    const roomOffset = (id: string) => {
+      const item = rooms.find((button) => button.dataset.room === id)
+      const list = item?.closest<HTMLElement>(".builder-rooms")
+      return item && list
+        ? item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
+        : 0
+    }
+
+    const loadPairFonts = () => {
+      if (pairFonts) return
+      pairFonts = true
+      const ids = webFontIds(
+        FONT_PAIRS.flatMap(({ body, heading }) => [
+          fontStackOf(body),
+          fontStackOf(heading),
+        ]),
+      )
+      for (const url of ids.flatMap((id) => fontCssUrls(id))) {
+        if (!/\/[47]00\.css$/.test(url)) continue
+        if (document.querySelector(`link[href="${url}"]`)) continue
+        const sheet = document.createElement("link")
+        sheet.href = url
+        sheet.rel = "stylesheet"
+        document.head.append(sheet)
       }
     }
 
@@ -671,12 +836,18 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         button.setAttribute("aria-current", `${button.dataset.room === id}`)
       }
       root.scrollTo({ top: 0 })
+      rooms
+        .find((button) => button.dataset.room === id)
+        ?.closest(".builder-rooms")
+        ?.scrollTo({ left: roomOffset(id) })
       if (id === "tokens") scheduleTokenValues()
+      if (id === "typography") loadPairFonts()
+      document.dispatchEvent(new CustomEvent("builder:room", { detail: id }))
       if (focus) {
         groups
           .find((group) => group.dataset.group === id)!
           .querySelector<HTMLElement>("h3")!
-          .focus()
+          .focus({ preventScroll: true })
       }
     }
 
@@ -708,6 +879,10 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       }
       let shown = 0
       for (const group of groups) {
+        if (group.dataset.group === "start") {
+          group.hidden = true
+          continue
+        }
         let inGroup = 0
         let inFine = 0
         for (const element of group.querySelectorAll<HTMLElement>(
@@ -762,6 +937,9 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
         applySearch()
       }
       showRoom(groupOf.get(id)!)
+      document.dispatchEvent(
+        new CustomEvent("builder:tray", { detail: "half" }),
+      )
       element
         .querySelector<HTMLElement>(
           "input:not([type=checkbox], [type=radio]), select, input:checked, input[type=radio], .oklch-trigger",
@@ -776,44 +954,86 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       )
     }
 
+    const load = (next: Theme, message: string, focus: HTMLElement) =>
+      reveal(() => {
+        const before = themeStore.get()
+        dual.clear()
+        picked.clear()
+        themeStore.set(next)
+        say(message, focus, before)
+      })
+
     const lockedRooms = () =>
       locks
         .filter((lock) => lock.getAttribute("aria-pressed") === "true")
         .map((lock) => lock.dataset.lock!)
 
-    const shuffle = () => {
+    const shuffle = () =>
+      reveal(() => {
+        const before = themeStore.get()
+        const remix = shuffleRemix(lockedRooms(), theme.tokens)
+        const focus =
+          document.querySelector<HTMLElement>("[data-shuffle]") ?? root
+        useRemix(remix)
+        say("Shuffled the unlocked settings.", focus, before)
+      })
+
+    const useMood = (mood: HTMLButtonElement) => {
+      const definition = MOODS.find((entry) => entry.id === mood.dataset.mood)
+      if (!definition) return
       const before = themeStore.get()
-      const remix = shuffleRemix(lockedRooms(), theme.tokens)
-      const focus =
-        document.querySelector<HTMLElement>("[data-shuffle]") ?? root
-      useRemix(remix)
-      say("Shuffled the unlocked settings.", focus, before)
+      if (mood.getAttribute("aria-pressed") === "true") {
+        write(
+          Object.assign(
+            {},
+            ...["corners", ...Object.keys(definition.choices)].map((id) =>
+              applyControl(theme, id, null, resolve),
+            ),
+          ),
+        )
+        say(`${definition.label} removed.`, mood, before)
+        return
+      }
+      useRemix(moodRemix(definition, theme.tokens))
+      say(`${definition.label} applied.`, mood, before)
     }
 
+    const usePair = (button: HTMLButtonElement) => {
+      const pair = FONT_PAIRS.find(({ id }) => id === button.dataset.fontPair)!
+      const before = themeStore.get()
+      if (button.getAttribute("aria-pressed") === "true") {
+        write({
+          ...applyControl(theme, "font-body", null, resolve),
+          ...applyControl(theme, "font-heading", null, resolve),
+        })
+        say(`${pair.label} fonts removed.`, button, before)
+        return
+      }
+      useRemix({ brand: null, parts: fontRemix(pair) })
+      say(`${pair.label} fonts applied.`, button, before)
+    }
+
+    root.addEventListener("pointerdown", () => {
+      settled = false
+    })
     root.addEventListener("input", onChange)
     root.addEventListener("change", onChange)
     root.addEventListener("click", (event) => {
       const target = event.target as Element
       const mood = target.closest<HTMLButtonElement>("[data-mood]")
       if (mood) {
-        const definition = MOODS.find((entry) => entry.id === mood.dataset.mood)
-        if (!definition) return
-        const before = themeStore.get()
-        if (mood.getAttribute("aria-pressed") === "true") {
-          write(
-            Object.assign(
-              {},
-              ...["corners", ...Object.keys(definition.choices)].map((id) =>
-                applyControl(theme, id, null, resolve),
-              ),
-            ),
-          )
-          say(`${definition.label} removed.`, mood, before)
-          return
-        }
-        const remix = moodRemix(definition, theme.tokens)
-        useRemix(remix)
-        say(`${definition.label} applied.`, mood, before)
+        reveal(() => useMood(mood))
+        return
+      }
+      const pair = target.closest<HTMLButtonElement>("[data-font-pair]")
+      if (pair) {
+        reveal(() => usePair(pair))
+        return
+      }
+      const ready = target.closest<HTMLButtonElement>("[data-ready]")
+      if (ready) {
+        const entry = GALLERY.find(({ id }) => id === ready.dataset.ready)!
+        load(entry.theme, `Using ${entry.name}.`, ready)
         return
       }
       if (target.closest("[data-paste-image]")) {
@@ -857,6 +1077,15 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
 
     for (const button of rooms) {
       button.addEventListener("click", () => {
+        if (phone.matches) {
+          const same = button.getAttribute("aria-current") === "true"
+          document.dispatchEvent(
+            new CustomEvent("builder:tray", {
+              detail: same ? "toggle" : "half",
+            }),
+          )
+          if (same) return
+        }
         if (search && search.value !== "") {
           search.value = ""
           applySearch()
@@ -915,11 +1144,7 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
       const { message, theme: loaded } = (
         event as CustomEvent<{ message: string; theme: Theme }>
       ).detail
-      const before = themeStore.get()
-      dual.clear()
-      picked.clear()
-      themeStore.set(loaded)
-      say(message, presets.querySelector("input:checked") ?? root, before)
+      load(loaded, message, presets.querySelector("input:checked") ?? root)
     })
 
     document.addEventListener("builder:shuffle", shuffle)
@@ -943,6 +1168,82 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
   }
 </script>
 
+<style is:global>
+  .builder-group {
+    display: grid;
+    gap: var(--size-5);
+
+    @media (width < 900px) {
+      gap: var(--size-3);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    h3 {
+      outline: none;
+    }
+  }
+
+  .builder-group-head {
+    align-items: center;
+    display: grid;
+    gap: 0 var(--size-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    h3 {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      font-size: var(--ui-font-size-h5);
+      gap: var(--size-2);
+      margin: 0;
+    }
+
+    p {
+      color: var(--ui-text-subtle);
+      font-size: var(--ui-font-size-small);
+      grid-column: 1 / -1;
+      margin: 0;
+      max-inline-size: 48ch;
+
+      @media (width < 900px) {
+        [data-tray="half"] & {
+          display: none;
+        }
+      }
+    }
+
+    .is-searching & {
+      h3 {
+        color: var(--ui-text-subtle);
+        font-size: var(--ui-font-size-caption);
+        font-weight: var(--ui-font-weight-label);
+        letter-spacing: var(--ui-letter-spacing-caps);
+        text-transform: uppercase;
+      }
+
+      p {
+        display: none;
+      }
+    }
+  }
+
+  .builder-group-head .builder-count {
+    background-color: var(--ui-primary-tonal, var(--ui-surface-tonal));
+    border-radius: var(--ui-radius-round);
+    color: var(--ui-on-primary-tonal, var(--ui-text-strong));
+    font-size: var(--ui-font-size-caption);
+    font-weight: var(--ui-font-weight-label);
+    padding: 0.125em 0.75em;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+</style>
+
 <style>
   .builder-controls {
     display: grid;
@@ -965,63 +1266,52 @@ const defaults = JSON.stringify(libraryDefaults(themeCss))
     }
   }
 
-  .builder-group {
+  .builder-lock {
+    appearance: none;
+    background: none;
+    block-size: 2.25rem;
+    border: 0;
+    border-radius: var(--ui-radius-round);
+    color: var(--ui-text-subtle);
+    cursor: pointer;
     display: grid;
-    gap: var(--size-5);
+    inline-size: 2.25rem;
+    padding: 0;
+    place-items: center;
 
-    &[hidden] {
+    :global(svg) {
+      block-size: 1.25rem;
+      inline-size: 1.25rem;
+    }
+
+    :global(.builder-lock-closed) {
       display: none;
     }
 
-    h3 {
-      outline: none;
-    }
-  }
-
-  .builder-group-head {
-    display: grid;
-    gap: var(--size-1);
-
-    h3 {
-      align-items: center;
-      display: flex;
-      flex-wrap: wrap;
-      font-size: var(--ui-font-size-h5);
-      gap: var(--size-2);
-      margin: 0;
+    &:hover {
+      background-color: var(--ui-surface-tonal);
     }
 
-    p {
-      color: var(--ui-text-subtle);
-      font-size: var(--ui-font-size-small);
-      margin: 0;
-      max-inline-size: 48ch;
+    &:focus-visible {
+      outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
+        var(--ui-focus-ring-color);
+      outline-offset: var(--ui-focus-ring-inset);
+    }
+
+    &[aria-pressed="true"] {
+      background-color: var(--ui-primary-tonal, var(--ui-surface-tonal));
+      color: var(--ui-on-primary-tonal, var(--ui-text-strong));
+
+      :global(.builder-lock-open) {
+        display: none;
+      }
+
+      :global(.builder-lock-closed) {
+        display: block;
+      }
     }
 
     .is-searching & {
-      h3 {
-        color: var(--ui-text-subtle);
-        font-size: var(--ui-font-size-caption);
-        font-weight: var(--ui-font-weight-label);
-        letter-spacing: var(--ui-letter-spacing-caps);
-        text-transform: uppercase;
-      }
-
-      p {
-        display: none;
-      }
-    }
-  }
-
-  .builder-count {
-    background-color: var(--ui-primary-tonal, var(--ui-surface-tonal));
-    border-radius: var(--ui-radius-round);
-    color: var(--ui-on-primary-tonal, var(--ui-text-strong));
-    font-size: var(--ui-font-size-caption);
-    font-weight: var(--ui-font-weight-label);
-    padding: 0.125em 0.75em;
-
-    &[hidden] {
       display: none;
     }
   }

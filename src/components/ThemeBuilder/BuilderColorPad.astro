@@ -1,0 +1,90 @@
+---
+import { Field } from "opui-css/astro"
+---
+
+<color-pad class="color-pad">
+  <div
+    aria-label="Hue and lightness"
+    aria-valuemax="360"
+    aria-valuemin="0"
+    aria-valuenow="250"
+    class="color-pad-area"
+    data-pad-area
+    role="slider"
+    tabindex="0"
+  >
+    <canvas aria-hidden="true" class="color-pad-canvas"></canvas>
+    <span aria-hidden="true" class="color-pad-thumb"></span>
+  </div>
+  <Field for="builder-vividness" label="Vividness" size="small">
+    <input
+      data-pad-vividness
+      id="builder-vividness"
+      max="100"
+      min="0"
+      name="builder-vividness"
+      type="range"
+      value="100"
+    />
+  </Field>
+</color-pad>
+
+<style>
+  .color-pad {
+    --pad-color: transparent;
+    --pad-x: 50%;
+    --pad-y: 50%;
+
+    display: grid;
+    gap: var(--size-2);
+  }
+
+  .color-pad-area {
+    block-size: clamp(7rem, 22dvb, 10rem);
+    border-radius: var(--ui-radius);
+    cursor: crosshair;
+    forced-color-adjust: none;
+    position: relative;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+
+    &:focus-visible {
+      outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
+        var(--ui-focus-ring-color);
+      outline-offset: var(--ui-focus-ring-offset);
+    }
+  }
+
+  .color-pad-canvas {
+    block-size: 100%;
+    border-radius: inherit;
+    display: block;
+    inline-size: 100%;
+  }
+
+  .color-pad-thumb {
+    background-color: var(--pad-color);
+    block-size: 2rem;
+    border: 3px solid oklch(1 0 0);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px oklch(0 0 0 / 35%),
+      0 2px 8px oklch(0 0 0 / 40%);
+    inline-size: 2rem;
+    inset-block-start: var(--pad-y);
+    inset-inline-start: var(--pad-x);
+    pointer-events: none;
+    position: absolute;
+    transition: scale 0.15s ease-out;
+    translate: -50% -50%;
+
+    .is-picking & {
+      scale: 1.5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+</style>

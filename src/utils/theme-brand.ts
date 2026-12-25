@@ -55,6 +55,26 @@ export const pageColors: SchemeColors = (colors) => {
   return colors.map((_, index) => ({ dark: dark[index], light: light[index] }))
 }
 
+export const holdColors = (colorsOf: SchemeColors) => {
+  const held = new Map<string, ReturnType<SchemeColors>[number]>()
+  let holding = false
+  return {
+    hold: (on: boolean) => {
+      holding = on
+      if (!on) held.clear()
+    },
+    resolve: ((colors) => {
+      if (!holding) return colorsOf(colors)
+      const missing = colors.filter((color) => !held.has(color))
+      if (missing.length > 0) {
+        const found = colorsOf(missing)
+        missing.forEach((color, index) => held.set(color, found[index]))
+      }
+      return colors.map((color) => held.get(color)!)
+    }) satisfies SchemeColors as SchemeColors,
+  }
+}
+
 const fitBrand = (color: string, behind: string) => {
   const surface = parseSrgb(behind)
   const oklch = colorToOklch(color)

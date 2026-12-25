@@ -1472,3 +1472,41 @@ test.describe(() => {
     })
   }
 })
+
+for (const name of ["badge", "button", "card"]) {
+  test(`a change to one element of the ${name} page never restyles the whole page`, async ({
+    browser,
+    browserName,
+    page,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "only Chromium traces count the restyled elements",
+    )
+    await page.goto(`/html/components/${name}/`)
+    await page.evaluate(() => document.fonts.ready)
+    await browser.startTracing(page, { categories: ["devtools.timeline"] })
+    const total = await page.evaluate(() => {
+      const button = document.querySelector("main .ui-button")!
+      const paragraph = document.querySelector("main p")!
+      const flush = () => document.body.offsetHeight
+      flush()
+      paragraph.classList.add("restyled")
+      flush()
+      const child = document.createElement("span")
+      button.append(child)
+      flush()
+      child.remove()
+      flush()
+      return document.querySelectorAll("*").length
+    })
+    const trace: {
+      traceEvents: { args: { elementCount?: number }; name: string }[]
+    } = JSON.parse((await browser.stopTracing()).toString())
+    const restyled = trace.traceEvents
+      .filter((event) => event.name === "UpdateLayoutTree")
+      .reduce((sum, event) => sum + (event.args.elementCount ?? 0), 0)
+    expect(restyled).toBeGreaterThan(0)
+    expect(restyled).toBeLessThan(total)
+  })
+}

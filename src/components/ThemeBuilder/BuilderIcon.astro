@@ -1,0 +1,18 @@
+---
+import { BUILDER_ICONS, type BuilderIconName } from "../../utils/builder-icons"
+
+type Props = { class?: string; name: BuilderIconName }
+
+const { class: className, name } = Astro.props
+---
+
+<svg
+  aria-hidden="true"
+  class={className}
+  height="24"
+  viewBox="0 0 24 24"
+  width="24"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <path d={BUILDER_ICONS[name]} fill="currentColor"></path>
+</svg>

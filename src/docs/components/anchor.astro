@@ -108,7 +108,7 @@ export const keywords = [
 
   <Fragment slot="anatomy">
     <Anatomy>
-      <UIAnchor positionArea="start center">
+      <UIAnchor class="anchor-anatomy" positionArea="start center">
         <UIButton variant="outlined">Anchor</UIButton>
         <UIAnchorContent>
           <UICard variant="tonal">
@@ -119,3 +119,15 @@ export const keywords = [
     </Anatomy>
   </Fragment>
 </Component>
+
+<style is:global>
+  .anchor-anatomy {
+    display: grid;
+    justify-items: center;
+
+    > .ui-floating {
+      order: -1;
+      position: static;
+    }
+  }
+</style>

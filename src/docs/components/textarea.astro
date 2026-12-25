@@ -2,9 +2,15 @@
 import Component from "../../layouts/Component.astro"
 import DocLink from "../../components/DocLink.astro"
 import Usage from "./partials/Usage.astro"
+import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
 
 import TextareaBuild from "../../components/UnderTheHood/TextareaBuild.astro"
+import {
+  CharacterCount as UICharacterCount,
+  Field as UIField,
+} from "opui-css/astro"
+import fieldApi from "../../component-api/field/api"
 
 export const description =
   "A multi-line text input in a Field that grows with its text, with a character count."
@@ -14,6 +20,7 @@ export const keywords = ["multiline", "text area"]
 
 <Component
   description={description}
+  heroAnatomy
   changelogPaths={[
     { path: "packages/opui/css/components/field.css", type: "css" },
     { path: "packages/opui/css/components/text-field.css", type: "css" },
@@ -23,6 +30,32 @@ export const keywords = ["multiline", "text area"]
   <Fragment slot="preamble">
     Text over several lines, like a comment. For a single line, use a
     <DocLink href="/components/text-field">Text field</DocLink>.
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy
+      api={fieldApi}
+      omit={[
+        ".ui-start-text",
+        ".ui-field-container > .ui-top",
+        ".ui-field-container > .ui-start",
+        ".ui-field-container > .ui-end",
+        ".ui-field-container > .ui-bottom",
+      ]}
+      zoom={1.25}
+    >
+      <UIField for="textarea-anatomy" label="Bio" style="inline-size: 18rem">
+        <textarea
+          aria-describedby="textarea-anatomy-end-text"
+          id="textarea-anatomy"
+          maxlength="160"
+        >Plays bass. Tunes down.</textarea>
+        <Fragment slot="end-text">
+          Shown on your profile.
+          <UICharacterCount />
+        </Fragment>
+      </UIField>
+    </Anatomy>
   </Fragment>
 
   <Usage slot="usage">

@@ -3,8 +3,21 @@ import Component from "../../layouts/Component.astro"
 import DocLink from "../../components/DocLink.astro"
 import KeyboardSupport from "./partials/KeyboardSupport.astro"
 import Usage from "./partials/Usage.astro"
+import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
 import Conditional from "../../components/Conditional.astro"
+import { Combobox as UICombobox, Field as UIField } from "opui-css/astro"
+import comboboxApi from "../../component-api/combobox/api"
+import fieldApi from "../../component-api/field/api"
+
+const comboboxFieldApi = {
+  ...fieldApi,
+  parts: fieldApi.parts.map((part) =>
+    part.selector === ".ui-field-container"
+      ? { ...part, anchorName: "--ui-combobox" }
+      : part,
+  ),
+}
 
 export const description =
   "A text input in a Field with a list of suggestions that narrows as you type, for a value like a name from a long list."
@@ -12,12 +25,42 @@ export const description =
 export const keywords = ["autocomplete", "autosuggest", "search", "typeahead"]
 ---
 
-<Component description={description}>
+<Component description={description} heroAnatomy>
   <Fragment slot="preamble">
     <p>
       Free text with suggestions that narrow as you type. For a fixed list, use
       a <DocLink href="/components/select">Select</DocLink>.
     </p>
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy
+      api={[comboboxFieldApi, comboboxApi]}
+      omit={[
+        ".ui-start-text",
+        ".ui-field-container > .ui-top",
+        ".ui-field-container > .ui-start",
+        ".ui-field-container > .ui-end",
+        ".ui-field-container > .ui-bottom",
+        ".ui-end-text",
+        "opui-combobox",
+        "opui-combobox > datalist",
+      ]}
+      zoom={1.25}
+    >
+      <UIField
+        class="combobox-anatomy"
+        for="combobox-anatomy"
+        label="Bassist"
+        style="inline-size: 16rem"
+      >
+        <input id="combobox-anatomy" list="combobox-anatomy-list" value="in" />
+        <UICombobox
+          for="combobox-anatomy"
+          items={["Kinga Headstock", "Mohini Hertz"]}
+        />
+      </UIField>
+    </Anatomy>
   </Fragment>
 
   <Usage slot="usage">
@@ -113,3 +156,30 @@ export const keywords = ["autocomplete", "autosuggest", "search", "typeahead"]
     <KeyboardSupport />
   </Fragment>
 </Component>
+
+<style is:global>
+  .combobox-anatomy {
+    padding-block-end: 6.5rem;
+
+    .ui-field-container opui-combobox {
+      display: block;
+      inline-size: 100%;
+      inset: calc(100% + var(--ui-space-1)) auto auto 0;
+      position: absolute;
+
+      > .ui-list {
+        display: block;
+        inline-size: 100%;
+        margin: 0;
+        opacity: 1;
+        position: static;
+        scale: none;
+        transition: none;
+      }
+    }
+  }
+
+  .combobox-anatomy .ui-field-container {
+    position: relative;
+  }
+</style>

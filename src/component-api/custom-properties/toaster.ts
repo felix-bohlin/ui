@@ -18,7 +18,7 @@ export default {
   },
   "--_border-color": {
     description:
-      "The edge of a toast, `--ui-border-color-raised`, then `--ui-toast-bg-color`, when a theme sets `--ui-toast-bg-color`, otherwise the callout's. `callout.css` declares it.",
+      "The edge of a toast, the severity's `--ui-palette-accent` or `--ui-field-border-color` without one. When a theme sets `--ui-border-color-raised` it's the callout's, and when it sets `--ui-toast-bg-color` it's `--ui-border-color-raised`, then `--ui-toast-bg-color`. `callout.css` declares it.",
     kind: "output",
   },
   "--_duration": {

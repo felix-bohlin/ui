@@ -167,6 +167,20 @@ export const moodRemix = (mood: Mood, tokens: ThemeTokens): Remix => ({
   ],
 })
 
+export const fontRemix = ({
+  body,
+  heading,
+}: {
+  body: string
+  heading: string
+}): RemixPart[] => [
+  { control: "font-body", tokens: optionTokens("font-body", body) },
+  {
+    control: "font-heading",
+    tokens: optionTokens("font-heading", heading === body ? "body" : heading),
+  },
+]
+
 const pick = <T>(items: T[], random: () => number) =>
   items[Math.min(items.length - 1, Math.floor(random() * items.length))]
 

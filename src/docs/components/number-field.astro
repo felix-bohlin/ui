@@ -4,12 +4,15 @@ import DocLink from "../../components/DocLink.astro"
 import DefaultIcon from "./partials/DefaultIcon.astro"
 import KeyboardSupport from "./partials/KeyboardSupport.astro"
 import Usage from "./partials/Usage.astro"
+import Anatomy from "../../components/Anatomy.astro"
 import AutoExample from "../../components/AutoExample.astro"
 import Conditional from "../../components/Conditional.astro"
 import PropOrClass from "../../components/PropOrClass.astro"
 import ValidationNotes from "./partials/ValidationNotes.astro"
 
 import stepButtonApi from "../../component-api/step-button/api"
+import { Field as UIField, StepButton as UIStepButton } from "opui-css/astro"
+import fieldApi from "../../component-api/field/api"
 
 export const description =
   "A number input in a Field with step buttons that step the value down and up, for amounts like a quantity."
@@ -17,12 +20,52 @@ export const description =
 export const keywords = ["counter", "quantity", "spin button", "stepper"]
 ---
 
-<Component description={description}>
+<Component description={description} heroAnatomy>
   <Fragment slot="preamble">
     <p>
       A small amount stepped down and up, like a quantity. For a wide scale, use
       a <DocLink href="/components/range">Range</DocLink>.
     </p>
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy
+      api={[fieldApi, stepButtonApi]}
+      omit={[
+        ".ui-start-text",
+        ".ui-field-container > .ui-top",
+        ".ui-field-container > .ui-start",
+        ".ui-field-container > .ui-end",
+        ".ui-field-container > .ui-bottom",
+      ]}
+      zoom={1.25}
+    >
+      <UIField
+        autoFit
+        endText="Up to 10 per order."
+        for="number-field-anatomy"
+        label="Tickets"
+      >
+        <input
+          aria-describedby="number-field-anatomy-end-text"
+          id="number-field-anatomy"
+          max="10"
+          min="1"
+          type="number"
+          value="2"
+        />
+        <UIStepButton
+          command="--step-down"
+          for="number-field-anatomy"
+          slot="start"
+        />
+        <UIStepButton
+          command="--step-up"
+          for="number-field-anatomy"
+          slot="end"
+        />
+      </UIField>
+    </Anatomy>
   </Fragment>
 
   <Usage slot="usage">

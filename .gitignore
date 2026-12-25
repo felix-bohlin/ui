@@ -29,6 +29,9 @@ pnpm-debug.log*
 
 # test output
 dist-test/
+e2e-reports/
+e2e-shards/
+e2e-timings.json
 playwright-report/
 test-results/
 tests/unit/.samples/

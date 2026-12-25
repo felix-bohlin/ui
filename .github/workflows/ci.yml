@@ -17,6 +17,68 @@ jobs:
       contents: read
     uses: ./.github/workflows/reference.yml
 
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    permissions:
+      contents: read
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache/restore@v6
+        with:
+          key: e2e-timings-${{ github.run_id }}-${{ github.run_attempt }}
+          path: e2e-timings.json
+          restore-keys: e2e-timings-
+      - name: Split the e2e tests into shards
+        id: plan
+        run: |
+          pnpm exec playwright test --list --reporter=json --project=light --project=dark
+          node scripts/e2e-shards.mjs plan --list e2e-shards/list.json --out e2e-shards --shards 8 --timings e2e-timings.json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-shards/list.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: e2e-shards
+          path: e2e-shards/
+          retention-days: 7
+      - run: pnpm test:e2e:build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-test
+          path: dist-test/
+          retention-days: 1
+
+  build-production:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm astro build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-production
+          path: dist/
+          retention-days: 1
+
   check:
     runs-on: ubuntu-latest
     env:
@@ -81,19 +143,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: dist
-          path: dist/
-          retention-days: 1
-      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: pnpm astro build
-      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v7
-        with:
-          name: dist-production
-          path: dist/
-          retention-days: 1
       - if: ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != 'main')) && steps.head.outputs.latest == 'true'
         run: |
           if [ -z "$PR" ]; then
@@ -124,8 +173,8 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [apps, check, e2e, reference]
+    if: needs.newest.outputs.newest == 'true'
+    needs: newest
     concurrency:
       group: deploy-production
       cancel-in-progress: false
@@ -154,31 +203,44 @@ jobs:
     if: ${{ !cancelled() && needs.e2e-chromium.result != 'cancelled' }}
     needs: e2e-chromium
     runs-on: ubuntu-latest
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
     steps:
       - run: test "$RESULT" = success
         env:
           RESULT: ${{ needs.e2e-chromium.result }}
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: e2e-shards
+          path: e2e-shards
+      - uses: actions/download-artifact@v8
+        with:
+          path: e2e-reports
+          pattern: e2e-report-*
+      - name: Check that every test ran once and save the times
+        run: node scripts/e2e-shards.mjs check --list e2e-shards/list.json --reports e2e-reports --timings e2e-timings.json
+      - uses: actions/cache/save@v6
+        with:
+          key: e2e-timings-${{ github.run_id }}-${{ github.run_attempt }}
+          path: e2e-timings.json
 
   e2e-chromium:
-    name: e2e (${{ matrix.project }} ${{ matrix.shard }})
-    needs: check
+    name: e2e (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: build
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.63.0-noble
     concurrency:
-      group: e2e-${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format('fork-{0}', github.event.pull_request.number) || github.head_ref || github.ref_name }}-${{ matrix.project }}-${{ matrix.shard }}
+      group: e2e-${{ github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && format('fork-{0}', github.event.pull_request.number) || github.head_ref || github.ref_name }}-${{ matrix.shard }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - project: light
-            shard: 1/3
-          - project: light
-            shard: 2/3
-          - project: light
-            shard: 3/3
-          - project: dark
-            shard: 1/1
+        shard: ${{ fromJSON(needs.build.outputs.shards) }}
     steps:
       - run: |
           for attempt in 1 2 3; do
@@ -224,18 +286,28 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v8
         with:
-          name: dist
+          name: dist-test
           path: dist-test
-      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: e2e-shards
+          path: e2e-shards
+      - run: pnpm test:e2e --project=light --project=dark --test-list=e2e-shards/${{ matrix.shard }}.txt
         env:
           E2E_PREBUILT: "1"
           HOME: /root
       - if: ${{ !cancelled() }}
-        run: node scripts/e2e-summary.mjs test-results/report.json --title "e2e (${{ matrix.project }} ${{ matrix.shard }})" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node scripts/e2e-summary.mjs test-results/report.json --title "e2e (${{ matrix.shard }}/${{ strategy.job-total }})" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-${{ matrix.shard }}
+          overwrite: true
+          path: test-results/report.json
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-${{ matrix.project }}-${{ strategy.job-index }}
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
@@ -255,6 +327,28 @@ jobs:
       - run: node scripts/check-ratchets.mjs "$BASE"
       - if: ${{ !cancelled() }}
         run: node scripts/check-screenshot-authors.mjs "$BASE"
+
+  newest:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [apps, build-production, check, e2e, reference]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      newest: ${{ steps.newest.outputs.newest }}
+    steps:
+      - name: Find whether this is still the newest commit on main
+        id: newest
+        run: |
+          newest=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+          if [ "$newest" = "$GITHUB_SHA" ]; then
+            echo "newest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main has moved on from ${GITHUB_SHA::7} to ${newest::7}: the newer run deploys"
+          fi
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
 
   package-node:
     name: package on the lowest Node

@@ -12,6 +12,12 @@ const markdown = (html: string) =>
     },
   )
 
+test("parses without source positions, which take seconds on a long one-line page", () => {
+  const tree = parseHtml("<p>One</p>")
+  expect(JSON.stringify(tree)).toContain('"One"')
+  expect(JSON.stringify(tree)).not.toContain('"position"')
+})
+
 test("keeps the label of an icon with role img and drops other icons", async () => {
   expect(
     await markdown(

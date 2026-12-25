@@ -1,10 +1,11 @@
 // @ts-check
-import rehypeParse from "rehype-parse"
+import { fromParse5 } from "hast-util-from-parse5"
 import rehypeRemark from "rehype-remark"
 import remarkGfm from "remark-gfm"
 import remarkStringify from "remark-stringify"
 import { unified } from "unified"
 import { select, selectAll } from "hast-util-select"
+import { parse } from "parse5"
 
 /** @typedef {NonNullable<Parameters<typeof select>[1]>} Nodes */
 /** @typedef {NonNullable<ReturnType<typeof select>>} Element */
@@ -42,7 +43,6 @@ const REMOVE_SELECTORS = [
   "template",
 ]
 
-const parser = unified().use(rehypeParse)
 const toMarkdown = unified()
   .use(rehypeRemark)
   .use(remarkGfm)
@@ -301,7 +301,8 @@ const baselineFeatures = (data) => () =>
   ])
 
 /** @param {string} html */
-export const parseHtml = (html) => parser.parse(html)
+export const parseHtml = (html) =>
+  /** @type {Root} */ (fromParse5(parse(html, { scriptingEnabled: false })))
 
 /** @param {Root} tree */
 export function pageMeta(tree) {

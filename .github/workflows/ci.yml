@@ -292,7 +292,8 @@ jobs:
         with:
           name: e2e-shards
           path: e2e-shards
-      - run: pnpm test:e2e --project=light --project=dark --test-list=e2e-shards/${{ matrix.shard }}.txt
+      - id: e2e
+        run: pnpm test:e2e --project=light --project=dark --test-list=e2e-shards/${{ matrix.shard }}.txt
         env:
           E2E_PREBUILT: "1"
           HOME: /root
@@ -308,6 +309,25 @@ jobs:
         if: failure()
         with:
           name: playwright-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - if: failure() && steps.e2e.outcome == 'failure'
+        name: Record traces of the failed tests
+        id: traces
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          test -s test-results/.last-run.json
+          pnpm test:e2e --project=light --project=dark --last-failed --max-failures=20 --trace=on --reporter=html
+        env:
+          E2E_PREBUILT: "1"
+          HOME: /root
+      - uses: actions/upload-artifact@v7
+        if: failure() && steps.traces.outcome != 'skipped'
+        with:
+          name: playwright-traces-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/

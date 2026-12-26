@@ -91,10 +91,7 @@ const knownProblems = (name: string, slug: string) =>
 const unexpected = (problems: string[], name: string, slug: string) =>
   problems.filter(
     (problem) =>
-      !knownProblems(name, slug).some((known) => known.aspect === problem) &&
-      !expectations({ app: name, check: "apps-console" }).some((known) =>
-        problem.includes(String(known.aspect)),
-      ),
+      !knownProblems(name, slug).some((known) => known.aspect === problem),
   )
 
 const watch = async (page: Page) => {
@@ -263,40 +260,6 @@ for (const prefix of PREFIXES) {
     })
   }
 }
-
-const ANCHORS = expectations({ check: "apps-console" }).filter(({ aspect }) =>
-  String(aspect).includes("anchors-visible"),
-)
-
-test(`known: ${ANCHORS.map(({ reason }) => reason).join()}`, async ({
-  page,
-}, testInfo) => {
-  const app = appOf(testInfo.project.name)
-  expect(
-    ANCHORS,
-    "the anchors-visible entry in tests/expectations.ts",
-  ).toHaveLength(1)
-  test.skip(
-    !expectations({ app: app.name, check: "apps-console" }).some((entry) =>
-      ANCHORS.includes(entry),
-    ),
-    `${app.name} bundles the CSS`,
-  )
-  const messages: string[] = []
-  page.on("console", (message) => messages.push(message.text()))
-  await offline(page)
-  await open(page, app, "/button")
-  const takesSingular = await page.evaluate(() =>
-    CSS.supports("position-visibility", "anchor-visible"),
-  )
-  await expect
-    .poll(() =>
-      messages.some((text) =>
-        ANCHORS.some(({ aspect }) => text.includes(String(aspect))),
-      ),
-    )
-    .toBe(takesSingular)
-})
 
 test("the CSS loads", async ({ page }, testInfo) => {
   const app = appOf(testInfo.project.name)

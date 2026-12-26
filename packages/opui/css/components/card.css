@@ -239,7 +239,7 @@
     }
 
     @media (hover: hover) {
-      &:has(.ui-card-link:hover):not(
+      &:has(.ui-card-link:hover:not(:disabled, [aria-disabled="true"])):not(
           :has(:is(.ui-accordion, .ui-card, .ui-dialog) .ui-card-link:hover)
         ) {
         --_border-color: var(--ui-text);
@@ -312,14 +312,36 @@
     color: inherit;
     text-decoration: none;
 
+    &:where(button:not(.ui-button)) {
+      background: none;
+      padding: 0;
+      text-align: start;
+    }
+
     &::after {
       content: "";
       inset: 0;
       position: absolute;
     }
 
+    &:is(:disabled, [aria-disabled="true"]) {
+      cursor: not-allowed;
+
+      @container style(--ui-control-disabled: fade) {
+        opacity: var(--ui-state-disabled-opacity);
+      }
+
+      @container not style(--ui-control-disabled: fade) {
+        color: var(--ui-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        color: GrayText;
+      }
+    }
+
     @media (hover: hover) {
-      &:hover {
+      &:hover:not(:disabled, [aria-disabled="true"]) {
         text-decoration: underline;
       }
     }

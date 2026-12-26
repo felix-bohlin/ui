@@ -4,7 +4,7 @@ export default {
   component: "Card",
   notes: {
     default:
-      "To make the whole card clickable, add `.ui-card-link` to one link in it. Other links and buttons stay clickable.",
+      "To make the whole card clickable, add `.ui-card-link` to one link or button in it. Other links and buttons stay clickable.",
   },
   options: [
     {

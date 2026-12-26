@@ -26,6 +26,17 @@ describe("the layout", () => {
     expect(render(laid)).toBe(render(unmarked(template)))
   })
 
+  test("a long line with no template tag breaks inside an end tag that hugs the next tag", () => {
+    const first = `<b>${"x".repeat(50)}</b>`
+    const second = `<i>${"y".repeat(50)}</i>`
+    expect(layout(`  ${glue(first, second, 1)}`)).toBe(
+      `  <b>${"x".repeat(50)}</b\n  >${second}`,
+    )
+    expect(layout(`  ${glue("<b>x</b>", "<i>y</i>", 1)}`)).toBe(
+      "  <b>x</b><i>y</i>",
+    )
+  })
+
   test("text that ends in }} never takes a break after it", () => {
     const template = `  <p>${glue("x}}".repeat(40), "y".repeat(40), 2)}</p>`
     expect(String(layout(template))).toBe(template)

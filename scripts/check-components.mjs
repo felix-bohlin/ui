@@ -365,12 +365,6 @@ export const checkClient = (source) =>
     "context, state, effects, event handlers or an element script",
   )
 
-export const checkTextSlotSpace = (source) =>
-  [...source.matchAll(/^\s*\{(\w+)\}\n\s*<slot name="([\w-]+)"/gm)].map(
-    ([, local, slot]) =>
-      `joins {${local}} and <slot name="${slot}" /> with a line break, which compressHTML "jsx", the Astro 7 default, drops: end the line with {${local}}{" "}`,
-  )
-
 export const checkIndexSignature = (source) =>
   /^\s*\[key: string\]:/m.test(source)
     ? ["uses an index signature; declare the props explicitly"]
@@ -1438,7 +1432,6 @@ const folderProblems = async (files, models) => {
       if (extname(file) === ".ts") reportAll(path, checkIndexSignature(source))
       if (file.endsWith(".astro")) {
         reportAll(path, await checkAstroClassLists(source))
-        reportAll(path, checkTextSlotSpace(source))
       }
       for (const [extension, pattern, label] of CLASS_LISTS) {
         if (!file.endsWith(extension)) continue

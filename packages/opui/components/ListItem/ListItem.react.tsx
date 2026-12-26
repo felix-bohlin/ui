@@ -93,7 +93,7 @@ export default function ListItem<
         </Tag>
       ) : (
         <>
-          {filled(start) && <div className="ui-start">{start}</div>}
+          {filled(start) && <div className="ui-start">{start}</div>}{" "}
           {hasLabel || hasDescription ? (
             <div className="ui-text">
               {hasLabel && <p>{label}</p>}
@@ -102,8 +102,8 @@ export default function ListItem<
             </div>
           ) : (
             children
-          )}
-          {filled(end) && <div className="ui-end">{end}</div>}
+          )}{" "}
+          {filled(end) && <div className="ui-end">{end}</div>}{" "}
           {filled(iconChecked) && (
             <span aria-hidden="true" className="ui-icon-checked">
               {iconChecked}

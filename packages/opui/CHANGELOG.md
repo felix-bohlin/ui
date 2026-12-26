@@ -552,6 +552,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `Avatar`, `Button`, `Checkbox`, `Chip`, `ControlGroup`, `Dialog`, `Drawer`, `Fieldset`, `List`, `Radio`, `Switch`, `Tabs` and `ToggleGroup` keep the attributes they set, such as `aria-labelledby`, `role` and `type`, when a caller passes the same attribute as `undefined` or `null`, as a wrapper that forwards its props does. This holds for every component in React, Svelte and Vue, and in Astro for the components that render a dynamic tag or a custom element.
 - `Badge`, `Tabs` and `Tooltip` transitions respect `--ui-motion` (`prefers-reduced-motion`, `.ui-motion-off`).
 - `Badge` and `Tooltip` in Vue drop an attribute you stop passing, also the last one: Vue only compared their `class` with the `Anchor` they render once no attribute was left, and kept the old attributes on it.
+- `Badge`, `ListItem`, `Switch` and `ToggleButton` in Astro write the spaces between their parts out, so their HTML has the same ones with every `compressHTML` setting and in every framework, where `"jsx"`, the Astro 7 default, dropped them. They sit in flex and grid containers, so the layout stays the same.
 - `Badge` indicators mirror in RTL.
 - `Badge` dots sit in every corner, not only the default one.
 - `Badge` and `Anchor` no longer write the unused `--_anchor-inset`, and aligned badges no longer write `--ui-anchor-position-area`.

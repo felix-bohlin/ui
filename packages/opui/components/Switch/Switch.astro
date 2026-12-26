@@ -45,13 +45,13 @@ const labelSlot = Astro.slots.has("default")
     aria-hidden="true"
   >
     <slot name="icon-unchecked" />
-  </span>}
+  </span>}{" "}
   {Astro.slots.has("icon-checked") && <span
     class="ui-icon-checked"
     aria-hidden="true"
   >
     <slot name="icon-checked" />
-  </span>}
+  </span>}{" "}
   <SwitchInput {...rest} aria-invalid={error ? "true" : ariaInvalid} />
   {(label || labelSlot) && <span
     class:list={[hideLabel ? "ui-sr-only" : "ui-label"]}

@@ -11,10 +11,8 @@
       id: props.id
     },
     opui.defined(rest)
-  ) | opuiAttributes("opui-copy") }}>
-    {{- caller() if caller }}
-    <span class="ui-sr-only" role="status"></span>
-    <span aria-hidden="true" class="ui-floating" popover></span>
-  </opui-copy>
+  ) | opuiAttributes("opui-copy") }}>{{ caller() if caller -}}
+    <span class="ui-sr-only" role="status"></span
+    ><span aria-hidden="true" class="ui-floating" popover></span></opui-copy>
 {%- endmacro %}
 {% set Copy = opui.macro("Copy", Copy) %}

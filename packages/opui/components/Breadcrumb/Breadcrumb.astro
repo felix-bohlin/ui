@@ -40,7 +40,7 @@ const tail = collapsing ? items?.slice(1) : undefined
           aria-hidden="true"
           class="ui-separator"
           ><slot name="separator"
-        /></span>}
+        /></span>}{" "}
         <ItemTag
           aria-current={(current ?? index === lastIndex) ? "page" : undefined}
           href={href}
@@ -53,7 +53,7 @@ const tail = collapsing ? items?.slice(1) : undefined
         aria-hidden="true"
         class="ui-separator"
         ><slot name="separator"
-      /></span>}
+      /></span>}{" "}
       <Button
         aria-label={menuLabel}
         command="toggle-popover"
@@ -61,7 +61,7 @@ const tail = collapsing ? items?.slice(1) : undefined
         round
         size="x-small"
         >…</Button
-      >
+      >{" "}
       <Menu id={menuId} items={collapsed} />
     </li>}
     {tail?.map(({ current, href, label }, index) => {
@@ -71,7 +71,7 @@ const tail = collapsing ? items?.slice(1) : undefined
           aria-hidden="true"
           class="ui-separator"
           ><slot name="separator"
-        /></span>}
+        /></span>}{" "}
         <TailTag
           aria-current={
             (current ?? index === lastIndex - 1) ? "page" : undefined

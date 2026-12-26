@@ -37,7 +37,7 @@ export default function Badge({
             <>
               {!dot && filled(indicator) && (
                 <span aria-hidden="true">{indicator}</span>
-              )}
+              )}{" "}
               {label && <span className="ui-sr-only">{label}</span>}
             </>
           ) : (

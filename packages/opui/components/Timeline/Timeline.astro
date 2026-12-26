@@ -17,5 +17,6 @@ const { class: className, items, size, tracked, ...rest } = Astro.props
   {items?.map(({ description, ...item }) => <TimelineItem {...item}>
     {description && <p>{description}</p>}
   </TimelineItem>)}
+  {" "}
   <slot />
 </ol>

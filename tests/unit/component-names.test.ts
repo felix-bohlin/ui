@@ -76,7 +76,7 @@ warnUnnamed("Sample", ${name.const}, ${name.rest})
 <ul class:list={["ui-sample", size && \`ui-\${size}\`, ${name.class}]} id={${name.ids}("root")} title={joined} data-tone={${name.function}("x")} aria-label={${name.read}?.label ?? ${name.const}} {...${name.rest}}>
   {items.map((${name.item}, ${name.index}) => (
     <li class:list={["ui-item", ${name.item}.id && "ui-x"]} id={${name.ids}("item")} title={\`\${${name.index}}\${${name.const}}\`}>
-      <${component} title={${name.item}.label || size}>{${name.item}.label}{${name.prop}}</${component}>
+      <${component} title={${name.item}.label || size}>{${name.item}.label}{${name.prop}}</${component}>{" "}
       {${name.item}.tags.map(({ note, id: ${name.key} }) => <b title={note}>{${name.key}}{${name.const}}</b>)}
     </li>
   ))}

@@ -16,7 +16,10 @@ if (DEV) warnMissingId("Copy", id)
     :failed-label="failedLabel"
     :id="id"
   >
-    <slot />{{ " " }}<span class="ui-sr-only" role="status" />{{ " "
-    }}<span aria-hidden="true" class="ui-floating" popover />
+    <slot /><span class="ui-sr-only" role="status" /><span
+      aria-hidden="true"
+      class="ui-floating"
+      popover
+    />
   </opui-copy>
 </template>

@@ -327,7 +327,9 @@ const LabelTag = label || labelSlot ? "span" : Fragment
 </div>
 ```
 
-`tests/unit/component-whitespace.test.ts` checks the whitespace around every slot in the `api.ts` files, and `tests/unit/component-formatting.test.ts` that a component renders the same from its source formatted at printWidth 40 and 200. `pnpm check-components` checks how a text prop and its slot are joined when both show (`checkTextSlotSpace`).
+`tests/unit/component-whitespace.test.ts` checks the whitespace around every slot in the `api.ts` files, and `tests/unit/component-formatting.test.ts` that a component renders the same from its source formatted at printWidth 40 and 200.
+
+Write the space between two inline siblings as `{" "}` at the end of the line. Whether Astro renders a bare line break there depends on the parent and on the project's `compressHTML`, so `pnpm build-components` refuses one (`--explain BC214`).
 
 ---
 

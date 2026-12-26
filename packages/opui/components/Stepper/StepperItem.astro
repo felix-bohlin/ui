@@ -38,7 +38,7 @@ const labelSlot = Astro.slots.has("label")
     aria-hidden="true"
     class="ui-icon-complete"
     ><slot name="icon-complete"
-  /></span>}
+  /></span>}{" "}
   {link ? (
     <Tag href={href}
       >{label}<Fragment set:html={labelSlot} />{stateLabel && <span
@@ -53,7 +53,7 @@ const labelSlot = Astro.slots.has("label")
         >{stateLabel}</span
       >}</Fragment
     >
-  )}
+  )}{" "}
   {(description || Astro.slots.has("description")) && <span
     class="ui-description"
   >

@@ -177,7 +177,7 @@ describe("the ports of a sample", () => {
 
   test("Vue writes a constant as a plain const, hyphenates the props it passes a component and self-closes an empty element", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport Anchor from "../Anchor/Anchor.astro"\nimport Badge from "../Badge/Badge.astro"\nimport { createId } from "../id"\n\nconst { area, ...rest } = Astro.props\n\nconst idOf = createId(Astro.locals)\nconst menuId = idOf("sample-menu")\n---\n\n<div {...rest}>\n  <Anchor positionArea={area} id={menuId}><span class="ui-sample"></span></Anchor>\n  <Badge hideLabel label="New" />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport Anchor from "../Anchor/Anchor.astro"\nimport Badge from "../Badge/Badge.astro"\nimport { createId } from "../id"\n\nconst { area, ...rest } = Astro.props\n\nconst idOf = createId(Astro.locals)\nconst menuId = idOf("sample-menu")\n---\n\n<div {...rest}>\n  <Anchor positionArea={area} id={menuId}><span class="ui-sample"></span></Anchor>{" "}\n  <Badge hideLabel label="New" />\n</div>\n',
     )
     expect(ports.vue).toContain("const menuId = `sample-menu-${uid}`\n")
     expect(ports.vue).not.toContain("computed")
@@ -296,7 +296,7 @@ describe("the ports of a sample", () => {
   test("conditions, ternaries, a named slot and a text expression", async () => {
     const ports = await compile(
       astro(
-        '<th class:list={[{ "ui-numeric": numeric }, className]} data-sort={sortable ? "" : undefined} {...rest}>\n  {sortable ? (<button type="button"><slot /></button>) : (<slot />)}\n  {label && <span class="ui-label">{label}<slot name="end-text" /></span>}\n</th>',
+        '<th class:list={[{ "ui-numeric": numeric }, className]} data-sort={sortable ? "" : undefined} {...rest}>\n  {sortable ? (<button type="button"><slot /></button>) : (<slot />)}{" "}\n  {label && <span class="ui-label">{label}<slot name="end-text" /></span>}\n</th>',
       ).replace(
         "const { class: className, ...rest }",
         "const { class: className, label, numeric, sortable, ...rest }",
@@ -318,7 +318,7 @@ describe("the ports of a sample", () => {
 
   test("a slot with fallback content, an icon import and a nested component", async () => {
     const ports = await compile(
-      `---\nimport type { Props } from "./types.astro"\nimport Button from "../Button/Button.astro"\nimport { markerPath } from "./icons"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<summary class:list={[className]} {...rest}>\n  <slot />{" "}<slot name="marker"><svg aria-hidden="true"><path d={markerPath} /></svg></slot>\n  <Button round size="small">Close</Button>\n</summary>\n`,
+      `---\nimport type { Props } from "./types.astro"\nimport Button from "../Button/Button.astro"\nimport { markerPath } from "./icons"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<summary class:list={[className]} {...rest}>\n  <slot />{" "}<slot name="marker"><svg aria-hidden="true"><path d={markerPath} /></svg></slot>{" "}\n  <Button round size="small">Close</Button>\n</summary>\n`,
     )
     expect(ports["react.tsx"]).toBe(
       'import { cx } from "../cx"\nimport Button from "../Button/Button.react"\nimport { markerPath } from "./icons"\nimport type { Props } from "./types.react"\n\nexport default function Sample({\n  className,\n  children,\n  marker,\n  ...rest\n}: Props) {\n  return (\n    <summary className={cx([className])} {...rest}>\n      {children}{" "}\n      {marker === undefined ? (\n        <svg aria-hidden="true">\n          <path d={markerPath} />\n        </svg>\n      ) : (\n        marker\n      )}{" "}\n      <Button round size="small">\n        Close\n      </Button>\n    </summary>\n  )\n}\n',
@@ -468,7 +468,7 @@ describe("the ports of a sample", () => {
 
   test("a base id names its parts, and createId a generated id", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport { createId, createIds } from "../id"\n\nconst { class: className, id, label, ...rest } = Astro.props\n\nconst ids = createIds(Astro.locals, "sample", id)\nconst idOf = createId(Astro.locals)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <input aria-describedby={ids("hint")} id={ids()} />\n  <span id={ids("hint")}>{label}</span>\n  <span id={idOf("status")} role="status" />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport { createId, createIds } from "../id"\n\nconst { class: className, id, label, ...rest } = Astro.props\n\nconst ids = createIds(Astro.locals, "sample", id)\nconst idOf = createId(Astro.locals)\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <input aria-describedby={ids("hint")} id={ids()} />{" "}\n  <span id={ids("hint")}>{label}</span>{" "}\n  <span id={idOf("status")} role="status" />\n</div>\n',
     )
     expect(ports["react.tsx"]).toContain(
       "  const uid = useId()\n  const base = id || `sample-${uid}`\n",
@@ -544,12 +544,12 @@ describe("the ports of a sample", () => {
   test.each([
     [
       "a rule on its own class gives it another display in some context",
-      '<label class:list={["ui-toggle-button", className]} {...rest}>\n  <input type="checkbox" />\n  <slot />\n</label>',
+      '<label class:list={["ui-toggle-button", className]} {...rest}>\n  <input type="checkbox" />{" "}\n  <slot />\n</label>',
       '<input type="checkbox" /> {children}',
     ],
     [
       "a neighbour can be display: contents",
-      '<label class:list={["ui-field", className]} {...rest}>\n  <span class="ui-copy"><slot /></span>\n  <slot name="end" />\n</label>',
+      '<label class:list={["ui-field", className]} {...rest}>\n  <span class="ui-copy"><slot /></span>{" "}\n  <slot name="end" />\n</label>',
       '<span className="ui-copy">{children}</span> {end}',
     ],
     [
@@ -561,9 +561,58 @@ describe("the ports of a sample", () => {
     expect((await layoutSample(body))["react.tsx"]).toContain(kept)
   })
 
+  test.each([
+    [
+      "a line break in an element",
+      "<p {...rest}>\n  {label && <b>{label}</b>}\n  <slot />\n</p>",
+    ],
+    [
+      "a line break in a conditional fragment",
+      '<p {...rest}>\n  {label ? <><b>{label}</b>\n  <slot /></> : <slot name="end" />}\n</p>',
+    ],
+    [
+      "a line break next to a text",
+      "<p {...rest}>\n  Total\n  <b>{label}</b>\n</p>",
+    ],
+    [
+      "a space after an expression in a component",
+      "<div {...rest}>\n  <Tag>{label} <b>{value}</b></Tag>\n</div>",
+    ],
+  ])("%s between two inline siblings is refused", async (_, body) => {
+    await expect(
+      compile(
+        `---\nimport type { Props } from "./types.astro"\n\nconst { href, label, value, ...rest } = Astro.props\nconst Tag = href ? "a" : "span"\n---\n\n${body}\n`,
+      ),
+    ).rejects.toMatchObject({ code: "BC214" })
+  })
+
+  test.each([
+    [
+      "next to a block",
+      "<div {...rest}>\n  <p>{label}</p>\n  <slot />\n</div>",
+    ],
+    [
+      "in a grid container",
+      '<label class="ui-field" {...rest}>\n  {label && <span>{label}</span>}\n  <input type="range" />\n</label>',
+    ],
+    [
+      'after or before a {" "}',
+      '<p {...rest}>\n  <b>{label}</b>{" "}\n  <i>{value}</i>\n  {" "}\n  <slot />\n</p>',
+    ],
+    [
+      "as a plain space after an element in a component",
+      "<div {...rest}>\n  <Tag><b>{label}</b> {value}</Tag>\n</div>",
+    ],
+  ])("whitespace %s compiles", async (_, body) => {
+    const ports = await compile(
+      `---\nimport type { Props } from "./types.astro"\n\nconst { href, label, value, ...rest } = Astro.props\nconst Tag = href ? "a" : "span"\n---\n\n${body}\n`,
+    )
+    expect(ports["react.tsx"]).toContain("export default function Sample")
+  })
+
   test("Svelte and Vue put the content of an element or block on its own lines, and Svelte renders a guarded snippet without ?.", async () => {
     const ports = await layoutSample(
-      '<p class:list={["ui-sample", className]} {...rest}>\n  {Astro.slots.has("end") && <span class="ui-end"><slot name="end" /></span>}\n  {label && <b><slot name="start" /></b>}\n</p>',
+      '<p class:list={["ui-sample", className]} {...rest}>\n  {Astro.slots.has("end") && <span class="ui-end"><slot name="end" /></span>}{" "}\n  {label && <b><slot name="start" /></b>}\n</p>',
     )
     expect(ports.svelte).toContain(
       '  {#if end}\n    <span class="ui-end">\n      {@render end()}\n    </span>\n  {/if}\n  {#if label}\n    <b>\n      {@render start?.()}\n    </b>\n  {/if}\n',
@@ -616,24 +665,14 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("a text prop and its slot on their own lines keep the line break as a space in Vue, and React, Solid and Svelte, which merge them, write none", async () => {
+  test('a text prop and its slot joined by {" "} keep the space in Vue, and React, Solid and Svelte, which merge them, write none', async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>\n    {label}\n    <slot name="label" />\n  </b>\n</p>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>\n    {label}{" "}\n    <slot name="label" />\n  </b>\n</p>\n',
     )
     expect(ports.vue).toContain('{{ label }}{{ " " }}<slot name="label" />')
     expect(ports["react.tsx"]).toContain("<b>{label}</b>")
     expect(ports["solid.tsx"]).toContain("<b>{props.label}</b>")
     expect(ports.svelte).toContain("<b>\n    {@render content(label)}\n  </b>")
-  })
-
-  test('a text prop and its slot joined by {" "}, which keeps the space under compressHTML "jsx", compile as on their own lines', async () => {
-    const lines = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>\n    {label}\n    <slot name="label" />\n  </b>\n</p>\n',
-    )
-    const spaced = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>\n    {label}{" "}\n    <slot name="label" />\n  </b>\n</p>\n',
-    )
-    expect(spaced).toEqual(lines)
     const kept = await compile(
       '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<p class:list={["ui-sample", className]} {...rest}>\n  <b>{label}{" "}<slot name="end" /></b>\n</p>\n',
     )
@@ -683,7 +722,7 @@ describe("the ports of a sample", () => {
 
   test("a side-effect script and a custom element", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<opui-sample class:list={["ui-sample", className]} data-label={label} {...rest}>\n  <slot />\n  <span class="ui-sr-only" role="status"></span>\n</opui-sample>\n\n<script>\n  import "../../elements/sample.js"\n</script>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n---\n\n<opui-sample class:list={["ui-sample", className]} data-label={label} {...rest}>\n  <slot />{" "}\n  <span class="ui-sr-only" role="status"></span>\n</opui-sample>\n\n<script>\n  import "../../elements/sample.js"\n</script>\n',
     )
     expect(ports["react.tsx"]).toBe(
       '"use client"\n\nimport "../../elements/sample.js"\nimport { defined } from "../attrs"\nimport { cx } from "../cx"\nimport type { Props } from "./types.react"\n\nexport default function Sample({ className, label, children, ...rest }: Props) {\n  return (\n    <opui-sample\n      className={cx(["ui-sample", className])}\n      data-label={label}\n      {...defined(rest)}\n    >\n      {children} <span className="ui-sr-only" role="status" />\n    </opui-sample>\n  )\n}\n',
@@ -891,7 +930,7 @@ describe("the ports of a sample", () => {
 
   test("a class that is always one name skips cx in React", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport { cx } from "../cx"\n\nconst { class: className, hideLabel, mark, ...rest } = Astro.props\n---\n\n<label class:list={["ui-sample", className]} {...rest}>\n  <span class={cx([hideLabel ? "ui-sr-only" : "ui-label"])}>Name</span>\n  <span class={cx([`ui-${mark}`])}>Mark</span>\n  <span class={cx([hideLabel && "ui-sr-only"])}>Hint</span>\n  <span class={cx([hideLabel ? ["ui-sr-only"] : "ui-label"])}>Note</span>\n</label>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport { cx } from "../cx"\n\nconst { class: className, hideLabel, mark, ...rest } = Astro.props\n---\n\n<label class:list={["ui-sample", className]} {...rest}>\n  <span class={cx([hideLabel ? "ui-sr-only" : "ui-label"])}>Name</span>{" "}\n  <span class={cx([`ui-${mark}`])}>Mark</span>{" "}\n  <span class={cx([hideLabel && "ui-sr-only"])}>Hint</span>{" "}\n  <span class={cx([hideLabel ? ["ui-sr-only"] : "ui-label"])}>Note</span>\n</label>\n',
     )
     const react = ports["react.tsx"]
     expect(react).toContain(
@@ -1094,7 +1133,7 @@ describe("the ports of a sample", () => {
 
   test("Solid reads a default only for undefined and tests an accessor with && where the content only prints it", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, size = "medium", ...rest } = Astro.props\n\nconst caption = label?.trim()\n---\n\n<div class:list={["ui-sample", size !== "medium" && `ui-${size}`, className]} {...rest}>\n  {caption && <span class="ui-caption">{caption}</span>}\n  <slot />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, size = "medium", ...rest } = Astro.props\n\nconst caption = label?.trim()\n---\n\n<div class:list={["ui-sample", size !== "medium" && `ui-${size}`, className]} {...rest}>\n  {caption && <span class="ui-caption">{caption}</span>}{" "}\n  <slot />\n</div>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { omit } from "solid-js"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "label", "size", "children")\n  const size = () => (props.size === undefined ? "medium" : props.size)\n  const caption = () => props.label?.trim()\n\n  return (\n    <div\n      class={["ui-sample", size() !== "medium" && `ui-${size()}`, props.class]}\n      {...rest}\n    >\n      {caption() && <span class="ui-caption">{caption()}</span>}{" "}\n      {props.children}\n    </div>\n  )\n}\n',
@@ -1164,7 +1203,7 @@ describe("the ports of a sample", () => {
 
   test("Solid reads a ternary, &&, || or ?? in a component's prop through an accessor named after the attribute, since each read of the compiled prop takes a hydration id", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport Button from "../Button/Button.astro"\n\nconst buttonTitle = "Close"\nconst { class: className, items, label, ...rest } = Astro.props\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Button title={label ? "Labelled" : rest.title}>Close</Button>\n  {items.map((item) => <Button title={item && label}>{item}</Button>)}\n  <p title={label ? buttonTitle : undefined} />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport Button from "../Button/Button.astro"\n\nconst buttonTitle = "Close"\nconst { class: className, items, label, ...rest } = Astro.props\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Button title={label ? "Labelled" : rest.title}>Close</Button>{" "}\n  {items.map((item) => <Button title={item && label}>{item}</Button>)}\n  <p title={label ? buttonTitle : undefined} />\n</div>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { For, omit } from "solid-js"\nimport Button from "../Button/Button.solid"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "items", "label")\n  const buttonTitle = "Close"\n  const title = () => (props.label ? "Labelled" : rest.title)\n\n  return (\n    <div class={["ui-sample", props.class]} {...rest}>\n      <Button title={title()}>Close</Button>{" "}\n      <For each={props.items} keyed={false}>\n        {(item) => {\n          const itemTitle = () => item() && props.label\n          return <Button title={itemTitle()}>{item()}</Button>\n        }}\n      </For>\n      <p title={props.label ? buttonTitle : undefined} />\n    </div>\n  )\n}\n',
@@ -1179,7 +1218,7 @@ describe("the ports of a sample", () => {
 
   test("Solid lists with For, reads the index as a number and builds a slot once per item, since a node has one parent", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, items, ...rest } = Astro.props\n---\n\n<ul class:list={["ui-sample", className]} {...rest}>\n  {items.map((item, index) => (\n    <li value={index + 1}>\n      {item}\n      {Astro.slots.has("icon") && <span class="ui-icon"><slot name="icon" /></span>}\n      <slot name="end" />\n    </li>\n  ))}\n</ul>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, items, ...rest } = Astro.props\n---\n\n<ul class:list={["ui-sample", className]} {...rest}>\n  {items.map((item, index) => (\n    <li value={index + 1}>\n      {item}{" "}\n      {Astro.slots.has("icon") && <span class="ui-icon"><slot name="icon" /></span>}{" "}\n      <slot name="end" />\n    </li>\n  ))}\n</ul>\n',
     )
     expect(ports["solid.tsx"]).toContain(
       'import { children, For, omit } from "solid-js"',
@@ -1297,7 +1336,7 @@ describe("the ports of a sample", () => {
     )
     expect(ports["svelte"]).not.toContain("base")
     const aliased = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { name, ...rest } = Astro.props\n\nconst groupName = name || "sample"\nconst inputName = groupName\n---\n\n<fieldset {...rest}>\n  <input name={inputName} />\n  <output name={groupName} />\n</fieldset>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { name, ...rest } = Astro.props\n\nconst groupName = name || "sample"\nconst inputName = groupName\n---\n\n<fieldset {...rest}>\n  <input name={inputName} />{" "}\n  <output name={groupName} />\n</fieldset>\n',
     )
     expect(aliased["solid.tsx"]).toContain("const inputName = groupName\n")
     expect(aliased["vue"]).toContain("const inputName = groupName\n")
@@ -1310,7 +1349,7 @@ describe("the ports of a sample", () => {
 
   test("Solid resolves the slots of a component that provides a context under the provider, and writes a getter inline when nothing else reads its accessor", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, ...rest } = Astro.props\n\nconst groupName = name || "sample"\nconst hasIcon = Astro.slots.has("icon")\nconst html = await sampleContext.provide(\n  { name: groupName, open: true },\n  () => Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", { "ui-icon": hasIcon }, className]} {...rest}>\n  {Astro.slots.has("icon") && <span class="ui-icon"><slot name="icon" /></span>}\n  <Fragment set:html={html} />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport { sampleContext } from "./context.astro"\n\nconst { class: className, name, ...rest } = Astro.props\n\nconst groupName = name || "sample"\nconst hasIcon = Astro.slots.has("icon")\nconst html = await sampleContext.provide(\n  { name: groupName, open: true },\n  () => Astro.slots.render("default"),\n)\n---\n\n<div class:list={["ui-sample", { "ui-icon": hasIcon }, className]} {...rest}>\n  {Astro.slots.has("icon") && <span class="ui-icon"><slot name="icon" /></span>}{" "}\n  <Fragment set:html={html} />\n</div>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { children, omit } from "solid-js"\nimport { filled } from "../attrs"\nimport { SampleContext } from "./context.solid"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "name", "children", "icon")\n  const content = () => {\n    const resolvedIcon = children(() => props.icon)\n    const hasIcon = () => filled(resolvedIcon())\n    return (\n      <div\n        class={["ui-sample", { "ui-icon": hasIcon() }, props.class]}\n        {...rest}\n      >\n        {filled(resolvedIcon()) && (\n          <span class="ui-icon">{resolvedIcon()}</span>\n        )}{" "}\n        {props.children}\n      </div>\n    )\n  }\n\n  return (\n    <SampleContext\n      value={{\n        get name() {\n          return props.name || "sample"\n        },\n        get open() {\n          return true\n        },\n      }}\n    >\n      {content()}\n    </SampleContext>\n  )\n}\n',
@@ -1319,7 +1358,7 @@ describe("the ports of a sample", () => {
 
   test("Solid narrows with Show only where the content takes the value as an argument or a tag", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport { tagAttrs } from "../tag"\n\nconst { class: className, href, label, ...rest } = Astro.props\n\nconst caption = label?.trim()\nconst Tag = href ? "a" : undefined\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  {caption && <span class="ui-caption">{caption}</span>}\n  {Tag ? <Tag {...tagAttrs(Tag, false, href)}><slot /></Tag> : <slot />}\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport { tagAttrs } from "../tag"\n\nconst { class: className, href, label, ...rest } = Astro.props\n\nconst caption = label?.trim()\nconst Tag = href ? "a" : undefined\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  {caption && <span class="ui-caption">{caption}</span>}{" "}\n  {Tag ? <Tag {...tagAttrs(Tag, false, href)}><slot /></Tag> : <slot />}\n</div>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { dynamic } from "@solidjs/web"\nimport { children, omit, Show } from "solid-js"\nimport { tagAttrs } from "../tag"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "href", "label", "children")\n  const resolvedChildren = children(() => props.children)\n  const caption = () => props.label?.trim()\n  const tag = () => (props.href ? "a" : undefined)\n  const Tag = dynamic(tag)\n\n  return (\n    <div class={["ui-sample", props.class]} {...rest}>\n      {caption() && <span class="ui-caption">{caption()}</span>}{" "}\n      <Show when={tag()} fallback={resolvedChildren()}>\n        {(shownTag) => (\n          <Tag {...tagAttrs(shownTag(), false, props.href)}>\n            {resolvedChildren()}\n          </Tag>\n        )}\n      </Show>\n    </div>\n  )\n}\n',
@@ -1328,7 +1367,7 @@ describe("the ports of a sample", () => {
 
   test("Solid writes a tag that is one string as the element, a class list of one entry as the entry, and keeps cx for an entry that can be false", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n\nconst Content = "selectedcontent"\n---\n\n<button class:list={[label ? "ui-labelled" : "ui-sample"]} {...rest}>\n  <Content set:html="" />\n  <span class:list={[className]} />\n  <i class:list={[label && "ui-label"]} />\n</button>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, label, ...rest } = Astro.props\n\nconst Content = "selectedcontent"\n---\n\n<button class:list={[label ? "ui-labelled" : "ui-sample"]} {...rest}>\n  <Content set:html="" />{" "}\n  <span class:list={[className]} />{" "}\n  <i class:list={[label && "ui-label"]} />\n</button>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { omit } from "solid-js"\nimport { cx } from "../cx"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "label")\n\n  return (\n    <button class={props.label ? "ui-labelled" : "ui-sample"} {...rest}>\n      <selectedcontent /> <span class={props.class} />{" "}\n      <i class={cx([props.label && "ui-label"])} />\n    </button>\n  )\n}\n',
@@ -1337,7 +1376,7 @@ describe("the ports of a sample", () => {
 
   test("every port writes a tag that is one string as the element, keeps its const where another expression reads it, guards a <selectedcontent> in React and writes it as a plain tag in Vue, which compiles it with isCustomElement", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n\nconst Content = "selectedcontent"\nconst Mark = "mark"\n---\n\n<button data-tag={Mark} {...rest}>\n  <Content set:html="" />\n  <Mark>New</Mark>\n</button>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n\nconst Content = "selectedcontent"\nconst Mark = "mark"\n---\n\n<button data-tag={Mark} {...rest}>\n  <Content set:html="" />{" "}\n  <Mark>New</Mark>\n</button>\n',
     )
     expect(ports["react.tsx"]).toBe(
       'import { defined } from "../attrs"\nimport type { Props } from "./types.react"\n\nexport default function Sample(rest: Props) {\n  const Mark = "mark"\n\n  return (\n    <button data-tag={Mark} {...defined(rest)}>\n      <selectedcontent\n        dangerouslySetInnerHTML={{ __html: "" }}\n        suppressHydrationWarning\n      />{" "}\n      <mark>New</mark>\n    </button>\n  )\n}\n',
@@ -1351,7 +1390,7 @@ describe("the ports of a sample", () => {
 
   test("Vue writes a tag it doesn't know as a dynamic component, unless isVueElementTag names it", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n---\n\n<div {...rest}>\n  <geolocation></geolocation>\n  <opui-sample></opui-sample>\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { ...rest } = Astro.props\n---\n\n<div {...rest}>\n  <geolocation></geolocation>{" "}\n  <opui-sample></opui-sample>\n</div>\n',
     )
     expect(ports.vue).toContain('<component is="geolocation" />')
     expect(ports.vue).toContain("<opui-sample />")
@@ -1371,7 +1410,7 @@ describe("the ports of a sample", () => {
 
   test("Solid hoists a condition only when it reads something reactive, names it after the attribute or the tag and the attribute, and hands props to a helper that reads the rest and props", async () => {
     const ports = await compile(
-      '---\nimport type { Props } from "./types.astro"\nimport Button from "../Button/Button.astro"\nimport { hasName, warnUnnamed } from "../dev"\n\nconst { class: className, items, label, ...rest } = Astro.props\n\nconst title = "Close"\nwarnUnnamed("Sample", hasName({ ...rest, label }, Astro.slots.has("default")))\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Button aria-invalid={label ? "true" : rest["aria-invalid"]} title={label ? title : undefined}>Close</Button>\n  {items.map((item) => {\n    const closes = !item\n    return <Button command={closes ? "hide-popover" : undefined} title={closes ? label : undefined}>{item}</Button>\n  })}\n  <slot />\n</div>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport Button from "../Button/Button.astro"\nimport { hasName, warnUnnamed } from "../dev"\n\nconst { class: className, items, label, ...rest } = Astro.props\n\nconst title = "Close"\nwarnUnnamed("Sample", hasName({ ...rest, label }, Astro.slots.has("default")))\n---\n\n<div class:list={["ui-sample", className]} {...rest}>\n  <Button aria-invalid={label ? "true" : rest["aria-invalid"]} title={label ? title : undefined}>Close</Button>{" "}\n  {items.map((item) => {\n    const closes = !item\n    return <Button command={closes ? "hide-popover" : undefined} title={closes ? label : undefined}>{item}</Button>\n  })}{" "}\n  <slot />\n</div>\n',
     )
     expect(ports["solid.tsx"]).toBe(
       '/** @jsxImportSource @solidjs/web */\nimport { children, For, omit, untrack } from "solid-js"\nimport { filled } from "../attrs"\nimport Button from "../Button/Button.solid"\nimport { DEV, hasName, warnUnnamed } from "../dev"\nimport type { Props } from "./types.solid"\n\nexport default function Sample(props: Props) {\n  const rest = omit(props, "class", "items", "label", "children")\n  const resolvedChildren = children(() => props.children)\n  const title = "Close"\n  if (DEV)\n    untrack(() => {\n      warnUnnamed("Sample", hasName(props, filled(resolvedChildren())))\n    })\n  const invalid = () => (props.label ? "true" : rest["aria-invalid"])\n  const buttonTitle = () => (props.label ? title : undefined)\n\n  return (\n    <div class={["ui-sample", props.class]} {...rest}>\n      <Button aria-invalid={invalid()} title={buttonTitle()}>\n        Close\n      </Button>{" "}\n      <For each={props.items} keyed={false}>\n        {(item) => {\n          const closes = () => !item()\n          const command = () => (closes() ? "hide-popover" : undefined)\n          const itemTitle = () => (closes() ? props.label : undefined)\n          return (\n            <Button command={command()} title={itemTitle()}>\n              {item()}\n            </Button>\n          )\n        }}\n      </For>{" "}\n      {resolvedChildren()}\n    </div>\n  )\n}\n',
@@ -1445,7 +1484,7 @@ describe("the ports of a sample", () => {
 
   test("a value read by radios that check themselves against it is a radio group in every framework", async () => {
     const { outputs } = await compilePorts(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, name, value, ...rest } = Astro.props\n\nconst stars = [1, 2]\nconst current = Number(value)\n---\n\n<fieldset class:list={["ui-sample", className]} {...rest}>\n  <input checked={current === 0} name={name} type="radio" value="0" />\n  {stars.map((star) => (\n    <input checked={current === star} name={name} type="radio" value={star} />\n  ))}\n</fieldset>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { class: className, name, value, ...rest } = Astro.props\n\nconst stars = [1, 2]\nconst current = Number(value)\n---\n\n<fieldset class:list={["ui-sample", className]} {...rest}>\n  <input checked={current === 0} name={name} type="radio" value="0" />{" "}\n  {stars.map((star) => (\n    <input checked={current === star} name={name} type="radio" value={star} />\n  ))}\n</fieldset>\n',
       sampleFile(),
       { api: modelApi("value", 'input[value="1"]') },
     )
@@ -1566,7 +1605,7 @@ describe("the ports of a sample", () => {
 
   test("React takes an element attribute by its React name, and Vue keeps a boolean one undefined until it is set", async () => {
     const { outputs } = await compilePorts(
-      '---\nimport type { Props } from "./types.astro"\n\nconst { autocomplete = "off", class: className, spellcheck, ...rest } = Astro.props\n---\n\n<span class:list={["ui-sample", className]}>\n  <input {...rest} autocomplete={autocomplete} spellcheck={spellcheck ?? "false"} />\n  <span popover></span>\n  <input disabled />\n</span>\n',
+      '---\nimport type { Props } from "./types.astro"\n\nconst { autocomplete = "off", class: className, spellcheck, ...rest } = Astro.props\n---\n\n<span class:list={["ui-sample", className]}>\n  <input {...rest} autocomplete={autocomplete} spellcheck={spellcheck ?? "false"} />{" "}\n  <span popover></span>{" "}\n  <input disabled />\n</span>\n',
       sampleFile(),
       {
         types: readTypes("Sample", {
@@ -1713,7 +1752,7 @@ describe("the ports of a sample", () => {
   test("a wrapper forwards its model to the component that holds it", async () => {
     await loadApis()
     const { outputs } = await compilePorts(
-      '---\nimport type { Props } from "./types.astro"\nimport RadioInput from "../Radio/RadioInput.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<label class:list={["ui-sample", className]}>\n  <RadioInput {...rest} />\n  <slot />\n</label>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport RadioInput from "../Radio/RadioInput.astro"\n\nconst { class: className, ...rest } = Astro.props\n---\n\n<label class:list={["ui-sample", className]}>\n  <RadioInput {...rest} />{" "}\n  <slot />\n</label>\n',
       sampleFile(),
       {
         api: inputApi("value", "input", [
@@ -1845,10 +1884,10 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("a newline between two inline children renders as a space in React and Vue", async () => {
+  test('{" "} between two inline children renders as a space in React and Vue', async () => {
     const { outputs } = await compilePorts(
       astro(
-        '<label class:list={["ui-sample", className]}>\n  <input type="checkbox" {...rest} />\n  <slot />\n</label>',
+        '<label class:list={["ui-sample", className]}>\n  <input type="checkbox" {...rest} />{" "}\n  <slot />\n</label>',
       ),
       sampleFile(),
     )
@@ -1863,10 +1902,10 @@ describe("the ports of a sample", () => {
     )
   })
 
-  test("text with a newline at its edge renders a space before or after an inline sibling in React", async () => {
+  test('{" "} at the edge of a text renders a space before or after an inline sibling in React', async () => {
     const { outputs } = await compilePorts(
       astro(
-        '<label class:list={["ui-sample", className]}>\n  Text\n  <input type="checkbox" {...rest} />\n  More\n</label>',
+        '<label class:list={["ui-sample", className]}>\n  Text{" "}\n  <input type="checkbox" {...rest} />{" "}\n  More\n</label>',
       ),
       sampleFile(),
     )
@@ -1885,7 +1924,7 @@ describe("the ports of a sample", () => {
     const compile = (className: string) =>
       compilePorts(
         astro(
-          `<label class:list={["ui-sample", className]} {...rest}>\n  <div class="${className}">a</div>\n  <span>b</span>\n</label>`,
+          `<label class:list={["ui-sample", className]} {...rest}>\n  <div class="${className}">a</div>{" "}\n  <span>b</span>\n</label>`,
         ),
         sampleFile(),
       )
@@ -1933,7 +1972,7 @@ describe("the ports of a sample", () => {
   test("an item with a checked model binds it when the group has no value, and in Vue reads a bound group's model and binds its own otherwise", async () => {
     await loadApis()
     const { outputs } = await compilePorts(
-      '---\nimport type { Props } from "./types.astro"\nimport { isSelected } from "../ToggleGroup/selection"\nimport { toggleGroupContext } from "../ToggleGroup/context.astro"\n\nconst { checked, class: className, type, value, ...rest } = Astro.props\n\nconst group = toggleGroupContext.get()\nconst finalType = group?.inputType === "radio" ? "radio" : (type ?? "checkbox")\nconst grouped = isSelected(group?.value, value)\n---\n\n<label class:list={["ui-sample", className]}>\n  <input checked={grouped ?? checked} data-off={!checked} type={finalType} value={value} {...rest} />\n  <slot />\n</label>\n',
+      '---\nimport type { Props } from "./types.astro"\nimport { isSelected } from "../ToggleGroup/selection"\nimport { toggleGroupContext } from "../ToggleGroup/context.astro"\n\nconst { checked, class: className, type, value, ...rest } = Astro.props\n\nconst group = toggleGroupContext.get()\nconst finalType = group?.inputType === "radio" ? "radio" : (type ?? "checkbox")\nconst grouped = isSelected(group?.value, value)\n---\n\n<label class:list={["ui-sample", className]}>\n  <input checked={grouped ?? checked} data-off={!checked} type={finalType} value={value} {...rest} />{" "}\n  <slot />\n</label>\n',
       sampleFile(),
       {
         api: {

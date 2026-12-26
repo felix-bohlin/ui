@@ -2,10 +2,12 @@ import { slotProp } from "../src/component-api/frameworks.ts"
 import { staticClasses, tagNamesOf } from "./component-analysis.ts"
 import type { SourceComponent } from "./component-reader.ts"
 import {
+  at,
   childLists,
   isBlank,
   PRESERVED_TAGS,
   staticAttribute,
+  unsupported,
 } from "./component-shared.ts"
 import type { TreeElement, TreeNode } from "./component-tree.ts"
 import {
@@ -15,7 +17,7 @@ import {
   UA_CSS,
 } from "./example-display.ts"
 
-type LayoutReader = Pick<SourceComponent, "derived" | "props">
+type LayoutReader = Pick<SourceComponent, "derived" | "file" | "props">
 
 type Compound = Steps[number]["compound"]
 
@@ -28,6 +30,12 @@ type Link = { classes: string[]; tags: string[] }
 type Outer = (node: TreeNode) => string
 
 type TextNode = Extract<TreeNode, { type: "text" }>
+
+type Join = (
+  between: readonly TreeNode[],
+  previous: TreeNode,
+  next: TreeNode,
+) => TextNode
 
 const BLOCK_TAGS = new Set(
   [...UA_CSS.matchAll(/^([^{@]+)\{\s*display:\s*([^;}]+)\}/gm)].flatMap(
@@ -279,23 +287,57 @@ const splitEdges = (children: readonly TreeNode[]) =>
     ]
   })
 
-const inlineChildren = (children: readonly TreeNode[], outer: Outer) => {
+const joinIn =
+  (file: string, parent?: TreeElement): Join =>
+  (between, previous, next) => {
+    const [first] = between as readonly TextNode[]
+    if (between.some((node) => node.type === "text" && node.explicit)) {
+      return { ...LINE, explicit: true, inline: true }
+    }
+    const dropped =
+      (parent?.component || parent?.variable) &&
+      ["each", "expression", "if"].includes(previous.type)
+    if (isSpace(first) && !dropped) return first
+    throw unsupported(
+      "BC214",
+      at(
+        file,
+        next.type === "text"
+          ? previous.type === "text"
+            ? parent?.position
+            : previous.position
+          : next.position,
+      ),
+      `a ${isSpace(first) ? "space" : "line break"} between two inline siblings`,
+      'end the line before it with {" "} for a space, or write the two with nothing between them for none',
+    )
+  }
+
+const inlineChildren = (
+  children: readonly TreeNode[],
+  outer: Outer,
+  join: Join,
+) => {
   const split = splitEdges(children)
   return split.map((child, index) =>
     child.type === "text" &&
-    child.value === "\n" &&
+    isBlank(child) &&
     index > 0 &&
     index < split.length - 1 &&
     !isBlank(split[index - 1]) &&
     !isBlank(split[index + 1]) &&
     outer(split[index - 1]) !== "block" &&
     outer(split[index + 1]) !== "block"
-      ? { ...child, inline: true }
+      ? join([child], split[index - 1], split[index + 1])
       : child,
   )
 }
 
-const flowChildren = (children: readonly TreeNode[], outer: Outer) => {
+const flowChildren = (
+  children: readonly TreeNode[],
+  outer: Outer,
+  join: Join,
+) => {
   const split = splitEdges(children)
   const significant = split.filter((child) => !isBlank(child))
   const boxed = significant.every(isBox)
@@ -310,7 +352,7 @@ const flowChildren = (children: readonly TreeNode[], outer: Outer) => {
       return [LINE, child]
     }
     if (between.length === 0) return [child]
-    return [isSpace(between[0]) ? between[0] : { ...LINE, inline: true }, child]
+    return [join(between, previous, child), child]
   })
   return boxed ? [LINE, ...shaped, LINE] : shaped
 }
@@ -318,6 +360,7 @@ const flowChildren = (children: readonly TreeNode[], outer: Outer) => {
 const containerChildren = (
   children: readonly TreeNode[],
   producesText: (node: TreeNode) => boolean,
+  join: Join,
 ) => {
   const split = splitEdges(children)
   const significant = split.filter((child) => !isBlank(child))
@@ -330,12 +373,15 @@ const containerChildren = (
     )
     if (between.length === 0) return [child]
     if (!producesText(previous) || !producesText(child)) return [LINE, child]
-    return [isSpace(between[0]) ? between[0] : { ...LINE, inline: true }, child]
+    return [join(between, previous, child), child]
   })
   return significant.every(isBox) ? [LINE, ...shaped, LINE] : shaped
 }
 
 const SPACE = /^\s*(["'`]) \1\s*$/
+
+const isWrittenSpace = (node: TreeNode) =>
+  node.type === "expression" && SPACE.test(node.code)
 
 const spaceText = (nodes: TreeNode[], props: LayoutReader["props"]) => {
   const joins = (a: TreeNode | undefined, b: TreeNode | undefined) =>
@@ -351,18 +397,30 @@ const spaceText = (nodes: TreeNode[], props: LayoutReader["props"]) => {
             local === expression.code.trim() && slotProp(slot.name) === prop,
         ),
     )
+  if (nodes.some(isWrittenSpace)) {
+    nodes.splice(0, nodes.length, ...splitEdges(nodes))
+  }
   for (let index = 0; index < nodes.length; index++) {
     const node = nodes[index]
-    const next = nodes[index + 1]
-    const blank = next && isBlank(next) ? 1 : 0
-    if (
-      node.type === "expression" &&
-      SPACE.test(node.code) &&
-      joins(nodes[index - 1], nodes[index + 1 + blank])
-    ) {
-      nodes.splice(index, 1 + blank, { type: "text", value: "\n" })
+    if (isWrittenSpace(node)) {
+      const before = index > 0 && isBlank(nodes[index - 1]) ? 1 : 0
+      const after =
+        index + 1 < nodes.length && isBlank(nodes[index + 1]) ? 1 : 0
+      const previous = nodes[index - before - 1]
+      const next = nodes[index + after + 1]
+      if (previous && next && (before + after > 0 || joins(previous, next))) {
+        for (const sibling of [previous, next]) {
+          if (sibling.type === "text") sibling.value = sibling.value.trim()
+        }
+        nodes.splice(index - before, before + 1 + after, {
+          ...LINE,
+          explicit: true,
+        })
+        index -= before
+      }
       continue
     }
+    if (node.type === "element" && PRESERVED_TAGS.has(node.tag)) continue
     for (const children of childLists(node)) spaceText(children, props)
   }
 }
@@ -370,15 +428,30 @@ const spaceText = (nodes: TreeNode[], props: LayoutReader["props"]) => {
 export const shapeWhitespace = (tree: TreeNode[], component: LayoutReader) => {
   const layout = layoutOf(component)
   spaceText(tree, component.props)
+  const shapeBranch = (
+    nodes: TreeNode[],
+    ancestors: readonly TreeElement[],
+    contained: boolean,
+  ) => {
+    shape(nodes, ancestors, contained)
+    const parent = ancestors.at(-1)
+    if (parent?.foreign) return nodes
+    const outer = (node: TreeNode) =>
+      contained && !layout.producesText(node) ? "block" : layout.outer(node)
+    return inlineChildren(nodes, outer, joinIn(component.file, parent))
+  }
   const shape = (
     nodes: readonly TreeNode[],
     ancestors: readonly TreeElement[],
+    contained = false,
   ) => {
     for (const node of nodes) {
       if (node.type === "element") {
         if (PRESERVED_TAGS.has(node.tag)) continue
         const children = node.children
-        shape(children, [...ancestors, node])
+        const container = layout.container(node, ancestors)
+        const join = joinIn(component.file, node)
+        shape(children, [...ancestors, node], container)
         if (children.length === 0) continue
         const significant = children.filter((child) => !isBlank(child))
         const allBlocks = significant.every(
@@ -388,22 +461,26 @@ export const shapeWhitespace = (tree: TreeNode[], component: LayoutReader) => {
           node.children = blockChildren(children)
           continue
         }
-        if (layout.container(node, ancestors)) {
-          node.children = containerChildren(children, layout.producesText)
+        if (container) {
+          node.children = containerChildren(children, layout.producesText, join)
           continue
         }
         node.children =
           layout.uaOuter(node) === "block"
-            ? flowChildren(children, layout.outer)
-            : inlineChildren(children, layout.outer)
+            ? flowChildren(children, layout.outer, join)
+            : inlineChildren(children, layout.outer, join)
         continue
       }
       if (node.type === "if") {
-        shape(node.consequent, ancestors)
-        shape(node.alternate ?? [], ancestors)
+        node.consequent = shapeBranch(node.consequent, ancestors, contained)
+        if (node.alternate) {
+          node.alternate = shapeBranch(node.alternate, ancestors, contained)
+        }
       }
       if (node.type === "each") shape(node.children, ancestors)
-      if (node.type === "slot") shape(node.fallback, ancestors)
+      if (node.type === "slot") {
+        node.fallback = shapeBranch(node.fallback, ancestors, contained)
+      }
     }
   }
   shape(tree, [])

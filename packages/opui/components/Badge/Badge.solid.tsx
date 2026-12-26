@@ -40,7 +40,7 @@ export default function Badge(props: Props) {
             <>
               {!props.dot && filled(resolvedIndicator()) && (
                 <span aria-hidden="true">{resolvedIndicator()}</span>
-              )}
+              )}{" "}
               {props.label && <span class="ui-sr-only">{props.label}</span>}
             </>
           ) : (

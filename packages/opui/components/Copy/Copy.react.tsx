@@ -24,13 +24,13 @@ export default function Copy({
       id={id}
       {...defined(rest)}
     >
-      {children}{" "}
+      {children}
       <span
         className="ui-sr-only"
         role="status"
         dangerouslySetInnerHTML={{ __html: "" }}
         suppressHydrationWarning
-      />{" "}
+      />
       <span
         aria-hidden="true"
         className="ui-floating"

@@ -5,6 +5,11 @@ import { describe, expect, test } from "vitest"
 import { parseHtml } from "../../scripts/html-tokens.ts"
 import { slotProp } from "../../src/component-api/frameworks"
 import type { ComponentApi } from "../../src/component-api/types"
+import CopyAstro from "../../packages/opui/components/Copy/Copy.astro"
+import CopyReact from "../../packages/opui/components/Copy/Copy.react"
+import CopySolid from "../../packages/opui/components/Copy/Copy.solid"
+import CopySvelte from "../../packages/opui/components/Copy/Copy.svelte"
+import CopyVue from "../../packages/opui/components/Copy/Copy.vue"
 import { counter } from "../../packages/opui/components/id"
 import { normalize } from "./normalize"
 import { render } from "./renderers"
@@ -151,6 +156,26 @@ describe("whitespace around slot content", () => {
           )
           .toEqual(spacesOf(expected))
       }
+    },
+  )
+
+  test.each([
+    ["astro", CopyAstro],
+    ["nunjucks", "Copy"],
+    ["react", CopyReact],
+    ["solid", CopySolid],
+    ["svelte", CopySvelte],
+    ["vue", CopyVue],
+  ] as const)(
+    "the %s Copy, which is display: contents, puts no space around its content",
+    async (framework, component) => {
+      const html = await render[framework](
+        component,
+        { id: "copy" },
+        { default: "<b>Text</b>" },
+      )
+      const text = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]*>/g, "")
+      expect(text).toBe("Text")
     },
   )
 

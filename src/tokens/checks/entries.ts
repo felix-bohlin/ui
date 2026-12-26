@@ -62,6 +62,12 @@ export const specProblems = (tokens: SpecToken[]) => {
   })
 }
 
+const NAMED = {
+  "--ui-density": "the size of a part",
+  "--ui-font-scale": "a font size",
+  "--ui-space-scale": "a space",
+}
+
 export const scaleProblems = (tokens: CatalogToken[]) => {
   const themed = tokens.filter(inTheme)
   const scaled = scaledTokens(themed)
@@ -72,17 +78,17 @@ export const scaleProblems = (tokens: CatalogToken[]) => {
     if (token.unscaled !== undefined) {
       if (!named) {
         return [
-          `${at} says why it follows neither --ui-density nor --ui-space-scale, but its name names neither a space nor the size of a part, so no theme expects it to: remove unscaled`,
+          `${at} says why it follows none of --ui-density, --ui-font-scale and --ui-space-scale, but its name names no space, font size or size of a part, so no theme expects it to: remove unscaled`,
         ]
       }
       return read
         ? [
-            `${at} says why it follows neither --ui-density nor --ui-space-scale, but its default ${token.value} follows ${read}: remove unscaled`,
+            `${at} says why it follows none of --ui-density, --ui-font-scale and --ui-space-scale, but its default ${token.value} follows ${read}: remove unscaled`,
           ]
         : []
     }
     if (!named || read === named) return []
-    const what = named === "--ui-space-scale" ? "a space" : "the size of a part"
+    const what = NAMED[named]
     if (read) {
       return [
         `${at} names ${what}, so a theme expects it to follow ${named}, but its default ${token.value} follows ${read}: scale the default by ${named} instead`,
@@ -90,7 +96,7 @@ export const scaleProblems = (tokens: CatalogToken[]) => {
     }
     if (!absoluteLength(token.value)) return []
     return [
-      `${at} names ${what}, so a theme expects it to follow ${named}, but its default ${token.value} is an absolute length that doesn't: scale the default by ${named}, make it relative to the text, or say in the entry's unscaled why it follows neither`,
+      `${at} names ${what}, so a theme expects it to follow ${named}, but its default ${token.value} is an absolute length that doesn't: scale the default by ${named}, make it relative to the text, or say in the entry's unscaled why it follows none of them`,
     ]
   })
 }

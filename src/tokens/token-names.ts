@@ -197,6 +197,7 @@ const TUNINGS = {
   border: ["strength"],
   "code-bg": ["strength"],
   "control-accent": ["max-chroma", "min-lightness"],
+  font: ["scale"],
   gray: ["chroma", "hue"],
   "intent-fill": ["max-lightness"],
   palette: ["chroma", "hue", "hue-rotate-by", "source"],
@@ -403,6 +404,7 @@ export const nameScale = (name: string) => {
   if (/^(?:gap|inset|margin|padding)(?:-|$)/.test(ending)) {
     return "--ui-space-scale"
   }
+  if (ending === "font-size") return "--ui-font-scale"
   return PART_SIZES.includes(ending) ? "--ui-density" : undefined
 }
 

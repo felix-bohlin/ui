@@ -5,7 +5,8 @@ import { DEV, warnMissingId } from "../dev"
 import { defined } from "../attrs"
 import type { Props, Emits } from "./types.vue-props"
 
-const { align, closeLabel, duration, id, limit, side } = defineProps<Props>()
+const { align, clickThrough, closeLabel, duration, id, limit, side } =
+  defineProps<Props>()
 const emit = defineEmits<Emits>()
 
 defineOptions({
@@ -23,6 +24,7 @@ if (DEV) warnMissingId("Toaster", id)
       'ui-toaster',
       side && side !== 'block-end' && `ui-${side}`,
       align && align !== 'end' && `ui-align-${align}`,
+      clickThrough && 'ui-click-through',
       $attrs.class,
     ]"
     :close-label="closeLabel"

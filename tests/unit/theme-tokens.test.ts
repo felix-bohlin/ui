@@ -162,6 +162,9 @@ describe("scaled tokens", () => {
   test("follow the primitive they are scaled by", () => {
     expect(scaled.get("--ui-control-size")).toBe("--ui-density")
     expect(scaled.get("--ui-button-size")).toBe("--ui-density")
+    expect(scaled.get("--ui-font-size-h1")).toBe("--ui-font-scale")
+    expect(scaled.get("--ui-callout-title-font-size")).toBe("--ui-font-scale")
+    expect(scaled.has("--ui-font-size-300")).toBe(false)
     expect(scaled.get("--ui-space-4")).toBe("--ui-space-scale")
     expect(scaled.has("--ui-radius")).toBe(false)
     expect(scaled.get("--ui-card-padding")).toBe("--ui-space-scale")

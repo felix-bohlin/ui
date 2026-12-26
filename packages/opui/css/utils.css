@@ -1,3 +1,9 @@
+@property --_scrollbar-gutter {
+  inherits: false;
+  initial-value: auto;
+  syntax: "auto | stable";
+}
+
 @layer utils {
   [hidden]:where(:not([hidden="until-found" i])) {
     display: none;
@@ -63,5 +69,21 @@ Add `.ui-scroll-lock` to any element that uses the [open] attribute (native <dia
     overflow: clip;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
+
+    /* A page too short to scroll has no scrollbar to keep room for, and its
+    scroll timeline is inactive, so the animation leaves the gutter alone. */
+    @supports (animation-timeline: scroll()) {
+      animation-fill-mode: both;
+      animation-name: ui-scroll-lock;
+      animation-timeline: scroll(root);
+      scrollbar-gutter: var(--_scrollbar-gutter);
+    }
+  }
+
+  @keyframes ui-scroll-lock {
+    from,
+    to {
+      --_scrollbar-gutter: stable;
+    }
   }
 }

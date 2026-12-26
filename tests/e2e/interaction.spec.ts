@@ -803,6 +803,112 @@ test("html toaster measures its insets from the safe area", async ({
   expect(moved.left).toBe((left - right) / 2)
 })
 
+test("a click-through toast lets a click through its text, and its close button works", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "toast")
+  await page.waitForFunction(() => customElements.get("opui-toaster"))
+  const toaster = page.locator('[data-example="ClickThrough"] opui-toaster')
+  const toast = toaster.getByRole("listitem")
+  const passes = () =>
+    toast.evaluate((element) => {
+      const { height, left, top } = element.getBoundingClientRect()
+      const under = document.elementFromPoint(left + 24, top + height / 2)
+      return !element.contains(under)
+    })
+  await toaster.evaluate((element: ToasterElement) => {
+    element.show("Tap the woodpile", { duration: Infinity })
+  })
+  await settle(toast)
+  expect(await passes()).toBe(true)
+  await toaster.evaluate((element) => {
+    element.classList.remove("ui-click-through")
+  })
+  expect(await passes()).toBe(false)
+  await toaster.evaluate((element) => {
+    element.classList.add("ui-click-through")
+  })
+  await toast.getByRole("button", { name: "Close" }).click()
+  await expect(toast).toHaveCount(0)
+})
+
+test("a toast in a container sits inside it, also once the page scrolls", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "toast")
+  await needs(page, "position-area", () =>
+    CSS.supports("position-area: center"),
+  )
+  await page.waitForFunction(() => customElements.get("opui-toaster"))
+  const example = page.locator('[data-example="Container"]')
+  const stage = example.locator(".toast-stage")
+  const toast = example.locator("opui-toaster").getByRole("listitem")
+  await stage.scrollIntoViewIfNeeded()
+  await example.locator("opui-toaster").evaluate((element: ToasterElement) => {
+    element.show("Checkpoint reached", { duration: Infinity })
+  })
+  await settle(toast)
+  const offsets = async () => {
+    const outer = (await stage.boundingBox())!
+    const inner = (await toast.boundingBox())!
+    return {
+      bottom: outer.y + outer.height - inner.y - inner.height,
+      center: inner.x + inner.width / 2 - outer.x - outer.width / 2,
+      top: outer.y,
+    }
+  }
+  const before = await offsets()
+  expect(before.bottom).toBeGreaterThan(0)
+  expect(before.bottom).toBeLessThan(40)
+  expect(Math.abs(before.center)).toBeLessThan(1)
+  await page.evaluate(() => scrollBy(0, 40))
+  await expect.poll(async () => (await offsets()).top).not.toBe(before.top)
+  const after = await offsets()
+  expect(after.bottom).toBeCloseTo(before.bottom, 0)
+  expect(after.center).toBeCloseTo(before.center, 0)
+})
+
+for (const [content, scrolls] of [
+  ["a page too short to scroll", false],
+  ["a page that scrolls", true],
+] as const) {
+  test(`${content} keeps its width when a modal dialog opens, with scrollbars that take room`, async ({
+    baseURL,
+    browserName,
+    launchOptions,
+    playwright,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "only Chromium shows scrollbars that take room here",
+    )
+    const browser = await playwright.chromium.launch({
+      ...launchOptions,
+      ignoreDefaultArgs: ["--hide-scrollbars"],
+    })
+    const page = await browser.newPage({ baseURL })
+    await openFixture(page, "html", "dialog")
+    const { closed, open, room } = await page.evaluate(async (long) => {
+      const dialog = document.querySelector("dialog.ui-dialog")!
+      document.body.replaceChildren(dialog)
+      document.body.style.minBlockSize = long ? "200vb" : "0"
+      const width = () => document.body.getBoundingClientRect().width
+      const closed = width()
+      await new Promise(requestAnimationFrame)
+      const open = new Set<number>()
+      new ResizeObserver(() => open.add(width())).observe(document.body)
+      ;(dialog as HTMLDialogElement).showModal()
+      for (let frame = 0; frame < 5; frame++) {
+        await new Promise(requestAnimationFrame)
+      }
+      return { closed, open: [...open], room: innerWidth - closed }
+    }, scrolls)
+    await browser.close()
+    expect(room > 0).toBe(scrolls)
+    expect(open).toEqual([closed])
+  })
+}
+
 const showToasts = (page: Page) =>
   page
     .locator('[data-example="Severities"] opui-toaster')

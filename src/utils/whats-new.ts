@@ -1651,6 +1651,10 @@ export const whatsNew = {
       svelte: `<a href="#dismissed"><code>ondismiss</code></a> runs as each toast goes, from a timeout, Close, Esc or the limit.`,
       vue: `<a href="#dismissed"><code>@dismiss</code></a> runs as each toast goes, from a timeout, Close, Esc or the limit.`,
     },
+    {
+      default: `<a href="#click-through"><code>clickThrough</code></a> lets clicks and taps through the toasts to what's under them, except on their buttons.`,
+      html: `<a href="#click-through"><code>.ui-click-through</code></a> lets clicks and taps through the toasts to what's under them, except on their buttons.`,
+    },
     `At most three toasts show at once, and <a href="#limit"><code>limit</code></a> changes it. Past it, the oldest is dismissed.`,
     `The severity and close <a href="#icons">icons</a> are the Callout's masks, so the <code>--ui-icon-*</code> tokens swap them for your own, on one toaster or in the theme.`,
     `A critical toast is announced through an <a href="#accessibility">assertive region</a>, so it interrupts other speech.`,
@@ -1794,6 +1798,7 @@ export const whatsNew = {
     `Breaking: <a href="#inline-text-elements"><code>del</code>, <code>ins</code>, <code>abbr</code> and <code>dfn</code></a> and their classes are no longer severity scopes, so content inside them keeps the page palette.`,
     `<a href="#inline-text-elements">Inline <code>code</code>, <code>kbd</code>, <code>mark</code> and <code>var</code></a> are rounded with <code>--ui-radius-small</code>, and the <a href="#blockquote">blockquote</a> bar and table rules follow <code>--ui-border-width-large</code>.`,
     `<a href="#variants">Text sizes</a> follow the type tokens <code>--ui-font-size-caption</code>, <code>--ui-font-size-small</code>, <code>--ui-font-size-body</code> and <code>--ui-font-size-large</code> on the <code>--ui-font-size-100</code> to <code>900</code> scale, with <code>--ui-line-height-*</code> and <code>--ui-letter-spacing-*</code> tokens for the rest, so a theme reshapes the type in a few lines.`,
+    `<a href="#variants">All text sizes</a> multiply by <code>--ui-font-scale</code>, <code>1</code> by default, on the page or a <code>.ui-scope</code>.`,
     `<a href="#classless">Rich text</a> spacing comes from one flow space, with more room above headings than below. Themes set it with <code>--ui-rich-text-flow-gap</code>, space headings with <code>--ui-rich-text-heading-margin-block-start</code> and <code>--ui-rich-text-heading-margin-block-end</code>, and loosen prose with <code>--ui-rich-text-line-height</code>.`,
     `Breaking: <a href="#variants">heading sizes</a> changed. Sizes and line heights snap to <code>--ui-rhythm-step</code>, <code>h1</code> to <code>h4</code> grow together over one viewport window (<code>--ui-fluid-min-inline-size</code> to <code>--ui-fluid-max-inline-size</code>, with <code>progress()</code>), and the heading scale no longer inverts on narrow screens.`,
     `Breaking: <a href="#classless">rich text</a> only styles headings without a class, like lists. Add a <code>.ui-h1</code>–<code>.ui-h6</code> class to a heading that has another class.`,

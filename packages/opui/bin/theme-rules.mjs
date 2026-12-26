@@ -710,10 +710,14 @@ const FOLLOWS = /** @type {const} */ ([
   [/^%$/, "the size it is a percentage of"],
 ])
 
+const FONT_STEP = /^--ui-font-size-\d00$/
+
 /** @type {Record<string, string>} */
 const KEEP_LENGTH = {
   "--ui-density":
     "Write the length for a density of 1: the page sets the density, and it multiplies the theme's sizes",
+  "--ui-font-scale":
+    "Write the length for a font scale of 1: --ui-font-scale multiplies the theme's font sizes",
   "--ui-space-scale":
     "The scaled-size section of the Customizing guide shows how to keep the length you want at the --ui-space-scale your theme sets",
 }
@@ -721,8 +725,12 @@ const KEEP_LENGTH = {
 export const scaledSize = rule("scaled-size", "warning", (sheet, data) =>
   themeTokens(sheet).flatMap(({ line, property, value }) => {
     const facts = data.get(property)
-    if (!facts || cssWide(value) || !absoluteLength(value)) return []
+    if (!facts || cssWide(value)) return []
     const primitive = facts.scaledBy
+    const readsStep =
+      primitive === "--ui-font-scale" &&
+      varsIn(value).some((token) => FONT_STEP.test(token))
+    if (!absoluteLength(value) && !readsStep) return []
     if (primitive) {
       if (
         varsIn(value).some(

@@ -1,0 +1,23 @@
+<button
+  class="ui-button ui-outlined"
+  type="button"
+  command="--toast"
+  commandfor="toast-click-through-1"
+  data-toast="Tap the woodpile to pick up a log"
+>
+  Show a tip
+</button>
+<opui-toaster
+  id="toast-click-through-1"
+  role="region"
+  aria-label="Game tips"
+  class="ui-toaster ui-click-through"
+>
+  <ol popover="manual"></ol>
+  <div class="ui-sr-only" role="status"></div>
+  <div class="ui-sr-only" role="alert"></div>
+</opui-toaster>
+
+<script type="module">
+  import "opui-css/elements/toaster.js"
+</script>

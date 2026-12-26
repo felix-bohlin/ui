@@ -14,7 +14,9 @@
     --ui-avatar-bg-color: var(--ui-surface-raised);
     --ui-avatar-border-color: var(--ui-border-color);
     --ui-avatar-font-size: var(--ui-font-size-small);
-    --ui-avatar-font-size-large: var(--ui-font-size-400);
+    --ui-avatar-font-size-large: calc(
+      var(--ui-font-size-400) * var(--ui-font-scale)
+    );
     --ui-avatar-font-size-small: var(--ui-font-size-caption);
     --ui-avatar-size-large: calc(48px * var(--ui-density));
     --ui-avatar-size-small: calc(32px * var(--ui-density));
@@ -118,24 +120,33 @@
       "DM Sans", Avenir, Montserrat, Corbel, URW Gothic, source-sans-pro,
       sans-serif;
     --ui-font-family-code-inline: var(--ui-font-family-body);
-    --ui-font-size-control: 0.875rem;
+    --ui-font-size-control: calc(0.875rem * var(--ui-font-scale));
     --ui-font-size-h1: calc(
-      var(--ui-font-size-600) + (1.875rem - var(--ui-font-size-600)) *
-        var(--ui-fluid-progress)
+      (
+          var(--ui-font-size-600) + (1.875rem - var(--ui-font-size-600)) *
+            var(--ui-fluid-progress)
+        ) *
+        var(--ui-font-scale)
     );
     --ui-font-size-h2: calc(
-      var(--ui-font-size-500) +
-        (var(--ui-font-size-600) - var(--ui-font-size-500)) *
-        var(--ui-fluid-progress)
+      (
+          var(--ui-font-size-500) +
+            (var(--ui-font-size-600) - var(--ui-font-size-500)) *
+            var(--ui-fluid-progress)
+        ) *
+        var(--ui-font-scale)
     );
     --ui-font-size-h3: calc(
-      var(--ui-font-size-400) +
-        (var(--ui-font-size-500) - var(--ui-font-size-400)) *
-        var(--ui-fluid-progress)
+      (
+          var(--ui-font-size-400) +
+            (var(--ui-font-size-500) - var(--ui-font-size-400)) *
+            var(--ui-fluid-progress)
+        ) *
+        var(--ui-font-scale)
     );
-    --ui-font-size-h4: var(--ui-font-size-400);
-    --ui-font-size-h5: var(--ui-font-size-300);
-    --ui-font-size-h6: var(--ui-font-size-300);
+    --ui-font-size-h4: calc(var(--ui-font-size-400) * var(--ui-font-scale));
+    --ui-font-size-h5: calc(var(--ui-font-size-300) * var(--ui-font-scale));
+    --ui-font-size-h6: calc(var(--ui-font-size-300) * var(--ui-font-scale));
     --ui-font-weight-body: 500;
     --ui-font-weight-heading: 700;
     --ui-font-weight-label: 700;
@@ -277,20 +288,21 @@
     --ui-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
 
     @supports not (font-size: calc(1rem * progress(1, 0, 1))) {
-      --ui-font-size-h1: clamp(
-        var(--ui-font-size-600),
-        1.125rem + 1.875vi,
-        1.875rem
+      --ui-font-size-h1: calc(
+        clamp(var(--ui-font-size-600), 1.125rem + 1.875vi, 1.875rem) *
+          var(--ui-font-scale)
       );
-      --ui-font-size-h2: clamp(
-        var(--ui-font-size-500),
-        1rem + 1.25vi,
-        var(--ui-font-size-600)
+      --ui-font-size-h2: calc(
+        clamp(var(--ui-font-size-500), 1rem + 1.25vi, var(--ui-font-size-600)) *
+          var(--ui-font-scale)
       );
-      --ui-font-size-h3: clamp(
-        var(--ui-font-size-400),
-        1rem + 0.625vi,
-        var(--ui-font-size-500)
+      --ui-font-size-h3: calc(
+        clamp(
+            var(--ui-font-size-400),
+            1rem + 0.625vi,
+            var(--ui-font-size-500)
+          ) *
+          var(--ui-font-scale)
       );
     }
   }

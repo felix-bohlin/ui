@@ -784,6 +784,10 @@
     "kind": "optional",
     "type": "fontFamily"
   },
+  "--ui-font-scale": {
+    "kind": "declared",
+    "type": "number"
+  },
   "--ui-font-size-100": {
     "kind": "declared",
     "type": "dimension"

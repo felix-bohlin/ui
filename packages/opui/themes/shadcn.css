@@ -110,7 +110,7 @@
       Geist, Inter, Roboto, Helvetica Neue, Arial Nova, Nimbus Sans, Arial,
       sans-serif;
     --ui-font-family-kbd: var(--ui-font-family-body);
-    --ui-font-size-control: 0.875rem;
+    --ui-font-size-control: calc(0.875rem * var(--ui-font-scale));
     --ui-font-weight-heading: 600;
     --ui-gray-chroma: 0;
     --ui-gray-hue: 0;

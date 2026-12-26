@@ -64,7 +64,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_clear-image`: The icon of the clear radio before the input stars, as an image used as a mask. Default: `--ui-icon-clear`.
 - `--_ease`: Easing of the fill transition. Default: `--ui-ease`.
 - `--_empty-bg-color`: Color of the empty star outlines. An invalid input tints it with `--ui-invalid`. Default: `--ui-field-border-color`.
-- `--_max`: Number of stars a meter is wide, for browsers without typed `attr()`. The components set it when `max` isn't `5`. Default: `5`.
+- `--_max`: Number of stars a meter is wide, for browsers without typed `attr()`. The compat layer sets it for a `max` from 1 to 10, and the components set it when `max` isn't `5`. Default: `5`.
 - `--_motion`: Motion multiplier for the fill transition. Default: `--ui-motion`.
 - `--_size`: Size of one star. `--ui-control-size-x-small` on an input, and on an input at least `--ui-target-min-size`, so every radio is a large enough target at any density; `.ui-small` and `.ui-large` set the next size down and up. Default: `--ui-icon-size`.
 - `--_star-empty-image`: The outline mask an empty star is drawn with, so empty stars differ from filled ones by shape as well as color. A meter needs typed `attr()` for it, and draws its empty stars with `--_star-image` without it. Default: `--ui-icon-rating-empty`.

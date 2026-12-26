@@ -134,7 +134,7 @@ The sizes are computed where the scope classes are, so set the density of a part
 </div>
 ```
 
-A theme writes each size for a density of 1 and multiplies it by `--ui-density`, so the size follows the page's density: `calc(2.25rem * var(--ui-density))`. Spacing follows `--ui-space-scale` the same way, which a theme may set: a theme that sets its own scale writes the length it wants at that scale, `calc(1rem * var(--ui-space-scale) / 1.25)`. `tokens.json` says which primitive a length token follows, as `scaledBy`: the one its default reads, directly or through another token. A token named for a gap, padding, margin or inset follows `--ui-space-scale`, and one named for a size, like `--ui-badge-size`, follows `--ui-density`. A token whose default is relative to the text or the viewport, such as the button's inline padding in `ex`, has none, nor do the few that follow neither, such as the icon sizes, the drawer's panel and the safe-area insets.
+A theme writes each size for a density of 1 and multiplies it by `--ui-density`, so the size follows the page's density: `calc(2.25rem * var(--ui-density))`. Spacing follows `--ui-space-scale` the same way, and font sizes [`--ui-font-scale`](#text-size). A theme may set the space scale: a theme that sets its own scale writes the length it wants at that scale, `calc(1rem * var(--ui-space-scale) / 1.25)`. `tokens.json` says which primitive a length token follows, as `scaledBy`: the one its default reads, directly or through another token. A token named for a gap, padding, margin or inset follows `--ui-space-scale`, and one named for a size, like `--ui-badge-size`, follows `--ui-density`. A font size follows `--ui-font-scale`. A token whose default is relative to the text or the viewport, such as the button's inline padding in `ex`, has none, nor do the few that follow none of them, such as the icon sizes, the drawer's panel and the safe-area insets.
 
 ## Spacing
 
@@ -176,12 +176,33 @@ Headings follow the body font until you set one.
 }
 ```
 
-Pin a size token, or replace the scale:
+### Text size
+
+Use `--ui-font-scale` to make all text larger or smaller. Controls keep their height, so set `--ui-density` as well when their text outgrows them:
+
+```css
+:where(html) {
+  --ui-font-scale: 1.125;
+}
+```
+
+Set it on a `.ui-scope` for part of the page. Components and headings read their size there, but plain text inherits the size the page computed, so give the scope a font size too:
+
+```html
+<section
+  class="ui-scope"
+  style="--ui-font-scale: 1.25; font-size: var(--ui-font-size-body)"
+>
+  <p>Larger text</p>
+</section>
+```
+
+It multiplies the sizes components read, such as `--ui-font-size-body`, not the steps `--ui-font-size-100` to `--ui-font-size-900`. A theme writes each size for a font scale of 1, as with density. Pin a size token, or replace the scale:
 
 ```css
 :where(html, .ui-scope, .ui-contrast-more) {
   /* Pin one token */
-  --ui-font-size-caption: 0.8125rem;
+  --ui-font-size-caption: calc(0.8125rem * var(--ui-font-scale));
 }
 
 :where(html) {
@@ -214,7 +235,7 @@ Headings grow with the viewport. Move the window, reuse the ramp, or pin a headi
 
 :where(html, .ui-scope, .ui-contrast-more) {
   /* Or pin a heading */
-  --ui-font-size-h1: var(--ui-font-size-800);
+  --ui-font-size-h1: calc(var(--ui-font-size-800) * var(--ui-font-scale));
 }
 ```
 

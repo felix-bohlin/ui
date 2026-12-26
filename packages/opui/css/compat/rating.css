@@ -1,0 +1,39 @@
+@layer components.compat {
+  @supports not (inline-size: calc(attr(max type(<number>), 5) * 1px)) {
+    :where(meter.ui-rating[max="1"]) {
+      --_max: 1;
+    }
+
+    :where(meter.ui-rating[max="2"]) {
+      --_max: 2;
+    }
+
+    :where(meter.ui-rating[max="3"]) {
+      --_max: 3;
+    }
+
+    :where(meter.ui-rating[max="4"]) {
+      --_max: 4;
+    }
+
+    :where(meter.ui-rating[max="6"]) {
+      --_max: 6;
+    }
+
+    :where(meter.ui-rating[max="7"]) {
+      --_max: 7;
+    }
+
+    :where(meter.ui-rating[max="8"]) {
+      --_max: 8;
+    }
+
+    :where(meter.ui-rating[max="9"]) {
+      --_max: 9;
+    }
+
+    :where(meter.ui-rating[max="10"]) {
+      --_max: 10;
+    }
+  }
+}

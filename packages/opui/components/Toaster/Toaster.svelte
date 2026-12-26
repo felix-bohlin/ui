@@ -9,6 +9,7 @@
   let {
     align,
     class: className,
+    clickThrough,
     closeLabel,
     duration,
     id,
@@ -25,6 +26,7 @@
     "ui-toaster",
     side && side !== "block-end" && `ui-${side}`,
     align && align !== "end" && `ui-align-${align}`,
+    clickThrough && "ui-click-through",
     className,
   ]}
   close-label={closeLabel}

@@ -77,6 +77,73 @@ for (const [component, example] of [
   })
 }
 
+for (const typedAttr of [true, false]) {
+  test(`a rating meter is as many stars wide as its max, without --_max${typedAttr ? "" : ", through the compat layer where typed attr() is missing"}`, async ({
+    page,
+  }) => {
+    await openFixture(page, "html", "rating")
+    if (!typedAttr) {
+      const swapped = await page.evaluate(() => {
+        const fallbacks: string[] = []
+        let removed = 0
+        const walk = (group: CSSGroupingRule | CSSStyleSheet) => {
+          for (let index = group.cssRules.length - 1; index >= 0; index--) {
+            const rule = group.cssRules[index]
+            if (
+              rule instanceof CSSSupportsRule &&
+              rule.conditionText.includes("attr(max")
+            ) {
+              if (rule.conditionText.startsWith("not")) {
+                fallbacks.push(...[...rule.cssRules].map((it) => it.cssText))
+              } else if (rule.cssText.includes("--_size")) {
+                group.deleteRule(index)
+                removed++
+              }
+            } else if ("cssRules" in rule) walk(rule as CSSGroupingRule)
+          }
+        }
+        for (const sheet of document.styleSheets) walk(sheet)
+        const style = document.createElement("style")
+        style.textContent = `@layer components.compat { ${fallbacks.join(" ")} }`
+        document.head.append(style)
+        return { fallbacks: fallbacks.length, removed }
+      })
+      expect(swapped).toEqual({ fallbacks: 9, removed: 1 })
+    }
+    const stars = await page
+      .locator('[data-example="Basics"] meter')
+      .first()
+      .evaluate((meter: HTMLMeterElement) => {
+        meter.style.removeProperty("--_max")
+        const width = () => meter.getBoundingClientRect().width
+        meter.removeAttribute("max")
+        const star = width() / 5
+        return Array.from({ length: 11 }, (_, index) => {
+          meter.setAttribute("max", String(index + 1))
+          return Math.round((width() / star) * 100) / 100
+        })
+      })
+    expect(stars).toEqual([
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      typedAttr &&
+      (await page.evaluate(() =>
+        CSS.supports("inline-size: calc(attr(max type(<number>), 5) * 1px)"),
+      ))
+        ? 11
+        : 5,
+    ])
+  })
+}
+
 test("a squircle avatar is a rounded square without corner-shape", async ({
   page,
 }) => {

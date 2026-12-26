@@ -1,6 +1,5 @@
 ---
 import { Button, createId } from "opui-css/astro"
-import { FRAMEWORKS } from "../../utils/framework"
 import AstroLogo from "../AstroLogo.astro"
 import Html5Logo from "../Html5Logo.astro"
 import NunjucksLogo from "../NunjucksLogo.astro"
@@ -32,6 +31,7 @@ const SWITCHES = ["round", "disabled"] as const
 const $id = createId(Astro.locals)
 const id = $id("button-playground")
 const framework = Astro.locals.framework
+const Logo = LOGOS[framework]
 const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)
 const indexOf = (choice: Choice) =>
   (OPTIONS[choice] as readonly string[]).indexOf(START[choice])
@@ -187,17 +187,9 @@ const lines = snippet(START, framework, NARROW)
           aria-controls={`${id}-code`}
           aria-expanded="false"
         >
-          {FRAMEWORKS.map(({ id: name }) => {
-            const Logo = LOGOS[name]
-            return <span
-              class="code-logo"
-              data-logo={name}
-              aria-hidden="true"
-              hidden={name !== framework}
-            >
-              <Logo size={20} />
-            </span>
-          })}
+          <span class="code-logo" aria-hidden="true">
+            <Logo size={20} />
+          </span>
           <span class="show-code-label">Show code</span>
           <svg class="line-icon chevron" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m6 9.5 6 6 6-6"></path>
@@ -218,25 +210,6 @@ const lines = snippet(START, framework, NARROW)
       </div>
       <div class="fold" id={`${id}-code`}>
         <div>
-          <div class="frameworks" role="radiogroup" aria-label="Framework">
-            {FRAMEWORKS.map(({ id: name, label }) => {
-              const Logo = LOGOS[name]
-              return <label class="framework">
-                <input
-                  type="radio"
-                  name={`${id}-framework`}
-                  value={name}
-                  checked={name === framework}
-                />
-                <span class="framework-logo" aria-hidden="true">
-                  <Logo size={20} />
-                </span>
-                <span class="framework-name">
-                  <span>{label}</span>
-                </span>
-              </label>
-            })}
-          </div>
           <pre
             class="snippet"
             tabindex="0"
@@ -326,7 +299,7 @@ const lines = snippet(START, framework, NARROW)
     const tool = (name: string) => find(`[data-tool="${name}"]`)
 
     const initial = root.dataset.framework ?? null
-    let framework = isFrameworkId(initial) ? initial : ("html" as const)
+    const framework = isFrameworkId(initial) ? initial : ("html" as const)
     let state = { ...START }
     let magnified = true
     let showEvery = false
@@ -608,16 +581,6 @@ const lines = snippet(START, framework, NARROW)
       const open = root.toggleAttribute("data-code-open")
       showCode.ariaExpanded = String(open)
       find(".show-code-label").textContent = open ? "Hide code" : "Show code"
-      paintCode()
-    })
-
-    find(".frameworks").addEventListener("input", (event) => {
-      const { value } = event.target as HTMLInputElement
-      if (!isFrameworkId(value)) return
-      framework = value
-      for (const logo of root.querySelectorAll<HTMLElement>("[data-logo]")) {
-        logo.hidden = logo.dataset.logo !== framework
-      }
       paintCode()
     })
 
@@ -1086,7 +1049,7 @@ const lines = snippet(START, framework, NARROW)
       letter-spacing: -0.01em;
       min-block-size: 4.25rem;
     }
-    :is(.framework, .segment, .switch) input {
+    :is(.segment, .switch) input {
       appearance: none;
       block-size: 100%;
       border: 0;
@@ -1255,8 +1218,7 @@ const lines = snippet(START, framework, NARROW)
       gap: 0.625rem;
       padding: 0 0.75rem;
     }
-    .code-logo,
-    .framework-logo {
+    .code-logo {
       display: grid;
       flex: none;
       place-items: center;
@@ -1321,69 +1283,11 @@ const lines = snippet(START, framework, NARROW)
       visibility: visible;
     }
 
-    .frameworks {
-      border-block: var(--_border);
-      display: flex;
-      padding: 0.375rem;
-    }
-    .framework {
-      align-items: center;
-      block-size: 2.75rem;
-      border-radius: var(--_radius-control);
-      cursor: pointer;
-      display: flex;
-      font-size: 0.875rem;
-      font-weight: 600;
-      justify-content: center;
-      margin: 0;
-      min-inline-size: 0;
-      padding-inline: clamp(0.375rem, 2.4cqi, 0.75rem);
-      position: relative;
-      transition: background-color 0.25s;
-      &:has(:checked) {
-        background-color: oklch(from var(--_ink) l c h / 0.1);
-      }
-    }
-    .framework-logo {
-      filter: grayscale(1);
-      opacity: 0.85;
-      transition:
-        opacity 0.25s,
-        scale 0.2s var(--_ease);
-    }
-    .framework:active .framework-logo {
-      scale: 0.88;
-    }
-    .framework:has(:checked) .framework-logo {
-      filter: none;
-      opacity: 1;
-    }
-    .framework-name {
-      display: grid;
-      grid-template-columns: 0fr;
-      opacity: 0;
-      transition:
-        grid-template-columns 0.4s var(--_ease),
-        opacity 0.25s;
-      & > * {
-        overflow: hidden;
-        white-space: nowrap;
-      }
-      & > ::before {
-        content: "";
-        display: inline-block;
-        inline-size: 0.4375rem;
-      }
-    }
-    .framework:has(:checked) .framework-name {
-      grid-template-columns: 1fr;
-      opacity: 1;
-    }
-
     .snippet {
       background: none;
       block-size: 14.5rem;
       border: 0;
+      border-block-start: var(--_border);
       border-radius: 0;
       color: var(--_ink);
       font-family: var(--ui-font-family-code);
@@ -1426,21 +1330,17 @@ const lines = snippet(START, framework, NARROW)
     .show-code:focus-visible,
     .snippet:focus-visible,
     .tool:focus-visible,
-    :is(.framework, .segment, .switch):has(:focus-visible) {
+    :is(.segment, .switch):has(:focus-visible) {
       outline: 2px solid var(--_ink);
       outline-offset: 2px;
     }
     .cell:focus-visible,
-    .framework:has(:focus-visible),
     .show-code:focus-visible,
     .snippet:focus-visible {
       outline-offset: -3px;
     }
 
     @media (hover: hover) {
-      .framework:hover .framework-logo {
-        opacity: 1;
-      }
       .segment:hover,
       .tool:hover {
         color: var(--_ink);
@@ -1513,8 +1413,7 @@ const lines = snippet(START, framework, NARROW)
     }
 
     @media (forced-colors: active) {
-      .segment:has(:checked),
-      .framework:has(:checked) {
+      .segment:has(:checked) {
         outline: 2px solid Highlight;
         outline-offset: -2px;
       }

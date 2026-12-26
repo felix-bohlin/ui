@@ -59,8 +59,6 @@ test("the code starts folded, in the framework of the page", async ({
   await playground(page).getByRole("button", { name: "Show code" }).click()
   await expect(code).toBeVisible()
   await expect(code).toContainText("opui-css/vue")
-  await playground(page).getByRole("radio", { name: "Svelte" }).check()
-  await expect(code).toContainText("opui-css/svelte")
   await playground(page).getByRole("button", { name: "Hide code" }).click()
   await expect(code).toBeHidden()
 })
@@ -112,7 +110,7 @@ for (const width of [320, 390, 920, 1280]) {
     await playground(page).getByRole("button", { name: "Show code" }).click()
     const overflow = () =>
       playground(page).evaluate((element) =>
-        [element, ...element.querySelectorAll(".layout, .frameworks, .every")]
+        [element, ...element.querySelectorAll(".layout, .every")]
           .filter((node) => node.scrollWidth > node.clientWidth)
           .map((node) => node.className),
       )

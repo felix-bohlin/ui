@@ -1,0 +1,337 @@
+---
+import Component from "../../layouts/Component.astro"
+import DocLink from "../../components/DocLink.astro"
+import DefaultIcon from "./partials/DefaultIcon.astro"
+import KeyboardSupport from "./partials/KeyboardSupport.astro"
+import Usage from "./partials/Usage.astro"
+import Anatomy from "../../components/Anatomy.astro"
+import AutoExample from "../../components/AutoExample.astro"
+import Conditional from "../../components/Conditional.astro"
+import PropOrClass from "../../components/PropOrClass.astro"
+import { FileUpload as UIFileUpload } from "opui-css/astro"
+
+export const description =
+  "A drop zone around a file input that lists the files your app is uploading, with a preview, progress, a message and a remove button for each."
+
+export const keywords = ["attachment", "drop zone", "dropzone", "photos"]
+---
+
+<Component description={description} heroAnatomy>
+  <Fragment slot="preamble">
+    A drop zone that lists the files your app uploads. For one file that posts
+    with a form, use the
+    <DocLink href="/components/field#drop-zone">drop zone</DocLink> of a Text
+    field.
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy
+      omit={[
+        ".ui-content",
+        ".ui-field-container > .ui-label",
+        ".ui-label > input",
+        ".ui-label > .ui-button",
+        ".ui-field-container > .ui-description",
+        ".ui-list > li > .ui-text",
+        '[role="status"]',
+      ]}
+    >
+      <UIFileUpload
+        accept="image/*"
+        description="Or drop them here. PNG or JPG."
+        items={[
+          {
+            label: "adam-groove.png",
+            preview: "/photos/adam-groove.png",
+            progress: 0.6,
+            state: "uploading",
+            value: "adam",
+          },
+        ]}
+        label="Choose photos"
+        multiple
+        style="inline-size: 28rem"
+      />
+    </Anatomy>
+  </Fragment>
+
+  <Usage slot="usage">
+    <li slot="when">
+      Files that upload as soon as they're picked, like the
+      <a href="#upload-as-you-pick">photos of a post</a>.
+    </li>
+    <li slot="when">
+      A narrow place, like a comment box on a phone: the
+      <a href="#compact">compact row</a>.
+    </li>
+    <li slot="when-not">
+      One file that posts with its form: use a
+      <DocLink href="/components/field#drop-zone">Field</DocLink>.
+    </li>
+    <li slot="when-not">
+      A list of files that are already stored: use a
+      <DocLink href="/components/list">List</DocLink>.
+    </li>
+  </Usage>
+
+  <section id="basics">
+    <h2>Basics</h2>
+    <Conditional as="p">
+      <Fragment slot="components">
+        <code>label</code> names the file input, and <code>description</code> is
+        the hint. <code>accept</code> and <code>multiple</code> work as on a
+        file input.
+      </Fragment>
+      <Fragment slot="html">
+        Import <code>opui-css/elements/file-upload.js</code>. The label names
+        the file input, and <code>aria-describedby</code> links the hint.
+      </Fragment>
+      <Fragment slot="nunjucks">
+        <code>label</code> names the file input, and <code>description</code> is
+        the hint. <code>accept</code> and <code>multiple</code> work as on a
+        file input. Load <code>opui-css/elements/file-upload.js</code> on the
+        page.
+      </Fragment>
+    </Conditional>
+    <AutoExample name="Basics" column />
+  </section>
+
+  <section id="files">
+    <h2>Files</h2>
+    <Conditional as="p">
+      <Fragment slot="components">
+        Pass the files as <code>items</code>. A queued file shows a waiting
+        <DocLink href="/components/progress">Progress</DocLink>, and an
+        uploading one its <code>progress</code> from 0 to 1.
+      </Fragment>
+      <Fragment slot="html">
+        Each file is an <code>&lt;li&gt;</code> of a
+        <DocLink href="/components/list">List</DocLink>, with a
+        <DocLink href="/components/progress">Progress</DocLink> while it's
+        queued or uploading.
+      </Fragment>
+    </Conditional>
+    <DefaultIcon
+      tokens={["--ui-icon-close", "--ui-icon-increase", "--ui-icon-retry"]}
+    />
+    <AutoExample name="Items" column />
+  </section>
+
+  <section id="upload-as-you-pick">
+    <h2>Upload as you pick</h2>
+    <Conditional as="p">
+      <Fragment slot="react">
+        The component uploads nothing. Start each upload in <code>onAdd</code>,
+        keep its state in <code>items</code> with the value
+        <code>event.detail.values</code> gives each file as its
+        <code>value</code>, and cancel it in <code>onRemove</code>.
+      </Fragment>
+      <Fragment slot="solid">
+        The component uploads nothing. Start each upload in <code>onAdd</code>,
+        keep its state in <code>items</code> with the value
+        <code>event.detail.values</code> gives each file as its
+        <code>value</code>, and cancel it in <code>onRemove</code>.
+      </Fragment>
+      <Fragment slot="svelte">
+        The component uploads nothing. Start each upload in <code>onadd</code>,
+        keep its state in <code>items</code> with the value
+        <code>event.detail.values</code> gives each file as its
+        <code>value</code>, and cancel it in <code>onremove</code>.
+      </Fragment>
+      <Fragment slot="vue">
+        The component uploads nothing. Start each upload in <code>@add</code>,
+        keep its state in <code>items</code> with the value
+        <code>event.detail.values</code> gives each file as its
+        <code>value</code>, and cancel it in <code>@remove</code>.
+      </Fragment>
+      <Fragment slot="html">
+        The element uploads nothing. Add a row and start its upload in the
+        <code>add</code> event, with the value <code>event.detail.values</code>
+        gives the file on its remove button, and take the row out and cancel the
+        upload in <code>remove</code>.
+      </Fragment>
+    </Conditional>
+    <p>
+      This example only pretends to upload, and the second photo fails once, so
+      you can <a href="#errors">retry</a> it.
+    </p>
+    <AutoExample name="Controlled" column />
+  </section>
+
+  <section id="form">
+    <h2>Post with a form</h2>
+    <Conditional as="p">
+      <Fragment slot="components">
+        The input keeps the files that <code>items</code> lists, by the values
+        from <code>add</code>, in the order of the list. Give it a
+        <code>name</code> and a form posts them, and the picked files before the
+        component hydrates or without JavaScript. An app that uploads as the
+        user picks leaves <code>name</code> out.
+      </Fragment>
+      <Fragment slot="html">
+        The element keeps the files whose value a row's remove button has in the
+        input, in the order of the rows. Give the input a <code>name</code> and
+        a form posts them, and the picked files before the element runs or
+        without JavaScript. A page that uploads as the user picks leaves
+        <code>name</code> out.
+      </Fragment>
+    </Conditional>
+  </section>
+
+  <section id="errors">
+    <h2>Errors</h2>
+    <Conditional as="p">
+      <Fragment slot="components">
+        Give a failed file <code>state: "error"</code> and a
+        <code>description</code>, and say it once in <code>status</code>, which
+        screen readers announce.
+      </Fragment>
+      <Fragment slot="html">
+        Mark a failed file with <code>.ui-state-error</code>, and say it once in
+        the <code>role="status"</code> region, which screen readers announce.
+      </Fragment>
+    </Conditional>
+    <Conditional as="p">
+      <Fragment slot="react">
+        For an error another try may fix, like a dropped connection, give the
+        file <code>retry: true</code>. A retry button sits on its preview, away
+        from the remove button, and calls <code>onRetry</code> with the item's
+        <code>value</code> and its file. Then focus moves to the remove button.
+      </Fragment>
+      <Fragment slot="solid">
+        For an error another try may fix, like a dropped connection, give the
+        file <code>retry: true</code>. A retry button sits on its preview, away
+        from the remove button, and calls <code>onRetry</code> with the item's
+        <code>value</code> and its file. Then focus moves to the remove button.
+      </Fragment>
+      <Fragment slot="svelte">
+        For an error another try may fix, like a dropped connection, give the
+        file <code>retry: true</code>. A retry button sits on its preview, away
+        from the remove button, and calls <code>onretry</code> with the item's
+        <code>value</code> and its file. Then focus moves to the remove button.
+      </Fragment>
+      <Fragment slot="vue">
+        For an error another try may fix, like a dropped connection, give the
+        file <code>retry: true</code>. A retry button sits on its preview, away
+        from the remove button, and calls <code>@retry</code> with the item's
+        <code>value</code> and its file. Then focus moves to the remove button.
+      </Fragment>
+      <Fragment slot="html">
+        For an error another try may fix, like a dropped connection, put a round
+        <code>.ui-button</code> with <code>command="--retry"</code> in
+        <code>.ui-start</code>. It sits on the preview, away from the remove
+        button, and fires <code>retry</code> with its <code>value</code> and the
+        file. Then focus moves to the remove button.
+      </Fragment>
+    </Conditional>
+    <Conditional as="p">
+      <Fragment slot="react">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onReject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="solid">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onReject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="svelte">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>onreject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="vue">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, calls
+        <code>@reject</code> with each file and its reason. Say why in
+        <code>status</code>, as the
+        <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+      <Fragment slot="html">
+        A pick or drop that leaves files out, of a type <code>accept</code>
+        doesn't take or after the first without <code>multiple</code>, fires
+        <code>reject</code> with each file and its reason. Say why in the status
+        region, as the <a href="#upload-as-you-pick">upload example</a> does.
+      </Fragment>
+    </Conditional>
+    <AutoExample name="Errors" column />
+  </section>
+
+  <section id="disabled">
+    <h2>Disabled</h2>
+    <AutoExample name="Disabled" column />
+  </section>
+
+  <section id="compact">
+    <h2>Compact</h2>
+    <p>
+      Narrower than <code>28rem</code>, the component is one row: an add tile,
+      then previews that scroll sideways. A failed preview opens its message.
+    </p>
+    <AutoExample name="Compact" column />
+  </section>
+
+  <section id="labels">
+    <h2>Labels</h2>
+    <Conditional as="p">
+      <Fragment slot="components">
+        Translate the names of the remove buttons, the retry buttons and the
+        progress bars with <code>removeLabel</code>, <code>retryLabel</code> and
+        <code>progressLabel</code>, where <code>&#123;label&#125;</code> is the
+        file's name.
+      </Fragment>
+      <Fragment slot="html">
+        Translate the <code>aria-label</code> of each remove button, retry
+        button and progress bar.
+      </Fragment>
+    </Conditional>
+    <AutoExample name="Labels" column />
+  </section>
+
+  <Fragment slot="accessibility">
+    <ul>
+      <li>
+        The trigger's text names the file input. The hint is its description, so
+        it's read after the name.
+      </li>
+      <li>
+        Dragging is never the only way: the input opens the file picker from the
+        keyboard.
+      </li>
+      <li>
+        Every file keeps its remove button in every state. After a removal,
+        focus moves to the next file's remove button, or else the previous one,
+        or else the input. After a retry, it moves to the file's remove button.
+      </li>
+      <li>
+        Failures are announced once, in the status region, and each failed file
+        carries its own message.
+        <Conditional>
+          <Fragment slot="components">
+            Fill <code>status</code> when uploads fail or finish.
+          </Fragment>
+          <Fragment slot="html">
+            Keep the region in the page and change its text.
+          </Fragment>
+        </Conditional>
+      </li>
+      <li>
+        In the compact row the file names and the hint are visually hidden, and
+        a failed preview is a button named by the file and its message. Its
+        retry button is centered across it, below the remove button in the
+        corner, so the two don't touch.
+      </li>
+      <li>
+        Checked in Chromium's accessibility tree. Not yet checked with a screen
+        reader on a phone.
+      </li>
+    </ul>
+    <KeyboardSupport />
+  </Fragment>
+</Component>

@@ -1,0 +1,15 @@
+---
+import type { DrawerTitleProps as Props } from "./types.astro"
+import { drawerContext } from "./context.astro"
+import { warnOutsideParent, warnReplacedId } from "../dev"
+
+const { id, ...rest } = Astro.props
+
+const drawer = drawerContext.get()
+warnReplacedId("DrawerTitle", "Drawer", id, drawer?.titleId)
+warnOutsideParent("DrawerTitle", !drawer && !id)
+---
+
+<h2 id={drawer?.titleId ?? id} {...rest}>
+  <slot />
+</h2>

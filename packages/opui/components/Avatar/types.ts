@@ -1,29 +1,32 @@
-export type Props = {
-  command?: string
-  commandfor?: string
-  interestfor?: string
-  isGroup?: boolean
-  variant?: "squared" | "rounded" | "squircle"
+export type Props<Link = never> = {
+  label?: string | undefined
+  shape?: "circle" | "rounded" | "squared" | "squircle" | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
+  src?: string | undefined
+  variant?: "filled" | "outlined" | "tonal" | undefined
 } & (
   | {
-      as?: "div"
-      href: never
-      disabled?: never
+      as?: "div" | undefined
+      disabled?: undefined
+      href?: undefined
     }
   | {
-      as?: "a"
+      as?: "a" | Link | undefined
+      disabled?: boolean | undefined
       href: string
-      disabled?: never
     }
   | {
-      as?: "button"
-      href?: never
-      disabled?: boolean
+      as: "button"
+      disabled?: boolean | undefined
+      href?: undefined
     }
 )
 
-export type Slots<S> = {
-  children?: S
-}
+export type Named =
+  | { label: string }
+  | { "aria-label": string }
+  | { "aria-labelledby": string }
 
-export type ImageProps = "src" | "alt"
+export type AvatarGroupProps =
+  | { "aria-label": string }
+  | { "aria-labelledby": string }

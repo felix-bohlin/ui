@@ -1,0 +1,11 @@
+{% macro CalloutActions(props = {}) %}
+  {%- set props = props | opuiProps("CalloutActions") -%}
+  {%- set rest = props | opuiRest("CalloutActions") -%}
+  <div
+    class="ui-actions
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}
+{% set CalloutActions = opui.macro("CalloutActions", CalloutActions) %}

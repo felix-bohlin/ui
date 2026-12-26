@@ -1,0 +1,47 @@
+<button
+  class="ui-button ui-outlined"
+  type="button"
+  command="toggle-popover"
+  commandfor="popover-form-1"
+>
+  Rename
+</button>
+<div
+  class="ui-popover"
+  id="popover-form-1"
+  popover
+  aria-labelledby="popover-form-1-title"
+  role="dialog"
+>
+  <div class="ui-layout-column ui-gap-small">
+    <p class="ui-h6" id="popover-form-1-title">Rename setlist</p>
+    <div class="ui-field">
+      <label class="ui-label" for="popover-form-1-name">Name</label>
+      <span class="ui-field-container">
+        <input
+          id="popover-form-1-name"
+          name="name"
+          value="Friday at The Low End"
+        />
+      </span>
+    </div>
+    <div class="ui-layout-row ui-align-end ui-gap-small">
+      <button
+        class="ui-button"
+        type="button"
+        command="hide-popover"
+        commandfor="popover-form-1"
+      >
+        Cancel
+      </button>
+      <button
+        class="ui-button ui-filled"
+        type="button"
+        command="hide-popover"
+        commandfor="popover-form-1"
+      >
+        Save
+      </button>
+    </div>
+  </div>
+</div>

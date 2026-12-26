@@ -1,10 +1,22 @@
 export type Props = {
-  variant?: "default" | "outlined" | "elevated" | "tonal"
+  markerAnimation?: "flip" | "rotate" | "turn" | undefined
+  variant?:
+    | "elevated"
+    | "outlined"
+    | "plain"
+    | "tonal"
+    | "transparent"
+    | undefined
 }
 
-export type Slots<S> = {
-  actions?: S
-  children: S
-  marker?: S
-  summary: string | S
+export type AccordionActionsProps = {
+  align?: "start" | "end" | undefined
+}
+
+export type AccordionContentProps = {}
+
+export type AccordionSummaryProps = {}
+
+export type AccordionSummarySlots<S> = {
+  marker?: S | undefined
 }

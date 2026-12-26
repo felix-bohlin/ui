@@ -1,0 +1,11 @@
+{% macro TabsPanel(props = {}) %}
+  {%- set props = props | opuiProps("TabsPanel") -%}
+  {%- set rest = props | opuiRest("TabsPanel") -%}
+  <div
+    class="ui-panel
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}
+{% set TabsPanel = opui.macro("TabsPanel", TabsPanel) %}

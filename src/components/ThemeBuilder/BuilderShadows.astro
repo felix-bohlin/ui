@@ -1,0 +1,94 @@
+---
+type Props = {
+  describedBy: string
+  labelledBy: string
+  name: string
+  options: { label: string; tokens: Record<string, string>; value: string }[]
+}
+
+const { describedBy, labelledBy, name, options } = Astro.props
+
+const shadowOf = (tokens: Record<string, string>) =>
+  [
+    tokens["--ui-shadow-overlay"],
+    tokens["--ui-shadow-elevated"],
+    tokens["--ui-shadow-control"],
+  ].find((value) => value && !/^(none|revert-layer|var\()/.test(value))
+---
+
+<div
+  aria-describedby={describedBy}
+  aria-labelledby={labelledBy}
+  class="shadow-tiles"
+  role="radiogroup"
+>
+  {options.map(({ label, tokens, value }) => <label class="shadow-tile">
+    <input class="shadow-tile-input" name={name} type="radio" value={value} />
+    <span
+      aria-hidden="true"
+      class:list={["shadow-tile-art", { "is-default": value === "default" }]}
+      style={
+        value === "default"
+          ? undefined
+          : `box-shadow: ${shadowOf(tokens) ?? "none"}`
+      }
+    ></span>
+    {label}
+  </label>)}
+</div>
+
+<style>
+  .shadow-tiles {
+    display: grid;
+    gap: var(--size-2);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shadow-tile {
+    background-color: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: var(--ui-radius);
+    color: var(--ui-text-strong);
+    cursor: pointer;
+    display: grid;
+    font-size: var(--ui-font-size-caption);
+    font-weight: var(--ui-font-weight-emphasis);
+    gap: var(--size-3);
+    justify-items: center;
+    padding: var(--size-4) var(--size-1) var(--size-2);
+    position: relative;
+    text-align: center;
+
+    &:has(:checked) {
+      border-color: var(--ui-primary);
+      box-shadow: inset 0 0 0 1px var(--ui-primary);
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
+        var(--ui-focus-ring-color);
+      outline-offset: var(--ui-focus-ring-offset);
+    }
+  }
+
+  .shadow-tile-input {
+    appearance: none;
+    cursor: inherit;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    position: absolute;
+  }
+
+  .shadow-tile-art {
+    background-color: var(--ui-surface-raised);
+    block-size: 2rem;
+    border: var(--ui-border-width) solid var(--ui-border-color);
+    border-radius: min(var(--ui-radius), 0.75rem);
+    inline-size: 3rem;
+
+    &.is-default {
+      border-style: dashed;
+    }
+  }
+</style>

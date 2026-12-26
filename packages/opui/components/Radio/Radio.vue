@@ -1,43 +1,77 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Model extends RadioModel | undefined">
+import { useModel } from "vue"
+import { type ModelEmits, useBound, useInputAttrs } from "../vue"
+import { TrimmedSlot } from "../whitespace.vue"
 import RadioInput from "./RadioInput.vue"
-import type { RadioProps, Slots } from "./types.d.vue"
-import { useId } from "vue"
+import { DEV, hasName, warnUnnamed } from "../dev"
+import { styleAttrs } from "../style"
+import type {
+  PropsWithModel as Props,
+  RadioModel,
+  Slots,
+} from "./types.vue-props"
+
+const {
+  card,
+  endText,
+  error,
+  hideLabel,
+  label,
+  orientation,
+  size,
+  spread,
+  value,
+  variant,
+  ...props
+} = defineProps<Props<Model>>()
+const slots = defineSlots<Slots>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
 })
 
-const props = defineProps<RadioProps>()
-defineSlots<Slots>()
-const modelValue = defineModel<string | number | boolean | undefined>({
-  default: undefined,
-})
+const attrs = useInputAttrs()
 
-const endTextId = useId()
+const model = useModel(props, "modelValue")
+
+const bound = useBound()
+
+if (DEV) warnUnnamed("Radio", hasName({ ...attrs.value, label }, slots.default))
 </script>
 
 <template>
   <label
     :class="[
       'ui-radio',
-      props.size && `ui-${props.size}`,
-      {
-        'ui-stack': props.stack,
-      },
-      props.class,
+      { 'ui-card': card, 'ui-spread': spread },
+      card && variant && variant !== 'outlined' && `ui-${variant}`,
+      orientation && orientation !== 'horizontal' && `ui-${orientation}`,
+      size && size !== 'medium' && `ui-${size}`,
+      $attrs.class,
     ]"
-    :data-invalid="props.error ? '' : undefined"
+    v-bind="styleAttrs($attrs.style)"
   >
     <RadioInput
-      v-bind="$attrs"
-      v-model="modelValue"
-      :aria-describedby="$slots['end-text'] ? endTextId : undefined"
+      v-if="bound"
+      v-bind="attrs"
+      :value="value"
+      :aria-invalid="error ? 'true' : attrs['aria-invalid']"
+      v-model="model"
     />
-    <span :class="[props.hideLabel ? 'ui-sr-only' : 'ui-label']"
-      ><slot></slot
-    ></span>
-    <span :id="endTextId" class="ui-end-text" v-if="$slots['end-text']">
-      <slot name="end-text"></slot>
+    <RadioInput
+      v-else
+      v-bind="attrs"
+      :value="value"
+      :aria-invalid="error ? 'true' : attrs['aria-invalid']"
+    />
+    <span
+      v-if="label || $slots.default"
+      :class="hideLabel ? 'ui-sr-only' : 'ui-label'"
+      >{{ label }}<TrimmedSlot :nodes="$slots.default?.()"
+    /></span>
+    <span v-if="endText || $slots['end-text']" class="ui-end-text">
+      {{ endText }}{{ " " }}<slot name="end-text" />
     </span>
   </label>
 </template>

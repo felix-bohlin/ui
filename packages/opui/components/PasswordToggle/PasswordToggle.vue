@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import "../../elements/password-toggle.js"
+import type { Props, Slots } from "./types.vue-props"
+
+const { for: htmlFor, label = "Show password" } = defineProps<Props>()
+defineSlots<Slots>()
+</script>
+
+<template>
+  <opui-password-toggle>
+    <button
+      class="ui-button ui-round"
+      type="button"
+      :aria-label="label"
+      aria-pressed="false"
+      command="--toggle-password"
+      :commandfor="htmlFor"
+    >
+      <span
+        v-if="$slots['icon-unchecked']"
+        aria-hidden="true"
+        class="ui-icon-unchecked"
+        ><slot name="icon-unchecked"
+      /></span>
+      <svg
+        v-else
+        aria-hidden="true"
+        class="ui-icon-unchecked"
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+      />{{ " "
+      }}<span
+        v-if="$slots['icon-checked']"
+        aria-hidden="true"
+        class="ui-icon-checked"
+        ><slot name="icon-checked"
+      /></span>
+      <svg
+        v-else
+        aria-hidden="true"
+        class="ui-icon-checked"
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+      />
+    </button>
+  </opui-password-toggle>
+</template>

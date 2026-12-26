@@ -1,0 +1,27 @@
+@layer components.compat {
+  @supports not selector(:interest-source) {
+    :where(.ui-anchor):has(:focus-visible) > .ui-floating[popover="hint"] {
+      display: block;
+      position-anchor: --anchor;
+    }
+
+    @media (hover: hover) {
+      :where(.ui-anchor):hover > .ui-floating[popover="hint"] {
+        display: block;
+        position-anchor: --anchor;
+      }
+    }
+  }
+
+  /* Firefox and older Chromium only take anchors-visible. Newer Chromium
+     deprecates it and warns about it even here, where the rule never
+     applies, unless the value comes from a var(). Remove once Firefox takes
+     anchor-visible. */
+  @supports not (position-visibility: anchor-visible) {
+    :where(.ui-anchor, .ui-tooltip) > .ui-floating[popover] {
+      --_position-visibility: anchors-visible;
+
+      position-visibility: var(--_position-visibility);
+    }
+  }
+}

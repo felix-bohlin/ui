@@ -1,0 +1,17 @@
+{% macro BreadcrumbItem(props = {}) %}
+  {%- set props = props | opuiProps("BreadcrumbItem") -%}
+  {%- set rest = props | opuiRest("BreadcrumbItem") -%}
+  {%- set tag = "a" if props.href else "span" -%}
+  <li
+    {%- if props.class %} class="{{ props.class | opuiClass }}"{% endif %}
+    {{- rest | opuiAttributes }}>
+    {%- if props.slots.separator | opuiTrim -%}
+      <span aria-hidden="true" class="ui-separator">{{ props.slots.separator | safe }}</span>
+    {%- endif %}
+    <{{ tag }}
+      {%- if props.current %} aria-current="page"{% endif %}
+      {%- if props.href != none %} href="{{ props.href }}"{% endif %}>{{ props.label }}
+      {{- caller() if caller }}</{{ tag }}>
+  </li>
+{%- endmacro %}
+{% set BreadcrumbItem = opui.macro("BreadcrumbItem", BreadcrumbItem) %}

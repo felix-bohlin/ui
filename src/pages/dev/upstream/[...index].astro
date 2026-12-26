@@ -1,0 +1,877 @@
+---
+import {
+  Button,
+  Chip,
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  Field,
+  SelectButton,
+  ToggleButton,
+  ToggleGroup,
+} from "opui-css/astro"
+import Code from "../../../components/Code.astro"
+import ProgressCell from "../../../components/Review/ProgressCell.astro"
+import ProgressMap from "../../../components/Review/ProgressMap.astro"
+import "../../../components/Review/review.css"
+import CopyFallback from "../../../components/Todo/CopyFallback.astro"
+import InlineText from "../../../components/Todo/InlineText.astro"
+import FormFields from "../../../components/Upstream/FormFields.astro"
+import NoteField from "../../../components/Upstream/NoteField.astro"
+import RecordStep from "../../../components/Upstream/RecordStep.astro"
+import SearchLinks from "../../../components/Upstream/SearchLinks.astro"
+import Document from "../../../layouts/Document.astro"
+import {
+  STATUSES,
+  issueFormOf,
+  pageCase,
+  pullRequestOf,
+  reproductionOf,
+  sourceOf,
+  upstreamBugs,
+} from "../../../upstream/index"
+import { siteOf } from "../../../upstream/trackers"
+import type { UpstreamBug } from "../../../upstream/types"
+import { testPagesEnabled } from "../../../utils/test-pages"
+import { slugify } from "../../../utils/todo"
+
+export function getStaticPaths() {
+  if (!testPagesEnabled()) return []
+  return [{ params: { index: undefined } }]
+}
+
+const SEVERITY = {
+  filed: "info",
+  "fixed upstream": "success",
+  "needs a repro": "neutral",
+  "to comment on": "warning",
+  "to file": "critical",
+} as const
+
+const STAGES = {
+  filed: "waiting",
+  "fixed upstream": "done",
+  "needs a repro": "skipped",
+  "to comment on": "follow-up",
+  "to file": "todo",
+} as const
+
+const REPORTED = ["done", "waiting"]
+
+const order = Object.keys(STATUSES)
+
+const download = (code: string) =>
+  `data:text/plain;charset=utf-8,${encodeURIComponent(code)}`
+
+const bugs = upstreamBugs.map((bug) => {
+  const page = pageCase(bug.id)
+  const pull = pullRequestOf(bug)
+  const { browser, form, hosts, label } = siteOf(bug.tracker)
+  const reproduction = reproductionOf(bug, form)
+  return {
+    ...bug,
+    browser,
+    form: pull ? undefined : issueFormOf(bug),
+    hosts,
+    page: page && {
+      download: download(page.code),
+      href: `/dev/upstream/cases/${bug.id}.html`,
+    },
+    pull,
+    reproduction: reproduction && {
+      label: `the reproduction ${reproduction.kind === "StackBlitz" ? "on StackBlitz" : "in the playground"}`,
+      url: reproduction.url,
+    },
+    source: sourceOf(bug.id),
+    stage: STAGES[bug.status],
+    trackerLabel: label,
+  }
+})
+
+const reportedIn = (list: typeof bugs) =>
+  list.filter((bug) => REPORTED.includes(bug.stage)).length
+
+const projects = [...new Set(bugs.map((bug) => bug.project))]
+  .toSorted((a, b) => a.localeCompare(b))
+  .map((project) => ({
+    id: `project-${slugify(project)}`,
+    items: bugs
+      .filter((bug) => bug.project === project)
+      .toSorted(
+        (a, b) =>
+          order.indexOf(a.status) - order.indexOf(b.status) ||
+          a.id.localeCompare(b.id),
+      ),
+    title: project,
+  }))
+
+const mapSections = projects.map(({ id, items, title }) => ({
+  id,
+  items: items.map((bug) => ({
+    key: bug.id,
+    stage: bug.stage,
+    text: bug.title,
+  })),
+  title,
+}))
+
+const statuses = Object.entries(STATUSES).map(([status, description]) => ({
+  count: bugs.filter((bug) => bug.status === status).length,
+  description,
+  label: status[0].toUpperCase() + status.slice(1),
+  stage: STAGES[status as UpstreamBug["status"]],
+  value: slugify(status),
+}))
+---
+
+<Document
+  description="Every bug in a browser engine or a dependency that the library works around, as the fields of the form it's filed with."
+  showToc={false}
+  wide
+>
+  <Fragment slot="title">Upstream</Fragment>
+  <p slot="preamble">
+    The bugs in browser engines and dependencies that the library works around
+    or waits on, from <code>src/upstream/</code>, each as the fields of the form
+    its tracker files it with. Each entry lists the steps to file it: search the
+    tracker, check that the reproduction still shows the bug, then open the
+    form, which fills in what it can, and paste the rest into the field of the
+    same name. Paste the new link into the entry, then copy your links for an
+    agent, which puts each first in its entry's <code>issues</code> with the
+    status <code>filed</code>. <code>src/upstream/forms.ts</code> holds each
+    tracker's form, and <code>tests/unit/upstream.test.ts</code> keeps the list
+    in step with <code>tests/expectations.ts</code>,
+    <code>tests/unit/tooling-bugs.test.ts</code>, the engine gates of the compat
+    layer and <code>TODO.md</code>.
+  </p>
+  <ProgressMap
+    class="upstream-map-sidebar"
+    complete={REPORTED}
+    label="reported"
+    sections={mapSections}
+    slot="sidebar"
+  />
+
+  <div class="upstream review" data-upstream>
+    <ProgressMap
+      class="review-map-inline"
+      complete={REPORTED}
+      label="reported"
+      sections={mapSections}
+    />
+
+    <div class="review-toolbar ui-not-rich-text">
+      <Field
+        class="review-search"
+        for="upstream-search"
+        hideLabel
+        label="Filter bugs"
+        size="small"
+      >
+        <input
+          autocomplete="off"
+          id="upstream-search"
+          placeholder="Filter bugs"
+          type="search"
+        />
+      </Field>
+      <ToggleGroup
+        aria-label="Show bugs"
+        class="review-stages"
+        multiple
+        name="upstream-status"
+        overflow="scroll"
+        size="small"
+        value={statuses.map((status) => status.value)}
+      >
+        {statuses.map((status) => <ToggleButton
+          title={status.description}
+          value={status.value}
+        >
+          <ProgressCell
+            aria-hidden="true"
+            class="review-swatch"
+            stage={status.stage}
+          />
+          {status.label}
+          <span class="review-stage-count">{status.count}</span>
+        </ToggleButton>)}
+      </ToggleGroup>
+      <Field
+        autoFit
+        for="upstream-filter-project"
+        hideLabel
+        label="Project"
+        size="small"
+      >
+        <select id="upstream-filter-project">
+          <SelectButton />
+          <option value="">All projects</option>
+          {projects.map((project) => <option value={project.id}>
+            {project.title}
+          </option>)}
+        </select>
+      </Field>
+      <Button id="upstream-expand" size="small" variant="transparent"
+        >Expand all</Button
+      >
+    </div>
+
+    <p class="review-shortcuts">
+      <kbd>j</kbd>
+      <kbd>k</kbd> next and previous, <kbd>n</kbd> next to file, <kbd>e</kbd>
+      open, <kbd>f</kbd> open the form, <kbd>l</kbd> paste the link,
+      <kbd>/</kbd> filter.
+    </p>
+
+    <div class="review-empty ui-not-rich-text" id="upstream-empty" hidden>
+      <p>Nothing matches the filter.</p>
+      <Button id="upstream-show-all" size="small" variant="outlined"
+        >Show all</Button
+      >
+    </div>
+
+    {projects.map((project) => <section
+      class="review-section"
+      data-project={project.title}
+      id={project.id}
+    >
+      <h2>{project.title}</h2>
+      <div class="review-section-meta ui-not-rich-text">
+        <span
+          aria-hidden="true"
+          class="review-meter"
+          data-section-meter
+          style={`--ratio: ${reportedIn(project.items) / project.items.length}`}
+        ></span>
+        <p data-section-progress>
+          {`${reportedIn(project.items)} of ${project.items.length} reported`}
+        </p>
+      </div>
+      <ol class="review-list ui-not-rich-text">
+        {project.items.map((bug) => <li
+          class="upstream-item review-item"
+          data-first-issue={bug.issues[0]?.href}
+          data-hosts={bug.hosts.join(" ")}
+          data-pull={bug.pull ? "" : undefined}
+          data-source={bug.source}
+          data-stage={bug.stage}
+          data-status={bug.status}
+          data-status-filter={slugify(bug.status)}
+          id={bug.id}
+        >
+          <div class="review-row">
+            <ProgressCell
+              aria-hidden="true"
+              class="upstream-swatch"
+              stage={bug.stage}
+            />
+            <div class="review-heading">
+              <button
+                aria-controls={`${bug.id}-body`}
+                aria-expanded="false"
+                class="review-toggle"
+                id={`${bug.id}-toggle`}
+                type="button"
+              >
+                <InlineText text={bug.title} />
+              </button>
+              <p class="review-preview">
+                {`${bug.trackerLabel}${bug.pull ? ", with a pull request" : ""}`}
+              </p>
+              <p class="review-preview review-preview-answer">
+                <span class="review-preview-label" data-tone="you">You</span>
+                <span data-answer-preview></span>
+              </p>
+            </div>
+            <div class="review-tags">
+              <Chip
+                label={bug.status}
+                severity={SEVERITY[bug.status]}
+                size="x-small"
+                variant="tonal"
+              />
+              <Chip
+                class="upstream-changed"
+                label="Not in the file yet"
+                size="x-small"
+                variant="outlined"
+              />
+              <svg
+                aria-hidden="true"
+                class="review-chevron"
+                height="20"
+                viewBox="0 0 24 24"
+                width="20"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6.22 8.97a.75.75 0 0 1 1.06 0L12 13.69l4.72-4.72a.75.75 0 1 1 1.06 1.06l-5.25 5.25a.75.75 0 0 1-1.06 0L6.22 10.03a.75.75 0 0 1 0-1.06"
+                  fill="currentColor"
+                ></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="review-body" hidden="until-found" id={`${bug.id}-body`}>
+            <div class="review-body-content">
+              <p class="upstream-state">
+                {`${bug.project}, ${bug.trackerLabel}. ${STATUSES[bug.status]}`}
+              </p>
+
+              {bug.issues.length > 0 && <ul class="upstream-list">
+                {bug.issues.map((issue) => <li>
+                  <a
+                    class="ui-link"
+                    href={issue.href}
+                    rel="noopener"
+                    target="_blank"
+                    >{issue.href.replace(/^https:\/\//, "")}</a
+                  >: <InlineText text={issue.note} />
+                </li>)}
+              </ul>}
+
+              {bug.status === "needs a repro" && <section
+                aria-labelledby={`${bug.id}-repro`}
+                class="upstream-form"
+              >
+                <h3 id={`${bug.id}-repro`}>
+                  Not ready to file: find a minimal repro
+                </h3>
+                <p><InlineText text={bug.summary} /></p>
+                {bug.steps && <ol class="upstream-steps">
+                  {bug.steps.map((step) => <li><InlineText text={step} /></li>)}
+                </ol>}
+                {bug.expected && <p>
+                  <strong>Without the bug:</strong>
+                  <InlineText text={bug.expected} />
+                </p>}
+                {bug.actual && <p>
+                  <strong>With the bug:</strong>
+                  <InlineText text={bug.actual} />
+                </p>}
+                {bug.search.length > 0 && <p>
+                  Search {bug.trackerLabel} for it too:
+                  <SearchLinks bug={bug} />
+                </p>}
+              </section>}
+
+              {bug.form && bug.status !== "needs a repro" && <section
+                aria-labelledby={`${bug.id}-form`}
+                class="upstream-form"
+              >
+                <h3 id={`${bug.id}-form`}>
+                  {bug.status === "to comment on"
+                    ? `Comment on ${bug.issues[0].href.replace(/^https:\/\//, "")}`
+                    : `${bug.form.name}, ${bug.trackerLabel}`}
+                </h3>
+                {bug.beforeFiling && <p>
+                  <strong>Before you file:</strong>
+                  <InlineText text={bug.beforeFiling} />
+                </p>}
+                <ol class="upstream-steps">
+                  {bug.search.length > 0 && <li>
+                    Search first: <SearchLinks bug={bug} />.
+                    {bug.status === "to comment on"
+                      ? "If the bug has a newer report or a fix, tell Claude in the note below instead."
+                      : "If a report for this bug exists already, comment there with the report instead."}
+                  </li>}
+                  {bug.browser && bug.page && <li>
+                    Check it in your own {bug.browser}:
+                    <a href={bug.page.href} rel="noopener" target="_blank"
+                      >open the test case</a
+                    >
+                    and follow the steps in the report. The tests saw the bug in
+                    Playwright's build of the engine. If it doesn't show, don't
+                    file it: tell Claude in the note below. If it does, add your
+                    {bug.browser} version to the <strong>Seen in</strong> line
+                    of the description once the form is open.
+                  </li>}
+                  {bug.reproduction && <li>
+                    Open
+                    <a
+                      href={bug.reproduction.url}
+                      rel="noopener"
+                      target="_blank"
+                      >{bug.reproduction.label}</a
+                    >
+                    and check that it shows the bug the way the steps say. If it
+                    doesn't, tell Claude in the note below before you file.
+                  </li>}
+                  <li>
+                    <Button
+                      data-file-it
+                      href={bug.form.url}
+                      rel="noopener"
+                      size="small"
+                      target="_blank"
+                      variant="filled"
+                      >{bug.status === "to comment on"
+                        ? "Open the report"
+                        : "Open the form"}</Button
+                    >
+                    {bug.status === "to comment on"
+                      ? "Paste the comment below into a new comment at the end of it."
+                      : bug.form.fields.some((field) => !field.prefilled)
+                        ? "Copy each field below that the link doesn't fill into the field of the same name."
+                        : "The link fills in every field below."}
+                  </li>
+                  {bug.browser && bug.page && <li>
+                    Attach the test case,
+                    <a download={`${bug.id}.html`} href={bug.page.download}
+                      >{`${bug.id}.html`}</a
+                    >, to the report too, so it opens in the browser from there.
+                  </li>}
+                  <RecordStep
+                    hosts={bug.hosts}
+                    id={bug.id}
+                    kind={bug.status === "to file"}
+                    label={
+                      bug.status === "to comment on"
+                        ? "Paste the link to your comment here, so the entry can be marked as filed."
+                        : "Paste the link to the new report here, so the entry can be marked as filed."
+                    }
+                    title={bug.title}
+                  />
+                </ol>
+                <FormFields fields={bug.form.fields} />
+              </section>}
+
+              {bug.pull && <section
+                aria-labelledby={`${bug.id}-pull`}
+                class="upstream-form"
+              >
+                <h3 id={`${bug.id}-pull`}>
+                  {`Pull request, ${bug.trackerLabel}`}
+                </h3>
+                <p>
+                  The pull request's description explains the bug, so it needs
+                  no issue.
+                </p>
+                <ol class="upstream-steps">
+                  {bug.search.length > 0 && <li>
+                    Search first: <SearchLinks bug={bug} />. If someone has
+                    opened a fix already, tell Claude in the note below instead.
+                  </li>}
+                  {bug.reproduction && <li>
+                    Open
+                    <a
+                      href={bug.reproduction.url}
+                      rel="noopener"
+                      target="_blank"
+                      >{bug.reproduction.label}</a
+                    >, which the description links to, and check that it shows
+                    the bug.
+                  </li>}
+                  <li>
+                    <a href={bug.pull.fork} rel="noopener" target="_blank"
+                      >Fork the repo</a
+                    >
+                    and clone your fork.
+                  </li>
+                  <li>
+                    Put
+                    <a download={bug.pull.file} href={download(bug.pull.patch)}
+                      >{bug.pull.file}</a
+                    >
+                    in the clone and run these, which apply it to a branch from
+                    <code>{bug.pull.base}</code>, make you its author, run the
+                    tests and push the branch.
+                    <Code code={bug.pull.commands} lang="bash" />
+                  </li>
+                  <li>
+                    <Button
+                      data-file-it
+                      href={bug.pull.url}
+                      rel="noopener"
+                      size="small"
+                      target="_blank"
+                      variant="filled"
+                      >Open the pull request</Button
+                    >
+                    and allow edits from maintainers.
+                  </li>
+                  <RecordStep
+                    hosts={bug.hosts}
+                    id={bug.id}
+                    label="Paste the link to the pull request here, so the entry can be marked as filed."
+                    title={bug.title}
+                  />
+                </ol>
+                <FormFields fields={bug.pull.fields} />
+              </section>}
+
+              {!bug.pull && !(bug.form && bug.status !== "needs a repro") && (
+                <NoteField id={bug.id} />
+              )}
+            </div>
+          </div>
+        </li>)}
+      </ol>
+    </section>)}
+
+    <div class="review-dock ui-not-rich-text">
+      <p class="review-pending" id="upstream-progress">
+        <strong data-pending-count>Nothing recorded yet</strong>
+        <span data-pending-detail
+          >File a bug, paste its link here, then copy your links for an
+          agent.</span
+        >
+      </p>
+      <p class="review-status" id="upstream-status" role="status"></p>
+      <div class="review-dock-actions">
+        <Button
+          aria-label="Next to file"
+          id="upstream-next"
+          size="small"
+          variant="transparent"
+          >Next<span class="review-wide-only"> to file</span></Button
+        >
+        <Button
+          command="show-modal"
+          commandfor="upstream-review"
+          id="upstream-review-open"
+          size="small"
+          variant="outlined"
+          >Review</Button
+        >
+        <Button id="upstream-copy" size="small" variant="filled"
+          >Copy for an agent</Button
+        >
+      </div>
+    </div>
+
+    <Drawer id="upstream-review" side="inline-end">
+      <DrawerHeader>
+        <DrawerTitle>Review links and notes</DrawerTitle>
+      </DrawerHeader>
+      <DrawerContent>
+        <div class="review-drawer-content">
+          <p>
+            Paste this to an agent, which writes it into
+            <code>src/upstream/</code>. Until then, everything is saved in this
+            browser, and an entry's link and note go once its status changes in
+            the file.
+          </p>
+          <pre
+            class="review-copy-text ui-code-block"
+            id="upstream-review-text"
+          ></pre>
+          <p
+            class="review-status"
+            id="upstream-review-status"
+            role="status"
+          ></p>
+          <div class="review-start-over">
+            <p>Start over</p>
+            <div class="review-buttons">
+              <Button
+                color="critical"
+                id="upstream-clear"
+                size="small"
+                variant="outlined"
+                >Clear every link and note</Button
+              >
+            </div>
+          </div>
+        </div>
+      </DrawerContent>
+      <DrawerFooter>
+        <Button command="close" commandfor="upstream-review">Close</Button>
+        <Button id="upstream-copy-review" variant="filled">Copy</Button>
+      </DrawerFooter>
+    </Drawer>
+
+    <CopyFallback label="Links and notes" />
+  </div>
+</Document>
+
+<script>
+  import { plural, reviewList } from "../../../components/Review/review"
+  import {
+    changeOf,
+    linkProblem,
+    reportsText,
+    type Entry,
+    type Saved,
+  } from "../../../upstream/reports"
+  import { readStored, writeStored } from "../../../utils/storage"
+
+  const root = document.querySelector<HTMLElement>("[data-upstream]")!
+  const recordsKey = "opui-upstream-records"
+
+  const items = [...root.querySelectorAll<HTMLElement>(".upstream-item")]
+
+  const entryOf = (item: HTMLElement): Entry => ({
+    firstIssue: item.dataset.firstIssue,
+    id: item.id,
+    pull: "pull" in item.dataset,
+    source: item.dataset.source!,
+    status: item.dataset.status as Entry["status"],
+  })
+  const linkOf = (item: HTMLElement) =>
+    item.querySelector<HTMLInputElement>("[data-record-link]")
+  const kindOf = (item: HTMLElement, value: string) =>
+    item.querySelector<HTMLInputElement>(
+      `[data-record-kind] input[value="${value}"]`,
+    )
+  const noteOf = (item: HTMLElement) =>
+    item.querySelector<HTMLTextAreaElement>("[data-record-note]")!
+
+  const savedOf = (item: HTMLElement): Saved => ({
+    existing: kindOf(item, "existing")?.checked || undefined,
+    href: linkOf(item)?.value.trim() || undefined,
+    note: noteOf(item).value.trim() ? noteOf(item).value : undefined,
+    status: entryOf(item).status,
+  })
+  const changeOfItem = (item: HTMLElement) =>
+    changeOf(entryOf(item), savedOf(item))
+
+  const shortLink = (href: string) => href.replace(/^https?:\/\//, "")
+
+  const renderSteps = (item: HTMLElement) => {
+    item
+      .querySelector("[data-record-step]")
+      ?.toggleAttribute("data-done", Boolean(changeOfItem(item)?.href))
+    const link = linkOf(item)
+    const problem = item.querySelector("[data-link-problem]")
+    if (link && problem) {
+      problem.textContent = link.value.trim()
+        ? (linkProblem(item.dataset.hosts!.split(" "), link.value) ?? "")
+        : ""
+    }
+  }
+
+  const previewOf = (item: HTMLElement) => {
+    const change = changeOfItem(item)
+    return change
+      ? [
+          change.href &&
+            `${item.dataset.status === "to comment on" ? "Commented at" : change.existing ? "Already reported as" : "Filed as"} ${shortLink(change.href)}`,
+          change.note?.replace(/\s+/g, " "),
+        ]
+          .filter(Boolean)
+          .join(". ")
+      : ""
+  }
+
+  const records = readStored<Record<string, Saved>>(recordsKey, {})
+  for (const [id, record] of Object.entries(records)) {
+    const item = items.find((item) => item.id === id)
+    if (!item || item.dataset.status !== record.status) delete records[id]
+  }
+  writeStored(recordsKey, records)
+
+  for (const item of items) {
+    item.dataset.fileStage = item.dataset.stage
+    const record = records[item.id]
+    if (!record) continue
+    const link = linkOf(item)
+    if (link) link.value = record.href ?? ""
+    const existing = kindOf(item, "existing")
+    if (existing && record.existing) existing.checked = true
+    noteOf(item).value = record.note ?? ""
+    renderSteps(item)
+  }
+
+  const list = reviewList({
+    answerOf: (item) => ({
+      changed: Boolean(changeOfItem(item)),
+      preview: previewOf(item),
+      stage: changeOfItem(item)?.href ? "waiting" : item.dataset.fileStage!,
+    }),
+    items,
+    keyOf: (item) => item.id,
+    needsAnswer: (item) =>
+      ["to comment on", "to file"].includes(item.dataset.status!) &&
+      !changeOfItem(item)?.href,
+    nothingLeft: "Nothing left to file or comment on.",
+    nothingYet:
+      "Nothing recorded yet: paste the link of a report you filed first.",
+    noun: "entry",
+    onKey: (key, item) => {
+      const fileIt = item.querySelector<HTMLAnchorElement>("[data-file-it]")
+      if (key === "f" && fileIt) {
+        list.open(item)
+        fileIt.click()
+        return true
+      }
+      if (key === "l" && linkOf(item)) {
+        list.open(item)
+        linkOf(item)!.focus()
+        return true
+      }
+      return false
+    },
+    pending: () => {
+      const changes = items.map(changeOfItem).filter((change) => change)
+      return {
+        parts: [
+          [changes.filter((change) => change!.href).length, "link"],
+          [changes.filter((change) => change!.note).length, "note"],
+        ],
+        title: `${plural(changes.length, "entry")} to update in src/upstream/`,
+      }
+    },
+    prefix: "upstream",
+    remember: { key: "opui-upstream-hidden-statuses" },
+    root,
+    searchIn: ".review-preview",
+    searchText: (item) =>
+      [
+        item.id,
+        item.closest<HTMLElement>("[data-project]")!.dataset.project,
+        item.querySelector(".review-body")!.textContent,
+      ].join(" "),
+    sectionFilter: "project",
+    statusOf: (item) => item.dataset.statusFilter!,
+    textOf: () =>
+      reportsText(
+        items.map((item) => ({ entry: entryOf(item), saved: savedOf(item) })),
+      ),
+  })
+
+  const save = (item: HTMLElement) => {
+    const record = savedOf(item)
+    if (record.href || record.note) records[item.id] = record
+    else delete records[item.id]
+    if (!writeStored(recordsKey, records))
+      list.say(
+        "Links and notes can't be saved in this browser. Copy them before leaving the page.",
+      )
+    renderSteps(item)
+    list.render()
+  }
+
+  for (const item of items) {
+    for (const field of item.querySelectorAll(
+      "[data-record-link], [data-record-note], [data-record-kind] input",
+    )) {
+      field.addEventListener("input", () => save(item))
+      field.addEventListener("change", () => save(item))
+    }
+  }
+
+  let awaitingLink: HTMLElement | undefined
+
+  for (const item of items) {
+    for (const step of item.querySelectorAll<HTMLElement>(
+      ".upstream-steps > li:not([data-record-step])",
+    )) {
+      step.addEventListener("click", (event) => {
+        if ((event.target as HTMLElement).closest("a, button"))
+          step.toggleAttribute("data-done", true)
+      })
+    }
+    item.querySelector("[data-file-it]")?.addEventListener("click", () => {
+      if (linkOf(item) && !linkOf(item)!.value) awaitingLink = item
+    })
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || !awaitingLink) return
+    const item = awaitingLink
+    awaitingLink = undefined
+    list.open(item)
+    linkOf(item)!.focus({ preventScroll: true })
+    linkOf(item)!.scrollIntoView({ block: "center" })
+  })
+
+  list.resetButton("clear", {
+    ask: "Clear every link and note?",
+    done: "Links and notes cleared.",
+    reset: () => {
+      for (const item of items) {
+        const link = linkOf(item)
+        if (link) link.value = ""
+        const filed = kindOf(item, "filed")
+        if (filed) filed.checked = true
+        noteOf(item).value = ""
+        renderSteps(item)
+      }
+      for (const id of Object.keys(records)) delete records[id]
+      writeStored(recordsKey, records)
+    },
+  })
+
+  const openFromHash = () => {
+    const item = items.find(
+      (item) => item.id === decodeURIComponent(location.hash.slice(1)),
+    )
+    if (item) list.reveal(item)
+  }
+  addEventListener("hashchange", openFromHash)
+  openFromHash()
+</script>
+
+<style>
+  .upstream {
+    :is(h3, p, ol, ul) {
+      margin: 0;
+    }
+  }
+
+  .upstream-item {
+    --review-lead: 10px;
+
+    &[data-stage="done"] .review-toggle {
+      color: var(--ui-text);
+      font-weight: var(--ui-font-weight-body);
+    }
+
+    & :global(.upstream-changed) {
+      display: none;
+    }
+
+    &[data-changed] :global(.upstream-changed) {
+      display: inline-flex;
+    }
+  }
+
+  .upstream .upstream-swatch {
+    margin-block-start: 0.4em;
+  }
+
+  .upstream-state {
+    color: var(--ui-text-subtle);
+    font-size: var(--ui-font-size-small);
+  }
+
+  .upstream-list {
+    display: grid;
+    gap: var(--size-1);
+    padding-inline-start: var(--size-5);
+  }
+
+  .upstream-form {
+    border-block-start: var(--ui-border-width) solid var(--ui-border-color);
+    display: grid;
+    gap: var(--size-3);
+    padding-block-start: var(--size-4);
+
+    h3 {
+      font-size: var(--font-size-2);
+    }
+  }
+
+  .upstream-steps {
+    display: grid;
+    gap: var(--size-2);
+    padding-inline-start: var(--size-5);
+
+    > li::marker {
+      font-variant-numeric: tabular-nums;
+    }
+
+    > :global(li[data-done])::marker {
+      color: var(--ui-success-text);
+      content: "\2713\00a0\00a0";
+    }
+
+    :global(.code-block) {
+      margin-block: var(--size-2);
+    }
+  }
+</style>

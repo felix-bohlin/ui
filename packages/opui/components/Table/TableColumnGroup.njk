@@ -1,0 +1,8 @@
+{% macro TableColumnGroup(props = {}) %}
+  {%- set props = props | opuiProps("TableColumnGroup") -%}
+  {%- set rest = props | opuiRest("TableColumnGroup") -%}
+  <colgroup{{ rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </colgroup>
+{%- endmacro %}
+{% set TableColumnGroup = opui.macro("TableColumnGroup", TableColumnGroup) %}

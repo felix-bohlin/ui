@@ -1,32 +1,36 @@
-export type Props = {
-  borderTop?: boolean
-  class?: string
-  description?: string
-  for?: string
-  headline?: string
-  inset?: boolean
-  type?: "checkbox" | "radio" | "switch" | "button"
+export type Props<Link = never> = {
+  borderTop?: boolean | undefined
+  color?: "critical" | undefined
+  description?: string | undefined
+  for?: string | undefined
+  inset?: boolean | undefined
+  label?: string | undefined
 } & (
   | {
-      as?: "a"
+      as?: "a" | Link | undefined
+      choice?: undefined
+      disabled?: boolean | undefined
       href: string
-      disabled?: never
     }
   | {
-      as?: "button"
-      href?: never
-      disabled?: boolean
+      as: "button"
+      choice?: undefined
+      disabled?: boolean | undefined
+      href?: undefined
     }
   | {
-      as?: string
-      href?: never
+      as?: undefined
+      choice?: "checkbox" | "radio" | "switch" | undefined
+      disabled?: undefined
+      href?: undefined
     }
 )
 
 export type Slots<S> = {
-  description?: string | S
-  end?: string | S
-  headline?: string | S
-  start?: string | S
-  text?: string | S
+  description?: string | S | undefined
+  end?: S | undefined
+  iconChecked?: S | undefined
+  label?: string | S | undefined
+  start?: S | undefined
+  submenu?: S | undefined
 }

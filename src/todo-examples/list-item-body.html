@@ -1,0 +1,76 @@
+<p class="todo-note">
+  Why the ListItem row body is written twice, and what writing it once would
+  look like. A row wraps its content in a <code>&lt;label&gt;</code>, a link or
+  a <code>&lt;button&gt;</code>, or in nothing for a plain row. Astro can't
+  render a tag that may be no element, so <code>ListItem.astro</code> writes the
+  body in both branches, and every emitter copies both.
+</p>
+<div class="todo-compare">
+  <section class="todo-current">
+    <p class="todo-label">Today, in ListItem.solid.tsx</p>
+    <pre class="todo-measure">
+&lt;Show
+  when={tag()}
+  fallback={
+    &lt;&gt;
+      {start}
+      {hasLabel() || hasDescription() ? &lt;div class="ui-text"&gt;...&lt;/div&gt; : children}
+      {end}
+      {iconChecked}
+    &lt;/&gt;
+  }
+&gt;
+  {(shownTag) =&gt; (
+    &lt;Tag ...&gt;
+      {start}
+      {hasLabel() || hasDescription() ? &lt;div class="ui-text"&gt;...&lt;/div&gt; : children}
+      {end}
+      {iconChecked}
+    &lt;/Tag&gt;
+  )}
+&lt;/Show&gt;</pre>
+    <ol class="todo-note">
+      <li>
+        The body is 16 to 29 lines, twice, in React, Solid, Svelte and Vue.
+      </li>
+      <li>
+        Only one branch renders, so a page pays nothing at runtime. The copy
+        costs 611 bytes minified in Solid, and almost nothing once gzipped,
+        since the two copies are the same text.
+      </li>
+    </ol>
+  </section>
+  <section class="todo-fixed">
+    <p class="todo-label">Written once</p>
+    <pre class="todo-measure">
+const body = () =&gt; (
+  &lt;&gt;
+    {start}
+    {hasLabel() || hasDescription() ? &lt;div class="ui-text"&gt;...&lt;/div&gt; : children}
+    {end}
+    {iconChecked}
+  &lt;/&gt;
+)
+
+&lt;Show when={tag()} fallback={body()}&gt;
+  {(shownTag) =&gt; &lt;Tag ...&gt;{body()}&lt;/Tag&gt;}
+&lt;/Show&gt;</pre>
+    <ol class="todo-note">
+      <li>
+        The compiler would have to spot a condition whose two branches differ
+        only by a wrapper, and write the body as a local function in React and
+        Solid, a <code>{#snippet}</code> in Svelte and a second component or a
+        render function in Vue, which has no snippet in a template.
+      </li>
+      <li>
+        The output is the same markup, so the gain is shorter files to read.
+      </li>
+    </ol>
+  </section>
+</div>
+<p class="todo-note">
+  The Solid <code>choice</code> row is the one runtime cost: its tag is always
+  <code>label</code>, but it goes through <code>dynamic()</code> and a spread,
+  and 2000 rows mounted in 61 ms against 34 ms with a static
+  <code>&lt;label&gt;</code>, about 14 microseconds a row.
+</p>

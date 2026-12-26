@@ -1,0 +1,20 @@
+<div aria-label="Save options" class="ui-control-group ui-outlined" role="group">
+  <button class="ui-button" type="button">Save</button>
+  <button aria-label="More save options" class="ui-button" command="toggle-popover" commandfor="id-1" type="button">
+    <svg aria-hidden="true">
+      <!-- -->
+    </svg>
+  </button>
+  <menu class="ui-align-end ui-menu" focusgroup="menu" id="id-1" popover>
+    <li>
+      <button command="hide-popover" commandfor="id-1" type="button">
+        <span class="ui-text">Save as draft</span>
+      </button>
+    </li>
+    <li>
+      <button command="hide-popover" commandfor="id-1" type="button">
+        <span class="ui-text">Save and publish</span>
+      </button>
+    </li>
+  </menu>
+</div>

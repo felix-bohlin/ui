@@ -1,12 +1,24 @@
 import type * as Base from "./types"
-import type { JSX } from "solid-js"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import type { Component } from "solid-js"
+import type { LinkProps } from "../solid"
 
-// prettier-ignore
-export type Props = Base.Props &
+type Without<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
+
+export type Props<Link extends Component<any> = Component<any>> = (Without<
+  Base.Props<Link>,
+  "description" | "label"
+> &
   Base.Slots<JSX.Element> &
   (
-    | ({ as?: "li" } & JSX.HTMLAttributes<HTMLLIElement>)
-    | ({ as: "a" } & JSX.AnchorHTMLAttributes<HTMLAnchorElement>)
-    | ({ as: "button" } & JSX.ButtonHTMLAttributes<HTMLButtonElement>)
-    | ({ as: "div" } & JSX.HTMLAttributes<HTMLDivElement>)
-  )
+    | ({
+        as?: undefined
+        href?: undefined
+      } & ComponentProps<"li">)
+    | ({ as?: "a" | Link | undefined; href: string } & Omit<
+        ComponentProps<"a">,
+        "type"
+      >)
+    | ({ as: "button" } & ComponentProps<"button">)
+  )) &
+  LinkProps<Link>

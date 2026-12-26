@@ -1,9 +1,16 @@
 export type Props = {
-  [key: string]: any
-  alignment?: string
-  trigger?: "always" | "hover"
+  as?: "div" | "span" | undefined
+  positionArea?: string | undefined
 }
 
-export type Slots<S> = {
-  anchored?: S
-}
+export type AnchorContentProps = {
+  as?: "div" | "span" | undefined
+} & (
+  | {
+      popover?: undefined
+    }
+  | {
+      id: string
+      popover: "hint"
+    }
+)

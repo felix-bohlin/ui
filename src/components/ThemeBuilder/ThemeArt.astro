@@ -1,0 +1,83 @@
+---
+type Props = { style?: string }
+
+const { style } = Astro.props
+---
+
+<span aria-hidden="true" class="theme-art">
+  <span class="theme-art-canvas ui-scope" data-art style={style}>
+    <span class="theme-art-cover">
+      <span class="theme-art-heading">Aa</span>
+    </span>
+    <span class="theme-art-row">
+      <span class="ui-button ui-primary ui-filled ui-x-small">Save</span>
+      <span class="ui-button ui-outlined ui-x-small">Edit</span>
+    </span>
+  </span>
+</span>
+
+<style>
+  .theme-art {
+    display: block;
+    forced-color-adjust: none;
+  }
+
+  .theme-art-canvas {
+    align-content: space-between;
+    aspect-ratio: 6 / 5;
+    background-color: var(--ui-surface);
+    border: 1px solid oklch(from var(--ui-text-strong) l c h / 18%);
+    border-radius: var(--radius-3);
+    box-sizing: border-box;
+    color: var(--ui-text);
+    display: grid;
+    font-family: var(--ui-font-family-body);
+    gap: var(--size-2);
+    grid-template-rows: minmax(0, 1fr) auto;
+    inline-size: 100%;
+    line-height: var(--ui-line-height-compact, 1.5);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .theme-art-cover {
+    align-items: end;
+    background-color: var(--ui-surface-tonal);
+    background-image:
+      radial-gradient(
+        circle at 88% 20%,
+        var(--ui-primary) 0 28%,
+        transparent 28.8%
+      ),
+      radial-gradient(
+        circle at 62% 105%,
+        oklch(from var(--ui-primary) l c h / 35%) 0 34%,
+        transparent 34.8%
+      );
+    display: flex;
+    padding: var(--size-1) var(--size-2);
+  }
+
+  .theme-art-heading {
+    color: var(--ui-text-strong);
+    font-family: var(--ui-font-family-heading, var(--ui-font-family-body));
+    font-size: 1.75rem;
+    font-weight: var(--ui-font-weight-heading);
+    letter-spacing: var(--ui-letter-spacing-heading, 0);
+    line-height: 1.1;
+  }
+
+  .theme-art-row {
+    align-items: center;
+    display: flex;
+    gap: var(--size-1);
+    padding: 0 var(--size-2) var(--size-2);
+
+    :global(.ui-button) {
+      flex: none;
+      font-size: 0.6875rem;
+      min-block-size: 0;
+      padding: 0.25rem 0.5rem;
+    }
+  }
+</style>

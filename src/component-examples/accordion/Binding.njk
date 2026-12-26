@@ -1,0 +1,31 @@
+{% from "opui/index.njk" import
+  Accordion,
+  AccordionContent,
+  AccordionSummary,
+  Button
+%}
+
+{% call Accordion({ class: "accordion-binding" }) %}
+  {% call AccordionSummary() %}Do you offer refunds?{% endcall %}
+  {% call AccordionContent() %}
+    <p>Within 14 days of purchase, for any reason.</p>
+  {% endcall %}
+{% endcall %}
+<p class="accordion-binding-text">Refunds are closed.</p>
+{% call Button({ class: "accordion-binding-toggle" }) %}Toggle refunds{% endcall %}
+
+<script type="module">
+  const details = document.querySelector(".accordion-binding")
+  const text = document.querySelector(".accordion-binding-text")
+
+  details?.addEventListener("toggle", () => {
+    if (text) {
+      text.textContent = `Refunds are ${details.open ? "open" : "closed"}.`
+    }
+  })
+  document
+    .querySelector(".accordion-binding-toggle")
+    ?.addEventListener("click", () => {
+      if (details) details.open = !details.open
+    })
+</script>

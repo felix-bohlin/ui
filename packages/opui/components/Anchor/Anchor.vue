@@ -1,41 +1,21 @@
 <script setup lang="ts">
-import { useId } from "vue"
-import type { Props, Slots } from "./types.d.vue"
+import { styleAttrs, styleObject } from "../style"
+import { extendsAnchor } from "./root"
+import { classAttrs } from "../cx"
+import type { Props, Slots } from "./types.vue-props"
 
-const { alignment, id: idProp, trigger = "always" } = defineProps<Props>()
+const { as: Tag = "div", positionArea } = defineProps<Props>()
 defineSlots<Slots>()
-
-const isHover = trigger === "hover"
-const uid = useId()
-const id = isHover ? (idProp ?? uid) : undefined
-
-const insetMap: Record<string, string> = {
-  "start start": "auto 100% 100% auto",
-  "start end": "auto auto 100% 100%",
-  "end start": "100% 100% auto auto",
-  "end end": "100% auto auto 100%",
-}
-
-const positionArea = alignment
-  ? {
-      "--anchor-position-area": alignment,
-      "--_anchor-inset": insetMap[alignment],
-    }
-  : undefined
 </script>
 
 <template>
-  <span
-    :class="['ui-anchor', $props.class]"
-    v-bind="positionArea && { style: positionArea }"
+  <component
+    :is="Tag"
+    v-bind="{
+      ...classAttrs([!extendsAnchor($attrs.class) && 'ui-anchor']),
+      ...styleAttrs(styleObject({ '--ui-anchor-position-area': positionArea })),
+    }"
   >
-    <slot></slot>
-    <span
-      class="ui-anchor-floating"
-      :id="id"
-      :popover="isHover ? 'hint' : undefined"
-    >
-      <slot name="anchored"></slot>
-    </span>
-  </span>
+    <slot />
+  </component>
 </template>

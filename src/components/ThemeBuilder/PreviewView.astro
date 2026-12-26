@@ -1,0 +1,71 @@
+---
+import { ToggleButton, ToggleGroup } from "opui-css/astro"
+import BuilderIcon from "./BuilderIcon.astro"
+---
+
+<div class="preview-view">
+  <ToggleGroup aria-label="Color mode" name="preview-view" size="small">
+    <ToggleButton data-view title="Light" value="light">
+      <BuilderIcon name="sun" />
+      <span class="preview-view-label">Light</span>
+    </ToggleButton>
+    <ToggleButton checked data-view title="Both" value="both">
+      <BuilderIcon name="neutrals" />
+      <span class="preview-view-label">Both</span>
+    </ToggleButton>
+    <ToggleButton data-view title="Dark" value="dark">
+      <BuilderIcon name="moon" />
+      <span class="preview-view-label">Dark</span>
+    </ToggleButton>
+  </ToggleGroup>
+  <ToggleButton
+    data-more
+    name="preview-more"
+    size="small"
+    title="More contrast"
+    value="more"
+  >
+    <BuilderIcon name="contrast" />
+    <span class="preview-view-label">More contrast</span>
+  </ToggleButton>
+</div>
+
+<style>
+  .preview-view {
+    display: flex;
+    flex: none;
+    gap: var(--size-2);
+
+    :global(svg) {
+      block-size: 1.125rem;
+      inline-size: 1.125rem;
+    }
+
+    @media (width < 900px) {
+      backdrop-filter: blur(12px);
+      background-color: oklch(from var(--ui-surface-raised) l c h / 85%);
+      border-radius: var(--ui-radius-round);
+      box-shadow:
+        0 0 0 1px oklch(from var(--ui-text-strong) l c h / 12%),
+        0 4px 16px oklch(0 0 0 / 25%);
+      gap: var(--size-1);
+      inset-block-end: calc(var(--ui-radius-large) + var(--size-2));
+      inset-inline-start: 50%;
+      padding: var(--size-1);
+      position: absolute;
+      translate: -50%;
+      z-index: 3;
+    }
+  }
+
+  @container builder-preview (width < 62rem) {
+    .preview-view-label {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+</style>

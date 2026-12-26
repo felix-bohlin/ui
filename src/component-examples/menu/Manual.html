@@ -1,0 +1,25 @@
+<button
+  class="ui-button ui-outlined"
+  type="button"
+  command="toggle-popover"
+  commandfor="menu-manual-1"
+>
+  View
+</button>
+<menu class="ui-menu" focusgroup="menu" id="menu-manual-1" popover="manual">
+  <li>
+    <button type="button" data-keep-open>
+      <span class="ui-text">Zoom in</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" data-keep-open>
+      <span class="ui-text">Zoom out</span>
+    </button>
+  </li>
+  <li class="ui-border-top">
+    <button type="button" command="hide-popover" commandfor="menu-manual-1">
+      <span class="ui-text">Done</span>
+    </button>
+  </li>
+</menu>

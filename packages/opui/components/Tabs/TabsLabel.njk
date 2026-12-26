@@ -1,0 +1,15 @@
+{% macro TabsLabel(props = {}) %}
+  {%- set props = props | opuiProps("TabsLabel") -%}
+  {%- set rest = props | opuiRest("TabsLabel") -%}
+  {%- set tabs = opui.context("Tabs") -%}
+  {{- opui.warnOutsideParent("TabsLabel", not tabs and not props.for) -}}
+  {%- set for = props.for or tabs.tabId -%}
+  <label
+    {%- if for != none %} for="{{ for }}"{% endif %}
+    class="ui-label
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </label>
+{%- endmacro %}
+{% set TabsLabel = opui.macro("TabsLabel", TabsLabel) %}

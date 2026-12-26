@@ -1,0 +1,14 @@
+{
+  "name": "astro-compiler-expression-position",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "repro": "node repro.mjs"
+  },
+  "dependencies": {
+    "@astrojs/compiler": "^4.0.0"
+  },
+  "stackblitz": {
+    "startCommand": "npm run repro"
+  }
+}

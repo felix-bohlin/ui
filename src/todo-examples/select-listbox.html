@@ -1,0 +1,126 @@
+<style>
+  .todo-styled
+    .ui-field
+    > .ui-field-container
+    > select:is([multiple], [size]:not([size="1"])) {
+    --_bg-color: var(--ui-list-bg-color, var(--ui-surface-filled));
+    --_check-image: var(--ui-icon-check);
+    --_hover-bg-color: var(
+      --ui-list-item-hover-bg-color,
+      oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))
+    );
+    --_item-gap: var(--ui-list-item-gap, var(--ui-space-4));
+    --_item-min-block-size: var(--ui-list-item-size, var(--ui-control-size));
+    --_item-padding-block: var(--ui-list-item-padding-block, var(--ui-space-2));
+    --_item-padding-inline: var(
+      --ui-list-item-padding-inline,
+      var(--ui-space-4)
+    );
+    --_selected-bg-color: var(
+      --ui-selected,
+      oklch(
+        from var(--ui-primary) l c h / var(--ui-state-selected-alpha-accent)
+      )
+    );
+    --_start-size: var(--ui-icon-size);
+
+    block-size: auto;
+    padding: var(--ui-space-1);
+
+    option {
+      box-sizing: border-box;
+      inline-size: 100%;
+    }
+
+    option:checked {
+      background-color: var(--_selected-bg-color);
+      color: var(--_selected-text-color);
+    }
+
+    option:disabled {
+      color: var(--ui-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  .todo-native
+    .ui-field
+    > .ui-field-container
+    > select:is([multiple], [size]:not([size="1"])) {
+    appearance: auto;
+  }
+</style>
+
+<p class="todo-note">
+  Open in Chromium, then in Firefox and WebKit. Each column has a
+  <code>&lt;select multiple&gt;</code> in a Field with Denmark and Norway
+  selected and Iceland disabled. <code>select.css</code> gives every select in a
+  Field <code>appearance: base-select</code>, and since Chromium 145 that also
+  covers a select with <code>multiple</code> or a <code>size</code> above 1: its
+  options render in the field itself as a listbox, with no button and no
+  <code>::picker(select)</code>. The option rules of <code>list.css</code> and
+  <code>select.css</code> were written for the drop-down, and read
+  <code>--_item-padding-block</code>, <code>--_selected-bg-color</code>,
+  <code>--_start-size</code>, <code>--_check-image</code> and the other list
+  properties that <code>list.css</code> declares on
+  <code>::picker(select)</code>. In a drop-down the options inherit them from
+  the picker. In a listbox their parent is the select, which declares none of
+  them, so the padding is 0, <code>::checkmark</code> is 0 by 0 with no mask,
+  and the transparent background the list gives every option hides the browser's
+  own highlight. Left, today: Denmark and Norway look like Finland, and Iceland
+  looks enabled. Firefox, which has no base-select, shows the same: the
+  transparent background wins over its highlight too, and the compat layer adds
+  a drop-down arrow. WebKit paints its own listbox and shows the selection.
+  Middle, option A: the properties declared on the select, a selected fill, a
+  dimmed disabled option, no arrow padding and a height that fits the options.
+  Right, option B as written, <code>appearance: auto</code>: Chromium draws its
+  native listbox, but the list's option rules still apply, so the selection
+  still doesn't show.
+</p>
+<div class="todo-compare">
+  <section class="todo-current">
+    <p class="todo-label">Today</p>
+    <div class="ui-field">
+      <label class="ui-label" for="select-listbox-today">Countries</label>
+      <span class="ui-field-container">
+        <select id="select-listbox-today" multiple name="countries">
+          <option selected value="dk">Denmark</option>
+          <option value="fi">Finland</option>
+          <option disabled value="is">Iceland</option>
+          <option selected value="no">Norway</option>
+          <option value="se">Sweden</option>
+        </select>
+      </span>
+    </div>
+  </section>
+  <section class="todo-fixed todo-styled">
+    <p class="todo-label">A: styled listbox</p>
+    <div class="ui-field">
+      <label class="ui-label" for="select-listbox-styled">Countries</label>
+      <span class="ui-field-container">
+        <select id="select-listbox-styled" multiple name="countries">
+          <option selected value="dk">Denmark</option>
+          <option value="fi">Finland</option>
+          <option disabled value="is">Iceland</option>
+          <option selected value="no">Norway</option>
+          <option value="se">Sweden</option>
+        </select>
+      </span>
+    </div>
+  </section>
+  <section class="todo-fixed todo-native">
+    <p class="todo-label">B: native listbox</p>
+    <div class="ui-field">
+      <label class="ui-label" for="select-listbox-native">Countries</label>
+      <span class="ui-field-container">
+        <select id="select-listbox-native" multiple name="countries">
+          <option selected value="dk">Denmark</option>
+          <option value="fi">Finland</option>
+          <option disabled value="is">Iceland</option>
+          <option selected value="no">Norway</option>
+          <option value="se">Sweden</option>
+        </select>
+      </span>
+    </div>
+  </section>
+</div>

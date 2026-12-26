@@ -1,0 +1,13 @@
+{% macro FieldGroup(props = {}) %}
+  {%- set props = props | opuiProps("FieldGroup") -%}
+  {%- set rest = props | opuiRest("FieldGroup") -%}
+  <div
+    class="ui-field-group
+      {%- if props.orientation
+        and props.orientation != 'auto' %} ui-{{ props.orientation }}{% endif %}
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}
+{% set FieldGroup = opui.macro("FieldGroup", FieldGroup) %}

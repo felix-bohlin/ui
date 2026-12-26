@@ -1,0 +1,36 @@
+<!doctype html>
+<style>
+  #strip { display: grid; grid-auto-columns: max-content; inline-size: 16rem; overflow-x: auto; position: relative }
+  input { block-size: 1lh; clip-path: inset(50%); grid-row: 1; inline-size: 1ch; inset-block-start: 50%; inset-inline-start: 50%; margin: 0; position: absolute }
+  label { grid-row: 1; padding: 0.5rem 1.5rem; white-space: nowrap }
+  #radio-1 { grid-column: 1 }
+  #radio-2 { grid-column: 2 }
+  #radio-3 { grid-column: 3 }
+  #radio-4 { grid-column: 4 }
+  #radio-5 { grid-column: 5 }
+  #radio-6 { grid-column: 6 }
+  #radio-7 { grid-column: 7 }
+  #radio-8 { grid-column: 8 }
+</style>
+<div id="strip">
+  <input type="radio" name="group" id="radio-1" checked><label for="radio-1">Option 1</label>
+  <input type="radio" name="group" id="radio-2"><label for="radio-2">Option 2</label>
+  <input type="radio" name="group" id="radio-3"><label for="radio-3">Option 3</label>
+  <input type="radio" name="group" id="radio-4"><label for="radio-4">Option 4</label>
+  <input type="radio" name="group" id="radio-5"><label for="radio-5">Option 5</label>
+  <input type="radio" name="group" id="radio-6"><label for="radio-6">Option 6</label>
+  <input type="radio" name="group" id="radio-7"><label for="radio-7">Option 7</label>
+  <input type="radio" name="group" id="radio-8"><label for="radio-8">Option 8</label>
+</div>
+<script>
+  const strip = document.getElementById("strip")
+  strip.addEventListener("focusin", (event) => {
+    setTimeout(() => {
+      const box = strip.getBoundingClientRect()
+      const input = event.target.getBoundingClientRect()
+      const label = event.target.labels[0].getBoundingClientRect()
+      const inView = label.left >= box.left - 1 && label.right <= box.right + 1
+      console.log(`${event.target.id}: input at ${Math.round(input.left - box.left)}px of ${Math.round(box.width)}px, label fully in view: ${inView}`)
+    }, 100)
+  })
+</script>

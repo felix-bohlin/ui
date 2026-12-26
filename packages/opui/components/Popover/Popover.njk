@@ -1,0 +1,18 @@
+{% macro Popover(props = {}) %}
+  {%- set props = props | opuiProps("Popover") -%}
+  {%- set rest = props | opuiRest("Popover") -%}
+  {%- set popover = props.popover | default("auto") -%}
+  {{- opui.warnMissingId("Popover", props.id) -}}
+  <div
+    class="ui-popover
+      {%- if props.matchWidth %} ui-match-width{% endif %}
+      {%- if props.align and props.align != 'start' %} ui-align-{{ props.align }}{% endif %}
+      {%- if props.side and props.side != 'block-end' %} ui-{{ props.side }}{% endif %}
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {%- if props.id != none %} id="{{ props.id }}"{% endif %}
+    {{- { popover: '' if popover == 'auto' else popover } | opuiAttributes }}
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}
+{% set Popover = opui.macro("Popover", Popover) %}

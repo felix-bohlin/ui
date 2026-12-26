@@ -1,0 +1,17 @@
+{% from "opui/Anchor.njk" import Anchor %}
+
+{% macro Tooltip(props = {}) %}
+  {%- set props = props | opuiProps("Tooltip") -%}
+  {%- set rest = props | opuiRest("Tooltip") -%}
+  {% call Anchor(opui.merge(
+    {
+      as: "span",
+      class: ["ui-tooltip", { "ui-arrow": props.arrow }, props.class] | opuiClass,
+      positionArea: props.positionArea
+    },
+    rest
+  )) %}
+    {{ caller() if caller }}
+  {% endcall %}
+{%- endmacro %}
+{% set Tooltip = opui.macro("Tooltip", Tooltip) %}

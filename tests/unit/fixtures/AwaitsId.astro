@@ -1,0 +1,9 @@
+---
+import { createId } from "opui-css/astro"
+const { delay } = Astro.props
+await new Promise((resolve) => setTimeout(resolve, delay))
+const $id = createId(Astro.locals)
+const id = $id("awaits")
+---
+
+<p id={id}>{delay}</p>

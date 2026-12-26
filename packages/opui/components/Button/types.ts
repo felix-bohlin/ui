@@ -1,16 +1,32 @@
-export type Props = {
-  color?: "critical" | "primary"
-  size?: "x-small" | "small" | "large"
-  variant?: "outlined" | "tonal" | "filled"
+export type Props<Link = never> = {
+  color?: "critical" | "primary" | undefined
+  round?: boolean | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
+  variant?: "filled" | "outlined" | "tonal" | "transparent" | undefined
 } & (
   | {
-      as?: "a"
+      as?: "a" | Link | undefined
+      disabled?: boolean | undefined
       href: string
-      disabled?: never
     }
   | {
-      as?: "button"
-      href?: never
-      disabled?: boolean
+      as?: "button" | undefined
+      disabled?: boolean | undefined
+      href?: undefined
     }
 )
+
+export type Slots<S> =
+  | {
+      "aria-label": string
+      children?: S | undefined
+    }
+  | {
+      "aria-labelledby": string
+      children?: S | undefined
+    }
+  | {
+      "aria-label"?: string | undefined
+      "aria-labelledby"?: string | undefined
+      children: S
+    }

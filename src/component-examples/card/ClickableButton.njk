@@ -1,0 +1,17 @@
+{% from "opui/index.njk" import Card, CardContent, CardHeader %}
+
+{% call Card({ variant: "outlined" }) %}
+  {% call CardHeader() %}
+    <h3><button class="ui-card-link" type="button">Lesson 1</button></h3>
+  {% endcall %}
+  {% call CardContent() %}Root notes, and why the drummer needs them.{% endcall %}
+{% endcall %}
+
+{% call Card({ variant: "outlined" }) %}
+  {% call CardHeader() %}
+    <h3>
+      <button class="ui-card-link" disabled type="button">Lesson 2</button>
+    </h3>
+  {% endcall %}
+  {% call CardContent() %}Slap basics. Finish lesson 1 to unlock it.{% endcall %}
+{% endcall %}

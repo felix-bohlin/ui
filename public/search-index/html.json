@@ -342,6 +342,13 @@
     "url": "/html/components/button/#icon-only"
   },
   {
+    "id": "component-button-html-character",
+    "title": "Character",
+    "page": "Button",
+    "category": "Component",
+    "url": "/html/components/button/#character"
+  },
+  {
     "id": "component-button-html-disabled",
     "title": "Disabled",
     "page": "Button",
@@ -1710,6 +1717,13 @@
     "url": "/html/components/list/#clickable-list-item"
   },
   {
+    "id": "component-list-html-row-actions",
+    "title": "Buttons beside the link",
+    "page": "List",
+    "category": "Component",
+    "url": "/html/components/list/#row-actions"
+  },
+  {
     "id": "component-list-html-selected",
     "title": "Selected item",
     "page": "List",
@@ -2011,6 +2025,13 @@
     "page": "Message",
     "category": "Component",
     "url": "/html/components/message/#attachments"
+  },
+  {
+    "id": "component-message-html-stretch",
+    "title": "Audio and pictures",
+    "page": "Message",
+    "category": "Component",
+    "url": "/html/components/message/#stretch"
   },
   {
     "id": "component-message-html-reactions",
@@ -5093,7 +5114,7 @@
     "id": "api-button-html",
     "title": "Button API",
     "description": "Reference for Button HTML component.",
-    "api": ".ui-button Container element. An optional icon. .ui-button > svg The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it. .ui-button > span An optional keyboard hint. .ui-button kbd .ui-critical .ui-primary Colors Optional colors. [aria-current=\"page\"] [disabled] a[aria-disabled=\"true\"] State Marks the link to the current page in navigation with the selected tint and strong text (a filled button drops its fill), or dims a disabled one. A link button, which can't take `disabled`, drops its `href` and takes `role=\"link\"` and `aria-disabled=\"true\"` instead. .ui-round Shape Fully rounded corners, a circle when icon-only. .ui-large .ui-small .ui-x-small Sizes The size of the element. .ui-filled .ui-outlined .ui-tonal Variants The variant to use.",
+    "api": ".ui-button Container element. An optional icon. .ui-button > svg A single character, such as `✕`, or the glyph of an icon font. As the only child of a button with `aria-label`, it takes the size of an icon and the button turns square. A screen reader reads the label instead of the character. .ui-button > [aria-hidden=\"true\"] The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it. .ui-button > span An optional keyboard hint. .ui-button kbd .ui-critical .ui-primary Colors Optional colors. [aria-current=\"page\"] [disabled] a[aria-disabled=\"true\"] State Marks the link to the current page in navigation with the selected tint and strong text (a filled button drops its fill), or dims a disabled one. A link button, which can't take `disabled`, drops its `href` and takes `role=\"link\"` and `aria-disabled=\"true\"` instead. .ui-round Shape Fully rounded corners, a circle when icon-only. .ui-large .ui-small .ui-x-small Sizes The size of the element. .ui-filled .ui-outlined .ui-tonal Variants The variant to use.",
     "category": "API",
     "url": "/html/api/#button"
   },
@@ -5333,7 +5354,7 @@
     "id": "api-list-item-html",
     "title": "List item API",
     "description": "Reference for List item HTML component.",
-    "api": ".ui-list > li The list item. The clickable row, rendered by `as`, `href` or `choice`. .ui-list > li > :is(a, button, label) Optional content at the start, such as an icon or avatar. .ui-start The text content. .ui-text The label, the first line: a `<span>` in a `<button>` or `<label>` row, a `<p>` elsewhere. .ui-text > :is(p, span):first-child Supporting text, the second line. .ui-text > :is(p + p, span + span) Optional content at the end, such as a value or an action. .ui-end Your own check, shown at the end while the row is selected or current. In a `Menu` or a listbox it replaces the default check. .ui-icon-checked .ui-border-top Borders Adds a border above the item. label.ui-checkbox label.ui-radio label.ui-switch Choice Wraps the content in a `<label>` for a checkbox, radio or switch. Can't be combined with `as` or `href`. .ui-critical Colors Optional colors. `critical` marks a destructive item in a [Menu](/components/menu). .ui-inset Inset Aligns the text with items that have start content. [aria-current] [disabled] [aria-disabled=\"true\"] [role=\"option\"][aria-selected=\"true\"] State Highlights the current item, or dims a disabled one. `[disabled]` and `[aria-disabled=\"true\"]` go on the `<a>` or `<button>` (a `<label>` row dims when its input is disabled); `[aria-current]` (any value but `false`, like `page` on a link or `true` on a button) on the `<a>`, `<button>` or `<label>`; `[aria-selected=\"true\"]` on an `<li role=\"option\">`, which gets a check at the end in a `role=\"listbox\"` list.",
+    "api": ".ui-list > li The list item. The clickable row, rendered by `as`, `href` or `choice`. .ui-list > li > :is(a, button, label) Buttons or a checkbox beside the clickable row, before or after it, since a link or a button can't contain them. The hover and selected colors fill the whole item. .ui-actions Optional content at the start, such as an icon or avatar. .ui-start The text content. .ui-text The label, the first line: a `<span>` in a `<button>` or `<label>` row, a `<p>` elsewhere. .ui-text > :is(p, span):first-child Supporting text, the second line. .ui-text > :is(p + p, span + span) Optional content at the end, such as a value, or a button when the item isn't clickable. .ui-end Your own check, shown at the end while the row is selected or current. In a `Menu` or a listbox it replaces the default check. .ui-icon-checked .ui-border-bottom Border bottom Adds a border below the item, such as the last one. In a `bordered` list, only the last item gets it, since the list draws the lines between items. .ui-border-top Border top Adds a border above the item. label.ui-checkbox label.ui-radio label.ui-switch Choice Wraps the content in a `<label>` for a checkbox, radio or switch. Can't be combined with `as` or `href`. .ui-critical Colors Optional colors. `critical` marks a destructive item in a [Menu](/components/menu). .ui-inset Inset Aligns the text with items that have start content. [aria-current] [disabled] [aria-disabled=\"true\"] [role=\"option\"][aria-selected=\"true\"] State Highlights the current item, or dims a disabled one. `[disabled]` and `[aria-disabled=\"true\"]` go on the `<a>` or `<button>` (a `<label>` row dims when its input is disabled); `[aria-current]` (any value but `false`, like `page` on a link or `true` on a button) on the `<a>`, `<button>` or `<label>`; `[aria-selected=\"true\"]` on an `<li role=\"option\">`, which gets a check at the end in a `role=\"listbox\"` list.",
     "category": "API",
     "url": "/html/api/#list-item"
   },
@@ -5365,7 +5386,7 @@
     "id": "api-message-html",
     "title": "Message API",
     "description": "Reference for Message HTML component.",
-    "api": "li.ui-message A message. The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message. .ui-avatar The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order. .ui-content The sender's name. .ui-header The time, and content such as a read receipt. .ui-footer Content after the time, such as a read receipt. .ui-end Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open. .ui-actions The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions. .ui-bottom [datetime] Datetime The machine-readable date and time of `time`. .ui-new-author New author Starts a new run when the author changes, for a group chat. .ui-outgoing Outgoing A message you sent. It aligns to the end in the primary color, and its author is visually hidden. .ui-typing Typing Shows animated dots instead of the content. The default slot becomes the status text for screen readers.",
+    "api": "li.ui-message A message. The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message. .ui-avatar The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order. .ui-content The sender's name. .ui-header The time, and content such as a read receipt. .ui-footer Content after the time, such as a read receipt. .ui-end Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open. .ui-actions The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions. .ui-bottom [datetime] Datetime The machine-readable date and time of `time`. .ui-new-author New author Starts a new run when the author changes, for a group chat. .ui-outgoing Outgoing A message you sent. It aligns to the end in the primary color, or in `--ui-message-outgoing-bg-color` when a theme sets it, and its author is visually hidden. .ui-stretch Layout Makes the bubble as wide as a message can be, for an audio player or a picture. An `<audio>`, `<img>`, `<picture>` or `<video>` that is a direct child fills it. .ui-typing Typing Shows animated dots instead of the content. The default slot becomes the status text for screen readers.",
     "category": "API",
     "url": "/html/api/#message"
   },
@@ -5597,7 +5618,7 @@
     "id": "api-tabs-html",
     "title": "Tabs API",
     "description": "Reference for Tabs HTML component.",
-    "api": ".ui-tabs Container element. A visually hidden radio input that holds a tab's state. The tab is its label. .ui-input:not(:checked) + .ui-label A tab. .ui-input:checked + .ui-label The panel of the selected tab. .ui-input:checked + .ui-label + .ui-panel [name] Group The name shared by the tab inputs. Generated when omitted. .ui-vertical Orientation The orientation of the tabs. `vertical` stacks them in a column at the inline start, with the panel beside them. .ui-overflow-wrap Overflow What the tabs do when they don't fit. `scroll` keeps them on one row and scrolls it sideways, and `wrap` wraps them onto more rows. Vertical tabs ignore it: long labels wrap within the column. [role=\"radiogroup\"] Role Makes tabs without panels a radio group, which `aria-label` names. Tabs with panels take no role: the root holds the panels, and a radio group holds only radios. .ui-stretch Stretch Shares the width of the tabs between the labels, so they fill the row in equal columns, or wider ones where a label needs more. Vertical tabs ignore it. .ui-filled .ui-line .ui-outlined Variants The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.",
+    "api": ".ui-tabs Container element. A visually hidden radio input that holds a tab's state. The tab is its label and covers it, so in a browser test click the label, or the input with `{ force: true }` in Playwright. .ui-input:not(:checked) + .ui-label A tab. .ui-input:checked + .ui-label The panel of the selected tab. .ui-input:checked + .ui-label + .ui-panel [name] Group The name shared by the tab inputs. Generated when omitted. .ui-vertical Orientation The orientation of the tabs. `vertical` stacks them in a column at the inline start, with the panel beside them. .ui-overflow-wrap Overflow What the tabs do when they don't fit. `scroll` keeps them on one row and scrolls it sideways, and `wrap` wraps them onto more rows. Vertical tabs ignore it: long labels wrap within the column. [role=\"radiogroup\"] Role Makes tabs without panels a radio group, which `aria-label` names. Tabs with panels take no role: the root holds the panels, and a radio group holds only radios. .ui-stretch Stretch Shares the width of the tabs between the labels, so they fill the row in equal columns, or wider ones where a label needs more. Vertical tabs ignore it. .ui-filled .ui-line .ui-outlined Variants The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.",
     "category": "API",
     "url": "/html/api/#tabs"
   },
@@ -5637,7 +5658,7 @@
     "id": "api-toggle-button-html",
     "title": "Toggle button API",
     "description": "Reference for Toggle button HTML component.",
-    "api": "label.ui-toggle-button Container element. A visually hidden checkbox or radio input. .ui-toggle-button > input [checked] Checked Selects the button. [aria-disabled=\"true\"] [disabled] Disabled Dims the button and skips it with Tab and the arrow keys. `aria-disabled=\"true\"` looks the same, but keeps the button focusable and its value in the form, and doesn't stop the change, so block it with a script. .ui-large .ui-small .ui-x-small Sizes The size of the element. [type=\"checkbox\"] [type=\"radio\"] Type The input type. `radio` allows one selection in a group. A `ToggleGroup` without `multiple` makes every button a radio.",
+    "api": "label.ui-toggle-button Container element. A visually hidden checkbox or radio input. The label covers it, so in a browser test click the label, or the input with `{ force: true }` in Playwright. .ui-toggle-button > input [checked] Checked Selects the button. [aria-disabled=\"true\"] [disabled] Disabled Dims the button and skips it with Tab and the arrow keys. `aria-disabled=\"true\"` looks the same, but keeps the button focusable and its value in the form, and doesn't stop the change, so block it with a script. .ui-large .ui-small .ui-x-small Sizes The size of the element. [type=\"checkbox\"] [type=\"radio\"] Type The input type. `radio` allows one selection in a group. A `ToggleGroup` without `multiple` makes every button a radio.",
     "category": "API",
     "url": "/html/api/#toggle-button"
   },
@@ -5645,7 +5666,7 @@
     "id": "api-toggle-group-html",
     "title": "Toggle group API",
     "description": "Reference for Toggle group HTML component.",
-    "api": ".ui-toggle-group Container element. A toggle button. .ui-toggle-group > .ui-toggle-button:first-child [role=\"group\"] Multiple Lets several buttons be checked, with checkbox inputs, and renders `focusgroup=\"toolbar inline\"` (`\"toolbar block\"` when vertical), so in Chromium the group is one tab stop with arrow keys. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. .ui-vertical Orientation The orientation of the element. .ui-overflow-scroll .ui-overflow-shrink Overflow What the items do when they don't fit. `wrap` wraps them onto more rows, spread evenly over the rows in Chromium, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. .ui-large .ui-small .ui-x-small Sizes The size of the buttons.",
+    "api": ".ui-toggle-group Container element. A toggle button. In a browser test, click the button's label, or its input with `{ force: true }` in Playwright, since the label covers the input. .ui-toggle-group > .ui-toggle-button:first-child [role=\"group\"] Multiple Lets several buttons be checked, with checkbox inputs, and renders `focusgroup=\"toolbar inline\"` (`\"toolbar block\"` when vertical), so in Chromium the group is one tab stop with arrow keys. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. .ui-vertical Orientation The orientation of the element. .ui-overflow-scroll .ui-overflow-shrink Overflow What the items do when they don't fit. `wrap` wraps them onto more rows, spread evenly over the rows in Chromium, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. .ui-large .ui-small .ui-x-small Sizes The size of the buttons.",
     "category": "API",
     "url": "/html/api/#toggle-group"
   },

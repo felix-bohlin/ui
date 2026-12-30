@@ -342,6 +342,13 @@
     "url": "/vue/components/button/#icon-only"
   },
   {
+    "id": "component-button-vue-character",
+    "title": "Character",
+    "page": "Button",
+    "category": "Component",
+    "url": "/vue/components/button/#character"
+  },
+  {
     "id": "component-button-vue-disabled",
     "title": "Disabled",
     "page": "Button",
@@ -1710,6 +1717,13 @@
     "url": "/vue/components/list/#clickable-list-item"
   },
   {
+    "id": "component-list-vue-row-actions",
+    "title": "Buttons beside the link",
+    "page": "List",
+    "category": "Component",
+    "url": "/vue/components/list/#row-actions"
+  },
+  {
     "id": "component-list-vue-selected",
     "title": "Selected item",
     "page": "List",
@@ -2011,6 +2025,13 @@
     "page": "Message",
     "category": "Component",
     "url": "/vue/components/message/#attachments"
+  },
+  {
+    "id": "component-message-vue-stretch",
+    "title": "Audio and pictures",
+    "page": "Message",
+    "category": "Component",
+    "url": "/vue/components/message/#stretch"
   },
   {
     "id": "component-message-vue-reactions",
@@ -5054,7 +5075,7 @@
     "id": "api-avatar-vue",
     "title": "Avatar API",
     "description": "Reference for Avatar Vue component.",
-    "api": "Avatar Container element. The avatar image. Its `alt` is `label`. label src aria-label The accessible name of a link or button avatar, instead of `label`. A link or button needs one of `label`, `aria-label` and `aria-labelledby`. aria-labelledby The id of the element that names a link or button avatar, instead of `label`. as The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. disabled Disables a button avatar. A link avatar drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"` instead. href The link to use. Renders an `<a>`. label The name of the person or thing: the `alt` of the image, or visually hidden text next to the letters or icon. Leave it out when the name is shown next to the avatar, which then is decorative. A link or button avatar needs it. shape The shape of the avatar. size The size of the element. src The image source. Replaces the content. Without it, the avatar shows its content, so a missing photo falls back to the letters. variant The variant to use. `filled` is the primary color, `outlined` the border color with no fill and `tonal` the primary tint.",
+    "api": "Avatar Container element. The avatar image. Its `alt` is `label`. label src aria-label The accessible name of a link or button avatar, instead of `label`. A link or button needs one of `label`, `aria-label` and `aria-labelledby`. aria-labelledby The id of the element that names a link or button avatar, instead of `label`. as The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. disabled Disables a button avatar. A link avatar drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"` instead. href The link to use. Renders an `<a>`, and a `<div>` when it's `undefined`. label The name of the person or thing: the `alt` of the image, or visually hidden text next to the letters or icon. Leave it out when the name is shown next to the avatar, which then is decorative. A link or button avatar needs it. shape The shape of the avatar. size The size of the element. src The image source. Replaces the content. Without it, the avatar shows its content, so a missing photo falls back to the letters. variant The variant to use. `filled` is the primary color, `outlined` the border color with no fill and `tonal` the primary tint.",
     "category": "API",
     "url": "/vue/api/#avatar"
   },
@@ -5086,7 +5107,7 @@
     "id": "api-button-vue",
     "title": "Button API",
     "description": "Reference for Button Vue component.",
-    "api": "Button Container element. An optional icon. The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it. An optional keyboard hint. aria-label The accessible name, for a button without visible text. aria-labelledby The id of the element that names a button without visible text, instead of `aria-label`. as The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. color Optional colors. disabled Disables the button. A link button drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"`. href The link to use. Renders an `<a>`. round Fully rounded corners, a circle when icon-only. size The size of the element. type The button type. Use `\"submit\"` to submit a form, which a native `<button>` does by default. variant The variant to use.",
+    "api": "Button Container element. An optional icon. A single character, such as `✕`, or the glyph of an icon font. As the only child of a button with `aria-label`, it takes the size of an icon and the button turns square. A screen reader reads the label instead of the character. The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it. An optional keyboard hint. aria-label The accessible name, for a button without visible text. aria-labelledby The id of the element that names a button without visible text, instead of `aria-label`. as The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. color Optional colors. disabled Disables the button. A link button drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"`. href The link to use. Renders an `<a>`, and a `<button>` when it's `undefined`. round Fully rounded corners, a circle when icon-only. size The size of the element. type The button type. Use `\"submit\"` to submit a form, which a native `<button>` does by default. variant The variant to use.",
     "category": "API",
     "url": "/vue/api/#button"
   },
@@ -5158,7 +5179,7 @@
     "id": "api-chip-vue",
     "title": "Chip API",
     "description": "Reference for Chip Vue component.",
-    "api": "Chip Container element. Can be a `<div>`, `<span>`, `<a>` or `<button>`. Optional content at the start, such as an icon. start The label, text or rich content. label label Optional content at the end, such as an icon. end as The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. Use `\"span\"` inside a `<label>` or `<button>`, like a count in a tab. disabled Disables a button chip. A link chip drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"` instead. color Paints the chip in the current palette, with no meaning or dot shape. Put the chip or a parent in a `.ui-scope` with `--ui-palette-hue` to pick the color. A `severity` wins over it. dot Adds a leading dot in the chip's color. `critical`, `warning` and `neutral` shape it. href The link to use. Renders an `<a>`. multiline Lets the label wrap to multiple lines. severity The severity of a status chip. It tints a tonal chip, and colors and shapes its dot, the only mark on an outlined one. size The size of the element. variant The variant to use.",
+    "api": "Chip Container element. Can be a `<div>`, `<span>`, `<a>` or `<button>`. Optional content at the start, such as an icon. start The label, text or rich content. label label Optional content at the end, such as an icon. end as The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` with `href`. With `disabled`, it renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. Use `\"span\"` inside a `<label>` or `<button>`, like a count in a tab. disabled Disables a button chip. A link chip drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"` instead. color Paints the chip in the current palette, with no meaning or dot shape. Put the chip or a parent in a `.ui-scope` with `--ui-palette-hue` to pick the color. A `severity` wins over it. dot Adds a leading dot in the chip's color. `critical`, `warning` and `neutral` shape it. href The link to use. Renders an `<a>`, and a `<div>` when it's `undefined`. multiline Lets the label wrap to multiple lines. severity The severity of a status chip. It tints a tonal chip, and colors and shapes its dot, the only mark on an outlined one. size The size of the element. variant The variant to use.",
     "category": "API",
     "url": "/vue/api/#chip"
   },
@@ -5326,7 +5347,7 @@
     "id": "api-list-item-vue",
     "title": "List item API",
     "description": "Reference for List item Vue component.",
-    "api": "ListItem The list item. The clickable row, rendered by `as`, `href` or `choice`. as choice href Optional content at the start, such as an icon or avatar. start The text content. The label, the first line: a `<span>` in a `<button>` or `<label>` row, a `<p>` elsewhere. label label Supporting text, the second line. description description Optional content at the end, such as a value or an action. end Your own check, shown at the end while the row is selected or current. In a `Menu` or a listbox it replaces the default check. icon-checked as The element to render inside the `<li>`: `\"a\"`, `\"button\"` or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type=\"button\"`, and a disabled link component renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. borderTop Adds a border above the item. choice Wraps the content in a `<label>` for a checkbox, radio or switch. Can't be combined with `as` or `href`. color Optional colors. `critical` marks a destructive item in a [Menu](/components/menu). disabled Disables a button item. A link item drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"` instead. for The `for` attribute of the `<label>` when `choice` is set. href The link to use. Renders an `<a>` inside the `<li>`. inset Aligns the text with items that have start content.",
+    "api": "ListItem The list item. The clickable row, rendered by `as`, `href` or `choice`. as choice href Buttons or a checkbox beside the clickable row, before or after it, since a link or a button can't contain them. The hover and selected colors fill the whole item. actions start-actions Optional content at the start, such as an icon or avatar. start The text content. The label, the first line: a `<span>` in a `<button>` or `<label>` row, a `<p>` elsewhere. label label Supporting text, the second line. description description Optional content at the end, such as a value, or a button when the item isn't clickable. end Your own check, shown at the end while the row is selected or current. In a `Menu` or a listbox it replaces the default check. icon-checked as The element to render inside the `<li>`: `\"a\"`, `\"button\"` or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `\"a\"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type=\"button\"`, and a disabled link component renders a plain `<a>` with `role=\"link\"` and `aria-disabled=\"true\"` instead. borderBottom Adds a border below the item, such as the last one. In a `bordered` list, only the last item gets it, since the list draws the lines between items. borderTop Adds a border above the item. choice Wraps the content in a `<label>` for a checkbox, radio or switch. Can't be combined with `as` or `href`. color Optional colors. `critical` marks a destructive item in a [Menu](/components/menu). disabled Disables a button item. A link item drops its `href` and gets `role=\"link\"` and `aria-disabled=\"true\"` instead. for The `for` attribute of the `<label>` when `choice` is set. href The link to use. Renders an `<a>` inside the `<li>`. `undefined` renders a static item, or a `<button>` with `as=\"button\"`. inset Aligns the text with items that have start content.",
     "category": "API",
     "url": "/vue/api/#list-item"
   },
@@ -5358,7 +5379,7 @@
     "id": "api-message-vue",
     "title": "Message API",
     "description": "Reference for Message Vue component.",
-    "api": "Message A message. The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message. start The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order. default The sender's name. author The time, and content such as a read receipt. datetime time Content after the time, such as a read receipt. end Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open. actions The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions. bottom author The sender, shown on the first message of a run and read by screen readers on every message. datetime The machine-readable date and time of `time`. newAuthor Starts a new run when the author changes, for a group chat. outgoing A message you sent. It aligns to the end in the primary color, and its author is visually hidden. time The time as shown, at the end of the bubble. typing Shows animated dots instead of the content. The default slot becomes the status text for screen readers.",
+    "api": "Message A message. The sender's `Avatar`, from the `start` slot, shown on the last message of a run. It takes no `label`: `author` names the message. start The bubble. Each paragraph and list item in it takes the direction of its own text, so a message in a script that runs the other way from the page's reads in its own order. default The sender's name. author The time, and content such as a read receipt. datetime time Content after the time, such as a read receipt. end Buttons beside the bubble, such as a round `Button` that opens a horizontal `Menu` of emoji. On a device that can hover, they show while the message is hovered, holds focus or has a popover open. actions The `Reactions`, whose pills sit over the bottom edge of the bubble. On a device that can hover, a quick reaction nobody has used (`.ui-suggested`) shows with the actions. bottom author The sender, shown on the first message of a run and read by screen readers on every message. datetime The machine-readable date and time of `time`. newAuthor Starts a new run when the author changes, for a group chat. outgoing A message you sent. It aligns to the end in the primary color, or in `--ui-message-outgoing-bg-color` when a theme sets it, and its author is visually hidden. stretch Makes the bubble as wide as a message can be, for an audio player or a picture. An `<audio>`, `<img>`, `<picture>` or `<video>` that is a direct child fills it. time The time as shown, at the end of the bubble. typing Shows animated dots instead of the content. The default slot becomes the status text for screen readers.",
     "category": "API",
     "url": "/vue/api/#message"
   },
@@ -5590,7 +5611,7 @@
     "id": "api-tabs-vue",
     "title": "Tabs API",
     "description": "Reference for Tabs Vue component.",
-    "api": "Tabs Container element. A visually hidden radio input that holds a tab's state. The tab is its label. A tab. The panel of the selected tab. name The name shared by the tab inputs. Generated when omitted. orientation The orientation of the tabs. `vertical` stacks them in a column at the inline start, with the panel beside them. overflow What the tabs do when they don't fit. `scroll` keeps them on one row and scrolls it sideways, and `wrap` wraps them onto more rows. Vertical tabs ignore it: long labels wrap within the column. role Makes tabs without panels a radio group, which `aria-label` names. Tabs with panels take no role: the root holds the panels, and a radio group holds only radios. stretch Shares the width of the tabs between the labels, so they fill the row in equal columns, or wider ones where a label needs more. Vertical tabs ignore it. variant The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.",
+    "api": "Tabs Container element. A visually hidden radio input that holds a tab's state. The tab is its label and covers it, so in a browser test click the label, or the input with `{ force: true }` in Playwright. A tab. The panel of the selected tab. name The name shared by the tab inputs. Generated when omitted. orientation The orientation of the tabs. `vertical` stacks them in a column at the inline start, with the panel beside them. overflow What the tabs do when they don't fit. `scroll` keeps them on one row and scrolls it sideways, and `wrap` wraps them onto more rows. Vertical tabs ignore it: long labels wrap within the column. role Makes tabs without panels a radio group, which `aria-label` names. Tabs with panels take no role: the root holds the panels, and a radio group holds only radios. stretch Shares the width of the tabs between the labels, so they fill the row in equal columns, or wider ones where a label needs more. Vertical tabs ignore it. variant The variant to use. The default `tonal` tabs sit on a tonal track and the selected tab is a raised pill.",
     "category": "API",
     "url": "/vue/api/#tabs"
   },
@@ -5630,7 +5651,7 @@
     "id": "api-toggle-button-vue",
     "title": "Toggle button API",
     "description": "Reference for Toggle button Vue component.",
-    "api": "ToggleButton Container element. A visually hidden checkbox or radio input. checked Selects the button. disabled Dims the button and skips it with Tab and the arrow keys. `aria-disabled=\"true\"` looks the same, but keeps the button focusable and its value in the form, and doesn't stop the change, so block it with a script. id The id of the `<input>`. label The button text when there is no child content. name The name of the input. Falls back to the `ToggleGroup`'s name. required The form won't submit until it's checked. A `ToggleGroup` without `multiple` needs it on one button only. size The size of the element. type The input type. `radio` allows one selection in a group. A `ToggleGroup` without `multiple` makes every button a radio. value The value of the input.",
+    "api": "ToggleButton Container element. A visually hidden checkbox or radio input. The label covers it, so in a browser test click the label, or the input with `{ force: true }` in Playwright. checked Selects the button. disabled Dims the button and skips it with Tab and the arrow keys. `aria-disabled=\"true\"` looks the same, but keeps the button focusable and its value in the form, and doesn't stop the change, so block it with a script. id The id of the `<input>`. label The button text when there is no child content. name The name of the input. Falls back to the `ToggleGroup`'s name. required The form won't submit until it's checked. A `ToggleGroup` without `multiple` needs it on one button only. size The size of the element. type The input type. `radio` allows one selection in a group. A `ToggleGroup` without `multiple` makes every button a radio. value The value of the input.",
     "category": "API",
     "url": "/vue/api/#toggle-button"
   },
@@ -5638,7 +5659,7 @@
     "id": "api-toggle-group-vue",
     "title": "Toggle group API",
     "description": "Reference for Toggle group Vue component.",
-    "api": "ToggleGroup Container element. A toggle button. multiple Lets several buttons be checked, with checkbox inputs, and renders `focusgroup=\"toolbar inline\"` (`\"toolbar block\"` when vertical), so in Chromium the group is one tab stop with arrow keys. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. name The name shared by the inputs. Generated when omitted. orientation The orientation of the element. overflow What the items do when they don't fit. `wrap` wraps them onto more rows, spread evenly over the rows in Chromium, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. role The `role` of the root, such as `toolbar`. Without it, `radiogroup`, or `group` with `multiple`. size The size of the buttons.",
+    "api": "ToggleGroup Container element. A toggle button. In a browser test, click the button's label, or its input with `{ force: true }` in Playwright, since the label covers the input. multiple Lets several buttons be checked, with checkbox inputs, and renders `focusgroup=\"toolbar inline\"` (`\"toolbar block\"` when vertical), so in Chromium the group is one tab stop with arrow keys. Without it, one button is checked at a time, with radio inputs in a `[role=\"radiogroup\"]`. name The name shared by the inputs. Generated when omitted. orientation The orientation of the element. overflow What the items do when they don't fit. `wrap` wraps them onto more rows, spread evenly over the rows in Chromium, `scroll` keeps them on one row and scrolls it sideways, and `shrink` keeps them on one row and truncates labels with an ellipsis. Icon-only items keep their size. role The `role` of the root, such as `toolbar`. Without it, `radiogroup`, or `group` with `multiple`. size The size of the buttons.",
     "category": "API",
     "url": "/vue/api/#toggle-group"
   },

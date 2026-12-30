@@ -14,7 +14,7 @@ export default {
     },
     {
       description: {
-        note: "Outgoing bubbles keep `--ui-primary`.",
+        note: "Outgoing bubbles take `--ui-message-outgoing-bg-color`.",
         what: "Background of an incoming `Message` bubble",
       },
       fallback: "var(--ui-surface-tonal)",
@@ -38,6 +38,25 @@ export default {
       example: "var(--ui-font-size-body)",
       kind: "opt-in",
       property: "font-size",
+    },
+    {
+      description: {
+        note: "Set it with `--ui-message-outgoing-text-color`.",
+        what: "Background of an outgoing `Message` bubble",
+      },
+      fallback: "var(--ui-primary)",
+      kind: "optional",
+      part: "outgoing",
+      property: "bg-color",
+    },
+    {
+      description: {
+        what: "Text color of an outgoing `Message` bubble, on `--ui-message-outgoing-bg-color`",
+      },
+      fallback: "var(--ui-on-primary)",
+      kind: "optional",
+      part: "outgoing",
+      property: "text-color",
     },
     {
       axis: "block",

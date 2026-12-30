@@ -127,6 +127,12 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       lang="sh"
     />
     <p>
+      A problem several tokens share is explained once, followed by the other
+      tokens and their lines. <code>--format full</code> prints each one in
+      full, and <code>--format json</code> prints them as JSON for a script or
+      an agent.
+    </p>
+    <p>
       Run it in CI too, like your tests: an error fails the job, and the
       warnings show in its log.
     </p>
@@ -486,18 +492,22 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
       <code>--ui-button-on-accent</code>, is set to a literal color, a color
       with no <code>var()</code> or a relative color with a fixed lightness.
       <code>theme.base.css</code> derives these colors from what they sit on, so
-      the ratio holds in every mode. A literal replaces that, and the check
-      doesn't measure contrast: paste the theme into the
-      <DocLink href="/theme-builder">Theme builder</DocLink>, whose contrast
-      report measures each promise in light and dark mode at both contrast
-      levels, and whose export writes the <a href="#check">exceptions file</a>
-      for the tokens that pass. A stand-in sits on something the report doesn't
-      measure, such as a button's own fill, so measure it in the browser and
-      except it with the ratio you measured. Brand colors such as
-      <code>--ui-primary</code> have no promise of their own and pass:
-      <code>--ui-on-primary</code> and <code>--ui-primary-text</code> follow
-      them and keep their ratios. The rule names a token once, at its first
-      literal line.
+      the ratio holds in every mode. A literal replaces that. When the theme
+      also sets what the color sits on to a plain color (<code>oklch()</code>,
+      <code>rgb()</code>, <code>hsl()</code>, a hex color or
+      <code>light-dark()</code> of them), the check measures the ratio in light
+      and dark mode at both contrast levels, and warns only when it is too low,
+      with the ratio and the mode. Otherwise it can't measure: paste the theme
+      into the <DocLink href="/theme-builder">Theme builder</DocLink>, whose
+      contrast report measures each promise in light and dark mode at both
+      contrast levels, and whose export writes the
+      <a href="#check">exceptions file</a> for the tokens that pass. A stand-in
+      sits on something the report doesn't measure, such as a button's own fill,
+      so measure it in the browser and except it with the ratio you measured.
+      Brand colors such as <code>--ui-primary</code> have no promise of their
+      own and pass: <code>--ui-on-primary</code> and
+      <code>--ui-primary-text</code> follow them and keep their ratios. The rule
+      names a token once, at its first literal line.
     </p>
   </section>
 </Guide>

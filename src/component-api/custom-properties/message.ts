@@ -12,7 +12,7 @@ export default {
   },
   "--_bg-color": {
     description:
-      "Background of the bubble. `--ui-primary` with `.ui-outgoing`.",
+      "Background of the bubble. `--ui-message-outgoing-bg-color`, else `--ui-primary`, with `.ui-outgoing`.",
     kind: "input",
   },
   "--_block-end-radius": {
@@ -62,11 +62,12 @@ export default {
   },
   "--_text-color": {
     description:
-      "Text color in the bubble. `--ui-on-primary` with `.ui-outgoing`.",
+      "Text color in the bubble. `--ui-message-outgoing-text-color`, else `--ui-on-primary`, with `.ui-outgoing`.",
     kind: "input",
   },
   "--_tight-radius": {
-    description: "Radius of the corners inside a run.",
+    description:
+      "Radius of the corners inside a run, and of an image or a video in `.ui-stretch`.",
     kind: "input",
   },
 } satisfies CustomProperties

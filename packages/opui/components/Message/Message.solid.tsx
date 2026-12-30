@@ -11,6 +11,7 @@ export default function Message(props: Props) {
     "datetime",
     "newAuthor",
     "outgoing",
+    "stretch",
     "time",
     "typing",
     "children",
@@ -31,6 +32,7 @@ export default function Message(props: Props) {
         {
           "ui-new-author": props.newAuthor,
           "ui-outgoing": props.outgoing,
+          "ui-stretch": props.stretch,
           "ui-typing": props.typing,
         },
         props.class,

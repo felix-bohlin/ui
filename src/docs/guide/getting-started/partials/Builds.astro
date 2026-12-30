@@ -45,6 +45,15 @@ if (start === -1 || missing.length > 0) {
 {tools.map((tool) => (
   <Code code={blocks.get(tool)!} lang="js" />
 ))}
+{tools.includes("next") && <p>
+  Expo (Metro) rewrites it too, for the targets in <code>browserslist</code>:
+  the
+  <a
+    href="https://github.com/felix-bohlin/ui/blob/main/packages/opui/README.md#builds-that-rewrite-light-dark"
+    >README</a
+  >
+  has the list for <code>package.json</code>.
+</p>}
 <p>
   Vite also prints warnings like
   <code>'scroll-button' is not recognized as a valid pseudo-element</code>

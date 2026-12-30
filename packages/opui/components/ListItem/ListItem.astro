@@ -9,6 +9,7 @@ import { trimEdges } from "../whitespace"
 
 const {
   as,
+  borderBottom,
   borderTop,
   choice,
   class: className,
@@ -41,6 +42,7 @@ const hasDescription = !!description || Astro.slots.has("description")
 <li
   class:list={[
     {
+      "ui-border-bottom": borderBottom,
       "ui-border-top": borderTop,
       "ui-inset": inset,
     },
@@ -49,7 +51,9 @@ const hasDescription = !!description || Astro.slots.has("description")
   ]}
   {...((restOnItem ? rest : {}) as HTMLAttributes<"li">)}
 >
-  {
+  {Astro.slots.has("start-actions") && <div class="ui-actions">
+    <slot name="start-actions" />
+  </div>}{
     // Label + checkbox/radio/switch
     // With custom tag
     phrasing ? (
@@ -144,5 +148,9 @@ const hasDescription = !!description || Astro.slots.has("description")
           ><slot name="icon-checked"
         /></span>}</>
     )
-  }<Fragment set:html={submenu} />
+  }{" "}
+  {Astro.slots.has("actions") && <div class="ui-actions">
+    <slot name="actions" />
+  </div>}{" "}
+  <Fragment set:html={submenu} />
 </li>

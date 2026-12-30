@@ -1958,6 +1958,16 @@
     "kind": "opt-in",
     "type": "dimension"
   },
+  "--ui-message-outgoing-bg-color": {
+    "fallback": "var(--ui-primary)",
+    "kind": "optional",
+    "type": "color"
+  },
+  "--ui-message-outgoing-text-color": {
+    "fallback": "var(--ui-on-primary)",
+    "kind": "optional",
+    "type": "color"
+  },
   "--ui-message-padding-block": {
     "fallback": "var(--ui-space-2)",
     "kind": "optional",
@@ -2623,6 +2633,11 @@
   },
   "--ui-icon-size-large": {
     "kind": "declared",
+    "type": "dimension"
+  },
+  "--ui-checkbox-radius": {
+    "fallback": "var(--ui-radius-x-small)",
+    "kind": "optional",
     "type": "dimension"
   },
   "--ui-choice-accent": {

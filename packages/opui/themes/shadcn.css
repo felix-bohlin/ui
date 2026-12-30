@@ -42,6 +42,7 @@
     --ui-card-padding: calc(1.5rem * var(--ui-space-scale));
     --ui-card-title-font-size: var(--ui-font-size-body);
     --ui-carousel-button-icon-size: 50%;
+    --ui-checkbox-radius: 4px;
     --ui-chip-font-weight: var(--ui-font-weight-emphasis);
     --ui-chip-outlined-bg-color: transparent;
     --ui-chip-radius: var(--ui-radius-round);
@@ -152,7 +153,6 @@
     --ui-radio-dot-bg-color: var(--ui-primary);
     --ui-radius: 0.875rem;
     --ui-radius-small: 0.5rem;
-    --ui-radius-x-small: 4px;
     --ui-range-thumb-bg-color: oklch(1 0 0);
     --ui-range-thumb-border-color: var(--ui-primary);
     --ui-range-thumb-border-width: 1px;

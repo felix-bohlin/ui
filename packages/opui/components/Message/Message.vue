@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Props, Slots } from "./types.vue-props"
 
-const { author, datetime, newAuthor, outgoing, time, typing } =
+const { author, datetime, newAuthor, outgoing, stretch, time, typing } =
   defineProps<Props>()
 defineSlots<Slots>()
 </script>
@@ -13,6 +13,7 @@ defineSlots<Slots>()
       {
         'ui-new-author': newAuthor,
         'ui-outgoing': outgoing,
+        'ui-stretch': stretch,
         'ui-typing': typing,
       },
     ]"

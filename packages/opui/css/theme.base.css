@@ -351,6 +351,8 @@
     /* --ui-message-bg-color: var(--ui-surface-tonal); */
     /* --ui-message-border-width: 0px; */
     /* Example: --ui-message-font-size: var(--ui-font-size-body); */
+    /* --ui-message-outgoing-bg-color: var(--ui-primary); */
+    /* --ui-message-outgoing-text-color: var(--ui-on-primary); */
     /* --ui-message-padding-block: var(--ui-space-2); */
     /* --ui-message-padding-inline: var(--ui-space-4); */
     /* --ui-message-radius: var(--ui-radius); */
@@ -552,6 +554,7 @@
     --ui-icon-size-large: 1.5rem;
 
     /* Choice controls */
+    /* --ui-checkbox-radius: var(--ui-radius-x-small); */
     /* Example: --ui-choice-accent: var(--ui-primary); */
     /* --ui-choice-on-accent: var(--ui-control-on-accent); */
     /* --ui-choice-bg-color: var(--ui-control-bg-color); */

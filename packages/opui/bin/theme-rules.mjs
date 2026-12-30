@@ -1,4 +1,5 @@
 // @ts-check
+import { contrastOf, plainColor } from "./contrast.mjs"
 import {
   absoluteLength,
   calls,
@@ -539,28 +540,144 @@ export const contrastRevert = rule(
   },
 )
 
+const MODES = /** @type {const} */ ([
+  { contrast: false, dark: false, shown: "light mode" },
+  { contrast: false, dark: true, shown: "dark mode" },
+  { contrast: true, dark: false, shown: "light mode with more contrast" },
+  { contrast: true, dark: true, shown: "dark mode with more contrast" },
+])
+
+const MODE_SELECTOR = /(?:^|[\s(,])\.ui-(?:contrast-more|dark)(?=\s*(?:[),]|$))/
+
+/** @param {Declaration} declaration */
+const onEveryPage = ({ rules, scope }) =>
+  scope.media.length === 0 &&
+  scope.supportsNot.length === 0 &&
+  !scope.print &&
+  !scope.rtl &&
+  !scope.styles.some(
+    ({ token, value }) => token !== "--ui-contrast" || value !== "more",
+  ) &&
+  ruleSelectors(rules).some(
+    (selector) => isRootSelector(selector) || MODE_SELECTOR.test(selector),
+  )
+
+/**
+ * @param {Declaration[]} declarations
+ * @param {{ contrast: boolean, dark: boolean }} mode
+ * @param {string[]} layers
+ */
+const valueIn = (declarations, mode, layers) =>
+  declarations
+    .filter(
+      ({ scope }) =>
+        (!scope.dark || mode.dark) && (!scope.contrast || mode.contrast),
+    )
+    .reduce(
+      (/** @type {Declaration | undefined} */ last, next) =>
+        last && !outranks(next, last, layers) ? last : next,
+      undefined,
+    )?.value
+
+/** @param {string} name */
+const pairName = (name) =>
+  partsOf(name)
+    .filter((part) => !["bg", "color", "on", "text"].includes(part))
+    .join(" ")
+
+/**
+ * @param {string} name
+ * @param {NonNullable<ReturnType<typeof promiseOf>>} found
+ * @param {Map<string, Declaration[]>} set
+ * @param {TokenData} data
+ * @returns {string[] | undefined}
+ */
+const surfacesOf = (name, found, set, data) => {
+  const surfaces = found.promise.against.map((entry) => {
+    const links = fallbackChain(entry).filter((link) => link.startsWith("--"))
+    if (found.depth === -1) {
+      return links.find((link) => set.has(link) || !unsetByBase(data.get(link)))
+    }
+    return [...set.keys()].find(
+      (other) =>
+        other !== name &&
+        pairName(other) === pairName(name) &&
+        links.includes(data.get(other)?.fallback?.[found.depth] ?? ""),
+    )
+  })
+  return surfaces.every((surface) => surface !== undefined && set.has(surface))
+    ? /** @type {string[]} */ (surfaces)
+    : undefined
+}
+
+/**
+ * @param {string} name
+ * @param {NonNullable<ReturnType<typeof promiseOf>>} found
+ * @param {Map<string, Declaration[]>} set
+ * @param {{ data: TokenData, layers: string[] }} options
+ * @returns {{ ratio: number, shown: string, surface: string }[] | undefined}
+ */
+const measured = (name, found, set, { data, layers }) => {
+  const surfaces = surfacesOf(name, found, set, data)
+  const own = set.get(name) ?? []
+  if (!surfaces || !own.every(onEveryPage)) return undefined
+  const results = surfaces.flatMap((surface) => {
+    const declarations = set.get(surface) ?? []
+    return MODES.map((mode) => {
+      const [text, back] = [own, declarations].map((lines) =>
+        valueIn(lines, mode, layers),
+      )
+      if (!text || !back || !declarations.every(onEveryPage)) return undefined
+      if (cssWide(text) && cssWide(back)) {
+        return { ...mode, ratio: Infinity, surface }
+      }
+      const [fore, under] = [text, back].map((value) =>
+        plainColor(value, mode.dark),
+      )
+      const ratio = fore && under && contrastOf(fore, under)
+      return ratio === undefined ? undefined : { ...mode, ratio, surface }
+    })
+  })
+  return results.every((result) => result !== undefined) ? results : undefined
+}
+
 export const unmeasuredContrast = rule(
   "unmeasured-contrast",
   "warning",
-  (sheet, data) =>
-    [...byToken(sheet)].flatMap(([name, declarations]) => {
+  (sheet, data) => {
+    const set = byToken(sheet)
+    return [...set].flatMap(([name, declarations]) => {
       const found = promiseOf(name, data)
       const line = declarations.find(
         ({ value }) =>
           literalColor(value) && !WEAK.includes(tidy(value).toLowerCase()),
       )
       if (!found || !line) return []
+      const { against, ratio } = found.promise
+      const results = measured(name, found, set, { data, layers: sheet.layers })
+      if (results) {
+        const lowest = results.reduce((a, b) => (b.ratio < a.ratio ? b : a))
+        if (lowest.ratio >= ratio) return []
+        return [
+          {
+            line: line.line,
+            message: `${name}: ${tidy(line.value)} measures ${Math.floor(lowest.ratio * 100) / 100}:1 against ${lowest.surface} in ${lowest.shown}, and it needs ${ratio}:1. Change one of the two, or except it with the reason it may stay`,
+            token: name,
+          },
+        ]
+      }
       return [
         {
           line: line.line,
           message:
             found.from === name
-              ? `${name}: ${tidy(line.value)} is a literal color, so theme.base.css no longer derives it to keep its promise of ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, and whose export writes theme-exceptions.json with the lowest ratio for each color that passes`
-              : `${name}: ${tidy(line.value)} is a literal color, and it stands in for ${found.from}, which theme.base.css derives to keep ${found.promise.ratio}:1 against ${both(found.promise.against)}. The check doesn't measure contrast, and the Theme builder's contrast report measures ${found.from}, not ${name}: measure it on what it sits on in a browser, in light and dark mode at both contrast levels, then except it with the ratio you measured`,
+              ? `${name}: ${tidy(line.value)} is a literal color, so theme.base.css no longer derives it to keep its promise of ${ratio}:1 against ${both(against)}. The check measures contrast only when the theme sets both colors to plain values: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, and whose export writes theme-exceptions.json with the lowest ratio for each color that passes`
+              : `${name}: ${tidy(line.value)} is a literal color, and it stands in for ${found.from}, which theme.base.css derives to keep ${ratio}:1 against ${both(against)}. The check measures contrast only when the theme sets both colors to plain values, and the Theme builder's contrast report measures ${found.from}, not ${name}: measure it on what it sits on in a browser, in light and dark mode at both contrast levels, then except it with the ratio you measured`,
           token: name,
         },
       ]
-    }),
+    })
+  },
 )
 
 /**

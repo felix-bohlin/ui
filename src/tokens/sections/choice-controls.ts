@@ -8,6 +8,14 @@ export default {
   tier: "component",
   title: "Choice controls",
   tokens: {
+    "--ui-checkbox-radius": {
+      description: {
+        note: "It is one radius for every size.",
+        what: "Corner radius of the `Checkbox` input",
+      },
+      fallback: "var(--ui-radius-x-small)",
+      kind: "optional",
+    },
     "--ui-choice-accent": {
       description: {
         note: "Set it, or `--ui-control-accent`, to `--ui-primary` for the plain primary, like Material and shadcn.",

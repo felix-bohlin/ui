@@ -95,6 +95,35 @@ export const keywords = ["listbox", "menu list", "ul"]
     </Conditional>
     <AutoExample name="Clickable" />
 
+    <h3 id="row-actions">Buttons beside the link</h3>
+    <Conditional as="p">
+      <Fragment slot="components">
+        A link can't contain a button. Use the <code>start-actions</code> and
+        <code>actions</code> slots for buttons before and after it.
+      </Fragment>
+      <Fragment slot="html">
+        A link can't contain a button. Put buttons before or after it, each
+        group in <code>.ui-actions</code>.
+      </Fragment>
+      <Fragment slot="nunjucks">
+        A link can't contain a button. Use <code>slots.startActions</code> and
+        <code>slots.actions</code> for buttons before and after it.
+      </Fragment>
+      <Fragment slot="react">
+        A link can't contain a button. Use the <code>startActions</code> and
+        <code>actions</code> props for buttons before and after it.
+      </Fragment>
+      <Fragment slot="solid">
+        A link can't contain a button. Use the <code>startActions</code> and
+        <code>actions</code> props for buttons before and after it.
+      </Fragment>
+      <Fragment slot="svelte">
+        A link can't contain a button. Use the <code>startActions</code> and
+        <code>actions</code> snippets for buttons before and after it.
+      </Fragment>
+    </Conditional>
+    <AutoExample name="RowActions" />
+
     <h3 id="selected">Selected item</h3>
     <p>
       Add <code>aria-current="page"</code> to the link. The row gets a bar on
@@ -235,7 +264,10 @@ export const keywords = ["listbox", "menu list", "ul"]
     <AutoExample name="Bordered" />
 
     <h3 id="on-one-item">On one item</h3>
-    <p>Use <PropOrClass prop="borderTop" class=".ui-border-top" />.</p>
+    <p>
+      Use <PropOrClass prop="borderTop" class=".ui-border-top" /> or
+      <PropOrClass prop="borderBottom" class=".ui-border-bottom" />.
+    </p>
     <AutoExample name="SingleBorder" />
   </section>
 
@@ -265,7 +297,7 @@ export const keywords = ["listbox", "menu list", "ul"]
   </Fragment>
 
   <Fragment slot="anatomy">
-    <Anatomy api={listItemApi} zoom={1.25}>
+    <Anatomy api={listItemApi} omit={[".ui-actions"]} zoom={1.25}>
       <UIList style="inline-size: 18rem">
         <ListItem
           label="Kinga Headstock"

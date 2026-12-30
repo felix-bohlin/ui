@@ -252,7 +252,12 @@
       & > .ui-button {
         padding: var(--ui-space-2);
 
-        &:has(> svg:only-child) {
+        &:is(
+          :has(> svg:only-child),
+          :where([aria-label], [aria-labelledby]):has(
+            > :where([aria-hidden="true"]):only-child
+          )
+        ) {
           padding: var(--ui-space-1);
         }
       }
@@ -298,7 +303,12 @@
         }
       }
 
-      &:has(> svg:only-child) {
+      &:is(
+        :has(> svg:only-child),
+        :where([aria-label], [aria-labelledby]):has(
+          > :where([aria-hidden="true"]):only-child
+        )
+      ) {
         flex: none;
         min-inline-size: max(var(--_size), var(--_button-inline-size));
       }
@@ -357,7 +367,12 @@
       & > .ui-button {
         white-space: nowrap;
 
-        &:not(:has(> svg:only-child)) {
+        &:not(
+          :has(> svg:only-child),
+          :where([aria-label], [aria-labelledby]):has(
+            > :where([aria-hidden="true"]):only-child
+          )
+        ) {
           overflow: hidden;
         }
 

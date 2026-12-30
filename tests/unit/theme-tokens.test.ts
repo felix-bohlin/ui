@@ -275,8 +275,6 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
         "Bootstrap's success green, which no component paints as is: text and fills come from --ui-success-text and --ui-success-fill, which theme.base.css still clamps from it under more contrast",
     },
     "unmeasured-contrast": {
-      "--ui-button-on-accent":
-        "white, 5.4:1 on the gray and 11.5:1 on the darker gray the theme sets under more contrast, and black, 10.1:1 on the dark mode gray",
       "--ui-field-focus-border-color":
         "Bootstrap's focus border, 2.1:1 on the light surface and 7.5:1 on the dark one, drawn with the focus ring around it",
     },
@@ -300,8 +298,6 @@ const THEME_CHECK_EXCEPTIONS: Record<string, Exceptions> = {
         "GOV.UK's green, which no component paints as is: the theme hands --ui-success-text and --ui-success-fill back under more contrast, where theme.base.css clamps them from it",
     },
     "unmeasured-contrast": {
-      "--ui-button-on-accent-filled":
-        "white, 5.3:1 on GOV.UK's green and 8.4:1 on the darker green the theme sets under more contrast",
       "--ui-chip-text-color": "GOV.UK's tag text, 9.1:1 on its own tag fill",
     },
   },

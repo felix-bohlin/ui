@@ -398,10 +398,20 @@
       --_size: var(--ui-button-size-large);
     }
 
-    &:where(:has(> svg:only-child)) {
+    &:where(
+      :has(> svg:only-child),
+      :where([aria-label], [aria-labelledby]):has(
+        > :where([aria-hidden="true"]):only-child
+      )
+    ) {
       --_icon-size: calc(var(--_size) * 0.6);
       min-inline-size: var(--_size);
       padding-inline: 0;
+
+      & > :where(:not(svg)) {
+        font-size: var(--ui-control-icon-size, var(--_icon-size));
+        line-height: 1;
+      }
     }
 
     /* Card and Accordion actions, Dialog footer */

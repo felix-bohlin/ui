@@ -178,6 +178,13 @@ const buildReact = (root, dist, files) => {
   )
 }
 
+export const withImports = (code, lines) => {
+  const missing = lines.filter((line) => !code.includes(line))
+  if (missing.length === 0) return code
+  const mapping = code.match(SOURCE_MAPPING_URL)?.[0] ?? ""
+  return `${code.slice(0, code.length - mapping.length).trimEnd()}\n${missing.join("\n")}${mapping || "\n"}`
+}
+
 const keepAugmentations = (root, dist, files) => {
   for (const file of files) {
     const code = readFileSync(file, "utf8")
@@ -199,15 +206,24 @@ const keepAugmentations = (root, dist, files) => {
       .map(([line]) => line)
     if (imports.length === 0) continue
     const declaration = outPath(root, dist, file).replace(/\.js$/, ".d.ts")
-    const emitted = readFileSync(declaration, "utf8")
-    const missing = imports.filter((line) => !emitted.includes(line))
-    if (missing.length > 0) {
-      const mapping = emitted.match(SOURCE_MAPPING_URL)?.[0] ?? ""
-      writeFileSync(
-        declaration,
-        `${emitted.slice(0, emitted.length - mapping.length).trimEnd()}\n${missing.join("\n")}${mapping || "\n"}`,
-      )
-    }
+    writeFileSync(
+      declaration,
+      withImports(readFileSync(declaration, "utf8"), imports),
+    )
+  }
+}
+
+const typeDeepImports = (dist, framework) => {
+  const elements = join(dist, framework, "elements")
+  for (const file of filesIn(join(dist, "components"))) {
+    if (!file.endsWith(`.${framework}.d.ts`)) continue
+    const specifier = relativeSpecifier(dirname(file), elements)
+    writeFileSync(
+      file,
+      withImports(readFileSync(file, "utf8"), [
+        `import type {} from "${specifier}"`,
+      ]),
+    )
   }
 }
 
@@ -513,6 +529,7 @@ export const buildFrameworks = async (root = resolve(here, "..")) => {
   buildNunjucks(root, dist)
   for (const framework of FRAMEWORKS) {
     keepAugmentations(root, dist, files[framework])
+    typeDeepImports(dist, framework)
   }
   for (const entry of readdirSync(dist, { withFileTypes: true })) {
     if (entry.isDirectory() && !OUTPUTS.includes(entry.name)) {

@@ -1,4 +1,5 @@
 export type Props<Link = never> = {
+  borderBottom?: boolean | undefined
   borderTop?: boolean | undefined
   color?: "critical" | undefined
   description?: string | undefined
@@ -13,10 +14,16 @@ export type Props<Link = never> = {
       href: string
     }
   | {
+      as?: undefined
+      choice?: undefined
+      disabled?: boolean | undefined
+      href?: string | undefined
+    }
+  | {
       as: "button"
       choice?: undefined
       disabled?: boolean | undefined
-      href?: undefined
+      href?: string | undefined
     }
   | {
       as?: undefined
@@ -27,10 +34,12 @@ export type Props<Link = never> = {
 )
 
 export type Slots<S> = {
+  actions?: S | undefined
   description?: string | S | undefined
   end?: S | undefined
   iconChecked?: S | undefined
   label?: string | S | undefined
   start?: S | undefined
+  startActions?: S | undefined
   submenu?: S | undefined
 }

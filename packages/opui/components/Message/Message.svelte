@@ -7,6 +7,7 @@
     datetime,
     newAuthor,
     outgoing,
+    stretch,
     time,
     typing,
 
@@ -26,6 +27,7 @@
     {
       "ui-new-author": newAuthor,
       "ui-outgoing": outgoing,
+      "ui-stretch": stretch,
       "ui-typing": typing,
     },
     className,

@@ -142,11 +142,11 @@ export const toSvelte = (component: Component) => {
         !node.custom &&
         ((element && node.tag !== element) || !!item.cast)
       const filtered = filtersSpread(node, item, component)
+      const own =
+        node.variable && item.cast ? `${restName} as object` : restName
+      const passed = item.code === rest ? own : rewrite(item.code)
       const value = filtered
-        ? uses(
-            code`defined(${item.code === rest ? restName : rewrite(item.code)})`,
-            DEFINED,
-          )
+        ? uses(code`defined(${passed})`, DEFINED)
         : restName
       const spread = cast
         ? uses(

@@ -112,7 +112,7 @@ export default {
       code: ".ui-input",
       component: "TabsItem",
       description:
-        "A visually hidden radio input that holds a tab's state. The tab is its label.",
+        "A visually hidden radio input that holds a tab's state. The tab is its label and covers it, so in a browser test click the label, or the input with `{ force: true }` in Playwright.",
       selector: ".ui-input:not(:checked) + .ui-label",
     },
     {

@@ -79,6 +79,8 @@ unknown-token: https://opui.dev/html/guide/customizing/#check-unknown-token
 1 problem and 1 warning in 12 tokens in 1 stylesheet.
 ```
 
+A problem several tokens share is explained once, followed by the other tokens and their lines. `--format full` prints each one in full, and `--format json` prints them as JSON for a script or an agent.
+
 Run it in CI too, like your tests: an error fails the job, and the warnings show in its log.
 
 ```json
@@ -223,4 +225,4 @@ Error. A `--ui-*` property `tokens.json` doesn't list, such as a misspelled one,
 
 ### unmeasured-contrast
 
-Warning. A color token with a `promise` in `tokens.json`, such as `--ui-text` or `--ui-on-primary`, or one that stands in for it, such as `--ui-button-on-accent`, is set to a literal color, a color with no `var()` or a relative color with a fixed lightness. `theme.base.css` derives these colors from what they sit on, so the ratio holds in every mode. A literal replaces that, and the check doesn't measure contrast: paste the theme into the [Theme builder](https://opui.dev/theme-builder.md), whose contrast report measures each promise in light and dark mode at both contrast levels, and whose export writes the [exceptions file](#check) for the tokens that pass. A stand-in sits on something the report doesn't measure, such as a button's own fill, so measure it in the browser and except it with the ratio you measured. Brand colors such as `--ui-primary` have no promise of their own and pass: `--ui-on-primary` and `--ui-primary-text` follow them and keep their ratios. The rule names a token once, at its first literal line.
+Warning. A color token with a `promise` in `tokens.json`, such as `--ui-text` or `--ui-on-primary`, or one that stands in for it, such as `--ui-button-on-accent`, is set to a literal color, a color with no `var()` or a relative color with a fixed lightness. `theme.base.css` derives these colors from what they sit on, so the ratio holds in every mode. A literal replaces that. When the theme also sets what the color sits on to a plain color (`oklch()`, `rgb()`, `hsl()`, a hex color or `light-dark()` of them), the check measures the ratio in light and dark mode at both contrast levels, and warns only when it is too low, with the ratio and the mode. Otherwise it can't measure: paste the theme into the [Theme builder](https://opui.dev/theme-builder.md), whose contrast report measures each promise in light and dark mode at both contrast levels, and whose export writes the [exceptions file](#check) for the tokens that pass. A stand-in sits on something the report doesn't measure, such as a button's own fill, so measure it in the browser and except it with the ratio you measured. Brand colors such as `--ui-primary` have no promise of their own and pass: `--ui-on-primary` and `--ui-primary-text` follow them and keep their ratios. The rule names a token once, at its first literal line.

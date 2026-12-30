@@ -186,6 +186,7 @@ const slots = new Set([
   "marker",
   "separator",
   "start",
+  "start-actions",
   "start-text",
   "submenu",
   "top",

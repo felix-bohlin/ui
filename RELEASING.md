@@ -32,7 +32,7 @@ npm install opui-css@next
 />
 ```
 
-The install commands and CDN links name `opui-css@next` while the candidate is out. Fixes go through pull requests as usual, and each new candidate is another `prerelease` run. When the candidate holds, release the version itself.
+The install commands and CDN links name `opui-css@next` while the candidate is out. Fixes go through pull requests as usual, and each new candidate is another `prerelease` run. Before that run, add a section to `packages/opui/CANDIDATES.md` with what changed since the last candidate, in a line per change, and what a project on it has to update. Delete the file, and its links in the README and the skill, when the version itself is released: the CHANGELOG covers it. When the candidate holds, release the version itself.
 
 ## Release pull request
 

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
+import { forFramework } from "../../packages/opui/bin/skill-framework.mjs"
 import { sourceOf } from "../../packages/opui/scripts/build-frameworks.mjs"
 import { bundles } from "../../packages/opui/scripts/bundles.mjs"
 import { skillGuides } from "../../src/utils/guide"
@@ -210,4 +211,95 @@ test("a reference carries its page's accessibility notes", () => {
   expect(readFileSync(path.join(REFERENCES, "tooltip.md"), "utf8")).toContain(
     "icon-only trigger",
   )
+})
+
+describe("the skill for one framework", () => {
+  const button = readFileSync(path.join(REFERENCES, "button.md"), "utf8")
+  const headings = (markdown: string) =>
+    markdown
+      .split(/^```[\s\S]*?^```$/m)
+      .join("\n")
+      .split("\n")
+      .filter((line) => line.startsWith("## "))
+  const labels = [
+    "HTML",
+    "Astro",
+    "Nunjucks",
+    "React",
+    "Solid",
+    "Svelte",
+    "Vue",
+  ]
+
+  test("keeps that framework's section, props and notes, and what they share", () => {
+    const react = forFramework(button, "react", "button.md")
+    expect(headings(react)).toEqual(
+      headings(button).filter(
+        (heading) =>
+          !labels.includes(heading.slice(3)) || heading === "## React",
+      ),
+    )
+    expect(react.match(/^- `as`.*:/gm)).toHaveLength(1)
+    expect(react).toContain("ComponentType<any>")
+    expect(react).not.toContain("opui-css/vue")
+  })
+
+  test("reads a list of frameworks, an item that goes on and a fence", () => {
+    const sample = [
+      "# Sample",
+      "",
+      "- React and Solid: shared",
+      "- Vue: dropped",
+      "  and its second line",
+      "- `size` (Astro and Vue): dropped",
+      "- `size` (React): kept",
+      "- State (HTML): kept as is",
+      "",
+      "```md",
+      "## Vue",
+      "- Vue: kept in code",
+      "```",
+      "",
+      "## Vue",
+      "",
+      "### Example",
+      "",
+      "```vue",
+      "## React",
+      "```",
+      "",
+      "## React",
+      "",
+      "Kept.",
+    ].join("\n")
+    expect(forFramework(sample, "react", "sample.md")).toBe(
+      [
+        "# Sample",
+        "",
+        "- shared",
+        "- `size`: kept",
+        "- State (HTML): kept as is",
+        "",
+        "```md",
+        "## Vue",
+        "- Vue: kept in code",
+        "```",
+        "",
+        "## React",
+        "",
+        "Kept.",
+      ].join("\n"),
+    )
+  })
+
+  test("the setup guide keeps the HTML section, which the others build on", () => {
+    const guide = readFileSync(
+      path.join(REFERENCES, "getting-started.md"),
+      "utf8",
+    )
+    expect(headings(forFramework(guide, "vue", "getting-started.md"))).toEqual([
+      "## HTML",
+      "## Vue",
+    ])
+  })
 })

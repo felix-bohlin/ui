@@ -121,11 +121,20 @@ const buttonProblems = (button) => {
     .map((child) => /** @type {Tree["textNode"]} */ (child).value.trim())
     .filter(Boolean)
     .join(" ")
-  if (elements.length !== 1 || elements[0].tagName !== "svg" || !text) {
-    return []
-  }
+  const [only] = elements
+  if (elements.length !== 1 || !only || !text) return []
+  const named =
+    attribute(button, "aria-label") !== undefined ||
+    attribute(button, "aria-labelledby") !== undefined
+  const element =
+    only.tagName === "svg"
+      ? "an <svg>"
+      : named && attribute(only, "aria-hidden") === "true"
+        ? `a <${only.tagName} aria-hidden="true">`
+        : undefined
+  if (!element) return []
   return [
-    `.ui-button: "${text}" is bare text beside its only element, an <svg>, so the button takes the icon-only shape without padding. Put the text in a <span class="ui-text">.`,
+    `.ui-button: "${text}" is bare text beside its only element, ${element}, so the button takes the icon-only shape without padding. Put the text in a <span class="ui-text">.`,
   ]
 }
 

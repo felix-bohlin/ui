@@ -1,6 +1,11 @@
 import type { CustomProperties } from "../types"
 
 export default {
+  "--_actions-margin-inline": {
+    description:
+      "Room between the edge of a clickable item and the buttons beside it in `.ui-actions`. `0` in `.ui-flush`.",
+    kind: "input",
+  },
   "--_bg-color": {
     description:
       "Background of the list and its items. `.ui-transparent` and `.ui-tonal` set it.",
@@ -18,12 +23,12 @@ export default {
   },
   "--_divider-border-color": {
     description:
-      "Color of the lines between items in `.ui-bordered` and on `.ui-border-top`, mixed with 20% `--ui-text-strong` in `.ui-tonal`.",
+      "Color of the lines between items in `.ui-bordered` and on `.ui-border-top` and `.ui-border-bottom`, mixed with 20% `--ui-text-strong` in `.ui-tonal`.",
     kind: "input",
   },
   "--_divider-gap": {
     description:
-      "Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle. A menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.",
+      "Room the lines between items in `.ui-bordered` and on `.ui-border-top` and `.ui-border-bottom` take, with the line in its middle. A menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`.",
     kind: "input",
   },
   "--_font-size": {
@@ -133,5 +138,10 @@ export default {
   "--_start-video-size": {
     description: "Height of a video in `.ui-start`, which keeps a 16:9 ratio.",
     kind: "input",
+  },
+  "--_text-color": {
+    description:
+      "Text color of a `Button` without a color or a fill beside a clickable item: `--ui-on-selected` while the item is current and `--ui-list-item-hover-text-color` while it is hovered, when a theme sets them.",
+    kind: "output",
   },
 } satisfies CustomProperties

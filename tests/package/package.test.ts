@@ -607,6 +607,30 @@ test("every entry point's types and the declarations they import resolve with bu
   ).toEqual([])
 })
 
+test("every deep import brings the element types its props read", () => {
+  const importsOf = (file: string) =>
+    ts
+      .preProcessFile(readFileSync(path.join(unpacked, file), "utf8"))
+      .importedFiles.map(({ fileName }) =>
+        path.posix.join(path.posix.dirname(file), fileName),
+      )
+  const deep = HYDRATED_FRAMEWORK_IDS.map((framework) => ({
+    elements: `dist/${framework}/elements.js`,
+    files: files.filter(
+      (file) =>
+        file.startsWith("dist/components/") &&
+        file.endsWith(`.${framework}.d.ts`),
+    ),
+  }))
+  expect(deep.filter(({ files }) => files.length === 0)).toEqual([])
+  expect(
+    deep.flatMap(({ elements, files }) =>
+      files.filter((file) => !importsOf(file).includes(elements)),
+    ),
+    "imported on its own, this component has no type for its custom element or for attributes such as commandfor",
+  ).toEqual([])
+})
+
 const COMPILED = new RegExp(
   `^dist/(components|${HYDRATED_FRAMEWORK_IDS.join("|")})/.+\\.(d\\.ts|jsx?)$`,
 )
@@ -909,6 +933,59 @@ describe("the opui-css command", () => {
     expect(output).toContain(path.join("agents", "skills", "opui"))
     expect(output).not.toContain(".claude")
     expect(files(path.join(dir, "agents/skills/opui"))).toEqual(skill)
+  })
+
+  test("skill --framework leaves out the other frameworks", () => {
+    const { output, status } = opui(
+      "skill",
+      "--framework",
+      "react",
+      "--dir",
+      "react-skill",
+    )
+    expect(status).toBe(0)
+    expect(output).toContain("Copied the opui skill for React from opui-css")
+    const target = path.join(dir, "react-skill/opui")
+    expect(files(target)).toEqual(skill)
+    expect(readFileSync(path.join(target, "SKILL.md"), "utf8")).toContain(
+      "npx opui-css skill --framework react --force",
+    )
+    const refused = opui("skill", "--framework", "angular")
+    expect(refused.status).not.toBe(0)
+    expect(refused.output).toContain(
+      "--framework takes astro, html, nunjucks, react, solid, svelte or vue.",
+    )
+    expect(opui("check", "x.css", "--framework", "react").output).toContain(
+      "--framework is an option of skill.",
+    )
+  })
+
+  test("check explains a shared problem once, in full with --format full and as JSON with --format json", () => {
+    writeFileSync(
+      path.join(dir, "shared.css"),
+      "@layer theme.custom {\n  :where(html, .ui-scope, .ui-contrast-more) {\n    --ui-text: oklch(0.3 0 0);\n    --ui-text-strong: oklch(0.2 0 0);\n    --ui-text-subtle: oklch(0.4 0 0);\n  }\n}",
+    )
+    const compact = opui("check", "shared.css")
+    const full = opui("check", "shared.css", "--format", "full")
+    const json = opui("check", "shared.css", "--format", "json")
+    expect([compact.status, full.status, json.status]).toEqual([0, 0, 0])
+    expect(compact.output).toContain(
+      "  The same goes for --ui-text-strong (line 4), --ui-text-subtle (line 5)",
+    )
+    expect(compact.output.length).toBeLessThan(full.output.length / 2)
+    expect(full.output).toContain("shared.css:5: warning: --ui-text-subtle")
+    const report = JSON.parse(json.output)
+    expect(report.tokens).toBe(3)
+    expect(
+      report.problems.map(
+        ({ file, line, rule }: { [key: string]: string }) =>
+          `${file}:${line} ${rule}`,
+      ),
+    ).toContain("shared.css:5 unmeasured-contrast")
+    expect(opui("check", "shared.css", "--format", "xml").output).toContain(
+      "--format takes compact, full or json.",
+    )
+    rmSync(path.join(dir, "shared.css"))
   })
 
   test.each([
@@ -1295,6 +1372,60 @@ describe.each(FIXTURES)(
     test("type checks against the installed package", () => {
       run("node", [bin(dir, check), ...check.args], dir)
     })
+
+    test.runIf(framework === "react")(
+      "a component imported on its own takes children and invoker attributes",
+      () => {
+        const index = readFileSync(
+          path.join(unpacked, "react/elements.ts"),
+          "utf8",
+        )
+        const names = [...index.matchAll(/^ {6}"opui-([\w-]+)"/gm)].map(
+          ([, tag]) =>
+            tag.replaceAll(/(?:^|-)(\w)/g, (_match, letter: string) =>
+              letter.toUpperCase(),
+            ),
+        )
+        expect(names).toContain("Callout")
+        const sources = new Map<string, ts.SourceFile | undefined>()
+        const options: ts.CompilerOptions = {
+          jsx: ts.JsxEmit.ReactJSX,
+          lib: ["lib.dom.d.ts", "lib.dom.iterable.d.ts", "lib.es2023.d.ts"],
+          module: ts.ModuleKind.NodeNext,
+          moduleResolution: ts.ModuleResolutionKind.NodeNext,
+          noEmit: true,
+          skipLibCheck: true,
+          strict: true,
+          types: [],
+        }
+        const host = ts.createCompilerHost(options)
+        const read = host.getSourceFile
+        host.getSourceFile = (file, ...rest) => {
+          if (!sources.has(file)) sources.set(file, read(file, ...rest))
+          return sources.get(file)
+        }
+        const errorsOf = (name: string, code: string) => {
+          const file = path.join(dir, "src", `Deep${name}.ts`)
+          writeFileSync(file, code)
+          return ts
+            .getPreEmitDiagnostics(ts.createProgram([file], options, host))
+            .map(
+              ({ messageText }) =>
+                `${name}: ${ts.flattenDiagnosticMessageText(messageText, "\n")}`,
+            )
+        }
+        const sample = (name: string, prop: string) =>
+          `import type { ComponentProps } from "react"\nimport type Deep from "opui-css/components/${name}/${name}.react"\nexport type Value = ComponentProps<typeof Deep>["${prop}"]\n`
+        expect(errorsOf("Unknown", sample("Callout", "unknown"))).toHaveLength(
+          1,
+        )
+        expect([
+          ...names.flatMap((name) => errorsOf(name, sample(name, "id"))),
+          ...errorsOf("Children", sample("Callout", "children")),
+          ...errorsOf("Button", sample("Button", "commandfor")),
+        ]).toEqual([])
+      },
+    )
 
     test("builds with the installed package", () => {
       run("node", [bin(dir, build), ...build.args], dir)

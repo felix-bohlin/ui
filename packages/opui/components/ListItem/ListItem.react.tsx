@@ -8,6 +8,7 @@ export default function ListItem<
   Link extends ComponentType<any> = ComponentType<any>,
 >({
   as,
+  borderBottom,
   borderTop,
   choice,
   className,
@@ -17,11 +18,13 @@ export default function ListItem<
   htmlFor,
   inset,
   children,
+  actions,
   description,
   end,
   iconChecked,
   label,
   start,
+  startActions,
   submenu,
   ...rest
 }: Props<Link>) {
@@ -40,12 +43,17 @@ export default function ListItem<
   return (
     <li
       className={cx([
-        { "ui-border-top": borderTop, "ui-inset": inset },
+        {
+          "ui-border-bottom": borderBottom,
+          "ui-border-top": borderTop,
+          "ui-inset": inset,
+        },
         color && `ui-${color}`,
         className,
       ])}
       {...(restOnItem ? (rest as ComponentProps<"li">) : {})}
     >
+      {filled(startActions) && <div className="ui-actions">{startActions}</div>}
       {phrasing ? (
         <Tag
           className={cx([hasControl && `ui-${choice}`])}
@@ -111,6 +119,7 @@ export default function ListItem<
           )}
         </>
       )}
+      {filled(actions) && <div className="ui-actions">{actions}</div>}
       {submenu}
     </li>
   )

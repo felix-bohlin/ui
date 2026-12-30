@@ -486,7 +486,14 @@
       }
 
       &:not(:has(> :where(h1, h2, h3, h4, h5, h6)))
-        > :where(.ui-button:has(> svg:only-child)):first-of-type {
+        > :where(
+          .ui-button:is(
+            :has(> svg:only-child),
+            :where([aria-label], [aria-labelledby]):has(
+              > :where([aria-hidden="true"]):only-child
+            )
+          )
+        ):first-of-type {
         margin-inline-start: auto;
       }
 

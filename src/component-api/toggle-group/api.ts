@@ -119,7 +119,8 @@ export default {
     {
       code: ".ui-toggle-button",
       component: "ToggleButton",
-      description: "A toggle button.",
+      description:
+        "A toggle button. In a browser test, click the button's label, or its input with `{ force: true }` in Playwright, since the label covers the input.",
       selector: ".ui-toggle-group > .ui-toggle-button:first-child",
     },
   ],

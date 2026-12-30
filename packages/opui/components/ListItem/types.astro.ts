@@ -1,4 +1,5 @@
 import type * as Base from "./types"
+import type { LinkOrButton } from "../tag"
 import type { HTMLAttributes } from "astro/types"
 
 export type Props = Base.Props &
@@ -12,4 +13,7 @@ export type Props = Base.Props &
         "type"
       >)
     | ({ as: "button" } & HTMLAttributes<"button">)
+    | ({ as?: "button" | undefined; href?: string | undefined } & LinkOrButton<
+        HTMLAttributes<"li">
+      >)
   )

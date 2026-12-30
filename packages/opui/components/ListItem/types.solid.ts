@@ -1,4 +1,5 @@
 import type * as Base from "./types"
+import type { LinkOrButton } from "../tag"
 import type { ComponentProps, JSX } from "@solidjs/web"
 import type { Component } from "solid-js"
 import type { LinkProps } from "../solid"
@@ -20,5 +21,8 @@ export type Props<Link extends Component<any> = Component<any>> = (Without<
         "type"
       >)
     | ({ as: "button" } & ComponentProps<"button">)
+    | ({ as?: "button" | undefined; href?: string | undefined } & LinkOrButton<
+        ComponentProps<"li">
+      >)
   )) &
   LinkProps<Link>

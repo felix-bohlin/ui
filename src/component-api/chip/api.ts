@@ -68,7 +68,8 @@ export default {
       prop: "dot",
     },
     {
-      description: "The link to use. Renders an `<a>`.",
+      description:
+        "The link to use. Renders an `<a>`, and a `<div>` when it's `undefined`.",
       prop: "href",
     },
     {

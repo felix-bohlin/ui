@@ -146,7 +146,7 @@ export default {
       code: '<span aria-hidden="true">',
       description:
         "A single character, such as `✕`, or the glyph of an icon font. As the only child of a button with `aria-label`, it takes the size of an icon and the button turns square. A screen reader reads the label instead of the character.",
-      selector: '.ui-button > [aria-hidden="true"]',
+      selector: '.ui-button > [aria-hidden="true"]:not(svg)',
     },
     {
       code: '<span class="ui-text">',

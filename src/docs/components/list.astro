@@ -297,7 +297,7 @@ export const keywords = ["listbox", "menu list", "ul"]
   </Fragment>
 
   <Fragment slot="anatomy">
-    <Anatomy api={listItemApi} zoom={1.25}>
+    <Anatomy api={listItemApi} omit={[".ui-actions"]} zoom={1.25}>
       <UIList style="inline-size: 18rem">
         <ListItem
           label="Kinga Headstock"

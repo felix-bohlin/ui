@@ -158,7 +158,7 @@ export const keywords = ["btn", "cta", "icon button", "submit"]
   </Fragment>
 
   <Fragment slot="anatomy">
-    <Anatomy zoom={1.5}>
+    <Anatomy omit={['.ui-button > [aria-hidden="true"]:not(svg)']} zoom={1.5}>
       <UIButton variant="tonal">
         <svg
           aria-hidden="true"

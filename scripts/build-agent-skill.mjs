@@ -751,7 +751,7 @@ async function gettingStarted() {
         }
         continue
       }
-      seen.add(block)
+      if (framework.id === "html") seen.add(block)
       lines.push(block)
     }
     sections.push(withoutEmptyHeadings(lines).join("\n\n"))
@@ -759,7 +759,7 @@ async function gettingStarted() {
   return `${compact(
     [
       "# Getting started",
-      "Every framework needs the CSS. The HTML section covers the npm imports, the files to copy and the CDN file. The Astro, Nunjucks, React, Solid, Svelte and Vue sections add their install, CSS and component import steps.",
+      "Every framework needs the CSS. The HTML section covers the npm imports, the files to copy and the CDN file, and the section of each framework adds its install, CSS and component import steps.",
       ...sections,
     ].join("\n\n"),
   )}\n`

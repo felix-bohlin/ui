@@ -52,9 +52,17 @@ export default {
       class: ".ui-outgoing",
       default: "false",
       description:
-        "A message you sent. It aligns to the end in the primary color, and its author is visually hidden.",
+        "A message you sent. It aligns to the end in the primary color, or in `--ui-message-outgoing-bg-color` when a theme sets it, and its author is visually hidden.",
       group: "Outgoing",
       prop: "outgoing",
+    },
+    {
+      class: ".ui-stretch",
+      default: "false",
+      description:
+        "Makes the bubble as wide as a message can be, for an audio player or a picture. An `<audio>`, `<img>`, `<picture>` or `<video>` that is a direct child fills it.",
+      group: "Layout",
+      prop: "stretch",
     },
     {
       description: "The time as shown, at the end of the bubble.",

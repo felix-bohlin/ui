@@ -60,6 +60,15 @@ export default function App() {
 import "./styles/main.css"`}
       lang="tsx"
     />
+    <p>
+      Next and Vite drop the components you don't use. Metro, which Expo uses,
+      can keep all of <code>opui-css/react</code>, so import each component on
+      its own there:
+    </p>
+    <Code
+      code={`import Button from "opui-css/components/Button/Button.react"`}
+      lang="tsx"
+    />
   </section>
 
   <section id="builds">

@@ -12,7 +12,7 @@ export type Props<Link = never> = {
   | {
       as?: "button" | undefined
       disabled?: boolean | undefined
-      href?: undefined
+      href?: string | undefined
     }
 )
 

@@ -233,6 +233,7 @@ export const whatsNew = {
     `New: a <a href="#basics">Breadcrumb</a> shows where the page sits in a hierarchy, and long trails can <a href="#overflow">scroll, shrink</a> or <a href="#overflow-menu">collapse into a menu</a>.`,
   ],
   button: [
+    `A <a href="#character">character</a>, such as ✕, in an <code>aria-hidden</code> element makes a square button when the button has an <code>aria-label</code>.`,
     routed(
       (link, typed) =>
         `A link button takes <a href="#api"><code>as</code></a>: the link component of your router, such as ${link}, which gets the <code>href</code>.${typed} With <code>disabled</code> it renders a plain disabled link.`,
@@ -464,6 +465,7 @@ export const whatsNew = {
     `In Chromium the <a href="#keyboard-support">markers</a> are tabs: Tab stops once, on the current marker, and the arrow keys move between them.`,
   ],
   checkbox: [
+    `Themes can set <a href="#api"><code>--ui-checkbox-radius</code></a> for the corners of the box, as the bootstrap and shadcn themes do.`,
     `Themes can set <a href="#api"><code>--ui-choice-gap</code></a> for the space between a box and its label and <code>--ui-choice-card-radius</code> for the corners of cards, as the govuk and shadcn themes do.`,
     `<a href="#cards">Cards</a> take <code>--ui-card-padding</code>.`,
     `Themes can set <a href="#basics"><code>--ui-choice-checked: icon</code></a> to fill a checked box and draw <code>--ui-icon-check</code> as its check, so it follows the icon set, as the brutalist theme does.`,
@@ -1005,6 +1007,18 @@ export const whatsNew = {
   list: [
     {
       ...components(
+        `A link <a href="#row-actions"><code>ListItem</code></a> takes buttons beside it, in its <code>actions</code> slot and the one before the link.`,
+      ),
+      html: `A link row takes buttons beside it in <a href="#row-actions"><code>.ui-actions</code></a>.`,
+    },
+    {
+      ...components(
+        `<a href="#on-one-item"><code>borderBottom</code></a> draws a border below an item, such as the last one.`,
+      ),
+      html: `<a href="#on-one-item"><code>.ui-border-bottom</code></a> draws a border below an item, such as the last one.`,
+    },
+    {
+      ...components(
         `A button or label <code>ListItem</code> renders its <a href="#text"><code>label</code> and <code>description</code></a> as two <code>span</code>s, since a button or a label takes only phrasing content.`,
       ),
       html: `A button or label row styles two <code>span</code>s in <a href="#text"><code>.ui-text</code></a> as its label and description, since a button or a label takes only phrasing content.`,
@@ -1165,6 +1179,13 @@ export const whatsNew = {
     `Themes can set <a href="#api"><code>--ui-menu-padding-block</code></a>, and <code>--ui-menu-item-size</code>, <code>--ui-menu-item-padding-block</code> and <code>--ui-menu-divider-gap</code> for menus and the select picker apart from lists, as the bootstrap, brutalist, material and shadcn themes do.`,
   ],
   message: [
+    {
+      ...components(
+        `<a href="#stretch"><code>stretch</code></a> makes a bubble as wide as a message can be, for an audio player or a picture.`,
+      ),
+      html: `<a href="#stretch"><code>.ui-stretch</code></a> makes a bubble as wide as a message can be, for an audio player or a picture.`,
+    },
+    `Themes can set <a href="#api"><code>--ui-message-outgoing-bg-color</code></a> and <code>--ui-message-outgoing-text-color</code> for the messages you sent, as the vice-city theme does.`,
     `Themes can set <a href="#api"><code>--ui-message-bg-color</code></a>, <code>--ui-message-border-width</code>, <code>--ui-message-radius</code>, <code>--ui-message-padding-block</code>, <code>--ui-message-padding-inline</code>, <code>--ui-message-font-size</code> and <code>--ui-message-avatar-size</code> for the bubbles, and <code>--ui-control-border-color-filled</code> for a chosen reaction, as the brutalist theme does.`,
     `New: a <a href="#basics">Message</a> is a chat bubble that groups into runs, with <a href="#attachments">attachments</a>, <a href="#reactions">reactions</a> that wait for your server (<a href="#saving-reactions">saving reactions</a>), also on their own under a post with a one-tap <a href="#quick-reaction">quick reaction</a>, and a <a href="#typing">typing indicator</a>.`,
     `A chat between two people can leave out every name and avatar with <a href="#direct"><code>direct</code></a>.`,

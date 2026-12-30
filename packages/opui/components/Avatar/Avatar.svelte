@@ -38,7 +38,7 @@
     className,
   ]}
   {...tagAttrs(Tag, disabled, href)}
-  {...defined(rest)}
+  {...defined(rest as object)}
 >
   {#if src}
     <img {src} alt={label ?? ""} />

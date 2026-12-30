@@ -1,6 +1,6 @@
 # Getting started
 
-Every framework needs the CSS. The HTML section covers the npm imports, the files to copy and the CDN file. The Astro, Nunjucks, React, Solid, Svelte and Vue sections add their install, CSS and component import steps.
+Every framework needs the CSS. The HTML section covers the npm imports, the files to copy and the CDN file, and the section of each framework adds its install, CSS and component import steps.
 
 ## HTML
 
@@ -50,7 +50,7 @@ No build step? [Copy the files](https://opui.dev/html/guide/getting-started.md#m
 Working with an AI agent? This copies the opui skill into your project, so your agent knows the components and the theme:
 
 ```sh
-npx opui-css skill
+npx opui-css skill --framework html
 ```
 
 It writes `.agents/skills/opui`, which most agents read, and `.claude/skills/opui` too in a Claude Code project. For another agent, pass its skills folder with `--dir`.
@@ -354,6 +354,12 @@ import "opui-css/css/imports.css"
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/astro/guide/customizing.md#unlayered-or-your-own-layer).
 
+#### Optional: add the agent skill
+
+```sh
+npx opui-css skill --framework astro
+```
+
 #### Use a component
 
 Each prop renders one class.
@@ -524,7 +530,15 @@ export default (eleventyConfig) => {
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/nunjucks/guide/customizing.md#unlayered-or-your-own-layer).
 
+#### Optional: add the agent skill
+
+```sh
+npx opui-css skill --framework nunjucks
+```
+
 #### Call a macro
+
+Each prop renders one class.
 
 ```html
 ---
@@ -748,7 +762,15 @@ import "opui-css/css/imports.css"
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/react/guide/customizing.md#unlayered-or-your-own-layer).
 
+#### Optional: add the agent skill
+
+```sh
+npx opui-css skill --framework react
+```
+
 #### Use a component
+
+Each prop renders one class.
 
 ```tsx
 import { Button } from "opui-css/react"
@@ -757,6 +779,12 @@ export default function App() {
   return <Button color="primary" variant="filled">Save</Button>
 }
 ```
+
+| You write | It renders |
+| --- | --- |
+| `<Button>` | `.ui-button` |
+| `color="primary"` | `.ui-primary` |
+| `variant="filled"` | `.ui-filled` |
 
 #### Make it yours
 
@@ -790,6 +818,12 @@ List the files in a CSS file, and import that file in your entry instead of `imp
 import "./styles/main.css"
 ```
 
+Next and Vite drop the components you don't use. Metro, which Expo uses, can keep all of `opui-css/react`, so import each component on its own there:
+
+```tsx
+import Button from "opui-css/components/Button/Button.react"
+```
+
 ### Builds
 
 Next 16 and Vite 8 rewrite `light-dark()` for older browsers by default. The colors still follow the OS, and `.ui-light` or `.ui-dark` on `html` still works, but on a part of the page it stops switching after a build. Target browsers that have `light-dark()`:
@@ -803,6 +837,8 @@ experimental: {
   useLightningcss: true
 }
 ```
+
+Expo (Metro) rewrites it too, for the targets in `browserslist`: the [README](https://github.com/felix-bohlin/ui/blob/main/packages/opui/README.md#builds-that-rewrite-light-dark) has the list for `package.json`.
 
 ### TypeScript
 
@@ -972,7 +1008,15 @@ import "opui-css/css/imports.css"
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/solid/guide/customizing.md#unlayered-or-your-own-layer).
 
+#### Optional: add the agent skill
+
+```sh
+npx opui-css skill --framework solid
+```
+
 #### Use a component
+
+Each prop renders one class.
 
 ```tsx
 import { Button } from "opui-css/solid"
@@ -981,6 +1025,12 @@ export default function App() {
   return <Button color="primary" variant="filled">Save</Button>
 }
 ```
+
+| You write | It renders |
+| --- | --- |
+| `<Button>` | `.ui-button` |
+| `color="primary"` | `.ui-primary` |
+| `variant="filled"` | `.ui-filled` |
 
 #### Make it yours
 
@@ -993,6 +1043,21 @@ Then pass its path to `npx opui-css check`, which finds a misspelled token or a 
 Same code as in the HTML section.
 
 ### Import only what you use
+
+List the files in a CSS file, and import that file in your entry instead of `imports.css`:
+
+```css
+/* src/styles/main.css */
+@import "opui-css/css/layers.css";
+@import "opui-css/css/theme.palette.css";
+@import "opui-css/css/theme.base.css";
+@import "opui-css/css/normalize.css";
+@import "opui-css/css/components/button.css";
+@import "opui-css/css/components/choice.css";
+@import "opui-css/css/components/checkbox.css";
+@import "opui-css/css/compat.css";
+@import "opui-css/css/utils.css";
+```
 
 ```tsx
 // src/index.tsx
@@ -1009,11 +1074,15 @@ The types work with TypeScript 6 and 7, with `moduleResolution` set to `"bundler
 
 ### How to use
 
+Slots are props: `children`, and camelCased names like `endText`.
+
 A [Field](https://opui.dev/solid/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and bind it like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
 
 A prop you pass as `undefined` or `null` counts as not passed, so it never removes an attribute the component sets: `<List role={undefined}>` keeps `role="list"`. Pass another value to change it.
 
 ### Reaching the element
+
+Every component hands `ref` to its root element, typed for it: a `Dialog` ref is an `HTMLDialogElement`. Most of the time you need none: a `Button` with `command="show-modal"` and `commandfor` opens a dialog by its `id`, and its click handler can set your state at the same time. When a script opens it, such as after a check, reach the element:
 
 ```tsx
 import { Button, Dialog, DialogContent } from "opui-css/solid"
@@ -1196,7 +1265,15 @@ bun add opui-css@next svelte@5
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/svelte/guide/customizing.md#unlayered-or-your-own-layer).
 
+#### Optional: add the agent skill
+
+```sh
+npx opui-css skill --framework svelte
+```
+
 #### Use a component
+
+Each prop renders one class.
 
 ```svelte
 <script lang="ts">
@@ -1205,6 +1282,12 @@ Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own
 
 <Button color="primary" variant="filled">Save</Button>
 ```
+
+| You write | It renders |
+| --- | --- |
+| `<Button>` | `.ui-button` |
+| `color="primary"` | `.ui-primary` |
+| `variant="filled"` | `.ui-filled` |
 
 #### Make it yours
 
@@ -1220,7 +1303,18 @@ Same code as in the HTML section.
 
 List the files in a CSS file, and import that file in your layout instead of `imports.css`:
 
-Same code as in the HTML section.
+```css
+/* src/styles/main.css */
+@import "opui-css/css/layers.css";
+@import "opui-css/css/theme.palette.css";
+@import "opui-css/css/theme.base.css";
+@import "opui-css/css/normalize.css";
+@import "opui-css/css/components/button.css";
+@import "opui-css/css/components/choice.css";
+@import "opui-css/css/components/checkbox.css";
+@import "opui-css/css/compat.css";
+@import "opui-css/css/utils.css";
+```
 
 ```svelte
 <!-- src/routes/+layout.svelte -->
@@ -1440,7 +1534,15 @@ export default defineNuxtConfig({
 
 Unlayered CSS in your project beats every OPUI layer: see [Unlayered or your own layer](https://opui.dev/vue/guide/customizing.md#unlayered-or-your-own-layer).
 
+#### Optional: add the agent skill
+
+```sh
+npx opui-css skill --framework vue
+```
+
 #### Use a component
+
+Each prop renders one class.
 
 ```vue
 <script setup lang="ts">
@@ -1451,6 +1553,12 @@ import { Button } from "opui-css/vue"
   <Button color="primary" variant="filled">Save</Button>
 </template>
 ```
+
+| You write | It renders |
+| --- | --- |
+| `<Button>` | `.ui-button` |
+| `color="primary"` | `.ui-primary` |
+| `variant="filled"` | `.ui-filled` |
 
 #### Make it yours
 
@@ -1475,7 +1583,18 @@ Same code as in the HTML section.
 
 List the files in a CSS file, and import that file in `main.ts` instead of `imports.css`:
 
-Same code as in the HTML section.
+```css
+/* src/styles/main.css */
+@import "opui-css/css/layers.css";
+@import "opui-css/css/theme.palette.css";
+@import "opui-css/css/theme.base.css";
+@import "opui-css/css/normalize.css";
+@import "opui-css/css/components/button.css";
+@import "opui-css/css/components/choice.css";
+@import "opui-css/css/components/checkbox.css";
+@import "opui-css/css/compat.css";
+@import "opui-css/css/utils.css";
+```
 
 In Nuxt, add the file to `css` in `nuxt.config.ts` instead.
 
@@ -1495,6 +1614,8 @@ Same code as in the HTML section.
 Vue needs the TypeScript version `vue-tsc` supports, since it checks the `.vue` files: vue-tsc 3.4 runs on TypeScript 6, not on 7. The types resolve with `moduleResolution` set to `"bundler"` or `"nodenext"`.
 
 ### How to use
+
+Named slots take rich content, like `end-text`.
 
 A [Field](https://opui.dev/vue/components/field.md) wraps your own control. Give the control an `id`, set `for` on the field to it, and bind it with `v-model` like any input. For a hint, set the control's `aria-describedby` to `<id>-end-text`.
 
@@ -1523,6 +1644,8 @@ const dialog = useTemplateRef("dialog")
 ```
 
 ### Server rendering
+
+Every component renders full HTML on the server. The props in the last column need hydration.
 
 - **68** of 78 need no hydration
 - **10** hydrate for `indeterminate`, `v-model`

@@ -11,16 +11,23 @@ import {
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
+import { FORMATS, problemLines } from "./check-report.mjs"
+import { FRAMEWORKS, forFramework } from "./skill-framework.mjs"
 
 const packageDir = fileURLToPath(new URL("..", import.meta.url))
 const { version } = JSON.parse(
   readFileSync(path.join(packageDir, "package.json"), "utf8"),
 )
 
+const FRAMEWORK_NAMES = new Intl.ListFormat("en-GB", {
+  type: "disjunction",
+}).format(Object.keys(FRAMEWORKS))
+
 const USAGE = `opui-css ${version}
 
-Usage: npx opui-css skill [--dir <path>] [--force]
+Usage: npx opui-css skill [--framework <name>] [--dir <path>] [--force]
        npx opui-css check <file or folder>... [--base <file>] [--exceptions <file>]
+                          [--format compact|full|json]
        npx opui-css tokens (--flat | --grouped) <file> [--output <file>]
 
 Commands:
@@ -38,6 +45,9 @@ Options:
   --exceptions <file>  Skip the theme problems a JSON file lists by rule and token, with the reason
   --flat               Put each opui token at the top level, as tokens.json has them
   --force              Replace an existing copy of the skill
+  --format <name>      Print the problems of a check as compact, which explains a problem
+                       several tokens share once (default), full or json
+  --framework <name>   Copy only the parts of the skill for one framework: ${FRAMEWORK_NAMES}
   --grouped            Put each opui token in the group of its section, such as spacing
   --help               Show this help
   -o, --output <file>  Write the tokens to a file instead of printing them`
@@ -58,6 +68,8 @@ try {
       exceptions: { type: "string" },
       flat: { type: "boolean" },
       force: { type: "boolean" },
+      format: { type: "string" },
+      framework: { type: "string" },
       grouped: { type: "boolean" },
       help: { short: "h", type: "boolean" },
       output: { short: "o", type: "string" },
@@ -84,6 +96,8 @@ const optionsOf = (command, names) => {
   )
 }
 
+const CHECK_OPTIONS = ["base", "exceptions", "format"]
+const SKILL_OPTIONS = ["dir", "force", "framework"]
 const TOKEN_OPTIONS = ["flat", "grouped", "output"]
 
 const checkedFiles = (target) =>
@@ -101,11 +115,15 @@ const checkedFiles = (target) =>
     : [target]
 
 if (positionals[0] === "check") {
-  if (values.dir !== undefined || values.force) {
-    fail("--dir and --force are options of skill.")
-  }
+  optionsOf("skill", SKILL_OPTIONS)
   optionsOf("tokens", TOKEN_OPTIONS)
   if (positionals.length === 1) fail("Missing a file or folder to check.")
+  const format = values.format ?? "compact"
+  if (!FORMATS.includes(format)) {
+    fail(
+      `--format takes ${FORMATS.slice(0, -1).join(", ")} or ${FORMATS.at(-1)}.`,
+    )
+  }
   const missing = positionals.slice(1).filter((target) => !existsSync(target))
   if (missing.length > 0) fail(`Not found: ${missing.join(", ")}`)
   const files = [
@@ -174,8 +192,7 @@ if (positionals[0] === "check") {
   }
   let fields = 0
   let tokens = 0
-  let problems = 0
-  let warnings = 0
+  const found = []
   const excepted = new Set()
   const rules = new Map()
   const scripts = new Map()
@@ -201,25 +218,53 @@ if (positionals[0] === "check") {
         scripts.set(module, script)
       }
     }
-    for (const { line, message, rule, severity, url } of result.problems) {
-      if (severity === "warning") warnings++
-      else problems++
-      if (rule) rules.set(rule, url)
-      console.error(
-        `${shownPath(file)}:${line}: ${severity === "warning" ? "warning: " : ""}${message}${rule ? ` [${rule}]` : ""}`,
-      )
+    for (const problem of result.problems) {
+      found.push({ file: shownPath(file), severity: "error", ...problem })
+      if (problem.rule) rules.set(problem.rule, problem.url)
     }
   }
+  const unneeded = []
   if (exceptionsFile !== undefined && stylesheets.length > 0) {
     for (const [rule, set] of Object.entries(exceptions)) {
       for (const token of Object.keys(set)) {
         if (excepted.has(`${rule} ${token}`)) continue
-        warnings++
-        console.error(
-          `${shownPath(exceptionsFile)}: warning: ${rule} excepts ${token}, which no checked stylesheet needs. Remove it.`,
-        )
+        unneeded.push({
+          file: shownPath(exceptionsFile),
+          message: `${rule} excepts ${token}, which no checked stylesheet needs. Remove it.`,
+          severity: "warning",
+        })
       }
     }
+  }
+  const problems = found.filter(({ severity }) => severity === "error").length
+  const warnings = found.length - problems + unneeded.length
+  if (format === "json") {
+    console.log(
+      JSON.stringify(
+        {
+          fields,
+          files: pages.length,
+          problems: [...found, ...unneeded],
+          scripts: [...scripts]
+            .toSorted(([a], [b]) => a.localeCompare(b))
+            .map(([module, { because, files, first }]) => ({
+              because,
+              file: shownPath(first),
+              files,
+              module,
+            })),
+          stylesheets: stylesheets.length,
+          tokens,
+        },
+        null,
+        2,
+      ),
+    )
+    process.exit(problems > 0 ? 1 : 0)
+  }
+  for (const line of problemLines(found, format)) console.error(line)
+  for (const { file, message } of unneeded) {
+    console.error(`${file}: warning: ${message}`)
   }
   if (rules.size > 0) {
     console.error(
@@ -277,10 +322,8 @@ if (positionals[0] === "check") {
 }
 
 if (positionals[0] === "tokens") {
-  if (values.dir !== undefined || values.force) {
-    fail("--dir and --force are options of skill.")
-  }
-  optionsOf("check", ["base", "exceptions"])
+  optionsOf("skill", SKILL_OPTIONS)
+  optionsOf("check", CHECK_OPTIONS)
   if (positionals.length === 1) fail("Missing a token file.")
   if (positionals.length > 2) fail("tokens takes one file.")
   if (values.flat === values.grouped) fail("Pass --flat or --grouped.")
@@ -322,8 +365,13 @@ if (positionals[0] !== "skill" || positionals.length > 1) {
   fail(`Unknown command: ${positionals.join(" ")}`)
 }
 
-optionsOf("check", ["base", "exceptions"])
+optionsOf("check", CHECK_OPTIONS)
 optionsOf("tokens", TOKEN_OPTIONS)
+
+const framework = values.framework?.toLowerCase()
+if (framework !== undefined && !Object.hasOwn(FRAMEWORKS, framework)) {
+  fail(`--framework takes ${FRAMEWORK_NAMES}.`)
+}
 
 const source = path.join(packageDir, "skills", "opui")
 const claude = existsSync(".claude") || existsSync("CLAUDE.md")
@@ -351,9 +399,18 @@ if (existing.length > 0 && !values.force) {
 for (const target of targets) {
   rmSync(target, { force: true, recursive: true })
   cpSync(source, target, { recursive: true })
+  if (framework === undefined) continue
+  for (const name of readdirSync(target, { recursive: true }).map(String)) {
+    if (!name.endsWith(".md")) continue
+    const file = path.join(target, name)
+    writeFileSync(
+      file,
+      forFramework(readFileSync(file, "utf8"), framework, path.basename(name)),
+    )
+  }
 }
 console.log(
-  `Copied the opui skill from opui-css ${version} to ${listed(targets)}`,
+  `Copied the opui skill${framework === undefined ? "" : ` for ${FRAMEWORKS[framework]}`} from opui-css ${version} to ${listed(targets)}`,
 )
 if (values.dir === undefined && !claude) {
   console.log(

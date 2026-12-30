@@ -804,7 +804,7 @@ describe("theme rules", () => {
       ruleMessages(unmeasuredContrast, theme("    --ui-text: oklch(0.3 0 0);")),
     ).toEqual([
       expect.stringContaining(
-        "theme.base.css no longer derives it to keep its promise of 4.5:1 against --ui-surface. The check doesn't measure contrast: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, and whose export writes theme-exceptions.json with the lowest ratio for each color that passes",
+        "theme.base.css no longer derives it to keep its promise of 4.5:1 against --ui-surface. The check measures contrast only when the theme sets both colors to plain values: paste the theme into the Theme builder (https://opui.dev/theme-builder), whose contrast report measures it in light and dark mode at both contrast levels, and whose export writes theme-exceptions.json with the lowest ratio for each color that passes",
       ),
     ])
     expect(
@@ -814,9 +814,60 @@ describe("theme rules", () => {
       ),
     ).toEqual([
       expect.stringContaining(
-        "stands in for --ui-palette-on-strong, which theme.base.css derives to keep 4.5:1 against --ui-palette-strong. The check doesn't measure contrast, and the Theme builder's contrast report measures --ui-palette-on-strong, not --ui-button-on-accent",
+        "stands in for --ui-palette-on-strong, which theme.base.css derives to keep 4.5:1 against --ui-palette-strong. The check measures contrast only when the theme sets both colors to plain values, and the Theme builder's contrast report measures --ui-palette-on-strong, not --ui-button-on-accent",
       ),
     ])
+  })
+
+  test("unmeasured-contrast measures a color whose surface is a plain color too, in every mode", () => {
+    const messages = (css: string) => ruleMessages(unmeasuredContrast, css)
+    expect(
+      [
+        "    --ui-surface: #fff;\n    --ui-text: oklch(0.3 0 0);",
+        "    --ui-surface: light-dark(white, black);\n    --ui-text: light-dark(rgb(0 0 0 / 90%), hsl(0 0% 100%));",
+        "    --ui-button-accent: #036;\n    --ui-button-on-accent: #ffff;",
+        "    --ui-message-outgoing-bg-color: rgb(0, 51, 102);\n    --ui-message-outgoing-text-color: white;",
+      ].flatMap((lines) => messages(theme(lines))),
+    ).toEqual([])
+    expect(
+      [
+        "    --ui-surface: #fff;\n    --ui-text: #777;",
+        "    --ui-surface: light-dark(white, black);\n    --ui-text: oklch(0.3 0 0);",
+        "    --ui-button-accent: #036;\n    --ui-button-on-accent: #000;",
+        "    --ui-surface: white;\n    --ui-text: rgb(0 0 0 / 40%);",
+      ].flatMap((lines) => messages(theme(lines))),
+    ).toEqual([
+      expect.stringContaining(
+        "#777 measures 4.47:1 against --ui-surface in light mode, and it needs 4.5:1",
+      ),
+      expect.stringMatching(
+        /measures 1\.\d+:1 against --ui-surface in dark mode, and it needs 4\.5:1/,
+      ),
+      expect.stringMatching(
+        /measures 1\.\d+:1 against --ui-button-accent in light mode/,
+      ),
+      expect.stringMatching(/measures 2\.\d+:1 against --ui-surface/),
+    ])
+    const modes = `${theme("    --ui-surface: white;\n    --ui-text: #333;")}\n@layer theme.custom {\n  :where(.ui-dark) {\n    --ui-surface: #222;\n  }\n}`
+    expect(messages(modes)).toEqual([
+      expect.stringContaining("against --ui-surface in dark mode"),
+    ])
+    expect(
+      [
+        theme(
+          "    --ui-surface: color(display-p3 1 1 1);\n    --ui-text: #000;",
+        ),
+        theme(
+          "    --ui-surface: rgb(255 255 255 / 50%);\n    --ui-text: #000;",
+        ),
+        `${theme("    --ui-surface: white;\n    --ui-text: #000;")}\n@media (width > 40rem) {\n  html {\n    --ui-surface: black;\n  }\n}`,
+        `${theme("    --ui-surface: white;\n    --ui-text: #000;")}\n.card {\n  --ui-surface: black;\n}`,
+      ].map((css) => messages(css).join()),
+    ).toEqual(
+      Array.from({ length: 4 }, () =>
+        expect.stringContaining("only when the theme sets both colors"),
+      ),
+    )
   })
 
   test("samples the contrast-revert rule must flag and must keep", () => {

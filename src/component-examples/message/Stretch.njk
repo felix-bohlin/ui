@@ -1,0 +1,35 @@
+{% from "opui/index.njk" import Avatar, Message, MessageList %}
+
+{% call MessageList({ "aria-label": "Messages with Ellen" }) %}
+  {% set start %}{% call Avatar() %}EN{% endcall %}{% endset %}
+  {% call Message({
+    author: "Ellen",
+    datetime: "2026-10-08T14:31",
+    slots: { start: start },
+    stretch: true,
+    time: "14:31"
+  }) %}
+    <p>New bass line, fresh off the couch:</p>
+    <audio
+      aria-label="Bass line, 2 seconds"
+      controls
+      preload="none"
+      src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3"
+    ></audio>
+  {% endcall %}
+  {% call Message({
+    author: "You",
+    datetime: "2026-10-08T14:40",
+    outgoing: true,
+    stretch: true,
+    time: "14:40"
+  }) %}
+    <img
+      src="https://picsum.photos/id/1018/800/450"
+      alt="A green valley between steep mountains"
+      decoding="async"
+      loading="lazy"
+    />
+    <p>The view from our tour bus. Totally unreal!</p>
+  {% endcall %}
+{% endcall %}

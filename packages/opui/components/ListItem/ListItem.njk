@@ -17,14 +17,23 @@
   {%- set hasDescription = (true if props.description else false)
     or props.slots.description | opuiTrim -%}
   {%- set classes = [
-    { "ui-border-top": props.borderTop, "ui-inset": props.inset },
+    {
+      "ui-border-bottom": props.borderBottom,
+      "ui-border-top": props.borderTop,
+      "ui-inset": props.inset
+    },
     props.color and 'ui-' ~ props.color,
     props.class
   ] | opuiClass -%}
   <li
     {%- if classes %} class="{{ classes }}"{% endif %}
     {%- if restOnItem %}{{ rest | opuiAttributes }}{% endif %}>
-    {%- if tag === "label" or tag === "button" %}<{{ tag | opuiTag }}{{ opui.merge(
+    {%- if props.slots.startActions | opuiTrim -%}
+      <div class="ui-actions">
+        {{- props.slots.startActions | safe -}}
+      </div>
+    {%- endif %}
+    {% if tag === "label" or tag === "button" %}<{{ tag | opuiTag }}{{ opui.merge(
       {
         class: [hasControl and "ui-" ~ props.choice] | opuiClass,
         for: props.for if hasControl else none
@@ -80,7 +89,11 @@
     </div>{% endif %}{{ " " }}
     {% if props.slots.iconChecked | opuiTrim -%}
       <span aria-hidden="true" class="ui-icon-checked">{{ props.slots.iconChecked | safe }}</span>
-    {%- endif %}{% endif %}{% endif %}{{ submenu -}}
+    {%- endif %}{% endif %}{% endif %}
+    {% if props.slots.actions | opuiTrim %}<div class="ui-actions">
+      {{- props.slots.actions | safe -}}
+    </div>{% endif %}
+    {{ submenu -}}
   </li>
 {%- endmacro %}
 {% set ListItem = opui.macro("ListItem", ListItem) %}

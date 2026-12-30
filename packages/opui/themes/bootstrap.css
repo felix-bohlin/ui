@@ -49,6 +49,7 @@
     --ui-card-border-width: var(--ui-border-width);
     --ui-card-header-gap: var(--ui-space-1);
     --ui-card-title-font-size: var(--ui-font-size-h5);
+    --ui-checkbox-radius: 0.25rem;
     --ui-chip-size-x-small: calc(1.425rem * var(--ui-density));
     --ui-choice-ripple-bg-color: transparent;
     --ui-choice-size: calc(1rem * var(--ui-density));
@@ -166,7 +167,6 @@
     --ui-progress-block-size: calc(1rem * var(--ui-density));
     --ui-radius: 0.375rem;
     --ui-radius-small: 0.375rem;
-    --ui-radius-x-small: 0.25rem;
     --ui-range-thumb-border-width: 0px;
     --ui-range-thumb-size: calc(1rem * var(--ui-density));
     --ui-range-track-block-size: calc(0.5rem * var(--ui-density));

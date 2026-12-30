@@ -8,6 +8,7 @@
 
   let {
     as,
+    borderBottom,
     borderTop,
     choice,
     class: className,
@@ -19,11 +20,13 @@
 
     // Snippets
     children,
+    actions,
     description,
     end,
     iconChecked,
     label,
     start,
+    startActions,
     submenu,
     ...rest
   }: Props = $props()
@@ -40,12 +43,21 @@
 
 <li
   {...classAttrs([
-    { "ui-border-top": borderTop, "ui-inset": inset },
+    {
+      "ui-border-bottom": borderBottom,
+      "ui-border-top": borderTop,
+      "ui-inset": inset,
+    },
     color && `ui-${color}`,
     className,
   ])}
   {...restOnItem ? (rest as SvelteHTMLElements["li"]) : {}}
 >
+  {#if startActions}
+    <div class="ui-actions">
+      {@render startActions()}
+    </div>
+  {/if}
   {#if phrasing}
     <svelte:element
       this={Tag}
@@ -161,5 +173,11 @@
         </span>
       {/if}
     {/if}
-  {/if}{@render submenu?.()}
+  {/if}
+  {#if actions}
+    <div class="ui-actions">
+      {@render actions()}
+    </div>
+  {/if}
+  {@render submenu?.()}
 </li>

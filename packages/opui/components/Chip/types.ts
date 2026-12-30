@@ -13,6 +13,11 @@ export type Props<Link = never> = {
       href?: undefined
     }
   | {
+      as?: undefined
+      disabled?: boolean | undefined
+      href?: string | undefined
+    }
+  | {
       as?: "a" | Link | undefined
       disabled?: boolean | undefined
       href: string
@@ -20,7 +25,7 @@ export type Props<Link = never> = {
   | {
       as: "button"
       disabled?: boolean | undefined
-      href?: undefined
+      href?: string | undefined
     }
 )
 

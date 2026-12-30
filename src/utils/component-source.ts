@@ -122,7 +122,11 @@ const flattened = (part: string): string[] => {
     return inner.includes("=>") ? [part] : union.flatMap(flattened)
   }
   const types = [...new Set(splitUnion(inner, "&"))]
-  if (types.length > 1) return types.some(isLiteral) ? [] : [part]
+  if (types.length > 1) {
+    return types.some((type) => type === "undefined" || isLiteral(type))
+      ? []
+      : [part]
+  }
   return types[0] === part ? [part] : flattened(types[0])
 }
 

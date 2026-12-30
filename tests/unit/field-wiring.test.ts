@@ -142,6 +142,20 @@ describe("a button with an icon keeps its text in an element", () => {
     ])
   })
 
+  test("a sample the check must flag: bare text beside a lone aria-hidden element in a button with a label", () => {
+    expect(
+      checkHtml(
+        '<button class="ui-button" aria-label="Close dialog"><span aria-hidden="true">✕</span> Close</button>\n<button class="ui-button"><span aria-hidden="true">✕</span> Close</button>\n<button class="ui-button" aria-label="Close"><span aria-hidden="true">✕</span></button>',
+      ).problems,
+    ).toEqual([
+      {
+        line: 1,
+        message:
+          '.ui-button: "Close" is bare text beside its only element, a <span aria-hidden="true">, so the button takes the icon-only shape without padding. Put the text in a <span class="ui-text">.',
+      },
+    ])
+  })
+
   test("an icon with its text in an element, an icon alone and text alone pass", () => {
     expect(
       wiringProblems(

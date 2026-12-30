@@ -181,8 +181,11 @@
     }
 
     &.ui-outgoing {
-      --_bg-color: var(--ui-primary);
-      --_text-color: var(--ui-on-primary);
+      --_bg-color: var(--ui-message-outgoing-bg-color, var(--ui-primary));
+      --_text-color: var(
+        --ui-message-outgoing-text-color,
+        var(--ui-on-primary)
+      );
 
       align-self: end;
       grid-template-areas: "actions content start" ". bottom .";
@@ -223,6 +226,23 @@
 
       & > .ui-bottom {
         justify-content: end;
+      }
+    }
+
+    &.ui-stretch {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      inline-size: 100%;
+
+      & > .ui-content {
+        justify-self: stretch;
+
+        & > :where(audio, img, picture, picture > img, video) {
+          inline-size: 100%;
+        }
+
+        & > :where(img, picture > img, video) {
+          border-radius: var(--_tight-radius);
+        }
       }
     }
 

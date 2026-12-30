@@ -31,11 +31,12 @@ Rows of similar items, like contacts, files or settings, with icons, controls an
 
 - `<li>` (root): The list item.
 - `<a>, <button>, <label>` (prop `as`, prop `choice`, prop `href`): The clickable row, rendered by `as`, `href` or `choice`.
+- `.ui-actions` (slot `actions`, slot `start-actions`): Buttons or a checkbox beside the clickable row, before or after it, since a link or a button can't contain them. The hover and selected colors fill the whole item.
 - `.ui-start` (slot `start`): Optional content at the start, such as an icon or avatar.
 - `.ui-text`: The text content.
 - `<p> or <span>` (prop `label`, slot `label`): The label, the first line: a `<span>` in a `<button>` or `<label>` row, a `<p>` elsewhere.
 - `<p> or <span>` (prop `description`, slot `description`): Supporting text, the second line.
-- `.ui-end` (slot `end`): Optional content at the end, such as a value or an action.
+- `.ui-end` (slot `end`): Optional content at the end, such as a value, or a button when the item isn't clickable.
 - `.ui-icon-checked` (slot `icon-checked`): Your own check, shown at the end while the row is selected or current. In a `Menu` or a listbox it replaces the default check.
 
 ### Props and modifiers
@@ -44,19 +45,22 @@ Rows of similar items, like contacts, files or settings, with icons, controls an
 - `as` (React): `"a" | "button" | ComponentType<any>`. The element to render inside the `<li>`: `"a"`, `"button"` or the link component of your router with `href`, such as Next's `Link`, which gets the `href`. Its own props, like `prefetch` and `scroll` of Next's `Link`, are typed. Defaults to `"a"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type="button"`, and a disabled link component renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
 - `as` (Solid): `"a" | "button" | Component<any>`. The element to render inside the `<li>`: `"a"`, `"button"` or the link component of your router with `href`, such as Solid Router's `A`, which gets the `href`. Its own props, like `activeClass` and `end` of Solid Router's `A`, are typed. Defaults to `"a"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type="button"`, and a disabled link component renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
 - `as` (Vue): `"a" | "button" | Component`. The element to render inside the `<li>`: `"a"`, `"button"` or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `"a"` when `href` is set, and to nothing otherwise, so a static item is a bare `<li>`. A `<button>` gets `type="button"`, and a disabled link component renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
+- `borderBottom`: `boolean`, `.ui-border-bottom`. Adds a border below the item, such as the last one. In a `bordered` list, only the last item gets it, since the list draws the lines between items.
 - `borderTop`: `boolean`, `.ui-border-top`. Adds a border above the item.
 - `choice`: `"checkbox"` (`label.ui-checkbox`), `"radio"` (`label.ui-radio`), `"switch"` (`label.ui-switch`). Wraps the content in a `<label>` for a checkbox, radio or switch. Can't be combined with `as` or `href`.
 - `color`: `"critical"` (`.ui-critical`). Optional colors. `critical` marks a destructive item in a [Menu](/components/menu).
 - `disabled`: `boolean`. Disables a button item. A link item drops its `href` and gets `role="link"` and `aria-disabled="true"` instead.
 - `for` (Astro, Nunjucks, Solid, Svelte and Vue): `string`. The `for` attribute of the `<label>` when `choice` is set.
-- `href`: `string`. The link to use. Renders an `<a>` inside the `<li>`.
+- `href`: `string`. The link to use. Renders an `<a>` inside the `<li>`. `undefined` renders a static item, or a `<button>` with `as="button"`.
 - `htmlFor` (React): `string`. The `for` attribute of the `<label>` when `choice` is set, as `htmlFor` like on the element.
 - `inset`: `boolean`, `.ui-inset`. Aligns the text with items that have start content.
 - State (HTML): `current` (`[aria-current]`), `disabled` (`[disabled]`), `disabledLink` (`[aria-disabled="true"]`), `selected` (`[role="option"][aria-selected="true"]`). Highlights the current item, or dims a disabled one. `[disabled]` and `[aria-disabled="true"]` go on the `<a>` or `<button>` (a `<label>` row dims when its input is disabled); `[aria-current]` (any value but `false`, like `page` on a link or `true` on a button) on the `<a>`, `<button>` or `<label>`; `[aria-selected="true"]` on an `<li role="option">`, which gets a check at the end in a `role="listbox"` list.
 
 ### Slots
 
+- `actions`: Buttons after the element set by `as`, `href` or `choice`, such as a favorite or delete button.
 - `default`: More content inside `.ui-text`, after the label and description, or all the content when there's neither.
+- `start-actions`: A button or a checkbox before the element set by `as`, `href` or `choice`, such as a play button.
 - `submenu`: A submenu `Menu`, rendered inside the `<li>` after the element set by `as`.
 
 ### Notes
@@ -84,11 +88,12 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 
 ### list.css
 
+- `--_actions-margin-inline`: Room between the edge of a clickable item and the buttons beside it in `.ui-actions`. `0` in `.ui-flush`. Default: `--ui-space-2`.
 - `--_bg-color`: Background of the list and its items. `.ui-transparent` and `.ui-tonal` set it. Default: `--ui-list-bg-color`, then `--ui-surface-filled`.
 - `--_check-image`: The check on the selected item of a `.ui-menu`, a `[role="listbox"]` list or a select picker, as an image used as a mask in the text color. Default: `--ui-icon-check`.
 - `--_description-text-color`: Text color of the description paragraph in an item, and `--ui-on-selected` on a selected or current row when a theme sets it. Default: `--ui-text-subtle`.
-- `--_divider-border-color`: Color of the lines between items in `.ui-bordered` and on `.ui-border-top`, mixed with 20% `--ui-text-strong` in `.ui-tonal`. Default: `--ui-border-color`.
-- `--_divider-gap`: Room the lines between items in `.ui-bordered` and on `.ui-border-top` take, with the line in its middle. A menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`. Default: `calc(2 * var(--ui-list-divider-gap, var(--ui-space-2)))`.
+- `--_divider-border-color`: Color of the lines between items in `.ui-bordered` and on `.ui-border-top` and `.ui-border-bottom`, mixed with 20% `--ui-text-strong` in `.ui-tonal`. Default: `--ui-border-color`.
+- `--_divider-gap`: Room the lines between items in `.ui-bordered` and on `.ui-border-top` and `.ui-border-bottom` take, with the line in its middle. A menu reads `--ui-menu-divider-gap` first. Smaller in `.ui-dense`. Default: `calc(2 * var(--ui-list-divider-gap, var(--ui-space-2)))`.
 - `--_hover-bg-color`: Background of hovered items. Default: `--ui-list-item-hover-bg-color`, then `oklch(from var(--ui-primary) l c h / var(--ui-state-hover-alpha-accent))`.
 - `--_hover-text-color`: Text color of hovered items. When a theme leaves `--ui-list-item-hover-text-color` unset, items keep their own color. Critical `Menu` items set it to their own color. Default: `--ui-list-item-hover-text-color`.
 - `--_item-ease`: Easing of the row transitions. Default: `--ui-ease`.
@@ -107,7 +112,7 @@ Set inputs on the component, inline or in your CSS. Outputs follow the variant a
 - `--_start-size`: Maximum size of leading and trailing icons, and the indent of `.ui-inset` items. Smaller in `.ui-dense`. Default: `--ui-icon-size`.
 - `--_start-video-size`: Height of a video in `.ui-start`, which keeps a 16:9 ratio. Default: `4rem`.
 
-Outputs: `--_font-size`, `--_icon-size`, `--_item-duration`, `--_selected-indicator-offset`, `--_selected-shadow` and `--_size`.
+Outputs: `--_font-size`, `--_icon-size`, `--_item-duration`, `--_selected-indicator-offset`, `--_selected-shadow`, `--_size` and `--_text-color`.
 
 ## Theme tokens
 
@@ -146,7 +151,7 @@ The stylesheets read `--ui-border-color`, `--ui-border-width`, `--ui-border-widt
 
 `import { List, ListItem } from "opui-css/astro"`
 
-- `ListItem` named slots: `description`, `end`, `icon-checked`, `label`, `start` and `submenu`. Fill one with `slot="description"` on a child.
+- `ListItem` named slots: `actions`, `description`, `end`, `icon-checked`, `label`, `start`, `start-actions` and `submenu`. Fill one with `slot="actions"` on a child.
 
 ### Example: Basics
 
@@ -171,7 +176,7 @@ import { List, ListItem } from "opui-css/astro"
 
 `{% from "opui/index.njk" import List, ListItem %}`
 
-- `ListItem` named slots: `slots.description`, `slots.end`, `slots.iconChecked`, `slots.label`, `slots.start` and `slots.submenu`. Pass a string, or markup captured with `{% set %}`.
+- `ListItem` named slots: `slots.actions`, `slots.description`, `slots.end`, `slots.iconChecked`, `slots.label`, `slots.start`, `slots.startActions` and `slots.submenu`. Pass a string, or markup captured with `{% set %}`.
 
 ### Example: Basics
 
@@ -192,7 +197,7 @@ import { List, ListItem } from "opui-css/astro"
 
 `import { List, ListItem } from "opui-css/react"`
 
-- `ListItem` slot props (`ReactNode`): `children`, `description`, `end`, `iconChecked`, `label`, `start` and `submenu`.
+- `ListItem` slot props (`ReactNode`): `actions`, `children`, `description`, `end`, `iconChecked`, `label`, `start`, `startActions` and `submenu`.
 
 ### Example: Basics
 
@@ -217,7 +222,7 @@ export default function Basics() {
 
 `import { List, ListItem } from "opui-css/solid"`
 
-- `ListItem` slot props (`JSX.Element`): `children`, `description`, `end`, `iconChecked`, `label`, `start` and `submenu`.
+- `ListItem` slot props (`JSX.Element`): `actions`, `children`, `description`, `end`, `iconChecked`, `label`, `start`, `startActions` and `submenu`.
 
 ### Example: Basics
 
@@ -243,7 +248,7 @@ export default function Basics() {
 
 `import { List, ListItem } from "opui-css/svelte"`
 
-- `ListItem` slot snippets: `children`, `description`, `end`, `iconChecked`, `label`, `start` and `submenu`.
+- `ListItem` slot snippets: `actions`, `children`, `description`, `end`, `iconChecked`, `label`, `start`, `startActions` and `submenu`.
 
 ### Example: Basics
 
@@ -268,7 +273,7 @@ export default function Basics() {
 
 `import { List, ListItem } from "opui-css/vue"`
 
-- `ListItem` named slots: `description`, `end`, `icon-checked`, `label`, `start` and `submenu`. Fill one with `<template #description>`.
+- `ListItem` named slots: `actions`, `description`, `end`, `icon-checked`, `label`, `start`, `start-actions` and `submenu`. Fill one with `<template #actions>`.
 
 ### Example: Basics
 

@@ -1173,6 +1173,9 @@
     ]
   },
   "list": {
+    "--_actions-margin-inline": [
+      "--ui-space-2"
+    ],
     "--_bg-color": [
       "--ui-list-bg-color",
       "--ui-surface-filled"

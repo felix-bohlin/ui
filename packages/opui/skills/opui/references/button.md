@@ -11,6 +11,7 @@ A button for actions, like saving a form, with variants, colors, sizes and icons
 
 - `.ui-button` (root): Container element.
 - `<svg>`: An optional icon.
+- `<span aria-hidden="true">`: A single character, such as `✕`, or the glyph of an icon font. As the only child of a button with `aria-label`, it takes the size of an icon and the button turns square. A screen reader reads the label instead of the character.
 - `<span class="ui-text">`: The label next to an icon. The CSS styles the `span`, and `.ui-text` is a hook for your own styles. Bare text beside an `svg` that is the only element takes the icon-only shape, without padding, and `npx opui-css check` flags it.
 - `<kbd>`: An optional keyboard hint.
 
@@ -25,7 +26,7 @@ A button for actions, like saving a form, with variants, colors, sizes and icons
 - `as` (Vue): `"a" | "button" | Component`, default `"button"`. The element to render, or the link component of your router with `href`, such as Nuxt's `NuxtLink`, which gets the `href`. Defaults to `"a"` with `href`. With `disabled`, it renders a plain `<a>` with `role="link"` and `aria-disabled="true"` instead.
 - `color`: `"critical"` (`.ui-critical`), `"primary"` (`.ui-primary`). Optional colors.
 - `disabled`: `boolean`. Disables the button. A link button drops its `href` and gets `role="link"` and `aria-disabled="true"`.
-- `href`: `string`. The link to use. Renders an `<a>`.
+- `href`: `string`. The link to use. Renders an `<a>`, and a `<button>` when it's `undefined`.
 - `round`: `boolean`, `.ui-round`. Fully rounded corners, a circle when icon-only.
 - `size`: `"large"` (`.ui-large`), `"medium"` (default), `"small"` (`.ui-small`), `"x-small"` (`.ui-x-small`). The size of the element.
 - State (HTML): `current` (`[aria-current="page"]`), `disabled` (`[disabled]`), `disabledLink` (`a[aria-disabled="true"]`). Marks the link to the current page in navigation with the selected tint and strong text (a filled button drops its fill), or dims a disabled one. A link button, which can't take `disabled`, drops its `href` and takes `role="link"` and `aria-disabled="true"` instead.

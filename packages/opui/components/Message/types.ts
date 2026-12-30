@@ -3,6 +3,7 @@ export type Props = {
   datetime?: string | undefined
   newAuthor?: boolean | undefined
   outgoing?: boolean | undefined
+  stretch?: boolean | undefined
   time?: string | undefined
   typing?: boolean | undefined
 }

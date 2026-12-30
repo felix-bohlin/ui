@@ -33,6 +33,8 @@
     --ui-gray-chroma: 0.04;
     --ui-gray-hue: 295;
     --ui-menu-radius: 0.75rem;
+    --ui-message-outgoing-bg-color: var(--ui-button-accent-filled);
+    --ui-message-outgoing-text-color: var(--ui-button-on-accent-filled);
     --ui-palette-source: oklch(0.62 0.15 var(--ui-palette-hue));
     --ui-primary-source: light-dark(
       oklch(from var(--ui-palette-source) 0.52 0.17 calc(h + 10)),

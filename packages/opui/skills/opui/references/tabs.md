@@ -10,7 +10,7 @@ Tabs that switch between panels of related content, built on radio inputs.
 ### Parts
 
 - `.ui-tabs` (root): Container element.
-- `.ui-input` (`TabsItem`): A visually hidden radio input that holds a tab's state. The tab is its label.
+- `.ui-input` (`TabsItem`): A visually hidden radio input that holds a tab's state. The tab is its label and covers it, so in a browser test click the label, or the input with `{ force: true }` in Playwright.
 - `.ui-label` (`TabsLabel`): A tab.
 - `.ui-panel` (`TabsPanel`): The panel of the selected tab.
 

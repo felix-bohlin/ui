@@ -12,6 +12,7 @@ export default function ListItem<Link extends Component<any> = Component<any>>(
   const rest = omit(
     props,
     "as",
+    "borderBottom",
     "borderTop",
     "choice",
     "class",
@@ -21,19 +22,23 @@ export default function ListItem<Link extends Component<any> = Component<any>>(
     "href",
     "inset",
     "children",
+    "actions",
     "description",
     "end",
     "iconChecked",
     "label",
     "start",
+    "startActions",
     "submenu",
   )
+  const resolvedActions = children(() => props.actions)
   const resolvedChildren = children(() => props.children)
   const resolvedDescription = children(() => props.description)
   const resolvedEnd = children(() => props.end)
   const resolvedIconChecked = children(() => props.iconChecked)
   const resolvedLabel = children(() => props.label)
   const resolvedStart = children(() => props.start)
+  const resolvedStartActions = children(() => props.startActions)
   const hasControl = () =>
     props.choice === "checkbox" ||
     props.choice === "radio" ||
@@ -57,12 +62,19 @@ export default function ListItem<Link extends Component<any> = Component<any>>(
   return (
     <li
       class={cx([
-        { "ui-border-top": props.borderTop, "ui-inset": props.inset },
+        {
+          "ui-border-bottom": props.borderBottom,
+          "ui-border-top": props.borderTop,
+          "ui-inset": props.inset,
+        },
         props.color && `ui-${props.color}`,
         props.class,
       ])}
       {...(restOnItem() ? (rest as object) : {})}
     >
+      {filled(resolvedStartActions()) && (
+        <div class="ui-actions">{resolvedStartActions()}</div>
+      )}
       {phrasing() ? (
         <Tag
           class={cx([hasControl() && `ui-${props.choice}`])}
@@ -145,6 +157,9 @@ export default function ListItem<Link extends Component<any> = Component<any>>(
             </Tag>
           )}
         </Show>
+      )}
+      {filled(resolvedActions()) && (
+        <div class="ui-actions">{resolvedActions()}</div>
       )}
       {props.submenu}
     </li>

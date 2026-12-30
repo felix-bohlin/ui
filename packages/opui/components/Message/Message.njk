@@ -5,6 +5,7 @@
     class="ui-message
       {%- if props.newAuthor %} ui-new-author{% endif %}
       {%- if props.outgoing %} ui-outgoing{% endif %}
+      {%- if props.stretch %} ui-stretch{% endif %}
       {%- if props.typing %} ui-typing{% endif %}
       {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
     {{- rest | opuiAttributes }}>

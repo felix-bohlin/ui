@@ -19,6 +19,7 @@ import {
   serverVue,
   sourceOf,
   specifiersOf,
+  withImports,
 } from "../../packages/opui/scripts/build-frameworks.mjs"
 
 const packageDir = path.resolve(import.meta.dirname, "../../packages/opui")
@@ -53,6 +54,18 @@ test("reachable follows a barrel to its own framework's files only", () => {
   expect(files).toContain("components/cx.ts")
   expect(files).toContain("elements/toaster.js")
   expect(files.filter((file) => /\.(astro|svelte|vue)$/.test(file))).toEqual([])
+})
+
+test("withImports adds the lines a file lacks, before its source map comment", () => {
+  const elements = 'import type {} from "../../react/elements.js";'
+  const map = "//# sourceMappingURL=Callout.react.d.ts.map"
+  const added = withImports(`export {};\n${map}`, [elements])
+  expect(added.split("\n").filter(Boolean)).toEqual([
+    "export {};",
+    elements,
+    map,
+  ])
+  expect(withImports(added, [elements])).toBe(added)
 })
 
 test("isAugmentation tells the element type files from the components", () => {

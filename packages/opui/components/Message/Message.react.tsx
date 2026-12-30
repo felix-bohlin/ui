@@ -8,6 +8,7 @@ export default function Message({
   datetime,
   newAuthor,
   outgoing,
+  stretch,
   time,
   typing,
   children,
@@ -24,6 +25,7 @@ export default function Message({
         {
           "ui-new-author": newAuthor,
           "ui-outgoing": outgoing,
+          "ui-stretch": stretch,
           "ui-typing": typing,
         },
         className,

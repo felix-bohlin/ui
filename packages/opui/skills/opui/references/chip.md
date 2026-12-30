@@ -23,7 +23,7 @@ A compact label or control for filters, tags and choices.
 - `color`: `"accent"` (`.ui-accent`). Paints the chip in the current palette, with no meaning or dot shape. Put the chip or a parent in a `.ui-scope` with `--ui-palette-hue` to pick the color. A `severity` wins over it.
 - `disabled`: `boolean`. Disables a button chip. A link chip drops its `href` and gets `role="link"` and `aria-disabled="true"` instead.
 - `dot`: `boolean`, `.ui-dot`. Adds a leading dot in the chip's color. `critical`, `warning` and `neutral` shape it.
-- `href`: `string`. The link to use. Renders an `<a>`.
+- `href`: `string`. The link to use. Renders an `<a>`, and a `<div>` when it's `undefined`.
 - `multiline`: `boolean`, `.ui-multiline`. Lets the label wrap to multiple lines.
 - Pressed (HTML): `[aria-pressed="true"]`. Fills a pressed button chip with `--ui-selected`, or `--ui-primary`, for a filter or a choice.
 - `severity`: `"critical"` (`.ui-critical`), `"info"` (`.ui-info`), `"neutral"` (`.ui-neutral`), `"success"` (`.ui-success`), `"warning"` (`.ui-warning`). The severity of a status chip. It tints a tonal chip, and colors and shapes its dot, the only mark on an outlined one.

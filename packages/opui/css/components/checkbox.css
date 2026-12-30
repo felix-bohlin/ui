@@ -2,7 +2,7 @@
   :where(label.ui-checkbox) {
     /* Input */
     input[type="checkbox"] {
-      border-radius: var(--ui-radius-x-small);
+      border-radius: var(--ui-checkbox-radius, var(--ui-radius-x-small));
       display: grid;
       font-size: var(--_size);
       place-items: center;

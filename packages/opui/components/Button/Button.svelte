@@ -32,7 +32,7 @@
     className,
   ]}
   {...tagAttrs(Tag, disabled, href)}
-  {...defined(rest)}
+  {...defined(rest as object)}
 >
   {@render children?.()}
 </svelte:element>

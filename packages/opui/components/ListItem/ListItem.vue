@@ -9,6 +9,7 @@ import type { Props, Slots } from "./types.vue-props"
 
 const {
   as,
+  borderBottom,
   borderTop,
   choice,
   color,
@@ -53,12 +54,19 @@ const hasDescription = () => !!description || slots.description
     v-bind="{
       ...(restOnItem ? attrs : {}),
       ...classAttrs([
-        { 'ui-border-top': borderTop, 'ui-inset': inset },
+        {
+          'ui-border-bottom': borderBottom,
+          'ui-border-top': borderTop,
+          'ui-inset': inset,
+        },
         color && `ui-${color}`,
         $attrs.class,
       ]),
     }"
   >
+    <div v-if="$slots['start-actions']" class="ui-actions">
+      <slot name="start-actions" />
+    </div>
     <component
       :is="Tag"
       v-if="phrasing"
@@ -86,8 +94,8 @@ const hasDescription = () => !!description || slots.description
         ><slot name="icon-checked"
       /></span>
     </component>
-    <template v-else
-      ><component
+    <template v-else>
+      <component
         :is="Tag"
         v-if="Tag"
         v-bind="{
@@ -140,7 +148,12 @@ const hasDescription = () => !!description || slots.description
           aria-hidden="true"
           class="ui-icon-checked"
           ><slot name="icon-checked"
-        /></span> </template></template
-    ><TrimmedSlot :nodes="$slots.submenu?.()" />
+        /></span>
+      </template>
+    </template>
+    <div v-if="$slots.actions" class="ui-actions">
+      <slot name="actions" />
+    </div>
+    <TrimmedSlot :nodes="$slots.submenu?.()" />
   </li>
 </template>

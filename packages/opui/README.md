@@ -211,7 +211,7 @@ Optional, for working with an AI agent. The package ships an agent skill in `ski
 npx opui-css skill
 ```
 
-It writes `.agents/skills/opui`, which most agents read (Codex, Cursor, GitHub Copilot and Gemini CLI among them), and prints the version it copied. Claude Code reads only `.claude/skills`, so in a project with a `.claude` folder or a `CLAUDE.md` it writes `.claude/skills/opui` too. Pass `--dir <path>` to copy it into another agent's skills folder (`<path>/opui`) instead, and `--force` to replace an older copy after an upgrade. Without the command: `mkdir -p .agents/skills && cp -r node_modules/opui-css/skills/opui .agents/skills/opui`. With pnpm 12, skip the command and allow the package's skill in `permissions` in `pnpm-workspace.yaml` instead (`opui-css: { skills: true }`): pnpm links it itself, and a copy next to it loads as a second `opui` skill.
+It writes `.agents/skills/opui`, which most agents read (Codex, Cursor, GitHub Copilot and Gemini CLI among them), and prints the version it copied. Claude Code reads only `.claude/skills`, so in a project with a `.claude` folder or a `CLAUDE.md` it writes `.claude/skills/opui` too. Pass `--framework react` (or `astro`, `html`, `nunjucks`, `solid`, `svelte` or `vue`) to leave out the sections, props and notes of the other frameworks, which cuts the skill nearly in half, `--dir <path>` to copy it into another agent's skills folder (`<path>/opui`) instead, and `--force` to replace an older copy after an upgrade. Without the command: `mkdir -p .agents/skills && cp -r node_modules/opui-css/skills/opui .agents/skills/opui`. With pnpm 12, skip the command and allow the package's skill in `permissions` in `pnpm-workspace.yaml` instead (`opui-css: { skills: true }`): pnpm links it itself, and a copy next to it loads as a second `opui` skill.
 
 The docs are also available as [llms.txt](https://opui.dev/llms.txt), and every docs page has a Markdown version, e.g. [/html/components/button.md](https://opui.dev/html/components/button.md).
 
@@ -229,7 +229,7 @@ Start with a few broad settings: the main color (`--ui-palette-hue` and `--ui-pa
 }
 ```
 
-The broad settings keep the contrast the colors promise in light and dark mode and with more contrast. Prefer them to pinning a color, such as `--ui-primary`: [the check](#check-your-theme) can't measure the contrast of a pinned color.
+The broad settings keep the contrast the colors promise in light and dark mode and with more contrast. Prefer them to pinning a color, such as `--ui-primary`: [the check](#check-your-theme) can only measure the contrast of a pinned color when the theme also pins what it sits on.
 
 Example themes ship in `themes/`: `bootstrap` (Bootstrap 5), `brutalist` (neobrutalism), `govuk` (GOV.UK Design System), `material` (Material Design), `shadcn` (shadcn/ui) and `vice-city` (the Grand Theft Auto VI site). They borrow those looks and aren't affiliated with the projects behind them. They name their fonts (DM Sans, Figtree, GTAArtDeco, Roboto and Geist) but don't load them.
 
@@ -246,7 +246,7 @@ Check the tokens your theme sets:
 npx opui-css check src/theme.css
 ```
 
-It reads the `.css` files you name, and those in the folders you name, with the facts `tokens.json` lists for each token, and prints each problem with the file, line and rule. It fails on an error, a line that doesn't reach what it sets: a `--ui-*` property that is no opui token, such as a misspelled one, a name an earlier major removed, with its new name, and a switch token, such as `--ui-button-hover`, set to a value that no style query in the components matches or set on a component itself. It warns, and passes, on a name a 6.x release changed, which keeps working until the next major, and on a line that drops what a token does by default: a token `theme.base.css` derives again on `.ui-scope` and `.ui-contrast-more` set on `html` alone, a literal that more contrast keeps on a token whose value more contrast changes, or on a color with a contrast promise, `revert-layer` under `.ui-contrast-more` on a token `theme.base.css` doesn't set, which a `.ui-contrast-more` section then inherits from the page, a literal color on a token whose contrast `theme.base.css` derives, which the check can't measure, a `px` or `rem` size on a token in `em`, a line that repeats what the components read when the token is unset, and a `px` or `rem` length that drops the `--ui-density` or `--ui-space-scale` its default reads, or the relative unit of its default. `--exceptions <file>` skips the problems a JSON file lists by rule and token, with the reason, `--base <file>` compares a theme with the theme it builds on, such as an example theme, and `checkTheme` from `opui-css/check` runs the same rules on a string of CSS. [Checking your theme](https://opui.dev/html/guide/customizing/#check) explains each rule. A switch token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. The components test it with `@container style()`, which reads the parent's value, so set it on an ancestor, such as `html`, never on the component itself. Give the properties your own CSS reads a prefix of their own, like `--brand-`. The check needs no other package.
+It reads the `.css` files you name, and those in the folders you name, with the facts `tokens.json` lists for each token, and prints each problem with the file, line and rule. It fails on an error, a line that doesn't reach what it sets: a `--ui-*` property that is no opui token, such as a misspelled one, a name an earlier major removed, with its new name, and a switch token, such as `--ui-button-hover`, set to a value that no style query in the components matches or set on a component itself. It warns, and passes, on a name a 6.x release changed, which keeps working until the next major, and on a line that drops what a token does by default: a token `theme.base.css` derives again on `.ui-scope` and `.ui-contrast-more` set on `html` alone, a literal that more contrast keeps on a token whose value more contrast changes, or on a color with a contrast promise, `revert-layer` under `.ui-contrast-more` on a token `theme.base.css` doesn't set, which a `.ui-contrast-more` section then inherits from the page, a literal color on a token whose contrast `theme.base.css` derives, unless the theme also sets what it sits on to a plain color and the check measures enough contrast between the two in every mode, a `px` or `rem` size on a token in `em`, a line that repeats what the components read when the token is unset, and a `px` or `rem` length that drops the `--ui-density` or `--ui-space-scale` its default reads, or the relative unit of its default. A problem several tokens share is explained once, with the other tokens and their lines after it: `--format full` prints each one in full, and `--format json` prints them as JSON for a script or an agent. `--exceptions <file>` skips the problems a JSON file lists by rule and token, with the reason, `--base <file>` compares a theme with the theme it builds on, such as an example theme, and `checkTheme` from `opui-css/check` runs the same rules on a string of CSS. [Checking your theme](https://opui.dev/html/guide/customizing/#check) explains each rule. A switch token also takes a CSS-wide keyword, such as `revert-layer`, or a `var()`. The components test it with `@container style()`, which reads the parent's value, so set it on an ancestor, such as `html`, never on the component itself. Give the properties your own CSS reads a prefix of their own, like `--brand-`. The check needs no other package.
 
 ### Theme builder
 
@@ -260,7 +260,7 @@ After a build, check the fields in the HTML it wrote:
 npx opui-css check dist
 ```
 
-It reads the `.html` files you name, and those in the folders you name, where it also checks the `.css` files as [themes](#check-your-theme), and lists each field whose label, part ids, `aria-describedby` or step and password buttons don't follow its control's `id`, and each button with bare text beside a lone `svg`, which takes the icon-only shape without padding, with the file and line, and fails when it finds one. It also lists the scripts in `opui-css/elements/` the HTML needs, which plain HTML and the Nunjucks macros don't load on their own, and passes, since it can't tell what your page loads. It reads HTML with `parse5`, an optional peer dependency: `npm install --save-dev parse5`. A page that renders in the browser has no fields in its HTML file, and the fields that matter most, those showing an error, only render after a failed submit. Check them in an end-to-end test with `checkHtml` from `opui-css/check`, which takes HTML and returns the problems the command prints:
+It reads the `.html` files you name, and those in the folders you name, where it also checks the `.css` files as [themes](#check-your-theme), and lists each field whose label, part ids, `aria-describedby` or step and password buttons don't follow its control's `id`, and each button with bare text beside a lone `svg` or `aria-hidden` element, which takes the icon-only shape without padding, with the file and line, and fails when it finds one. It also lists the scripts in `opui-css/elements/` the HTML needs, which plain HTML and the Nunjucks macros don't load on their own, and passes, since it can't tell what your page loads. It reads HTML with `parse5`, an optional peer dependency: `npm install --save-dev parse5`. A page that renders in the browser has no fields in its HTML file, and the fields that matter most, those showing an error, only render after a failed submit. Check them in an end-to-end test with `checkHtml` from `opui-css/check`, which takes HTML and returns the problems the command prints:
 
 ```ts
 import { checkHtml } from "opui-css/check"
@@ -270,7 +270,7 @@ expect(checkHtml(await page.content()).problems).toEqual([])
 
 ## Upgrading
 
-Breaking changes and how to update your code are in [MIGRATING.md](https://github.com/felix-bohlin/ui/blob/main/packages/opui/MIGRATING.md) (also on the docs site: [Migrating to v6](https://opui.dev/html/guide/migrating/)), with every change listed in [CHANGELOG.md](https://github.com/felix-bohlin/ui/blob/main/packages/opui/CHANGELOG.md).
+Breaking changes and how to update your code are in [MIGRATING.md](https://github.com/felix-bohlin/ui/blob/main/packages/opui/MIGRATING.md) (also on the docs site: [Migrating to v6](https://opui.dev/html/guide/migrating/)), with every change listed in [CHANGELOG.md](https://github.com/felix-bohlin/ui/blob/main/packages/opui/CHANGELOG.md). Moving from one release candidate to the next? [CANDIDATES.md](https://github.com/felix-bohlin/ui/blob/main/packages/opui/CANDIDATES.md) lists only what changed between the two.
 
 ## Setup details
 
@@ -282,7 +282,7 @@ The compiled React, Svelte and Vue files are ES modules for ES2022, and Node can
 
 ### One component at a time
 
-`opui-css/components/Dialog/DialogTitle.react`, `opui-css/components/Dialog/DialogTitle.solid`, `opui-css/components/Dialog/DialogTitle.svelte` and `opui-css/components/Dialog/DialogTitle.vue` import one component or part as the default export (`import DialogTitle from "opui-css/components/Dialog/DialogTitle.react"`). They resolve to the same files and types as `opui-css/react`, `opui-css/solid`, `opui-css/svelte` and `opui-css/vue`, so a part imported on its own and its container imported from the entry point share one module and one context. Everything else in `opui-css/components/*`, the `.astro` files and the type files such as `types` and `types.astro`, is the source.
+`opui-css/components/Dialog/DialogTitle.react`, `opui-css/components/Dialog/DialogTitle.solid`, `opui-css/components/Dialog/DialogTitle.svelte` and `opui-css/components/Dialog/DialogTitle.vue` import one component or part as the default export (`import DialogTitle from "opui-css/components/Dialog/DialogTitle.react"`). Use them when your bundler keeps the components you don't use from `opui-css/react` in the build, as Metro did in an Expo app, whose JavaScript went from 344 kB to 235 kB with them. Vite and Next.js drop those components, so the entry point is fine there. They resolve to the same files and types as `opui-css/react`, `opui-css/solid`, `opui-css/svelte` and `opui-css/vue`, so a part imported on its own and its container imported from the entry point share one module and one context. Everything else in `opui-css/components/*`, the `.astro` files and the type files such as `types` and `types.astro`, is the source.
 
 ### TypeScript
 
@@ -366,6 +366,20 @@ experimental: {
     exclude: ["light-dark"]
   },
   useLightningcss: true
+}
+```
+
+Expo (Metro) rewrites it for the targets in `browserslist`, so list browsers that have it in `package.json`, and clear Metro's cache once with `npx expo export --clear`:
+
+```json
+{
+  "browserslist": [
+    "chrome >= 123",
+    "edge >= 123",
+    "firefox >= 121",
+    "ios_saf >= 17.5",
+    "safari >= 17.5"
+  ]
 }
 ```
 

@@ -7,6 +7,7 @@ Lists meant to be used stand-alone or as part of Select elements
   - .ui-field select > option
 */
   :where(.ui-list, .ui-menu) {
+    --_actions-margin-inline: var(--ui-space-2);
     --_bg-color: var(--ui-list-bg-color, var(--ui-surface-filled));
     --_check-image: var(--ui-icon-check);
     --_description-text-color: var(--ui-text-subtle);
@@ -167,8 +168,28 @@ Lists meant to be used stand-alone or as part of Select elements
           var(--_divider-border-color);
         content: "";
         display: block;
-        inset-block: calc(var(--_divider-gap) / -2) auto;
+        inset-block-start: calc(var(--_divider-gap) / -2);
         inset-inline: calc(-1 * var(--_padding-inline));
+        pointer-events: none;
+        position: absolute;
+      }
+    }
+
+    &:not(.ui-bordered) > :where(li, option).ui-border-bottom,
+    &.ui-bordered
+      > :where(li, option).ui-border-bottom:not(
+        :has(~ :where(li, option):not([hidden]))
+      ) {
+      margin-block-end: var(--_divider-gap);
+
+      &::before {
+        border-block-end: var(--ui-border-width) solid
+          var(--_divider-border-color);
+        content: "";
+        display: block;
+        inset-block-end: calc(var(--_divider-gap) / -2);
+        inset-inline: calc(-1 * var(--_padding-inline));
+        pointer-events: none;
         position: absolute;
       }
     }
@@ -183,12 +204,12 @@ Lists meant to be used stand-alone or as part of Select elements
         padding-inline: var(--_item-padding-inline);
 
         /* Clickable list item */
-        &:has(> a, > button, > label) {
+        &:has(> :is(a, button, label):not(:where(.ui-button))) {
           min-block-size: auto;
           padding: 0;
         }
 
-        & > :where(a, button, label) {
+        & > :where(a, button, label):where(:not(.ui-button)) {
           min-block-size: var(--ui-control-size-small);
           padding-block: var(--ui-space-1);
           padding-inline: var(--_item-padding-inline);
@@ -211,17 +232,18 @@ Lists meant to be used stand-alone or as part of Select elements
 
     /* Gutterless */
     &.ui-flush {
+      --_actions-margin-inline: 0px;
       padding-block: 0;
 
       & > :where(li, option),
       & > :where([role="group"], optgroup) > :where(option) {
         padding-inline: 0;
 
-        & > :where(a, button, label) {
+        & > :where(a, button, label):where(:not(.ui-button)) {
           padding-inline: 0;
         }
 
-        & > :where(.ui-end, .ui-start) :focus-visible {
+        & > :where(.ui-actions, .ui-end, .ui-start) :focus-visible {
           outline-offset: var(--ui-focus-ring-inset);
         }
       }
@@ -247,7 +269,7 @@ Lists meant to be used stand-alone or as part of Select elements
         color var(--_item-duration) var(--_item-ease);
 
       /* Clickable list item */
-      &:has(> a, > button, > label) {
+      &:has(> :is(a, button, label):not(:where(.ui-button))) {
         background: transparent;
         display: block;
         min-block-size: auto;
@@ -257,7 +279,7 @@ Lists meant to be used stand-alone or as part of Select elements
           > :where(a, button, label),
         &:where([role="option"])[aria-selected="true"],
         &:has(> [aria-current]:where(:not([aria-current="false"])))
-          > :where(a, button, label) {
+          > :where(a, button, label):where(:not(.ui-button)) {
           --_description-text-color: var(
             --ui-on-selected,
             var(--ui-text-subtle)
@@ -314,9 +336,7 @@ Lists meant to be used stand-alone or as part of Select elements
         }
       }
 
-      & > a,
-      & > button,
-      & > label {
+      & > :is(a, button, label):not(:where(.ui-button)) {
         align-items: center;
         background-color: transparent;
         border-radius: var(--ui-list-item-radius, 0px);
@@ -374,13 +394,107 @@ Lists meant to be used stand-alone or as part of Select elements
         }
       }
 
-      & > :where(a, button):is(:disabled, [aria-disabled="true"]) {
+      &
+        > :where(a, button):where(:not(.ui-button)):is(
+          :disabled,
+          [aria-disabled="true"]
+        ) {
         cursor: not-allowed;
         opacity: var(--ui-state-disabled-opacity);
 
         @media (hover: hover) {
           &:hover {
             background-color: transparent;
+          }
+        }
+      }
+
+      & > .ui-actions {
+        align-items: center;
+        display: flex;
+        flex: none;
+        gap: var(--ui-space-1);
+      }
+
+      & > .ui-actions:last-child,
+      & > .ui-button:last-child:is([aria-label], :not(:only-child)) {
+        margin-inline-start: auto;
+      }
+
+      &:has(> :is(.ui-actions, .ui-button)):has(
+          > :is(a, button, label):not(:where(.ui-button))
+        ) {
+        align-items: center;
+        display: flex;
+        gap: var(--ui-space-1);
+
+        & > :is(.ui-actions, .ui-button) {
+          &:first-child {
+            margin-inline-start: var(--_actions-margin-inline);
+          }
+
+          &:last-child {
+            margin-inline-end: var(--_actions-margin-inline);
+          }
+        }
+
+        & > :is(a, button, label):not(:where(.ui-button)) {
+          background-color: transparent;
+          box-shadow: none;
+          flex: 1;
+          inline-size: auto;
+          min-inline-size: 0;
+        }
+
+        @media (hover: hover) {
+          &:has(
+            > :is(a, button, label):hover:not(
+                .ui-button,
+                :disabled,
+                [aria-disabled="true"]
+              )
+          ) {
+            background-color: var(--_hover-bg-color);
+            box-shadow: inset 0 0 0 var(--ui-border-width)
+              var(--ui-list-item-hover-border-color);
+            transition-duration: 0s;
+
+            &
+              > .ui-button:where(
+                :not(.ui-critical, .ui-filled, .ui-primary, .ui-tonal)
+              ),
+            &
+              > .ui-actions
+              > .ui-button:where(
+                :not(.ui-critical, .ui-filled, .ui-primary, .ui-tonal)
+              ) {
+              @container style(--ui-list-item-hover-text-color) {
+                --_text-color: var(--_hover-text-color);
+              }
+            }
+          }
+        }
+
+        &:has(> [aria-current]:where(:not([aria-current="false"]))) {
+          background-color: var(--_selected-bg-color);
+          box-shadow: var(--_selected-shadow);
+
+          &
+            > .ui-button:where(
+              :not(.ui-critical, .ui-filled, .ui-primary, .ui-tonal)
+            ),
+          &
+            > .ui-actions
+            > .ui-button:where(
+              :not(.ui-critical, .ui-filled, .ui-primary, .ui-tonal)
+            ) {
+            @container style(--ui-on-selected) {
+              --_text-color: var(--ui-on-selected);
+            }
+          }
+
+          @media print {
+            print-color-adjust: exact;
           }
         }
       }

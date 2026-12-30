@@ -10,3 +10,11 @@ export const tagAttrs = (tag: unknown, disabled?: boolean, href?: string) => ({
   ...(tag === "a" && disabled ? { role: "link" as const } : {}),
   type: tag === "button" ? ("button" as const) : undefined,
 })
+
+export type LinkOrButton<T> = {
+  [K in keyof T]: K extends `on${string}`
+    ? T[K] extends string | null | undefined
+      ? T[K]
+      : Function | undefined
+    : T[K]
+}

@@ -5,5 +5,5 @@
 <List>
   <ListItem label="Account" />
   <ListItem label="Settings" />
-  <ListItem borderTop label="Sign out" />
+  <ListItem borderBottom borderTop label="Sign out" />
 </List>

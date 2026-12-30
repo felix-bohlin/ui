@@ -38,10 +38,20 @@ export default {
       prop: "as",
     },
     {
+      class: ".ui-border-bottom",
+      default: "false",
+      description:
+        "Adds a border below the item, such as the last one. In a `bordered` list, only the last item gets it, since the list draws the lines between items.",
+      group: "Border bottom",
+      htmlDescription:
+        "Adds a border below the item, such as the last one. In a `.ui-bordered` list, only the last item gets it, since the list draws the lines between items.",
+      prop: "borderBottom",
+    },
+    {
       class: ".ui-border-top",
       default: "false",
       description: "Adds a border above the item.",
-      group: "Borders",
+      group: "Border top",
       prop: "borderTop",
     },
     {
@@ -74,7 +84,8 @@ export default {
       prop: "for",
     },
     {
-      description: "The link to use. Renders an `<a>` inside the `<li>`.",
+      description:
+        'The link to use. Renders an `<a>` inside the `<li>`. `undefined` renders a static item, or a `<button>` with `as="button"`.',
       prop: "href",
     },
     {
@@ -113,6 +124,12 @@ export default {
       selector: ".ui-list > li > :is(a, button, label)",
     },
     {
+      description:
+        "Buttons or a checkbox beside the clickable row, before or after it, since a link or a button can't contain them. The hover and selected colors fill the whole item.",
+      selector: ".ui-actions",
+      slots: ["actions", "start-actions"],
+    },
+    {
       description: "Optional content at the start, such as an icon or avatar.",
       selector: ".ui-start",
       slots: ["start"],
@@ -137,7 +154,8 @@ export default {
       slots: ["description"],
     },
     {
-      description: "Optional content at the end, such as a value or an action.",
+      description:
+        "Optional content at the end, such as a value, or a button when the item isn't clickable.",
       selector: ".ui-end",
       slots: ["end"],
     },
@@ -156,8 +174,18 @@ export default {
   slots: [
     {
       description:
+        "Buttons after the element set by `as`, `href` or `choice`, such as a favorite or delete button.",
+      name: "actions",
+    },
+    {
+      description:
         "More content inside `.ui-text`, after the label and description, or all the content when there's neither.",
       name: "default",
+    },
+    {
+      description:
+        "A button or a checkbox before the element set by `as`, `href` or `choice`, such as a play button.",
+      name: "start-actions",
     },
     {
       description:

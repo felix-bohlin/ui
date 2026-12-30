@@ -97,7 +97,8 @@ export default {
   parts: [
     {
       code: "<input>",
-      description: "A visually hidden checkbox or radio input.",
+      description:
+        "A visually hidden checkbox or radio input. The label covers it, so in a browser test click the label, or the input with `{ force: true }` in Playwright.",
       model: true,
       selector: ".ui-toggle-button > input",
     },

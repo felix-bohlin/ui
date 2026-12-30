@@ -10,7 +10,7 @@ Buttons that switch options on and off, alone or in a group, like bold in a tool
 ### Parts
 
 - `.ui-toggle-group` (root): Container element.
-- `.ui-toggle-button` (`ToggleButton`): A toggle button.
+- `.ui-toggle-button` (`ToggleButton`): A toggle button. In a browser test, click the button's label, or its input with `{ force: true }` in Playwright, since the label covers the input.
 
 ### Props and modifiers
 
@@ -43,7 +43,7 @@ Model: `value` (`string | string[]`), the value of the checked button, or the va
 ### Parts
 
 - `label.ui-toggle-button` (root): Container element.
-- `<input>` (model): A visually hidden checkbox or radio input.
+- `<input>` (model): A visually hidden checkbox or radio input. The label covers it, so in a browser test click the label, or the input with `{ force: true }` in Playwright.
 
 ### Props and modifiers
 

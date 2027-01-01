@@ -508,7 +508,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `Typography` rich text `var` uses the monospace font and wraps long names, like `.ui-var`.
 - `Typography` overlines (`.ui-overline` and the first paragraph of a heading group) read `--ui-text-subtle` instead of a lighter or darker `--ui-text` of their own, and follow more contrast through the global token.
 - `Typography` `kbd`, `var`, `.ui-kbd` and `.ui-var` sit on `--ui-surface-inverse` with `--ui-on-inverse` text, like `Tooltip`, instead of on `--ui-text`.
-- `Typography` `.ui-caption` has a line height of `--ui-line-height-compact` (1.5) instead of 1.6.
+- `Typography` `.ui-caption` reads `--ui-text-subtle` instead of `--ui-text`, so a theme's secondary text color reaches it, and has a line height of `--ui-line-height-compact` (1.5) instead of 1.6.
 - `--ui-field-border-color` is a 50% mix of the text color into the page (3:1 or more) instead of `--ui-border-color`, so fields, checkboxes, radios, switches and the range track have a visible boundary without more contrast. Inside filled surfaces it mixes into `--ui-surface-filled` the same way. The example themes keep their own.
 - `normalize.css` sets `box-shadow` instead of `-webkit-box-shadow` on autofilled fields, and font and color inheritance on `::file-selector-button`.
 - `normalize.css` reads `--ui-line-height-body` for the page line height, `--ui-icon-size-large` for an `svg` without a `width` or `height` attribute (`1.5rem` instead of `2rem`; an `svg` with only a `height` keeps it and takes its width from its `viewBox`) and `--ui-space-8` for the scroll margin of `:target`.

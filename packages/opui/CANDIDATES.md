@@ -2,6 +2,14 @@
 
 What changed from one 6.0 release candidate to the next, for a project that already runs one. Coming from 5.x, read [MIGRATING.md](./MIGRATING.md) instead. Every change since 5.4.3 is in [CHANGELOG.md](./CHANGELOG.md).
 
+## 6.0.0-rc.10
+
+Since 6.0.0-rc.9.
+
+### Fixed
+
+- `.ui-caption` reads `--ui-text-subtle`, as its docs say. Captions change color in a theme that sets it, like bootstrap, govuk, material, shadcn and vice-city.
+
 ## 6.0.0-rc.9
 
 Since 6.0.0-rc.8.

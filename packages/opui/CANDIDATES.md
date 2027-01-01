@@ -30,7 +30,7 @@ Since 6.0.0-rc.8.
 ### Fixed
 
 - `Avatar`, `Button`, `Chip` and `ListItem` take an `href` that may be `undefined` (types).
-- `Badge` centers its text when `--ui-density` makes it smaller.
+- `Badge` centers its text when a line of it is taller than the badge, as with a low `--ui-density`.
 - `Card` links can be a `button`, and disabled ones dim.
 - `Combobox` keeps the highlight on its value when the suggestions change.
 - `Dialog` and `Drawer` content no longer cuts off focus rings, and the page behind a modal no longer shifts.

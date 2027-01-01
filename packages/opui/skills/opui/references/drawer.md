@@ -79,7 +79,7 @@ The `<dialog>` element has the dialog role, and opening it with `command="show-m
 - HTML: Point `aria-labelledby` at the heading, not `.ui-header`.
 - Astro, Nunjucks, React, Solid, Svelte and Vue: Without a `DrawerTitle`, add an `aria-label`.
 - HTML, Astro, Nunjucks, Solid, Svelte and Vue: Put `autofocus` on the first thing to interact with, or the close button.
-- React: Put `autoFocus` on the first thing to interact with, or the close button.
+- React: Put `autofocus` on the first thing to interact with, or the close button. Set it with `ref={(element) => element?.setAttribute("autofocus", "")}`: React's `autoFocus` moves focus when the component mounts, not when the drawer opens.
 
 Source: [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)
 

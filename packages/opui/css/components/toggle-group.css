@@ -31,8 +31,8 @@
     );
     --_size: var(--ui-button-size);
 
-    background-color: oklch(
-      from var(--_bg-color) l c h / calc(alpha * var(--_joined-fraction))
+    background-color: oklab(
+      from var(--_bg-color) l a b / calc(alpha * var(--_joined-fraction))
     );
     border-radius: calc(var(--_radius) * var(--_joined-fraction));
     column-gap: calc(var(--_divider-gap) + var(--_gap, 0px));

@@ -152,7 +152,7 @@ export const pages = {
     apis: ["field", "character-count"],
     examples: ["Basics", "Ids"],
     fallbacks: {
-      attr: "Without typed `attr()`, a textarea is at least three lines tall, whatever `rows` says.",
+      attr: "Without typed `attr()`, a textarea with more than 10 `rows` starts three lines tall.",
       "customizable-select":
         "Without customizable select, a select gets the field's chevron and the browser's picker, with option text only.",
       "display-animation":
@@ -338,7 +338,7 @@ export const pages = {
   textarea: {
     base: "field",
     fallbacks: {
-      attr: "Without typed `attr()`, a textarea is at least three lines tall, whatever `rows` says.",
+      attr: "Without typed `attr()`, a textarea with more than 10 `rows` starts three lines tall.",
       "reading-flow":
         "Without `reading-flow`, Tab and screen readers follow the markup, so write the top and start parts before the control.",
     },

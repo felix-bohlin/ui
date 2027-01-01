@@ -144,6 +144,51 @@ for (const typedAttr of [true, false]) {
   })
 }
 
+test("a textarea is as tall as its rows, through the compat layer where typed attr() is missing", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "textarea")
+  const heights = () =>
+    page
+      .locator('[data-example="Basics"] textarea')
+      .first()
+      .evaluate((textarea: HTMLTextAreaElement) =>
+        Array.from({ length: 10 }, (_, index) => {
+          textarea.setAttribute("rows", String(index + 1))
+          return textarea.getBoundingClientRect().height
+        }),
+      )
+  const typed = await heights()
+  const swapped = await page.evaluate(() => {
+    const fallbacks: string[] = []
+    let removed = 0
+    const walk = (group: CSSGroupingRule | CSSStyleSheet) => {
+      for (let index = group.cssRules.length - 1; index >= 0; index--) {
+        const rule = group.cssRules[index]
+        if (
+          rule instanceof CSSSupportsRule &&
+          rule.conditionText.includes("attr(rows")
+        ) {
+          if (rule.conditionText.startsWith("not")) {
+            fallbacks.push(...[...rule.cssRules].map((it) => it.cssText))
+          } else {
+            group.deleteRule(index)
+            removed++
+          }
+        } else if ("cssRules" in rule) walk(rule as CSSGroupingRule)
+      }
+    }
+    for (const sheet of document.styleSheets) walk(sheet)
+    const style = document.createElement("style")
+    style.textContent = `@layer components.compat { ${fallbacks.join(" ")} }`
+    document.head.append(style)
+    return { fallbacks: fallbacks.length, removed }
+  })
+  expect(swapped).toEqual({ fallbacks: 9, removed: 1 })
+  expect(new Set(typed).size).toBe(10)
+  expect(await heights()).toEqual(typed)
+})
+
 test("a squircle avatar is a rounded square without corner-shape", async ({
   page,
 }) => {

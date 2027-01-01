@@ -278,6 +278,28 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
     </p>
   </section>
 
+  <section id="on-screen-keyboard">
+    <h2>On-screen keyboard</h2>
+    <p>
+      With <code>interactive-widget=resizes-content</code> in the viewport meta
+      tag, the page gets shorter when a phone opens its keyboard, so a drawer at
+      the block end stays above it. Works in Chrome 108 and Firefox 133 on
+      Android and Safari 27.3 on iPhone, and later.
+    </p>
+    <p>
+      Without a close button, the first field gets focus when the drawer opens,
+      and the phone opens its keyboard over the drawer. Put
+      <code>tabindex="-1"</code> and <code>autofocus</code> on the title to
+      start there
+      instead<Conditional
+        ><Fragment slot="html" /><Fragment slot="react"
+          >, with <code>autofocus</code> set
+          <a href="#role-attributes">through a ref</a></Fragment
+        ></Conditional
+      >.
+    </p>
+  </section>
+
   <section id="how-to-close">
     <h2>How to close a drawer</h2>
     <ClosedbyTable componentDefault="any" name="drawer" />
@@ -372,13 +394,18 @@ export const keywords = ["off-canvas", "sheet", "side panel", "sidebar"]
         </Conditional>
       </li>
       <li>
-        Put
-        <Conditional
-          ><Fragment slot="html"><code>autofocus</code></Fragment
-          ><Fragment slot="components"><code>autofocus</code></Fragment
-          ><Fragment slot="react"><code>autoFocus</code></Fragment></Conditional
-        >
-        on the first thing to interact with, or the close button.
+        Put <code>autofocus</code> on the first thing to interact with, or the
+        close button.
+        <Conditional>
+          <Fragment slot="html" />
+          <Fragment slot="react"
+            >Set it with
+            <code
+              >{`ref={(element) => element?.setAttribute("autofocus", "")}`}</code
+            >: React's <code>autoFocus</code> moves focus when the component
+            mounts, not when the drawer opens.</Fragment
+          >
+        </Conditional>
       </li>
     </ul>
 

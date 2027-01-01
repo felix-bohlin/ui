@@ -4806,6 +4806,83 @@ interaction(
 interaction(
   "toast",
   "Dialog",
+  "a toast left in a closed dialog moves to the page's toaster with its time and its dismiss event",
+  async ({ page, root }) => {
+    await page.waitForFunction(() => customElements.get("opui-toaster"))
+    await root.getByRole("button", { name: "Edit profile" }).click()
+    const dialog = root.locator("dialog")
+    await expect(dialog).toBeVisible()
+    const inside = dialog.locator("opui-toaster")
+    await inside.evaluate((element) => {
+      const copy = element.cloneNode(true) as ToasterElement
+      copy.id = "toast-page"
+      document.body.prepend(copy)
+    })
+    const outside = page.locator("#toast-page")
+    const showAndClose = (duration: number, severity?: "critical") =>
+      inside.evaluate(
+        (element: ToasterElement, options) => {
+          const toast = element.show("Saved", options)!
+          toast.addEventListener("dismiss", () => {
+            document.body.dataset.dismissed = "true"
+          })
+          element.closest("dialog")!.close()
+        },
+        { duration, severity },
+      )
+
+    await showAndClose(1000, "critical")
+    await expect(outside.getByRole("listitem")).toHaveText("Saved")
+    await expect(outside.getByRole("alert")).toHaveText("Saved")
+    await expect(inside.locator("li, p")).toHaveCount(0)
+    await expect(outside.locator("li")).toHaveCount(0, { timeout: 3000 })
+    await expect(page.locator("body")).toHaveAttribute("data-dismissed", "true")
+
+    await dialog.evaluate((element: HTMLDialogElement) => element.showModal())
+    await showAndClose(Infinity)
+    await expect(outside.getByRole("listitem")).toHaveText("Saved")
+    await inside.evaluate((element: ToasterElement) =>
+      element.dismiss(document.querySelector<HTMLLIElement>("#toast-page li")!),
+    )
+    await expect(outside.locator("li")).toHaveCount(0)
+
+    await dialog.evaluate((element: HTMLDialogElement) => {
+      element.showModal()
+      element
+        .querySelector<ToasterElement>("opui-toaster")!
+        .show("Kept", { duration: Infinity })
+      element.close()
+      element.showModal()
+    })
+    await settle(inside.locator("li"))
+    await expect(inside.getByRole("listitem")).toHaveText("Kept")
+    await expect(outside.locator("li")).toHaveCount(0)
+  },
+)
+
+interaction(
+  "toast",
+  "Script",
+  "toast() skips a toaster in a closed dialog",
+  async ({ page, root }) => {
+    await page.waitForFunction(() => customElements.get("opui-toaster"))
+    await page.evaluate(() => {
+      const toaster = document.querySelector("opui-toaster")!
+      const dialog = document.createElement("dialog")
+      const copy = toaster.cloneNode(true) as ToasterElement
+      copy.id = "toast-closed"
+      dialog.append(copy)
+      document.body.prepend(dialog)
+    })
+    await root.getByRole("button").first().click()
+    await expect(page.locator("opui-toaster li").first()).toBeVisible()
+    await expect(page.locator("#toast-closed li")).toHaveCount(0)
+  },
+)
+
+interaction(
+  "toast",
+  "Dialog",
   "a toaster outside the open modal dialog warns",
   async ({ page, root }) => {
     await page.waitForFunction(() => customElements.get("opui-toaster"))

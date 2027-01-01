@@ -30,11 +30,14 @@ Since 6.0.0-rc.8.
 ### Fixed
 
 - `Avatar`, `Button`, `Chip` and `ListItem` take an `href` that may be `undefined` (types).
+- `Badge` centers its text when `--ui-density` makes it smaller.
 - `Card` links can be a `button`, and disabled ones dim.
 - `Combobox` keeps the highlight on its value when the suggestions change.
 - `Dialog` and `Drawer` content no longer cuts off focus rings, and the page behind a modal no longer shifts.
 - `Menu` and `Popover` open above their trigger when they fit there and not below, and Esc in a submenu returns focus to its item.
 - `Select` with `multiple` and `size="1"` opens the picker like any select, and disabled options are dimmed.
-- `Toaster` toasts have a visible border in the default theme.
+- `Textarea` follows `rows` up to 10 in browsers without typed `attr()`.
+- `Toaster` toasts have a visible border in the default theme. The ones left in a dialog move to the page's toaster when it closes, and `toast()` skips a toaster in a closed dialog.
+- `ToggleGroup` keeps the color of a `--ui-surface` in hex.
 - Components imported on their own, such as `opui-css/components/Callout/Callout.react`, type their children and attributes in React, Solid, Svelte and Vue.
 - Every optional prop takes `undefined`, for `exactOptionalPropertyTypes`.

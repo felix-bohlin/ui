@@ -289,6 +289,11 @@ export const keywords = [
     <h2>Surfaces</h2>
     <RoleSwatches roles={surfaceRoles} />
     <p>
+      Write a surface in <code>oklch()</code>. Hover, pressed and dark mode
+      colors derive from it, and Chromium drops the hue of a nearly gray color
+      in another format, so a cream in hex gets pink shades.
+    </p>
+    <p>
       <code>--ui-border-color</code> and <code>--ui-field-border-color</code>
       are translucent, so one value reads the same on every surface: inside a
       card, a dialog, a menu or a filled list as on the page. Change how strong

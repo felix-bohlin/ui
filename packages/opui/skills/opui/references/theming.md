@@ -110,6 +110,8 @@ Set `--ui-palette-source` instead to start from an exact color, such as a brand 
 
 Each global token with its current value, live with the theme.
 
+Write a surface in `oklch()`. Hover, pressed and dark mode colors derive from it, and Chromium drops the hue of a nearly gray color in another format, so a cream in hex gets pink shades.
+
 `--ui-border-color` and `--ui-field-border-color` are translucent, so one value reads the same on every surface: inside a card, a dialog, a menu or a filled list as on the page. Change how strong they are with `--ui-border-strength-light`, `--ui-border-strength-dark` and `--ui-field-border-strength`, or set a color. More contrast raises the strengths to 55% and 70%, so a theme that sets them lower hands them back with `revert-layer`, as in [Contrast](#contrast), and the check warns when it doesn't. `--ui-border-color-raised` sets the edge of raised components.
 
 ## Density

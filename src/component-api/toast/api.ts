@@ -17,7 +17,7 @@ export default {
         },
         {
           description:
-            "Fires on a toast's `<li>` as it goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. It bubbles to the toaster.",
+            "Fires on a toast's `<li>` as it goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. It bubbles to the toaster that holds the toast then, the page's once its dialog has closed.",
           kind: "event",
           name: "dismiss",
         },

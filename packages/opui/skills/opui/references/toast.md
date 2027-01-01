@@ -35,7 +35,7 @@ Short messages that confirm an action and dismiss themselves.
 
 - `<opui-toaster>`, defined by `opui-css/elements/toaster.js`:
   - `alert`: The `<div role="alert">` that announces critical toasts, or `null`. Read-only.
-  - `dismiss` event: Fires on a toast's `<li>` as it goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. It bubbles to the toaster.
+  - `dismiss` event: Fires on a toast's `<li>` as it goes: when its time runs out, on Close or Esc, when the limit dismisses it, or on `dismiss()`. It bubbles to the toaster that holds the toast then, the page's once its dialog has closed.
   - `dismiss(toast)`: Dismisses a toast: makes it `inert`, moves focus that was in it to the next toast, fires `dismiss` on it, fades it out and removes it. Returns a promise that resolves once it's gone.
   - `list`: The `<ol>` that holds the toasts, or `null`. Read-only.
   - `show(message, options)`: Shows a toast and announces it, with the `action`, `duration` and `severity` options of `toast()`. Returns the toast's `<li>`, or `null` without a list.

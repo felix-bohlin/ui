@@ -116,6 +116,16 @@ export class ToasterElement extends Base {
       },
       { capture: true, signal },
     )
+    this.ownerDocument.addEventListener(
+      "close",
+      (event) => {
+        const dialog = event.target
+        if (dialog.contains?.(this) && dialog.matches("dialog:not([open])")) {
+          this.#moveOut()
+        }
+      },
+      { capture: true, signal },
+    )
     const list = this.list
     if (list?.children.length && !list.matches(":popover-open")) {
       list.showPopover?.()
@@ -138,14 +148,7 @@ export class ToasterElement extends Base {
   show(message, { action, duration, severity } = {}) {
     const list = this.list
     if (!list) return null
-    if (
-      !this.closest("dialog:modal") &&
-      this.ownerDocument.querySelector("dialog:modal")
-    ) {
-      console.warn(
-        `<opui-toaster id="${this.id}">: a modal dialog is open, so this toast is inert and screen readers don't announce it. Put a toaster inside the dialog.`,
-      )
-    }
+    this.#warnInert()
     const item = this.ownerDocument.createElement("li")
     item.className = SEVERITIES.has(severity)
       ? `ui-callout ui-${severity}`
@@ -163,16 +166,26 @@ export class ToasterElement extends Base {
     list.append(item)
     if (!list.matches(":popover-open")) list.showPopover?.()
     this.#limit(list)
-    this.#announce(message, severity)
+    const line = this.#announce(message, severity)
     const set = this.getAttribute("duration")?.trim()
     const base = set && !Number.isNaN(Number(set)) ? Number(set) : DURATION
     const time = duration ?? (action?.label ? base * 2 : base)
-    this.#timers.set(item, { id: undefined, remaining: time, start: 0 })
+    this.#timers.set(item, {
+      id: undefined,
+      line,
+      remaining: time,
+      severity,
+      start: 0,
+    })
     if (!this.#focused && !this.#hovered) this.#start(item)
     return item
   }
 
   dismiss(item) {
+    const toaster = item?.closest("opui-toaster")
+    if (toaster instanceof ToasterElement && toaster !== this) {
+      return toaster.dismiss(item)
+    }
     const list = this.list
     if (this.#leaving.has(item)) return this.#leaving.get(item)
     if (!list || !list.contains(item)) return Promise.resolve()
@@ -213,6 +226,45 @@ export class ToasterElement extends Base {
     return left
   }
 
+  #warnInert() {
+    if (
+      !this.closest("dialog:modal") &&
+      this.ownerDocument.querySelector("dialog:modal")
+    ) {
+      console.warn(
+        `<opui-toaster id="${this.id}">: a modal dialog is open, so this toast is inert and screen readers don't announce it. Put a toaster inside the dialog.`,
+      )
+    }
+  }
+
+  #moveOut() {
+    const list = this.list
+    const toaster = shownToaster()
+    if (!list || !this.#timers.size) return
+    if (!(toaster instanceof ToasterElement) || !toaster.list) return
+    toaster.#warnInert()
+    this.#pause()
+    for (const [item, timer] of this.#timers) {
+      toaster.list.append(item)
+      toaster.#timers.set(item, timer)
+      if (this.#lines.has(timer.line)) {
+        const message = timer.line.textContent
+        this.#removeLine(timer.line)
+        timer.line = toaster.#announce(message, timer.severity)
+      }
+    }
+    this.#timers.clear()
+    this.#focused = false
+    this.#hovered = false
+    this.#origin = null
+    if (!list.children.length && list.matches(":popover-open")) {
+      list.hidePopover()
+    }
+    if (!toaster.list.matches(":popover-open")) toaster.list.showPopover?.()
+    toaster.#limit(toaster.list)
+    toaster.#resume()
+  }
+
   #limit(list) {
     const limit = Number(this.getAttribute("limit")) || LIMIT
     const staying = [...list.children].filter(
@@ -231,11 +283,15 @@ export class ToasterElement extends Base {
     region.append(line)
     this.#lines.set(
       line,
-      setTimeout(() => {
-        this.#lines.delete(line)
-        line.remove()
-      }, DURATION),
+      setTimeout(() => this.#removeLine(line), DURATION),
     )
+    return line
+  }
+
+  #removeLine(line) {
+    clearTimeout(this.#lines.get(line))
+    this.#lines.delete(line)
+    line.remove()
   }
 
   #icon(severity) {
@@ -297,21 +353,22 @@ export class ToasterElement extends Base {
   }
 }
 
-function defaultToaster() {
+function shownToaster() {
   const modal =
     document.activeElement?.closest("dialog:modal") ??
     document.querySelector("dialog:modal")
-  return (
-    modal?.querySelector("opui-toaster") ??
-    document.querySelector("opui-toaster")
-  )
+  const shown = (root) =>
+    [...(root?.querySelectorAll("opui-toaster") ?? [])].find(
+      (toaster) => !toaster.closest("dialog:not([open])"),
+    )
+  return shown(modal) ?? shown(document)
 }
 
 export function toast(message, { toaster, ...options } = {}) {
   const element =
     typeof toaster === "string"
       ? document.getElementById(toaster)
-      : (toaster ?? defaultToaster())
+      : (toaster ?? shownToaster() ?? document.querySelector("opui-toaster"))
   if (!(element instanceof ToasterElement)) {
     console.warn("toast(): no <opui-toaster> on the page")
     return null

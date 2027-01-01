@@ -319,3 +319,41 @@ test("a heading keeps the rich text flow gap above it when its token is 0px, als
   expect(gaps.headingEnd).toBeLessThan(gaps.flow)
   expect(gaps.afterHeading).toBeCloseTo(gaps.headingEnd, 0)
 })
+
+test("a toggle group keeps the color of a nearly gray hex --ui-surface", async ({
+  page,
+}) => {
+  await openFixture(page, "html", "toggle")
+  const group = page.locator(".ui-toggle-group").first()
+  const pixel = await group.evaluate((element) => {
+    element.style.setProperty("--ui-surface", "#f5ede4")
+    const context = new OffscreenCanvas(1, 1).getContext("2d")!
+    context.fillStyle = getComputedStyle(element).backgroundColor
+    context.fillRect(0, 0, 1, 1)
+    return [...context.getImageData(0, 0, 1, 1).data]
+  })
+  expect(pixel).toEqual([245, 237, 228, 255])
+})
+
+for (const density of [0.6, 0.8, 1]) {
+  test(`a badge centers its text at --ui-density ${density}`, async ({
+    page,
+  }) => {
+    await openFixture(page, "html", "badge")
+    const offset = await page
+      .locator('[data-example="Basics"] .ui-indicator')
+      .first()
+      .evaluate((element, value) => {
+        element
+          .closest<HTMLElement>(".ui-badge")!
+          .style.setProperty("--ui-density", String(value))
+        const text = element.querySelector("[aria-hidden]")!
+        const middle = ({ height, top }: DOMRect) => top + height / 2
+        return (
+          middle(text.getBoundingClientRect()) -
+          middle(element.getBoundingClientRect())
+        )
+      }, density)
+    expect(Math.abs(offset)).toBeLessThan(0.1)
+  })
+}

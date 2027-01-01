@@ -53,6 +53,7 @@
       line-height: normal;
       min-inline-size: var(--_indicator-size);
       padding-inline: var(--ui-space-1);
+      place-content: center;
       place-items: center;
       text-align: center;
       transition:

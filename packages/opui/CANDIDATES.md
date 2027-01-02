@@ -8,7 +8,7 @@ Since 6.0.0-rc.9.
 
 ### Fixed
 
-- `.ui-caption` reads `--ui-text-subtle`, as its docs say. Captions change color in a theme that sets it, like bootstrap, govuk, material, shadcn and vice-city.
+- `.ui-caption` and rich text figure captions read `--ui-text-subtle`, as their docs say. Captions change color in a theme that sets it, like bootstrap, govuk, material, shadcn and vice-city.
 
 ## 6.0.0-rc.9
 

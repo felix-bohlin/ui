@@ -1,0 +1,486 @@
+import ts from "typescript"
+import { slotProp } from "../src/component-api/frameworks.ts"
+import { reactAttributeName } from "./example-react-props.ts"
+import {
+  devOnly,
+  eventRoots,
+  hydratingRoots,
+  objectCode,
+  propsOnRoot,
+  rewriteFragment,
+  type RewriteOptions,
+  rewriteStatementFragment,
+  slotOrder,
+  styleOption,
+  chosenSpreadCode,
+  wholeRest,
+} from "./component-emit.ts"
+import {
+  asFragment,
+  code,
+  declaration,
+  declaredIn,
+  type Fragment,
+  named,
+  needsOf,
+  typed,
+  uses,
+} from "./component-fragment.ts"
+import {
+  contextModule,
+  contextTypes,
+  portImports,
+  propsName,
+} from "./component-imports.ts"
+import { freeName, slotLocal } from "./component-names.ts"
+import { componentFunction, componentPrinter } from "./component-jsx.ts"
+import type { Component } from "./component-meaning.ts"
+import { bindingFor, isCheckedAttribute } from "./component-models.ts"
+import type {
+  AnalysedAttribute,
+  AnalysedEach,
+  AnalysedElement,
+} from "./component-tree.ts"
+import { eventProp } from "./component-types-rewrite.ts"
+import {
+  at,
+  byName,
+  filtersSpread,
+  isIdentifierName,
+  propKey,
+  unsupported,
+} from "./component-shared.ts"
+import { classText, isReference, valueSourceOf } from "./component-values.ts"
+import { JSX_DIALECTS, jsxAttributeCode, jsxName } from "./print-jsx.ts"
+
+type SpreadAttribute = Extract<AnalysedAttribute, { kind: "spread" }>
+
+const REACT = JSX_DIALECTS.react
+
+const DEFINED = named("../attrs", "defined")
+
+const FILLED = named("../attrs", "filled")
+
+const dependenciesOf = (text: string, locals: ReadonlySet<string>) => {
+  const found = new Set<string>()
+  const visit = (node: ts.Node) => {
+    if (isReference(node) && locals.has(node.text)) {
+      let chain: ts.Expression = node
+      while (
+        ts.isPropertyAccessExpression(chain.parent) &&
+        chain.parent.expression === chain &&
+        !(
+          ts.isCallExpression(chain.parent.parent) &&
+          chain.parent.parent.expression === chain.parent
+        )
+      ) {
+        chain = chain.parent
+      }
+      found.add(chain.getText())
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(valueSourceOf(text))
+  return [...found].toSorted(byName)
+}
+
+export const toReact = (component: Component) => {
+  const {
+    derived,
+    propsType,
+    provide,
+    reads,
+    rest,
+    scripts,
+    slots,
+    stringSlots,
+    tree,
+    trimmedSlots,
+    uid,
+    variableTags,
+    warnings,
+  } = component
+  const model = bindingFor(component, "react")
+  const props = component.props.filter(
+    ({ local }) => !stringSlots.some((entry) => entry.local === local),
+  )
+  const tagProps = props.filter(({ local }) => variableTags.includes(local))
+  const reactPropOf = (entry: { prop: string }) =>
+    reactAttributeName(
+      component.baseProps?.includes(entry.prop) ? undefined : component.element,
+      entry.prop,
+    )
+  const taken = component.declared
+  const { events } = component
+  const listened = eventRoots(component)
+  const hydrating = new Map(
+    [...hydratingRoots(component, listened)].map(
+      ([node, test]) =>
+        [
+          node,
+          test
+            ? `data-hydrating={${test} ? "" : undefined}`
+            : 'data-hydrating=""',
+        ] as const,
+    ),
+  )
+  const handlers = events.map((event) => eventProp("react", event))
+  const renamed = new Map(
+    props
+      .filter(
+        (entry) =>
+          entry.prop !== "class" &&
+          !tagProps.includes(entry) &&
+          entry.local === entry.prop &&
+          isIdentifierName(reactPropOf(entry)) &&
+          !taken.has(reactPropOf(entry)),
+      )
+      .map((entry) => [entry.local, reactPropOf(entry)] as const),
+  )
+  const rename = new Map([
+    ...model.rename.map(([local, read]) => [local, read] as const),
+    ...stringSlots.map(
+      ({ local, slot }) => [local, slotLocal(component, slot)] as const,
+    ),
+    ...props
+      .filter(({ prop }) => prop === "class")
+      .map(({ local }) => [local, "className"] as const),
+    ...renamed,
+    ...trimmedSlots.map(
+      ({ local, slot }) => [local, slotLocal(component, slot)] as const,
+    ),
+  ])
+  const options = {
+    rename,
+    ids: component.ids,
+    slotHas: (name: string) =>
+      uses(`filled(${slotLocal(component, name)})`, FILLED),
+    style: styleOption(component, ["style"]),
+    trimmed: new Map(trimmedSlots.map(({ local, slot }) => [local, slot])),
+  }
+  const entries = props.map((entry) => {
+    if (entry.prop === "class") {
+      return { key: "className", local: "className", text: "className" }
+    }
+    if (tagProps.includes(entry)) {
+      return {
+        key: entry.prop,
+        local: entry.local,
+        text: `${entry.prop}: ${entry.local}${entry.default ? ` = ${entry.default}` : ""}`,
+      }
+    }
+    const reactProp = reactPropOf(entry)
+    const local = renamed.get(entry.local) ?? entry.local
+    if (reactProp === local) {
+      return {
+        key: local,
+        local,
+        text: entry.default ? `${local} = ${entry.default}` : local,
+      }
+    }
+    return {
+      key: isIdentifierName(reactProp) ? reactProp : local,
+      local,
+      text: `${propKey(reactProp)}: ${local}${entry.default ? ` = ${entry.default}` : ""}`,
+    }
+  })
+  const slotEntries = slotOrder(slots).map((slot) => ({
+    local: slotLocal(component, slot),
+    prop: slotProp(slot),
+  }))
+  const { multiRoot } = component
+  const rewrite = (source: string, _scope?: void, how?: RewriteOptions) =>
+    rewriteFragment(source, how ? { ...options, ...how } : options)
+  const script = model.script(rewrite)
+  const added = [
+    ...model.props.added,
+    ...(events.length ? [...handlers, "ref"] : []),
+  ]
+  const extraEntries = added
+    .filter(
+      (key, index, keys) =>
+        keys.indexOf(key) === index &&
+        !entries.some((entry) => entry.key === key),
+    )
+    .map((key) => ({ key, local: key, text: key }))
+  const destructured = [
+    ...[...entries, ...extraEntries]
+      .toSorted((a, b) => byName(a.key, b.key))
+      .map(({ text }) => text),
+    ...slotEntries.map(({ local, prop }) =>
+      local === prop ? prop : `${prop}: ${local}`,
+    ),
+    ...(rest ? [`...${rest}`] : []),
+  ]
+  const destructuredNames = [
+    ...[...entries, ...extraEntries, ...slotEntries].map(({ local }) => local),
+    ...(rest ? [rest] : []),
+  ]
+  const body = [
+    ...reads.map(({ context, name }) =>
+      declaration(
+        name,
+        uses(
+          `const ${name} = use${context.name}Context()`,
+          named(contextModule(context, "react"), `use${context.name}Context`),
+        ),
+      ),
+    ),
+    ...(uid
+      ? [
+          declaration(
+            "uid",
+            uses("const uid = useId()", named("react", "useId")),
+          ),
+        ]
+      : []),
+    ...script.before.map(asFragment),
+    ...derived.map(({ code: source, name }) =>
+      declaration(name, code`const ${name} = ${rewrite(source)}`),
+    ),
+    ...warnings.map(({ code: source }) =>
+      devOnly(rewriteStatementFragment(source, options)),
+    ),
+    ...script.after.map(asFragment),
+    ...(events.length
+      ? [
+          declaration(
+            "rootRef",
+            uses(
+              `const rootRef = ${hydrating.size ? "useHydrated(" : ""}${events.reduce(
+                (ref, event, index) =>
+                  `useListener(${ref}, ${JSON.stringify(event)}, ${handlers[index]})`,
+                "ref",
+              )}${hydrating.size ? ")" : ""}`,
+              ...(hydrating.size ? [named("../react", "useHydrated")] : []),
+              named("../react", "useListener"),
+            ),
+          ),
+        ]
+      : []),
+  ]
+  const hoisted = new Map<string, { name: string; spread: Fragment }>()
+  const filteredRest = (spread: Fragment) => {
+    if (!provide) return uses(code`{...defined(${spread})}`, DEFINED)
+    if (!hoisted.has(spread.code)) {
+      const name = freeName(
+        ["attrs", "restAttrs", "definedAttrs"].map((base) =>
+          hoisted.size ? `${base}${hoisted.size + 1}` : base,
+        ),
+        (base) => !taken.has(base),
+      )
+      hoisted.set(spread.code, { name, spread })
+    }
+    return code`{...${hoisted.get(spread.code)!.name}}`
+  }
+  const restType = (node: AnalysedElement, item: SpreadAttribute) => {
+    if (node.variable) {
+      return uses(
+        "HTMLAttributes<HTMLElement>",
+        typed("react", "HTMLAttributes"),
+      )
+    }
+    if (item.cast && !node.component && !node.custom) {
+      return uses(
+        `ComponentProps<${JSON.stringify(item.cast)}>`,
+        typed("react", "ComponentProps"),
+      )
+    }
+    return "object"
+  }
+  const attribute = (node: AnalysedElement, item: AnalysedAttribute) => {
+    if (item.kind === "class") {
+      const text = classText(item.code)
+      if (text) return code`className={${rewrite(text)}}`
+      return uses(
+        code`className={cx(${rewrite(item.code)})}`,
+        named("../cx", "cx"),
+      )
+    }
+    if (item.kind === "spread") {
+      const filtered = filtersSpread(node, item, component)
+      if (item.condition !== undefined) {
+        const chosen = chosenSpreadCode(
+          item,
+          code`(${item.code} as ${restType(node, item)})`,
+          rewrite(item.condition),
+        )
+        return filtered
+          ? uses(code`{...defined(${chosen})}`, DEFINED)
+          : code`{...(${chosen})}`
+      }
+      if (
+        item.code === rest &&
+        (node.variable || (item.cast && !node.component && !node.custom))
+      ) {
+        const cast = code`${item.code} as ${restType(node, item)}`
+        return filtered ? filteredRest(cast) : code`{...(${cast})}`
+      }
+      const spread = rewrite(item.code)
+      if (filtered && item.code === rest) return filteredRest(spread)
+      return filtered
+        ? uses(code`{...defined(${spread})}`, DEFINED)
+        : code`{...${spread}}`
+    }
+    const table =
+      node.component || node.variable || node.custom
+        ? undefined
+        : REACT.propsOf(node.tag, false)
+    return jsxAttributeCode(
+      REACT,
+      {
+        item,
+        name: jsxName(REACT, table, item.name, "keep")!,
+        table,
+        value: item.kind === "expression" ? rewrite(item.code) : undefined,
+        where: `<${node.tag}>`,
+      },
+      {
+        policy: "keep",
+        refuse: (what) =>
+          unsupported("BC201", at(component.file, node.position), what),
+      },
+    )
+  }
+  const elementAttributes = (node: AnalysedElement) => {
+    const modelAttributes = model.attributes(node, {
+      attribute: (entry) => attribute(node, entry),
+      rewrite,
+    })
+    const spreadAt = node.attributes.findIndex(
+      (entry) => entry.kind === "spread" && entry.code === rest,
+    )
+    const listens = listened.includes(node)
+    const restAt = listens ? spreadAt : -1
+    const rootRef = [
+      ...(hydrating.has(node) ? [hydrating.get(node)] : []),
+      "ref={rootRef}",
+    ]
+    return [
+      ...node.attributes.flatMap((entry, index) => [
+        ...(index === spreadAt ? modelAttributes.rest : []),
+        ...(index === restAt ? rootRef : []),
+        ...(modelAttributes.checked && isCheckedAttribute(entry)
+          ? modelAttributes.checked
+          : [attribute(node, entry)]),
+      ]),
+      ...(spreadAt === -1 ? modelAttributes.rest : []),
+      ...modelAttributes.end,
+      ...(node.external
+        ? [
+            'dangerouslySetInnerHTML={{ __html: "" }}',
+            "suppressHydrationWarning",
+          ]
+        : []),
+      ...(listens && restAt === -1 ? rootRef : []),
+    ]
+  }
+  const { render } = componentPrinter<void>(REACT, {
+    attributes: elementAttributes,
+    each: (node: AnalysedEach) => ({
+      consts: node.consts.map(
+        ({ code: source, name }) => code`const ${name} = ${rewrite(source)}`,
+      ),
+      list: node.list,
+      parameters: `${node.item}${node.index ? `, ${node.index}` : ""}`,
+    }),
+    rewrite,
+    slotCode: (name) => component.slotLocals.get(name) ?? name,
+    stringSlots,
+  })
+  const whole = wholeRest(component)
+  const [rootNode] = tree
+  const rendered = render(whole ? propsOnRoot(tree) : tree)
+  const locals = new Set([...destructuredNames, ...declaredIn(body)])
+  const contextName = freeName(
+    ["context", "contextValue", "providedContext"],
+    (name) => !locals.has(name) && !taken.has(name),
+  )
+  if (provide) {
+    const contextCode = rewrite(
+      objectCode(model.context.filter((entry) => entry.code !== undefined)),
+    )
+    const dependencies = dependenciesOf(contextCode.code, locals)
+    if (rest && dependencies.includes(rest)) {
+      throw unsupported(
+        "BC405",
+        at(component.file, provide.position),
+        `\`${rest}\` itself in the provided context value, an object that is new on every render, so the memo of the React port would never hold`,
+        `read a member of it (\`${rest}.id\`) or destructure the attribute in the Astro file`,
+      )
+    }
+    const unstable = derived.find(
+      ({ name, newEachRender }) => newEachRender && dependencies.includes(name),
+    )
+    if (unstable) {
+      throw unsupported(
+        "BC405",
+        at(component.file, provide.position),
+        `the const \`${unstable.name}\` in the provided context value, a function, an object or an array that is new on every render, itself or through a condition or another const, so the memo of the React port would never hold`,
+        "provide the primitive values it is built from in the Astro file",
+      )
+    }
+    body.push(
+      ...[...hoisted.values()].map(({ name, spread }) =>
+        declaration(
+          name,
+          uses(code`const ${name} = defined(${spread})`, DEFINED),
+        ),
+      ),
+      declaration(
+        contextName,
+        uses(
+          code`const ${contextName} = useMemo<Context>(\n  () => (${contextCode}),\n  [${dependencies.join(", ")}],\n)`,
+          named("react", "useMemo"),
+          typed(contextTypes(provide.context), "Context"),
+        ),
+      ),
+    )
+  }
+  const returned = provide
+    ? uses(
+        code`<${provide.context.name}Context value={${contextName}}>${rootNode.type === "if" ? code`{${rendered}}` : rendered}</${provide.context.name}Context>`,
+        named(
+          contextModule(provide.context, "react"),
+          `${provide.context.name}Context`,
+        ),
+      )
+    : multiRoot
+      ? code`<>${rendered}</>`
+      : rendered
+  const linkType = component.linked
+    ? uses("", typed("react", "ComponentType"))
+    : undefined
+  const imported = portImports(
+    "react",
+    component,
+    [...body, returned, linkType],
+    { module: "./types.react", names: [propsName(propsType)] },
+  )
+  const client =
+    reads.length > 0 ||
+    provide ||
+    scripts.length > 0 ||
+    events.length > 0 ||
+    model.props.added.length > 0
+  const text = `${client ? '"use client"\n\n' : ""}${imported.lines.join("\n")}\n\n${componentFunction(
+    component.name,
+    `${whole ? "props" : destructured.length === 1 && rest ? rest : `{ ${destructured.join(", ")} }`}: Props${component.linked ? "<Link>" : ""}`,
+    body.map((line) => line.code),
+    returned.code,
+    component.linked
+      ? "<Link extends ComponentType<any> = ComponentType<any>>"
+      : "",
+  )}`
+  return {
+    bound: [
+      component.name,
+      ...imported.bound,
+      ...(whole ? ["props"] : destructuredNames),
+      ...declaredIn(body),
+    ],
+    enclosing: needsOf([...body, returned]).encloses,
+    reads: [...model.props.named, ...added],
+    text,
+  }
+}

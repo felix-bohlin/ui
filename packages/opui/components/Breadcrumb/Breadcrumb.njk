@@ -1,0 +1,78 @@
+{% from "opui/Button.njk" import Button %}
+{% from "opui/Menu.njk" import Menu %}
+
+{% macro Breadcrumb(props = {}) %}
+  {%- set props = props | opuiProps("Breadcrumb") -%}
+  {%- set rest = props | opuiRest("Breadcrumb") -%}
+  {%- set lastIndex = props.items.length - 1 if props.items else -1 -%}
+  {%- set collapsed = opui.collapsedLevels(props.items)
+    if props.overflow == "menu" and props.items
+    else [] -%}
+  {%- set collapsing = collapsed.length > 0 -%}
+  {%- set menuId = opui.id("breadcrumb-menu") -%}
+  {%- set head = props.items.slice(0, 1) if collapsing else props.items -%}
+  {%- set tail = props.items.slice(1) if collapsing else none -%}
+  <nav
+    class="ui-breadcrumb
+      {%- if props.overflow
+        and props.overflow != 'wrap' %} ui-overflow-{{ props.overflow }}{% endif %}
+      {%- if props.size and props.size != 'medium' %} ui-{{ props.size }}{% endif %}
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    <ol>
+      {%- for item in head %}
+        {%- set itemTag = "a" if item.href else "span" -%}
+        <li>
+          {%- if loop.index0 > 0 and props.slots.separator | opuiTrim -%}
+            <span aria-hidden="true" class="ui-separator">
+              {{- props.slots.separator | safe -}}
+            </span>
+          {%- endif %}
+          <{{ itemTag }}
+            {%- if (
+              item.current if item.current != none else loop.index0 === lastIndex
+            ) %} aria-current="page"
+            {%- endif %}
+            {%- if item.href != none %} href="{{ item.href }}"{% endif %}>
+            {{- item.label | opuiText }}</{{ itemTag }}>
+        </li>
+      {%- endfor %}
+      {% if collapsing -%}
+        <li>
+          {%- if props.slots.separator | opuiTrim -%}
+            <span aria-hidden="true" class="ui-separator">
+              {{- props.slots.separator | safe -}}
+            </span>
+          {%- endif %}{{ " " }}
+          {% call Button({
+            "aria-label": props.menuLabel,
+            command: "toggle-popover",
+            commandfor: menuId,
+            round: true,
+            size: "x-small"
+          }) %}…{% endcall %}
+          {{ Menu({ id: menuId, items: collapsed }) -}}
+        </li>
+      {%- endif %}
+      {% for entry in tail %}
+        {%- set tailTag = "a" if entry.href else "span" -%}
+        <li>
+          {%- if props.slots.separator | opuiTrim -%}
+            <span aria-hidden="true" class="ui-separator">
+              {{- props.slots.separator | safe -}}
+            </span>
+          {%- endif %}
+          <{{ tailTag }}
+            {%- if (
+              entry.current if entry.current != none else loop.index0 === lastIndex - 1
+            ) %} aria-current="page"
+            {%- endif %}
+            {%- if entry.href != none %} href="{{ entry.href }}"{% endif %}>
+            {{- entry.label | opuiText }}</{{ tailTag }}>
+        </li>
+      {%- endfor %}
+      {{ caller() if caller -}}
+    </ol>
+  </nav>
+{%- endmacro %}
+{% set Breadcrumb = opui.macro("Breadcrumb", Breadcrumb) %}

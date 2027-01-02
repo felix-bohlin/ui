@@ -1,0 +1,675 @@
+---
+import {
+  Button,
+  Callout,
+  CalloutContent,
+  CalloutIcon,
+  Toaster,
+} from "opui-css/astro"
+import BuilderIcon from "./BuilderIcon.astro"
+---
+
+<Callout class="builder-share" data-share hidden severity="info">
+  <CalloutIcon />
+  <CalloutContent>
+    <h2 class="builder-share-title" id="builder-share-title">
+      This link has a theme
+    </h2>
+    <p data-share-summary></p>
+    <div class="builder-actions">
+      <Button color="primary" data-share-use size="small" variant="filled"
+        >Use this theme</Button
+      >
+      <Button data-share-keep size="small" variant="outlined">Keep mine</Button>
+    </div>
+  </CalloutContent>
+</Callout>
+
+<div class="builder-toolbar">
+  <Button
+    aria-label="Menu"
+    class="builder-menu"
+    command="show-modal"
+    commandfor="mobile-menu-drawer"
+    round
+    size="small"
+    variant="transparent"
+  >
+    <BuilderIcon name="menu" />
+  </Button>
+  <div class="builder-identity">
+    <p aria-hidden="true" class="builder-title">Theme builder</p>
+    <p class="builder-summary">
+      <span class="builder-preset-name" data-preset-name>Default</span>
+      <span class="builder-summary-sep" aria-hidden="true"></span>
+      <span data-change-count>No changes</span>
+      <span class="builder-summary-sep" aria-hidden="true"></span>
+      <button
+        class="builder-contrast"
+        command="show-modal"
+        commandfor="builder-contrast"
+        data-contrast
+        data-state="pending"
+        title="Open the contrast report"
+        type="button"
+      >
+        <span aria-hidden="true" class="builder-contrast-dot"></span>
+        <span class="builder-contrast-text" data-contrast-text
+          >Checking contrast</span
+        >
+      </button>
+    </p>
+  </div>
+  <div aria-label="Theme actions" class="builder-actions" role="toolbar">
+    <Button
+      aria-keyshortcuts="Control+Z Meta+Z"
+      aria-label="Undo"
+      data-undo-history
+      disabled
+      round
+      size="small"
+      title="Undo (Ctrl+Z)"
+      variant="transparent"
+    >
+      <BuilderIcon name="undo" />
+    </Button>
+    <Button
+      aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+      aria-label="Redo"
+      data-redo-history
+      disabled
+      round
+      size="small"
+      title="Redo (Ctrl+Shift+Z)"
+      variant="transparent"
+    >
+      <BuilderIcon name="redo" />
+    </Button>
+    <Button
+      aria-label="More actions"
+      class="builder-more-button"
+      popovertarget="builder-more"
+      round
+      size="small"
+      title="More actions"
+      variant="transparent"
+    >
+      <BuilderIcon name="more" />
+    </Button>
+    <div class="builder-more" id="builder-more" popover>
+      <Button data-reset-all size="small" variant="transparent">
+        <BuilderIcon name="reset" />
+        <span>Reset</span>
+      </Button>
+      <Button
+        command="show-modal"
+        commandfor="builder-saved"
+        data-saved
+        size="small"
+        variant="transparent"
+      >
+        <BuilderIcon name="saved" />
+        <span>My themes</span>
+      </Button>
+      <Button data-copy-link size="small" variant="transparent">
+        <BuilderIcon name="link" />
+        <span>Copy link</span>
+      </Button>
+    </div>
+    <Button
+      class="builder-export-button"
+      color="primary"
+      command="show-modal"
+      commandfor="builder-export"
+      size="small"
+      variant="filled"
+    >
+      <span>Export <span class="builder-export-unit">CSS</span></span>
+    </Button>
+  </div>
+</div>
+
+<Toaster align="center" aria-label="Notifications" id="builder-toaster" />
+
+<script>
+  import { exampleTheme } from "../../utils/example-themes"
+  import { copyText } from "../../utils/storage"
+  import { themeStore, type Theme } from "../../utils/theme"
+  import { changeCount } from "../../utils/theme-builder-controls"
+  import { createHistory } from "../../utils/theme-history"
+  import { reveal } from "../../utils/theme-reveal"
+  import { toast, type ToasterElement } from "opui-css/elements/toaster.js"
+  import { SHARE_PARAM, decodeTheme, shareUrl } from "../../utils/theme-share"
+
+  type Say = { focus?: HTMLElement; message: string }
+
+  const toolbar = document.querySelector<HTMLElement>(".builder-toolbar")
+  if (toolbar) {
+    const share = document.querySelector<HTMLElement>("[data-share]")!
+    const resetButton =
+      toolbar.querySelector<HTMLButtonElement>("[data-reset-all]")!
+    const shuffleButton =
+      document.querySelector<HTMLButtonElement>("[data-shuffle]")!
+    const more = toolbar.querySelector<HTMLElement>("#builder-more")!
+    const contrast = toolbar.querySelector<HTMLElement>("[data-contrast]")!
+    const contrastText = toolbar.querySelector<HTMLElement>(
+      "[data-contrast-text]",
+    )!
+    const presetName = toolbar.querySelector<HTMLElement>("[data-preset-name]")!
+    const changes = toolbar.querySelector<HTMLElement>("[data-change-count]")!
+    const toaster = document.querySelector<ToasterElement>("#builder-toaster")!
+    const undoHistory = toolbar.querySelector<HTMLButtonElement>(
+      "[data-undo-history]",
+    )!
+    const redoHistory = toolbar.querySelector<HTMLButtonElement>(
+      "[data-redo-history]",
+    )!
+    const stack = createHistory()
+    let restoring = false
+    let current: HTMLLIElement | null = null
+
+    const undoAction = {
+      label: "Undo",
+      onClick: () => {
+        undoHistory.focus({ preventScroll: true })
+        restore(stack.undo(), "Undone.")
+      },
+    }
+
+    const say = (message: string, undoable = false) => {
+      stack.seal()
+      if (current) toaster.dismiss(current)
+      current = toast(message, {
+        action: undoable ? undoAction : undefined,
+        toaster,
+      })
+    }
+
+    const syncHistory = () => {
+      const active = document.activeElement
+      undoHistory.disabled = !stack.canUndo
+      redoHistory.disabled = !stack.canRedo
+      if (active === undoHistory && undoHistory.disabled) {
+        ;(redoHistory.disabled ? shuffleButton : redoHistory).focus({
+          preventScroll: true,
+        })
+      } else if (active === redoHistory && redoHistory.disabled) {
+        ;(undoHistory.disabled ? shuffleButton : undoHistory).focus({
+          preventScroll: true,
+        })
+      }
+    }
+
+    const restore = (theme: Theme | null, message: string) => {
+      if (!theme) return
+      restoring = true
+      themeStore.set(theme)
+      restoring = false
+      syncHistory()
+      say(message)
+    }
+
+    const undoable = (
+      message: string,
+      focus: HTMLElement,
+      action: () => void,
+    ) =>
+      reveal(() => {
+        action()
+        focus.focus({ preventScroll: true })
+        say(message, true)
+      })
+
+    const describe = (theme: Theme) => {
+      const start = exampleTheme(theme.preset)?.label ?? "Default"
+      const count = changeCount(theme)
+      return count === 0
+        ? `It starts from ${start} with no changes.`
+        : `It starts from ${start} with ${count} ${count === 1 ? "change" : "changes"}.`
+    }
+
+    const presetInput = () =>
+      document.querySelector<HTMLInputElement>(
+        "[data-presets] input:checked",
+      ) ?? resetButton
+
+    const sync = () => {
+      const theme = themeStore.get()
+      const count = changeCount(theme)
+      presetName.textContent = exampleTheme(theme.preset)?.label ?? "Default"
+      changes.textContent =
+        count === 0
+          ? "No changes"
+          : `${count} ${count === 1 ? "change" : "changes"}`
+      if (!restoring) {
+        stack.push(theme)
+        syncHistory()
+      }
+    }
+
+    document.addEventListener("builder:say", (event) => {
+      const { focus, message } = (event as CustomEvent<Say>).detail
+      say(message, !!focus)
+    })
+
+    document.addEventListener("builder:join", () => stack.join())
+
+    document.addEventListener("keydown", (event) => {
+      const target = event.target as HTMLElement | null
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        event.key.toLowerCase() !== "z" ||
+        target?.closest("input, textarea, select, [contenteditable]")
+      ) {
+        return
+      }
+      event.preventDefault()
+      if (event.shiftKey) restore(stack.redo(), "Redone.")
+      else restore(stack.undo(), "Undone.")
+    })
+
+    undoHistory.addEventListener("click", () =>
+      restore(stack.undo(), "Undone."),
+    )
+    redoHistory.addEventListener("click", () =>
+      restore(stack.redo(), "Redone."),
+    )
+
+    document.addEventListener("builder:contrast", (event) => {
+      const { checks, failing } = (
+        event as CustomEvent<{ checks: number; failing: number }>
+      ).detail
+      contrast.dataset.state = failing > 0 ? "fail" : "pass"
+      contrastText.textContent =
+        failing > 0
+          ? `${failing} of ${checks} contrast checks ${failing === 1 ? "fails" : "fail"}`
+          : `All ${checks} contrast checks pass`
+    })
+
+    shuffleButton.addEventListener("click", () =>
+      document.dispatchEvent(new Event("builder:shuffle")),
+    )
+
+    resetButton.addEventListener("click", () =>
+      undoable("Theme reset.", resetButton, () => themeStore.reset()),
+    )
+
+    toolbar
+      .querySelector("[data-copy-link]")!
+      .addEventListener("click", async () => {
+        const copied = await copyText(
+          shareUrl(themeStore.get(), location.origin),
+        )
+        say(copied ? "Link copied." : "Could not copy the link.")
+      })
+
+    more.addEventListener("click", (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("button") &&
+        more.matches(":popover-open")
+      ) {
+        more.hidePopover()
+      }
+    })
+
+    const params = new URLSearchParams(location.search)
+    if (params.has(SHARE_PARAM)) {
+      const shared = decodeTheme(params.get(SHARE_PARAM))
+      const clearParam = () => {
+        const url = new URL(location.href)
+        url.searchParams.delete(SHARE_PARAM)
+        history.replaceState(history.state, "", url)
+      }
+      const same =
+        shared && JSON.stringify(shared) === JSON.stringify(themeStore.get())
+      if (!shared) {
+        clearParam()
+        say(
+          "The theme in this link could not be read. Your theme is unchanged.",
+        )
+      } else if (same) {
+        clearParam()
+      } else {
+        share.hidden = false
+        share.querySelector("[data-share-summary]")!.textContent =
+          `${describe(shared)} Using it replaces your current theme.`
+        const close = () => {
+          share.hidden = true
+          clearParam()
+          presetInput().focus()
+        }
+        share
+          .querySelector("[data-share-use]")!
+          .addEventListener("click", () => {
+            close()
+            undoable("Using the theme from the link.", presetInput(), () =>
+              themeStore.set(shared),
+            )
+          })
+        share
+          .querySelector("[data-share-keep]")!
+          .addEventListener("click", () => {
+            close()
+            say("Kept your theme.")
+          })
+      }
+    }
+
+    stack.push(themeStore.get())
+    sync()
+    themeStore.subscribe(sync)
+  }
+</script>
+
+<style>
+  .builder-share {
+    &[hidden] {
+      display: none;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  :global(#builder-toaster > ol) {
+    @media (width < 900px) {
+      --ui-toast-padding-block: var(--ui-space-2);
+
+      inset-block: 4rem auto;
+    }
+  }
+
+  .builder-share-title {
+    font-size: var(--ui-font-size-body);
+    margin: 0;
+  }
+
+  .builder-toolbar {
+    align-items: center;
+    display: flex;
+    gap: var(--size-2);
+    justify-content: space-between;
+    padding: var(--size-1) var(--size-2);
+
+    @media (width >= 900px) {
+      border-block-end: var(--ui-border-width) solid var(--ui-border-color);
+      gap: var(--size-4);
+      padding: var(--size-3) 0;
+    }
+
+    :global(svg) {
+      block-size: 1.25rem;
+      inline-size: 1.25rem;
+    }
+
+    @media (width < 900px) {
+      :global(.ui-button.ui-round) {
+        block-size: 2.5rem;
+        inline-size: 2.5rem;
+        min-inline-size: 0;
+        padding: 0;
+      }
+    }
+  }
+
+  .builder-toolbar :global(.builder-menu) {
+    @media (width >= 900px) {
+      display: none;
+    }
+  }
+
+  .builder-identity {
+    display: grid;
+    flex: 1;
+    gap: var(--size-1);
+    min-inline-size: 0;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .builder-title {
+    color: var(--ui-text-strong);
+    font-size: var(--ui-font-size-large);
+    font-weight: var(--ui-font-weight-heading);
+    line-height: var(--ui-line-height-tight);
+
+    @media (width < 900px) {
+      display: none;
+    }
+  }
+
+  .builder-summary {
+    align-items: center;
+    color: var(--ui-text-subtle);
+    display: flex;
+    font-size: var(--ui-font-size-small);
+    gap: 0 var(--size-2);
+
+    @media (width < 900px) {
+      display: grid;
+      font-size: var(--ui-font-size-caption);
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-content: start;
+      line-height: var(--ui-line-height-tight);
+    }
+  }
+
+  .builder-preset-name,
+  [data-change-count] {
+    @media (width < 360px) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  .builder-preset-name {
+    @media (width < 900px) {
+      color: var(--ui-text-strong);
+      font-size: var(--ui-font-size-small);
+      font-weight: var(--ui-font-weight-heading);
+      grid-column: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      & ~ [data-change-count] {
+        grid-column: 2;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .builder-summary-sep {
+    background-color: var(--ui-border-color);
+    block-size: 1em;
+    inline-size: var(--ui-border-width);
+
+    @media (width < 900px) {
+      display: none;
+    }
+  }
+
+  .builder-contrast {
+    align-items: center;
+    appearance: none;
+    background: none;
+    border: 0;
+    border-radius: var(--ui-radius-round);
+    color: var(--ui-text);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    gap: var(--size-2);
+    margin: calc(-1 * var(--size-1)) 0;
+    padding: var(--size-1) var(--size-2);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--ui-duration) var(--ui-ease);
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+
+    &:focus-visible {
+      outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
+        var(--ui-focus-ring-color);
+      outline-offset: var(--ui-focus-ring-offset);
+    }
+
+    &[data-state="fail"] {
+      color: var(--ui-critical-text);
+      font-weight: var(--ui-font-weight-label);
+    }
+
+    @media (width < 900px) {
+      background-color: var(--ui-surface-tonal);
+      block-size: 2.25rem;
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      inline-size: 2.25rem;
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+  }
+
+  .builder-contrast-text {
+    @media (width < 900px) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  .builder-contrast-dot {
+    @media (width >= 900px) {
+      background-color: var(--ui-text-subtle);
+      block-size: 0.6em;
+      border-radius: 50%;
+      inline-size: 0.6em;
+
+      [data-state="pass"] & {
+        background-color: var(--ui-success);
+      }
+
+      [data-state="fail"] & {
+        background-color: var(--ui-critical);
+      }
+    }
+
+    @media (width < 900px) {
+      font-size: var(--ui-font-size-small);
+      font-weight: var(--ui-font-weight-heading);
+      line-height: 1;
+
+      &::before {
+        color: var(--ui-text-strong);
+        content: "AA";
+      }
+
+      &::after {
+        background-color: var(--ui-text-subtle);
+        block-size: 0.75rem;
+        border: 2px solid var(--ui-surface);
+        border-radius: 50%;
+        content: "";
+        inline-size: 0.75rem;
+        inset-block-end: -1px;
+        inset-inline-end: -1px;
+        position: absolute;
+      }
+
+      [data-state="pass"] &::after {
+        background-color: var(--ui-success);
+      }
+
+      [data-state="fail"] &::after {
+        background-color: var(--ui-critical);
+      }
+    }
+  }
+
+  .builder-actions {
+    align-items: center;
+    display: flex;
+    gap: var(--size-1);
+
+    :global([hidden]) {
+      display: none;
+    }
+  }
+
+  .builder-share .builder-actions {
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    margin-block-start: var(--size-2);
+  }
+
+  .builder-export-unit {
+    @media (width < 900px) {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+    }
+  }
+
+  .builder-actions :global(.builder-more-button) {
+    @media (width >= 900px) {
+      display: none;
+    }
+  }
+
+  .builder-more {
+    border: 0;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+
+    @media (width < 900px) {
+      background-color: var(--ui-surface-raised);
+      border: var(--ui-border-width) solid
+        var(--ui-border-color-raised, var(--ui-border-color));
+      border-radius: var(--ui-menu-radius, var(--ui-radius));
+      box-shadow: var(--ui-shadow-overlay);
+      inset: 3.5rem var(--size-2) auto auto;
+      padding: var(--size-2);
+
+      &:popover-open {
+        display: grid;
+      }
+
+      :global(.ui-button) {
+        gap: var(--size-3);
+        justify-content: start;
+        min-block-size: 2.75rem;
+        padding-inline: var(--size-3) var(--size-5);
+      }
+    }
+
+    @media (width >= 900px) {
+      background: none;
+      display: flex;
+      gap: var(--size-1);
+      inline-size: auto;
+      margin-inline: var(--size-2);
+      overflow: visible;
+      position: static;
+    }
+  }
+</style>

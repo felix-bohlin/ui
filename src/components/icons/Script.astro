@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from "astro/types"
+
+type Props = HTMLAttributes<"svg">
+---
+
+<svg
+  aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  {...Astro.props}
+>
+  <path
+    fill="currentColor"
+    d="m8 18-6-6 6-6 1.4 1.4L4.8 12l4.6 4.6zm8 0-1.4-1.4 4.6-4.6-4.6-4.6L16 6l6 6z"
+  />
+</svg>

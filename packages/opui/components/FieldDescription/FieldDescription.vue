@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { Props, Slots } from "./types.d.vue"
+import type { Slots } from "./types.vue-props"
 
-const props = defineProps<Props>()
 defineSlots<Slots>()
 </script>
 
 <template>
-  <p :class="['ui-field-description', props.class]" v-bind="$attrs">
-    <slot></slot>
+  <p class="ui-description">
+    <slot />
   </p>
 </template>

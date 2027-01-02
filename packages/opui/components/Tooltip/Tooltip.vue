@@ -1,22 +1,25 @@
 <script setup lang="ts">
+import { useRestAttrs } from "../vue"
 import Anchor from "../Anchor/Anchor.vue"
-import type { Props, Slots } from "./types.d.vue"
+import type { Props, Slots } from "./types.vue-props"
 
-const { alignment, arrow, id, label } = defineProps<Props>()
+const { arrow, positionArea } = defineProps<Props>()
 defineSlots<Slots>()
+
+defineOptions({
+  inheritAttrs: false,
+})
+
+const attrs = useRestAttrs()
 </script>
 
 <template>
   <Anchor
-    :alignment="alignment"
-    :class="['ui-tooltip', { 'ui-with-arrow': arrow }, $props.class]"
-    :id="id"
-    trigger="hover"
+    as="span"
+    :class="['ui-tooltip', { 'ui-arrow': arrow }, $attrs.class]"
+    :position-area="positionArea"
+    v-bind="attrs"
   >
-    <slot></slot>
-    <template #anchored>
-      {{ label }}
-      <slot name="content"></slot>
-    </template>
+    <slot />
   </Anchor>
 </template>

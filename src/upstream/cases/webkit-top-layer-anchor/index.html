@@ -1,0 +1,22 @@
+<!doctype html>
+<style>
+  body { margin: 0 }
+  .spacer { block-size: 3000px }
+  #popover { inline-size: 200px; inset: auto; margin: 0; position-area: block-end span-inline-end }
+</style>
+<div class="spacer"></div>
+<dialog id="container"><button id="trigger" commandfor="popover" command="toggle-popover">Open</button><div id="popover" popover>Item</div></dialog>
+<div class="spacer"></div>
+<script>
+  scrollTo(0, 2000)
+  document.getElementById("container").showModal()
+  const trigger = document.getElementById("trigger")
+  const popover = document.getElementById("popover")
+  popover.addEventListener("toggle", (event) => {
+    if (event.newState !== "open") return
+    requestAnimationFrame(() => {
+      const gap = popover.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom
+      console.log(`popover top minus trigger bottom: ${Math.round(gap)}px (expected 0)`)
+    })
+  })
+</script>

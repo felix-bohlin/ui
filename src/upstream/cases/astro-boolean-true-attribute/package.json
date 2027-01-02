@@ -1,0 +1,14 @@
+{
+  "name": "astro-boolean-true-attribute",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "repro": "astro build && cat dist/index.html"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "stackblitz": {
+    "startCommand": "npm run repro"
+  }
+}

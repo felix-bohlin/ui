@@ -1,0 +1,8 @@
+---
+const Tag = "div"
+const props = { "data-state": undefined }
+---
+
+<div id="static" data-state="set" {...props}></div>
+<Tag id="dynamic" data-state="set" {...props} />
+<x-element id="custom" data-state="set" {...props}></x-element>

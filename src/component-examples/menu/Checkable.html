@@ -1,0 +1,77 @@
+<button
+  class="ui-button ui-outlined"
+  type="button"
+  command="toggle-popover"
+  commandfor="menu-checkable-1"
+>
+  View
+</button>
+<menu class="ui-menu" focusgroup="menu" id="menu-checkable-1" popover>
+  <li>
+    <label class="ui-checkbox">
+      <span class="ui-text">
+        <span>Show hidden files</span>
+      </span>
+      <span class="ui-end">
+        <input type="checkbox" />
+      </span>
+    </label>
+  </li>
+  <li>
+    <label class="ui-checkbox">
+      <span class="ui-text">
+        <span>Show file extensions</span>
+      </span>
+      <span class="ui-end">
+        <input type="checkbox" checked />
+      </span>
+    </label>
+  </li>
+  <li class="ui-border-top ui-heading" id="menu-checkable-1-sort">Sort by</li>
+  <li>
+    <label class="ui-radio">
+      <span class="ui-text">
+        <span>Name</span>
+      </span>
+      <span class="ui-end">
+        <input
+          type="radio"
+          aria-describedby="menu-checkable-1-sort"
+          checked
+          name="menu-checkable-1-sort"
+          value="name"
+        />
+      </span>
+    </label>
+  </li>
+  <li>
+    <label class="ui-radio">
+      <span class="ui-text">
+        <span>Date modified</span>
+      </span>
+      <span class="ui-end">
+        <input
+          type="radio"
+          aria-describedby="menu-checkable-1-sort"
+          name="menu-checkable-1-sort"
+          value="date"
+        />
+      </span>
+    </label>
+  </li>
+  <li>
+    <label class="ui-radio">
+      <span class="ui-text">
+        <span>Size</span>
+      </span>
+      <span class="ui-end">
+        <input
+          type="radio"
+          aria-describedby="menu-checkable-1-sort"
+          name="menu-checkable-1-sort"
+          value="size"
+        />
+      </span>
+    </label>
+  </li>
+</menu>

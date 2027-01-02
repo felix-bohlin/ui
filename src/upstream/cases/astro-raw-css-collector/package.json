@@ -1,0 +1,14 @@
+{
+  "name": "astro-raw-css-collector",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "stackblitz": {
+    "startCommand": "npm run dev"
+  }
+}

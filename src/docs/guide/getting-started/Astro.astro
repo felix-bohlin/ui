@@ -1,66 +1,200 @@
 ---
 import Guide from "../../../layouts/Guide.astro"
-import CodeGroup from "../../../components/CodeGroup.astro"
-import { Code } from "astro-expressive-code/components"
-import Theming from "./_theming.astro"
+import Code from "../../../components/Code.astro"
+import DocLink from "../../../components/DocLink.astro"
+import Builds from "./partials/Builds.astro"
+import CssFiles from "./partials/CssFiles.astro"
+import InstallCommand from "./partials/InstallCommand.astro"
+import NextSteps from "./partials/NextSteps.astro"
+import PickAndChoose from "./partials/PickAndChoose.astro"
+import QuickStart from "./partials/QuickStart.astro"
+
+export const keywords = ["install", "npm", "setup", "ssr"]
 ---
 
 <Guide overline="Guide">
   <Fragment slot="title">Getting started</Fragment>
   <Fragment slot="preamble">
-    OPUI ships first-class Astro components. Install the package, import what
-    you need, and you're set.
+    OPUI ships Astro 7 components. Install the package and import what you need.
   </Fragment>
 
-  <section>
-    <h2 id="installation">Install via NPM</h2>
-
-    <CodeGroup
-      tabs={[
-        {
-          title: "pnpm",
-          code: "pnpm add opui-css open-props astro -S",
-          lang: "sh",
-        },
-        {
-          title: "npm",
-          code: "npm install opui-css open-props astro -S",
-          lang: "sh",
-        },
-      ]}
-    />
-  </section>
-
-  <section>
-    <h2 id="css">Import the CSS</h2>
-    <p>
-      Astro components ship markup only - the CSS still has to be imported in
-      your app somehow. Import everything:
-    </p>
-    <Code code={`@import "opui-css/css/imports.css";`} lang="css" />
-    <p>Or pick and choose:</p>
-    <Code
-      code={`@import "opui-css/open-props.css";
-@import "opui-css/core/palette.css";
-@import "opui-css/css/theme.css";
-@import "opui-css/core/normalize.css";
-@import "opui-css/css/components.css";
-@import "opui-css/core/utils.css";`}
-      lang="css"
-    />
-  </section>
-
-  <section>
-    <h2 id="usage">How to use</h2>
-    <Code
-      code={`---
+  <section id="quick-start">
+    <h2>Quick start</h2>
+    <QuickStart>
+      <Fragment slot="install">
+        <InstallCommand packages="astro@7" />
+        <Code
+          code={`---
+// src/layouts/Layout.astro
+import "opui-css/css/imports.css"
+---`}
+          lang="astro"
+        />
+      </Fragment>
+      <Code
+        slot="use"
+        code={`---
 import { Button } from "opui-css/astro"
 ---
 
-<Button variant="filled">Click me</Button>`}
+<Button color="primary" variant="filled">Save</Button>`}
+        lang="astro"
+      />
+    </QuickStart>
+  </section>
+
+  <section id="whats-in-the-css">
+    <h2>What's in the CSS</h2>
+    <CssFiles />
+  </section>
+
+  <section id="css">
+    <h2>Import only what you use</h2>
+    <p>
+      List the files in a CSS file, and import that file in the layout instead
+      of <code>imports.css</code>:
+    </p>
+    <PickAndChoose file="src/styles/global.css" />
+    <Code
+      code={`---
+// src/layouts/Layout.astro
+import "../styles/global.css"
+---`}
       lang="astro"
     />
   </section>
 
-  <Theming />
+  <section id="builds">
+    <h2>Builds</h2>
+    <Builds tools={["vite"]} />
+  </section>
+
+  <section id="typescript">
+    <h2>TypeScript</h2>
+    <p>
+      <code>astro check</code> needs <code>@astrojs/check</code> and runs on
+      TypeScript 6, not on 7. Keep <code>moduleResolution</code> set to
+      <code>"bundler"</code>, as Astro's <code>tsconfig.json</code> presets do:
+      with <code>"nodenext"</code>, the component props aren't checked.
+    </p>
+    <p>
+      On TypeScript 7.1, Astro's experimental
+      <a href="https://www.npmjs.com/package/@astrojs/ts-content-mapper"
+        ><code>@astrojs/ts-content-mapper</code></a
+      >
+      lets <code>tsc --noEmit --runExternalCode</code> check the
+      <code>.astro</code> files instead. <code>tsc</code> then checks the
+      components' server code too, which needs Node's types: install
+      <code>@types/node</code> and add <code>"node"</code> to <code>types</code
+      >.
+    </p>
+  </section>
+
+  <section id="usage">
+    <h2>How to use</h2>
+    <p>Named slots take rich content, like <code>end-text</code>.</p>
+    <p>
+      A <DocLink href="/components/field">Field</DocLink> wraps your own
+      control. Give the control an <code>id</code>, set <code>for</code> on the
+      field to it, and name it like any input. For a hint, set the control's
+      <code>aria-describedby</code> to <code>&lt;id&gt;-end-text</code>.
+    </p>
+
+    <h3 id="parts">Parts inside your own elements</h3>
+    <p>
+      A part takes what its parent shares while the parent renders: a
+      <code>TabsItem</code> takes the group's <code>name</code> from
+      <code>Tabs</code>, a <code>DialogTitle</code> its <code>id</code> from
+      <code>Dialog</code>. Astro renders the content of a custom element, of a
+      tag held in a variable and of a framework island before the component
+      around it, so a part inside one of them misses what its parent shares.
+      HTML elements and Astro components in between are fine. Pass what the part
+      would have taken:
+    </p>
+    <ul>
+      <li>
+        <code>TabsItem</code>: the same <code>name</code> on each, and
+        <code>checked</code> on the selected one.
+      </li>
+      <li>
+        <code>ToggleButton</code> in a <code>ToggleGroup</code>: the same
+        <code>name</code> on each, <code>type="radio"</code> for a single
+        choice, and <code>checked</code>.
+      </li>
+      <li>
+        <code>DialogTitle</code>, <code>DrawerTitle</code> and
+        <code>FieldLegend</code>: an <code>id</code>, with the root's
+        <code>aria-labelledby</code> set to it.
+      </li>
+      <li>
+        <code>DialogHeader</code> and <code>DrawerHeader</code> with
+        <code>closeButton</code>: <code>commandfor</code> set to the dialog's
+        <code>id</code>.
+      </li>
+      <li>
+        <code>CalloutIcon</code>: an empty
+        <code>&lt;svg aria-hidden="true"&gt;&lt;/svg&gt;</code> first in the
+        callout instead.
+      </li>
+    </ul>
+    <p>
+      In development, a <code>CalloutIcon</code>, <code>DialogTitle</code>,
+      <code>DrawerTitle</code>, <code>TabsItem</code> or <code>TabsLabel</code>
+      that misses it warns, and so does a header's close button with no dialog
+      to close.
+    </p>
+  </section>
+
+  <section id="server-runtime">
+    <h2>Server runtime</h2>
+    <p>
+      Runs on Node 22.12 or later, Deno and Bun. On Cloudflare, enable
+      <code>nodejs_compat</code>.
+    </p>
+
+    <h3 id="ids">Ids</h3>
+    <p>
+      Components a trigger points at need an <code>id</code>. A field takes your
+      control's <code>id</code> through <code>for</code> and generates none. The
+      other components number the ids they generate per request
+      (<code>tabs-1</code>, <code>tabs-2</code>), so a page renders the same ids
+      on every build. For ids in your own components, call <code>createId</code>
+      from <code>opui-css/astro</code>, which uses the same counter:
+    </p>
+    <Code
+      code={`---
+import { createId } from "opui-css/astro"
+
+const menuId = createId(Astro.locals)("menu")
+---`}
+      lang="astro"
+    />
+    <p>
+      A server island renders in a request of its own and counts from 1 again,
+      so give the components inside one an <code>id</code>. For another scheme,
+      like random ids that stay unique across requests, set
+      <code>Astro.locals.$id</code> in a middleware:
+    </p>
+    <Code
+      code={`// src/middleware.ts
+import { defineMiddleware } from "astro:middleware"
+
+export const onRequest = defineMiddleware((context, next) => {
+  context.locals.$id = (prefix) =>
+    \`\${prefix}-\${crypto.randomUUID().slice(0, 8)}\`
+  return next()
+})`}
+      lang="ts"
+    />
+    <p>
+      Add <code>/// &lt;reference types="opui-css/env.d.ts" /&gt;</code> to
+      <code>src/env.d.ts</code>, or create that file with the line, for its
+      type.
+    </p>
+  </section>
+
+  <section id="next-steps">
+    <h2>Next steps</h2>
+    <NextSteps />
+  </section>
 </Guide>

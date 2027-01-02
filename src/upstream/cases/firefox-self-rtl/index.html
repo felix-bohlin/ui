@@ -1,0 +1,22 @@
+<!doctype html>
+<style>
+  body { margin: 0 }
+  .center { display: flex; justify-content: center; padding-block-start: 200px }
+  #popover { inline-size: 200px; inset: auto; margin: 0; position-area: self-block-end span-self-inline-end }
+</style>
+<div class="center" dir="rtl">
+  <button id="trigger" commandfor="popover" command="toggle-popover">Open</button>
+  <div id="popover" popover>Item</div>
+</div>
+<script>
+  const trigger = document.getElementById("trigger")
+  const popover = document.getElementById("popover")
+  popover.addEventListener("toggle", (event) => {
+    if (event.newState !== "open") return
+    requestAnimationFrame(() => {
+      const button = trigger.getBoundingClientRect()
+      const box = popover.getBoundingClientRect()
+      console.log(`below: ${Math.round(box.top - button.bottom)}px, right edge: ${Math.round(box.right - button.right)}px (both expected 0)`)
+    })
+  })
+</script>

@@ -1,0 +1,23 @@
+---
+import { TableCell, TableRow } from "opui-css/astro"
+import DocLink from "./DocLink.astro"
+import DocsTable from "./DocsTable.astro"
+import { scripts } from "../utils/element-scripts"
+import { formatInline } from "../utils/format-inline"
+
+const columns = [
+  { label: "Feature", width: "26%" },
+  { label: "Import", width: "40%" },
+  { label: "What it does" },
+]
+---
+
+<DocsTable collapsible={false} columns={columns}>
+  {scripts.map((script) => <TableRow>
+    <TableCell>
+      <DocLink href={script.href}>{script.label}</DocLink>
+    </TableCell>
+    <TableCell><code>opui-css/{script.file}</code></TableCell>
+    <TableCell><Fragment set:html={formatInline(script.does)} /></TableCell>
+  </TableRow>)}
+</DocsTable>

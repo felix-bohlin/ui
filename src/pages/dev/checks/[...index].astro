@@ -1,0 +1,40 @@
+---
+import Checklist from "../../../components/Checklist/Checklist.astro"
+import ProgressMap from "../../../components/Review/ProgressMap.astro"
+import Document from "../../../layouts/Document.astro"
+import { parseChecklist } from "../../../utils/checklist"
+import { releaseLists } from "../../../utils/release-lists"
+import { testPagesEnabled } from "../../../utils/test-pages"
+
+export function getStaticPaths() {
+  if (!testPagesEnabled()) return []
+  return [{ params: { index: undefined } }]
+}
+
+const list = releaseLists.checks
+const { sections } = parseChecklist(list.source, list.replies)
+---
+
+<Document
+  description="Manual checks before a release. Check them off and comment on the ones that need a fix."
+  showToc={false}
+  wide
+>
+  <Fragment slot="title">Checks</Fragment>
+  <p slot="preamble">
+    The manual checks in <code>{list.file}</code>. Check them off as you go,
+    accept a recommendation or reply on anything that needs a fix, then copy
+    your changes for an agent, which writes them into the file. The polish and
+    launch work is on the
+    <a class="ui-link" href={releaseLists.checklist.href}>checklist</a>.
+  </p>
+  <ProgressMap
+    class="checks-map-sidebar"
+    complete={["done"]}
+    label="done"
+    sections={sections}
+    slot="sidebar"
+  />
+
+  <Checklist {...list} previews />
+</Document>

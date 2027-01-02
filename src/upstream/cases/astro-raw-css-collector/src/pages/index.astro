@@ -1,0 +1,9 @@
+---
+const sources = import.meta.glob("../components/*.astro", {
+  eager: true,
+  import: "default",
+  query: "?raw",
+})
+---
+
+<pre>{Object.keys(sources).join("\n")}</pre>

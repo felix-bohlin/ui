@@ -2,33 +2,38 @@ import type { ComponentApi } from "../types"
 
 export default {
   component: "Anchor",
+  keyboard: [
+    {
+      description:
+        "Moving focus to a trigger with `interestfor` shows the floating content after a short delay. The next Tab moves into it when it holds links or buttons, and it hides once focus leaves both.",
+      keys: ["Tab"],
+    },
+    {
+      description:
+        "Hides the floating content and returns focus to the trigger. In browsers without interest invokers, it stays until the pointer and focus leave the anchor and its content.",
+      keys: ["Esc"],
+    },
+  ],
   notes: {
-    html: 'For a hover trigger, add `popover="hint"` and an id to `.ui-anchor-floating`, and `interestfor` with that id to the anchor content.',
+    react:
+      "Unsetting `positionArea` after a render leaves an empty `style` attribute on the root, which React never removes. Nothing on screen changes.",
   },
   options: [
     {
-      cssVar: "--anchor-position-area",
-      default: '"start end"',
+      default: '"div"',
       description:
-        "Any valid `position-area` value. Controls where the floating content is placed.",
+        'The element to render. Use `"span"` in a paragraph, a button or a label, which only hold inline content, with an `AnchorContent` that is a `"span"` too.',
+      htmlDescription:
+        "The anchor classes work on any element: use a `span` in a paragraph, a button or a label, which only hold inline content, with a `span` for the floating content too.",
+      prop: "as",
+    },
+    {
+      cssVar: "--ui-anchor-position-area",
+      default: '"self-start self-end"',
+      description:
+        "Any valid `position-area` value. Controls where the floating content is placed. The `self-` keywords follow the content's own direction, so the placement mirrors in a right-to-left part of a left-to-right page.",
       group: "Position",
-      prop: "alignment",
-    },
-    {
-      description:
-        'The id of the floating content when `trigger` is `"hover"`. Add `interestfor` with the same id to the trigger.',
-      frameworks: ["astro", "vue"],
-      prop: "id",
-      type: "string",
-    },
-    {
-      default: '"always"',
-      description:
-        'Shows the floating content always, or on hover and focus with `popover="hint"`.',
-      group: "Trigger",
-      part: ".ui-anchor-floating",
-      prop: "trigger",
-      values: { always: null, hover: '[popover="hint"]' },
+      prop: "positionArea",
     },
   ],
   parts: [
@@ -36,12 +41,11 @@ export default {
       code: "& > :first-child",
       description: "The content the floating content is anchored to.",
       selector: ".ui-anchor > :first-child",
-      slots: ["default"],
     },
     {
+      component: "AnchorContent",
       description: "The floating content.",
-      selector: ".ui-anchor-floating",
-      slots: ["anchored"],
+      selector: ".ui-floating",
     },
   ],
   root: {
@@ -49,5 +53,11 @@ export default {
     description: "Container element. Scopes the anchor to its content.",
     selector: ".ui-anchor",
   },
+  slots: [
+    {
+      description: "The content to anchor to, followed by `AnchorContent`.",
+      name: "default",
+    },
+  ],
   source: "Anchor",
 } satisfies ComponentApi

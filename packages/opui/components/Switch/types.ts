@@ -1,16 +1,19 @@
-export type SwitchProps = {
-  error?: boolean
-  hideLabel?: boolean
-  small?: boolean
-  spread?: boolean
-  stack?: boolean
+export type Props = {
+  card?: boolean | undefined
+  endText?: string | undefined
+  error?: boolean | undefined
+  hideLabel?: boolean | undefined
+  label?: string | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
+  spread?: boolean | undefined
+  variant?: "elevated" | "outlined" | "tonal" | undefined
 }
 
-export type SwitchSlots<S> = {
-  children?: S
-  endText?: string | S
-  iconChecked?: S
-  iconUnchecked?: S
+export type Slots<S> = {
+  endText?: string | S | undefined
+  iconChecked?: S | undefined
+  iconUnchecked?: S | undefined
 }
 
 export type SwitchInputProps = {}

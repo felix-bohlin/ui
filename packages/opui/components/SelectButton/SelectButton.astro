@@ -1,0 +1,10 @@
+---
+import type { Props } from "./types.astro"
+
+const SelectedContent = "selectedcontent"
+const { ...rest } = Astro.props
+---
+
+<button {...rest}>
+  <SelectedContent set:html="" />
+</button>

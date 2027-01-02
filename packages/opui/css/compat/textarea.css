@@ -1,0 +1,39 @@
+@layer components.compat {
+  @supports not (min-block-size: calc(attr(rows type(<number>), 3) * 1px)) {
+    :where(.ui-field) > .ui-field-container > textarea[rows="1"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 1lh);
+    }
+
+    :where(.ui-field) > .ui-field-container > textarea[rows="2"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 2lh);
+    }
+
+    :where(.ui-field) > .ui-field-container > textarea[rows="4"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 4lh);
+    }
+
+    :where(.ui-field) > .ui-field-container > textarea[rows="5"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 5lh);
+    }
+
+    :where(.ui-field) > .ui-field-container > textarea[rows="6"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 6lh);
+    }
+
+    :where(.ui-field) > .ui-field-container > textarea[rows="7"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 7lh);
+    }
+
+    :where(.ui-field) > .ui-field-container > textarea[rows="8"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 8lh);
+    }
+
+    :where(.ui-field) > .ui-field-container > textarea[rows="9"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 9lh);
+    }
+
+    :where(.ui-field) > .ui-field-container > textarea[rows="10"] {
+      min-block-size: calc(var(--_field-padding-block-fit) * 2 + 10lh);
+    }
+  }
+}

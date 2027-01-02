@@ -1,9 +1,18 @@
 export type Props = {
-  variant?: "dense" | "spacious"
+  density?: "dense" | "normal" | "spacious" | undefined
+  flush?: boolean | undefined
+  overflow?: "scroll" | "wrap" | undefined
+  stickyHeader?: boolean | undefined
 }
 
-export type SectionProps = {}
+export type TableCellProps = {
+  numeric?: boolean | undefined
+}
 
-export type ColumnProps = {
-  width?: string
+export type TableColumnProps = {
+  width?: string | undefined
+}
+
+export type TableHeaderCellProps = TableCellProps & {
+  sortable?: boolean | undefined
 }

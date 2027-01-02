@@ -1,0 +1,249 @@
+---
+import PreviewScene from "./PreviewScene.astro"
+---
+
+<div class="showcase" data-showcase>
+  <div
+    aria-label="Light"
+    class="showcase-pane ui-scope ui-light"
+    data-pane="light"
+    role="group"
+  >
+    <PreviewScene scheme="light" />
+  </div>
+  <div
+    aria-label="Dark"
+    class="showcase-pane ui-scope ui-dark"
+    data-pane="dark"
+    role="group"
+  >
+    <PreviewScene scheme="dark" />
+  </div>
+  <div class="showcase-divider">
+    <div
+      aria-label="Split between light and dark"
+      aria-orientation="horizontal"
+      aria-valuemax="100"
+      aria-valuemin="0"
+      aria-valuenow="50"
+      class="showcase-handle"
+      data-split
+      role="slider"
+      tabindex="0"
+    >
+      <svg aria-hidden="true" height="20" viewBox="0 0 24 24" width="20">
+        <path
+          d="M8.5 6 2.5 12l6 6V6zm7 0 6 6-6 6V6z"
+          fill="currentColor"
+        ></path>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { splitOf, viewOf, type SplitView } from "../../utils/scene-split"
+
+  const root = document.querySelector<HTMLElement>("[data-showcase]")
+  if (root) {
+    const handle = root.querySelector<HTMLElement>("[data-split]")!
+    const panes = {
+      dark: root.querySelector<HTMLElement>('[data-pane="dark"]')!,
+      light: root.querySelector<HTMLElement>('[data-pane="light"]')!,
+    }
+    let split = 0.5
+    let last = 0.5
+
+    const setSplit = (value: number) => {
+      split = Math.min(1, Math.max(0, value))
+      const view = viewOf(split)
+      if (view === "both") last = split
+      root.style.setProperty("--split", `${split * 100}%`)
+      handle.setAttribute("aria-valuenow", `${Math.round(split * 100)}`)
+      handle.setAttribute(
+        "aria-valuetext",
+        view === "both"
+          ? `${Math.round(split * 100)}% light`
+          : view === "light"
+            ? "Light"
+            : "Dark",
+      )
+      panes.dark.inert = view === "light"
+      panes.light.inert = view === "dark"
+    }
+
+    const announce = () =>
+      root.dispatchEvent(
+        new CustomEvent("showcase:view", {
+          bubbles: true,
+          detail: viewOf(split),
+        }),
+      )
+
+    const settle = () => {
+      root.classList.remove("is-dragging")
+      const view = viewOf(split)
+      if (view !== "both") setSplit(splitOf(view))
+      announce()
+    }
+
+    handle.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return
+      event.preventDefault()
+      handle.focus({ preventScroll: true })
+      handle.setPointerCapture(event.pointerId)
+      root.classList.add("is-dragging")
+    })
+    handle.addEventListener("pointermove", (event) => {
+      if (!root.classList.contains("is-dragging")) return
+      const box = root.getBoundingClientRect()
+      setSplit((event.clientX - box.left) / box.width)
+    })
+    const release = () => {
+      if (root.classList.contains("is-dragging")) settle()
+    }
+    handle.addEventListener("pointerup", release)
+    handle.addEventListener("pointercancel", release)
+    handle.addEventListener("keydown", (event) => {
+      const steps: Record<string, number> = {
+        ArrowDown: split - 0.1,
+        ArrowLeft: split - 0.1,
+        ArrowRight: split + 0.1,
+        ArrowUp: split + 0.1,
+        End: 1,
+        Home: 0,
+      }
+      if (!(event.key in steps)) return
+      event.preventDefault()
+      setSplit(steps[event.key])
+      settle()
+    })
+
+    root.addEventListener("showcase:set", (event) => {
+      const view = (event as CustomEvent<SplitView>).detail
+      if (viewOf(split) !== view) setSplit(splitOf(view, last))
+    })
+
+    const FIELDS = "input, select, textarea"
+    const mirror = ({ target }: Event) => {
+      if (!(target instanceof Element) || !target.matches(FIELDS)) return
+      const from = target.closest<HTMLElement>("[data-pane]")
+      if (!from) return
+      const to = from === panes.dark ? panes.light : panes.dark
+      const twin =
+        to.querySelectorAll(FIELDS)[
+          [...from.querySelectorAll(FIELDS)].indexOf(target)
+        ]
+      if (
+        target instanceof HTMLInputElement &&
+        twin instanceof HTMLInputElement
+      ) {
+        twin.checked = target.checked
+        twin.value = target.value
+      } else if (
+        target instanceof HTMLSelectElement &&
+        twin instanceof HTMLSelectElement
+      ) {
+        twin.value = target.value
+      }
+    }
+    root.addEventListener("input", mirror)
+    root.addEventListener("change", mirror)
+
+    root.addEventListener("focusin", ({ target }) => {
+      if (!(target instanceof HTMLElement) || !target.matches(":focus-visible"))
+        return
+      const pane = target.closest<HTMLElement>("[data-pane]")
+      if (!pane || viewOf(split) !== "both") return
+      const box = root.getBoundingClientRect()
+      const at = target.getBoundingClientRect()
+      const line = box.left + split * box.width
+      if (pane === panes.light && at.right > line) {
+        setSplit((at.right - box.left) / box.width + 0.02)
+      } else if (pane === panes.dark && at.left < line) {
+        setSplit((at.left - box.left) / box.width - 0.02)
+      }
+    })
+
+    const far = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        target.classList.toggle("is-far", !isIntersecting)
+      }
+    })
+    for (const tile of root.querySelectorAll(".scene-tile")) far.observe(tile)
+
+    setSplit(split)
+  }
+</script>
+
+<style>
+  @property --split {
+    inherits: true;
+    initial-value: 50%;
+    syntax: "<percentage>";
+  }
+
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 100%;
+    overflow: clip;
+    position: relative;
+    transition: --split 0.6s cubic-bezier(0.3, 0, 0.1, 1);
+
+    &.is-dragging {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .showcase-pane {
+    background-color: var(--ui-surface);
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+
+    &[data-pane="dark"] {
+      clip-path: inset(0 0 0 var(--split));
+    }
+  }
+
+  .showcase-divider {
+    background-color: oklch(1 0 0);
+    box-shadow: 0 0 0 1px oklch(0 0 0 / 25%);
+    inline-size: 2px;
+    inset-block: 0;
+    inset-inline-start: var(--split);
+    pointer-events: none;
+    position: absolute;
+    translate: -50%;
+    z-index: 2;
+  }
+
+  .showcase-handle {
+    background-color: oklch(1 0 0);
+    block-size: 2.75rem;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px oklch(0 0 0 / 20%),
+      0 2px 10px oklch(0 0 0 / 35%);
+    color: oklch(0.25 0 0);
+    cursor: ew-resize;
+    display: grid;
+    forced-color-adjust: none;
+    inline-size: 2.75rem;
+    inset-block-start: calc(50cqb - 1.375rem);
+    margin-inline-start: calc(1px - 1.375rem);
+    place-items: center;
+    pointer-events: auto;
+    position: sticky;
+    touch-action: pan-y;
+
+    &:focus-visible {
+      outline: 3px solid oklch(0.25 0 0);
+      outline-offset: 3px;
+    }
+  }
+</style>

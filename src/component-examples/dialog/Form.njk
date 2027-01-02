@@ -1,0 +1,49 @@
+{% from "opui/index.njk" import
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  Form
+%}
+
+{% call Button({
+  command: "show-modal",
+  commandfor: "dialog-form-1",
+  variant: "outlined"
+}) %}
+  New setlist
+{% endcall %}
+
+{% call Dialog({ id: "dialog-form-1" }) %}
+  {% call DialogHeader({ closeButton: true, closeLabel: "Close" }) %}
+    {% call DialogTitle() %}New setlist{% endcall %}
+  {% endcall %}
+  {% call DialogContent() %}
+    {% call Form({ action: "#form", id: "dialog-form-1-form", method: "dialog" }) %}
+      {% call Field({ for: "dialog-form-1-name", label: "Name" }) %}
+        <input id="dialog-form-1-name" name="name" required type="text" />
+      {% endcall %}
+      {{ Checkbox({ label: "Share with the band", name: "shared" }) }}
+    {% endcall %}
+  {% endcall %}
+  {% call DialogFooter() %}
+    {% call Button({
+      command: "close",
+      commandfor: "dialog-form-1",
+      type: "button"
+    }) %}
+      Cancel
+    {% endcall %}
+    {% call Button({
+      form: "dialog-form-1-form",
+      type: "submit",
+      variant: "filled"
+    }) %}
+      Create
+    {% endcall %}
+  {% endcall %}
+{% endcall %}

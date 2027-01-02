@@ -1,0 +1,125 @@
+---
+import Component from "../../layouts/Component.astro"
+import KeyboardSupport from "./partials/KeyboardSupport.astro"
+import Usage from "./partials/Usage.astro"
+import Anatomy from "../../components/Anatomy.astro"
+import DocLink from "../../components/DocLink.astro"
+import AutoExample from "../../components/AutoExample.astro"
+import Conditional from "../../components/Conditional.astro"
+import PropOrClass from "../../components/PropOrClass.astro"
+import { Popover as UIPopover } from "opui-css/astro"
+
+export const description =
+  "A panel that opens on a click and sits next to the button that opened it."
+
+export const keywords = ["dropdown", "flyout", "overlay", "panel", "toggletip"]
+---
+
+<Component description={description} heroAnatomy>
+  <Fragment slot="preamble">
+    A panel that opens on a click, anchored to its trigger. For a list of
+    actions, use a <DocLink href="/components/menu">Menu</DocLink>, and for
+    content on hover, an <DocLink href="/components/anchor">Anchor</DocLink>.
+  </Fragment>
+
+  <Fragment slot="anatomy">
+    <Anatomy zoom={1.25}>
+      <UIPopover
+        id="popover-anatomy"
+        style="display: block; opacity: 1; position: static; scale: none"
+      >
+        <p>Orders ship within two business days.</p>
+      </UIPopover>
+    </Anatomy>
+  </Fragment>
+
+  <Usage slot="usage">
+    <li slot="when">
+      <a href="#basics">Details</a> behind a button, like shipping terms.
+    </li>
+    <li slot="when">
+      A <a href="#form">short form</a> next to what it changes, like renaming a
+      setlist.
+    </li>
+    <li slot="when">
+      A <a href="#manual">tip that stays</a> until it's dismissed, like a
+      first-run hint.
+    </li>
+    <li slot="when-not">
+      A list of actions: use a <DocLink href="/components/menu">Menu</DocLink>.
+    </li>
+    <li slot="when-not">
+      A preview on hover or a coach mark: use an
+      <DocLink href="/components/anchor">Anchor</DocLink>, or a
+      <DocLink href="/components/tooltip">Tooltip</DocLink> for a short label.
+    </li>
+    <li slot="when-not">
+      A task that blocks the page: use a
+      <DocLink href="/components/dialog">Dialog</DocLink>.
+    </li>
+  </Usage>
+
+  <section id="basics">
+    <h2>Basics</h2>
+    <p>
+      Open it with a button that has <code>commandfor</code> set to its
+      <code>id</code> and <code>command="toggle-popover"</code>. Esc and a click
+      outside close it.
+    </p>
+    <AutoExample name="Basics" centered />
+  </section>
+
+  <section id="placement">
+    <h2>Placement</h2>
+    <Conditional as="p">
+      <Fragment slot="components"
+        >Below by default. Use <code>side</code> and <code>align</code> to
+        change it.</Fragment
+      >
+      <Fragment slot="html"
+        >Below by default. Use a side class, like <code>.ui-inline-end</code>,
+        and <code>.ui-align-center</code> or <code>.ui-align-end</code
+        >.</Fragment
+      >
+    </Conditional>
+    <AutoExample name="Placement" row centered />
+  </section>
+
+  <section id="match-width">
+    <h2>Match width</h2>
+    <p>
+      <PropOrClass prop="matchWidth" class=".ui-match-width" /> makes the
+      popover as wide as its trigger.
+    </p>
+    <AutoExample name="MatchWidth" centered />
+  </section>
+
+  <section id="form">
+    <h2>Form</h2>
+    <p>
+      A button with <code>command="hide-popover"</code> closes it. Give a
+      popover that holds form controls <code>role="dialog"</code> and a name, as
+      a non-modal dialog.
+    </p>
+    <AutoExample name="Form" centered />
+  </section>
+
+  <section id="manual">
+    <h2>Manual</h2>
+    <p>
+      With <code>popover="manual"</code>, Esc and a click outside don't close
+      it, so give it a button that does.
+    </p>
+    <AutoExample name="Manual" centered />
+  </section>
+
+  <Fragment slot="accessibility">
+    <h3 id="role-attributes">Role & attributes</h3>
+    <p>
+      A popover has no role of its own: its content brings its roles. The
+      browser gives the trigger <code>aria-expanded</code> and links it to the
+      popover, and puts the popover right after the trigger in the focus order.
+    </p>
+    <KeyboardSupport />
+  </Fragment>
+</Component>

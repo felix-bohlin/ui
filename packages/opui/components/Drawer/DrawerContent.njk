@@ -1,0 +1,11 @@
+{% macro DrawerContent(props = {}) %}
+  {%- set props = props | opuiProps("DrawerContent") -%}
+  {%- set rest = props | opuiRest("DrawerContent") -%}
+  <div
+    class="ui-content
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}
+{% set DrawerContent = opui.macro("DrawerContent", DrawerContent) %}

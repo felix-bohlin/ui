@@ -1,0 +1,40 @@
+<button
+  class="ui-button ui-outlined"
+  type="button"
+  command="toggle-popover"
+  commandfor="menu-pressed-1"
+>
+  View
+</button>
+<menu class="ui-menu" focusgroup="menu" id="menu-pressed-1" popover>
+  <li>
+    <button
+      type="button"
+      command="hide-popover"
+      commandfor="menu-pressed-1"
+      aria-pressed="true"
+    >
+      <span class="ui-text">Dark mode</span>
+    </button>
+  </li>
+  <li>
+    <button
+      type="button"
+      command="hide-popover"
+      commandfor="menu-pressed-1"
+      aria-pressed="false"
+    >
+      <span class="ui-text">Compact rows</span>
+    </button>
+  </li>
+  <li>
+    <button
+      type="button"
+      command="hide-popover"
+      commandfor="menu-pressed-1"
+      aria-pressed="true"
+    >
+      <span class="ui-text">Show sidebar</span>
+    </button>
+  </li>
+</menu>

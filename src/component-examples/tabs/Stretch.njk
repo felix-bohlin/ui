@@ -1,0 +1,79 @@
+{% from "opui/index.njk" import
+  Button,
+  Card,
+  CardActions,
+  CardContent,
+  CardHeader,
+  Field,
+  Tabs,
+  TabsItem,
+  TabsLabel,
+  TabsPanel
+%}
+
+{% call Tabs({ name: "stretch-tabs", stretch: true }) %}
+  {% call TabsItem({ checked: true }) %}
+    {% call TabsLabel() %}Account{% endcall %}
+    {% call TabsPanel() %}
+      {% call Card({ variant: "outlined" }) %}
+        {% call CardHeader() %}
+          <h3>Account</h3>
+          <p>Change the name your band sees on setlists.</p>
+        {% endcall %}
+        {% call CardContent() %}
+          {% call Field({ for: "tabs-stretch-1", label: "Name" }) %}
+            <input
+              autocomplete="name"
+              id="tabs-stretch-1"
+              name="name"
+              value="Pedro Duarte"
+            />
+          {% endcall %}
+          {% call Field({ for: "tabs-stretch-2", label: "Username" }) %}
+            <input
+              autocomplete="username"
+              id="tabs-stretch-2"
+              name="username"
+              value="peduarte"
+            />
+          {% endcall %}
+        {% endcall %}
+        {% call CardActions() %}
+          {% call Button({ variant: "filled" }) %}Save changes{% endcall %}
+        {% endcall %}
+      {% endcall %}
+    {% endcall %}
+  {% endcall %}
+  {% call TabsItem() %}
+    {% call TabsLabel() %}Password{% endcall %}
+    {% call TabsPanel() %}
+      {% call Card({ variant: "outlined" }) %}
+        {% call CardHeader() %}
+          <h3>Password</h3>
+          <p>After you save, you sign in again on your other devices.</p>
+        {% endcall %}
+        {% call CardContent() %}
+          {% call Field({ for: "tabs-stretch-3", label: "Current password" }) %}
+            <input
+              autocomplete="current-password"
+              id="tabs-stretch-3"
+              name="current-password"
+              type="password"
+            />
+          {% endcall %}
+          {% call Field({ for: "tabs-stretch-4", label: "New password" }) %}
+            <input
+              autocomplete="new-password"
+              id="tabs-stretch-4"
+              name="new-password"
+              type="password"
+            />
+          {% endcall %}
+        {% endcall %}
+        {% call CardActions() %}
+          {% call Button({ variant: "filled" }) %}Save password{% endcall %}
+        {% endcall %}
+      {% endcall %}
+    {% endcall %}
+  {% endcall %}
+{% endcall %}

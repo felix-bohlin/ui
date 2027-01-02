@@ -1,0 +1,21 @@
+<!doctype html>
+<style>
+  body { margin: 0 }
+  #sticky { inset-block-start: 0; padding-block-start: 16px; position: sticky; z-index: 1 }
+  #header { anchor-name: --header; block-size: 60px; margin-inline: auto; max-inline-size: 600px }
+  #overlay { bottom: anchor(--header bottom); left: 0; position: fixed; right: 0; top: anchor(--header top) }
+  .spacer { block-size: 3000px }
+</style>
+<div id="sticky"><header><div id="header">Header</div></header></div>
+<div id="overlay"></div>
+<div class="spacer"></div>
+<script>
+  const box = (id) => document.getElementById(id).getBoundingClientRect()
+  scrollTo(0, 1000)
+  requestAnimationFrame(() => {
+    document.getElementById("overlay").style.insetInline = "8px"
+    requestAnimationFrame(() => {
+      console.log(`overlay top minus header top: ${Math.round(box("overlay").top - box("header").top)}px (expected 0)`)
+    })
+  })
+</script>

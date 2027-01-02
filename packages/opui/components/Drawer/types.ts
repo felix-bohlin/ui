@@ -1,20 +1,43 @@
 export type Props = {
-  backdrop?: "transparent" | "blurred"
-  closedby?: "any" | "closerequest" | "none"
-  id?: string
-  scrollLock?: boolean
-  side?: "inline-start" | "inline-end" | "block-start" | "block-end"
+  backdrop?: "blurred" | "transparent" | undefined
+  closedby?: "any" | "closerequest" | "none" | undefined
+  closeOnNavigate?: boolean | undefined
+  id: string
+  scrollLock?: boolean | undefined
+  side?: "block-end" | "block-start" | "inline-end" | "inline-start" | undefined
 }
 
-export type DrawerHeaderProps = {
-  heading?: string
+export type DrawerContentProps = {}
+
+export type DrawerFooterProps = {
+  align?: "start" | "end" | undefined
 }
 
-export type DrawerFooterProps = {}
+export type DrawerHeaderProps =
+  | {
+      closeButton: boolean
+      closeLabel?: string | undefined
+      commandfor?: string | undefined
+    }
+  | {
+      closeButton?: undefined
+      closeLabel?: undefined
+      commandfor?: undefined
+    }
 
-export type Slots<S> = {
-  children?: S
-  content?: S
-  footer?: S
-  header?: S
+export type DrawerHeaderSlots<S> =
+  | {
+      closeButton: boolean
+      closeIcon?: S | undefined
+    }
+  | {
+      closeButton?: undefined
+      closeIcon?: undefined
+    }
+
+export type DrawerTitleProps = {}
+
+export type Context = {
+  id: string
+  titleId?: string | undefined
 }

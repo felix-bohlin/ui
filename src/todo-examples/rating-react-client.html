@@ -1,0 +1,88 @@
+<p class="todo-note">
+  How a React page of read-only ratings is served today and with the input split
+  into its own client part. Measured in a minimal Next.js 16.5.1 app with a
+  stand-in <code>Rating</code> (a server component that renders a
+  <code>&lt;meter&gt;</code>, or a client <code>RatingInput</code> when
+  <code>name</code> is set), on a page of two meters and a page of one input.
+</p>
+<div class="todo-compare">
+  <section class="todo-current">
+    <p class="todo-label">Today, one client component</p>
+    <pre class="todo-measure">
+// Rating.react.tsx
+"use client"
+
+export default function Rating(props) {
+  return props.name
+    ? &lt;fieldset&gt;...radios with onChange...&lt;/fieldset&gt;
+    : &lt;meter ... /&gt;
+}</pre>
+    <ol class="todo-note">
+      <li>
+        Every page with a Rating, meters only too, downloads the Rating module
+        (661 bytes gzipped).
+      </li>
+      <li>
+        The server payload holds a client reference and its props for each
+        meter, and React runs <code>Rating</code> again in the browser to
+        hydrate it.
+      </li>
+    </ol>
+  </section>
+  <section class="todo-fixed">
+    <p class="todo-label">Split, a server root and a client input</p>
+    <pre class="todo-measure">
+// Rating.react.tsx, no "use client"
+import RatingInput from "./RatingInput.react"
+
+export default function Rating(props) {
+  if (props.name) return &lt;RatingInput {...props} /&gt;
+  return &lt;meter ... /&gt;
+}
+
+// RatingInput.react.tsx
+"use client"
+export default function RatingInput(props) { ... }</pre>
+    <ol class="todo-note">
+      <li>
+        A meter is plain HTML in the server payload, and nothing hydrates it.
+      </li>
+      <li>
+        Whether the page still downloads <code>RatingInput</code> depends on the
+        bundler, below.
+      </li>
+    </ol>
+  </section>
+</div>
+<table class="ui-table">
+  <caption>
+    Does the page of meters download the input's code?
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">Bundler</th>
+      <th scope="col">Page of meters</th>
+      <th scope="col">Page with an input</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Turbopack (<code>next build</code>, the default)</th>
+      <td>
+        Yes: the page's one client chunk holds every client component its server
+        modules import, rendered or not
+      </td>
+      <td>Yes, the same chunk</td>
+    </tr>
+    <tr>
+      <th scope="row">Webpack (<code>next build --webpack</code>)</th>
+      <td>No: the page chunk is never requested</td>
+      <td>Yes, when the payload names it</td>
+    </tr>
+  </tbody>
+</table>
+<p class="todo-note">
+  So with Next.js's default bundler the split saves no bytes, only the hydration
+  of each meter, which runs a function that returns one element. The 661 bytes
+  are saved only in webpack builds and on pages with no input.
+</p>

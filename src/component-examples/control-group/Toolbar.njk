@@ -1,0 +1,11 @@
+{% from "opui/index.njk" import Button, ControlGroup %}
+
+{% call ControlGroup({
+  "aria-label": "Clipboard",
+  role: "toolbar",
+  variant: "outlined"
+}) %}
+  {% call Button() %}Cut{% endcall %}
+  {% call Button() %}Copy{% endcall %}
+  {% call Button({ disabled: true }) %}Paste{% endcall %}
+{% endcall %}

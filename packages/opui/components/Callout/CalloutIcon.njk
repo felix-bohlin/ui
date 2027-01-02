@@ -1,0 +1,17 @@
+{% macro CalloutIcon(props = {}) %}
+  {%- set props = props | opuiProps("CalloutIcon") -%}
+  {%- set rest = props | opuiRest("CalloutIcon") -%}
+  {%- set callout = opui.context("Callout") -%}
+  {%- set severity = callout.severity -%}
+  {{- opui.warnOutsideParent("CalloutIcon", not callout) -}}
+  {% if severity and severity !== "neutral" -%}
+    <svg
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      {{- rest | opuiAttributes }}></svg>
+  {%- endif %}
+{%- endmacro %}
+{% set CalloutIcon = opui.macro("CalloutIcon", CalloutIcon) %}

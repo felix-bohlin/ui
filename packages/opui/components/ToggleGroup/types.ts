@@ -1,15 +1,20 @@
 export type Props = {
-  name?: string
-  orientation?: "vertical"
-  selection?: "single" | "multiple"
-  size?: "default" | "small" | "x-small"
+  multiple?: boolean | undefined
+  name?: string | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  overflow?: "scroll" | "shrink" | "wrap" | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
 }
 
-export type Slots<S> = {
-  children: S
-}
-
-export type ToggleContext = {
+export type Context = {
+  bound?: boolean | undefined
+  change?: ((input: HTMLInputElement) => void) | undefined
+  defaultValue?: string | string[] | undefined
   groupName: string
-  inputType: "radio" | "checkbox"
+  inputType: "checkbox" | "radio"
+  value?: string | string[] | undefined
 }
+
+export type Selection<Single, Multiple> =
+  | ({ multiple?: false | undefined } & Single)
+  | ({ multiple: true } & Multiple)

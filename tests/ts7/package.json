@@ -1,0 +1,13 @@
+{
+  "name": "opui-ts7",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@sveltejs/ts-content-mapper": "^0.2.1",
+    "@vue/content-mapper": "^4.0.0-alpha.14",
+    "svelte": "link:../../node_modules/svelte",
+    "typescript": "^7.1.2"
+  }
+}

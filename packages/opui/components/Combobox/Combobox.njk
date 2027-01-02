@@ -1,0 +1,31 @@
+{% macro Combobox(props = {}) %}
+  {%- set props = props | opuiProps("Combobox") -%}
+  {%- set rest = props | opuiRest("Combobox") -%}
+  {%- set items = props.items | default([]) -%}
+  {%- set label = props.label | default("Suggestions") -%}
+  {%- set options = opui.comboboxOptions(items) -%}
+  <opui-combobox{{ rest | opuiAttributes("opui-combobox") }}>
+    <datalist id="{{ props.for ~ '-list' }}">
+      {%- for option in options -%}
+        {% set labelValue = none if option.label === option.value else option.label %}<option
+          {%- if labelValue != none %} label="{{ labelValue }}"{% endif %}
+          {%- if option.value != none %} value="{{ option.value }}"{% endif %}></option>
+      {%- endfor -%}
+    </datalist>
+    <ul
+      aria-label="{{ label }}"
+      class="ui-list"
+      id="{{ props.for ~ '-listbox' }}"
+      popover="manual"
+      role="listbox">
+      {%- for option in options -%}
+        <li
+          aria-selected="false"
+          {%- if option.value != none %} data-value="{{ option.value }}"{% endif %}
+          id="{{ props.for ~ '-option-' ~ loop.index0 }}"
+          role="option">{{ option.label }}</li>
+      {%- endfor -%}
+    </ul>
+  </opui-combobox>
+{%- endmacro %}
+{% set Combobox = opui.macro("Combobox", Combobox) %}

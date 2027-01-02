@@ -1,0 +1,34 @@
+<button class="ui-button ui-outlined" command="toggle-popover" commandfor="id-1" type="button">Options</button>
+<menu class="ui-menu" focusgroup="menu" id="id-1" popover>
+  <li>
+    <button command="hide-popover" commandfor="id-1" type="button">
+      <span class="ui-text">Edit</span>
+      <span class="ui-end">
+        <kbd>Ctrl+E</kbd>
+      </span>
+    </button>
+  </li>
+  <li>
+    <button command="hide-popover" commandfor="id-1" type="button">
+      <span class="ui-text">Duplicate</span>
+      <span class="ui-end">
+        <kbd>Ctrl+D</kbd>
+      </span>
+    </button>
+  </li>
+  <li>
+    <button disabled type="button">
+      <span class="ui-text">Archive</span>
+    </button>
+  </li>
+  <li>
+    <a href="/guide/getting-started/">
+      <span class="ui-text">Help</span>
+    </a>
+  </li>
+  <li class="ui-border-top ui-critical">
+    <button command="hide-popover" commandfor="id-1" type="button">
+      <span class="ui-text">Delete</span>
+    </button>
+  </li>
+</menu>

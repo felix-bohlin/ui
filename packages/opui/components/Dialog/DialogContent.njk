@@ -1,0 +1,11 @@
+{% macro DialogContent(props = {}) %}
+  {%- set props = props | opuiProps("DialogContent") -%}
+  {%- set rest = props | opuiRest("DialogContent") -%}
+  <div
+    class="ui-content
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}
+{% set DialogContent = opui.macro("DialogContent", DialogContent) %}

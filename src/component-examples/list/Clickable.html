@@ -1,26 +1,40 @@
-<ul class="ui-list">
+<ul class="ui-list" role="list">
   <li>
-    <button>
-      <div class="ui-text">
-        <p>Button list item</p>
-      </div>
+    <button disabled type="button">
+      <span class="ui-text">
+        <span>Empty trash</span>
+      </span>
+    </button>
+  </li>
+  <li>
+    <button type="button">
+      <span class="ui-text">
+        <span>New folder</span>
+      </span>
     </button>
   </li>
   <li>
     <a href="#clickable-list-item">
       <div class="ui-text">
-        <p>Link list item</p>
+        <p>Recent files</p>
       </div>
     </a>
   </li>
   <li>
-    <label class="ui-checkbox" for="clickable-checkbox-html">
+    <a aria-disabled="true" role="link">
       <div class="ui-text">
-        <p>Checkbox list item</p>
+        <p>Shared drives</p>
       </div>
-      <div class="ui-end">
-        <input type="checkbox" id="clickable-checkbox-html" />
-      </div>
+    </a>
+  </li>
+  <li>
+    <label class="ui-checkbox">
+      <span class="ui-text">
+        <span>Show hidden files</span>
+      </span>
+      <span class="ui-end">
+        <input type="checkbox" />
+      </span>
     </label>
   </li>
 </ul>

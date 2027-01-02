@@ -1,0 +1,61 @@
+@layer components.extended {
+  :where(.ui-field-container:has(> opui-combobox)) {
+    anchor-name: --ui-combobox;
+    anchor-scope: --ui-combobox;
+
+    &::after {
+      transition: scale var(--_duration) var(--_ease);
+    }
+
+    &:has(> input[aria-expanded="true"])::after {
+      scale: 1 -1;
+    }
+  }
+
+  :where(opui-combobox) {
+    display: contents;
+
+    & > .ui-list[popover] {
+      --_bg-color: var(--ui-surface-overlay, var(--ui-surface-raised));
+      --_max-block-size: 40dvb;
+      --_radius: var(
+        --ui-menu-radius,
+        var(--ui-field-radius, var(--ui-control-radius, var(--ui-radius)))
+      );
+
+      border: var(--_border-width) solid var(--_border-color);
+      inline-size: anchor-size(inline);
+      overflow: auto;
+      padding-block: var(--ui-menu-padding-block, var(--ui-space-2));
+      position-anchor: --ui-combobox;
+
+      & > li[role="option"] {
+        cursor: pointer;
+
+        &[hidden] {
+          display: none;
+        }
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--_hover-bg-color);
+            color: var(--_hover-text-color);
+            transition-duration: 0s;
+          }
+        }
+
+        &[aria-selected="true"] {
+          background-color: var(--_hover-bg-color);
+          color: var(--_hover-text-color);
+          outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
+            var(--ui-focus-ring-color);
+          outline-offset: var(--ui-focus-ring-inset);
+
+          &::after {
+            content: none;
+          }
+        }
+      }
+    }
+  }
+}

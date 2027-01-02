@@ -1,0 +1,148 @@
+@layer components.compat {
+  @supports (-webkit-nbsp-mode: space) and (not (-webkit-touch-callout: none)) {
+    :where(.ui-field:has(> .ui-field-container > select[multiple][size="1"])) {
+      --ui-select-bg-color: initial;
+      --ui-select-text-color: initial;
+    }
+
+    :where(.ui-field > .ui-field-container) > select[multiple][size="1"] {
+      align-self: auto;
+      block-size: auto;
+      field-sizing: content;
+      max-block-size: calc(
+        4 * var(--_item-min-block-size) + 2 *
+          var(--ui-menu-padding-block, var(--ui-space-2))
+      );
+      padding-inline: var(--_padding-inline);
+      text-indent: calc(var(--_field-padding-inline) - var(--_padding-inline));
+    }
+  }
+
+  @supports not (appearance: base-select) {
+    :where(.ui-field:has(> .ui-field-container > select)) {
+      /*
+      * Non-experimental Select
+      *
+      * Hack to get the arrow working. Pseudo elements aren't allowed on the `<select>` element, so need to add it on the `.ui-field` class instead. Noting this down if an `:after` element would be needed on a `.ui-field`.
+      */
+      select {
+        appearance: none;
+        text-overflow: ellipsis;
+      }
+
+      select > button {
+        visibility: hidden;
+      }
+
+      select[multiple][size="1"] {
+        align-self: auto;
+        block-size: calc(
+          4 * var(--_item-min-block-size) + 2 *
+            var(--ui-menu-padding-block, var(--ui-space-2))
+        );
+        padding-block: var(--ui-menu-padding-block, var(--ui-space-2));
+        padding-inline: var(--_padding-inline);
+      }
+
+      select:is([multiple], [size]:not([size="1"])) {
+        @supports (-webkit-touch-callout: none) {
+          align-self: center;
+          block-size: calc(1lh + var(--_field-padding-block-fit) * 2);
+          padding-block: var(--_field-padding-block-fit);
+          padding-inline: var(--_field-padding-inline) var(--_arrow-padding);
+        }
+      }
+
+      select:is([multiple], [size]:not([size="1"])) option {
+        &::after {
+          background-color: currentColor;
+          block-size: var(--ui-select-check-size, var(--_start-size));
+          content: "";
+          flex-shrink: 0;
+          inline-size: var(--ui-select-check-size, var(--_start-size));
+          margin-inline-start: auto;
+          mask: var(--_check-image) center / contain no-repeat;
+
+          @media (forced-colors: active) {
+            background-color: SelectedItemText;
+          }
+
+          @media print {
+            print-color-adjust: exact;
+          }
+        }
+
+        &:has(> .ui-icon-checked)::after {
+          display: none;
+        }
+
+        &:not(:checked)::after {
+          visibility: hidden;
+        }
+      }
+
+      select:not([multiple], [size]:not([size="1"])) :where(option, optgroup) {
+        background-color: var(--ui-surface-raised);
+        color: var(--ui-text-strong);
+      }
+
+      /* Arrow */
+      &::after {
+        align-self: center;
+        background-color: var(--ui-text-strong);
+        block-size: var(--_chevron-size);
+        content: "";
+        display: inline-block;
+        flex-shrink: 0;
+        grid-column: 1/-1;
+        grid-row: 2;
+        inline-size: var(--_chevron-size);
+        inset-inline-end: var(--_arrow-inset);
+        justify-self: end;
+        mask: var(--_chevron-image) center / contain no-repeat;
+        pointer-events: none;
+        position: relative;
+
+        @media (forced-colors: active) {
+          background-color: ButtonText;
+        }
+
+        @media print {
+          print-color-adjust: exact;
+        }
+      }
+
+      &:has(
+          > .ui-field-container > select:is([multiple], [size]:not([size="1"]))
+        )::after {
+        display: none;
+
+        @supports (-webkit-touch-callout: none) {
+          display: inline-block;
+        }
+      }
+
+      &:not(.ui-spread):has(> .ui-start-text)::after {
+        grid-row: 3;
+      }
+
+      &.ui-spread::after {
+        align-self: start;
+        grid-row: 1 / span 3;
+        margin-block-start: calc((var(--_size) - var(--_chevron-size)) / 2);
+      }
+
+      @container (inline-size < 25rem) {
+        &.ui-spread::after {
+          align-self: center;
+          grid-row: 2;
+          margin-block-start: 0;
+        }
+
+        &.ui-spread:has(> .ui-start-text)::after {
+          grid-row: 3;
+        }
+      }
+    }
+  }
+}

@@ -1,35 +1,39 @@
-<script setup lang="ts">
-import { computed, inject, useAttrs } from "vue"
-import type { SwitchInputProps } from "./types"
-import { CurrentFieldNameKey } from "../FieldGroup/types.d.vue"
+<script setup lang="ts" generic="Model extends SwitchModel | undefined">
+import { type IntrinsicElementAttributes, useModel } from "vue"
+import { type ModelEmits, useBound, useRestAttrs } from "../vue"
+import { defined } from "../attrs"
+import { classAttrs } from "../cx"
+import type {
+  SwitchInputPropsWithModel as Props,
+  SwitchModel,
+} from "./types.vue-props"
+
+const { value, ...props } = defineProps<Props<Model>>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
 })
 
-defineProps<SwitchInputProps>()
-const attrs = useAttrs()
-const modelValue = defineModel<boolean | (string | number)[] | undefined>({
-  default: undefined,
-})
-const currentFieldName = inject(CurrentFieldNameKey, undefined)
+const attrs = useRestAttrs<IntrinsicElementAttributes["input"]>()
 
-const model = computed({
-  get: () =>
-    modelValue.value ??
-    (attrs.checked !== undefined && attrs.checked !== false),
-  set: (value) => {
-    modelValue.value = value
-  },
-})
+const model = useModel(props, "modelValue")
+
+const bound = useBound()
 </script>
 
 <template>
   <input
+    v-if="bound"
     type="checkbox"
     role="switch"
-    :name="currentFieldName"
-    v-bind="$attrs"
+    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"
     v-model="model"
+  />
+  <input
+    v-else
+    type="checkbox"
+    role="switch"
+    v-bind="{ ...defined({ ...attrs, value }), ...classAttrs($attrs.class) }"
   />
 </template>

@@ -1,41 +1,92 @@
-<script setup lang="ts">
-import { inject, useId } from "vue"
-import { ToggleGroupKey } from "../ToggleGroup/types.d.vue"
-import type { Props, Slots } from "./types.d.vue"
+<script setup lang="ts" generic="Model extends ToggleButtonModel | undefined">
+import { computed, inject, useModel, watchEffect } from "vue"
+import { type ModelEmits, useBound, useInputAttrs, vChecked } from "../vue"
+import { ToggleGroupKey } from "../ToggleGroup/context.vue"
+import { isSelected } from "../ToggleGroup/selection"
+import { DEV, warnGroupedChecked } from "../dev"
+import { defined } from "../attrs"
+import { styleAttrs } from "../style"
+import type {
+  PropsWithModel as Props,
+  Slots,
+  ToggleButtonModel,
+} from "./types.vue-props"
 
-const { disabled, id, label, name, pressed, size, type, value } =
-  defineProps<Props>()
+const {
+  checked = undefined,
+  label,
+  name,
+  size,
+  type,
+  value,
+  ...props
+} = defineProps<Props<Model>>()
 defineSlots<Slots>()
+defineEmits<ModelEmits<Model>>()
 
 defineOptions({
   inheritAttrs: false,
 })
 
+const attrs = useInputAttrs()
+
+const model = useModel(props, "modelValue")
+
+const bound = useBound()
+
 const group = inject(ToggleGroupKey, undefined)
-const finalName = name || group?.name
-const finalType = type || group?.type || "checkbox"
-const inputId = id || useId()
+
+const finalName = computed(() => name || group?.groupName)
+
+const finalType = computed(() =>
+  group?.inputType === "radio" ? "radio" : (type ?? "checkbox"),
+)
+
+const grouped = computed(() => isSelected(group?.value, value))
+
+if (DEV)
+  watchEffect(() =>
+    warnGroupedChecked(
+      "ToggleButton",
+      grouped.value,
+      checked ?? model.value,
+      "ToggleGroup",
+    ),
+  )
 </script>
 
 <template>
   <label
     :class="[
       'ui-toggle-button',
-      { 'ui-disabled': disabled },
-      size && `ui-${size}`,
-      $props.class,
+      size && size !== 'medium' && `ui-${size}`,
+      $attrs.class,
     ]"
+    v-bind="styleAttrs($attrs.style)"
   >
     <input
-      :aria-pressed="finalType === 'checkbox' && pressed ? true : undefined"
-      :checked="pressed"
-      :disabled="disabled"
-      :id="inputId"
+      v-if="group?.bound"
       :name="finalName"
       :type="finalType"
-      :value="value || label"
-      v-bind="$attrs"
+      :value="value"
+      v-bind="attrs"
+      v-checked="grouped"
     />
-    <slot></slot>
+    <input
+      v-else-if="bound"
+      :name="finalName"
+      :type="finalType"
+      :value="value"
+      v-bind="attrs"
+      v-model="model"
+    />
+    <input
+      v-else
+      :name="finalName"
+      :type="finalType"
+      :value="value"
+      v-bind="{ ...defined({ checked: grouped ?? checked }), ...attrs }"
+    />{{ " " }}<slot v-if="$slots.default" />
+    <template v-else>{{ label }}</template>
   </label>
 </template>

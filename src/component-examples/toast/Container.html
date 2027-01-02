@@ -1,0 +1,44 @@
+<div class="toast-stage">
+  <button
+    class="ui-button ui-outlined"
+    type="button"
+    command="--toast"
+    commandfor="toast-container-1"
+    data-toast="Checkpoint reached"
+  >
+    Show a toast
+  </button>
+</div>
+<opui-toaster
+  id="toast-container-1"
+  role="region"
+  aria-label="Stage notifications"
+  class="ui-toaster ui-align-center toast-stage-toaster"
+>
+  <ol popover="manual"></ol>
+  <div class="ui-sr-only" role="status"></div>
+  <div class="ui-sr-only" role="alert"></div>
+</opui-toaster>
+
+<style>
+  .toast-stage {
+    anchor-name: --toast-stage;
+    background-color: var(--ui-surface-tonal);
+    border-radius: var(--ui-radius);
+    min-block-size: 16rem;
+    padding: var(--ui-space-4);
+  }
+
+  @supports (position-area: center) {
+    .toast-stage-toaster > ol {
+      max-inline-size: calc(100% - 2 * var(--_inset-inline));
+      place-self: end center;
+      position-anchor: --toast-stage;
+      position-area: center;
+    }
+  }
+</style>
+
+<script type="module">
+  import "opui-css/elements/toaster.js"
+</script>

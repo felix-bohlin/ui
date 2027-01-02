@@ -1,0 +1,975 @@
+---
+import {
+  Accordion,
+  AccordionContent,
+  AccordionSummary,
+  Button,
+  Checkbox,
+  Chip,
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  Field,
+  SelectButton,
+  ToggleButton,
+  ToggleGroup,
+} from "opui-css/astro"
+import ProgressCell from "../Review/ProgressCell.astro"
+import ProgressMap from "../Review/ProgressMap.astro"
+import "../Review/review.css"
+import CommentField from "../Todo/CommentField.astro"
+import CopyFallback from "../Todo/CopyFallback.astro"
+import InlineText from "../Todo/InlineText.astro"
+import TodoNotes from "../Todo/TodoNotes.astro"
+import { parseChecklist, stages } from "../../utils/checklist"
+import { plainText, replyOf } from "../../utils/todo"
+
+type Props = {
+  file: string
+  previews?: boolean
+  replies: string[]
+  source: string
+  storageKey: string
+}
+
+const { file, previews, replies, source, storageKey } = Astro.props
+
+const widths = [
+  { label: "Full", value: "full" },
+  { label: "Tablet", value: "tablet" },
+  { label: "Phone", value: "phone" },
+]
+
+const { intro, sections } = parseChecklist(source, replies)
+const items = sections.flatMap((section) => section.items)
+const countOf = (stage: string) =>
+  items.filter((item) => item.stage === stage).length
+const doneIn = (list: typeof items) =>
+  list.filter((item) => item.stage === "done").length
+---
+
+<div
+  class="checks review"
+  data-checklist-file={file}
+  data-checklist-storage={storageKey}
+>
+  <ProgressMap
+    class="review-map-inline"
+    complete={["done"]}
+    label="done"
+    sections={sections}
+  />
+
+  {intro.map((paragraph) => <p class="review-intro">
+    <InlineText links text={paragraph} />
+  </p>)}
+
+  <div class="review-toolbar ui-not-rich-text">
+    <Field
+      class="review-search"
+      for="checks-search"
+      hideLabel
+      label="Filter items"
+      size="small"
+    >
+      <input
+        autocomplete="off"
+        id="checks-search"
+        placeholder="Filter items"
+        type="search"
+      />
+    </Field>
+    <ToggleGroup
+      aria-label="Show items"
+      class="review-stages"
+      multiple
+      name="checks-stage"
+      overflow="scroll"
+      size="small"
+      value={stages.map((stage) => stage.value)}
+    >
+      {stages.map((stage) => <ToggleButton
+        data-stage-filter={stage.value}
+        value={stage.value}
+      >
+        <ProgressCell
+          aria-hidden="true"
+          class="review-swatch"
+          stage={stage.value}
+        />
+        {stage.label}
+        <span class="review-stage-count" data-stage-count={stage.value}
+          >{countOf(stage.value)}</span
+        >
+      </ToggleButton>)}
+    </ToggleGroup>
+    <Field
+      autoFit
+      for="checks-filter-section"
+      hideLabel
+      label="Section"
+      size="small"
+    >
+      <select id="checks-filter-section">
+        <SelectButton />
+        <option value="">All sections</option>
+        {sections.map((section) => <option value={section.id}>
+          {section.title}
+        </option>)}
+      </select>
+    </Field>
+    <Button id="checks-expand" size="small" variant="transparent"
+      >Expand all</Button
+    >
+  </div>
+
+  <p class="review-shortcuts">
+    <kbd>j</kbd>
+    <kbd>k</kbd> next and previous, <kbd>n</kbd> next open, <kbd>x</kbd> check,
+    <kbd>a</kbd> accept, <kbd>1</kbd> to <kbd>{replies.length}</kbd> quick
+    replies, <kbd>c</kbd> comment, <kbd>e</kbd>
+    open,{previews && <>{" "}<kbd>p</kbd> preview,</>} <kbd>/</kbd> filter.
+  </p>
+
+  <div class="review-empty ui-not-rich-text" id="checks-empty" hidden>
+    <p>Nothing matches the filter.</p>
+    <Button id="checks-show-all" size="small" variant="outlined"
+      >Show all</Button
+    >
+  </div>
+
+  {sections.map((section) => <section
+    class="review-section"
+    data-check-section={section.title}
+    id={section.id}
+  >
+    <h2>{section.title}</h2>
+    <div class="review-section-meta ui-not-rich-text">
+      <span
+        aria-hidden="true"
+        class="review-meter"
+        data-section-meter
+        style={`--ratio: ${doneIn(section.items) / section.items.length}`}
+      ></span>
+      <p data-section-progress>
+        {`${doneIn(section.items)} of ${section.items.length} done`}
+      </p>
+    </div>
+    <ol class="review-list ui-not-rich-text">
+      {section.items.map((item) => <li
+        class="checks-item review-item"
+        data-check-done={item.status === "x" ? "" : undefined}
+        data-check-key={item.key}
+        data-check-line={item.line}
+        data-recommended={item.recommended?.action}
+        data-check-reply={replyOf(item.notes).reply.join("\n") || undefined}
+        data-open-stage={item.openStage}
+        data-stage={item.stage}
+        id={`check-${item.key}`}
+      >
+        <div class="review-row">
+          <Checkbox class="checks-done review-control" hideLabel
+            >{plainText(item.text)}</Checkbox
+          >
+          <div class="review-heading">
+            <button
+              aria-controls={`check-${item.key}-body`}
+              aria-expanded="false"
+              class="checks-toggle review-toggle"
+              id={`check-${item.key}-toggle`}
+              type="button"
+            >
+              <InlineText text={item.text} />
+            </button>
+            <p class="review-preview">
+              {item.preview.label && <span
+                class="review-preview-label"
+                data-tone={item.preview.tone}
+                >{item.preview.label}</span
+              >}
+              <InlineText text={item.preview.text} />
+            </p>
+            <p class="review-preview review-preview-answer">
+              <span class="review-preview-label" data-tone="you">You</span>
+              <span data-answer-preview></span>
+            </p>
+          </div>
+          <div class="review-tags">
+            {item.openStage === "follow-up" && (
+              <Chip
+                class="checks-stage-tag"
+                dot
+                label="Follow-up"
+                severity="warning"
+                size="x-small"
+                variant="tonal"
+              />
+            )}
+            {item.openStage === "waiting" && (
+              <Chip
+                class="checks-stage-tag"
+                label="Waiting"
+                severity="info"
+                size="x-small"
+                variant="tonal"
+              />
+            )}
+            {item.openStage === "doing" && (
+              <Chip
+                class="checks-stage-tag"
+                dot
+                label="In progress"
+                severity="info"
+                size="x-small"
+                variant="tonal"
+              />
+            )}
+            {item.openStage === "skipped" && (
+              <Chip
+                class="checks-stage-tag"
+                label="Skipped"
+                severity="neutral"
+                size="x-small"
+                variant="tonal"
+              />
+            )}
+            <Chip
+              class="checks-changed"
+              label="Not in the file yet"
+              size="x-small"
+              variant="outlined"
+            />
+            {item.recommended && <Button
+              aria-describedby={`check-${item.key}-toggle`}
+              aria-pressed="false"
+              class="checks-accept review-control review-pressable"
+              data-accept
+              size="x-small"
+              variant="outlined"
+              >Accept</Button
+            >}
+            <svg
+              aria-hidden="true"
+              class="review-chevron"
+              height="20"
+              viewBox="0 0 24 24"
+              width="20"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6.22 8.97a.75.75 0 0 1 1.06 0L12 13.69l4.72-4.72a.75.75 0 1 1 1.06 1.06l-5.25 5.25a.75.75 0 0 1-1.06 0L6.22 10.03a.75.75 0 0 1 0-1.06"
+                fill="currentColor"
+              ></path>
+            </svg>
+          </div>
+        </div>
+        <div
+          class="review-body"
+          hidden="until-found"
+          id={`check-${item.key}-body`}
+        >
+          <div class="review-body-content">
+            {item.summary && <p class="checks-summary">
+              <InlineText links text={item.summary} />
+            </p>}
+            <TodoNotes notes={item.notes} />
+            {previews && item.pages.length > 0 && <Accordion
+              class="checks-preview"
+              variant="outlined"
+            >
+              <AccordionSummary>
+                {item.pages.length === 1
+                  ? `Preview: ${item.pages[0].label}`
+                  : `Preview (${item.pages.length} pages)`}
+              </AccordionSummary>
+              <AccordionContent>
+                <div class="checks-preview-bar">
+                  {item.pages.length > 1 && <ToggleGroup
+                    aria-label="Page"
+                    class="checks-preview-pages"
+                    name={`check-${item.key}-page`}
+                    overflow="scroll"
+                    size="x-small"
+                    value={item.pages[0].href}
+                  >
+                    {item.pages.map((page) => <ToggleButton value={page.href}
+                      >{page.label}</ToggleButton
+                    >)}
+                  </ToggleGroup>}
+                  <ToggleGroup
+                    aria-label="Preview width"
+                    class="checks-preview-widths"
+                    name={`check-${item.key}-width`}
+                    size="x-small"
+                    value="full"
+                  >
+                    {widths.map((width) => <ToggleButton value={width.value}
+                      >{width.label}</ToggleButton
+                    >)}
+                  </ToggleGroup>
+                  <a
+                    class="ui-link checks-preview-open"
+                    href={item.pages[0].href}
+                    rel="noopener"
+                    target="_blank"
+                    >Open in a new tab</a
+                  >
+                </div>
+                <div class="checks-preview-stage" data-width="full">
+                  <iframe
+                    data-src={item.pages[0].href}
+                    title={`${item.pages[0].label} preview`}
+                  ></iframe>
+                </div>
+              </AccordionContent>
+            </Accordion>}
+            {item.recommended && <p class="review-recommended">
+              <span class="review-preview-label">Recommended</span>
+              <strong>
+                {`${item.recommended.action}${item.recommended.reason ? "." : ""}`}
+              </strong>
+              {item.recommended.reason && (
+                <>
+                  {" "}
+                  <InlineText links text={item.recommended.reason} />
+                </>
+              )}
+            </p>}
+            <div class="review-reply">
+              <div
+                aria-label="Quick replies"
+                class="review-buttons"
+                role="group"
+              >
+                {replies.map((reply) => <Button
+                  aria-pressed="false"
+                  class="review-pressable"
+                  data-quick-reply={reply}
+                  size="x-small"
+                  variant="outlined"
+                  >{reply}</Button
+                >)}
+              </div>
+              <CommentField text={item.text} />
+            </div>
+          </div>
+        </div>
+      </li>)}
+    </ol>
+    <ul class="checks-new-list ui-not-rich-text" data-check-new></ul>
+    <div class="checks-add ui-not-rich-text">
+      <Button
+        class="checks-add-open"
+        data-add-open
+        size="small"
+        variant="transparent"
+      >
+        <svg
+          aria-hidden="true"
+          height="20"
+          viewBox="0 0 24 24"
+          width="20"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M12 4.5a.75.75 0 0 1 .75.75v6h6a.75.75 0 0 1 0 1.5h-6v6a.75.75 0 0 1-1.5 0v-6h-6a.75.75 0 0 1 0-1.5h6v-6A.75.75 0 0 1 12 4.5"
+            fill="currentColor"
+          ></path>
+        </svg>
+        {`Add an item to ${section.title}`}
+      </Button>
+      <form class="checks-add-form" data-check-add hidden>
+        <Field
+          class="checks-add-field"
+          for={`${section.id}-new-item`}
+          hideLabel
+          label={`New item in ${section.title}`}
+          size="small"
+        >
+          <input
+            autocomplete="off"
+            id={`${section.id}-new-item`}
+            name="item"
+            placeholder="What's missing?"
+          />
+        </Field>
+        <Button size="small" type="submit" variant="filled">Add</Button>
+        <Button data-add-cancel size="small" variant="transparent"
+          >Cancel</Button
+        >
+      </form>
+    </div>
+  </section>)}
+
+  <template id="checks-new-template">
+    <li class="checks-new">
+      <Chip
+        class="checks-new-label"
+        label="New"
+        severity="success"
+        size="x-small"
+        variant="tonal"
+      />
+      <span class="checks-new-text"></span>
+      <Button class="checks-new-remove" size="x-small" variant="transparent"
+        >Remove</Button
+      >
+    </li>
+  </template>
+
+  <div class="review-dock ui-not-rich-text">
+    <p class="review-pending" id="checks-progress">
+      <strong data-pending-count>No changes yet</strong>
+      <span data-pending-detail
+        >Check, reply or add items, then copy them for an agent.</span
+      >
+    </p>
+    <p class="review-status" id="checks-status" role="status"></p>
+    <div class="review-dock-actions">
+      <Button
+        aria-label="Next open"
+        id="checks-next"
+        size="small"
+        variant="transparent"
+        >Next<span class="review-wide-only"> open</span></Button
+      >
+      <Button
+        command="show-modal"
+        commandfor="checks-review"
+        id="checks-review-open"
+        size="small"
+        variant="outlined"
+        >Review</Button
+      >
+      <Button id="checks-copy" size="small" variant="filled"
+        >Copy for an agent</Button
+      >
+    </div>
+  </div>
+
+  <Drawer id="checks-review" side="inline-end">
+    <DrawerHeader>
+      <DrawerTitle>Review changes</DrawerTitle>
+    </DrawerHeader>
+    <DrawerContent>
+      <div class="review-drawer-content">
+        <p>
+          Paste this to an agent, which writes it into <code>{file}</code>.
+          Until then, everything is saved in this browser.
+        </p>
+        <Checkbox checked id="checks-only-answered">
+          Only what I changed, added or commented on
+        </Checkbox>
+        <pre
+          class="review-copy-text ui-code-block"
+          id="checks-review-text"
+        ></pre>
+        <p class="review-status" id="checks-review-status" role="status"></p>
+        <div class="review-start-over">
+          <p>Start over</p>
+          <div class="review-buttons">
+            <Button id="checks-clear-comments" size="small" variant="outlined"
+              >Clear comments</Button
+            >
+            <Button id="checks-clear-new" size="small" variant="outlined"
+              >Clear new items</Button
+            >
+            <Button
+              color="critical"
+              id="checks-reset"
+              size="small"
+              variant="outlined"
+              >Reset checks</Button
+            >
+          </div>
+        </div>
+      </div>
+    </DrawerContent>
+    <DrawerFooter>
+      <Button command="close" commandfor="checks-review">Close</Button>
+      <Button id="checks-copy-review" variant="filled">Copy</Button>
+    </DrawerFooter>
+  </Drawer>
+
+  <CopyFallback label="Changes and comments" />
+</div>
+
+<script>
+  import { plural, reviewList } from "../Review/review"
+  import { trackComments } from "../Todo/comments"
+  import { readStored as read, writeStored as write } from "../../utils/storage"
+  import { slugify } from "../../utils/todo"
+
+  const root = document.querySelector<HTMLElement>("[data-checklist-file]")!
+  const file = root.dataset.checklistFile!
+  const prefix = root.dataset.checklistStorage!
+  const addedKey = `${prefix}-added`
+  const commentsKey = `${prefix}-comments`
+  const doneKey = `${prefix}-done`
+
+  const items = [...root.querySelectorAll<HTMLElement>(".checks-item")]
+  const keyOf = (item: HTMLElement) => item.dataset.checkKey!
+  const lineOf = (item: HTMLElement) => item.dataset.checkLine!
+  const titleOf = (section: HTMLElement) => section.dataset.checkSection!
+  const doneInFile = (item: HTMLElement) => "checkDone" in item.dataset
+  const doneOf = (item: HTMLElement) =>
+    item.querySelector<HTMLInputElement>(".checks-done input")!
+  const fieldOf = (item: HTMLElement) => item.querySelector("textarea")!
+  const changed = (item: HTMLElement) =>
+    doneOf(item).checked !== doneInFile(item)
+
+  const template = root.querySelector<HTMLTemplateElement>(
+    "#checks-new-template",
+  )!
+  const notSaved =
+    "Changes can't be saved in this browser. Copy them before leaving the page."
+
+  const added = read<Record<string, string[]>>(addedKey, {})
+  const commentOf = (item: HTMLElement) => fieldOf(item).value.trim()
+
+  const savedDone = read<Record<string, boolean> | string[]>(doneKey, {})
+  const overrides = Array.isArray(savedDone)
+    ? Object.fromEntries(savedDone.map((key) => [key, true]))
+    : savedDone
+
+  for (const item of items)
+    doneOf(item).checked = overrides[keyOf(item)] ?? doneInFile(item)
+
+  const savedComments = read<Record<string, string>>(commentsKey, {})
+  for (const item of items) {
+    const reply = item.dataset.checkReply
+    if (reply && savedComments[keyOf(item)]?.trim() === reply) {
+      delete savedComments[keyOf(item)]
+    }
+  }
+  write(commentsKey, savedComments)
+
+  const comments = trackComments({
+    items,
+    keyOf,
+    onError: () => list.say(notSaved),
+    storageKey: commentsKey,
+  })
+
+  const quickReply = (item: HTMLElement, reply: string) => {
+    const field = fieldOf(item)
+    const current = field.value.trim()
+    const quick = [
+      ...item.querySelectorAll<HTMLElement>("[data-quick-reply]"),
+    ].map((button) => button.dataset.quickReply!)
+    field.value =
+      !current || quick.includes(current)
+        ? current === reply
+          ? ""
+          : reply
+        : `${current}\n${reply}`
+    field.dispatchEvent(new Event("input", { bubbles: true }))
+    comments.saveAll()
+  }
+
+  const reply = (item: HTMLElement, text: string) => {
+    quickReply(item, text)
+    list.say(
+      `${fieldOf(item).value ? "Replied to" : "Removed the reply to"} ${item.querySelector(".review-toggle")!.textContent!.trim()}.`,
+    )
+  }
+
+  const hiddenBefore = () => {
+    const shown = read<string[] | undefined>(`${prefix}-stages`, undefined)
+    if (shown)
+      return ["doing", "done", "skipped", "todo"].filter(
+        (stage) => !shown.includes(stage),
+      )
+    return read(`${prefix}-hide-done`, false) ? ["done"] : []
+  }
+
+  const list = reviewList({
+    accept: quickReply,
+    answerOf: (item) => ({
+      changed: changed(item),
+      preview: commentOf(item),
+      reply: commentOf(item),
+      stage: doneOf(item).checked ? "done" : item.dataset.openStage!,
+    }),
+    items,
+    keyOf,
+    needsAnswer: (item) =>
+      !doneOf(item).checked &&
+      !commentOf(item) &&
+      ["doing", "follow-up", "todo"].includes(item.dataset.openStage!),
+    nothingLeft: "No open items.",
+    nothingYet: "Nothing changed, added or commented on yet.",
+    noun: "change",
+    onKey: (key, item) => {
+      const quick = /^[1-9]$/.test(key)
+        ? item.querySelectorAll<HTMLElement>("[data-quick-reply]")[
+            Number(key) - 1
+          ]
+        : undefined
+      const preview = item.querySelector<HTMLDetailsElement>(".checks-preview")
+      if (key === "x") {
+        doneOf(item).click()
+        return true
+      }
+      if (key === "c") {
+        list.open(item)
+        fieldOf(item).focus()
+        return true
+      }
+      if (quick) {
+        list.open(item)
+        reply(item, quick.dataset.quickReply!)
+        return true
+      }
+      if (key === "p" && preview) {
+        list.open(item)
+        preview.open = !preview.open
+        return true
+      }
+      return false
+    },
+    pending: () => {
+      const checks = items.filter(changed).length
+      const comments = items.filter(commentOf).length
+      const newItems = Object.values(added).flat().length
+      return {
+        parts: [
+          [checks, "check"],
+          [comments, "comment"],
+          [newItems, "new item"],
+        ],
+        title: `${plural(checks + comments + newItems, "change")} not in the file yet`,
+      }
+    },
+    prefix: "checks",
+    remember: { fallback: hiddenBefore(), key: `${prefix}-hidden-stages` },
+    root,
+    searchIn: ".checks-summary, .todo-notes, .review-recommended",
+    textOf: (onlyAnswered) => {
+      comments.saveAll()
+      const blocks: string[] = []
+      let count = 0
+
+      for (const section of list.sections) {
+        const lines = list.itemsOf(section).flatMap((item) => {
+          const comment = commentOf(item)
+          if (!comment && !changed(item) && onlyAnswered) return []
+          if (comment || changed(item)) count++
+          const line = lineOf(item).replace(
+            /^- \[.?\]/,
+            doneOf(item).checked ? "- [x]" : "- [ ]",
+          )
+          return [
+            line,
+            ...(comment
+              ? comment.split("\n").map((text) => `  > ${text}`.trimEnd())
+              : []),
+          ]
+        })
+        const newItems = (added[titleOf(section)] ?? []).flatMap((text) => {
+          count++
+          return [`- [ ] ${text}`, "  > New item"]
+        })
+        if (lines.length || newItems.length) {
+          blocks.push(`## ${titleOf(section)}`, "", ...lines, ...newItems, "")
+        }
+      }
+
+      return {
+        count,
+        text: [`${file} with my comments`, "", ...blocks].join("\n").trim(),
+      }
+    },
+  })
+
+  const saveDone = () => {
+    const overrides = Object.fromEntries(
+      items.filter(changed).map((item) => [keyOf(item), doneOf(item).checked]),
+    )
+    if (!write(doneKey, overrides)) list.say(notSaved)
+    list.render()
+  }
+
+  for (const item of items) {
+    doneOf(item).addEventListener("change", saveDone)
+    fieldOf(item).addEventListener("input", list.render)
+    for (const button of item.querySelectorAll<HTMLElement>(
+      "[data-quick-reply]",
+    )) {
+      button.addEventListener("click", () =>
+        reply(item, button.dataset.quickReply!),
+      )
+    }
+  }
+
+  for (const section of list.sections) {
+    const keys = new Set(list.itemsOf(section).map(keyOf))
+    const kept = (added[titleOf(section)] ?? []).filter(
+      (text) => !keys.has(slugify(text)),
+    )
+    if (kept.length) added[titleOf(section)] = kept
+    else delete added[titleOf(section)]
+  }
+
+  const saveAdded = () => {
+    if (!write(addedKey, added)) list.say(notSaved)
+    list.render()
+  }
+
+  const renderAdded = (section: HTMLElement) => {
+    const texts = added[titleOf(section)] ?? []
+    section.querySelector("[data-check-new]")!.replaceChildren(
+      ...texts.map((text, index) => {
+        const row = template.content.firstElementChild!.cloneNode(
+          true,
+        ) as HTMLElement
+        row.querySelector(".checks-new-text")!.textContent = text
+        const remove = row.querySelector("button")!
+        remove.setAttribute("aria-label", `Remove ${text}`)
+        remove.addEventListener("click", () => {
+          texts.splice(index, 1)
+          if (!texts.length) delete added[titleOf(section)]
+          saveAdded()
+          renderAdded(section)
+          list.say(`Removed ${text}.`)
+        })
+        return row
+      }),
+    )
+  }
+
+  for (const section of list.sections) {
+    renderAdded(section)
+    const form = section.querySelector<HTMLFormElement>("[data-check-add]")!
+    const open = section.querySelector<HTMLButtonElement>("[data-add-open]")!
+    const field = form.querySelector("input")!
+    const close = () => {
+      form.hidden = true
+      open.hidden = false
+      field.value = ""
+      open.focus()
+    }
+    open.addEventListener("click", () => {
+      open.hidden = true
+      form.hidden = false
+      field.focus()
+    })
+    form
+      .querySelector("[data-add-cancel]")!
+      .addEventListener("click", () => close())
+    field.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        close()
+      }
+    })
+    form.addEventListener("submit", (event) => {
+      event.preventDefault()
+      const text = field.value.trim().replace(/\s+/g, " ")
+      if (!text) return
+      added[titleOf(section)] = [...(added[titleOf(section)] ?? []), text]
+      saveAdded()
+      renderAdded(section)
+      field.value = ""
+      list.say(`Added ${text} to ${titleOf(section)}.`)
+    })
+  }
+  saveAdded()
+
+  list.resetButton("clear-comments", {
+    ask: "Clear all comments?",
+    done: "Comments cleared.",
+    reset: comments.clear,
+  })
+
+  list.resetButton("clear-new", {
+    ask: "Clear all new items?",
+    done: "New items cleared.",
+    reset: () => {
+      for (const key of Object.keys(added)) delete added[key]
+      saveAdded()
+      list.sections.forEach(renderAdded)
+    },
+  })
+
+  list.resetButton("reset", {
+    ask: "Reset every check to the file?",
+    done: "Checks reset to the file.",
+    reset: () => {
+      for (const item of items) doneOf(item).checked = doneInFile(item)
+      saveDone()
+    },
+  })
+
+  for (const preview of root.querySelectorAll<HTMLDetailsElement>(
+    ".checks-preview",
+  )) {
+    const frame = preview.querySelector("iframe")!
+    const link = preview.querySelector<HTMLAnchorElement>(
+      ".checks-preview-open",
+    )!
+    const stage = preview.querySelector<HTMLElement>(".checks-preview-stage")!
+    let fragment = ""
+    const show = (href: string) => {
+      const [path, hash = ""] = href.split("#")
+      fragment = decodeURIComponent(hash)
+      frame.src = path!
+    }
+    frame.addEventListener("load", () => {
+      const view = frame.contentWindow
+      const target = fragment && view?.document.getElementById(fragment)
+      if (!view || !target) return
+      view.scrollTo({
+        behavior: "instant",
+        top:
+          target.getBoundingClientRect().top +
+          view.scrollY -
+          Number.parseFloat(view.getComputedStyle(target).scrollMarginTop),
+      })
+    })
+    preview.addEventListener("toggle", () => {
+      if (preview.open && !frame.getAttribute("src")) show(frame.dataset.src!)
+    })
+    for (const input of preview.querySelectorAll<HTMLInputElement>(
+      ".checks-preview-pages input",
+    )) {
+      input.addEventListener("change", () => {
+        frame.dataset.src = input.value
+        show(input.value)
+        frame.title = `${input.closest("label")!.textContent!.trim()} preview`
+        link.href = input.value
+      })
+    }
+    for (const input of preview.querySelectorAll<HTMLInputElement>(
+      ".checks-preview-widths input",
+    )) {
+      input.addEventListener("change", () => {
+        stage.dataset.width = input.value
+      })
+    }
+  }
+</script>
+
+<style>
+  .checks-preview-bar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2) var(--size-3);
+    margin-block-end: var(--size-3);
+  }
+
+  .checks-preview-open {
+    font-size: var(--ui-font-size-small);
+    margin-inline-start: auto;
+  }
+
+  .checks-preview-stage {
+    background: repeating-linear-gradient(
+      -45deg,
+      oklch(from var(--ui-text) l c h / 6%) 0 6px,
+      transparent 6px 12px
+    );
+    border-radius: var(--ui-radius);
+    display: grid;
+    justify-items: center;
+
+    iframe {
+      background-color: var(--ui-surface);
+      block-size: min(75dvb, 760px);
+      border: var(--ui-border-width) solid var(--ui-border-color);
+      border-radius: var(--ui-radius);
+      inline-size: 100%;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: inline-size var(--ui-duration) var(--ui-ease);
+      }
+    }
+
+    &[data-width="phone"] iframe {
+      inline-size: min(100%, 390px);
+    }
+
+    &[data-width="tablet"] iframe {
+      inline-size: min(100%, 768px);
+    }
+  }
+
+  .checks-item {
+    &[data-stage="done"] .review-toggle {
+      color: var(--ui-text);
+      font-weight: var(--ui-font-weight-body);
+    }
+
+    & :global(.checks-changed) {
+      display: none;
+    }
+
+    &[data-changed] :global(.checks-changed) {
+      display: inline-flex;
+    }
+
+    &[data-stage="done"] :global(:is(.checks-accept, .checks-stage-tag)) {
+      display: none;
+    }
+  }
+
+  .checks-summary {
+    color: var(--ui-text-strong);
+    margin: 0;
+  }
+
+  .checks-new-list {
+    display: grid;
+    gap: var(--size-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .checks-new {
+    align-items: center;
+    background-color: oklch(from var(--ui-success) l c h / 8%);
+    border: var(--ui-border-width) dashed
+      oklch(from var(--ui-success) l c h / 50%);
+    border-radius: var(--ui-radius);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    padding: var(--size-2) var(--size-3);
+  }
+
+  .checks-new-text {
+    flex: 1;
+  }
+
+  .checks-add {
+    & :global(.checks-add-open) {
+      color: var(--ui-text);
+    }
+
+    & :global(.checks-add-open[hidden]) {
+      display: none;
+    }
+  }
+
+  .checks-add-form {
+    align-items: center;
+    display: flex;
+    gap: var(--size-2);
+
+    &[hidden] {
+      display: none;
+    }
+
+    & :global(.checks-add-field) {
+      flex: 1;
+    }
+  }
+</style>

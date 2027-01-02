@@ -1,0 +1,23 @@
+<!doctype html>
+<style>
+  body { margin: 20px }
+  table { border: 6px solid red; border-collapse: separate; inline-size: 200px }
+  .clip { overflow: clip }
+  table:active-view-transition tr { view-transition-name: match-element }
+  ::view-transition-group(*) { animation-duration: 3s }
+</style>
+<p>Both tables keep a red border. Click Sort: during the 3s transition, the table with <code>overflow: clip</code> loses its border.</p>
+<table class="clip"><tbody><tr><td>One</td></tr><tr><td>Two</td></tr><tr><td>Three</td></tr></tbody></table>
+<br />
+<table><tbody><tr><td>One</td></tr><tr><td>Two</td></tr><tr><td>Three</td></tr></tbody></table>
+<button id="sort">Sort</button>
+<script>
+  document.getElementById("sort").addEventListener("click", () => {
+    for (const table of document.querySelectorAll("table")) {
+      table.startViewTransition(() => {
+        const body = table.tBodies[0]
+        body.append(body.rows[0])
+      })
+    }
+  })
+</script>

@@ -1,0 +1,148 @@
+---
+import { EXAMPLE_THEMES } from "../../utils/example-themes"
+import { inlineTokens } from "../../utils/theme-art"
+import { artDefaults } from "../../utils/theme-art-defaults"
+import ThemeArt from "./ThemeArt.astro"
+
+const defaults = artDefaults()
+const presets = [
+  {
+    label: "Default",
+    style: inlineTokens(defaults, { preset: null, tokens: {} }),
+    value: "",
+  },
+  ...EXAMPLE_THEMES.map((theme) => ({
+    label: theme.label,
+    style: inlineTokens(defaults, { preset: theme.name, tokens: {} }),
+    value: theme.name,
+  })),
+]
+---
+
+<fieldset class="preset-cards" data-presets>
+  <legend class="preset-cards-legend">Start from</legend>
+  <div class="builder-scroll-fade builder-shelf">
+    {presets.map((preset) => <label class="preset-card">
+      <input
+        class="preset-card-input"
+        name="builder-preset"
+        type="radio"
+        value={preset.value}
+      />
+      <ThemeArt style={preset.style} />
+      <span class="preset-card-name">
+        {preset.label}
+        <span class="preset-card-changes" data-preset-changes hidden />
+      </span>
+    </label>)}
+  </div>
+</fieldset>
+
+<style is:global>
+  .builder-shelf {
+    display: grid;
+    gap: var(--size-3);
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+
+    @media (width < 900px) {
+      gap: 0.75rem;
+      grid-auto-columns: 28.5%;
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      margin-inline: calc(-1 * var(--size-4));
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      padding: 4px var(--size-4);
+      scroll-padding-inline: var(--size-4);
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+
+    @media (width < 380px) {
+      grid-auto-columns: 38%;
+    }
+
+    @media (480px <= width < 900px) {
+      grid-auto-columns: 7rem;
+    }
+  }
+</style>
+
+<style>
+  .preset-cards {
+    border: 0;
+    margin: 0;
+    min-inline-size: 0;
+    padding: 0;
+  }
+
+  .preset-cards-legend {
+    color: var(--ui-text-strong);
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-label);
+    margin-block-end: var(--size-2);
+    padding: 0;
+  }
+
+  .preset-card {
+    border-radius: var(--radius-3);
+    cursor: pointer;
+    display: grid;
+    gap: var(--size-1);
+    min-inline-size: 0;
+    position: relative;
+    scroll-snap-align: start;
+
+    :global(.theme-art) {
+      border-radius: var(--radius-3);
+    }
+
+    &:has(:checked) :global(.theme-art) {
+      box-shadow:
+        0 0 0 2px var(--ui-surface-raised),
+        0 0 0 4px var(--ui-primary);
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--ui-focus-ring-width) var(--ui-focus-ring-style)
+        var(--ui-focus-ring-color);
+      outline-offset: 6px;
+    }
+  }
+
+  .preset-card-input {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .preset-card-name {
+    color: var(--ui-text-strong);
+    display: grid;
+    font-size: var(--ui-font-size-small);
+    font-weight: var(--ui-font-weight-emphasis);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .preset-card-changes {
+    background-color: var(--ui-surface-inverse);
+    border-radius: var(--ui-radius-round);
+    color: var(--ui-on-inverse);
+    font-size: 0.6875rem;
+    font-weight: var(--ui-font-weight-label);
+    inset-block-start: var(--size-2);
+    inset-inline-end: var(--size-2);
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+    position: absolute;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,9 @@
+---
+import type { DescriptionListTermProps as Props } from "./types.astro"
+
+const { ...rest } = Astro.props
+---
+
+<dt {...rest}>
+  <slot />
+</dt>

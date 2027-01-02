@@ -1,0 +1,16 @@
+{% from "opui/index.njk" import Callout, CalloutContent, CalloutIcon %}
+
+{% call Callout({ severity: "critical", variant: "filled" }) %}
+  {{ CalloutIcon() }}
+  {% call CalloutContent() %}
+    <h3>Payment failed</h3>
+    <p>Update your card by Friday to keep Bassbook Gold.</p>
+  {% endcall %}
+{% endcall %}
+{% call Callout({ severity: "success", variant: "filled" }) %}
+  {{ CalloutIcon() }}
+  {% call CalloutContent() %}Woohoo, your pedalboard changes were saved.{% endcall %}
+{% endcall %}
+{% call Callout({ color: "accent", variant: "filled" }) %}
+  {% call CalloutContent() %}Funk night starts Friday at 8 pm.{% endcall %}
+{% endcall %}

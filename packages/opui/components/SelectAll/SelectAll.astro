@@ -1,0 +1,13 @@
+---
+import type { Props } from "./types.astro"
+
+const { class: className, ...rest } = Astro.props
+---
+
+<opui-select-all class:list={["ui-select-all", className]} {...rest}>
+  <slot />
+</opui-select-all>
+
+<script>
+  import "../../elements/select-all.js"
+</script>

@@ -1,19 +1,25 @@
 export type Props = {
-  name?: string
+  name?: string | undefined
+  orientation?: "horizontal" | "vertical" | undefined
+  overflow?: "scroll" | "wrap" | undefined
+  stretch?: boolean | undefined
+  variant?: "filled" | "line" | "outlined" | "tonal" | undefined
 }
 
 export type TabsItemProps = {
-  name?: string
-  open?: boolean
-  panelId?: string
-  tabId?: string
+  checked?: boolean | undefined
+  name?: string | undefined
 }
 
-export type TabsTabProps = {
-  tabId?: string
-}
+export type TabsPanelProps = {}
 
-export type TabsPanelProps = {
-  panelId?: string
-  tabId?: string
+export type TabsLabelProps = {}
+
+export type Context = {
+  bound?: boolean | undefined
+  change?: ((input: HTMLInputElement) => void) | undefined
+  defaultValue?: string | undefined
+  groupName?: string | undefined
+  tabId?: string | undefined
+  value?: string | undefined
 }

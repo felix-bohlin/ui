@@ -1,0 +1,198 @@
+<style>
+  .example-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-3);
+  }
+
+  .scope {
+    display: grid;
+    gap: var(--size-3);
+    padding: var(--size-4);
+  }
+</style>
+
+<section class="stress" data-example="Default">
+  <h2>Default</h2>
+  <div class="example-row">
+    <button class="ui-button ui-primary ui-filled">Primary</button>
+    <button class="ui-button ui-critical ui-filled">Critical</button>
+    <span class="ui-badge">3</span>
+  </div>
+  <div class="ui-card ui-elevated">
+    <div class="ui-content">Elevated card</div>
+  </div>
+</section>
+
+<section class="stress" data-example="DarkSubtree">
+  <h2>Dark subtree</h2>
+  <section class="ui-dark scope">
+    <div class="example-row">
+      <button class="ui-button ui-primary ui-filled">Primary</button>
+      <button class="ui-button ui-critical ui-filled">Critical</button>
+      <span class="ui-badge">3</span>
+    </div>
+    <div class="ui-card ui-elevated">
+      <div class="ui-content">Elevated card</div>
+    </div>
+  </section>
+</section>
+
+<section class="stress" data-example="LightSubtree">
+  <h2>Light subtree</h2>
+  <section class="ui-light scope">
+    <div class="example-row">
+      <button class="ui-button ui-primary ui-filled">Primary</button>
+      <button class="ui-button ui-critical ui-filled">Critical</button>
+      <span class="ui-badge">3</span>
+    </div>
+    <div class="ui-card ui-elevated">
+      <div class="ui-content">Elevated card</div>
+    </div>
+  </section>
+</section>
+
+<section class="stress" data-example="Palette">
+  <h2>Palette</h2>
+  <section class="ui-scope scope" style="--ui-palette-hue: 120">
+    <div class="example-row">
+      <button class="ui-button ui-primary ui-filled">Primary</button>
+      <button class="ui-button ui-critical ui-filled">Critical</button>
+      <span class="ui-badge">3</span>
+    </div>
+    <div class="ui-card ui-outlined">
+      <div class="ui-content">Outlined card</div>
+    </div>
+  </section>
+</section>
+
+<section class="stress" data-example="MotionOff">
+  <h2>Motion off</h2>
+  <section class="ui-motion-off scope">
+    <button class="ui-button ui-primary ui-filled">Primary</button>
+  </section>
+</section>
+
+<section class="stress" data-example="ControlDisabledFade">
+  <h2>Disabled controls that fade</h2>
+  <div class="scope" style="--ui-control-disabled: fade">
+    <div class="example-row">
+      <button class="ui-button" type="button" disabled>Text</button>
+      <button class="ui-button ui-outlined" type="button" disabled>
+        Outlined
+      </button>
+      <button class="ui-button ui-tonal" type="button" disabled>Tonal</button>
+      <button class="ui-button ui-filled" type="button" disabled>Filled</button>
+      <button
+        class="ui-button ui-primary ui-outlined"
+        type="button"
+        aria-disabled="true"
+      >
+        Primary
+      </button>
+    </div>
+    <div class="example-row">
+      <div
+        role="group"
+        aria-label="Text alignment"
+        class="ui-control-group ui-outlined"
+      >
+        <button class="ui-button" type="button">Left</button
+        ><button class="ui-button" type="button" disabled>Center</button
+        ><button class="ui-button" type="button" aria-disabled="true">
+          Right
+        </button>
+      </div>
+      <label class="ui-toggle-button"
+        ><input type="checkbox" disabled />Bold</label
+      ><label class="ui-toggle-button"
+        ><input type="checkbox" checked disabled />Italic</label
+      >
+      <button class="ui-chip" type="button" disabled>
+        <span class="ui-text">Archived</span></button
+      ><button class="ui-chip ui-outlined" type="button" disabled>
+        <span class="ui-text">Drafts</span>
+      </button>
+    </div>
+    <div class="ui-field">
+      <label class="ui-label" for="theming-disabled-range">Volume</label>
+      <span class="ui-field-container">
+        <input disabled id="theming-disabled-range" type="range" />
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="stress" data-example="ButtonHoverNone">
+  <h2>Buttons that keep their fill</h2>
+  <div
+    class="scope"
+    style="
+      --ui-button-active-shadow: none;
+      --ui-button-active-translate: 4px 4px;
+      --ui-button-hover: none;
+    "
+  >
+    <div class="example-row">
+      <button class="ui-button" type="button">Text</button>
+      <button class="ui-button ui-outlined" type="button">Outlined</button>
+      <button class="ui-button ui-tonal" type="button">Tonal</button>
+      <button class="ui-button ui-filled" type="button">Filled</button>
+      <button class="ui-button ui-primary ui-filled" type="button">
+        Primary
+      </button>
+      <button class="ui-button ui-critical ui-tonal" type="button">
+        Critical
+      </button>
+    </div>
+    <div
+      role="group"
+      aria-label="Text alignment"
+      class="ui-control-group ui-filled"
+    >
+      <button class="ui-button" type="button">Left</button
+      ><button class="ui-button" type="button">Center</button
+      ><button class="ui-button" type="button">Right</button>
+    </div>
+  </div>
+</section>
+
+<section class="stress" data-example="ChoiceCheckedIcon">
+  <h2>Checkboxes with the check icon</h2>
+  <div class="scope" style="--ui-choice-checked: icon">
+    <div class="example-row">
+      <label class="ui-checkbox ui-small"
+        ><input type="checkbox" checked /><span class="ui-label"
+          >Email</span
+        ></label
+      ><label class="ui-checkbox"
+        ><input type="checkbox" checked /><span class="ui-label"
+          >Push</span
+        ></label
+      ><label class="ui-checkbox ui-large"
+        ><input type="checkbox" checked /><span class="ui-label"
+          >SMS</span
+        ></label
+      ><label class="ui-checkbox"
+        ><input type="checkbox" data-indeterminate /><span class="ui-label"
+          >All channels</span
+        ></label
+      ><label class="ui-checkbox"
+        ><input type="checkbox" checked disabled /><span class="ui-label"
+          >Calls</span
+        ></label
+      ><label class="ui-checkbox"
+        ><input type="checkbox" checked aria-invalid="true" /><span
+          class="ui-label"
+          >Fax</span
+        ></label
+      >
+    </div>
+    <label class="ui-checkbox ui-card"
+      ><input type="checkbox" checked /><span class="ui-label"
+        >Weekly digest</span
+      ></label
+    >
+  </div>
+</section>

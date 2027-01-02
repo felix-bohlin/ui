@@ -1,0 +1,12 @@
+{% macro DrawerFooter(props = {}) %}
+  {%- set props = props | opuiProps("DrawerFooter") -%}
+  {%- set rest = props | opuiRest("DrawerFooter") -%}
+  <div
+    class="ui-footer
+      {%- if props.align and props.align != 'end' %} ui-align-{{ props.align }}{% endif %}
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}
+{% set DrawerFooter = opui.macro("DrawerFooter", DrawerFooter) %}

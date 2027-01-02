@@ -1,10 +1,6 @@
 export type Props = {
-  label?: string
-  pressed?: boolean
-  size?: "small" | "x-small"
-  type?: "checkbox" | "radio"
-}
-
-export type Slots<S> = {
-  children?: S
+  checked?: boolean | undefined
+  label?: string | undefined
+  size?: "x-small" | "small" | "medium" | "large" | undefined
+  type?: "checkbox" | "radio" | undefined
 }

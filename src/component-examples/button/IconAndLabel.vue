@@ -5,8 +5,10 @@ import { Button } from "opui-css/vue"
 <template>
   <div class="example-row">
     <Button>
-      Text
+      <span class="ui-text">Text</span>
       <svg
+        data-icon="add"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         width="24"
         height="24"
@@ -15,12 +17,14 @@ import { Button } from "opui-css/vue"
         <path
           fill="currentColor"
           d="M11.75 3a.75.75 0 0 1 .743.648l.007.102l.001 7.25h7.253a.75.75 0 0 1 .102 1.493l-.102.007h-7.253l.002 7.25a.75.75 0 0 1-1.493.101l-.007-.102l-.002-7.249H3.752a.75.75 0 0 1-.102-1.493L3.752 11h7.25L11 3.75a.75.75 0 0 1 .75-.75"
-        ></path>
+        />
       </svg>
     </Button>
     <Button variant="outlined">
-      Outlined
+      <span class="ui-text">Outlined</span>
       <svg
+        data-icon="add"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         width="24"
         height="24"
@@ -29,12 +33,14 @@ import { Button } from "opui-css/vue"
         <path
           fill="currentColor"
           d="M11.75 3a.75.75 0 0 1 .743.648l.007.102l.001 7.25h7.253a.75.75 0 0 1 .102 1.493l-.102.007h-7.253l.002 7.25a.75.75 0 0 1-1.493.101l-.007-.102l-.002-7.249H3.752a.75.75 0 0 1-.102-1.493L3.752 11h7.25L11 3.75a.75.75 0 0 1 .75-.75"
-        ></path>
+        />
       </svg>
     </Button>
     <Button variant="tonal">
-      Tonal
+      <span class="ui-text">Tonal</span>
       <svg
+        data-icon="add"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         width="24"
         height="24"
@@ -43,12 +49,14 @@ import { Button } from "opui-css/vue"
         <path
           fill="currentColor"
           d="M11.75 3a.75.75 0 0 1 .743.648l.007.102l.001 7.25h7.253a.75.75 0 0 1 .102 1.493l-.102.007h-7.253l.002 7.25a.75.75 0 0 1-1.493.101l-.007-.102l-.002-7.249H3.752a.75.75 0 0 1-.102-1.493L3.752 11h7.25L11 3.75a.75.75 0 0 1 .75-.75"
-        ></path>
+        />
       </svg>
     </Button>
     <Button variant="filled">
-      Filled
+      <span class="ui-text">Filled</span>
       <svg
+        data-icon="add"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         width="24"
         height="24"
@@ -57,7 +65,7 @@ import { Button } from "opui-css/vue"
         <path
           fill="currentColor"
           d="M11.75 3a.75.75 0 0 1 .743.648l.007.102l.001 7.25h7.253a.75.75 0 0 1 .102 1.493l-.102.007h-7.253l.002 7.25a.75.75 0 0 1-1.493.101l-.007-.102l-.002-7.249H3.752a.75.75 0 0 1-.102-1.493L3.752 11h7.25L11 3.75a.75.75 0 0 1 .75-.75"
-        ></path>
+        />
       </svg>
     </Button>
   </div>
@@ -65,6 +73,8 @@ import { Button } from "opui-css/vue"
   <div class="example-row">
     <Button>
       <svg
+        data-icon="add"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         width="24"
         height="24"
@@ -73,12 +83,14 @@ import { Button } from "opui-css/vue"
         <path
           fill="currentColor"
           d="M11.75 3a.75.75 0 0 1 .743.648l.007.102l.001 7.25h7.253a.75.75 0 0 1 .102 1.493l-.102.007h-7.253l.002 7.25a.75.75 0 0 1-1.493.101l-.007-.102l-.002-7.249H3.752a.75.75 0 0 1-.102-1.493L3.752 11h7.25L11 3.75a.75.75 0 0 1 .75-.75"
-        ></path>
+        />
       </svg>
-      Text
+      <span class="ui-text">Text</span>
     </Button>
     <Button variant="outlined">
       <svg
+        data-icon="add"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         width="24"
         height="24"
@@ -87,12 +99,14 @@ import { Button } from "opui-css/vue"
         <path
           fill="currentColor"
           d="M11.75 3a.75.75 0 0 1 .743.648l.007.102l.001 7.25h7.253a.75.75 0 0 1 .102 1.493l-.102.007h-7.253l.002 7.25a.75.75 0 0 1-1.493.101l-.007-.102l-.002-7.249H3.752a.75.75 0 0 1-.102-1.493L3.752 11h7.25L11 3.75a.75.75 0 0 1 .75-.75"
-        ></path>
+        />
       </svg>
-      Outlined
+      <span class="ui-text">Outlined</span>
     </Button>
     <Button variant="tonal">
       <svg
+        data-icon="add"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         width="24"
         height="24"
@@ -101,12 +115,14 @@ import { Button } from "opui-css/vue"
         <path
           fill="currentColor"
           d="M11.75 3a.75.75 0 0 1 .743.648l.007.102l.001 7.25h7.253a.75.75 0 0 1 .102 1.493l-.102.007h-7.253l.002 7.25a.75.75 0 0 1-1.493.101l-.007-.102l-.002-7.249H3.752a.75.75 0 0 1-.102-1.493L3.752 11h7.25L11 3.75a.75.75 0 0 1 .75-.75"
-        ></path>
+        />
       </svg>
-      Tonal
+      <span class="ui-text">Tonal</span>
     </Button>
     <Button variant="filled">
       <svg
+        data-icon="add"
+        aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg"
         width="24"
         height="24"
@@ -115,9 +131,9 @@ import { Button } from "opui-css/vue"
         <path
           fill="currentColor"
           d="M11.75 3a.75.75 0 0 1 .743.648l.007.102l.001 7.25h7.253a.75.75 0 0 1 .102 1.493l-.102.007h-7.253l.002 7.25a.75.75 0 0 1-1.493.101l-.007-.102l-.002-7.249H3.752a.75.75 0 0 1-.102-1.493L3.752 11h7.25L11 3.75a.75.75 0 0 1 .75-.75"
-        ></path>
+        />
       </svg>
-      Filled
+      <span class="ui-text">Filled</span>
     </Button>
   </div>
 </template>

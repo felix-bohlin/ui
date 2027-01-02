@@ -1,0 +1,12 @@
+{% macro CardActions(props = {}) %}
+  {%- set props = props | opuiProps("CardActions") -%}
+  {%- set rest = props | opuiRest("CardActions") -%}
+  <div
+    class="ui-actions
+      {%- if props.align and props.align != 'end' %} ui-align-{{ props.align }}{% endif %}
+      {%- if props.class %} {{ props.class | opuiClass }}{% endif %}"
+    {{- rest | opuiAttributes }}>
+    {{- caller() if caller -}}
+  </div>
+{%- endmacro %}
+{% set CardActions = opui.macro("CardActions", CardActions) %}

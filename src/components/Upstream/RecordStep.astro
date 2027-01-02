@@ -1,0 +1,73 @@
+---
+import { Field, ToggleButton, ToggleGroup } from "opui-css/astro"
+import NoteField from "./NoteField.astro"
+
+type Props = {
+  hosts: string[]
+  id: string
+  kind?: boolean
+  label: string
+  title: string
+}
+
+const { hosts, id, kind, label, title } = Astro.props
+---
+
+<li data-record-step>
+  <div class="upstream-record">
+    <p>{label}</p>
+    <Field
+      class="upstream-link-field"
+      for={`${id}-link`}
+      hideLabel
+      label={`Link for ${title}`}
+      size="small"
+    >
+      <input
+        aria-describedby={`${id}-link-problem`}
+        autocomplete="off"
+        data-record-link
+        id={`${id}-link`}
+        placeholder={`https://${hosts[0]}/`}
+        type="url"
+      />
+    </Field>
+    <p
+      class="upstream-link-problem"
+      data-link-problem
+      id={`${id}-link-problem`}
+    ></p>
+    {kind && <ToggleGroup
+      aria-label="How it was reported"
+      data-record-kind
+      name={`${id}-kind`}
+      size="x-small"
+      value="filed"
+    >
+      <ToggleButton value="filed">I filed it</ToggleButton>
+      <ToggleButton value="existing">It was already reported</ToggleButton>
+    </ToggleGroup>}
+    <NoteField id={id} />
+  </div>
+</li>
+
+<style>
+  .upstream-record {
+    display: grid;
+    gap: var(--size-2);
+    justify-items: start;
+  }
+
+  :global(.upstream-link-field) {
+    inline-size: min(100%, 40rem);
+  }
+
+  .upstream-link-problem {
+    color: var(--ui-warning-text);
+    font-size: var(--ui-font-size-small);
+
+    &:empty {
+      display: none;
+    }
+  }
+</style>

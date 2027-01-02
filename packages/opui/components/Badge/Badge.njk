@@ -1,0 +1,31 @@
+{% from "opui/Anchor.njk" import Anchor %}
+{% from "opui/AnchorContent.njk" import AnchorContent %}
+
+{% macro Badge(props = {}) %}
+  {%- set props = props | opuiProps("Badge") -%}
+  {%- set rest = props | opuiRest("Badge") -%}
+  {%- set indicatorSlot = props.slots.indicator | opuiTrim -%}
+  {% call Anchor(opui.merge(
+    {
+      as: "span",
+      class: [
+        "ui-badge",
+        { "ui-dot": props.dot, "ui-invisible": props.invisible },
+        props.color and "ui-" ~ props.color,
+        props.corner and props.corner != "start-end" and "ui-" ~ props.corner,
+        props.class
+      ] | opuiClass
+    },
+    rest
+  )) %}
+    {{ caller() if caller }}
+    {% call AnchorContent({ as: "span" }) %}
+      <span class="ui-indicator">{% if props.dot or props.hideLabel %}
+        {% if not props.dot and indicatorSlot %}<span aria-hidden="true">
+          {{- indicatorSlot }}</span>{% endif %}{{ " " }}
+        {% if props.label %}<span class="ui-sr-only">{{ props.label }}</span>{% endif %}
+        {% else %}{{ props.label }}{{ indicatorSlot }}{% endif %}</span>
+    {% endcall %}
+  {% endcall %}
+{%- endmacro %}
+{% set Badge = opui.macro("Badge", Badge) %}

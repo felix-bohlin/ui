@@ -1,0 +1,44 @@
+<!doctype html>
+<style>
+  .fade {
+    opacity: 0;
+    transition:
+      opacity 1s linear,
+      display 1s allow-discrete,
+      overlay 1s allow-discrete;
+  }
+  .fade:is([open], :popover-open) {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  #div:not([open]) {
+    display: none;
+  }
+</style>
+<dialog class="fade" id="modal">Modal dialog</dialog>
+<dialog class="fade" id="dialog">Dialog</dialog>
+<div class="fade" id="popover" popover>Popover</div>
+<div class="fade" id="div">Div</div>
+<script>
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  const cases = {
+    modal: [(element) => element.showModal(), (element) => element.close()],
+    dialog: [(element) => element.show(), (element) => element.close()],
+    popover: [(element) => element.showPopover(), (element) => element.hidePopover()],
+    div: [(element) => element.setAttribute("open", ""), (element) => element.removeAttribute("open")],
+  }
+  ;(async () => {
+    for (const [id, [open, close]] of Object.entries(cases)) {
+      const element = document.getElementById(id)
+      open(element)
+      await wait(1200)
+      close(element)
+      await wait(300)
+      const style = getComputedStyle(element)
+      console.log(`${id}, 300ms after closing: display ${style.display}, opacity ${style.opacity} (expected block and about 0.7)`)
+      await wait(1000)
+    }
+  })()
+</script>

@@ -97,7 +97,7 @@
 
   /** Caption */
   :where(.ui-caption) {
-    color: var(--ui-text);
+    color: var(--ui-text-subtle);
     font-size: var(--ui-font-size-caption);
     line-height: var(--ui-line-height-compact);
   }
@@ -445,7 +445,7 @@
       }
 
       & figcaption {
-        color: var(--ui-text);
+        color: var(--ui-text-subtle);
         font-size: var(--ui-font-size-caption);
         line-height: round(
           up,

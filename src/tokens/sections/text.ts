@@ -23,7 +23,7 @@ export default {
     },
     "--ui-text-subtle": {
       description:
-        "Secondary text: placeholders, field helper text, overlines, descriptions in `List` and `Menu` items, unselected `Tabs` labels and `Table` captions. `--ui-text` unless a theme sets it.",
+        "Secondary text: placeholders, field helper text, captions, overlines, descriptions in `List` and `Menu` items, unselected `Tabs` labels and `Table` captions. `--ui-text` unless a theme sets it.",
       promise: {
         against: ["--ui-surface"],
         ratio: 4.5,

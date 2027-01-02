@@ -499,7 +499,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `Typography` rich text spacing derives from one flow space (`1.25em` of the body text), and every margin derived from it snaps to `--ui-rhythm-step`. Headings get more space above than below, so they sit closer to the text they introduce, and lists with block content, description lists, `details`, `address`, code blocks and figures follow the same rhythm.
 - `Typography` rich text list gutters are measured in `ch`, so two-digit markers fit, and ordered lists widen their gutter for three- and four-digit numbers, also with `start`. Bulleted and numbered list text starts at the same position.
 - `Typography` `sup` and `sub` are `0.75em` in rich text and in `.ui-sup` and `.ui-sub`, and no longer change the line height.
-- `Typography` rich text figure captions are muted and start-aligned under quotes, code blocks and tables.
+- `Typography` rich text figure captions read `--ui-text-subtle` and are start-aligned under quotes, code blocks and tables.
 - `Typography` heading group subtitle line heights and spacing, in rich text `hgroup` and `.ui-hgroup`, snap to `--ui-rhythm-step`.
 - `Typography` headings share one line height, `1em + 0.5rem` rounded to `--ui-rhythm-step`, in rich text and in the `.ui-h1`–`.ui-h6` classes.
 - `Typography` rich text headings, `pre` and `small` scale with the inherited font size.
@@ -508,7 +508,7 @@ The steps per component are in [MIGRATING.md](./MIGRATING.md).
 - `Typography` rich text `var` uses the monospace font and wraps long names, like `.ui-var`.
 - `Typography` overlines (`.ui-overline` and the first paragraph of a heading group) read `--ui-text-subtle` instead of a lighter or darker `--ui-text` of their own, and follow more contrast through the global token.
 - `Typography` `kbd`, `var`, `.ui-kbd` and `.ui-var` sit on `--ui-surface-inverse` with `--ui-on-inverse` text, like `Tooltip`, instead of on `--ui-text`.
-- `Typography` `.ui-caption` has a line height of `--ui-line-height-compact` (1.5) instead of 1.6.
+- `Typography` `.ui-caption` reads `--ui-text-subtle` instead of `--ui-text`, so a theme's secondary text color reaches it, and has a line height of `--ui-line-height-compact` (1.5) instead of 1.6.
 - `--ui-field-border-color` is a 50% mix of the text color into the page (3:1 or more) instead of `--ui-border-color`, so fields, checkboxes, radios, switches and the range track have a visible boundary without more contrast. Inside filled surfaces it mixes into `--ui-surface-filled` the same way. The example themes keep their own.
 - `normalize.css` sets `box-shadow` instead of `-webkit-box-shadow` on autofilled fields, and font and color inheritance on `::file-selector-button`.
 - `normalize.css` reads `--ui-line-height-body` for the page line height, `--ui-icon-size-large` for an `svg` without a `width` or `height` attribute (`1.5rem` instead of `2rem`; an `svg` with only a `height` keeps it and takes its width from its `viewBox`) and `--ui-space-8` for the scroll margin of `:target`.
